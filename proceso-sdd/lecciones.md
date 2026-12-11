@@ -22,6 +22,8 @@
 | B-14 | **Branch por tarea con commits chicos; PR solo cuando la tarea está terminada**, con resumen de los commits. Trabajo nuevo, branch nuevo desde `main`. | E8, E9 |
 | B-15 | Especificación **por tema y en estado actual**, concisa, pensada para que la lea un agente; la historia queda en git. | E9 |
 | B-16 | Un **único documento vivo de preguntas abiertas**; cada requisito indica su tipo y las preguntas de las que depende. | E9 |
+| B-18 | Durante el análisis, tomar el material visual del usuario como **referencia funcional**; lo estético se deja para la etapa de UI/UX. | E10 |
+| B-19 | Si el trabajo nuevo depende de un PR sin mergear, abrir un **PR apilado** y avisar el orden de merge. | E10 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 

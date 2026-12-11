@@ -164,3 +164,19 @@ Las entradas no hablan del producto, solo del proceso.
   - En el chat, citar documentos por **ruta** o transcribir lo necesario; nunca "la sección X del PR Y".
   - Cuando el usuario adelanta material de una fase futura, guardarlo como referencia y
     contrastarlo con lo ya decidido.
+
+## Entrada 10 — Primer uso del vocabulario SI/OK
+
+- **Qué pasó:** el usuario respondió todo con el vocabulario acordado ("Q-01 SI, Q-02 SI, Q-03 OK…").
+  Usó **OK** con su significado exacto: "por ahora está bien la alternativa, pero si se te ocurre
+  algo mejor podés cambiarla". Aclaró que una imagen que mandó durante el análisis era solo para
+  mostrar el **comportamiento** de una pantalla, no su diseño ni sus textos.
+- **Detalle de flujo:** el PR anterior seguía sin mergear y el trabajo nuevo dependía de él. El agente
+  abrió un branch encima de ese y un PR con base en ese branch, indicando el orden de merge.
+- **Aprendizaje:**
+  - Con IDs estables y un vocabulario cerrado, una ronda completa de decisiones entra en una línea.
+  - Durante el análisis, el material visual que manda el usuario se toma como **referencia
+    funcional**: las diferencias de diseño o de textos se anotan para la etapa de UI/UX, no se
+    preguntan ahora.
+  - Si hay trabajo que depende de un PR sin mergear, usar un **PR apilado** (base = branch del PR
+    anterior) y avisar el orden de merge, en lugar de esperar o mezclar tareas.
