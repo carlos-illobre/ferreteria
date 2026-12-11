@@ -27,6 +27,12 @@
 .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 .cmp > div { background: var(--sunken); border-radius: var(--radius); padding: var(--s3); display: grid; gap: 2px; }
 .cmp b { font-family: Kanit, sans-serif; font-size: 22px; }
+.cmp > div:last-child { background: var(--brand-soft); }
+.ph-an .head { display: flex; gap: var(--s3); align-items: center; }
+.ph-an .head .t-section { font-size: 17px; line-height: 1.25; }
+.ph-an .meta { display: flex; align-items: center; gap: 6px; padding: 0 4px; color: var(--text-2); font-size: 13px; }
+.ph-an .meta .link { margin-left: auto; font-weight: 600; }
+.ph-an .note { width: 100%; }
 .an-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
 </style>
 </head>
@@ -124,8 +130,13 @@ Mock.ready(function () {
     var r = e.target.closest("[data-id]"); if (!r) return;
     var a = A.filter(function (x) { return x.id === r.dataset.id; })[0];
     if (Mock.phone) {
-      var pg = Mock.page({ title: KINDS[a.kind][0], back: "Anomalías", body: '<div class="stack fb-anim"><div class="t-section">' + Mock.esc(a.title) + '</div><div class="quiet">' + Mock.esc(a.what) + "</div>" + detailHtml(a) + "</div>",
-        foot: a.done ? "" : '<button class="btn btn-primary lg block" id="pfix">' + a.fix + "</button>" });
+      var k = KINDS[a.kind];
+      var pg = Mock.page({ title: k[0], back: "Anomalías", body: '<div class="stack fb-anim ph-an">' +
+        '<div class="card"><div class="card-body stack"><div class="head"><span class="tile lg ' + k[2] + '"><i class="icon-l" data-icon="' + k[1] + '"></i></span><div><div class="t-section">' + Mock.esc(a.title) + '</div><div class="quiet">' + Mock.esc(a.what) + "</div></div></div>" + a.body + "</div></div>" +
+        '<div class="meta"><i class="icon-s" data-icon="clock"></i>' + a.when + " · " + Mock.esc(a.who) + '<button class="link" data-go="' + a.origin + '">Ver la operación</button></div>' +
+        '<input class="input note" placeholder="Comentario (opcional)">' + "</div>",
+        foot: a.done ? "" : '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="pfix">' + a.fix + '</button><button class="btn btn-plain block" id="palt">' + a.alt + "</button></div>" });
+      var al = Mock.$("#palt", pg.el); if (al) al.addEventListener("click", function () { pg.close(); resolve(a, a.alt); });
       var f = Mock.$("#pfix", pg.el); if (f) f.addEventListener("click", function () { pg.close(); resolve(a, a.fix); });
       return;
     }

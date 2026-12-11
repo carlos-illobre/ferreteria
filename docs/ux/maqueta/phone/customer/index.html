@@ -172,7 +172,7 @@ Mock.ready(function () {
   document.getElementById("list").addEventListener("click", function (e) {
     var r = e.target.closest("[data-i]"); if (!r) return;
     var o = OWE[+r.dataset.i];
-    if (Mock.phone) { Mock.sheet({ title: o.p.brand, subtitle: o.d + " · " + qty(o), body: formula(o), foot: '<button class="btn btn-plain block" data-close>Cerrar</button>' }); return; }
+    if (Mock.phone) { Mock.sheet({ title: "Cuánto debe por esto", icon: "calculator", subtitle: o.p.name + " · llevado el " + o.d, body: formula(o), foot: '<button class="btn btn-soft block" data-close>Listo</button>' }); return; }
     openRow = openRow === +r.dataset.i ? -1 : +r.dataset.i; renderList();
   });
   var b = Mock.$("#block"); if (b) b.addEventListener("click", function () { Mock.toast("Cliente bloqueado: no puede llevar más a cuenta", { icon: "ban", undo: function () {} }); });
