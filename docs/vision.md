@@ -25,14 +25,18 @@ restando descuentos, sumando un % de ganancia y redondeando hacia arriba.
 En el MVP los tres usuarios tienen los mismos permisos (RF-US-03).
 
 ## Dispositivos
-Laptop con wifi en el mostrador (sin lector de huella), celular del empleado (cámara, huella,
-micrófono) y un VPS en Oracle Cloud para alojar el sistema.
+Laptop con wifi, cámara y Chrome en el mostrador (sin lector de huella), celular Android del
+empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el sistema.
 
 ## Fuera del alcance del MVP
-- Emisión de facturas o cualquier conexión con ARCA (solo se registra el tipo de comprobante).
+- Integraciones con terceros del negocio: ARCA (no se emiten facturas), proveedores, Mercado Pago,
+  bancos, clientes (WhatsApp, comprobantes, notificaciones).
 - Funcionamiento sin internet (si se corta, se vende en papel y se carga después).
 - Lectura automática de listas desde el correo.
-- Unificar un mismo producto ofrecido por varios proveedores.
+- Unificar un mismo producto ofrecido por varios proveedores; listas en dólares.
+- Voz; pago con más de un medio en una venta; presupuestos; etiquetas de góndola.
+- Límite de crédito y resumen de deuda para clientes; exportar reportes; auditoría de operaciones;
+  consultar fotos de remitos; notificaciones push.
 
 ## Glosario
 | Término | Definición |
@@ -40,10 +44,10 @@ micrófono) y un VPS en Oracle Cloud para alojar el sistema.
 | Lista de precios | Planilla Excel de un proveedor con sus productos y precios. |
 | Parser | Código que lee un formato de lista de precios y lo convierte al modelo común. |
 | Catálogo | Productos ofrecidos por los proveedores, según las listas importadas. |
-| Producto | Artículo que vende la ferretería; en el MVP, un ítem del catálogo de un proveedor o un producto propio. |
+| Producto | Artículo que vende la ferretería; en el MVP, siempre un ítem de la lista de algún proveedor. |
 | Stock | Cantidad del producto en el local. |
 | Inventariado | Producto contado al menos una vez: su stock es confiable. Si nunca se contó, su stock es **desconocido**. |
-| Costo | Precio de lista menos descuentos del proveedor, con IVA. |
+| Base del precio | Costo del que parte el cálculo del precio de venta (RF-PR-08). |
 | % de ganancia | Porcentaje que se suma al costo para obtener el precio de venta. |
 | Pedido | Registro interno de una compra a un proveedor. |
 | Recepción | Ingreso de mercadería al local, respaldado por remito o factura. |

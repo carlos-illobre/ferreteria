@@ -4,112 +4,58 @@
 > **borra de aquí**. Responder por ID con **SI / OK / NO** o con texto. Entre paréntesis, la
 > propuesta del analista. Nada se da por aceptado sin respuesta (Constitución, art. 4).
 
-## Transversales
+## Cuestionamientos (Constitución, art. 5)
 
-- **Q-03** Descuento del proveedor (RF-CO-05): ¿un único % por orden de compra, o un % por
-  renglón? ¿Hay descuentos sucesivos (ej. 10% + 5%)? (Un % por orden, con la posibilidad de cambiarlo en un renglón; sin descuentos sucesivos en el MVP)
+- **Q-69** Solo se vende y se recibe lo que está en alguna lista (RF-VE-06, RF-CO-08). Desventajas:
+  1. Si llega una lista con formato nuevo, sus productos **no se pueden vender** hasta que exista el
+     parser: esas ventas vuelven al papel.
+  2. Si llega mercadería nueva antes que la lista mensual que la incluye, **no entra al stock**: el
+     inventario no coincide con el real, que es el objetivo central.
+  3. Un proveedor que no manda lista en Excel no puede existir en el sistema.
 
-## Listas de precios y catálogo
+  (Alternativa: el renglón sin lista se registra igual como producto **provisorio**, con los datos
+  leídos de la foto, sin cargar nada a mano; genera anomalía y se vincula solo cuando llega la lista
+  que lo contiene. ¿Se mantiene tu regla o la alternativa?)
+- **Q-70** Base del precio = precio del último pedido (RF-PR-08). Desventajas:
+  1. **Inflación:** si el último pedido fue hace meses, el costo queda viejo y el precio de venta
+     sale bajo, mientras la lista vigente ya subió. Contradice el criterio de costo de reposición
+     ya decidido (RF-IN-03, RF-CC-04).
+  2. Si el proveedor factura un precio distinto del pedido, nadie se entera.
 
-- **Q-04** Formatos aceptados (.xlsx, .xls y .csv; PDF fuera del MVP).
-- **Q-05** Campos mínimos que debe entregar un parser (código del proveedor, descripción y precio; el resto opcional).
-- **Q-06** Listas en dólares (moneda informada por el parser; cotización en Administración).
-- **Q-07** Productos que dejan de estar en la lista nueva (se marcan discontinuados; no se borran).
-- **Q-08** ¿Cada cuánto llegan listas nuevas? (informativo)
-- **Q-09** Unidad de compra y unidad de venta con factor de conversión (caja = 100 unidades).
-- **Q-10** Venta fraccionada con cantidades decimales (metros, kg).
-- **Q-11** Productos propios sin proveedor, con costo cargado a mano como excepción justificada.
-- **Q-12** Formato 3GE con precio unitario y precio por bulto: costo = precio unitario.
-- **Q-13** Precio sugerido por el proveedor (formato ERPA): se muestra como referencia en la venta, sin usarlo en el cálculo.
-- **Q-14** Ofertas con vencimiento (formato IXNOVA): visibles al buscar para comprar.
-- **Q-15** Descuentos por cantidad escritos en la descripción: se muestran tal cual, sin interpretarlos.
-- **Q-16** Ítems a $0,01 (exhibidores, muestrarios): se importan como "no vendibles".
-- **Q-17** Desde la búsqueda en el catálogo se agrega el producto a un pedido en borrador del proveedor.
+  (Alternativa: base = **precio de lista vigente × (1 − descuento del último pedido** de ese
+  producto), y una anomalía si la factura recibida tiene precios distintos de los del pedido.)
+- **Q-71** Producto sin pedido: el vendedor aplica a mano el descuento en la venta (RF-PR-08).
+  Desventaja: durante meses tendrá que recordar y escribir el descuento de cada proveedor en cada
+  venta, y si se olvida, el precio sale caro.
+  (Alternativa: ofrecer el descuento del último pedido a ese proveedor como **sugerencia de un toque**, editable.)
+- **Q-72** El pedido original decía que el precio manual (RF-PR-05) y el conteo manual (RF-IN-04) eran
+  **temporales**; ahora dijiste que la parte manual **siempre** tiene que estar disponible para
+  corregir errores. ¿Confirmás el cambio a **permanentes**? (RF-PR-05 es SI: el cambio necesita tu
+  confirmación explícita.)
 
-## Precio de venta
+## Aclaraciones
 
-- **Q-18** Precio manual: se registra quién lo cargó; si difiere del sugerido más que un % configurable, anomalía.
-- **Q-19** Recargo o descuento por medio de pago, configurable (ej. crédito +10%), sin cuotas.
-- **Q-20** Etiquetas de precio para góndola (fuera del MVP).
-
-## Ventas
-
-- **Q-21** El boceto de login muestra "Transf.": ¿se agrega **transferencia bancaria** como medio de pago?
-- **Q-22** Pago mixto (parte efectivo, parte Mercado Pago).
-- **Q-23** Anulación y devolución de ventas, con motivo y reingreso de stock; anomalía informativa.
-- **Q-24** Cierre de caja diario por medio de pago; las diferencias generan anomalía.
-- **Q-25** Comprobante para el cliente (ticket o WhatsApp) (fuera del MVP).
-- **Q-26** Presupuestos (fuera del MVP).
-- **Q-27** Al vender un ítem del catálogo que todavía no es producto, se crea el producto automáticamente.
-- **Q-28** Mercado Pago: solo se registra el medio, sin integración.
-- **Q-29** Ventas diferidas: hasta 7 días atrás (configurable), marcadas y listadas como anomalía informativa; se respeta el precio anotado en papel.
-- **Q-30** Búsqueda de productos por voz.
-
-## Inventario
-
-- **Q-31** Conteo: escanear o buscar el producto e indicar la cantidad (teclado grande o voz).
-- **Q-32** Si el conteo difiere del stock de un producto inventariado: se ajusta y se genera anomalía.
-- **Q-33** Indicador de avance del inventario visible en la pantalla principal.
-- **Q-34** ¿Qué porcentaje aproximado de productos tiene código de barras? (informativo)
-- **Q-35** Ubicación en el local, texto libre opcional.
-- **Q-36** Stock mínimo opcional; los productos por debajo aparecen sugeridos al armar pedidos.
-- **Q-37** Bajas por rotura, vencimiento o uso propio, con motivo.
-
-## Compras, recepción y proveedores
-
-- **Q-38** ¿Cómo se envían hoy los pedidos? (el sistema genera un texto para compartir por WhatsApp)
-- **Q-39** Estados del pedido: borrador → enviado → recibido parcial → recibido → cancelado; aviso de atrasados.
-- **Q-40** La recepción se vincula al pedido abierto, o se registra sin pedido; las diferencias generan anomalía.
-- **Q-41** Renglón del remito sin producto en el catálogo: se vincula buscándolo o se crea un producto propio.
-- **Q-42** El costo de la factura de compra reemplaza al de la lista.
-- **Q-43** Pagos a proveedores: facturas con vencimiento que se marcan pagadas, sin conciliación bancaria.
-- **Q-44** Las fotos de remitos y facturas se guardan indefinidamente.
-
-## Cuenta corriente
-
-- **Q-45** Datos del cliente: nombre y teléfono; DNI/CUIT, dirección y notas opcionales.
-- **Q-46** Límite de crédito opcional; superarlo permite vender pero genera anomalía.
-- **Q-47** Pagos parciales, imputados de la deuda más vieja a la más nueva.
-- **Q-48** Botón para compartir el resumen de deuda por WhatsApp.
-- **Q-49** Bloquear un cliente para nuevas ventas en cuenta corriente, conservando su historial.
-- **Q-50** Deuda a precio actual cuando la venta fue con precio manual: se aplica al precio original la variación del costo desde la fecha de venta.
-
-## Reportes y gastos
-
-- **Q-51** Indicadores: ventas por período, medio de pago y comprobante; margen bruto; compras;
-  deudas de clientes y con proveedores; productos más vendidos; avance del inventario; anomalías abiertas.
-- **Q-52** Exportar reportes a Excel.
-- **Q-53** Montos nominales, sin ajuste por inflación.
-- **Q-54** Gastos: categorías iniciales (alquiler, sueldos, servicios, impuestos, otros) y gastos recurrentes que se confirman con un toque.
-
-## Anomalías
-
-- **Q-55** Anomalías adicionales propuestas: precio manual muy distinto del sugerido · venta por
-  debajo del costo · diferencia de conteo · diferencia entre pedido y recepción · aumento de costo
-  del proveedor mayor a X% · cliente que supera su límite · anulación o devolución · diferencia de
-  cierre de caja · lectura de foto corregida · lista con muchas filas ilegibles · pedido atrasado.
-- **Q-56** Una anomalía se marca como "revisada" con un comentario (cualquier usuario).
-- **Q-57** Notificaciones push de anomalías (fuera del MVP).
-
-## Usuarios, dispositivos y operación
-
-- **Q-58** Se acepta cualquier cuenta Google, no solo @gmail.com.
-- **Q-59** Laptop: sesión que dura la jornada; se bloquea tras X minutos sin uso y se desbloquea con QR + huella.
-- **Q-60** Auditoría: cada operación guarda usuario y fecha.
-- **Q-61** ¿El celular es Android o iPhone? ¿Qué navegador usa la laptop? (informativo)
-- **Q-62** Lector de código de barras USB para la laptop (~USD 20, recomendado).
-- **Q-63** Respaldo diario automático con copia fuera del VPS.
-
-## Configuración
-
-- **Q-64** Parámetros candidatos. Configuración: tamaño de letra, sonido y vibración al escanear,
-  uso de voz, tiempo de bloqueo, pantalla de inicio. Administración: % de diferencia de precio manual
-  que dispara anomalía, habilitar o deshabilitar el precio manual y el conteo manual, recargos por
-  medio de pago, cotización del dólar, alícuota de IVA por defecto, umbrales de anomalías,
-  categorías de gastos. ¿Agregás o quitás alguno?
-
-## Alcance y proyecto
-
-- **Q-65** ¿Hay fecha objetivo para empezar a usarlo? (informativo)
-- **Q-66** Español rioplatense y pesos como únicos idioma y moneda.
-- **Q-67** Plan de proyecto en Markdown con diagrama de Gantt (Mermaid) en el repo; ¿también en GitHub Issues/Projects?
+- **Q-73** Cantidades con decimales "redondas": ¿qué valores se permiten? (Cada producto fraccionable
+  tiene un **paso** de venta: ej. 100 g, 0,5 m; el paso por defecto de cada unidad se configura en Administración.)
+- **Q-74** Avance del inventario: como no se sabe el total real, propongo medir **qué parte de lo que
+  se vende está inventariado** (ej. "de los productos vendidos en los últimos 30 días, el 40% ya está
+  inventariado") más la cantidad y el valor del stock inventariado. ¿OK, otra métrica, o se quita?
+- **Q-75** El 80% de los productos tiene código de barras, pero solo una de las tres listas lo trae.
+  Cuando se escanea un código que el sistema no conoce, el vendedor busca el producto por texto y el
+  sistema **asocia ese código** al producto para siempre (se hace una sola vez por producto). (OK)
+- **Q-76** Sesión de la laptop durante toda la jornada: ¿se bloquea tras un tiempo sin uso? (No)
+- **Q-77** Confirmar el tipo propuesto para las respuestas dadas con texto:
+  | Requisito | Tipo propuesto |
+  |---|---|
+  | RF-LP-11 Extraer todo lo que identifica al producto (nombre, marca, presentación, fotos…) | SI |
+  | RF-LP-12 Todo en pesos argentinos | SI |
+  | RF-LP-16 Ofertas visibles al armar pedidos, no en la venta | SI |
+  | RF-IN-04 Conteo: buscar o escanear y cantidad por teclado | SI |
+  | RF-IN-09 Compra por caja y venta por unidad, con las unidades por caja de la lista | SI |
+  | RF-CC-01 Cliente: nombre y descripción libre | SI |
+  | RF-US-05 Sesión de jornada en la laptop | SI |
+  | RF-CF-01 Animaciones activables (ahorro de batería) | SI |
+  | RF-CF-03 Ningún valor fijo en el código: todo configurable en Administración | SI |
+  | RNF-02 UI terminada y validada antes de entregarla; cambios posteriores mínimos | SI |
+  | RNF-04 Android + Chrome y laptop con Chrome | SI |
+  | RNF-05 Sin integración con terceros del negocio en el MVP | SI |

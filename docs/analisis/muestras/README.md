@@ -16,6 +16,8 @@ parser tiene un test que lee su muestra y verifica la tabla de control.
 - **ERPA:** `ListaPrecio_Id`, `DescripcionLista`, `Producto_id`, `Marca_Id`, `CantidadCaja`, `Envase`, `Presentacion`, `DescripcionGrupo`, `Descripcion`, `ListaPrecio`, `PrecioSugerido`, `PRECIO_SUGERIDO_ONLINE`, `CodigoBarra`.
 - **IXNOVA:** `Marca`, `Cod Articulo`, `Descripción`, `Precio IXNOVA` (presentación), `Precio Unitario`, `IVA`.
 
+Ninguna muestra trae fotos de productos (IXNOVA solo incluye una imagen de encabezado).
+
 ## Lo que todo parser debe resolver
 Ubicar el encabezado; saltear filas institucionales, vacías y de grupo; heredar marca o rubro de
 las filas de grupo; limpiar textos; leer metadatos (fecha, IVA) del contenido **o del nombre del archivo**.
