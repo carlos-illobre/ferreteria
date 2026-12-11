@@ -180,3 +180,47 @@ Las entradas no hablan del producto, solo del proceso.
     preguntan ahora.
   - Si hay trabajo que depende de un PR sin mergear, usar un **PR apilado** (base = branch del PR
     anterior) y avisar el orden de merge, en lugar de esperar o mezclar tareas.
+
+## Entrada 11 — Verificar el estado por cuenta propia y transcribir las preguntas
+
+- **Qué pasó:** el usuario hizo dos correcciones:
+  1. **No esperar a que avise que mergeó los PR:** el agente tiene que verificarlo directamente en
+     el repositorio antes de seguir.
+  2. **Transcribir las preguntas en el chat.** El agente había indicado "Q-04 a Q-67 están en el
+     documento"; el usuario respondió que sin verlas no sabe cuáles son. Es la segunda vez que pasa
+     algo parecido (antes con una referencia a "§3 del PR 6").
+- **Aprendizaje:**
+  - Al empezar cada turno, consultar el estado real del repositorio (PRs mergeados, branches
+    borrados) en lugar de preguntarlo o suponerlo.
+  - Toda pregunta que se espera que el usuario responda **va escrita completa en el chat**. El
+    documento es el respaldo para agentes, no la interfaz con el usuario.
+
+## Entrada 12 — Respuesta masiva y fronteras entre etapas
+
+- **Qué pasó:** el agente transcribió 64 preguntas en el chat y el usuario respondió **todas en un
+  solo mensaje**, por ID. Patrones:
+  - **Reducción de alcance agresiva:** unas 15 respuestas fueron "fuera del MVP" o "no aplica al MVP".
+  - **Rechazo de preguntas fuera de etapa:** dos preguntas eran de arquitectura (retención de fotos,
+    respaldos) y el usuario las marcó como "no es funcional"; reformuló una en clave funcional
+    ("¿se quieren consultar las fotos?").
+  - **Respuesta con contrapregunta:** ante una métrica mal definida ("% de avance del inventario"),
+    el usuario preguntó cómo se calcularía el 100%. La propuesta no estaba bien pensada.
+  - **Criterio de inclusión por costo de especificación:** "si hacen falta pocas preguntas para
+    definirlo, entra en el MVP; si no, queda afuera".
+  - **Reglas globales nuevas** en medio de respuestas puntuales (ej. "ningún valor fijo en el código").
+  - **Reglas de negocio que cambian decisiones anteriores** (ej. de qué costo parte el precio de venta),
+    algunas en conflicto con criterios ya decididos.
+- **Qué hizo el agente:** pasó las respuestas a los requisitos por módulo; marcó `[EN REVISIÓN]`
+  los requisitos cuyas respuestas cuestionó (art. 5); detectó un conflicto entre una respuesta nueva
+  y un requisito SI anterior y pidió confirmación explícita en lugar de aplicarlo; propuso tipos
+  SI/OK para las respuestas dadas con texto libre.
+- **Aprendizaje:**
+  - Un usuario comprometido responde **listas largas sin problema** si están completas en el chat,
+    numeradas y con una propuesta en cada una.
+  - **No mezclar etapas:** en el análisis funcional no se pregunta cómo se implementa (retención,
+    respaldos, tecnologías); se pregunta qué necesita el usuario.
+  - Antes de proponer una métrica, verificar que sea **calculable con los datos que el sistema va a tener**.
+  - Por defecto, el MVP debe ser **mínimo**: proponer "fuera del MVP" para lo que no se pidió
+    explícitamente ahorra rondas.
+  - Cuando una respuesta nueva contradice una regla SI anterior, no aplicarla en silencio: pedir
+    confirmación explícita.
