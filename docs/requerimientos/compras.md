@@ -15,5 +15,7 @@
   cancelado; aviso de pedidos atrasados.
 - **RF-CO-07** `[OK]` La recepción se vincula al pedido abierto del proveedor o se registra sin
   pedido; las diferencias entre pedido y recepción generan anomalía.
-- **RF-CO-08** `[SI]` Un renglón de remito o factura cuyo producto no está en ninguna lista genera
-  una anomalía y **no se registra**. `[EN REVISIÓN]` → Q-69.
+- **RF-CO-08** `[OK]` Un renglón de remito o factura cuyo producto no está en ninguna lista se
+  registra como **producto provisorio** con los datos leídos de la foto (sin carga manual), suma
+  stock y genera una anomalía. Cuando se importa una lista que lo contiene, se vincula a ese producto.
+- **RF-CO-09** `[OK]` Si la factura recibida trae precios distintos de los del pedido, se genera una anomalía.

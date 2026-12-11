@@ -8,4 +8,4 @@
   ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
-- **RF-US-05** `[SI?]` En la laptop la sesión dura toda la jornada. Bloqueo por inactividad → Q-76.
+- **RF-US-05** `[SI]` En la laptop la sesión dura toda la jornada y en el MVP **no se bloquea** por inactividad.

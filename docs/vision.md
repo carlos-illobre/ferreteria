@@ -44,7 +44,7 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 | Lista de precios | Planilla Excel de un proveedor con sus productos y precios. |
 | Parser | Código que lee un formato de lista de precios y lo convierte al modelo común. |
 | Catálogo | Productos ofrecidos por los proveedores, según las listas importadas. |
-| Producto | Artículo que vende la ferretería; en el MVP, siempre un ítem de la lista de algún proveedor. |
+| Producto | Artículo que vende la ferretería: un ítem de la lista de algún proveedor, o un producto **provisorio** recibido antes de estar en una lista. |
 | Stock | Cantidad del producto en el local. |
 | Inventariado | Producto contado al menos una vez: su stock es confiable. Si nunca se contó, su stock es **desconocido**. |
 | Base del precio | Costo del que parte el cálculo del precio de venta (RF-PR-08). |
