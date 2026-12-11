@@ -16,8 +16,8 @@ para poder trazarlo del requerimiento al código y a la prueba.
 
 ## Artículo 2 — Fases y roles
 
-2.1. Orden de las fases: **análisis** (rol Business Analyst) → **casos de uso** → **plan de
-proyecto** (rol Project Manager) → **UI/UX** (maquetas) → **diseño arquitectónico** →
+2.1. Orden de las fases: **análisis** (rol Business Analyst) → **casos de uso** → **UI/UX**
+(maquetas) → **plan de proyecto** (rol Project Manager) → **diseño arquitectónico** →
 **desarrollo**.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
 2.3. Antes del diseño arquitectónico, las decisiones técnicas que surjan se registran como **ADR

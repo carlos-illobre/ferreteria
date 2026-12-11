@@ -2,8 +2,8 @@
 
 **Objetivo:** encontrar cualquier producto en segundos, por texto o escaneando.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-LP-08 (búsqueda en catálogo), RF-VE-01, RF-VE-10, RF-US-04.
-**Dependencias:** CU-04 (dura: catálogo).
+**Requisitos:** RF-LP-08 (búsqueda en catálogo), RF-VE-01, RF-VE-10, RF-US-04, RF-US-06, RF-US-07.
+**Dependencias:** CU-04 (dura: catálogo); CU-01 (blanda: sesión compartida celular–laptop).
 **Entrega para otros CU:** un **buscador reutilizable** con dos contextos: venta/conteo y compra (CU-09, CU-11, CU-12).
 
 ## Flujo principal
@@ -15,3 +15,8 @@
   asocia el código a ese producto para siempre.
 - **Contexto venta:** no muestra productos no vendibles; muestra discontinuados con stock.
 - **Contexto compra:** muestra las ofertas vigentes; no muestra discontinuados.
+- **Escaneo desde el celular:** si el usuario tiene una pantalla con buscador abierta en la laptop,
+  el código escaneado en el celular llega a esa pantalla.
+
+## Pantalla inicial
+El Catálogo es la primera pantalla al entrar (RF-US-07, en revisión).

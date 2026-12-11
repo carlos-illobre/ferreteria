@@ -1,7 +1,9 @@
 # VE — Ventas
 
 - **RF-VE-01** `[SI]` Buscar productos por texto o por código de barras, escaneado con la cámara
-  del celular o de la laptop. Se encuentran aunque su stock sea 0 o desconocido.
+  del celular o de la laptop. Se encuentran aunque su stock sea 0 o desconocido. `[OK]` Cada
+  resultado muestra nombre, marca, presentación, proveedor, precio sugerido, stock (o "sin contar")
+  y si está discontinuado.
 - **RF-VE-02** `[SI]` Vender un producto sin stock está permitido: la venta se registra y descuenta stock.
 - **RF-VE-03** `[SI]` Cada venta registra el comprobante **A / B / sin comprobante** como dato
   informativo. El sistema **no emite** facturas.

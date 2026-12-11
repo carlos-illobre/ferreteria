@@ -5,7 +5,7 @@ relacionados y es lo bastante chico para que varios agentes trabajen en paralelo
 su archivo de CU, los requisitos que cita y la [Constitución](../constitucion.md).
 
 **Cobertura:** cada RF está en exactamente un CU, salvo RF-VE-04 (medios de pago), repartido
-entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU.
+entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funciona en celular y laptop).
 
 ## Casos de uso
 
@@ -16,7 +16,7 @@ entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU.
 | [CU-03](CU-03-anomalias.md) | Anomalías | AN-01 a 03 | — | CU-01, CU-02 |
 | [CU-04](CU-04-importacion-de-listas.md) | Importación de listas (core) | LP-01 a 07, 09, 10, 12, 14 | CU-03 | CU-02 |
 | [CU-05](CU-05-parsers-iniciales.md) | Parsers de las muestras | LP-11, 13 | CU-04 (contrato) | — |
-| [CU-06](CU-06-busqueda-de-productos.md) | Búsqueda y códigos de barras | LP-08, VE-01, VE-10, US-04 | CU-04 | — |
+| [CU-06](CU-06-busqueda-de-productos.md) | Búsqueda y códigos de barras | LP-08, VE-01, VE-10, US-04, 06, 07 | CU-04 | CU-01 |
 | [CU-07](CU-07-calculo-de-precio.md) | Cálculo del precio | PR-01 a 04, 07 a 09, 11 | CU-04 | CU-02, CU-12 |
 | [CU-08](CU-08-stock.md) | Stock y valorización | IN-01 a 03, 09 | CU-04 | — |
 | [CU-09](CU-09-venta.md) | Venta en mostrador | VE-02 a 04, 06, 07, PR-05, 06, 10 | CU-03, CU-06, CU-07, CU-08 | — |
