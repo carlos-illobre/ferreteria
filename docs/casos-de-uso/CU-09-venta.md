@@ -10,7 +10,7 @@
 2. El sistema muestra el precio sugerido y la fórmula (CU-07); el vendedor elige el % de ganancia y,
    si quiere, redondeo por total de línea.
 3. Repite por cada producto.
-4. Elige el comprobante (A / B / sin comprobante) y **un** medio de pago.
+4. Elige la factura (A o B; por defecto B) y **un** medio de pago.
 5. Confirma: se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez.
 
 ## Flujos alternativos

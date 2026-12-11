@@ -43,3 +43,9 @@
   pasan a otra línea, pestañas que se reparten el ancho). `maqueta/_fuente/scroll_check.py` lo verifica
   en todas las pantallas, en anchos de 1280 a 1920 (computadora) y de 360 a 430 (celular).
 - **[SI]** El scroll vertical está permitido, con barra fina y redondeada al estilo PancakeSwap.
+
+## Cobrar
+- **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)
+  y «Factura A · Empresa con CUIT». No existe «sin factura».
+- **[OK]** El medio de pago se elige de una lista con los 6 medios; cada uno muestra **cuánto se cobra**
+  con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
