@@ -20,15 +20,15 @@
 - **RF-LP-09** `[OK]` Un mismo artículo ofrecido por varios proveedores se trata como productos
   distintos (sin unificar) en el MVP.
 - **RF-LP-10** `[SI]` Formatos de archivo: .xlsx, .xls y .csv.
-- **RF-LP-11** `[SI?]` El parser extrae **todo lo que identifica al producto y permite buscarlo**:
+- **RF-LP-11** `[SI]` El parser extrae **todo lo que identifica al producto y permite buscarlo**:
   proveedor, código del proveedor, nombre, marca, características o presentación (litro, ½ kg,
   unidades…), unidades por caja, código de barras y fotos (si la lista los trae), precio e IVA.
-- **RF-LP-12** `[SI?]` Todos los precios son en pesos argentinos.
+- **RF-LP-12** `[SI]` Todos los precios son en pesos argentinos.
 - **RF-LP-13** `[OK]` Los descuentos por cantidad escritos en la descripción se muestran tal cual, sin interpretarlos.
 - **RF-LP-14** `[OK]` Los ítems con precio simbólico (ej. $0,01: exhibidores, muestrarios) se importan
   como **no vendibles** y no aparecen en la búsqueda de venta.
 - **RF-LP-15** `[OK]` Desde la búsqueda en el catálogo se agrega el producto al pedido en borrador de su proveedor.
-- **RF-LP-16** `[SI?]` Las **ofertas** con vencimiento que traiga una lista se muestran al armar
+- **RF-LP-16** `[SI]` Las **ofertas** con vencimiento que traiga una lista se muestran al armar
   pedidos, no en la pantalla de venta.
 
 ## Formatos conocidos

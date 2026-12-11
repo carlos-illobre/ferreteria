@@ -12,9 +12,14 @@
   diferidas** con su fecha real. *Excepción a la carga manual, justificada por la falta de modo offline.*
   `[OK]` Hasta 7 días atrás (configurable); quedan marcadas y listadas como anomalía informativa; se
   respeta el precio anotado en papel.
-- **RF-VE-06** `[SI]` Solo se venden productos que estén en alguna lista de proveedor. `[EN REVISIÓN]` → Q-69.
+- **RF-VE-06** `[OK]` Solo se venden productos de alguna lista de proveedor o productos provisorios (RF-CO-08).
 - **RF-VE-07** `[SI]` Cantidades con decimales para productos fraccionables, siempre en valores
-  "redondos" (100 g sí, 78 g no). Qué valores se permiten → Q-73.
+  "redondos" (100 g sí, 78 g no). `[OK]` Cada producto fraccionable tiene un **paso de venta**
+  (ej. 100 g, 0,5 m); el paso por defecto de cada unidad se configura en Administración.
 - **RF-VE-08** `[SI]` Anular una venta o registrar una devolución, con motivo; el producto vuelve
   al stock y se genera una anomalía informativa.
 - **RF-VE-09** `[OK]` Cierre de caja diario por medio de pago; las diferencias generan una anomalía.
+- **RF-VE-10** `[SI]` Si se escanea un código de barras desconocido, el vendedor busca el producto por
+  texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos
+  a medida que se vende o se cuenta (la mayoría de las listas no los trae). *Carga manual mínima,
+  una sola vez por producto.*

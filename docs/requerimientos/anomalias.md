@@ -13,7 +13,8 @@
   | Venta por debajo del costo | RF-AN-03 |
   | Diferencia en un conteo de producto inventariado | RF-IN-05 |
   | Diferencia entre pedido y recepción | RF-CO-07 |
-  | Renglón de remito con producto que no está en ninguna lista | RF-CO-08 |
+  | Producto provisorio (renglón de remito que no está en ninguna lista) | RF-CO-08 |
+| Precio facturado distinto del pedido | RF-CO-09 |
   | Aumento de costo de un proveedor mayor al umbral | RF-AN-03 |
   | Anulación o devolución de venta | RF-VE-08 |
   | Diferencia en el cierre de caja | RF-VE-09 |
