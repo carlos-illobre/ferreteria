@@ -24,10 +24,21 @@
 ## Ingreso en la computadora
 - **[SI]** Es también una presentación (mini landing), sin afirmaciones falsas ni exageradas. Muestra las
   3 funcionalidades principales y las 3 características técnicas más notables del MVP, elegidas así:
-  - **Funcionalidades [OK]:** listas de proveedores al día · precio sugerido y explicado · stock que se arma solo.
+  - **Funcionalidades [OK]:** vender en segundos · precios siempre al día · saber cómo va el negocio
+    (cambiadas para seguir la pantalla original de referencia, `docs/ux/referencias/login-laptop.webp`).
   - **Características técnicas [OK]:** entrar con QR y huella · celular y computadora juntos (el celular
     escanea para la computadora) · remitos con una foto.
 - **[SI]** No se promete lo que el MVP no tiene (facturación electrónica, trabajo sin conexión).
+- **[SI]** Sigue la disposición de la referencia: escena oscura a la izquierda con la foto borrosa de
+  góndolas y la curva grande; celular inclinado al centro; tarjeta de entrar clara a la derecha.
+- **[SI]** El celular del ingreso muestra la pantalla Vender real del celular (`phone/sell/?demo=1`),
+  vendiendo y cobrando sola en bucle; sigue el modo y la paleta del ingreso.
+- **[SI]** El botón de Google usa los colores de Google, no la paleta: blanco (modo claro y sobre la
+  escena oscura del celular) o negro (modo oscuro), con la G de colores.
+
+## Ingreso en el celular
+- **[SI]** Escena oscura sobre la foto borrosa de góndolas: logo, «Iniciá sesión», Google, huella
+  (la acción fuerte) y escanear QR para entrar en la compu; «Conocela» abajo.
 
 ## Datos de la maqueta
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».
