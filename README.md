@@ -25,10 +25,11 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 
 ## Etapas
 
-1. **Análisis** (actual): requerimientos → casos de uso → plan de proyecto.
-2. **UI/UX**: maquetas de pantallas.
-3. **Diseño arquitectónico**: ADR formales.
-4. **Desarrollo** por hitos.
+1. **Análisis**: requerimientos → casos de uso.
+2. **UI/UX** (siguiente): mapa de pantallas → maquetas.
+3. **Plan de proyecto**: hitos y tareas para agentes.
+4. **Diseño arquitectónico**: ADR formales.
+5. **Desarrollo** por hitos.
 
 ## Ambientes
 
