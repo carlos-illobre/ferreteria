@@ -107,12 +107,15 @@ var PAYS = [
 ];
 var pay = "cash", doc = "B", roundMode = "unit";
 function roundHtml() { return [["unit", "Redondeo por unidad"], ["total", "Al total"]].map(function (x) { return '<button data-round="' + x[0] + '" class="' + (roundMode === x[0] ? "is-selected" : "") + '">' + (Mock.phone ? x[1].replace("Al total", "Redondeo al total") : x[1]) + "</button>"; }).join(""); }
+/* La factura sigue al cliente (Q-84): en cuenta corriente, Constructora Los Álamos es responsable inscripto → A */
+var CLIENT_DOC = "A";
+function setPay(id) { var was = pay; pay = id; if (id === "account") doc = CLIENT_DOC; else if (was === "account") doc = "B"; }
 function payOf(id) { return PAYS.filter(function (x) { return x.id === id; })[0]; }
 function totalWith(id) { return Math.round(sum() * (1 + payOf(id).pct / 100)); }
 function docsHtml() {
   return '<div class="docs" role="radiogroup" aria-label="Factura">' + [["B", "Consumidor final"], ["A", "Empresa con CUIT"]].map(function (d) {
     return '<button class="doc" role="radio" data-doc="' + d[0] + '" aria-checked="' + (doc === d[0]) + '"><b>Factura ' + d[0] + "</b><span>" + d[1] + "</span></button>";
-  }).join("") + "</div>";
+  }).join("") + "</div>" + (pay === "account" && doc === CLIENT_DOC ? '<span class="quieter doc-auto"><i class="icon-s" data-icon="sparkles"></i> Elegida por el cliente: responsable inscripto</span>' : "");
 }
 function paysHtml() {
   return '<div class="pays" role="radiogroup" aria-label="Medio de pago">' + PAYS.map(function (x) {
@@ -159,7 +162,7 @@ function renderPay() {
     '<span class="quiet">' + (payOf(pay).pct ? "Incluye " + Mock.money(t - s) + " de recargo (" + payOf(pay).name.toLowerCase() + ")" : (roundMode === "unit" ? "Redondeado por unidad a $ 1.000" : "Se redondeó el total a $ 1.000")) + "</span></div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Factura</span><button class="help-q" data-help="#help-doc" data-help-title="Factura A o B" data-help-width="320" aria-label="Ayuda">?</button></div>' + docsHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + paysHtml() + "</div>" +
-    (pay === "account" ? '<div class="field"><label>Cliente</label><button class="btn block" style="justify-content:flex-start;border-style:dashed"><i class="icon-s" data-icon="user-plus"></i>Constructora Los Álamos · debe $ 412.000</button></div>' : "") +
+    (pay === "account" ? '<div class="field"><label>Cliente</label><button class="btn block" style="justify-content:flex-start;border-style:dashed;height:auto;min-height:48px;padding:8px 14px;white-space:normal;text-align:left;min-width:0"><i class="icon-s" data-icon="user-plus"></i><span>Constructora Los Álamos<br><small class="quieter">Debe $ 412.000 · Factura A</small></span></button></div>' : "") +
     "</div>" +
     '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + " · " + payOf(pay).name + '</span></button></div>';
 }
@@ -198,7 +201,7 @@ function phoneCobrar() {
   }
   paint();
   sh.el.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-pay]"); if (b) { pay = b.dataset.pay; paint(); renderPhone(); return; }
+    var b = e.target.closest("[data-pay]"); if (b) { setPay(b.dataset.pay); paint(); renderPhone(); return; }
     var d = e.target.closest("[data-doc]"); if (d) { doc = d.dataset.doc; paint(); return; }
     var rr = e.target.closest("[data-round]"); if (rr) { roundMode = rr.dataset.round; paint(); renderPhone(); }
   });
@@ -252,7 +255,7 @@ Mock.ready(function () {
   });
   var payEl = document.getElementById("pay");
   if (payEl) payEl.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-pay]"); if (b) { pay = b.dataset.pay; return renderPay(); }
+    var b = e.target.closest("[data-pay]"); if (b) { setPay(b.dataset.pay); return renderPay(); }
     var dd = e.target.closest("[data-doc]"); if (dd) { doc = dd.dataset.doc; return renderPay(); }
     if (e.target.closest("#confirm")) { var t = total(), btn = e.target.closest("#confirm"); Mock.busy(btn, 900, function () { done(t); }); }
   });

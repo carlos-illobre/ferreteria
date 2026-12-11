@@ -123,8 +123,12 @@ function renderPhone() {
 function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
 function newCustomer() {
   var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Nuevo cliente", icon: "user-plus", subtitle: "Podrá llevar y pagar después",
-    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div><div class="field"><label>Para reconocerlo <span class="quieter">(opcional)</span></label><input class="input" placeholder="Ej.: el plomero de la calle 9"></div></div>',
+    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div><div class="field"><label>Para reconocerlo <span class="quieter">(opcional)</span></label><input class="input" placeholder="Ej.: el plomero de la calle 9"></div>' +
+      '<div class="field"><label>Factura</label><div class="segmented block" id="ncDoc"><button class="is-selected" data-d="B">B · Consumidor final</button><button data-d="A">A · Empresa con CUIT</button></div></div>' +
+      '<div class="field" id="ncCuit" hidden><label>CUIT</label><input class="input num" placeholder="30-12345678-9" inputmode="numeric"></div>' +
+      '<span class="quieter">Sus ventas toman esta factura sola; se puede cambiar en cada venta.</span></div>',
     foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
+  Mock.$("#ncDoc", d.el).addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (!b) return; Mock.$$("[data-d]", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === b); }); Mock.$("#ncCuit", d.el).hidden = b.dataset.d !== "A"; if (window.Mock.placeInk) Mock.placeInk(true); });
   Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); Mock.toast("Se cargó el cliente", { ok: true }); });
 }
 Mock.ready(function () {
