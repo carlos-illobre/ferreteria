@@ -90,7 +90,7 @@
   /* ---------------- La paleta ---------------- */
   var PKEY = "pm-palette", BASE = "lavender", ALIAS = { pancake: BASE, current: BASE };
   function canon(v) { v = (v || "").trim(); return ALIAS[v] || v; }
-  var LIST = [["lavender", "Lavanda"], ["clay", "Arcilla"], ["steel", "Acero"], ["forest", "Bosque"]];
+  var LIST = [["lavender", "Lavanda"], ["clay", "Arcilla"], ["steel", "Acero"], ["forest", "Bosque"], ["ferrebress", "Ferrebress"]];
   if (root.dataset.paletteList) {
     LIST = root.dataset.paletteList.split(",").map(function (s) {
       var p = s.split(":"), id = canon(p[0]);
