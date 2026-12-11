@@ -2,11 +2,22 @@
 
 - **RF-AN-01** `[SI]` Pantalla de anomalías donde se listan los eventos extraños. Una anomalía
   nunca bloquea la operación que la origina.
-- **RF-AN-02** Anomalías ya definidas:
+- **RF-AN-02** `[SI]` Una anomalía se marca como **revisada** con un comentario.
+- **RF-AN-03** Anomalías del MVP (cada umbral se configura en Administración):
   | Anomalía | Origen |
   |---|---|
   | Venta que deja en negativo el stock de un producto inventariado | RF-IN-02 |
   | Planilla sin parser que la reconozca (se cierra sola al importarse) | RF-LP-02, RF-LP-04 |
   | Cambio en la respuesta del selector de IVA de un formato | RF-LP-06 |
-
-Pendientes: → Q-55 a Q-57.
+  | Precio manual que difiere del sugerido más que el umbral | RF-PR-10 |
+  | Venta por debajo del costo | Q-55 |
+  | Diferencia en un conteo de producto inventariado | RF-IN-05 |
+  | Diferencia entre pedido y recepción | RF-CO-07 |
+  | Renglón de remito con producto que no está en ninguna lista | RF-CO-08 |
+  | Aumento de costo de un proveedor mayor al umbral | Q-55 |
+  | Anulación o devolución de venta | RF-VE-08 |
+  | Diferencia en el cierre de caja | RF-VE-09 |
+  | Venta diferida (informativa) | RF-VE-05 |
+  | Lectura de foto corregida por el empleado | Q-55 |
+  | Lista con muchas filas que no se pudieron leer | Q-55 |
+  | Pedido atrasado | RF-CO-06 |

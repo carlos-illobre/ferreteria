@@ -1,14 +1,21 @@
 # CF — Configuración y Administración
 
-- **RF-CF-01** `[SI]` **Configuración**: preferencias que afectan solo al usuario logueado
-  (ej. modo claro/oscuro).
+- **RF-CF-01** `[SI]` **Configuración**: preferencias que afectan solo al usuario logueado.
+  MVP: `[SI?]` activar o desactivar las **animaciones** (modo de ahorro de batería en el celular).
+  Se sumarán más en la etapa de UI/UX (tema claro/oscuro, paleta de colores…).
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
-- **RF-CF-03** Parámetros definidos hasta ahora:
+- **RF-CF-03** `[SI?]` **Ningún valor fijo en el código:** todo número con significado (precios,
+  porcentajes, umbrales, límites de rendimiento, memoria, disco, uso de IA…) se modifica desde
+  Administración. Solo se exponen los que sean útiles.
+- **RF-CF-04** Parámetros definidos hasta ahora:
   | Parámetro | Pantalla | Origen |
   |---|---|---|
-  | Tema claro/oscuro | Configuración | RF-CF-01 |
+  | Animaciones activadas | Configuración | RF-CF-01 |
   | Múltiplo de redondeo | Administración | RF-PR-07 |
   | Opciones de % de ganancia | Administración | RF-PR-02 |
+  | Umbral de diferencia del precio manual | Administración | RF-PR-10 |
+  | Recargos y descuentos por medio de pago | Administración | RF-PR-11 |
+  | Días máximos para cargar ventas diferidas | Administración | RF-VE-05 |
+  | Umbrales de anomalías | Administración | RF-AN-03 |
+  | Categorías de gastos | Administración | RF-RE-03 |
   | Usuarios autorizados | Administración | RF-US-01 |
-
-Pendientes: → Q-64.

@@ -1,10 +1,12 @@
 # CC — Cuenta corriente
 
 - **RF-CC-01** `[SI]` Alta de clientes autorizados a comprar en cuenta corriente (solo quienes
-  demostraron compromiso de pago).
+  demostraron compromiso de pago). `[SI?]` Datos: **nombre** (se usa para buscar) y una descripción en texto libre.
 - **RF-CC-02** `[SI]` Buscar un cliente y ver su deuda, fechas y productos comprados.
 - **RF-CC-03** `[SI]` Registrar el pago y cancelar la deuda.
 - **RF-CC-04** `[SI]` La deuda se cobra a **precio actual**: se guarda como productos y cantidades
   y su monto se recalcula al precio de venta vigente.
-
-Pendientes: → Q-45 a Q-50.
+  `[OK]` Si la venta fue con precio manual, al precio original se le aplica la variación del costo
+  desde la fecha de venta. El **cálculo se muestra explícito** a quien cobra.
+- **RF-CC-05** `[SI]` Pagos parciales, imputados de la deuda más vieja a la más nueva.
+- **RF-CC-06** `[SI]` Bloquear un cliente para nuevas ventas en cuenta corriente, conservando su historial.
