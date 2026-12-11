@@ -40,7 +40,7 @@
 <template id="help-formula"><p>El precio sale de la lista del proveedor, en este orden:</p><ol><li>El precio de la lista, menos el descuento del último pedido.</li><li>Más el IVA, si la lista no lo trae.</li><li>Más el porcentaje que elegís (300, 200, 100, 50 o 25).</li><li>Redondeado <b>hacia arriba</b> a los $ 1.000.</li></ol><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 <!--@phone-->
 <div class="stack">
-  <div class="chips" id="chips" style="flex-wrap:nowrap;overflow:auto"></div>
+  <div class="chips" id="chips"></div>
   <div class="list fb-anim-rows" id="list"></div>
 </div>
 <!--@bar-->
@@ -80,6 +80,13 @@ function pctHtml(p) {
 }
 
 function renderChips() {
+  if (Mock.phone) {
+    var ch = document.getElementById("chips"); ch.className = "segmented fb-filters";
+    ch.innerHTML = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"], ["offer", "Oferta"]].map(function (f) {
+      return '<button class="' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + "</button>";
+    }).join("");
+    return;
+  }
   document.getElementById("chips").innerHTML = FILTERS.map(function (f) {
     var n = P.filter(function (p) { return f[0] === "all" || (f[0] === "uncounted" && !p.counted) || (f[0] === "out" && p.counted && p.stock <= 0) || (f[0] === "offer" && p.offer); }).length;
     return '<button class="chip ' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n">' + n + "</span></button>";

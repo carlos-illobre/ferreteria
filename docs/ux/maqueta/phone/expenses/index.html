@@ -27,6 +27,9 @@
 .rec { display: grid; gap: 8px; }
 .rec .line { display: flex; align-items: center; gap: var(--s2); padding: 8px 10px; border-radius: 14px; background: var(--sunken); }
 .rec .line .grow { display: grid; gap: 0; min-width: 0; }
+.rec .line > .btn { flex: none; padding-left: 10px; padding-right: 10px; }
+.rec .line .grow > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side { overflow-x: hidden; }
 .cats { display: grid; gap: 8px; }
 .cats .line { display: flex; justify-content: space-between; font-size: 14px; }
 .cats .meter > b { background: var(--brand); }

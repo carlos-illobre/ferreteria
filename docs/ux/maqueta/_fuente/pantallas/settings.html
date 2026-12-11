@@ -1,7 +1,9 @@
 <!--@meta title="Configuración" task="ajustar cómo se ve y se mueve la aplicación en este aparato"-->
 <!--@style-->
 .cfg { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; }
-.cfg-col { display: grid; gap: var(--s4); align-content: start; min-height: 0; overflow: auto; }
+.cfg-col { display: grid; gap: var(--s4); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: auto; }
+.cfg-col > .card:last-child { display: flex; flex-direction: column; }
+.cfg-col > .card:last-child .card-foot { margin-top: auto; }
 .cfg .card .setting { padding-left: var(--s5); padding-right: var(--s5); }
 .cfg .colors { padding: var(--s2) var(--s5) var(--s5); }
 .anim-demo { display: flex; gap: var(--s2); padding: 0 var(--s5) var(--s4); }
@@ -28,8 +30,11 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
       <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2 class="t-section">Al vender</h2><button class="help-q" data-help="El redondeo a $ 1.000 se puede hacer en el precio de cada unidad o en el total del renglón. Esto elige con cuál arranca cada venta; en la venta se puede cambiar." data-help-title="Redondeo" data-help-width="320" aria-label="Ayuda">?</button></div>
-      <div class="setting" style="border-bottom:0"><span class="s-name"><i class="icon" data-icon="calculator"></i>Redondear por</span><span class="s-range">Con cuál arranca cada venta</span><span class="s-ctl"><div class="segmented" id="round"><button class="is-selected">Unidad</button><button>Total</button></div></span></div>
+      <div class="card-head"><h2 class="t-section">Aprender a usarla</h2></div>
+      <div class="card-body stack" style="gap:8px">
+        <button class="go-row" onclick="Mock.toast('Se abrió el manual', {icon: 'book-open'})"><i class="icon" data-icon="book-open"></i><span class="grow"><span class="t-row">Manual</span><small>Cada pantalla, paso a paso</small></span><i class="icon" data-icon="chevron-right"></i></button>
+        <button class="go-row" onclick="Mock.toast('Ahora se ven las letras de cada botón: apretá Alt', {icon: 'keyboard'})"><i class="icon" data-icon="keyboard"></i><span class="grow"><span class="t-row">Atajos del teclado</span><small>Alt muestra la letra de cada botón · Alt O cambia a oscuro · Esc cierra</small></span><i class="icon" data-icon="chevron-right"></i></button>
+      </div>
     </div>
   </div>
   <div class="cfg-col fb-anim">
@@ -45,13 +50,6 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
       </div>
       <div class="card-foot"><span class="quieter grow">Ferrebress · versión de prueba</span><button class="btn btn-plain sm" id="logout"><i class="icon-s" data-icon="log-out"></i>Salir</button></div>
     </div>
-    <div class="card">
-      <div class="card-head"><h2 class="t-section">Aprender a usarla</h2></div>
-      <div class="card-body stack" style="gap:8px">
-        <button class="go-row" onclick="Mock.toast('Se abrió el manual', {icon: 'book-open'})"><i class="icon" data-icon="book-open"></i><span class="grow"><span class="t-row">Manual</span><small>Cada pantalla, paso a paso</small></span><i class="icon" data-icon="chevron-right"></i></button>
-        <button class="go-row" onclick="Mock.toast('Ahora se ven las letras de cada botón: apretá Alt', {icon: 'keyboard'})"><i class="icon" data-icon="keyboard"></i><span class="grow"><span class="t-row">Atajos del teclado</span><small>Alt muestra la letra de cada botón · Alt O cambia a oscuro · Esc cierra</small></span><i class="icon" data-icon="chevron-right"></i></button>
-      </div>
-    </div>
   </div>
 </div>
 <template id="help-phone"><p>Con el celular podés <b>escanear códigos de barras</b> y <b>sacar fotos de remitos</b> para la computadora.</p><p>No hace falta emparejar nada: abrí Ferrebress en el celular con la misma cuenta y aparece acá solo.</p><p>Para entrar en la computadora sin escribir, escaneá el QR de la pantalla de ingreso y poné la huella.</p></template>
@@ -62,7 +60,6 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
     <div class="setting" style="border-bottom:0"><span class="s-name">Colores</span><span class="s-range" id="palName"></span></div>
     <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
   </div>
-  <div class="card"><div class="setting" style="border-bottom:0"><span class="s-name">Redondear por</span><span class="s-ctl"><div class="segmented" id="round"><button class="is-selected">Unidad</button><button>Total</button></div></span></div></div>
   <div class="card"><div class="card-body" id="phoneBox"></div></div>
   <div class="card"><div class="setting"><span class="s-name">Huella</span><span class="s-ctl"><span class="pill success">Activa</span></span></div>
     <div class="setting" style="border-bottom:0"><span class="s-name">usuario1@ejemplo.com</span><span class="s-ctl"><button class="btn btn-plain sm" id="logout">Salir</button></span></div></div>
@@ -98,7 +95,6 @@ Mock.ready(function () {
     paintAnim();
     Mock.toast(on ? "Animaciones activadas" : "Animaciones apagadas", { icon: "sparkles" });
   });
-  Mock.$("#round").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) Mock.toast("Cada venta arranca redondeando por " + b.textContent.toLowerCase(), { ok: true }); });
   Mock.$("#logout").addEventListener("click", function () { Mock.toast("Saliste de Ferrebress", { icon: "log-out" }); setTimeout(function () { Mock.go("login"); }, 900); });
   window.fbReset = function () { document.documentElement.classList.remove("fb-still"); try { localStorage.setItem("fb-anim", "on"); } catch (e) {} MockPalette.set("lavender"); paintAnim(); Mock.toast("Volvió a como viene", { ok: true }); };
 });

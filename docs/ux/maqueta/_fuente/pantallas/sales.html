@@ -51,7 +51,7 @@
 <!--@phone-->
 <div class="stack">
   <div class="card ph-sum"><div class="card-body stack" id="psum"></div></div>
-  <div class="chips" id="chips" style="flex-wrap:nowrap;overflow:auto"></div>
+  <div class="chips" id="chips"></div>
   <div class="list fb-anim-rows" id="list"></div>
 </div>
 <!--@bar-->
@@ -97,7 +97,16 @@ function match(s, f) {
   return f === "all" || (f === "void" && s.void) || (!s.void && (f === s.m || (f === "digital" && ["mp", "transfer", "debit", "credit"].indexOf(s.m) >= 0)));
 }
 function renderChips() {
-  document.getElementById("chips").innerHTML = FILTERS.map(function (f) {
+  var ch = document.getElementById("chips");
+  if (Mock.phone) {
+    ch.className = "segmented fb-filters";
+    ch.innerHTML = [["all", "Todas"], ["cash", "Efectivo"], ["digital", "Digital"], ["account", "Cuenta"]].map(function (f) {
+      var n = SALES.filter(function (s) { return match(s, f[0]); }).length;
+      return '<button class="' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + '<span class="n">' + n + "</span></button>";
+    }).join("");
+    return;
+  }
+  ch.innerHTML = FILTERS.map(function (f) {
     var n = SALES.filter(function (s) { return match(s, f[0]); }).length;
     if (!n && f[0] !== "all" && f[0] !== filter) return "";
     return '<button class="chip ' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n">' + n + "</span></button>";

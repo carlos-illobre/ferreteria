@@ -49,7 +49,7 @@ body.phone .params .setting.wide .s-ctl, body.phone .params .setting.wide .pcts 
 </template>
 <main id="screen">
 <div class="stack">
-  <div class="chips" id="mods" style="flex-wrap:nowrap;overflow:auto"></div>
+  <div class="chips" id="mods"></div>
   <div class="card params"><div class="card-body fb-anim-rows" id="params"></div></div>
   <div class="t-section" style="margin-top:6px">Quién puede entrar</div>
   <div class="list fb-anim-rows" id="users"></div>
@@ -67,8 +67,7 @@ var CASE = Mock.param("case", "normal");
 var MODS = [
   { id: "prices", name: "Precios", icon: "tag", p: [
     { id: "pcts", name: "Porcentajes de ganancia", range: "Los que se ofrecen al vender · inicial 300, 200, 100, 50, 25", type: "pcts", v: [300, 200, 100, 50, 25] },
-    { id: "round", name: "Redondeo", range: "Hacia arriba, al múltiplo de · inicial $ 1.000", type: "money", v: 1000 },
-    { id: "roundMode", name: "Redondear por", range: "Inicial: unidad", type: "seg", v: "unit", opts: [["unit", "Unidad"], ["total", "Total"]] },
+    { id: "round", name: "Múltiplo de redondeo", range: "Los precios se redondean hacia arriba a este múltiplo · inicial $ 1.000", type: "money", v: 1000 },
     { id: "manualTh", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 },
     { id: "ivaDef", name: "IVA si la lista no lo dice", range: "Inicial 21 %", type: "pct", v: 21 } ] },
   { id: "sales", name: "Ventas y cobro", icon: "wallet", p: [

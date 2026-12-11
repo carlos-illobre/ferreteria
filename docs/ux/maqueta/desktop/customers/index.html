@@ -50,7 +50,7 @@
   </div>
   <aside class="card side fb-pop" id="side"></aside>
 </div>
-<template id="help-who"><p>Acá están los clientes que pueden <b>llevar y pagar después</b> (cuenta corriente).</p><p>Al que paga en el momento no hace falta cargarlo: queda como «Cliente de mostrador».</p><p>Tocá un cliente para ver qué se llevó y cobrarle.</p></template>
+<template id="help-who"><p>Acá están los clientes que pueden <b>llevar y pagar después</b> (cuenta corriente).</p><p>También podés cargar a una empresa que paga en el momento y pide <b>Factura A</b>: en cada venta la elegís y la factura sale sola. Esos no pueden llevar a cuenta.</p><p>Al resto no hace falta cargarlo: queda como «Cliente de mostrador».</p><p>Tocá un cliente para ver qué se llevó y cobrarle.</p></template>
 <template id="help-debt"><p>Lo que debe se calcula <b>al precio de hoy</b>: se guardan los productos y las cantidades que se llevó, no el precio del día que los llevó.</p><p>Por eso la deuda sube cuando sube la lista del proveedor.</p></template>
 <template id="help-block"><p>Un cliente <b>bloqueado</b> no puede llevar más a cuenta, pero se le sigue pudiendo cobrar lo que debe.</p><p>Su historial no se borra.</p></template>
 </main>
@@ -66,6 +66,7 @@ var C = [
   { name: "Electricidad Don Tito", desc: "Electricista, paga los viernes", debt: 98000, last: "Hace 6 días", items: 3, initials: "DT" },
   { name: "Club Social Villa Norte", desc: "Mantenimiento del club", debt: 64000, last: "Hace 12 días", items: 2, initials: "VN" },
   { name: "Pinturerías del Centro (sucursal 2) — compras de mantenimiento", desc: "Nombre largo de prueba", debt: 21000, last: "Hace 20 días", items: 1, initials: "PC" },
+  { name: "Metalúrgica Sur SRL", desc: "Paga en el momento · Factura A", debt: 0, last: "Ayer", items: 0, initials: "MS", noCc: true },
   { name: "Herrería Hermanos Gómez", desc: "Herrería de obra", debt: 0, last: "Hace 1 mes", items: 0, initials: "HG" },
   { name: "Vecino de la esquina", desc: "Paga a fin de mes", debt: 47000, last: "Hace 41 días", items: 2, initials: "VE", blocked: true }
 ];
@@ -81,6 +82,7 @@ function emptyHtml() {
     : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="users"></i></div><div class="t-section">Todavía no hay clientes</div><div class="quiet">Cargá a quien pueda llevar y pagar después.</div></div>';
 }
 function debtHtml(c) {
+  if (c.noCc) return '<span class="pill outline"><i class="icon-s" data-icon="receipt"></i>Sin cuenta</span>';
   return c.debt ? '<span class="t-row num">' + Mock.money(c.debt) + "</span>" : '<span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Al día</span>';
 }
 function renderChips() {
@@ -122,9 +124,15 @@ function renderPhone() {
 }
 function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
 function newCustomer() {
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Nuevo cliente", icon: "user-plus", subtitle: "Podrá llevar y pagar después",
-    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div><div class="field"><label>Para reconocerlo <span class="quieter">(opcional)</span></label><input class="input" placeholder="Ej.: el plomero de la calle 9"></div></div>',
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Nuevo cliente", icon: "user-plus", subtitle: "Para venderle con su factura o a cuenta",
+    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div><div class="field"><label>Para reconocerlo <span class="quieter">(opcional)</span></label><input class="input" placeholder="Ej.: el plomero de la calle 9"></div>' +
+      '<div class="field"><label>Factura</label><div class="segmented block" id="ncDoc"><button class="is-selected" data-d="B">B · Consumidor final</button><button data-d="A">A · Empresa con CUIT</button></div></div>' +
+      '<div class="field" id="ncCuit" hidden><label>CUIT</label><input class="input num" placeholder="30-12345678-9" inputmode="numeric"></div>' +
+      '<div class="row" style="gap:12px"><span class="grow"><b class="t-row">Puede llevar a cuenta</b><br><span class="quieter">Solo quien demostró que paga</span></span><button class="switch is-on" role="switch" aria-checked="true" id="ncCc" aria-label="Puede llevar a cuenta"></button></div>' +
+      '<span class="quieter">Sus ventas toman esta factura sola; se puede cambiar en cada venta.</span></div>',
     foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
+  Mock.$("#ncDoc", d.el).addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (!b) return; Mock.$$("[data-d]", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === b); }); Mock.$("#ncCuit", d.el).hidden = b.dataset.d !== "A"; if (window.Mock.placeInk) Mock.placeInk(true); });
+  Mock.$("#ncCc", d.el).addEventListener("click", function () { var on = this.getAttribute("aria-checked") !== "true"; this.setAttribute("aria-checked", on); this.classList.toggle("is-on", on); });
   Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); Mock.toast("Se cargó el cliente", { ok: true }); });
 }
 Mock.ready(function () {

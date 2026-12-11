@@ -24,10 +24,21 @@
 ## Ingreso en la computadora
 - **[SI]** Es también una presentación (mini landing), sin afirmaciones falsas ni exageradas. Muestra las
   3 funcionalidades principales y las 3 características técnicas más notables del MVP, elegidas así:
-  - **Funcionalidades [OK]:** listas de proveedores al día · precio sugerido y explicado · stock que se arma solo.
+  - **Funcionalidades [OK]:** vender en segundos · precios siempre al día · saber cómo va el negocio
+    (cambiadas para seguir la pantalla original de referencia, `docs/ux/referencias/login-laptop.webp`).
   - **Características técnicas [OK]:** entrar con QR y huella · celular y computadora juntos (el celular
     escanea para la computadora) · remitos con una foto.
 - **[SI]** No se promete lo que el MVP no tiene (facturación electrónica, trabajo sin conexión).
+- **[SI]** Sigue la disposición de la referencia: escena oscura a la izquierda con la foto borrosa de
+  góndolas y la curva grande; celular inclinado al centro; tarjeta de entrar clara a la derecha.
+- **[SI]** El celular del ingreso muestra la pantalla Vender real del celular (`phone/sell/?demo=1`),
+  vendiendo y cobrando sola en bucle; sigue el modo y la paleta del ingreso.
+- **[SI]** El botón de Google usa los colores de Google, no la paleta: blanco (modo claro y sobre la
+  escena oscura del celular) o negro (modo oscuro), con la G de colores.
+
+## Ingreso en el celular
+- **[SI]** Escena oscura sobre la foto borrosa de góndolas: logo, «Iniciá sesión», Google, huella
+  (la acción fuerte) y escanear QR para entrar en la compu; «Conocela» abajo.
 
 ## Datos de la maqueta
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».
@@ -37,3 +48,21 @@
   oscuro y una tinta). Se usa tal cual, con sus colores: en el ingreso, el menú lateral, la galería
   y como ícono de la pestaña.
 - **[SI]** Los colores de las maquetas no se adaptan al logo, ni los del logo a las maquetas.
+
+## Scroll
+- **[SI]** Nunca scroll horizontal: el contenido se ajusta al ancho (columnas que se achican, filtros que
+  pasan a otra línea, pestañas que se reparten el ancho). `maqueta/_fuente/scroll_check.py` lo verifica
+  en todas las pantallas, en anchos de 1280 a 1920 (computadora) y de 360 a 430 (celular).
+- **[SI]** El scroll vertical está permitido, con barra fina y redondeada al estilo PancakeSwap.
+
+## Cobrar
+- **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)
+  y «Factura A · Empresa con CUIT». No existe «sin factura».
+- **[SI]** La factura sigue al cliente: con un cliente responsable inscripto se marca sola la A, con la
+  nota «Elegida por el cliente». El alta del cliente pide su factura y, si es A, su CUIT. (Q-84)
+- **[OK]** En Cobrar, arriba de la factura, «Cliente de mostrador» se toca para elegir un cliente
+  cargado (opcional) y se saca con la ✕. Cuenta corriente solo con un cliente que puede llevar a cuenta. (Q-85)
+- **[OK]** El medio de pago se elige de una lista con los 6 medios; cada uno muestra **cuánto se cobra**
+  con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
+- **[SI]** Redondeo por unidad o al total: se elige **en cada venta** (por unidad de entrada), no en
+  Configuración ni en Administración. En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
