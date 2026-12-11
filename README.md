@@ -16,6 +16,7 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 | `docs/constitucion.md` | Reglas del proyecto (prevalecen sobre todo) |
 | `docs/vision.md` | Problema, objetivo, usuarios, alcance del MVP y glosario |
 | `docs/requerimientos/` | Requerimientos funcionales por módulo |
+| `docs/casos-de-uso/` | Casos de uso: unidades de trabajo para agentes, dependencias y olas de trabajo en paralelo |
 | `docs/analisis/preguntas-pendientes.md` | Preguntas abiertas (documento vivo) |
 | `docs/analisis/muestras/` | Listas de precios reales y análisis de sus formatos |
 | `docs/adr/` | Decisiones técnicas (preliminares hasta el diseño arquitectónico) |
