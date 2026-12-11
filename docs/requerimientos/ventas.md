@@ -10,6 +10,8 @@
   factura. El sistema **no emite** facturas.
   `[SI]` El tipo se elige solo: **A** si la venta es a un cliente cargado como responsable inscripto
   con CUIT (RF-CC-01); si no, **B**. El vendedor puede cambiarlo en esa venta. (Q-84)
+  `[OK]` En **cualquier** venta se puede indicar, opcionalmente, un cliente cargado; sin cliente, la
+  venta es de «Cliente de mostrador». (Q-85)
 - **RF-VE-04** `[SI]` Medios de pago: efectivo, Mercado Pago, transferencia, tarjeta de débito,
   tarjeta de crédito y cuenta corriente. **Un medio por venta.** Solo se registra el medio (sin
   integración). Nunca se guardan datos de tarjetas. En cuenta corriente se elige el cliente.

@@ -60,6 +60,8 @@
   y «Factura A · Empresa con CUIT». No existe «sin factura».
 - **[SI]** La factura sigue al cliente: con un cliente responsable inscripto se marca sola la A, con la
   nota «Elegida por el cliente». El alta del cliente pide su factura y, si es A, su CUIT. (Q-84)
+- **[OK]** En Cobrar, arriba de la factura, «Cliente de mostrador» se toca para elegir un cliente
+  cargado (opcional) y se saca con la ✕. Cuenta corriente solo con un cliente que puede llevar a cuenta. (Q-85)
 - **[OK]** El medio de pago se elige de una lista con los 6 medios; cada uno muestra **cuánto se cobra**
   con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
 - **[SI]** Redondeo por unidad o al total: se elige **en cada venta** (por unidad de entrada), no en
