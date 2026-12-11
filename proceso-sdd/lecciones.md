@@ -24,6 +24,8 @@
 | B-16 | Un **único documento vivo de preguntas abiertas**; cada requisito indica su tipo y las preguntas de las que depende. | E9 |
 | B-18 | Durante el análisis, tomar el material visual del usuario como **referencia funcional**; lo estético se deja para la etapa de UI/UX. | E10 |
 | B-19 | Si el trabajo nuevo depende de un PR sin mergear, abrir un **PR apilado** y avisar el orden de merge. | E10 |
+| B-20 | Verificar por cuenta propia el estado del repositorio (PRs mergeados, branches) al empezar cada turno. | E11 |
+| B-21 | Las preguntas que el usuario debe responder van **completas en el chat**; el documento es el respaldo. | E9, E11 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 
@@ -39,7 +41,8 @@
 | A-6 | Aceptar en silencio una decisión que contradice la recomendación del agente. | E7 |
 | A-8 | Organizar documentos por **ronda de preguntas** o por fecha: el lector futuro solo necesita el requisito. | E9 |
 | A-9 | Abrir el PR antes de terminar la tarea, o seguir subiendo commits a un branch con PR. | E8, E9 |
-| A-10 | Citar en el chat "la sección X del PR Y" sin la ruta del archivo o sin transcribir el contenido. | E9 |
+| A-10 | Remitir al usuario a un documento ("están en tal archivo", "§X del PR Y") en lugar de transcribir lo que tiene que leer o responder. | E9, E11 |
+| A-11 | Esperar a que el usuario informe el estado del repositorio cuando se puede consultar. | E11 |
 | A-7 | Aplicar una regla nueva de forma retroactiva sin confirmar (ej. clasificar decisiones viejas sin preguntar). | E7 |
 
 ## Preguntas abiertas sobre el proceso

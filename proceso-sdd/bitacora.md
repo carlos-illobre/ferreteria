@@ -180,3 +180,17 @@ Las entradas no hablan del producto, solo del proceso.
     preguntan ahora.
   - Si hay trabajo que depende de un PR sin mergear, usar un **PR apilado** (base = branch del PR
     anterior) y avisar el orden de merge, en lugar de esperar o mezclar tareas.
+
+## Entrada 11 — Verificar el estado por cuenta propia y transcribir las preguntas
+
+- **Qué pasó:** el usuario hizo dos correcciones:
+  1. **No esperar a que avise que mergeó los PR:** el agente tiene que verificarlo directamente en
+     el repositorio antes de seguir.
+  2. **Transcribir las preguntas en el chat.** El agente había indicado "Q-04 a Q-67 están en el
+     documento"; el usuario respondió que sin verlas no sabe cuáles son. Es la segunda vez que pasa
+     algo parecido (antes con una referencia a "§3 del PR 6").
+- **Aprendizaje:**
+  - Al empezar cada turno, consultar el estado real del repositorio (PRs mergeados, branches
+    borrados) en lugar de preguntarlo o suponerlo.
+  - Toda pregunta que se espera que el usuario responda **va escrita completa en el chat**. El
+    documento es el respaldo para agentes, no la interfaz con el usuario.
