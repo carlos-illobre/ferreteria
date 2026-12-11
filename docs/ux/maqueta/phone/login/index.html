@@ -20,7 +20,18 @@ body[data-frame="none"]:not(.phone) { margin: 0; height: 100vh; overflow: hidden
   --v-ante: color-mix(in srgb, var(--brand) 45%, #FFFFFF); --v-tile: color-mix(in srgb, #FFFFFF 10%, var(--v-deep));
   position: fixed; inset: 0; overflow: hidden; font-family: var(--font); color: var(--text); background: linear-gradient(90deg, var(--v-deep) 50%, var(--v-light) 50%); }
 html[data-theme="dark"] .v1 { --v-deep: #1A1130; --v-light: var(--background); --v-soft: color-mix(in srgb, var(--brand-soft) 60%, var(--background)); --v-line: color-mix(in srgb, var(--action) 35%, var(--background)); --v-ante: #B9A3F0; }
-.v1 .lienzo { position: absolute; left: 50%; top: 0; width: 1536px; height: 1024px; transform-origin: top center; transform: translateX(-50%) scale(var(--k, 1)); }
+.v1 .lienzo { position: absolute; left: 0; top: 0; width: calc(1536px + var(--x, 0px)); height: 1024px; transform-origin: 0 0; transform: scale(var(--k, 1));
+  background: linear-gradient(90deg, var(--v-deep) 50%, var(--v-light) 50%); }
+/* El sobrante de ancho se reparte: el texto se corre un poco, la escena la mitad y la tarjeta un poco más */
+.v1 .g-izq, .v1 .g-mid, .v1 .g-der { position: absolute; top: 0; width: 1536px; height: 1024px; pointer-events: none; }
+.v1 .g-izq { left: calc(var(--x, 0px) * .3); } .v1 .g-mid { left: calc(var(--x, 0px) * .5); } .v1 .g-der { left: calc(var(--x, 0px) * .72); }
+.v1 .g-izq > *, .v1 .g-der > * { pointer-events: auto; }
+.v1 .g-izq { z-index: 3; } .v1 .g-der { z-index: 3; }
+.v1 .g-fin { z-index: 2; position: absolute; top: 0; height: 1024px; width: 1536px; left: var(--x, 0px); pointer-events: none; }
+/* La escena y lo claro siguen más allá del grupo del medio, sin costura */
+.v1 .g-mid::before, .v1 .g-mid::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 4000px; }
+.v1 .g-mid::before { right: calc(100% - 4px); background: var(--v-deep); }
+.v1 .g-mid::after { left: calc(100% - 4px); background: var(--v-light); }
 .v1 .capa { position: absolute; inset: 0; }
 /* La foto del local entre la escena oscura y lo claro: estantes desenfocados y la mesa de madera */
 .v1 .foto { overflow: hidden; background: #3a3127 url(../../recursos/local.jpg) 380px 0/580px 1024px no-repeat; }
@@ -103,14 +114,14 @@ html[data-theme="dark"] .pl { --deep: #120D1B; }
 html:not(.fb-still) .pl-photo .shelves { animation: fbDrift 22s ease-in-out infinite alternate; }
 .pl-in { position: relative; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 26px 18px; gap: 6px; }
 .pl-in .logo { height: 74px; }
-.pl-in .eyebrow { color: #C9B8FF; opacity: 1; margin: 12px 0 26px; font-size: 11px; }
+.pl-in .eyebrow { font: 600 12px/1 var(--font-display); letter-spacing: 4px; text-transform: uppercase;  color: #C9B8FF; opacity: 1; margin: 12px 0 26px; font-size: 11px; }
 .pl-in h1 { margin: 0; font: 600 40px/1.1 var(--font-display); letter-spacing: -.5px; }
 .pl-in .sub { margin: 6px 0 24px; font-size: 18px; line-height: 1.4; color: rgba(255,255,255,.82); }
 .pl-in .sub em { font-style: normal; color: var(--action); }
 .pl-in .gsi { height: 58px; font-size: 17px; background: #FFFFFF; color: #1F1F1F; border-color: #FFFFFF; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
 .pl-in .gsi svg { width: 24px; height: 24px; position: absolute; left: 18px; }
-.pl-in .or { width: 70%; margin: 12px 0; color: rgba(255,255,255,.7); }
-.pl-in .or::before, .pl-in .or::after { background: rgba(255,255,255,.22); }
+.pl-in .or { display: flex; align-items: center; gap: 12px; font-size: 13px;  width: 70%; margin: 12px 0; color: rgba(255,255,255,.7); }
+.pl-in .or::before, .pl-in .or::after { content: ""; flex: 1; height: 1px;  background: rgba(255,255,255,.22); }
 .round { display: grid; justify-items: center; gap: 4px; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0; }
 .round .c { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 10px; transition: transform 160ms var(--ease); }
 .round:active .c { transform: scale(.94); }
@@ -136,10 +147,10 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
     <img class="logo fb-anim" src="../../marca/logo-oscuro.svg" alt="Ferrebress">
     <div class="eyebrow fb-anim">El sistema del mostrador</div>
     <h1 class="fb-anim">Iniciá sesión</h1>
-    <p class="sub fb-anim">Vendé en segundos, con precios <em>siempre al día.</em></p>
+    <p class="sub fb-anim">Precios, ventas y stock <em>de la ferretería.</em></p>
     <button class="gsi fb-anim" id="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continuar con Google</span></button>
     <div class="or">o</div>
-    <button class="round finger fb-anim" id="finger"><span class="c"><i class="icon-xl" data-icon="fingerprint"></i></span><b>Ingresar con huella</b><span class="d">Rápido y seguro</span></button>
+    <button class="round finger fb-anim" id="finger"><span class="c"><i class="icon-xl" data-icon="fingerprint"></i></span><b>Ingresar con huella</b><span class="d">Sin contraseña</span></button>
     <div class="or">o</div>
     <button class="round qrb fb-anim" id="qrScan"><span class="c"><i class="icon-xl" data-icon="qr-code"></i></span><b>Escanear código QR</b><span class="d">Entrá en la compu con su código</span></button>
     <button class="knowit" id="more">Conocela<i class="icon-s" data-icon="chevron-down"></i></button>
@@ -174,7 +185,11 @@ function enter(btn) {
   Mock.busy(btn, 900, function () { location.href = "../catalog/index.html"; });
 }
 /* El lienzo de la computadora se escala para entrar entero en la ventana, como la original */
-function ajustar() { var l = document.getElementById("lienzo"); if (l) l.style.setProperty("--k", Math.min(innerWidth / 1536, innerHeight / 1024)); }
+function ajustar() {
+  var l = document.getElementById("lienzo"); if (!l) return;
+  var k = Math.min(innerWidth / 1536, innerHeight / 1024);
+  l.style.setProperty("--k", k); l.style.setProperty("--x", Math.max(0, innerWidth / k - 1536) + "px");
+}
 Mock.ready(function () {
   ajustar(); addEventListener("resize", ajustar);
   qr(); FB.shelves(document.getElementById("shelves")); FB.shelves(document.getElementById("pShelves")); syncPhone();
@@ -188,7 +203,7 @@ Mock.ready(function () {
     setTimeout(function () { sh.close(); Mock.toast("Listo: la compu ya entró", { ok: true, icon: "monitor-smartphone" }); }, 1800);
   });
   var more = document.getElementById("more");
-  if (more) more.addEventListener("click", function (e) { e.stopPropagation(); Mock.drawer({ title: "Qué hace Ferrebress", body: '<div class="stack"><p class="t-body">Es la aplicación de la ferretería para tres cosas: tener los precios de los proveedores al día, vender con el precio explicado, y llevar el stock sin hacer inventario de una.</p><p class="quiet">Anda en la computadora del mostrador y en el celular. El celular sirve además para escanear códigos de barras, sacar fotos de los remitos y entrar con la huella.</p><p class="quiet">Facturación electrónica: todavía no. Los comprobantes son de uso interno.</p></div>' }); });
+  if (more) more.addEventListener("click", function (e) { e.stopPropagation(); Mock.drawer({ title: "Qué hace Ferrebress", body: '<div class="stack"><p class="t-body">Es la aplicación de la ferretería para tres cosas: cargar las listas de los proveedores y recalcular los precios, vender con el precio sugerido y explicado, y llevar el stock contando de a poco.</p><p class="quiet">Anda en la computadora del mostrador y en el celular. El celular sirve además para escanear códigos de barras, sacar fotos de los remitos y entrar con la huella.</p><p class="quiet">No emite facturas: cada venta registra si fue con factura A o B.</p></div>' }); });
 });
 </script>
 </body>
