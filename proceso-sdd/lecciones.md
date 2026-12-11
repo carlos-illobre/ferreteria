@@ -31,6 +31,8 @@
 | B-24 | Si una respuesta nueva contradice una regla SI anterior, pedir **confirmación explícita** del cambio. | E12 |
 | B-25 | Al cuestionar, dar **desventajas concretas + una alternativa**: fue aceptada en 5 de 7 casos. | E13 |
 | B-26 | Acordar qué artefactos necesitan revisión; los que no afectan al producto pueden ir directo a la rama principal. | E13 |
+| B-27 | Casos de uso como **unidad de trabajo de un agente**: un archivo por CU, mecanismos transversales aislados, dependencias duras y blandas, olas en paralelo. | E14 |
+| B-28 | Verificar la cobertura requisito → caso de uso con un script. | E14 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 

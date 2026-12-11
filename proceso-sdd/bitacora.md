@@ -240,3 +240,27 @@ Las entradas no hablan del producto, solo del proceso.
     idea"): las propuestas por defecto bien pensadas aceleran mucho.
   - El usuario decide qué necesita su revisión: los artefactos que no afectan al producto (el
     registro del proceso) pueden ir directo a la rama principal.
+
+## Entrada 14 — Casos de uso como unidades de trabajo para agentes
+
+- **Qué pidió el usuario:** agrupar los requisitos en casos de uso que sirvan como **unidad de
+  trabajo para un agente**: tan grandes como para abarcar todo lo fuertemente relacionado y tan
+  chicos como para que varios agentes trabajen en paralelo, con las dependencias explícitas.
+- **Qué hizo el agente:**
+  - un archivo por caso de uso (un agente carga solo el suyo), con requisitos, flujos, dependencias,
+    anomalías que genera y parámetros que registra;
+  - separó los **mecanismos transversales** (acceso, parámetros, anomalías, buscador, cálculo
+    explicado) como casos de uso propios que los demás reutilizan;
+  - distinguió dependencias **duras** (necesita el otro para funcionar) de **blandas** (se puede
+    desarrollar con un sustituto), lo que adelanta varios casos de uso a la primera ola;
+  - calculó **olas de trabajo en paralelo** a partir del grafo;
+  - verificó con un script que cada requisito quedara asignado a un solo caso de uso;
+  - dejó como condición previa que la arquitectura defina el modelo de datos común.
+- **Interacción:** mientras el agente trabajaba, el usuario pidió el listado completo de requisitos
+  para dimensionar el alcance total. Lo útil para el usuario es una **vista completa y breve**, no
+  los archivos por módulo.
+- **Aprendizaje:**
+  - Diseñar los casos de uso pensando en **quién los va a ejecutar** (agentes en paralelo) cambia la
+    granularidad: los mecanismos compartidos se aíslan primero y se separa "dura" de "blanda".
+  - Verificar la cobertura requisito → caso de uso con un script, no a ojo.
+  - Al cerrar una etapa, ofrecer al usuario una vista resumida del alcance total.
