@@ -132,3 +132,35 @@ Las entradas no hablan del producto, solo del proceso.
 - **Corrección:** se abrió un PR por branch, con resumen y orden de merge sugerido.
 - **Aprendizaje:** cuando el usuario dice que va a "revisar y aprobar", espera **pull requests**.
   Acordar al inicio la unidad de revisión (branch, PR, documento) y abrir el PR junto con el push.
+
+## Entrada 9 — Flujo de PR, documentación concisa y fase de arquitectura
+
+- **Qué pasó:** el usuario aprobó y mergeó todos los PR y borró los branches. Después corrigió tres
+  aspectos del proceso:
+  1. **Branch = tarea; PR = tarea terminada.** Los commits se van subiendo al branch mientras se
+     trabaja; el PR se abre **solo** cuando la tarea está completa, porque el usuario revisa el
+     estado final y borra el branch al mergear. Un branch grande está bien si sus commits son chicos.
+     (El agente había interpretado mal el pedido anterior: abrió PRs con trabajo que seguía cambiando.)
+  2. **La documentación es para agentes futuros:** debe ser concisa y reflejar el estado actual. A
+     nadie le importará en qué ronda de preguntas surgió un requisito; documentos organizados por
+     "ronda" agregan tokens sin valor.
+  3. **Las decisiones técnicas del análisis son preliminares:** habrá una fase de diseño
+     arquitectónico (después de UI/UX) que producirá los ADR formales a partir de toda la
+     especificación. Los ADR del análisis son de tipo OK.
+- **Otras señales del usuario:**
+  - aceptó una alternativa propuesta por el agente después de que este **cuestionó** su decisión
+    original: la regla "cuestionar antes de aceptar" dio resultado en su primer uso;
+  - pidió el nombre exacto del documento cuando el agente lo citó solo como "§3 del PR 6": las
+    referencias tienen que ser **autocontenidas** o llevar la ruta del archivo;
+  - adelantó un boceto visual de una pantalla antes de la etapa de UX; el agente lo guardó como
+    referencia y detectó textos del boceto que contradecían requisitos ya decididos.
+- **Qué hizo el agente:** reorganizó la especificación en un branch con un commit por paso
+  (constitución, visión, requisitos por módulo con su tipo, un único documento vivo de preguntas,
+  ADR preliminares) y abrió el PR al terminar.
+- **Aprendizaje:**
+  - Organizar la especificación por **tema** (módulo/requisito) y no por **cronología** (rondas).
+  - Mantener las preguntas abiertas en **un solo documento que se achica**, y marcar en cada
+    requisito su tipo y las preguntas de las que depende.
+  - En el chat, citar documentos por **ruta** o transcribir lo necesario; nunca "la sección X del PR Y".
+  - Cuando el usuario adelanta material de una fase futura, guardarlo como referencia y
+    contrastarlo con lo ya decidido.

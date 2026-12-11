@@ -19,7 +19,10 @@
 | B-10 | Tener una **constitución**: documento de máxima jerarquía con las reglas del proceso y de la interacción. | E7 |
 | B-11 | Usar un **vocabulario cerrado de respuestas** (SI = regla inamovible, OK = idea modificable por el agente, NO = rechazo) y registrar cada decisión con su tipo. | E7 |
 | B-12 | Cuando el usuario contradice una recomendación, **exponer las desventajas** y una alternativa antes de registrar la decisión; dejarla pendiente hasta que la confirme. | E7 |
-| B-14 | Acordar al inicio la **unidad de revisión** y, si es el PR, abrirlo en el mismo momento en que se sube el branch, con resumen y orden de merge. | E8 |
+| B-14 | **Branch por tarea con commits chicos; PR solo cuando la tarea está terminada**, con resumen de los commits. Trabajo nuevo, branch nuevo desde `main`. | E8, E9 |
+| B-15 | Especificación **por tema y en estado actual**, concisa, pensada para que la lea un agente; la historia queda en git. | E9 |
+| B-16 | Un **único documento vivo de preguntas abiertas**; cada requisito indica su tipo y las preguntas de las que depende. | E9 |
+| B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 
 ## Cosas a evitar
@@ -32,6 +35,9 @@
 | A-4 | Proponer soluciones que requieran **configuración o carga manual** cuando el usuario prioriza la automatización; preferir alternativas automáticas o generadas. | E4 |
 | A-5 | Dar por aceptada **cualquier** propuesta sin respuesta explícita, ni siquiera preguntando si se pueden aceptar en bloque. Lo pendiente se vuelve a preguntar. | E4, E7 |
 | A-6 | Aceptar en silencio una decisión que contradice la recomendación del agente. | E7 |
+| A-8 | Organizar documentos por **ronda de preguntas** o por fecha: el lector futuro solo necesita el requisito. | E9 |
+| A-9 | Abrir el PR antes de terminar la tarea, o seguir subiendo commits a un branch con PR. | E8, E9 |
+| A-10 | Citar en el chat "la sección X del PR Y" sin la ruta del archivo o sin transcribir el contenido. | E9 |
 | A-7 | Aplicar una regla nueva de forma retroactiva sin confirmar (ej. clasificar decisiones viejas sin preguntar). | E7 |
 
 ## Preguntas abiertas sobre el proceso
