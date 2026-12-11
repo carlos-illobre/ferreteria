@@ -13,7 +13,9 @@
 <script src="../../fb.js"></script>
 <style>
 .cfg { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; }
-.cfg-col { display: grid; gap: var(--s4); align-content: start; min-height: 0; overflow: auto; }
+.cfg-col { display: grid; gap: var(--s4); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: auto; }
+.cfg-col > .card:last-child { display: flex; flex-direction: column; }
+.cfg-col > .card:last-child .card-foot { margin-top: auto; }
 .cfg .card .setting { padding-left: var(--s5); padding-right: var(--s5); }
 .cfg .colors { padding: var(--s2) var(--s5) var(--s5); }
 .anim-demo { display: flex; gap: var(--s2); padding: 0 var(--s5) var(--s4); }
@@ -40,7 +42,6 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
     <div class="setting" style="border-bottom:0"><span class="s-name">Colores</span><span class="s-range" id="palName"></span></div>
     <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
   </div>
-  <div class="card"><div class="setting" style="border-bottom:0"><span class="s-name">Redondear por</span><span class="s-ctl"><div class="segmented" id="round"><button class="is-selected">Unidad</button><button>Total</button></div></span></div></div>
   <div class="card"><div class="card-body" id="phoneBox"></div></div>
   <div class="card"><div class="setting"><span class="s-name">Huella</span><span class="s-ctl"><span class="pill success">Activa</span></span></div>
     <div class="setting" style="border-bottom:0"><span class="s-name">usuario1@ejemplo.com</span><span class="s-ctl"><button class="btn btn-plain sm" id="logout">Salir</button></span></div></div>
@@ -80,7 +81,6 @@ Mock.ready(function () {
     paintAnim();
     Mock.toast(on ? "Animaciones activadas" : "Animaciones apagadas", { icon: "sparkles" });
   });
-  Mock.$("#round").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) Mock.toast("Cada venta arranca redondeando por " + b.textContent.toLowerCase(), { ok: true }); });
   Mock.$("#logout").addEventListener("click", function () { Mock.toast("Saliste de Ferrebress", { icon: "log-out" }); setTimeout(function () { Mock.go("login"); }, 900); });
   window.fbReset = function () { document.documentElement.classList.remove("fb-still"); try { localStorage.setItem("fb-anim", "on"); } catch (e) {} MockPalette.set("lavender"); paintAnim(); Mock.toast("Volvió a como viene", { ok: true }); };
 });

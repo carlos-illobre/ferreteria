@@ -46,7 +46,7 @@ body.phone .ph-title-row h1 { font-size: 24px; }
 <div class="cs">
   <div class="cs-left">
     <div class="cs-head fb-anim">
-      <div class="card"><div class="card-body"><div class="hero"><span class="hero-label">Debe hoy <button class="help-q" data-help="#help-today" data-help-title="Por qué al precio de hoy" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num" id="debt"></span></div><span class="quiet" id="debt-sub"></span></div></div>
+      <div class="card"><div class="card-body"><div class="hero"><span class="hero-label">Debe hoy <button class="help-q" data-help="#help-today" data-help-title="Por qué al precio de hoy" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num" id="debt"></span></div><span class="quiet" id="debt-sub"></span><span class="pill brand lg" style="margin-top:10px;justify-self:start;align-self:flex-start;width:fit-content;height:28px"><i class="icon-s" data-icon="receipt"></i>Factura A · CUIT 30-12345678-9</span></div></div>
       <div class="card"><div class="card-body"><span class="hero-label">Cuando lo llevó</span><span class="t-number num" style="font-size:24px" id="then"></span><span class="quieter" id="diff"></span></div></div>
       <div class="card"><div class="card-body"><span class="hero-label">Último pago</span><span class="t-number num" style="font-size:24px">$ 150.000</span><span class="quieter">28/11 · Transferencia</span></div></div>
     </div>
@@ -178,7 +178,7 @@ Mock.ready(function () {
   document.getElementById("list").addEventListener("click", function (e) {
     var r = e.target.closest("[data-i]"); if (!r) return;
     var o = OWE[+r.dataset.i];
-    if (Mock.phone) { Mock.sheet({ title: o.p.brand, subtitle: o.d + " · " + qty(o), body: formula(o), foot: '<button class="btn btn-plain block" data-close>Cerrar</button>' }); return; }
+    if (Mock.phone) { Mock.sheet({ title: "Cuánto debe por esto", icon: "calculator", subtitle: o.p.name + " · llevado el " + o.d, body: formula(o), foot: '<button class="btn btn-soft block" data-close>Listo</button>' }); return; }
     openRow = openRow === +r.dataset.i ? -1 : +r.dataset.i; renderList();
   });
   var b = Mock.$("#block"); if (b) b.addEventListener("click", function () { Mock.toast("Cliente bloqueado: no puede llevar más a cuenta", { icon: "ban", undo: function () {} }); });
