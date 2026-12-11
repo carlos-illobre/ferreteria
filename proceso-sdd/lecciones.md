@@ -55,6 +55,7 @@
 | A-12 | Hacer preguntas de arquitectura o implementación durante el análisis funcional. | E12 |
 | A-13 | Proponer métricas o reglas que no se pueden calcular con los datos que el sistema tendrá. | E12 |
 | A-7 | Aplicar una regla nueva de forma retroactiva sin confirmar (ej. clasificar decisiones viejas sin preguntar). | E7 |
+| A-14 | En una pantalla de presentación, usar cifras o promesas que el producto no puede respaldar (estadísticas inventadas, funciones fuera del alcance). | E17 |
 
 ## Preguntas abiertas sobre el proceso
 

@@ -293,3 +293,26 @@ Las entradas no hablan del producto, solo del proceso.
   sobre ellos, con el orden de merge indicado.
 - **Aprendizaje:** los componentes comunes (buscador, fórmula explicada, teclado) aparecen al mapear
   las pantallas; definirlos antes de maquetar evita que cada pantalla los invente distinto.
+
+## Entrada 17 — Maquetas navegables publicadas para aprobar el diseño
+
+- **Qué pasó:** el usuario validó el mapa de pantallas (con respuestas SI y OK) y pidió maquetas
+  **navegables y publicadas** (no capturas sueltas), en computadora y celular con un selector entre
+  ambas, modo claro y oscuro, animaciones apagables y un estilo visual de referencia. Fijó además un
+  **perfil de usuario por dispositivo**: en la computadora alguien que aprende (ayudas en cada parte,
+  sin espacios vacíos) y en el celular alguien experto (minimalista, sin ayudas). Aclaró que la
+  calidad del código no importa en esta etapa: solo lo visual.
+- **Cómo se trabajó:**
+  - Un generador arma las dos versiones de cada pantalla desde una sola fuente, así la función no se
+    separa entre dispositivos y solo cambia la disposición.
+  - El agente hizo primero una pantalla modelo y el marco común; después repartió las demás entre
+    agentes en paralelo con el modelo como referencia, y revisó capturas en claro y oscuro.
+  - La publicación se hace con un flujo automático que despliega cada push de la rama, para que el
+    usuario vea el diseño antes de aprobar el PR.
+- **Aprendizaje:**
+  - Para aprobar diseño, el usuario necesita **navegar**, no leer: una maqueta publicada reemplaza
+    descripciones largas.
+  - Definir el perfil de quien usa cada dispositivo ordena todas las decisiones de densidad y ayuda.
+  - Una pantalla modelo antes de paralelizar mantiene la coherencia entre agentes.
+  - La pantalla de entrada que también presenta el producto exige **no exagerar**: cifras y
+    promesas solo verificables con lo que el MVP realmente hace.
