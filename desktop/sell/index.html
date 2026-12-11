@@ -34,6 +34,13 @@
 .steps .ln { flex: 1; height: 2px; border-radius: 2px; background: var(--rule); }
 .totals { display: grid; gap: 6px; }
 .totals .line { display: flex; justify-content: space-between; }
+.cli { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.cli-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-s, 16px); border: 1px dashed var(--border-strong); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.cli-pick:hover { background: var(--brand-soft); }
+.cli-pick .grow { min-width: 0; }
+.cli-pick b { display: block; font: 500 15px/1.2 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cli-pick small { display: block; font-size: 12px; color: var(--text-2); }
+.cli-pick > .icon-s:first-child { color: var(--brand); }
 .docs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 .doc { display: grid; gap: 1px; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); text-align: left; color: var(--ink); box-shadow: var(--shadow-press); }
 .doc b { font: 600 15px/1.2 var(--font-display); }
@@ -117,15 +124,39 @@ var PAYS = [
 ];
 var pay = "cash", doc = "B", roundMode = "unit";
 function roundHtml() { return [["unit", "Redondeo por unidad"], ["total", "Al total"]].map(function (x) { return '<button data-round="' + x[0] + '" class="' + (roundMode === x[0] ? "is-selected" : "") + '">' + (Mock.phone ? x[1].replace("Al total", "Redondeo al total") : x[1]) + "</button>"; }).join(""); }
-/* La factura sigue al cliente (Q-84): en cuenta corriente, Constructora Los Álamos es responsable inscripto → A */
-var CLIENT_DOC = "A";
-function setPay(id) { var was = pay; pay = id; if (id === "account") doc = CLIENT_DOC; else if (was === "account") doc = "B"; }
+/* El cliente es opcional en cualquier venta (Q-85) y la factura lo sigue (Q-84) */
+var CLIENTS = [
+  { id: "la", name: "Constructora Los Álamos", doc: "A", cc: true, debt: 412000 },
+  { id: "ms", name: "Metalúrgica Sur SRL", doc: "A", cc: false },
+  { id: "pr", name: "Plomería Ruiz", doc: "B", cc: true, debt: 132500 }
+];
+var client = null;
+function setClient(c) { client = c; doc = c ? c.doc : "B"; if (pay === "account" && !(c && c.cc)) pay = "cash"; }
+function setPay(id) {
+  if (id === "account" && client && !client.cc) { Mock.toast("«" + client.name + "» no puede llevar a cuenta", { icon: "ban" }); return; }
+  if (id === "account" && !client) setClient(CLIENTS[0]);
+  pay = id;
+}
+function clientHtml() {
+  var sub = client ? "Factura " + client.doc + (client.cc ? " · debe " + Mock.money(client.debt) : " · sin cuenta") : "Opcional: elegí uno cargado";
+  return '<div class="cli"><button class="cli-pick" id="cliPick"><i class="icon-s" data-icon="' + (client ? "user-check" : "user-plus") + '"></i><span class="grow"><b>' + (client ? Mock.esc(client.name) : "Cliente de mostrador") + "</b><small>" + sub + "</small></span>" + (client ? "" : '<i class="icon-s" data-icon="chevron-right"></i>') + "</button>" +
+    (client ? '<button class="btn btn-plain btn-icon sm" id="cliClear" aria-label="Sacar el cliente"><i class="icon-s" data-icon="x"></i></button>' : "") + "</div>";
+}
+function pickClient(after) {
+  var o = { title: "Cliente de la venta", icon: "users", subtitle: "La factura sale según el cliente",
+    body: '<div class="list">' + CLIENTS.map(function (c, i) {
+      return '<button class="item" data-ci="' + i + '"><span class="main"><span class="t-row">' + Mock.esc(c.name) + '</span><span class="quieter">Factura ' + c.doc + (c.cc ? " · puede llevar a cuenta" : " · sin cuenta") + '</span></span><i class="icon-s" data-icon="chevron-right"></i></button>';
+    }).join("") + "</div>" };
+  if (!Mock.phone) o.foot = '<button class="btn btn-plain" data-close>Volver</button>';
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)(o);
+  d.el.addEventListener("click", function (e) { var b = e.target.closest("[data-ci]"); if (!b) return; setClient(CLIENTS[+b.dataset.ci]); d.close(); after(); });
+}
 function payOf(id) { return PAYS.filter(function (x) { return x.id === id; })[0]; }
 function totalWith(id) { return Math.round(sum() * (1 + payOf(id).pct / 100)); }
 function docsHtml() {
   return '<div class="docs" role="radiogroup" aria-label="Factura">' + [["B", "Consumidor final"], ["A", "Empresa con CUIT"]].map(function (d) {
     return '<button class="doc" role="radio" data-doc="' + d[0] + '" aria-checked="' + (doc === d[0]) + '"><b>Factura ' + d[0] + "</b><span>" + d[1] + "</span></button>";
-  }).join("") + "</div>" + (pay === "account" && doc === CLIENT_DOC ? '<span class="quieter doc-auto"><i class="icon-s" data-icon="sparkles"></i> Elegida por el cliente: responsable inscripto</span>' : "");
+  }).join("") + "</div>" + (client && client.doc === "A" && doc === "A" ? '<span class="quieter doc-auto"><i class="icon-s" data-icon="sparkles"></i> Elegida por el cliente: responsable inscripto</span>' : "");
 }
 function paysHtml() {
   return '<div class="pays" role="radiogroup" aria-label="Medio de pago">' + PAYS.map(function (x) {
@@ -170,9 +201,9 @@ function renderPay() {
   el.innerHTML = '<div class="card-body">' +
     '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num">' + Mock.moneyHtml(t) + '</span>' +
     '<span class="quiet">' + (payOf(pay).pct ? "Incluye " + Mock.money(t - s) + " de recargo (" + payOf(pay).name.toLowerCase() + ")" : (roundMode === "unit" ? "Redondeado por unidad a $ 1.000" : "Se redondeó el total a $ 1.000")) + "</span></div>" +
+    '<div class="stack" style="gap:6px"><span class="group-head" style="margin:0">Cliente</span>' + clientHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Factura</span><button class="help-q" data-help="#help-doc" data-help-title="Factura A o B" data-help-width="320" aria-label="Ayuda">?</button></div>' + docsHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + paysHtml() + "</div>" +
-    (pay === "account" ? '<div class="field"><label>Cliente</label><button class="btn block" style="justify-content:flex-start;border-style:dashed;height:auto;min-height:48px;padding:8px 14px;white-space:normal;text-align:left;min-width:0"><i class="icon-s" data-icon="user-plus"></i><span>Constructora Los Álamos<br><small class="quieter">Debe $ 412.000 · Factura A</small></span></button></div>' : "") +
     "</div>" +
     '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + " · " + payOf(pay).name + '</span></button></div>';
 }
@@ -195,7 +226,7 @@ function render() {
 }
 
 function done(t) {
-  lines = []; render();
+  lines = []; setClient(null); render();
   Mock.toast("Cobrado · " + Mock.money(t), { ok: true });
 }
 
@@ -204,8 +235,7 @@ function phoneCobrar() {
     body: '<div class="stack" id="psheet"></div>',
     foot: '<button class="btn btn-primary lg block" id="pconfirm"></button>' });
   function paint() {
-    Mock.$("#psheet", sh.el).innerHTML = docsHtml() + '<div class="segmented block" id="proundSeg">' + roundHtml() + "</div>" + paysHtml() +
-      (pay === "account" ? '<button class="btn block" style="justify-content:flex-start;border-style:dashed"><i class="icon-s" data-icon="user-plus"></i>Constructora Los Álamos</button>' : "");
+    Mock.$("#psheet", sh.el).innerHTML = clientHtml() + docsHtml() + '<div class="segmented block" id="proundSeg">' + roundHtml() + "</div>" + paysHtml();
     Mock.$("#pconfirm", sh.el).textContent = "Cobrar " + Mock.money(total());
     if (window.paintIcons) paintIcons(sh.el);
   }
@@ -213,6 +243,8 @@ function phoneCobrar() {
   sh.el.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pay]"); if (b) { setPay(b.dataset.pay); paint(); renderPhone(); return; }
     var d = e.target.closest("[data-doc]"); if (d) { doc = d.dataset.doc; paint(); return; }
+    if (e.target.closest("#cliPick")) { pickClient(function () { paint(); renderPhone(); }); return; }
+    if (e.target.closest("#cliClear")) { setClient(null); paint(); renderPhone(); return; }
     var rr = e.target.closest("[data-round]"); if (rr) { roundMode = rr.dataset.round; paint(); renderPhone(); }
   });
   Mock.$("#pconfirm", sh.el).addEventListener("click", function () { var t = total(), btn = this; Mock.busy(btn, 800, function () { sh.close(); done(t); }); });
@@ -267,6 +299,8 @@ Mock.ready(function () {
   if (payEl) payEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pay]"); if (b) { setPay(b.dataset.pay); return renderPay(); }
     var dd = e.target.closest("[data-doc]"); if (dd) { doc = dd.dataset.doc; return renderPay(); }
+    if (e.target.closest("#cliPick")) return pickClient(renderPay);
+    if (e.target.closest("#cliClear")) { setClient(null); return renderPay(); }
     if (e.target.closest("#confirm")) { var t = total(), btn = e.target.closest("#confirm"); Mock.busy(btn, 900, function () { done(t); }); }
   });
   var q = document.getElementById("q");
