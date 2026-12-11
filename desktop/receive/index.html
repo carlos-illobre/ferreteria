@@ -113,7 +113,7 @@ function paperHtml() {
     '</tbody></table><div class="sign"><span>Recibió: <span class="scribble">Usuario</span></span><span>Hoja 1 de 1</span></div><div class="scanline"' + (STEP === "reading" ? "" : " hidden") + "></div></div>";
 }
 function linesHtml() {
-  return '<table class="table"><thead><tr><th>Producto</th><th class="r">Llegó</th>'<th class="r">P. unit.</th><th>Estado</th></tr></thead><tbody>' +
+  return '<table class="table"><thead><tr><th>Producto</th><th class="r">Llegó</th><th class="r">P. unit.</th><th>Estado</th></tr></thead><tbody>' +
     LINES.map(function (l, i) {
       var p = l.p && byId[l.p];
       return '<tr class="' + (l.st === "diff" || l.st === "doubt" ? "warn" : "") + '"><td><span class="thumb sm"><i class="icon-s" data-icon="' + (p ? p.icon : "package-plus") + '"></i></span><span style="display:grid;gap:2px;min-width:0"><span class="t-row" style="font-size:14px">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\" (provisorio)") + '</span><span class="read">Leído: «' + Mock.esc(l.read) + "»</span></span></td>" +

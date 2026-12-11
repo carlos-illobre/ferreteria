@@ -15,9 +15,16 @@ body:not(.phone) .phone-only { display: none !important; }
 .fb-switch a.is-on { background: var(--action); color: var(--on-action); opacity: 1; }
 .fb-switch a:hover { opacity: 1; }
 .fb-switch .fb-home { opacity: .75; }
+/* En la computadora va al pie del menú lateral, sobre la persona: no tapa la pantalla */
+.sidebar-foot .fb-switch { position: static; transform: none; justify-content: space-between; font-size: 12px; box-shadow: none; }
+.sidebar-foot .fb-switch a { padding: 6px 10px; }
+.app.is-collapsed .sidebar-foot .fb-switch { flex-direction: column; border-radius: 18px; }
+.app.is-collapsed .sidebar-foot .fb-switch a { padding: 6px 4px; font-size: 0; }
+.app.is-collapsed .sidebar-foot .fb-switch a::first-letter { font-size: 12px; }
 body.phone .fb-switch { left: 24px; top: 24px; bottom: auto; transform: none; flex-direction: column; border-radius: 22px; }
-@media (max-width: 600px) { body.phone .fb-switch { left: 50%; transform: translateX(-50%); top: 2px; flex-direction: row; font-size: 10px; padding: 2px; opacity: .92; }
-  body.phone .fb-switch a { padding: 3px 8px; } }
+@media (max-width: 600px) { body.phone .fb-switch { left: 0; top: 40%; transform: none; flex-direction: column; font-size: 10px; padding: 3px; border-radius: 0 14px 14px 0; opacity: .92; }
+  body.phone .fb-switch a { padding: 6px 4px; writing-mode: vertical-rl; transform: rotate(180deg); }
+  body.phone .fb-switch .fb-home { writing-mode: horizontal-tb; transform: none; } }
 
 /* ---- Animaciones: abundantes, fluidas, solo transform y opacity. Se apagan con html.fb-still ---- */
 @keyframes fbUp { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
