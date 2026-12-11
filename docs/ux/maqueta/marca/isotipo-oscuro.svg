@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 376 228 228" width="228" height="228" role="img" aria-label="Ferrebress">
+<!-- Ferrebress · logo mejorada A (geometría pareja) · verde #08322F · naranja #D85F10 · crema #FBF8F2 · nombre: Poppins 800 (ExtraBold), interletra +15/1000, pasado a curvas · la F sola, sobre fondo oscuro -->
+<title>Ferrebress</title>
+<g fill="#FBF8F2">
+  <path d="M110 478C104 472 97 462 97 451C97 433 116.3 418.11 135 411.3C162 401.47 189 391.64 216 381.82C222.01 379.63 232 386.82 232 398.02C232 409.02 223.57 418.61 209 423.92C188.67 431.32 168.33 438.72 148 446.12C129.02 453.03 114 463 111.5 474.5C111.2 476.5 110.8 477.6 110 478Z"/>
+  <path d="M110 536C104 530 97 520 97 509C97 491 116.3 476.11 135 469.3C152 463.11 169 456.92 186 450.74C192.01 448.55 202 455.74 202 466.94C202 477.94 193.57 487.53 179 492.84C168.67 496.6 158.33 500.36 148 504.12C129.02 511.03 114 521 111.5 532.5C111.2 534.5 110.8 535.6 110 536Z"/>
+</g>
+<g fill="#D85F10" stroke="#D85F10" stroke-width="2.4" stroke-linejoin="round">
+  <path d="M120.5 528.34L150.5 517.42L150.5 545.42L120.5 556.34Z"/>
+  <path d="M120.5 565.34L150.5 554.42L150.5 579.5L135.5 599.5L120.5 579.5Z"/>
+</g>
+</svg>

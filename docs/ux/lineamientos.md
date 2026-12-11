@@ -31,3 +31,9 @@
 
 ## Datos de la maqueta
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».
+
+## Logo
+- **[SI]** El logo de Ferrebress está en `maqueta/marca/` (logo completo, isotipo, versiones para fondo
+  oscuro y una tinta). Se usa tal cual, con sus colores: en el ingreso, el menú lateral, la galería
+  y como ícono de la pestaña.
+- **[SI]** Los colores de las maquetas no se adaptan al logo, ni los del logo a las maquetas.

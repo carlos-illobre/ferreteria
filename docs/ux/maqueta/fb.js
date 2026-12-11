@@ -1,6 +1,7 @@
 /* Ferrebress: datos de mentira compartidos, animaciones activables y selector de versión.
    Se carga en el <head>, después de theme.js. */
 (function () {
+  var BASE = (document.currentScript && document.currentScript.src || "").replace(/fb\.js(\?.*)?$/, "");
   try { if (localStorage.getItem("fb-anim") === "off") document.documentElement.classList.add("fb-still"); } catch (e) {}
 
   /* Datos verosímiles (tomados del rubro y de las listas de muestra, con precios inventados) */
@@ -69,6 +70,8 @@
   }
   document.addEventListener("mock:ready", function () {
     countUp(); phoneLink();
+    var mk = document.querySelector(".brand-mark");
+    if (mk) { mk.classList.add("fb-iso"); mk.innerHTML = '<img class="fb-on-light" alt="" src="' + BASE + 'marca/isotipo-chico.svg"><img class="fb-on-dark" alt="" src="' + BASE + 'marca/isotipo-chico-oscuro.svg">'; }
     var sw = document.querySelector(".fb-switch"), foot = document.querySelector(".sidebar-foot");
     if (sw && foot) foot.insertBefore(sw, foot.firstChild);
   });
