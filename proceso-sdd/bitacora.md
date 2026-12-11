@@ -88,3 +88,38 @@ Las entradas no hablan del producto, solo del proceso.
   listo para revisar y aprobar.
 - **Aprendizaje:** el usuario es el revisor y el que mergea; el agente debe cerrar cada entrega con
   una **lista de branches listos**, con qué contiene cada uno y en qué orden conviene mergearlos.
+
+## Entrada 7 — Respuestas a la ronda 2 y nuevas reglas de interacción
+
+- **Qué pasó:** el usuario respondió la lista corta de la ronda 2 con respuestas de una palabra
+  ("ok", "si", "no") más algunas aclaraciones. En la misma respuesta fijó **tres reglas de proceso**:
+  1. **Nunca dar nada por aceptado por defecto.** El agente había preguntado si las propuestas sin
+     respuesta podían considerarse aceptadas; la respuesta fue un "no" rotundo: lo que falte
+     responder se vuelve a preguntar, todas las veces que haga falta.
+  2. **Cuestionar antes de aceptar.** Si una respuesta contradice la recomendación del agente, este
+     debe exponer las desventajas de esa decisión antes de registrarla. El usuario espera un
+     interlocutor crítico, no un ejecutor.
+  3. **Semántica de las respuestas:**
+     - **OK** = "me gusta la idea, aplicala si se puede hacer bien". No es una restricción: el agente
+       puede cambiarla **por su cuenta** si encuentra algo mejor o si trae consecuencias negativas.
+     - **SI** = **regla inamovible**, restricción para todo requerimiento futuro. Se puede cuestionar,
+       pero hace falta un argumento muy fuerte y aprobación explícita del usuario.
+- **Pedido adicional:** que estas reglas queden en una **constitución** del proyecto (documento de
+  más alto nivel, que prevalece sobre todos los demás) además de en esta bitácora.
+- **Qué hizo el agente:**
+  - creó la constitución con estas reglas y las de trabajo ya acordadas;
+  - registró cada decisión **con su tipo** (SI/OK/NO);
+  - cuestionó una respuesta que agregaba carga manual, explicando sus riesgos y una alternativa, y la
+    dejó **pendiente** en lugar de registrarla;
+  - para las decisiones anteriores a esta regla **propuso** una clasificación SI/OK pero no la
+    aplicó: pidió confirmación;
+  - volvió a preguntar todas las preguntas pendientes, agrupadas en bloques para que se puedan
+    responder de a bloque.
+- **Aprendizaje:**
+  - Pedir que el usuario acepte propuestas en bloque "por defecto" **fue un error de enfoque**: el
+    usuario quiere control explícito sobre cada decisión. Conviene facilitar la respuesta (bloques,
+    respuestas de una palabra) sin reemplazarla.
+  - Un vocabulario cerrado de respuestas (SI/OK/NO) con semántica definida **reduce la ambigüedad**
+    y le da al agente un margen de autonomía claro: puede mejorar lo que es OK sin consultar.
+  - Las reglas sobre cómo interactuar valen tanto como los requerimientos: hay que formalizarlas
+    en un documento de máxima jerarquía (constitución), no solo recordarlas en la conversación.
