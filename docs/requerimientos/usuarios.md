@@ -11,5 +11,6 @@
 - **RF-US-05** `[SI]` En la laptop la sesión dura toda la jornada y en el MVP **no se bloquea** por inactividad.
 - **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
   barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
-- **RF-US-07** `[EN REVISIÓN]` La primera pantalla al entrar es el **Catálogo** (búsqueda de
-  productos), para que el usuario explore la aplicación. → Q-82.
+- **RF-US-07** `[OK]` La primera pantalla al entrar es el **Catálogo** (búsqueda de productos),
+  para que el usuario explore la aplicación. Cada resultado tiene **"Agregar a la venta"**, que abre
+  la venta con ese producto: explorar y vender empiezan en el mismo lugar.
