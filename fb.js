@@ -3,6 +3,15 @@
 (function () {
   var BASE = (document.currentScript && document.currentScript.src || "").replace(/fb\.js(\?.*)?$/, "");
   try { if (localStorage.getItem("fb-anim") === "off") document.documentElement.classList.add("fb-still"); } catch (e) {}
+  /* ?demo=1: la pantalla se muestra sola adentro del celular del ingreso, sin selector ni panel */
+  if (/[?&]demo=1/.test(location.search)) {
+    document.documentElement.classList.add("fb-demo");
+    window.addEventListener("message", function (e) {
+      var d = e.data || {};
+      if (d.fbTheme && window.MockTheme && document.documentElement.getAttribute("data-theme") !== d.fbTheme) MockTheme.set(d.fbTheme);
+      if (d.fbPalette && window.MockPalette && (document.documentElement.getAttribute("data-palette") || "lavender") !== d.fbPalette) MockPalette.set(d.fbPalette);
+    });
+  }
 
   /* Datos verosímiles (tomados del rubro y de las listas de muestra, con precios inventados) */
   window.FB = {
@@ -17,6 +26,31 @@
       { id: "p8", name: "Tornillo autoperforante 8 x 1/2\" punta mecha", brand: "TEL", pres: "Unidad (caja x 100)", sup: "IXNOVA", list: 41.30, iva: false, rate: 21, stock: null, counted: false, code: "00TA812", lastPct: 300, icon: "hash" }
     ],
     pcts: [300, 200, 100, 50, 25],
+    /* La foto borrosa del fondo del ingreso: góndolas de ferretería con productos y luces */
+    shelves: function (el) {
+      if (!el) return;
+      var cols = ["#E8553B", "#F2B53A", "#3C7DD9", "#2BA57A", "#F1EDE4", "#C4472E", "#8A5BD6", "#D9CFB8", "#1FC7D4", "#F28C28", "#4A4F5A", "#B8BEC8"], h = "", seed = 11;
+      function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+      function pick() { return cols[Math.floor(rnd() * cols.length)]; }
+      h += '<i style="left:0;right:0;top:0;bottom:0;border-radius:0;background:linear-gradient(180deg,#3B2F2A,#1E1A22)"></i>';
+      for (var r = 0; r < 7; r++) {
+        var base = r * 14.5 + 13, x = 0;
+        while (x < 100) {
+          var kind = rnd(), w, ht, rad = "3px";
+          if (kind < .35) { w = 2.6 + rnd() * 3; ht = 5 + rnd() * 5; }            /* cajas */
+          else if (kind < .65) { w = 1.4 + rnd() * 1.2; ht = 4 + rnd() * 3; rad = "40% 40% 6px 6px"; }   /* latas */
+          else if (kind < .85) { w = .9 + rnd() * .8; ht = 8 + rnd() * 3; rad = "35% 35% 4px 4px"; }    /* pomos y cartuchos */
+          else { w = 3 + rnd() * 2; ht = 3 + rnd() * 2; }                           /* blísters colgados */
+          var c = pick(), n = 1 + Math.floor(rnd() * 3);
+          for (var k = 0; k < n && x < 100; k++) { h += '<i style="left:' + x.toFixed(2) + "%;width:" + w.toFixed(2) + "%;top:" + (base - ht).toFixed(2) + "%;height:" + ht.toFixed(2) + "%;border-radius:" + rad + ";background:linear-gradient(90deg," + c + " 55%,rgba(0,0,0,.35))" + '"></i>'; x += w + .25; }
+          x += .3 + rnd() * 1.4;
+        }
+        h += '<i style="left:0;right:0;top:' + base + '%;height:1.8%;border-radius:0;background:linear-gradient(180deg,#EDE7DC,#8C8478)"></i>';
+      }
+      for (var v = 0; v < 5; v++) h += '<i style="left:' + (v * 24 + 3) + '%;width:1.2%;top:0;bottom:0;border-radius:0;background:#5A524C"></i>';
+      for (var l = 0; l < 6; l++) h += '<i style="left:' + (l * 19 + 2) + '%;top:-4%;width:14%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,200,.95),rgba(255,220,160,0))"></i>';
+      el.innerHTML = h;
+    },
     round: 1000,
     priceOf: function (p, pct, disc) {
       var base = p.list * (1 - (disc || 0) / 100);
