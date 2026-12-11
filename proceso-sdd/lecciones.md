@@ -26,6 +26,9 @@
 | B-19 | Si el trabajo nuevo depende de un PR sin mergear, abrir un **PR apilado** y avisar el orden de merge. | E10 |
 | B-20 | Verificar por cuenta propia el estado del repositorio (PRs mergeados, branches) al empezar cada turno. | E11 |
 | B-21 | Las preguntas que el usuario debe responder van **completas en el chat**; el documento es el respaldo. | E9, E11 |
+| B-22 | En el MVP, proponer por defecto **lo mínimo**; lo que no se pidió explícitamente se propone "fuera del MVP". | E12 |
+| B-23 | Incluir una funcionalidad no pedida solo si su especificación cuesta **pocas preguntas**. | E12 |
+| B-24 | Si una respuesta nueva contradice una regla SI anterior, pedir **confirmación explícita** del cambio. | E12 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 
@@ -43,6 +46,8 @@
 | A-9 | Abrir el PR antes de terminar la tarea, o seguir subiendo commits a un branch con PR. | E8, E9 |
 | A-10 | Remitir al usuario a un documento ("están en tal archivo", "§X del PR Y") en lugar de transcribir lo que tiene que leer o responder. | E9, E11 |
 | A-11 | Esperar a que el usuario informe el estado del repositorio cuando se puede consultar. | E11 |
+| A-12 | Hacer preguntas de arquitectura o implementación durante el análisis funcional. | E12 |
+| A-13 | Proponer métricas o reglas que no se pueden calcular con los datos que el sistema tendrá. | E12 |
 | A-7 | Aplicar una regla nueva de forma retroactiva sin confirmar (ej. clasificar decisiones viejas sin preguntar). | E7 |
 
 ## Preguntas abiertas sobre el proceso
