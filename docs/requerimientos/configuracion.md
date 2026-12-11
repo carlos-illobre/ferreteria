@@ -1,8 +1,8 @@
 # CF — Configuración y Administración
 
-- **RF-CF-01** `[ORIG]` **Configuración**: preferencias que afectan solo al usuario logueado
+- **RF-CF-01** `[SI]` **Configuración**: preferencias que afectan solo al usuario logueado
   (ej. modo claro/oscuro).
-- **RF-CF-02** `[ORIG]` **Administración**: parámetros que afectan a todos los usuarios.
+- **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
 - **RF-CF-03** Parámetros definidos hasta ahora:
   | Parámetro | Pantalla | Origen |
   |---|---|---|

@@ -1,6 +1,6 @@
 # IN — Inventario
 
-- **RF-IN-01** `[ORIG]` El stock se mueve por ventas (resta), recepciones (suma) y conteos del empleado.
+- **RF-IN-01** `[SI]` El stock se mueve por ventas (resta), recepciones (suma) y conteos del empleado.
   *Los conteos son una excepción temporal a la carga manual:* hacen falta hasta que el stock del
   sistema coincida con el real.
 - **RF-IN-02** `[OK]` Un producto está **no inventariado** (stock desconocido) hasta su primer conteo;

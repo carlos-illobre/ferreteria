@@ -6,38 +6,8 @@
 
 ## Transversales
 
-- **Q-01** ¿Los requisitos marcados `[ORIG]` (salen del pedido original) se tratan como **SI**? (Sí)
-- **Q-02** Confirmar el tipo propuesto de estos requisitos:
-  | Requisito | Tipo propuesto |
-  |---|---|
-  | RF-LP-02 Parsers generados por IA, sin configuración manual | SI |
-  | RF-LP-05 El parser informa IVA y alícuota | SI |
-  | RF-LP-09 Sin unificar productos de varios proveedores (MVP) | OK |
-  | RF-PR-01 Fórmula con redondeo como último paso | SI |
-  | RF-PR-02 Opciones de % elegidas por el vendedor y recordadas por producto | SI |
-  | RF-PR-06 Redondeo por unidad por defecto, selector por total | SI |
-  | RF-VE-03 El sistema no emite facturas | SI |
-  | RF-VE-05 Sin modo offline; ventas diferidas | SI |
-  | RF-IN-02 Stock desconocido vs. inventariado | OK (ya confirmado) |
-  | RF-CO-04 Facturas y pagos a proveedores | SI |
-  | RF-CC-04 Deuda a precio actual | SI |
-  | RF-RE-03 Gastos | SI |
-  | RF-US-02 Huella solo en celular; QR en laptop | SI |
-  | RF-US-03 Tres usuarios con todos los permisos | SI |
-- **Q-03** **Descuento del proveedor, cuestionamiento (art. 5).** Respuesta recibida: el % de
-  descuento se escribe en una caja de texto al armar cada orden de compra.
-  Desventajas:
-  1. **Productos sin compra registrada:** al principio todo se vende desde las listas, sin orden de
-     compra previa. Sin descuento, costo = precio de lista → el precio de venta sale **más caro** que hoy.
-  2. Es carga manual en **cada** orden, aunque el proveedor suela hacer el mismo descuento.
-  3. El descuento de la orden puede no coincidir con el de la **factura** que llega (leída por foto):
-     hay que definir cuál manda.
-  4. No contempla descuentos distintos por renglón ni en cascada (ej. 10% + 5%).
-
-  Alternativa: la caja de la orden viene **precargada con el último descuento** usado con ese
-  proveedor (editable); ese mismo descuento se aplica al costo de los productos del proveedor que
-  nunca se compraron; la factura recibida, si trae otro descuento, **manda** sobre la orden.
-  ¿Caja sin precarga, o la alternativa? ¿Un descuento por orden o por renglón?
+- **Q-03** Descuento del proveedor (RF-CO-05): ¿un único % por orden de compra, o un % por
+  renglón? ¿Hay descuentos sucesivos (ej. 10% + 5%)? (Un % por orden, con la posibilidad de cambiarlo en un renglón; sin descuentos sucesivos en el MVP)
 
 ## Listas de precios y catálogo
 
@@ -143,5 +113,3 @@
 - **Q-65** ¿Hay fecha objetivo para empezar a usarlo? (informativo)
 - **Q-66** Español rioplatense y pesos como únicos idioma y moneda.
 - **Q-67** Plan de proyecto en Markdown con diagrama de Gantt (Mermaid) en el repo; ¿también en GitHub Issues/Projects?
-- **Q-68** El boceto de login dice "Sigue vendiendo sin internet" y "la factura sale sola", que
-  contradicen RF-VE-05 y RF-VE-03. ¿Se corrigen esos textos en la etapa de UI/UX?

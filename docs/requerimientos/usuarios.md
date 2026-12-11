@@ -1,12 +1,12 @@
 # US — Usuarios y acceso
 
-- **RF-US-01** `[ORIG]` Login exclusivamente con cuentas Google. El correo del primer administrador
+- **RF-US-01** `[SI]` Login exclusivamente con cuentas Google. El correo del primer administrador
   se carga al instalar; el administrador autoriza los demás correos desde una pantalla de usuarios.
-- **RF-US-02** `[SI?]` La huella se usa **solo en el celular** (la laptop no tiene lector).
+- **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector).
   Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente; al
   escanearlo con el celular, este pide la huella y la laptop queda logueada. La laptop también
   ofrece "Continuar con Google". Referencia visual: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
-- **RF-US-03** `[SI?]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
-- **RF-US-04** `[ORIG]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
+- **RF-US-03** `[SI]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
+- **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 
 Pendientes: → Q-58 a Q-63.

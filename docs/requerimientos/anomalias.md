@@ -1,6 +1,6 @@
 # AN — Anomalías
 
-- **RF-AN-01** `[ORIG]` Pantalla de anomalías donde se listan los eventos extraños. Una anomalía
+- **RF-AN-01** `[SI]` Pantalla de anomalías donde se listan los eventos extraños. Una anomalía
   nunca bloquea la operación que la origina.
 - **RF-AN-02** Anomalías ya definidas:
   | Anomalía | Origen |
