@@ -49,3 +49,5 @@
   y «Factura A · Empresa con CUIT». No existe «sin factura».
 - **[OK]** El medio de pago se elige de una lista con los 6 medios; cada uno muestra **cuánto se cobra**
   con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
+- **[SI]** Redondeo por unidad o al total: se elige **en cada venta** (por unidad de entrada), no en
+  Configuración ni en Administración. En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).

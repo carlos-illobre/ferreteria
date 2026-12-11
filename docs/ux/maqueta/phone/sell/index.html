@@ -105,7 +105,8 @@ var PAYS = [
   { id: "credit", cls: "card", icon: "credit-card", name: "Crédito", pct: 10 },
   { id: "account", cls: "account", icon: "notebook-pen", name: "Cuenta corriente", pct: 0, sub: "A nombre del cliente" }
 ];
-var pay = "cash", doc = "B";
+var pay = "cash", doc = "B", roundMode = "unit";
+function roundHtml() { return [["unit", "Redondeo por unidad"], ["total", "Al total"]].map(function (x) { return '<button data-round="' + x[0] + '" class="' + (roundMode === x[0] ? "is-selected" : "") + '">' + (Mock.phone ? x[1].replace("Al total", "Redondeo al total") : x[1]) + "</button>"; }).join(""); }
 function payOf(id) { return PAYS.filter(function (x) { return x.id === id; })[0]; }
 function totalWith(id) { return Math.round(sum() * (1 + payOf(id).pct / 100)); }
 function docsHtml() {
@@ -121,9 +122,9 @@ function paysHtml() {
   }).join("") + "</div>";
 }
 
-function unitPrice(l) { var p = byId[l.id]; return l.manual || p.offer || FB.priceOf(p, l.pct).price; }
+function unitPrice(l) { var p = byId[l.id]; if (l.manual || p.offer) return l.manual || p.offer; var f = FB.priceOf(p, l.pct); return roundMode === "unit" ? f.price : Math.round(f.raw); }
 function qtyTxt(l) { return String(l.qty).replace(".", ","); }
-function sum() { return lines.reduce(function (a, l) { return a + unitPrice(l) * l.qty; }, 0); }
+function sum() { var t = lines.reduce(function (a, l) { return a + unitPrice(l) * l.qty; }, 0); return roundMode === "unit" ? t : Math.ceil(t / 1000) * 1000; }
 function total() { return totalWith(pay); }
 
 function renderDesk() {
@@ -155,7 +156,7 @@ function renderPay() {
   var s = sum(), t = total();
   el.innerHTML = '<div class="card-body">' +
     '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num">' + Mock.moneyHtml(t) + '</span>' +
-    '<span class="quiet">' + (payOf(pay).pct ? "Incluye " + Mock.money(t - s) + " de recargo (" + payOf(pay).name.toLowerCase() + ")" : "Redondeado por unidad a $ 1.000") + "</span></div>" +
+    '<span class="quiet">' + (payOf(pay).pct ? "Incluye " + Mock.money(t - s) + " de recargo (" + payOf(pay).name.toLowerCase() + ")" : (roundMode === "unit" ? "Redondeado por unidad a $ 1.000" : "Se redondeó el total a $ 1.000")) + "</span></div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Factura</span><button class="help-q" data-help="#help-doc" data-help-title="Factura A o B" data-help-width="320" aria-label="Ayuda">?</button></div>' + docsHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + paysHtml() + "</div>" +
     (pay === "account" ? '<div class="field"><label>Cliente</label><button class="btn block" style="justify-content:flex-start;border-style:dashed"><i class="icon-s" data-icon="user-plus"></i>Constructora Los Álamos · debe $ 412.000</button></div>' : "") +
@@ -175,7 +176,10 @@ function renderPhone() {
   var b = document.getElementById("payBtn"); if (b) b.disabled = !lines.length;
 }
 
-function render() { if (Mock.phone) renderPhone(); else renderDesk(); }
+function render() {
+  var rs = document.getElementById("roundSeg"); if (rs) rs.innerHTML = roundHtml();
+  if (Mock.phone) renderPhone(); else renderDesk();
+}
 
 function done(t) {
   lines = []; render();
@@ -187,7 +191,7 @@ function phoneCobrar() {
     body: '<div class="stack" id="psheet"></div>',
     foot: '<button class="btn btn-primary lg block" id="pconfirm"></button>' });
   function paint() {
-    Mock.$("#psheet", sh.el).innerHTML = docsHtml() + paysHtml() +
+    Mock.$("#psheet", sh.el).innerHTML = docsHtml() + '<div class="segmented block" id="proundSeg">' + roundHtml() + "</div>" + paysHtml() +
       (pay === "account" ? '<button class="btn block" style="justify-content:flex-start;border-style:dashed"><i class="icon-s" data-icon="user-plus"></i>Constructora Los Álamos</button>' : "");
     Mock.$("#pconfirm", sh.el).textContent = "Cobrar " + Mock.money(total());
     if (window.paintIcons) paintIcons(sh.el);
@@ -195,13 +199,15 @@ function phoneCobrar() {
   paint();
   sh.el.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pay]"); if (b) { pay = b.dataset.pay; paint(); renderPhone(); return; }
-    var d = e.target.closest("[data-doc]"); if (d) { doc = d.dataset.doc; paint(); }
+    var d = e.target.closest("[data-doc]"); if (d) { doc = d.dataset.doc; paint(); return; }
+    var rr = e.target.closest("[data-round]"); if (rr) { roundMode = rr.dataset.round; paint(); renderPhone(); }
   });
   Mock.$("#pconfirm", sh.el).addEventListener("click", function () { var t = total(), btn = this; Mock.busy(btn, 800, function () { sh.close(); done(t); }); });
 }
 
 Mock.ready(function () {
   render();
+  var rs = document.getElementById("roundSeg"); if (rs) rs.addEventListener("click", function (e) { var b = e.target.closest("[data-round]"); if (b) { roundMode = b.dataset.round; render(); } });
   var list = document.getElementById("list");
   list.addEventListener("click", function (e) {
     var b = e.target.closest("[data-d]");
