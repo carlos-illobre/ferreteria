@@ -56,6 +56,7 @@
 | A-13 | Proponer métricas o reglas que no se pueden calcular con los datos que el sistema tendrá. | E12 |
 | A-7 | Aplicar una regla nueva de forma retroactiva sin confirmar (ej. clasificar decisiones viejas sin preguntar). | E7 |
 | A-14 | En una pantalla de presentación, usar cifras o promesas que el producto no puede respaldar (estadísticas inventadas, funciones fuera del alcance). | E17 |
+| A-15 | Ampliar un pedido por iniciativa propia (ej. al recibir un logo, cambiar también la paleta para que combine) sin preguntar: hacer solo lo pedido y ofrecer lo demás. | E17 |
 
 ## Preguntas abiertas sobre el proceso
 
