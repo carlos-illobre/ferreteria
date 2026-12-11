@@ -81,3 +81,10 @@ Las entradas no hablan del producto, solo del proceso.
   evaluar al final si el proceso es extrapolable y para que otros agentes aprendan.
 - **Aprendizaje:** el proyecto es a la vez un producto y un **experimento de proceso**. Conviene
   registrar el proceso desde el primer día; reconstruirlo después pierde detalle.
+
+## Entrada 6 — Aviso de branches listos para revisión
+
+- **Qué pasó:** el usuario pidió que el agente **avise explícitamente** cada vez que un branch queda
+  listo para revisar y aprobar.
+- **Aprendizaje:** el usuario es el revisor y el que mergea; el agente debe cerrar cada entrega con
+  una **lista de branches listos**, con qué contiene cada uno y en qué orden conviene mergearlos.

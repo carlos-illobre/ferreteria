@@ -15,6 +15,7 @@
 | B-6 | Pedir **muestras reales** de los datos de entrada y analizarlas; convertirlas en casos de prueba. | E4 |
 | B-7 | Toda decisión técnica que aparece en el análisis va a un **ADR en estado "Propuesto"**, para que el usuario la valide sin frenar el análisis. | E2 |
 | B-8 | **Branches atómicos y descriptivos**, uno por documento o tema, para facilitar revisión y comentarios. | E2 |
+| B-9 | Avisar cada branch **listo para revisión** con su contenido y el orden de merge sugerido. | E6 |
 
 ## Cosas a evitar
 
