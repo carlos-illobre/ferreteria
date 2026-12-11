@@ -1,0 +1,89 @@
+# Casos de uso
+
+Cada caso de uso (CU) es una **unidad de trabajo para un agente**: agrupa requisitos fuertemente
+relacionados y es lo bastante chico para que varios agentes trabajen en paralelo. Un agente lee solo
+su archivo de CU, los requisitos que cita y la [Constitución](../constitucion.md).
+
+**Cobertura:** cada RF está en exactamente un CU, salvo RF-VE-04 (medios de pago), repartido
+entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU.
+
+## Casos de uso
+
+| CU | Nombre | Requisitos | Depende de (dura) | Depende de (blanda) |
+|---|---|---|---|---|
+| [CU-01](CU-01-acceso-y-usuarios.md) | Acceso y usuarios | US-01, 02, 03, 05 | — | — |
+| [CU-02](CU-02-parametros-y-preferencias.md) | Parámetros y preferencias | CF-01 a 04 | — | CU-01 |
+| [CU-03](CU-03-anomalias.md) | Anomalías | AN-01 a 03 | — | CU-01, CU-02 |
+| [CU-04](CU-04-importacion-de-listas.md) | Importación de listas (core) | LP-01 a 07, 09, 10, 12, 14 | CU-03 | CU-02 |
+| [CU-05](CU-05-parsers-iniciales.md) | Parsers de las muestras | LP-11, 13 | CU-04 (contrato) | — |
+| [CU-06](CU-06-busqueda-de-productos.md) | Búsqueda y códigos de barras | LP-08, VE-01, VE-10, US-04 | CU-04 | — |
+| [CU-07](CU-07-calculo-de-precio.md) | Cálculo del precio | PR-01 a 04, 07 a 09, 11 | CU-04 | CU-02, CU-12 |
+| [CU-08](CU-08-stock.md) | Stock y valorización | IN-01 a 03, 09 | CU-04 | — |
+| [CU-09](CU-09-venta.md) | Venta en mostrador | VE-02 a 04, 06, 07, PR-05, 06, 10 | CU-03, CU-06, CU-07, CU-08 | — |
+| [CU-10](CU-10-postventa-y-caja.md) | Postventa y caja | VE-05, 08, 09 | CU-09 | — |
+| [CU-11](CU-11-conteo-y-ajustes.md) | Conteo y ajustes | IN-04 a 08, 10 | CU-03, CU-06, CU-08 | — |
+| [CU-12](CU-12-pedidos.md) | Pedidos a proveedores | CO-01, 05, 06, LP-15, 16 | CU-04, CU-06 | — |
+| [CU-13](CU-13-recepcion.md) | Recepción de mercadería | CO-02, 03, 07 a 09 | CU-03, CU-08, CU-12 | — |
+| [CU-14](CU-14-cuenta-corriente.md) | Cuenta corriente | CC-01 a 06, VE-04 (parcial) | CU-07, CU-09 | — |
+| [CU-15](CU-15-egresos.md) | Facturas de proveedores y gastos | CO-04, RE-03 | — | CU-02, CU-13 |
+| [CU-16](CU-16-reportes.md) | Reportes y panel | RE-01, 02, 04 | — | CU-09 a CU-15 |
+
+- **Dura:** el CU necesita el código o los datos del otro para funcionar.
+- **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de
+  prueba) y se integra cuando el otro CU existe.
+
+## Grafo de dependencias
+
+```mermaid
+graph LR
+  CU01[CU-01 Acceso] -.-> CU02[CU-02 Parámetros]
+  CU01 -.-> CU03[CU-03 Anomalías]
+  CU02 -.-> CU03
+  CU03 --> CU04[CU-04 Importación]
+  CU04 --> CU05[CU-05 Parsers]
+  CU04 --> CU06[CU-06 Búsqueda]
+  CU04 --> CU07[CU-07 Precio]
+  CU04 --> CU08[CU-08 Stock]
+  CU03 --> CU09[CU-09 Venta]
+  CU06 --> CU09
+  CU07 --> CU09
+  CU08 --> CU09
+  CU09 --> CU10[CU-10 Postventa y caja]
+  CU06 --> CU11[CU-11 Conteo]
+  CU08 --> CU11
+  CU06 --> CU12[CU-12 Pedidos]
+  CU12 -.-> CU07
+  CU12 --> CU13[CU-13 Recepción]
+  CU08 --> CU13
+  CU07 --> CU14[CU-14 Cuenta corriente]
+  CU09 --> CU14
+  CU13 -.-> CU15[CU-15 Egresos]
+  CU15 -.-> CU16[CU-16 Reportes]
+  CU14 -.-> CU16
+  CU10 -.-> CU16
+  CU11 -.-> CU16
+```
+Línea continua: dependencia dura. Punteada: blanda.
+
+## Olas de trabajo en paralelo
+
+Según las dependencias duras. Dentro de una ola, los CU se pueden hacer en paralelo.
+
+| Ola | CU en paralelo |
+|---|---|
+| 1 | CU-01, CU-02, CU-03, CU-15 |
+| 2 | CU-04 (el **contrato de parser** primero, porque destraba CU-05) |
+| 3 | CU-05 (3 parsers en paralelo), CU-06, CU-07, CU-08 |
+| 4 | CU-09, CU-11, CU-12 |
+| 5 | CU-10, CU-13, CU-14 |
+| 6 | CU-16 |
+
+**Condición previa al paralelismo:** el diseño arquitectónico define el **modelo de datos común**
+(producto, lista, movimiento de stock, venta, pedido, anomalía, parámetro), para que los agentes
+trabajen en paralelo sin chocar.
+
+## Responsabilidades compartidas
+- **Anomalías:** CU-03 da el mecanismo; cada CU registra las suyas (sección "Anomalías que genera").
+- **Parámetros:** CU-02 da el mecanismo; cada CU registra los suyos (sección "Parámetros").
+- **Buscador:** CU-06 lo provee para venta, conteo y compra.
+- **Fórmula explicada:** CU-07 la provee para venta y cuenta corriente.
