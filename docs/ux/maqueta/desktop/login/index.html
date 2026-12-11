@@ -12,101 +12,88 @@
 <link rel="stylesheet" href="../../fb.css">
 <script src="../../fb.js"></script>
 <style>
-html[data-theme="light"] .land, .land { --deep: var(--ink); --deep-2: var(--brand-2); --on-deep: #FFFFFF; }
-html[data-theme="dark"] .land { --deep: #120D1B; --deep-2: var(--brand-soft); --on-deep: var(--ink); }
-body[data-frame="none"] { margin: 0; overflow: hidden; }
-.land { position: relative; height: 100vh; min-height: 620px; overflow: hidden; background: var(--wash); }
-/* Las capas de fondo: la foto borrosa de las góndolas y la escena oscura, con la curva grande */
-.photo, .scene-bg { position: absolute; inset: 0; pointer-events: none; }
-.photo { overflow: hidden; clip-path: ellipse(72% 135% at 0% 8%); }
-.photo .shelves, .pl-photo .shelves { position: absolute; inset: -30px; filter: blur(7px) saturate(1.05); }
+/* Ingreso en la computadora: copia de la pantalla original (lienzo de 1536 × 1024 que se escala a la
+   ventana), con los colores de la maqueta. El celular muestra la pantalla Vender real, vendiendo sola. */
+@font-face { font-family: "Caveat"; src: url("../../kit/fonts/caveat-500.woff2") format("woff2"); font-weight: 500; font-display: block; }
+body[data-frame="none"]:not(.phone) { margin: 0; height: 100vh; overflow: hidden; }
+.v1 { --v-deep: var(--ink); --v-light: var(--background); --v-soft: color-mix(in srgb, var(--brand-soft) 70%, var(--background)); --v-line: color-mix(in srgb, var(--action) 40%, var(--background));
+  --v-ante: color-mix(in srgb, var(--brand) 45%, #FFFFFF); --v-tile: color-mix(in srgb, #FFFFFF 10%, var(--v-deep));
+  position: fixed; inset: 0; overflow: hidden; font-family: var(--font); color: var(--text); background: linear-gradient(90deg, var(--v-deep) 50%, var(--v-light) 50%); }
+html[data-theme="dark"] .v1 { --v-deep: #1A1130; --v-light: var(--background); --v-soft: color-mix(in srgb, var(--brand-soft) 60%, var(--background)); --v-line: color-mix(in srgb, var(--action) 35%, var(--background)); --v-ante: #B9A3F0; }
+.v1 .lienzo { position: absolute; left: 50%; top: 0; width: 1536px; height: 1024px; transform-origin: top center; transform: translateX(-50%) scale(var(--k, 1)); }
+.v1 .capa { position: absolute; inset: 0; }
+/* La foto del local entre la escena oscura y lo claro: estantes desenfocados y la mesa de madera */
+.v1 .foto { overflow: hidden; background: #3a3127 url(../../recursos/local.jpg) 380px 0/580px 1024px no-repeat; }
+html:not(.fb-still) .v1 .foto { animation: v1Foto 18s ease-in-out infinite alternate; }
+@keyframes v1Foto { from { background-position: 380px 0; } to { background-position: 366px -10px; } }
+.v1 .verde path { fill: var(--v-deep); }
+.v1 .claro { pointer-events: none; }
+.v1 .claro .c-line { stroke: var(--v-line); }
+.v1 .claro .c-base { fill: var(--v-light); }
+.v1 .claro .c-soft { fill: var(--v-soft); }
+/* Texto de la izquierda */
+.v1 .logo { position: absolute; left: 72px; top: 72px; height: 96px; }
+.v1 .antetitulo { position: absolute; left: 82px; top: 180px; margin: 0; font-size: 14px; letter-spacing: .34em; color: var(--v-ante); font-weight: 600; }
+.v1 h1 { position: absolute; left: 80px; top: 205px; margin: 0; font-family: var(--font); font-size: 60px; line-height: 1.03; font-weight: 800; letter-spacing: -.015em; color: #FFFFFF; }
+.v1 h1 em { font-style: normal; color: var(--action); }
+.v1 .bajada { position: absolute; left: 80px; top: 424px; width: 470px; margin: 0; font-size: 17.5px; line-height: 1.55; color: rgba(255,255,255,.78); }
+.v1 .puntos { position: absolute; left: 80px; top: 518px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 23px; }
+.v1 .puntos li { display: flex; align-items: center; gap: 20px; font-size: 19px; line-height: 1.42; color: #F4F1FB; }
+.v1 .puntos span { flex: none; width: 66px; height: 68px; border-radius: 12px; background: var(--v-tile); display: grid; place-items: center; }
+.v1 .puntos svg { width: 32px; height: 32px; stroke: var(--action); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.v1 .lema { position: absolute; left: 84px; top: 842px; margin: 0; font-family: Caveat, cursive; font-weight: 500; font-size: 36px; line-height: .98; color: var(--action); transform: rotate(-8deg); transform-origin: left top; }
+.v1 .lema span { display: block; } .v1 .lema span:nth-child(2) { padding-left: 22px; } .v1 .lema span:nth-child(3) { padding-left: 66px; }
+.v1 .flecha { position: absolute; left: 276px; top: 874px; width: 116px; height: 64px; stroke: var(--action); }
+/* El celular, apoyado en la mesa: adentro, la pantalla Vender real del celular */
+.v1 .celular { position: absolute; left: 516px; top: 338px; width: 322px; height: 584px; transform: rotate(7deg); transform-origin: center; border-radius: 46px; padding: 11px;
+  background: linear-gradient(145deg, #5b5f5d, #1c1f1e 30%, #2a2d2c 70%, #6a6e6c); box-shadow: -18px 30px 40px rgb(0 0 0 / .45), 0 0 0 1px #0d0f0e; }
+html:not(.fb-still) .v1 .celular { animation: v1In 900ms var(--ease) both, v1Float 6s 900ms ease-in-out infinite; }
+@keyframes v1In { from { opacity: 0; transform: translateY(90px) rotate(18deg); } to { opacity: 1; transform: rotate(7deg); } }
+@keyframes v1Float { 0%, 100% { transform: rotate(7deg); } 50% { transform: translateY(-14px) rotate(6deg); } }
+html:not(.fb-still) .v1 .sombra-celular { animation: v1Sombra 6s 900ms ease-in-out infinite; }
+@keyframes v1Sombra { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(.92); } }
+.v1 .celular::before { content: ""; position: absolute; left: 50%; top: 20px; width: 70px; height: 18px; margin-left: -35px; border-radius: 12px; background: #0d0f0e; z-index: 2; }
+.v1 .celular .pantalla { width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: var(--background); }
+.v1 .celular iframe { width: 390px; height: 731px; border: 0; display: block; transform: scale(.7692); transform-origin: 0 0; pointer-events: none; }
+.v1 .sombra-celular { position: absolute; left: 530px; top: 888px; width: 330px; height: 50px; border-radius: 50%; background: radial-gradient(ellipse at center, rgb(0 0 0 / .5), transparent 70%); }
+/* La tarjeta */
+.v1 .tarjeta { position: absolute; left: 902px; top: 100px; width: 588px; height: 826px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 30px 70px color-mix(in srgb, var(--ink) 14%, transparent), 0 0 0 1px var(--border); overflow: hidden; }
+.v1 .tarjeta h2 { position: absolute; left: 59px; top: 36px; margin: 0; font-family: var(--font); font-size: 37px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+.v1 .tarjeta .sub { position: absolute; left: 59px; top: 88px; margin: 0; font-size: 19px; color: var(--text-2); }
+.v1 .qr { position: absolute; left: 51px; top: 152px; width: 234px; height: 236px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 4px 16px rgb(0 0 0 / .08), 0 0 0 1px var(--border); padding: 18px; }
+.v1 .qr svg { width: 100%; height: 100%; display: block; }
+.v1 .pasos { position: absolute; left: 315px; top: 152px; width: 232px; display: flex; flex-direction: column; gap: 22px; }
+.v1 .pasos div { display: grid; grid-template-columns: 38px 1fr; gap: 19px; font-size: 17px; line-height: 1.42; color: var(--text); }
+.v1 .pasos i { width: 38px; height: 38px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-style: normal; font-weight: 600; font-size: 19px; display: grid; place-items: center; }
+.v1 .renueva { position: absolute; left: 51px; top: 421px; width: 496px; height: 76px; border-radius: 12px; background: var(--brand-soft); display: flex; align-items: center; gap: 19px; padding: 0 17px; font-size: 16px; line-height: 1.5; color: var(--text); }
+.v1 .renueva svg, .v1 .aviso svg { flex: none; width: 28px; height: 28px; stroke: var(--brand); fill: none; stroke-width: 2; stroke-linecap: round; }
+.v1 .o { position: absolute; left: 51px; top: 518px; width: 496px; display: flex; align-items: center; gap: 20px; color: var(--text-2); font-size: 15px; }
+.v1 .o::before, .v1 .o::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+/* Google, en su azul (no se viste con la paleta) */
+.v1 .google { position: absolute; left: 51px; top: 561px; width: 496px; height: 60px; border: 0; border-radius: 30px; background: #1A73E8; display: flex; align-items: center; justify-content: center;
+  color: #FFFFFF; font: 500 19px/1 Roboto, Arial, sans-serif; letter-spacing: .25px; cursor: pointer; box-shadow: 0 2px 6px rgb(26 115 232 / .3); transition: background 160ms, box-shadow 160ms; }
+.v1 .google:hover { background: #1765CC; box-shadow: 0 3px 10px rgb(26 115 232 / .4); }
+.v1 .google .g { position: absolute; left: 3px; top: 3px; width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; }
+.v1 .google .g svg { width: 30px; height: 30px; }
+.v1 .aviso { position: absolute; left: 55px; top: 651px; width: 490px; display: grid; grid-template-columns: 28px 1fr; gap: 16px; font-size: 16px; line-height: 1.42; color: var(--text-2); }
+.v1 .pie { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--background); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 24px; color: var(--text-2); font-size: 15px; }
+.v1 .pie .candado { display: flex; align-items: center; gap: 10px; }
+.v1 .pie svg { width: 20px; height: 20px; stroke: var(--text-2); fill: none; stroke-width: 2; stroke-linecap: round; }
+.v1 .pie .raya { width: 1px; height: 26px; background: var(--border); }
+.v1 .pie img { height: 32px; opacity: .85; }
+/* Entradas animadas */
+html:not(.fb-still) .v1 .ent { animation: fbUp 520ms var(--ease) both; }
+html:not(.fb-still) .v1 .tarjeta.ent { animation-name: v1Card; }
+@keyframes v1Card { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+body[data-screen="login"]:not(.phone) .fb-switch { left: auto; right: 24px; top: 12px; bottom: auto; transform: none; }
+.pl-photo .shelves { position: absolute; inset: -30px; filter: blur(7px) saturate(1.05); }
 .shelves i { position: absolute; border-radius: 6px; }
-.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--deep) 70%, transparent) 40%, color-mix(in srgb, var(--deep) 30%, transparent) 75%, color-mix(in srgb, var(--deep) 10%, transparent)); }
-.scene-bg { clip-path: ellipse(63% 128% at 0% 12%); background: radial-gradient(90% 70% at 10% 0%, color-mix(in srgb, color-mix(in srgb, var(--deep-2) 55%, var(--deep)) 88%, transparent) 0%, color-mix(in srgb, var(--deep) 86%, transparent) 70%); }
-.scene-bg::before { content: ""; position: absolute; left: -380px; bottom: -420px; width: 900px; height: 900px; border-radius: 50%; opacity: .1;
-  background: repeating-radial-gradient(circle, var(--on-deep) 0 2px, transparent 2px 70px); }
-html:not(.fb-still) .photo .shelves { animation: fbDrift 22s ease-in-out infinite alternate; }
 @keyframes fbDrift { from { transform: translateX(0) scale(1.03); } to { transform: translateX(-26px) scale(1.06); } }
-/* El texto de la escena */
-.scene { position: absolute; left: 0; top: 0; bottom: 0; width: 41%; min-width: 470px; padding: 34px 0 28px 64px; box-sizing: border-box; color: var(--on-deep);
-  display: flex; flex-direction: column; gap: 14px; }
-.scene .logo img { height: 66px; display: block; }
-.eyebrow { font: 600 12px/1 var(--font-display); letter-spacing: 4px; text-transform: uppercase; opacity: .8; margin-top: 10px; }
-.scene h1 { font: 600 clamp(36px, 3.4vw, 50px)/1.06 var(--font-display); margin: 0; letter-spacing: -.5px; }
-.scene h1 em { font-style: normal; color: var(--action); display: block; }
-.scene .lead { margin: 0; font-size: 17px; line-height: 1.4; opacity: .82; max-width: 340px; }
-.feats { display: grid; gap: 14px; margin-top: 6px; max-width: 400px; }
-.feat { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; }
-.feat .ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: var(--action);
-  background: color-mix(in srgb, var(--on-deep) 8%, transparent); border: 1px solid color-mix(in srgb, var(--on-deep) 16%, transparent); }
-.feat b { display: block; font: 500 18px/1.2 var(--font-display); }
-.feat span.d { display: block; font-size: 14px; line-height: 1.35; opacity: .75; }
-.feat .help-q, .tech .help-q { background: color-mix(in srgb, var(--on-deep) 12%, transparent); color: var(--on-deep); }
-.manual { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-radius: 16px; cursor: pointer;
-  font: 600 18px/1 var(--font-display); color: var(--action); background: color-mix(in srgb, var(--action) 14%, transparent); border: 2px solid color-mix(in srgb, var(--action) 55%, transparent);
-  transition: transform 160ms var(--ease), background 160ms; }
-.manual:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--action) 24%, transparent); }
-/* El celular: muestra la pantalla Vender real de la maqueta, vendiendo sola */
-.phone3d { position: absolute; left: 44%; top: 50%; width: 236px; height: 492px; margin: -232px 0 0 -40px; perspective: 1400px; z-index: 2; }
-.phone3d .body { width: 100%; height: 100%; border-radius: 40px; padding: 9px; box-sizing: border-box; background: linear-gradient(145deg, #3A3150, #15111F);
-  box-shadow: inset 0 0 0 2px rgba(255,255,255,.14), 0 40px 70px rgba(10,5,25,.5), 0 12px 24px rgba(10,5,25,.35);
-  transform: rotateY(-16deg) rotateX(6deg) rotateZ(9deg); transform-style: preserve-3d; }
-html:not(.fb-still) .phone3d .body { animation: fbPhoneIn 900ms var(--ease) both, fbPhoneFloat 6s 900ms ease-in-out infinite; }
-@keyframes fbPhoneIn { from { opacity: 0; transform: translateY(80px) rotateY(-40deg) rotateX(20deg) rotateZ(20deg); } to { opacity: 1; transform: rotateY(-16deg) rotateX(6deg) rotateZ(9deg); } }
-@keyframes fbPhoneFloat { 0%, 100% { transform: rotateY(-16deg) rotateX(6deg) rotateZ(9deg); } 50% { transform: translateY(-12px) rotateY(-10deg) rotateX(4deg) rotateZ(7deg); } }
-.phone3d .scr { position: relative; width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: var(--background); }
-.phone3d .scr::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, transparent 32%); }
-.phone3d iframe { width: 390px; height: 844px; border: 0; transform: scale(.4589); transform-origin: 0 0; display: block; pointer-events: none; }
-.phone3d .shadow { position: absolute; left: 10%; right: 0; bottom: -46px; height: 30px; border-radius: 50%; background: rgba(10,5,25,.35); filter: blur(14px); }
-/* Arriba a la derecha */
-.top-tools { position: absolute; top: 16px; right: 252px; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 8px 16px; border-radius: 999px;
-  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-1); font: 500 14px/1 var(--font-display); color: var(--text-2); }
-.top-tools span { display: inline-flex; align-items: center; gap: 6px; }
-.top-tools .on { color: var(--success-text, var(--text)); }
-.top-tools .on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
-html:not(.fb-still) .top-tools .on::before { animation: fbPulse 2s ease-in-out infinite; }
-body[data-screen="login"]:not(.phone) .fb-switch { left: auto; right: 16px; top: 16px; bottom: auto; transform: none; }
-/* La tarjeta de entrar */
-.enter { position: absolute; z-index: 3; right: 20px; top: 66px; width: min(560px, 41vw); display: grid; gap: 18px; }
-.enter .card { border-radius: 32px; }
-.enter .card-body { display: grid; gap: 14px; padding: 26px 30px 22px; }
-.e-head { display: flex; align-items: center; gap: 10px; }
-.e-head h2 { margin: 0; font: 600 26px/1.1 var(--font-display); color: var(--text); }
-.e-head .pill { margin-left: auto; }
-.e-qr { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; }
-.qr-wrap { position: relative; padding: 10px; border-radius: 22px; border: 4px solid color-mix(in srgb, var(--action) 45%, transparent); background: #FFFFFF; }
-.qr-wrap .fb-qr { box-shadow: none; background: #FFFFFF; padding: 0; }
-.qr-wrap .fb-qr i.on { background: #280D5F; }
-.qr-wrap .center { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #FFFFFF; }
-.qr-time { grid-column: 1; display: grid; gap: 6px; justify-items: center; font-size: 13px; color: var(--text-2); }
-.qr-time .bar { width: 76%; height: 4px; border-radius: 4px; background: var(--rule); overflow: hidden; }
-.qr-time .bar i { display: block; height: 100%; background: var(--action); transform-origin: left; transition: transform 1s linear; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
-.steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
-.steps .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-text); font: 600 14px/1 var(--font-display); }
-.steps b { display: block; font: 500 16px/1.25 var(--font-display); color: var(--text); }
-.steps span.d { font-size: 14px; color: var(--text-2); }
-.or { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 13px; }
-.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
-.auth { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--text-2); }
-/* El botón de Google: con sus colores (blanco en el modo claro, negro en el oscuro), no se viste con la paleta */
 .gsi { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 48px; padding: 0 16px; border-radius: 999px; cursor: pointer;
-  font: 500 15px/1 Roboto, Arial, sans-serif; letter-spacing: .25px; background: #FFFFFF; color: #1F1F1F; border: 1px solid #747775; position: relative; transition: background 160ms, box-shadow 160ms; }
-.gsi:hover { background: #F7F8F8; box-shadow: 0 1px 3px rgba(60,64,67,.3); }
+  font: 500 15px/1 Roboto, Arial, sans-serif; letter-spacing: .25px; background: #FFFFFF; color: #1F1F1F; border: 1px solid #747775; position: relative; }
 html[data-theme="dark"] .gsi { background: #131314; color: #E3E3E3; border-color: #8E918F; }
-html[data-theme="dark"] .gsi:hover { background: #1F1F21; }
-.gsi svg { width: 20px; height: 20px; flex: none; }
-.gsi.lg .g { position: absolute; left: 16px; }
-.gsi.is-busy { opacity: .7; pointer-events: none; }
-/* Las tres características técnicas, debajo de la tarjeta */
-.tech { display: grid; grid-template-columns: repeat(3, 1fr); }
-.tech > div { position: relative; display: grid; justify-items: center; gap: 8px; padding: 6px 10px; text-align: center; font: 500 15px/1.25 var(--font-display); color: var(--text-2); }
-.tech > div + div { border-left: 1px solid var(--rule); }
-.tech .ic { color: var(--brand); }
-.tech .help-q { position: absolute; top: 0; right: 8px; background: var(--surface-2, var(--brand-soft)); color: var(--text-2); }
-@media (max-height: 700px) { .feat span.d { display: none; } .scene .lead { display: none; } }
-@media (max-width: 1200px) { .phone3d { display: none; } }
-/* Celular: una columna, la entrada arriba (la huella), sin el resto del marco */
+.gsi.is-busy, .google.is-busy { opacity: .7; pointer-events: none; }
 body.phone .ph-nav, body.phone .ph-head, body.phone .ph-tabs { display: none !important; }
 /* Celular: escena oscura sobre la foto borrosa de las góndolas */
 .pl { position: fixed; inset: 0; z-index: 1; overflow: hidden auto; color: #FFFFFF; --deep: #1D0B45; }
@@ -143,46 +130,60 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
 
 </template>
 <main id="screen">
-<div class="land">
-  <div class="photo" aria-hidden="true"><div class="shelves" id="shelves"></div></div>
-  <div class="scene-bg" aria-hidden="true"></div>
-  <section class="scene">
-    <div class="logo fb-anim"><img src="../../marca/logo-oscuro.svg" alt="Ferrebress"></div>
-    <div class="eyebrow fb-anim">El sistema del mostrador</div>
-    <h1 class="fb-anim">Vendé en segundos, con los precios <em>siempre al día.</em></h1>
-    <p class="lead fb-anim">Ventas, precios, stock y caja en el celular y en la compu.</p>
-    <div class="feats fb-anim">
-      <div class="feat"><span class="ic"><i class="icon-l" data-icon="shopping-cart"></i></span><div><b>Vender en segundos</b><span class="d">Buscá o escaneá y cobrá con cualquier medio.</span></div><button class="help-q" data-help="Buscás por nombre, marca o código, o lo escaneás con la cámara del celular. Cobrás en efectivo, transferencia, tarjeta o cuenta corriente." data-help-title="Vender" aria-label="Ayuda">?</button></div>
-      <div class="feat"><span class="ic"><i class="icon-l" data-icon="tags"></i></span><div><b>Precios siempre al día</b><span class="d">Llega la lista del proveedor y tus precios se recalculan con tu ganancia.</span></div><button class="help-q" data-help="Subís el Excel o el PDF del proveedor. Cada precio sale de la lista, el IVA y tu ganancia, redondeado, y siempre ves de dónde sale." data-help-title="Precios" aria-label="Ayuda">?</button></div>
-      <div class="feat"><span class="ic"><i class="icon-l" data-icon="chart-column"></i></span><div><b>Saber cómo va el negocio</b><span class="d">El stock, qué hay que comprar, la caja y la ganancia del día.</span></div><button class="help-q" data-help="Cada venta descuenta el stock y cada remito lo suma. Los informes muestran la caja, la ganancia y lo que conviene pedir." data-help-title="El negocio" aria-label="Ayuda">?</button></div>
+<div class="v1">
+<div class="lienzo" id="lienzo">
+  <div class="capa foto" aria-hidden="true"></div>
+  <svg class="capa verde" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H830C770 90 712 230 684 400C656 570 610 760 540 880C500 950 455 995 418 1024H0Z"/></svg>
+  <svg class="capa claro" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-hidden="true">
+    <path class="c-line" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024" fill="none" stroke-width="34" stroke-linecap="round" stroke-dasharray="0 270 470 2000"/>
+    <path class="c-base" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024H1536V0Z"/>
+    <path class="c-soft" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024H1536V1010C1360 1000 1150 930 1010 700C930 560 900 420 910 300C918 190 930 90 960 0Z" opacity=".55"/>
+    <path class="c-soft" d="M1536 760C1420 820 1300 930 1250 1024H1536Z" opacity=".7"/>
+    <path class="c-soft" d="M1536 60C1470 200 1480 380 1536 470Z" opacity=".8"/>
+  </svg>
+
+  <img class="logo ent" src="../../marca/logo-oscuro.svg" alt="Ferrebress">
+  <p class="antetitulo ent" style="animation-delay:60ms">EL SISTEMA DEL MOSTRADOR</p>
+  <h1 class="ent" style="animation-delay:120ms">Precios al día,<br>ventas y stock<br><em>de la ferretería.</em></h1>
+  <p class="bajada ent" style="animation-delay:180ms">Ferrebress es el sistema del mostrador: se usa desde el celular y desde la computadora, con los mismos datos.</p>
+  <ul class="puntos">
+    <li class="ent" style="animation-delay:240ms"><span><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.2a1.8 1.8 0 0 0 1.8 1.4h8a1.8 1.8 0 0 0 1.8-1.4L21 8H6"/></svg></span>Buscás el producto,<br>decís el precio y cobrás.</li>
+    <li class="ent" style="animation-delay:300ms"><span><svg viewBox="0 0 24 24"><path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-12z"/><path d="M14 2.5v5h5M9 12.5h6M9 16.5h6"/></svg></span>Los precios se actualizan<br>con las listas de los proveedores.</li>
+    <li class="ent" style="animation-delay:360ms"><span><svg viewBox="0 0 24 24"><path d="M20.5 7.5 12 3 3.5 7.5v9L12 21l8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></span>Lo que se vende baja del stock;<br>lo que se compra, sube.</li>
+  </ul>
+  <p class="lema ent" style="animation-delay:420ms"><span>Más tiempo</span><span>para hacer crecer</span><span>tu negocio</span></p>
+  <svg class="flecha" viewBox="0 0 122 70" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 62C40 66 80 58 112 10"/><path d="M96 12 113 8 114 26"/></svg>
+
+  <div class="sombra-celular" aria-hidden="true"></div>
+  <div class="celular" aria-hidden="true"><div class="pantalla"><iframe id="demoPhone" src="../../phone/sell/index.html?demo=1" title="Muestra: vender desde el celular" tabindex="-1"></iframe></div></div>
+
+  <div class="tarjeta ent" style="animation-delay:150ms">
+    <h2>Entrá con tu celular</h2>
+    <p class="sub">Es rápido, seguro y sin contraseñas.</p>
+    <div class="qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="Código para entrar">
+      <rect width="29" height="29" fill="#fff"/>
+      <g fill="#280D5F">
+        <path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2z" fill-rule="evenodd"/>
+        <path d="M9 0h1v1H9zM11 0h2v1h-2zM14 1h1v2h-1zM16 0h2v1h-2zM19 1h1v1h-1zM9 2h2v1H9zM12 3h1v1h-1zM17 2h1v2h-1zM10 4h1v2h-1zM13 5h2v1h-2zM18 5h2v1h-2zM8 6h1v1H8zM15 6h1v2h-1zM20 7h1v1h-1z"/>
+        <path d="M0 8h1v2H0zM2 9h2v1H2zM5 8h1v1H5zM7 9h2v1H7zM10 8h3v1h-3zM14 9h1v1h-1zM16 8h2v2h-2zM19 9h3v1h-3zM23 8h1v1h-1zM25 9h2v1h-2zM28 8h1v2h-1z"/>
+        <path d="M1 11h1v2H1zM3 12h3v1H3zM8 11h1v1H8zM10 12h2v2h-2zM13 11h1v1h-1zM15 12h3v1h-3zM20 11h1v2h-1zM22 12h2v1h-2zM26 11h1v1h-1zM27 13h2v1h-2z"/>
+        <path d="M0 14h2v1H0zM4 15h1v2H4zM6 14h2v1H6zM9 15h1v1H9zM12 15h2v1h-2zM16 14h1v2h-1zM18 15h2v1h-2zM21 14h1v1h-1zM23 15h2v2h-2zM26 15h1v1h-1z"/>
+        <path d="M1 17h2v1H1zM5 18h2v1H5zM8 17h1v2H8zM10 18h3v1h-3zM14 17h1v1h-1zM16 18h1v1h-1zM19 17h2v1h-2zM22 18h1v2h-1zM24 17h1v1h-1zM27 17h1v2h-1z"/>
+        <path d="M0 19h1v1H0zM3 20h1v1H3zM9 20h2v1H9zM12 20h1v2h-1zM15 20h2v1h-2zM18 19h1v2h-1zM20 20h2v1h-2zM25 20h2v1h-2zM28 20h1v1h-1z"/>
+        <path d="M8 22h2v1H8zM11 23h1v1h-1zM13 22h2v2h-2zM16 23h3v1h-3zM20 22h1v1h-1zM22 22h5v5h-5zM23 23v3h3v-3zM24 24h1v1h-1z" fill-rule="evenodd"/>
+        <path d="M9 25h1v2H9zM11 26h2v1h-2zM14 25h1v1h-1zM16 26h2v2h-2zM19 25h2v1h-2zM8 28h3v1H8zM13 28h2v1h-2zM19 27h1v2h-1zM27 27h2v2h-2zM28 23h1v2h-1z"/>
+      </g></svg></div>
+    <div class="pasos">
+      <div><i>1</i><span>En el celular, abrí Ferrebress, tocá «Escanear el código de la computadora» y apuntá acá. También sirve la cámara del teléfono.</span></div>
+      <div><i>2</i><span>Poné la huella en el celular. Esta pantalla entra sola.</span></div>
     </div>
-    <button class="manual fb-anim" id="more"><i class="icon" data-icon="book-open"></i>Ver el manual</button>
-  </section>
-  <div class="phone3d" aria-hidden="true"><div class="body"><div class="scr"><iframe id="demoPhone" src="../../phone/sell/index.html?demo=1" title="Muestra: vender desde el celular" tabindex="-1" loading="eager"></iframe></div></div><div class="shadow"></div></div>
-  <div class="top-tools fb-anim"><span><i class="icon-s" data-icon="monitor"></i>Esta computadora</span><span class="on">En línea</span></div>
-  <section class="enter">
-    <div class="card fb-pop">
-      <div class="card-body">
-        <div class="e-head"><h2>Entrá con tu celular</h2><button class="help-q" data-help="Si ya entraste en el celular con tu huella, apuntás a este código y la compu entra con tu cuenta. El código cambia solo y sirve una sola vez." data-help-title="Entrar con el celular" aria-label="Ayuda">?</button><span class="pill brand"><i class="icon-s" data-icon="smartphone"></i>La forma más rápida</span></div>
-        <div class="e-qr">
-          <div class="qr-wrap"><div class="fb-qr" id="qr"></div><span class="center"><img src="../../marca/isotipo-chico.svg" alt="" style="width:30px;height:30px"></span></div>
-          <ol class="steps">
-            <li><span class="n">1</span><div><b>Abrí Ferrebress en el celular</b><span class="d">Tocá «Entrar en la compu» y apuntá a este código.</span></div></li>
-            <li><span class="n">2</span><div><b>Poné la huella en el celular</b><span class="d">Esta pantalla entra sola.</span></div></li>
-          </ol>
-          <div class="qr-time"><span class="bar"><i id="qrBar"></i></span><span>Cambia en <b class="num" id="secs">0:60</b> · sirve una vez</span></div>
-        </div>
-        <div class="or">o</div>
-        <button class="gsi lg" id="google"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar con Google</button>
-        <div class="auth"><i class="icon-s" data-icon="shield-check"></i>Solo cuentas autorizadas<button class="help-q" data-help="Solo entran las cuentas de Google que agregó el administrador. Si no podés entrar, pedile que agregue tu correo." data-help-title="Cuentas autorizadas" aria-label="Ayuda">?</button></div>
-      </div>
-    </div>
-    <div class="tech fb-anim">
-      <div><i class="icon-l ic" data-icon="fingerprint"></i>Entrás con<br>QR y huella<button class="help-q" data-help="En el celular entrás con la huella; en la compu, con el código del celular. No hay contraseñas para recordar." data-help-title="Sin contraseñas" aria-label="Ayuda">?</button></div>
-      <div><i class="icon-l ic" data-icon="monitor-smartphone"></i>El celular y<br>la compu, juntos<button class="help-q" data-help="Lo que hacés en uno aparece en el otro. Con el celular escaneás códigos y la venta se arma en la compu." data-help-title="Juntos" aria-label="Ayuda">?</button></div>
-      <div><i class="icon-l ic" data-icon="camera"></i>Remitos con<br>una foto<button class="help-q" data-help="Le sacás una foto al remito del proveedor y se cargan los productos que llegaron. Revisás y confirmás." data-help-title="Remitos" aria-label="Ayuda">?</button></div>
-    </div>
-  </section>
+    <div class="renueva"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.2"/></svg><span>El código se renueva solo cada 5 minutos.<br>No hay contraseñas.</span></div>
+    <div class="o">o</div>
+    <button class="google" id="google"><span class="g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Continuar con Google</button>
+    <div class="aviso"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg><span>Solo entran las personas que un Administrador del negocio autorizó. Si es tu primera vez, pedile que agregue tu correo de Google.</span></div>
+    <div class="pie"><span class="candado"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Tus datos están protegidos</span><span class="raya"></span><img class="fb-on-light" src="../../marca/logo.svg" alt="Ferrebress"><img class="fb-on-dark" src="../../marca/logo-oscuro.svg" alt="Ferrebress"></div>
+  </div>
+</div>
 </div>
 </main>
 <script src="../../app.js"></script>
@@ -212,7 +213,10 @@ function enter(btn) {
   if (CASE === "denied") { Mock.toast("Esa cuenta no está autorizada. Pedile al administrador que la agregue.", { icon: "shield-x" }); return; }
   Mock.busy(btn, 900, function () { location.href = "../catalog/index.html"; });
 }
+/* El lienzo de la computadora se escala para entrar entero en la ventana, como la original */
+function ajustar() { var l = document.getElementById("lienzo"); if (l) l.style.setProperty("--k", Math.min(innerWidth / 1536, innerHeight / 1024)); }
 Mock.ready(function () {
+  ajustar(); addEventListener("resize", ajustar);
   qr(); FB.shelves(document.getElementById("shelves")); FB.shelves(document.getElementById("pShelves")); syncPhone();
   var s = 60, secs = document.getElementById("secs"), bar = document.getElementById("qrBar");
   function tick() { secs.textContent = "0:" + String(s % 60 === 0 && s ? 60 : s).padStart(2, "0"); if (bar) bar.style.transform = "scaleX(" + s / 60 + ")"; }
