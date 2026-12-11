@@ -6,6 +6,9 @@ El proyecto se desarrolla con una versión adaptada de **SDD (Spec-Driven Develo
 especificación es la fuente de verdad y el código se deriva de ella. Cualquier implementación
 debe poder descartarse y rehacerse a partir de `docs/`.
 
+Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en la
+[**Constitución**](docs/constitucion.md).
+
 ## Estructura de la documentación
 
 | Carpeta | Contenido | Estado |
