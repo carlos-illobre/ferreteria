@@ -282,3 +282,14 @@ Las entradas no hablan del producto, solo del proceso.
     tanto inventar como preguntar de más.
   - El orden de las etapas no es fijo: el usuario lo ajusta según lo que necesita ver primero.
     Conviene que el plan venga después de saber cómo serán las pantallas.
+
+## Entrada 16 — Inicio de la etapa UI/UX con un mapa de pantallas
+
+- **Qué pasó:** con todas las preguntas funcionales respondidas, el agente abrió la etapa UI/UX con
+  un **mapa de pantallas** en lugar de ir directo a las maquetas: principios de diseño derivados de la
+  constitución, navegación, componentes comunes, cada pantalla con sus datos, acciones y estados, y
+  una verificación de que todo caso de uso tiene pantalla.
+- **Detalle de flujo:** el trabajo dependía de dos PR todavía abiertos; se encadenó como PR apilado
+  sobre ellos, con el orden de merge indicado.
+- **Aprendizaje:** los componentes comunes (buscador, fórmula explicada, teclado) aparecen al mapear
+  las pantallas; definirlos antes de maquetar evita que cada pantalla los invente distinto.
