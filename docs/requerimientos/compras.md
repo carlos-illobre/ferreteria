@@ -1,19 +1,19 @@
 # CO — Compras, recepción y proveedores
 
-- **RF-CO-01** `[SI]` Registrar pedidos a proveedores (registro interno, sin comunicación con el
-  proveedor) con la fecha esperada de llegada.
+- **RF-CO-01** `[SI]` Registrar pedidos a proveedores con la fecha esperada de llegada. Es un
+  registro **interno** (el sistema no se comunica con el proveedor): sirve para saber qué llega y
+  cuándo, y para fijar la base del precio de venta (RF-PR-08).
 - **RF-CO-02** `[SI]` Registrar la llegada de mercadería con una **foto** del remito o la factura:
   el sistema lee los datos y el empleado verifica la lectura antes de sumar stock.
-- **RF-CO-03** `[OK]` La lectura de fotos debe tener un **costo mínimo** (ej. un modelo de IA de bajo
-  costo). La tecnología se decide en el diseño arquitectónico.
-- **RF-CO-04** `[SI]` Registrar facturas de proveedores y sus pagos. Alcance → Q-43.
-- **RF-CO-05** `[OK]` Descuento del proveedor:
-  - la orden de compra tiene un campo de % de descuento, **precargado con el último descuento**
-    usado con ese proveedor y editable (*excepción a la carga manual:* el descuento se negocia en
-    cada compra);
-  - ese último descuento se aplica al costo de los productos del proveedor que nunca se compraron;
-  - si la factura recibida trae otro descuento, **manda la factura**.
-  - un único % por orden, que se puede cambiar en un renglón puntual; sin descuentos sucesivos
-    (ej. 10% + 5%) en el MVP.
-
-Pendientes: → Q-38 a Q-44.
+- **RF-CO-03** `[OK]` La lectura de fotos debe tener un **costo mínimo**. La tecnología se decide en
+  el diseño arquitectónico.
+- **RF-CO-04** `[OK]` Facturas de proveedores con vencimiento, que se marcan como pagadas; sin conciliación bancaria.
+- **RF-CO-05** `[OK]` Descuento del proveedor en el pedido: un único % por pedido, **precargado con
+  el último descuento** usado con ese proveedor, editable y modificable en un renglón puntual; sin
+  descuentos sucesivos en el MVP. *Excepción a la carga manual:* el descuento se negocia en cada compra.
+- **RF-CO-06** `[OK]` Estados del pedido: borrador → enviado → recibido parcial → recibido →
+  cancelado; aviso de pedidos atrasados.
+- **RF-CO-07** `[OK]` La recepción se vincula al pedido abierto del proveedor o se registra sin
+  pedido; las diferencias entre pedido y recepción generan anomalía.
+- **RF-CO-08** `[SI]` Un renglón de remito o factura cuyo producto no está en ninguna lista genera
+  una anomalía y **no se registra**. `[EN REVISIÓN]` → Q-69.
