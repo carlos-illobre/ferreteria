@@ -9,3 +9,7 @@
 - **RF-US-03** `[SI]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 - **RF-US-05** `[SI]` En la laptop la sesión dura toda la jornada y en el MVP **no se bloquea** por inactividad.
+- **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
+  barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
+- **RF-US-07** `[EN REVISIÓN]` La primera pantalla al entrar es el **Catálogo** (búsqueda de
+  productos), para que el usuario explore la aplicación. → Q-82.

@@ -9,3 +9,4 @@
 - **RNF-04** `[SI]` Dispositivos: celular Android con Chrome; laptop con Chrome y cámara.
 - **RNF-05** `[SI]` En el MVP no hay integración con terceros del negocio (proveedores, Mercado
   Pago, bancos, ARCA, clientes): el sistema es de uso interno.
+- **RNF-06** `[SI?]` **Todas** las funciones están disponibles en el celular y en la laptop. → Q-83.
