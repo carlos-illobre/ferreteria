@@ -10,14 +10,14 @@
   | Planilla sin parser que la reconozca (se cierra sola al importarse) | RF-LP-02, RF-LP-04 |
   | Cambio en la respuesta del selector de IVA de un formato | RF-LP-06 |
   | Precio manual que difiere del sugerido más que el umbral | RF-PR-10 |
-  | Venta por debajo del costo | Q-55 |
+  | Venta por debajo del costo | RF-AN-03 |
   | Diferencia en un conteo de producto inventariado | RF-IN-05 |
   | Diferencia entre pedido y recepción | RF-CO-07 |
   | Renglón de remito con producto que no está en ninguna lista | RF-CO-08 |
-  | Aumento de costo de un proveedor mayor al umbral | Q-55 |
+  | Aumento de costo de un proveedor mayor al umbral | RF-AN-03 |
   | Anulación o devolución de venta | RF-VE-08 |
   | Diferencia en el cierre de caja | RF-VE-09 |
   | Venta diferida (informativa) | RF-VE-05 |
-  | Lectura de foto corregida por el empleado | Q-55 |
-  | Lista con muchas filas que no se pudieron leer | Q-55 |
+  | Lectura de foto corregida por el empleado | RF-AN-03 |
+  | Lista con muchas filas que no se pudieron leer | RF-AN-03 |
   | Pedido atrasado | RF-CO-06 |
