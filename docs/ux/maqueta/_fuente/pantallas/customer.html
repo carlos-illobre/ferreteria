@@ -1,5 +1,6 @@
 <!--@meta title="Constructora Los Álamos" section="customers" crumb="Clientes|customers" back="Clientes|customers" task="ver cuánto debe el cliente al precio de hoy y cobrarle todo o una parte"-->
 <!--@style-->
+body.phone .ph-title-row h1 { font-size: 24px; }
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
 .cs { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
@@ -57,6 +58,7 @@
   <button class="btn btn-primary lg block" id="payP">Cobrar</button>
 </div>
 <!--@script-->
+if (new URLSearchParams(location.search).get("case") === "blocked") document.addEventListener("mock:ready", function () { Mock.$$("#block").forEach(function (b) { b.innerHTML = Mock.icon("circle-check", "icon-s") + "Desbloquear"; }); });
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con deuda"], ["clear", "Al día"], ["blocked", "Bloqueado"]] });
 var CASE = Mock.param("case", "normal");
 var OWE = [
