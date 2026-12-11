@@ -69,13 +69,15 @@ decisiones al usuario.
 ## Artículo 8 — Flujo de trabajo
 
 8.1. `main` es el único ambiente (pruebas) y la rama por defecto.
-8.2. Cada **tarea** tiene su **branch** con nombre descriptivo (`docs/...`, `proceso/...`,
-`feat/...`, `fix/...`). Mientras se trabaja se hacen **commits chicos** en ese branch; el branch
+8.2. Cada **tarea** tiene su **branch** con nombre descriptivo (`docs/...`, `feat/...`,
+`fix/...`). Mientras se trabaja se hacen **commits chicos** en ese branch; el branch
 puede crecer si sus commits están bien divididos.
 8.3. El **pull request** se crea **solo cuando la tarea del branch está terminada**: el responsable
 revisa el estado final del branch en el PR. El agente avisa cada PR creado.
 8.4. Tras aprobar un PR, el responsable lo mergea a `main` y **borra el branch**. Nunca se sigue
 trabajando en un branch con PR abierto o mergeado: el trabajo nuevo va en un branch nuevo desde `main`.
+8.5. Excepción: los cambios en `proceso-sdd/` no necesitan revisión; se suben **directo a `main`**,
+sin branch ni PR.
 
 ## Artículo 9 — Registro del proceso
 
