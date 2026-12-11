@@ -11,4 +11,4 @@
   | Opciones de % de ganancia | Administración | RF-PR-02 |
   | Usuarios autorizados | Administración | RF-US-01 |
 
-Pendientes: → Q-67, Q-68.
+Pendientes: → Q-64.

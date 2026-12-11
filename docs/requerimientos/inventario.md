@@ -7,4 +7,4 @@
   desde entonces está **inventariado**. Vender un producto no inventariado no es anomalía.
 - **RF-IN-03** `[SI]` El inventario se valoriza a **costo de reposición actual** (último costo conocido).
 
-Pendientes: → Q-32 a Q-38.
+Pendientes: → Q-31 a Q-37.

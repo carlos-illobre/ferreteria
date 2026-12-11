@@ -8,6 +8,6 @@
 - **RF-VE-04** `[ORIG]` Medios de pago: efectivo, Mercado Pago, tarjeta de débito, tarjeta de
   crédito y cuenta corriente. Nunca se guardan datos de tarjetas. En cuenta corriente se elige el cliente.
 - **RF-VE-05** `[SI?]` Si se corta internet se vende en papel; después se cargan esas **ventas
-  diferidas** con su fecha real. *Excepción a la carga manual, justificada por la falta de modo offline.* → Q-30.
+  diferidas** con su fecha real. *Excepción a la carga manual, justificada por la falta de modo offline.* → Q-29.
 
-Pendientes: → Q-24 a Q-31.
+Pendientes: → Q-21 a Q-30.

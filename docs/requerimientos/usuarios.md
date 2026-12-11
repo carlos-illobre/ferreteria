@@ -9,4 +9,4 @@
 - **RF-US-03** `[SI?]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
 - **RF-US-04** `[ORIG]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 
-Pendientes: → Q-60 a Q-66.
+Pendientes: → Q-58 a Q-63.

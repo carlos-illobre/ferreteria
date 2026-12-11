@@ -7,4 +7,4 @@
 - **RF-CC-04** `[SI?]` La deuda se cobra a **precio actual**: se guarda como productos y cantidades
   y su monto se recalcula al precio de venta vigente.
 
-Pendientes: → Q-47 a Q-52.
+Pendientes: → Q-45 a Q-50.

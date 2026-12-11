@@ -9,4 +9,4 @@
   | Planilla sin parser que la reconozca (se cierra sola al importarse) | RF-LP-02, RF-LP-04 |
   | Cambio en la respuesta del selector de IVA de un formato | RF-LP-06 |
 
-Pendientes: → Q-57 a Q-59.
+Pendientes: → Q-55 a Q-57.

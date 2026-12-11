@@ -5,4 +5,4 @@
   negocio es rentable.
 - **RF-RE-03** `[SI?]` Registrar **gastos** del negocio para calcular la rentabilidad.
 
-Pendientes: → Q-53 a Q-56.
+Pendientes: → Q-51 a Q-54.

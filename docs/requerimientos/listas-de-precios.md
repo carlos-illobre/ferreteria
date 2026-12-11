@@ -21,4 +21,4 @@
 
 ## Formatos conocidos
 Muestras y particularidades de cada formato: [`../analisis/muestras/README.md`](../analisis/muestras/README.md).
-Pendientes: → Q-10 a Q-19.
+Pendientes: → Q-04 a Q-17.

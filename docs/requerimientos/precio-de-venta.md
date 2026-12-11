@@ -15,4 +15,4 @@
   redondear **el total** de la línea en su lugar.
 - **RF-PR-07** `[ORIG]` El múltiplo de redondeo se configura en Administración (inicial: $1000).
 
-Pendientes: → Q-20 a Q-23.
+Pendientes: → Q-18 a Q-20.
