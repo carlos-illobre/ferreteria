@@ -77,7 +77,7 @@
   selector de %, redondeo unidad/total); total.
 - **Acciones:** agregar/quitar renglón · cambiar cantidad · elegir % · precio manual · aplicar descuento
   sugerido del proveedor (un toque) · **Cobrar**.
-- **Cobrar (paso final, en la misma pantalla)** [SI]**:** comprobante A / B / sin comprobante · un medio de pago
+- **Cobrar (paso final, en la misma pantalla)** [SI]**:** Factura B (consumidor final, por defecto) o A (empresa con CUIT; se marca sola si el cliente es responsable inscripto), sin opción "sin factura" · un medio de pago, de una lista que muestra cuánto se cobra con cada uno (ya con su recargo)
   (con su recargo) · si es cuenta corriente, elegir cliente · confirmar.
 - **Estados:** venta vacía · producto sin stock o sin contar (se vende igual) · precio manual fuera
   del umbral (aviso de anomalía) · venta confirmada.
@@ -113,7 +113,7 @@
 
 ### P-10 Clientes
 - **Muestra:** buscador por nombre; lista con deuda actual de cada cliente; bloqueados marcados.
-- **Acciones:** nuevo cliente (nombre + descripción) · abrir (P-11).
+- **Acciones:** nuevo cliente (nombre + descripción + factura B/A y CUIT si es A) · abrir (P-11).
 
 ### P-11 Cliente
 - **Muestra:** deuda a precio actual con su cálculo explícito; compras pendientes (fecha, productos, cantidades); pagos.

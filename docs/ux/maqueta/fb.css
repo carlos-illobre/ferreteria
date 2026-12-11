@@ -64,10 +64,26 @@ html:not(.fb-still) .item:hover .thumb, html:not(.fb-still) .fb-lift:hover .tile
 html.fb-still *, html.fb-still *::before, html.fb-still *::after { animation: none !important; transition: none !important; }
 
 /* ---- Piezas propias ---- */
-.fb-formula { display: grid; gap: 6px; font-size: 13px; }
-.fb-formula .step { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
-.fb-formula .step b { color: var(--ink); font-weight: 600; }
-.fb-formula .step.total { border-top: 1px dashed var(--rule); padding-top: 6px; color: var(--ink); font-family: Kanit, sans-serif; font-size: 15px; }
+.fb-formula { position: relative; display: grid; gap: 0; font-size: 14px; padding: 4px 0; }
+/* Cada paso: un punto sobre una línea que baja, el texto y el monto a la derecha */
+.fb-formula .step { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 38px; padding: 6px 4px 6px 30px; color: var(--text-2); }
+.fb-formula .step::before { content: ""; position: absolute; left: 9px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--surface); border: 2px solid var(--brand); z-index: 1; }
+.fb-formula .step::after { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--brand-soft); }
+.fb-formula .step:first-child::after { top: 50%; }
+.fb-formula .step:last-child::after { bottom: 50%; }
+.fb-formula .step:first-child::before { background: var(--brand); }
+.fb-formula .step > span { min-width: 0; }
+.fb-formula .step b { color: var(--ink); font: 500 15px/1 var(--font-display); white-space: nowrap; }
+/* El resultado: una tarjetita destacada al final de la línea */
+.fb-formula .step.total { margin-top: 6px; min-height: 48px; padding: 8px 14px 8px 30px; border-radius: 16px; background: var(--brand-soft); color: var(--ink); font-weight: 600; }
+.fb-formula .step.total::before { background: var(--action); border-color: var(--action-strong); width: 12px; height: 12px; margin-top: -6px; left: 8px; }
+.fb-formula .step.total b { font: 600 20px/1 var(--font-display); color: var(--brand-text); }
+html:not(.fb-still) .fb-formula .step { animation: fbIn 360ms var(--ease) both; }
+html:not(.fb-still) .fb-formula .step:nth-child(2) { animation-delay: 70ms; }
+html:not(.fb-still) .fb-formula .step:nth-child(3) { animation-delay: 140ms; }
+html:not(.fb-still) .fb-formula .step:nth-child(4) { animation-delay: 210ms; }
+html:not(.fb-still) .fb-formula .step:nth-child(5) { animation-delay: 280ms; }
+html:not(.fb-still) .fb-formula .step:nth-child(n+6) { animation-delay: 350ms; }
 .fb-pct { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .fb-pct button { font-family: Kanit, sans-serif; font-size: 15px; padding: 8px 0; border-radius: 14px; border: 1px solid var(--border);
   background: var(--surface); color: var(--ink); box-shadow: var(--shadow-press); cursor: pointer; }
@@ -112,3 +128,13 @@ body.phone .ph-tab { flex: 1 1 auto; min-width: 0; justify-content: center; padd
 @media (max-width: 380px) { body.phone .ph-tab { font-size: 13.5px; padding: 0 6px; } }
 /* Los desplegables «in-card» sangran hasta el borde de la tarjeta: eso no es contenido, no debe desplazar */
 .card-body { overflow-x: clip; }
+
+/* Filtros en el celular: un interruptor de partes iguales que entra en el ancho, en lugar de una fila de chips */
+body.phone .segmented.fb-filters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+body.phone .segmented.fb-filters button { min-width: 0; padding: 0 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.phone .segmented.fb-filters .n { opacity: .75; margin-left: 3px; }
+
+/* Modo demostración (el celular del ingreso): sin selector, panel ni barra de desplazamiento */
+html.fb-demo .fb-switch, html.fb-demo .mock-states, html.fb-demo .mock-states-tab, html.fb-demo .fb-linked { display: none !important; }
+html.fb-demo, html.fb-demo body { scrollbar-width: none; }
+html.fb-demo ::-webkit-scrollbar { display: none; }
