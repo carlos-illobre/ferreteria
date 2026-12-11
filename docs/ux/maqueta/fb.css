@@ -94,3 +94,21 @@ html.fb-still *, html.fb-still *::before, html.fb-still *::after { animation: no
 html[data-theme="dark"] .fb-on-light, html:not([data-theme="dark"]) .fb-on-dark { display: none !important; }
 .brand-mark.fb-iso { background: transparent; width: 34px; height: 34px; }
 .brand-mark.fb-iso img { width: 34px; height: 34px; display: block; }
+
+/* ---- Scroll: nunca horizontal (el contenido se ajusta); el vertical, con barra fina y redondeada
+        como la de PancakeSwap: pastilla de 8 px en el tono del borde, sin riel ---- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); border: 2px solid transparent; background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; } }
+
+/* Tablas: en pantallas de hasta 1440 px, menos aire a los costados para que entren sin scroll */
+@media (max-width: 1440px) { .table td, .table th { padding-left: 12px; padding-right: 12px; } }
+
+/* Pestañas del celular: se reparten el ancho en vez de desplazarse */
+body.phone .ph-tabs .strip { overflow-x: hidden; }
+body.phone .ph-tab { flex: 1 1 auto; min-width: 0; justify-content: center; padding: 0 8px; }
+@media (max-width: 380px) { body.phone .ph-tab { font-size: 13.5px; padding: 0 6px; } }
+/* Los desplegables «in-card» sangran hasta el borde de la tarjeta: eso no es contenido, no debe desplazar */
+.card-body { overflow-x: clip; }

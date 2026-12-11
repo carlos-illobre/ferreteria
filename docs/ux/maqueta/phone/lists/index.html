@@ -14,7 +14,7 @@
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
-.ls { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
+.ls { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 380px); gap: var(--s6); height: 100%; min-height: 0; }
 .ls-left { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .drop { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); background: var(--surface); }
 .drop .tile { width: 52px; height: 52px; border-radius: 16px; }

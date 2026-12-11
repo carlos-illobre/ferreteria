@@ -37,3 +37,9 @@
   oscuro y una tinta). Se usa tal cual, con sus colores: en el ingreso, el menú lateral, la galería
   y como ícono de la pestaña.
 - **[SI]** Los colores de las maquetas no se adaptan al logo, ni los del logo a las maquetas.
+
+## Scroll
+- **[SI]** Nunca scroll horizontal: el contenido se ajusta al ancho (columnas que se achican, filtros que
+  pasan a otra línea, pestañas que se reparten el ancho). `maqueta/_fuente/scroll_check.py` lo verifica
+  en todas las pantallas, en anchos de 1280 a 1920 (computadora) y de 360 a 430 (celular).
+- **[SI]** El scroll vertical está permitido, con barra fina y redondeada al estilo PancakeSwap.
