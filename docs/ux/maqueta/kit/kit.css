@@ -406,7 +406,7 @@ html[data-theme="dark"] .theme-ico.moon { opacity: 0; transform: rotate(90deg) s
    (--s-*): es la única pieza con colores fijos, porque enseña las otras paletas.
    La elegida lleva el anillo y el tilde en la marca de la paleta puesta.
    Una paleta propia suma su línea clara y su línea oscura abajo. */
-.palette-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.palette-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .pal-sw {
   --s-bg: var(--background); --s-card: var(--surface); --s-border: var(--border); --s-ink: var(--ink); --s-text: var(--text-2); --s-brand: var(--brand); --s-act: var(--action);
   display: grid; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; text-align: center;
@@ -435,10 +435,12 @@ body.phone .pal-sw { font-size: 13.5px; line-height: 17px; min-height: 44px; }
 /* Los colores de cada paleta (los de tokens.css, theme-dark.css y palettes/<id>.css), claro y oscuro */
 .pal-sw[data-v="lavender"] { --s-bg: #F5F2FC; --s-card: #FFFFFF; --s-border: #E7E3EB; --s-ink: #280D5F; --s-text: #6E629F; --s-brand: #7645D9; --s-act: #1FC7D4; }
 .pal-sw[data-v="clay"] { --s-bg: #FBF5EE; --s-card: #FFFFFF; --s-border: #EDE3D9; --s-ink: #2E1B10; --s-text: #83614C; --s-brand: #1D6F8C; --s-act: #F47B20; }
+.pal-sw[data-v="ferrebress"] { --s-bg: #FBF8F2; --s-card: #FFFFFF; --s-border: #E9E3D8; --s-ink: #08322F; --s-text: #4D6863; --s-brand: #0F5C52; --s-act: #F27D2C; }
 .pal-sw[data-v="steel"] { --s-bg: #F0F3F7; --s-card: #FFFFFF; --s-border: #E1E6ED; --s-ink: #13233A; --s-text: #56667D; --s-brand: #2D5BD8; --s-act: #FFC21A; }
 .pal-sw[data-v="forest"] { --s-bg: #F1F4EC; --s-card: #FFFFFF; --s-border: #E2E7DB; --s-ink: #1B2B1F; --s-text: #596B5C; --s-brand: #2E6B4A; --s-act: #8BC53F; }
 html[data-theme="dark"] .pal-sw[data-v="lavender"] { --s-bg: #08060B; --s-card: #27262C; --s-border: #383241; --s-ink: #F4EEFF; --s-text: #B8ADD2; --s-brand: #AB85FC; --s-act: #1FC7D4; }
 html[data-theme="dark"] .pal-sw[data-v="clay"] { --s-bg: #0C0907; --s-card: #2A2420; --s-border: #3D342E; --s-ink: #FBF1E8; --s-text: #CDB4A2; --s-brand: #55B6D6; --s-act: #F7892F; }
+html[data-theme="dark"] .pal-sw[data-v="ferrebress"] { --s-bg: #060B0A; --s-card: #1D2624; --s-border: #2E3A36; --s-ink: #FBF8F2; --s-text: #B3C6C0; --s-brand: #5CC2AE; --s-act: #F7892F; }
 html[data-theme="dark"] .pal-sw[data-v="steel"] { --s-bg: #07090D; --s-card: #1F242C; --s-border: #2F3642; --s-ink: #EEF3FA; --s-text: #A9B6C9; --s-brand: #7A9CFF; --s-act: #FFC21A; }
 html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #222823; --s-border: #313931; --s-ink: #EEF5EC; --s-text: #ADBDAE; --s-brand: #6CC497; --s-act: #9AD14B; }
 

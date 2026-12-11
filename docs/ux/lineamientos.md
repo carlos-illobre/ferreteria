@@ -7,6 +7,8 @@
 - **[SI]** Estilo PancakeSwap (kit `pancake-mockup`): tarjetas muy redondeadas, Kanit en títulos y números,
   Manrope en el texto, una sola acción fuerte (turquesa) por pantalla. Modo claro y oscuro.
 - **[OK]** Paleta por defecto Lavanda; se elige en Configuración, aparte del modo claro/oscuro.
+- **[OK]** Paleta opcional **Ferrebress** (crema, verde profundo y naranja, inspirada en el logo), para
+  compararla con Lavanda desde Configuración. Lavanda no se modifica.
 - **[SI]** Cada pantalla destaca sus botones, campos y grillas principales; lo complementario va más chico,
   en desplegables o detrás de una ayuda «?».
 
@@ -36,4 +38,4 @@
 - **[SI]** El logo de Ferrebress está en `maqueta/marca/` (logo completo, isotipo, versiones para fondo
   oscuro y una tinta). Se usa tal cual, con sus colores: en el ingreso, el menú lateral, la galería
   y como ícono de la pestaña.
-- **[SI]** Los colores de las maquetas no se adaptan al logo, ni los del logo a las maquetas.
+- **[SI]** Los colores del logo no se modifican, y las paletas existentes no se adaptan al logo.
