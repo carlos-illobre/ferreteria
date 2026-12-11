@@ -8,6 +8,8 @@
 - **RF-VE-03** `[SI]` Toda venta lleva factura: se registra si es **Factura A** (empresa con CUIT,
   responsable inscripto) o **Factura B** (consumidor final), como dato informativo. No hay venta sin
   factura. El sistema **no emite** facturas.
+  `[SI]` El tipo se elige solo: **A** si la venta es a un cliente cargado como responsable inscripto
+  con CUIT (RF-CC-01); si no, **B**. El vendedor puede cambiarlo en esa venta. (Q-84)
 - **RF-VE-04** `[SI]` Medios de pago: efectivo, Mercado Pago, transferencia, tarjeta de débito,
   tarjeta de crédito y cuenta corriente. **Un medio por venta.** Solo se registra el medio (sin
   integración). Nunca se guardan datos de tarjetas. En cuenta corriente se elige el cliente.

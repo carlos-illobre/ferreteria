@@ -2,6 +2,8 @@
 
 - **RF-CC-01** `[SI]` Alta de clientes autorizados a comprar en cuenta corriente (solo quienes
   demostraron compromiso de pago). `[SI]` Datos: **nombre** (se usa para buscar) y una descripción en texto libre.
+  `[SI]` Su factura: **B** (consumidor final, por defecto) o **A** (responsable inscripto), y en ese
+  caso su **CUIT**. Sus ventas toman esa factura sola (RF-VE-03). (Q-84)
 - **RF-CC-02** `[SI]` Buscar un cliente y ver su deuda, fechas y productos comprados.
 - **RF-CC-03** `[SI]` Registrar el pago y cancelar la deuda.
 - **RF-CC-04** `[SI]` La deuda se cobra a **precio actual**: se guarda como productos y cantidades
