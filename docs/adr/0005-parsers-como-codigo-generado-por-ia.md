@@ -1,8 +1,8 @@
 # ADR-0005 — Parsers de listas de precios como código generado por IA
 
-- **Estado:** Propuesto
+- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
 - **Fecha:** 2026-12-11
-- **Decisiones relacionadas:** D-02 (`docs/analisis/04-decisiones-ronda-1-y-preguntas-ronda-2.md`)
+- **Requisitos relacionados:** RF-LP-02 a RF-LP-04
 
 ## Contexto
 Cada proveedor manda su lista en un formato distinto, que además cambia con el tiempo. El cliente
@@ -20,7 +20,7 @@ nombre del archivo, precios por presentación y por bulto).
    contrato y la planilla de ejemplo.
 3. Al importar, el sistema prueba todos los parsers registrados. Si ninguno reconoce el archivo, lo
    guarda como **pendiente** y registra una anomalía. Cuando se despliega un parser que lo
-   reconoce, se reprocesa automáticamente (propuesta R2-03).
+   reconoce, se reprocesa automáticamente (RF-LP-04).
 4. Si dos parsers reconocen el mismo archivo, es un error de importación (anomalía) y no se importa nada.
 
 ## Alternativas consideradas

@@ -1,8 +1,8 @@
 # ADR-XXXX — Título
 
-- **Estado:** Propuesto
+- **Estado:** Preliminar (OK)
 - **Fecha:** AAAA-MM-DD
-- **Requerimientos relacionados:** RF-…, P-…
+- **Requerimientos relacionados:** RF-…
 
 ## Contexto
 ¿Qué problema o fuerza obliga a decidir?
