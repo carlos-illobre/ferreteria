@@ -89,3 +89,8 @@ html.fb-still *, html.fb-still *::before, html.fb-still *::after { animation: no
 .fb-linked { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: var(--radius); font-size: 13px; font-weight: 600; color: var(--success-text); background: var(--success-soft); }
 .app.is-collapsed .fb-linked { justify-content: center; padding: 0; }
 .app.is-collapsed .fb-linked .label { display: none; }
+
+/* El logo: la versión clara o la oscura según el modo */
+html[data-theme="dark"] .fb-on-light, html:not([data-theme="dark"]) .fb-on-dark { display: none !important; }
+.brand-mark.fb-iso { background: transparent; width: 34px; height: 34px; }
+.brand-mark.fb-iso img { width: 34px; height: 34px; display: block; }

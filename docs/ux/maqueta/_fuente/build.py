@@ -53,6 +53,7 @@ def page(sid, meta, b, device):
      La tarea, en una línea: {html.escape(meta.get("task",""))} -->
 <script src="../../kit/theme.js"></script>
 <link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
 <link rel="stylesheet" href="../../fb.css">
 <script src="../../fb.js"></script>
 <style>
