@@ -133,3 +133,8 @@ body.phone .ph-tab { flex: 1 1 auto; min-width: 0; justify-content: center; padd
 body.phone .segmented.fb-filters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
 body.phone .segmented.fb-filters button { min-width: 0; padding: 0 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone .segmented.fb-filters .n { opacity: .75; margin-left: 3px; }
+
+/* Modo demostración (el celular del ingreso): sin selector, panel ni barra de desplazamiento */
+html.fb-demo .fb-switch, html.fb-demo .mock-states, html.fb-demo .mock-states-tab, html.fb-demo .fb-linked { display: none !important; }
+html.fb-demo, html.fb-demo body { scrollbar-width: none; }
+html.fb-demo ::-webkit-scrollbar { display: none; }
