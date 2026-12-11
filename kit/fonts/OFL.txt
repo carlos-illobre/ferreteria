@@ -1,7 +1,8 @@
 Kanit: Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit)
 Manrope: Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
+Caveat: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
 
-Las dos letras de esta carpeta (kanit-*.woff2, manrope-*.woff2) se distribuyen con la
+Las letras de esta carpeta (kanit-*.woff2, manrope-*.woff2, caveat-500.woff2) se distribuyen con la
 SIL Open Font License, versión 1.1, copiada abajo.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
