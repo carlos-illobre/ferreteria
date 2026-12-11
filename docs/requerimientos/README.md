@@ -1,0 +1,26 @@
+# Requerimientos funcionales
+
+Un archivo por módulo. Cada requisito: `RF-<MÓDULO>-<NN>` + **tipo** (Constitución, art. 3).
+
+| Marca | Significado |
+|---|---|
+| `[SI]` | Regla inamovible confirmada. |
+| `[OK]` | Idea aceptada; se puede mejorar sin consultar. |
+| `[ORIG]` | Del pedido original; tipo pendiente de confirmar (ver Q-01). |
+| `[SI?]` / `[OK?]` | Tipo propuesto, pendiente de confirmar (ver Q-02). |
+
+Las preguntas abiertas están en [`../analisis/preguntas-pendientes.md`](../analisis/preguntas-pendientes.md).
+Un requisito que depende de una pregunta abierta la cita como `→ Q-NN`.
+
+| Módulo | Archivo |
+|---|---|
+| LP — Listas de precios y catálogo (**core**) | [listas-de-precios.md](listas-de-precios.md) |
+| PR — Precio de venta | [precio-de-venta.md](precio-de-venta.md) |
+| VE — Ventas | [ventas.md](ventas.md) |
+| IN — Inventario | [inventario.md](inventario.md) |
+| CO — Compras, recepción y proveedores | [compras.md](compras.md) |
+| CC — Cuenta corriente | [cuenta-corriente.md](cuenta-corriente.md) |
+| RE — Reportes y gastos | [reportes.md](reportes.md) |
+| AN — Anomalías | [anomalias.md](anomalias.md) |
+| US — Usuarios y acceso | [usuarios.md](usuarios.md) |
+| CF — Configuración y Administración | [configuracion.md](configuracion.md) |
