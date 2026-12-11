@@ -13,7 +13,7 @@
 <style>
 .or { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s5); height: 100%; min-height: 0; }
 .or > * { min-height: 0; min-width: 0; }
-.or-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.or-left { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .sugbar { display: flex; align-items: center; gap: var(--s2); padding: 8px 10px 8px 14px; border-radius: var(--radius); background: var(--brand-soft); }
 .sugbar .chips { flex: 1; flex-wrap: nowrap; overflow: hidden; }
 .sugbar .chip { background: var(--surface); }
@@ -61,13 +61,13 @@ var CASE = Mock.param("case", "draft");
 var byId = {}; FB.products.forEach(function (x) { byId[x.id] = x; });
 var LINES = [
   { p: "p3", qty: 6, disc: null }, { p: "p4", qty: 12, disc: null }, { p: "p2", qty: 20, disc: 15 },
-  { name: "Pinza universal 8\" aislada 1000 V", icon: "zap", list: 12480, qty: 3, disc: null, offer: true },
-  { name: "Mecha para concreto widia 8 mm", icon: "ruler", list: 1890, qty: 10, disc: null }
+  { name: "Pinza universal 8\" aislada 1000 V", icon: "zap", code: "PZA UN 8 AIS", list: 12480, qty: 3, disc: null, offer: true },
+  { name: "Mecha para concreto widia 8 mm", icon: "ruler", code: "MCH WD 8", list: 1890, qty: 10, disc: null }
 ];
 if (CASE === "empty") LINES = [];
 var SUGS = ["Pinza universal 8\" · faltan 3", "Destornillador Phillips #2 · faltan 5", "Cinta métrica 5 m · faltan 4", "Masilla 250 g · faltan 6"];
 var disc = 10;
-function lp(l) { var p = l.p && byId[l.p]; return { name: p ? p.name : l.name, icon: p ? p.icon : l.icon, list: p ? p.list : l.list, code: p ? p.code : "—" }; }
+function lp(l) { var p = l.p && byId[l.p]; return { name: p ? p.name : l.name, icon: p ? p.icon : l.icon, list: p ? p.list : l.list, code: p ? p.code : (l.code || "Sin código") }; }
 function net(l) { return lp(l).list * (1 - (l.disc != null ? l.disc : disc) / 100) * l.qty; }
 function render() {
   var ed = CASE !== "sent", el = Mock.$("#lines");

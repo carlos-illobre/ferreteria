@@ -2,12 +2,14 @@
 <!--@style-->
 .od { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s5); height: 100%; min-height: 0; }
 .od > * { min-height: 0; min-width: 0; }
-.od-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.od-left { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .od-tools { display: flex; align-items: center; gap: var(--s2); }
 .od .table tbody tr { cursor: pointer; }
 .od .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
 .od .table tr.late td { background: var(--error-soft); }
+.od .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .od .stats .stat { padding: 10px var(--s4); }
+.od .table .pill { white-space: nowrap; }
 .sug { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .sug .card-head { display: flex; align-items: center; gap: var(--s2); }
 .sug .card-head .t-section { margin-right: auto; }
@@ -83,8 +85,8 @@ function render() {
   }
   list.innerHTML = '<table class="table"><thead><tr><th>Proveedor</th><th>Estado</th><th>Cuándo</th><th class="r">Renglones</th><th class="r">Total</th><th></th></tr></thead><tbody>' +
     rows.map(function (o, i) {
-      return '<tr class="' + (o.late ? "late" : "") + '" data-go="order"><td><span class="tile ' + (o.late ? "danger" : "") + '"><i class="icon" data-icon="truck"></i></span><span style="display:grid;gap:2px"><span class="t-row">' + o.sup + '</span><span class="quieter">' + o.id + " · hecho el " + o.date + "</span></span></td>" +
-        "<td>" + stPill(o) + "</td><td>" + (o.late ? '<span class="pill error"><i class="icon-s" data-icon="clock-alert"></i>' + o.exp + "</span>" : '<span class="quiet">' + o.exp + "</span>") + "</td>" +
+      return '<tr class="' + (o.late ? "late" : "") + '" data-go="order"><td><span class="tile ' + (o.late ? "danger" : "") + '"><i class="icon" data-icon="truck"></i></span><span style="display:grid;gap:2px"><span class="t-row">' + o.sup + '</span><span class="quieter">' + o.id + "</span></span></td>" +
+        "<td>" + stPill(o) + "</td><td>" + (o.late ? '<span class="pill error"><i class="icon-s" data-icon="clock-alert"></i>' + o.exp + "</span>" : '<span class="quiet">' + o.exp + "</span>") + '<div class="quieter">Hecho el ' + o.date + "</div>" + "</td>" +
         '<td class="r num">' + o.n + '</td><td class="r t-row num">' + Mock.money(o.total) + '</td><td><button class="btn btn-plain btn-icon sm" data-row-menu="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></td></tr>';
     }).join("") + "</tbody></table>";
 }
