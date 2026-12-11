@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferrebress · maqueta navegable</title>
+<!-- La puerta de la maqueta: todas las pantallas, en computadora y en celular. -->
+<script src="kit/theme.js"></script>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="fb.css">
+<script src="fb.js"></script>
+<style>
+  body { background: var(--wash); min-height: 100vh; margin: 0; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; display: grid; gap: 28px; }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .top .mk { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--brand); color: var(--on-brand); font: 600 24px/1 var(--font-display); }
+  .top h1 { margin: 0; font: 600 32px/1.1 var(--font-display); color: var(--ink); }
+  .top .grow { flex: 1; }
+  .intro { color: var(--text-2); max-width: 760px; margin: 0; font-size: 16px; }
+  .group h2 { font: 500 13px/1 var(--font-display); text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .scr { display: grid; gap: 10px; padding: 18px; border-radius: 24px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-1); }
+  .scr .hd { display: flex; gap: 12px; align-items: center; }
+  .scr .t-row { font-size: 16px; }
+  .scr p { margin: 0; color: var(--text-2); font-size: 13px; min-height: 36px; }
+  .scr .acts { display: flex; gap: 8px; }
+  .scr .acts .btn { flex: 1; }
+</style>
+</head>
+<body data-frame="none">
+<div class="wrap">
+  <div class="top">
+    <span class="mk">F</span>
+    <div class="grow"><h1>Ferrebress · maqueta</h1><div class="quiet">Para aprobar el diseño. Los datos son inventados y nada se guarda.</div></div>
+    <button class="btn btn-soft" id="mode"><i class="icon-s" data-icon="moon"></i>Claro / oscuro</button>
+    <a class="btn btn-primary lg" href="desktop/login/index.html"><i class="icon" data-icon="log-in"></i>Empezar por el ingreso</a>
+  </div>
+  <p class="intro">Cada pantalla está en dos versiones: <b>computadora</b> (con ayudas «?» para quien está aprendiendo) y <b>celular</b> (minimalista, para quien ya la conoce). Dentro de la maqueta, el selector de abajo pasa de una a otra, y el panel <b>Estados</b> del borde derecho muestra los distintos casos de cada pantalla (vacía, con un aviso…). Las animaciones y los colores se cambian en <b>Configuración</b>.</p>
+  <div id="groups"></div>
+</div>
+<script src="kit/icons.js"></script>
+<script>
+  var G = [
+    ["Entrada", [["login", "Ingreso", "log-in", "Entrar con QR y huella, o con Google. En la computadora es también la presentación."]]],
+    ["Lo de todos los días", [
+      ["catalog", "Catálogo", "search", "Buscar un producto, ver su precio explicado y agregarlo a la venta."],
+      ["product", "Detalle de producto", "package", "Todo lo de un producto: precios, stock, códigos y su historia."],
+      ["sell", "Vender", "shopping-cart", "Armar la venta y cobrarla: comprobante, medio de pago y cliente."],
+      ["sales", "Ventas del día y caja", "wallet", "Lo vendido hoy, por medio de pago, y la caja."]]],
+    ["Depósito", [
+      ["count", "Contar", "list-checks", "Contar el stock de a poco, con el teclado grande."],
+      ["receive", "Recibir mercadería", "camera", "Foto del remito, verificar y confirmar: el stock suma solo."],
+      ["orders", "Pedidos", "clipboard-list", "Los pedidos a proveedores, con lo sugerido para pedir."],
+      ["order", "Pedido", "clipboard-check", "Un pedido: renglones y el descuento del proveedor."]]],
+    ["Más", [
+      ["customers", "Clientes", "users", "Clientes con cuenta corriente y lo que deben."],
+      ["customer", "Cliente", "user", "Un cliente: saldo, movimientos y cobrar."],
+      ["lists", "Listas de precios", "file-spreadsheet", "Importar el Excel de cada proveedor."],
+      ["expenses", "Facturas y gastos", "receipt-text", "Facturas de proveedores, gastos y pagos."],
+      ["reports", "Reportes", "chart-column", "Ventas, ganancia y avance del conteo."],
+      ["anomalies", "Anomalías", "triangle-alert", "Lo raro que hay que revisar, con su arreglo de un toque."],
+      ["admin", "Administración", "sliders-horizontal", "Quién entra y todos los números del negocio."],
+      ["settings", "Configuración", "settings", "Colores, animaciones y el celular conectado."]]]
+  ];
+  document.getElementById("groups").innerHTML = G.map(function (g) {
+    return '<section class="group"><h2>' + g[0] + '</h2><div class="grid fb-anim">' + g[1].map(function (s) {
+      return '<div class="scr fb-lift"><div class="hd"><span class="tile"><i class="icon" data-icon="' + s[2] + '"></i></span><span class="t-row">' + s[1] + '</span></div><p>' + s[3] + '</p><div class="acts"><a class="btn btn-soft sm" href="desktop/' + s[0] + '/index.html"><i class="icon-s" data-icon="monitor"></i>Computadora</a><a class="btn btn-soft sm" href="phone/' + s[0] + '/index.html"><i class="icon-s" data-icon="smartphone"></i>Celular</a></div></div>';
+    }).join("") + "</div></section>";
+  }).join("");
+  if (window.paintIcons) paintIcons(document);
+  document.getElementById("mode").addEventListener("click", function () { MockTheme.toggle(); });
+</script>
+</body>
+</html>

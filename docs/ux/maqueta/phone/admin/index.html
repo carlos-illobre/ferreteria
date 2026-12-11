@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Administración · Ferrebress · celular</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/admin.html: no editar a mano.
+     La tarea, en una línea: ajustar los números con los que trabaja la aplicación y decidir quién puede entrar -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.adm { display: grid; grid-template-columns: 220px minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
+.mods { display: grid; align-content: start; gap: 4px; }
+.mods .go-row { padding: 10px 12px; background: transparent; }
+.mods .go-row.is-on { background: var(--brand-soft); }
+.mods .go-row .count { margin-left: auto; }
+.params { display: flex; flex-direction: column; min-height: 0; }
+.params .card-body { flex: 1; min-height: 0; overflow: auto; padding: 0; }
+.params .setting .s-ctl .input { width: 120px; text-align: right; }
+.params .setting .s-ctl .input-group { width: 150px; }
+.params .setting.is-changed { background: var(--action-soft); }
+.params .pcts { display: flex; gap: 6px; }
+.params .setting.wide { grid-template-columns: 1fr; }
+.params .setting.wide .s-ctl { grid-row: auto; grid-column: 1; margin-top: 6px; }
+.users .item .end { display: flex; flex-direction: row; align-items: center; gap: 4px; }
+.params .pcts .input { width: 64px; text-align: center; }
+.params-foot { padding: var(--s3) var(--s5) var(--s4); display: flex; align-items: center; gap: var(--s2); border-top: 1px solid var(--rule); }
+.users { display: flex; flex-direction: column; min-height: 0; }
+.users .list { border: 0; box-shadow: none; overflow: auto; }
+.users .add { padding: 0 var(--s5) var(--s4); display: flex; gap: var(--s2); }
+.users .add .input { flex: 1; }
+.users .item .select { width: 136px; height: 36px; }
+body.phone .params .setting .s-ctl .input { width: 90px; }
+body.phone .params .pcts .input { width: 48px; }
+</style>
+</head>
+<body class="phone" data-screen="admin" data-title="Administración">
+<template id="header-actions">
+<button hidden data-dots-item data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
+<button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
+</template>
+<main id="screen">
+<div class="stack">
+  <div class="chips" id="mods" style="flex-wrap:nowrap;overflow:auto"></div>
+  <div class="card params"><div class="card-body fb-anim-rows" id="params"></div></div>
+  <div class="t-section" style="margin-top:6px">Quién puede entrar</div>
+  <div class="list fb-anim-rows" id="users"></div>
+</div>
+</main>
+<template id="action-bar">
+<div class="bar-row"><button class="btn btn-soft lg" id="addUser"><i class="icon" data-icon="user-plus"></i>Correo</button><button class="btn btn-primary lg grow" id="save" disabled>Guardar</button></div>
+</template>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/phone-frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
+var CASE = Mock.param("case", "normal");
+var MODS = [
+  { id: "prices", name: "Precios", icon: "tag", p: [
+    { id: "pcts", name: "Porcentajes de ganancia", range: "Los que se ofrecen al vender · inicial 300, 200, 100, 50, 25", type: "pcts", v: [300, 200, 100, 50, 25] },
+    { id: "round", name: "Redondeo", range: "Hacia arriba, al múltiplo de · inicial $ 1.000", type: "money", v: 1000 },
+    { id: "roundMode", name: "Redondear por", range: "Inicial: unidad", type: "seg", v: "unit", opts: [["unit", "Unidad"], ["total", "Total"]] },
+    { id: "manualTh", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 },
+    { id: "ivaDef", name: "IVA si la lista no lo dice", range: "Inicial 21 %", type: "pct", v: 21 } ] },
+  { id: "sales", name: "Ventas y cobro", icon: "wallet", p: [
+    { id: "card", name: "Recargo con tarjeta", range: "Inicial 10 %", type: "pct", v: 10 },
+    { id: "transfer", name: "Recargo con transferencia", range: "Inicial 0 %", type: "pct", v: 0 },
+    { id: "step", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" },
+    { id: "debtMax", name: "Tope de deuda por cliente", range: "Avisa al superarlo · inicial $ 300.000", type: "money", v: 300000 } ] },
+  { id: "stock", name: "Stock y conteo", icon: "warehouse", p: [
+    { id: "days", name: "Días para medir el inventario", range: "Lo vendido en los últimos · inicial 30 días", type: "days", v: 30 },
+    { id: "countDiff", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 },
+    { id: "minDef", name: "Stock mínimo inicial", range: "Para productos nuevos · inicial 0", type: "num", v: 0 } ] },
+  { id: "buy", name: "Compras y listas", icon: "truck", p: [
+    { id: "priceDiff", name: "Diferencia de precio en factura que avisa", range: "Inicial 2 %", type: "pct", v: 2 },
+    { id: "late", name: "Pedido atrasado después de", range: "Inicial 2 días de la fecha esperada", type: "days", v: 2 },
+    { id: "aiMax", name: "Gasto máximo de IA por mes", range: "Para armar lectores de planillas · inicial US$ 5", type: "usd", v: 5 } ] },
+  { id: "login", name: "Ingreso", icon: "key-round", p: [
+    { id: "qr", name: "Vencimiento del QR", range: "Inicial 60 segundos", type: "secs", v: 60 } ] }
+];
+var USERS = [["usuario1@ejemplo.com", "owner", "Hoy, 09:02"], ["usuario2@ejemplo.com", "admin", "Ayer, 19:40"], ["usuario3@ejemplo.com", "seller", "Hoy, 08:55"], ["usuario-de-prueba-con-nombre-largo@ejemplo.com", "seller", "Nunca entró"]];
+var ROLES = [["seller", "Vendedor"], ["admin", "Administrador"], ["owner", "Dueño"]];
+var mod = "prices", changed = 0;
+function ctl(p) {
+  var aff = { money: ["$", ""], pct: ["", "%"], days: ["", "días"], secs: ["", "seg."], usd: ["US$", ""], num: ["", ""] }[p.type];
+  if (p.type === "pcts") return '<span class="pcts">' + p.v.map(function (x) { return '<input class="input num" inputmode="numeric" value="' + x + '">'; }).join("") + "</span>";
+  if (p.type === "seg") return '<div class="segmented">' + p.opts.map(function (o) { return '<button class="' + (o[0] === p.v ? "is-selected" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
+  var bad = CASE === "invalid" && p.id === "card";
+  var val = p.type === "money" ? Mock.thousands(p.v) : (bad ? "-5" : p.v);
+  return '<div class="input-group">' + (aff[0] ? '<span class="affix">' + aff[0] + "</span>" : "") + '<input class="input num' + (bad ? " is-invalid" : "") + '" inputmode="decimal" value="' + val + '">' + (aff[1] ? '<span class="affix">' + aff[1] + "</span>" : "") + "</div>" +
+    (bad ? '<span class="error-text" style="grid-column:1/-1"><i class="icon-s" data-icon="circle-alert"></i>Tiene que ser 0 o más</span>' : "");
+}
+function renderMods() {
+  var el = Mock.$("#mods");
+  el.innerHTML = MODS.map(function (m) {
+    return Mock.phone ? '<button class="chip ' + (m.id === mod ? "is-selected" : "") + '" data-m="' + m.id + '">' + m.name + "</button>" :
+      '<button class="go-row ' + (m.id === mod ? "is-on" : "") + '" data-m="' + m.id + '"><i class="icon" data-icon="' + m.icon + '"></i><span class="t-row">' + m.name + '</span><span class="count">' + m.p.length + "</span></button>";
+  }).join("");
+}
+function renderParams() {
+  var m = MODS.filter(function (x) { return x.id === mod; })[0];
+  if (Mock.$("#modTitle")) Mock.$("#modTitle").textContent = m.name;
+  Mock.$("#params").innerHTML = m.p.map(function (p) {
+    var ch = CASE === "changed" && p.id === "round";
+    return '<div class="setting' + (ch ? " is-changed" : "") + (p.type === "pcts" ? " wide" : "") + '"><span class="s-name">' + p.name + '</span><span class="s-range">' + (ch ? "Antes $ 1.000 · " : "") + p.range + '</span><span class="s-ctl">' + ctl(p) + "</span></div>";
+  }).join("");
+  if (CASE === "changed" && mod === "prices") { var i = Mock.$('#params .is-changed input'); if (i) i.value = "500"; }
+}
+function renderUsers() {
+  Mock.$("#users").innerHTML = USERS.map(function (u, i) {
+    var ini = "U" + (i + 1);
+    return '<div class="item"><span class="avatar">' + ini + '</span><span class="main"><span class="t-row" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + Mock.esc(u[0]) + '</span><span class="quieter">' + u[2] + "</span></span>" +
+      '<span class="end"><select class="select" data-u="' + i + '">' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === u[1] ? " selected" : "") + ">" + r[1] + "</option>"; }).join("") + '</select><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></span></div>';
+  }).join("");
+}
+function markChanged() {
+  changed++;
+  if (Mock.$("#changed")) Mock.$("#changed").textContent = changed + (changed === 1 ? " cambio sin guardar" : " cambios sin guardar");
+  Mock.$("#save").disabled = false; if (Mock.$("#undo")) Mock.$("#undo").disabled = false;
+}
+Mock.ready(function () {
+  renderMods(); renderParams(); renderUsers();
+  if (CASE === "changed") { changed = 0; markChanged(); }
+  Mock.$("#mods").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; mod = b.dataset.m; renderMods(); renderParams(); });
+  Mock.$("#params").addEventListener("input", function (e) { var s = e.target.closest(".setting"); if (s && !s.classList.contains("is-changed")) { s.classList.add("is-changed"); markChanged(); } });
+  Mock.$("#params").addEventListener("click", function (e) { if (e.target.closest(".segmented button")) { var s = e.target.closest(".setting"); if (!s.classList.contains("is-changed")) { s.classList.add("is-changed"); markChanged(); } } });
+  Mock.$("#save").addEventListener("click", function () {
+    var b = this;
+    Mock.busy(b, 700, function () { changed = 0; Mock.$$("#params .is-changed").forEach(function (s) { s.classList.remove("is-changed"); }); b.disabled = true; if (Mock.$("#undo")) { Mock.$("#undo").disabled = true; Mock.$("#changed").textContent = "Guardado recién"; } Mock.toast("Se guardaron los cambios", { ok: true }); });
+  });
+  if (Mock.$("#undo")) Mock.$("#undo").addEventListener("click", function () { changed = 0; renderParams(); this.disabled = true; Mock.$("#save").disabled = true; Mock.$("#changed").textContent = "Sin cambios"; });
+  Mock.$("#users").addEventListener("change", function (e) { var s = e.target.closest("[data-u]"); if (s) Mock.toast(Mock.esc(USERS[s.dataset.u][0]) + " ahora es " + s.options[s.selectedIndex].text.toLowerCase(), { ok: true }); });
+  Mock.$("#users").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rm]"); if (!b) return; var i = +b.dataset.rm;
+    Mock.menu(b, [{ icon: "user-minus", label: "Quitar el acceso", danger: true, onClick: function () { var u = USERS.splice(i, 1)[0]; renderUsers(); Mock.toast("Se quitó a " + Mock.esc(u[0]), { undo: function () { USERS.splice(i, 0, u); renderUsers(); } }); } }]);
+  });
+  Mock.$("#addUser").addEventListener("click", function () {
+    var inp = Mock.$("#mail");
+    function add(v) { USERS.push([v, "seller", "Nunca entró"]); renderUsers(); var it = Mock.$$("#users .item").pop(); if (it) it.classList.add("enter-row"); Mock.toast("Se autorizó a " + Mock.esc(v), { ok: true }); }
+    if (inp) { var v = inp.value.trim(); if (v.indexOf("@") < 1) { inp.classList.add("is-invalid"); Mock.toast("Escribí un correo completo", { icon: "circle-alert" }); return; } inp.classList.remove("is-invalid"); inp.value = ""; add(v); return; }
+    var sh = Mock.sheet({ title: "Autorizar un correo", body: '<div class="field"><label>Correo de Google</label><input class="input" id="pmail" inputmode="email" placeholder="correo@gmail.com"></div>', foot: '<button class="btn btn-plain" data-close>Cancelar</button><button class="btn btn-soft" id="padd">Autorizar</button>' });
+    Mock.$("#padd", sh.el).addEventListener("click", function () { var v = Mock.$("#pmail", sh.el).value.trim() || "usuario5@ejemplo.com"; sh.close(); add(v); });
+  });
+});
+</script>
+</body>
+</html>

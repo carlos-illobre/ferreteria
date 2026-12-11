@@ -1,0 +1,174 @@
+<!--@meta title="Llave ajustable 6″ Bulit" task="ver todo lo que se sabe de un producto, con su precio explicado, y agregarlo a la venta" section="catalog" crumb="Catálogo|catalog" back="Catálogo|catalog"-->
+<!--@style-->
+.pd { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .95fr); gap: var(--s5); height: 100%; min-height: 0; }
+.pd > * { min-height: 0; }
+.pd-col { display: grid; gap: var(--s4); min-height: 0; align-content: stretch; }
+.pd-col.two { grid-template-rows: auto minmax(0, 1fr); }
+.pd .card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.pd .card-body { display: grid; gap: var(--s3); overflow: auto; min-height: 0; }
+.pd .card-head { display: flex; align-items: center; gap: var(--s2); }
+.pd .card-head .t-section { margin-right: auto; }
+.pd-price { flex: 1; }
+.pd-price .card-body { flex: 1; align-content: start; }
+.pd-foot { margin-top: auto; padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.pd-foot .row { gap: var(--s2); }
+.pd-foot .row .btn { flex: 1; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.compare .box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
+.compare .box > .quieter { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
+.stock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.stock-grid .box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
+.stock-grid .box .t-number { font-size: 22px; }
+.hist { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; padding: 0 var(--s5) var(--s4); gap: var(--s2); }
+.hist .fb-bars { min-height: 120px; }
+.hist .bar { position: relative; }
+.codes { display: grid; gap: 6px; }
+.codes .c { display: flex; align-items: center; gap: var(--s2); padding: 8px 10px; border-radius: var(--radius-sm); background: var(--sunken); }
+.codes .c .num { flex: 1; }
+.pd-ident { flex: 1; }
+.pd-ident .facts dd { margin: 0; }
+.ph-pd .hero-n { font-size: 44px; }
+.ph-pd .stock-grid .box .t-number { font-size: 20px; }
+<!--@actions-->
+<button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
+<button hidden data-dots-item data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
+<button hidden data-dots-item data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA', {ok: true})">Agregar a un pedido</button>
+<button hidden data-dots-item data-icon="map-pin" onclick="Mock.toast('Editá la ubicación y el stock mínimo', {icon: 'map-pin'})">Editar ubicación y mínimo</button>
+<button hidden data-dots-item data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>
+<!--@desktop-->
+<div id="notice"></div>
+<div class="pd" id="pd">
+  <div class="pd-col">
+    <div class="card pd-price fb-pop">
+      <div class="card-head"><h2 class="t-section">Precio</h2><span id="statePill"></span><button class="help-q" data-help="#help-price" data-help-title="El precio de venta" data-help-width="360" aria-label="Ayuda">?</button></div>
+      <div class="card-body">
+        <div class="hero"><span class="hero-label">Precio de venta sugerido</span><span class="hero-n num" id="price"></span><span class="quiet" id="pctLbl"></span></div>
+        <div class="fb-pct" id="pct" role="radiogroup" aria-label="Porcentaje"></div>
+        <details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val">Lista − desc. + IVA + %</span></summary><div class="disclosure-body" id="formula"></div></details>
+        <div class="compare">
+          <div class="box"><span class="quieter">Sugerido por ERPA<button class="help-q" data-help="El precio de venta al público que sugiere el proveedor en su lista. Sirve para comparar: si el nuestro queda muy por encima, conviene revisar el porcentaje." data-help-title="Precio del proveedor" aria-label="Ayuda">?</button></span><span class="t-row num">$ 15.157</span></div>
+          <div class="box"><span class="quieter">Último a mano<button class="help-q" data-help="La última vez que alguien cambió el precio en la venta. Queda guardado y se vuelve a ofrecer." data-help-title="Precio a mano" aria-label="Ayuda">?</button></span><span class="t-row num">$ 17.000 <span class="quieter">· 28/11</span></span></div>
+        </div>
+      </div>
+      <div class="pd-foot">
+        <button class="btn btn-primary lg block fb-shine" id="add" data-key="A"><i class="icon" data-icon="shopping-cart"></i><span class="grow">Agregar a la venta</span><span class="hint">Enter</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="pd-col two">
+    <div class="card fb-pop">
+      <div class="card-head"><h2 class="t-section">Stock</h2><span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Inventariado</span><button class="help-q" data-help="#help-stock" data-help-title="El stock" aria-label="Ayuda">?</button></div>
+      <div class="card-body">
+        <div class="stock-grid">
+          <div class="box"><span class="quieter">Hay</span><span class="t-number num"><span data-count="3">3</span> un.</span></div>
+          <div class="box"><span class="quieter">Mínimo</span><span class="t-number num">4 un.</span></div>
+          <div class="box"><span class="quieter">Ubicación</span><span class="t-row">Pasillo 2 · Estante C</span></div>
+          <div class="box"><span class="quieter">Contado</span><span class="t-row">05/12, 10:12</span></div>
+        </div>
+        <div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">Está por debajo del mínimo: sugerido en el próximo pedido</span></div>
+        <div class="row"><button class="btn btn-soft sm grow" data-go="count"><i class="icon-s" data-icon="clipboard-check"></i>Contar</button><button class="btn btn-plain sm grow" onclick="fbBaja()"><i class="icon-s" data-icon="package-minus"></i>Dar de baja</button></div>
+      </div>
+    </div>
+    <div class="card fb-pop" style="animation-delay:120ms">
+      <div class="card-head"><h2 class="t-section">Historial</h2><div class="segmented" id="span"><button class="is-selected">6 meses</button><button>1 año</button></div><button class="help-q" data-help="Cómo fue cambiando el precio de lista de ERPA, mes a mes. La barra turquesa es la lista actual." data-help-title="Historial" aria-label="Ayuda">?</button></div>
+      <div class="hist"><div class="fb-bars" id="bars"></div><span class="quieter">Precio de lista sin IVA · subió <b>38 %</b> en 6 meses</span></div>
+    </div>
+  </div>
+  <div class="pd-col">
+    <div class="card pd-ident fb-pop" style="animation-delay:200ms">
+      <div class="card-head"><h2 class="t-section">Datos de la lista</h2><button class="help-q" data-help="Todo lo que trae la lista del proveedor para identificar el producto. Se actualiza solo cuando llega una lista nueva." data-help-title="Datos de la lista" aria-label="Ayuda">?</button></div>
+      <div class="card-body">
+        <div class="row"><span class="thumb lg"><i class="icon-l" data-icon="key-round"></i></span><div><div class="t-row">Llave ajustable profesional 6" serie 700 Cr-V</div><div class="quiet">Bulit · Blister</div></div></div>
+        <dl class="facts">
+          <dt>Proveedor</dt><dd><span class="pill outline">ERPA</span></dd>
+          <dt>Código</dt><dd class="num">PZA AJ P6</dd>
+          <dt>Rubro</dt><dd>Herramientas de mano</dd>
+          <dt>Lista</dt><dd>Del 02/12 · hoja «Herramientas»</dd>
+          <dt>IVA</dt><dd>21 %, no incluido</dd>
+          <dt>Desc. último pedido</dt><dd>10 %</dd>
+        </dl>
+        <div class="row"><span class="group-head" style="margin:0">Códigos de barras</span><button class="help-q" data-help="Los códigos que se escanearon para este producto. Si un código no se conoce, al escanearlo se elige el producto y queda asociado acá." data-help-title="Códigos de barras" aria-label="Ayuda">?</button></div>
+        <div class="codes fb-anim">
+          <div class="c"><i class="icon-s" data-icon="barcode"></i><span class="num">7 798 1234 5678 9</span><span class="quieter">de la lista</span></div>
+          <div class="c"><i class="icon-s" data-icon="barcode"></i><span class="num">7 791 0045 2210 3</span><span class="quieter">asociado</span></div>
+          <button class="btn btn-plain sm" id="assoc"><i class="icon-s" data-icon="plus"></i>Asociar otro código</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el IVA (21 %), porque la lista no lo trae.</li><li>Más el porcentaje elegido.</li><li>Redondeado <b>hacia arriba</b> a los $ 1.000.</li></ol><p>El porcentaje que elijas queda recordado para este producto.</p></template>
+<template id="help-stock"><p><b>Inventariado</b> quiere decir que ya se contó al menos una vez: el número es confiable.</p><p>Cada venta descuenta sola y cada mercadería recibida suma sola.</p><p>Cuando baja del <b>mínimo</b>, aparece sugerido en el pedido al proveedor.</p></template>
+<!--@phone-->
+<div class="stack ph-pd fb-anim" id="pd">
+  <div id="notice"></div>
+  <div class="card"><div class="card-body stack">
+    <div class="row"><span class="thumb"><i class="icon" data-icon="key-round"></i></span><div class="grow"><div class="t-row">Llave ajustable profesional 6" serie 700 Cr-V</div><div class="quieter">Bulit · ERPA · PZA AJ P6</div></div></div>
+    <div class="hero"><span class="hero-n num" id="price"></span><span class="quiet" id="pctLbl"></span></div>
+    <div class="fb-pct" id="pct" role="radiogroup" aria-label="Porcentaje"></div>
+  </div></div>
+  <div class="stock-grid">
+    <div class="box"><span class="quieter">Hay</span><span class="t-number num">3 un.</span></div>
+    <div class="box"><span class="quieter">Mínimo</span><span class="t-number num">4 un.</span></div>
+  </div>
+  <details class="disclosure"><summary>Cómo sale<span class="sum-val">Lista + IVA + %</span></summary><div class="disclosure-body" id="formula"></div></details>
+  <details class="disclosure"><summary>Datos<span class="sum-val">Pasillo 2 · 2 códigos</span></summary><div class="disclosure-body"><dl class="facts"><dt>Ubicación</dt><dd>Pasillo 2 · Estante C</dd><dt>Sugerido ERPA</dt><dd>$ 15.157</dd><dt>Último a mano</dt><dd>$ 17.000</dd><dt>Códigos</dt><dd>2 asociados</dd></dl></div></details>
+  <div class="row"><button class="btn btn-soft grow" data-go="count">Contar</button><button class="btn btn-plain grow" onclick="fbBaja()">Dar de baja</button></div>
+</div>
+<!--@bar-->
+<div class="bar-row"><button class="btn btn-primary lg block" id="add">Agregar a la venta</button></div>
+<!--@script-->
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Inventariado"], ["disc", "Discontinuado"], ["prov", "Provisorio"], ["nosale", "No vendible"]] });
+var CASE = Mock.param("case", "normal");
+var p = FB.products.filter(function (x) { return x.id === "p3"; })[0];
+var pct = p.lastPct || 50, DISC = 10;
+var HIST = [6830, 7120, 7550, 8100, 8470, 9420];
+var MONTHS = ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+function priceObj() { return FB.priceOf(p, pct, DISC); }
+function formulaHtml() {
+  var f = priceObj();
+  return '<div class="fb-formula">' +
+    '<div class="step"><span>Lista ERPA</span><b class="num">' + Mock.money(Math.round(p.list)) + "</b></div>" +
+    '<div class="step"><span>− ' + DISC + ' % del último pedido</span><b class="num">' + Mock.money(Math.round(f.base)) + "</b></div>" +
+    '<div class="step"><span>+ IVA 21 %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + "</b></div>" +
+    '<div class="step"><span>+ ' + pct + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
+    '<div class="step total"><span>Redondeado a $ 1.000</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
+}
+function render() {
+  Mock.$("#price").innerHTML = Mock.moneyHtml(priceObj().price);
+  Mock.$("#pctLbl").textContent = "Con " + pct + " % de ganancia · elegido la última vez";
+  Mock.$("#pct").innerHTML = FB.pcts.map(function (x) { return '<button data-pct="' + x + '" class="' + (x === pct ? "is-on" : "") + '" role="radio" aria-checked="' + (x === pct) + '">' + x + "%</button>"; }).join("");
+  Mock.$("#formula").innerHTML = formulaHtml();
+}
+function renderBars() {
+  var el = Mock.$("#bars"); if (!el) return;
+  var max = Math.max.apply(null, HIST);
+  el.innerHTML = HIST.map(function (v, i) {
+    return '<div class="col' + (i === HIST.length - 1 ? " is-today" : "") + '"><div class="bar" title="' + Mock.money(v) + '" style="height:' + Math.round(v / max * 100) + "%;animation-delay:" + i * 70 + 'ms"></div><span class="lbl">' + MONTHS[i] + '<br><b class="num">' + Mock.thousands(v) + "</b></span></div>";
+  }).join("");
+}
+function stateNotice() {
+  var n = { disc: ["urgent", "ban", "Discontinuado: ERPA lo sacó de su lista del 02/12. Se puede vender lo que queda."],
+            prov: ["info", "package-plus", "Provisorio: se cargó a mano y todavía no está en ninguna lista. Vinculalo cuando llegue."],
+            nosale: ["error", "circle-slash", "No vendible: está marcado como de uso interno."] }[CASE];
+  if (!n) return;
+  Mock.$("#notice").innerHTML = '<div class="notice ' + n[0] + '" style="margin-bottom:var(--s3)"><i class="icon" data-icon="' + n[1] + '"></i><span class="grow">' + n[2] + "</span>" + (CASE === "prov" ? '<button class="btn btn-soft sm">Vincular</button>' : "") + "</div>";
+  var sp = Mock.$("#statePill"); if (sp) sp.innerHTML = '<span class="pill ' + (CASE === "prov" ? "brand" : CASE === "disc" ? "urgent" : "error") + '">' + { disc: "Discontinuado", prov: "Provisorio", nosale: "No vendible" }[CASE] + "</span>";
+  if (CASE === "nosale") Mock.$$("#add").forEach(function (b) { b.disabled = true; });
+  if (!Mock.phone) { var pd = Mock.$("#pd"); pd.style.height = "calc(100% - 64px)"; }
+}
+window.fbBaja = function () {
+  var body = '<div class="stack"><div class="field"><label>Cuántas</label><span class="qty"><button aria-label="Una menos"><i class="icon-s" data-icon="minus"></i></button><input value="1" readonly aria-label="Cantidad"><span class="unit">un.</span><button aria-label="Una más"><i class="icon-s" data-icon="plus"></i></button></span></div>' +
+    '<div class="field"><label>Motivo</label><div class="chips"><button class="chip is-selected">Rota</button><button class="chip">Vencida</button><button class="chip">Uso interno</button><button class="chip">Otro</button></div></div></div>';
+  var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-danger" data-close onclick="Mock.toast(\'Se dio de baja 1 unidad · Rota\', {ok: true, undo: function () {}})">Dar de baja</button>';
+  if (Mock.phone) Mock.sheet({ title: "Dar de baja", body: body, foot: foot }); else Mock.dialog({ title: "Dar de baja", icon: "package-minus", body: body, foot: foot });
+};
+
+Mock.ready(function () {
+  render(); renderBars(); stateNotice();
+  Mock.$("#pct").addEventListener("click", function (e) { var b = e.target.closest("[data-pct]"); if (!b) return; pct = +b.dataset.pct; render(); });
+  Mock.$$("#add").forEach(function (b) { b.addEventListener("click", function () { Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); }); });
+  var to = Mock.$("#toOrder"); if (to) to.addEventListener("click", function () { Mock.toast("Se agregó al pedido de ERPA (borrador)", { ok: true, action: { label: "Ver el pedido", fn: function () { Mock.go("order"); } } }); });
+  var as = Mock.$("#assoc"); if (as) as.addEventListener("click", function () { Mock.toast("Escaneá el código con el celular", { icon: "scan-barcode" }); });
+});

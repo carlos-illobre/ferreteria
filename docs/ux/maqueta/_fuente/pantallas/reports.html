@@ -1,0 +1,126 @@
+<!--@meta title="Reportes" task="ver cómo viene el negocio en el período elegido y abrir el detalle de un indicador"-->
+<!--@style-->
+.rep { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s4); height: 100%; min-height: 0; }
+.rep-top { display: flex; align-items: center; gap: var(--s3); }
+.rep-top .quiet { margin-left: auto; }
+.rep .stats { grid-template-columns: repeat(4, 1fr); }
+.rep .stat { cursor: pointer; }
+.rep .stat .value { font-size: 24px; }
+.rep .stat .delta { font-size: 12px; font-weight: 600; }
+.rep-main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s4); min-height: 0; }
+.chart { display: flex; flex-direction: column; min-height: 0; }
+.chart .card-body { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); }
+.chart .legend { display: flex; gap: var(--s4); align-items: center; }
+.chart .legend i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--brand); margin-right: 6px; }
+.chart .legend i.sw.today { background: var(--action); }
+.fb-bars .col { cursor: pointer; max-width: 120px; }
+.rep .fb-bars { justify-content: center; }
+.fb-bars .col.is-future .bar { background: var(--sunken-2); }
+.fb-bars .bar { min-height: 4px; }
+.fb-bars .v { font-size: 11px; color: var(--text-2); }
+.rep-side { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s4); min-height: 0; }
+.top { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.top .rk { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--s2); align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.top .rk:last-child { border-bottom: 0; }
+.top .rk .n { font-family: Kanit, sans-serif; color: var(--text-3); }
+.top .rk .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 14px; }
+.inv .meter { height: 10px; }
+.inv .row { justify-content: space-between; }
+body.phone .rep-ph .stats { grid-template-columns: 1fr 1fr; }
+body.phone .rep-ph .stat { padding: 10px 12px; }
+body.phone .rep-ph .stat .ico { display: none; }
+body.phone .rep-ph .stat .value { font-size: 20px; }
+body.phone .rep-ph .fb-bars { min-height: 150px; height: 150px; gap: 6px; }
+body.phone .rep-ph .fb-bars .v { display: none; }
+body.phone .rep-ph .fb-bars .lbl { font-size: 9px; }
+.rep .fb-bars { gap: 6px; }
+<!--@actions-->
+<button class="btn btn-soft desk-only" data-key="B" onclick="Mock.toast('Se bajó el reporte del período', {ok: true})"><i class="icon-s" data-icon="file-down"></i>Bajar el reporte</button>
+<button hidden data-dots-item data-icon="printer" onclick="Mock.toast('Se mandó a imprimir', {ok: true})">Imprimir</button>
+<!--@desktop-->
+<div class="rep">
+  <div class="rep-top">
+    <div class="segmented" id="period"><button data-p="day">Día</button><button data-p="week">Semana</button><button data-p="month" class="is-selected">Mes</button><button data-p="year">Año</button></div>
+    <button class="help-q" data-help="Elegí el período que querés mirar. Todos los números y el gráfico cambian juntos." data-help-title="El período" aria-label="Ayuda">?</button>
+    <span class="quiet" id="range"></span>
+  </div>
+  <div class="stats fb-anim" id="stats"></div>
+  <div class="rep-main">
+    <div class="card chart fb-pop">
+      <div class="card-head"><h2 class="t-section">Ventas</h2><button class="help-q" data-help="#help-chart" data-help-title="El gráfico de ventas" data-help-width="340" aria-label="Ayuda">?</button>
+        <span class="legend quiet"><span><i class="sw"></i>Vendido</span><span><i class="sw today"></i>Actual</span></span></div>
+      <div class="card-body"><div class="quiet" id="chart-sub"></div><div class="fb-bars" id="bars"></div></div>
+    </div>
+    <div class="rep-side">
+      <div class="card top fb-pop">
+        <div class="card-head"><h2 class="t-section">Lo más vendido</h2><button class="help-q" data-help="Los productos que más plata dejaron en el período, sumando todas sus ventas." data-help-title="Lo más vendido" aria-label="Ayuda">?</button></div>
+        <div class="card-body fb-anim" id="top" style="overflow:auto"></div>
+      </div>
+      <div class="card inv fb-pop">
+        <div class="card-body stack">
+          <div class="row"><h2 class="t-section grow">Inventario</h2><button class="help-q" data-help="#help-inv" data-help-title="El avance del inventario" data-help-width="340" aria-label="Ayuda">?</button></div>
+          <div class="row"><span class="quiet">De lo vendido en los últimos 30 días, ya contado</span><b class="t-number" data-count="62" data-pct>62%</b></div>
+          <div class="meter"><b style="width:62%"></b></div>
+          <div class="row"><span class="quieter">418 productos contados · <span class="num">$ 14.820.000</span> en stock</span><button class="btn btn-plain sm" data-go="count">Contar</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<template id="help-chart"><p>Cada barra es lo que se vendió en ese tramo (un día, una semana o un mes, según el período).</p><p>La barra de color fuerte es la del tramo <b>actual</b>, que todavía no terminó.</p><p>Tocá una barra para ver las ventas de ese tramo.</p></template>
+<template id="help-inv"><p>Mide cuánto de lo que <b>más se vende</b> ya está contado. Así sabés si el stock que muestra el sistema es confiable.</p><p>Contar primero lo que más se vende hace subir este número rápido.</p></template>
+<!--@phone-->
+<div class="stack rep-ph">
+  <div class="segmented block" id="period"><button data-p="day">Día</button><button data-p="week">Semana</button><button data-p="month" class="is-selected">Mes</button><button data-p="year">Año</button></div>
+  <div class="stats fb-anim" id="stats"></div>
+  <div class="card fb-pop"><div class="card-body stack"><div class="row"><span class="t-section grow">Ventas</span><span class="quiet" id="range"></span></div><div class="fb-bars" id="bars"></div></div></div>
+  <div class="card fb-pop"><div class="card-body stack"><div class="row"><span class="t-section grow">Inventario</span><b class="t-number" data-count="62" data-pct>62%</b></div><div class="meter"><b style="width:62%"></b></div><span class="quieter">De lo vendido en 30 días, ya contado</span></div></div>
+  <div class="card fb-pop"><div class="card-body"><div class="t-section" style="margin-bottom:6px">Lo más vendido</div><div class="fb-anim top" id="top"></div></div></div>
+</div>
+<!--@script-->
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con ventas"], ["empty", "Sin ventas todavía"]] });
+var CASE = Mock.param("case", "normal"), period = "month";
+var DATA = {
+  day:   { range: "Hoy, jueves 11/12", sub: "Por hora", labels: ["8", "9", "10", "11", "12", "13", "16", "17", "18", "19"], v: [42, 118, 96, 210, 154, 38, 88, 176, 240, 132], sales: 1294000, profit: 512000, exp: 0, n: 37 },
+  week:  { range: "Del 08/12 al 14/12", sub: "Por día", labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], v: [980, 1120, 1040, 1294, 0, 0, 0], sales: 4434000, profit: 1760000, exp: 180000, n: 128 },
+  month: { range: "Diciembre", sub: "Por día", labels: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"], v: [610,720,580,0,690,840,0,980,1120,1040,1294,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30], sales: 9644000, profit: 3820000, exp: 2140000, n: 286 },
+  year:  { range: "2026", sub: "Por mes", labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"], v: [14.2, 12.8, 15.1, 16.4, 15.9, 14.7, 17.2, 18.1, 17.6, 19.3, 20.4, 9.6], sales: 191300000, profit: 75400000, exp: 26800000, n: 5420 }
+};
+var TOP = [["Cable unipolar 2,5 mm² celeste", 412000], ["Silicona acética Fixnova A300 280 ml", 368000], ["Cinta aisladora 3M Temflex 1550", 296000], ["Tornillo autoperforante 8 x 1/2\"", 244000], ["Disco de corte Norton 115 x 1 mm", 198000], ["Cemento de contacto Fixnova 250 cc", 171000], ["Llave ajustable Bulit 6\"", 136000]];
+function curIndex() { return { day: 9, week: 3, month: 10, year: 11 }[period]; }
+function render() {
+  var d = DATA[period], empty = CASE === "empty";
+  Mock.$("#range").textContent = d.range;
+  if (Mock.$("#chart-sub")) Mock.$("#chart-sub").textContent = d.sub + (empty ? "" : " · " + d.n + " ventas");
+  var stats = [["receipt", "Ventas", d.sales, "+12 % que el anterior", "sales"], ["trending-up", "Ganancia estimada", d.profit, "39,6 % de margen", "profit"], ["receipt-text", "Gastos", d.exp, "Facturas y gastos", "expenses"], ["piggy-bank", "Resultado", d.profit - d.exp, "Ganancia menos gastos", "result"]];
+  Mock.$("#stats").innerHTML = stats.map(function (s) {
+    var v = empty ? 0 : s[2];
+    return '<button class="stat" data-stat="' + s[4] + '"><span class="ico"><i class="icon" data-icon="' + s[0] + '"></i></span><span><span class="label">' + s[1] + (Mock.phone ? "" : ' <span class="help-q" role="button" tabindex="0" data-help="' + ({ sales: "Todo lo cobrado en el período, sin contar lo anulado ni lo devuelto.", profit: "Lo vendido menos lo que costó cada producto según la lista del proveedor (con el descuento del último pedido).", expenses: "Las facturas de proveedores y los gastos cargados en el período.", result: "La ganancia estimada menos los gastos. Es una estimación, no un balance contable." })[s[4]] + '" data-help-title="' + s[1] + '" aria-label="Ayuda">?</span>') + '</span><span class="value num" data-count="' + v + '" data-money>' + Mock.moneyHtml(v) + '</span>' + (Mock.phone ? "" : '<span class="delta quieter" style="display:block">' + (empty ? "Sin datos" : s[3]) + "</span>") + "</span></button>";
+  }).join("");
+  var max = Math.max.apply(null, d.v) || 1, ci = curIndex();
+  Mock.$("#bars").innerHTML = empty ? '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="chart-column"></i></div><div class="t-section">Todavía no hay ventas</div><button class="btn btn-soft sm" data-go="sell">Hacer la primera</button></div>' :
+    d.labels.map(function (l, i) {
+      var h = Math.max(2, Math.round(d.v[i] / max * 100));
+      return '<div class="col ' + (i === ci ? "is-today" : (i > ci ? "is-future" : "")) + '" data-i="' + i + '"><div class="bar" style="height:' + h + '%;animation-delay:' + (i * 45) + 'ms"></div><span class="lbl">' + l + "</span></div>";
+    }).join("");
+  Mock.$("#top").innerHTML = empty ? '<div class="quiet">Sin ventas en el período</div>' : TOP.slice(0, Mock.phone ? 4 : 6).map(function (t, i) {
+    return '<div class="rk"><span class="n">' + (i + 1) + '</span><span class="nm">' + Mock.esc(t[0]) + '</span><span class="num t-row">' + Mock.money(t[1] * ({ day: .12, week: .45, month: 1, year: 11 })[period]) + "</span></div>";
+  }).join("");
+  FB.countUp(Mock.$("#stats"));
+}
+Mock.ready(function () {
+  render();
+  Mock.$("#period").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (!b) return; period = b.dataset.p; setTimeout(render, 0); });
+  Mock.$("#stats").addEventListener("click", function (e) {
+    if (e.target.closest(".help-q")) return;
+    var b = e.target.closest("[data-stat]"); if (!b) return;
+    if (b.dataset.stat === "expenses") return Mock.go("expenses");
+    var d = DATA[period];
+    Mock.drawer({ title: b.querySelector(".label").firstChild.textContent.trim(), subtitle: d.range,
+      body: '<div class="table-wrap"><table class="table"><thead><tr><th>Medio de pago</th><th class="r">Ventas</th><th class="r">Importe</th></tr></thead><tbody>' +
+        [["cash", "Efectivo", .46], ["transfer", "Transferencia", .31], ["card", "Tarjeta", .17], ["account", "Cuenta corriente", .06]].map(function (m) {
+          return '<tr><td><span class="pay ' + m[0] + '">' + m[1] + '</span></td><td class="r num">' + Math.round(d.n * m[2]) + '</td><td class="r t-row num">' + Mock.money(d.sales * m[2]) + "</td></tr>";
+        }).join("") + "</tbody></table></div>" });
+  });
+  Mock.$("#bars").addEventListener("click", function (e) { var c = e.target.closest("[data-i]"); if (!c) return; var d = DATA[period]; Mock.toast(d.labels[c.dataset.i] + ": " + Mock.money(d.v[c.dataset.i] * (period === "year" ? 1000000 : 1000)), { icon: "chart-column" }); });
+});

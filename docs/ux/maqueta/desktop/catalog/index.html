@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo · Ferrebress · computadora</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/catalog.html: no editar a mano.
+     La tarea, en una línea: encontrar un producto, ver su precio explicado y agregarlo a la venta -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.cat { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
+.cat-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.cat-tools { display: flex; align-items: center; gap: var(--s2); }
+.cat-tools .quiet { margin-left: auto; }
+.cat .table tbody tr { cursor: pointer; }
+.cat .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
+.cat .table td .nm { display: grid; gap: 2px; min-width: 0; }
+.cat .table tr.is-open td { background: var(--brand-soft); }
+.side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.side .card-body { display: grid; gap: var(--s4); }
+.side .head { display: flex; gap: var(--s3); align-items: center; }
+.side .head .thumb { width: 56px; height: 56px; }
+.price-row { display: flex; align-items: end; justify-content: space-between; gap: var(--s3); }
+.side-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.ph-detail .hero-n { font-size: 44px; }
+</style>
+</head>
+<body data-screen="catalog" data-title="Catálogo">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" data-key="E" id="scanTop"><i class="icon-s" data-icon="scan-barcode"></i>Escanear con el celular</button>
+<button hidden data-dots-item data-icon="package-plus" onclick="Mock.toast('Se abrió el alta de un producto provisorio', {icon: 'package-plus'})">Producto provisorio</button>
+<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el catálogo', {ok: true})">Bajar el catálogo</button>
+</template>
+<main id="screen">
+<div class="cat">
+  <div class="cat-left">
+    <div class="row">
+      <label class="search lg grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá por nombre, marca o código" autocomplete="off"><span class="hint">Enter</span></label>
+      <button class="help-q" data-help="#help-search" data-help-title="Buscar un producto" data-help-width="340" aria-label="Ayuda">?</button>
+    </div>
+    <div class="cat-tools">
+      <div class="chips" id="chips"></div>
+      <button class="help-q" data-help="#help-stock" data-help-title="Stock «Sin contar»" aria-label="Ayuda">?</button>
+      <span class="quiet" id="count"></span>
+    </div>
+    <div class="table-wrap fb-anim-rows" id="list"></div>
+  </div>
+  <aside class="card side fb-pop" id="side"></aside>
+</div>
+<template id="help-search"><p>Escribí parte del nombre, la marca o el código del proveedor. No hace falta escribirlo completo: <b>«cinta 3m azul»</b> encuentra la cinta.</p><p>También podés escanear el código de barras con el celular: tocá <b>Escanear con el celular</b> y apuntá al producto.</p></template>
+<template id="help-stock"><p><b>Sin contar</b> quiere decir que todavía no sabemos cuántos hay: nadie los contó.</p><p>No es lo mismo que <b>Sin stock</b>, que es cuando se contó y no queda ninguno.</p><p>Se cuentan desde <b>Depósito › Contar</b>, de a poco.</p></template>
+<template id="help-formula"><p>El precio sale de la lista del proveedor, en este orden:</p><ol><li>El precio de la lista, menos el descuento del último pedido.</li><li>Más el IVA, si la lista no lo trae.</li><li>Más el porcentaje que elegís (300, 200, 100, 50 o 25).</li><li>Redondeado <b>hacia arriba</b> a los $ 1.000.</li></ol><p>El porcentaje que elijas queda recordado para este producto.</p></template>
+</main>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con productos"], ["empty", "Sin resultados"], ["offer", "Con una oferta"]] });
+var CASE = Mock.param("case", "normal");
+var P = FB.products.slice(), filter = "all", openId = CASE === "offer" ? "p6" : "p3";
+var pct = {}; P.forEach(function (p) { pct[p.id] = p.lastPct || 100; });
+var FILTERS = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"], ["offer", "En oferta"]];
+
+function shown() {
+  if (CASE === "empty") return [];
+  return P.filter(function (p) {
+    return filter === "all" || (filter === "uncounted" && !p.counted) || (filter === "out" && p.counted && p.stock <= 0) || (filter === "offer" && p.offer);
+  });
+}
+function priceOf(p) { return p.offer || FB.priceOf(p, pct[p.id]).price; }
+function priceHtml(p) {
+  return p.offer ? '<span class="strike quieter num">' + Mock.money(FB.priceOf(p, pct[p.id]).price) + '</span> <span class="num">' + Mock.money(p.offer) + "</span>" : Mock.money(priceOf(p));
+}
+function formulaHtml(p) {
+  var f = FB.priceOf(p, pct[p.id]);
+  return '<div class="fb-formula">' +
+    '<div class="step"><span>Lista ' + p.sup + '</span><b class="num">' + Mock.money(Math.round(p.list)) + "</b></div>" +
+    '<div class="step"><span>+ IVA ' + p.rate + " %</span><b class=\"num\">" + Mock.money(Math.round(f.withIva)) + "</b></div>" +
+    '<div class="step"><span>+ ' + pct[p.id] + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
+    '<div class="step total"><span>Redondeado a $ 1.000</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
+}
+function pctHtml(p) {
+  return '<div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) {
+    return '<button data-pct="' + x + '" class="' + (pct[p.id] === x ? "is-on" : "") + '" role="radio" aria-checked="' + (pct[p.id] === x) + '">' + x + "%</button>";
+  }).join("") + "</div>";
+}
+
+function renderChips() {
+  document.getElementById("chips").innerHTML = FILTERS.map(function (f) {
+    var n = P.filter(function (p) { return f[0] === "all" || (f[0] === "uncounted" && !p.counted) || (f[0] === "out" && p.counted && p.stock <= 0) || (f[0] === "offer" && p.offer); }).length;
+    return '<button class="chip ' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n">' + n + "</span></button>";
+  }).join("");
+}
+
+function renderDesk() {
+  var rows = shown(), list = document.getElementById("list");
+  document.getElementById("count").textContent = rows.length ? rows.length + " de 7.005 productos" : "";
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">No encontramos «llave francesa 12»</div><div class="quiet">Probá con menos palabras, o cargalo como provisorio.</div><button class="btn btn-soft sm"><i class="icon-s" data-icon="package-plus"></i>Producto provisorio</button></div>';
+    document.getElementById("side").innerHTML = '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="package-search"></i></div><div class="quiet">Elegí un producto para ver su precio</div></div>';
+    return;
+  }
+  list.innerHTML = '<table class="table"><thead><tr><th>Producto</th><th>Proveedor</th><th class="r">Stock</th><th class="r">Precio</th></tr></thead><tbody>' +
+    rows.map(function (p) {
+      return '<tr data-id="' + p.id + '" class="' + (p.id === openId ? "is-open" : "") + '"><td><span class="thumb"><i class="icon" data-icon="' + p.icon + '"></i></span><span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + Mock.esc(p.code) + " · " + Mock.esc(p.pres) + "</span></span></td>" +
+        '<td><span class="pill outline">' + p.sup + '</span></td><td class="r">' + FB.stockHtml(p) + '</td><td class="r t-row num">' + priceHtml(p) + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  renderSide();
+}
+
+function renderSide() {
+  var p = P.filter(function (x) { return x.id === openId; })[0]; if (!p) return;
+  var side = document.getElementById("side");
+  side.classList.remove("fb-pop"); void side.offsetWidth; side.classList.add("fb-pop");
+  side.innerHTML = '<div class="card-body">' +
+    '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div></div>" +
+    '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num">' + Mock.moneyHtml(priceOf(p)) + "</span>" +
+    (p.offer ? '<span class="pill action"><i class="icon-s" data-icon="tag"></i>Oferta hasta el domingo</span>' : "") + "</div>" +
+    '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
+    '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Ganancia</span><button class="help-q" data-help="Elegí cuánto querés ganar sobre el costo. Queda recordado para la próxima vez que vendas este producto." data-help-title="El porcentaje" aria-label="Ayuda">?</button></div>' + pctHtml(p) + "</div>" +
+    '<details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val">Lista + IVA + ' + pct[p.id] + ' %</span></summary><div class="disclosure-body">' + formulaHtml(p) + "</div></details>" +
+    '<details class="disclosure in-card"><summary>Más datos<span class="sum-val">Código · lista del 02/12 · última venta</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + '</dd><dt>Lista</dt><dd>' + p.sup + ' · actualizada el 02/12</dd><dt>Última venta</dt><dd>Ayer, 17:40</dd><dt>Código de barras</dt><dd>' + (p.id === "p2" ? '<button class="link">Asociar uno</button>' : "7 798 1234 5678 9") + "</dd></dl></div></details>" +
+    "</div>" +
+    '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="add" data-key="A"><i class="icon" data-icon="shopping-cart"></i><span class="grow">Agregar a la venta</span><span class="hint">Enter</span></button>' +
+    '<button class="btn btn-plain sm" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button></div>';
+}
+
+function renderPhone() {
+  var rows = shown(), list = document.getElementById("list");
+  list.hidden = !rows.length;
+  if (!rows.length) { list.insertAdjacentHTML("afterend", '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">Sin resultados</div><button class="btn btn-soft sm">Producto provisorio</button></div>'); return; }
+  list.innerHTML = rows.map(function (p) {
+    return '<button class="item" data-id="' + p.id + '"><span class="thumb"><i class="icon" data-icon="' + p.icon + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + p.sup + " · " + FB.stockHtml(p) + '</span></span><span class="end"><span class="t-row num">' + priceHtml(p) + "</span></span></button>";
+  }).join("");
+}
+
+function openPhone(id) {
+  var p = P.filter(function (x) { return x.id === id; })[0];
+  var pg = Mock.page({ title: p.brand, back: "Catálogo",
+    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="hero"><span class="hero-n num" id="pp">' + Mock.moneyHtml(priceOf(p)) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
+      '<details class="disclosure"><summary>Cómo sale<span class="sum-val">Lista + IVA + %</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details></div>",
+    foot: '<button class="btn btn-primary lg block" id="padd">Agregar a la venta</button>' });
+  pg.el.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pct]"); if (!b) return;
+    pct[p.id] = +b.dataset.pct;
+    Mock.$$("[data-pct]", pg.el).forEach(function (x) { x.classList.toggle("is-on", x === b); });
+    Mock.$("#pp", pg.el).innerHTML = Mock.moneyHtml(priceOf(p)); Mock.$("#pf", pg.el).innerHTML = formulaHtml(p);
+    renderPhone();
+  });
+  Mock.$("#padd", pg.el).addEventListener("click", function () { pg.close(); Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); });
+}
+
+function scan() {
+  if (Mock.phone) {
+    Mock.sheet({ title: "Escaneando", icon: "scan-barcode", body: '<div class="empty"><div class="badge fb-pulse"><i class="icon-xl" data-icon="scan-barcode"></i></div><div class="quiet">Apuntá al código de barras</div></div>',
+      foot: '<button class="btn btn-plain block" data-close>Cancelar</button>' });
+    setTimeout(function () { var s = document.querySelector(".sheet [data-close]"); if (s) s.click(); openPhone("p6"); }, 1600);
+    return;
+  }
+  var d = Mock.dialog({ title: "Escaneá con el celular", icon: "smartphone",
+    body: '<div class="stack" style="justify-items:center;text-align:center"><div class="badge fb-pulse" style="width:88px;height:88px;border-radius:28px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)"><i class="icon-xl" data-icon="scan-barcode"></i></div><p class="t-body">Abrí Ferrebress en el celular y tocá <b>Escanear</b>. Lo que escanees aparece acá.</p><span class="pill success"><i class="icon-s" data-icon="smartphone"></i>Celular conectado</span></div>',
+    foot: '<span class="spacer"></span><button class="btn btn-plain" data-close>Cerrar</button>' });
+  setTimeout(function () { d.close(); openId = "p6"; renderDesk(); Mock.toast("Se escaneó «Silicona acética Fixnova A300»", { icon: "scan-barcode" }); }, 2200);
+}
+
+Mock.ready(function () {
+  renderChips();
+  if (Mock.phone) renderPhone(); else renderDesk();
+  if (CASE === "empty") Mock.$("#q").value = "llave francesa 12";
+  document.getElementById("chips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); });
+  document.getElementById("list").addEventListener("click", function (e) {
+    var r = e.target.closest("[data-id]"); if (!r) return;
+    if (Mock.phone) return openPhone(r.dataset.id);
+    openId = r.dataset.id; Mock.$$("#list tr").forEach(function (t) { t.classList.toggle("is-open", t === r); }); renderSide();
+  });
+  Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", scan); });
+  if (!Mock.phone) document.getElementById("side").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pct]");
+    if (b) { pct[openId] = +b.dataset.pct; renderSide(); renderDesk(); return; }
+    if (e.target.closest("#add")) Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } });
+  });
+});
+</script>
+</body>
+</html>

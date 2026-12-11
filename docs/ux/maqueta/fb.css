@@ -1,0 +1,84 @@
+/* Ferrebress: lo propio de la maqueta encima del kit. Solo variables del kit. */
+
+/* ---- El celular no lleva ayudas: el usuario del celular ya conoce la aplicación ---- */
+body.phone .help-q, body.phone .desk-only { display: none !important; }
+body:not(.phone) .phone-only { display: none !important; }
+
+/* Un poco más de menú lateral, para que «Ferrebress» entre entero */
+:root { --sidebar: 252px; }
+
+/* ---- Selector de versión (computadora / celular) ---- */
+.fb-switch { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9000;
+  display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--float); color: var(--on-float);
+  box-shadow: var(--shadow-float, 0 8px 24px rgba(0,0,0,.25)); font-family: Kanit, sans-serif; font-size: 13px; }
+.fb-switch a { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; color: inherit; text-decoration: none; opacity: .75; }
+.fb-switch a.is-on { background: var(--action); color: var(--on-action); opacity: 1; }
+.fb-switch a:hover { opacity: 1; }
+.fb-switch .fb-home { opacity: .75; }
+body.phone .fb-switch { left: 24px; top: 24px; bottom: auto; transform: none; flex-direction: column; border-radius: 22px; }
+@media (max-width: 600px) { body.phone .fb-switch { left: 50%; transform: translateX(-50%); top: 2px; flex-direction: row; font-size: 10px; padding: 2px; opacity: .92; }
+  body.phone .fb-switch a { padding: 3px 8px; } }
+
+/* ---- Animaciones: abundantes, fluidas, solo transform y opacity. Se apagan con html.fb-still ---- */
+@keyframes fbUp { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes fbIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes fbPop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fbGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fbFloat { 0%,100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
+@keyframes fbPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: .85; } }
+@keyframes fbShine { from { transform: translateX(-120%); } to { transform: translateX(220%); } }
+@keyframes fbBarUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+html:not(.fb-still) .fb-anim > *, html:not(.fb-still) .fb-anim-rows tbody tr, html:not(.fb-still) .fb-anim-rows .item {
+  animation: fbUp 460ms var(--ease) both; }
+html:not(.fb-still) .fb-anim > *:nth-child(2), html:not(.fb-still) .fb-anim-rows tbody tr:nth-child(2), html:not(.fb-still) .fb-anim-rows .item:nth-child(2) { animation-delay: 60ms; }
+html:not(.fb-still) .fb-anim > *:nth-child(3), html:not(.fb-still) .fb-anim-rows tbody tr:nth-child(3), html:not(.fb-still) .fb-anim-rows .item:nth-child(3) { animation-delay: 120ms; }
+html:not(.fb-still) .fb-anim > *:nth-child(4), html:not(.fb-still) .fb-anim-rows tbody tr:nth-child(4), html:not(.fb-still) .fb-anim-rows .item:nth-child(4) { animation-delay: 180ms; }
+html:not(.fb-still) .fb-anim > *:nth-child(5), html:not(.fb-still) .fb-anim-rows tbody tr:nth-child(5), html:not(.fb-still) .fb-anim-rows .item:nth-child(5) { animation-delay: 240ms; }
+html:not(.fb-still) .fb-anim > *:nth-child(6), html:not(.fb-still) .fb-anim-rows tbody tr:nth-child(6), html:not(.fb-still) .fb-anim-rows .item:nth-child(6) { animation-delay: 300ms; }
+html:not(.fb-still) .fb-anim > *:nth-child(n+7), html:not(.fb-still) .fb-anim-rows tbody tr:nth-child(n+7), html:not(.fb-still) .fb-anim-rows .item:nth-child(n+7) { animation-delay: 360ms; }
+html:not(.fb-still) .fb-pop { animation: fbPop 520ms var(--ease) both; }
+html:not(.fb-still) .meter > b { transform-origin: left; animation: fbGrow 900ms var(--ease) both 200ms; }
+html:not(.fb-still) .fb-bars .bar { transform-origin: bottom; animation: fbBarUp 700ms var(--ease) both; }
+html:not(.fb-still) .card, html:not(.fb-still) .item, html:not(.fb-still) .fb-lift { transition: transform 220ms var(--ease), box-shadow 220ms var(--ease); }
+html:not(.fb-still) .card.fb-hover:hover, html:not(.fb-still) .fb-lift:hover { transform: translateY(-3px); }
+html:not(.fb-still) .btn { transition: transform 160ms var(--ease); }
+html:not(.fb-still) .btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
+html:not(.fb-still) .btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+html:not(.fb-still) .btn-primary.fb-shine { position: relative; overflow: hidden; }
+html:not(.fb-still) .btn-primary.fb-shine::after { content: ""; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(100deg, transparent, var(--surface), transparent); opacity: .35; animation: fbShine 2.8s var(--ease) infinite 1s; }
+html:not(.fb-still) .fb-float { animation: fbFloat 5s ease-in-out infinite; }
+html:not(.fb-still) .fb-pulse { animation: fbPulse 2s ease-in-out infinite; }
+html:not(.fb-still) .tile, html:not(.fb-still) .thumb { transition: transform 220ms var(--ease); }
+html:not(.fb-still) .item:hover .thumb, html:not(.fb-still) .fb-lift:hover .tile { transform: rotate(-6deg) scale(1.08); }
+
+/* Animaciones apagadas desde Configuración */
+html.fb-still *, html.fb-still *::before, html.fb-still *::after { animation: none !important; transition: none !important; }
+
+/* ---- Piezas propias ---- */
+.fb-formula { display: grid; gap: 6px; font-size: 13px; }
+.fb-formula .step { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
+.fb-formula .step b { color: var(--ink); font-weight: 600; }
+.fb-formula .step.total { border-top: 1px dashed var(--rule); padding-top: 6px; color: var(--ink); font-family: Kanit, sans-serif; font-size: 15px; }
+.fb-pct { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.fb-pct button { font-family: Kanit, sans-serif; font-size: 15px; padding: 8px 0; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-press); cursor: pointer; }
+.fb-pct button.is-on { background: var(--selected); color: var(--on-selected); border-color: transparent; }
+.fb-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fb-keypad button { font-family: Kanit, sans-serif; font-size: 24px; padding: 14px 0; border-radius: 18px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-press); cursor: pointer; }
+.fb-stock-unknown { color: var(--text-3); font-style: italic; }
+.fb-bars { display: flex; align-items: flex-end; gap: 10px; height: 100%; min-height: 160px; padding-top: 8px; }
+.fb-bars .col { flex: 1; display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; text-align: center; }
+.fb-bars .bar { align-self: end; border-radius: 10px 10px 4px 4px; background: var(--brand); }
+.fb-bars .col.is-today .bar { background: var(--action); }
+.fb-bars .lbl { font-size: 12px; color: var(--text-2); }
+.fb-qr { display: grid; grid-template-columns: repeat(25, 1fr); width: 100%; aspect-ratio: 1; background: var(--surface); padding: 10px; border-radius: 18px; }
+.fb-qr i { display: block; aspect-ratio: 1; }
+.fb-qr i.on { background: var(--ink); border-radius: 2px; }
+
+/* El indicador de celular conectado, al pie del menú lateral */
+.fb-linked { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: var(--radius); font-size: 13px; font-weight: 600; color: var(--success-text); background: var(--success-soft); }
+.app.is-collapsed .fb-linked { justify-content: center; padding: 0; }
+.app.is-collapsed .fb-linked .label { display: none; }

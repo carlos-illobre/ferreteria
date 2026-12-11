@@ -16,7 +16,7 @@
 |---|---|
 | **Catálogo** · **Vender** · **Depósito** · **Más** | Las mismas 4 secciones, con los ítems de "Depósito" y "Más" desplegados |
 
-- **Depósito:** Contar · Recibir mercadería · Pedidos.
+- **Depósito:** Contar · Recibir mercadería · Pedidos. [SI: nombres y contenido de Depósito y Más]
 - **Más:** Ventas del día y caja · Clientes · Listas de precios · Facturas y gastos · Reportes ·
   Anomalías · Administración · Configuración.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
@@ -77,12 +77,12 @@
   selector de %, redondeo unidad/total); total.
 - **Acciones:** agregar/quitar renglón · cambiar cantidad · elegir % · precio manual · aplicar descuento
   sugerido del proveedor (un toque) · **Cobrar**.
-- **Cobrar (paso final, en la misma pantalla):** comprobante A / B / sin comprobante · un medio de pago
+- **Cobrar (paso final, en la misma pantalla)** [SI]**:** comprobante A / B / sin comprobante · un medio de pago
   (con su recargo) · si es cuenta corriente, elegir cliente · confirmar.
 - **Estados:** venta vacía · producto sin stock o sin contar (se vende igual) · precio manual fuera
   del umbral (aviso de anomalía) · venta confirmada.
 
-### P-05 Ventas del día y caja
+### P-05 Ventas del día y caja [OK: ventas y caja en una sola pantalla]
 - **Muestra:** ventas del día (hora, total, medio, comprobante, marca de diferida/anulada); totales por medio de pago.
 - **Acciones:** anular · devolver productos (motivo) · **cargar venta diferida** (fecha y hora reales, precio del papel) · **cerrar caja** (lo esperado por medio vs. lo contado).
 - **Estados:** sin ventas · caja cerrada · diferencia en el cierre (aviso de anomalía).
