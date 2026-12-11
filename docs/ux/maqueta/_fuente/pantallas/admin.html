@@ -14,7 +14,7 @@
 .params .setting.wide { grid-template-columns: 1fr; }
 .params .setting.wide .s-ctl { grid-row: auto; grid-column: 1; margin-top: 6px; }
 .users .item .end { display: flex; flex-direction: row; align-items: center; gap: 4px; }
-.params .pcts .input { width: 64px; text-align: center; }
+.params .setting .s-ctl .pcts .input { width: 76px; text-align: center; }
 .params-foot { padding: var(--s3) var(--s5) var(--s4); display: flex; align-items: center; gap: var(--s2); border-top: 1px solid var(--rule); }
 .users { display: flex; flex-direction: column; min-height: 0; }
 .users .list { border: 0; box-shadow: none; overflow: auto; }
@@ -22,7 +22,9 @@
 .users .add .input { flex: 1; }
 .users .item .select { width: 136px; height: 36px; }
 body.phone .params .setting .s-ctl .input { width: 90px; }
-body.phone .params .pcts .input { width: 48px; }
+body.phone .params .setting .s-ctl .pcts .input { width: 58px; padding: 0 4px; }
+.roles { margin-top: auto; padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); display: grid; gap: 6px; }
+.roles .r { display: grid; grid-template-columns: 110px 1fr; gap: var(--s2); font-size: 13px; }
 <!--@actions-->
 <button hidden data-dots-item data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
 <button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
@@ -38,6 +40,10 @@ body.phone .params .pcts .input { width: 48px; }
     <div class="card-head"><h2 class="t-section">Quién puede entrar</h2><button class="help-q" data-help="#help-users" data-help-title="Los correos autorizados" data-help-width="340" aria-label="Ayuda">?</button></div>
     <div class="add" style="padding-top:var(--s4)"><input class="input" id="mail" placeholder="correo@gmail.com"><button class="btn btn-soft" id="addUser"><i class="icon-s" data-icon="user-plus"></i>Agregar</button></div>
     <div class="list fb-anim-rows" id="users"></div>
+    <div class="roles"><div class="group-head" style="margin:0">Qué puede hacer cada uno</div>
+      <div class="r"><span class="pill outline">Vendedor</span><span class="quiet">Vende, cuenta y recibe mercadería</span></div>
+      <div class="r"><span class="pill outline">Administrador</span><span class="quiet">Además, cambia estos números y los correos</span></div>
+      <div class="r"><span class="pill outline">Dueño</span><span class="quiet">Todo, incluidos los reportes</span></div></div>
   </div>
 </div>
 <template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Debajo de cada uno se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>

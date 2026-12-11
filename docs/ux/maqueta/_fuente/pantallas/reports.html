@@ -32,7 +32,13 @@ body.phone .rep-ph .stat .ico { display: none; }
 body.phone .rep-ph .stat .value { font-size: 20px; }
 body.phone .rep-ph .fb-bars { min-height: 150px; height: 150px; gap: 6px; }
 body.phone .rep-ph .fb-bars .v { display: none; }
-body.phone .rep-ph .fb-bars .lbl { font-size: 9px; }
+body.phone .rep-ph .fb-bars .lbl { font-size: 10px; visibility: hidden; }
+body.phone .rep-ph .fb-bars .col:nth-child(5n+1) .lbl { visibility: visible; }
+body.phone .rep-ph .fb-bars { gap: 2px; }
+body.phone .rep-ph .fb-bars .col { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+body.phone .rep-ph .fb-bars .lbl { overflow: visible; white-space: nowrap; }
+body.phone .rep-ph { min-width: 0; }
+body.phone .rep-ph .stat > span:last-child { display: grid; min-width: 0; }
 .rep .fb-bars { gap: 6px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="B" onclick="Mock.toast('Se bajó el reporte del período', {ok: true})"><i class="icon-s" data-icon="file-down"></i>Bajar el reporte</button>
