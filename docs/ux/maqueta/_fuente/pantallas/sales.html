@@ -1,5 +1,7 @@
 <!--@meta title="Ventas del día y caja" task="ver lo vendido hoy y cerrar la caja comparando lo esperado con lo contado"-->
 <!--@style-->
+.card-body { grid-template-columns: minmax(0, 1fr); }
+.card-body > * { min-width: 0; }
 .sl { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
 .sl .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sl .stat { padding: var(--s3); }

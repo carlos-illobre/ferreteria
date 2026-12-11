@@ -1,5 +1,7 @@
 <!--@meta title="Clientes" task="encontrar un cliente de cuenta corriente, ver cuánto debe y abrirlo"-->
 <!--@style-->
+.card-body { grid-template-columns: minmax(0, 1fr); }
+.card-body > * { min-width: 0; }
 .cu { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
 .cu-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .cu-tools { display: flex; align-items: center; gap: var(--s2); }

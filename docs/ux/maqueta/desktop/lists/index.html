@@ -11,8 +11,10 @@
 <link rel="stylesheet" href="../../fb.css">
 <script src="../../fb.js"></script>
 <style>
+.card-body { grid-template-columns: minmax(0, 1fr); }
+.card-body > * { min-width: 0; }
 .ls { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
-.ls-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.ls-left { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .drop { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); background: var(--surface); }
 .drop .tile { width: 52px; height: 52px; border-radius: 16px; }
 .drop .grow { display: grid; gap: 2px; }
@@ -22,14 +24,19 @@
 .ls .table td .nm { display: grid; gap: 2px; }
 .ls .table tbody tr { cursor: pointer; }
 .ls .table tr.is-open td { background: var(--brand-soft); }
+.hist { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.hist-body { overflow: auto; padding-top: 0; gap: 0; }
+.hist-body .item { padding: 8px 0; min-height: 0; border-bottom: 1px solid var(--rule); }
 .side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .side .card-body { display: grid; gap: var(--s4); }
 .sum4 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 .sum4 .box { padding: var(--s3); border-radius: 16px; background: var(--sunken); display: grid; gap: 2px; }
 .sum4 .box .t-number { font-size: 24px; }
 .changes { display: grid; gap: 8px; }
-.changes .line { display: flex; justify-content: space-between; gap: var(--s2); font-size: 14px; }
-.changes .line .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.changes .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); font-size: 14px; }
+.changes { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.changes .line .num { flex: none; white-space: nowrap; }
+.changes .line .nm { display: block; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .up { color: var(--error-text); font-weight: 700; }
 .iva { display: grid; gap: var(--s2); }
 .imp { display: grid; gap: var(--s3); }
@@ -57,6 +64,7 @@
       <span class="quiet" id="count"></span>
     </div>
     <div class="table-wrap fb-anim-rows" id="list"></div>
+    <div class="card hist"><div class="card-head"><h2 class="t-section">Importaciones anteriores</h2><button class="help-q" data-help="Cada lista nueva reemplaza a la anterior, pero los precios viejos quedan guardados: así se ve cuánto subió cada producto." data-help-title="El historial" aria-label="Ayuda">?</button></div><div class="card-body hist-body fb-anim-rows" id="hist"></div></div>
   </div>
   <aside class="card side fb-pop" id="side"></aside>
 </div>
@@ -72,14 +80,14 @@
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Recién importada"], ["iva", "Pregunta el IVA"], ["pending", "Planilla sin lector"], ["rejected", "Dos lectores la reconocen"], ["empty", "Ninguna lista todavía"]] });
 var CASE = Mock.param("case", "normal");
 var L = [
-  { sup: "ERPA", file: "Lista ERPA diciembre.xlsx", date: "Hoy, 09:12", n: 729, offers: 4, iva: "Sin IVA (lo dice la planilla)", state: "new" },
-  { sup: "3GE", file: "3GE_precios_1225.xlsx", date: "02/12", n: 2167, offers: 0, iva: "Sin IVA (dato del proveedor)", state: "ok" },
-  { sup: "IXNOVA", file: "IXNOVA lista 48.xlsx", date: "25/11", n: 4109, offers: 2, iva: "Sin IVA (respondido al importar)", state: "ok" }
+  { sup: "ERPA", file: "Lista ERPA diciembre.xlsx", date: "Hoy, 09:12", n: 729, offers: 4, iva: "Sin IVA", ivaSrc: "lo dice la planilla", state: "new" },
+  { sup: "3GE", file: "3GE_precios_1225.xlsx", date: "02/12", n: 2167, offers: 0, iva: "Sin IVA", ivaSrc: "dato del proveedor", state: "ok" },
+  { sup: "IXNOVA", file: "IXNOVA lista 48.xlsx", date: "25/11", n: 4109, offers: 2, iva: "Sin IVA", ivaSrc: "respondido al importar", state: "ok" }
 ];
 if (CASE === "pending") L.push({ sup: "¿?", file: "Lista Pinturas Sur 12-2025.xls", date: "Hoy, 10:40", n: 0, offers: 0, iva: "—", state: "pending" });
 if (CASE === "rejected") L.push({ sup: "¿?", file: "precios_nuevos.csv", date: "Hoy, 10:52", n: 0, offers: 0, iva: "—", state: "rejected" });
 if (CASE === "empty") L = [];
-var STATE = { new: ["success", "circle-check", "Importada hoy"], ok: ["outline", "check", "Vigente"], pending: ["urgent", "hourglass", "Esperando lector"], rejected: ["error", "circle-x", "Rechazada"] };
+var STATE = { new: ["success", "circle-check", "Nueva"], ok: ["outline", "check", "Vigente"], pending: ["urgent", "hourglass", "Esperando lector"], rejected: ["error", "circle-x", "Rechazada"] };
 function pill(s) { var t = STATE[s]; return '<span class="pill ' + t[0] + '"><i class="icon-s" data-icon="' + t[1] + '"></i>' + t[2] + "</span>"; }
 var CH = [
   ["Llave ajustable 6\" serie 700 Cr-V Bulit", 8990, 9420],
@@ -117,10 +125,13 @@ function renderDesk() {
     L.map(function (l) {
       var bad = l.state === "pending" || l.state === "rejected";
       return '<tr class="' + (l.state === "new" ? "is-open" : "") + '" data-s="' + l.state + '"><td><span class="tile ' + (bad ? "danger" : "") + '"><i class="icon" data-icon="' + (bad ? "file-question" : "file-spreadsheet") + '"></i></span><span class="nm"><span class="t-row">' + l.sup + '</span><span class="quieter">' + Mock.esc(l.file) + "</span></span></td>" +
-        '<td class="quiet">' + l.date + '</td><td class="r t-row num">' + (l.n ? Mock.thousands(l.n) : "—") + (l.offers ? '<br><span class="pill action">' + l.offers + " ofertas</span>" : "") + '</td><td class="quiet">' + l.iva + "</td><td>" + pill(l.state) +
+        '<td class="quiet">' + l.date + '</td><td class="r t-row num">' + (l.n ? Mock.thousands(l.n) : "—") + (l.offers ? '<br><span class="pill action">' + l.offers + " ofertas</span>" : "") + '</td><td><span class="t-row" style="font-size:14px">' + l.iva + '</span>' + (l.ivaSrc ? '<br><span class="quieter">' + l.ivaSrc + "</span>" : "") + "</td><td>" + pill(l.state) +
         (l.state === "pending" ? ' <button class="help-q" data-help="#help-pending" data-help-title="Sin lector" aria-label="Ayuda">?</button>' : "") +
         (l.state === "rejected" ? ' <button class="help-q" data-help="Dos lectores dicen que pueden leerla, y no se sabe cuál es el bueno. Quedó en Anomalías para que lo resuelva el administrador." data-help-title="Rechazada" aria-label="Ayuda">?</button>' : "") + "</td></tr>";
     }).join("") + "</tbody></table>";
+  document.getElementById("hist").innerHTML = (L.length ? [["ERPA", "Lista ERPA noviembre.xlsx", "04/11", "712 productos · + 6,1 %"], ["3GE", "3GE_precios_1125.xlsx", "03/11", "2.150 productos · + 3,9 %"], ["IXNOVA", "IXNOVA lista 47.xlsx", "28/10", "4.087 productos · + 5,2 %"], ["ERPA", "Lista ERPA octubre.xlsx", "06/10", "705 productos · + 7,0 %"]] : []).map(function (h) {
+    return '<div class="item"><span class="tile muted"><i class="icon" data-icon="history"></i></span><span class="main"><span class="t-row" style="font-size:14px">' + h[0] + ' · ' + h[2] + '</span><span class="quieter">' + h[1] + '</span></span><span class="end"><span class="quiet num">' + h[3] + "</span></span></div>";
+  }).join("") || '<span class="quiet">Todavía no hay importaciones.</span>';
   document.getElementById("side").innerHTML = summaryHtml();
   FB.countUp(document.getElementById("side"));
 }

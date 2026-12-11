@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="../../fb.css">
 <script src="../../fb.js"></script>
 <style>
+.card-body { grid-template-columns: minmax(0, 1fr); }
+.card-body > * { min-width: 0; }
 .cs { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
 .cs-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .cs-head { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: var(--s3); }
@@ -81,7 +83,7 @@ function formula(o) {
 }
 function heads() {
   document.getElementById("debt").innerHTML = '<span data-count="' + debt() + '" data-money>' + Mock.moneyHtml(debt()) + "</span>";
-  document.getElementById("debt-sub").textContent = OWE.length ? OWE.length + " productos de 3 compras · la más vieja del 14/11" : "No debe nada";
+  document.getElementById("debt-sub").textContent = OWE.length ? OWE.length + " productos de 4 compras · la más vieja del 14/11" : "No debe nada";
   if (!Mock.phone) {
     document.getElementById("then").textContent = Mock.money(then());
     document.getElementById("diff").textContent = OWE.length ? "Subió " + Mock.money(debt() - then()) + " por la lista nueva" : "—";
