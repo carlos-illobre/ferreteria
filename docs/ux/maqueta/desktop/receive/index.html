@@ -20,13 +20,13 @@
 .steps .st.on b { background: var(--brand); color: var(--on-brand); }
 .steps .line { width: 28px; height: 2px; background: var(--border-strong); border-radius: 2px; }
 .steps .grow { flex: 1; }
-.rc-body { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: var(--s5); min-height: 0; }
+.rc-body { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: var(--s5); min-height: 0; }
 .rc-body > * { min-height: 0; min-width: 0; }
 .photo-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .photo-card .card-head, .ver .card-head { display: flex; align-items: center; gap: var(--s2); }
 .photo-card .card-head .t-section, .ver .card-head .t-section { margin-right: auto; }
 .desk { flex: 1; min-height: 0; margin: 0 var(--s4) var(--s4); border-radius: var(--radius); background: var(--sunken-2); display: grid; place-items: center; overflow: hidden; position: relative; }
-.paper { position: relative; width: 300px; padding: 16px 16px 20px; background: var(--surface); color: var(--ink); border-radius: 6px; box-shadow: var(--shadow-float, var(--shadow-1)); transform: rotate(-2.5deg); font-size: 10.5px; line-height: 1.45; }
+.paper { position: relative; width: 282px; padding: 16px 16px 20px; background: var(--surface); color: var(--ink); border-radius: 6px; box-shadow: var(--shadow-float, var(--shadow-1)); transform: rotate(-2.5deg); font-size: 10.5px; line-height: 1.45; }
 .paper .ph { display: flex; justify-content: space-between; align-items: start; border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 6px; }
 .paper .ph .lg { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: .5px; }
 .paper .ph .x { width: 26px; height: 26px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 14px; }
@@ -36,7 +36,7 @@
 .paper td { padding: 3px 0; border-bottom: 1px dotted var(--rule); }
 .paper td.r, .paper th.r { text-align: right; }
 .paper tr.doubt td { position: relative; }
-.paper tr.doubt td:first-child::before { content: ""; position: absolute; left: -6px; right: -248px; top: 0; bottom: 0; border: 2px solid var(--urgent-text); border-radius: 4px; pointer-events: none; }
+.paper tr.doubt td:first-child::before { content: ""; position: absolute; left: -6px; right: -230px; top: 0; bottom: 0; border: 2px solid var(--urgent-text); border-radius: 4px; pointer-events: none; }
 .paper .sign { margin-top: 10px; display: flex; justify-content: space-between; color: var(--text-3); }
 .paper .scribble { font-family: var(--font-display); font-style: italic; color: var(--brand); transform: rotate(-6deg); display: inline-block; }
 .scanline { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--action); opacity: .7; }
@@ -52,6 +52,9 @@ html.fb-still .scanline, .scanline[hidden] { display: none; }
 .ver .lines { flex: 1; min-height: 0; overflow: auto; margin: var(--s3) var(--s5) 0; }
 .ver .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
 .ver .table tr.warn td { background: var(--urgent-soft); }
+.ver .table td:first-child > span:last-child { flex: 1; }
+.ver .table td { vertical-align: middle; }
+.ver .table .pill { white-space: nowrap; }
 .ver .table tr.bad td { background: var(--error-soft); }
 .ver .read { font-family: var(--font-display); font-size: 12px; color: var(--text-3); }
 .ver-foot { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s5) var(--s4); }
@@ -110,13 +113,12 @@ function paperHtml() {
     '</tbody></table><div class="sign"><span>Recibió: <span class="scribble">Usuario</span></span><span>Hoja 1 de 1</span></div><div class="scanline"' + (STEP === "reading" ? "" : " hidden") + "></div></div>";
 }
 function linesHtml() {
-  return '<table class="table"><thead><tr><th>Producto</th><th class="r">Llegó</th>' + (STEP === "noorder" ? "" : '<th class="r">Pedido</th>') + '<th class="r">P. unit.</th><th>Estado</th></tr></thead><tbody>' +
+  return '<table class="table"><thead><tr><th>Producto</th><th class="r">Llegó</th><th class="r">P. unit.</th><th>Estado</th></tr></thead><tbody>' +
     LINES.map(function (l, i) {
       var p = l.p && byId[l.p];
       return '<tr class="' + (l.st === "diff" || l.st === "doubt" ? "warn" : "") + '"><td><span class="thumb sm"><i class="icon-s" data-icon="' + (p ? p.icon : "package-plus") + '"></i></span><span style="display:grid;gap:2px;min-width:0"><span class="t-row" style="font-size:14px">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\" (provisorio)") + '</span><span class="read">Leído: «' + Mock.esc(l.read) + "»</span></span></td>" +
-        '<td class="r"><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + l.qty + '" readonly aria-label="Cantidad"><button data-i="' + i + '" data-d="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
-        (STEP === "noorder" ? "" : '<td class="r num quiet">' + (l.ord || "—") + "</td>") +
-        '<td class="r num">' + Mock.money(Math.round(l.price)) + (l.st === "doubt" ? '<br><span class="quieter strike">' + Mock.money(3136.60) + "</span>" : "") + "</td>" +
+        '<td class="r"><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + l.qty + '" readonly aria-label="Cantidad"><button data-i="' + i + '" data-d="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span>' + (l.ord != null ? '<div class="quieter" style="margin-top:2px">' + (l.ord ? "pedido: " + l.ord : "no se pidió") + "</div>" : "") + '</td>' +
+                '<td class="r num">' + Mock.money(Math.round(l.price)) + (l.st === "doubt" ? '<br><span class="quieter strike">' + Mock.money(3136.60) + "</span>" : "") + "</td>" +
         '<td><span class="pill ' + ST[l.st][0] + '"><i class="icon-s" data-icon="' + ST[l.st][1] + '"></i>' + ST[l.st][2] + "</span>" + (l.note ? '<div class="quieter" style="margin-top:2px">' + l.note + "</div>" : "") + "</td></tr>";
     }).join("") + "</tbody></table>";
 }
@@ -137,7 +139,7 @@ function deskBody() {
       '<div class="ver-top fb-anim"><div class="box"><span class="quieter">Proveedor</span><span class="t-row">ERPA</span></div><div class="box"><span class="quieter">Remito</span><span class="t-row num">0003-00012457</span></div><div class="box"><span class="quieter">Fecha</span><span class="t-row">09/12/2026</span></div><div class="box"><span class="quieter">Pedido</span><span class="t-row">' + (STEP === "noorder" ? "Sin pedido" : 'P-0042 <span class="pill outline">Enviado</span>') + "</span></div></div>" +
       (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron 62 unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · 2 avisos en Anomalías</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
       '<div class="ver-notes">' + notesHtml() + '</div><div class="lines table-wrap fb-anim-rows" id="lines">' + linesHtml() + "</div>" +
-      '<div class="ver-foot"><span class="quiet">5 renglones · 62 unidades · total ' + Mock.money(301452) + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
+      '<div class="ver-foot"><span class="quiet">5 renglones · 62 un. · ' + Mock.money(301452) + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
     "</div></div>";
 }
 function phoneBody() {

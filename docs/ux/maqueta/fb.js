@@ -67,5 +67,9 @@
     el.addEventListener("click", function () { if (window.Mock) Mock.toast("El celular de «Usuario de prueba» está listo para escanear", { icon: "smartphone" }); });
     foot.insertBefore(el, foot.firstChild);
   }
-  document.addEventListener("mock:ready", function () { countUp(); phoneLink(); });
+  document.addEventListener("mock:ready", function () {
+    countUp(); phoneLink();
+    var sw = document.querySelector(".fb-switch"), foot = document.querySelector(".sidebar-foot");
+    if (sw && foot) foot.insertBefore(sw, foot.firstChild);
+  });
 })();
