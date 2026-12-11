@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuración · Ferrebress · computadora</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/settings.html: no editar a mano.
+     La tarea, en una línea: ajustar cómo se ve y se mueve la aplicación en este aparato -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.cfg { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; }
+.cfg-col { display: grid; gap: var(--s4); align-content: start; min-height: 0; overflow: auto; }
+.cfg .card .setting { padding-left: var(--s5); padding-right: var(--s5); }
+.cfg .colors { padding: var(--s2) var(--s5) var(--s5); }
+.anim-demo { display: flex; gap: var(--s2); padding: 0 var(--s5) var(--s4); }
+.anim-demo .tile { animation: fbFloat 2.4s ease-in-out infinite; }
+.anim-demo .tile:nth-child(2) { animation-delay: .3s; } .anim-demo .tile:nth-child(3) { animation-delay: .6s; } .anim-demo .tile:nth-child(4) { animation-delay: .9s; }
+.dev { display: flex; align-items: center; gap: var(--s3); }
+.dev .tile { width: 52px; height: 52px; border-radius: 16px; }
+.dev-pair { display: grid; grid-template-columns: auto auto 1fr; gap: var(--s3); align-items: center; }
+.dev-pair .link-line { height: 2px; background: var(--action); border-radius: 2px; transform-origin: left; }
+html:not(.fb-still) .dev-pair .link-line { animation: fbGrow 1.2s var(--ease) both .3s; }
+.ver { display: flex; justify-content: space-between; }
+body.phone .cfg-ph .setting { padding-left: var(--s4); padding-right: var(--s4); }
+body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
+</style>
+</head>
+<body data-screen="settings" data-title="Configuración">
+<template id="header-actions">
+<button hidden data-dots-item data-icon="rotate-ccw" onclick="fbReset()">Volver a como viene</button>
+</template>
+<main id="screen">
+<div class="cfg">
+  <div class="cfg-col fb-anim">
+    <div class="card">
+      <div class="card-head"><h2 class="t-section">Cómo se ve</h2><button class="help-q" data-help="Esto vale solo para este aparato: cada computadora y cada celular recuerdan lo suyo. El modo claro u oscuro se cambia con el sol y la luna del menú." data-help-title="Cómo se ve" data-help-width="320" aria-label="Ayuda">?</button></div>
+      <div class="setting"><span class="s-name"><i class="icon" data-icon="sparkles"></i>Animaciones</span><span class="s-range">Movimientos al abrir pantallas y tocar botones. Apagarlas ahorra batería.</span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div>
+      <div class="anim-demo" aria-hidden="true"><span class="tile"><i class="icon" data-icon="package"></i></span><span class="tile action"><i class="icon" data-icon="shopping-cart"></i></span><span class="tile muted"><i class="icon" data-icon="tag"></i></span><span class="tile"><i class="icon" data-icon="wallet"></i></span><span class="quiet" style="align-self:center" id="animTxt"></span></div>
+      <div class="setting" style="border-bottom:0"><span class="s-name"><i class="icon" data-icon="layers"></i>Colores <button class="help-q" data-help="Elegí la combinación de colores que más te guste. Cambia en el acto y no afecta lo impreso." data-help-title="Colores" aria-label="Ayuda">?</button></span><span class="s-range" id="palName"></span></div>
+      <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 class="t-section">Al vender</h2><button class="help-q" data-help="El redondeo a $ 1.000 se puede hacer en el precio de cada unidad o en el total del renglón. Esto elige con cuál arranca cada venta; en la venta se puede cambiar." data-help-title="Redondeo" data-help-width="320" aria-label="Ayuda">?</button></div>
+      <div class="setting" style="border-bottom:0"><span class="s-name"><i class="icon" data-icon="calculator"></i>Redondear por</span><span class="s-range">Con cuál arranca cada venta</span><span class="s-ctl"><div class="segmented" id="round"><button class="is-selected">Unidad</button><button>Total</button></div></span></div>
+    </div>
+  </div>
+  <div class="cfg-col fb-anim">
+    <div class="card">
+      <div class="card-head"><h2 class="t-section">Celular</h2><button class="help-q" data-help="#help-phone" data-help-title="Usar el celular con la computadora" data-help-width="340" aria-label="Ayuda">?</button></div>
+      <div class="card-body stack" id="phoneBox"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 class="t-section">Tu cuenta</h2></div>
+      <div class="card-body stack">
+        <div class="dev"><span class="avatar lg">UP</span><div class="grow"><div class="t-row">Usuario de prueba</div><div class="quiet">usuario1@ejemplo.com · Vendedor</div></div></div>
+        <div class="setting" style="padding:10px 0;border-bottom:0"><span class="s-name"><i class="icon" data-icon="fingerprint"></i>Huella</span><span class="s-range">Registrada en el celular el 02/12</span><span class="s-ctl"><span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Activa</span></span></div>
+      </div>
+      <div class="card-foot"><span class="quieter grow">Ferrebress · versión de prueba</span><button class="btn btn-plain sm" id="logout"><i class="icon-s" data-icon="log-out"></i>Salir</button></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 class="t-section">Aprender a usarla</h2></div>
+      <div class="card-body stack" style="gap:8px">
+        <button class="go-row" onclick="Mock.toast('Se abrió el manual', {icon: 'book-open'})"><i class="icon" data-icon="book-open"></i><span class="grow"><span class="t-row">Manual</span><small>Cada pantalla, paso a paso</small></span><i class="icon" data-icon="chevron-right"></i></button>
+        <button class="go-row" onclick="Mock.toast('Ahora se ven las letras de cada botón: apretá Alt', {icon: 'keyboard'})"><i class="icon" data-icon="keyboard"></i><span class="grow"><span class="t-row">Atajos del teclado</span><small>Alt muestra la letra de cada botón · Alt O cambia a oscuro · Esc cierra</small></span><i class="icon" data-icon="chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+<template id="help-phone"><p>Con el celular podés <b>escanear códigos de barras</b> y <b>sacar fotos de remitos</b> para la computadora.</p><p>No hace falta emparejar nada: abrí Ferrebress en el celular con la misma cuenta y aparece acá solo.</p><p>Para entrar en la computadora sin escribir, escaneá el QR de la pantalla de ingreso y poné la huella.</p></template>
+</main>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["on", "Celular conectado"], ["off", "Sin celular conectado"]] });
+var CASE = Mock.param("case", "on");
+function animOn() { return !document.documentElement.classList.contains("fb-still"); }
+function paintAnim() {
+  var s = Mock.$("#anim"); s.setAttribute("aria-checked", String(animOn())); s.classList.toggle("is-on", animOn());
+  Mock.$("#animTxt").textContent = animOn() ? (Mock.phone ? "Activadas" : "Así se mueve") : (Mock.phone ? "Apagadas · ahorra batería" : "Quietas: ahorran batería");
+}
+function paintPal() { Mock.$("#palName").textContent = "Puesta: " + MockPalette.name(MockPalette.get()); }
+function paintPhone() {
+  var box = Mock.$("#phoneBox");
+  if (CASE === "on") {
+    box.innerHTML = Mock.phone ? '<div class="dev"><span class="tile action"><i class="icon" data-icon="monitor-smartphone"></i></span><div class="grow"><div class="t-row">Conectado a la computadora</div><div class="quieter">Mostrador · hace 1 min</div></div></div>' :
+      '<div class="dev-pair"><span class="tile action fb-pulse"><i class="icon-l" data-icon="smartphone"></i></span><span class="tile"><i class="icon-l" data-icon="laptop"></i></span><div><div class="t-row">Celular conectado</div><div class="quiet">Celular de Usuario de prueba · hace 1 min</div></div></div>' +
+      '<div class="pills"><span class="pill success"><i class="icon-s" data-icon="scan-barcode"></i>Escanea para esta computadora</span><span class="pill success"><i class="icon-s" data-icon="camera"></i>Saca fotos de remitos</span></div>';
+  } else {
+    box.innerHTML = '<div class="dev"><span class="tile muted"><i class="icon" data-icon="smartphone"></i></span><div class="grow"><div class="t-row">Sin celular conectado</div><div class="quiet">Abrí Ferrebress en el celular con tu cuenta y aparece acá.</div></div></div>' +
+      (Mock.phone ? "" : '<div class="notice info"><i class="icon" data-icon="info"></i><span class="grow">Sin el celular, el escáner y la foto del remito se hacen a mano.</span></div>');
+  }
+}
+Mock.ready(function () {
+  paintAnim(); paintPal(); paintPhone();
+  MockPalette.mount(Mock.$("#palette-pick"));
+  document.addEventListener("palettechange", paintPal);
+  Mock.$("#anim").addEventListener("click", function () {
+    var on = !animOn();
+    document.documentElement.classList.toggle("fb-still", !on);
+    try { localStorage.setItem("fb-anim", on ? "on" : "off"); } catch (e) {}
+    paintAnim();
+    Mock.toast(on ? "Animaciones activadas" : "Animaciones apagadas", { icon: "sparkles" });
+  });
+  Mock.$("#round").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) Mock.toast("Cada venta arranca redondeando por " + b.textContent.toLowerCase(), { ok: true }); });
+  Mock.$("#logout").addEventListener("click", function () { Mock.toast("Saliste de Ferrebress", { icon: "log-out" }); setTimeout(function () { Mock.go("login"); }, 900); });
+  window.fbReset = function () { document.documentElement.classList.remove("fb-still"); try { localStorage.setItem("fb-anim", "on"); } catch (e) {} MockPalette.set("lavender"); paintAnim(); Mock.toast("Volvió a como viene", { ok: true }); };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+/* =========================================================================
+   pancake-mockup · los tokens: letra, color, forma y movimiento
+   La paleta «Lavanda» (lavender), la de arranque, en modo claro (la de
+   PancakeSwap: lavanda, violeta y turquesa). El modo oscuro está en theme-dark.css; las otras paletas, en
+   palettes/<id>.css, que redefinen SOLO los colores con estos mismos nombres.
+   Ninguna pieza escribe un color fijo: todo sale de acá.
+   Para qué sirve cada variable: references/tokens.md de la skill.
+   Contraste (WCAG), claro (scripts/check_palette.py --base kit):
+     Texto / tarjeta: 16.0:1
+     Texto / fondo: 14.5:1
+     Texto / campo: 13.5:1
+     Secundario / tarjeta: 5.4:1
+     Secundario / fondo: 4.9:1
+     Secundario / campo: 4.5:1
+     Apagado / tarjeta: 5.4:1
+     Apagado / fondo: 4.9:1
+     Apagado / campo: 4.5:1
+     Letra / acción: 7.8:1
+     Letra / acción apretada: 4.6:1
+     Letra / elegido: 5.4:1
+     Letra / marca: 5.8:1
+     Letra / flotante: 16.0:1
+     Marca / tarjeta: 5.8:1
+     Marca / campo: 4.9:1
+     Marca como texto / tarjeta: 6.8:1
+     Acción como texto / tarjeta: 5.4:1
+     Bien (texto) / tarjeta: 5.4:1
+     Aviso (texto) / tarjeta: 5.3:1
+     Mal (texto) / tarjeta: 5.6:1
+     Bien (texto) / su fondo: 4.9:1
+     Aviso (texto) / su fondo: 4.8:1
+     Mal (texto) / su fondo: 4.9:1
+   ========================================================================= */
+
+@font-face { font-family: "Kanit"; src: url("fonts/kanit-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Kanit"; src: url("fonts/kanit-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "Kanit"; src: url("fonts/kanit-600.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: block; }
+@font-face {
+  font-family: "Manrope"; src: url("fonts/manrope-latin.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191-2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Manrope"; src: url("fonts/manrope-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: block;
+  unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Fondo, tarjetas y campos */
+  --background: #F5F2FC;
+  --wash: linear-gradient(139.73deg, #EEFCFE 0%, #F4F0FD 55%, #F7F4FD 100%);
+  --surface: #FFFFFF;
+  --surface-hover: #FAF8FE;
+  --pressed: #F1EDF8;
+  --sunken: #EEEAF4;
+  --sunken-2: #E3DCF1;
+  --border: #E7E3EB;
+  --border-strong: #D7CAEC;
+  --rule: #F1EEF5;
+  /* Textos */
+  --ink: #280D5F;
+  --text-2: #6E629F;
+  --text-3: #6E61A2;          /* 4.5:1 también sobre un campo: casi el tono del secundario; los separa el tamaño y el peso */
+  --disabled-text: #BDB6D4;
+  /* El color de marca: lo secundario, los enlaces, dónde estoy, el foco */
+  --brand: #7645D9;
+  --brand-2: #6534C8;
+  --brand-soft: #EFE8FD;
+  --brand-text: #6A3BCB;
+  --on-brand: #FFFFFF;
+  /* La acción: el único color fuerte de cada pantalla */
+  --action: #1FC7D4;
+  --action-strong: #0098A1;
+  --action-soft: #E5FBFD;
+  --action-text: #00767E;
+  --on-action: #280D5F;
+  /* Lo elegido en un interruptor (pestaña, segmento, filtro) y lo que flota encima */
+  --selected: #6E629F;
+  --on-selected: #FFFFFF;
+  --float: #280D5F;
+  --on-float: #FFFFFF;
+  /* Señales: siempre con texto o ícono, nunca solo color */
+  --success: #31D0AA;
+  --success-soft: #E4F9F3;
+  --success-text: #0D795C;
+  --urgent: #FFB237;
+  --urgent-soft: #FFF4DF;
+  --urgent-text: #9A5E00;
+  --error: #ED4B9E;
+  --error-soft: #FDEAF3;
+  --error-text: #C0246F;
+  --notice-success: #0B5434;
+  --notice-urgent: #5E3D00;
+  --notice-error: #7D1D15;
+  /* Colores fijos con significado (ejemplo: medios de pago); el mismo color en todas partes */
+  --pay-cash: #1F9E78;
+  --pay-cash-soft: #E3F6EF;
+  --pay-transfer: #2F7FE0;
+  --pay-transfer-soft: #E6F0FC;
+  --pay-card: #9A5CF0;
+  --pay-card-soft: #F1E9FE;
+  --pay-account: #C0762A;
+  --pay-account-soft: #FBEFE2;
+  --chart-prev: #CEC8BA;
+  /* Capas, vidrio y lo de afuera del teléfono */
+  --backdrop: rgba(69, 42, 122, .32);
+  --on-soft: rgba(255, 255, 255, .6);
+  --glass-bg: rgba(247, 244, 253, .92);
+  --glass-surface: rgba(255, 255, 255, .94);
+  --stage: #1E0A47;
+  /* Sombras y foco: solo cambia el color; la forma es siempre la misma */
+  --shadow-1: 0 2px 12px -8px rgba(25, 19, 38, .10), 0 1px 1px rgba(25, 19, 38, .05);
+  --shadow-2: 0 10px 28px -14px rgba(40, 13, 95, .22), 0 1px 2px rgba(25, 19, 38, .05);
+  --shadow-3: 0 28px 60px -20px rgba(40, 13, 95, .35), 0 4px 14px rgba(40, 13, 95, .08);
+  --shadow-up: 0 -12px 30px -16px rgba(40, 13, 95, .25), 0 -1px 0 rgba(40, 13, 95, .05);
+  --shadow-action: inset 0 -2px 0 rgba(14, 14, 44, .28);
+  --shadow-press: inset 0 -1px 0 rgba(14, 14, 44, .18);
+  --shadow-field: inset 0 2px 2px -1px rgba(74, 74, 104, .1);
+  --ring: 0 0 0 1px #7645D9, 0 0 0 4px rgba(118, 69, 217, .28);
+  --ring-error: 0 0 0 1px #ED4B9E, 0 0 0 4px rgba(237, 75, 158, .2);
+  /* Lo que no cambia con la paleta ni con el modo: el redondel de un interruptor, la letra sobre una señal llena */
+  --knob: #FFFFFF;
+  --on-signal: #FFFFFF;
+
+  /* Letra: Kanit (redondeada) en títulos, números, botones, pestañas y menú; Manrope en el texto */
+  --font-display: "Kanit", "Manrope", system-ui, sans-serif;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Espacios: múltiplos de 4 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+
+  /* Radios: grandes y amables */
+  --radius-sm: 12px; --radius: 16px; --radius-card: 24px; --radius-sheet: 32px; --radius-round: 999px;
+
+  /* Movimiento: solo transform y opacity, entre 120 y 320 ms */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-out: cubic-bezier(.4, 0, 1, 1);
+  --spring: cubic-bezier(.34, 1.4, .64, 1);
+  --time-micro: 120ms; --time: 200ms; --time-nav: 320ms;
+
+  /* El marco */
+  --sidebar: 232px; --sidebar-collapsed: 72px;
+  --nav-h: 64px; --home-bar: 14px; --pad: 16px;
+}

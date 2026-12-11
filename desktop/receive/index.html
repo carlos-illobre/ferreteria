@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recibir mercadería · Ferrebress · computadora</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/receive.html: no editar a mano.
+     La tarea, en una línea: sacarle una foto al remito, revisar lo que se leyó y sumar la mercadería al stock -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.rc { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s4); height: 100%; min-height: 0; }
+.steps { display: flex; align-items: center; gap: var(--s2); }
+.steps .st { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); font-family: var(--font-display); font-size: 14px; }
+.steps .st b { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; background: var(--sunken); color: var(--text-2); font-weight: 600; }
+.steps .st.done b { background: var(--success-soft); color: var(--success-text); }
+.steps .st.on { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+.steps .st.on b { background: var(--brand); color: var(--on-brand); }
+.steps .line { width: 28px; height: 2px; background: var(--border-strong); border-radius: 2px; }
+.steps .grow { flex: 1; }
+.rc-body { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: var(--s5); min-height: 0; }
+.rc-body > * { min-height: 0; min-width: 0; }
+.photo-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.photo-card .card-head, .ver .card-head { display: flex; align-items: center; gap: var(--s2); }
+.photo-card .card-head .t-section, .ver .card-head .t-section { margin-right: auto; }
+.desk { flex: 1; min-height: 0; margin: 0 var(--s4) var(--s4); border-radius: var(--radius); background: var(--sunken-2); display: grid; place-items: center; overflow: hidden; position: relative; }
+.paper { position: relative; width: 282px; padding: 16px 16px 20px; background: var(--surface); color: var(--ink); border-radius: 6px; box-shadow: var(--shadow-float, var(--shadow-1)); transform: rotate(-2.5deg); font-size: 10.5px; line-height: 1.45; }
+.paper .ph { display: flex; justify-content: space-between; align-items: start; border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 6px; }
+.paper .ph .lg { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: .5px; }
+.paper .ph .x { width: 26px; height: 26px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 14px; }
+.paper .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-bottom: 6px; color: var(--text-2); }
+.paper table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.paper th { text-align: left; font-weight: 700; border-bottom: 1px solid var(--rule); padding: 2px 0; }
+.paper td { padding: 3px 0; border-bottom: 1px dotted var(--rule); }
+.paper td.r, .paper th.r { text-align: right; }
+.paper tr.doubt td { position: relative; }
+.paper tr.doubt td:first-child::before { content: ""; position: absolute; left: -6px; right: -230px; top: 0; bottom: 0; border: 2px solid var(--urgent-text); border-radius: 4px; pointer-events: none; }
+.paper .sign { margin-top: 10px; display: flex; justify-content: space-between; color: var(--text-3); }
+.paper .scribble { font-family: var(--font-display); font-style: italic; color: var(--brand); transform: rotate(-6deg); display: inline-block; }
+.scanline { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--action); opacity: .7; }
+@keyframes rcScan { from { transform: translateY(0); } to { transform: translateY(var(--h, 420px)); } }
+html:not(.fb-still) .scanline { animation: rcScan 2.2s ease-in-out infinite alternate; }
+html.fb-still .scanline, .scanline[hidden] { display: none; }
+.photo-foot { padding: 0 var(--s4) var(--s4); display: flex; gap: var(--s2); }
+.photo-foot .btn { flex: 1; }
+.ver { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ver-top { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); padding: 0 var(--s5); }
+.ver-top .box { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
+.ver-notes { display: grid; gap: 6px; padding: var(--s3) var(--s5) 0; }
+.ver .lines { flex: 1; min-height: 0; overflow: auto; margin: var(--s3) var(--s5) 0; }
+.ver .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
+.ver .table tr.warn td { background: var(--urgent-soft); }
+.ver .table td:first-child > span:last-child { flex: 1; }
+.ver .table td { vertical-align: middle; }
+.ver .table .pill { white-space: nowrap; }
+.ver .table tr.bad td { background: var(--error-soft); }
+.ver .read { font-family: var(--font-display); font-size: 12px; color: var(--text-3); }
+.ver-foot { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s5) var(--s4); }
+.ver-foot .quiet { flex: 1; }
+.cam { position: relative; height: 100%; min-height: 0; border-radius: var(--radius-card); background: var(--sunken-2); display: grid; place-items: center; overflow: hidden; }
+.cam .frame { position: absolute; inset: 40px 25%; border: 3px dashed var(--brand); border-radius: 18px; }
+.cam .t { position: relative; display: grid; justify-items: center; gap: var(--s3); text-align: center; }
+.ph-rc .paper { width: 100%; transform: rotate(-1.5deg); font-size: 9.5px; }
+.ph-rc .paper tr.doubt td:first-child::before { right: -230px; }
+.ph-rc .desk { margin: 0; padding: var(--s4); }
+</style>
+</head>
+<body data-screen="receive" data-title="Recibir mercadería" data-section="depot">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" data-key="P" data-go="order"><i class="icon-s" data-icon="clipboard-list"></i>Ver el pedido</button>
+<button hidden data-dots-item data-icon="image-plus" onclick="Mock.toast('Elegí la foto del remito desde la computadora', {icon: 'image-plus'})">Subir una foto guardada</button>
+<button hidden data-dots-item data-icon="pen-line" onclick="Mock.toast('Se abrió la carga a mano', {icon: 'pen-line'})">Cargar a mano, sin foto</button>
+</template>
+<main id="screen">
+<div class="rc" id="rc">
+  <div class="steps" id="steps"></div>
+  <div id="body" style="min-height:0"></div>
+</div>
+<template id="help-read"><p>La foto se lee sola: proveedor, número, fecha y cada renglón.</p><p>Cada renglón se busca en las listas y en el <b>pedido abierto</b> de ese proveedor.</p><ul><li><b>Coincide</b>: está todo bien.</li><li><b>Dudoso</b>: no se leyó claro, revisalo.</li><li><b>Distinto al pedido</b>: llegó otra cantidad o vino algo que no se pidió.</li></ul><p>Podés corregir cualquier cantidad tocándola antes de confirmar.</p></template>
+<template id="help-photo"><p>Sacale una foto al remito o a la factura con el celular, de frente y con buena luz.</p><p>No hace falta que esté perfecta: lo que no se lea claro queda resaltado para revisarlo.</p></template>
+</main>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/frame.js"></script>
+<script>
+Mock.addState({ id: "step", label: "Paso", options: [["verify", "2 · Revisar lo leído"], ["photo", "1 · Sacar la foto"], ["reading", "Leyendo la foto"], ["noorder", "Sin pedido abierto"], ["done", "3 · Confirmado"]] });
+var STEP = Mock.param("step", "verify");
+var LINES = [
+  { p: "p3", read: "LLAVE AJUST. PROF 6\" 700", qty: 6, ord: 6, price: 9420.10, st: "ok" },
+  { p: "p4", read: "SUPRABOND TRANSP 100ML EST", qty: 12, ord: 12, price: 7399.90, st: "ok" },
+  { p: "p2", read: "CINTA AISL 1550 AZ 20M", qty: 18, ord: 20, price: 2198.25, st: "diff", note: "Pediste 20" },
+  { p: null, read: "PINZA PICO LORO 10\" B…", qty: 2, ord: 0, price: 11850, st: "new", note: "Sin producto: se crea provisorio" },
+  { p: "p6", read: "SILIC A300 280 TR?", qty: 24, ord: 24, price: 3290.00, st: "doubt", note: "Precio facturado distinto a la lista" }
+];
+if (STEP === "noorder") LINES.forEach(function (l) { l.ord = null; if (l.st === "diff") { l.st = "ok"; l.note = ""; } });
+var byId = {}; FB.products.forEach(function (x) { byId[x.id] = x; });
+var ST = { ok: ["success", "circle-check", "Coincide"], diff: ["urgent", "equal-not", "Distinto al pedido"], doubt: ["urgent", "circle-help", "Dudoso"], new: ["brand", "package-plus", "Nuevo"] };
+
+function stepsHtml() {
+  var cur = { photo: 1, reading: 1, verify: 2, noorder: 2, done: 3 }[STEP];
+  var names = Mock.phone ? ["Foto", "Revisar", "Listo"] : ["Sacar la foto", "Revisar lo leído", "Sumar al stock"];
+  var h = names.map(function (n, i) { var k = i + 1; return '<span class="st ' + (k < cur ? "done" : k === cur ? "on" : "") + '"><b>' + (k < cur ? "✓" : k) + "</b>" + n + "</span>"; }).join('<span class="line"></span>');
+  if (!Mock.phone) h += '<span class="grow"></span><button class="help-q" data-help="#help-photo" data-help-title="Recibir con una foto" aria-label="Ayuda">?</button>';
+  return h;
+}
+function paperHtml() {
+  return '<div class="paper fb-pop"><div class="ph"><div><div class="lg">ERPA S.A.</div><div>Distribuidora de ferretería</div></div><span class="x">R</span><div style="text-align:right"><b>REMITO</b><br>Nº 0003-00012457<br>09/12/2026</div></div>' +
+    '<div class="meta"><span>Cliente: Ferrebress</span><span>Pedido: P-0042</span><span>Cond.: Cta. cte.</span><span>Bultos: 3</span></div>' +
+    '<table><thead><tr><th>Cant.</th><th>Descripción</th><th class="r">P. unit.</th></tr></thead><tbody>' +
+    LINES.map(function (l) { return '<tr class="' + (l.st === "doubt" ? "doubt" : "") + '"><td>' + l.qty + "</td><td>" + Mock.esc(l.read) + '</td><td class="r">' + Mock.thousands(Math.round(l.price)) + "</td></tr>"; }).join("") +
+    '</tbody></table><div class="sign"><span>Recibió: <span class="scribble">Usuario</span></span><span>Hoja 1 de 1</span></div><div class="scanline"' + (STEP === "reading" ? "" : " hidden") + "></div></div>";
+}
+function linesHtml() {
+  return '<table class="table"><thead><tr><th>Producto</th><th class="r">Llegó</th>'<th class="r">P. unit.</th><th>Estado</th></tr></thead><tbody>' +
+    LINES.map(function (l, i) {
+      var p = l.p && byId[l.p];
+      return '<tr class="' + (l.st === "diff" || l.st === "doubt" ? "warn" : "") + '"><td><span class="thumb sm"><i class="icon-s" data-icon="' + (p ? p.icon : "package-plus") + '"></i></span><span style="display:grid;gap:2px;min-width:0"><span class="t-row" style="font-size:14px">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\" (provisorio)") + '</span><span class="read">Leído: «' + Mock.esc(l.read) + "»</span></span></td>" +
+        '<td class="r"><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + l.qty + '" readonly aria-label="Cantidad"><button data-i="' + i + '" data-d="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span>' + (l.ord != null ? '<div class="quieter" style="margin-top:2px">' + (l.ord ? "pedido: " + l.ord : "no se pidió") + "</div>" : "") + '</td>' +
+                '<td class="r num">' + Mock.money(Math.round(l.price)) + (l.st === "doubt" ? '<br><span class="quieter strike">' + Mock.money(3136.60) + "</span>" : "") + "</td>" +
+        '<td><span class="pill ' + ST[l.st][0] + '"><i class="icon-s" data-icon="' + ST[l.st][1] + '"></i>' + ST[l.st][2] + "</span>" + (l.note ? '<div class="quieter" style="margin-top:2px">' + l.note + "</div>" : "") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+}
+function notesHtml() {
+  var h = STEP === "noorder"
+    ? '<div class="notice info inline"><i class="icon-s" data-icon="info"></i><span class="grow">No hay un pedido abierto a ERPA: se recibe igual y queda sin pedido.</span></div>'
+    : '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">Llegaron 18 cintas de 20 pedidas: el pedido queda <b>recibido parcial</b>.</span></div>';
+  return h + '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">La silicona vino a $ 3.290 y la lista dice $ 3.137: queda registrado en <b>Anomalías</b>.</span></div>';
+}
+function deskBody() {
+  if (STEP === "photo") return '<div class="cam fb-pop"><span class="frame fb-pulse"></span><div class="t"><div class="badge" style="width:80px;height:80px;border-radius:26px;display:grid;place-items:center;background:var(--surface);color:var(--brand)"><i class="icon-xl" data-icon="camera"></i></div><div class="t-section">Sacale una foto al remito con el celular</div><div class="quiet">Lo que fotografíes aparece acá solo. También podés subir una foto guardada.</div><span class="pill success"><i class="icon-s" data-icon="smartphone"></i>Celular conectado</span><button class="btn btn-primary lg fb-shine" id="main"><i class="icon" data-icon="camera"></i>Sacar la foto</button></div></div>';
+  var done = STEP === "done";
+  return '<div class="rc-body" style="height:100%">' +
+    '<div class="card photo-card fb-pop"><div class="card-head"><h2 class="t-section">La foto</h2><span class="quieter">09/12, 11:05</span><button class="help-q" data-help="Lo resaltado en la foto es lo que no se leyó claro. Tocá la foto para verla grande." data-help-title="La foto" aria-label="Ayuda">?</button></div>' +
+    '<div class="desk">' + paperHtml() + '</div><div class="photo-foot"><button class="btn btn-plain sm"><i class="icon-s" data-icon="zoom-in"></i>Ver grande</button><button class="btn btn-plain sm" onclick="location.search=\'?step=photo\'"><i class="icon-s" data-icon="camera"></i>Sacar otra</button></div></div>' +
+    '<div class="card ver fb-pop" style="animation-delay:100ms"><div class="card-head"><h2 class="t-section">' + (STEP === "reading" ? "Leyendo la foto…" : done ? "Recibido" : "Lo que se leyó") + '</h2><button class="help-q" data-help="#help-read" data-help-title="Revisar lo leído" data-help-width="360" aria-label="Ayuda">?</button></div>' +
+    (STEP === "reading" ? '<div class="card-body stack">' + [80, 60, 90, 70, 85, 55].map(function (w) { return '<div class="skeleton" style="height:16px;width:' + w + '%"></div>'; }).join("") + "</div>" :
+      '<div class="ver-top fb-anim"><div class="box"><span class="quieter">Proveedor</span><span class="t-row">ERPA</span></div><div class="box"><span class="quieter">Remito</span><span class="t-row num">0003-00012457</span></div><div class="box"><span class="quieter">Fecha</span><span class="t-row">09/12/2026</span></div><div class="box"><span class="quieter">Pedido</span><span class="t-row">' + (STEP === "noorder" ? "Sin pedido" : 'P-0042 <span class="pill outline">Enviado</span>') + "</span></div></div>" +
+      (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron 62 unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · 2 avisos en Anomalías</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
+      '<div class="ver-notes">' + notesHtml() + '</div><div class="lines table-wrap fb-anim-rows" id="lines">' + linesHtml() + "</div>" +
+      '<div class="ver-foot"><span class="quiet">5 renglones · 62 un. · ' + Mock.money(301452) + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
+    "</div></div>";
+}
+function phoneBody() {
+  if (STEP === "photo") return '<div class="cam" style="height:440px"><span class="frame" style="inset:30px 24px"></span><div class="t"><i class="icon-xl" data-icon="camera"></i><div class="quiet">Encuadrá el remito</div></div></div>';
+  if (STEP === "reading") return '<div class="desk" style="position:relative">' + paperHtml() + "</div>";
+  if (STEP === "done") return '<div class="empty"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">62 unidades sumadas</div><div class="quiet">2 avisos en Anomalías</div></div>';
+  return '<details class="disclosure"><summary>La foto<span class="sum-val">ERPA · 0003-00012457</span></summary><div class="disclosure-body"><div class="desk">' + paperHtml() + "</div></div></details>" +
+    '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">2 diferencias · van a Anomalías</span></div>' +
+    '<div class="list fb-anim-rows">' + LINES.map(function (l) { var p = l.p && byId[l.p];
+      return '<div class="item"><span class="tile ' + (l.st === "ok" ? "action" : "") + '"><i class="icon" data-icon="' + ST[l.st][1] + '"></i></span><span class="main"><span class="t-row">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\"") + '</span><span class="quieter">' + ST[l.st][2] + (l.note ? " · " + l.note : "") + '</span></span><span class="end"><span class="t-row num">' + l.qty + "</span></span></div>"; }).join("") + "</div>";
+}
+function render() {
+  Mock.$("#steps").innerHTML = stepsHtml();
+  Mock.$("#body").innerHTML = Mock.phone ? phoneBody() : deskBody();
+  if (Mock.phone) {
+    var m = Mock.$("#main"); if (m) { m.textContent = { photo: "Sacar la foto", reading: "Leyendo…", done: "Recibir otro", verify: "Confirmar y sumar", noorder: "Confirmar y sumar" }[STEP]; m.disabled = STEP === "reading"; }
+  } else { var sl = Mock.$(".scanline"); if (sl) sl.style.setProperty("--h", Mock.$(".paper").offsetHeight + "px"); }
+}
+
+Mock.ready(function () {
+  render();
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("#lines [data-d]");
+    if (b) { var l = LINES[+b.dataset.i]; l.qty = Math.max(0, l.qty + (+b.dataset.d)); Mock.$("#lines").innerHTML = linesHtml(); return; }
+    var m = e.target.closest("#main"); if (!m) return;
+    if (STEP === "photo") { Mock.busy(m, 700, function () { location.search = "?step=reading"; }); return; }
+    if (STEP === "done") { location.search = "?step=photo"; return; }
+    Mock.busy(m, 900, function () { STEP = "done"; render(); Mock.toast("Se sumaron 62 unidades al stock · 2 avisos en Anomalías", { ok: true, action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
+  });
+  if (STEP === "reading") setTimeout(function () { STEP = "verify"; render(); }, 2600);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ventas del día y caja · Ferrebress · celular</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/sales.html: no editar a mano.
+     La tarea, en una línea: ver lo vendido hoy y cerrar la caja comparando lo esperado con lo contado -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.sl { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
+.sl .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sl .stat { padding: var(--s3); }
+.sl .stat .value { font-size: 20px; }
+.pay { white-space: nowrap; }
+.sl-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.sl-tools { display: flex; align-items: center; gap: var(--s2); }
+.sl-tools .quiet { margin-left: auto; }
+.sl .table tbody tr { cursor: pointer; }
+.sl .table tr.is-void td { opacity: .6; }
+.sl .table tr.is-void .t-row.num { text-decoration: line-through; }
+.box { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.box .card-body { display: grid; gap: var(--s4); }
+.by-method { display: grid; gap: 8px; }
+.by-method .line { display: flex; align-items: center; gap: var(--s2); }
+.by-method .line .grow { min-width: 0; }
+.by-method .meter { margin-top: 4px; }
+.box-foot { margin-top: auto; padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.hours { height: 120px; }
+.hours .fb-bars { min-height: 0; height: 120px; gap: 6px; }
+.cnt { display: grid; grid-template-columns: minmax(0, 1fr) 110px 130px; gap: 8px var(--s3); align-items: center; }
+.cnt .r { text-align: right; }
+.ph-sum .stats { grid-template-columns: 1fr 1fr; }
+.ph-sum .stat { padding: 10px 12px; }
+.ph-sum .stat .value { font-size: 18px; }
+</style>
+</head>
+<body class="phone" data-screen="sales" data-title="Ventas del día y caja">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" data-key="D" id="late"><i class="icon-s" data-icon="calendar-clock"></i>Cargar venta en papel</button>
+<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
+<button hidden data-dots-item data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
+<button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el día anterior', {icon: 'history'})">Ver otro día</button>
+</template>
+<main id="screen">
+<div class="stack">
+  <div class="card ph-sum"><div class="card-body stack" id="psum"></div></div>
+  <div class="chips" id="chips" style="flex-wrap:nowrap;overflow:auto"></div>
+  <div class="list fb-anim-rows" id="list"></div>
+</div>
+</main>
+<template id="action-bar">
+<div class="bar-row">
+  <button class="btn btn-primary lg block" id="closeP">Cerrar la caja</button>
+</div>
+</template>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/phone-frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Día con ventas"], ["empty", "Sin ventas todavía"], ["closed", "Caja cerrada"], ["diff", "Cerrada con diferencia"]] });
+var CASE = Mock.param("case", "normal");
+var M = {
+  cash: ["Efectivo", "banknote", "cash"], mp: ["Mercado Pago", "smartphone", "transfer"], transfer: ["Transferencia", "landmark", "transfer"],
+  debit: ["Débito", "credit-card", "card"], credit: ["Crédito", "credit-card", "card"], account: ["Cuenta corriente", "notebook-pen", "account"]
+};
+var SALES = [
+  { h: "18:42", what: "Silicona acética Fixnova A300 · 2 un.", total: 8000, m: "cash", doc: "Sin comp." },
+  { h: "18:05", what: "Cable unipolar 2,5 mm² · 25 m · y 3 más", total: 64000, m: "account", doc: "A", who: "Constructora Los Álamos" },
+  { h: "17:31", what: "Llave ajustable 6\" Bulit", total: 18000, m: "debit", doc: "B" },
+  { h: "16:58", what: "Disco de corte Norton 115 mm · 10 un.", total: 70000, m: "mp", doc: "B" },
+  { h: "16:12", what: "Cinta aisladora 3M Temflex azul", total: 8000, m: "cash", doc: "Sin comp.", void: true },
+  { h: "15:40", what: "Cemento de contacto Fixnova 250 cc · 3 un.", total: 21000, m: "transfer", doc: "A", who: "Plomería Ruiz" },
+  { h: "11:20", what: "Tornillos autoperforantes · 200 un.", total: 26000, m: "cash", doc: "Sin comp." },
+  { h: "10:47", what: "Adhesivo Suprabond 100 ml · 2 un.", total: 36000, m: "credit", doc: "B" },
+  { h: "09:15", what: "Pinceleta 2\" y lija al agua · 4 un.", total: 12000, m: "cash", doc: "Sin comp.", paper: true }
+];
+if (CASE === "empty") SALES = [];
+var closed = CASE === "closed" || CASE === "diff";
+var filter = "all";
+var OPEN = 25000; // cambio con el que abrió la caja
+
+function live() { return SALES.filter(function (s) { return !s.void; }); }
+function sumBy(m) { return live().filter(function (s) { return s.m === m; }).reduce(function (a, s) { return a + s.total; }, 0); }
+function total() { return live().filter(function (s) { return s.m !== "account"; }).reduce(function (a, s) { return a + s.total; }, 0); }
+function payPill(m) { return '<span class="pay ' + M[m][2] + '">' + M[m][0] + "</span>"; }
+
+function statsHtml() {
+  var defs = [["Vendido hoy", "wallet", total()], ["Efectivo", "banknote", sumBy("cash")], ["Digital", "smartphone", sumBy("mp") + sumBy("transfer")], ["Tarjetas", "credit-card", sumBy("debit") + sumBy("credit")]];
+  return defs.map(function (d) {
+    return '<div class="stat"><span class="ico"><i class="icon" data-icon="' + d[1] + '"></i></span><span><span class="label">' + d[0] + '</span><br><span class="value num" data-count="' + d[2] + '" data-money>' + Mock.moneyHtml(d[2]) + "</span></span></div>";
+  }).join("");
+}
+var FILTERS = [["all", "Todas"], ["cash", "Efectivo"], ["digital", "Digitales"], ["account", "A cuenta"], ["void", "Anuladas"]];
+function match(s, f) {
+  return f === "all" || (f === "void" && s.void) || (!s.void && (f === s.m || (f === "digital" && ["mp", "transfer", "debit", "credit"].indexOf(s.m) >= 0)));
+}
+function renderChips() {
+  document.getElementById("chips").innerHTML = FILTERS.map(function (f) {
+    var n = SALES.filter(function (s) { return match(s, f[0]); }).length;
+    if (!n && f[0] !== "all" && f[0] !== filter) return "";
+    return '<button class="chip ' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n">' + n + "</span></button>";
+  }).join("");
+}
+function emptyHtml() {
+  return '<div class="empty"><div class="badge"><i class="icon-l" data-icon="receipt-text"></i></div><div class="t-section">Todavía no hay ventas hoy</div><div class="quiet">Las ventas aparecen acá apenas se cobran.</div><button class="btn btn-soft sm" data-go="sell"><i class="icon-s" data-icon="shopping-cart"></i>Ir a vender</button></div>';
+}
+
+function renderDesk() {
+  document.getElementById("stats").innerHTML = statsHtml();
+  var rows = SALES.filter(function (s) { return match(s, filter); }), list = document.getElementById("list");
+  document.getElementById("count").textContent = SALES.length ? live().length + " ventas · 1 anulada" : "";
+  if (!SALES.length) list.innerHTML = emptyHtml();
+  else list.innerHTML = '<table class="table"><thead><tr><th>Hora</th><th>Lo que llevó</th><th>Pago</th><th>Comprobante</th><th class="r">Total</th></tr></thead><tbody>' +
+    rows.map(function (s, i) {
+      return '<tr data-i="' + SALES.indexOf(s) + '" class="' + (s.void ? "is-void" : "") + '"><td class="num t-row">' + s.h + '</td><td><span class="t-row" style="display:block">' + Mock.esc(s.what) + '</span>' +
+        (s.who ? '<span class="quieter">' + Mock.esc(s.who) + "</span> " : "") + (s.paper ? '<span class="pill outline">En papel</span> ' : "") + (s.void ? '<span class="pill error">Anulada</span>' : "") + "</td>" +
+        "<td>" + payPill(s.m) + '</td><td><span class="quiet">' + s.doc + '</span></td><td class="r t-row num">' + Mock.money(s.total) + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  renderBox();
+  FB.countUp(document.getElementById("stats"));
+}
+
+function renderBox() {
+  var box = document.getElementById("box");
+  var methods = ["cash", "mp", "transfer", "debit", "credit"];
+  var max = Math.max.apply(null, methods.map(sumBy).concat([1]));
+  var hours = [["9", 12000], ["10", 36000], ["11", 26000], ["12", 0], ["15", 21000], ["16", 70000], ["17", 18000], ["18", 72000]];
+  var hmax = 72000;
+  var head = closed
+    ? '<div class="notice ' + (CASE === "diff" ? "urgent" : "success") + ' inline"><i class="icon" data-icon="' + (CASE === "diff" ? "triangle-alert" : "circle-check") + '"></i><span class="grow">' + (CASE === "diff" ? "Cerrada a las 19:05. Faltaron <b>$ 2.000</b> en efectivo: quedó en Anomalías." : "Cerrada a las 19:05. Todo coincidió.") + "</span></div>"
+    : '<div class="row"><span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Caja abierta</span><span class="quieter">desde las 08:30 · cambio ' + Mock.money(OPEN) + "</span></div>";
+  box.innerHTML = '<div class="card-body">' + head +
+    '<div class="hero"><span class="hero-label">Tendría que haber <button class="help-q" data-help="#help-box" data-help-title="Cómo se cierra la caja" data-help-width="360" aria-label="Ayuda">?</button></span>' +
+    '<span class="hero-n num" data-count="' + (total() + OPEN) + '" data-money>' + Mock.moneyHtml(total() + OPEN) + '</span><span class="quiet">Lo vendido más el cambio del inicio</span></div>' +
+    '<div class="by-method">' + methods.map(function (m) {
+      var v = sumBy(m) + (m === "cash" ? OPEN : 0);
+      return '<div><div class="line"><span class="grow">' + payPill(m) + '</span><span class="t-row num">' + Mock.money(v) + '</span></div><div class="meter"><b style="width:' + Math.round(100 * v / (max + OPEN)) + '%"></b></div></div>';
+    }).join("") +
+    '<div class="line"><span class="grow">' + payPill("account") + ' <button class="help-q" data-help="#help-cc" data-help-title="Cuenta corriente" aria-label="Ayuda">?</button></span><span class="quiet num">' + Mock.money(sumBy("account")) + "</span></div></div>" +
+    '<details class="disclosure in-card" open><summary>Ventas por hora<span class="sum-val">Más movimiento: 16 a 19 h</span></summary><div class="disclosure-body hours"><div class="fb-bars">' +
+    hours.map(function (h) { return '<div class="col"><span class="bar" style="height:' + Math.max(4, Math.round(100 * h[1] / hmax)) + '%"></span><span class="lbl">' + h[0] + "</span></div>"; }).join("") + "</div></div></details>" +
+    "</div>" +
+    '<div class="box-foot">' + (closed
+      ? '<button class="btn btn-soft lg block" id="reopen"><i class="icon" data-icon="rotate-ccw"></i>Ver el cierre</button>'
+      : '<button class="btn btn-primary lg block fb-shine" id="close" data-key="C"' + (SALES.length ? "" : " disabled") + '><i class="icon" data-icon="lock"></i><span class="grow">Cerrar la caja</span></button>') +
+    '<span class="quieter" style="text-align:center">Se cierra una vez por día, al terminar</span></div>';
+  FB.countUp(box);
+}
+
+function renderPhone() {
+  var ps = document.getElementById("psum");
+  ps.innerHTML = '<div class="hero"><span class="hero-label">Vendido hoy</span><span class="hero-n num" data-count="' + total() + '" data-money>' + Mock.moneyHtml(total()) + "</span>" +
+    (closed ? '<span class="pill ' + (CASE === "diff" ? "urgent" : "success") + '">' + (CASE === "diff" ? "Cerrada · faltaron $ 2.000" : "Caja cerrada") + "</span>" : '<span class="quiet">' + live().length + " ventas · caja abierta</span>") + "</div>" +
+    '<div class="stats">' + [["Efectivo", "banknote", sumBy("cash")], ["Digital", "smartphone", sumBy("mp") + sumBy("transfer") + sumBy("debit") + sumBy("credit")]].map(function (d) {
+      return '<div class="stat"><span><span class="label">' + d[0] + '</span><br><span class="value num">' + Mock.money(d[2]) + "</span></span></div>";
+    }).join("") + "</div>";
+  var rows = SALES.filter(function (s) { return match(s, filter); }), list = document.getElementById("list");
+  list.hidden = !SALES.length;
+  if (!SALES.length) { if (!document.getElementById("pempty")) list.insertAdjacentHTML("afterend", '<div id="pempty">' + emptyHtml() + "</div>"); }
+  else list.innerHTML = rows.map(function (s) {
+    return '<button class="item" data-i="' + SALES.indexOf(s) + '"><span class="tile ' + (s.void ? "muted" : "") + '"><i class="icon" data-icon="' + M[s.m][1] + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(s.what) + '</span><span class="quieter">' + s.h + " · " + M[s.m][0] + (s.void ? " · Anulada" : "") + (s.paper ? " · En papel" : "") + '</span></span><span class="end"><span class="t-row num' + (s.void ? " strike" : "") + '">' + Mock.money(s.total) + "</span></span></button>";
+  }).join("");
+  var b = document.getElementById("closeP");
+  if (b) { b.disabled = !SALES.length; if (closed) { b.textContent = "Ver el cierre"; b.className = "btn btn-soft lg block"; } }
+  FB.countUp(ps);
+}
+
+function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
+
+function openSale(i) {
+  var s = SALES[i];
+  var body = '<div class="stack"><div class="hero"><span class="hero-label">' + s.h + " · " + s.doc + '</span><span class="hero-n num">' + Mock.moneyHtml(s.total) + "</span></div>" +
+    '<div class="t-body">' + Mock.esc(s.what) + "</div><div class=\"row\">" + payPill(s.m) + (s.who ? '<span class="quiet">' + Mock.esc(s.who) + "</span>" : "") + "</div>" +
+    (s.void ? '<div class="notice error inline"><i class="icon" data-icon="ban"></i><span class="grow">Anulada a las 16:20. Motivo: «se cobró dos veces».</span></div>' : "") + "</div>";
+  var foot = s.void ? '<span class="spacer"></span><button class="btn btn-plain" data-close>Cerrar</button>'
+    : '<button class="btn btn-danger" id="void"><i class="icon-s" data-icon="ban"></i>Anular</button><button class="btn btn-soft" id="ret"><i class="icon-s" data-icon="undo-2"></i>Devolver productos</button><span class="spacer"></span><button class="btn btn-plain" data-close>Cerrar</button>';
+  var d = Mock.phone ? Mock.sheet({ title: "Venta", body: body, foot: foot }) : Mock.dialog({ title: "Venta de las " + s.h, icon: "receipt-text", body: body, foot: foot });
+  if (s.void) return;
+  function reason(kind) {
+    d.close();
+    var r = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: kind === "void" ? "¿Por qué se anula?" : "¿Por qué la devuelve?", icon: "message-square-text",
+      body: '<div class="chips" id="rs"><button class="chip is-selected">Se cobró mal</button><button class="chip">Se arrepintió</button><button class="chip">Vino fallado</button><button class="chip">Otro</button></div><p class="quiet">El producto vuelve al stock y queda anotado en Anomalías.</p>',
+      foot: '<button class="btn btn-plain" data-close>Volver</button><span class="spacer"></span><button class="btn btn-danger strong" id="ok">' + (kind === "void" ? "Anular la venta" : "Registrar la devolución") + "</button>" });
+    r.el.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) Mock.$$(".chip", r.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); }); });
+    Mock.$("#ok", r.el).addEventListener("click", function () {
+      r.close(); if (kind === "void") s.void = true; render();
+      Mock.toast(kind === "void" ? "Se anuló la venta de las " + s.h : "Se registró la devolución", { ok: true, undo: function () { s.void = false; render(); } });
+    });
+  }
+  Mock.$("#void", d.el).addEventListener("click", function () { reason("void"); });
+  Mock.$("#ret", d.el).addEventListener("click", function () { reason("ret"); });
+}
+
+function closeBox() {
+  if (closed) { Mock.toast("Cierre de las 19:05 · lo contó Usuario de prueba", { icon: "lock" }); return; }
+  var methods = ["cash", "mp", "transfer", "debit", "credit"];
+  var body = '<div class="stack"><p class="quiet" style="margin:0">Escribí lo que contaste en cada medio. Lo esperado ya está calculado.</p><div class="cnt"><span class="group-head" style="margin:0">Medio</span><span class="group-head r" style="margin:0">Esperado</span><span class="group-head" style="margin:0">Contado</span>' +
+    methods.map(function (m) {
+      var v = sumBy(m) + (m === "cash" ? OPEN : 0);
+      return "<span>" + payPill(m) + '</span><span class="num r quiet">' + Mock.money(v) + '</span><div class="input-group"><span class="affix">$</span><input class="input num" data-exp="' + v + '" value="' + Mock.thousands(m === "cash" ? v - 2000 : v) + '" inputmode="numeric"></div>';
+    }).join("") + '</div><div class="notice urgent inline" id="diffn"><i class="icon" data-icon="triangle-alert"></i><span class="grow">En efectivo faltan <b>$ 2.000</b>. Podés cerrar igual: queda anotado en Anomalías.</span></div></div>';
+  var foot = '<button class="btn btn-plain" data-close>Volver</button><span class="spacer"></span><button class="btn btn-primary lg" id="ok"><i class="icon" data-icon="lock"></i>Cerrar la caja</button>';
+  var d = Mock.phone ? Mock.sheet({ title: "Cerrar la caja", body: body, foot: foot }) : Mock.dialog({ title: "Cerrar la caja", icon: "lock", size: "lg", body: body, foot: foot });
+  Mock.$("#ok", d.el).addEventListener("click", function () {
+    var btn = this;
+    Mock.busy(btn, 900, function () { d.close(); closed = true; CASE = "diff"; render(); Mock.toast("Caja cerrada · la diferencia quedó en Anomalías", { icon: "triangle-alert", action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
+  });
+}
+
+window.lateSale = function () {
+  var body = '<div class="stack"><div class="notice info inline"><i class="icon" data-icon="info"></i><span class="grow">Para las ventas anotadas en papel, por ejemplo cuando se cortó internet. Hasta 7 días atrás.</span></div>' +
+    '<div class="g2"><div class="field"><label>Día</label><input class="input" value="Ayer, 10/12"></div><div class="field"><label>Hora</label><input class="input num" value="17:30"></div></div>' +
+    '<label class="search"><i class="icon" data-icon="search"></i><input placeholder="Buscá el producto"></label>' +
+    '<div class="field"><label>Precio anotado en el papel</label><div class="input-group"><span class="affix">$</span><input class="input num" value="12.000"></div></div></div>';
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Cargar venta en papel", icon: "calendar-clock", body: body,
+    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
+  Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); Mock.toast("Se guardó la venta del 10/12 · queda marcada «En papel»", { ok: true }); });
+};
+
+Mock.ready(function () {
+  render();
+  document.getElementById("chips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; render(); });
+  document.getElementById("list").addEventListener("click", function (e) { var r = e.target.closest("[data-i]"); if (r) openSale(+r.dataset.i); });
+  var late = Mock.$("#late"); if (late) late.addEventListener("click", lateSale);
+  document.addEventListener("click", function (e) { if (e.target.closest("#close, #closeP, #reopen")) closeBox(); });
+});
+</script>
+</body>
+</html>

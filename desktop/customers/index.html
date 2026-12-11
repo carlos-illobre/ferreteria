@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clientes · Ferrebress · computadora</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/customers.html: no editar a mano.
+     La tarea, en una línea: encontrar un cliente de cuenta corriente, ver cuánto debe y abrirlo -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.cu { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
+.cu-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.cu-tools { display: flex; align-items: center; gap: var(--s2); }
+.cu-tools .quiet { margin-left: auto; }
+.cu .table tbody tr { cursor: pointer; }
+.cu .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
+.cu .table td .nm { display: grid; gap: 2px; min-width: 0; }
+.side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.side .card-body { display: grid; gap: var(--s4); }
+.top { display: grid; gap: 10px; }
+.top .line { display: flex; justify-content: space-between; gap: var(--s2); }
+.top .meter > b { background: var(--brand); }
+.side-foot { margin-top: auto; padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.ph-total { display: flex; align-items: end; justify-content: space-between; }
+</style>
+</head>
+<body data-screen="customers" data-title="Clientes">
+<template id="header-actions">
+<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó la lista de deudas', {ok: true})">Bajar la lista de deudas</button>
+<button hidden data-dots-item data-icon="user-x" onclick="Mock.toast('Mostrando solo los bloqueados', {icon: 'user-x'})">Ver solo los bloqueados</button>
+</template>
+<main id="screen">
+<div class="cu">
+  <div class="cu-left">
+    <div class="row">
+      <label class="search lg grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un cliente por nombre" autocomplete="off"><span class="hint">Enter</span></label>
+      <button class="help-q" data-help="#help-who" data-help-title="Quiénes están acá" data-help-width="340" aria-label="Ayuda">?</button>
+    </div>
+    <div class="cu-tools">
+      <div class="chips" id="chips"></div>
+      <span class="quiet" id="count"></span>
+    </div>
+    <div class="table-wrap fb-anim-rows" id="list"></div>
+  </div>
+  <aside class="card side fb-pop" id="side"></aside>
+</div>
+<template id="help-who"><p>Acá están los clientes que pueden <b>llevar y pagar después</b> (cuenta corriente).</p><p>Al que paga en el momento no hace falta cargarlo: queda como «Cliente de mostrador».</p><p>Tocá un cliente para ver qué se llevó y cobrarle.</p></template>
+<template id="help-debt"><p>Lo que debe se calcula <b>al precio de hoy</b>: se guardan los productos y las cantidades que se llevó, no el precio del día que los llevó.</p><p>Por eso la deuda sube cuando sube la lista del proveedor.</p></template>
+<template id="help-block"><p>Un cliente <b>bloqueado</b> no puede llevar más a cuenta, pero se le sigue pudiendo cobrar lo que debe.</p><p>Su historial no se borra.</p></template>
+</main>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con clientes"], ["empty", "Ninguno todavía"], ["search", "Búsqueda sin resultados"]] });
+var CASE = Mock.param("case", "normal");
+var C = [
+  { name: "Constructora Los Álamos", desc: "Obra en calle 12 · retira el capataz", debt: 486000, last: "Hoy", items: 9, initials: "LA" },
+  { name: "Plomería Ruiz", desc: "Plomero del barrio", debt: 132500, last: "Hace 3 días", items: 4, initials: "PR" },
+  { name: "Electricidad Don Tito", desc: "Electricista, paga los viernes", debt: 98000, last: "Hace 6 días", items: 3, initials: "DT" },
+  { name: "Club Social Villa Norte", desc: "Mantenimiento del club", debt: 64000, last: "Hace 12 días", items: 2, initials: "VN" },
+  { name: "Pinturerías del Centro (sucursal 2) — compras de mantenimiento", desc: "Nombre largo de prueba", debt: 21000, last: "Hace 20 días", items: 1, initials: "PC" },
+  { name: "Herrería Hermanos Gómez", desc: "Herrería de obra", debt: 0, last: "Hace 1 mes", items: 0, initials: "HG" },
+  { name: "Vecino de la esquina", desc: "Paga a fin de mes", debt: 47000, last: "Hace 41 días", items: 2, initials: "VE", blocked: true }
+];
+if (CASE === "empty") C = [];
+var filter = "all";
+var FILTERS = [["all", "Todos"], ["debt", "Deben"], ["blocked", "Bloqueados"]];
+function match(c, f) { return f === "all" || (f === "debt" && c.debt > 0) || (f === "blocked" && c.blocked); }
+function shown() { return CASE === "search" ? [] : C.filter(function (c) { return match(c, filter); }); }
+function total() { return C.reduce(function (a, c) { return a + c.debt; }, 0); }
+function emptyHtml() {
+  return CASE === "search"
+    ? '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">No hay ningún «Martínez»</div><button class="btn btn-soft sm" id="new2"><i class="icon-s" data-icon="user-plus"></i>Cargarlo como cliente</button></div>'
+    : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="users"></i></div><div class="t-section">Todavía no hay clientes</div><div class="quiet">Cargá a quien pueda llevar y pagar después.</div></div>';
+}
+function debtHtml(c) {
+  return c.debt ? '<span class="t-row num">' + Mock.money(c.debt) + "</span>" : '<span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Al día</span>';
+}
+function renderChips() {
+  document.getElementById("chips").innerHTML = FILTERS.map(function (f) {
+    var n = C.filter(function (c) { return match(c, f[0]); }).length;
+    return '<button class="chip ' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n">' + n + "</span></button>";
+  }).join("");
+}
+function renderDesk() {
+  var rows = shown(), list = document.getElementById("list");
+  document.getElementById("count").textContent = rows.length ? rows.length + " clientes" : "";
+  list.innerHTML = !rows.length ? emptyHtml() : '<table class="table"><thead><tr><th>Cliente</th><th>Última compra</th><th class="r">Debe hoy</th><th></th></tr></thead><tbody>' +
+    rows.map(function (c) {
+      return '<tr data-go="customer"><td><span class="avatar">' + c.initials + '</span><span class="nm"><span class="t-row">' + Mock.esc(c.name) + '</span><span class="quieter">' + Mock.esc(c.desc) + "</span></span></td>" +
+        '<td><span class="quiet">' + c.last + '</span></td><td class="r">' + debtHtml(c) + "</td><td>" + (c.blocked ? '<span class="pill error"><i class="icon-s" data-icon="ban"></i>Bloqueado</span>' : '<i class="icon-s" data-icon="chevron-right"></i>') + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  var top = C.filter(function (c) { return c.debt; }).sort(function (a, b) { return b.debt - a.debt; }).slice(0, 4);
+  var max = top.length ? top[0].debt : 1;
+  document.getElementById("side").innerHTML = '<div class="card-body">' +
+    '<div class="hero"><span class="hero-label">Te deben en total <button class="help-q" data-help="#help-debt" data-help-title="Al precio de hoy" data-help-width="340" aria-label="Ayuda">?</button></span><span class="hero-n num" data-count="' + total() + '" data-money>' + Mock.moneyHtml(total()) + '</span><span class="quiet">' + C.filter(function (c) { return c.debt; }).length + " clientes, al precio de hoy</span></div>" +
+    (top.length ? '<div class="top"><span class="group-head" style="margin:0">Los que más deben</span>' + top.map(function (c) {
+      return '<div><div class="line"><span class="t-row" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + Mock.esc(c.name) + '</span><span class="num t-row" style="font-size:14px">' + Mock.money(c.debt) + '</span></div><div class="meter"><b style="width:' + Math.round(100 * c.debt / max) + '%"></b></div></div>';
+    }).join("") + "</div>" : "") +
+    '<div class="stack" style="gap:6px"><div class="row"><span class="group-head" style="margin:0">Cobrado por mes</span><button class="help-q" data-help="Lo que pagaron los clientes de cuenta corriente en cada mes." data-help-title="Cobrado por mes" aria-label="Ayuda">?</button></div><div class="fb-bars" style="min-height:0;height:96px">' + [["Jul", 52], ["Ago", 61], ["Sep", 48], ["Oct", 74], ["Nov", 66], ["Dic", 30]].map(function (m, i) { return '<div class="col' + (i === 5 ? " is-today" : "") + '"><span class="bar" style="height:' + m[1] + '%"></span><span class="lbl">' + m[0] + "</span></div>"; }).join("") + "</div></div>" +
+    '<div class="notice urgent inline"><i class="icon" data-icon="clock-alert"></i><span class="grow">«Vecino de la esquina» no paga hace 41 días y está bloqueado. <button class="help-q" data-help="#help-block" data-help-title="Bloqueado" aria-label="Ayuda">?</button></span></div>' +
+    "</div>" +
+    '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="new" data-key="N"><i class="icon" data-icon="user-plus"></i><span class="grow">Nuevo cliente</span></button><span class="quieter" style="text-align:center">Solo hace falta el nombre</span></div>';
+  FB.countUp(document.getElementById("side"));
+}
+function renderPhone() {
+  document.getElementById("ptotal").innerHTML = '<div class="hero"><span class="hero-label">Te deben</span><span class="hero-n num" data-count="' + total() + '" data-money>' + Mock.moneyHtml(total()) + '</span></div><span class="quiet">' + C.filter(function (c) { return c.debt; }).length + " clientes</span>";
+  var rows = shown(), list = document.getElementById("list");
+  list.hidden = !rows.length;
+  if (!rows.length) { if (!document.getElementById("pempty")) list.insertAdjacentHTML("afterend", '<div id="pempty">' + emptyHtml() + "</div>"); return; }
+  list.innerHTML = rows.map(function (c) {
+    return '<button class="item" data-go="customer" data-how="push"><span class="avatar">' + c.initials + '</span><span class="main"><span class="t-row">' + Mock.esc(c.name) + '</span><span class="quieter">' + c.last + (c.blocked ? " · Bloqueado" : "") + '</span></span><span class="end">' + debtHtml(c) + "</span></button>";
+  }).join("");
+  FB.countUp(document.getElementById("ptotal"));
+}
+function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
+function newCustomer() {
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Nuevo cliente", icon: "user-plus", subtitle: "Podrá llevar y pagar después",
+    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div><div class="field"><label>Para reconocerlo <span class="quieter">(opcional)</span></label><input class="input" placeholder="Ej.: el plomero de la calle 9"></div></div>',
+    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
+  Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); Mock.toast("Se cargó el cliente", { ok: true }); });
+}
+Mock.ready(function () {
+  render();
+  if (CASE === "search") Mock.$("#q").value = "Martínez";
+  document.getElementById("chips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; render(); });
+  document.addEventListener("click", function (e) { if (e.target.closest("#new, #newP, #new2")) newCustomer(); });
+});
+</script>
+</body>
+</html>
