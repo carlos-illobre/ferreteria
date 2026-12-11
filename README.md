@@ -16,6 +16,7 @@ debe poder descartarse y rehacerse a partir de `docs/`.
 | `docs/plan/` | Hitos, tareas y seguimiento del proyecto | Pendiente |
 | `docs/adr/` | Decisiones técnicas (Architecture Decision Records) | En curso |
 | `docs/ux/` | Maquetas y lineamientos UI/UX | Etapa siguiente |
+| `proceso-sdd/` | Registro genérico del proceso de desarrollo (experimento SDD), independiente del producto | En curso |
 
 ## Etapas
 
