@@ -1,0 +1,26 @@
+# CU-09 — Venta en mostrador
+
+**Objetivo:** registrar una venta más rápido que en el cuaderno.
+**Actores:** vendedor.
+**Requisitos:** RF-VE-02, RF-VE-03, RF-VE-04 (salvo cuenta corriente), RF-VE-06, RF-VE-07, RF-PR-05, RF-PR-06, RF-PR-10.
+**Dependencias:** CU-06, CU-07, CU-08 (duras); CU-03 (dura).
+
+## Flujo principal
+1. El vendedor busca o escanea un producto (CU-06) y lo agrega con su cantidad (respetando el paso de venta si es fraccionable).
+2. El sistema muestra el precio sugerido y la fórmula (CU-07); el vendedor elige el % de ganancia y,
+   si quiere, redondeo por total de línea.
+3. Repite por cada producto.
+4. Elige el comprobante (A / B / sin comprobante) y **un** medio de pago.
+5. Confirma: se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez.
+
+## Flujos alternativos
+- **Precio manual:** el vendedor escribe el precio; se guarda como referencia para próximas ventas,
+  con el usuario que lo cargó.
+- **Producto sin stock o no inventariado:** se vende igual.
+- **Cuenta corriente:** lo agrega CU-14.
+
+## Anomalías que genera
+Precio manual fuera del umbral · venta por debajo del costo.
+
+## Parámetros
+Umbral de diferencia del precio manual · paso de venta por defecto de cada unidad.
