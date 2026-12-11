@@ -224,3 +224,19 @@ Las entradas no hablan del producto, solo del proceso.
     explícitamente ahorra rondas.
   - Cuando una respuesta nueva contradice una regla SI anterior, no aplicarla en silencio: pedir
     confirmación explícita.
+
+## Entrada 13 — Cuestionamientos aceptados y cierre de las preguntas funcionales
+
+- **Qué pasó:** el usuario aceptó con OK las tres alternativas propuestas al cuestionar sus
+  respuestas, confirmó con SI un cambio a una regla SI anterior y aceptó con un solo "SI a todo" los
+  tipos propuestos. Con esto **no quedaron preguntas funcionales pendientes**. Además decidió que el
+  registro del proceso no necesita su revisión: se sube directo a `main`, sin branch ni PR.
+- **Métrica del análisis hasta aquí:** ~5 intercambios de preguntas y respuestas; ~80 preguntas en
+  total; 7 cuestionamientos (art. 5), de los cuales el usuario aceptó la alternativa del agente en 5.
+- **Aprendizaje:**
+  - **Cuestionar con desventajas concretas y una alternativa** funciona: el usuario la aceptó la
+    mayoría de las veces y sin fricción. Es una de las prácticas de mayor valor del proceso.
+  - Cuando el usuario reconoce que la propuesta del agente es lo que buscaba, lo dice ("esa es la
+    idea"): las propuestas por defecto bien pensadas aceleran mucho.
+  - El usuario decide qué necesita su revisión: los artefactos que no afectan al producto (el
+    registro del proceso) pueden ir directo a la rama principal.

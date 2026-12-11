@@ -29,6 +29,8 @@
 | B-22 | En el MVP, proponer por defecto **lo mínimo**; lo que no se pidió explícitamente se propone "fuera del MVP". | E12 |
 | B-23 | Incluir una funcionalidad no pedida solo si su especificación cuesta **pocas preguntas**. | E12 |
 | B-24 | Si una respuesta nueva contradice una regla SI anterior, pedir **confirmación explícita** del cambio. | E12 |
+| B-25 | Al cuestionar, dar **desventajas concretas + una alternativa**: fue aceptada en 5 de 7 casos. | E13 |
+| B-26 | Acordar qué artefactos necesitan revisión; los que no afectan al producto pueden ir directo a la rama principal. | E13 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 
@@ -52,6 +54,6 @@
 
 ## Preguntas abiertas sobre el proceso
 
-- ¿Cuántas rondas de preguntas hacen falta hasta tener requerimientos estables?
+- ¿Cuántas rondas de preguntas hacen falta hasta tener requerimientos estables? → En este proyecto, ~5 intercambios y ~80 preguntas (E13).
 - ¿El usuario revisa y comenta los documentos en los branches, o sigue respondiendo por chat?
 - ¿Cuánto del código final se puede regenerar solo desde la documentación?
