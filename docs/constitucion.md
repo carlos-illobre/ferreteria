@@ -11,15 +11,19 @@
 después se construye.
 1.2. El código debe poder descartarse y regenerarse a partir de `docs/`. Un cambio de
 comportamiento que no actualiza la especificación está incompleto.
-1.3. Todo artefacto lleva un identificador estable (`D-`, `RF-`, `RNF-`, `RN-`, `CU-`, `ADR-`, `P-`)
-para poder trazarlo de la decisión al código y a la prueba.
+1.3. Todo artefacto lleva un identificador estable (`RF-`, `RNF-`, `CU-`, `ADR-`, `Q-`)
+para poder trazarlo del requerimiento al código y a la prueba.
 
 ## Artículo 2 — Fases y roles
 
 2.1. Orden de las fases: **análisis** (rol Business Analyst) → **casos de uso** → **plan de
-proyecto** (rol Project Manager) → **UI/UX** (maquetas) → **desarrollo**.
+proyecto** (rol Project Manager) → **UI/UX** (maquetas) → **diseño arquitectónico** →
+**desarrollo**.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
-2.3. Las decisiones técnicas que surjan en cualquier fase se registran como **ADR**.
+2.3. Antes del diseño arquitectónico, las decisiones técnicas que surjan se registran como **ADR
+preliminares de tipo OK**. La fase de diseño arquitectónico los revisa y produce los ADR formales a
+partir de toda la especificación, considerando rendimiento, simplicidad del código, ahorro de
+batería, reutilización y costo.
 
 ## Artículo 3 — Tipos de respuesta: SI, OK y NO
 
@@ -65,16 +69,28 @@ decisiones al usuario.
 ## Artículo 8 — Flujo de trabajo
 
 8.1. `main` es el único ambiente (pruebas) y la rama por defecto.
-8.2. Todo cambio llega a `main` mediante **branches atómicos con nombre descriptivo**
-(`docs/...`, `proceso/...`, `feat/...`, `fix/...`), revisados y mergeados por el responsable del proyecto.
-8.3. El agente **avisa** cada branch listo para revisar, con su contenido y el orden de merge sugerido.
+8.2. Cada **tarea** tiene su **branch** con nombre descriptivo (`docs/...`, `proceso/...`,
+`feat/...`, `fix/...`). Mientras se trabaja se hacen **commits chicos** en ese branch; el branch
+puede crecer si sus commits están bien divididos.
+8.3. El **pull request** se crea **solo cuando la tarea del branch está terminada**: el responsable
+revisa el estado final del branch en el PR. El agente avisa cada PR creado.
+8.4. Tras aprobar un PR, el responsable lo mergea a `main` y **borra el branch**. Nunca se sigue
+trabajando en un branch con PR abierto o mergeado: el trabajo nuevo va en un branch nuevo desde `main`.
 
 ## Artículo 9 — Registro del proceso
 
 9.1. Los pasos relevantes del proceso y de la interacción con el responsable del proyecto se
 registran en `proceso-sdd/`, de forma genérica e independiente del producto.
 
-## Artículo 10 — Cuidado de la información
+## Artículo 10 — Documentación orientada a agentes
 
-10.1. Todo material recibido se revisa antes de subirlo al repositorio. No se publican datos
+10.1. La especificación la leen principalmente agentes de IA: debe ser **concisa**, describir el
+**estado actual** (qué debe hacer el sistema) y consumir pocos tokens.
+10.2. No se documenta la historia de cómo se llegó a cada requisito (rondas de preguntas, versiones
+anteriores): esa historia queda en git y, a nivel proceso, en `proceso-sdd/`.
+10.3. Las preguntas abiertas viven en un único documento que se achica a medida que se responden.
+
+## Artículo 11 — Cuidado de la información
+
+11.1. Todo material recibido se revisa antes de subirlo al repositorio. No se publican datos
 personales de terceros aunque vengan junto con material autorizado.
