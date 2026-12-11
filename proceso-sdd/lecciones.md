@@ -33,6 +33,8 @@
 | B-26 | Acordar qué artefactos necesitan revisión; los que no afectan al producto pueden ir directo a la rama principal. | E13 |
 | B-27 | Casos de uso como **unidad de trabajo de un agente**: un archivo por CU, mecanismos transversales aislados, dependencias duras y blandas, olas en paralelo. | E14 |
 | B-28 | Verificar la cobertura requisito → caso de uso con un script. | E14 |
+| B-29 | Al cerrar una etapa, verificar que su artefacto alcance para **el agente de la etapa siguiente**; separar los huecos en "decide el usuario" y "propone el agente". | E15 |
+| B-30 | Entre casos de uso y maquetas, un **mapa de pantallas** (aparato, CU, datos, acciones, estados). | E15 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 

@@ -264,3 +264,21 @@ Las entradas no hablan del producto, solo del proceso.
     granularidad: los mecanismos compartidos se aíslan primero y se separa "dura" de "blanda".
   - Verificar la cobertura requisito → caso de uso con un script, no a ojo.
   - Al cerrar una etapa, ofrecer al usuario una vista resumida del alcance total.
+
+## Entrada 15 — ¿Alcanzan los casos de uso para maquetar? Reordenamiento de etapas
+
+- **Qué pasó:** el usuario preguntó si los casos de uso tenían el detalle suficiente para que un
+  agente armara las maquetas. El agente respondió que no del todo y separó lo que faltaba en dos:
+  **decisiones funcionales** que solo el usuario puede tomar (las preguntó: cómo se conectan los dos
+  aparatos, qué tarea va en cuál, qué pantalla aparece al entrar, qué datos se ven de cada producto)
+  y **decisiones de diseño** que un agente de UX puede proponer (mapa de pantallas, estados, textos,
+  identidad visual). Propuso empezar la etapa de UX con un **mapa de pantallas** antes de las maquetas.
+- **Reacción del usuario:** respondió las preguntas funcionales y **adelantó la etapa de UI/UX antes
+  del plan de proyecto**.
+- **Aprendizaje:**
+  - Antes de pasar de etapa, preguntarse si el artefacto alcanza para **el agente de la etapa
+    siguiente**. Una pregunta del usuario lo reveló a tiempo.
+  - Separar los huecos en "decide el usuario" y "propone el agente de la etapa siguiente" evita
+    tanto inventar como preguntar de más.
+  - El orden de las etapas no es fijo: el usuario lo ajusta según lo que necesita ver primero.
+    Conviene que el plan venga después de saber cómo serán las pantallas.
