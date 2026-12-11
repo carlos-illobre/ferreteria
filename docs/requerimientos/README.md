@@ -6,8 +6,6 @@ Un archivo por módulo. Cada requisito: `RF-<MÓDULO>-<NN>` + **tipo** (Constitu
 |---|---|
 | `[SI]` | Regla inamovible confirmada. |
 | `[OK]` | Idea aceptada; se puede mejorar sin consultar. |
-| `[ORIG]` | Del pedido original; tipo pendiente de confirmar (ver Q-01). |
-| `[SI?]` / `[OK?]` | Tipo propuesto, pendiente de confirmar (ver Q-02). |
 
 Las preguntas abiertas están en [`../analisis/preguntas-pendientes.md`](../analisis/preguntas-pendientes.md).
 Un requisito que depende de una pregunta abierta la cita como `→ Q-NN`.
