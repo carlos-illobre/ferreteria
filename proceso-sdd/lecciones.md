@@ -19,6 +19,7 @@
 | B-10 | Tener una **constitución**: documento de máxima jerarquía con las reglas del proceso y de la interacción. | E7 |
 | B-11 | Usar un **vocabulario cerrado de respuestas** (SI = regla inamovible, OK = idea modificable por el agente, NO = rechazo) y registrar cada decisión con su tipo. | E7 |
 | B-12 | Cuando el usuario contradice una recomendación, **exponer las desventajas** y una alternativa antes de registrar la decisión; dejarla pendiente hasta que la confirme. | E7 |
+| B-14 | Acordar al inicio la **unidad de revisión** y, si es el PR, abrirlo en el mismo momento en que se sube el branch, con resumen y orden de merge. | E8 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 
 ## Cosas a evitar

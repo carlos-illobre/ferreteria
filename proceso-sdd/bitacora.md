@@ -123,3 +123,12 @@ Las entradas no hablan del producto, solo del proceso.
     y le da al agente un margen de autonomía claro: puede mejorar lo que es OK sin consultar.
   - Las reglas sobre cómo interactuar valen tanto como los requerimientos: hay que formalizarlas
     en un documento de máxima jerarquía (constitución), no solo recordarlas en la conversación.
+
+## Entrada 8 — Branches sin pull request
+
+- **Qué pasó:** el agente subía branches y avisaba, pero no abría pull requests (su regla por
+  defecto es no abrirlos sin un pedido explícito). El usuario vio los branches en GitHub sin PR y
+  preguntó si se estaban armando bien.
+- **Corrección:** se abrió un PR por branch, con resumen y orden de merge sugerido.
+- **Aprendizaje:** cuando el usuario dice que va a "revisar y aprobar", espera **pull requests**.
+  Acordar al inicio la unidad de revisión (branch, PR, documento) y abrir el PR junto con el push.
