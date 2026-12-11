@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="../../fb.css">
 <script src="../../fb.js"></script>
 <style>
+.card-body { grid-template-columns: minmax(0, 1fr); }
+.card-body > * { min-width: 0; }
 .sl { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
 .sl .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sl .stat { padding: var(--s3); }

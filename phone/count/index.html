@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../../fb.css">
 <script src="../../fb.js"></script>
 <style>
-.ct { display: grid; grid-template-columns: minmax(0, 1fr) 340px minmax(0, .9fr); gap: var(--s5); height: 100%; min-height: 0; }
+.ct { display: grid; grid-template-columns: minmax(0, 1.15fr) 330px minmax(0, .85fr); gap: var(--s5); height: 100%; min-height: 0; }
 .ct > * { min-height: 0; min-width: 0; }
 .ct-left { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .ct .card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
@@ -84,14 +84,15 @@ function foundHtml() {
   if (CASE === "empty") return '<div class="empty" style="margin:auto"><div class="badge fb-pulse"><i class="icon-l" data-icon="scan-barcode"></i></div><div class="t-section">Escaneá un producto</div><div class="quiet">O escribí parte del nombre</div></div>';
   var state = !p.counted ? '<span class="pill brand"><i class="icon-s" data-icon="sparkles"></i>Primer conteo</span>' : '<span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Inventariado</span>';
   var notice = CASE === "diff" ? '<div class="notice urgent"><i class="icon" data-icon="triangle-alert"></i><span class="grow">Había 12 según el sistema y contaste 9. Al guardar queda la diferencia en <b>Anomalías</b>.</span></div>'
-    : (!p.counted ? '<div class="notice info inline"><i class="icon-s" data-icon="info"></i><span class="grow">Todavía nadie lo contó: al guardar pasa a inventariado.</span></div>' : "");
+    : (!p.counted ? '<div class="notice info inline"><i class="icon-s" data-icon="info"></i><span class="grow">Primer conteo: al guardar pasa a inventariado.</span></div>' : "");
   var h = '<div class="card-body">' +
-    '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div>" + (Mock.phone ? "" : state) + "</div>" +
+    '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div>" + (Mock.phone ? "" : (p.counted ? state : "")) + "</div>" +
     (Mock.phone ? notice : '<div class="was"><div class="box"><span class="quieter">Según el sistema</span><span class="t-number">' + FB.stockHtml(p) + '</span></div><div class="box"><span class="quieter">Ubicación</span><span class="t-row">' + (p.id === "p7" ? "Depósito · Rollo 3" : "Pasillo 4 · Estante A") + '</span></div><div class="box"><span class="quieter">Vendidos en 30 días</span><span class="t-row num">' + (p.id === "p7" ? "212 m" : "22 un.") + '</span></div><div class="box"><span class="quieter">Último conteo</span><span class="t-row">' + (p.counted ? "14/11" : "Nunca") + "</span></div></div>" + notice) +
     "</div>";
   if (!Mock.phone) h += '<div class="next"><span class="group-head" style="margin:0">Sugeridos para contar <button class="help-q" data-help="Los que más se venden y todavía no se contaron, cerca de donde estás." data-help-title="Sugeridos" aria-label="Ayuda">?</button></span>' +
-    '<button class="go-row"><i class="icon" data-icon="circle"></i><span class="grow">Disco de corte Norton 115 x 1 mm<small>Pasillo 4 · vendido 46 veces en 30 días</small></span><i class="icon" data-icon="chevron-right"></i></button>' +
-    '<button class="go-row"><i class="icon" data-icon="hash"></i><span class="grow">Tornillo autoperforante 8 x 1/2"<small>Pasillo 4 · vendido 31 veces</small></span><i class="icon" data-icon="chevron-right"></i></button></div>';
+    '<button class="go-row"><i class="icon" data-icon="circle"></i><span class="grow">Disco Norton 115 mm<small>Pasillo 4 · 46 ventas</small></span><i class="icon" data-icon="chevron-right"></i></button>' +
+    '<button class="go-row"><i class="icon" data-icon="hash"></i><span class="grow">Tornillo 8 x 1/2"<small>Pasillo 4 · 31 ventas</small></span><i class="icon" data-icon="chevron-right"></i></button>' +
+    '<button class="go-row"><i class="icon" data-icon="cable"></i><span class="grow">Cable unipolar 1,5 mm² rojo<small>Depósito · 28 ventas</small></span><i class="icon" data-icon="chevron-right"></i></button></div>';
   return h;
 }
 function renderN() {
