@@ -13,6 +13,7 @@
     cada compra);
   - ese último descuento se aplica al costo de los productos del proveedor que nunca se compraron;
   - si la factura recibida trae otro descuento, **manda la factura**.
-  - Por orden o por renglón → Q-03.
+  - un único % por orden, que se puede cambiar en un renglón puntual; sin descuentos sucesivos
+    (ej. 10% + 5%) en el MVP.
 
 Pendientes: → Q-38 a Q-44.

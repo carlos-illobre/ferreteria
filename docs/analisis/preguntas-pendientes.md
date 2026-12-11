@@ -4,11 +4,6 @@
 > **borra de aquí**. Responder por ID con **SI / OK / NO** o con texto. Entre paréntesis, la
 > propuesta del analista. Nada se da por aceptado sin respuesta (Constitución, art. 4).
 
-## Transversales
-
-- **Q-03** Descuento del proveedor (RF-CO-05): ¿un único % por orden de compra, o un % por
-  renglón? ¿Hay descuentos sucesivos (ej. 10% + 5%)? (Un % por orden, con la posibilidad de cambiarlo en un renglón; sin descuentos sucesivos en el MVP)
-
 ## Listas de precios y catálogo
 
 - **Q-04** Formatos aceptados (.xlsx, .xls y .csv; PDF fuera del MVP).
