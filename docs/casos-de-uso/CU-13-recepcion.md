@@ -1,0 +1,24 @@
+# CU-13 — Recepción de mercadería
+
+**Objetivo:** ingresar la mercadería con una foto, sin tipear.
+**Actores:** vendedor.
+**Requisitos:** RF-CO-02, RF-CO-03, RF-CO-07, RF-CO-08, RF-CO-09.
+**Dependencias:** CU-12, CU-08, CU-03 (duras).
+
+## Flujo principal
+1. El vendedor saca una foto del remito o la factura con el celular.
+2. El sistema lee proveedor, número, fecha y renglones, y los vincula con los productos del catálogo
+   y con el pedido abierto del proveedor.
+3. El vendedor verifica la lectura, corrige lo dudoso y confirma.
+4. Se suma el stock (CU-08) y el pedido pasa a recibido o recibido parcial.
+
+## Flujos alternativos
+- **Sin pedido:** la recepción se registra igual.
+- **Renglón sin producto en ninguna lista:** se crea un producto provisorio con los datos leídos;
+  se vincula solo cuando llega una lista que lo contiene.
+
+## Anomalías que genera
+Diferencia pedido/recepción · producto provisorio · precio facturado distinto del pedido · lectura corregida por el empleado.
+
+## Reglas
+- Lectura de costo mínimo; la tecnología se decide en el diseño arquitectónico.
