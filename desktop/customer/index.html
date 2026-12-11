@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../../fb.css">
 <script src="../../fb.js"></script>
 <style>
+body.phone .ph-title-row h1 { font-size: 24px; }
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
 .cs { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
@@ -64,6 +65,7 @@
 <script src="../../kit/icons.js"></script>
 <script src="../../kit/frame.js"></script>
 <script>
+if (new URLSearchParams(location.search).get("case") === "blocked") document.addEventListener("mock:ready", function () { Mock.$$("#block").forEach(function (b) { b.innerHTML = Mock.icon("circle-check", "icon-s") + "Desbloquear"; }); });
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con deuda"], ["clear", "Al día"], ["blocked", "Bloqueado"]] });
 var CASE = Mock.param("case", "normal");
 var OWE = [
