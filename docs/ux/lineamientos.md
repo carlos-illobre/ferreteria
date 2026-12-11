@@ -26,8 +26,12 @@
   escala a la ventana) y con los colores de la maqueta: escena oscura a la izquierda con la curva, la foto
   del local (`maqueta/recursos/local.jpg`) entre lo oscuro y lo claro, celular apoyado en la mesa y
   tarjeta «Entrá con tu celular» (QR, 2 pasos, «o», Google, aviso, pie). No se le agregan piezas.
-- **[SI]** Sin afirmaciones falsas ni exageradas; no se promete lo que el MVP no tiene (facturación
-  electrónica, trabajo sin conexión).
+- **[SI]** El lienzo ocupa todo el ancho: el sobrante se reparte entre el texto, la escena y la tarjeta,
+  sin franjas vacías a los costados.
+- **[SI]** Sin afirmaciones falsas ni exageradas: cada texto describe algo que el MVP hace (RF-VE, RF-PR,
+  RF-US). No se prometen plazos inventados (p. ej. «cada 5 minutos»), seguridad genérica («tus datos
+  están protegidos»), velocidad («en segundos») ni lo que el MVP no tiene (facturación electrónica,
+  trabajo sin conexión).
 - **[SI]** El celular muestra la pantalla Vender real del celular (`phone/sell/?demo=1`), vendiendo y
   cobrando sola en bucle; entra animado, flota y sigue el modo y la paleta del ingreso.
 - **[SI]** El botón de Google usa los colores de Google, no la paleta (azul, blanco o negro, con la G de
