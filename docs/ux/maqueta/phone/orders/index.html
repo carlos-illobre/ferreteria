@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedidos · Ferrebress · celular</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/orders.html: no editar a mano.
+     La tarea, en una línea: ver qué pedidos a proveedores están en camino o atrasados, y abrir o armar uno -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.od { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s5); height: 100%; min-height: 0; }
+.od > * { min-height: 0; min-width: 0; }
+.od-left { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.od-tools { display: flex; align-items: center; gap: var(--s2); }
+.od .table tbody tr { cursor: pointer; }
+.od .table .who { display: flex; align-items: center; gap: var(--s3); }
+.od .table tr.late td { background: var(--error-soft); }
+.od .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.od .stats .stat { padding: 10px var(--s4); }
+.od .table .pill { white-space: nowrap; }
+.sug { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.sug .card-head { display: flex; align-items: center; gap: var(--s2); }
+.sug .card-head .t-section { margin-right: auto; }
+.sug .card-body { flex: 1; min-height: 0; overflow: auto; display: grid; gap: var(--s3); align-content: start; }
+.sup { border-radius: var(--radius); background: var(--sunken); padding: 12px 14px; display: grid; gap: 8px; }
+.sup .top { display: flex; align-items: center; gap: var(--s2); }
+.sup .top .grow { display: grid; gap: 1px; }
+.sup ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
+.sup li { display: flex; justify-content: space-between; gap: var(--s2); }
+.sug-foot { padding: var(--s3) var(--s5) var(--s4); }
+</style>
+</head>
+<body class="phone" data-screen="orders" data-title="Pedidos" data-section="depot">
+<template id="header-actions">
+<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el resumen de pedidos', {ok: true})">Bajar el resumen</button>
+<button hidden data-dots-item data-icon="history" onclick="Mock.toast('Mostrando también los cancelados', {icon: 'history'})">Ver los cancelados</button>
+</template>
+<main id="screen">
+<div class="stack">
+  <div class="stat-pills" id="filters"></div>
+  <div class="list fb-anim-rows" id="list"></div>
+</div>
+</main>
+<template id="action-bar">
+<div class="bar-row"><button class="btn btn-primary lg block" id="new">Nuevo pedido</button></div>
+</template>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/phone-frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con pedidos"], ["empty", "Ninguno todavía"]] });
+var CASE = Mock.param("case", "normal");
+var ORDERS = [
+  { id: "P-0041", sup: "3GE", st: "sent", date: "05/12", exp: "Llegaba el 09/12", late: true, n: 18, total: 214300 },
+  { id: "P-0042", sup: "ERPA", st: "partial", date: "03/12", exp: "Faltan 2 cintas", n: 5, total: 301452 },
+  { id: "P-0043", sup: "IXNOVA", st: "sent", date: "08/12", exp: "Llega el 12/12", n: 27, total: 296648 },
+  { id: "P-0044", sup: "ERPA", st: "draft", date: "Hoy", exp: "Sin enviar", n: 9, total: 148900 },
+  { id: "P-0039", sup: "IXNOVA", st: "done", date: "28/11", exp: "Recibido el 02/12", n: 31, total: 402100 },
+  { id: "P-0038", sup: "3GE", st: "done", date: "21/11", exp: "Recibido el 26/11", n: 12, total: 158700 }
+];
+if (CASE === "empty") ORDERS = [];
+var ST = { draft: ["", "pen-line", "Borrador"], sent: ["brand", "truck", "Enviado"], partial: ["urgent", "package-minus", "Recibido parcial"], done: ["success", "package-check", "Recibido"] };
+var filter = "open";
+var FIL = [["open", "Abiertos", function (o) { return o.st !== "done"; }], ["late", "Atrasados", function (o) { return o.late; }], ["done", "Recibidos", function (o) { return o.st === "done"; }]];
+var SUG = [
+  { sup: "ERPA", n: 6, total: 96300, items: [["Llave ajustable 6\" Bulit", "faltan 4"], ["Suprabond transparente 100 ml", "faltan 12"], ["Pinza universal 8\"", "faltan 3"]] },
+  { sup: "IXNOVA", n: 5, total: 41200, items: [["Disco de corte Norton 115 mm", "faltan 25"], ["Tornillo autoperforante 8 x 1/2\"", "faltan 200"]] },
+  { sup: "3GE", n: 3, total: 28900, items: [["Cable unipolar 2,5 mm² celeste", "faltan 100 m"]] }
+];
+
+function stPill(o) { var s = ST[o.st]; return '<span class="pill ' + s[0] + '"><i class="icon-s" data-icon="' + s[1] + '"></i>' + s[2] + "</span>"; }
+function render() {
+  Mock.$("#filters").innerHTML = FIL.map(function (f) { var n = ORDERS.filter(f[2]).length; if (!n && f[0] !== filter) return ""; return '<button class="stat-pill ' + (f[0] === "late" ? "error" : "") + '" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + ' <b class="n">' + n + "</b></button>"; }).join("");
+  var rows = ORDERS.filter(FIL.filter(function (f) { return f[0] === filter; })[0][2]);
+  var list = Mock.$("#list");
+  if (!rows.length) { list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="clipboard-list"></i></div><div class="t-section">Todavía no hay pedidos</div><button class="btn btn-soft sm" onclick="Mock.go(\'order\')">Armar el primero</button></div>'; return; }
+  if (Mock.phone) {
+    list.innerHTML = rows.map(function (o) { return '<button class="item" data-go="order"><span class="tile ' + (o.late ? "danger" : "") + '"><i class="icon" data-icon="' + (o.late ? "clock-alert" : ST[o.st][1]) + '"></i></span><span class="main"><span class="t-row">' + o.sup + ' <span class="quieter">' + o.id + '</span></span><span class="quieter">' + (o.late ? "Atrasado · " : ST[o.st][2] + " · ") + o.exp + '</span></span><span class="end"><span class="t-row num">' + Mock.money(o.total) + "</span></span></button>"; }).join("");
+    return;
+  }
+  list.innerHTML = '<table class="table"><thead><tr><th>Proveedor</th><th>Estado</th><th>Cuándo</th><th class="r">Renglones</th><th class="r">Total</th><th></th></tr></thead><tbody>' +
+    rows.map(function (o, i) {
+      return '<tr class="' + (o.late ? "late" : "") + '" data-go="order"><td><div class="who"><span class="tile ' + (o.late ? "danger" : "") + '"><i class="icon" data-icon="truck"></i></span><span style="display:grid;gap:2px"><span class="t-row">' + o.sup + '</span><span class="quieter">' + o.id + "</span></span></div></td>" +
+        "<td>" + stPill(o) + "</td><td>" + (o.late ? '<span class="pill error"><i class="icon-s" data-icon="clock-alert"></i>' + o.exp + "</span>" : '<span class="quiet">' + o.exp + "</span>") + '<div class="quieter">Hecho ' + (o.date === "Hoy" ? "hoy" : "el " + o.date) + "</div>" + "</td>" +
+        '<td class="r num">' + o.n + '</td><td class="r t-row num">' + Mock.money(o.total) + '</td><td><button class="btn btn-plain btn-icon sm" data-row-menu="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></td></tr>';
+    }).join("") + "</tbody></table>";
+}
+function renderSug() {
+  var el = Mock.$("#sug"); if (!el) return;
+  el.innerHTML = SUG.map(function (s) {
+    return '<div class="sup"><div class="top"><span class="pill outline">' + s.sup + '</span><span class="grow"><span class="quieter">' + s.n + " productos · " + Mock.money(s.total) + '</span></span><button class="btn btn-soft sm" data-go="order">Armar</button></div><ul>' +
+      s.items.map(function (it) { return "<li><span>" + Mock.esc(it[0]) + '</span><span class="num">' + it[1] + "</span></li>"; }).join("") + (s.n > s.items.length ? '<li><span class="quieter">y ' + (s.n - s.items.length) + " más</span></li>" : "") + "</ul></div>";
+  }).join("");
+}
+
+Mock.ready(function () {
+  render(); renderSug();
+  Mock.$("#filters").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; render(); } });
+  Mock.$("#list").addEventListener("click", function (e) {
+    var m = e.target.closest("[data-row-menu]"); if (!m) return; e.stopPropagation();
+    Mock.menu(m, [{ icon: "external-link", label: "Abrir", onClick: function () { Mock.go("order"); } }, { icon: "send", label: "Volver a mandar al proveedor" }, "sep",
+      { icon: "circle-x", label: "Cancelar el pedido", danger: true, onClick: function () { Mock.toast("Se canceló el pedido", { undo: function () {} }); } }]);
+  }, true);
+  Mock.$("#new").addEventListener("click", function () {
+    var body = '<div class="stack"><div class="field"><label>Proveedor</label><div class="chips"><button class="chip is-selected">ERPA</button><button class="chip">IXNOVA</button><button class="chip">3GE</button></div></div><label class="check"><input type="checkbox" checked> Sumar los sugeridos por stock mínimo</label></div>';
+    var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-primary" data-close onclick="Mock.go(\'order\')">Empezar</button>';
+    if (Mock.phone) Mock.sheet({ title: "Nuevo pedido", body: body, foot: foot }); else Mock.dialog({ title: "Nuevo pedido", icon: "clipboard-plus", body: body, foot: foot });
+  });
+});
+</script>
+</body>
+</html>

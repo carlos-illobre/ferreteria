@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Listas de precios · Ferrebress · celular</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/lists.html: no editar a mano.
+     La tarea, en una línea: subir la planilla nueva de un proveedor y ver qué cambió -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.card-body { grid-template-columns: minmax(0, 1fr); }
+.card-body > * { min-width: 0; }
+.ls { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
+.ls-left { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.drop { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); background: var(--surface); }
+.drop .tile { width: 52px; height: 52px; border-radius: 16px; }
+.drop .grow { display: grid; gap: 2px; }
+.ls-tools { display: flex; align-items: center; gap: var(--s2); }
+.ls-tools .quiet { margin-left: auto; }
+.ls .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
+.ls .table td .nm { display: grid; gap: 2px; }
+.ls .table tbody tr { cursor: pointer; }
+.ls .table tr.is-open td { background: var(--brand-soft); }
+.hist { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.hist-body { overflow: auto; padding-top: 0; gap: 0; }
+.hist-body .item { padding: 8px 0; min-height: 0; border-bottom: 1px solid var(--rule); }
+.side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.side .card-body { display: grid; gap: var(--s4); }
+.sum4 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.sum4 .box { padding: var(--s3); border-radius: 16px; background: var(--sunken); display: grid; gap: 2px; }
+.sum4 .box .t-number { font-size: 24px; }
+.changes { display: grid; gap: 8px; }
+.changes .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); font-size: 14px; }
+.changes { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.changes .line .num { flex: none; white-space: nowrap; }
+.changes .line .nm { display: block; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.up { color: var(--error-text); font-weight: 700; }
+.iva { display: grid; gap: var(--s2); }
+.imp { display: grid; gap: var(--s3); }
+.imp .step { display: flex; align-items: center; gap: var(--s2); }
+.imp .step.is-off { opacity: .45; }
+</style>
+</head>
+<body class="phone" data-screen="lists" data-title="Listas de precios">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" id="search"><i class="icon-s" data-icon="package-search"></i>Buscar en las listas</button>
+<button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el historial de precios', {icon: 'history'})">Historial de precios</button>
+<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó la planilla original de ERPA', {ok: true})">Bajar la planilla original</button>
+</template>
+<main id="screen">
+<div class="stack">
+  <div class="card"><div class="card-body" id="psum"></div></div>
+  <div class="list fb-anim-rows" id="list"></div>
+</div>
+</main>
+<template id="action-bar">
+<div class="bar-row">
+  <button class="btn btn-primary lg block" id="importP">Importar archivo</button>
+</div>
+</template>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/phone-frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Recién importada"], ["iva", "Pregunta el IVA"], ["pending", "Planilla sin lector"], ["rejected", "Dos lectores la reconocen"], ["empty", "Ninguna lista todavía"]] });
+var CASE = Mock.param("case", "normal");
+var L = [
+  { sup: "ERPA", file: "Lista ERPA diciembre.xlsx", date: "Hoy, 09:12", n: 729, offers: 4, iva: "Sin IVA", ivaSrc: "lo dice la planilla", state: "new" },
+  { sup: "3GE", file: "3GE_precios_1225.xlsx", date: "02/12", n: 2167, offers: 0, iva: "Sin IVA", ivaSrc: "dato del proveedor", state: "ok" },
+  { sup: "IXNOVA", file: "IXNOVA lista 48.xlsx", date: "25/11", n: 4109, offers: 2, iva: "Sin IVA", ivaSrc: "respondido al importar", state: "ok" }
+];
+if (CASE === "pending") L.push({ sup: "¿?", file: "Lista Pinturas Sur 12-2025.xls", date: "Hoy, 10:40", n: 0, offers: 0, iva: "—", state: "pending" });
+if (CASE === "rejected") L.push({ sup: "¿?", file: "precios_nuevos.csv", date: "Hoy, 10:52", n: 0, offers: 0, iva: "—", state: "rejected" });
+if (CASE === "empty") L = [];
+var STATE = { new: ["success", "circle-check", "Nueva"], ok: ["outline", "check", "Vigente"], pending: ["urgent", "hourglass", "Esperando lector"], rejected: ["error", "circle-x", "Rechazada"] };
+function pill(s) { var t = STATE[s]; return '<span class="pill ' + t[0] + '"><i class="icon-s" data-icon="' + t[1] + '"></i>' + t[2] + "</span>"; }
+var CH = [
+  ["Llave ajustable 6\" serie 700 Cr-V Bulit", 8990, 9420],
+  ["Adhesivo Suprabond transparente 100 ml", 6980, 7400],
+  ["Pinza universal 8\" mango bimaterial", 12400, 13150],
+  ["Destornillador Phillips PH2 x 150 mm", 3210, 3380]
+];
+
+function summaryHtml() {
+  if (CASE === "iva") return '<div class="card-head"><h2 class="t-section">Una pregunta</h2></div><div class="card-body"><div class="notice info inline"><i class="icon" data-icon="file-spreadsheet"></i><span class="grow"><b>IXNOVA lista 49.xlsx</b> · 4.122 productos leídos</span></div>' +
+    '<div class="iva"><div class="row"><span class="t-row">¿Los precios de esta planilla incluyen IVA?</span><button class="help-q" data-help="#help-iva" data-help-title="Por qué pregunta" aria-label="Ayuda">?</button></div>' +
+    '<div class="segmented block" id="ivaSeg"><button>Con IVA</button><button class="is-selected">Sin IVA</button></div><span class="quieter">Marcado: lo que respondiste en la lista 48, el 25/11.</span></div>' +
+    '<details class="disclosure in-card" open><summary>Ejemplo de la planilla<span class="sum-val">3 renglones</span></summary><div class="disclosure-body"><dl class="facts"><dt>0020250/1</dt><dd>Cemento de contacto 250 cc · $ 2.840,10</dd><dt>0010280/1</dt><dd>Silicona acética A300 · $ 3.229,00</dd><dt>00NDC115</dt><dd>Disco de corte 115 mm · $ 1.462,30</dd></dl></div></details></div>' +
+    '<div class="card-body" style="margin-top:auto"><button class="btn btn-primary lg block fb-shine" id="ivaOk"><i class="icon" data-icon="check"></i><span class="grow">Confirmar e importar</span></button></div>';
+  if (CASE === "empty") return '<div class="card-body" style="margin:auto"><div class="empty"><div class="badge"><i class="icon-l" data-icon="file-spreadsheet"></i></div><div class="t-section">Todavía no hay listas</div><div class="quiet">Importá la primera planilla de un proveedor para armar el catálogo.</div></div></div>' + importFoot();
+  return '<div class="card-head"><h2 class="t-section">Última importación</h2><span class="pill outline">ERPA · hoy</span></div><div class="card-body">' +
+    '<div class="sum4 fb-anim">' +
+    '<div class="box"><span class="hero-label">Nuevos</span><span class="t-number num" data-count="12">12</span></div>' +
+    '<div class="box"><span class="hero-label">Cambiaron de precio</span><span class="t-number num" data-count="684">684</span></div>' +
+    '<div class="box"><span class="hero-label">Ya no están <button class="help-q" data-help="Quedan discontinuados: se ven en el catálogo con una marca, pero no se borran." data-help-title="Discontinuados" aria-label="Ayuda">?</button></span><span class="t-number num" data-count="5">5</span></div>' +
+    '<div class="box"><span class="hero-label">Renglones no leídos <button class="help-q" data-help="Renglones de la planilla que no parecen productos (títulos, notas). Si alguno era un producto, avisá en Anomalías." data-help-title="No leídos" aria-label="Ayuda">?</button></span><span class="t-number num" data-count="3">3</span></div>' +
+    "</div>" +
+    '<div class="row"><span class="t-row">Subieron en promedio</span><span class="pill urgent num"><i class="icon-s" data-icon="trending-up"></i>+ 4,8 %</span></div>' +
+    '<details class="disclosure in-card" open><summary>Los que más subieron<span class="sum-val">4 de 684</span></summary><div class="disclosure-body changes">' +
+    CH.map(function (c) { return '<div class="line"><span class="nm">' + Mock.esc(c[0]) + '</span><span class="num"><span class="strike quieter">' + Mock.money(c[1]) + '</span> <span class="up">' + Mock.money(c[2]) + "</span></span></div>"; }).join("") +
+    "</div></details></div>" + importFoot();
+}
+function importFoot() { return '<div class="card-body" style="margin-top:auto;padding-top:0"><button class="btn btn-primary lg block fb-shine" id="import" data-key="I"><i class="icon" data-icon="upload"></i><span class="grow">Importar archivo</span></button></div>'; }
+
+function renderDesk() {
+  document.getElementById("count").textContent = L.length ? Mock.thousands(L.reduce(function (a, l) { return a + l.n; }, 0)) + " productos en total" : "";
+  var list = document.getElementById("list");
+  list.innerHTML = !L.length ? '<div class="empty"><div class="badge"><i class="icon-l" data-icon="inbox"></i></div><div class="t-section">Ninguna lista vigente</div></div>'
+    : '<table class="table"><thead><tr><th>Proveedor</th><th>Importada</th><th class="r">Productos</th><th>IVA</th><th>Estado</th></tr></thead><tbody>' +
+    L.map(function (l) {
+      var bad = l.state === "pending" || l.state === "rejected";
+      return '<tr class="' + (l.state === "new" ? "is-open" : "") + '" data-s="' + l.state + '"><td><span class="tile ' + (bad ? "danger" : "") + '"><i class="icon" data-icon="' + (bad ? "file-question" : "file-spreadsheet") + '"></i></span><span class="nm"><span class="t-row">' + l.sup + '</span><span class="quieter">' + Mock.esc(l.file) + "</span></span></td>" +
+        '<td class="quiet">' + l.date + '</td><td class="r t-row num">' + (l.n ? Mock.thousands(l.n) : "—") + (l.offers ? '<br><span class="pill action">' + l.offers + " ofertas</span>" : "") + '</td><td><span class="t-row" style="font-size:14px">' + l.iva + '</span>' + (l.ivaSrc ? '<br><span class="quieter">' + l.ivaSrc + "</span>" : "") + "</td><td>" + pill(l.state) +
+        (l.state === "pending" ? ' <button class="help-q" data-help="#help-pending" data-help-title="Sin lector" aria-label="Ayuda">?</button>' : "") +
+        (l.state === "rejected" ? ' <button class="help-q" data-help="Dos lectores dicen que pueden leerla, y no se sabe cuál es el bueno. Quedó en Anomalías para que lo resuelva el administrador." data-help-title="Rechazada" aria-label="Ayuda">?</button>' : "") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  document.getElementById("hist").innerHTML = (L.length ? [["ERPA", "Lista ERPA noviembre.xlsx", "04/11", "712 productos · + 6,1 %"], ["3GE", "3GE_precios_1125.xlsx", "03/11", "2.150 productos · + 3,9 %"], ["IXNOVA", "IXNOVA lista 47.xlsx", "28/10", "4.087 productos · + 5,2 %"], ["ERPA", "Lista ERPA octubre.xlsx", "06/10", "705 productos · + 7,0 %"]] : []).map(function (h) {
+    return '<div class="item"><span class="tile muted"><i class="icon" data-icon="history"></i></span><span class="main"><span class="t-row" style="font-size:14px">' + h[0] + ' · ' + h[2] + '</span><span class="quieter">' + h[1] + '</span></span><span class="end"><span class="quiet num">' + h[3] + "</span></span></div>";
+  }).join("") || '<span class="quiet">Todavía no hay importaciones.</span>';
+  document.getElementById("side").innerHTML = summaryHtml();
+  FB.countUp(document.getElementById("side"));
+}
+function renderPhone() {
+  var ps = document.getElementById("psum");
+  ps.innerHTML = CASE === "iva" ? '<div class="stack"><span class="t-row">IXNOVA lista 49: ¿incluye IVA?</span><div class="segmented block"><button>Con IVA</button><button class="is-selected">Sin IVA</button></div><button class="btn btn-soft block" id="ivaOk">Confirmar</button></div>'
+    : '<div class="hero"><span class="hero-label">Productos en las listas</span><span class="hero-n num" data-count="7005">7.005</span><span class="quiet">ERPA importada hoy · 684 cambios</span></div>';
+  var list = document.getElementById("list");
+  list.hidden = !L.length;
+  list.innerHTML = L.map(function (l) {
+    var bad = l.state === "pending" || l.state === "rejected";
+    return '<div class="item"><span class="tile ' + (bad ? "danger" : "") + '"><i class="icon" data-icon="' + (bad ? "file-question" : "file-spreadsheet") + '"></i></span><span class="main"><span class="t-row">' + (bad ? Mock.esc(l.file) : l.sup) + '</span><span class="quieter">' + l.date + (l.n ? " · " + Mock.thousands(l.n) + " productos" : "") + '</span></span><span class="end">' + (l.state === "ok" ? "" : pill(l.state)) + "</span></div>";
+  }).join("");
+  FB.countUp(ps);
+}
+
+function doImport() {
+  var steps = [["file-check", "Se subió el archivo"], ["scan-text", "Reconociendo el proveedor"], ["list-checks", "Leyendo productos"], ["git-merge", "Comparando con la lista anterior"]];
+  var body = '<div class="imp">' + steps.map(function (s, i) { return '<div class="step is-off" data-st="' + i + '"><span class="tile"><i class="icon" data-icon="' + s[0] + '"></i></span><span class="grow">' + s[1] + '</span><span class="quieter" data-ok></span></div>'; }).join("") +
+    '<div class="meter"><b id="bar" style="width:0%;transition:width 400ms var(--ease)"></b></div><span class="quiet" id="pct">Lista 3GE diciembre.xlsx · 0 de 2.180</span></div>';
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Importando", icon: "upload", body: body, foot: '<span class="spacer"></span><button class="btn btn-plain" data-close>Seguir en segundo plano</button>', dismissable: true });
+  var i = 0;
+  (function tick() {
+    if (!d.el.isConnected) return;
+    var st = Mock.$('[data-st="' + i + '"]', d.el); if (st) { st.classList.remove("is-off"); Mock.$("[data-ok]", st).textContent = "Listo"; }
+    var p = Math.min(100, (i + 1) * 25);
+    Mock.$("#bar", d.el).style.width = p + "%";
+    Mock.$("#pct", d.el).textContent = "Lista 3GE diciembre.xlsx · " + Mock.thousands(Math.round(2180 * p / 100)) + " de 2.180";
+    i++;
+    if (i < 4) setTimeout(tick, 650);
+    else setTimeout(function () { d.close(); Mock.toast("Se importó 3GE · 2.180 productos, 1.204 cambios de precio", { ok: true }); }, 700);
+  })();
+}
+
+Mock.ready(function () {
+  if (Mock.phone) renderPhone(); else renderDesk();
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#import, #importP")) doImport();
+    if (e.target.closest("#ivaOk")) { CASE = "normal"; if (Mock.phone) renderPhone(); else renderDesk(); Mock.toast("Se importó IXNOVA · sin IVA, como la vez anterior", { ok: true }); }
+    var r = e.target.closest("#list [data-s]");
+    if (r && r.dataset.s === "pending") Mock.toast("Avisado en Anomalías: «se pide un lector nuevo»", { icon: "triangle-alert", action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } });
+  });
+  var s = Mock.$("#search"); if (s) s.addEventListener("click", function () { Mock.go("catalog"); });
+});
+</script>
+</body>
+</html>

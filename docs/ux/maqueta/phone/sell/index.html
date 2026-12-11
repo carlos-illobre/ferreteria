@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vender · Ferrebress · celular</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
+     La tarea, en una línea: armar la venta del cliente y cobrarla -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.sell { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
+.sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.tools { display: flex; align-items: center; gap: var(--s2); }
+.tools .quiet { margin-left: auto; }
+.sell .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
+.sell .table .nm { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.sell .table td { vertical-align: middle; }
+.mini-pct { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--sunken); }
+.mini-pct button { font: 500 12px/1 var(--font-display); padding: 6px 7px; border-radius: 10px; color: var(--text-2); }
+.mini-pct button.is-on { background: var(--selected); color: var(--on-selected); }
+.manual { color: var(--brand); font-weight: 600; }
+.pay-card { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.pay-card .card-body { display: grid; gap: var(--s4); }
+.steps { display: flex; gap: var(--s2); align-items: center; }
+.steps .st { display: flex; align-items: center; gap: 6px; font: 500 13px/1 var(--font-display); color: var(--text-3); }
+.steps .st b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sunken); color: var(--text-2); }
+.steps .st.is-on { color: var(--ink); } .steps .st.is-on b { background: var(--brand); color: var(--on-brand); }
+.steps .ln { flex: 1; height: 2px; border-radius: 2px; background: var(--rule); }
+.totals { display: grid; gap: 6px; }
+.totals .line { display: flex; justify-content: space-between; }
+.pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
+.pay-tile { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-press); text-align: left; color: var(--ink); }
+.pay-tile .tile { grid-row: span 2; }
+.pay-tile[aria-pressed="true"] { outline: 2px solid var(--brand); outline-offset: 1px; }
+.pay-tile .tile.cash { background: var(--pay-cash-soft); color: var(--pay-cash); }
+.pay-tile .tile.transfer { background: var(--pay-transfer-soft); color: var(--pay-transfer); }
+.pay-tile .tile.card { background: var(--pay-card-soft); color: var(--pay-card); }
+.pay-tile .tile.account { background: var(--pay-account-soft); color: var(--pay-account); }
+.pay-foot { margin-top: auto; padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.done { display: grid; justify-items: center; text-align: center; gap: var(--s3); padding: var(--s6) var(--s4); }
+.done .badge { width: 88px; height: 88px; border-radius: 30px; display: grid; place-items: center; background: var(--success-soft); color: var(--success-text); }
+body.phone .ph-total { display: flex; flex-direction: column; line-height: 1.1; }
+body.phone .ph-total .quieter { font-size: 11px; }
+</style>
+</head>
+<body class="phone" data-screen="sell" data-title="Vender">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" data-key="E" id="scanTop"><i class="icon-s" data-icon="scan-barcode"></i>Escanear con el celular</button>
+<button hidden data-dots-item data-icon="circle-pause" onclick="Mock.toast('La venta quedó en espera', {icon: 'circle-pause'})">Dejar en espera</button>
+<button hidden data-dots-item data-icon="trash-2" id="clearDots">Vaciar la venta</button>
+</template>
+<main id="screen">
+<div class="stack">
+  <div class="list fb-anim-rows" id="list"></div>
+  <div class="quieter" style="text-align:center" id="rows-n"></div>
+</div>
+</main>
+<template id="action-bar">
+<div class="bar-row">
+  <button class="btn btn-soft lg btn-icon" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
+  <span class="ph-total grow"><span class="quieter">Total</span><span class="t-number num" id="phTotal"></span></span>
+  <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
+</div>
+</template>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/phone-frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con cuatro renglones"], ["manual", "Con un precio a mano fuera de rango"], ["empty", "Vacía"], ["done", "Venta cobrada"]] });
+var CASE = Mock.param("case", "normal");
+var byId = {}; FB.products.forEach(function (p) { byId[p.id] = p; });
+var lines = CASE === "empty" ? [] : [
+  { id: "p3", qty: 1, pct: 50 }, { id: "p7", qty: 12.5, pct: 200 }, { id: "p6", qty: 2, pct: 100 },
+  { id: "p2", qty: 3, pct: 200, manual: CASE === "manual" ? 2000 : null }
+];
+var PAYS = [["cash", "banknote", "Efectivo", ""], ["transfer", "landmark", "Transferencia", ""], ["card", "credit-card", "Tarjeta", "+10 %"], ["account", "notebook-pen", "Cuenta corriente", "Elegí el cliente"]];
+var pay = "cash", doc = "B";
+
+function unitPrice(l) { var p = byId[l.id]; return l.manual || p.offer || FB.priceOf(p, l.pct).price; }
+function qtyTxt(l) { return String(l.qty).replace(".", ","); }
+function sum() { return lines.reduce(function (a, l) { return a + unitPrice(l) * l.qty; }, 0); }
+function total() { return Math.ceil(sum() * (pay === "card" ? 1.1 : 1)); }
+
+function renderDesk() {
+  var list = document.getElementById("list");
+  document.getElementById("rows-n").textContent = lines.length ? lines.length + " renglones" : "";
+  if (!lines.length) {
+    list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">La venta está vacía</div><div class="quiet">Buscá un producto o escanealo con el celular.</div><button class="btn btn-soft sm" data-go="catalog"><i class="icon-s" data-icon="search"></i>Ir al catálogo</button></div>';
+  } else {
+    list.innerHTML = '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
+      lines.map(function (l, i) {
+        var p = byId[l.id], fuera = l.manual && l.manual < FB.priceOf(p, l.pct).price * 0.5;
+        return '<tr><td><span class="thumb"><i class="icon" data-icon="' + p.icon + '"></i></span><span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + FB.stockHtml(p) + (fuera ? ' · <span class="pill urgent"><i class="icon-s" data-icon="triangle-alert"></i>Precio muy bajo: va a Anomalías</span>' : "") + "</span>" +
+          (l.manual ? '<span class="quieter">Precio a mano</span>' : '<span class="mini-pct">' + FB.pcts.map(function (x) { return '<button data-i="' + i + '" data-pct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '">' + x + "%</button>"; }).join("") + "</span>") + "</span></td>" +
+          '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
+          '<td class="r num"><button class="' + (l.manual ? "manual" : "quiet") + '" data-price="' + i + '">' + Mock.money(unitPrice(l)) + (l.manual ? " ✎" : "") + "</button></td>" +
+          '<td class="r t-row num">' + Mock.money(unitPrice(l) * l.qty) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
+      }).join("") + "</tbody></table>";
+  }
+  renderPay();
+}
+
+function renderPay() {
+  var el = document.getElementById("pay");
+  if (CASE === "done") {
+    el.innerHTML = '<div class="done fb-pop"><div class="badge"><i class="icon-xl" data-icon="circle-check"></i></div><div class="t-section">Venta cobrada</div><div class="t-total num" data-count="84000" data-money></div><div class="quiet">Efectivo · Factura B · 4 renglones</div><span class="pill success"><i class="icon-s" data-icon="package-minus"></i>El stock ya se descontó</span></div>' +
+      '<div class="pay-foot"><button class="btn btn-primary lg block" onclick="location.search=\'\'"><i class="icon" data-icon="plus"></i>Nueva venta</button><button class="btn btn-plain sm"><i class="icon-s" data-icon="printer"></i>Imprimir comprobante</button></div>';
+    FB.countUp(el); return;
+  }
+  var s = sum(), t = total();
+  el.innerHTML = '<div class="card-body">' +
+    '<div class="row"><span class="t-section grow">Cobrar</span><button class="help-q" data-help="#help-pay" data-help-title="Cobrar" data-help-width="340" aria-label="Ayuda">?</button></div>' +
+    '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num">' + Mock.moneyHtml(t) + '</span>' +
+    '<span class="quiet">' + (pay === "card" ? "Incluye " + Mock.money(t - s) + " de recargo de tarjeta" : "Redondeado por unidad a $ 1.000") + "</span></div>" +
+    '<div class="stack" style="gap:6px"><span class="group-head" style="margin:0">Comprobante</span><div class="segmented block" id="doc">' +
+    ["A", "B", "Sin"].map(function (d) { return '<button data-doc="' + d + '" class="' + (doc === d ? "is-selected" : "") + '">' + (d === "Sin" ? "Sin comprobante" : "Factura " + d) + "</button>"; }).join("") + "</div></div>" +
+    '<div class="stack" style="gap:6px"><span class="group-head" style="margin:0">Medio de pago</span><div class="pay-grid">' +
+    PAYS.map(function (x) { return '<button class="pay-tile" data-pay="' + x[0] + '" aria-pressed="' + (pay === x[0]) + '"><span class="tile ' + x[0] + '"><i class="icon" data-icon="' + x[1] + '"></i></span><span class="t-row">' + x[2] + '</span><span class="quieter">' + (x[3] || "&nbsp;") + "</span></button>"; }).join("") + "</div></div>" +
+    '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Redondeo</span><button class="help-q" data-help="Por unidad: cada precio se redondea a $ 1.000 (lo de siempre). Al total: se suman los precios sin redondear y se redondea solo el total; sirve cuando lleva muchas cosas chicas." data-help-title="Redondeo" data-help-width="320" aria-label="Ayuda">?</button></div><div class="segmented block"><button class="is-selected">Por unidad</button><button>Al total</button></div></div>' +
+    '<details class="disclosure in-card"><summary>Detalle<span class="sum-val">' + lines.length + ' renglones · suma ' + Mock.money(s) + '</span></summary><div class="disclosure-body"><dl class="facts"><dt>Suma</dt><dd class="num">' + Mock.money(s) + '</dd><dt>Recargo</dt><dd class="num">' + Mock.money(t - s) + '</dd><dt>Vendedor</dt><dd>Usuario de prueba</dd></dl></div></details>' +
+    (pay === "account" ? '<div class="field"><label>Cliente</label><button class="btn block" style="justify-content:flex-start;border-style:dashed"><i class="icon-s" data-icon="user-plus"></i>Constructora Los Álamos · debe $ 412.000</button></div>' : "") +
+    "</div>" +
+    '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + '</span><span class="hint">Enter</span></button></div>';
+}
+
+function renderPhone() {
+  var list = document.getElementById("list");
+  list.hidden = !lines.length;
+  list.innerHTML = lines.map(function (l, i) {
+    var p = byId[l.id];
+    return '<div class="item"><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + qtyTxt(l) + " " + (p.unit || "un.") + " × " + Mock.money(unitPrice(l)) + (l.manual ? " · a mano" : " · " + l.pct + " %") + '</span></span><span class="end"><span class="t-row num">' + Mock.money(unitPrice(l) * l.qty) + '</span><span class="qty" style="transform:scale(.85);transform-origin:right"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
+  }).join("");
+  document.getElementById("rows-n").innerHTML = lines.length ? "" : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">Vacía</div><button class="btn btn-soft sm" data-go="catalog">Buscar</button></div>';
+  var t = document.getElementById("phTotal"); if (t) t.textContent = Mock.money(total());
+  var b = document.getElementById("payBtn"); if (b) b.disabled = !lines.length;
+}
+
+function render() { if (Mock.phone) renderPhone(); else renderDesk(); }
+
+function done(t) {
+  lines = []; render();
+  Mock.toast("Cobrado · " + Mock.money(t), { ok: true });
+}
+
+function phoneCobrar() {
+  var t = total();
+  var s = Mock.sheet({ title: "Cobrar " + Mock.money(t), icon: "wallet",
+    body: '<div class="stack"><div class="segmented block" id="pdoc"><button>A</button><button class="is-selected">B</button><button>Sin</button></div><div class="pay-grid">' +
+      PAYS.map(function (x, i) { return '<button class="pay-tile" data-pay="' + x[0] + '" aria-pressed="' + (i === 0) + '"><span class="tile ' + x[0] + '"><i class="icon" data-icon="' + x[1] + '"></i></span><span class="t-row">' + x[2] + '</span><span class="quieter">' + (x[3] || "&nbsp;") + "</span></button>"; }).join("") + "</div></div>",
+    foot: '<button class="btn btn-primary lg block" id="pconfirm">Cobrar</button>' });
+  s.el.addEventListener("click", function (e) { var b = e.target.closest("[data-pay]"); if (b) Mock.$$("[data-pay]", s.el).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); });
+  Mock.$("#pconfirm", s.el).addEventListener("click", function () { Mock.busy(this, 800, function () { s.close(); Mock.vibrate && Mock.vibrate(30); done(t); }); });
+}
+
+Mock.ready(function () {
+  render();
+  var list = document.getElementById("list");
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-d]");
+    if (b) { var l = lines[+b.dataset.i], st = byId[l.id].unit ? 0.5 : 1; l.qty = Math.max(st, l.qty + st * (+b.dataset.d)); return render(); }
+    var pc = e.target.closest("[data-pct]");
+    if (pc) { lines[+pc.dataset.i].pct = +pc.dataset.pct; return render(); }
+    var del = e.target.closest("[data-del]");
+    if (del) { var i = +del.dataset.del, gone = lines.splice(i, 1)[0]; render(); Mock.toast("Se sacó «" + Mock.esc(byId[gone.id].name) + "»", { undo: function () { lines.splice(i, 0, gone); render(); } }); return; }
+    var pr = e.target.closest("[data-price]");
+    if (pr) {
+      var ln = lines[+pr.dataset.price], p = byId[ln.id];
+      var d = Mock.dialog({ title: "Precio a mano", icon: "pen-line", subtitle: p.name,
+        body: '<div class="stack"><div class="field"><label>Precio por unidad</label><div class="input-group"><span class="affix">$</span><input class="input num" id="mp" value="' + Mock.thousands(unitPrice(ln)) + '"></div></div><p class="quiet">Sugerido: ' + Mock.money(FB.priceOf(p, ln.pct).price) + ". Queda recordado para este producto. Si se aleja mucho, se anota en Anomalías.</p></div>",
+        foot: '<button class="btn btn-plain" data-close>Volver</button><span class="spacer"></span><button class="btn btn-soft" id="mpok">Usar este precio</button>' });
+      Mock.$("#mpok", d.el).addEventListener("click", function () { ln.manual = +Mock.$("#mp", d.el).value.replace(/\./g, "") || null; d.close(); render(); });
+    }
+  });
+  var payEl = document.getElementById("pay");
+  if (payEl) payEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pay]"); if (b) { pay = b.dataset.pay; return renderPay(); }
+    var dd = e.target.closest("[data-doc]"); if (dd) { doc = dd.dataset.doc; return renderPay(); }
+    if (e.target.closest("#confirm")) { var t = total(), btn = e.target.closest("#confirm"); Mock.busy(btn, 900, function () { done(t); }); }
+  });
+  var q = document.getElementById("q");
+  if (q) q.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !this.value.trim()) return;
+    lines.unshift({ id: "p1", qty: 1, pct: 100 }); this.value = ""; render();
+    var r = document.querySelector("#list tbody tr"); if (r) r.classList.add("enter-row");
+  });
+  Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () {
+    Mock.toast("Escaneando con el celular…", { icon: "scan-barcode" });
+    setTimeout(function () { lines.unshift({ id: "p5", qty: 1, pct: 300 }); render(); var r = document.querySelector("#list tbody tr, #list .item"); if (r) r.classList.add("enter-row"); Mock.toast("Se sumó «Disco de corte Norton»", { ok: true }); }, 1200);
+  }); });
+  var pb = document.getElementById("payBtn"); if (pb) pb.addEventListener("click", phoneCobrar);
+  if (Mock.phone && CASE === "done") Mock.toast("Cobrado · $ 84.000", { ok: true });
+  document.addEventListener("click", function (e) { if (e.target.closest("#clearDots, [data-label='Vaciar la venta']")) { var old = lines; lines = []; render(); Mock.toast("Se vació la venta", { undo: function () { lines = old; render(); } }); } });
+});
+</script>
+</body>
+</html>

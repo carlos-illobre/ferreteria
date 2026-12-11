@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llave ajustable 6″ Bulit · Ferrebress · celular</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/product.html: no editar a mano.
+     La tarea, en una línea: ver todo lo que se sabe de un producto, con su precio explicado, y agregarlo a la venta -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.pd { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .95fr); gap: var(--s5); height: 100%; min-height: 0; }
+.pd > * { min-height: 0; }
+.pd-col { display: grid; gap: var(--s4); min-height: 0; align-content: stretch; }
+.pd-col.two { grid-template-rows: auto minmax(0, 1fr); }
+.pd .card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.pd .card-body { display: grid; gap: var(--s3); overflow: auto; min-height: 0; }
+.pd .card-head { display: flex; align-items: center; gap: var(--s2); }
+.pd .card-head .t-section { margin-right: auto; }
+.pd-price { flex: 1; }
+.pd-price .card-body { flex: 1; align-content: start; }
+.pd-foot { margin-top: auto; padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.pd-foot .row { gap: var(--s2); }
+.pd-foot .row .btn { flex: 1; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.compare .box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
+.compare .box > .quieter { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
+.stock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.stock-grid .box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
+.stock-grid .box .t-number { font-size: 22px; }
+.hist { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; padding: 0 var(--s5) var(--s4); gap: var(--s2); }
+.hist .fb-bars { min-height: 120px; }
+.hist .bar { position: relative; }
+.codes { display: grid; gap: 6px; }
+.codes .c { display: flex; align-items: center; gap: var(--s2); padding: 8px 10px; border-radius: var(--radius-sm); background: var(--sunken); }
+.codes .c .num { flex: 1; }
+.pd-ident { flex: 1; }
+.pd-ident .facts dd { margin: 0; }
+.ph-pd .hero-n { font-size: 44px; }
+.ph-pd .stock-grid .box .t-number { font-size: 20px; }
+</style>
+</head>
+<body class="phone" data-screen="product" data-title="Llave ajustable 6″ Bulit" data-section="catalog" data-back="Catálogo|catalog">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
+<button hidden data-dots-item data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
+<button hidden data-dots-item data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA', {ok: true})">Agregar a un pedido</button>
+<button hidden data-dots-item data-icon="map-pin" onclick="Mock.toast('Editá la ubicación y el stock mínimo', {icon: 'map-pin'})">Editar ubicación y mínimo</button>
+<button hidden data-dots-item data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>
+</template>
+<main id="screen">
+<div class="stack ph-pd fb-anim" id="pd">
+  <div id="notice"></div>
+  <div class="card"><div class="card-body stack">
+    <div class="row"><span class="thumb"><i class="icon" data-icon="key-round"></i></span><div class="grow"><div class="t-row">Llave ajustable profesional 6" serie 700 Cr-V</div><div class="quieter">Bulit · ERPA · PZA AJ P6</div></div></div>
+    <div class="hero"><span class="hero-n num" id="price"></span><span class="quiet" id="pctLbl"></span></div>
+    <div class="fb-pct" id="pct" role="radiogroup" aria-label="Porcentaje"></div>
+  </div></div>
+  <div class="stock-grid">
+    <div class="box"><span class="quieter">Hay</span><span class="t-number num">3 un.</span></div>
+    <div class="box"><span class="quieter">Mínimo</span><span class="t-number num">4 un.</span></div>
+  </div>
+  <details class="disclosure"><summary>Cómo sale<span class="sum-val">Lista + IVA + %</span></summary><div class="disclosure-body" id="formula"></div></details>
+  <details class="disclosure"><summary>Datos<span class="sum-val">Pasillo 2 · 2 códigos</span></summary><div class="disclosure-body"><dl class="facts"><dt>Ubicación</dt><dd>Pasillo 2 · Estante C</dd><dt>Sugerido ERPA</dt><dd>$ 15.157</dd><dt>Último a mano</dt><dd>$ 17.000</dd><dt>Códigos</dt><dd>2 asociados</dd></dl></div></details>
+  <div class="row"><button class="btn btn-soft grow" data-go="count">Contar</button><button class="btn btn-plain grow" onclick="fbBaja()">Dar de baja</button></div>
+</div>
+</main>
+<template id="action-bar">
+<div class="bar-row"><button class="btn btn-primary lg block" id="add">Agregar a la venta</button></div>
+</template>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/phone-frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Inventariado"], ["disc", "Discontinuado"], ["prov", "Provisorio"], ["nosale", "No vendible"]] });
+var CASE = Mock.param("case", "normal");
+var p = FB.products.filter(function (x) { return x.id === "p3"; })[0];
+var pct = p.lastPct || 50, DISC = 10;
+var HIST = [6830, 7120, 7550, 8100, 8470, 9420];
+var MONTHS = ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+function priceObj() { return FB.priceOf(p, pct, DISC); }
+function formulaHtml() {
+  var f = priceObj();
+  return '<div class="fb-formula">' +
+    '<div class="step"><span>Lista ERPA</span><b class="num">' + Mock.money(Math.round(p.list)) + "</b></div>" +
+    '<div class="step"><span>− ' + DISC + ' % del último pedido</span><b class="num">' + Mock.money(Math.round(f.base)) + "</b></div>" +
+    '<div class="step"><span>+ IVA 21 %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + "</b></div>" +
+    '<div class="step"><span>+ ' + pct + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
+    '<div class="step total"><span>Redondeado a $ 1.000</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
+}
+function render() {
+  Mock.$("#price").innerHTML = Mock.moneyHtml(priceObj().price);
+  Mock.$("#pctLbl").textContent = "Con " + pct + " % de ganancia · elegido la última vez";
+  Mock.$("#pct").innerHTML = FB.pcts.map(function (x) { return '<button data-pct="' + x + '" class="' + (x === pct ? "is-on" : "") + '" role="radio" aria-checked="' + (x === pct) + '">' + x + "%</button>"; }).join("");
+  Mock.$("#formula").innerHTML = formulaHtml();
+}
+function renderBars() {
+  var el = Mock.$("#bars"); if (!el) return;
+  var max = Math.max.apply(null, HIST);
+  el.innerHTML = HIST.map(function (v, i) {
+    return '<div class="col' + (i === HIST.length - 1 ? " is-today" : "") + '"><div class="bar" title="' + Mock.money(v) + '" style="height:' + Math.round(v / max * 100) + "%;animation-delay:" + i * 70 + 'ms"></div><span class="lbl">' + MONTHS[i] + '<br><b class="num">' + Mock.thousands(v) + "</b></span></div>";
+  }).join("");
+}
+function stateNotice() {
+  var n = { disc: ["urgent", "ban", "Discontinuado: ERPA lo sacó de su lista del 02/12. Se puede vender lo que queda."],
+            prov: ["info", "package-plus", "Provisorio: se cargó a mano y todavía no está en ninguna lista. Vinculalo cuando llegue."],
+            nosale: ["error", "circle-slash", "No vendible: está marcado como de uso interno."] }[CASE];
+  if (!n) return;
+  Mock.$("#notice").innerHTML = '<div class="notice ' + n[0] + '" style="margin-bottom:var(--s3)"><i class="icon" data-icon="' + n[1] + '"></i><span class="grow">' + n[2] + "</span>" + (CASE === "prov" ? '<button class="btn btn-soft sm">Vincular</button>' : "") + "</div>";
+  var sp = Mock.$("#statePill"); if (sp) sp.innerHTML = '<span class="pill ' + (CASE === "prov" ? "brand" : CASE === "disc" ? "urgent" : "error") + '">' + { disc: "Discontinuado", prov: "Provisorio", nosale: "No vendible" }[CASE] + "</span>";
+  if (CASE === "nosale") Mock.$$("#add").forEach(function (b) { b.disabled = true; });
+  if (!Mock.phone) { var pd = Mock.$("#pd"); pd.style.height = "calc(100% - 64px)"; }
+}
+window.fbBaja = function () {
+  var body = '<div class="stack"><div class="field"><label>Cuántas</label><span class="qty"><button aria-label="Una menos"><i class="icon-s" data-icon="minus"></i></button><input value="1" readonly aria-label="Cantidad"><span class="unit">un.</span><button aria-label="Una más"><i class="icon-s" data-icon="plus"></i></button></span></div>' +
+    '<div class="field"><label>Motivo</label><div class="chips"><button class="chip is-selected">Rota</button><button class="chip">Vencida</button><button class="chip">Uso interno</button><button class="chip">Otro</button></div></div></div>';
+  var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-danger" data-close onclick="Mock.toast(\'Se dio de baja 1 unidad · Rota\', {ok: true, undo: function () {}})">Dar de baja</button>';
+  if (Mock.phone) Mock.sheet({ title: "Dar de baja", body: body, foot: foot }); else Mock.dialog({ title: "Dar de baja", icon: "package-minus", body: body, foot: foot });
+};
+
+Mock.ready(function () {
+  render(); renderBars(); stateNotice();
+  Mock.$("#pct").addEventListener("click", function (e) { var b = e.target.closest("[data-pct]"); if (!b) return; pct = +b.dataset.pct; render(); });
+  Mock.$$("#add").forEach(function (b) { b.addEventListener("click", function () { Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); }); });
+  var to = Mock.$("#toOrder"); if (to) to.addEventListener("click", function () { Mock.toast("Se agregó al pedido de ERPA (borrador)", { ok: true, action: { label: "Ver el pedido", fn: function () { Mock.go("order"); } } }); });
+  var as = Mock.$("#assoc"); if (as) as.addEventListener("click", function () { Mock.toast("Escaneá el código con el celular", { icon: "scan-barcode" }); });
+});
+</script>
+</body>
+</html>

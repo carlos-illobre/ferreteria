@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingreso · Ferrebress · computadora</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/login.html: no editar a mano.
+     La tarea, en una línea: entrar a Ferrebress (y, para quien no la conoce, entender en un vistazo qué hace) -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+html[data-theme="light"] .scene, .scene { --deep: var(--ink); --deep-2: var(--brand-2); --on-deep: var(--surface); }
+html[data-theme="dark"] .scene { --deep: var(--background); --deep-2: var(--brand-soft); --on-deep: var(--ink); }
+body[data-frame="none"] { margin: 0; }
+.land { display: grid; grid-template-columns: minmax(0, 1fr) 440px; min-height: 100vh; background: var(--wash); }
+.scene { position: relative; overflow: hidden; color: var(--on-deep); padding: 40px 56px 32px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 20px; height: 100vh; box-sizing: border-box;
+  background: radial-gradient(120% 90% at 85% 15%, var(--deep-2) 0%, var(--deep) 60%); }
+.scene::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .14;
+  background: repeating-linear-gradient(115deg, var(--on-deep) 0 1px, transparent 1px 28px); }
+.scene > * { position: relative; }
+.logo { display: flex; align-items: center; gap: 10px; font: 600 22px/1 var(--font-display); }
+.logo .mk { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--action); color: var(--on-action); }
+.promise h1 { font: 600 44px/1.05 var(--font-display); margin: 0; max-width: 620px; letter-spacing: -.5px; }
+.promise h1 em { font-style: normal; color: var(--action); }
+.promise p { margin: 12px 0 0; font-size: 17px; opacity: .85; max-width: 560px; }
+.mid { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 28px; align-items: center; min-height: 0; height: 100%; }
+.feats { display: grid; gap: 12px; }
+.feat { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 22px;
+  background: color-mix(in srgb, var(--on-deep) 8%, transparent); border: 1px solid color-mix(in srgb, var(--on-deep) 14%, transparent); }
+.feat .ic { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--action); color: var(--on-action); }
+.feat b { display: block; font: 500 18px/1.2 var(--font-display); }
+.feat > div > span { font-size: 14px; opacity: .8; }
+.feat .big { font: 600 26px/1 var(--font-display); color: var(--action); text-align: right; }
+.feat .big small { display: block; font: 500 11px/1.2 var(--font); opacity: .8; color: var(--on-deep); }
+.seals { display: flex; gap: 10px; flex-wrap: wrap; }
+.seal { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 999px; font: 500 14px/1 var(--font-display);
+  background: color-mix(in srgb, var(--on-deep) 12%, transparent); }
+.seal i { color: var(--action); }
+/* La muestra viva: un celular inclinado vendiendo */
+.mini { --r: -6deg; width: 230px; height: 100%; max-height: 400px; min-height: 300px; border-radius: 38px; padding: 10px; background: var(--deep); border: 2px solid color-mix(in srgb, var(--on-deep) 25%, transparent);
+  box-shadow: 0 30px 60px rgba(0,0,0,.35); transform: rotate(var(--r)); }
+.mini .scr { height: 100%; border-radius: 30px; background: var(--background); color: var(--ink); padding: 16px 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; overflow: hidden; }
+.mini .ttl { font: 600 20px/1 var(--font-display); }
+.mini .rows { display: grid; gap: 6px; align-content: start; }
+.mini .rw { display: flex; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 14px; background: var(--surface); font-size: 12px; box-shadow: var(--shadow-1); }
+.mini .rw b { font-weight: 600; }
+.mini .tot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border-radius: 18px; background: var(--surface); }
+.mini .tot .n { font: 600 22px/1 var(--font-display); }
+.mini .tot .go { padding: 8px 12px; border-radius: 12px; background: var(--action); color: var(--on-action); font: 600 13px/1 var(--font-display); }
+html:not(.fb-still) .mini .rw.in { animation: fbUp 420ms var(--ease) both; }
+.foot-note { font-size: 13px; opacity: .7; display: flex; gap: 18px; }
+/* La tarjeta de entrar, clara */
+.enter { display: grid; align-content: center; padding: 40px; gap: 18px; }
+.enter .card-body { display: grid; gap: 16px; justify-items: center; text-align: center; padding: 28px; }
+.qr-wrap { position: relative; width: 210px; }
+.qr-wrap .fb-qr { box-shadow: var(--shadow-1); border: 1px solid var(--border); }
+.qr-wrap .center { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--brand); color: var(--on-brand); font: 600 22px/1 var(--font-display); box-shadow: 0 0 0 6px var(--surface); }
+.how { display: grid; gap: 8px; text-align: left; width: 100%; }
+.how li { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--text-2); }
+.how li b.n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-text); font: 600 12px/1 var(--font-display); flex: none; }
+.how ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.or { display: flex; align-items: center; gap: 10px; width: 100%; color: var(--text-3); font-size: 12px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.timer { font-size: 12px; color: var(--text-2); }
+body[data-screen="login"]:not(.phone) .fb-switch { left: auto; right: 24px; top: 8px; bottom: auto; transform: none; }
+.top-tools { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
+/* Celular: una columna, la entrada arriba (la huella), sin el resto del marco */
+body.phone .ph-nav, body.phone .ph-head, body.phone .ph-tabs { display: none !important; }
+.pl { display: grid; gap: 18px; padding: 8px 4px 24px; }
+.pl .hello { text-align: center; display: grid; gap: 8px; justify-items: center; padding-top: 26px; }
+.pl .hello .mk { width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; background: var(--brand); color: var(--on-brand); font: 600 32px/1 var(--font-display); }
+.finger { width: 120px; height: 120px; border-radius: 40px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); margin: 0 auto; }
+.finger .icon-xl { width: 64px; height: 64px; }
+</style>
+</head>
+<body data-screen="login" data-title="Ingreso" data-frame="none">
+<template id="header-actions">
+
+</template>
+<main id="screen">
+<div class="land">
+  <section class="scene">
+    <div class="logo"><img src="../../marca/logo-oscuro.svg" alt="Ferrebress" style="height:56px"></div>
+    <div class="promise fb-anim">
+      <h1>Precios <em>al día</em> y el stock en orden, sin pelearte con las planillas.</h1>
+      <p>Para la ferretería de barrio: las listas de tus proveedores, la venta y el depósito, en un solo lugar.</p>
+    </div>
+    <div class="mid">
+      <div class="feats fb-anim">
+        <div class="feat fb-lift"><span class="ic"><i class="icon-l" data-icon="file-spreadsheet"></i></span><div><b>Listas de proveedores al día</b><span>Subís el Excel del proveedor y se actualizan todos los precios.</span></div><span class="big"><span data-count="7005"></span><small>productos de 3 listas</small></span></div>
+        <div class="feat fb-lift"><span class="ic"><i class="icon-l" data-icon="calculator"></i></span><div><b>Precio sugerido y explicado</b><span>Lista + IVA + tu ganancia, redondeado. Siempre ves de dónde sale.</span></div><span class="big">5<small>ganancias para elegir</small></span></div>
+        <div class="feat fb-lift"><span class="ic"><i class="icon-l" data-icon="boxes"></i></span><div><b>Stock que se arma solo</b><span>Cada venta descuenta y cada remito suma. Contás de a poco.</span></div><span class="big">30 días<small>de avance del conteo</small></span></div>
+      </div>
+      <div class="mini fb-float" aria-hidden="true">
+        <div class="scr">
+          <div class="ttl">Vender</div>
+          <div class="rows" id="miniRows"></div>
+          <div class="tot"><div><div style="font-size:11px;color:var(--text-2)">Total</div><div class="n num" id="miniTot">$ 0</div></div><span class="go">Cobrar</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="seals fb-anim">
+      <span class="seal"><i class="icon-s" data-icon="fingerprint"></i>Entrás con QR y huella</span>
+      <span class="seal"><i class="icon-s" data-icon="monitor-smartphone"></i>Celular y compu juntos</span>
+      <span class="seal"><i class="icon-s" data-icon="camera"></i>Remitos con una foto</span>
+    </div>
+  </section>
+  <section class="enter">
+    <div class="card fb-pop">
+      <div class="card-body">
+        <div class="t-section">Entrar</div>
+        <div class="qr-wrap"><div class="fb-qr" id="qr"></div><span class="center"><img src="../../marca/isotipo-chico-oscuro.svg" alt="" style="width:34px;height:34px"></span></div>
+        <div class="timer">El código se renueva en <b id="secs">30</b> s</div>
+        <div class="how"><ol>
+          <li><b class="n">1</b><span>Abrí Ferrebress en tu celular</span></li>
+          <li><b class="n">2</b><span>Tocá <b>Entrar en la compu</b> y apuntá a este código</span></li>
+          <li><b class="n">3</b><span>Poné tu huella y listo</span></li>
+        </ol></div>
+        <div class="or">o</div>
+        <button class="btn btn-primary lg block fb-shine" id="google"><i class="icon" data-icon="log-in"></i>Continuar con Google</button>
+        <span class="quieter">Solo entran las cuentas que autorizó el administrador.</span>
+      </div>
+    </div>
+    <button class="btn btn-soft" id="more"><i class="icon-s" data-icon="book-open"></i>Conocer más</button>
+  </section>
+</div>
+</main>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Normal"], ["denied", "Cuenta no autorizada"]] });
+var CASE = Mock.param("case", "normal");
+function qr() {
+  var el = document.getElementById("qr"); if (!el) return;
+  var n = 25, h = "", seed = Math.floor(Math.random() * 9999);
+  function finder(x, y) { for (var a of [[0, 0], [n - 7, 0], [0, n - 7]]) { var dx = x - a[0], dy = y - a[1]; if (dx >= 0 && dx < 7 && dy >= 0 && dy < 7) return (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx > 1 && dx < 5 && dy > 1 && dy < 5)) ? 1 : 0; } return -1; }
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+    var f = finder(x, y), on = f >= 0 ? f : ((x * 7 + y * 13 + seed + x * y) % 5 < 2);
+    h += '<i class="' + (on ? "on" : "") + '"></i>';
+  }
+  el.innerHTML = h;
+}
+function mini() {
+  var rows = document.getElementById("miniRows"); if (!rows) return;
+  var items = [["Llave ajustable 6\"", 18000], ["Cable 2,5 mm² × 12,5 m", 50000], ["Silicona Fixnova × 2", 6000], ["Cinta 3M × 3", 24000]], i = 0, tot = 0;
+  function step() {
+    if (i >= items.length) { setTimeout(function () { rows.innerHTML = ""; i = 0; tot = 0; document.getElementById("miniTot").textContent = Mock.money(0); step(); }, 2600); return; }
+    var it = items[i++]; tot += it[1];
+    rows.insertAdjacentHTML("beforeend", '<div class="rw in"><span>' + it[0] + '</span><b class="num">' + Mock.money(it[1]) + "</b></div>");
+    document.getElementById("miniTot").textContent = Mock.money(tot);
+    setTimeout(step, 1100);
+  }
+  step();
+}
+function enter(btn) {
+  if (CASE === "denied") { Mock.toast("Esa cuenta no está autorizada. Pedile al administrador que la agregue.", { icon: "shield-x" }); return; }
+  Mock.busy(btn, 900, function () { location.href = "../catalog/index.html"; });
+}
+Mock.ready(function () {
+  qr(); mini();
+  var s = 30, secs = document.getElementById("secs");
+  if (secs) setInterval(function () { s = s <= 1 ? (qr(), 30) : s - 1; secs.textContent = s; }, 1000);
+  Mock.$$("#google, #fingerBtn, #finger").forEach(function (b) { b.addEventListener("click", function () { enter(b.id === "finger" ? Mock.$("#fingerBtn") : b); }); });
+  var qs = document.getElementById("qrScan");
+  if (qs) qs.addEventListener("click", function () {
+    var sh = Mock.sheet({ title: "Apuntá al código", icon: "qr-code", body: '<div class="empty"><div class="badge fb-pulse"><i class="icon-xl" data-icon="scan-line"></i></div><div class="quiet">El que aparece en la pantalla de la compu</div></div>', foot: '<button class="btn btn-plain block" data-close>Cancelar</button>' });
+    setTimeout(function () { sh.close(); Mock.toast("Listo: la compu ya entró", { ok: true, icon: "monitor-smartphone" }); }, 1800);
+  });
+  var more = document.getElementById("more");
+  if (more) more.addEventListener("click", function (e) { e.stopPropagation(); Mock.drawer({ title: "Qué hace Ferrebress", body: '<div class="stack"><p class="t-body">Es la aplicación de la ferretería para tres cosas: tener los precios de los proveedores al día, vender con el precio explicado, y llevar el stock sin hacer inventario de una.</p><p class="quiet">Anda en la computadora del mostrador y en el celular. El celular sirve además para escanear códigos de barras, sacar fotos de los remitos y entrar con la huella.</p><p class="quiet">Facturación electrónica: todavía no. Los comprobantes son de uso interno.</p></div>' }); });
+});
+</script>
+</body>
+</html>

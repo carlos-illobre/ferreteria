@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anomalías · Ferrebress · computadora</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/anomalies.html: no editar a mano.
+     La tarea, en una línea: revisar lo que salió distinto de lo esperado y resolverlo de un toque -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.an { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--s6); height: 100%; min-height: 0; }
+.an-left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.an-tools { display: flex; align-items: center; gap: var(--s2); }
+.an-tools .quiet { margin-left: auto; }
+.an .list { overflow: auto; }
+.an .item.is-open { background: var(--brand-soft); }
+.an .item.is-done .t-row { text-decoration: line-through; color: var(--text-3); }
+.tile.urgent { background: var(--urgent-soft, var(--sunken)); color: var(--urgent-text); }
+.tile.error { background: var(--error-soft, var(--sunken)); color: var(--error-text); }
+.an-side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.an-side .card-body { display: grid; gap: var(--s4); }
+.an-side .head { display: flex; gap: var(--s3); align-items: center; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.cmp > div { background: var(--sunken); border-radius: var(--radius); padding: var(--s3); display: grid; gap: 2px; }
+.cmp b { font-family: Kanit, sans-serif; font-size: 22px; }
+.an-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+</style>
+</head>
+<body data-screen="anomalies" data-title="Anomalías">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" data-key="R" id="showDone"><i class="icon-s" data-icon="history"></i>Ocultar las revisadas</button>
+<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó la lista de anomalías', {ok: true})">Bajar la lista</button>
+</template>
+<main id="screen">
+<div class="an">
+  <div class="an-left">
+    <div class="an-tools">
+      <div class="chips" id="chips"></div>
+      <button class="help-q" data-help="#help-what" data-help-title="Qué es una anomalía" data-help-width="360" aria-label="Ayuda">?</button>
+      <span class="quiet" id="count"></span>
+    </div>
+    <div class="list fb-anim-rows" id="list"></div>
+  </div>
+  <aside class="card an-side fb-pop" id="side"></aside>
+</div>
+<template id="help-what"><p>Una <b>anomalía</b> es algo que salió distinto de lo esperado: un precio de factura que no coincide con la lista, un conteo que no da, una planilla que no se pudo leer.</p><p>Nada se frena: la venta o la compra se hace igual. Acá quedan anotadas para que alguien las mire con calma.</p><p>Las más nuevas y las que necesitan algo de vos van primero.</p></template>
+</main>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Cuatro abiertas"], ["empty", "Ninguna abierta"]] });
+var CASE = Mock.param("case", "normal"), filter = "all";
+var KINDS = { price: ["Precio", "receipt-text", "urgent"], parser: ["Planilla", "file-spreadsheet", "error"], count: ["Conteo", "clipboard-check", "urgent"], prov: ["Provisorio", "package-plus", "muted"], cash: ["Caja", "wallet", "urgent"] };
+var A = CASE === "empty" ? [] : [
+  { id: "a1", kind: "price", title: "La factura de ERPA trae otro precio", what: "Adhesivo Suprabond transparente 100 ml", when: "Hoy, 10:42", who: "Usuario de prueba",
+    body: '<div class="cmp"><div><span class="quiet">En la lista</span><b class="num">$ 7.400</b></div><div><span class="quiet">En la factura A 0003-00018422</span><b class="num">$ 7.920</b></div></div><p class="quiet">Sube 7 %. Puede ser una lista nueva que todavía no llegó, o un error de la factura.</p>',
+    fix: "Usar el precio de la factura", alt: "Dejar el de la lista", origin: "receive" },
+  { id: "a2", kind: "parser", title: "Llegó una planilla que no sabemos leer", what: "lista-precios-dic.xlsx · proveedor nuevo", when: "Hoy, 09:15", who: "Usuario de prueba",
+    body: '<div class="notice info"><i class="icon" data-icon="bot"></i><span class="grow">La IA puede armar el lector para este formato. Tarda unos minutos y después se importa sola.</span></div><dl class="facts"><dt>Hojas</dt><dd>2</dd><dt>Filas</dt><dd>1.318</dd><dt>Columnas</dt><dd>Código · Descripción · Precio s/IVA</dd></dl>',
+    fix: "Pedirle a la IA el lector", alt: "Descartar la planilla", origin: "lists" },
+  { id: "a3", kind: "count", title: "El conteo no coincide", what: "Cinta aisladora 3M Temflex 1550 azul", when: "Ayer, 18:03", who: "Usuario de prueba",
+    body: '<div class="cmp"><div><span class="quiet">Según el sistema</span><b class="num">14 un.</b></div><div><span class="quiet">Contado</span><b class="num">9 un.</b></div></div><p class="quiet">Faltan 5. Puede ser una venta que no se cargó o una rotura.</p>',
+    fix: "Quedarse con lo contado", alt: "Volver a contar", origin: "count" },
+  { id: "a4", kind: "prov", title: "Producto provisorio para vincular", what: "«Tarugo 8 mm con tope» · vendido 3 veces", when: "Ayer, 11:27", who: "Usuario de prueba",
+    body: '<p class="quiet">Se cargó a mano en una venta porque no estaba en ninguna lista. Elegí el producto de la lista que corresponde:</p><button class="go-row"><i class="icon" data-icon="package"></i><span class="grow"><span class="t-row">Tarugo nylon 8 mm con tope x 100</span><small>IXNOVA · 00TN8T · parecido al 92 %</small></span><i class="icon" data-icon="chevron-right"></i></button>',
+    fix: "Vincular con el sugerido", alt: "Elegir otro", origin: "product" },
+  { id: "a5", kind: "cash", title: "Diferencia en el cierre de caja", what: "Efectivo · faltan $ 2.000", when: "Martes, 20:11", who: "Usuario de prueba",
+    body: '<div class="cmp"><div><span class="quiet">Esperado</span><b class="num">$ 184.000</b></div><div><span class="quiet">Contado</span><b class="num">$ 182.000</b></div></div>',
+    fix: "Marcar revisada", alt: "Ver la caja", origin: "sales", done: true },
+  { id: "a6", kind: "price", title: "Precio manual muy por debajo del sugerido", what: "Disco de corte Norton 115 x 1 mm · $ 3.000", when: "Lunes, 16:20", who: "Usuario de prueba", body: "", fix: "Marcar revisada", alt: "Ver la venta", origin: "sales", done: true },
+  { id: "a7", kind: "count", title: "El conteo no coincide", what: "Silicona acética Fixnova A300 · sobra 1", when: "Lunes, 10:05", who: "Usuario de prueba", body: "", fix: "Marcar revisada", alt: "Volver a contar", origin: "count", done: true }
+];
+var openId = "a1", showDone = !Mock.phone;
+function visible() { return A.filter(function (a) { return (showDone || !a.done) && (filter === "all" || a.kind === filter); }); }
+function renderChips() {
+  var open = A.filter(function (a) { return !a.done; });
+  var ks = ["all"].concat(Object.keys(KINDS).filter(function (k) { return open.some(function (a) { return a.kind === k; }); }));
+  Mock.$("#chips").innerHTML = ks.map(function (k) {
+    var n = k === "all" ? open.length : open.filter(function (a) { return a.kind === k; }).length;
+    return '<button class="chip ' + (filter === k ? "is-selected" : "") + '" data-f="' + k + '">' + (k === "all" ? "Todas" : KINDS[k][0]) + ' <span class="n">' + n + "</span></button>";
+  }).join("");
+}
+function itemHtml(a) {
+  var k = KINDS[a.kind];
+  return '<button class="item ' + (a.id === openId && !Mock.phone ? "is-open " : "") + (a.done ? "is-done" : "") + '" data-id="' + a.id + '"><span class="tile ' + k[2] + '"><i class="icon" data-icon="' + k[1] + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(a.title) + '</span><span class="quiet">' + Mock.esc(a.what) + "</span></span>" +
+    '<span class="end">' + (a.done ? '<span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Revisada</span>' : '<span class="pill ' + (k[2] === "muted" ? "outline" : k[2]) + '">' + k[0] + "</span>") + '<span class="quieter">' + a.when + "</span></span></button>";
+}
+function render() {
+  renderChips();
+  var rows = visible(), list = Mock.$("#list");
+  if (Mock.$("#count")) Mock.$("#count").textContent = rows.length ? rows.length + " en la lista" : "";
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="badge-check"></i></div><div class="t-section">Todo en orden</div><div class="quiet">No hay nada para revisar.</div></div>';
+    if (Mock.$("#side")) Mock.$("#side").innerHTML = '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="shield-check"></i></div><div class="quiet">Cuando algo salga distinto de lo esperado, aparece acá.</div></div>';
+    return;
+  }
+  list.innerHTML = rows.map(itemHtml).join("");
+  if (!Mock.phone) { if (!rows.some(function (a) { return a.id === openId; })) openId = rows[0].id; renderSide(); }
+}
+function detailHtml(a) {
+  return a.body + '<details class="disclosure in-card"><summary>Origen<span class="sum-val">' + a.when + " · " + Mock.esc(a.who) + '</span></summary><div class="disclosure-body"><dl class="facts"><dt>Cuándo</dt><dd>' + a.when + "</dd><dt>Quién</dt><dd>" + Mock.esc(a.who) + '</dd><dt>Dónde</dt><dd><button class="link" data-go="' + a.origin + '">Abrir la operación</button></dd></dl></div></details>' +
+    '<div class="field"><label>Comentario (opcional)</label><input class="input" placeholder="Por ejemplo: llamé al proveedor"></div>';
+}
+function renderSide() {
+  var a = A.filter(function (x) { return x.id === openId; })[0], side = Mock.$("#side"), k = KINDS[a.kind];
+  side.classList.remove("fb-pop"); void side.offsetWidth; side.classList.add("fb-pop");
+  side.innerHTML = '<div class="card-body"><div class="head"><span class="tile lg ' + k[2] + '"><i class="icon-l" data-icon="' + k[1] + '"></i></span><div><div class="t-section">' + Mock.esc(a.title) + '</div><div class="quiet">' + Mock.esc(a.what) + "</div></div></div>" + detailHtml(a) + "</div>" +
+    '<div class="an-foot">' + (a.done ? '<span class="pill success" style="justify-self:center"><i class="icon-s" data-icon="circle-check"></i>Revisada el martes</span>' :
+    '<button class="btn btn-primary lg block fb-shine" id="fix" data-key="S"><i class="icon" data-icon="check"></i><span class="grow">' + a.fix + '</span></button><button class="btn btn-plain sm" id="alt">' + a.alt + "</button>") + "</div>";
+}
+function resolve(a, label) {
+  a.done = true; render();
+  Mock.toast("«" + Mock.esc(a.title) + "»: " + label.toLowerCase(), { ok: true, undo: function () { a.done = false; render(); } });
+}
+Mock.ready(function () {
+  render();
+  Mock.$("#chips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; render(); } });
+  Mock.$("#list").addEventListener("click", function (e) {
+    var r = e.target.closest("[data-id]"); if (!r) return;
+    var a = A.filter(function (x) { return x.id === r.dataset.id; })[0];
+    if (Mock.phone) {
+      var pg = Mock.page({ title: KINDS[a.kind][0], back: "Anomalías", body: '<div class="stack fb-anim"><div class="t-section">' + Mock.esc(a.title) + '</div><div class="quiet">' + Mock.esc(a.what) + "</div>" + detailHtml(a) + "</div>",
+        foot: a.done ? "" : '<button class="btn btn-primary lg block" id="pfix">' + a.fix + "</button>" });
+      var f = Mock.$("#pfix", pg.el); if (f) f.addEventListener("click", function () { pg.close(); resolve(a, a.fix); });
+      return;
+    }
+    openId = a.id; Mock.$$("#list .item").forEach(function (i) { i.classList.toggle("is-open", i === r); }); renderSide();
+  });
+  if (!Mock.phone) Mock.$("#side").addEventListener("click", function (e) {
+    var a = A.filter(function (x) { return x.id === openId; })[0];
+    if (e.target.closest("#fix")) Mock.busy(e.target.closest("#fix"), 700, function () { resolve(a, a.fix); });
+    if (e.target.closest("#alt")) resolve(a, a.alt);
+  });
+  var sd = Mock.$("#showDone"); if (sd) sd.addEventListener("click", function () { showDone = !showDone; sd.lastChild.textContent = showDone ? "Ocultar las revisadas" : "Ver las revisadas"; render(); });
+});
+</script>
+</body>
+</html>

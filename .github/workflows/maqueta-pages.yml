@@ -1,0 +1,32 @@
+# Publica la maqueta navegable (docs/ux/maqueta) en GitHub Pages, rama gh-pages.
+# Corre en cada push que toque la maqueta, en main o en una rama docs/ux-*,
+# para poder revisar el diseño antes de aprobar el PR. Lo último publicado es lo que se ve.
+name: Maqueta en GitHub Pages
+
+on:
+  push:
+    branches: [main, "docs/ux-*"]
+    paths: ["docs/ux/maqueta/**", ".github/workflows/maqueta-pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maqueta-pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar las pantallas desde _fuente
+        run: python3 docs/ux/maqueta/_fuente/build.py
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./docs/ux/maqueta
+          exclude_assets: "_fuente/**,.github/**"
+          commit_message: "Maqueta desde ${{ github.ref_name }}"
