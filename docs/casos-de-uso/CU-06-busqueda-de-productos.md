@@ -19,4 +19,5 @@
   el código escaneado en el celular llega a esa pantalla.
 
 ## Pantalla inicial
-El Catálogo es la primera pantalla al entrar (RF-US-07, en revisión).
+El Catálogo es la primera pantalla al entrar (RF-US-07). Cada resultado tiene "Agregar a la venta",
+que abre la venta (CU-09) con ese producto.
