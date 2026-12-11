@@ -1,6 +1,6 @@
 # ADR-0001 — Especificación en Markdown dentro del repo como fuente de verdad (SDD)
 
-- **Estado:** Propuesto
+- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
 - **Fecha:** 2026-12-11
 
 ## Contexto
@@ -11,7 +11,7 @@ revisarse, comentarse y versionarse igual que el código.
 ## Decisión
 - Toda la especificación vive en `docs/` como Markdown, en el mismo repositorio que el código.
 - Diagramas en **Mermaid** (texto versionable que GitHub renderiza).
-- Cada artefacto tiene un identificador estable (`RF-xxx`, `RNF-xxx`, `CU-xxx`, `RN-xx`, `ADR-xxxx`, `P-xx-xx`)
+- Cada artefacto tiene un identificador estable (`RF-`, `RNF-`, `CU-`, `ADR-`, `Q-`)
   para poder trazar requerimiento → caso de uso → tarea → código → prueba.
 - Los cambios entran por branches chicos y descriptivos revisados antes de llegar a `main`.
 

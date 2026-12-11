@@ -1,6 +1,7 @@
 # ADR-0004 — Lectura de remitos y facturas con un modelo de IA con visión
 
-- **Estado:** Propuesto (depende de P-CO-03)
+- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
+- **Requisitos relacionados:** RF-CO-02, RF-CO-03
 - **Fecha:** 2026-12-11
 
 ## Contexto
@@ -13,7 +14,8 @@ Usar un **modelo de lenguaje con visión** vía API, que recibe la imagen y devu
 estructurados (JSON con un esquema fijo) más un nivel de confianza por campo. Luego el sistema
 **vincula cada renglón con el catálogo** (por código del proveedor, código de barras o similitud de
 descripción) y presenta al empleado una pantalla de verificación donde solo corrige lo dudoso.
-El proveedor del modelo queda detrás de una interfaz para poder cambiarlo.
+El proveedor del modelo queda detrás de una interfaz para poder cambiarlo. Debe ser de **costo
+mínimo** (RF-CO-03): por ejemplo, Claude Haiku u otra alternativa de bajo costo.
 
 ## Alternativas consideradas
 | Alternativa | Pros | Contras |

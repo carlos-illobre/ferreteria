@@ -1,8 +1,8 @@
 # ADR-0002 — Aplicación web progresiva (PWA) única para laptop y celular
 
-- **Estado:** Propuesto
+- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
 - **Fecha:** 2026-12-11
-- **Preguntas relacionadas:** P-US-06, P-US-07, P-US-08
+- **Requisitos relacionados:** RF-VE-05, RF-US-02, RF-US-04
 
 ## Contexto
 El sistema se usa desde una laptop en el mostrador y desde el celular del empleado (cámara para
@@ -13,7 +13,7 @@ desarrollador/mantenedor y el presupuesto es acotado.
 Construir **una sola aplicación web** responsive e instalable como **PWA**, servida desde el VPS,
 que en el celular use las APIs del navegador: cámara (`getUserMedia`), lectura de códigos de barras,
 reconocimiento de voz (Web Speech API, donde esté disponible), WebAuthn/passkeys (huella) y
-almacenamiento local para un eventual modo sin conexión.
+almacenamiento local (sin modo offline en el MVP: RF-VE-05).
 
 ## Alternativas consideradas
 | Alternativa | Pros | Contras |
