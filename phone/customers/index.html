@@ -6,11 +6,11 @@
 <title>Clientes · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/customers.html: no editar a mano.
      La tarea, en una línea: encontrar un cliente de cuenta corriente, ver cuánto debe y abrirlo -->
-<script src="../../kit/theme.js?v=05567798"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=05567798">
+<script src="../../kit/theme.js?v=d05b495c"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=d05b495c">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=05567798">
-<script src="../../fb.js?v=05567798"></script>
+<link rel="stylesheet" href="../../fb.css?v=d05b495c">
+<script src="../../fb.js?v=d05b495c"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -47,9 +47,9 @@
   <button class="btn btn-primary lg" id="newP">Nuevo</button>
 </div>
 </template>
-<script src="../../app.js?v=05567798"></script>
-<script src="../../kit/icons.js?v=05567798"></script>
-<script src="../../kit/phone-frame.js?v=05567798"></script>
+<script src="../../app.js?v=d05b495c"></script>
+<script src="../../kit/icons.js?v=d05b495c"></script>
+<script src="../../kit/phone-frame.js?v=d05b495c"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con clientes"], ["empty", "Ninguno todavía"], ["search", "Búsqueda sin resultados"]] });
 var CASE = Mock.param("case", "normal");
@@ -117,16 +117,7 @@ function renderPhone() {
 }
 function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
 function newCustomer() {
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Nuevo cliente", icon: "user-plus", subtitle: "Para venderle con su factura o a cuenta",
-    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div>' +
-      '<div class="field"><label>Factura</label><div class="segmented block" id="ncDoc"><button class="is-selected" data-d="B">B · Consumidor final</button><button data-d="A">A · Empresa con CUIT</button></div></div>' +
-      '<div class="field" id="ncCuit" hidden><label>CUIT</label><input class="input num" placeholder="30-12345678-9" inputmode="numeric"></div>' +
-      '<div class="row" style="gap:12px"><span class="grow"><b class="t-row">Puede llevar a cuenta</b><br><span class="quieter">Solo quien demostró que paga</span></span><button class="switch is-on" role="switch" aria-checked="true" id="ncCc" aria-label="Puede llevar a cuenta"></button></div>' +
-      '<span class="quieter">Sus ventas toman esta factura sola; se puede cambiar en cada venta.</span></div>',
-    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
-  Mock.$("#ncDoc", d.el).addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (!b) return; Mock.$$("[data-d]", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === b); }); Mock.$("#ncCuit", d.el).hidden = b.dataset.d !== "A"; if (window.Mock.placeInk) Mock.placeInk(true); });
-  Mock.$("#ncCc", d.el).addEventListener("click", function () { var on = this.getAttribute("aria-checked") !== "true"; this.setAttribute("aria-checked", on); this.classList.toggle("is-on", on); });
-  Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); Mock.toast("Se cargó el cliente", { ok: true }); });
+  FB.clientForm({ title: "Nuevo cliente", subtitle: "Para venderle con su factura o a cuenta", name: CASE === "search" ? "Martínez" : "" });
 }
 Mock.ready(function () {
   render();
