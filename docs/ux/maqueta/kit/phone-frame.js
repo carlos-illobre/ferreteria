@@ -136,6 +136,14 @@
   }
   function dialog(o) { return sheet(o); }
   function drawer(o) { return page({ title: o.title, body: o.body, foot: o.foot, onClose: o.onClose }); }
+  /* Ferrebress: un «?» al final de las acciones secundarias explica qué hace cada una (data-desc) */
+  function moreHelp(items) {
+    var rows = items.filter(function (b) { return b.dataset.desc; });
+    if (!rows.length) return null;
+    var t = document.getElementById("help-more-acts") || document.body.appendChild(h('<template id="help-more-acts"></template>'));
+    t.innerHTML = rows.map(function (b) { return "<p><b>" + esc(b.dataset.label || b.textContent.trim()) + ".</b> " + esc(b.dataset.desc) + "</p>"; }).join("");
+    return h('<button class="help-q" data-help="#help-more-acts" data-help-title="Qué hace cada una" data-help-width="360" aria-label="Qué hace cada acción">?</button>');
+  }
   function popover(anchor, content, o) { return sheet({ body: content, onClose: o && o.onClose }); }
   /* Mock.toast(texto, {ok, icon, undo: fn, action: {label, fn}, ms}): arriba del menú y de la barra de acción */
   function toast(text, o) {
@@ -284,6 +292,7 @@
         v.addEventListener("click", function () { b.click(); });
         row.appendChild(v);
       });
+      var mh = moreHelp(hidden); if (mh) row.appendChild(mh);
       head.appendChild(row);
     }
     scroll.appendChild(head);

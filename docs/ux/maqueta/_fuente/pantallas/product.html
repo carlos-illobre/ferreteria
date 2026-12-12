@@ -31,10 +31,10 @@
 .ph-pd .stock-grid .box .t-number { font-size: 20px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
-<button hidden data-dots-item data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
-<button hidden data-dots-item data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA', {ok: true})">Agregar a un pedido</button>
-<button hidden data-dots-item data-icon="map-pin" onclick="Mock.toast('Editá la ubicación y el stock mínimo', {icon: 'map-pin'})">Editar ubicación y mínimo</button>
-<button hidden data-dots-item data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>
+<button hidden data-dots-item data-desc="Abre Contar con este producto elegido." data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
+<button hidden data-dots-item data-desc="Lo suma al pedido abierto de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA', {ok: true})">Agregar a un pedido</button>
+<button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="Mock.toast('Editá la ubicación y el stock mínimo', {icon: 'map-pin'})">Editar ubicación y mínimo</button>
+<button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>
 <!--@desktop-->
 <div id="notice"></div>
 <div class="pd" id="pd">
@@ -159,12 +159,7 @@ function stateNotice() {
   if (CASE === "nosale") Mock.$$("#add").forEach(function (b) { b.disabled = true; });
   if (!Mock.phone) { var pd = Mock.$("#pd"); pd.style.height = "calc(100% - 64px)"; }
 }
-window.fbBaja = function () {
-  var body = '<div class="stack"><div class="field"><label>Cuántas</label><span class="qty"><button aria-label="Una menos"><i class="icon-s" data-icon="minus"></i></button><input value="1" readonly aria-label="Cantidad"><span class="unit">un.</span><button aria-label="Una más"><i class="icon-s" data-icon="plus"></i></button></span></div>' +
-    '<div class="field"><label>Motivo</label><div class="chips"><button class="chip is-selected">Rota</button><button class="chip">Vencida</button><button class="chip">Uso interno</button><button class="chip">Otro</button></div></div></div>';
-  var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-danger" data-close onclick="Mock.toast(\'Se dio de baja 1 unidad · Rota\', {ok: true, undo: function () {}})">Dar de baja</button>';
-  if (Mock.phone) Mock.sheet({ title: "Dar de baja", body: body, foot: foot }); else Mock.dialog({ title: "Dar de baja", icon: "package-minus", body: body, foot: foot });
-};
+window.fbBaja = function () { FB.baja(FB.products[2]); };
 
 Mock.ready(function () {
   Mock.$$("[data-pthumb]").forEach(function (el) { el.outerHTML = FB.thumb(FB.products[2], el.getAttribute("data-pthumb")); });

@@ -29,9 +29,9 @@
 .ph-sum .stat .value { font-size: 18px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="D" id="late"><i class="icon-s" data-icon="calendar-clock"></i>Cargar venta en papel</button>
-<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
-<button hidden data-dots-item data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
-<button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el día anterior', {icon: 'history'})">Ver otro día</button>
+<button hidden data-dots-item data-desc="Baja una planilla con las ventas y la caja del día." data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
+<button hidden data-dots-item data-desc="Carga una venta que se anotó en papel (por ejemplo, sin luz o sin internet), con su fecha y hora." data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
+<button hidden data-dots-item data-desc="Muestra las ventas y la caja de un día anterior." data-icon="history" onclick="Mock.toast('Se abrió el día anterior', {icon: 'history'})">Ver otro día</button>
 <!--@desktop-->
 <div class="sl">
   <div class="sl-left">

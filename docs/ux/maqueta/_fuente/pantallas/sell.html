@@ -95,24 +95,12 @@ body.phone .ph-total .quieter { font-size: 11px; }
 body.phone .ph-qty { height: 40px; } body.phone .ph-qty button { width: 38px; }
 .ph-qty .v { min-width: 52px; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--ink); white-space: nowrap; }
 html:not(.fb-still) .ph-qty .v.fb-changed { transform-origin: center; }
-.find { position: relative; min-width: 0; }
-.find > .search { width: 100%; }
-.sug-pop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; display: grid; gap: 2px; padding: 6px; max-height: 360px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-up); }
-.sug-pop[hidden] { display: none; }
-.sug { display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 8px 10px; border-radius: 14px; text-align: left; color: var(--ink); }
-.sug:hover, .sug.is-active { background: var(--brand-soft); }
-.sug .nm { flex: 1; min-width: 0; display: grid; }
-.sug .nm .t-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sug mark { background: none; color: var(--brand-text); font-weight: 700; }
-.sug .pr { font-family: var(--font-display); font-weight: 600; white-space: nowrap; }
-.sug-none { padding: 10px 12px; color: var(--text-2); }
-html:not(.fb-still) .sug-pop:not([hidden]) { animation: fbUp 200ms var(--ease) both; }
 body.phone .ph-find { gap: 10px; flex-wrap: nowrap; }
 body.phone .ph-find .search { height: 56px; }
 @media (max-width: 1440px) { .sell .qty input { width: 40px; } .sell .qty .unit { display: none; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 4px; padding-right: 8px; } }
 <!--@actions-->
-<button hidden data-dots-item data-icon="circle-pause" onclick="Mock.toast('La venta quedó en espera', {icon: 'circle-pause'})">Dejar en espera</button>
-<button hidden data-dots-item data-icon="trash-2" id="clearDots">Vaciar la venta</button>
+<button hidden data-dots-item data-desc="Guarda la venta para seguirla después y deja el mostrador libre para otro cliente." data-icon="circle-pause" onclick="Mock.toast('La venta quedó en espera', {icon: 'circle-pause'})">Dejar en espera</button>
+<button hidden data-dots-item data-desc="Saca todos los productos de la venta. Se puede deshacer." data-icon="trash-2" id="clearDots">Vaciar la venta</button>
 <!--@desktop-->
 <div class="sell">
   <div class="sell-left">
@@ -386,43 +374,14 @@ Mock.ready(function () {
     if (e.target.closest("#cliClear")) { setClient(null); return renderPay(); }
     if (e.target.closest("#confirm")) { var t = total(), btn = e.target.closest("#confirm"); Mock.busy(btn, 900, function () { done(t); }); }
   });
-  var q = document.getElementById("q"), sug = document.getElementById("sug"), hits = [], act = 0;
-  function fold(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-  function mark(name, words) {
-    var out = Mock.esc(name);
-    words.forEach(function (w) { var i = fold(name).indexOf(w); if (i >= 0) out = out.replace(Mock.esc(name.substr(i, w.length)), "<mark>" + Mock.esc(name.substr(i, w.length)) + "</mark>"); });
-    return out;
-  }
-  function showSug() {
-    var words = fold(q.value).split(/\s+/).filter(Boolean);
-    if (!words.length) { sug.hidden = true; q.setAttribute("aria-expanded", "false"); return; }
-    hits = FB.products.filter(function (p) { var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
-    act = 0;
-    sug.innerHTML = hits.length ? hits.map(function (p, i) {
-      return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + FB.stockHtml(p) + '</span></span><span class="pr num fb-keep">' + Mock.money(p.offer || FB.priceOf(p, p.lastPct || 100).price) + "</span></button>";
-    }).join("") : '<div class="sug-none">No hay productos con «' + Mock.esc(q.value.trim()) + '»</div>';
-    sug.hidden = false; q.setAttribute("aria-expanded", "true");
-  }
   function addProduct(id) {
     var p = byId[id], l = lines.filter(function (x) { return x.id === id; })[0];
     if (l) l.qty += 1; else lines.unshift({ id: id, qty: 1, pct: p.lastPct || 100 });
-    q.value = ""; sug.hidden = true; q.setAttribute("aria-expanded", "false");
     render();
     if (l) Mock.toast("Se sumó uno más de «" + Mock.esc(p.name) + "»", { ok: true });
   }
-  if (q) {
-    q.addEventListener("input", showSug);
-    q.addEventListener("focus", showSug);
-    q.addEventListener("keydown", function (e) {
-      if (sug.hidden || !hits.length) return;
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length; Mock.$$(".sug", sug).forEach(function (b, i) { b.classList.toggle("is-active", i === act); }); }
-      else if (e.key === "Enter") { e.preventDefault(); addProduct(hits[act].id); }
-      else if (e.key === "Escape") { sug.hidden = true; }
-    });
-    sug.addEventListener("mousedown", function (e) { e.preventDefault(); });
-    sug.addEventListener("click", function (e) { var b = e.target.closest("[data-add]"); if (b) addProduct(b.dataset.add); });
-    document.addEventListener("click", function (e) { if (!e.target.closest(".find")) { sug.hidden = true; q.setAttribute("aria-expanded", "false"); } });
-  }
+  FB.finder(document.getElementById("q"), document.getElementById("sug"), { onPick: addProduct,
+    meta: function (p) { return '<span class="pr num fb-keep">' + Mock.money(p.offer || FB.priceOf(p, p.lastPct || 100).price) + "</span>"; } });
   Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () {
     Mock.toast("Escaneando con el celular…", { icon: "scan-barcode" });
     setTimeout(function () { lines.unshift({ id: "p5", qty: 1, pct: 300 }); render(); var r = document.querySelector("#list tbody tr, #list .item"); if (r) r.classList.add("enter-row"); Mock.toast("Se sumó «Disco de corte Norton»", { ok: true }); }, 1200);

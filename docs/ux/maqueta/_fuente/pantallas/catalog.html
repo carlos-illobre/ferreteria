@@ -18,8 +18,8 @@
 .lp { display: inline-grid; justify-items: end; line-height: 1.15; }
 .lp small { font-size: 12px; font-family: var(--font-body, inherit); font-weight: 500; }
 <!--@actions-->
-<button hidden data-dots-item data-icon="package-plus" onclick="Mock.toast('Se abrió el alta de un producto provisorio', {icon: 'package-plus'})">Producto provisorio</button>
-<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el catálogo', {ok: true})">Bajar el catálogo</button>
+<button hidden data-dots-item data-desc="Carga un producto que todavía no está en ninguna lista, para poder venderlo. Queda marcado como provisorio hasta que llegue en una lista." data-icon="package-plus" onclick="Mock.toast('Se abrió el alta de un producto provisorio', {icon: 'package-plus'})">Producto provisorio</button>
+<button hidden data-dots-item data-desc="Baja una planilla con los productos que se ven en pantalla." data-icon="file-down" onclick="Mock.toast('Se bajó el catálogo', {ok: true})">Bajar el catálogo</button>
 <!--@desktop-->
 <div class="cat">
   <div class="cat-left">

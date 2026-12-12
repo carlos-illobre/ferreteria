@@ -26,8 +26,8 @@ body.phone .params .setting .s-ctl .pcts { gap: 4px; }
 body.phone .params .setting .s-ctl .pcts .input { width: 0; flex: 1; min-width: 0; padding: 0 2px; }
 body.phone .params .setting.wide .s-ctl, body.phone .params .setting.wide .pcts { width: 100%; }
 <!--@actions-->
-<button hidden data-dots-item data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
-<button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
+<button hidden data-dots-item data-desc="Deja todos los parámetros como venían de fábrica. Se puede deshacer." data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
+<button hidden data-dots-item data-desc="Muestra quién cambió cada parámetro, cuándo y qué valor tenía antes." data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
 <!--@desktop-->
 <div class="adm">
   <div class="card params fb-pop">

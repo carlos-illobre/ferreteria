@@ -126,6 +126,14 @@
     requestAnimationFrame(function () { el.classList.add("is-in"); });
     return api;
   }
+  /* Ferrebress: un «?» al final de las acciones secundarias explica qué hace cada una (data-desc) */
+  function moreHelp(items) {
+    var rows = items.filter(function (b) { return b.dataset.desc; });
+    if (!rows.length) return null;
+    var t = document.getElementById("help-more-acts") || document.body.appendChild(h('<template id="help-more-acts"></template>'));
+    t.innerHTML = rows.map(function (b) { return "<p><b>" + esc(b.dataset.label || b.textContent.trim()) + ".</b> " + esc(b.dataset.desc) + "</p>"; }).join("");
+    return h('<button class="help-q" data-help="#help-more-acts" data-help-title="Qué hace cada una" data-help-width="360" aria-label="Qué hace cada acción">?</button>');
+  }
   function closePopovers(except) { stack.slice().forEach(function (l) { if (l.kind === "popover" && l.anchor !== except && !(except && l.el.contains(except))) l.close(); }); }
   document.addEventListener("mousedown", function (e) {
     var t = top();
@@ -339,7 +347,7 @@
       });
     }
     main.appendChild(header);
-    if (moreRow && moreRow.children.length) header.insertBefore(moreRow, $(".actions", header));
+    if (moreRow && moreRow.children.length) { var mh = moreHelp(hidden); if (mh) moreRow.appendChild(mh); header.insertBefore(moreRow, $(".actions", header)); }
     if (section.tabs && section.tabs.length > 1 && !denied) {
       var active = body.dataset.tab || screenId;
       var tabs = h('<nav class="tabs" role="tablist"></nav>');

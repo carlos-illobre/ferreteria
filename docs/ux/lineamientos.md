@@ -103,6 +103,15 @@
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
   botón se apaga hasta elegir otro y «Deshacer» lo trae de vuelta con su cantidad.
+- **[OK]** El buscador de productos es el mismo en Vender y en Contar (computadora): mismo tamaño, sin
+  etiquetas adentro, con hasta cinco sugerencias con foto y stock. En Vender muestran el precio; en Contar, si
+  todavía no se contó. Tocar una (o Enter) la suma a la venta o la elige para contar.
+- **[OK]** Al contar, la **ubicación** se carga o se cambia tocando su recuadro (RF-IN-06, CU-11): texto
+  libre y opcional. Sin ubicación, el recuadro dice «Agregar».
+- **[OK]** «Dar de baja» es igual desde Contar y desde la ficha: producto, cuántas y motivo (Rota, Vencida,
+  Uso interno u **Otro**). Con «Otro» hay que escribir el motivo; sin motivo el botón queda apagado.
+- **[OK]** Las acciones secundarias de la cabecera (las que van al lado del título) terminan en un «?» que
+  explica en una línea qué hace cada una. En el celular, como toda ayuda «?», no se muestra.
 - **[OK]** Un control va pegado a lo que muestra: la cantidad se lee dentro del selector («− 4 un. +»), no lejos.
 - **[OK]** Donde se suman productos (Vender) hay un buscador por nombre, marca o código al lado del botón de
   escanear, también en el celular. Mientras se escribe aparecen hasta cinco sugerencias con foto, stock y precio;
