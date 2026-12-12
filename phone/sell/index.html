@@ -172,7 +172,7 @@ function totalWith(id) { return Math.round(sum() * (1 + payOf(id).pct / 100)); }
 function docsHtml() {
   return '<div class="docs" role="radiogroup" aria-label="Factura">' + [["B", "Consumidor final"], ["A", "Empresa con CUIT"]].map(function (d) {
     return '<button class="doc" role="radio" data-doc="' + d[0] + '" aria-checked="' + (doc === d[0]) + '"><b>Factura ' + d[0] + "</b><span>" + d[1] + "</span></button>";
-  }).join("") + "</div>" + (client && client.doc === "A" && doc === "A" ? '<span class="quieter doc-auto"><i class="icon-s" data-icon="sparkles"></i> Elegida por el cliente: responsable inscripto</span>' : "");
+  }).join("") + "</div>";
 }
 function paysHtml() {
   return '<div class="pays" role="radiogroup" aria-label="Medio de pago">' + PAYS.map(function (x) {
