@@ -15,3 +15,8 @@
 - **RF-IN-10** `[OK]` Indicador de avance del inventario: qué parte de los productos vendidos en
   los últimos N días (configurable, inicial 30) ya está inventariada, más la cantidad de productos
   inventariados y el valor de su stock. (El total real de productos no se puede conocer.)
+- **RF-IN-11** `[OK]` Cada producto se muestra con su **foto** en todas las pantallas donde aparece
+  (catálogo, venta, conteo, pedidos, recepción, ficha). La foto sale de la lista si la trae (RF-LP-11);
+  si no la trae, tocando la miniatura se abre la cámara para sacarla (en la laptop también se puede
+  elegir un archivo). Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
+  cámara que invita a sacarla.
