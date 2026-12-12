@@ -15,8 +15,9 @@ window.MOCK_APP = {
     { id: "expenses", name: "Facturas y gastos", icon: "receipt-text", key: "F", more: true },
     { id: "reports", name: "Reportes", icon: "chart-column", key: "R", more: true },
     { id: "admin", name: "Administración", icon: "sliders-horizontal", key: "M", more: true },
-    { id: "settings", name: "Configuración", icon: "settings", key: "G", more: true }
+    { id: "settings", name: "Configuración", icon: "settings", key: "G", more: true },
+    { id: "feedback", name: "Errores y mejoras", icon: "message-square-text", key: "B", more: true }
   ],
   ready: ["login", "catalog", "product", "sell", "sales", "count", "receive", "orders", "order",
-          "customers", "customer", "lists", "expenses", "reports", "anomalies", "admin", "settings"]
+          "customers", "customer", "lists", "expenses", "reports", "anomalies", "admin", "settings", "feedback"]
 };

@@ -81,7 +81,16 @@
 ## Menú
 - **[OK]** El menú lateral de la computadora muestra lo de todos los días: Catálogo, Vender, Inventario, Ventas del
   día y caja, Clientes, Listas de precios y Anomalías. Lo secundario (Facturas y gastos, Reportes,
-  Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una pantalla secundaria.
+  Administración, Configuración, Errores y mejoras) va en «Más», que se abre ahí mismo y queda abierto en una
+  pantalla secundaria.
+
+## Errores y mejoras
+- **[OK]** El botón de reportar (ícono de mensaje, redondo como el del sol y la luna) está en la cabecera de todas
+  las pantallas menos el ingreso y la propia de errores y mejoras. Abre el formulario con la captura de esa
+  pantalla ya adjunta: «Un error» o «Una mejora», el mensaje (obligatorio) y las capturas, que se quitan o se suman.
+- **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
+  muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
+  «Marcar hecho» como acción principal.
 
 ## Usuarios
 - **[SI]** Sin roles (RF-US-03): nada de «Vendedor», «Administrador» o «Dueño», ni pantallas o avisos de permiso.

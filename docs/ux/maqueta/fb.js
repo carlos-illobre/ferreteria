@@ -102,8 +102,70 @@
     el.addEventListener("click", function () { if (window.Mock) Mock.toast("El celular de «Usuario de prueba» está listo para escanear", { icon: "smartphone" }); });
     foot.insertBefore(el, foot.firstChild);
   }
+  /* Errores y mejoras (RF-EM-01, 02): una captura falsa de la pantalla y el formulario de reporte */
+  function shotHtml(name, n) {
+    return '<figure class="fb-shot' + (n ? " v" + (n % 3) : "") + '"><span class="s-side"></span><span class="s-head"></span><span class="s-a"></span><span class="s-b"></span><span class="s-c"></span>' +
+      '<figcaption>' + esc(name) + "</figcaption></figure>";
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function report(o) {
+    o = o || {};
+    var from = o.from, shots = from ? [from] : [], kind = "error", extra = 0;
+    var body = document.createElement("div");
+    body.className = "stack fb-report";
+    body.innerHTML = '<div class="segmented block" role="radiogroup" aria-label="Qué es"><button class="is-selected" data-k="error"><i class="icon-s" data-icon="bug"></i>Un error</button><button data-k="idea"><i class="icon-s" data-icon="lightbulb"></i>Una mejora</button></div>' +
+      '<div class="field"><label for="fbMsg">Qué pasó</label><textarea class="textarea" id="fbMsg" rows="4" placeholder="Contalo como se lo contarías a alguien del negocio"></textarea></div>' +
+      '<div class="field"><label>Capturas</label><div class="fb-shots" id="fbShots"></div></div>' +
+      (from ? '<p class="quieter fb-from"><i class="icon-s" data-icon="map-pin"></i>Desde «' + esc(from) + "». Se guarda quién lo manda y cuándo.</p>" : '<p class="quieter fb-from">Se guarda quién lo manda y cuándo.</p>');
+    function paint() {
+      var box = body.querySelector("#fbShots");
+      box.innerHTML = shots.map(function (n, i) { return '<div class="fb-shot-wrap">' + shotHtml(n, i) + '<button class="fb-shot-x" data-i="' + i + '" aria-label="Quitar la captura" title="Quitar">' + '<i class="icon-s" data-icon="x"></i></button></div>'; }).join("") +
+        '<button class="fb-shot-add" type="button"><i class="icon" data-icon="image-plus"></i><span>Sumar</span></button>';
+      window.paintIcons(box);
+    }
+    var foot = '<button class="btn btn-plain" data-close>Cancelar</button><button class="btn btn-primary" id="fbSend" disabled><i class="icon-s" data-icon="send"></i>Mandar</button>';
+    var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: Mock.phone ? "Reportar" : "Reportar un error o una mejora", icon: "message-square-text", body: body, foot: foot });
+    var root = d.el, send = root.querySelector("#fbSend"), msg = root.querySelector("#fbMsg");
+    paint();
+    msg.addEventListener("input", function () { send.disabled = !msg.value.trim(); });
+    root.querySelector(".segmented").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k;
+      root.querySelectorAll(".segmented [data-k]").forEach(function (x) { x.classList.toggle("is-selected", x === b); });
+      root.querySelector('label[for="fbMsg"]').textContent = kind === "error" ? "Qué pasó" : "Qué te gustaría";
+    });
+    root.querySelector("#fbShots").addEventListener("click", function (e) {
+      var x = e.target.closest(".fb-shot-x"); if (x) { shots.splice(+x.dataset.i, 1); paint(); return; }
+      if (e.target.closest(".fb-shot-add")) { extra++; shots.push(Mock.phone ? "Foto " + extra : "Imagen " + extra); paint(); }
+    });
+    send.addEventListener("click", function () {
+      if (!msg.value.trim()) return;
+      var item = { kind: kind, msg: msg.value.trim(), shots: shots.slice(), from: from || "—" };
+      Mock.busy(send, 600, function () {
+        d.close("ok");
+        Mock.toast(kind === "error" ? "Se mandó el error. Gracias por avisar" : "Se mandó la mejora. Gracias por la idea", { ok: true });
+        if (o.onSent) o.onSent(item);
+      });
+    });
+    return d;
+  }
+  window.FB.shotHtml = shotHtml;
+  window.FB.report = report;
+  /* El botón chico de reportar, en la cabecera de todas las pantallas (menos el ingreso) */
+  function reportButton() {
+    var b = document.body; if (!b || b.dataset.screen === "login" || b.dataset.screen === "feedback" || document.querySelector(".fb-report-btn")) return;
+    var title = b.dataset.title || document.title;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "theme-btn fb-report-btn" + (Mock.phone ? " sm" : "");
+    btn.title = "Reportar un error o una mejora"; btn.setAttribute("aria-label", btn.title);
+    btn.innerHTML = '<i class="icon" data-icon="message-square-text"></i>';
+    btn.addEventListener("click", function () { report({ from: title }); });
+    var place = Mock.phone ? document.querySelector(".ph-title-row [data-theme-toggle]") : document.querySelector(".header .actions");
+    if (!place) return;
+    if (Mock.phone) place.parentNode.insertBefore(btn, place); else place.appendChild(btn);
+    window.paintIcons(btn);
+  }
   document.addEventListener("mock:ready", function () {
-    countUp(); phoneLink();
+    countUp(); phoneLink(); reportButton();
     var mk = document.querySelector(".brand-mark");
     if (mk) { mk.classList.add("fb-iso"); mk.innerHTML = '<img class="fb-on-light" alt="" src="' + BASE + 'marca/isotipo-chico.svg"><img class="fb-on-dark" alt="" src="' + BASE + 'marca/isotipo-chico-oscuro.svg">'; }
     var sw = document.querySelector(".fb-switch"), foot = document.querySelector(".sidebar-foot");
