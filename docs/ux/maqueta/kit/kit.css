@@ -457,6 +457,10 @@ html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #2
 .brand-name { font-size: 17px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .brand .theme-btn { margin-left: auto; }
 .side-item { position: relative; display: flex; align-items: center; gap: var(--s3); height: 44px; padding: 0 var(--s3); border-radius: var(--radius); color: var(--text-2); font-weight: 500; font-size: 16px; text-align: left; width: 100%; transition: background-color var(--time-micro); }
+.sidebar { overflow: hidden; max-height: 100vh; min-height: 0; position: sticky; top: 0; }
+.sidebar > * { flex: none; }
+.sidebar > .side-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overflow-x: hidden; margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3); }
+.side-scroll > .side-item { flex: none; }
 .side-item:hover { background: var(--sunken); color: var(--brand); }
 .side-item .label { flex: 1; white-space: nowrap; overflow: hidden; }
 .side-item .count { font-size: 12px; }
@@ -473,11 +477,11 @@ html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #2
 .app.is-collapsed .side-more-btn .chev { display: none; }
 .app.is-collapsed .sidebar.more-open .side-item.is-more { padding-left: 0; }
 /* Con «Más» abierto, los renglones se achican un poco para que entre todo; si igual no entra, el menú se desliza */
-.sidebar.more-open:not(.x) { overflow-y: auto; overflow-x: hidden; }
-.sidebar.more-open .side-item { height: 38px; }
 .sidebar-foot { margin-top: auto; display: grid; gap: var(--s2); }
 .user { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius); text-align: left; width: 100%; }
+.user { transition: background-color var(--time-micro) var(--ease); }
 .user:hover { background: var(--sunken); }
+.user .avatar { flex: none; box-shadow: 0 0 0 2px var(--surface); }
 .user .txt { flex: 1; min-width: 0; }
 .user .name { display: block; font-weight: 500; font-size: 15px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user .role { display: block; font-size: 12px; color: var(--text-2); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -492,6 +496,8 @@ html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #2
 .app.is-collapsed .side-item .count { position: absolute; top: 2px; right: -2px; min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; }
 .app.is-collapsed .user { width: 48px; padding: 7px; justify-content: center; }
 .app.is-collapsed .user .txt { display: none; }
+.app.is-collapsed .user > .icon-s { display: none; }
+.app.is-collapsed .user { width: 48px; height: 48px; padding: 0; margin: 0 auto; border-radius: 50%; }
 .app.is-collapsed .key { display: none !important; }
 
 .app > .main { display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; position: relative; background: var(--wash); }
