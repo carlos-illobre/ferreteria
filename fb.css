@@ -314,3 +314,14 @@ body.phone .fb-cal { padding: 0 var(--s2) var(--s3); }
 .fb-pname { font: inherit; color: inherit; text-align: left; padding: 0; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color var(--time) var(--ease), color var(--time) var(--ease); }
 .fb-pname:hover { color: var(--brand); text-decoration-color: currentColor; }
 .fb-pname:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+
+/* Escanear con el celular desde la computadora: se espera lo que lea el celular */
+.fb-wait { display: grid; justify-items: center; gap: var(--s2); padding: var(--s6) var(--s4); text-align: center; border-radius: var(--radius-card); background: var(--sunken); }
+.fb-wait .tile { width: 64px; height: 64px; border-radius: 20px; }
+.fb-wait.is-read .tile { background: var(--success-soft); color: var(--success-text); }
+
+/* Pestañas con ícono en el celular: ícono arriba y nombre abajo, todas del mismo ancho */
+body.phone .ph-tabs .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+body.phone .ph-tab { flex-direction: column; justify-content: center; height: auto; min-height: 52px; padding: 6px 4px; gap: 3px; font-size: 12.5px; line-height: 1.2; white-space: normal; text-align: center; }
+body.phone .ph-tab .icon-s { width: 18px; height: 18px; }
+body.phone .ph-tab .count { position: absolute; top: 3px; right: 6px; min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; }

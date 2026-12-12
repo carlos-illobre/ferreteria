@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=3bc1e7d0"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=3bc1e7d0">
+<script src="../../kit/theme.js?v=37ef9c36"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=37ef9c36">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=3bc1e7d0">
-<script src="../../fb.js?v=3bc1e7d0"></script>
+<link rel="stylesheet" href="../../fb.css?v=37ef9c36">
+<script src="../../fb.js?v=37ef9c36"></script>
 <style>
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -21,13 +21,19 @@
 .sell .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
 .sell .table .nm { display: grid; gap: 4px; min-width: 0; justify-items: start; }
 .sell .table td { vertical-align: middle; }
+.sell .table .nm .pill { white-space: normal; height: auto; min-height: 24px; padding-top: 3px; padding-bottom: 3px; line-height: 1.25; }
+/* Actualizar el código de barras: secundario, apagado hasta pasar el mouse (RF-VE-10) */
+.bc-btn { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 6px; border-radius: 8px; font: 600 11.5px/1.4 var(--font-body, inherit); color: var(--text-3); opacity: .75; transition: opacity var(--time) var(--ease), color var(--time) var(--ease), background var(--time) var(--ease); }
+.bc-btn .icon-s { width: 12px; height: 12px; }
+tr:hover .bc-btn, .bc-btn:focus-visible { opacity: 1; }
+.bc-btn:hover { color: var(--brand); background: var(--brand-soft); }
 .mini-pct { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--sunken); }
 .mini-pct button { font: 500 12px/1 var(--font-display); padding: 6px 5px; border-radius: 10px; color: var(--text-2); }
 .mini-pct button.is-on { background: var(--selected); color: var(--on-selected); }
 .manual { color: var(--brand); font-weight: 600; }
 /* El precio se puede cambiar a mano: el lápiz está siempre, más fuerte al pasar */
-.pr-edit { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; margin-right: -6px; border-radius: 10px; font: inherit; }
-.pr-edit .icon-s { width: 14px; height: 14px; color: var(--brand); opacity: .55; transition: opacity var(--time) var(--ease); }
+.pr-edit { display: inline-flex; align-items: center; gap: 2px; padding: 4px 2px; margin-right: -2px; white-space: nowrap; border-radius: 10px; font: inherit; }
+.pr-edit .icon-s { width: 13px; height: 13px; flex: none; color: var(--brand); opacity: .55; transition: opacity var(--time) var(--ease); }
 .pr-edit:hover { background: var(--brand-soft); color: var(--brand); }
 .pr-edit:hover .icon-s, .pr-edit.manual .icon-s { opacity: 1; }
 .pr-edit.missing { color: var(--urgent-text, var(--text-2)); font-weight: 700; }
@@ -125,6 +131,7 @@ body.phone .ph-qty { height: 40px; } body.phone .ph-qty button { width: 38px; }
 html:not(.fb-still) .ph-qty .v.fb-changed { transform-origin: center; }
 body.phone .ph-find { gap: 10px; flex-wrap: nowrap; }
 body.phone .ph-find .search { height: 56px; }
+@media (max-width: 1320px) { .sell .table th, .sell .table td { padding-left: 8px; padding-right: 8px; } .sell .table td:first-child, .sell .table th:first-child { padding-left: 12px; } }
 @media (max-width: 1440px) { .sell .qty input { width: 40px; } .sell .qty .unit { display: none; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 4px; padding-right: 8px; } }
 </style>
 </head>
@@ -155,9 +162,9 @@ body.phone .ph-find .search { height: 56px; }
 <template id="help-doc"><p><b>Factura B:</b> para un consumidor final, la mayoría de las ventas de mostrador.</p><p><b>Factura A:</b> para una empresa o un profesional con CUIT que es responsable inscripto.</p><p>Toda venta lleva factura. Ferrebress anota cuál corresponde.</p></template>
 <template id="help-pay"><p>Tocá cómo paga el cliente. Cada medio muestra <b>cuánto se le cobra</b>, ya con su recargo si tiene.</p><p>Con <b>cuenta corriente</b> hay que elegir el cliente: la deuda queda a precio del día en que se pague.</p></template>
 </main>
-<script src="../../app.js?v=3bc1e7d0"></script>
-<script src="../../kit/icons.js?v=3bc1e7d0"></script>
-<script src="../../kit/frame.js?v=3bc1e7d0"></script>
+<script src="../../app.js?v=37ef9c36"></script>
+<script src="../../kit/icons.js?v=37ef9c36"></script>
+<script src="../../kit/frame.js?v=37ef9c36"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -253,7 +260,7 @@ function whyHtml() {
   var sm = sum(), po = payOf(pay), withPay = sm * (1 + po.pct / 100), tot = totalWith(pay);
   h += st("Suma de los productos", Mock.money(Math.round(sm)), "tl-sum");
   if (po.pct) h += st("+ " + po.pct + " % de recargo (" + po.name + ")", Mock.money(Math.round(withPay)));
-  if (tot - withPay >= 0.5) h += st("Redondeo hacia arriba (a " + Mock.money(FB.round) + ")", "+ " + Mock.money(Math.round(tot - withPay)));
+  if (tot - withPay >= 0.5) h += st("Redondeo hacia arriba", "+ " + Mock.money(Math.round(tot - withPay)));
   h += st("Total", pending() ? "—" : Mock.money(tot), "total");
   return '<div class="why"><div class="row"><span class="group-head grow" style="margin:0">Cómo sale el total</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el total" data-help-width="320" aria-label="Ayuda">?</button></div>' +
     '<div class="fb-formula tl">' + h + "</div>" + (pending() ? '<span class="pct-hint">' + pendingTxt() + ": elegí su ganancia en el renglón o poné el precio a mano.</span>" : "") + "</div>";
@@ -298,10 +305,12 @@ function phoneLine(i) {
       (l.manual ? '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num">' + Mock.money(l.manual) + '</b>. <button class="link" id="plAuto">Volver al calculado</button></span></div>' + (far(l) ? "<div>" + farHtml(l) + "</div>" : "")
         : '<div class="field"><label>Ganancia</label><div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-ppct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (l.pct === x) + '">' + x + "%</button>"; }).join("") + "</div></div>" +
           FB.formula(p, l.pct, { suggest: true, lineDisc: l.sd }));
+    Mock.$("#plBody", pg.el).insertAdjacentHTML("beforeend", '<button class="btn btn-plain sm" data-bcp style="justify-self:start"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button>');
     if (window.paintIcons) paintIcons(pg.el);
   }
   paint();
   pg.el.addEventListener("click", function (e) {
+    if (e.target.closest("[data-bcp]")) { FB.assocCode(p); return; }
     var pd = e.target.closest("[data-pdet]"); if (pd) { FB.productDetail(p, { pct: l.manual ? p.lastPct : l.pct, lineDisc: l.sd, onPct: function (x) { if (!l.manual) { l.pct = x; paint(); render(); } } }); return; }
     var b = e.target.closest("[data-ppct]"); if (b) { l.pct = +b.dataset.ppct; paint(); render(); return; }
     var sd = e.target.closest("[data-sugdisc]"); if (sd) { l.sd = sd.dataset.sugdisc === "on" ? FB.supDisc[p.sup] : null; paint(); render(); return; }
@@ -322,7 +331,7 @@ function renderDesk() {
     put(list, '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
       lines.map(function (l, i) {
         var p = byId[l.id];
-        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><button class="t-row fb-pname" data-pdet="' + i + '" title="Ver los datos del producto">' + Mock.esc(p.name) + '</button><span class="quieter">' + FB.stockHtml(p) + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
+        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><button class="t-row fb-pname" data-pdet="' + i + '" title="Ver los datos del producto">' + Mock.esc(p.name) + '</button><span class="quieter">' + FB.stockHtml(p) + ' <button class="bc-btn" data-bc="' + i + '" title="Leer el código de barras de este producto y guardarlo"><i class="icon-s" data-icon="barcode"></i>Actualizar código</button>' + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
           (l.manual ? '<span class="quieter">Precio a mano</span>' : (l.pct == null ? '<span class="pct-hint">Nunca se vendió: elegí la ganancia, o tocá el lápiz para poner el precio a mano</span>' : "") + '<span class="mini-pct">' + FB.pcts.map(function (x) { return '<button data-i="' + i + '" data-pct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '">' + x + "%</button>"; }).join("") + "</span>") + "</span></td>" +
           '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
           '<td class="r num"><button class="pr-edit fb-keep ' + (l.manual ? "manual" : l.pct == null ? "missing" : "quiet") + '" data-price="' + i + '" title="Cambiar el precio a mano">' + unitTxt(l) + Mock.icon("pencil", "icon-s") + "</button></td>" +
@@ -424,6 +433,7 @@ Mock.ready(function () {
   list.addEventListener("click", function (e) {
     var b = e.target.closest("[data-d]");
     if (b) { var l = lines[+b.dataset.i], st = stepOf(byId[l.id]); l.qty = Math.max(st, Math.round((l.qty + st * (+b.dataset.d)) * 10) / 10); render(); return; }
+    var bc = e.target.closest("[data-bc]"); if (bc) { FB.assocCode(byId[lines[+bc.dataset.bc].id]); return; }
     var pd = e.target.closest("[data-pdet]"); if (pd) { openDetail(lines[+pd.dataset.pdet]); return; }
     var ln0 = e.target.closest("[data-line]"); if (ln0) { phoneLine(+ln0.dataset.line); return; }
     var pc = e.target.closest("[data-pct]");

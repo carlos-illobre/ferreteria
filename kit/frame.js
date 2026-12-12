@@ -352,7 +352,7 @@
       var active = body.dataset.tab || screenId;
       var tabs = h('<nav class="tabs" role="tablist"></nav>');
       tabs.innerHTML = section.tabs.map(function (t) {
-        return '<a class="tab' + (t.id === active ? " is-active" : "") + '" role="tab" href="#" data-go="' + t.id + '"' + (t.id === active ? ' aria-selected="true"' : "") + ">" + esc(t.name) +
+        return '<a class="tab' + (t.id === active ? " is-active" : "") + '" role="tab" href="#" data-go="' + t.id + '"' + (t.id === active ? ' aria-selected="true"' : "") + ">" + (t.icon ? icon(t.icon, "icon-s") : "") + esc(t.name) +
           '<span class="count" data-count-for="' + t.id + '"' + (t.count ? "" : " hidden") + ">" + (t.count || "") + "</span></a>";
       }).join("") + '<span class="tab-ink"></span>';
       main.appendChild(tabs);
