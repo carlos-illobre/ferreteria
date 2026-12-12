@@ -24,4 +24,5 @@ Un requisito que depende de una pregunta abierta la cita como `→ Q-NN`.
 | AN — Anomalías | [anomalias.md](anomalias.md) |
 | US — Usuarios y acceso | [usuarios.md](usuarios.md) |
 | CF — Configuración y Administración | [configuracion.md](configuracion.md) |
+| EM — Errores y mejoras | [errores-y-mejoras.md](errores-y-mejoras.md) |
 | RNF — No funcionales | [no-funcionales.md](no-funcionales.md) |
