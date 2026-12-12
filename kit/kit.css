@@ -462,6 +462,17 @@ html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #2
 .side-item .count { font-size: 12px; }
 .side-item.is-active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
 .side-item .key { position: absolute; right: 8px; }
+/* «Más»: agrupa las secundarias; se abre y se cierra ahí mismo */
+.sidebar:not(.more-open) .side-item.is-more { display: none; }
+.side-more-btn .chev { transition: transform var(--time-micro) var(--ease); }
+.sidebar.more-open .side-more-btn .chev { transform: rotate(180deg); }
+.side-more-btn.has-active { color: var(--brand); }
+.sidebar.more-open .side-item.is-more { padding-left: calc(var(--s3) + 12px); }
+.app.is-collapsed .side-more-btn .chev { display: none; }
+.app.is-collapsed .sidebar.more-open .side-item.is-more { padding-left: 0; }
+/* Con «Más» abierto, los renglones se achican un poco para que entre todo; si igual no entra, el menú se desliza */
+.sidebar.more-open:not(.x) { overflow-y: auto; overflow-x: hidden; }
+.sidebar.more-open .side-item { height: 38px; }
 .sidebar-foot { margin-top: auto; display: grid; gap: var(--s2); }
 .user { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius); text-align: left; width: 100%; }
 .user:hover { background: var(--sunken); }

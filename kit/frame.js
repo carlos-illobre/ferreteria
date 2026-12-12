@@ -304,12 +304,22 @@
     var side = h('<nav class="sidebar" aria-label="Menú"></nav>');
     side.innerHTML = '<div class="brand"><span class="brand-mark">' + esc(APP.mark || (APP.name || "M").charAt(0)) + '</span><span class="brand-name">' + esc(APP.name || "Maqueta") + "</span>" +
       themeButton() + '<button class="btn btn-plain btn-icon sm collapse" data-tip="Minimizar el menú" aria-label="Minimizar el menú">' + icon("panel-left-close", "icon") + "</button></div>" +
-      MENU.map(function (m) {
-        return '<button class="side-item' + (m.id === section.id ? " is-active" : "") + '" data-go="' + firstOf(m) + '" data-tip="' + esc(m.name) + '"' + (m.key ? ' data-key="' + m.key + '"' : "") + ">" +
+      MENU.map(function (m, i) {
+        /* Ferrebress: las secundarias (more: true) van agrupadas debajo de «Más» */
+        var head = m.more && !(i && MENU[i - 1].more) ? '<button class="side-item side-more-btn" data-tip="Más" aria-expanded="false">' + icon("ellipsis", "icon") + '<span class="label">Más</span>' + icon("chevron-down", "icon-s chev") + "</button>" : "";
+        return head + '<button class="side-item' + (m.more ? " is-more" : "") + (m.id === section.id ? " is-active" : "") + '" data-go="' + firstOf(m) + '" data-tip="' + esc(m.name) + '"' + (m.key ? ' data-key="' + m.key + '"' : "") + ">" +
           icon(m.icon || "circle", "icon") + '<span class="label">' + esc(m.name) + "</span>" + (m.count ? '<span class="count">' + m.count + "</span>" : "") + "</button>";
       }).join("") +
       '<div class="sidebar-foot"><button class="user" data-tip="' + esc(user.name) + '"><span class="avatar">' + esc(initials) + '</span><span class="txt"><span class="name">' + esc(user.name) + '</span><span class="role">' + esc(user.role || "") + "</span></span>" + icon("chevron-up", "icon-s") + "</button></div>";
     $(".theme-btn", side).dataset.key = "O";
+    var moreBtn = $(".side-more-btn", side);
+    if (moreBtn) {
+      /* Abierto si la pantalla actual es una de las secundarias, o si quedó abierto */
+      var open = !!section.more || ss("pm-more") === "1";
+      function setMore(o) { side.classList.toggle("more-open", o); moreBtn.setAttribute("aria-expanded", o ? "true" : "false"); moreBtn.classList.toggle("has-active", !o && !!section.more); }
+      setMore(open);
+      moreBtn.addEventListener("click", function () { var o = !side.classList.contains("more-open"); setMore(o); ss("pm-more", o ? "1" : "0"); });
+    }
 
     var main = h('<div class="main"></div>');
     var header = h('<header class="header"><div class="titles"></div><div class="actions"></div></header>');
