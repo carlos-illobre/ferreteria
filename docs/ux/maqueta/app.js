@@ -10,11 +10,12 @@ window.MOCK_APP = {
     { id: "sales", name: "Ventas del día y caja", short: "Caja", icon: "wallet", key: "J" },
     { id: "customers", name: "Clientes", icon: "users", key: "L" },
     { id: "lists", name: "Listas de precios", icon: "file-spreadsheet", key: "P" },
-    { id: "expenses", name: "Facturas y gastos", icon: "receipt-text", key: "F" },
-    { id: "reports", name: "Reportes", icon: "chart-column", key: "R" },
     { id: "anomalies", name: "Anomalías", icon: "triangle-alert", key: "A", count: 4 },
-    { id: "admin", name: "Administración", icon: "sliders-horizontal", key: "M" },
-    { id: "settings", name: "Configuración", icon: "settings", key: "G" }
+    /* Secundarias: en la computadora van dentro de «Más» */
+    { id: "expenses", name: "Facturas y gastos", icon: "receipt-text", key: "F", more: true },
+    { id: "reports", name: "Reportes", icon: "chart-column", key: "R", more: true },
+    { id: "admin", name: "Administración", icon: "sliders-horizontal", key: "M", more: true },
+    { id: "settings", name: "Configuración", icon: "settings", key: "G", more: true }
   ],
   ready: ["login", "catalog", "product", "sell", "sales", "count", "receive", "orders", "order",
           "customers", "customer", "lists", "expenses", "reports", "anomalies", "admin", "settings"]

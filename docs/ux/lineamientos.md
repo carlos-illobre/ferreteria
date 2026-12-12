@@ -71,6 +71,11 @@
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
   Lo que es solo lectura va gris y plano, sin borde.
 
+## Menú
+- **[OK]** El menú lateral de la computadora muestra lo de todos los días: Catálogo, Vender, Depósito, Ventas del
+  día y caja, Clientes, Listas de precios y Anomalías. Lo secundario (Facturas y gastos, Reportes,
+  Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una pantalla secundaria.
+
 ## Usuarios
 - **[SI]** Sin roles (RF-US-03): nada de «Vendedor», «Administrador» o «Dueño», ni pantallas o avisos de permiso.
   La lista de quién entra son solo correos; los textos dicen «alguien del negocio», no «el administrador».
