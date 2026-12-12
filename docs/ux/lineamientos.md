@@ -152,7 +152,13 @@
   nota «Elegida por el cliente». El alta del cliente pide su factura y, si es A, su CUIT. (Q-84)
 - **[OK]** En Cobrar, arriba de la factura, «Cliente de mostrador» se toca para elegir un cliente
   cargado (opcional) y se saca con la ✕. Cuenta corriente solo con un cliente que puede llevar a cuenta. (Q-85)
-- **[OK]** El medio de pago se elige de una lista con los 6 medios; cada uno muestra **cuánto se cobra**
-  con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
+- **[OK]** El medio de pago se elige de una lista desplegable con los 6 medios; cada uno muestra **cuánto
+  se cobra** con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
+  En la computadora la lista se abre desde un solo renglón, para dejarle lugar a la fórmula.
+- **[OK]** En la computadora, el panel de cobro muestra **«Cómo sale el precio»** del renglón elegido
+  (se elige tocándolo): lista del proveedor, + IVA, + porcentaje y redondeo, hasta el precio de venta.
+  Con un precio a mano o una oferta, lo dice en lugar de la fórmula. El botón «Cobrar» queda siempre a la vista.
+- **[OK]** Cómo se redondeó el total (por unidad o al total) y el recargo del medio van en la ayuda «?» de
+  «Total», no como texto debajo del importe.
 - **[SI]** Redondeo por unidad o al total: se elige **en cada venta** (por unidad de entrada), no en
   Configuración ni en Administración. En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
