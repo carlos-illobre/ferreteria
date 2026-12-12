@@ -25,6 +25,8 @@
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
   realce al pasar el mouse). Solo `transform` y `opacity`.
+- **[OK]** Al cambiar un valor (por ejemplo, el porcentaje de ganancia) la pantalla no se vuelve a armar ni
+  repite las entradas: solo cambian, con un titileo corto, los números que dependen de ese valor.
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
 - **[OK]** Los globos de ayuda al pasar el mouse tienen estilo Pancake: letra Kanit, fondo oscuro redondeado, sombra

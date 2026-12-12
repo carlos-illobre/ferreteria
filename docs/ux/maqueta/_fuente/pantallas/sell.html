@@ -168,7 +168,7 @@ function renderDesk() {
   if (!lines.length) {
     list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">La venta está vacía</div><div class="quiet">Buscá un producto o escanealo con el celular.</div><button class="btn btn-soft sm" data-go="catalog"><i class="icon-s" data-icon="search"></i>Ir al catálogo</button></div>';
   } else {
-    list.innerHTML = '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
+    put(list, '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
       lines.map(function (l, i) {
         var p = byId[l.id], fuera = l.manual && l.manual < FB.priceOf(p, l.pct).price * 0.5;
         return '<tr><td><span class="thumb"><i class="icon" data-icon="' + p.icon + '"></i></span><span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + FB.stockHtml(p) + (fuera ? ' · <span class="pill urgent"><i class="icon-s" data-icon="triangle-alert"></i>Precio muy bajo: va a Anomalías</span>' : "") + "</span>" +
@@ -176,7 +176,7 @@ function renderDesk() {
           '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
           '<td class="r num"><button class="' + (l.manual ? "manual" : "quiet") + '" data-price="' + i + '">' + Mock.money(unitPrice(l)) + (l.manual ? " ✎" : "") + "</button></td>" +
           '<td class="r t-row num">' + Mock.money(unitPrice(l) * l.qty) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
-      }).join("") + "</tbody></table>";
+      }).join("") + "</tbody></table>");
   }
   renderPay();
 }
@@ -189,28 +189,31 @@ function renderPay() {
     FB.countUp(el); return;
   }
   var s = sum(), t = total();
-  el.innerHTML = '<div class="card-body">' +
+  put(el, '<div class="card-body">' +
     '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num">' + Mock.moneyHtml(t) + '</span>' +
     '<span class="quiet">' + (payOf(pay).pct ? "Incluye " + Mock.money(t - s) + " de recargo (" + payOf(pay).name.toLowerCase() + ")" : (roundMode === "unit" ? "Redondeado por unidad a $ 1.000" : "Se redondeó el total a $ 1.000")) + "</span></div>" +
     '<div class="stack" style="gap:6px"><span class="group-head" style="margin:0">Cliente</span>' + clientHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Factura</span><button class="help-q" data-help="#help-doc" data-help-title="Factura A o B" data-help-width="320" aria-label="Ayuda">?</button></div>' + docsHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + paysHtml() + "</div>" +
     "</div>" +
-    '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + " · " + payOf(pay).name + '</span></button></div>';
+    '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + " · " + payOf(pay).name + '</span></button></div>');
 }
 
 function renderPhone() {
   var list = document.getElementById("list");
   list.hidden = !lines.length;
-  list.innerHTML = lines.map(function (l, i) {
+  put(list, lines.map(function (l, i) {
     var p = byId[l.id];
     return '<div class="item"><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + qtyTxt(l) + " " + (p.unit || "un.") + " × " + Mock.money(unitPrice(l)) + (l.manual ? " · a mano" : " · " + l.pct + " %") + '</span></span><span class="end"><span class="t-row num">' + Mock.money(unitPrice(l) * l.qty) + '</span><span class="qty" style="transform:scale(.85);transform-origin:right"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
-  }).join("");
+  }).join(""));
   document.getElementById("rows-n").innerHTML = lines.length ? "" : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">Vacía</div><button class="btn btn-soft sm" data-go="catalog">Buscar</button></div>';
   var t = document.getElementById("phTotal"); if (t) t.textContent = Mock.money(total());
   var b = document.getElementById("payBtn"); if (b) b.disabled = !lines.length;
 }
 
+/* Al cambiar un porcentaje no se rearma la venta: solo cambian los números */
+var soft = false;
+function put(el, html) { if (soft) FB.patch(el, html); else el.innerHTML = html; }
 function render() {
   var rs = document.getElementById("roundSeg"); if (rs) rs.innerHTML = roundHtml();
   if (Mock.phone) renderPhone(); else renderDesk();
@@ -274,7 +277,7 @@ Mock.ready(function () {
     var b = e.target.closest("[data-d]");
     if (b) { var l = lines[+b.dataset.i], st = byId[l.id].unit ? 0.5 : 1; l.qty = Math.max(st, l.qty + st * (+b.dataset.d)); return render(); }
     var pc = e.target.closest("[data-pct]");
-    if (pc) { lines[+pc.dataset.i].pct = +pc.dataset.pct; return render(); }
+    if (pc) { lines[+pc.dataset.i].pct = +pc.dataset.pct; soft = true; render(); soft = false; return; }
     var del = e.target.closest("[data-del]");
     if (del) { var i = +del.dataset.del, gone = lines.splice(i, 1)[0]; render(); Mock.toast("Se sacó «" + Mock.esc(byId[gone.id].name) + "»", { undo: function () { lines.splice(i, 0, gone); render(); } }); return; }
     var pr = e.target.closest("[data-price]");

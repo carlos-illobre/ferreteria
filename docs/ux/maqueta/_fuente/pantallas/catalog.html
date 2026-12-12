@@ -63,7 +63,7 @@ function shown() {
 }
 function priceOf(p) { return p.offer || FB.priceOf(p, pct[p.id]).price; }
 function priceHtml(p) {
-  return p.offer ? '<span class="strike quieter num">' + Mock.money(FB.priceOf(p, pct[p.id]).price) + '</span> <span class="num">' + Mock.money(p.offer) + "</span>" : Mock.money(priceOf(p));
+  return p.offer ? '<span class="strike quieter num">' + Mock.money(FB.priceOf(p, pct[p.id]).price) + '</span> <span class="num">' + Mock.money(p.offer) + "</span>" : '<span class="num">' + Mock.money(priceOf(p)) + "</span>";
 }
 function formulaHtml(p) {
   var f = FB.priceOf(p, pct[p.id]);
@@ -113,7 +113,10 @@ function renderSide() {
   var p = P.filter(function (x) { return x.id === openId; })[0]; if (!p) return;
   var side = document.getElementById("side");
   side.classList.remove("fb-pop"); void side.offsetWidth; side.classList.add("fb-pop");
-  side.innerHTML = '<div class="card-body">' +
+  side.innerHTML = sideHtml(p);
+}
+function sideHtml(p) {
+  return '<div class="card-body">' +
     '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div></div>" +
     '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num">' + Mock.moneyHtml(priceOf(p)) + "</span>" +
     (p.offer ? '<span class="pill action"><i class="icon-s" data-icon="tag"></i>Oferta hasta el domingo</span>' : "") + "</div>" +
@@ -124,6 +127,14 @@ function renderSide() {
     "</div>" +
     '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="add" data-key="A"><i class="icon" data-icon="shopping-cart"></i><span class="grow">Agregar a la venta</span></button>' +
     '<button class="btn btn-plain sm" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button></div>';
+}
+
+/* Cambió el porcentaje: solo se tocan los números que dependen de él */
+function repaint() {
+  var p = P.filter(function (x) { return x.id === openId; })[0]; if (!p) return;
+  FB.patch(document.getElementById("side"), sideHtml(p));
+  var td = document.querySelector('#list tr[data-id="' + p.id + '"] td:last-child');
+  if (td) FB.patch(td, priceHtml(p));
 }
 
 function renderPhone() {
@@ -144,9 +155,9 @@ function openPhone(id) {
   pg.el.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pct]"); if (!b) return;
     pct[p.id] = +b.dataset.pct;
-    Mock.$$("[data-pct]", pg.el).forEach(function (x) { x.classList.toggle("is-on", x === b); });
-    Mock.$("#pp", pg.el).innerHTML = Mock.moneyHtml(priceOf(p)); Mock.$("#pf", pg.el).innerHTML = formulaHtml(p);
-    renderPhone();
+    Mock.$$("[data-pct]", pg.el).forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", x === b); });
+    FB.patch(Mock.$("#pp", pg.el), Mock.moneyHtml(priceOf(p))); FB.patch(Mock.$("#pf", pg.el), formulaHtml(p));
+    FB.patch(Mock.$('#list .item[data-id="' + p.id + '"] .end .t-row'), priceHtml(p));
   });
   Mock.$("#padd", pg.el).addEventListener("click", function () { pg.close(); Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); });
 }
@@ -177,7 +188,7 @@ Mock.ready(function () {
   Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", scan); });
   if (!Mock.phone) document.getElementById("side").addEventListener("click", function (e) {
     var b = e.target.closest("[data-pct]");
-    if (b) { pct[openId] = +b.dataset.pct; renderSide(); renderDesk(); return; }
+    if (b) { pct[openId] = +b.dataset.pct; repaint(); return; }
     if (e.target.closest("#add")) Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } });
   });
 });

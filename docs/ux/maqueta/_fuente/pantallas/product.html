@@ -135,11 +135,12 @@ function formulaHtml() {
     '<div class="step"><span>+ ' + pct + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
     '<div class="step total"><span>Redondeado a $ 1.000</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
 }
-function render() {
-  Mock.$("#price").innerHTML = Mock.moneyHtml(priceObj().price);
-  Mock.$("#pctLbl").textContent = "Con " + pct + " % de ganancia · elegido la última vez";
-  Mock.$("#pct").innerHTML = FB.pcts.map(function (x) { return '<button data-pct="' + x + '" class="' + (x === pct ? "is-on" : "") + '" role="radio" aria-checked="' + (x === pct) + '">' + x + "%</button>"; }).join("");
-  Mock.$("#formula").innerHTML = formulaHtml();
+function render(first) {
+  var put = first ? function (el, h) { el.innerHTML = h; } : FB.patch;
+  put(Mock.$("#price"), Mock.moneyHtml(priceObj().price));
+  put(Mock.$("#pctLbl"), "Con " + pct + " % de ganancia · elegido la última vez");
+  put(Mock.$("#pct"), FB.pcts.map(function (x) { return '<button data-pct="' + x + '" class="' + (x === pct ? "is-on" : "") + '" role="radio" aria-checked="' + (x === pct) + '">' + x + "%</button>"; }).join(""));
+  put(Mock.$("#formula"), formulaHtml());
 }
 function renderBars() {
   var el = Mock.$("#bars"); if (!el) return;
@@ -166,7 +167,7 @@ window.fbBaja = function () {
 };
 
 Mock.ready(function () {
-  render(); renderBars(); stateNotice();
+  render(true); renderBars(); stateNotice();
   Mock.$("#pct").addEventListener("click", function (e) { var b = e.target.closest("[data-pct]"); if (!b) return; pct = +b.dataset.pct; render(); });
   Mock.$$("#add").forEach(function (b) { b.addEventListener("click", function () { Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); }); });
   var to = Mock.$("#toOrder"); if (to) to.addEventListener("click", function () { Mock.toast("Se agregó al pedido de ERPA (borrador)", { ok: true, action: { label: "Ver el pedido", fn: function () { Mock.go("order"); } } }); });
