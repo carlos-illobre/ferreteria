@@ -57,6 +57,10 @@
   y como ícono de la pestaña.
 - **[SI]** Los colores de las maquetas no se adaptan al logo, ni los del logo a las maquetas.
 
+## Coherencia entre pantallas
+- **[SI]** La misma pieza va en el mismo lugar en todas las pantallas. En la barra de abajo del celular,
+  «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Catálogo, Vender, Contar).
+
 ## Scroll
 - **[SI]** Nunca scroll horizontal: el contenido se ajusta al ancho (columnas que se achican, filtros que
   pasan a otra línea, pestañas que se reparten el ancho). `maqueta/_fuente/scroll_check.py` lo verifica
