@@ -63,6 +63,12 @@
 - **[SI]** En Contar del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
   tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
 
+## Acciones y campos
+- **[SI]** Sin menú «…»: las acciones secundarias se ven en pantalla, en una fila de botones chicos debajo del
+  título (computadora y celular). Si una ya está como botón en la cabecera, no se repite.
+- **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
+  Lo que es solo lectura va gris y plano, sin borde.
+
 ## Usuarios
 - **[SI]** Sin roles (RF-US-03): nada de «Vendedor», «Administrador» o «Dueño», ni pantallas o avisos de permiso.
   La lista de quién entra son solo correos; los textos dicen «alguien del negocio», no «el administrador».

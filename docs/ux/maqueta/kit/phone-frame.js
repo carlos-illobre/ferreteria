@@ -274,16 +274,17 @@
       '<div class="ph-title-row"><h1 class="t-title">' + esc(title) + "</h1>" + themeButton() + '<div class="ph-actions"></div></div></header>');
     var tpl = $("#header-actions");
     if (tpl && !denied) $(".ph-actions", head).appendChild(tpl.content.cloneNode(true));
+    /* Ferrebress: sin menú «…»; las acciones que iban ahí se ven en pantalla, debajo del título */
     var hidden = $$("[data-dots-item]", head);
     if (hidden.length) {
-      var dots = h('<button class="btn btn-soft btn-icon dots" aria-label="Más acciones">' + icon("ellipsis", "icon") + "</button>");
-      $(".ph-actions", head).appendChild(dots);
-      dots.addEventListener("click", function () {
-        menu(dots, hidden.map(function (b) {
-          var ic = b.dataset.icon || (b.querySelector("[data-icon]") ? b.querySelector("[data-icon]").dataset.icon : null);
-          return { icon: ic, label: esc(b.dataset.label || b.textContent.trim()), danger: b.classList.contains("btn-danger"), onClick: function () { b.click(); } };
-        }), { title: "Más" });
+      var row = h('<div class="ph-more-acts"></div>');
+      hidden.forEach(function (b) {
+        var ic = b.dataset.icon || (b.querySelector("[data-icon]") ? b.querySelector("[data-icon]").dataset.icon : null);
+        var v = h('<button class="btn btn-soft sm' + (b.classList.contains("btn-danger") ? " is-danger" : "") + '">' + (ic ? icon(ic, "icon-s") : "") + esc(b.dataset.label || b.textContent.trim()) + "</button>");
+        v.addEventListener("click", function () { b.click(); });
+        row.appendChild(v);
       });
+      head.appendChild(row);
     }
     scroll.appendChild(head);
     if (!back && !denied && section.tabs && section.tabs.length > 1) {
