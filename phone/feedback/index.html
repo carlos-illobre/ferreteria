@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Errores y mejoras · Ferrebress · celular</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/feedback.html: no editar a mano.
+     La tarea, en una línea: ver lo que los usuarios avisaron (errores y mejoras), con sus capturas, y marcar lo que ya se hizo -->
+<script src="../../kit/theme.js"></script>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css">
+<script src="../../fb.js"></script>
+<style>
+.fe { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--s6); height: 100%; min-height: 0; }
+.fe-left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.fe-tools { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.fe-tools .segmented { margin-left: auto; }
+.fe .list { overflow: auto; }
+.fe .item.is-open { background: var(--brand-soft); }
+.fe .item .main .quiet { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.fe .item.is-closed .t-row { color: var(--text-2); }
+.tile.error { background: var(--error-soft, var(--sunken)); color: var(--error-text); }
+.tile.idea { background: var(--urgent-soft, var(--sunken)); color: var(--urgent-text); }
+.fe-side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.fe-side .card-body { display: grid; gap: var(--s4); }
+.fe-head { display: flex; gap: var(--s3); align-items: center; }
+.fe-msg { font-size: 16px; line-height: 1.5; color: var(--ink); margin: 0; }
+.fe-shots { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.fe-shots .fb-shot { cursor: zoom-in; }
+.fe-shots .one { grid-column: 1 / -1; }
+.fe-noshot { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 14px; }
+.fe-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.fe-foot .pill { justify-self: center; }
+.fe-big .fb-shot { width: 100%; height: auto; aspect-ratio: 16 / 10; }
+.ph-fe .fe-head .t-section { font-size: 17px; line-height: 1.3; }
+.ph-fe .meta { display: flex; align-items: center; gap: 6px; padding: 0 4px; color: var(--text-2); font-size: 13px; flex-wrap: wrap; }
+</style>
+</head>
+<body class="phone" data-screen="feedback" data-title="Errores y mejoras">
+<template id="header-actions">
+<button class="btn btn-soft desk-only" data-key="U" id="newTop"><i class="icon-s" data-icon="message-square-plus"></i>Nuevo reporte</button>
+</template>
+<main id="screen">
+<div class="stack">
+  <div class="chips" id="chips"></div>
+  <div class="list fb-anim-rows" id="list"></div>
+</div>
+</main>
+<template id="action-bar">
+<button class="btn btn-primary lg block" id="newBar"><i class="icon" data-icon="message-square-plus"></i><span class="grow">Nuevo reporte</span></button>
+</template>
+<script src="../../app.js"></script>
+<script src="../../kit/icons.js"></script>
+<script src="../../kit/phone-frame.js"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con reportes"], ["empty", "Sin reportes"]] });
+var CASE = Mock.param("case", "normal"), stateF = "open", kindF = "all";
+var KIND = { error: ["Error", "bug", "error"], idea: ["Mejora", "lightbulb", "idea"] };
+var STATE = { open: "Pendiente", done: "Hecho", gone: "Descartado" };
+var SCREENS = { "Vender": "sell", "Contar": "count", "Listas de precios": "lists", "Cliente": "customer", "Catálogo": "catalog", "Ventas del día y caja": "sales" };
+var R = CASE === "empty" ? [] : [
+  { id: "r1", kind: "error", st: "open", msg: "Cobré con Mercado Pago y el total no cambió hasta que toqué otro medio y volví. Pasó dos veces hoy.", from: "Vender", who: "usuario2@ejemplo.com", when: "Hoy, 10:12", shots: ["Vender"] },
+  { id: "r2", kind: "idea", st: "open", msg: "Que en Contar se pueda pasar al siguiente sugerido sin guardar, cuando el producto no está en el estante.", from: "Contar", who: "usuario3@ejemplo.com", when: "Hoy, 09:40", shots: ["Contar", "Foto 1"] },
+  { id: "r3", kind: "error", st: "open", msg: "La planilla nueva de 3GE se importó, pero los precios parecen sin IVA: el cemento quedó más barato que antes.", from: "Listas de precios", who: "usuario1@ejemplo.com", when: "Ayer, 17:25", shots: ["Listas de precios"] },
+  { id: "r4", kind: "idea", st: "open", msg: "Ver el teléfono del cliente en su cuenta corriente, para llamarlo cuando debe hace mucho.", from: "Cliente", who: "usuario2@ejemplo.com", when: "Ayer, 12:03", shots: [] },
+  { id: "r5", kind: "idea", st: "done", msg: "Que el catálogo muestre primero lo que más se vende.", from: "Catálogo", who: "usuario1@ejemplo.com", when: "Lunes, 11:30", shots: ["Catálogo"], note: "Hecho en la versión 1.2" },
+  { id: "r6", kind: "error", st: "gone", msg: "No encontraba cómo escanear en la computadora.", from: "Contar", who: "usuario3@ejemplo.com", when: "Lunes, 09:12", shots: ["Contar"], note: "Se movió el botón al lado del buscador" }
+];
+var openId = "r1";
+function rows() { return R.filter(function (r) { return r.st === stateF && (kindF === "all" || r.kind === kindF); }); }
+function n(st) { return R.filter(function (r) { return st === "all" || r.st === st; }).length; }
+function renderChips() {
+  Mock.$("#chips").innerHTML = [["open", "Pendientes"], ["done", "Hechos"], ["gone", "Descartados"]].map(function (c) {
+    return '<button class="chip ' + (stateF === c[0] ? "is-selected" : "") + '" data-f="' + c[0] + '">' + c[1] + ' <span class="n">' + n(c[0]) + "</span></button>";
+  }).join("");
+}
+function pill(r) {
+  if (r.st === "done") return '<span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Hecho</span>';
+  if (r.st === "gone") return '<span class="pill outline"><i class="icon-s" data-icon="circle-x"></i>Descartado</span>';
+  return '<span class="pill ' + (r.kind === "error" ? "error" : "urgent") + '">' + KIND[r.kind][0] + "</span>";
+}
+function itemHtml(r) {
+  var k = KIND[r.kind];
+  return '<button class="item ' + (r.id === openId && !Mock.phone ? "is-open " : "") + (r.st !== "open" ? "is-closed" : "") + '" data-id="' + r.id + '"><span class="tile ' + k[2] + '"><i class="icon" data-icon="' + k[1] + '"></i></span>' +
+    '<span class="main"><span class="t-row">' + Mock.esc(r.msg.split(/[.:,]/)[0]) + '</span><span class="quiet">' + Mock.esc(r.from) + " · " + Mock.esc(r.who) + (r.shots.length ? " · " + r.shots.length + (r.shots.length > 1 ? " capturas" : " captura") : "") + "</span></span>" +
+    '<span class="end">' + pill(r) + '<span class="quieter">' + r.when + "</span></span></button>";
+}
+function shotsHtml(r) {
+  if (!r.shots.length) return '<div class="fe-noshot"><i class="icon-s" data-icon="image"></i>Sin capturas</div>';
+  return '<div class="fe-shots">' + r.shots.map(function (s, i) { return '<div class="' + (r.shots.length === 1 ? "one" : "") + '" data-shot="' + i + '">' + FB.shotHtml(s, i).replace('class="fb-shot', 'class="fb-shot big') + "</div>"; }).join("") + "</div>";
+}
+function factsHtml(r) {
+  var go = SCREENS[r.from];
+  return '<dl class="facts"><dt>Quién</dt><dd>' + Mock.esc(r.who) + "</dd><dt>Cuándo</dt><dd>" + r.when + "</dd><dt>Desde</dt><dd>" + (go ? '<button class="link" data-go="' + go + '">' + Mock.esc(r.from) + "</button>" : Mock.esc(r.from)) + "</dd>" +
+    (r.note ? "<dt>Nota</dt><dd>" + Mock.esc(r.note) + "</dd>" : "") + "</dl>";
+}
+function render() {
+  renderChips();
+  var rs = rows(), list = Mock.$("#list");
+  if (!rs.length) {
+    list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="inbox"></i></div><div class="t-section">' + (R.length ? "Nada por acá" : "Todavía no hay reportes") + '</div><div class="quiet">' + (R.length ? "Probá con otro filtro." : "Cuando alguien avise un error o pida una mejora, aparece acá.") + "</div></div>";
+    if (Mock.$("#side")) Mock.$("#side").innerHTML = '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="message-square-text"></i></div><div class="quiet">Se reporta desde cualquier pantalla, con el botón de mensaje de arriba a la derecha.</div></div>';
+    return;
+  }
+  list.innerHTML = rs.map(itemHtml).join("");
+  if (!Mock.phone) { if (!rs.some(function (r) { return r.id === openId; })) openId = rs[0].id; renderSide(); }
+}
+function footHtml(r, ph) {
+  if (r.st !== "open") return pill(r) + '<button class="btn btn-plain ' + (ph ? "block" : "sm") + '" data-act="open"><i class="icon-s" data-icon="rotate-ccw"></i>Volver a pendiente</button>';
+  return '<button class="btn btn-primary lg block" data-act="done"' + (ph ? "" : ' data-key="H"') + '><i class="icon" data-icon="check"></i><span class="grow">Marcar hecho</span></button><button class="btn btn-plain ' + (ph ? "block" : "sm") + '" data-act="gone">Descartar</button>';
+}
+function headHtml(r) {
+  var k = KIND[r.kind];
+  return '<div class="fe-head"><span class="tile lg ' + k[2] + '"><i class="icon-l" data-icon="' + k[1] + '"></i></span><div><div class="t-section">' + (r.kind === "error" ? "Un error" : "Una mejora") + '</div><div class="quiet">' + r.when + " · " + Mock.esc(r.from) + "</div></div></div>";
+}
+function renderSide() {
+  var r = R.filter(function (x) { return x.id === openId; })[0], side = Mock.$("#side");
+  side.classList.remove("fb-pop"); void side.offsetWidth; side.classList.add("fb-pop");
+  side.innerHTML = '<div class="card-body">' + headHtml(r) + '<p class="fe-msg">' + Mock.esc(r.msg) + "</p>" + shotsHtml(r) + factsHtml(r) + "</div>" + '<div class="fe-foot">' + footHtml(r) + "</div>";
+}
+function setState(r, st) {
+  var prev = r.st; r.st = st; render();
+  Mock.toast(st === "done" ? "Marcado como hecho" : st === "gone" ? "Descartado" : "Volvió a pendiente", { ok: st !== "gone", undo: function () { r.st = prev; render(); } });
+}
+function zoom(r, i) {
+  var b = '<div class="fe-big">' + FB.shotHtml(r.shots[i], i) + "</div>";
+  (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Captura de «" + Mock.esc(r.shots[i]) + "»", body: b, size: "lg" });
+}
+function newReport() {
+  FB.report({ onSent: function (it) {
+    var r = { id: "n" + Date.now(), kind: it.kind, st: "open", msg: it.msg, from: it.from === "—" ? "Errores y mejoras" : it.from, who: "usuario1@ejemplo.com", when: "Recién", shots: it.shots };
+    R.unshift(r); openId = r.id; stateF = "open"; render();
+  } });
+}
+Mock.ready(function () {
+  render();
+  Mock.$("#chips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { stateF = b.dataset.f; render(); } });
+  var kd = Mock.$("#kinds"); if (kd) kd.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-k]"); if (!b) return; kindF = b.dataset.k;
+    Mock.$$("#kinds [data-k]").forEach(function (x) { x.classList.toggle("is-selected", x === b); }); render();
+  });
+  Mock.$$("#newTop, #newBar").forEach(function (b) { b.addEventListener("click", newReport); });
+  Mock.$("#list").addEventListener("click", function (e) {
+    var it = e.target.closest("[data-id]"); if (!it) return;
+    var r = R.filter(function (x) { return x.id === it.dataset.id; })[0];
+    if (Mock.phone) {
+      var pg = Mock.page({ title: KIND[r.kind][0], back: "Errores y mejoras", body: '<div class="stack fb-anim ph-fe"><div class="card"><div class="card-body stack">' + headHtml(r) + '<p class="fe-msg">' + Mock.esc(r.msg) + "</p>" + shotsHtml(r) + "</div></div>" +
+        '<div class="meta"><i class="icon-s" data-icon="user"></i>' + Mock.esc(r.who) + (r.note ? " · " + Mock.esc(r.note) : "") + "</div></div>",
+        foot: '<div class="stack" style="gap:6px;width:100%;justify-items:stretch">' + footHtml(r, true) + "</div>" });
+      pg.el.addEventListener("click", function (ev) {
+        var a = ev.target.closest("[data-act]"); if (a) { pg.close(); setState(r, a.dataset.act); return; }
+        var s = ev.target.closest("[data-shot]"); if (s) zoom(r, +s.dataset.shot);
+      });
+      return;
+    }
+    openId = r.id; Mock.$$("#list .item").forEach(function (i) { i.classList.toggle("is-open", i === it); }); renderSide();
+  });
+  if (!Mock.phone) Mock.$("#side").addEventListener("click", function (e) {
+    var r = R.filter(function (x) { return x.id === openId; })[0];
+    var a = e.target.closest("[data-act]");
+    if (a) { if (a.dataset.act === "done") Mock.busy(a, 600, function () { setState(r, "done"); }); else setState(r, a.dataset.act); return; }
+    var s = e.target.closest("[data-shot]"); if (s) zoom(r, +s.dataset.shot);
+  });
+});
+</script>
+</body>
+</html>

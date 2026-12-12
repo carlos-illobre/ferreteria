@@ -144,3 +144,32 @@ html.fb-demo ::-webkit-scrollbar { display: none; }
 .scan-btn .icon { width: 24px; height: 24px; }
 .scan-btn, .scan-btn:hover { background: var(--brand); border-color: transparent; color: var(--on-brand); box-shadow: var(--shadow-press); }
 body.phone .scan-btn.ph-scan { width: 56px; height: 56px; border-radius: 18px; }
+
+/* Errores y mejoras: el botón chico de reportar (cabecera) y las capturas */
+.header .actions .fb-report-btn { margin-left: var(--s1); }
+.fb-report-btn .icon { width: 20px; height: 20px; }
+.fb-report .textarea { height: auto; min-height: 104px; padding: var(--s3); line-height: 1.45; resize: vertical; font-weight: 500; }
+.fb-from { display: flex; align-items: center; gap: 6px; margin: 0; }
+.fb-shots { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.fb-shot-wrap { position: relative; }
+.fb-shot { position: relative; margin: 0; width: 132px; height: 84px; border-radius: var(--radius-sm); overflow: hidden;
+  background: var(--background); border: 1px solid var(--border-strong); }
+.fb-shot span { position: absolute; border-radius: 3px; background: var(--surface); }
+.fb-shot .s-side { left: 0; top: 0; bottom: 0; width: 22%; border-radius: 0; background: var(--sunken); }
+.fb-shot .s-head { left: 27%; top: 8%; width: 30%; height: 9%; background: var(--brand); opacity: .55; }
+.fb-shot .s-a { left: 27%; top: 26%; width: 40%; height: 56%; }
+.fb-shot .s-b { left: 71%; top: 26%; width: 24%; height: 26%; }
+.fb-shot .s-c { left: 71%; top: 56%; width: 24%; height: 26%; background: var(--action); opacity: .7; }
+.fb-shot.v1 .s-a { width: 66%; height: 22%; } .fb-shot.v1 .s-b { left: 27%; top: 52%; width: 66%; height: 30%; } .fb-shot.v1 .s-c { display: none; }
+.fb-shot.v2 .s-side { display: none; } .fb-shot.v2 .s-head { left: 8%; } .fb-shot.v2 .s-a { left: 8%; width: 84%; height: 30%; } .fb-shot.v2 .s-b { left: 8%; top: 60%; width: 84%; height: 22%; } .fb-shot.v2 .s-c { display: none; }
+.fb-shot figcaption { position: absolute; left: 4px; right: 4px; bottom: 4px; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-shot-x { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2); box-shadow: var(--shadow-press); }
+.fb-shot-x:hover { color: var(--error-text); }
+.fb-shot-add { width: 84px; height: 84px; border-radius: var(--radius-sm); border: 1.5px dashed var(--field-border, var(--border-strong)); background: var(--field, var(--surface));
+  color: var(--brand); display: grid; place-content: center; justify-items: center; gap: 2px; font-size: 13px; font-weight: 600; }
+.fb-shot-add:hover { background: var(--surface-hover); }
+.fb-shot.big { width: 100%; height: auto; aspect-ratio: 16 / 10; }
+.fb-shot.big figcaption { font-size: 13px; padding: 3px 8px; left: 8px; right: auto; bottom: 8px; }
+body.phone .fb-report .fb-shot:not(.big) { width: 104px; height: 72px; } body.phone .fb-shot-add { width: 72px; height: 72px; }
