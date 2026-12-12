@@ -14,3 +14,5 @@
 - **RF-US-07** `[OK]` La primera pantalla al entrar es el **Catálogo** (búsqueda de productos),
   para que el usuario explore la aplicación. Cada resultado tiene **"Agregar a la venta"**, que abre
   la venta con ese producto: explorar y vender empiezan en el mismo lugar.
+- **RF-US-08** `[SI]` El MVP **no incluye manual de usuario** ni un botón para abrirlo desde el ingreso. Se
+  retoma cuando exista el manual (Q-86).
