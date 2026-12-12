@@ -20,3 +20,6 @@
   si no la trae, tocando la miniatura se abre la cámara para sacarla (en la laptop también se puede
   elegir un archivo). Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
   cámara que invita a sacarla.
+- **RF-IN-13** `[OK]` Al contar se **sugieren** los productos más vendidos que todavía no se
+  contaron, para avanzar primero con los que más pesan en el indicador (RF-IN-10).
+- **RF-IN-14** `[OK]` El catálogo se filtra por **sin contar** (RF-IN-02) y **sin stock**.
