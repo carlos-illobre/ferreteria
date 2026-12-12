@@ -467,6 +467,8 @@ html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #2
 .side-more-btn .chev { transition: transform var(--time-micro) var(--ease); }
 .sidebar.more-open .side-more-btn .chev { transform: rotate(180deg); }
 .side-more-btn.has-active { color: var(--brand); }
+.side-more-btn .more-count { margin-left: auto; margin-right: 4px; }
+.sidebar.more-open .side-more-btn .more-count { display: none; }
 .sidebar.more-open .side-item.is-more { padding-left: calc(var(--s3) + 12px); }
 .app.is-collapsed .side-more-btn .chev { display: none; }
 .app.is-collapsed .sidebar.more-open .side-item.is-more { padding-left: 0; }

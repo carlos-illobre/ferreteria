@@ -3,8 +3,8 @@
    Arma el menú lateral (con la marca, el sol y la luna y la persona), la
    cabecera (título, botones de la pantalla y el «…»), las pestañas como
    interruptor segmentado, las capas (diálogo, hoja lateral, menú flotante,
-   tostada, ayuda «?»), el teclado (Alt muestra las teclas, Alt O cambia el
-   modo, Esc cierra) y el panel «Estados».
+   tostada, ayuda «?»), el teclado (Esc cierra; sin atajos
+   Alt + letra, fuera del MVP) y el panel «Estados».
 
    Una pantalla carga, en este orden:
      <head>  theme.js, kit.css (y su propio CSS)
@@ -182,29 +182,15 @@
     help(q, { title: q.dataset.helpTitle, body: helpBody(q.dataset.help), width: +q.dataset.helpWidth || 0 });
   });
 
-  /* ---------------- El teclado ----------------
-     data-key="G" en un botón: con Alt apretado se ve la tecla; Alt G lo toca. Alt O cambia el modo desde
-     cualquier lugar (también con el cursor en un campo), salvo que una capa abierta use la O. Esc cierra. */
+  /* ---------------- El teclado: solo Esc (los atajos Alt + letra quedan fuera del MVP) ---------------- */
   function decorate(root) {
-    $$("[data-key]", root).forEach(function (el) {
-      if (el.dataset.keyPlaced) return; el.dataset.keyPlaced = "1";
-      el.insertAdjacentHTML("beforeend", '<span class="key">' + esc(el.dataset.key) + "</span>");
-    });
     paint(root);
   }
   function visible(el) { return !!(el && el.getClientRects().length) && getComputedStyle(el).visibility !== "hidden" && !el.closest("[hidden]"); }
+  /* Ferrebress: los atajos de teclado (Alt + letra) quedan fuera del MVP; Esc sigue cerrando la capa de arriba */
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Alt") { body.classList.add("show-keys"); return; }
-    if (e.key === "Escape") { var t = top(); if (t) { t.close("cancel"); e.preventDefault(); } return; }
-    if (!e.altKey || e.ctrlKey || e.metaKey) return;
-    var letter = (e.code && /^Key[A-Z]$/.test(e.code)) ? e.code.slice(3) : (e.key || "").toUpperCase();
-    var scope = top() ? top().el : document;
-    var target = $$('[data-key="' + letter + '"]', scope).filter(visible)[0];
-    if (!target && letter === "O") { e.preventDefault(); window.MockTheme.toggle(); return; }
-    if (target) { e.preventDefault(); target.click(); }
+    if (e.key === "Escape") { var t = top(); if (t) { t.close("cancel"); e.preventDefault(); } }
   });
-  document.addEventListener("keyup", function (e) { if (e.key === "Alt") body.classList.remove("show-keys"); });
-  window.addEventListener("blur", function () { body.classList.remove("show-keys"); });
 
   /* ---------------- El sol y la luna ---------------- */
   function themeButton(cls) {
@@ -213,7 +199,7 @@
   }
   function paintThemeButtons() {
     var dark = window.MockTheme.get() === "dark", label = dark ? "Modo claro" : "Modo oscuro";
-    $$("[data-theme-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", String(dark)); b.setAttribute("aria-label", label); b.title = label + " · Alt O"; b.dataset.tip = label; });
+    $$("[data-theme-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", String(dark)); b.setAttribute("aria-label", label); b.title = label; b.dataset.tip = label; });
   }
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-theme-toggle]")) window.MockTheme.toggle(); });
   document.addEventListener("themechange", function () { paintThemeButtons(); syncPanel(); });
@@ -302,11 +288,13 @@
 
     var app = h('<div class="app"></div>');
     var side = h('<nav class="sidebar" aria-label="Menú"></nav>');
+    /* «Más» cerrado muestra la suma de los avisos de adentro (ej.: anomalías abiertas): siempre a la vista */
+    var moreCount = MENU.reduce(function (t, m) { return t + (m.more && m.count ? m.count : 0); }, 0);
     side.innerHTML = '<div class="brand"><span class="brand-mark">' + esc(APP.mark || (APP.name || "M").charAt(0)) + '</span><span class="brand-name">' + esc(APP.name || "Maqueta") + "</span>" +
       themeButton() + '<button class="btn btn-plain btn-icon sm collapse" data-tip="Minimizar el menú" aria-label="Minimizar el menú">' + icon("panel-left-close", "icon") + "</button></div>" +
       MENU.map(function (m, i) {
         /* Ferrebress: las secundarias (more: true) van agrupadas debajo de «Más» */
-        var head = m.more && !(i && MENU[i - 1].more) ? '<button class="side-item side-more-btn" data-tip="Más" aria-expanded="false">' + icon("ellipsis", "icon") + '<span class="label">Más</span>' + icon("chevron-down", "icon-s chev") + "</button>" : "";
+        var head = m.more && !(i && MENU[i - 1].more) ? '<button class="side-item side-more-btn" data-tip="Más" aria-expanded="false">' + icon("ellipsis", "icon") + '<span class="label">Más</span>' + (moreCount ? '<span class="count more-count" title="Avisos dentro de «Más»">' + moreCount + "</span>" : "") + icon("chevron-down", "icon-s chev") + "</button>" : "";
         return head + '<button class="side-item' + (m.more ? " is-more" : "") + (m.id === section.id ? " is-active" : "") + '" data-go="' + firstOf(m) + '" data-tip="' + esc(m.name) + '"' + (m.key ? ' data-key="' + m.key + '"' : "") + ">" +
           icon(m.icon || "circle", "icon") + '<span class="label">' + esc(m.name) + "</span>" + (m.count ? '<span class="count">' + m.count + "</span>" : "") + "</button>";
       }).join("") +
