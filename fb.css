@@ -230,3 +230,20 @@ html:not(.fb-still) .fb-cam:not(.is-taken) .frame { animation: fbPulse 2.4s var(
 /* En el celular, los tres botones redondos de la cabecera (ojo, reportar, claro/oscuro) miden lo mismo: 36 px */
 body.phone .ph-title-row .theme-btn { width: 36px; height: 36px; box-shadow: none; }
 body.phone .ph-title-row .theme-btn .icon { width: 20px; height: 20px; }
+
+/* Buscador de productos con sugerencias (Vender, Contar) */
+.find { position: relative; min-width: 0; }
+.find > .search { width: 100%; }
+.sug-pop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; display: grid; gap: 2px; padding: 6px; max-height: 360px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-up); }
+.sug-pop[hidden] { display: none; }
+.sug { display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 8px 10px; border-radius: 14px; text-align: left; color: var(--ink); }
+.sug:hover, .sug.is-active { background: var(--brand-soft); }
+.sug .nm { flex: 1; min-width: 0; display: grid; }
+.sug .nm .t-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug mark { background: none; color: var(--brand-text); font-weight: 700; }
+.sug .pr { font-family: var(--font-display); font-weight: 600; white-space: nowrap; }
+.sug-none { padding: 10px 12px; color: var(--text-2); }
+html:not(.fb-still) .sug-pop:not([hidden]) { animation: fbUp 200ms var(--ease) both; }
+
+/* Dar de baja */
+.fb-baja .qty { justify-self: start; width: max-content; }

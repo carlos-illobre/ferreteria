@@ -394,3 +394,78 @@
     if (sw && foot) foot.insertBefore(sw, foot.firstChild);
   });
 })();
+
+/* Buscador de productos con sugerencias, el mismo en Vender y Contar.
+   FB.finder(input, pop, { onPick(id), meta(p) → html a la derecha de cada sugerencia }) */
+(function () {
+  function fold(t) { return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function mark(name, words) {
+    var out = Mock.esc(name);
+    words.forEach(function (w) { var i = fold(name).indexOf(w); if (i >= 0) out = out.replace(Mock.esc(name.substr(i, w.length)), "<mark>" + Mock.esc(name.substr(i, w.length)) + "</mark>"); });
+    return out;
+  }
+  function finder(q, sug, opts) {
+    if (!q || !sug) return;
+    var hits = [], act = 0, wrap = q.closest(".find") || q.parentNode;
+    function hide() { sug.hidden = true; q.setAttribute("aria-expanded", "false"); }
+    function show() {
+      var words = fold(q.value).split(/\s+/).filter(Boolean);
+      if (!words.length) { hide(); return; }
+      hits = FB.products.filter(function (p) { var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
+      act = 0;
+      sug.innerHTML = hits.length ? hits.map(function (p, i) {
+        return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + FB.stockHtml(p) + "</span></span>" + (opts.meta ? opts.meta(p) : "") + "</button>";
+      }).join("") : '<div class="sug-none">No hay productos con «' + Mock.esc(q.value.trim()) + "»</div>";
+      sug.hidden = false; q.setAttribute("aria-expanded", "true");
+    }
+    function pick(id) { q.value = ""; hide(); opts.onPick(id); }
+    q.addEventListener("input", show);
+    q.addEventListener("focus", show);
+    q.addEventListener("keydown", function (e) {
+      if (sug.hidden || !hits.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length; Mock.$$(".sug", sug).forEach(function (b, i) { b.classList.toggle("is-active", i === act); }); }
+      else if (e.key === "Enter") { e.preventDefault(); pick(hits[act].id); }
+      else if (e.key === "Escape") hide();
+    });
+    sug.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    sug.addEventListener("click", function (e) { var b = e.target.closest("[data-add]"); if (b) pick(b.dataset.add); });
+    document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) hide(); });
+  }
+  window.FB.finder = finder;
+})();
+
+/* Dar de baja unidades (RF-IN-08, CU-11): producto, cuántas y motivo; «Otro» pide escribirlo. */
+(function () {
+  var MOT = ["Rota", "Vencida", "Uso interno", "Otro"];
+  function baja(p) {
+    var n = 1, mot = "Rota", u = (p && p.unit) || "un.";
+    var body = '<div class="stack fb-baja">' +
+      (p ? '<div class="row" style="gap:var(--s3)">' + FB.thumb(p, "sm", true) + '<span class="grow"><span class="t-row">' + Mock.esc(p.name) + '</span><br><span class="quieter">' + (p.counted ? "Hay " : "") + FB.stockHtml(p) + "</span></span></div>" : "") +
+      '<div class="field"><label>Cuántas</label><span class="qty"><button data-d="-1" aria-label="Una menos"><i class="icon-s" data-icon="minus"></i></button><input id="bajaN" value="1" inputmode="decimal" aria-label="Cantidad"><span class="unit">' + Mock.esc(u) + '</span><button data-d="1" aria-label="Una más"><i class="icon-s" data-icon="plus"></i></button></span></div>' +
+      '<div class="field"><label>Motivo</label><div class="chips" role="radiogroup">' + MOT.map(function (m) { return '<button class="chip' + (m === mot ? " is-selected" : "") + '" role="radio" aria-checked="' + (m === mot) + '" data-mot="' + m + '">' + m + "</button>"; }).join("") + "</div></div>" +
+      '<div class="field" id="bajaOtro" hidden><label>¿Por qué?</label><input class="input" id="bajaTxt" maxlength="80" placeholder="Por ejemplo: muestra para un cliente"></div></div>';
+    var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-danger" id="bajaOk">Dar de baja</button>';
+    var layer = Mock.phone ? Mock.sheet({ title: "Dar de baja", body: body, foot: foot }) : Mock.dialog({ title: "Dar de baja", icon: "package-minus", body: body, foot: foot });
+    var root = layer.el || document, nIn = root.querySelector("#bajaN"), otro = root.querySelector("#bajaOtro"), txt = root.querySelector("#bajaTxt"), ok = root.querySelector("#bajaOk");
+    function why() { return mot === "Otro" ? txt.value.trim() : mot; }
+    function sync() { ok.disabled = !why() || !(parseFloat(nIn.value.replace(",", ".")) > 0); }
+    root.querySelector(".fb-baja").addEventListener("click", function (e) {
+      var d = e.target.closest("[data-d]");
+      if (d) { n = Math.max(1, (parseFloat(nIn.value.replace(",", ".")) || 0) + +d.dataset.d); nIn.value = String(n).replace(".", ","); sync(); return; }
+      var c = e.target.closest("[data-mot]"); if (!c) return;
+      mot = c.dataset.mot;
+      Mock.$$("[data-mot]", root).forEach(function (b) { var on = b === c; b.classList.toggle("is-selected", on); b.setAttribute("aria-checked", on); });
+      otro.hidden = mot !== "Otro"; if (mot === "Otro") setTimeout(function () { txt.focus(); }, 30);
+      sync();
+    });
+    nIn.addEventListener("input", sync); txt.addEventListener("input", sync);
+    ok.addEventListener("click", function () {
+      if (ok.disabled) return;
+      var q = nIn.value.trim() || "1";
+      layer.close();
+      Mock.toast("Se dio de baja " + q + " " + u + " · " + Mock.esc(why()), { ok: true, undo: function () {} });
+    });
+    sync();
+  }
+  window.FB.baja = baja;
+})();

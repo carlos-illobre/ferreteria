@@ -6,11 +6,11 @@
 <title>Ventas del día y caja · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sales.html: no editar a mano.
      La tarea, en una línea: ver lo vendido hoy y cerrar la caja comparando lo esperado con lo contado -->
-<script src="../../kit/theme.js?v=cfe89121"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=cfe89121">
+<script src="../../kit/theme.js?v=f357192e"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=f357192e">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=cfe89121">
-<script src="../../fb.js?v=cfe89121"></script>
+<link rel="stylesheet" href="../../fb.css?v=f357192e">
+<script src="../../fb.js?v=f357192e"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -44,9 +44,9 @@
 <body class="phone" data-screen="sales" data-title="Ventas del día y caja">
 <template id="header-actions">
 <button class="btn btn-soft desk-only" data-key="D" id="late"><i class="icon-s" data-icon="calendar-clock"></i>Cargar venta en papel</button>
-<button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
-<button hidden data-dots-item data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
-<button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el día anterior', {icon: 'history'})">Ver otro día</button>
+<button hidden data-dots-item data-desc="Baja una planilla con las ventas y la caja del día." data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
+<button hidden data-dots-item data-desc="Carga una venta que se anotó en papel (por ejemplo, sin luz o sin internet), con su fecha y hora." data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
+<button hidden data-dots-item data-desc="Muestra las ventas y la caja de un día anterior." data-icon="history" onclick="Mock.toast('Se abrió el día anterior', {icon: 'history'})">Ver otro día</button>
 </template>
 <main id="screen">
 <div class="stack">
@@ -60,9 +60,9 @@
   <button class="btn btn-primary lg block" id="closeP">Cerrar la caja</button>
 </div>
 </template>
-<script src="../../app.js?v=cfe89121"></script>
-<script src="../../kit/icons.js?v=cfe89121"></script>
-<script src="../../kit/phone-frame.js?v=cfe89121"></script>
+<script src="../../app.js?v=f357192e"></script>
+<script src="../../kit/icons.js?v=f357192e"></script>
+<script src="../../kit/phone-frame.js?v=f357192e"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Día con ventas"], ["empty", "Sin ventas todavía"], ["closed", "Caja cerrada"], ["diff", "Cerrada con diferencia"]] });
 var CASE = Mock.param("case", "normal");
