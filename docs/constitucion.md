@@ -78,6 +78,9 @@ revisa el estado final del branch en el PR. El agente avisa cada PR creado.
 trabajando en un branch con PR abierto o mergeado: el trabajo nuevo va en un branch nuevo desde `main`.
 8.5. Excepción: los cambios en `proceso-sdd/` no necesitan revisión; se suben **directo a `main`**,
 sin branch ni PR.
+8.6. Excepción: los cambios **gráficos** de la maqueta (`docs/ux/maqueta/`) también van **directo a
+`main`**, sin branch ni PR: el responsable revisa la maqueta publicada, no el código. Si el cambio
+toca requisitos o lineamientos, esa parte sigue el flujo de 8.2–8.4.
 
 ## Artículo 9 — Registro del proceso
 
