@@ -88,6 +88,18 @@ html:not(.fb-still) .v1 .sombra-celular { animation: v1Sombra 6s 900ms ease-in-o
 .v1 .tarjeta .sub { position: absolute; left: 59px; top: 88px; margin: 0; font-size: 19px; color: var(--text-2); }
 .v1 .qr { position: absolute; left: 51px; top: 152px; width: 234px; height: 236px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 4px 16px rgb(0 0 0 / .08), 0 0 0 1px var(--border); padding: 18px; }
 .v1 .qr svg { width: 100%; height: 100%; display: block; }
+.v1 .qr { cursor: pointer; overflow: hidden; }
+/* El isotipo en el centro del código, como los QR de marca */
+.v1 .qr .iso { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 6px; border-radius: 12px; background: #FFFFFF; }
+.v1 .qr .iso img { width: 100%; height: 100%; display: block; }
+/* Leído: el código queda tapado mientras el celular pide la huella */
+.v1 .qr .leido { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgb(255 255 255 / .95);
+  color: #280D5F; font-size: 18px; opacity: 0; transform: scale(1.04); transition: opacity 240ms var(--ease), transform 240ms var(--ease); pointer-events: none; }
+.v1 .qr .leido small { font-size: 15px; color: #4A3F63; }
+.v1 .qr .leido .ok { width: 46px; height: 46px; margin-bottom: 6px; border-radius: 50%; background: var(--success); color: #FFFFFF; display: grid; place-items: center; }
+.v1 .qr .leido .ok svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.v1 .qr.leyo .leido { opacity: 1; transform: none; }
+.v1 .qr:focus-visible, .v1 .google:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 .v1 .pasos { position: absolute; left: 315px; top: 152px; width: 232px; display: flex; flex-direction: column; gap: 22px; }
 .v1 .pasos div { display: grid; grid-template-columns: 38px 1fr; gap: 19px; font-size: 17px; line-height: 1.42; color: var(--text); }
 .v1 .pasos i { width: 38px; height: 38px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-style: normal; font-weight: 600; font-size: 19px; display: grid; place-items: center; }
@@ -99,9 +111,17 @@ html:not(.fb-still) .v1 .sombra-celular { animation: v1Sombra 6s 900ms ease-in-o
 .v1 .google { position: absolute; left: 51px; top: 561px; width: 496px; height: 60px; border: 0; border-radius: 30px; background: #1A73E8; display: flex; align-items: center; justify-content: center;
   color: #FFFFFF; font: 500 19px/1 Roboto, Arial, sans-serif; letter-spacing: .25px; cursor: pointer; box-shadow: 0 2px 6px rgb(26 115 232 / .3); transition: background 160ms, box-shadow 160ms; }
 .v1 .google:hover { background: #1765CC; box-shadow: 0 3px 10px rgb(26 115 232 / .4); }
+.v1 .google:active { transform: scale(.985); }
+.v1 .google { transition: background 160ms, box-shadow 160ms, transform 120ms ease-out; }
 .v1 .google .g { position: absolute; left: 3px; top: 3px; width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; }
 .v1 .google .g svg { width: 30px; height: 30px; }
 .v1 .aviso { position: absolute; left: 55px; top: 651px; width: 490px; display: grid; grid-template-columns: 28px 1fr; gap: 16px; font-size: 16px; line-height: 1.42; color: var(--text-2); }
+/* Cuenta no autorizada: el mismo lugar del aviso, en rojo, y queda a la vista */
+.v1 .aviso.error { left: 51px; top: 641px; width: 496px; padding: 12px 16px; border-radius: 14px; background: var(--error-soft); color: var(--error-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error) 30%, transparent); }
+.v1 .aviso.error svg { stroke: var(--error-text); }
+.v1 .aviso.error b { display: block; }
+html:not(.fb-still) .v1 .aviso.error { animation: v1Aviso 340ms var(--ease); }
+@keyframes v1Aviso { from { opacity: 0; transform: translateY(-6px); } }
 .v1 .pie { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--background); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 24px; color: var(--text-2); font-size: 15px; }
 .v1 .pie .candado { display: flex; align-items: center; gap: 10px; }
 .v1 .pie svg { width: 20px; height: 20px; stroke: var(--text-2); fill: none; stroke-width: 2; stroke-linecap: round; }
@@ -177,16 +197,6 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Normal"], ["denied", "Cuenta no autorizada"]] });
 var CASE = Mock.param("case", "normal");
-function qr() {
-  var el = document.getElementById("qr"); if (!el) return;
-  var n = 25, h = "", seed = Math.floor(Math.random() * 9999);
-  function finder(x, y) { for (var a of [[0, 0], [n - 7, 0], [0, n - 7]]) { var dx = x - a[0], dy = y - a[1]; if (dx >= 0 && dx < 7 && dy >= 0 && dy < 7) return (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx > 1 && dx < 5 && dy > 1 && dy < 5)) ? 1 : 0; } return -1; }
-  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
-    var f = finder(x, y), on = f >= 0 ? f : ((x * 7 + y * 13 + seed + x * y) % 5 < 2);
-    h += '<i class="' + (on ? "on" : "") + '"></i>';
-  }
-  el.innerHTML = h;
-}
 /* El celular de muestra sigue el modo y la paleta de esta pantalla */
 function syncPhone() {
   var f = document.getElementById("demoPhone"); if (!f) return;
@@ -195,8 +205,25 @@ function syncPhone() {
   f.addEventListener("load", send);
 }
 function enter(btn) {
-  if (CASE === "denied") { Mock.toast("Esa cuenta no está autorizada. Pedile al administrador que la agregue.", { icon: "shield-x" }); return; }
+  if (CASE === "denied") { denied(); return; }
   Mock.busy(btn, 900, function () { location.href = "../catalog/index.html"; });
+}
+/* Cuenta no autorizada: en la computadora, en el lugar del aviso; en el celular, un aviso abajo */
+function denied() {
+  var av = document.getElementById("aviso");
+  if (!av || !av.offsetParent) { Mock.toast("Esa cuenta no está autorizada. Pedile al administrador que la agregue.", { icon: "shield-x" }); return; }
+  av.classList.remove("error"); void av.offsetWidth; av.classList.add("error");
+  av.querySelector("span").innerHTML = "<b>Esa cuenta no está autorizada</b>Pedile al administrador que agregue tu correo y probá de nuevo.";
+}
+/* En la maqueta, tocar el código simula que el celular lo leyó: «Leído», la huella y entra */
+function leer(q) {
+  if (q.classList.contains("leyo")) return;
+  q.classList.add("leyo");
+  setTimeout(function () {
+    if (CASE === "denied") { q.classList.remove("leyo"); denied(); return; }
+    Mock.toast("Listo: entraste con la huella del celular", { ok: true, icon: "fingerprint" });
+    setTimeout(function () { location.href = "../catalog/index.html"; }, 700);
+  }, 1600);
 }
 /* El lienzo de la computadora se escala para entrar entero en la ventana, como la original */
 function ajustar() {
@@ -206,10 +233,9 @@ function ajustar() {
 }
 Mock.ready(function () {
   ajustar(); addEventListener("resize", ajustar);
-  qr(); FB.shelves(document.getElementById("shelves")); FB.shelves(document.getElementById("pShelves")); syncPhone();
-  var s = 60, secs = document.getElementById("secs"), bar = document.getElementById("qrBar");
-  function tick() { secs.textContent = "0:" + String(s % 60 === 0 && s ? 60 : s).padStart(2, "0"); if (bar) bar.style.transform = "scaleX(" + s / 60 + ")"; }
-  if (secs) { tick(); setInterval(function () { s = s <= 1 ? (qr(), 60) : s - 1; tick(); }, 1000); }
+  FB.shelves(document.getElementById("shelves")); FB.shelves(document.getElementById("pShelves")); syncPhone();
+  var q = document.getElementById("qrCode");
+  if (q) { q.addEventListener("click", function () { leer(q); }); q.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); leer(q); } }); }
   Mock.$$("#google, #finger").forEach(function (b) { b.addEventListener("click", function () { enter(b); }); });
   var qs = document.getElementById("qrScan");
   if (qs) qs.addEventListener("click", function () {
