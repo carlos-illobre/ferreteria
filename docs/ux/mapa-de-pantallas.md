@@ -14,11 +14,11 @@
 ## Navegación
 | Celular: barra inferior | Laptop: menú lateral |
 |---|---|
-| **Catálogo** · **Vender** · **Depósito** · **Más** | Las mismas 4 secciones, con los ítems de "Depósito" y "Más" desplegados |
+| **Catálogo** · **Vender** · **Inventario** · **Más** | Las mismas 4 secciones, con los ítems de "Inventario" y "Más" desplegados |
 
-- **Depósito:** Contar · Recibir mercadería · Pedidos. [SI: nombres y contenido de Depósito y Más]
+- **Inventario:** Contar · Recibir mercadería · Pedidos. [SI: nombres y contenido de Inventario y Más]
 - **Más:** Ventas del día y caja · Clientes · Listas de precios · Facturas y gastos · Reportes ·
-  Anomalías · Administración · Configuración.
+  Anomalías · Administración · Configuración · Errores y mejoras.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -42,10 +42,10 @@
 | P-03 | Detalle de producto | Catálogo | CU-06, CU-07, CU-08, CU-11 |
 | P-04 | Vender | Vender | CU-09, CU-07, CU-14 |
 | P-05 | Ventas del día y caja | Más | CU-10 |
-| P-06 | Contar | Depósito | CU-11 |
-| P-07 | Recibir mercadería | Depósito | CU-13 |
-| P-08 | Pedidos | Depósito | CU-12 |
-| P-09 | Pedido | Depósito | CU-12 |
+| P-06 | Contar | Inventario | CU-11 |
+| P-07 | Recibir mercadería | Inventario | CU-13 |
+| P-08 | Pedidos | Inventario | CU-12 |
+| P-09 | Pedido | Inventario | CU-12 |
 | P-10 | Clientes | Más | CU-14 |
 | P-11 | Cliente | Más | CU-14 |
 | P-12 | Listas de precios | Más | CU-04 |
@@ -54,6 +54,7 @@
 | P-15 | Anomalías | Más | CU-03 |
 | P-16 | Administración | Más | CU-02, CU-01 |
 | P-17 | Configuración | Más | CU-02 |
+| P-18 | Errores y mejoras | Más | CU-17 |
 
 ### P-01 Ingreso
 - **Laptop:** QR de un solo uso con cuenta regresiva y los pasos "apuntá el celular / poné la huella"; "Continuar con Google" como alternativa. Referencia: [`referencias/login-laptop.webp`](referencias/login-laptop.webp).
@@ -145,8 +146,16 @@
 - **Muestra:** preferencias del usuario (MVP: animaciones activadas).
 - **Acciones:** activar/desactivar.
 
+### P-18 Errores y mejoras
+- **Muestra:** lista de reportes (pendientes primero) con tipo (error o mejora), mensaje, quién, cuándo,
+  pantalla de origen y capturas; filtros por tipo y estado.
+- **Acciones:** nuevo reporte · ver un reporte con sus capturas en grande · marcar Pendiente, Hecho o Descartado.
+- **En todas las pantallas:** un botón chico de reportar abre el formulario con la captura de esa pantalla ya
+  adjunta; al mandar, se vuelve a la pantalla igual que estaba.
+- **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar).
+
 ## Cobertura
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13) · CU-16 (P-14).
+P-11, P-04) · CU-15 (P-13) · CU-16 (P-14) · CU-17 (P-18).
