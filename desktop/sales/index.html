@@ -6,11 +6,11 @@
 <title>Ventas del día y caja · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sales.html: no editar a mano.
      La tarea, en una línea: ver lo vendido hoy y cerrar la caja comparando lo esperado con lo contado -->
-<script src="../../kit/theme.js?v=f357192e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=f357192e">
+<script src="../../kit/theme.js?v=065af702"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=065af702">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=f357192e">
-<script src="../../fb.js?v=f357192e"></script>
+<link rel="stylesheet" href="../../fb.css?v=065af702">
+<script src="../../fb.js?v=065af702"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -45,7 +45,7 @@
 <template id="header-actions">
 <button class="btn btn-soft desk-only" data-key="D" id="late"><i class="icon-s" data-icon="calendar-clock"></i>Cargar venta en papel</button>
 <button hidden data-dots-item data-desc="Baja una planilla con las ventas y la caja del día." data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
-<button hidden data-dots-item data-desc="Carga una venta que se anotó en papel (por ejemplo, sin luz o sin internet), con su fecha y hora." data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
+<button hidden data-dots-item data-desc="Carga una venta que se anotó en papel (por ejemplo, sin luz o sin internet), con su fecha." data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
 <button hidden data-dots-item data-desc="Muestra las ventas y la caja de un día anterior." data-icon="history" onclick="Mock.toast('Se abrió el día anterior', {icon: 'history'})">Ver otro día</button>
 </template>
 <main id="screen">
@@ -61,13 +61,13 @@
   </div>
   <aside class="card box fb-pop" id="box"></aside>
 </div>
-<template id="help-list"><p>Cada renglón es una venta: la hora, lo que llevó, cómo pagó y el comprobante que se le dio.</p><p>Tocá una venta para <b>anularla</b> o <b>devolver productos</b>: el producto vuelve al stock y queda anotado en Anomalías, con el motivo.</p><p><span class="pill outline">En papel</span> marca las ventas que se anotaron en papel (por ejemplo, sin internet) y se cargaron después.</p></template>
+<template id="help-list"><p>Cada renglón es una venta: la hora, lo que llevó, cómo pagó y el comprobante que se le dio.</p><p>Tocá una venta para <b>anularla</b> o <b>devolver productos</b>: el producto vuelve al stock y queda anotado en Anomalías, con el motivo.</p><p><span class="pill outline">En papel</span> marca las ventas que se anotaron en papel (por ejemplo, sin internet) y se cargaron después. Se cargan con el día, sin hora.</p></template>
 <template id="help-box"><p>La caja compara <b>lo que debería haber</b> (lo vendido en cada medio de pago) con <b>lo que contás</b> al final del día.</p><ol><li>Contá el efectivo del cajón.</li><li>Mirá en Mercado Pago, el banco y el posnet cuánto entró.</li><li>Escribí cada número y tocá <b>Cerrar la caja</b>.</li></ol><p>Si algo no coincide no pasa nada malo: la diferencia queda anotada en Anomalías para revisarla.</p></template>
 <template id="help-cc"><p>La <b>cuenta corriente</b> no entra a la caja: es lo que los clientes se llevaron y van a pagar después.</p><p>Se ve en <b>Clientes</b>.</p></template>
 </main>
-<script src="../../app.js?v=f357192e"></script>
-<script src="../../kit/icons.js?v=f357192e"></script>
-<script src="../../kit/frame.js?v=f357192e"></script>
+<script src="../../app.js?v=065af702"></script>
+<script src="../../kit/icons.js?v=065af702"></script>
+<script src="../../kit/frame.js?v=065af702"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Día con ventas"], ["empty", "Sin ventas todavía"], ["closed", "Caja cerrada"], ["diff", "Cerrada con diferencia"]] });
 var CASE = Mock.param("case", "normal");
@@ -133,7 +133,7 @@ function renderDesk() {
   if (!SALES.length) list.innerHTML = emptyHtml();
   else list.innerHTML = '<table class="table"><thead><tr><th>Hora</th><th>Lo que llevó</th><th>Pago</th><th>Comprobante</th><th class="r">Total</th></tr></thead><tbody>' +
     rows.map(function (s, i) {
-      return '<tr data-i="' + SALES.indexOf(s) + '" class="' + (s.void ? "is-void" : "") + '"><td class="num t-row">' + s.h + '</td><td><span class="t-row" style="display:block">' + Mock.esc(s.what) + '</span>' +
+      return '<tr data-i="' + SALES.indexOf(s) + '" class="' + (s.void ? "is-void" : "") + '"><td class="num t-row">' + (s.paper ? '<span class="quieter" title="Sin hora: se cargó del papel">—</span>' : s.h) + '</td><td><span class="t-row" style="display:block">' + Mock.esc(s.what) + '</span>' +
         (s.who ? '<span class="quieter">' + Mock.esc(s.who) + "</span> " : "") + (s.paper ? '<span class="pill outline">En papel</span> ' : "") + (s.void ? '<span class="pill error">Anulada</span>' : "") + "</td>" +
         "<td>" + payPill(s.m) + '</td><td><span class="quiet">' + s.doc + '</span></td><td class="r t-row num">' + Mock.money(s.total) + "</td></tr>";
     }).join("") + "</tbody></table>";
@@ -179,7 +179,7 @@ function renderPhone() {
   list.hidden = !SALES.length;
   if (!SALES.length) { if (!document.getElementById("pempty")) list.insertAdjacentHTML("afterend", '<div id="pempty">' + emptyHtml() + "</div>"); }
   else list.innerHTML = rows.map(function (s) {
-    return '<button class="item" data-i="' + SALES.indexOf(s) + '"><span class="tile ' + (s.void ? "muted" : "") + '"><i class="icon" data-icon="' + M[s.m][1] + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(s.what) + '</span><span class="quieter">' + s.h + " · " + M[s.m][0] + (s.void ? " · Anulada" : "") + (s.paper ? " · En papel" : "") + '</span></span><span class="end"><span class="t-row num' + (s.void ? " strike" : "") + '">' + Mock.money(s.total) + "</span></span></button>";
+    return '<button class="item" data-i="' + SALES.indexOf(s) + '"><span class="tile ' + (s.void ? "muted" : "") + '"><i class="icon" data-icon="' + M[s.m][1] + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(s.what) + '</span><span class="quieter">' + (s.paper ? "" : s.h + " · ") + M[s.m][0] + (s.void ? " · Anulada" : "") + (s.paper ? " · En papel" : "") + '</span></span><span class="end"><span class="t-row num' + (s.void ? " strike" : "") + '">' + Mock.money(s.total) + "</span></span></button>";
   }).join("");
   var b = document.getElementById("closeP");
   if (b) { b.disabled = !SALES.length; if (closed) { b.textContent = "Ver el cierre"; b.className = "btn btn-soft lg block"; } }
@@ -190,12 +190,12 @@ function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDes
 
 function openSale(i) {
   var s = SALES[i];
-  var body = '<div class="stack"><div class="hero"><span class="hero-label">' + s.h + " · " + s.doc + '</span><span class="hero-n num">' + Mock.moneyHtml(s.total) + "</span></div>" +
+  var body = '<div class="stack"><div class="hero"><span class="hero-label">' + (s.paper ? "En papel" : s.h) + " · " + s.doc + '</span><span class="hero-n num">' + Mock.moneyHtml(s.total) + "</span></div>" +
     '<div class="t-body">' + Mock.esc(s.what) + "</div><div class=\"row\">" + payPill(s.m) + (s.who ? '<span class="quiet">' + Mock.esc(s.who) + "</span>" : "") + "</div>" +
     (s.void ? '<div class="notice error inline"><i class="icon" data-icon="ban"></i><span class="grow">Anulada a las 16:20. Motivo: «se cobró dos veces».</span></div>' : "") + "</div>";
   var foot = s.void ? '<span class="spacer"></span><button class="btn btn-plain" data-close>Cerrar</button>'
     : '<button class="btn btn-danger" id="void"><i class="icon-s" data-icon="ban"></i>Anular</button><button class="btn btn-soft" id="ret"><i class="icon-s" data-icon="undo-2"></i>Devolver productos</button><span class="spacer"></span><button class="btn btn-plain" data-close>Cerrar</button>';
-  var d = Mock.phone ? Mock.sheet({ title: "Venta", body: body, foot: foot }) : Mock.dialog({ title: "Venta de las " + s.h, icon: "receipt-text", body: body, foot: foot });
+  var d = Mock.phone ? Mock.sheet({ title: "Venta", body: body, foot: foot }) : Mock.dialog({ title: s.paper ? "Venta en papel" : "Venta de las " + s.h, icon: "receipt-text", body: body, foot: foot });
   if (s.void) return;
   function reason(kind) {
     d.close();
@@ -205,7 +205,7 @@ function openSale(i) {
     r.el.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) Mock.$$(".chip", r.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); }); });
     Mock.$("#ok", r.el).addEventListener("click", function () {
       r.close(); if (kind === "void") s.void = true; render();
-      Mock.toast(kind === "void" ? "Se anuló la venta de las " + s.h : "Se registró la devolución", { ok: true, undo: function () { s.void = false; render(); } });
+      Mock.toast(kind === "void" ? (s.paper ? "Se anuló la venta en papel" : "Se anuló la venta de las " + s.h) : "Se registró la devolución", { ok: true, undo: function () { s.void = false; render(); } });
     });
   }
   Mock.$("#void", d.el).addEventListener("click", function () { reason("void"); });
@@ -230,9 +230,10 @@ function closeBox() {
 
 window.lateSale = function () {
   var body = '<div class="stack"><div class="notice info inline"><i class="icon" data-icon="info"></i><span class="grow">Para las ventas anotadas en papel, por ejemplo cuando se cortó internet. Hasta 7 días atrás.</span></div>' +
-    '<div class="g2"><div class="field"><label>Día</label><input class="input" value="Ayer, 10/12"></div><div class="field"><label>Hora</label><input class="input num" value="17:30"></div></div>' +
-    '<label class="search"><i class="icon" data-icon="search"></i><input placeholder="Buscá el producto"></label>' +
-    '<div class="field"><label>Precio anotado en el papel</label><div class="input-group"><span class="affix">$</span><input class="input num" value="12.000"></div></div></div>';
+    '<div class="field"><label>Día</label><input class="input" value="Ayer, 10/12"></div>' +
+    '<div class="field"><label>Producto</label><label class="search"><i class="icon" data-icon="search"></i><input placeholder="Buscá el producto"></label></div>' +
+    '<div class="g2"><div class="field"><label>Cantidad</label><input class="input num" inputmode="decimal" value="1"></div>' +
+    '<div class="field"><label>Precio anotado en el papel</label><div class="input-group"><span class="affix">$</span><input class="input num" value="12.000"></div></div></div></div>';
   var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Cargar venta en papel", icon: "calendar-clock", body: body,
     foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
   Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); Mock.toast("Se guardó la venta del 10/12 · queda marcada «En papel»", { ok: true }); });

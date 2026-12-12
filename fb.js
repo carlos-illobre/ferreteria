@@ -186,7 +186,6 @@
       b.title = on ? "Mostrar los importes" : "Ocultar los importes"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", on);
       b.classList.toggle("is-on", on);
     });
-    if (!quiet) Mock.toast(on ? "Importes y porcentajes ocultos" : "Importes a la vista", { icon: on ? "eye-off" : "eye" });
   }
   function eyeButton() {
     var b = document.body; if (!b || b.dataset.screen === "login" || document.querySelector(".fb-eye-btn")) return;

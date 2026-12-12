@@ -6,11 +6,11 @@
 <title>Clientes · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/customers.html: no editar a mano.
      La tarea, en una línea: encontrar un cliente de cuenta corriente, ver cuánto debe y abrirlo -->
-<script src="../../kit/theme.js?v=f357192e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=f357192e">
+<script src="../../kit/theme.js?v=065af702"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=065af702">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=f357192e">
-<script src="../../fb.js?v=f357192e"></script>
+<link rel="stylesheet" href="../../fb.css?v=065af702">
+<script src="../../fb.js?v=065af702"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -48,9 +48,9 @@
   <button class="btn btn-primary lg" id="newP">Nuevo</button>
 </div>
 </template>
-<script src="../../app.js?v=f357192e"></script>
-<script src="../../kit/icons.js?v=f357192e"></script>
-<script src="../../kit/phone-frame.js?v=f357192e"></script>
+<script src="../../app.js?v=065af702"></script>
+<script src="../../kit/icons.js?v=065af702"></script>
+<script src="../../kit/phone-frame.js?v=065af702"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con clientes"], ["empty", "Ninguno todavía"], ["search", "Búsqueda sin resultados"]] });
 var CASE = Mock.param("case", "normal");
@@ -119,7 +119,7 @@ function renderPhone() {
 function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
 function newCustomer() {
   var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Nuevo cliente", icon: "user-plus", subtitle: "Para venderle con su factura o a cuenta",
-    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div><div class="field"><label>Para reconocerlo <span class="quieter">(opcional)</span></label><input class="input" placeholder="Ej.: el plomero de la calle 9"></div>' +
+    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div>' +
       '<div class="field"><label>Factura</label><div class="segmented block" id="ncDoc"><button class="is-selected" data-d="B">B · Consumidor final</button><button data-d="A">A · Empresa con CUIT</button></div></div>' +
       '<div class="field" id="ncCuit" hidden><label>CUIT</label><input class="input num" placeholder="30-12345678-9" inputmode="numeric"></div>' +
       '<div class="row" style="gap:12px"><span class="grow"><b class="t-row">Puede llevar a cuenta</b><br><span class="quieter">Solo quien demostró que paga</span></span><button class="switch is-on" role="switch" aria-checked="true" id="ncCc" aria-label="Puede llevar a cuenta"></button></div>' +
