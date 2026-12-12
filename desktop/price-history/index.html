@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historial de precios · Ferrebress · computadora</title>
+<!-- Generado por _fuente/build.py desde _fuente/pantallas/price-history.html: no editar a mano.
+     La tarea, en una línea: ver cómo cambiaron los precios de un proveedor, importación por importación -->
+<script src="../../kit/theme.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
+<link rel="icon" href="../../marca/isotipo-chico.svg">
+<link rel="stylesheet" href="../../fb.css?v=3c475597">
+<script src="../../fb.js?v=3c475597"></script>
+<style>
+.ph { display: grid; grid-template-columns: clamp(300px, 26vw, 360px) minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; }
+.ph > .card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ph .card-body { min-height: 0; }
+.imps { overflow: auto; padding-top: 0; gap: 4px; }
+.imp-i { display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 10px var(--s3); border-radius: 16px; text-align: left; transition: background var(--time) var(--ease); }
+.imp-i:hover { background: var(--sunken); }
+.imp-i.is-on { background: var(--brand-soft); }
+.imp-i .main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.imp-i .num { flex: none; }
+.det-head { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.det-head .grow { display: grid; gap: 2px; margin-right: auto; }
+.sum5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); }
+.sum5 .box { padding: var(--s3); border-radius: 16px; background: var(--sunken); display: grid; gap: 2px; }
+.sum5 .box .t-number { font-size: 22px; }
+.tools { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.tools .search { flex: 1; min-width: 200px; }
+.chg { overflow: auto; min-height: 0; flex: 1; }
+.chg .table tbody tr { cursor: pointer; }
+.chg .nm { display: grid; gap: 2px; }
+.up { color: var(--error-text); font-weight: 700; }
+.down { color: var(--success-text); font-weight: 700; }
+.p-sel { width: 100%; }
+.sum4p { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.sum4p .box { padding: var(--s3); border-radius: 16px; background: var(--sunken); display: grid; gap: 2px; }
+.sum4p .box .t-number { font-size: 22px; }
+.p-filter { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+.segmented.p-filter { display: grid; grid-template-columns: 1fr 1fr; width: 100%; overflow: visible; }
+.segmented > button { white-space: nowrap; flex: none; }
+.segmented > button .n { color: var(--text-3); }
+.segmented > button.is-selected .n { color: inherit; opacity: .8; }
+</style>
+</head>
+<body data-screen="price-history" data-title="Historial de precios" data-section="prices" data-tab="lists" data-crumb="Listas de precios|lists">
+<template id="header-actions">
+
+</template>
+<main id="screen">
+<div class="ph">
+  <div class="card fb-pop">
+    <div class="card-head"><h2 class="t-section">Importaciones</h2><button class="help-q" data-help="Cada lista nueva reemplaza a la anterior, pero los precios viejos quedan guardados. Elegí una importación para ver qué cambió respecto de la anterior del mismo proveedor." data-help-title="El historial" aria-label="Ayuda">?</button></div>
+    <div class="card-body" style="padding-top:0"><div class="chips" id="sups"></div></div>
+    <div class="card-body imps fb-anim-rows" id="imps"></div>
+  </div>
+  <div class="card fb-pop" id="det"></div>
+</div>
+</main>
+<script src="../../app.js?v=3c475597"></script>
+<script src="../../kit/icons.js?v=3c475597"></script>
+<script src="../../kit/frame.js?v=3c475597"></script>
+<script>
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con importaciones"], ["first", "Primera lista del proveedor"], ["empty", "Ninguna importación todavía"]] });
+var CASE = Mock.param("case", "normal");
+var IMPS = [
+  { id: "e12", sup: "ERPA", file: "Lista ERPA diciembre.xlsx", date: "Hoy, 09:12", n: 729, nw: 12, up: 684, down: 9, gone: 5, avg: "+ 4,8 %" },
+  { id: "g12", sup: "3GE", file: "3GE_precios_1225.xlsx", date: "02/12", n: 2167, nw: 21, up: 1630, down: 14, gone: 4, avg: "+ 3,1 %" },
+  { id: "i11", sup: "IXNOVA", file: "IXNOVA lista 48.xlsx", date: "25/11", n: 4109, nw: 25, up: 3870, down: 31, gone: 3, avg: "+ 5,0 %" },
+  { id: "e11", sup: "ERPA", file: "Lista ERPA noviembre.xlsx", date: "04/11", n: 712, nw: 9, up: 690, down: 4, gone: 2, avg: "+ 6,1 %" },
+  { id: "g11", sup: "3GE", file: "3GE_precios_1125.xlsx", date: "03/11", n: 2150, nw: 18, up: 1702, down: 11, gone: 6, avg: "+ 3,9 %" },
+  { id: "i10", sup: "IXNOVA", file: "IXNOVA lista 47.xlsx", date: "28/10", n: 4087, nw: 30, up: 3911, down: 22, gone: 8, avg: "+ 5,2 %" },
+  { id: "e10", sup: "ERPA", file: "Lista ERPA octubre.xlsx", date: "06/10", n: 705, nw: 7, up: 688, down: 3, gone: 1, avg: "+ 7,0 %" }
+];
+if (CASE === "first") IMPS = [{ id: "e10", sup: "ERPA", file: "Lista ERPA octubre.xlsx", date: "06/10", n: 705, first: true }];
+if (CASE === "empty") IMPS = [];
+/* Renglones: [nombre, código, antes, ahora]; antes null = nuevo, ahora null = ya no está */
+var ROWS = {
+  e12: [["Llave ajustable 6\" serie 700 Cr-V Bulit", "PZA AJ P6", 8990, 9420], ["Pinza universal 8\" mango bimaterial", "PZA UN 8", 12400, 13150], ["Adhesivo Suprabond transparente 100 ml", "SBD TR PR 100 E", 6980, 7400], ["Destornillador Phillips PH2 x 150 mm", "DST PH2 150", 3210, 3380], ["Cinta aisladora 3M Temflex 1550 azul 20 m", "3MELAIUH0464", 2098, 2198],
+        ["Mecha acero rápido 6 mm Bulit", "MCH HSS 6", 1850, 1790], ["Cinta métrica 5 m x 19 mm", "CMT 5 19", 4420, 4310],
+        ["Cinta aisladora 3M Temflex 1550 negra 20 m", "3MELAIUH0465", null, 2198], ["Llave combinada 13 mm Cr-V", "LLC 13", null, 5240],
+        ["Llave francesa 10\" cromada", "LLF 10", 15200, null]],
+  e11: [["Llave ajustable 6\" serie 700 Cr-V Bulit", "PZA AJ P6", 8100, 8990], ["Pinza universal 8\" mango bimaterial", "PZA UN 8", 11650, 12400], ["Mecha acero rápido 6 mm Bulit", "MCH HSS 6", 1910, 1850], ["Destornillador Phillips PH2 x 150 mm", "DST PH2 150", null, 3210], ["Sierra copa 32 mm bimetal", "SCP 32", 6650, null]],
+  e10: [["Llave ajustable 6\" serie 700 Cr-V Bulit", "PZA AJ P6", 7550, 8100], ["Pinza universal 8\" mango bimaterial", "PZA UN 8", 10900, 11650], ["Cinta métrica 5 m x 19 mm", "CMT 5 19", null, 4180], ["Nivel de aluminio 40 cm", "NVL 40", 5980, null]],
+  g12: [["Cable unipolar 2,5 mm² celeste (por metro)", "CBUN25CE", 862, 890], ["Cable unipolar 1,5 mm² marrón (por metro)", "CBUN15MA", 598, 615], ["Toma doble con tierra blanco", "TMD TT BL", 2740, 2690], ["Térmica bipolar 2 x 25 A", "TRM 2 25", null, 9870], ["Portalámparas de baquelita", "PLB", 690, null]],
+  g11: [["Cable unipolar 2,5 mm² celeste (por metro)", "CBUN25CE", 829, 862], ["Toma doble con tierra blanco", "TMD TT BL", 2655, 2740], ["Disyuntor 2 x 40 A 30 mA", "DSY 2 40", null, 31500]],
+  i11: [["Cemento de contacto Fixnova 250 cc", "0020250/1", 2630, 2759], ["Silicona acética Fixnova A300 280 ml", "0010280/1", 2985, 3137], ["Disco de corte Norton 115 x 1 mm", "00NDC115", 1355, 1421], ["Tornillo autoperforante 8 x 1/2\" (unidad)", "00TA812", 41, null], ["Masilla para madera 250 g cedro", "0030250/4", null, 3480]],
+  i10: [["Cemento de contacto Fixnova 250 cc", "0020250/1", 2500, 2630], ["Disco de corte Norton 115 x 1 mm", "00NDC115", 1290, 1355], ["Silicona neutra Fixnova 280 ml", "0010281/1", 3320, 3290]]
+};
+var SUP = "all", CUR = IMPS[0] && IMPS[0].id, FILTER = "up", Q = "";
+try { var pre = sessionStorage.getItem("fb-hist"); if (pre) { sessionStorage.removeItem("fb-hist"); if (IMPS.some(function (i) { return i.id === pre; })) CUR = pre; } } catch (e) {}
+function imp(id) { return IMPS.filter(function (i) { return i.id === id; })[0]; }
+function shown() { return IMPS.filter(function (i) { return SUP === "all" || i.sup === SUP; }); }
+function kindOf(r) { return r[2] == null ? "new" : r[3] == null ? "gone" : r[3] > r[2] ? "up" : "down"; }
+function pct(r) { var p = (r[3] - r[2]) / r[2] * 100; return (p > 0 ? "+ " : "− ") + Math.abs(p).toFixed(1).replace(".", ",") + " %"; }
+var FL = [["up", "Subieron", "trending-up"], ["down", "Bajaron", "trending-down"], ["new", "Nuevos", "sparkles"], ["gone", "Ya no están", "archive"]];
+
+function supsHtml() {
+  var s = ["all"].concat(["ERPA", "3GE", "IXNOVA"].filter(function (x) { return IMPS.some(function (i) { return i.sup === x; }); }));
+  return s.map(function (x) { return '<button class="chip' + (SUP === x ? " is-selected" : "") + '" data-sup="' + x + '">' + (x === "all" ? "Todos" : x) + "</button>"; }).join("");
+}
+function impsHtml() {
+  return shown().map(function (i) {
+    return '<button class="imp-i' + (i.id === CUR ? " is-on" : "") + '" data-imp="' + i.id + '"><span class="tile muted"><i class="icon" data-icon="file-spreadsheet"></i></span><span class="main"><span class="t-row" style="font-size:14px">' + i.sup + " · " + i.date + '</span><span class="quieter">' + Mock.esc(i.file) + '</span></span><span class="quiet num">' + (i.avg || "primera") + "</span></button>";
+  }).join("");
+}
+function rowsOf(i) {
+  return (ROWS[i.id] || []).filter(function (r) { return kindOf(r) === FILTER && (!Q || (r[0] + " " + r[1]).toLowerCase().indexOf(Q) >= 0); });
+}
+function countOf(i, k) { return { up: i.up, down: i.down, new: i.nw, gone: i.gone }[k]; }
+function cellNow(r) { return r[3] == null ? '<span class="quieter">—</span>' : Mock.money(r[3]); }
+function cellBefore(r) { return r[2] == null ? '<span class="quieter">—</span>' : Mock.money(r[2]); }
+function cellChg(r) { var k = kindOf(r); return k === "new" ? '<span class="pill success">Nuevo</span>' : k === "gone" ? '<span class="pill outline">Discontinuado</span>' : '<span class="' + k + ' num">' + pct(r) + "</span>"; }
+function filterHtml(i) {
+  return '<div class="segmented' + (Mock.phone ? " p-filter" : "") + '" id="flt">' + FL.map(function (f) { return '<button class="' + (FILTER === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n num">' + Mock.thousands(countOf(i, f[0])) + "</span></button>"; }).join("") + "</div>";
+}
+function moreNote(i, n) {
+  var tot = countOf(i, FILTER);
+  if (Q) return n ? "" : '<div class="empty"><div class="t-section">Ninguno con «' + Mock.esc(Q) + '»</div></div>';
+  if (!tot) return '<div class="empty"><div class="t-section">Ninguno</div></div>';
+  return tot > n ? '<span class="quieter">' + (FILTER === "up" || FILTER === "down" ? "Se muestran los que más cambiaron: " : "Se muestran ") + n + " de " + Mock.thousands(tot) + ". Buscá para ver otro.</span>" : "";
+}
+function emptyHtml() { return '<div class="card-body" style="margin:auto"><div class="empty"><div class="badge"><i class="icon-l" data-icon="history"></i></div><div class="t-section">Todavía no hay importaciones</div><div class="quiet">Cuando importes la primera lista de un proveedor, sus precios empiezan a guardarse acá.</div></div></div>'; }
+function firstHtml(i) { return '<div class="card-body" style="margin:auto"><div class="empty"><div class="badge"><i class="icon-l" data-icon="file-spreadsheet"></i></div><div class="t-section">Primera lista de ' + i.sup + '</div><div class="quiet">' + Mock.thousands(i.n) + " productos. Todavía no hay una anterior para comparar: cuando llegue la próxima se ve qué cambió.</div></div></div>"; }
+
+function detDesk() {
+  var el = document.getElementById("det"), i = imp(CUR);
+  if (!i) { el.innerHTML = emptyHtml(); return; }
+  if (i.first) { el.innerHTML = firstHtml(i); return; }
+  var prev = IMPS.filter(function (x) { return x.sup === i.sup && IMPS.indexOf(x) > IMPS.indexOf(i); })[0];
+  el.innerHTML = '<div class="card-head det-head"><span class="grow"><h2 class="t-section">' + i.sup + " · " + i.date + '</h2><span class="quieter">' + Mock.esc(i.file) + (prev ? " comparada con la del " + prev.date : "") + '</span></span><span class="pill urgent num"><i class="icon-s" data-icon="trending-up"></i>' + i.avg + ' en promedio</span></div>' +
+    '<div class="card-body" style="display:grid;gap:var(--s4);flex:1;grid-template-rows:auto auto minmax(0,1fr)">' +
+    '<div class="sum5"><div class="box"><span class="hero-label">Productos</span><span class="t-number num">' + Mock.thousands(i.n) + '</span></div><div class="box"><span class="hero-label">Subieron</span><span class="t-number num">' + Mock.thousands(i.up) + '</span></div><div class="box"><span class="hero-label">Bajaron</span><span class="t-number num">' + i.down + '</span></div><div class="box"><span class="hero-label">Nuevos</span><span class="t-number num">' + i.nw + '</span></div><div class="box"><span class="hero-label">Ya no están</span><span class="t-number num">' + i.gone + "</span></div></div>" +
+    '<div class="tools">' + filterHtml(i) + '<label class="search"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto" autocomplete="off" value="' + Mock.esc(Q) + '"></label></div>' +
+    '<div class="chg" id="chg"></div></div>';
+  tableDesk(i);
+}
+function tableDesk(i) {
+  var rs = rowsOf(i);
+  document.getElementById("chg").innerHTML = (rs.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Producto</th><th class="r">Antes</th><th class="r">Ahora</th><th class="r">Cambio</th></tr></thead><tbody>' +
+    rs.map(function (r) { return '<tr data-go="product"><td><span class="nm"><span class="t-row">' + Mock.esc(r[0]) + '</span><span class="quieter">' + Mock.esc(r[1]) + '</span></span></td><td class="r num quiet">' + cellBefore(r) + '</td><td class="r num t-row">' + cellNow(r) + '</td><td class="r">' + cellChg(r) + "</td></tr>"; }).join("") + "</tbody></table></div>" : "") + moreNote(i, rs.length);
+  Mock.paint && Mock.paint(document.getElementById("chg"));
+}
+function detPhone() {
+  var el = document.getElementById("det"), i = imp(CUR), sel = document.getElementById("impSel");
+  sel.hidden = !IMPS.length;
+  sel.innerHTML = shown().map(function (x) { return '<option value="' + x.id + '"' + (x.id === CUR ? " selected" : "") + ">" + x.sup + " · " + x.date + (x.avg ? " · " + x.avg : "") + "</option>"; }).join("");
+  if (!i) { el.innerHTML = '<div class="card">' + emptyHtml() + "</div>"; return; }
+  if (i.first) { el.innerHTML = '<div class="card">' + firstHtml(i) + "</div>"; return; }
+  el.innerHTML = '<div class="card"><div class="card-body stack"><div class="row"><span class="quieter grow">' + Mock.esc(i.file) + '</span><span class="pill urgent num">' + i.avg + '</span></div><div class="sum4p"><div class="box"><span class="hero-label">Subieron</span><span class="t-number num">' + Mock.thousands(i.up) + '</span></div><div class="box"><span class="hero-label">Bajaron</span><span class="t-number num">' + i.down + '</span></div><div class="box"><span class="hero-label">Nuevos</span><span class="t-number num">' + i.nw + '</span></div><div class="box"><span class="hero-label">Ya no están</span><span class="t-number num">' + i.gone + "</span></div></div></div></div>" +
+    filterHtml(i) + '<label class="search"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto" autocomplete="off" value="' + Mock.esc(Q) + '"></label><div class="stack" id="chg"></div>';
+  listPhone(i);
+}
+function listPhone(i) {
+  var rs = rowsOf(i);
+  document.getElementById("chg").innerHTML = (rs.length ? '<div class="list">' + rs.map(function (r) {
+    return '<button class="item" data-go="product"><span class="main"><span class="t-row">' + Mock.esc(r[0]) + '</span><span class="quieter num">' + (r[2] != null && r[3] != null ? '<span class="strike">' + Mock.money(r[2]) + "</span> → " + Mock.money(r[3]) : r[3] != null ? Mock.money(r[3]) : "Antes " + Mock.money(r[2])) + '</span></span><span class="end">' + cellChg(r) + "</span></button>";
+  }).join("") + "</div>" : "") + moreNote(i, rs.length);
+  Mock.paint && Mock.paint(document.getElementById("chg"));
+}
+function render() {
+  document.getElementById("sups").innerHTML = supsHtml();
+  if (Mock.phone) detPhone(); else { document.getElementById("imps").innerHTML = impsHtml(); detDesk(); }
+  Mock.paint && Mock.paint(document.querySelector("main"));
+}
+Mock.ready(function () {
+  render();
+  document.addEventListener("click", function (e) {
+    var s = e.target.closest("[data-sup]"), m = e.target.closest("[data-imp]"), f = e.target.closest("[data-f]");
+    if (s) { SUP = s.dataset.sup; var sh = shown(); if (!sh.some(function (x) { return x.id === CUR; })) CUR = sh[0] && sh[0].id; Q = ""; render(); }
+    else if (m) { CUR = m.dataset.imp; Q = ""; render(); }
+    else if (f) { FILTER = f.dataset.f; render(); var q = document.getElementById("q"); if (q && Q) { q.focus(); q.setSelectionRange(Q.length, Q.length); } }
+  });
+  document.addEventListener("change", function (e) { if (e.target.id === "impSel") { CUR = e.target.value; Q = ""; render(); } });
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "q") return;
+    Q = e.target.value.trim().toLowerCase();
+    var i = imp(CUR); if (Mock.phone) listPhone(i); else tableDesk(i);
+  });
+});
+</script>
+</body>
+</html>

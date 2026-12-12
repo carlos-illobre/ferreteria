@@ -6,11 +6,11 @@
 <title>Reportes · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/reports.html: no editar a mano.
      La tarea, en una línea: ver cómo viene el negocio en el período elegido y abrir el detalle de un indicador -->
-<script src="../../kit/theme.js?v=657e7993"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=657e7993">
+<script src="../../kit/theme.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=657e7993">
-<script src="../../fb.js?v=657e7993"></script>
+<link rel="stylesheet" href="../../fb.css?v=3c475597">
+<script src="../../fb.js?v=3c475597"></script>
 <style>
 .rep { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s4); height: 100%; min-height: 0; }
 .rep-top { display: flex; align-items: center; gap: var(--s3); }
@@ -107,28 +107,38 @@ body.phone .bz-row { grid-template-columns: 116px minmax(0, 1fr) auto; gap: var(
 <template id="help-chart"><p><b>Ventas</b>: el gráfico del período. <b>El negocio</b>: ventas por medio de pago y por factura, compras, pagos y cobros, deudas y anomalías abiertas, para ver si el negocio es rentable.</p><p>Cada barra es lo que se vendió en ese tramo (un día, una semana o un mes, según el período).</p><p>La barra de color fuerte es la del tramo <b>actual</b>, que todavía no terminó.</p><p>Tocá una barra para ver las ventas de ese tramo.</p></template>
 <template id="help-inv"><p>Mide cuánto de lo que <b>más se vende</b> ya está contado. Así sabés si el stock que muestra el sistema es confiable.</p><p>Contar primero lo que más se vende hace subir este número rápido.</p></template>
 </main>
-<script src="../../app.js?v=657e7993"></script>
-<script src="../../kit/icons.js?v=657e7993"></script>
-<script src="../../kit/frame.js?v=657e7993"></script>
+<script src="../../app.js?v=3c475597"></script>
+<script src="../../kit/icons.js?v=3c475597"></script>
+<script src="../../kit/frame.js?v=3c475597"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con ventas"], ["empty", "Sin ventas todavía"]] });
 var CASE = Mock.param("case", "normal"), period = "month";
+/* Hoy es el viernes 11/12: el día coincide con Ventas del día (8 ventas, con la cuenta corriente) */
 var DATA = {
-  day:   { range: "Hoy, jueves 11/12", sub: "Por hora", labels: ["8", "9", "10", "11", "12", "13", "16", "17", "18", "19"], v: [42, 118, 96, 210, 154, 38, 88, 176, 240, 132], sales: 1294000, profit: 512000, exp: 0, n: 37 },
-  week:  { range: "Del 08/12 al 14/12", sub: "Por día", labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], v: [980, 1120, 1040, 1294, 0, 0, 0], sales: 4434000, profit: 1760000, exp: 180000, n: 128 },
-  month: { range: "Diciembre", sub: "Por día", labels: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"], v: [610,720,580,0,690,840,0,980,1120,1040,1294,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30], sales: 9644000, profit: 3820000, exp: 2052100, n: 286 },
-  year:  { range: "2026", sub: "Por mes", labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"], v: [14.2, 12.8, 15.1, 16.4, 15.9, 14.7, 17.2, 18.1, 17.6, 19.3, 20.4, 9.6], sales: 191300000, profit: 75400000, exp: 26800000, n: 5420 }
+  day:   { range: "Hoy, viernes 11/12", sub: "Por hora", labels: ["9", "10", "11", "12", "13", "15", "16", "17", "18"], v: [12, 36, 26, 0, 0, 21, 70, 18, 116], sales: 299000, profit: 118000, exp: 0, n: 8, cur: 8,
+           dl: ["−77 % que ayer", "−77 % que ayer", "Sin gastos hoy", "−77 % que ayer"],
+           pay: { cash: 46000, mp: 70000, transfer: 21000, debit: 18000, credit: 36000, account: 108000 } },
+  week:  { range: "Del 07/12 al 13/12", sub: "Por día", labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], v: [980, 1120, 1040, 1294, 299, 0, 0], sales: 4733000, profit: 1874000, exp: 263400, n: 132, cur: 4,
+           dl: ["+12 % que la anterior", "+10 % que la anterior", "+3 % que la anterior", "+11 % que la anterior"] },
+  month: { range: "Diciembre", sub: "Por día", labels: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"], v: [610,720,580,690,840,0,980,1120,1040,1294,299,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30], sales: 8173000, profit: 3236000, exp: 2052100, n: 247, cur: 10,
+           dl: ["+12 % que noviembre a esta altura", "+9 % que noviembre", "+4 % que noviembre", "+14 % que noviembre"] },
+  year:  { range: "2026", sub: "Por mes", labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"], v: [14.2, 12.8, 15.1, 16.4, 15.9, 14.7, 17.2, 18.1, 17.6, 19.3, 20.4, 8.2], sales: 189900000, profit: 75200000, exp: 26800000, n: 5381, cur: 11,
+           dl: ["+31 % que 2025", "+28 % que 2025", "+22 % que 2025", "+31 % que 2025"] }
 };
+/* El reparto por medio de pago: el mismo en el cajón de cada indicador y en «El negocio» */
+var SHARE = { cash: .38, mp: .22, transfer: .12, debit: .10, credit: .09, account: .09 };
+var PAYN = [["cash", "cash", "Efectivo"], ["mp", "transfer", "Mercado Pago"], ["transfer", "transfer", "Transferencia"], ["debit", "card", "Débito"], ["credit", "card", "Crédito"], ["account", "account", "Cuenta corriente"]];
+function payAmt(d, k) { return d.pay ? d.pay[k] : Math.round(d.sales * SHARE[k]); }
 var TOP = [["Cable unipolar 2,5 mm² celeste", 412000], ["Silicona acética Fixnova A300 280 ml", 368000], ["Cinta aisladora 3M Temflex 1550", 296000], ["Tornillo autoperforante 8 x 1/2\"", 244000], ["Disco de corte Norton 115 x 1 mm", 198000], ["Cemento de contacto Fixnova 250 cc", 171000], ["Llave ajustable Bulit 6\"", 136000]];
-function curIndex() { return { day: 9, week: 3, month: 10, year: 11 }[period]; }
+function curIndex() { return DATA[period].cur; }
 function render() {
   var d = DATA[period], empty = CASE === "empty";
   Mock.$("#range").textContent = d.range;
   if (Mock.$("#chart-sub")) Mock.$("#chart-sub").textContent = d.sub + (empty ? "" : " · " + d.n + " ventas");
-  var stats = [["receipt", "Ventas", d.sales, "+12 % que el anterior", "sales"], ["trending-up", "Ganancia estimada", d.profit, "39,6 % de margen", "profit"], ["receipt-text", "Gastos", d.exp, "Alquiler, sueldos y servicios", "expenses"], ["piggy-bank", "Resultado", d.profit - d.exp, "Ganancia menos gastos", "result"]];
+  var stats = [["receipt", "Ventas", d.sales, d.dl[0], "sales"], ["trending-up", "Ganancia estimada", d.profit, d.dl[1], "profit"], ["receipt-text", "Gastos", d.exp, d.dl[2], "expenses"], ["piggy-bank", "Resultado", d.profit - d.exp, d.dl[3], "result"]];
   Mock.$("#stats").innerHTML = stats.map(function (s) {
     var v = empty ? 0 : s[2];
-    return '<button class="stat" data-stat="' + s[4] + '"><span class="ico"><i class="icon" data-icon="' + s[0] + '"></i></span><span><span class="label">' + s[1] + (Mock.phone ? "" : ' <span class="help-q" role="button" tabindex="0" data-help="' + ({ sales: "Todo lo cobrado en el período, sin contar lo anulado ni lo devuelto.", profit: "Lo vendido menos lo que costó cada producto según la lista del proveedor (con el descuento del último pedido).", expenses: "Los gastos del negocio cargados en el período: alquiler, sueldos, servicios, impuestos y otros. El costo de la mercadería ya está descontado en la ganancia.", result: "La ganancia estimada menos los gastos. Es una estimación, no un balance contable." })[s[4]] + '" data-help-title="' + s[1] + '" aria-label="Ayuda">?</span>') + '</span><span class="value num" data-count="' + v + '" data-money>' + Mock.moneyHtml(v) + '</span>' + (Mock.phone ? "" : '<span class="delta quieter" style="display:block">' + (empty ? "Sin datos" : s[3]) + "</span>") + "</span></button>";
+    return '<button class="stat" data-stat="' + s[4] + '"><span class="ico"><i class="icon" data-icon="' + s[0] + '"></i></span><span><span class="label">' + s[1] + (Mock.phone ? "" : ' <span class="help-q" role="button" tabindex="0" data-help="' + ({ sales: "Todo lo cobrado en el período, sin contar lo anulado ni lo devuelto.", profit: "Lo vendido menos lo que costó cada producto según la lista del proveedor (con el descuento del último pedido).", expenses: "Los gastos del negocio cargados en el período: alquiler, sueldos, servicios, impuestos y otros. El costo de la mercadería ya está descontado en la ganancia.", result: "La ganancia estimada menos los gastos. Es una estimación, no un balance contable." })[s[4]] + '" data-help-title="' + s[1] + '" aria-label="Ayuda">?</span>') + '</span><span class="value num" data-count="' + v + '" data-money>' + Mock.moneyHtml(v) + '</span>' + '<span class="delta quieter" style="display:block">' + (empty ? "Sin datos" : s[3]) + "</span>" + "</span></button>";
   }).join("");
   var max = Math.max.apply(null, d.v) || 1, ci = curIndex();
   Mock.$("#bars").innerHTML = empty ? '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="chart-column"></i></div><div class="t-section">Todavía no hay ventas</div><button class="btn btn-soft sm" data-go="sell">Hacer la primera</button></div>' :
@@ -144,8 +154,8 @@ function render() {
 }
 /* RF-RE-02: los números para saber si el negocio es rentable */
 function bizHtml(d, empty) {
-  var k = empty ? 0 : d.sales / 9644000, M = Mock.money;
-  var pays = [["cash", "Efectivo", .38], ["transfer", "Mercado Pago", .22], ["transfer", "Transferencia", .12], ["card", "Débito", .10], ["card", "Crédito", .09], ["account", "Cuenta corriente", .09]];
+  var k = empty ? 0 : d.sales / 8173000, M = Mock.money;
+  var pays = PAYN.map(function (p) { return [p[1], p[2], payAmt(d, p[0]) / d.sales]; });
   function box(lbl, v, sub, go) { return '<' + (go ? 'button data-go="' + go + '"' : "div") + ' class="bx"><span class="quieter">' + lbl + '</span><b class="num">' + v + "</b>" + (sub ? '<span class="quieter">' + sub + "</span>" : "") + "</" + (go ? "button" : "div") + ">"; }
   return '<div class="bz-grid">' +
     '<div class="bz-col"><span class="group-head" style="margin:0">Por medio de pago</span>' + pays.map(function (p) {
@@ -159,8 +169,8 @@ function bizHtml(d, empty) {
       box("Pagado a proveedores", M(Math.round(5120000 * k)), "", "expenses") +
       box("Cobrado a clientes", M(Math.round(612000 * k)), "De cuenta corriente", "customers") +
       box("Margen bruto", empty ? "—" : "39,6 %", "Ganancia sobre ventas") +
-      box("Deben los clientes", M(486000), "Hoy", "customers") +
-      box("Se debe a proveedores", M(360000), "Hoy", "expenses") +
+      box("Deben los clientes", M(827279), "Hoy", "customers") +
+      box("Se debe a proveedores", M(3201750), "Hoy", "expenses") +
       box("Anomalías abiertas", "4", "Para revisar", "anomalies") +
     "</div></div>";
 }
@@ -182,8 +192,9 @@ Mock.ready(function () {
     var d = DATA[period];
     Mock.drawer({ title: b.querySelector(".label").firstChild.textContent.trim(), subtitle: d.range,
       body: '<div class="table-wrap"><table class="table"><thead><tr><th>Medio de pago</th><th class="r">Ventas</th><th class="r">Importe</th></tr></thead><tbody>' +
-        [["cash", "Efectivo", .46], ["transfer", "Transferencia", .31], ["card", "Tarjeta", .17], ["account", "Cuenta corriente", .06]].map(function (m) {
-          return '<tr><td><span class="pay ' + m[0] + '">' + m[1] + '</span></td><td class="r num">' + Math.round(d.n * m[2]) + '</td><td class="r t-row num">' + Mock.money(d.sales * m[2]) + "</td></tr>";
+        PAYN.map(function (m) {
+          var v = payAmt(d, m[0]);
+          return '<tr><td><span class="pay ' + m[1] + '">' + m[2] + '</span></td><td class="r num">' + Math.max(d.pay ? (v ? 1 : 0) : 1, Math.round(d.n * v / d.sales)) + '</td><td class="r t-row num">' + Mock.money(v) + "</td></tr>";
         }).join("") + "</tbody></table></div>" });
   });
   Mock.$("#bars").addEventListener("click", function (e) { var c = e.target.closest("[data-i]"); if (!c) return; var d = DATA[period]; Mock.toast(d.labels[c.dataset.i] + ": " + Mock.money(d.v[c.dataset.i] * (period === "year" ? 1000000 : 1000)), { icon: "chart-column" }); });
