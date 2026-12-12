@@ -6,11 +6,11 @@
 <title>Catálogo · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/catalog.html: no editar a mano.
      La tarea, en una línea: encontrar un producto, ver su precio explicado y agregarlo a la venta -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .cat { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
 .cat-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -39,7 +39,7 @@
 <div class="cat">
   <div class="cat-left">
     <div class="row">
-      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear con el celular" aria-label="Escanear con el celular"><i class="icon" data-icon="scan-barcode"></i></button>
+      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
       <label class="search lg grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá por nombre, marca o código" autocomplete="off"></label>
       <button class="help-q" data-help="#help-search" data-help-title="Buscar un producto" data-help-width="340" aria-label="Ayuda">?</button>
     </div>
@@ -56,39 +56,33 @@
 <template id="help-stock"><p><b>Sin contar</b> quiere decir que todavía no sabemos cuántos hay: nadie los contó.</p><p><b>Sin stock</b> es otra cosa: se contó y quedan cero.</p><p>Se cuentan desde <b>Inventario › Contar</b>, de a poco.</p></template>
 <template id="help-formula"><p>El precio sale de la lista del proveedor, en este orden:</p><ol><li>El precio de la lista, menos el descuento del último pedido.</li><li>Más el IVA, si la lista no lo trae.</li><li>Más el porcentaje que elegís (300, 200, 100, 50 o 25).</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 </main>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/frame.js?v=7fb76018"></script>
 <script>
-Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con productos"], ["empty", "Sin resultados"], ["offer", "Con una oferta"]] });
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con productos"], ["empty", "Sin resultados"]] });
 var CASE = Mock.param("case", "normal");
-var P = FB.products.slice(), filter = "all", openId = CASE === "offer" ? "p6" : "p3";
-var pct = {}; P.forEach(function (p) { pct[p.id] = p.lastPct || 100; });
-var FILTERS = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"], ["offer", "En oferta"]];
+var P = FB.products.slice(), filter = "all", openId = "p3";
+var pct = {}; P.forEach(function (p) { pct[p.id] = p.lastPct; });
+var FILTERS = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"]];
 
 function shown() {
   if (CASE === "empty") return [];
   return P.filter(function (p) {
-    return filter === "all" || (filter === "uncounted" && !p.counted) || (filter === "out" && p.counted && p.stock <= 0) || (filter === "offer" && p.offer);
+    return filter === "all" || (filter === "uncounted" && !p.counted) || (filter === "out" && p.counted && p.stock <= 0);
   });
 }
-function priceOf(p) { return p.offer || FB.priceOf(p, pct[p.id]).price; }
+function priceOf(p) { return FB.priceOf(p, pct[p.id]).price; }
 /* El catálogo muestra el precio de la lista del proveedor (RF-LP-17): sirve para armar pedidos y para
    comprobar a mano el precio de venta. El precio de venta está en la ficha de al lado, con su fórmula. */
 function listHtml(p) {
   return '<span class="lp"><span class="num">' + Mock.money(Math.round(p.list)) + '</span><small class="quieter">' + (p.iva ? "con IVA" : "sin IVA") + "</small></span>";
 }
 function priceHtml(p) {
-  return p.offer ? '<span class="strike quieter num">' + Mock.money(FB.priceOf(p, pct[p.id]).price) + '</span> <span class="num">' + Mock.money(p.offer) + "</span>" : '<span class="num">' + Mock.money(priceOf(p)) + "</span>";
+  return priceOf(p) == null ? '<span class="quiet">Elegí el %</span>' : '<span class="num">' + Mock.money(priceOf(p)) + "</span>";
 }
-function formulaHtml(p) {
-  var f = FB.priceOf(p, pct[p.id]);
-  return '<div class="fb-formula">' +
-    '<div class="step"><span>Lista ' + p.sup + '</span><b class="num">' + Mock.money(Math.round(p.list)) + "</b></div>" +
-    '<div class="step"><span>+ IVA ' + p.rate + " %</span><b class=\"num\">" + Mock.money(Math.round(f.withIva)) + "</b></div>" +
-    '<div class="step"><span>+ ' + pct[p.id] + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
-    '<div class="step total"><span>Por unidad</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
-}
+function bigPrice(p) { return priceOf(p) == null ? '<span class="quiet">Elegí el %</span>' : Mock.moneyHtml(priceOf(p)); }
+function formulaHtml(p) { return FB.formula(p, pct[p.id]); }
 function pctHtml(p) {
   return '<div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) {
     return '<button data-pct="' + x + '" class="' + (pct[p.id] === x ? "is-on" : "") + '" role="radio" aria-checked="' + (pct[p.id] === x) + '">' + x + "%</button>";
@@ -98,13 +92,13 @@ function pctHtml(p) {
 function renderChips() {
   if (Mock.phone) {
     var ch = document.getElementById("chips"); ch.className = "segmented fb-filters";
-    ch.innerHTML = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"], ["offer", "Oferta"]].map(function (f) {
+    ch.innerHTML = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"]].map(function (f) {
       return '<button class="' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + "</button>";
     }).join("");
     return;
   }
   document.getElementById("chips").innerHTML = FILTERS.map(function (f) {
-    var n = P.filter(function (p) { return f[0] === "all" || (f[0] === "uncounted" && !p.counted) || (f[0] === "out" && p.counted && p.stock <= 0) || (f[0] === "offer" && p.offer); }).length;
+    var n = P.filter(function (p) { return f[0] === "all" || (f[0] === "uncounted" && !p.counted) || (f[0] === "out" && p.counted && p.stock <= 0); }).length;
     return '<button class="chip ' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n">' + n + "</span></button>";
   }).join("");
 }
@@ -134,12 +128,12 @@ function renderSide() {
 function sideHtml(p) {
   return '<div class="card-body">' +
     '<div class="head">' + FB.thumb(p) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div></div>" +
-    '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + Mock.moneyHtml(priceOf(p)) + "</span>" +
-    (p.offer ? '<span class="pill action"><i class="icon-s" data-icon="tag"></i>Oferta hasta el domingo</span>' : "") + "</div>" +
+    '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + bigPrice(p) + "</span>" +
+    "</div>" +
     '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
     '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Ganancia</span><button class="help-q" data-help="Elegí cuánto querés ganar sobre el costo. Queda recordado para la próxima vez que vendas este producto." data-help-title="El porcentaje" aria-label="Ayuda">?</button></div>' + pctHtml(p) + "</div>" +
-    '<details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val">Lista + IVA + ' + pct[p.id] + ' %</span></summary><div class="disclosure-body">' + formulaHtml(p) + "</div></details>" +
-    '<details class="disclosure in-card"><summary>Más datos<span class="sum-val">Código · lista del 02/12 · última venta</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + '</dd><dt>Lista</dt><dd>' + p.sup + ' · actualizada el 02/12</dd><dt>Última venta</dt><dd>Ayer, 17:40</dd><dt>Código de barras</dt><dd>' + (p.id === "p2" ? '<button class="link">Asociar uno</button>' : "7 798 1234 5678 9") + "</dd></dl></div></details>" +
+    '<details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val">' + (p.disc ? "Lista − desc. + IVA + " : "Lista + IVA + ") + (pct[p.id] == null ? "%" : pct[p.id] + " %") + '</span></summary><div class="disclosure-body">' + formulaHtml(p) + "</div></details>" +
+    '<details class="disclosure in-card"><summary>Más datos<span class="sum-val">Código · lista del 02/12 · código de barras</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + '</dd><dt>Lista</dt><dd>' + p.sup + ' · actualizada el 02/12</dd><dt>Código de barras</dt><dd>' + (p.id === "p2" ? '<button class="link">Asociar uno</button>' : "7 798 1234 5678 9") + "</dd></dl></div></details>" +
     "</div>" +
     '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="add" data-key="A"><i class="icon" data-icon="shopping-cart"></i><span class="grow">Agregar a la venta</span></button>' +
     '<button class="btn btn-plain sm" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button></div>';
@@ -163,30 +157,24 @@ function renderPhone() {
 function openPhone(id) {
   var p = P.filter(function (x) { return x.id === id; })[0];
   var pg = Mock.page({ title: p.brand, back: "Catálogo",
-    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + Mock.moneyHtml(priceOf(p)) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
-      '<details class="disclosure" open><summary>Cómo sale<span class="sum-val">Lista + IVA + %</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details></div>",
+    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + bigPrice(p) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
+      '<details class="disclosure" open><summary>Cómo sale<span class="sum-val">' + (p.disc ? "Lista − desc. + IVA + %" : "Lista + IVA + %") + '</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details></div>",
     foot: '<button class="btn btn-primary lg block" id="padd">Agregar a la venta</button>' });
   pg.el.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pct]"); if (!b) return;
     pct[p.id] = +b.dataset.pct;
     Mock.$$("[data-pct]", pg.el).forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", x === b); });
-    FB.patch(Mock.$("#pp", pg.el), Mock.moneyHtml(priceOf(p))); FB.patch(Mock.$("#pf", pg.el), formulaHtml(p));
+    FB.patch(Mock.$("#pp", pg.el), bigPrice(p)); FB.patch(Mock.$("#pf", pg.el), formulaHtml(p));
 
   });
   Mock.$("#padd", pg.el).addEventListener("click", function () { pg.close(); Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); });
 }
 
 function scan() {
-  if (Mock.phone) {
-    Mock.sheet({ title: "Escaneando", icon: "scan-barcode", body: '<div class="empty"><div class="badge fb-pulse"><i class="icon-xl" data-icon="scan-barcode"></i></div><div class="quiet">Apuntá al código de barras</div></div>',
-      foot: '<button class="btn btn-plain block" data-close>Cancelar</button>' });
-    setTimeout(function () { var s = document.querySelector(".sheet [data-close]"); if (s) s.click(); openPhone("p6"); }, 1600);
-    return;
-  }
-  var d = Mock.dialog({ title: "Escaneá con el celular", icon: "smartphone",
-    body: '<div class="stack" style="justify-items:center;text-align:center"><div class="badge fb-pulse" style="width:88px;height:88px;border-radius:28px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)"><i class="icon-xl" data-icon="scan-barcode"></i></div><p class="t-body">Abrí Ferrebress en el celular y tocá <b>Escanear</b>. Lo que escanees aparece acá.</p><span class="pill success"><i class="icon-s" data-icon="smartphone"></i>Celular conectado</span></div>',
-    foot: '<span class="spacer"></span><button class="btn btn-plain" data-close>Cerrar</button>' });
-  setTimeout(function () { d.close(); openId = "p6"; renderDesk(); Mock.toast("Se escaneó «Silicona acética Fixnova A300»", { icon: "scan-barcode" }); }, 2200);
+  FB.scan(function (id) {
+    if (Mock.phone) { openPhone(id); return; }
+    openId = id; renderDesk(); Mock.toast("Se escaneó «" + Mock.esc(FB.products.filter(function (x) { return x.id === id; })[0].name) + "»", { icon: "scan-barcode" });
+  }, { id: "p6" });
 }
 
 Mock.ready(function () {

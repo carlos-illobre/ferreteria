@@ -6,11 +6,11 @@
 <title>Llave ajustable 6″ Bulit · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/product.html: no editar a mano.
      La tarea, en una línea: ver todo lo que se sabe de un producto, con su precio explicado, y agregarlo a la venta -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .pd { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .95fr); gap: var(--s5); height: 100%; min-height: 0; }
 .pd > * { min-height: 0; }
@@ -98,7 +98,6 @@
         <dl class="facts">
           <dt>Proveedor</dt><dd><span class="pill outline">ERPA</span></dd>
           <dt>Código</dt><dd class="num">PZA AJ P6</dd>
-          <dt>Rubro</dt><dd>Herramientas de mano</dd>
           <dt>Lista</dt><dd>Del 02/12 · hoja «Herramientas»</dd>
           <dt>IVA</dt><dd>21 %, no incluido</dd>
           <dt>Desc. último pedido</dt><dd>10 %</dd>
@@ -116,30 +115,22 @@
 <template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el IVA (21 %), porque la lista no lo trae.</li><li>Más el porcentaje elegido.</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 <template id="help-stock"><p><b>Inventariado</b> quiere decir que ya se contó al menos una vez: el número es confiable.</p><p>Cada venta descuenta sola y cada mercadería recibida suma sola.</p><p>Cuando baja del <b>mínimo</b>, aparece sugerido en el pedido al proveedor.</p></template>
 </main>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Inventariado"], ["disc", "Discontinuado"], ["prov", "Provisorio"], ["nosale", "No vendible"]] });
 var CASE = Mock.param("case", "normal");
 var p = FB.products.filter(function (x) { return x.id === "p3"; })[0];
-var pct = p.lastPct || 50, DISC = 10;
+var pct = p.lastPct;
 var HIST = [6830, 7120, 7550, 8100, 8470, 9420];
 var MONTHS = ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
-function priceObj() { return FB.priceOf(p, pct, DISC); }
-function formulaHtml() {
-  var f = priceObj();
-  return '<div class="fb-formula">' +
-    '<div class="step"><span>Lista ERPA</span><b class="num">' + Mock.money(Math.round(p.list)) + "</b></div>" +
-    '<div class="step"><span>− ' + DISC + ' % del último pedido</span><b class="num">' + Mock.money(Math.round(f.base)) + "</b></div>" +
-    '<div class="step"><span>+ IVA 21 %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + "</b></div>" +
-    '<div class="step"><span>+ ' + pct + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
-    '<div class="step total"><span>Por unidad</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
-}
+function priceObj() { return FB.priceOf(p, pct); }
+function formulaHtml() { return FB.formula(p, pct, { sug: false }); }
 function render(first) {
   var put = first ? function (el, h) { el.innerHTML = h; } : FB.patch;
-  put(Mock.$("#price"), Mock.moneyHtml(priceObj().price));
+  put(Mock.$("#price"), priceObj().price == null ? '<span class="quiet">Elegí el %</span>' : Mock.moneyHtml(priceObj().price));
   put(Mock.$("#pctLbl"), "Con " + pct + " % de ganancia · elegido la última vez");
   put(Mock.$("#pct"), FB.pcts.map(function (x) { return '<button data-pct="' + x + '" class="' + (x === pct ? "is-on" : "") + '" role="radio" aria-checked="' + (x === pct) + '">' + x + "%</button>"; }).join(""));
   put(Mock.$("#formula"), formulaHtml());
@@ -153,8 +144,8 @@ function renderBars() {
 }
 function stateNotice() {
   var n = { disc: ["urgent", "ban", "Discontinuado: ERPA lo sacó de su lista del 02/12. Se puede vender lo que queda."],
-            prov: ["info", "package-plus", "Provisorio: se cargó a mano y todavía no está en ninguna lista. Vinculalo cuando llegue."],
-            nosale: ["error", "circle-slash", "No vendible: está marcado como de uso interno."] }[CASE];
+            prov: ["info", "package-plus", "Provisorio: vino en un remito y todavía no está en ninguna lista. Vinculalo cuando aparezca."],
+            nosale: ["error", "circle-slash", "No vendible: tiene precio simbólico en la lista (exhibidor o muestrario) y no aparece al vender."] }[CASE];
   if (!n) return;
   Mock.$("#notice").innerHTML = '<div class="notice ' + n[0] + '" style="margin-bottom:var(--s3)"><i class="icon" data-icon="' + n[1] + '"></i><span class="grow">' + n[2] + "</span>" + (CASE === "prov" ? '<button class="btn btn-soft sm">Vincular</button>' : "") + "</div>";
   var sp = Mock.$("#statePill"); if (sp) sp.innerHTML = '<span class="pill ' + (CASE === "prov" ? "brand" : CASE === "disc" ? "urgent" : "error") + '">' + { disc: "Discontinuado", prov: "Provisorio", nosale: "No vendible" }[CASE] + "</span>";

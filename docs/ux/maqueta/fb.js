@@ -18,10 +18,10 @@
     products: [
       { id: "p1", name: "Cemento de contacto Fixnova 250 cc", brand: "Fixnova", pres: "Lata 250 cc", sup: "IXNOVA", list: 2759.44, iva: false, rate: 21, stock: 7, counted: true, code: "0020250/1", lastPct: 100, icon: "package" },
       { id: "p2", name: "Cinta aisladora 3M Temflex 1550 azul 20 m", brand: "3M", pres: "Rollo 20 m", sup: "3GE", list: 2198.25, iva: false, rate: 21, stock: null, counted: false, code: "3MELAIUH0464", lastPct: 200, icon: "circle-dot" },
-      { id: "p3", name: "Llave ajustable profesional 6\" serie 700 Cr-V", brand: "Bulit", pres: "Blister", sup: "ERPA", list: 9420.10, iva: false, rate: 21, stock: 3, counted: true, code: "PZA AJ P6", lastPct: 50, icon: "key-round", suggested: 15157 },
+      { id: "p3", name: "Llave ajustable profesional 6\" serie 700 Cr-V", brand: "Bulit", pres: "Blister", sup: "ERPA", list: 9420.10, iva: false, rate: 21, stock: 3, counted: true, code: "PZA AJ P6", lastPct: 50, disc: 10, icon: "key-round", suggested: 15157 },
       { id: "p4", name: "Adhesivo de contacto Suprabond transparente 100 ml", brand: "Suprabond", pres: "Estuche 100 ml", sup: "ERPA", list: 7399.90, iva: false, rate: 21, stock: 0, counted: true, code: "SBD TR PR 100 E", lastPct: null, icon: "package", suggested: 11906 },
       { id: "p5", name: "Disco de corte Norton 115 x 1 mm metal", brand: "Norton", pres: "Unidad", sup: "IXNOVA", list: 1420.55, iva: false, rate: 21, stock: null, counted: false, code: "00NDC115", lastPct: 300, icon: "circle" },
-      { id: "p6", name: "Silicona acética Fixnova A300 280 ml transparente", brand: "Fixnova", pres: "Cartucho 280 ml", sup: "IXNOVA", list: 3136.60, iva: false, rate: 21, stock: 12, counted: true, code: "0010280/1", lastPct: 100, icon: "package", offer: 3000 },
+      { id: "p6", name: "Silicona acética Fixnova A300 280 ml transparente", brand: "Fixnova", pres: "Cartucho 280 ml", sup: "IXNOVA", list: 3136.60, iva: false, rate: 21, stock: 12, counted: true, code: "0010280/1", lastPct: 100, icon: "package" },
       { id: "p7", name: "Cable unipolar 2,5 mm² celeste", brand: "Genérico", pres: "Por metro", sup: "3GE", list: 890.00, iva: false, rate: 21, stock: 85.5, counted: true, code: "CBUN25CE", lastPct: 200, icon: "cable", step: "0,5 m", unit: "m" },
       { id: "p8", name: "Tornillo autoperforante 8 x 1/2\" punta mecha", brand: "TEL", pres: "Unidad (caja x 100)", sup: "IXNOVA", list: 41.30, iva: false, rate: 21, stock: null, counted: false, code: "00TA812", lastPct: 300, icon: "hash" }
     ],
@@ -52,11 +52,28 @@
       el.innerHTML = h;
     },
     round: 1000,
+    /* RF-PR-08: con pedido, la base es la lista con el descuento del último pedido (p.disc).
+       RF-PR-03: sin % elegido (nunca se vendió), no hay precio todavía: price es null. */
     priceOf: function (p, pct, disc) {
-      var base = p.list * (1 - (disc || 0) / 100);
+      var d = disc == null ? (p.disc || 0) : disc;
+      var base = p.list * (1 - d / 100);
       var withIva = p.iva ? base : base * (1 + p.rate / 100);
-      var raw = withIva * (1 + pct / 100);
-      return { base: base, withIva: withIva, raw: raw, price: Math.round(raw) };
+      var raw = pct == null ? null : withIva * (1 + pct / 100);
+      return { base: base, withIva: withIva, raw: raw, price: raw == null ? null : Math.round(raw), disc: d };
+    },
+    /* RF-PR-04: la fórmula completa con el origen de la base; la misma en Vender, Catálogo y Producto */
+    formula: function (p, pct, o) {
+      o = o || {};
+      var f = this.priceOf(p, pct), M = Mock.money, step = function (a, b, cls) {
+        return '<div class="step' + (cls ? " " + cls : "") + '"><span>' + a + '</span><b class="num' + (cls ? " fb-keep" : "") + '">' + b + "</b></div>"; };
+      var h = step("Lista " + Mock.esc(p.sup) + (f.disc ? "" : " vigente"), M(Math.round(p.list)));
+      if (f.disc) h += step("− " + f.disc + " % del último pedido", M(Math.round(f.base)));
+      if (!p.iva) h += step("+ IVA " + p.rate + " %", M(Math.round(f.withIva)));
+      h += pct == null ? step("+ % de ganancia", '<span class="quiet">Elegilo</span>') : step("+ " + pct + " %", M(Math.round(f.raw)));
+      var unit = o.unit != null ? o.unit : f.price;
+      h += step("Por unidad", unit == null ? "—" : M(unit), "total");
+      var sug = p.suggested ? '<div class="fb-sug quiet"><i class="icon-s" data-icon="tag"></i>Sugerido por ' + Mock.esc(p.sup) + ': <b class="num">' + M(p.suggested) + "</b></div>" : "";
+      return '<div class="fb-formula">' + h + "</div>" + (o.sug === false ? "" : sug);
     },
     /* RF-PR-06: el redondeo es siempre al final, sobre el total de la venta */
     roundUp: function (t) { return Math.ceil(t / this.round) * this.round; },
@@ -469,4 +486,27 @@
     sync();
   }
   window.FB.baja = baja;
+})();
+
+/* Escanear un código de barras con la cámara del aparato: la de la laptop en la computadora, la del
+   celular en el celular (RF-VE-01). En la computadora, el celular conectado también puede escanear.
+   FB.scan(onFound(id), { id: producto que "se lee" }) */
+(function () {
+  function scan(onFound, o) {
+    o = o || {};
+    var id = o.id || "p6";
+    var body = '<div class="stack"><div class="fb-cam fb-scan" id="fbScanCam"><div class="obj">' + FB.photoArt(id, true) + '</div><span class="frame bar"></span><span class="fb-scan-line"></span>' +
+      '<span class="fb-cam-hint">Acercá el código de barras a la cámara</span></div>' +
+      (Mock.phone ? "" : '<p class="quiet" style="margin:0;text-align:center">También lo podés escanear con el celular conectado.</p>') + "</div>";
+    var foot = '<span class="spacer"></span><button class="btn btn-plain" data-close>Cancelar</button>';
+    var d = Mock.phone ? Mock.sheet({ title: "Escanear", body: body, foot: foot })
+                       : Mock.dialog({ title: "Escanear", icon: "scan-barcode", body: body, foot: foot });
+    var done = false;
+    setTimeout(function () {
+      if (done || !document.body.contains(d.el)) return; done = true;
+      var cam = d.el.querySelector("#fbScanCam"); if (cam) { cam.classList.add("is-read"); cam.querySelector(".fb-cam-hint").textContent = "Leído"; }
+      setTimeout(function () { d.close(); onFound(id); }, 450);
+    }, o.delay || 1500);
+  }
+  window.FB.scan = scan;
 })();

@@ -99,13 +99,12 @@ body.phone .ph-find { gap: 10px; flex-wrap: nowrap; }
 body.phone .ph-find .search { height: 56px; }
 @media (max-width: 1440px) { .sell .qty input { width: 40px; } .sell .qty .unit { display: none; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 4px; padding-right: 8px; } }
 <!--@actions-->
-<button hidden data-dots-item data-desc="Guarda la venta para seguirla después y deja el mostrador libre para otro cliente." data-icon="circle-pause" onclick="Mock.toast('La venta quedó en espera', {icon: 'circle-pause'})">Dejar en espera</button>
 <button hidden data-dots-item data-desc="Saca todos los productos de la venta. Se puede deshacer." data-icon="trash-2" id="clearDots">Vaciar la venta</button>
 <!--@desktop-->
 <div class="sell">
   <div class="sell-left">
     <div class="row">
-      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear con el celular" aria-label="Escanear con el celular"><i class="icon" data-icon="scan-barcode"></i></button>
+      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
       <div class="find grow"><label class="search lg"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto para sumarlo" autocomplete="off" role="combobox" aria-controls="sug" aria-expanded="false"></label><div class="sug-pop" id="sug" role="listbox" hidden></div></div>
       <button class="help-q" data-help="#help-add" data-help-title="Sumar productos" data-help-width="340" aria-label="Ayuda">?</button>
     </div>
@@ -120,7 +119,7 @@ body.phone .ph-find .search { height: 56px; }
 </div>
 <template id="help-add"><p>Escribí parte del nombre, la marca o el código y elegilo de la lista: se suma a la venta. Si ya estaba, suma uno más.</p><p>Con el celular conectado, lo que escanees se suma solo a esta venta.</p></template>
 <template id="help-lines"><p><b>Cantidad:</b> con + y −. Los que se venden por metro o por kilo van de a 0,5.</p><p><b>%:</b> cuánto ganás sobre el costo. Lo que elijas queda recordado para ese producto.</p><p><b>Precio:</b> tocalo para escribir uno a mano. Si se aleja mucho del sugerido, queda anotado en <b>Anomalías</b> para revisarlo.</p><p>Un producto <b>sin stock</b> o <b>sin contar</b> se vende igual.</p></template>
-<template id="help-why"><p>Tocá un renglón para ver de dónde sale su precio: la lista del proveedor, el IVA y el porcentaje de ganancia. El precio por unidad no se redondea: se redondea solo el total de la venta.</p><p>Si el precio se cargó a mano o es una oferta, se avisa acá.</p></template>
+<template id="help-why"><p>Tocá un renglón para ver de dónde sale su precio: la lista del proveedor (con el descuento del último pedido, si lo hubo), el IVA y el porcentaje de ganancia. El precio por unidad no se redondea: se redondea solo el total de la venta.</p><p>Un producto que nunca se vendió entra sin porcentaje: se elige antes de cobrar. Si el precio se cargó a mano, se avisa acá.</p></template>
 <template id="help-doc"><p><b>Factura B:</b> para un consumidor final, la mayoría de las ventas de mostrador.</p><p><b>Factura A:</b> para una empresa o un profesional con CUIT que es responsable inscripto.</p><p>Toda venta lleva factura. Ferrebress anota cuál corresponde; todavía no la emite.</p></template>
 <template id="help-pay"><p>Tocá cómo paga el cliente. Cada medio muestra <b>cuánto se le cobra</b>, ya con su recargo si tiene.</p><p>Con <b>cuenta corriente</b> hay que elegir el cliente: la deuda queda a precio del día en que se pague.</p></template>
 <!--@phone-->
@@ -207,13 +206,8 @@ function curLine() { if (lines.indexOf(selLine) < 0) selLine = lines[0] || null;
 function whyHtml() {
   var l = curLine(); if (!l) return "";
   var p = byId[l.id], f = FB.priceOf(p, l.pct), body;
-  if (l.manual) body = '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num fb-keep">' + Mock.money(l.manual) + '</b>. El calculado es ' + Mock.money(f.price).replace(" ", "\u00a0") + ".</span></div>";
-  else if (p.offer) body = '<div class="notice info inline"><i class="icon-s" data-icon="tag"></i><span class="grow">Oferta: <b class="num fb-keep">' + Mock.money(p.offer) + '</b>. Sin la oferta sería ' + Mock.money(f.price).replace(" ", "\u00a0") + ".</span></div>";
-  else body = '<div class="fb-formula">' +
-    '<div class="step"><span>Lista ' + p.sup + '</span><b class="num">' + Mock.money(Math.round(p.list)) + "</b></div>" +
-    '<div class="step"><span>+ IVA ' + p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + "</b></div>" +
-    '<div class="step"><span>+ ' + l.pct + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
-    '<div class="step total"><span>Por unidad</span><b class="num fb-keep">' + Mock.money(unitPrice(l)) + "</b></div></div>";
+  if (l.manual) body = '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num fb-keep">' + Mock.money(l.manual) + '</b>.' + (f.price == null ? "" : ' El calculado es ' + Mock.money(f.price).replace(" ", "\u00a0") + ".") + "</span></div>";
+  else body = FB.formula(p, l.pct);
   return '<div class="why"><div class="row"><span class="group-head grow" style="margin:0">Cómo sale el precio</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el precio" data-help-width="320" aria-label="Ayuda">?</button></div>' +
     '<div class="who"><span class="quieter">' + Mock.esc(p.name) + "</span></div>" + body + "</div>";
 }
@@ -223,7 +217,10 @@ function payPickHtml() {
     '<span class="nm"><b>' + x.name + "</b>" + (x.pct ? '<span class="fb-keep">Recargo ' + x.pct + " %</span>" : x.sub ? "<span>" + x.sub + "</span>" : "") + "</span>" +
     '<span class="amt num fb-keep">' + Mock.money(totalWith(x.id)) + '</span><i class="icon-s" data-icon="chevron-down"></i></button>';
 }
-function unitPrice(l) { var p = byId[l.id]; if (l.manual || p.offer) return l.manual || p.offer; return FB.priceOf(p, l.pct).price; }
+function unitPrice(l) { return l.manual || FB.priceOf(byId[l.id], l.pct).price || 0; }
+/* RF-PR-03: un producto que nunca se vendió entra sin % elegido; hasta elegirlo no se cobra */
+function pending() { return lines.some(function (l) { return !l.manual && l.pct == null; }); }
+function unitTxt(l) { return !l.manual && l.pct == null ? "Elegí el %" : Mock.money(unitPrice(l)); }
 function qtyTxt(l) { return String(l.qty).replace(".", ","); }
 function sum() { return lines.reduce(function (a, l) { return a + unitPrice(l) * l.qty; }, 0); }
 function total() { return totalWith(pay); }
@@ -236,12 +233,12 @@ function renderDesk() {
   } else {
     put(list, '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
       lines.map(function (l, i) {
-        var p = byId[l.id], fuera = l.manual && l.manual < FB.priceOf(p, l.pct).price * 0.5;
+        var p = byId[l.id], fuera = l.manual && l.pct != null && l.manual < FB.priceOf(p, l.pct).price * 0.5;
         return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + FB.stockHtml(p) + (fuera ? ' · <span class="pill urgent"><i class="icon-s" data-icon="triangle-alert"></i>Precio muy bajo: va a Anomalías</span>' : "") + "</span>" +
           (l.manual ? '<span class="quieter">Precio a mano</span>' : '<span class="mini-pct">' + FB.pcts.map(function (x) { return '<button data-i="' + i + '" data-pct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '">' + x + "%</button>"; }).join("") + "</span>") + "</span></td>" +
           '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
-          '<td class="r num"><button class="fb-keep ' + (l.manual ? "manual" : "quiet") + '" data-price="' + i + '">' + Mock.money(unitPrice(l)) + (l.manual ? " ✎" : "") + "</button></td>" +
-          '<td class="r t-row num fb-keep">' + Mock.money(unitPrice(l) * l.qty) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
+          '<td class="r num"><button class="fb-keep ' + (l.manual ? "manual" : "quiet") + '" data-price="' + i + '">' + unitTxt(l) + (l.manual ? " ✎" : "") + "</button></td>" +
+          '<td class="r t-row num fb-keep">' + (!l.manual && l.pct == null ? "—" : Mock.money(unitPrice(l) * l.qty)) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
       }).join("") + "</tbody></table>");
   }
   renderPay();
@@ -262,7 +259,7 @@ function renderPay() {
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + payPickHtml() + "</div>" +
     whyHtml() +
     "</div>" +
-    '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine fb-keep" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + " · " + payOf(pay).name + '</span></button></div>');
+    '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine fb-keep" id="confirm" data-key="C"' + (lines.length && !pending() ? "" : " disabled") + '><span class="grow">' + (pending() ? "Elegí el % de ganancia" : "Cobrar " + Mock.money(t) + " · " + payOf(pay).name) + '</span></button></div>');
 }
 
 function renderPhone() {
@@ -270,11 +267,11 @@ function renderPhone() {
   list.hidden = !lines.length;
   put(list, lines.map(function (l, i) {
     var p = byId[l.id];
-    return '<div class="item"><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter"><span class="num fb-keep">' + Mock.money(unitPrice(l)) + '</span> c/u' + (l.manual ? " · a mano" : " · " + l.pct + " %") + '</span></span><span class="end"><span class="t-row num fb-keep">' + Mock.money(unitPrice(l) * l.qty) + '</span><span class="qty ph-qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><span class="v num" aria-live="polite">' + qtyTxt(l) + " " + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
+    return '<div class="item"><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter"><span class="num fb-keep">' + unitTxt(l) + '</span>' + (l.manual ? " c/u · a mano" : l.pct == null ? "" : " c/u · " + l.pct + " %") + '</span></span><span class="end"><span class="t-row num fb-keep">' + (!l.manual && l.pct == null ? "—" : Mock.money(unitPrice(l) * l.qty)) + '</span><span class="qty ph-qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><span class="v num" aria-live="polite">' + qtyTxt(l) + " " + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
   }).join(""));
   document.getElementById("rows-n").innerHTML = lines.length ? "" : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">Vacía</div><button class="btn btn-soft sm" data-go="catalog">Buscar</button></div>';
   var t = document.getElementById("phTotal"); if (t) put(t, Mock.money(total()));
-  var b = document.getElementById("payBtn"); if (b) b.disabled = !lines.length;
+  var b = document.getElementById("payBtn"); if (b) { b.disabled = !lines.length || pending(); b.textContent = pending() ? "Elegí el %" : "Cobrar"; }
 }
 
 /* Al cambiar un porcentaje no se rearma la venta: solo cambian los números */
@@ -371,15 +368,14 @@ Mock.ready(function () {
   });
   function addProduct(id) {
     var p = byId[id], l = lines.filter(function (x) { return x.id === id; })[0];
-    if (l) l.qty += 1; else lines.unshift({ id: id, qty: 1, pct: p.lastPct || 100 });
+    if (l) l.qty += 1; else lines.unshift({ id: id, qty: 1, pct: p.lastPct });
     render();
     if (l) Mock.toast("Se sumó uno más de «" + Mock.esc(p.name) + "»", { ok: true });
   }
   FB.finder(document.getElementById("q"), document.getElementById("sug"), { onPick: addProduct,
-    meta: function (p) { return '<span class="pr num fb-keep">' + Mock.money(p.offer || FB.priceOf(p, p.lastPct || 100).price) + "</span>"; } });
+    meta: function (p) { return '<span class="pr num fb-keep">' + (p.lastPct ? Mock.money(FB.priceOf(p, p.lastPct).price) : "Sin vender") + "</span>"; } });
   Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () {
-    Mock.toast("Escaneando con el celular…", { icon: "scan-barcode" });
-    setTimeout(function () { lines.unshift({ id: "p5", qty: 1, pct: 300 }); render(); var r = document.querySelector("#list tbody tr, #list .item"); if (r) r.classList.add("enter-row"); Mock.toast("Se sumó «Disco de corte Norton»", { ok: true }); }, 1200);
+    FB.scan(function (id) { addProduct(id); var r = document.querySelector("#list tbody tr, #list .item"); if (r) r.classList.add("enter-row"); }, { id: "p5" });
   }); });
   var pb = document.getElementById("payBtn"); if (pb) pb.addEventListener("click", phoneCobrar);
   if (Mock.phone && CASE === "done") Mock.toast("Cobrado · $ 84.000", { ok: true });

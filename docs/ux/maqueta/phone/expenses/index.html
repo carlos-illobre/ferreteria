@@ -6,11 +6,11 @@
 <title>Facturas y gastos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/expenses.html: no editar a mano.
      La tarea, en una línea: ver qué facturas de proveedores hay que pagar, marcarlas pagadas y anotar los gastos del negocio -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -43,7 +43,6 @@ html:not(.fb-still) .photo .scanline { animation: fbScan 1.4s ease-in-out infini
 <body class="phone" data-screen="expenses" data-title="Facturas y gastos">
 <template id="header-actions">
 <button class="btn btn-soft desk-only" id="gasto" data-key="G"><i class="icon-s" data-icon="plus"></i>Anotar un gasto</button>
-<button hidden data-dots-item data-desc="Baja una planilla con las facturas y los gastos del mes." data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del mes', {ok: true})">Bajar el resumen del mes</button>
 <button hidden data-dots-item data-desc="Abre Administración para agregar o cambiar las categorías de gastos." data-icon="tags" onclick="Mock.go('admin')">Categorías de gastos</button>
 </template>
 <main id="screen">
@@ -59,9 +58,9 @@ html:not(.fb-still) .photo .scanline { animation: fbScan 1.4s ease-in-out infini
   <button class="btn btn-primary lg grow" id="photoP"><i class="icon" data-icon="camera"></i>Foto de factura</button>
 </div>
 </template>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/phone-frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/phone-frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con facturas y gastos"], ["empty", "Nada para pagar"], ["late", "Con varias vencidas"]] });
 var CASE = Mock.param("case", "normal");

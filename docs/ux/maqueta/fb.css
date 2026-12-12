@@ -247,3 +247,15 @@ html:not(.fb-still) .sug-pop:not([hidden]) { animation: fbUp 200ms var(--ease) b
 
 /* Dar de baja */
 .fb-baja .qty { justify-self: start; width: max-content; }
+
+/* Escanear con la cámara del aparato */
+.fb-scan .frame.bar { inset: 30% 14%; border-radius: 14px; }
+.fb-scan .fb-scan-line { position: absolute; left: 16%; right: 16%; top: 50%; height: 3px; border-radius: 3px; background: #FF5A5A; box-shadow: 0 0 12px #FF5A5A; }
+html:not(.fb-still) .fb-scan:not(.is-read) .fb-scan-line { animation: fbScanSweep 1.4s ease-in-out infinite; }
+@keyframes fbScanSweep { 0%, 100% { transform: translateY(-38px); } 50% { transform: translateY(38px); } }
+.fb-scan.is-read .frame.bar { border-style: solid; border-color: #3DDC97; }
+.fb-scan.is-read .fb-scan-line { background: #3DDC97; box-shadow: 0 0 12px #3DDC97; }
+
+/* Sugerido del proveedor, debajo de la fórmula (RF-PR-09) */
+.fb-sug { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 0 0 30px; }
+.fb-sug b { color: var(--ink); font-weight: 500; }
