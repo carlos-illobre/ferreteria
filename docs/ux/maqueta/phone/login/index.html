@@ -66,10 +66,10 @@ html[data-theme="dark"] .v1 .foto { filter: brightness(.78); }
 .v1 .puntos li { display: flex; align-items: center; gap: 20px; font-size: 19px; line-height: 1.42; color: #F4F1FB; }
 .v1 .puntos span { flex: none; width: 66px; height: 68px; border-radius: 12px; background: var(--v-tile); display: grid; place-items: center; }
 .v1 .puntos svg { width: 32px; height: 32px; stroke: var(--action); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.v1 .lema { position: absolute; left: 84px; top: 842px; margin: 0; font-family: Caveat, cursive; font-weight: 500; font-size: 36px; line-height: .98; color: var(--action); transform: rotate(-8deg); transform-origin: left top; }
+.v1 .lema { position: absolute; left: calc(134px + var(--x, 0px) * .2); top: 842px; margin: 0; font-family: Caveat, cursive; font-weight: 500; font-size: 36px; line-height: .98; color: var(--action); transform: rotate(-8deg); transform-origin: left top; }
 .v1 .lema span { display: block; } .v1 .lema span:nth-child(2) { padding-left: 22px; } .v1 .lema span:nth-child(3) { padding-left: 66px; }
-/* La flecha va con el celular (en la escena) para que la punta siempre llegue a él; la cola nace del lema */
-.v1 .flecha { position: absolute; left: calc(284px - var(--x, 0px) * .2); top: 800px; width: calc(212px + var(--x, 0px) * .2); height: 150px; stroke: var(--action); z-index: 5; overflow: hidden; }
+/* El lema y su flecha se corren con el celular (lo que la escena se mueve de más) para que la punta quede cerca */
+.v1 .flecha { position: absolute; left: calc(326px + var(--x, 0px) * .2); top: 874px; width: 116px; height: 64px; stroke: var(--action); }
 /* El celular, apoyado en la mesa: adentro, la pantalla Vender real del celular */
 .v1 .celular { position: absolute; left: 516px; top: 338px; width: 322px; height: 584px; transform: rotate(7deg); transform-origin: center; border-radius: 46px; padding: 11px;
   background: linear-gradient(145deg, #5b5f5d, #1c1f1e 30%, #2a2d2c 70%, #6a6e6c); box-shadow: -18px 30px 40px rgb(0 0 0 / .45), 0 0 0 1px #0d0f0e; }
