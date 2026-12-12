@@ -42,6 +42,11 @@
 ## Ingreso en el celular
 - **[SI]** Escena oscura sobre la foto borrosa de góndolas: logo, «Iniciá sesión», Google, huella
   (la acción fuerte) y escanear QR para entrar en la compu; «Conocela» abajo.
+- **[SI]** La escena es oscura en los dos modos (la versión clara no se eligió). La foto real del local
+  desenfocada (`maqueta/recursos/tienda.webp`) lleva un velo del tono hondo de cada paleta. El sol y la luna
+  van arriba a la derecha, y las piezas entran de a una.
+- **[OK]** «Conocela» baja a tarjetas de vidrio sobre la foto: «Para el día a día» (vender, precios, stock) y
+  «El celular y la compu» (lector de códigos, fotos de remitos, huella). Sin «?» y solo con lo que el MVP hace.
 
 ## Datos de la maqueta
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».
