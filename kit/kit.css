@@ -561,8 +561,9 @@ body.phone .key, body.phone .hint { display: none !important; }
 .ph-scroll::-webkit-scrollbar { display: none; }
 .ph-head { padding: 14px var(--pad) 8px; display: grid; gap: 6px; }
 .ph-back { display: inline-flex; align-items: center; gap: 2px; height: 32px; margin-left: -8px; padding: 0 8px; border-radius: var(--radius-sm); color: var(--brand); font: 500 16px/1 var(--font-display); justify-self: start; }
-.ph-title-row { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
-.ph-title-row h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-title-row { display: flex; align-items: center; gap: var(--s2); min-height: 44px; min-width: 0; max-width: 100%; }
+/* Un título largo pasa a dos renglones en vez de empujar los botones fuera de la pantalla */
+.ph-title-row h1 { flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .ph-actions { display: flex; gap: 6px; align-items: center; }
 body.phone .t-title { font-size: 30px; line-height: 36px; }
 body.phone .t-total { font-size: 42px; line-height: 46px; }
