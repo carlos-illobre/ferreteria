@@ -39,7 +39,8 @@ html:not(.fb-still) .v1 .foto { animation: v1Foto 18s ease-in-out infinite alter
 @keyframes v1Foto { from { background-position: 380px 0; } to { background-position: 366px -10px; } }
 .v1 .verde path { fill: var(--v-deep); }
 .v1 .claro { pointer-events: none; }
-.v1 .claro .c-line { stroke: var(--v-line); }
+.v1 .claro .c-veil { fill: var(--v-light); }
+.v1 .claro { filter: drop-shadow(-8px 0 24px color-mix(in srgb, var(--v-deep) 25%, transparent)); }
 .v1 .claro .c-base { fill: var(--v-light); }
 .v1 .claro .c-soft { fill: var(--v-soft); }
 /* Texto de la izquierda */
