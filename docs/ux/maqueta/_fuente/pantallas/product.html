@@ -33,7 +33,7 @@
 <button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
 <button hidden data-dots-item data-desc="Abre Contar con este producto elegido." data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
 <button hidden data-dots-item data-desc="Lo suma al pedido abierto de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA', {ok: true})">Agregar a un pedido</button>
-<button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="Mock.toast('Editá la ubicación y el stock mínimo', {icon: 'map-pin'})">Editar ubicación y mínimo</button>
+<button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="FB.locMin(FB.products[2], { loc: 'Pasillo 2 · Estante C', min: 4 })">Editar ubicación y mínimo</button>
 <button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>
 <!--@desktop-->
 <div id="notice"></div>
@@ -47,7 +47,7 @@
         <details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val">Lista − desc. + IVA + %</span></summary><div class="disclosure-body" id="formula"></div></details>
         <div class="compare">
           <div class="box"><span class="quieter">Sugerido por ERPA<button class="help-q" data-help="El precio de venta al público que sugiere el proveedor en su lista. Sirve para comparar: si el nuestro queda muy por encima, conviene revisar el porcentaje." data-help-title="Precio del proveedor" aria-label="Ayuda">?</button></span><span class="t-row num">$ 15.157</span></div>
-          <div class="box"><span class="quieter">Último a mano<button class="help-q" data-help="La última vez que alguien cambió el precio en la venta. Queda guardado y se vuelve a ofrecer." data-help-title="Precio a mano" aria-label="Ayuda">?</button></span><span class="t-row num">$ 17.000 <span class="quieter">· 28/11</span></span></div>
+          <div class="box"><span class="quieter">Último a mano<button class="help-q" data-help="La última vez que alguien cambió el precio en la venta. Queda guardado y se vuelve a ofrecer." data-help-title="Precio a mano" aria-label="Ayuda">?</button></span><span class="t-row num">$ 17.000 <span class="quieter">· 28/11 · Usuario de prueba</span></span></div>
         </div>
       </div>
       <div class="pd-foot">
@@ -83,6 +83,7 @@
           <dt>Proveedor</dt><dd><span class="pill outline">ERPA</span></dd>
           <dt>Código</dt><dd class="num">PZA AJ P6</dd>
           <dt>Lista</dt><dd>Del 02/12 · hoja «Herramientas»</dd>
+          <dt>Por cantidad</dt><dd>«x 6 un. 5 % desc.» <span class="quieter">(así dice la lista)</span></dd>
           <dt>IVA</dt><dd>21 %, no incluido</dd>
           <dt>Desc. último pedido</dt><dd>10 %</dd>
         </dl>
@@ -111,7 +112,7 @@
     <div class="box"><span class="quieter">Mínimo</span><span class="t-number num">4 un.</span></div>
   </div>
   <details class="disclosure" open><summary>Cómo sale<span class="sum-val">Lista − desc. + IVA + %</span></summary><div class="disclosure-body" id="formula"></div></details>
-  <details class="disclosure"><summary>Datos<span class="sum-val">Pasillo 2 · 2 códigos</span></summary><div class="disclosure-body"><dl class="facts"><dt>Ubicación</dt><dd>Pasillo 2 · Estante C</dd><dt>Sugerido ERPA</dt><dd>$ 15.157</dd><dt>Último a mano</dt><dd>$ 17.000</dd><dt>Códigos</dt><dd>2 asociados</dd></dl></div></details>
+  <details class="disclosure"><summary>Datos<span class="sum-val">Pasillo 2 · 2 códigos</span></summary><div class="disclosure-body"><dl class="facts"><dt>Ubicación</dt><dd>Pasillo 2 · Estante C</dd><dt>Sugerido ERPA</dt><dd>$ 15.157</dd><dt>Último a mano</dt><dd>$ 17.000 · 28/11 · Usuario de prueba</dd><dt>Códigos</dt><dd>2 asociados</dd></dl></div></details>
   <div class="row"><button class="btn btn-soft grow" data-go="count">Contar</button><button class="btn btn-plain grow" onclick="fbBaja()">Dar de baja</button></div>
 </div>
 <!--@bar-->
@@ -125,7 +126,7 @@ var HIST = [6830, 7120, 7550, 8100, 8470, 9420];
 var MONTHS = ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
 function priceObj() { return FB.priceOf(p, pct); }
-function formulaHtml() { return FB.formula(p, pct, { sug: false }); }
+function formulaHtml() { return FB.formula(p, pct, { sug: false, manual: false }); }
 function render(first) {
   var put = first ? function (el, h) { el.innerHTML = h; } : FB.patch;
   put(Mock.$("#price"), priceObj().price == null ? '<span class="quiet">Elegí el %</span>' : Mock.moneyHtml(priceObj().price));

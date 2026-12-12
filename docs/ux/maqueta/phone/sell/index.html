@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=7fb76018"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
+<script src="../../kit/theme.js?v=05567798"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=05567798">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=7fb76018">
-<script src="../../fb.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../fb.css?v=05567798">
+<script src="../../fb.js?v=05567798"></script>
 <style>
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -132,10 +132,12 @@ body.phone .ph-find .search { height: 56px; }
   <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
 </div>
 </template>
-<script src="../../app.js?v=7fb76018"></script>
-<script src="../../kit/icons.js?v=7fb76018"></script>
-<script src="../../kit/phone-frame.js?v=7fb76018"></script>
+<script src="../../app.js?v=05567798"></script>
+<script src="../../kit/icons.js?v=05567798"></script>
+<script src="../../kit/phone-frame.js?v=05567798"></script>
 <script>
+Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
+var UNKNOWN = Mock.param("code", "known") === "unknown";
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con cuatro renglones"], ["manual", "Con un precio a mano fuera de rango"], ["empty", "Vacía"], ["done", "Venta cobrada"]] });
 var CASE = Mock.param("case", "normal");
 var byId = {}; FB.products.forEach(function (p) { byId[p.id] = p; });
@@ -206,7 +208,7 @@ function whyHtml() {
   var l = curLine(); if (!l) return "";
   var p = byId[l.id], f = FB.priceOf(p, l.pct), body;
   if (l.manual) body = '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num fb-keep">' + Mock.money(l.manual) + '</b>.' + (f.price == null ? "" : ' El calculado es ' + Mock.money(f.price).replace(" ", "\u00a0") + ".") + "</span></div>";
-  else body = FB.formula(p, l.pct);
+  else body = FB.formula(p, l.pct, { suggest: true, lineDisc: l.sd });
   return '<div class="why"><div class="row"><span class="group-head grow" style="margin:0">Cómo sale el precio</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el precio" data-help-width="320" aria-label="Ayuda">?</button></div>' +
     '<div class="who"><span class="quieter">' + Mock.esc(p.name) + "</span></div>" + body + "</div>";
 }
@@ -216,7 +218,7 @@ function payPickHtml() {
     '<span class="nm"><b>' + x.name + "</b>" + (x.pct ? '<span class="fb-keep">Recargo ' + x.pct + " %</span>" : x.sub ? "<span>" + x.sub + "</span>" : "") + "</span>" +
     '<span class="amt num fb-keep">' + Mock.money(totalWith(x.id)) + '</span><i class="icon-s" data-icon="chevron-down"></i></button>';
 }
-function unitPrice(l) { return l.manual || FB.priceOf(byId[l.id], l.pct).price || 0; }
+function unitPrice(l) { return l.manual || FB.priceOf(byId[l.id], l.pct, l.sd || null).price || 0; }
 /* RF-PR-03: un producto que nunca se vendió entra sin % elegido; hasta elegirlo no se cobra */
 function pending() { return lines.some(function (l) { return !l.manual && l.pct == null; }); }
 function unitTxt(l) { return !l.manual && l.pct == null ? "Elegí el %" : Mock.money(unitPrice(l)); }
@@ -352,6 +354,8 @@ Mock.ready(function () {
   });
   var payEl = document.getElementById("pay");
   if (payEl) payEl.addEventListener("click", function (e) {
+    var sd = e.target.closest("[data-sugdisc]");
+    if (sd) { var cl = curLine(); if (cl) { cl.sd = sd.dataset.sugdisc === "on" ? FB.supDisc[byId[cl.id].sup] : null; render(); } return; }
     var pk = e.target.closest("#payPick");
     if (pk) {
       pk.setAttribute("aria-expanded", "true");
@@ -374,7 +378,7 @@ Mock.ready(function () {
   FB.finder(document.getElementById("q"), document.getElementById("sug"), { onPick: addProduct,
     meta: function (p) { return '<span class="pr num fb-keep">' + (p.lastPct ? Mock.money(FB.priceOf(p, p.lastPct).price) : "Sin vender") + "</span>"; } });
   Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () {
-    FB.scan(function (id) { addProduct(id); var r = document.querySelector("#list tbody tr, #list .item"); if (r) r.classList.add("enter-row"); }, { id: "p5" });
+    FB.scan(function (id) { addProduct(id); var r = document.querySelector("#list tbody tr, #list .item"); if (r) r.classList.add("enter-row"); }, { id: "p5", unknown: UNKNOWN });
   }); });
   var pb = document.getElementById("payBtn"); if (pb) pb.addEventListener("click", phoneCobrar);
   if (Mock.phone && CASE === "done") Mock.toast("Cobrado · $ 84.000", { ok: true });

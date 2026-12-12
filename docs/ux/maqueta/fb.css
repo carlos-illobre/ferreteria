@@ -257,5 +257,12 @@ html:not(.fb-still) .fb-scan:not(.is-read) .fb-scan-line { animation: fbScanSwee
 .fb-scan.is-read .fb-scan-line { background: #3DDC97; box-shadow: 0 0 12px #3DDC97; }
 
 /* Sugerido del proveedor, debajo de la fórmula (RF-PR-09) */
-.fb-sug { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 0 0 30px; }
+.fb-sug { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; padding: 4px 0 0 30px; }
 .fb-sug b { color: var(--ink); font-weight: 500; }
+.fb-sug .icon-s { flex: none; margin-top: 2px; }
+
+/* Asociar un código desconocido (RF-VE-10): el buscador dentro del aviso de escaneo */
+.fb-assoc { position: relative; }
+.fb-assoc .sug-pop { position: static; margin-top: var(--s2); box-shadow: none; }
+.fb-sugd { margin: 0 0 var(--s2); }
+.fb-formula .step .link { font-size: 12px; margin-left: 4px; }

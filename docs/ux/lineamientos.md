@@ -220,3 +220,19 @@
   y en el celular.
 - **[OK]** Reportes: «Gastos» son los del negocio (alquiler, sueldos, servicios, impuestos, otros); el costo
   de la mercadería ya está en la ganancia. El avance del inventario usa los mismos números que Contar.
+
+## Requisitos que se completan (tanda A)
+- **[OK]** Código desconocido (RF-VE-10): al leer un código que no se conoce, el mismo visor de escanear dice
+  «No conocemos el código …» y ofrece el buscador; al elegir el producto, el código le queda asociado y se
+  sigue (se suma a la venta, se abre en el catálogo o se cuenta). En el panel «Estados»: «Escaneo».
+- **[OK]** En el Catálogo, «Asociar uno» abre el escáner y asocia el código leído a ese producto.
+- **[OK]** Cada resultado de búsqueda muestra marca, presentación, proveedor, stock y, si corresponde, la
+  marca «Discontinuado» (RF-VE-01), en la computadora y en el celular.
+- **[OK]** En Vender, un producto sin pedido ofrece arriba de la fórmula «Aplicar − X % del último pedido a
+  PROVEEDOR» (RF-PR-08); aplicado, el paso aparece en la fórmula con «Quitar».
+- **[OK]** Debajo de la fórmula se ve el último precio a mano, con la fecha y quién lo cargó (RF-PR-05, RF-PR-10).
+- **[OK]** Desde el Catálogo, «Al pedido de PROVEEDOR» suma el producto al pedido en borrador (RF-LP-15).
+- **[OK]** El descuento por cantidad que escribe la lista se muestra tal cual, entre comillas, en «Más datos»
+  y en la ficha (RF-LP-13).
+- **[OK]** «Ubicación y mínimo» es un solo formulario, igual en la ficha y en Contar (computadora y celular):
+  los dos datos son opcionales (RF-IN-06, RF-IN-07).
