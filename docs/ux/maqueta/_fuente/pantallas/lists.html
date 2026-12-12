@@ -5,11 +5,18 @@
 .ls { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 380px); gap: var(--s6); height: 100%; min-height: 0; }
 .ls-left { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .drop { position: relative; display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); cursor: pointer; text-align: left; width: 100%;
-  border: 2.5px dashed color-mix(in srgb, var(--brand) 70%, transparent); border-radius: var(--radius-card);
+  border: 0; border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--brand-soft) 70%, var(--surface)); transition: background var(--time) var(--ease), transform var(--time-micro) var(--ease); }
 .drop:hover { background: var(--brand-soft); }
 .drop:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
-.drop.is-over { background: var(--brand-soft); border-style: solid; border-color: var(--brand); transform: scale(1.01); }
+.drop.is-over { background: var(--brand-soft); transform: scale(1.01); }
+/* La línea de puntos: una figura con las mismas esquinas; los puntos avanzan muy despacio */
+.drop .line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.drop .line rect { x: 1.25px; y: 1.25px; width: calc(100% - 2.5px); height: calc(100% - 2.5px); rx: calc(var(--radius-card) - 1px); fill: none;
+  stroke: color-mix(in srgb, var(--brand) 70%, transparent); stroke-width: 2.5; stroke-dasharray: 9 7; stroke-linecap: round; }
+html:not(.fb-still) .drop .line rect { animation: dropDash 24s linear infinite; }
+@keyframes dropDash { to { stroke-dashoffset: -160; } }
+.drop.is-over .line rect { stroke: var(--brand); stroke-dasharray: none; }
 .drop .tile { width: 56px; height: 56px; border-radius: 18px; background: var(--brand); color: var(--on-brand); }
 .drop .grow { display: grid; gap: 2px; }
 .drop .pick { flex: none; pointer-events: none; }
@@ -53,6 +60,7 @@ html:not(.fb-still) .drop .tile .icon-l { animation: dropBob 1.8s var(--ease) in
       <span class="btn pick"><i class="icon-s" data-icon="folder-open"></i>Elegir archivo</span>
       <button class="help-q" data-help="#help-import" data-help-title="Cómo se importa" data-help-width="360" aria-label="Ayuda">?</button>
       <input type="file" id="dropFile" accept=".xlsx,.xls,.csv">
+      <svg class="line" aria-hidden="true"><rect></rect></svg>
     </div>
     <div class="ls-tools">
       <span class="group-head" style="margin:0">Listas vigentes</span>

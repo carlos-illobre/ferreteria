@@ -6,6 +6,8 @@
 ## Estilo
 - **[SI]** Estilo PancakeSwap (kit `pancake-mockup`): tarjetas muy redondeadas, Kanit en títulos y números,
   Manrope en el texto, una sola acción fuerte (turquesa) por pantalla. Modo claro y oscuro.
+- **[OK]** El logo es uno solo: la F del ícono es la F de «Ferrebress» (`maqueta/marca/logo.svg` y `logo-oscuro.svg`).
+  Nunca el ícono al lado de la palabra entera. Donde solo entra el ícono (menú minimizado), va el ícono solo.
 - **[OK]** Paleta por defecto Lavanda; se elige en Configuración, aparte del modo claro/oscuro.
 - **[OK]** El sol y la luna van en la cabecera de cada pantalla, en la punta derecha, a la derecha del botón de
   reportar (en la computadora ya no van en el menú lateral).
@@ -79,9 +81,9 @@
 - **[SI]** En la computadora se escanea con el celular: los buscadores dicen
   «Buscá…», no «Escaneá…», porque en la computadora no hay lector. El botón de escanear va pegado a la izquierda
   del buscador, solo con el ícono: las cosas van cerca de donde se usan.
-- **[OK]** En los botones anchos, el ícono y el texto van centrados juntos (la indicación «Enter», si la hay, va
-  pegada al texto).
-- **[OK]** Una zona para soltar archivos no parece una tarjeta: borde punteado y fondo en el color de la marca, ícono
+- **[OK]** En los botones anchos, el ícono y el texto van centrados juntos. Sin indicaciones de teclado («Enter»)
+  en botones ni buscadores.
+- **[OK]** Una zona para soltar archivos no parece una tarjeta: borde punteado (los puntos avanzan muy despacio) y fondo en el color de la marca, ícono
   de subir que se mueve, «Arrastrá … acá» y un botón «Elegir archivo». Tocarla abre el selector de archivos; con un
   archivo encima, el borde se vuelve continuo y se resalta.
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.

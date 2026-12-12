@@ -110,6 +110,9 @@ html:not(.fb-still) .fb-formula .step:nth-child(n+6) { animation-delay: 350ms; }
 html[data-theme="dark"] .fb-on-light, html:not([data-theme="dark"]) .fb-on-dark { display: none !important; }
 .brand-mark.fb-iso { background: transparent; width: 34px; height: 34px; }
 .brand-mark.fb-iso img { width: 34px; height: 34px; display: block; }
+.app:not(.is-collapsed) .brand-mark.fb-iso { display: none; }
+.brand-name.fb-logo { display: flex; align-items: center; overflow: visible; }
+.brand-name.fb-logo img { height: 44px; width: auto; display: block; }
 
 /* ---- Scroll: nunca horizontal (el contenido se ajusta); el vertical, con barra fina y redondeada
         como la de PancakeSwap: pastilla de 8 px en el tono del borde, sin riel ---- */

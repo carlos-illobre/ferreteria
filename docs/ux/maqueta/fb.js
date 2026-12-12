@@ -171,6 +171,9 @@
     if (th && acts) { acts.appendChild(th); th.classList.add("fb-head-theme"); }
     var mk = document.querySelector(".brand-mark");
     if (mk) { mk.classList.add("fb-iso"); mk.innerHTML = '<img class="fb-on-light" alt="" src="' + BASE + 'marca/isotipo-chico.svg"><img class="fb-on-dark" alt="" src="' + BASE + 'marca/isotipo-chico-oscuro.svg">'; }
+    /* El logo completo: la F del ícono es la F de la palabra (minimizado, solo el ícono) */
+    var bn = document.querySelector(".brand-name");
+    if (bn) { bn.classList.add("fb-logo"); bn.innerHTML = '<img class="fb-on-light" alt="Ferrebress" src="' + BASE + 'marca/logo.svg"><img class="fb-on-dark" alt="Ferrebress" src="' + BASE + 'marca/logo-oscuro.svg">'; }
     var sw = document.querySelector(".fb-switch"), foot = document.querySelector(".sidebar-foot");
     if (sw && foot) foot.insertBefore(sw, foot.firstChild);
   });
