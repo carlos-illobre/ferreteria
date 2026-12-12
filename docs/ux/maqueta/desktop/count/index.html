@@ -6,11 +6,11 @@
 <title>Contar · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/count.html: no editar a mano.
      La tarea, en una línea: escanear un producto del estante, escribir cuántos hay y seguir con el próximo -->
-<script src="../../kit/theme.js?v=adf6fe82"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=adf6fe82">
+<script src="../../kit/theme.js?v=cfe89121"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=cfe89121">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=adf6fe82">
-<script src="../../fb.js?v=adf6fe82"></script>
+<link rel="stylesheet" href="../../fb.css?v=cfe89121">
+<script src="../../fb.js?v=cfe89121"></script>
 <style>
 .ct { display: grid; grid-template-columns: minmax(0, 1.15fr) 330px minmax(0, .85fr); gap: var(--s5); height: 100%; min-height: 0; }
 .ct > * { min-height: 0; min-width: 0; }
@@ -80,7 +80,7 @@
     <div class="card prog fb-pop" style="animation-delay:160ms">
       <div class="card-head"><h2 class="t-section">Avance del inventario</h2><button class="help-q" data-help="#help-prog" data-help-title="El avance" data-help-width="340" aria-label="Ayuda">?</button></div>
       <div class="card-body">
-        <div class="big"><span class="t-total num" data-count="62" data-pct>62%</span><span class="quiet">de lo vendido en 30 días ya está contado</span></div>
+        <div class="big"><span class="t-total num fb-keep" data-count="62" data-pct>62%</span><span class="quiet">de lo vendido en 30 días ya está contado</span></div>
         <div class="meter"><b style="width:62%"></b></div>
         <div class="mini">
           <div class="box"><span class="quieter">Productos contados</span><span class="t-number num"><span data-count="318">318</span></span></div>
@@ -97,9 +97,9 @@
 <template id="help-scan"><p>Así se cuenta, de a un producto:</p><ol><li>Tocá el botón de escanear, al lado del buscador, y apuntá al código con el celular, o escribí parte del nombre en el buscador.</li><li>Contá lo que hay en el estante y escribí la cantidad.</li><li>Tocá <b>Guardar y seguir</b>: queda listo para el próximo.</li></ol><p>No hace falta contar todo de una vez: de a poco, cuando haya un rato.</p></template>
 <template id="help-prog"><p>Cuánto de lo que más se vende ya tiene stock confiable.</p><p>Se mide sobre lo vendido en los <b>últimos 30 días</b>: contar primero lo que más se vende rinde más.</p></template>
 </main>
-<script src="../../app.js?v=adf6fe82"></script>
-<script src="../../kit/icons.js?v=adf6fe82"></script>
-<script src="../../kit/frame.js?v=adf6fe82"></script>
+<script src="../../app.js?v=cfe89121"></script>
+<script src="../../kit/icons.js?v=cfe89121"></script>
+<script src="../../kit/frame.js?v=cfe89121"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["first", "Primer conteo"], ["diff", "Diferencia (ya contado)"], ["decimal", "Por metro (decimales)"], ["empty", "Nada escaneado"]] });
 var CASE = Mock.param("case", "first");
@@ -137,6 +137,11 @@ function renderRecent() {
   el.innerHTML = RECENT.map(function (r) { var x = byId[r[0]]; return '<div class="item">' + FB.thumb(x, "sm") + '<span class="main"><span class="t-row" style="font-size:14px">' + Mock.esc(x.name) + '</span><span class="quieter">' + r[2] + '</span></span><span class="end"><span class="t-row num">' + r[1] + "</span></span></div>"; }).join("");
   var tn = Mock.$("#todayN"); if (tn) tn.textContent = RECENT.length;
 }
+function showFound(x) {
+  p = x; Mock.$("#found").innerHTML = foundHtml(); if (window.paintIcons) paintIcons(Mock.$("#found"));
+  Mock.$$("#save").forEach(function (b) { b.disabled = CASE === "empty"; });
+  renderKeys();
+}
 /* En el celular: buscar el producto por nombre (CU-11: «busca o escanea») */
 function setProduct(x) {
   p = x; val = ""; if (CASE === "empty") CASE = "first";
@@ -150,7 +155,7 @@ function pickProduct() {
     q = (q || "").toLowerCase();
     var list = FB.products.filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) >= 0 || x.brand.toLowerCase().indexOf(q) >= 0; });
     if (!list.length) return '<div class="empty"><div class="quiet">No hay productos con ese nombre</div></div>';
-    return list.map(function (x) { return '<button class="item" data-id="' + x.id + '">' + FB.thumb(x, "sm") + '<span class="main"><span class="t-row" style="font-size:15px">' + Mock.esc(x.name) + '</span><span class="quieter">' + Mock.esc(x.brand) + (x.counted ? "" : " · Sin contar") + '</span></span></button>'; }).join("");
+    return list.map(function (x) { return '<button class="item" data-id="' + x.id + '">' + FB.thumb(x, "sm", true) + '<span class="main"><span class="t-row" style="font-size:15px">' + Mock.esc(x.name) + '</span><span class="quieter">' + Mock.esc(x.brand) + (x.counted ? "" : " · Sin contar") + '</span></span></button>'; }).join("");
   }
   var sh = Mock.sheet({ title: "Buscar el producto", icon: "search",
     body: '<div class="stack"><label class="search lg"><i class="icon" data-icon="search"></i><input id="pickQ" placeholder="Escribí parte del nombre" autocomplete="off"></label><div class="list pick-list" id="pickList">' + rows("") + '</div></div>',
@@ -178,17 +183,23 @@ Mock.ready(function () {
   });
   Mock.$$("#save").forEach(function (b) { b.addEventListener("click", function () {
     if (!val) { Mock.toast("Escribí cuántos hay", { icon: "info" }); return; }
-    var was = val;
+    var was = val, prev = p, prevCase = CASE;
     Mock.busy(b, 500, function () {
       RECENT.unshift([p.id, was + " " + (p.unit || "un."), "Ahora"]); renderRecent();
       var row = document.querySelector("#recent .item"); if (row) row.classList.add("enter-row");
       if (CASE === "diff") Mock.toast("Guardado · quedó registrado en Anomalías", { icon: "triangle-alert", action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } });
-      else Mock.toast("Guardado: " + was + " " + (p.unit || "un.") + " · escaneá el próximo", { ok: true, undo: function () { RECENT.shift(); renderRecent(); } });
-      val = ""; renderN();
+      else Mock.toast("Guardado: " + was + " " + (p.unit || "un.") + " · escaneá el próximo", { ok: true, undo: function () {
+        RECENT.shift(); renderRecent(); CASE = prevCase; showFound(prev); val = was; renderN();
+      } });
+      /* El producto guardado sale de la pantalla: queda lista para el próximo */
+      CASE = "empty"; val = ""; showFound(p); renderN();
     });
   }); });
   Mock.$("#found").addEventListener("click", function (e) { if (e.target.closest(".pick")) pickProduct(); });
-  Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () { Mock.toast("Apuntá la cámara al código de barras", { icon: "scan-barcode" }); }); });
+  Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () {
+    Mock.toast("Apuntá la cámara al código de barras", { icon: "scan-barcode" });
+    if (CASE === "empty") setTimeout(function () { var next = FB.products.filter(function (x) { return !x.counted && x.id !== p.id; })[0] || byId.p5; setProduct(next); }, 1100);
+  }); });
   document.addEventListener("keydown", function (e) { if (Mock.phone || e.target.tagName === "INPUT") return; if (/^[0-9]$/.test(e.key)) { val += e.key; renderN(); } else if (e.key === "Backspace") { val = val.slice(0, -1); renderN(); } });
 });
 </script>

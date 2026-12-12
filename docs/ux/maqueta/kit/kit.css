@@ -634,12 +634,13 @@ body.phone .backdrop { position: absolute; }
 .sheet.is-dragging { transition: none; }
 .sheet .grabber { flex: none; display: grid; place-items: center; height: 22px; touch-action: none; cursor: grab; }
 .sheet .grabber::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--border-strong); }
-.sheet-head { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 2px var(--pad) 12px; }
+.sheet-head { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 2px var(--pad) 6px; }
 .sheet-head .titles { flex: 1; min-width: 0; }
 .sheet-head h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; }
 .sheet-head p { margin: 2px 0 0; color: var(--text-2); font-size: 14px; line-height: 19px; }
 body.phone .close-x { border-radius: 50%; background: var(--sunken); }
-.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--pad) var(--s4); overscroll-behavior: contain; }
+/* Arriba deja lugar para el borde y el anillo de foco del primer campo: si no, la hoja los recorta */
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px var(--pad) var(--s4); overscroll-behavior: contain; }
 .sheet-foot { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px var(--pad) calc(12px + var(--home-bar)); background: var(--surface); }
 .sheet-foot > .btn { flex: 1; min-height: 52px; }
 body.phone .menu-item { min-height: 54px; font-size: 16px; padding: 8px 4px; }
