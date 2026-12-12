@@ -24,7 +24,7 @@ body.phone .ph-title-row h1 { font-size: 24px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" id="block"><i class="icon-s" data-icon="ban"></i>Bloquear</button>
 <button hidden data-dots-item data-desc="Cambia el nombre, la descripción, la factura y el CUIT del cliente." data-icon="pen-line" onclick="FB.clientForm({ title: 'Editar el cliente', name: 'Constructora Los Álamos', desc: 'Obras en el barrio; paga a fin de mes', doc: 'A', cuit: '30-12345678-9', ok: 'Se guardaron los datos' })">Editar los datos</button>
-<button hidden data-dots-item data-desc="El cliente ya no puede llevar a cuenta. Puede seguir pagando lo que debe." data-icon="ban" data-label="Bloquear" onclick="Mock.toast('Cliente bloqueado: no puede llevar más a cuenta', {icon: 'ban'})">Bloquear</button>
+<button hidden data-dots-item data-desc="Bloquear: ya no puede llevar a cuenta. Desbloquear: vuelve a poder." data-icon="ban" data-label="Bloquear o desbloquear" onclick="window.toggleBlock && toggleBlock()">Bloquear o desbloquear</button>
 <!--@desktop-->
 <div class="cs">
   <div class="cs-left">
@@ -58,7 +58,6 @@ body.phone .ph-title-row h1 { font-size: 24px; }
   <button class="btn btn-primary lg block" id="payP">Cobrar</button>
 </div>
 <!--@script-->
-if (new URLSearchParams(location.search).get("case") === "blocked") document.addEventListener("mock:ready", function () { Mock.$$("#block").forEach(function (b) { b.innerHTML = Mock.icon("circle-check", "icon-s") + "Desbloquear"; }); });
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con deuda"], ["clear", "Al día"], ["blocked", "Bloqueado"]] });
 var CASE = Mock.param("case", "normal");
 var OWE = [
@@ -72,21 +71,23 @@ var OWE = [
 ];
 var PAID = [["28/11", 150000, "transfer", "Transferencia"], ["31/10", 220000, "cash", "Efectivo"], ["03/10", 95000, "transfer", "Mercado Pago"]];
 if (CASE === "clear") OWE = [];
-var view = "owe", openRow = -1, method = "cash";
-function unit(o) { return o.p.unit === "m" ? 2000 : FB.priceOf(o.p, o.p.lastPct || 100).price; }
+var view = "owe", openRow = -1, method = "cash", blocked = CASE === "blocked";
+/* RF-CC-04: el precio de hoy, con el % con que se vendió (el mismo cálculo que en Vender) */
+function unit(o) { return FB.priceOf(o.p, o.p.lastPct || 100).raw; }
 /* RF-CC-04: si se vendió con precio a mano, a ese precio se le suma lo que subió el costo desde la venta */
-function rowPrice(o) { return o.manual ? Math.round(o.manual * (1 + o.costUp / 100)) : o.p.id === "p8" ? 200 : unit(o); }
-function debt() { return OWE.reduce(function (a, o) { return a + rowPrice(o) * o.q; }, 0); }
+function rowPrice(o) { return o.manual ? o.manual * (1 + o.costUp / 100) : unit(o); }
+function debt() { return Math.round(OWE.reduce(function (a, o) { return a + rowPrice(o) * o.q; }, 0)); }
 function then() { return OWE.reduce(function (a, o) { return a + o.then * o.q; }, 0); }
 function qty(o) { return String(o.q).replace(".", ",") + " " + (o.p.unit || "un."); }
 function formula(o) {
-  if (o.manual) return '<div class="fb-formula"><div class="step"><span>Precio a mano el ' + o.d + '</span><b class="num">' + Mock.money(o.manual) + '</b></div><div class="step"><span>+ ' + o.costUp + ' % que subió el costo de ' + o.p.sup + ' desde entonces</span><b class="num">' + Mock.money(rowPrice(o)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
+  if (o.manual) return '<div class="fb-formula"><div class="step"><span>Precio a mano el ' + o.d + '</span><b class="num">' + Mock.money(o.manual) + '</b></div><div class="step"><span>+ ' + o.costUp + ' % que subió el costo de ' + o.p.sup + ' desde entonces</span><b class="num">' + Mock.money(Math.round(rowPrice(o))) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(Math.round(rowPrice(o) * o.q)) + "</b></div></div>";
   var f = FB.priceOf(o.p, o.p.lastPct || 100);
-  return '<div class="fb-formula"><div class="step"><span>Lista ' + o.p.sup + ' de hoy</span><b class="num">' + Mock.money(Math.round(o.p.list)) + '</b></div><div class="step"><span>+ IVA ' + o.p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + '</b></div><div class="step"><span>+ ' + (o.p.lastPct || 100) + ' % (el de la venta)</span><b class="num">' + Mock.money(Math.round(f.raw)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
+  return '<div class="fb-formula"><div class="step"><span>Lista ' + o.p.sup + ' de hoy</span><b class="num">' + Mock.money(Math.round(o.p.list)) + '</b></div><div class="step"><span>+ ' + (o.p.lastPct || 100) + ' % (el de la venta)</span><b class="num">' + Mock.money(Math.round(f.withPct)) + '</b></div><div class="step"><span>+ IVA ' + o.p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
 }
 function heads() {
   document.getElementById("debt").innerHTML = '<span data-count="' + debt() + '" data-money>' + Mock.moneyHtml(debt()) + "</span>";
-  document.getElementById("debt-sub").textContent = OWE.length ? OWE.length + " productos de 4 compras · la más vieja del 14/11" : "No debe nada";
+  document.getElementById("debt-sub").innerHTML = (OWE.length ? OWE.length + " productos de 4 compras · la más vieja del 14/11" : "No debe nada") + (blocked && Mock.phone ? '<br><span class="pill error"><i class="icon-s" data-icon="ban"></i>Bloqueado: no lleva a cuenta</span>' : "");
+  Mock.$$("#block").forEach(function (b) { b.innerHTML = Mock.icon(blocked ? "circle-check" : "ban", "icon-s") + (blocked ? "Desbloquear" : "Bloquear"); });
   if (!Mock.phone) {
     document.getElementById("then").textContent = Mock.money(then());
     document.getElementById("diff").textContent = OWE.length ? "Subió " + Mock.money(debt() - then()) + " por la lista nueva" : "—";
@@ -161,7 +162,7 @@ function paid(btn, close) {
 }
 function renderSide() {
   var side = document.getElementById("side");
-  if (CASE === "blocked") {
+  if (blocked) {
     side.innerHTML = '<div class="card-body"><div class="notice error inline"><i class="icon" data-icon="ban"></i><span class="grow">Bloqueado desde el 01/12: no puede llevar más a cuenta.</span></div>' + payBody(debt()) + '<div id="impute">' + imputeHtml(debt()) + '</div></div><div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="pay"><i class="icon" data-icon="hand-coins"></i><span class="grow">Cobrar</span></button><button class="btn btn-plain sm" id="unblock">Desbloquear</button></div>';
   } else if (!OWE.length) {
     side.innerHTML = '<div class="card-body"><div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="circle-check"></i></div><div class="t-section">No hay nada para cobrar</div><div class="quiet">Puede seguir llevando a cuenta.</div><button class="btn btn-soft sm" data-go="sell"><i class="icon-s" data-icon="shopping-cart"></i>Venderle algo</button></div></div>';
@@ -170,6 +171,7 @@ function renderSide() {
     side.innerHTML = '<div class="card-head"><h2 class="t-section">Cobrar</h2></div><div class="card-body">' + payBody(debt()) + '<div id="impute">' + imputeHtml(debt()) + '</div></div><div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="pay" data-key="C"><i class="icon" data-icon="hand-coins"></i><span class="grow">Cobrar</span></button><span class="quieter" style="text-align:center">Se descuenta de lo más viejo primero</span></div>';
   }
   wirePay(side);
+  var ub = Mock.$("#unblock", side); if (ub) ub.addEventListener("click", function () { toggleBlock(); });
   Mock.$("#pay", side).addEventListener("click", function () { paid(this); });
 }
 Mock.ready(function () {
@@ -182,7 +184,13 @@ Mock.ready(function () {
     if (Mock.phone) { Mock.sheet({ title: "Cuánto debe por esto", icon: "calculator", subtitle: o.p.name + " · llevado el " + o.d, body: formula(o), foot: '<button class="btn btn-soft block" data-close>Listo</button>' }); return; }
     openRow = openRow === +r.dataset.i ? -1 : +r.dataset.i; renderList();
   });
-  var b = Mock.$("#block"); if (b) b.addEventListener("click", function () { Mock.toast("Cliente bloqueado: no puede llevar más a cuenta", { icon: "ban", undo: function () {} }); });
+  /* RF-CC-06: bloquear y desbloquear, en los dos aparatos y con deshacer */
+  window.toggleBlock = function () {
+    function set(v) { blocked = v; heads(); if (!Mock.phone) renderSide(); if (window.paintIcons) paintIcons(document.body); }
+    var was = blocked; set(!was);
+    Mock.toast(was ? "Cliente desbloqueado: puede volver a llevar a cuenta" : "Cliente bloqueado: no puede llevar más a cuenta", { icon: was ? "circle-check" : "ban", undo: function () { set(was); } });
+  };
+  var b = Mock.$("#block"); if (b) b.addEventListener("click", toggleBlock);
   var pp = Mock.$("#payP");
   if (pp) { pp.disabled = !OWE.length; pp.addEventListener("click", function () {
     var s = Mock.sheet({ title: "Cobrar", body: '<div class="stack">' + payBody(debt()) + "</div>", foot: '<button class="btn btn-primary lg block" id="ok">Cobrar</button>' });

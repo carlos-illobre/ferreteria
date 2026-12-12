@@ -17,7 +17,7 @@
   window.FB = {
     products: [
       { id: "p1", name: "Cemento de contacto Fixnova 250 cc", brand: "Fixnova", pres: "Lata 250 cc", sup: "IXNOVA", list: 2759.44, iva: false, rate: 21, stock: 7, counted: true, code: "0020250/1", lastPct: 100, icon: "package" },
-      { id: "p2", name: "Cinta aisladora 3M Temflex 1550 azul 20 m", brand: "3M", pres: "Rollo 20 m", sup: "3GE", list: 2198.25, iva: false, rate: 21, stock: null, counted: false, code: "3MELAIUH0464", lastPct: 200, icon: "circle-dot" },
+      { id: "p2", name: "Cinta aisladora 3M Temflex 1550 azul 20 m", brand: "3M", pres: "Rollo 20 m", sup: "ERPA", list: 2198.25, offer: { price: 1990, until: "15/12" }, iva: false, rate: 21, stock: null, counted: false, code: "3MELAIUH0464", lastPct: 200, icon: "circle-dot" },
       { id: "p3", name: "Llave ajustable profesional 6\" serie 700 Cr-V", brand: "Bulit", pres: "Blister", sup: "ERPA", list: 9420.10, iva: false, rate: 21, stock: 3, counted: true, code: "PZA AJ P6", lastPct: 50, disc: 10, qtyNote: "x 6 un. 5 % desc.", icon: "key-round", suggested: 15157, lastManual: { price: 17000, date: "28/11", who: "Usuario de prueba" } },
       { id: "p4", name: "Adhesivo de contacto Suprabond transparente 100 ml", brand: "Suprabond", pres: "Estuche 100 ml", sup: "ERPA", list: 7399.90, iva: false, rate: 21, stock: 0, counted: true, code: "SBD TR PR 100 E", lastPct: null, icon: "package", suggested: 11906 },
       { id: "p5", name: "Disco de corte Norton 115 x 1 mm metal", brand: "Norton", pres: "Unidad", sup: "IXNOVA", list: 1420.55, iva: false, rate: 21, stock: null, counted: false, code: "00NDC115", lastPct: 300, icon: "circle" },
@@ -59,7 +59,7 @@
       var base = p.list * (1 - d / 100);
       var withIva = p.iva ? base : base * (1 + p.rate / 100);
       var raw = pct == null ? null : withIva * (1 + pct / 100);
-      return { base: base, withIva: withIva, raw: raw, price: raw == null ? null : Math.round(raw), disc: d };
+      return { base: base, withIva: withIva, withPct: pct == null ? null : base * (1 + pct / 100), raw: raw, price: raw == null ? null : Math.round(raw), disc: d };
     },
     /* RF-PR-04: la fórmula completa con el origen de la base; la misma en Vender, Catálogo y Producto */
     /* RF-PR-08: descuento del último pedido a cada proveedor, para ofrecerlo de un toque en productos sin pedido */
@@ -72,8 +72,9 @@
       var h = step("Lista " + Mock.esc(p.sup) + (f.disc ? "" : " vigente"), M(Math.round(p.list)));
       if (p.disc) h += step("− " + f.disc + " % del último pedido", M(Math.round(f.base)));
       else if (o.lineDisc) h += step("− " + f.disc + ' % sugerido <button class="link" data-sugdisc="off">Quitar</button>', M(Math.round(f.base)));
-      if (!p.iva) h += step("+ IVA " + p.rate + " %", M(Math.round(f.withIva)));
-      h += pct == null ? step("+ % de ganancia", '<span class="quiet">Elegilo</span>') : step("+ " + pct + " %", M(Math.round(f.raw)));
+      /* El IVA va al final: lista − descuento + ganancia + IVA */
+      h += pct == null ? step("+ % de ganancia", '<span class="quiet">Elegilo</span>') : step("+ " + pct + " %", M(Math.round(p.iva ? f.raw : f.withPct)));
+      if (!p.iva) h += step("+ IVA " + p.rate + " %", pct == null ? "—" : M(Math.round(f.raw)));
       var unit = o.unit != null ? o.unit : f.price;
       h += step("Por unidad", unit == null ? "—" : M(unit), "total");
       var tip = sd && !o.lineDisc ? '<button class="btn btn-soft sm fb-sugd" data-sugdisc="on"><i class="icon-s" data-icon="badge-percent"></i>Aplicar − ' + sd + " % del último pedido a " + Mock.esc(p.sup) + "</button>" : "";
@@ -437,7 +438,9 @@
     function show() {
       var words = fold(q.value).split(/\s+/).filter(Boolean);
       if (!words.length) { hide(); return; }
-      hits = FB.products.filter(function (p) { if (opts.filter && !opts.filter(p)) return false; var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
+      hits = FB.products.filter(function (p) { if (opts.filter && !opts.filter(p)) return false; var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); });
+      if (opts.sort) hits.sort(opts.sort);
+      hits = hits.slice(0, 5);
       act = 0;
       sug.innerHTML = hits.length ? hits.map(function (p, i) {
         return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + " · " + FB.stockHtml(p) + FB.discHtml(p) + "</span></span>" + (opts.meta ? opts.meta(p) : "") + "</button>";

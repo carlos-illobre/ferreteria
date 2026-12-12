@@ -148,7 +148,7 @@ html.fb-demo ::-webkit-scrollbar { display: none; }
 .scan-btn, .scan-btn:hover { background: var(--surface); border: 1px solid var(--border-strong); color: var(--brand); box-shadow: var(--shadow-press); }
 .scan-btn:hover { background: var(--surface-hover); }
 /* El brillo, en un tono suave de la marca (sobre fondo claro, uno blanco no se ve) */
-html:not(.fb-still) .scan-btn::after { background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--brand) 22%, transparent), transparent); opacity: 1; }
+html:not(.fb-still) .scan-btn::after { width: 80%; background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--brand) 4%, transparent) 30%, color-mix(in srgb, var(--brand) 9%, transparent) 50%, color-mix(in srgb, var(--brand) 4%, transparent) 70%, transparent 100%); opacity: 1; }
 body.phone .scan-btn.ph-scan { width: 56px; height: 56px; border-radius: 18px; }
 
 /* Errores y mejoras: el botón chico de reportar (cabecera) y las capturas */

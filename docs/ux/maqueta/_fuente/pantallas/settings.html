@@ -19,12 +19,11 @@ html:not(.fb-still) .dev-pair .link-line { animation: fbGrow 1.2s var(--ease) bo
 body.phone .cfg-ph .setting { padding-left: var(--s4); padding-right: var(--s4); }
 body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
 <!--@actions-->
-<button hidden data-dots-item data-desc="Deja tu configuración como venía." data-icon="rotate-ccw" onclick="fbReset()">Volver a como viene</button>
 <!--@desktop-->
 <div class="cfg">
   <div class="cfg-col fb-anim">
     <div class="card">
-      <div class="card-head"><h2 class="t-section">Cómo se ve</h2><button class="help-q" data-help="Se guarda para tu usuario: la encontrás igual en la computadora y en el celular. El modo claro u oscuro se cambia con el sol y la luna del menú." data-help-title="Cómo se ve" data-help-width="320" aria-label="Ayuda">?</button></div>
+      <div class="card-head"><h2 class="t-section">Cómo se ve</h2><button class="help-q" data-help="Se guarda para tu usuario: la encontrás igual en la computadora y en el celular. El modo claro u oscuro se cambia con el sol y la luna de arriba." data-help-title="Cómo se ve" data-help-width="320" aria-label="Ayuda">?</button></div>
       <div class="setting"><span class="s-name"><i class="icon" data-icon="sparkles"></i>Animaciones</span><span class="s-range">Movimientos al abrir pantallas y tocar botones. Apagarlas ahorra batería.</span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div>
       <div class="anim-demo" aria-hidden="true"><span class="tile"><i class="icon" data-icon="package"></i></span><span class="tile action"><i class="icon" data-icon="shopping-cart"></i></span><span class="tile muted"><i class="icon" data-icon="tag"></i></span><span class="tile"><i class="icon" data-icon="wallet"></i></span><span class="quiet" style="align-self:center" id="animTxt"></span></div>
       <div class="setting" style="border-bottom:0"><span class="s-name"><i class="icon" data-icon="layers"></i>Colores <button class="help-q" data-help="Elegí la combinación de colores que más te guste. Cambia en el acto." data-help-title="Colores" aria-label="Ayuda">?</button></span><span class="s-range" id="palName"></span></div>
@@ -90,5 +89,4 @@ Mock.ready(function () {
     Mock.toast(on ? "Animaciones activadas" : "Animaciones apagadas", { icon: "sparkles" });
   });
   Mock.$("#logout").addEventListener("click", function () { Mock.toast("Saliste de Ferrebress", { icon: "log-out" }); setTimeout(function () { Mock.go("login"); }, 900); });
-  window.fbReset = function () { document.documentElement.classList.remove("fb-still"); try { localStorage.setItem("fb-anim", "on"); } catch (e) {} MockPalette.set("lavender"); paintAnim(); Mock.toast("Volvió a como viene", { ok: true }); };
 });

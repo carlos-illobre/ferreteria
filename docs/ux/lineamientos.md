@@ -77,7 +77,7 @@
 
 ## Coherencia entre pantallas
 - **[SI]** La misma pieza va en el mismo lugar en todas las pantallas. En la barra de abajo del celular,
-  «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Catálogo, Vender, Contar).
+  «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Buscar en lista, Vender, Contar).
 - **[SI]** En Contar del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
   tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
 
@@ -126,8 +126,8 @@
   producto, en las sugerencias del buscador y en toda la venta en curso (precio y importe de cada renglón, total
   y lo que se cobra con cada medio de pago, con su recargo). Se recuerda y vale para todas las pantallas.
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
-- **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Catálogo, Vender,
-  Inventario, Ventas del día y caja y Listas de precios. El resto (Clientes, Anomalías, Facturas y gastos, Reportes,
+- **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Listas (Buscar en lista
+  y Listas de precios, juntas), Vender, Mercadería y Ventas del día y caja. El resto (Clientes, Anomalías, Facturas y gastos, Reportes,
   Administración, Configuración, Errores y mejoras) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -167,13 +167,13 @@
   se cobra** con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
   En la computadora la lista se abre desde un solo renglón, para dejarle lugar a la fórmula.
 - **[OK]** En la computadora, el panel de cobro muestra **«Cómo sale el precio»** del renglón elegido
-  (se elige tocándolo): lista del proveedor, + IVA y + porcentaje, hasta el precio por unidad (sin redondear).
+  (se elige tocándolo): lista del proveedor, + porcentaje y + IVA, hasta el precio por unidad (sin redondear).
   Con un precio a mano, lo dice en lugar de la fórmula. El botón «Cobrar» queda siempre a la vista.
 - **[OK]** Cómo se llegó al total (suma de renglones, recargo del medio y redondeo final) va en la ayuda «?» de
   «Total», no como texto debajo del importe.
 - **[SI]** El redondeo es siempre **al final, sobre el total de la venta** (ya con el recargo del medio de
   pago); no hay redondeo por unidad ni selector. Los precios por unidad se muestran sin redondear en todas
-  partes (Catálogo, ficha, sugerencias, renglones). En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
+  partes (Buscar en lista, ficha, sugerencias, renglones). En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
 
 ## Pedidos
 - **[OK]** El pedido es de uso interno (CU-12): la aplicación no lo comparte ni lo manda al proveedor.
@@ -196,7 +196,7 @@
   se eligen con un selector (en el celular, en dos renglones si no entran).
 - **[OK]** Administración muestra solo los parámetros que piden los requisitos: sin historial de cambios,
   tope de deuda por cliente ni stock mínimo inicial.
-- **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en el Catálogo y en la ficha del
+- **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en «Buscar en lista» y en la ficha del
   producto, en la computadora y en el celular; se puede cerrar.
 - **[OK]** En el ingreso del celular, «Escanear código QR» es un círculo claro con relieve (sombra abajo, se
   hunde al tocarlo) y una línea de escaneo que sube y baja, para que se note que se toca. La acción fuerte
@@ -205,12 +205,12 @@
   factura A o B», no «No emite facturas»). Los avisos de estado vacío («No hay nada para revisar») siguen igual.
 
 ## Precio, ofertas y revisión (revisión contra los requisitos)
-- **[OK]** La fórmula del precio es una sola pieza en Vender, Catálogo y Producto: lista del proveedor (dice
-  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo (RF-PR-08), + IVA si la lista no lo trae,
-  + porcentaje, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
+- **[OK]** La fórmula del precio es una sola pieza en Vender, Buscar en lista y Producto: lista del proveedor (dice
+  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo (RF-PR-08), + porcentaje, + IVA al final si
+  la lista no lo trae, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
 - **[OK]** Un producto que nunca se vendió entra sin porcentaje (RF-PR-03): el renglón dice «Elegí el %» y
   el botón de cobrar también, hasta que se elige.
-- **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Catálogo muestran el precio de la fórmula.
+- **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Buscar en lista muestran el precio de la fórmula.
 - **[OK]** «No vendible» es un ítem con precio simbólico en la lista (exhibidor, muestrario): no aparece al
   vender (RF-LP-14). «Provisorio» es un renglón de remito que no está en ninguna lista (RF-CO-08).
 - **[OK]** Una anomalía se marca revisada con un comentario: los botones se habilitan al escribirlo (RF-AN-02).
@@ -225,13 +225,13 @@
 - **[OK]** Código desconocido (RF-VE-10): al leer un código que no se conoce, el mismo visor de escanear dice
   «No conocemos el código …» y ofrece el buscador; al elegir el producto, el código le queda asociado y se
   sigue (se suma a la venta, se abre en el catálogo o se cuenta). En el panel «Estados»: «Escaneo».
-- **[OK]** En el Catálogo, «Asociar uno» abre el escáner y asocia el código leído a ese producto.
+- **[OK]** En el Buscar en lista, «Asociar uno» abre el escáner y asocia el código leído a ese producto.
 - **[OK]** Cada resultado de búsqueda muestra marca, presentación, proveedor, stock y, si corresponde, la
   marca «Discontinuado» (RF-VE-01), en la computadora y en el celular.
 - **[OK]** En Vender, un producto sin pedido ofrece arriba de la fórmula «Aplicar − X % del último pedido a
   PROVEEDOR» (RF-PR-08); aplicado, el paso aparece en la fórmula con «Quitar».
 - **[OK]** Debajo de la fórmula se ve el último precio a mano, con la fecha y quién lo cargó (RF-PR-05, RF-PR-10).
-- **[OK]** Desde el Catálogo, «Al pedido de PROVEEDOR» suma el producto al pedido en borrador (RF-LP-15).
+- **[OK]** Desde «Buscar en lista», «Al pedido de PROVEEDOR» suma el producto al pedido en borrador (RF-LP-15).
 - **[OK]** El descuento por cantidad que escribe la lista se muestra tal cual, entre comillas, en «Más datos»
   y en la ficha (RF-LP-13).
 - **[OK]** «Ubicación y mínimo» es un solo formulario, igual en la ficha y en Contar (computadora y celular):
@@ -274,5 +274,50 @@
   precio a mano de ese día más lo que subió el costo del proveedor desde entonces (RF-CC-04).
 - **[OK]** En el celular, los renglones de Vender y de Recibir llevan la foto del producto (o la cámara para
   sacarla), como en la computadora (RF-IN-11).
-- **[OK]** En Recibir, lo que se compra por caja y se vende por unidad lo dice en el renglón («2 cajas = 200 un.
+- **[OK]** En Recibir, lo que se compra por caja y se vende por unidad lo dice en el renglón («2 cajas = 20 un.
   al stock») y el total suma unidades (RF-IN-09).
+
+## Revisión 2: lo que se saca y lo que se corrige
+- **[OK]** Se sacan, porque no hacen falta en el MVP: «Volver a como viene» (Configuración), «Volver todo a los
+  valores iniciales» (Administración), «Subir una foto guardada» (Recibir), la nota de estado de los reportes
+  (Errores y mejoras) y «Vaciar la venta» (Vender).
+- **[OK]** Facturas y gastos: «Anotar una factura» con proveedor, número, vencimiento y total, en lugar de leerla
+  de una foto.
+- **[OK]** Recibir compara el precio de la factura con el del pedido (neto de descuento); la anomalía ofrece
+  usar el de la factura o dejar el del pedido (RF-CO-09, RF-AN-02).
+- **[OK]** El precio por unidad se muestra al peso; el total se calcula con el precio exacto y se redondea al
+  final (RF-PR-06).
+- **[OK]** El aviso de precio a mano usa el umbral de Administración (30 %) y avisa para arriba y para abajo
+  («−75 % del sugerido: va a Anomalías»), en la computadora y en el celular (RF-PR-10). En los dos se puede
+  «Volver al calculado».
+- **[OK]** Cuenta corriente sin cliente pide elegirlo («¿A cuenta de quién?», solo los que pueden llevar a
+  cuenta, con buscador por nombre). La venta en papel también pide el cliente para cuenta corriente, y la
+  factura sigue al cliente. Con un cliente A, la factura dice «Elegida por el cliente».
+- **[OK]** El paso de venta de cada unidad sale de Administración (0,5 m, 0,1 kg, 0,5 l).
+- **[OK]** Ventas del día y caja: «Abrir la caja» registra la hora y el cambio (RF-VE-13); «Ver otro día»
+  pide la fecha (RF-VE-12); «Digital» junta Mercado Pago, transferencia y tarjetas, como el filtro. En el
+  celular se filtran las anuladas y se ve lo esperado por medio.
+- **[OK]** Pedido: se escanea desde el buscador (RF-US-06); las ofertas aparecen primero en el buscador con
+  su precio y vencimiento (RF-LP-16); no se ofrecen discontinuados.
+- **[OK]** Los datos de prueba coinciden entre pantallas: hoy es el viernes 11/12; la deuda de Constructora
+  Los Álamos es la misma en Clientes, Cliente y Vender; Reportes del día coincide con Ventas del día; el remito
+  de ERPA trae solo productos de ERPA.
+- **[OK]** En el celular también están: la ficha del producto desde «Buscar en lista», «Más datos», historial y
+  códigos del producto, sugeridos para contar, corregir cantidades al recibir, «Para pedir» y «Por recibir»,
+  cancelar un pedido, los que más deben, gastos recurrentes, desbloquear un cliente, el resumen de la última
+  importación, el filtro por tipo de Errores y mejoras y «Descartar» en Administración (RNF-06).
+- **[OK]** Se pueden deshacer también: guardar un conteo con diferencia, bloquear o desbloquear un cliente,
+  marcar pagada una factura en el celular, anotar una factura o un gasto y confirmar un gasto recurrente (RNF-08).
+- **[OK]** «Agregar a la venta» desde «Buscar en lista» o el Producto abre Vender (RF-US-07).
+- **[OK]** La sección del menú «Inventario» se llama **«Mercadería»** (Contar, Recibir mercadería, Pedidos).
+- **[OK]** El catálogo se llama **«Buscar en lista»** en el menú y en su título. Listas de precios no tiene un
+  botón para ir a buscar: ya está en el menú.
+- **[OK]** «Cargar venta en papel» empieza con «Sacarle una foto al cuaderno»: se leen las ventas de la hoja
+  (producto, cantidad, precio anotado y medio), se corrige lo que no se leyó claro y se guardan todas juntas.
+  También se puede cargar una a mano (RF-VE-05).
+- **[OK]** Ventas del día y caja conserva «Cerrar la caja» (RF-VE-09).
+- **[OK]** Toda fecha que se elige (el día de una venta en papel, «Ver otro día», la fecha de un gasto, el
+  vencimiento de una factura) abre un calendario. En la venta en papel solo deja elegir hasta 7 días atrás.
+- **[OK]** «Historial de precios» tiene pantalla propia, dentro de Listas: muestra cada importación comparada
+  con la anterior del mismo proveedor (RF-LP-07). Queda en la maqueta; falta decidir si entra en el MVP.
+- **[OK]** El brillo del botón de escanear es suave: una franja ancha y difusa en el tono de la marca.

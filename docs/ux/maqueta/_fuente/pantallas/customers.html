@@ -51,7 +51,7 @@
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con clientes"], ["empty", "Ninguno todavía"], ["search", "Búsqueda sin resultados"]] });
 var CASE = Mock.param("case", "normal");
 var C = [
-  { name: "Constructora Los Álamos", desc: "Obra en calle 12 · retira el capataz", debt: 486000, last: "Hoy", items: 9, initials: "LA" },
+  { name: "Constructora Los Álamos", desc: "Obras en el barrio; paga a fin de mes", debt: 464779, last: "Hoy", items: 7, initials: "LA" },
   { name: "Plomería Ruiz", desc: "Plomero del barrio", debt: 132500, last: "Hace 3 días", items: 4, initials: "PR" },
   { name: "Electricidad Don Tito", desc: "Electricista, paga los viernes", debt: 98000, last: "Hace 6 días", items: 3, initials: "DT" },
   { name: "Club Social Villa Norte", desc: "Mantenimiento del club", debt: 64000, last: "Hace 12 días", items: 2, initials: "VN" },
@@ -104,6 +104,11 @@ function renderDesk() {
 }
 function renderPhone() {
   document.getElementById("ptotal").innerHTML = '<div class="hero"><span class="hero-label">Te deben</span><span class="hero-n num" data-count="' + total() + '" data-money>' + Mock.moneyHtml(total()) + '</span></div><span class="quiet">' + C.filter(function (c) { return c.debt; }).length + " clientes</span>";
+  /* RNF-06: los que más deben y lo cobrado por mes, también en el celular */
+  var top = C.filter(function (c) { return c.debt; }).sort(function (a, b) { return b.debt - a.debt; }).slice(0, 4);
+  document.getElementById("ptotal").innerHTML += '<details class="disclosure"><summary>Los que más deben y lo cobrado</summary><div class="disclosure-body stack"><dl class="facts">' +
+    top.map(function (c) { return "<dt>" + Mock.esc(c.name) + '</dt><dd class="num">' + Mock.money(c.debt) + "</dd>"; }).join("") + '</dl><span class="group-head" style="margin:0">Cobrado por mes</span><dl class="facts">' +
+    [["Jul", 52], ["Ago", 61], ["Sep", 48], ["Oct", 74], ["Nov", 66], ["Dic", 30]].map(function (m) { return "<dt>" + m[0] + '</dt><dd class="num">' + Mock.money(m[1] * 10000) + "</dd>"; }).join("") + "</dl></div></details>";
   var rows = shown(), list = document.getElementById("list");
   list.hidden = !rows.length;
   if (!rows.length) { if (!document.getElementById("pempty")) list.insertAdjacentHTML("afterend", '<div id="pempty">' + emptyHtml() + "</div>"); return; }

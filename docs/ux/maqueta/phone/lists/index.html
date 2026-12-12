@@ -6,11 +6,11 @@
 <title>Listas de precios · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/lists.html: no editar a mano.
      La tarea, en una línea: subir la planilla nueva de un proveedor y ver qué cambió -->
-<script src="../../kit/theme.js?v=657e7993"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=657e7993">
+<script src="../../kit/theme.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=657e7993">
-<script src="../../fb.js?v=657e7993"></script>
+<link rel="stylesheet" href="../../fb.css?v=3c475597">
+<script src="../../fb.js?v=3c475597"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -43,7 +43,8 @@ html:not(.fb-still) .drop .tile .icon-l { animation: dropBob 1.8s var(--ease) in
 .ls .table tr.is-open td { background: var(--brand-soft); }
 .hist { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .hist-body { overflow: auto; padding-top: 0; gap: 0; }
-.hist-body .item { padding: 8px 0; min-height: 0; border-bottom: 1px solid var(--rule); }
+.hist-body .item { padding: 8px 0; min-height: 0; border-bottom: 1px solid var(--rule); width: 100%; text-align: left; cursor: pointer; }
+.hist-body .item:hover .t-row { color: var(--brand); }
 .side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .side .card-body { display: grid; gap: var(--s4); }
 .sum4 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
@@ -63,8 +64,7 @@ html:not(.fb-still) .drop .tile .icon-l { animation: dropBob 1.8s var(--ease) in
 </head>
 <body class="phone" data-screen="lists" data-title="Listas de precios">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" id="search"><i class="icon-s" data-icon="package-search"></i>Buscar en las listas</button>
-<button hidden data-dots-item data-desc="Muestra cómo cambiaron los precios de esta lista, carga por carga." data-icon="history" onclick="Mock.toast('Se abrió el historial de precios', {icon: 'history'})">Historial de precios</button>
+<button hidden data-dots-item data-desc="Muestra cómo cambiaron los precios de esta lista, carga por carga." data-icon="history" data-go="price-history">Historial de precios</button>
 </template>
 <main id="screen">
 <div class="stack">
@@ -77,9 +77,9 @@ html:not(.fb-still) .drop .tile .icon-l { animation: dropBob 1.8s var(--ease) in
   <button class="btn btn-primary lg block" id="importP">Importar archivo</button>
 </div>
 </template>
-<script src="../../app.js?v=657e7993"></script>
-<script src="../../kit/icons.js?v=657e7993"></script>
-<script src="../../kit/phone-frame.js?v=657e7993"></script>
+<script src="../../app.js?v=3c475597"></script>
+<script src="../../kit/icons.js?v=3c475597"></script>
+<script src="../../kit/phone-frame.js?v=3c475597"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Recién importada"], ["iva", "Pregunta el IVA"], ["pending", "Planilla sin lector"], ["rejected", "Dos lectores la reconocen"], ["empty", "Ninguna lista todavía"]] });
 var CASE = Mock.param("case", "normal");
@@ -133,8 +133,8 @@ function renderDesk() {
         (l.state === "pending" ? ' <button class="help-q" data-help="#help-pending" data-help-title="Sin lector" aria-label="Ayuda">?</button>' : "") +
         (l.state === "rejected" ? ' <button class="help-q" data-help="Dos lectores dicen que pueden leerla, y no se sabe cuál es el bueno. Quedó en Anomalías para que se resuelva ahí." data-help-title="Rechazada" aria-label="Ayuda">?</button>' : "") + "</td></tr>";
     }).join("") + "</tbody></table>";
-  document.getElementById("hist").innerHTML = (L.length ? [["ERPA", "Lista ERPA noviembre.xlsx", "04/11", "712 productos · + 6,1 %"], ["3GE", "3GE_precios_1125.xlsx", "03/11", "2.150 productos · + 3,9 %"], ["IXNOVA", "IXNOVA lista 47.xlsx", "28/10", "4.087 productos · + 5,2 %"], ["ERPA", "Lista ERPA octubre.xlsx", "06/10", "705 productos · + 7,0 %"]] : []).map(function (h) {
-    return '<div class="item"><span class="tile muted"><i class="icon" data-icon="history"></i></span><span class="main"><span class="t-row" style="font-size:14px">' + h[0] + ' · ' + h[2] + '</span><span class="quieter">' + h[1] + '</span></span><span class="end"><span class="quiet num">' + h[3] + "</span></span></div>";
+  document.getElementById("hist").innerHTML = (L.length ? [["ERPA", "Lista ERPA noviembre.xlsx", "04/11", "712 productos · + 6,1 %", "e11"], ["3GE", "3GE_precios_1125.xlsx", "03/11", "2.150 productos · + 3,9 %", "g11"], ["IXNOVA", "IXNOVA lista 47.xlsx", "28/10", "4.087 productos · + 5,2 %", "i10"], ["ERPA", "Lista ERPA octubre.xlsx", "06/10", "705 productos · + 7,0 %", "e10"]] : []).map(function (h) {
+    return '<button class="item" data-hist="' + h[4] + '"><span class="tile muted"><i class="icon" data-icon="history"></i></span><span class="main"><span class="t-row" style="font-size:14px">' + h[0] + ' · ' + h[2] + '</span><span class="quieter">' + h[1] + '</span></span><span class="end"><span class="quiet num">' + h[3] + "</span></span></button>";
   }).join("") || '<span class="quiet">Todavía no hay importaciones.</span>';
   document.getElementById("side").innerHTML = summaryHtml();
   FB.countUp(document.getElementById("side"));
@@ -142,7 +142,8 @@ function renderDesk() {
 function renderPhone() {
   var ps = document.getElementById("psum");
   ps.innerHTML = CASE === "iva" ? '<div class="stack"><span class="t-row">IXNOVA lista 49: ¿incluye IVA?</span><div class="segmented block"><button>Con IVA</button><button class="is-selected">Sin IVA</button></div><button class="btn btn-soft block" id="ivaOk">Confirmar</button></div>'
-    : '<div class="hero"><span class="hero-label">Productos en las listas</span><span class="hero-n num" data-count="7005">7.005</span><span class="quiet">ERPA importada hoy · 684 cambios</span></div>';
+    : '<div class="hero"><span class="hero-label">Productos en las listas</span><span class="hero-n num" data-count="7005">7.005</span><span class="quiet">ERPA importada hoy</span></div>' +
+      '<details class="disclosure"><summary>Última importación<span class="sum-val">ERPA · hoy</span></summary><div class="disclosure-body"><dl class="facts"><dt>Nuevos</dt><dd>12</dd><dt>Cambiaron de precio</dt><dd>684 · + 4,8 % en promedio</dd><dt>Ya no están</dt><dd>5 (quedan discontinuados)</dd><dt>Renglones no leídos</dt><dd>3</dd></dl></div></details>';
   var list = document.getElementById("list");
   list.hidden = !L.length;
   list.innerHTML = L.map(function (l) {
@@ -171,6 +172,7 @@ function doImport() {
 }
 
 Mock.ready(function () {
+  document.addEventListener("click", function (e) { var h = e.target.closest("[data-hist]"); if (h) { try { sessionStorage.setItem("fb-hist", h.dataset.hist); } catch (x) {} Mock.go("price-history"); } });
   if (Mock.phone) renderPhone(); else renderDesk();
   document.addEventListener("click", function (e) {
     if (e.target.closest("#import, #importP")) doImport();
@@ -178,7 +180,6 @@ Mock.ready(function () {
     var r = e.target.closest("#list [data-s]");
     if (r && r.dataset.s === "pending") Mock.toast("Avisado en Anomalías: «se pide un lector nuevo»", { icon: "triangle-alert", action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } });
   });
-  var s = Mock.$("#search"); if (s) s.addEventListener("click", function () { Mock.go("catalog"); });
   /* La zona para soltar la planilla: tocarla abre el selector de archivos; arrastrar encima la resalta */
   var dz = Mock.$("#drop"), fi = Mock.$("#dropFile");
   if (dz) {

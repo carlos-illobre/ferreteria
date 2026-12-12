@@ -54,9 +54,10 @@ html.fb-still .scanline, .scanline[hidden] { display: none; }
 .ph-rc .paper { width: 100%; transform: rotate(-1.5deg); font-size: 9.5px; }
 .ph-rc .paper tr.doubt td:first-child::before { right: -230px; }
 .ph-rc .desk { margin: 0; padding: var(--s4); }
+body.phone .ph-qty { height: 40px; } body.phone .ph-qty button { width: 38px; }
+.ph-qty .v { min-width: 36px; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--ink); white-space: nowrap; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="P" data-go="order"><i class="icon-s" data-icon="clipboard-list"></i>Ver el pedido</button>
-<button hidden data-dots-item data-desc="Usa una foto del remito o la factura que ya está en la computadora, en vez de sacarla." data-icon="image-plus" onclick="Mock.toast('Elegí la foto del remito desde la computadora', {icon: 'image-plus'})">Subir una foto guardada</button>
 <!--@desktop-->
 <div class="rc" id="rc">
   <div class="steps" id="steps"></div>
@@ -74,16 +75,18 @@ html.fb-still .scanline, .scanline[hidden] { display: none; }
 <!--@script-->
 Mock.addState({ id: "step", label: "Paso", options: [["verify", "2 · Revisar lo leído"], ["photo", "1 · Sacar la foto"], ["reading", "Leyendo la foto"], ["noorder", "Sin pedido abierto"], ["done", "3 · Confirmado"]] });
 var STEP = Mock.param("step", "verify");
+/* El remito de ERPA del pedido P-0042: solo productos de ERPA. El precio se compara con el del pedido (RF-CO-09) */
 var LINES = [
-  { p: "p3", read: "LLAVE AJUST. PROF 6\" 700", qty: 6, ord: 6, price: 9420.10, st: "ok" },
-  { p: "p4", read: "SUPRABOND TRANSP 100ML EST", qty: 12, ord: 12, price: 7399.90, st: "ok" },
-  { p: "p2", read: "CINTA AISL 1550 AZ 20M", qty: 18, ord: 20, price: 2198.25, st: "diff", note: "Pediste 20" },
-  { p: null, read: "PINZA PICO LORO 10\" B…", qty: 2, ord: 0, price: 11850, st: "new", note: "Sin producto: se crea provisorio" },
-  { p: "p6", read: "SILIC A300 280 TR?", qty: 24, ord: 24, price: 3290.00, st: "doubt", note: "Precio facturado distinto a la lista" },
-  /* RF-IN-09: se compra por caja y se vende por unidad: 2 cajas suman 200 unidades */
-  { p: "p8", read: "AUTOPERF 8X1/2 MECHA CJ X100", qty: 2, ord: 2, price: 4130.00, st: "ok", note: "2 cajas = 200 un. al stock" }
+  { p: "p3", read: "LLAVE AJUST. PROF 6\" 700", qty: 5, ord: 6, price: 8478.09, st: "diff", note: "Pediste 6" },
+  { p: "p4", read: "SUPRABOND TRANSP 100ML EST", qty: 12, ord: 12, price: 7128.00, ordPrice: 6659.91, st: "diff", note: "En el pedido: $ 6.660" },
+  /* RF-IN-09: se compra por caja y se vende por unidad: 2 cajas suman 20 unidades */
+  { p: "p2", read: "CINTA AISL 1550 AZ 20M CJ X10", qty: 2, ord: 2, per: 10, price: 17910.00, st: "ok", note: "2 cajas = 20 un. al stock" },
+  { p: null, read: "PINZA PICO LORO 10\" B…", qty: 2, ord: 0, price: 11850, st: "new", note: "Sin producto: se crea provisorio" }
 ];
-if (STEP === "noorder") LINES.forEach(function (l) { l.ord = null; if (l.st === "diff") { l.st = "ok"; l.note = ""; } });
+function units() { return LINES.reduce(function (a, l) { return a + l.qty * (l.per || 1); }, 0); }
+function amount() { return Math.round(LINES.reduce(function (a, l) { return a + l.qty * l.price; }, 0)); }
+function warns() { return LINES.filter(function (l) { return l.st !== "ok"; }).length; }
+if (STEP === "noorder") LINES.forEach(function (l) { l.ord = null; l.ordPrice = null; if (l.st === "diff") { l.st = "ok"; l.note = ""; } });
 var byId = {}; FB.products.forEach(function (x) { byId[x.id] = x; });
 var ST = { ok: ["success", "circle-check", "Coincide"], diff: ["urgent", "equal-not", "Distinto al pedido"], doubt: ["urgent", "circle-help", "Dudoso"], new: ["brand", "package-plus", "Nuevo"] };
 
@@ -107,18 +110,18 @@ function linesHtml() {
       var p = l.p && byId[l.p];
       return '<tr class="' + (l.st === "diff" || l.st === "doubt" ? "warn" : "") + '"><td>' + FB.thumb(p || { icon: "package-plus" }, "sm") + '<span style="display:grid;gap:2px;min-width:0"><span class="t-row" style="font-size:14px">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\" (provisorio)") + '</span><span class="read">Leído: «' + Mock.esc(l.read) + "»</span></span></td>" +
         '<td class="r"><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + l.qty + '" readonly aria-label="Cantidad"><button data-i="' + i + '" data-d="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span>' + (l.ord != null ? '<div class="quieter" style="margin-top:2px">' + (l.ord ? "pedido: " + l.ord : "no se pidió") + "</div>" : "") + '</td>' +
-                '<td class="r num">' + Mock.money(Math.round(l.price)) + (l.st === "doubt" ? '<br><span class="quieter strike">' + Mock.money(3136.60) + "</span>" : "") + "</td>" +
+                '<td class="r num">' + Mock.money(Math.round(l.price)) + "" + "</td>" +
         '<td><span class="pill ' + ST[l.st][0] + '"><i class="icon-s" data-icon="' + ST[l.st][1] + '"></i>' + ST[l.st][2] + "</span>" + (l.note ? '<div class="quieter" style="margin-top:2px">' + l.note + "</div>" : "") + "</td></tr>";
     }).join("") + "</tbody></table>";
 }
 function notesHtml() {
   var h = STEP === "noorder"
     ? '<div class="notice info inline"><i class="icon-s" data-icon="info"></i><span class="grow">No hay un pedido abierto a ERPA: se recibe igual y queda sin pedido.</span></div>'
-    : '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">Llegaron 18 cintas de 20 pedidas: el pedido queda <b>recibido parcial</b>.</span></div>';
-  return h + '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">La silicona vino a $ 3.290 y la lista dice $ 3.137: queda registrado en <b>Anomalías</b>.</span></div>';
+    : '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">Llegaron 5 llaves de 6 pedidas: el pedido queda <b>recibido parcial</b>.</span></div>';
+  return h + (STEP === "noorder" ? "" : '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">El Suprabond vino a $ 7.128 y en el pedido estaba a $ 6.660: queda registrado en <b>Anomalías</b>.</span></div>');
 }
 function deskBody() {
-  if (STEP === "photo") return '<div class="cam fb-pop"><span class="frame fb-pulse"></span><div class="t"><div class="badge" style="width:80px;height:80px;border-radius:26px;display:grid;place-items:center;background:var(--surface);color:var(--brand)"><i class="icon-xl" data-icon="camera"></i></div><div class="t-section">Sacale una foto al remito con el celular</div><div class="quiet">Lo que fotografíes aparece acá solo. También podés subir una foto guardada.</div><span class="pill success"><i class="icon-s" data-icon="smartphone"></i>Celular conectado</span><button class="btn btn-primary lg fb-shine" id="main"><i class="icon" data-icon="camera"></i>Sacar la foto</button></div></div>';
+  if (STEP === "photo") return '<div class="cam fb-pop"><span class="frame fb-pulse"></span><div class="t"><div class="badge" style="width:80px;height:80px;border-radius:26px;display:grid;place-items:center;background:var(--surface);color:var(--brand)"><i class="icon-xl" data-icon="camera"></i></div><div class="t-section">Sacale una foto al remito con el celular</div><div class="quiet">Lo que fotografíes aparece acá solo.</div><span class="pill success"><i class="icon-s" data-icon="smartphone"></i>Celular conectado</span><button class="btn btn-primary lg fb-shine" id="main"><i class="icon" data-icon="camera"></i>Sacar la foto</button></div></div>';
   var done = STEP === "done";
   return '<div class="rc-body" style="height:100%">' +
     '<div class="card photo-card fb-pop"><div class="card-head"><h2 class="t-section">La foto</h2><span class="quieter">09/12, 11:05</span><button class="help-q" data-help="Lo resaltado en la foto es lo que no se leyó claro. Tocá la foto para verla grande." data-help-title="La foto" aria-label="Ayuda">?</button></div>' +
@@ -126,19 +129,25 @@ function deskBody() {
     '<div class="card ver fb-pop" style="animation-delay:100ms"><div class="card-head"><h2 class="t-section">' + (STEP === "reading" ? "Leyendo la foto…" : done ? "Recibido" : "Lo que se leyó") + '</h2><button class="help-q" data-help="#help-read" data-help-title="Revisar lo leído" data-help-width="360" aria-label="Ayuda">?</button></div>' +
     (STEP === "reading" ? '<div class="card-body stack">' + [80, 60, 90, 70, 85, 55].map(function (w) { return '<div class="skeleton" style="height:16px;width:' + w + '%"></div>'; }).join("") + "</div>" :
       '<div class="ver-top fb-anim"><div class="box"><span class="quieter">Proveedor</span><span class="t-row">ERPA</span></div><div class="box"><span class="quieter">Remito</span><span class="t-row num">0003-00012457</span></div><div class="box"><span class="quieter">Fecha</span><span class="t-row">09/12/2026</span></div><div class="box"><span class="quieter">Pedido</span><span class="t-row">' + (STEP === "noorder" ? "Sin pedido" : 'P-0042 <span class="pill outline">Enviado</span>') + "</span></div></div>" +
-      (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron 262 unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · 2 avisos en Anomalías</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
+      (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron ' + units() + ' unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · ' + warns() + ' avisos en Anomalías</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
       '<div class="ver-notes">' + notesHtml() + '</div><div class="lines table-wrap fb-anim-rows" id="lines">' + linesHtml() + "</div>" +
-      '<div class="ver-foot"><span class="quiet">6 renglones · 262 un. · ' + Mock.money(309712) + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
+      '<div class="ver-foot"><span class="quiet" id="tot">' + totTxt() + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
     "</div></div>";
 }
+function totTxt() { return LINES.length + " renglones · " + units() + " un. · " + Mock.money(amount()); }
 function phoneBody() {
   if (STEP === "photo") return '<div class="cam" style="height:440px"><span class="frame" style="inset:30px 24px"></span><div class="t"><i class="icon-xl" data-icon="camera"></i><div class="quiet">Encuadrá el remito</div></div></div>';
   if (STEP === "reading") return '<div class="desk" style="position:relative">' + paperHtml() + "</div>";
-  if (STEP === "done") return '<div class="empty"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">262 unidades sumadas</div><div class="quiet">2 avisos en Anomalías</div></div>';
+  if (STEP === "done") return '<div class="empty"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">' + units() + ' unidades sumadas</div><div class="quiet">' + warns() + ' avisos en Anomalías</div></div>';
   return '<details class="disclosure"><summary>La foto<span class="sum-val">ERPA · 0003-00012457</span></summary><div class="disclosure-body"><div class="desk">' + paperHtml() + "</div></div></details>" +
-    '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">2 diferencias · van a Anomalías</span></div>' +
-    '<div class="list fb-anim-rows">' + LINES.map(function (l) { var p = l.p && byId[l.p];
-      return '<div class="item">' + FB.thumb(p || { icon: "package-plus" }, "sm") + '<span class="main"><span class="t-row">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\"") + '</span><span class="quieter">' + ST[l.st][2] + (l.note ? " · " + l.note : "") + '</span></span><span class="end"><span class="t-row num">' + l.qty + "</span></span></div>"; }).join("") + "</div>";
+    '<div class="row"><span class="quiet grow">Pedido ' + (STEP === "noorder" ? "ninguno" : 'P-0042 <span class="pill outline">Enviado</span>') + '</span>' + (STEP === "noorder" ? "" : '<button class="btn btn-plain sm" data-go="order">Ver el pedido</button>') + "</div>" +
+    '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">' + warns() + ' diferencias · van a Anomalías</span></div>' +
+    '<div class="list fb-anim-rows" id="lines">' + phLines() + "</div>" + '<span class="quiet" id="tot">' + totTxt() + "</span>";
+}
+/* RNF-06: en el celular también se corrige la cantidad y se ve el precio */
+function phLines() {
+  return LINES.map(function (l, i) { var p = l.p && byId[l.p];
+      return '<div class="item">' + FB.thumb(p || { icon: "package-plus" }, "sm") + '<span class="main"><span class="t-row">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\"") + '</span><span class="quieter num">' + Mock.money(Math.round(l.price)) + "" + '</span><span class="quieter">' + ST[l.st][2] + (l.note ? " · " + l.note : "") + '</span></span><span class="end"><span class="qty ph-qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><span class="v num">' + l.qty + '</span><button data-i="' + i + '" data-d="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span></span></div>'; }).join("");
 }
 function render() {
   Mock.$("#steps").innerHTML = stepsHtml();
@@ -152,11 +161,11 @@ Mock.ready(function () {
   render();
   document.addEventListener("click", function (e) {
     var b = e.target.closest("#lines [data-d]");
-    if (b) { var l = LINES[+b.dataset.i]; l.qty = Math.max(0, l.qty + (+b.dataset.d)); FB.patch(Mock.$("#lines"), linesHtml()); return; }
+    if (b) { var l = LINES[+b.dataset.i]; l.qty = Math.max(0, l.qty + (+b.dataset.d)); FB.patch(Mock.$("#lines"), Mock.phone ? phLines() : linesHtml()); Mock.$("#tot").textContent = totTxt(); return; }
     var m = e.target.closest("#main"); if (!m) return;
     if (STEP === "photo") { Mock.busy(m, 700, function () { location.search = "?step=reading"; }); return; }
     if (STEP === "done") { location.search = "?step=photo"; return; }
-    Mock.busy(m, 900, function () { STEP = "done"; render(); Mock.toast("Se sumaron 262 unidades al stock · 2 avisos en Anomalías", { ok: true, action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
+    Mock.busy(m, 900, function () { STEP = "done"; render(); Mock.toast("Se sumaron " + units() + " unidades al stock · " + warns() + " avisos en Anomalías", { ok: true, action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
   });
   if (STEP === "reading") setTimeout(function () { STEP = "verify"; render(); }, 2600);
 });

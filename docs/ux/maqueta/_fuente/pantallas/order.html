@@ -25,13 +25,14 @@
 .sentbar { display: flex; gap: var(--s2); align-items: center; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="R" data-go="receive"><i class="icon-s" data-icon="package-check"></i>Recibir mercadería</button>
-<button hidden data-dots-item data-desc="El pedido deja de esperarse. Se puede deshacer." data-icon="circle-x" onclick="Mock.toast('Se canceló el pedido', {undo: function () {}})">Cancelar el pedido</button>
+<button hidden data-dots-item data-desc="El pedido deja de esperarse. Se puede deshacer." data-icon="circle-x" onclick="window.cancelOrder && cancelOrder()">Cancelar el pedido</button>
 <!--@desktop-->
 <div class="or">
   <div class="or-left">
     <div class="row">
       <div class="find grow"><label class="search lg"><i class="icon" data-icon="search"></i><input id="q" placeholder="Sumá un producto de ERPA" autocomplete="off" role="combobox" aria-controls="sug" aria-expanded="false"></label><div class="sug-pop" id="sug" role="listbox" hidden></div></div>
-      <button class="help-q" data-help="Buscás solo en la lista de ERPA. Los que están <b>en oferta</b> aparecen primero, con el precio de la oferta y hasta cuándo vale; en el pedido se usa ese precio." data-help-title="Sumar productos" aria-label="Ayuda">?</button>
+      <button class="btn btn-soft" id="scan" data-key="E"><i class="icon-s" data-icon="scan-barcode"></i>Escanear</button>
+      <button class="help-q" data-help="Buscás solo en la lista de ERPA, por nombre o escaneando el código. Los que están <b>en oferta</b> aparecen primero, con el precio de la oferta y hasta cuándo vale; en el pedido se usa ese precio." data-help-title="Sumar productos" aria-label="Ayuda">?</button>
     </div>
     <div class="sugbar fb-pop" id="sugbar">
       <i class="icon" data-icon="lightbulb" style="color:var(--brand)"></i>
@@ -50,8 +51,8 @@
       </div>
       <div class="stack" style="gap:6px">
         <span class="lbl group-head" style="margin:0">Llega <button class="help-q" data-help="La fecha en que esperamos la mercadería. Si pasa y no llegó, el pedido aparece como atrasado." data-help-title="Fecha esperada" aria-label="Ayuda">?</button></span>
-        <div class="segmented block" id="when"><button>Mañana</button><button class="is-selected">En 3 días</button><button>Elegir…</button></div>
-        <span class="quieter">Viernes 12/12</span>
+        <div class="segmented block" id="when"><button data-w="Sábado 12/12">Mañana</button><button class="is-selected" data-w="Lunes 14/12">En 3 días</button><button data-w="Martes 15/12">Elegir…</button></div>
+        <span class="quieter" id="whenTxt">Lunes 14/12</span>
       </div>
       <div class="tot" id="tot"></div>
     </div>
@@ -61,8 +62,8 @@
 <template id="help-disc"><p>El porcentaje que ERPA nos descuenta sobre su lista. Vale para todos los renglones.</p><p>Si un producto tiene otro descuento, cambialo en su renglón: queda marcado.</p><p>Este descuento se usa después para calcular el <b>precio de venta</b>.</p></template>
 <!--@phone-->
 <div class="stack">
-  <div class="find grow"><label class="search"><i class="icon" data-icon="search"></i><input id="q" placeholder="Sumá un producto de ERPA" autocomplete="off" role="combobox" aria-controls="sug" aria-expanded="false"></label><div class="sug-pop" id="sug" role="listbox" hidden></div></div>
-  <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:12px"><span class="quiet grow">Descuento</span><span class="pctin"><input id="disc" value="10" inputmode="decimal" aria-label="Descuento"><span class="quiet">%</span></span><button class="btn btn-plain sm" id="whenP"><i class="icon-s" data-icon="calendar"></i>Llega 12/12</button></div></div>
+  <div class="row" style="gap:8px"><div class="find grow"><label class="search"><i class="icon" data-icon="search"></i><input id="q" placeholder="Sumá un producto de ERPA" autocomplete="off" role="combobox" aria-controls="sug" aria-expanded="false"></label><div class="sug-pop" id="sug" role="listbox" hidden></div></div><button class="btn btn-soft btn-icon" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button></div>
+  <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:12px"><span class="quiet grow">Descuento</span><span class="pctin"><input id="disc" value="10" inputmode="decimal" aria-label="Descuento"><span class="quiet">%</span></span><button class="btn btn-plain sm" id="whenP"><i class="icon-s" data-icon="calendar"></i>Llega 14/12</button></div></div>
   <div class="sugbar" id="sugbar"><i class="icon" data-icon="lightbulb"></i><span class="grow t-row" style="font-size:14px">6 sugeridos por stock</span><button class="btn btn-soft sm" id="addAll">Sumar</button></div>
   <div class="list fb-anim-rows" id="lines"></div>
   <div class="tot card" style="padding:12px 16px" id="tot"></div>
@@ -74,15 +75,21 @@ Mock.addState({ id: "case", label: "Caso", options: [["draft", "Borrador"], ["se
 var CASE = Mock.param("case", "draft");
 var byId = {}; FB.products.forEach(function (x) { byId[x.id] = x; });
 var LINES = [
-  { p: "p3", qty: 6, disc: null }, { p: "p4", qty: 12, disc: null }, { p: "p2", qty: 20, disc: 15 },
+  { p: "p3", qty: 6, disc: null }, { p: "p4", qty: 12, disc: null }, { p: "p2", qty: 20, disc: null },
   { name: "Pinza universal 8\" aislada 1000 V", icon: "zap", code: "PZA UN 8 AIS", list: 12480, qty: 3, disc: null, offer: { price: 10900, until: "15/12" } },
   { name: "Mecha para concreto widia 8 mm", icon: "ruler", code: "MCH WD 8", list: 1890, qty: 10, disc: null }
 ];
 if (CASE === "empty") LINES = [];
 var SUGS = ["Pinza universal 8\" · faltan 3", "Destornillador Phillips #2 · faltan 5", "Cinta métrica 5 m · faltan 4", "Masilla 250 g · faltan 6"];
 var disc = 10;
-function lp(l) { var p = l.p && byId[l.p]; return { name: p ? p.name : l.name, icon: p ? p.icon : l.icon, list: l.offer ? l.offer.price : (p ? p.list : l.list), code: p ? p.code : (l.code || "Sin código") }; }
-function offerHtml(l) { return l.offer ? ' <span class="pill action" style="height:auto;min-height:20px;white-space:normal;max-width:100%"><i class="icon-s" data-icon="tag"></i>Oferta ' + Mock.money(l.offer.price) + " · vence " + l.offer.until + "</span>" : ""; }
+function offerOf(l) { return l.offer || (l.p && byId[l.p].offer) || null; }
+function lp(l) { var p = l.p && byId[l.p], o = offerOf(l); return { name: p ? p.name : l.name, icon: p ? p.icon : l.icon, list: o ? o.price : (p ? p.list : l.list), code: p ? p.code : (l.code || "Sin código") }; }
+var cancelled = false;
+window.cancelOrder = function () {
+  function set(v) { cancelled = v; render(); renderFoot(); }
+  set(true); Mock.toast("Se canceló el pedido", { undo: function () { set(false); } });
+};
+function offerHtml(l) { l = { offer: offerOf(l) }; return l.offer ? ' <span class="pill action" style="height:auto;min-height:20px;white-space:normal;max-width:100%"><i class="icon-s" data-icon="tag"></i>Oferta ' + Mock.money(l.offer.price) + " · vence " + l.offer.until + "</span>" : ""; }
 function net(l) { return lp(l).list * (1 - (l.disc != null ? l.disc : disc) / 100) * l.qty; }
 /* Al cambiar una cantidad no se rearma el pedido: solo cambian los números */
 var soft = false;
@@ -101,12 +108,13 @@ function render() {
   var listT = LINES.reduce(function (a, l) { return a + lp(l).list * l.qty; }, 0), netT = LINES.reduce(function (a, l) { return a + net(l); }, 0);
   put(Mock.$("#tot"), (Mock.phone ? "" : '<div class="line quiet"><span>Lista</span><span class="num">' + Mock.money(Math.round(listT)) + '</span></div><div class="line quiet"><span>Descuentos</span><span class="num">− ' + Mock.money(Math.round(listT - netT)) + "</span></div>") +
     '<div class="line"><span class="t-row">Total sin IVA</span><span class="t-row num">' + Mock.money(Math.round(netT)) + "</span></div>" + (Mock.phone ? "" : '<div class="line quieter"><span>' + LINES.length + " renglones · con IVA</span><span class=\"num\">" + Mock.money(Math.round(netT * 1.21)) + "</span></div>"));
-  var sp = Mock.$("#stPill"); if (sp) sp.innerHTML = CASE === "sent" ? '<span class="pill brand"><i class="icon-s" data-icon="truck"></i>Enviado</span>' : '<span class="pill"><i class="icon-s" data-icon="pen-line"></i>Borrador</span>';
+  var sp = Mock.$("#stPill"); if (sp) sp.innerHTML = cancelled ? '<span class="pill outline"><i class="icon-s" data-icon="circle-x"></i>Cancelado</span>' : CASE === "sent" ? '<span class="pill brand"><i class="icon-s" data-icon="truck"></i>Enviado</span>' : '<span class="pill"><i class="icon-s" data-icon="pen-line"></i>Borrador</span>';
 }
 function renderFoot() {
   var f = Mock.$("#foot");
+  if (cancelled) { f.innerHTML = '<div class="notice info inline"><i class="icon-s" data-icon="circle-x"></i><span class="grow">Pedido cancelado: ya no se espera.</span></div>'; return; }
   if (CASE === "sent") f.innerHTML = Mock.phone ? '<button class="btn btn-primary lg block" data-go="receive">Recibir mercadería</button>'
-    : '<div class="notice info inline"><i class="icon-s" data-icon="truck"></i><span class="grow">Enviado el 09/12 · llega el 12/12</span></div><button class="btn btn-primary lg block fb-shine" data-go="receive"><i class="icon" data-icon="package-check"></i><span class="grow">Recibir mercadería</span></button>';
+    : '<div class="notice info inline"><i class="icon-s" data-icon="truck"></i><span class="grow">Enviado el 09/12 · llega el 14/12</span></div><button class="btn btn-primary lg block fb-shine" data-go="receive"><i class="icon" data-icon="package-check"></i><span class="grow">Recibir mercadería</span></button>';
   else f.innerHTML = '<button class="btn btn-primary lg block fb-shine" id="send"' + (LINES.length ? "" : " disabled") + '><i class="icon" data-icon="send"></i><span class="grow">Marcar como enviado</span></button>' + (Mock.phone ? "" : '<span class="quieter" style="text-align:center">Mandáselo a ERPA como siempre y después marcalo acá</span>');
   var s = Mock.$("#send"); if (s) s.addEventListener("click", function () { Mock.busy(s, 700, function () { CASE = "sent"; render(); renderFoot(); Mock.toast("Pedido marcado como enviado", { ok: true, undo: function () { CASE = "draft"; render(); renderFoot(); } }); }); });
 }
@@ -118,13 +126,19 @@ Mock.ready(function () {
   Mock.$("#disc").addEventListener("input", function () { disc = parseFloat(this.value.replace(",", ".")) || 0; render(); });
   if (CASE === "sent") Mock.$("#disc").disabled = true;
   /* El buscador suma productos de la lista del proveedor del pedido */
-  FB.finder(Mock.$("#q"), Mock.$("#sug"), { filter: function (p) { return p.sup === "ERPA"; },
-    meta: function (p) { return '<span class="pr num">' + Mock.money(Math.round(p.list)) + "</span>"; },
-    onPick: function (id) { var l = LINES.filter(function (x) { return x.p === id; })[0]; if (l) l.qty += 1; else LINES.push({ p: id, qty: 1, disc: null }); render(); Mock.toast("Se sumó «" + Mock.esc(byId[id].name) + "»", { ok: true }); } });
+  /* RF-LP-16: los de oferta, primero y con el precio de la oferta; CU-06: sin discontinuados */
+  function addLine(id) { var l = LINES.filter(function (x) { return x.p === id; })[0]; if (l) l.qty += 1; else LINES.push({ p: id, qty: 1, disc: null }); render(); Mock.toast("Se sumó «" + Mock.esc(byId[id].name) + "»", { ok: true }); }
+  FB.finder(Mock.$("#q"), Mock.$("#sug"), { filter: function (p) { return p.sup === "ERPA" && !p.discontinued; },
+    sort: function (a, b) { return (b.offer ? 1 : 0) - (a.offer ? 1 : 0); },
+    meta: function (p) { return '<span class="pr num">' + (p.offer ? '<span class="pill action">Oferta ' + Mock.money(p.offer.price) + " · vence " + p.offer.until + "</span>" : Mock.money(Math.round(p.list))) + "</span>"; },
+    onPick: addLine });
+  /* RF-US-06: también se escanea al armar el pedido */
+  var sc = Mock.$("#scan"); if (sc) sc.addEventListener("click", function () { if (CASE === "sent" || cancelled) return; FB.scan(addLine, { id: "p3" }); });
+  var wh = Mock.$("#when"); if (wh) wh.addEventListener("click", function (e) { var b = e.target.closest("[data-w]"); if (!b) return; Mock.$$("button", wh).forEach(function (x) { x.classList.toggle("is-selected", x === b); }); Mock.$("#whenTxt").textContent = b.dataset.w; });
   var wp = Mock.$("#whenP");
   if (wp) wp.addEventListener("click", function () {
     var sh = Mock.sheet({ title: "Cuándo llega", body: '<div class="segmented block" id="whenS"><button>Mañana</button><button class="is-selected">En 3 días</button><button>Elegir…</button></div>' });
-    Mock.$("#whenS", sh.el).addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; sh.close(); wp.lastChild.textContent = b.textContent === "Mañana" ? "Llega 10/12" : b.textContent === "En 3 días" ? "Llega 12/12" : "Llega 15/12"; });
+    Mock.$("#whenS", sh.el).addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; sh.close(); wp.lastChild.textContent = b.textContent === "Mañana" ? "Llega 12/12" : b.textContent === "En 3 días" ? "Llega 14/12" : "Llega 15/12"; });
   });
   /* RNF-06: en el celular, el renglón se toca para cambiar cantidad y descuento, o sacarlo */
   function phoneLine(i) {

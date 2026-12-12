@@ -14,10 +14,11 @@
 ## Navegación
 | Celular: barra inferior | Laptop: menú lateral |
 |---|---|
-| **Catálogo** · **Vender** · **Inventario** · **Más** | Las mismas 4 secciones, con los ítems de "Inventario" y "Más" desplegados |
+| **Listas** · **Vender** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas", "Mercadería" y "Más" desplegados |
 
-- **Inventario:** Contar · Recibir mercadería · Pedidos. [SI: nombres y contenido de Inventario y Más]
-- **Más:** Ventas del día y caja · Clientes · Listas de precios · Facturas y gastos · Reportes ·
+- **Listas:** Buscar en lista · Listas de precios. [OK: se juntan en una sección]
+- **Mercadería:** Contar · Recibir mercadería · Pedidos. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
+- **Más:** Clientes · Facturas y gastos · Reportes ·
   Anomalías · Administración · Configuración · Errores y mejoras.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
@@ -25,7 +26,7 @@
 ## Componentes comunes
 | Componente | Dónde se usa | Qué hace |
 |---|---|---|
-| **Buscador** | Catálogo, Vender, Contar, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). |
+| **Buscador** | Buscar en lista, Vender, Contar, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |
@@ -38,17 +39,18 @@
 | ID | Pantalla | Sección | CU |
 |---|---|---|---|
 | P-01 | Ingreso | — | CU-01 |
-| P-02 | Catálogo (inicio) | Catálogo | CU-06 |
-| P-03 | Detalle de producto | Catálogo | CU-06, CU-07, CU-08, CU-11 |
+| P-02 | Buscar en lista (inicio) | Listas | CU-06 |
+| P-03 | Detalle de producto | Listas | CU-06, CU-07, CU-08, CU-11 |
 | P-04 | Vender | Vender | CU-09, CU-07, CU-14 |
-| P-05 | Ventas del día y caja | Más | CU-10 |
-| P-06 | Contar | Inventario | CU-11 |
-| P-07 | Recibir mercadería | Inventario | CU-13 |
-| P-08 | Pedidos | Inventario | CU-12 |
-| P-09 | Pedido | Inventario | CU-12 |
+| P-05 | Ventas del día y caja | Ventas del día y caja | CU-10 |
+| P-06 | Contar | Mercadería | CU-11 |
+| P-07 | Recibir mercadería | Mercadería | CU-13 |
+| P-08 | Pedidos | Mercadería | CU-12 |
+| P-09 | Pedido | Mercadería | CU-12 |
 | P-10 | Clientes | Más | CU-14 |
 | P-11 | Cliente | Más | CU-14 |
-| P-12 | Listas de precios | Más | CU-04 |
+| P-12 | Listas de precios | Listas | CU-04 |
+| P-12b | Historial de precios | Listas | CU-04 (RF-LP-07) |
 | P-13 | Facturas y gastos | Más | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
 | P-15 | Anomalías | Más | CU-03 |
@@ -61,7 +63,7 @@
 - **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop: confirmación + huella.
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 
-### P-02 Catálogo (inicio)
+### P-02 Buscar en lista (inicio)
 - **Muestra:** buscador con foco listo; resultados con la foto de cada producto y el **precio de lista
   del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
@@ -127,6 +129,15 @@
   discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
 - **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen).
 
+### P-12b Historial de precios `[OK: a confirmar si entra en el MVP]`
+- **Muestra:** las importaciones de cada proveedor (fecha, archivo, cuánto subieron en promedio). De la
+  elegida: cuántos productos subieron, bajaron, son nuevos y ya no están, y cada producto con el precio
+  anterior, el nuevo y el cambio. Se compara con la importación anterior del mismo proveedor (RF-LP-07).
+- **Acciones:** filtrar por proveedor · elegir una importación · ver subieron / bajaron / nuevos / ya no
+  están · buscar un producto · abrir su ficha.
+- **Se llega:** desde el «…» de Listas de precios o tocando una importación anterior.
+- **Estados:** con importaciones · primera lista del proveedor (nada para comparar) · ninguna importación.
+
 ### P-13 Facturas y gastos
 - **Muestra:** facturas de proveedores por vencer y vencidas; gastos del mes; recurrentes a confirmar.
 - **Acciones:** registrar factura · marcar pagada · registrar gasto · confirmar recurrente (un toque).
@@ -169,16 +180,16 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-US-01 | P-01 | «Continuar con Google»; caso «Cuenta no autorizada» |
 | RF-US-02 | P-01 | Celular: huella; compu: QR que se renueva; al escanearlo, el celular pide la huella; primera vez: «Registrar la huella» |
 | RF-US-03 | P-16 | «Quién puede entrar»: todos pueden todo |
-| RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07 | Escanear con el celular conectado; foto del remito con el celular |
+| RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
 | RF-US-05 | Sin pantalla | Sesión de la compu por toda la jornada |
-| RF-US-07 | P-01 → P-02 | Al entrar se abre el Catálogo |
+| RF-US-07 | P-01 → P-02 | Al entrar se abre «Buscar en lista» |
 | RF-US-08 | P-01 | El ingreso no ofrece manual |
 | RF-LP-01, RF-LP-08 | P-12, P-02 | Subir una lista; buscar en el catálogo |
 | RF-LP-02 a RF-LP-07, RF-LP-09 a RF-LP-12 | P-12 (estados) · sin pantalla | Parsers, IVA, reemplazo de listas, formatos, pesos |
 | RF-LP-13 | P-02, P-03 | «Por cantidad», tal cual lo dice la lista |
 | RF-LP-14 | P-03 | Caso «No vendible»; no aparece al vender |
 | RF-LP-15 | P-02 | «Al pedido de PROVEEDOR» |
-| RF-LP-16 | P-09 | Oferta con precio y vencimiento en el renglón |
+| RF-LP-16 | P-09 | Oferta con precio y vencimiento en el buscador (primero) y en el renglón |
 | RF-LP-17 | P-02 | «Precio de lista» en la tabla del catálogo |
 | RF-PR-01, RF-PR-04 | P-02, P-03, P-04 | «Cómo sale el precio», abierto, con el origen de la base |
 | RF-PR-02, RF-PR-03 | P-04, P-02, P-03 | Botones de %; «Elegí el %» si nunca se vendió |
@@ -191,14 +202,13 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-VE-01 | P-02, P-04, P-06 | Buscador con marca, presentación, proveedor, stock, «Discontinuado»; escanear con la cámara |
 | RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
 | RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |
-| RF-VE-05 | P-05 | «Cargar venta en papel» |
+| RF-VE-05 | P-05 | «Cargar venta en papel»: foto del cuaderno o a mano |
 | RF-VE-06 | P-04 | El buscador solo trae productos de listas o provisorios |
 | RF-VE-07 | P-04, P-16 | Cantidades por metro; paso por unidad en Ventas |
 | RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
 | RF-VE-09 | P-05 | «Cerrar la caja» |
-| RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en el Catálogo |
-| RF-VE-11 | P-04 | «Vaciar la venta» |
-| RF-VE-12, RF-VE-13 | P-05 | Filtros, «Ver otro día»; caja abierta con cambio |
+| RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Buscar en lista» |
+| RF-VE-12, RF-VE-13 | P-05 | Filtros, «Ver otro día» con fecha; «Abrir la caja» con hora y cambio |
 | RF-IN-01 a RF-IN-03 | P-03, P-06 · sin pantalla | Stock, inventariado, valor contado |
 | RF-IN-04, RF-IN-05 | P-06 | Contar; caso «Diferencia» |
 | RF-IN-06, RF-IN-07 | P-03, P-06, P-09 | «Ubicación y mínimo»; sugeridos por stock en el pedido |
@@ -215,7 +225,7 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-CC-01 | P-10, P-11 | «Nuevo cliente» y «Editar los datos» |
 | RF-CC-02, RF-CC-03, RF-CC-05 | P-11 | Deuda, cobrar, imputación de lo más viejo a lo más nuevo |
 | RF-CC-04 | P-11 | Cuenta de cada renglón: precio de hoy, o precio a mano más lo que subió el costo |
-| RF-CC-06 | P-11 | «Bloquear» |
+| RF-CC-06 | P-11 | «Bloquear» / «Desbloquear» |
 | RF-CC-07 | P-10 | Filtros «Deben» y «Bloqueados» |
 | RF-RE-01, RF-RE-05 | P-14, P-05, P-10 | Gráfico de ventas; ventas por hora; cobrado por mes |
 | RF-RE-02 | P-14 | Vista «El negocio» |
