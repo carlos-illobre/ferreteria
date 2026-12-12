@@ -39,7 +39,8 @@ html:not(.fb-still) .v1 .foto { animation: v1Foto 18s ease-in-out infinite alter
 @keyframes v1Foto { from { background-position: 380px 0; } to { background-position: 366px -10px; } }
 .v1 .verde path { fill: var(--v-deep); }
 .v1 .claro { pointer-events: none; }
-.v1 .claro .c-line { stroke: var(--v-line); }
+.v1 .claro .c-veil { fill: var(--v-light); }
+.v1 .claro { filter: drop-shadow(-8px 0 24px color-mix(in srgb, var(--v-deep) 25%, transparent)); }
 .v1 .claro .c-base { fill: var(--v-light); }
 .v1 .claro .c-soft { fill: var(--v-soft); }
 /* Texto de la izquierda */
@@ -147,7 +148,8 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
   <div class="capa foto" aria-hidden="true"></div>
   <svg class="capa verde" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H830C770 90 712 230 684 400C656 570 610 760 540 880C500 950 455 995 418 1024H0Z"/></svg>
   <svg class="capa claro" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-hidden="true">
-    <path class="c-line" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024" fill="none" stroke-width="34" stroke-linecap="round" stroke-dasharray="0 270 470 2000"/>
+    <path class="c-veil" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024H1536V0Z" transform="translate(-70 0)" opacity=".32"/>
+    <path class="c-veil" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024H1536V0Z" transform="translate(-32 0)" opacity=".42"/>
     <path class="c-base" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024H1536V0Z"/>
     <path class="c-soft" d="M872 0C826 90 796 190 805 300C815 420 868 520 880 640C890 760 912 870 878 1024H1536V1010C1360 1000 1150 930 1010 700C930 560 900 420 910 300C918 190 930 90 960 0Z" opacity=".55"/>
   </svg>
