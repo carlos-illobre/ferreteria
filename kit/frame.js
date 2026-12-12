@@ -292,12 +292,12 @@
     var moreCount = MENU.reduce(function (t, m) { return t + (m.more && m.count ? m.count : 0); }, 0);
     side.innerHTML = '<div class="brand"><span class="brand-mark">' + esc(APP.mark || (APP.name || "M").charAt(0)) + '</span><span class="brand-name">' + esc(APP.name || "Maqueta") + "</span>" +
       themeButton() + '<button class="btn btn-plain btn-icon sm collapse" data-tip="Minimizar el menú" aria-label="Minimizar el menú">' + icon("panel-left-close", "icon") + "</button></div>" +
-      MENU.map(function (m, i) {
+      '<div class="side-scroll">' + MENU.map(function (m, i) {
         /* Ferrebress: las secundarias (more: true) van agrupadas debajo de «Más» */
         var head = m.more && !(i && MENU[i - 1].more) ? '<button class="side-item side-more-btn" data-tip="Más" aria-expanded="false">' + icon("ellipsis", "icon") + '<span class="label">Más</span>' + (moreCount ? '<span class="count more-count" title="Avisos dentro de «Más»">' + moreCount + "</span>" : "") + icon("chevron-down", "icon-s chev") + "</button>" : "";
         return head + '<button class="side-item' + (m.more ? " is-more" : "") + (m.id === section.id ? " is-active" : "") + '" data-go="' + firstOf(m) + '" data-tip="' + esc(m.name) + '"' + (m.key ? ' data-key="' + m.key + '"' : "") + ">" +
           icon(m.icon || "circle", "icon") + '<span class="label">' + esc(m.name) + "</span>" + (m.count ? '<span class="count">' + m.count + "</span>" : "") + "</button>";
-      }).join("") +
+      }).join("") + "</div>" +
       '<div class="sidebar-foot"><button class="user" data-tip="' + esc(user.name) + '"><span class="avatar">' + esc(initials) + '</span><span class="txt"><span class="name">' + esc(user.name) + '</span><span class="role">' + esc(user.role || "") + "</span></span>" + icon("chevron-up", "icon-s") + "</button></div>";
     $(".theme-btn", side).dataset.key = "O";
     var moreBtn = $(".side-more-btn", side);
@@ -306,9 +306,17 @@
       var open = !!section.more || ss("pm-more") === "1";
       function setMore(o) { side.classList.toggle("more-open", o); moreBtn.setAttribute("aria-expanded", o ? "true" : "false"); moreBtn.classList.toggle("has-active", !o && !!section.more); }
       setMore(open);
+      requestAnimationFrame(showActive);
       moreBtn.addEventListener("click", function () { var o = !side.classList.contains("more-open"); setMore(o); ss("pm-more", o ? "1" : "0"); });
     }
 
+    /* La pantalla activa siempre a la vista dentro de la lista del menú (si no entra, la lista se desplaza) */
+    function showActive() {
+      var sc = $(".side-scroll", side), act = $(".side-scroll .is-active", side); if (!sc || !act) return;
+      var top = act.offsetTop - sc.offsetTop, bottom = top + act.offsetHeight;
+      if (bottom > sc.scrollTop + sc.clientHeight) sc.scrollTop = bottom - sc.clientHeight + 8;
+      else if (top < sc.scrollTop) sc.scrollTop = top - 8;
+    }
     var main = h('<div class="main"></div>');
     var header = h('<header class="header"><div class="titles"></div><div class="actions"></div></header>');
     var crumb = body.dataset.crumb ? body.dataset.crumb.split("|") : null;
@@ -355,7 +363,7 @@
       this.innerHTML = icon(c ? "panel-left-open" : "panel-left-close", "icon");
       this.dataset.tip = c ? "Agrandar el menú" : "Minimizar el menú";
       ss("pm-collapsed", c ? "1" : "0");
-      setTimeout(function () { placeInk(true); }, 340);
+      setTimeout(function () { placeInk(true); showActive(); }, 340);
     });
     $(".user", side).addEventListener("click", function () {
       menu(this, [{ icon: "settings", label: "Configuración" }, "sep", { icon: "log-out", label: "Salir", danger: true }], { side: "top", alignRight: false });
