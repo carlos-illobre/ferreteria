@@ -1,7 +1,8 @@
 # PR — Precio de venta
 
 - **RF-PR-01** `[SI]` Fórmula del precio por unidad, **sin redondear**:
-  `precio = base × (1 + IVA si la base no lo incluye) × (1 + % ganancia)`.
+  `precio = base × (1 + % ganancia) × (1 + IVA si la base no lo incluye)`.
+  Se muestra en ese orden: precio de lista, menos descuentos, más ganancia y, al final, más IVA.
   El redondeo es siempre el **último paso**, sobre el total de la venta (RF-PR-06).
 - **RF-PR-02** `[SI]` El vendedor elige el % de ganancia entre opciones configurables
   (iniciales: **300, 200, 100, 50, 25**; siempre números redondos). La elección se guarda por
