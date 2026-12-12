@@ -77,8 +77,8 @@
 
 ## Coherencia entre pantallas
 - **[SI]** La misma pieza va en el mismo lugar en todas las pantallas. En la barra de abajo del celular,
-  «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Buscar en lista, Vender, Contar).
-- **[SI]** En Contar del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
+  «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Buscar en lista, Vender, Inventario).
+- **[SI]** En Inventario del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
   tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
 
 ## Acciones y campos
@@ -104,12 +104,12 @@
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
   botón se apaga hasta elegir otro y «Deshacer» lo trae de vuelta con su cantidad.
-- **[OK]** El buscador de productos es el mismo en Vender y en Contar (computadora): mismo tamaño, sin
-  etiquetas adentro, con hasta cinco sugerencias con foto y stock. En Vender muestran el precio; en Contar, si
+- **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
+  etiquetas adentro, con hasta cinco sugerencias con foto y stock. En Vender muestran el precio; en Inventario, si
   todavía no se contó. Tocar una (o Enter) la suma a la venta o la elige para contar.
 - **[OK]** Al contar, la **ubicación** se carga o se cambia tocando su recuadro (RF-IN-06, CU-11): texto
   libre y opcional. Sin ubicación, el recuadro dice «Agregar».
-- **[OK]** «Dar de baja» es igual desde Contar y desde la ficha: producto, cuántas y motivo (Rota, Vencida,
+- **[OK]** «Dar de baja» es igual desde Inventario y desde la ficha: producto, cuántas y motivo (Rota, Vencida,
   Uso interno u **Otro**). Con «Otro» hay que escribir el motivo; sin motivo el botón queda apagado.
 - **[OK]** Las acciones secundarias de la cabecera (las que van al lado del título) terminan en un «?» que
   explica en una línea qué hace cada una. En el celular, como toda ayuda «?», no se muestra.
@@ -126,15 +126,16 @@
   producto, en las sugerencias del buscador y en toda la venta en curso (precio y importe de cada renglón, total
   y lo que se cobra con cada medio de pago, con su recargo). Se recuerda y vale para todas las pantallas.
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
-- **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Listas (Buscar en lista
-  y Listas de precios, juntas), Vender, Mercadería y Ventas del día y caja. El resto (Clientes, Anomalías, Facturas y gastos, Reportes,
-  Administración, Configuración, Errores y mejoras) va en «Más», que se abre ahí mismo y queda abierto en una
+- **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
+  es lo más importante), Listas de precios (Importar lista y Buscar en lista, juntas), Mercadería y Ventas del
+  día y caja. El resto (Clientes, Anomalías, Facturas y gastos, Reportes,
+  Administración, Configuración, Sugerencias) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
 
-## Errores y mejoras
+## Sugerencias
 - **[OK]** El botón de reportar (ícono de mensaje, redondo como el del sol y la luna) está en la cabecera de todas
-  las pantallas menos el ingreso y la propia de errores y mejoras. Abre el formulario con la captura de esa
+  las pantallas menos el ingreso y la propia de sugerencias. Abre el formulario con la captura de esa
   pantalla ya adjunta: «Un error» o «Una mejora», el mensaje (obligatorio) y las capturas, que se quitan o se suman.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
@@ -180,8 +181,8 @@
   «Marcar como enviado» solo registra que ya se le pidió por fuera.
 
 ## Ventas del día
-- **[OK]** «Cargar venta en papel» pide el día (sin hora: la hora no se registra a mano), el producto, la
-  cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
+- **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
+  el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
 ## Lo que no se ofrece
 - **[OK]** No se ofrece imprimir en ninguna pantalla: la ferretería no tiene impresora (RNF-07).
@@ -219,7 +220,7 @@
 - **[OK]** La configuración (colores, movimiento) se guarda por usuario (RF-CF-01): la misma en la computadora
   y en el celular.
 - **[OK]** Reportes: «Gastos» son los del negocio (alquiler, sueldos, servicios, impuestos, otros); el costo
-  de la mercadería ya está en la ganancia. El avance del inventario usa los mismos números que Contar.
+  de la mercadería ya está en la ganancia. El avance del inventario usa los mismos números que la pantalla Inventario.
 
 ## Requisitos que se completan (tanda A)
 - **[OK]** Código desconocido (RF-VE-10): al leer un código que no se conoce, el mismo visor de escanear dice
@@ -234,16 +235,19 @@
 - **[OK]** Desde «Buscar en lista», «Al pedido de PROVEEDOR» suma el producto al pedido en borrador (RF-LP-15).
 - **[OK]** El descuento por cantidad que escribe la lista se muestra tal cual, entre comillas, en «Más datos»
   y en la ficha (RF-LP-13).
-- **[OK]** «Ubicación y mínimo» es un solo formulario, igual en la ficha y en Contar (computadora y celular):
+- **[OK]** «Ubicación y mínimo» es un solo formulario, igual en la ficha y en Inventario (computadora y celular):
   los dos datos son opcionales (RF-IN-06, RF-IN-07).
 
 ## Requisitos que se completan (tanda B)
 - **[OK]** «Devolver productos» lista los renglones de la venta con cuánto llevó y un contador de cuánto devuelve
   (de entrada, uno del primero); pide el motivo, y «Otro» pide escribirlo (RF-VE-08, CU-10). «Anular» pide el
   mismo motivo. Sin nada para devolver o sin el texto de «Otro», no se puede registrar.
-- **[OK]** «Cargar venta en papel» pide el día, uno o más productos (con cantidad y precio anotado por unidad;
-  «Otro producto» suma un renglón), cómo pagó y la factura (RF-VE-03, RF-VE-04, RF-VE-05). Avisa que queda
-  marcada «En papel» y anotada en Anomalías.
+- **[OK]** «Cargar ventas en papel» es una planilla con **todas las ventas anotadas a mano en un día**, no una
+  por una. Arriba, el día (campo corto) y «Sacarle una foto al cuaderno». Cada venta es un renglón: producto,
+  cantidad, precio anotado por unidad y tres desplegables (cómo pagó, cliente, factura B o A, que sigue al
+  cliente). «+» suma otro producto a esa venta, «×» la quita y «Otra venta» suma un renglón. Abajo, cuántas
+  ventas son y el total; «Guardar las N ventas» (RF-VE-03, RF-VE-04, RF-VE-05). En la ayuda «?» avisa que
+  quedan marcadas «En papel» y anotadas en Anomalías. En el celular cada venta es una tarjeta.
 - **[OK]** El cliente se carga y se edita con el mismo formulario: nombre, descripción libre (opcional),
   factura con CUIT y «Puede llevar a cuenta» (RF-CC-01). Sin nombre no se guarda.
 - **[OK]** «Anotar un gasto» pide categoría, qué fue, fecha y monto (CU-15).
@@ -280,7 +284,7 @@
 ## Revisión 2: lo que se saca y lo que se corrige
 - **[OK]** Se sacan, porque no hacen falta en el MVP: «Volver a como viene» (Configuración), «Volver todo a los
   valores iniciales» (Administración), «Subir una foto guardada» (Recibir), la nota de estado de los reportes
-  (Errores y mejoras) y «Vaciar la venta» (Vender).
+  (Sugerencias) y «Vaciar la venta» (Vender).
 - **[OK]** Facturas y gastos: «Anotar una factura» con proveedor, número, vencimiento y total, en lugar de leerla
   de una foto.
 - **[OK]** Recibir compara el precio de la factura con el del pedido (neto de descuento); la anomalía ofrece
@@ -305,19 +309,42 @@
 - **[OK]** En el celular también están: la ficha del producto desde «Buscar en lista», «Más datos», historial y
   códigos del producto, sugeridos para contar, corregir cantidades al recibir, «Para pedir» y «Por recibir»,
   cancelar un pedido, los que más deben, gastos recurrentes, desbloquear un cliente, el resumen de la última
-  importación, el filtro por tipo de Errores y mejoras y «Descartar» en Administración (RNF-06).
+  importación, el filtro por tipo de Sugerencias y «Descartar» en Administración (RNF-06).
 - **[OK]** Se pueden deshacer también: guardar un conteo con diferencia, bloquear o desbloquear un cliente,
   marcar pagada una factura en el celular, anotar una factura o un gasto y confirmar un gasto recurrente (RNF-08).
 - **[OK]** «Agregar a la venta» desde «Buscar en lista» o el Producto abre Vender (RF-US-07).
-- **[OK]** La sección del menú «Inventario» se llama **«Mercadería»** (Contar, Recibir mercadería, Pedidos).
-- **[OK]** El catálogo se llama **«Buscar en lista»** en el menú y en su título. Listas de precios no tiene un
+- **[OK]** La sección del menú «Inventario» se llama **«Mercadería»** (Inventario, Recibir mercadería, Pedidos).
+- **[OK]** El catálogo se llama **«Buscar en lista»** en el menú y en su título. Importar lista no tiene un
   botón para ir a buscar: ya está en el menú.
-- **[OK]** «Cargar venta en papel» empieza con «Sacarle una foto al cuaderno»: se leen las ventas de la hoja
-  (producto, cantidad, precio anotado y medio), se corrige lo que no se leyó claro y se guardan todas juntas.
-  También se puede cargar una a mano (RF-VE-05).
+- **[OK]** «Sacarle una foto al cuaderno» llena la planilla con las ventas de la hoja (producto, cantidad,
+  precio anotado, medio y cliente). Lo que no se leyó claro queda marcado en rojo («Falta el precio») y no deja
+  guardar hasta corregirlo. La foto queda a mano en «La foto» para comparar (RF-VE-05).
+- **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la
+  lista con las ventas nuevas.
 - **[OK]** Ventas del día y caja conserva «Cerrar la caja» (RF-VE-09).
 - **[OK]** Toda fecha que se elige (el día de una venta en papel, «Ver otro día», la fecha de un gasto, el
   vencimiento de una factura) abre un calendario. En la venta en papel solo deja elegir hasta 7 días atrás.
 - **[OK]** «Historial de precios» tiene pantalla propia, dentro de Listas: muestra cada importación comparada
   con la anterior del mismo proveedor (RF-LP-07). Queda en la maqueta; falta decidir si entra en el MVP.
 - **[OK]** El brillo del botón de escanear es suave: una franja ancha y difusa en el tono de la marca.
+- **[OK]** La pantalla de reportes de los usuarios se llama **«Sugerencias»** (antes «Errores y mejoras»).
+  Adentro se sigue eligiendo «Un error» o «Una mejora».
+- **[OK]** En Configuración, Animaciones y Colores van cada una en su propia caja, para que se lean como dos
+  elecciones distintas.
+- **[OK]** Los desplegables abren un menú con el estilo de la aplicación (no la lista del navegador): la opción
+  elegida va marcada y se puede usar con el teclado.
+- **[OK]** Clientes no tiene «Ver solo los bloqueados»: ya lo hace el filtro «Bloqueados».
+- **[OK]** La sección del menú se llama **«Listas de precios»** («Listas» en la barra del celular). Sus pestañas,
+  en este orden: **«Importar lista»** (la pantalla de subir planillas) y **«Buscar en lista»**.
+- **[OK]** Al abrir un desplegable (por ejemplo «Más datos»), la pantalla se desplaza sola para que se vea lo que
+  se abrió.
+- **[OK]** La pantalla y la pestaña de contar el stock se llaman **«Inventario»** (antes «Contar»), dentro de
+  Mercadería.
+- **[OK]** «Ver otro día» abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
+- **[OK]** Las fechas se eligen con un calendario propio, con el estilo de la aplicación: mes con flechas, hoy
+  marcado con un anillo, el día elegido lleno, los días que no se pueden elegir apagados, y atajos «Hoy» y
+  «Ayer». El campo muestra la fecha como «Jue 10/12/2026».
+- **[OK]** **Vender** es la primera opción del menú, en la computadora y en el celular.
+- **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Buscar en lista:
+  precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa». Si se
+  cambia el % ahí, cambia también en el renglón de la venta.

@@ -146,7 +146,7 @@ function renderPhone() {
   }).join("");
 }
 
-/* La lista de cada proveedor, con su fecha (la misma que en Listas de precios) */
+/* La lista de cada proveedor, con su fecha (la misma que en Importar lista) */
 var LISTD = { ERPA: "importada hoy, 09:12", "3GE": "del 02/12", IXNOVA: "del 25/11" };
 function moreHtml(p, inCard) {
   return '<details class="disclosure' + (inCard ? " in-card" : "") + '"><summary>Más datos<span class="sum-val">Código · lista · código de barras</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + '</dd><dt>Lista</dt><dd>' + p.sup + " · " + LISTD[p.sup] + "</dd>" + (p.qtyNote ? '<dt>Por cantidad</dt><dd>«' + Mock.esc(p.qtyNote) + '» <span class="quieter">(así dice la lista)</span></dd>' : "") + '<dt>Código de barras</dt><dd>' + (p.id === "p2" ? '<button class="link" data-assoc="' + p.id + '">Asociar uno</button>' : "7 798 1234 5678 9") + "</dd></dl></div></details>";

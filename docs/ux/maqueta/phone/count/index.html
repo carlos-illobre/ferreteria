@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Contar · Ferrebress · celular</title>
+<title>Inventario · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/count.html: no editar a mano.
      La tarea, en una línea: escanear un producto del estante, escribir cuántos hay y seguir con el próximo -->
-<script src="../../kit/theme.js?v=3c475597"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
+<script src="../../kit/theme.js?v=46af3d2d"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=46af3d2d">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=3c475597">
-<script src="../../fb.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../fb.css?v=46af3d2d">
+<script src="../../fb.js?v=46af3d2d"></script>
 <style>
 .ct { display: grid; grid-template-columns: minmax(0, 1.15fr) 330px minmax(0, .85fr); gap: var(--s5); height: 100%; min-height: 0; }
 .ct > * { min-height: 0; min-width: 0; }
@@ -59,7 +59,7 @@
 .pick-list .item { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
 </style>
 </head>
-<body class="phone" data-screen="count" data-title="Contar" data-section="depot">
+<body class="phone" data-screen="count" data-title="Inventario" data-section="depot">
 <template id="header-actions">
 <button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="fbBaja()">Dar de baja unidades</button>
 </template>
@@ -78,9 +78,9 @@
   <button class="btn btn-primary lg grow" id="save">Guardar y seguir</button>
 </div>
 </template>
-<script src="../../app.js?v=3c475597"></script>
-<script src="../../kit/icons.js?v=3c475597"></script>
-<script src="../../kit/phone-frame.js?v=3c475597"></script>
+<script src="../../app.js?v=46af3d2d"></script>
+<script src="../../kit/icons.js?v=46af3d2d"></script>
+<script src="../../kit/phone-frame.js?v=46af3d2d"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";

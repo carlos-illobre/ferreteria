@@ -16,6 +16,16 @@
 .dev-pair .link-line { height: 2px; background: var(--action); border-radius: 2px; transform-origin: left; }
 html:not(.fb-still) .dev-pair .link-line { animation: fbGrow 1.2s var(--ease) both .3s; }
 .ver { display: flex; justify-content: space-between; }
+/* Cada opción de «Cómo se ve» en su propia caja, para que se lean como dos elecciones distintas */
+.opt-box { margin: 0 var(--s4) var(--s3); border-radius: 20px; background: var(--sunken); overflow: hidden; }
+.opt-box .setting { border-bottom: 0; }
+.cfg .opt-box .setting, .cfg .opt-box .colors, .cfg .opt-box .anim-demo { padding-left: var(--s4); padding-right: var(--s4); }
+.opt-box .anim-demo { padding-bottom: var(--s4); }
+body.phone .cfg-ph .opt-box { margin: var(--s2) var(--s2) 0; }
+body.phone .cfg-ph .opt-box:last-child { margin-bottom: var(--s2); }
+body.phone .cfg-ph .opt-box .setting { padding-left: var(--s3); padding-right: var(--s3); }
+body.phone .cfg-ph .opt-box .colors { padding: var(--s1) var(--s2) var(--s3); }
+.cfg .card-head + .opt-box { margin-top: var(--s2); }
 body.phone .cfg-ph .setting { padding-left: var(--s4); padding-right: var(--s4); }
 body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
 <!--@actions-->
@@ -24,10 +34,10 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
   <div class="cfg-col fb-anim">
     <div class="card">
       <div class="card-head"><h2 class="t-section">Cómo se ve</h2><button class="help-q" data-help="Se guarda para tu usuario: la encontrás igual en la computadora y en el celular. El modo claro u oscuro se cambia con el sol y la luna de arriba." data-help-title="Cómo se ve" data-help-width="320" aria-label="Ayuda">?</button></div>
-      <div class="setting"><span class="s-name"><i class="icon" data-icon="sparkles"></i>Animaciones</span><span class="s-range">Movimientos al abrir pantallas y tocar botones. Apagarlas ahorra batería.</span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div>
-      <div class="anim-demo" aria-hidden="true"><span class="tile"><i class="icon" data-icon="package"></i></span><span class="tile action"><i class="icon" data-icon="shopping-cart"></i></span><span class="tile muted"><i class="icon" data-icon="tag"></i></span><span class="tile"><i class="icon" data-icon="wallet"></i></span><span class="quiet" style="align-self:center" id="animTxt"></span></div>
-      <div class="setting" style="border-bottom:0"><span class="s-name"><i class="icon" data-icon="layers"></i>Colores <button class="help-q" data-help="Elegí la combinación de colores que más te guste. Cambia en el acto." data-help-title="Colores" aria-label="Ayuda">?</button></span><span class="s-range" id="palName"></span></div>
-      <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
+      <div class="opt-box"><div class="setting"><span class="s-name"><i class="icon" data-icon="sparkles"></i>Animaciones</span><span class="s-range">Movimientos al abrir pantallas y tocar botones. Apagarlas ahorra batería.</span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div>
+      <div class="anim-demo" aria-hidden="true"><span class="tile"><i class="icon" data-icon="package"></i></span><span class="tile action"><i class="icon" data-icon="shopping-cart"></i></span><span class="tile muted"><i class="icon" data-icon="tag"></i></span><span class="tile"><i class="icon" data-icon="wallet"></i></span><span class="quiet" style="align-self:center" id="animTxt"></span></div></div>
+      <div class="opt-box"><div class="setting" style="border-bottom:0"><span class="s-name"><i class="icon" data-icon="layers"></i>Colores <button class="help-q" data-help="Elegí la combinación de colores que más te guste. Cambia en el acto." data-help-title="Colores" aria-label="Ayuda">?</button></span><span class="s-range" id="palName"></span></div>
+      <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div></div>
     </div>
     <div class="card">
       <div class="card-head"><h2 class="t-section">Celular</h2><button class="help-q" data-help="#help-phone" data-help-title="Usar el celular con la computadora" data-help-width="340" aria-label="Ayuda">?</button></div>
@@ -49,9 +59,9 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
 <!--@phone-->
 <div class="stack cfg-ph fb-anim">
   <div class="card">
-    <div class="setting"><span class="s-name">Animaciones</span><span class="s-range" id="animTxt"></span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div>
-    <div class="setting" style="border-bottom:0"><span class="s-name">Colores</span><span class="s-range" id="palName"></span></div>
-    <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
+    <div class="opt-box"><div class="setting"><span class="s-name">Animaciones</span><span class="s-range" id="animTxt"></span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div></div>
+    <div class="opt-box"><div class="setting" style="border-bottom:0"><span class="s-name">Colores</span><span class="s-range" id="palName"></span></div>
+    <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div></div>
   </div>
   <div class="card"><div class="card-body" id="phoneBox"></div></div>
   <div class="card"><div class="setting"><span class="s-name">Huella</span><span class="s-ctl"><span class="pill success">Activa</span></span></div>

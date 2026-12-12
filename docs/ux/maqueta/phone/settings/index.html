@@ -6,11 +6,11 @@
 <title>Configuración · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/settings.html: no editar a mano.
      La tarea, en una línea: ajustar cómo se ve y se mueve la aplicación para cada usuario -->
-<script src="../../kit/theme.js?v=3c475597"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
+<script src="../../kit/theme.js?v=46af3d2d"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=46af3d2d">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=3c475597">
-<script src="../../fb.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../fb.css?v=46af3d2d">
+<script src="../../fb.js?v=46af3d2d"></script>
 <style>
 .cfg { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; }
 .cfg-col { display: grid; gap: var(--s4); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: auto; }
@@ -28,6 +28,16 @@
 .dev-pair .link-line { height: 2px; background: var(--action); border-radius: 2px; transform-origin: left; }
 html:not(.fb-still) .dev-pair .link-line { animation: fbGrow 1.2s var(--ease) both .3s; }
 .ver { display: flex; justify-content: space-between; }
+/* Cada opción de «Cómo se ve» en su propia caja, para que se lean como dos elecciones distintas */
+.opt-box { margin: 0 var(--s4) var(--s3); border-radius: 20px; background: var(--sunken); overflow: hidden; }
+.opt-box .setting { border-bottom: 0; }
+.cfg .opt-box .setting, .cfg .opt-box .colors, .cfg .opt-box .anim-demo { padding-left: var(--s4); padding-right: var(--s4); }
+.opt-box .anim-demo { padding-bottom: var(--s4); }
+body.phone .cfg-ph .opt-box { margin: var(--s2) var(--s2) 0; }
+body.phone .cfg-ph .opt-box:last-child { margin-bottom: var(--s2); }
+body.phone .cfg-ph .opt-box .setting { padding-left: var(--s3); padding-right: var(--s3); }
+body.phone .cfg-ph .opt-box .colors { padding: var(--s1) var(--s2) var(--s3); }
+.cfg .card-head + .opt-box { margin-top: var(--s2); }
 body.phone .cfg-ph .setting { padding-left: var(--s4); padding-right: var(--s4); }
 body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
 </style>
@@ -39,18 +49,18 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
 <main id="screen">
 <div class="stack cfg-ph fb-anim">
   <div class="card">
-    <div class="setting"><span class="s-name">Animaciones</span><span class="s-range" id="animTxt"></span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div>
-    <div class="setting" style="border-bottom:0"><span class="s-name">Colores</span><span class="s-range" id="palName"></span></div>
-    <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
+    <div class="opt-box"><div class="setting"><span class="s-name">Animaciones</span><span class="s-range" id="animTxt"></span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div></div>
+    <div class="opt-box"><div class="setting" style="border-bottom:0"><span class="s-name">Colores</span><span class="s-range" id="palName"></span></div>
+    <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div></div>
   </div>
   <div class="card"><div class="card-body" id="phoneBox"></div></div>
   <div class="card"><div class="setting"><span class="s-name">Huella</span><span class="s-ctl"><span class="pill success">Activa</span></span></div>
     <div class="setting" style="border-bottom:0"><span class="s-name">usuario1@ejemplo.com</span><span class="s-ctl"><button class="btn btn-plain sm" id="logout">Salir</button></span></div></div>
 </div>
 </main>
-<script src="../../app.js?v=3c475597"></script>
-<script src="../../kit/icons.js?v=3c475597"></script>
-<script src="../../kit/phone-frame.js?v=3c475597"></script>
+<script src="../../app.js?v=46af3d2d"></script>
+<script src="../../kit/icons.js?v=46af3d2d"></script>
+<script src="../../kit/phone-frame.js?v=46af3d2d"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["on", "Celular conectado"], ["off", "Sin celular conectado"]] });
 var CASE = Mock.param("case", "on");

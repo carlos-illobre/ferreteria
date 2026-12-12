@@ -31,7 +31,7 @@
 .ph-pd .stock-grid .box .t-number { font-size: 20px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
-<button hidden data-dots-item data-desc="Abre Contar con este producto elegido." data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
+<button hidden data-dots-item data-desc="Abre Inventario con este producto elegido." data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
 <button hidden data-dots-item data-desc="Lo suma al pedido en borrador de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA (borrador)', {ok: true})">Agregar a un pedido</button>
 <button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="FB.locMin(FB.products[2], { loc: 'Pasillo 2 · Estante C', min: 4 })">Editar ubicación y mínimo</button>
 <button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>

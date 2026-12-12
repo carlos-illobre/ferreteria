@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Errores y mejoras · Ferrebress · computadora</title>
+<title>Sugerencias · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/feedback.html: no editar a mano.
      La tarea, en una línea: ver lo que los usuarios avisaron (errores y mejoras), con sus capturas, y marcar lo que ya se hizo -->
-<script src="../../kit/theme.js?v=3c475597"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
+<script src="../../kit/theme.js?v=46af3d2d"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=46af3d2d">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=3c475597">
-<script src="../../fb.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../fb.css?v=46af3d2d">
+<script src="../../fb.js?v=46af3d2d"></script>
 <style>
 .fe { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--s6); height: 100%; min-height: 0; }
 .fe-left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -37,7 +37,7 @@
 .ph-fe .meta { display: flex; align-items: center; gap: 6px; padding: 0 4px; color: var(--text-2); font-size: 13px; flex-wrap: wrap; }
 </style>
 </head>
-<body data-screen="feedback" data-title="Errores y mejoras">
+<body data-screen="feedback" data-title="Sugerencias">
 <template id="header-actions">
 <button class="btn btn-soft desk-only" data-key="U" id="newTop"><i class="icon-s" data-icon="message-square-plus"></i>Nuevo reporte</button>
 </template>
@@ -46,7 +46,7 @@
   <div class="fe-left">
     <div class="fe-tools">
       <div class="chips" id="chips"></div>
-      <button class="help-q" data-help="#help-what" data-help-title="Errores y mejoras" data-help-width="360" aria-label="Ayuda">?</button>
+      <button class="help-q" data-help="#help-what" data-help-title="Sugerencias" data-help-width="360" aria-label="Ayuda">?</button>
       <div class="segmented" id="kinds" role="radiogroup" aria-label="Tipo"><button class="is-selected" data-k="all">Todos</button><button data-k="error">Errores</button><button data-k="idea">Mejoras</button></div>
     </div>
     <div class="list fb-anim-rows" id="list"></div>
@@ -55,22 +55,22 @@
 </div>
 <template id="help-what"><p>Acá queda todo lo que avisaron: <b>errores</b> (algo que no anduvo) y <b>mejoras</b> (ideas para que ande mejor).</p><p>Se avisa desde cualquier pantalla con el botón <b>de mensaje</b> de la cabecera: la captura de esa pantalla ya va adjunta.</p><p>Cuando algo se arregla en una versión nueva, marcalo <b>Hecho</b>; si no se va a hacer, <b>Descartado</b>.</p></template>
 </main>
-<script src="../../app.js?v=3c475597"></script>
-<script src="../../kit/icons.js?v=3c475597"></script>
-<script src="../../kit/frame.js?v=3c475597"></script>
+<script src="../../app.js?v=46af3d2d"></script>
+<script src="../../kit/icons.js?v=46af3d2d"></script>
+<script src="../../kit/frame.js?v=46af3d2d"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con reportes"], ["empty", "Sin reportes"]] });
 var CASE = Mock.param("case", "normal"), stateF = "open", kindF = "all";
 var KIND = { error: ["Error", "bug", "error"], idea: ["Mejora", "lightbulb", "idea"] };
 var STATE = { open: "Pendiente", done: "Hecho", gone: "Descartado" };
-var SCREENS = { "Vender": "sell", "Contar": "count", "Listas de precios": "lists", "Cliente": "customer", "Buscar en lista": "catalog", "Ventas del día y caja": "sales" };
+var SCREENS = { "Vender": "sell", "Inventario": "count", "Importar lista": "lists", "Cliente": "customer", "Buscar en lista": "catalog", "Ventas del día y caja": "sales" };
 var R = CASE === "empty" ? [] : [
   { id: "r1", kind: "error", st: "open", msg: "Cobré con Mercado Pago y el total no cambió hasta que toqué otro medio y volví. Pasó dos veces hoy.", from: "Vender", who: "usuario2@ejemplo.com", when: "Hoy, 10:12", shots: ["Vender"] },
-  { id: "r2", kind: "idea", st: "open", msg: "Que en Contar se pueda pasar al siguiente sugerido sin guardar, cuando el producto no está en el estante.", from: "Contar", who: "usuario3@ejemplo.com", when: "Hoy, 09:40", shots: ["Contar", "Foto 1"] },
-  { id: "r3", kind: "error", st: "open", msg: "La planilla nueva de 3GE se importó, pero los precios parecen sin IVA: el cemento quedó más barato que antes.", from: "Listas de precios", who: "usuario1@ejemplo.com", when: "Ayer, 17:25", shots: ["Listas de precios"] },
+  { id: "r2", kind: "idea", st: "open", msg: "Que en Inventario se pueda pasar al siguiente sugerido sin guardar, cuando el producto no está en el estante.", from: "Inventario", who: "usuario3@ejemplo.com", when: "Hoy, 09:40", shots: ["Contar", "Foto 1"] },
+  { id: "r3", kind: "error", st: "open", msg: "La planilla nueva de 3GE se importó, pero los precios parecen sin IVA: el cemento quedó más barato que antes.", from: "Importar lista", who: "usuario1@ejemplo.com", when: "Ayer, 17:25", shots: ["Listas de precios"] },
   { id: "r4", kind: "idea", st: "open", msg: "Ver el teléfono del cliente en su cuenta corriente, para llamarlo cuando debe hace mucho.", from: "Cliente", who: "usuario2@ejemplo.com", when: "Ayer, 12:03", shots: [] },
   { id: "r5", kind: "idea", st: "done", msg: "Que al buscar aparezca primero lo que más se vende.", from: "Buscar en lista", who: "usuario1@ejemplo.com", when: "Lunes, 11:30", shots: ["Buscar en lista"] },
-  { id: "r6", kind: "error", st: "gone", msg: "No encontraba cómo escanear en la computadora.", from: "Contar", who: "usuario3@ejemplo.com", when: "Lunes, 09:12", shots: ["Contar"] }
+  { id: "r6", kind: "error", st: "gone", msg: "No encontraba cómo escanear en la computadora.", from: "Inventario", who: "usuario3@ejemplo.com", when: "Lunes, 09:12", shots: ["Contar"] }
 ];
 var openId = "r1";
 function rows() { return R.filter(function (r) { return r.st === stateF && (kindF === "all" || r.kind === kindF); }); }
@@ -134,7 +134,7 @@ function zoom(r, i) {
 }
 function newReport() {
   FB.report({ onSent: function (it) {
-    var r = { id: "n" + Date.now(), kind: it.kind, st: "open", msg: it.msg, from: it.from === "—" ? "Errores y mejoras" : it.from, who: "usuario1@ejemplo.com", when: "Recién", shots: it.shots };
+    var r = { id: "n" + Date.now(), kind: it.kind, st: "open", msg: it.msg, from: it.from === "—" ? "Sugerencias" : it.from, who: "usuario1@ejemplo.com", when: "Recién", shots: it.shots };
     R.unshift(r); openId = r.id; stateF = "open"; render();
   } });
 }
@@ -150,7 +150,7 @@ Mock.ready(function () {
     var it = e.target.closest("[data-id]"); if (!it) return;
     var r = R.filter(function (x) { return x.id === it.dataset.id; })[0];
     if (Mock.phone) {
-      var pg = Mock.page({ title: KIND[r.kind][0], back: "Errores y mejoras", body: '<div class="stack fb-anim ph-fe"><div class="card"><div class="card-body stack">' + headHtml(r) + '<p class="fe-msg">' + Mock.esc(r.msg) + "</p>" + shotsHtml(r) + "</div></div>" +
+      var pg = Mock.page({ title: KIND[r.kind][0], back: "Sugerencias", body: '<div class="stack fb-anim ph-fe"><div class="card"><div class="card-body stack">' + headHtml(r) + '<p class="fe-msg">' + Mock.esc(r.msg) + "</p>" + shotsHtml(r) + "</div></div>" +
         '<div class="meta"><i class="icon-s" data-icon="user"></i>' + Mock.esc(r.who) + "" + "</div></div>",
         foot: '<div class="stack" style="gap:6px;width:100%;justify-items:stretch">' + footHtml(r, true) + "</div>" });
       pg.el.addEventListener("click", function (ev) {
