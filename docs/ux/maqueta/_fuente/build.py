@@ -51,11 +51,11 @@ def page(sid, meta, b, device):
 <title>{html.escape(meta.get("title",""))} · Ferrebress · {'celular' if phone else 'computadora'}</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/{sid}.html: no editar a mano.
      La tarea, en una línea: {html.escape(meta.get("task",""))} -->
-<script src="../../kit/theme.js"></script>
-<link rel="stylesheet" href="../../kit/kit.css">
+<script src="../../kit/theme.js?v={V}"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v={V}">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css">
-<script src="../../fb.js"></script>
+<link rel="stylesheet" href="../../fb.css?v={V}">
+<script src="../../fb.js?v={V}"></script>
 <style>
 {b.get("style","").strip()}
 </style>
@@ -70,9 +70,9 @@ def page(sid, meta, b, device):
 """
     if phone and b.get("bar", "").strip():
         out += f'<template id="action-bar">\n{b["bar"].strip()}\n</template>\n'
-    out += f"""<script src="../../app.js"></script>
-<script src="../../kit/icons.js"></script>
-<script src="../../kit/{'phone-frame' if phone else 'frame'}.js"></script>
+    out += f"""<script src="../../app.js?v={V}"></script>
+<script src="../../kit/icons.js?v={V}"></script>
+<script src="../../kit/{'phone-frame' if phone else 'frame'}.js?v={V}"></script>
 <script>
 {js.strip()}
 </script>
@@ -80,6 +80,17 @@ def page(sid, meta, b, device):
 </html>
 """
     return out
+
+def version():
+    """Marca de versión de los estilos y scripts compartidos: cambia cuando cambia alguno, así el navegador
+    no mezcla una página nueva con un estilo viejo guardado."""
+    import hashlib
+    h = hashlib.sha1()
+    for f in sorted(list((ROOT / "kit").glob("*.css")) + list((ROOT / "kit").glob("*.js")) + [ROOT / "fb.css", ROOT / "fb.js", ROOT / "app.js"]):
+        h.update(f.read_bytes())
+    return h.hexdigest()[:8]
+
+V = version()
 
 def main():
     only = sys.argv[1:]
