@@ -6,11 +6,11 @@
 <title>Inventario · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/count.html: no editar a mano.
      La tarea, en una línea: escanear un producto del estante, escribir cuántos hay y seguir con el próximo -->
-<script src="../../kit/theme.js?v=46af3d2d"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=46af3d2d">
+<script src="../../kit/theme.js?v=37ef9c36"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=37ef9c36">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=46af3d2d">
-<script src="../../fb.js?v=46af3d2d"></script>
+<link rel="stylesheet" href="../../fb.css?v=37ef9c36">
+<script src="../../fb.js?v=37ef9c36"></script>
 <style>
 .ct { display: grid; grid-template-columns: minmax(0, 1.15fr) 330px minmax(0, .85fr); gap: var(--s5); height: 100%; min-height: 0; }
 .ct > * { min-height: 0; min-width: 0; }
@@ -43,9 +43,9 @@
 .prog .big { display: flex; align-items: baseline; gap: 8px; }
 .prog .big .t-total { font-size: 44px; line-height: 1; }
 .prog .meter { height: 10px; }
-.mini { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.mini { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--s2); }
 .mini .box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
-.mini .box .t-number { font-size: 20px; }
+.mini .box .t-number { font-size: 18px; white-space: nowrap; }
 .recent { flex: 1; }
 .recent .list { box-shadow: none; border: 0; }
 .recent .item { min-height: 48px; padding: 8px var(--s4); }
@@ -78,9 +78,9 @@
   <button class="btn btn-primary lg grow" id="save">Guardar y seguir</button>
 </div>
 </template>
-<script src="../../app.js?v=46af3d2d"></script>
-<script src="../../kit/icons.js?v=46af3d2d"></script>
-<script src="../../kit/phone-frame.js?v=46af3d2d"></script>
+<script src="../../app.js?v=37ef9c36"></script>
+<script src="../../kit/icons.js?v=37ef9c36"></script>
+<script src="../../kit/phone-frame.js?v=37ef9c36"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";

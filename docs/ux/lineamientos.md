@@ -353,3 +353,15 @@
   ganancia (RF-PR-03), su precio dice «Sin precio», el renglón explica «Nunca se vendió: elegí la ganancia, o
   tocá el lápiz para poner el precio a mano» y el botón de cobrar dice «Falta el precio de 1 producto».
 - **[OK]** Cada precio de Vender lleva un lápiz: se ve que se puede cambiar a mano (RF-PR-05).
+- **[OK]** En Vender, el panel de cobro muestra **«Cómo sale el total»** con todos los productos de la venta:
+  cada uno con su cantidad × precio por unidad y su importe, la suma, el recargo del medio de pago si tiene,
+  el redondeo hacia arriba y el total (RF-PR-04, RF-PR-06). Tocando un producto se abre cómo sale su precio
+  (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
+- **[OK]** En la computadora, el botón de escanear pregunta primero con qué: **«Con la cámara de la
+  computadora»** o **«Con el celular»** (el conectado). Con el celular, la computadora espera lo que lea.
+- **[OK]** Cada renglón de Vender tiene **«Actualizar código»**, chico y apagado al lado del stock: sirve para
+  aprovechar la venta y guardarle el código de barras a un producto que no lo tenía (RF-VE-10). Lee el código
+  (con la cámara o el celular) y lo asocia, con «Deshacer». En el celular está al abrir el renglón.
+- **[OK]** «Historial» es la tercera pestaña de Listas de precios (Importar lista · Buscar en lista · Historial).
+- **[OK]** Todas las pestañas llevan ícono: Importar lista, Buscar en lista, Historial; Inventario, Recibir
+  mercadería, Pedidos.

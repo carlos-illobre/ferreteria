@@ -16,7 +16,7 @@
 |---|---|
 | **Vender** · **Listas** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
 
-- **Listas de precios:** Importar lista · Buscar en lista. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
+- **Listas de precios:** Importar lista · Buscar en lista · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recibir mercadería · Pedidos. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
 - **Más:** Clientes · Facturas y gastos · Reportes ·
   Anomalías · Administración · Configuración · Sugerencias.
@@ -135,7 +135,7 @@
   anterior, el nuevo y el cambio. Se compara con la importación anterior del mismo proveedor (RF-LP-07).
 - **Acciones:** filtrar por proveedor · elegir una importación · ver subieron / bajaron / nuevos / ya no
   están · buscar un producto · abrir su ficha.
-- **Se llega:** desde el «…» de Importar lista o tocando una importación anterior.
+- **Se llega:** desde la pestaña «Historial» de Listas de precios, o tocando una importación anterior en Importar lista.
 - **Estados:** con importaciones · primera lista del proveedor (nada para comparar) · ninguna importación.
 
 ### P-13 Facturas y gastos

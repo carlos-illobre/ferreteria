@@ -503,22 +503,32 @@
    celular en el celular (RF-VE-01). En la computadora, el celular conectado también puede escanear.
    FB.scan(onFound(id), { id: producto que "se lee" }) */
 (function () {
+  /* En la computadora primero se pregunta con qué escanear: la cámara de la computadora o el celular conectado */
   function scan(onFound, o) {
     o = o || {};
+    if (!Mock.phone && !o.via) {
+      var a = document.activeElement && document.activeElement.tagName === "BUTTON" ? document.activeElement : document.querySelector(".scan-btn") || document.body;
+      Mock.menu(a, [
+        { icon: "laptop", label: "Con la cámara de la computadora", sub: "Acercás el código a la cámara", onClick: function () { scan(onFound, Object.assign({}, o, { via: "pc" })); } },
+        { icon: "smartphone", label: "Con el celular", sub: "Celular de Usuario de prueba · conectado", onClick: function () { scan(onFound, Object.assign({}, o, { via: "phone" })); } }
+      ], { alignRight: false, width: 300 });
+      return;
+    }
     var id = o.id || "p6";
-    var body = '<div class="stack"><div class="fb-cam fb-scan" id="fbScanCam"><div class="obj">' + FB.photoArt(id, true) + '</div><span class="frame bar"></span><span class="fb-scan-line"></span>' +
-      '<span class="fb-cam-hint">Acercá el código de barras a la cámara</span></div>' +
-      (Mock.phone ? "" : '<p class="quiet" style="margin:0;text-align:center">También lo podés escanear con el celular conectado.</p>') + "</div>";
+    var body = o.via === "phone"
+      ? '<div class="stack"><div class="fb-wait" id="fbScanCam"><span class="tile action fb-pulse"><i class="icon-l" data-icon="smartphone"></i></span><div class="t-section">Escaneá con el celular</div><span class="quiet fb-cam-hint">En el celular se abrió la cámara. Lo que lea aparece acá.</span></div></div>'
+      : '<div class="stack"><div class="fb-cam fb-scan" id="fbScanCam"><div class="obj">' + FB.photoArt(id, true) + '</div><span class="frame bar"></span><span class="fb-scan-line"></span>' +
+      '<span class="fb-cam-hint">Acercá el código de barras a la cámara</span></div></div>';
     var foot = '<span class="spacer"></span><button class="btn btn-plain" data-close>Cancelar</button>';
     var d = Mock.phone ? Mock.sheet({ title: "Escanear", body: body, foot: foot })
                        : Mock.dialog({ title: "Escanear", icon: "scan-barcode", body: body, foot: foot });
     var done = false;
     setTimeout(function () {
       if (done || !document.body.contains(d.el)) return; done = true;
-      var cam = d.el.querySelector("#fbScanCam"); if (cam) { cam.classList.add("is-read"); cam.querySelector(".fb-cam-hint").textContent = "Leído"; }
+      var cam = d.el.querySelector("#fbScanCam"); if (cam) { cam.classList.add("is-read"); cam.querySelector(".fb-cam-hint").textContent = o.via === "phone" ? "El celular leyó el código" : "Leído"; }
       if (o.unknown) { setTimeout(function () { unknown(d, onFound); }, 450); return; }
       setTimeout(function () { d.close(); onFound(id); }, 450);
-    }, o.delay || 1500);
+    }, o.delay || (o.via === "phone" ? 2200 : 1500));
   }
   /* RF-VE-10: un código que no se conoce se asocia, una sola vez, al producto que se busca por texto */
   var CODE = "7 791 2345 0099 8";

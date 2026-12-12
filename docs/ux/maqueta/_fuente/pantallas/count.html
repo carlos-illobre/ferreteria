@@ -31,9 +31,9 @@
 .prog .big { display: flex; align-items: baseline; gap: 8px; }
 .prog .big .t-total { font-size: 44px; line-height: 1; }
 .prog .meter { height: 10px; }
-.mini { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.mini { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--s2); }
 .mini .box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
-.mini .box .t-number { font-size: 20px; }
+.mini .box .t-number { font-size: 18px; white-space: nowrap; }
 .recent { flex: 1; }
 .recent .list { box-shadow: none; border: 0; }
 .recent .item { min-height: 48px; padding: 8px var(--s4); }
