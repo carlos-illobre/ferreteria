@@ -48,6 +48,9 @@
 .ph-ct .fb-keypad button { padding: 10px 0; font-size: 22px; }
 .ph-prog { display: flex; align-items: center; gap: var(--s3); }
 .ph-prog .meter { flex: 1; }
+.found .head .pick { flex: none; }
+.pick-list { max-height: 52vh; overflow: auto; }
+.pick-list .item { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
 </style>
 </head>
 <body class="phone" data-screen="count" data-title="Contar" data-section="depot">
@@ -82,12 +85,12 @@ var val = CASE === "diff" ? "9" : CASE === "decimal" ? "84,5" : "";
 var RECENT = [["p1", "7 un.", "10:42"], ["p4", "0 un.", "10:38"], ["p3", "3 un.", "10:31"], ["p6", "12 un.", "10:20"], ["p7", "85,5 m", "10:05"]];
 
 function foundHtml() {
-  if (CASE === "empty") return '<div class="empty" style="margin:auto"><div class="badge fb-pulse"><i class="icon-l" data-icon="scan-barcode"></i></div><div class="t-section">Escaneá un producto</div><div class="quiet">O escribí parte del nombre</div></div>';
+  if (CASE === "empty") return '<div class="empty" style="margin:auto"><div class="badge fb-pulse"><i class="icon-l" data-icon="scan-barcode"></i></div><div class="t-section">Escaneá un producto</div><div class="quiet">O escribí parte del nombre</div>' + (Mock.phone ? '<button class="btn btn-soft pick" style="margin-top:var(--s3)"><i class="icon-s" data-icon="search"></i>Buscar por nombre</button>' : "") + '</div>';
   var state = !p.counted ? '<span class="pill brand"><i class="icon-s" data-icon="sparkles"></i>Primer conteo</span>' : '<span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Inventariado</span>';
   var notice = CASE === "diff" ? '<div class="notice urgent"><i class="icon" data-icon="triangle-alert"></i><span class="grow">Había 12 según el sistema y contaste 9. Al guardar queda la diferencia en <b>Anomalías</b>.</span></div>'
     : (!p.counted ? '<div class="notice info inline"><i class="icon-s" data-icon="info"></i><span class="grow">Primer conteo: al guardar pasa a inventariado.</span></div>' : "");
   var h = '<div class="card-body">' +
-    '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div>" + (Mock.phone ? "" : (p.counted ? state : "")) + "</div>" +
+    '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div>" + (Mock.phone ? '<button class="btn btn-plain btn-icon pick" aria-label="Buscar otro producto"><i class="icon" data-icon="search"></i></button>' : (p.counted ? state : "")) + "</div>" +
     (Mock.phone ? notice : '<div class="was"><div class="box"><span class="quieter">Según el sistema</span><span class="t-number">' + FB.stockHtml(p) + '</span></div><div class="box"><span class="quieter">Ubicación</span><span class="t-row">' + (p.id === "p7" ? "Depósito · Rollo 3" : "Pasillo 4 · Estante A") + '</span></div><div class="box"><span class="quieter">Vendidos en 30 días</span><span class="t-row num">' + (p.id === "p7" ? "212 m" : "22 un.") + '</span></div><div class="box"><span class="quieter">Último conteo</span><span class="t-row">' + (p.counted ? "14/11" : "Nunca") + "</span></div></div>" + notice) +
     "</div>";
   if (!Mock.phone) h += '<div class="next"><span class="group-head" style="margin:0">Sugeridos para contar <button class="help-q" data-help="Los que más se venden y todavía no se contaron, cerca de donde estás." data-help-title="Sugeridos" aria-label="Ayuda">?</button></span>' +
@@ -109,6 +112,30 @@ function renderRecent() {
   var el = Mock.$("#recent"); if (!el) return;
   el.innerHTML = RECENT.map(function (r) { var x = byId[r[0]]; return '<div class="item"><span class="thumb sm"><i class="icon-s" data-icon="' + x.icon + '"></i></span><span class="main"><span class="t-row" style="font-size:14px">' + Mock.esc(x.name) + '</span><span class="quieter">' + r[2] + '</span></span><span class="end"><span class="t-row num">' + r[1] + "</span></span></div>"; }).join("");
   var tn = Mock.$("#todayN"); if (tn) tn.textContent = RECENT.length;
+}
+/* En el celular: buscar el producto por nombre (CU-11: «busca o escanea») */
+function setProduct(x) {
+  p = x; val = ""; if (CASE === "empty") CASE = "first";
+  if (CASE === "diff" && p.id !== "p6") CASE = "first";
+  Mock.$("#found").innerHTML = foundHtml(); if (window.paintIcons) paintIcons(Mock.$("#found"));
+  Mock.$$("#save").forEach(function (b) { b.disabled = false; });
+  renderKeys(); renderN();
+}
+function pickProduct() {
+  function rows(q) {
+    q = (q || "").toLowerCase();
+    var list = FB.products.filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) >= 0 || x.brand.toLowerCase().indexOf(q) >= 0; });
+    if (!list.length) return '<div class="empty"><div class="quiet">No hay productos con ese nombre</div></div>';
+    return list.map(function (x) { return '<button class="item" data-id="' + x.id + '"><span class="thumb sm"><i class="icon-s" data-icon="' + x.icon + '"></i></span><span class="main"><span class="t-row" style="font-size:15px">' + Mock.esc(x.name) + '</span><span class="quieter">' + Mock.esc(x.brand) + (x.counted ? "" : " · Sin contar") + '</span></span></button>'; }).join("");
+  }
+  var sh = Mock.sheet({ title: "Buscar el producto", icon: "search",
+    body: '<div class="stack"><label class="search lg"><i class="icon" data-icon="search"></i><input id="pickQ" placeholder="Escribí parte del nombre" autocomplete="off"></label><div class="list pick-list" id="pickList">' + rows("") + '</div></div>',
+    foot: '<button class="btn btn-plain block" data-close>Cancelar</button>' });
+  var q = document.getElementById("pickQ"), l = document.getElementById("pickList");
+  if (window.paintIcons) paintIcons(l);
+  q.addEventListener("input", function () { l.innerHTML = rows(q.value); if (window.paintIcons) paintIcons(l); });
+  l.addEventListener("click", function (e) { var b = e.target.closest("[data-id]"); if (!b) return; setProduct(byId[b.dataset.id]); sh.close(); });
+  setTimeout(function () { q.focus(); }, 300);
 }
 window.fbBaja = function () {
   var body = '<div class="stack"><div class="field"><label>Motivo</label><div class="chips"><button class="chip is-selected">Rota</button><button class="chip">Vencida</button><button class="chip">Uso interno</button></div></div></div>';
@@ -136,6 +163,7 @@ Mock.ready(function () {
       val = ""; renderN();
     });
   }); });
+  Mock.$("#found").addEventListener("click", function (e) { if (e.target.closest(".pick")) pickProduct(); });
   Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () { Mock.toast("Apuntá la cámara al código de barras", { icon: "scan-barcode" }); }); });
   document.addEventListener("keydown", function (e) { if (Mock.phone || e.target.tagName === "INPUT") return; if (/^[0-9]$/.test(e.key)) { val += e.key; renderN(); } else if (e.key === "Backspace") { val = val.slice(0, -1); renderN(); } });
 });
