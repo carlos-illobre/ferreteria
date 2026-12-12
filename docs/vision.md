@@ -69,7 +69,7 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 | Configuración / Administración | Preferencias del usuario logueado / parámetros globales. |
 | Provisorio | Producto que vino en un remito o una factura y no está en ninguna lista; se vende igual y queda para vincular (RF-CO-08). |
 | No vendible | Ítem de una lista con precio simbólico (exhibidor, muestrario); no aparece al vender (RF-LP-14). |
-| Discontinuado | Producto que dejó de venir en la lista nueva de su proveedor; se sigue viendo, marcado (RF-VE-01). |
+| Discontinuado | Producto que dejó de venir en la lista nueva de su proveedor; se sigue viendo en la búsqueda, marcado (RF-LP-07, RF-VE-01). |
 | Oferta | Precio rebajado con vencimiento que trae una lista; se ve y se usa al armar pedidos (RF-LP-16). |
 | Factura A / B | Comprobante de cada venta: A para empresa con CUIT, B para consumidor final; se registra, no se emite (RF-VE-03). |
 | Venta en papel | Venta anotada a mano (por ejemplo, sin internet) y cargada después con su fecha real (RF-VE-05). |
