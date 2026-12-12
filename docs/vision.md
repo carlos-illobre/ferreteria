@@ -28,6 +28,19 @@ En el MVP los tres usuarios tienen los mismos permisos (RF-US-03).
 Laptop con wifi, cámara y Chrome en el mostrador (sin lector de huella), celular Android del
 empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el sistema.
 
+## El MVP cubre
+- **Precios:** importa las listas de los proveedores y calcula el precio sugerido de cada producto con la
+  fórmula a la vista (base, IVA, ganancia), redondeando el total de la venta.
+- **Ventas:** busca o escanea el producto (con la cámara de la compu o del celular), cobra con factura A o B y
+  un medio de pago, vende a cuenta corriente, carga ventas en papel, anula, devuelve y cierra la caja.
+- **Inventario:** cuenta productos, registra bajas, ubicación y mínimo, y muestra el avance del inventario.
+- **Compras:** arma pedidos internos, recibe mercadería con la foto del remito o la factura y registra las
+  facturas a pagar.
+- **Clientes:** carga clientes, cobra la deuda a precio actual e imputa pagos parciales.
+- **Control:** anomalías para revisar, reportes de rentabilidad y gastos, errores y mejoras.
+- **Acceso y ajustes:** ingreso con Google y huella, Administración para los parámetros de todos y
+  Configuración para las preferencias de cada usuario.
+
 ## Fuera del alcance del MVP
 - Integraciones con terceros del negocio: ARCA (no se emiten facturas), proveedores, Mercado Pago,
   bancos, clientes (WhatsApp, comprobantes, notificaciones).
@@ -54,3 +67,11 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 | Cuenta corriente | Venta a crédito a un cliente autorizado. |
 | Anomalía | Evento registrado que se aparta de lo esperado y merece revisión. |
 | Configuración / Administración | Preferencias del usuario logueado / parámetros globales. |
+| Provisorio | Producto que vino en un remito o una factura y no está en ninguna lista; se vende igual y queda para vincular (RF-CO-08). |
+| No vendible | Ítem de una lista con precio simbólico (exhibidor, muestrario); no aparece al vender (RF-LP-14). |
+| Discontinuado | Producto que dejó de venir en la lista nueva de su proveedor; se sigue viendo en la búsqueda, marcado (RF-LP-07, RF-VE-01). |
+| Oferta | Precio rebajado con vencimiento que trae una lista; se ve y se usa al armar pedidos (RF-LP-16). |
+| Factura A / B | Comprobante de cada venta: A para empresa con CUIT, B para consumidor final; se registra, no se emite (RF-VE-03). |
+| Venta en papel | Venta anotada a mano (por ejemplo, sin internet) y cargada después con su fecha real (RF-VE-05). |
+| Código desconocido | Código de barras que el sistema no tiene; al escanearlo se busca el producto y queda asociado (RF-VE-10). |
+| Precio a mano | Precio que el vendedor escribe en lugar del sugerido; queda registrado quién y cuándo (RF-PR-05, RF-PR-10). |
