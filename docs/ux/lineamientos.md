@@ -236,3 +236,22 @@
   y en la ficha (RF-LP-13).
 - **[OK]** «Ubicación y mínimo» es un solo formulario, igual en la ficha y en Contar (computadora y celular):
   los dos datos son opcionales (RF-IN-06, RF-IN-07).
+
+## Requisitos que se completan (tanda B)
+- **[OK]** «Devolver productos» lista los renglones de la venta con cuánto llevó y un contador de cuánto devuelve
+  (de entrada, uno del primero); pide el motivo, y «Otro» pide escribirlo (RF-VE-08, CU-10). «Anular» pide el
+  mismo motivo. Sin nada para devolver o sin el texto de «Otro», no se puede registrar.
+- **[OK]** «Cargar venta en papel» pide el día, uno o más productos (con cantidad y precio anotado por unidad;
+  «Otro producto» suma un renglón), cómo pagó y la factura (RF-VE-03, RF-VE-04, RF-VE-05). Avisa que queda
+  marcada «En papel» y anotada en Anomalías.
+- **[OK]** El cliente se carga y se edita con el mismo formulario: nombre, descripción libre (opcional),
+  factura con CUIT y «Puede llevar a cuenta» (RF-CC-01). Sin nombre no se guarda.
+- **[OK]** «Anotar un gasto» pide categoría, qué fue, fecha y monto (CU-15).
+- **[OK]** Pedidos tiene el estado «Cancelado» con su filtro (RF-CO-06); cancelar mueve el pedido ahí y se
+  puede deshacer.
+- **[OK]** En el pedido, la oferta muestra su precio y cuándo vence, y el renglón usa ese precio (RF-LP-16).
+- **[OK]** Anomalías se filtran por tipo y por fecha (Hoy, Desde ayer, Últimos 7 días); en el celular,
+  «Ver revisadas» las suma a la lista (CU-03).
+- **[OK]** Ingreso, primera vez en el celular: después de Google se ofrece «Registrar la huella» o «Ahora no»
+  (CU-01). Al escanear el código de la compu, el celular dice «Código leído» y pide la huella antes de que la
+  compu entre (RF-US-02).

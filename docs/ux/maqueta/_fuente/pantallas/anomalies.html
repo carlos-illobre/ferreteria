@@ -22,6 +22,8 @@
 .ph-an .meta .link { margin-left: auto; font-weight: 600; }
 .ph-an .note { width: 100%; }
 .an-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.an-when { width: auto; height: 36px; margin-left: auto; font-size: 14px; }
+body.phone .an-when { flex: 1; margin-left: 0; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="R" id="showDone"><i class="icon-s" data-icon="history"></i>Ocultar las revisadas</button>
 <!--@desktop-->
@@ -31,6 +33,7 @@
       <div class="chips" id="chips"></div>
       <button class="help-q" data-help="#help-what" data-help-title="Qué es una anomalía" data-help-width="360" aria-label="Ayuda">?</button>
       <span class="quiet" id="count"></span>
+      <select class="select an-when" id="when" aria-label="Cuándo"><option value="all">Todas las fechas</option><option value="0">Hoy</option><option value="1">Desde ayer</option><option value="7">Últimos 7 días</option></select>
     </div>
     <div class="list fb-anim-rows" id="list"></div>
   </div>
@@ -40,6 +43,7 @@
 <!--@phone-->
 <div class="stack">
   <div class="chips" id="chips"></div>
+  <div class="row" style="gap:var(--s2)"><select class="select an-when" id="when" aria-label="Cuándo"><option value="all">Todas las fechas</option><option value="0">Hoy</option><option value="1">Desde ayer</option><option value="7">Últimos 7 días</option></select><button class="btn btn-soft sm" id="showDoneP" aria-pressed="false"><i class="icon-s" data-icon="history"></i>Ver revisadas</button></div>
   <div class="list fb-anim-rows" id="list"></div>
 </div>
 <!--@script-->
@@ -66,7 +70,10 @@ var A = CASE === "empty" ? [] : [
   { id: "a7", kind: "count", title: "El conteo no coincide", what: "Silicona acética Fixnova A300 · sobra 1", when: "Lunes, 10:05", who: "Usuario de prueba", body: "", fix: "Marcar revisada", alt: "Volver a contar", origin: "count", done: true }
 ];
 var openId = "a1", showDone = !Mock.phone;
-function visible() { return A.filter(function (a) { return (showDone || !a.done) && (filter === "all" || a.kind === filter); }); }
+/* CU-03: se filtran por tipo y por fecha */
+var when = "all";
+function age(a) { var d = a.when.split(",")[0]; return { Hoy: 0, Ayer: 1, Martes: 3, Lunes: 4 }[d] != null ? { Hoy: 0, Ayer: 1, Martes: 3, Lunes: 4 }[d] : 9; }
+function visible() { return A.filter(function (a) { return (showDone || !a.done) && (filter === "all" || a.kind === filter) && (when === "all" || age(a) <= +when); }); }
 function renderChips() {
   var open = A.filter(function (a) { return !a.done; });
   var ks = ["all"].concat(Object.keys(KINDS).filter(function (k) { return open.some(function (a) { return a.kind === k; }); }));
@@ -137,5 +144,7 @@ Mock.ready(function () {
     if (e.target.closest("#fix")) Mock.busy(e.target.closest("#fix"), 700, function () { resolve(a, a.fix); });
     if (e.target.closest("#alt")) resolve(a, a.alt);
   });
+  Mock.$("#when").addEventListener("change", function () { when = this.value; render(); });
+  var sp = Mock.$("#showDoneP"); if (sp) sp.addEventListener("click", function () { showDone = !showDone; sp.setAttribute("aria-pressed", showDone); sp.lastChild.textContent = showDone ? "Ocultar revisadas" : "Ver revisadas"; render(); });
   var sd = Mock.$("#showDone"); if (sd) sd.addEventListener("click", function () { showDone = !showDone; sd.lastChild.textContent = showDone ? "Ocultar las revisadas" : "Ver las revisadas"; render(); });
 });

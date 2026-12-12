@@ -6,11 +6,11 @@
 <title>Facturas y gastos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/expenses.html: no editar a mano.
      La tarea, en una línea: ver qué facturas de proveedores hay que pagar, marcarlas pagadas y anotar los gastos del negocio -->
-<script src="../../kit/theme.js?v=05567798"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=05567798">
+<script src="../../kit/theme.js?v=d05b495c"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=d05b495c">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=05567798">
-<script src="../../fb.js?v=05567798"></script>
+<link rel="stylesheet" href="../../fb.css?v=d05b495c">
+<script src="../../fb.js?v=d05b495c"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -58,9 +58,9 @@ html:not(.fb-still) .photo .scanline { animation: fbScan 1.4s ease-in-out infini
   <button class="btn btn-primary lg grow" id="photoP"><i class="icon" data-icon="camera"></i>Foto de factura</button>
 </div>
 </template>
-<script src="../../app.js?v=05567798"></script>
-<script src="../../kit/icons.js?v=05567798"></script>
-<script src="../../kit/phone-frame.js?v=05567798"></script>
+<script src="../../app.js?v=d05b495c"></script>
+<script src="../../kit/icons.js?v=d05b495c"></script>
+<script src="../../kit/phone-frame.js?v=d05b495c"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con facturas y gastos"], ["empty", "Nada para pagar"], ["late", "Con varias vencidas"]] });
 var CASE = Mock.param("case", "normal");
@@ -160,7 +160,7 @@ function photo() {
 }
 function gasto() {
   var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Anotar un gasto", icon: "wallet",
-    body: '<div class="stack"><div class="chips" id="cat">' + ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"].map(function (c, i) { return '<button class="chip ' + (i === 2 ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + '</div><div class="field"><label>Qué fue</label><input class="input" value="Gas"></div><div class="field"><label>Monto</label><div class="input-group"><span class="affix">$</span><input class="input num" value="24.600" inputmode="numeric"></div></div><label class="check"><input type="checkbox"> Se repite todos los meses</label></div>',
+    body: '<div class="stack"><div class="chips" id="cat">' + ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"].map(function (c, i) { return '<button class="chip ' + (i === 2 ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + '</div><div class="g2"><div class="field"><label>Qué fue</label><input class="input" value="Gas"></div><div class="field"><label>Fecha</label><input class="input" value="11/12" inputmode="numeric"></div></div><div class="field"><label>Monto</label><div class="input-group"><span class="affix">$</span><input class="input num" value="24.600" inputmode="numeric"></div></div><label class="check"><input type="checkbox"> Se repite todos los meses</label></div>',
     foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
   d.el.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) Mock.$$(".chip", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); }); });
   Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); EXP.push({ cat: "Servicios", what: "Gas", date: "11/12", amount: 24600, icon: "zap" }); render(); Mock.toast("Se anotó el gasto", { ok: true }); });

@@ -6,11 +6,11 @@
 <title>Anomalías · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/anomalies.html: no editar a mano.
      La tarea, en una línea: revisar lo que salió distinto de lo esperado y resolverlo de un toque -->
-<script src="../../kit/theme.js?v=05567798"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=05567798">
+<script src="../../kit/theme.js?v=d05b495c"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=d05b495c">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=05567798">
-<script src="../../fb.js?v=05567798"></script>
+<link rel="stylesheet" href="../../fb.css?v=d05b495c">
+<script src="../../fb.js?v=d05b495c"></script>
 <style>
 .an { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--s6); height: 100%; min-height: 0; }
 .an-left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -34,6 +34,8 @@
 .ph-an .meta .link { margin-left: auto; font-weight: 600; }
 .ph-an .note { width: 100%; }
 .an-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+.an-when { width: auto; height: 36px; margin-left: auto; font-size: 14px; }
+body.phone .an-when { flex: 1; margin-left: 0; }
 </style>
 </head>
 <body data-screen="anomalies" data-title="Anomalías">
@@ -47,6 +49,7 @@
       <div class="chips" id="chips"></div>
       <button class="help-q" data-help="#help-what" data-help-title="Qué es una anomalía" data-help-width="360" aria-label="Ayuda">?</button>
       <span class="quiet" id="count"></span>
+      <select class="select an-when" id="when" aria-label="Cuándo"><option value="all">Todas las fechas</option><option value="0">Hoy</option><option value="1">Desde ayer</option><option value="7">Últimos 7 días</option></select>
     </div>
     <div class="list fb-anim-rows" id="list"></div>
   </div>
@@ -54,9 +57,9 @@
 </div>
 <template id="help-what"><p>Una <b>anomalía</b> es algo que salió distinto de lo esperado: un precio de factura que no coincide con la lista, un conteo que no da, una planilla que no se pudo leer.</p><p>Nada se frena: la venta o la compra se hace igual. Acá quedan anotadas para que alguien las mire con calma.</p><p>Las más nuevas y las que necesitan algo de vos van primero.</p></template>
 </main>
-<script src="../../app.js?v=05567798"></script>
-<script src="../../kit/icons.js?v=05567798"></script>
-<script src="../../kit/frame.js?v=05567798"></script>
+<script src="../../app.js?v=d05b495c"></script>
+<script src="../../kit/icons.js?v=d05b495c"></script>
+<script src="../../kit/frame.js?v=d05b495c"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Cuatro abiertas"], ["empty", "Ninguna abierta"]] });
 var CASE = Mock.param("case", "normal"), filter = "all";
@@ -81,7 +84,10 @@ var A = CASE === "empty" ? [] : [
   { id: "a7", kind: "count", title: "El conteo no coincide", what: "Silicona acética Fixnova A300 · sobra 1", when: "Lunes, 10:05", who: "Usuario de prueba", body: "", fix: "Marcar revisada", alt: "Volver a contar", origin: "count", done: true }
 ];
 var openId = "a1", showDone = !Mock.phone;
-function visible() { return A.filter(function (a) { return (showDone || !a.done) && (filter === "all" || a.kind === filter); }); }
+/* CU-03: se filtran por tipo y por fecha */
+var when = "all";
+function age(a) { var d = a.when.split(",")[0]; return { Hoy: 0, Ayer: 1, Martes: 3, Lunes: 4 }[d] != null ? { Hoy: 0, Ayer: 1, Martes: 3, Lunes: 4 }[d] : 9; }
+function visible() { return A.filter(function (a) { return (showDone || !a.done) && (filter === "all" || a.kind === filter) && (when === "all" || age(a) <= +when); }); }
 function renderChips() {
   var open = A.filter(function (a) { return !a.done; });
   var ks = ["all"].concat(Object.keys(KINDS).filter(function (k) { return open.some(function (a) { return a.kind === k; }); }));
@@ -152,6 +158,8 @@ Mock.ready(function () {
     if (e.target.closest("#fix")) Mock.busy(e.target.closest("#fix"), 700, function () { resolve(a, a.fix); });
     if (e.target.closest("#alt")) resolve(a, a.alt);
   });
+  Mock.$("#when").addEventListener("change", function () { when = this.value; render(); });
+  var sp = Mock.$("#showDoneP"); if (sp) sp.addEventListener("click", function () { showDone = !showDone; sp.setAttribute("aria-pressed", showDone); sp.lastChild.textContent = showDone ? "Ocultar revisadas" : "Ver revisadas"; render(); });
   var sd = Mock.$("#showDone"); if (sd) sd.addEventListener("click", function () { showDone = !showDone; sd.lastChild.textContent = showDone ? "Ocultar las revisadas" : "Ver las revisadas"; render(); });
 });
 </script>

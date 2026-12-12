@@ -537,6 +537,27 @@
     scan(function () { Mock.toast("Se asoció el código " + CODE + " a «" + Mock.esc(p.name) + "»", { ok: true, undo: function () {} }); if (after) after(); }, { id: p.id });
   }
   window.FB.scan = scan;
+  /* RF-CC-01: datos del cliente (nombre para buscarlo, descripción libre, factura y CUIT, si puede llevar a cuenta).
+     FB.clientForm({ title, name, desc, doc, cuit, cc, ok }) */
+  window.FB.clientForm = function (o) {
+    o = o || {};
+    var A = o.doc === "A";
+    var body = '<div class="stack"><div class="field"><label>Nombre</label><input class="input" id="cfName" placeholder="Ej.: Plomería Ruiz" value="' + Mock.esc(o.name || "") + '"></div>' +
+      '<div class="field"><label>Descripción <span class="quieter">· opcional</span></label><textarea class="textarea" id="cfDesc" rows="2" placeholder="Ej.: hace obras en el barrio; viene los sábados">' + Mock.esc(o.desc || "") + "</textarea></div>" +
+      '<div class="field"><label>Factura</label><div class="segmented block" id="cfDoc"><button class="' + (A ? "" : "is-selected") + '" data-d="B">B · Consumidor final</button><button class="' + (A ? "is-selected" : "") + '" data-d="A">A · Empresa con CUIT</button></div></div>' +
+      '<div class="field" id="cfCuit"' + (A ? "" : " hidden") + '><label>CUIT</label><input class="input num" placeholder="30-12345678-9" inputmode="numeric" value="' + Mock.esc(o.cuit || "") + '"></div>' +
+      '<div class="row" style="gap:12px"><span class="grow"><b class="t-row">Puede llevar a cuenta</b><br><span class="quieter">Solo quien demostró que paga</span></span><button class="switch' + (o.cc === false ? "" : " is-on") + '" role="switch" aria-checked="' + (o.cc !== false) + '" id="cfCc" aria-label="Puede llevar a cuenta"></button></div>' +
+      '<span class="quieter">Sus ventas toman esta factura sola; se puede cambiar en cada venta.</span></div>';
+    var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="cfOk">Guardar</button>';
+    var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: o.title || "Nuevo cliente", icon: "user-plus", subtitle: o.subtitle, body: body, foot: foot });
+    Mock.$("#cfDoc", d.el).addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (!b) return; Mock.$$("[data-d]", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === b); }); Mock.$("#cfCuit", d.el).hidden = b.dataset.d !== "A"; if (Mock.placeInk) Mock.placeInk(true); });
+    Mock.$("#cfCc", d.el).addEventListener("click", function () { var on = this.getAttribute("aria-checked") !== "true"; this.setAttribute("aria-checked", on); this.classList.toggle("is-on", on); });
+    var ok = Mock.$("#cfOk", d.el), nm = Mock.$("#cfName", d.el);
+    function sync() { ok.disabled = !nm.value.trim(); }
+    nm.addEventListener("input", sync); sync();
+    ok.addEventListener("click", function () { if (ok.disabled) return; d.close(); Mock.toast(o.ok || "Se cargó el cliente", { ok: true }); });
+    return d;
+  };
   /* RF-IN-06 y RF-IN-07: ubicación en el local (texto libre) y stock mínimo, los dos opcionales.
      FB.locMin(p, { loc, min }, onSave({ loc, min })) */
   window.FB.locMin = function (p, cur, onSave) {

@@ -6,11 +6,11 @@
 <title>Ingreso · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/login.html: no editar a mano.
      La tarea, en una línea: entrar a Ferrebress (y, para quien no la conoce, entender en un vistazo qué hace) -->
-<script src="../../kit/theme.js?v=05567798"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=05567798">
+<script src="../../kit/theme.js?v=d05b495c"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=d05b495c">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=05567798">
-<script src="../../fb.js?v=05567798"></script>
+<link rel="stylesheet" href="../../fb.css?v=d05b495c">
+<script src="../../fb.js?v=d05b495c"></script>
 <style>
 /* Ingreso en la computadora: copia de la pantalla original (lienzo de 1536 × 1024 que se escala a la
    ventana), con los colores de la maqueta. El celular muestra la pantalla Vender real, vendiendo sola. */
@@ -261,11 +261,11 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
   </section>
 </div>
 </main>
-<script src="../../app.js?v=05567798"></script>
-<script src="../../kit/icons.js?v=05567798"></script>
-<script src="../../kit/phone-frame.js?v=05567798"></script>
+<script src="../../app.js?v=d05b495c"></script>
+<script src="../../kit/icons.js?v=d05b495c"></script>
+<script src="../../kit/phone-frame.js?v=d05b495c"></script>
 <script>
-Mock.addState({ id: "case", label: "Caso", options: [["normal", "Normal"], ["denied", "Cuenta no autorizada"]] });
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Normal"], ["first", "Primera vez (sin huella)"], ["denied", "Cuenta no autorizada"]] });
 var CASE = Mock.param("case", "normal");
 /* El celular de muestra sigue el modo y la paleta de esta pantalla */
 function syncPhone() {
@@ -276,9 +276,19 @@ function syncPhone() {
 }
 function enter(btn) {
   if (CASE === "denied") { denied(); return; }
+  if (CASE === "first" && Mock.phone) { registerFinger(btn); return; }
   Mock.busy(btn, 900, function () { location.href = "../catalog/index.html"; });
 }
 /* Cuenta no autorizada: en la computadora, en el lugar del aviso; en el celular, un aviso abajo */
+/* CU-01: la primera vez en el celular, después de Google se ofrece registrar la huella */
+function registerFinger(btn) {
+  var sh = Mock.sheet({ title: "Registrá tu huella", icon: "fingerprint",
+    body: '<div class="empty"><div class="badge fb-pulse"><i class="icon-xl" data-icon="fingerprint"></i></div><div class="t-section">Es la primera vez en este celular</div><div class="quiet">Con la huella registrada, la próxima vez entrás sin Google y podés entrar en la compu escaneando su código.</div></div>',
+    foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="regOk">Registrar la huella</button><button class="btn btn-plain block" id="regNo">Ahora no</button></div>' });
+  function go(msg) { sh.close(); if (msg) Mock.toast(msg, { ok: true, icon: "fingerprint" }); setTimeout(function () { location.href = "../catalog/index.html"; }, msg ? 700 : 0); }
+  Mock.$("#regOk", sh.el).addEventListener("click", function () { var b = this; Mock.busy(b, 1100, function () { go("Huella registrada"); }); });
+  Mock.$("#regNo", sh.el).addEventListener("click", function () { go(""); });
+}
 function denied() {
   var av = document.getElementById("aviso");
   if (!av || !av.offsetParent) { Mock.toast("Esa cuenta no está autorizada. Pedile a alguien del negocio que la agregue.", { icon: "shield-x" }); return; }
@@ -341,7 +351,14 @@ Mock.ready(function () {
   var qs = document.getElementById("qrScan");
   if (qs) qs.addEventListener("click", function () {
     var sh = Mock.sheet({ title: "Apuntá al código", icon: "qr-code", body: '<div class="empty"><div class="badge fb-pulse"><i class="icon-xl" data-icon="scan-line"></i></div><div class="quiet">El que aparece en la pantalla de la compu</div></div>', foot: '<button class="btn btn-plain block" data-close>Cancelar</button>' });
-    setTimeout(function () { sh.close(); Mock.toast("Listo: la compu ya entró", { ok: true, icon: "monitor-smartphone" }); }, 1800);
+    /* RF-US-02: leído el código, el celular pide la huella y recién ahí la compu entra */
+    setTimeout(function () {
+      if (!document.body.contains(sh.el)) return;
+      var b = sh.el.querySelector(".empty"); if (!b) return;
+      b.innerHTML = '<div class="badge fb-pulse"><i class="icon-xl" data-icon="fingerprint"></i></div><div class="t-section">Código leído</div><div class="quiet">Poné la huella para que la compu entre</div>';
+      if (window.paintIcons) paintIcons(b);
+      setTimeout(function () { sh.close(); Mock.toast("Listo: la compu ya entró", { ok: true, icon: "monitor-smartphone" }); }, 1600);
+    }, 1500);
   });
   var more = document.getElementById("more"), pl = document.querySelector(".pl");
   if (more) more.addEventListener("click", function (e) { e.stopPropagation(); document.getElementById("plMas").scrollIntoView({ block: "start" }); });

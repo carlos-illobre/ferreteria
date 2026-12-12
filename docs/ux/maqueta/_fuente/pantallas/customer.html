@@ -23,7 +23,7 @@ body.phone .ph-title-row h1 { font-size: 24px; }
 .left-after { display: flex; justify-content: space-between; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" id="block"><i class="icon-s" data-icon="ban"></i>Bloquear</button>
-<button hidden data-dots-item data-desc="Cambia el nombre, el teléfono, la factura y el CUIT del cliente." data-icon="pen-line" onclick="Mock.toast('Se abrió la edición del cliente', {icon: 'pen-line'})">Editar los datos</button>
+<button hidden data-dots-item data-desc="Cambia el nombre, la descripción, la factura y el CUIT del cliente." data-icon="pen-line" onclick="FB.clientForm({ title: 'Editar el cliente', name: 'Constructora Los Álamos', desc: 'Obras en el barrio; paga a fin de mes', doc: 'A', cuit: '30-12345678-9', ok: 'Se guardaron los datos' })">Editar los datos</button>
 <button hidden data-dots-item data-desc="El cliente ya no puede llevar a cuenta. Puede seguir pagando lo que debe." data-icon="ban" data-label="Bloquear" onclick="Mock.toast('Cliente bloqueado: no puede llevar más a cuenta', {icon: 'ban'})">Bloquear</button>
 <!--@desktop-->
 <div class="cs">
