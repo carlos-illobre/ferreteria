@@ -8,7 +8,7 @@
 
 ## Cálculo
 1. Determina la **base** según RF-PR-08 (con pedido / sin pedido / provisorio) e informa su origen.
-2. Aplica IVA si la base no lo incluye y el % de ganancia elegido: da el precio por unidad, sin redondear.
+2. Aplica el % de ganancia elegido y, al final, el IVA si la base no lo incluye: da el precio por unidad, sin redondear.
 3. Devuelve el precio sugerido y la fórmula con todos sus valores, más el precio sugerido del proveedor si existe.
 4. En la venta, suma los renglones, aplica el recargo del medio de pago y **redondea hacia arriba el total**
    al múltiplo configurado (RF-PR-06). Es el único redondeo.
