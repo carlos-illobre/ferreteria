@@ -34,6 +34,7 @@
   RF-US). No se prometen plazos inventados (p. ej. «cada 5 minutos»), seguridad genérica («tus datos
   están protegidos»), velocidad («en segundos») ni lo que el MVP no tiene (facturación electrónica,
   trabajo sin conexión).
+- **[SI]** Sin «Ver el manual» ni «Ver tutorial» mientras no exista el manual (RF-US-08).
 - **[SI]** El celular muestra la pantalla Vender real del celular (`phone/sell/?demo=1`), vendiendo y
   cobrando sola en bucle; entra animado, flota y sigue el modo y la paleta del ingreso.
 - **[SI]** El botón de Google usa los colores de Google, no la paleta (azul, blanco o negro, con la G de
