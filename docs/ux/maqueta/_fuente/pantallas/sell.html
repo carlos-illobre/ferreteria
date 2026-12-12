@@ -253,7 +253,7 @@ function renderPay() {
   var el = document.getElementById("pay");
   if (CASE === "done") {
     el.innerHTML = '<div class="done fb-pop"><div class="badge"><i class="icon-xl" data-icon="circle-check"></i></div><div class="t-section">Venta cobrada</div><div class="t-total num" data-count="84000" data-money></div><div class="quiet">Efectivo · Factura B · 4 renglones</div><span class="pill success"><i class="icon-s" data-icon="package-minus"></i>El stock ya se descontó</span></div>' +
-      '<div class="pay-foot"><button class="btn btn-primary lg block" onclick="location.search=\'\'"><i class="icon" data-icon="plus"></i>Nueva venta</button><button class="btn btn-plain sm"><i class="icon-s" data-icon="printer"></i>Imprimir comprobante</button></div>';
+      '<div class="pay-foot"><button class="btn btn-primary lg block" onclick="location.search=\'\'"><i class="icon" data-icon="plus"></i>Nueva venta</button></div>';
     FB.countUp(el); return;
   }
   var s = sum(), t = total();

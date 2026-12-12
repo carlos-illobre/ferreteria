@@ -124,6 +124,7 @@
   como en las aplicaciones de los bancos. El **precio de venta** sigue a la vista: en la ficha del catálogo y del
   producto, en las sugerencias del buscador y en toda la venta en curso (precio y importe de cada renglón, total
   y lo que se cobra con cada medio de pago, con su recargo). Se recuerda y vale para todas las pantallas.
+  Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Catálogo, Vender,
   Inventario, Ventas del día y caja y Listas de precios. El resto (Clientes, Anomalías, Facturas y gastos, Reportes,
   Administración, Configuración, Errores y mejoras) va en «Más», que se abre ahí mismo y queda abierto en una
@@ -171,3 +172,24 @@
   «Total», no como texto debajo del importe.
 - **[SI]** Redondeo por unidad o al total: se elige **en cada venta** (por unidad de entrada), no en
   Configuración ni en Administración. En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
+
+## Pedidos
+- **[OK]** El pedido es de uso interno (CU-12): la aplicación no lo comparte ni lo manda al proveedor.
+  «Marcar como enviado» solo registra que ya se le pidió por fuera.
+
+## Ventas del día
+- **[OK]** «Cargar venta en papel» pide el día (sin hora: la hora no se registra a mano), el producto, la
+  cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
+
+## Lo que no se ofrece
+- **[OK]** No se ofrece imprimir en ninguna pantalla: la ferretería no tiene impresora (RNF-07).
+- **[OK]** No se ofrece bajar listas que ya se ven en la propia pantalla (por ejemplo, Anomalías).
+- **[OK]** El catálogo no tiene alta manual de productos provisorios: los crea la lectura del remito o la
+  factura (RF-CO-08). Tampoco se baja el catálogo.
+
+## Administración
+- **[OK]** Cada parámetro es una ficha con su ícono, nombre y para qué sirve; el control va a la derecha y,
+  debajo, su valor inicial. Un parámetro cambiado se resalta y ofrece «Volver a» su valor inicial. Los grupos
+  se eligen con un selector (en el celular, en dos renglones si no entran).
+- **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en el Catálogo y en la ficha del
+  producto, en la computadora y en el celular; se puede cerrar.

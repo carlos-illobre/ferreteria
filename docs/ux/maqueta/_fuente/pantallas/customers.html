@@ -116,7 +116,7 @@ function renderPhone() {
 function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
 function newCustomer() {
   var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Nuevo cliente", icon: "user-plus", subtitle: "Para venderle con su factura o a cuenta",
-    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div><div class="field"><label>Para reconocerlo <span class="quieter">(opcional)</span></label><input class="input" placeholder="Ej.: el plomero de la calle 9"></div>' +
+    body: '<div class="stack"><div class="field"><label>Nombre</label><input class="input" placeholder="Ej.: Plomería Ruiz" value="' + (CASE === "search" ? "Martínez" : "") + '"></div>' +
       '<div class="field"><label>Factura</label><div class="segmented block" id="ncDoc"><button class="is-selected" data-d="B">B · Consumidor final</button><button data-d="A">A · Empresa con CUIT</button></div></div>' +
       '<div class="field" id="ncCuit" hidden><label>CUIT</label><input class="input num" placeholder="30-12345678-9" inputmode="numeric"></div>' +
       '<div class="row" style="gap:12px"><span class="grow"><b class="t-row">Puede llevar a cuenta</b><br><span class="quieter">Solo quien demostró que paga</span></span><button class="switch is-on" role="switch" aria-checked="true" id="ncCc" aria-label="Puede llevar a cuenta"></button></div>' +

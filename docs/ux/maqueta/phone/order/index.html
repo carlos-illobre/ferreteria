@@ -6,11 +6,11 @@
 <title>Pedido a ERPA · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/order.html: no editar a mano.
      La tarea, en una línea: armar el pedido a un proveedor, con sus descuentos y la fecha, y marcarlo como enviado -->
-<script src="../../kit/theme.js?v=f357192e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=f357192e">
+<script src="../../kit/theme.js?v=065af702"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=065af702">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=f357192e">
-<script src="../../fb.js?v=f357192e"></script>
+<link rel="stylesheet" href="../../fb.css?v=065af702">
+<script src="../../fb.js?v=065af702"></script>
 <style>
 .or { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px); gap: var(--s5); height: 100%; min-height: 0; }
 .or > * { min-height: 0; min-width: 0; }
@@ -40,8 +40,6 @@
 <body class="phone" data-screen="order" data-title="Pedido a ERPA" data-section="depot" data-tab="orders" data-back="Pedidos|orders">
 <template id="header-actions">
 <button class="btn btn-soft desk-only" data-key="R" data-go="receive"><i class="icon-s" data-icon="package-check"></i>Recibir mercadería</button>
-<button hidden data-dots-item data-desc="Imprime el pedido para tenerlo en papel." data-icon="printer" onclick="Mock.toast('Se mandó a imprimir', {ok: true})">Imprimir el pedido</button>
-<button hidden data-dots-item data-desc="Copia el pedido como texto para mandarlo por mensaje." data-icon="share-2" onclick="Mock.toast('Se copió el pedido para mandarlo por mensaje', {ok: true})">Compartir con el proveedor</button>
 <button hidden data-dots-item data-desc="El pedido deja de esperarse. Se puede deshacer." data-icon="circle-x" onclick="Mock.toast('Se canceló el pedido', {undo: function () {}})">Cancelar el pedido</button>
 </template>
 <main id="screen">
@@ -55,9 +53,9 @@
 <template id="action-bar">
 <div class="bar-row" id="foot"></div>
 </template>
-<script src="../../app.js?v=f357192e"></script>
-<script src="../../kit/icons.js?v=f357192e"></script>
-<script src="../../kit/phone-frame.js?v=f357192e"></script>
+<script src="../../app.js?v=065af702"></script>
+<script src="../../kit/icons.js?v=065af702"></script>
+<script src="../../kit/phone-frame.js?v=065af702"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["draft", "Borrador"], ["sent", "Enviado"], ["empty", "Vacío"]] });
 var CASE = Mock.param("case", "draft");

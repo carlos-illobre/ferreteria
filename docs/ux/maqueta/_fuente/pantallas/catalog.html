@@ -18,8 +18,6 @@
 .lp { display: inline-grid; justify-items: end; line-height: 1.15; }
 .lp small { font-size: 12px; font-family: var(--font-body, inherit); font-weight: 500; }
 <!--@actions-->
-<button hidden data-dots-item data-desc="Carga un producto que todavía no está en ninguna lista, para poder venderlo. Queda marcado como provisorio hasta que llegue en una lista." data-icon="package-plus" onclick="Mock.toast('Se abrió el alta de un producto provisorio', {icon: 'package-plus'})">Producto provisorio</button>
-<button hidden data-dots-item data-desc="Baja una planilla con los productos que se ven en pantalla." data-icon="file-down" onclick="Mock.toast('Se bajó el catálogo', {ok: true})">Bajar el catálogo</button>
 <!--@desktop-->
 <div class="cat">
   <div class="cat-left">
@@ -104,7 +102,7 @@ function renderDesk() {
   var rows = shown(), list = document.getElementById("list");
   document.getElementById("count").textContent = rows.length ? rows.length + " de 7.005 productos" : "";
   if (!rows.length) {
-    list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">No encontramos «llave francesa 12»</div><div class="quiet">Probá con menos palabras, o cargalo como provisorio.</div><button class="btn btn-soft sm"><i class="icon-s" data-icon="package-plus"></i>Producto provisorio</button></div>';
+    list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">No encontramos «llave francesa 12»</div><div class="quiet">Probá con menos palabras, o con la marca o el código.</div></div>';
     document.getElementById("side").innerHTML = '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="package-search"></i></div><div class="quiet">Elegí un producto para ver su precio</div></div>';
     return;
   }
@@ -145,7 +143,7 @@ function repaint() {
 function renderPhone() {
   var rows = shown(), list = document.getElementById("list");
   list.hidden = !rows.length;
-  if (!rows.length) { list.insertAdjacentHTML("afterend", '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">Sin resultados</div><button class="btn btn-soft sm">Producto provisorio</button></div>'); return; }
+  if (!rows.length) { list.insertAdjacentHTML("afterend", '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">Sin resultados</div><div class="quiet">Probá con menos palabras.</div></div>'); return; }
   list.innerHTML = rows.map(function (p) {
     return '<button class="item" data-id="' + p.id + '">' + FB.thumb(p) + '<span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + p.sup + " · " + FB.stockHtml(p) + '</span></span><span class="end"><span class="t-row">' + listHtml(p) + "</span></span></button>";
   }).join("");
@@ -155,7 +153,7 @@ function openPhone(id) {
   var p = P.filter(function (x) { return x.id === id; })[0];
   var pg = Mock.page({ title: p.brand, back: "Catálogo",
     body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + Mock.moneyHtml(priceOf(p)) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
-      '<details class="disclosure"><summary>Cómo sale<span class="sum-val">Lista + IVA + %</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details></div>",
+      '<details class="disclosure" open><summary>Cómo sale<span class="sum-val">Lista + IVA + %</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details></div>",
     foot: '<button class="btn btn-primary lg block" id="padd">Agregar a la venta</button>' });
   pg.el.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pct]"); if (!b) return;

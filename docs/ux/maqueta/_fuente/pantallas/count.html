@@ -12,7 +12,9 @@
 .was { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 .was .box { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sunken); display: grid; gap: 2px; }
 .was .box .t-number { font-size: 22px; }
-.was .loc { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.was .loc { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.was .box { min-width: 0; }
+.was .box .t-row { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .was .loc:hover { background: var(--brand-soft); }
 .was .loc .quieter { display: flex; align-items: center; justify-content: space-between; }
 .was .loc .add { color: var(--brand-text); }

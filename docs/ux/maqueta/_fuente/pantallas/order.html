@@ -25,8 +25,6 @@
 .sentbar { display: flex; gap: var(--s2); align-items: center; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="R" data-go="receive"><i class="icon-s" data-icon="package-check"></i>Recibir mercadería</button>
-<button hidden data-dots-item data-desc="Imprime el pedido para tenerlo en papel." data-icon="printer" onclick="Mock.toast('Se mandó a imprimir', {ok: true})">Imprimir el pedido</button>
-<button hidden data-dots-item data-desc="Copia el pedido como texto para mandarlo por mensaje." data-icon="share-2" onclick="Mock.toast('Se copió el pedido para mandarlo por mensaje', {ok: true})">Compartir con el proveedor</button>
 <button hidden data-dots-item data-desc="El pedido deja de esperarse. Se puede deshacer." data-icon="circle-x" onclick="Mock.toast('Se canceló el pedido', {undo: function () {}})">Cancelar el pedido</button>
 <!--@desktop-->
 <div class="or">
