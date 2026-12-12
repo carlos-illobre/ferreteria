@@ -39,9 +39,9 @@
 | ID | Pantalla | Sección | CU |
 |---|---|---|---|
 | P-01 | Ingreso | — | CU-01 |
-| P-02 | Buscar en lista (inicio) | Listas de precios | CU-06 |
+| P-02 | Buscar en lista | Listas de precios | CU-06 |
 | P-03 | Detalle de producto | Listas de precios | CU-06, CU-07, CU-08, CU-11 |
-| P-04 | Vender | Vender | CU-09, CU-07, CU-14 |
+| P-04 | Vender (inicio) | Vender | CU-09, CU-07, CU-14 |
 | P-05 | Ventas del día y caja | Ventas del día y caja | CU-10 |
 | P-06 | Inventario | Mercadería | CU-11 |
 | P-07 | Recibir mercadería | Mercadería | CU-13 |
@@ -63,7 +63,7 @@
 - **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop: confirmación + huella.
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 
-### P-02 Buscar en lista (inicio)
+### P-02 Buscar en lista
 - **Muestra:** buscador con foco listo; resultados con la foto de cada producto y el **precio de lista
   del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
@@ -76,7 +76,7 @@
 - **Acciones:** agregar a la venta · contar · dar de baja (motivo) · agregar a pedido · editar ubicación y stock mínimo.
 - **Estados:** discontinuado · no vendible · provisorio (pendiente de vincular a una lista).
 
-### P-04 Vender
+### P-04 Vender (inicio)
 - **Muestra:** buscador; renglones (producto, cantidad, precio sugerido con fórmula desplegable,
   selector de %); total (redondeado al final).
 - **Acciones:** agregar/quitar renglón · cambiar cantidad · elegir % · precio manual · aplicar descuento
@@ -182,7 +182,7 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-US-03 | P-16 | «Quién puede entrar»: todos pueden todo |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
 | RF-US-05 | Sin pantalla | Sesión de la compu por toda la jornada |
-| RF-US-07 | P-01 → P-02 | Al entrar se abre «Buscar en lista» |
+| RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
 | RF-US-08 | P-01 | El ingreso no ofrece manual |
 | RF-LP-01, RF-LP-08 | P-12, P-02 | Subir una lista; buscar en el catálogo |
 | RF-LP-02 a RF-LP-07, RF-LP-09 a RF-LP-12 | P-12 (estados) · sin pantalla | Parsers, IVA, reemplazo de listas, formatos, pesos |

@@ -348,3 +348,4 @@
 - **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Buscar en lista:
   precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa». Si se
   cambia el % ahí, cambia también en el renglón de la venta.
+- **[OK]** Al entrar a la aplicación se abre **Vender** (RF-US-07).
