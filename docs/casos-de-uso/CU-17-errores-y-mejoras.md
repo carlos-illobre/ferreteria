@@ -1,4 +1,4 @@
-# CU-17 — Errores y mejoras
+# CU-17 — Sugerencias (errores y mejoras)
 
 **Objetivo:** que avisar un error o pedir una mejora lleve segundos, y que nada de lo avisado se pierda.
 **Actores:** cualquier usuario.
@@ -6,7 +6,7 @@
 **Dependencias:** CU-01 (blanda: usuario que reporta).
 
 ## Flujo principal — reportar
-1. Desde cualquier pantalla, el usuario toca el botón de reportar (o entra a «Errores y mejoras» y elige
+1. Desde cualquier pantalla, el usuario toca el botón de reportar (o entra a «Sugerencias» y elige
    nuevo reporte).
 2. El formulario se abre con la captura de la pantalla en la que estaba ya adjunta (desde el menú, sin
    captura).
@@ -14,7 +14,7 @@
 4. Lo manda. El sistema guarda el reporte con quién, cuándo y desde qué pantalla, en estado **Pendiente**.
 
 ## Flujo principal — revisar
-1. En «Errores y mejoras», el usuario ve la lista (pendientes primero) con tipo, mensaje, quién, cuándo y
+1. En «Sugerencias», el usuario ve la lista (pendientes primero) con tipo, mensaje, quién, cuándo y
    pantalla de origen; filtra por tipo y estado.
 2. Abre un reporte, ve el mensaje y las capturas en grande.
 3. Lo marca **Hecho** o **Descartado** (o lo vuelve a **Pendiente**).
