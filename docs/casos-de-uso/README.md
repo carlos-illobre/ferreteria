@@ -27,7 +27,7 @@ entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: 
 | [CU-14](CU-14-cuenta-corriente.md) | Cuenta corriente | CC-01 a 06, VE-04 (parcial) | CU-07, CU-09 | — |
 | [CU-15](CU-15-egresos.md) | Facturas de proveedores y gastos | CO-04, RE-03 | — | CU-02, CU-13 |
 | [CU-16](CU-16-reportes.md) | Reportes y panel | RE-01, 02, 04 | — | CU-09 a CU-15 |
-| [CU-17](CU-17-errores-y-mejoras.md) | Errores y mejoras | EM-01 a 03 | — | CU-01 |
+| [CU-17](CU-17-errores-y-mejoras.md) | Sugerencias | EM-01 a 03 | — | CU-01 |
 
 - **Dura:** el CU necesita el código o los datos del otro para funcionar.
 - **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de
@@ -63,7 +63,7 @@ graph LR
   CU14 -.-> CU16
   CU10 -.-> CU16
   CU11 -.-> CU16
-  CU01 -.-> CU17[CU-17 Errores y mejoras]
+  CU01 -.-> CU17[CU-17 Sugerencias]
 ```
 Línea continua: dependencia dura. Punteada: blanda.
 
