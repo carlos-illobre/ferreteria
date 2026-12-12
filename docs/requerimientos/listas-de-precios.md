@@ -30,7 +30,7 @@
 - **RF-LP-15** `[OK]` Desde la búsqueda en el catálogo se agrega el producto al pedido en borrador de su proveedor.
 - **RF-LP-16** `[SI]` Las **ofertas** con vencimiento que traiga una lista se muestran al armar
   pedidos, no en la pantalla de venta.
-- **RF-LP-17** `[OK]` Los precios del catálogo son los de las **listas de los proveedores**: sirven para
+- **RF-LP-17** `[SI]` Los precios del catálogo son los de las **listas de los proveedores**: sirven para
   armar los pedidos y para que el vendedor compruebe a mano que el precio de venta está bien calculado.
   Son información **interna**: los clientes no deben verlos (RF-PR-12).
 
