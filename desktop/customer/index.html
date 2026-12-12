@@ -173,7 +173,7 @@ function renderSide() {
     side.innerHTML = '<div class="card-body"><div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="circle-check"></i></div><div class="t-section">No hay nada para cobrar</div><div class="quiet">Puede seguir llevando a cuenta.</div><button class="btn btn-soft sm" data-go="sell"><i class="icon-s" data-icon="shopping-cart"></i>Venderle algo</button></div></div>';
     return;
   } else {
-    side.innerHTML = '<div class="card-head"><h2 class="t-section">Cobrar</h2></div><div class="card-body">' + payBody(debt()) + '<div id="impute">' + imputeHtml(debt()) + '</div></div><div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="pay" data-key="C"><i class="icon" data-icon="hand-coins"></i><span class="grow">Cobrar</span><span class="hint">Enter</span></button><span class="quieter" style="text-align:center">Se descuenta de lo más viejo primero</span></div>';
+    side.innerHTML = '<div class="card-head"><h2 class="t-section">Cobrar</h2></div><div class="card-body">' + payBody(debt()) + '<div id="impute">' + imputeHtml(debt()) + '</div></div><div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="pay" data-key="C"><i class="icon" data-icon="hand-coins"></i><span class="grow">Cobrar</span></button><span class="quieter" style="text-align:center">Se descuenta de lo más viejo primero</span></div>';
   }
   wirePay(side);
   Mock.$("#pay", side).addEventListener("click", function () { paid(this); });
