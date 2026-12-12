@@ -274,3 +274,5 @@
   precio a mano de ese día más lo que subió el costo del proveedor desde entonces (RF-CC-04).
 - **[OK]** En el celular, los renglones de Vender y de Recibir llevan la foto del producto (o la cámara para
   sacarla), como en la computadora (RF-IN-11).
+- **[OK]** En Recibir, lo que se compra por caja y se vende por unidad lo dice en el renglón («2 cajas = 200 un.
+  al stock») y el total suma unidades (RF-IN-09).

@@ -160,3 +160,71 @@ Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16) · CU-02 (P-16, P-17) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
 P-11, P-04) · CU-15 (P-13) · CU-16 (P-14) · CU-17 (P-18).
+
+## Trazabilidad (requisito → pantalla y acción) [OK]
+Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
+
+| Requisito | Pantalla | Dónde o cómo |
+|---|---|---|
+| RF-US-01 | P-01 | «Continuar con Google»; caso «Cuenta no autorizada» |
+| RF-US-02 | P-01 | Celular: huella; compu: QR que se renueva; al escanearlo, el celular pide la huella; primera vez: «Registrar la huella» |
+| RF-US-03 | P-16 | «Quién puede entrar»: todos pueden todo |
+| RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07 | Escanear con el celular conectado; foto del remito con el celular |
+| RF-US-05 | Sin pantalla | Sesión de la compu por toda la jornada |
+| RF-US-07 | P-01 → P-02 | Al entrar se abre el Catálogo |
+| RF-US-08 | P-01 | El ingreso no ofrece manual |
+| RF-LP-01, RF-LP-08 | P-12, P-02 | Subir una lista; buscar en el catálogo |
+| RF-LP-02 a RF-LP-07, RF-LP-09 a RF-LP-12 | P-12 (estados) · sin pantalla | Parsers, IVA, reemplazo de listas, formatos, pesos |
+| RF-LP-13 | P-02, P-03 | «Por cantidad», tal cual lo dice la lista |
+| RF-LP-14 | P-03 | Caso «No vendible»; no aparece al vender |
+| RF-LP-15 | P-02 | «Al pedido de PROVEEDOR» |
+| RF-LP-16 | P-09 | Oferta con precio y vencimiento en el renglón |
+| RF-LP-17 | P-02 | «Precio de lista» en la tabla del catálogo |
+| RF-PR-01, RF-PR-04 | P-02, P-03, P-04 | «Cómo sale el precio», abierto, con el origen de la base |
+| RF-PR-02, RF-PR-03 | P-04, P-02, P-03 | Botones de %; «Elegí el %» si nunca se vendió |
+| RF-PR-05, RF-PR-10 | P-04, P-03 | «Precio a mano»; último a mano con fecha y quién |
+| RF-PR-06, RF-PR-07 | P-04, P-16 | Redondeo al final del total; múltiplo en Precios |
+| RF-PR-08 | P-03, P-04 | «− X % del último pedido»; en Vender, «Aplicar − X %» de un toque |
+| RF-PR-09 | P-02, P-04 | «Sugerido por PROVEEDOR» debajo de la fórmula |
+| RF-PR-11 | P-04, P-16 | Recargo en «Cómo paga»; recargo o descuento por medio en Ventas |
+| RF-PR-12 | Todas | Ojo en la cabecera |
+| RF-VE-01 | P-02, P-04, P-06 | Buscador con marca, presentación, proveedor, stock, «Discontinuado»; escanear con la cámara |
+| RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
+| RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |
+| RF-VE-05 | P-05 | «Cargar venta en papel» |
+| RF-VE-06 | P-04 | El buscador solo trae productos de listas o provisorios |
+| RF-VE-07 | P-04, P-16 | Cantidades por metro; paso por unidad en Ventas |
+| RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
+| RF-VE-09 | P-05 | «Cerrar la caja» |
+| RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en el Catálogo |
+| RF-VE-11 | P-04 | «Vaciar la venta» |
+| RF-VE-12, RF-VE-13 | P-05 | Filtros, «Ver otro día»; caja abierta con cambio |
+| RF-IN-01 a RF-IN-03 | P-03, P-06 · sin pantalla | Stock, inventariado, valor contado |
+| RF-IN-04, RF-IN-05 | P-06 | Contar; caso «Diferencia» |
+| RF-IN-06, RF-IN-07 | P-03, P-06, P-09 | «Ubicación y mínimo»; sugeridos por stock en el pedido |
+| RF-IN-08, RF-IN-12 | P-03, P-06 | «Dar de baja unidades», con «Otro» escrito |
+| RF-IN-09 | P-07 | Renglón «2 cajas = 200 un. al stock» (presentación «caja x 100») |
+| RF-IN-10 | P-06, P-14 | Avance del inventario |
+| RF-IN-11 | Todas las listas de productos | Foto o cámara para sacarla |
+| RF-IN-13 | P-06 | «Sugeridos para contar» |
+| RF-IN-14 | P-02 | Filtros «Sin contar» y «Sin stock» |
+| RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuento precargado y estados (con «Cancelado») |
+| RF-CO-02, RF-CO-07, RF-CO-08, RF-CO-09 | P-07 | Foto del remito, lectura, diferencias, provisorio |
+| RF-CO-03 | Sin pantalla | Costo de la lectura de fotos |
+| RF-CO-04 | P-13 | Facturas con vencimiento, «Marcar pagada» |
+| RF-CC-01 | P-10, P-11 | «Nuevo cliente» y «Editar los datos» |
+| RF-CC-02, RF-CC-03, RF-CC-05 | P-11 | Deuda, cobrar, imputación de lo más viejo a lo más nuevo |
+| RF-CC-04 | P-11 | Cuenta de cada renglón: precio de hoy, o precio a mano más lo que subió el costo |
+| RF-CC-06 | P-11 | «Bloquear» |
+| RF-CC-07 | P-10 | Filtros «Deben» y «Bloqueados» |
+| RF-RE-01, RF-RE-05 | P-14, P-05, P-10 | Gráfico de ventas; ventas por hora; cobrado por mes |
+| RF-RE-02 | P-14 | Vista «El negocio» |
+| RF-RE-03 | P-13, P-16 | «Anotar un gasto»; recurrentes; categorías en Gastos |
+| RF-RE-04 | Sin pantalla | Montos nominales |
+| RF-AN-01 a RF-AN-03 | P-15, P-16 | Lista con filtros por tipo y fecha; revisar con comentario; umbrales en Avisos |
+| RF-CF-01 | P-17 | Animaciones y colores, por usuario |
+| RF-CF-02 a RF-CF-04 | P-16 | Parámetros por grupo |
+| RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
+| RNF-06 | Todas | Mismas funciones en la compu y el celular |
+| RNF-07 | Todas | Nada se imprime |
+| RNF-08 | Varias | «Deshacer» en el aviso después de cada cambio |

@@ -93,7 +93,9 @@ var LINES = [
   { p: "p4", read: "SUPRABOND TRANSP 100ML EST", qty: 12, ord: 12, price: 7399.90, st: "ok" },
   { p: "p2", read: "CINTA AISL 1550 AZ 20M", qty: 18, ord: 20, price: 2198.25, st: "diff", note: "Pediste 20" },
   { p: null, read: "PINZA PICO LORO 10\" B…", qty: 2, ord: 0, price: 11850, st: "new", note: "Sin producto: se crea provisorio" },
-  { p: "p6", read: "SILIC A300 280 TR?", qty: 24, ord: 24, price: 3290.00, st: "doubt", note: "Precio facturado distinto a la lista" }
+  { p: "p6", read: "SILIC A300 280 TR?", qty: 24, ord: 24, price: 3290.00, st: "doubt", note: "Precio facturado distinto a la lista" },
+  /* RF-IN-09: se compra por caja y se vende por unidad: 2 cajas suman 200 unidades */
+  { p: "p8", read: "AUTOPERF 8X1/2 MECHA CJ X100", qty: 2, ord: 2, price: 4130.00, st: "ok", note: "2 cajas = 200 un. al stock" }
 ];
 if (STEP === "noorder") LINES.forEach(function (l) { l.ord = null; if (l.st === "diff") { l.st = "ok"; l.note = ""; } });
 var byId = {}; FB.products.forEach(function (x) { byId[x.id] = x; });
@@ -138,15 +140,15 @@ function deskBody() {
     '<div class="card ver fb-pop" style="animation-delay:100ms"><div class="card-head"><h2 class="t-section">' + (STEP === "reading" ? "Leyendo la foto…" : done ? "Recibido" : "Lo que se leyó") + '</h2><button class="help-q" data-help="#help-read" data-help-title="Revisar lo leído" data-help-width="360" aria-label="Ayuda">?</button></div>' +
     (STEP === "reading" ? '<div class="card-body stack">' + [80, 60, 90, 70, 85, 55].map(function (w) { return '<div class="skeleton" style="height:16px;width:' + w + '%"></div>'; }).join("") + "</div>" :
       '<div class="ver-top fb-anim"><div class="box"><span class="quieter">Proveedor</span><span class="t-row">ERPA</span></div><div class="box"><span class="quieter">Remito</span><span class="t-row num">0003-00012457</span></div><div class="box"><span class="quieter">Fecha</span><span class="t-row">09/12/2026</span></div><div class="box"><span class="quieter">Pedido</span><span class="t-row">' + (STEP === "noorder" ? "Sin pedido" : 'P-0042 <span class="pill outline">Enviado</span>') + "</span></div></div>" +
-      (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron 62 unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · 2 avisos en Anomalías</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
+      (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron 262 unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · 2 avisos en Anomalías</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
       '<div class="ver-notes">' + notesHtml() + '</div><div class="lines table-wrap fb-anim-rows" id="lines">' + linesHtml() + "</div>" +
-      '<div class="ver-foot"><span class="quiet">5 renglones · 62 un. · ' + Mock.money(301452) + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
+      '<div class="ver-foot"><span class="quiet">6 renglones · 262 un. · ' + Mock.money(309712) + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
     "</div></div>";
 }
 function phoneBody() {
   if (STEP === "photo") return '<div class="cam" style="height:440px"><span class="frame" style="inset:30px 24px"></span><div class="t"><i class="icon-xl" data-icon="camera"></i><div class="quiet">Encuadrá el remito</div></div></div>';
   if (STEP === "reading") return '<div class="desk" style="position:relative">' + paperHtml() + "</div>";
-  if (STEP === "done") return '<div class="empty"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">62 unidades sumadas</div><div class="quiet">2 avisos en Anomalías</div></div>';
+  if (STEP === "done") return '<div class="empty"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">262 unidades sumadas</div><div class="quiet">2 avisos en Anomalías</div></div>';
   return '<details class="disclosure"><summary>La foto<span class="sum-val">ERPA · 0003-00012457</span></summary><div class="disclosure-body"><div class="desk">' + paperHtml() + "</div></div></details>" +
     '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">2 diferencias · van a Anomalías</span></div>' +
     '<div class="list fb-anim-rows">' + LINES.map(function (l) { var p = l.p && byId[l.p];
@@ -168,7 +170,7 @@ Mock.ready(function () {
     var m = e.target.closest("#main"); if (!m) return;
     if (STEP === "photo") { Mock.busy(m, 700, function () { location.search = "?step=reading"; }); return; }
     if (STEP === "done") { location.search = "?step=photo"; return; }
-    Mock.busy(m, 900, function () { STEP = "done"; render(); Mock.toast("Se sumaron 62 unidades al stock · 2 avisos en Anomalías", { ok: true, action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
+    Mock.busy(m, 900, function () { STEP = "done"; render(); Mock.toast("Se sumaron 262 unidades al stock · 2 avisos en Anomalías", { ok: true, action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
   });
   if (STEP === "reading") setTimeout(function () { STEP = "verify"; render(); }, 2600);
 });
