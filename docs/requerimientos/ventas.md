@@ -16,7 +16,10 @@
   tarjeta de crédito y cuenta corriente. **Un medio por venta.** Solo se registra el medio (sin
   integración). Nunca se guardan datos de tarjetas. En cuenta corriente se elige el cliente.
 - **RF-VE-05** `[SI]` Si se corta internet se vende en papel; después se cargan esas **ventas
-  diferidas** con su fecha real. *Excepción a la carga manual, justificada por la falta de modo offline.*
+  diferidas** con su fecha real. `[OK]` Se le saca una **foto a la hoja del cuaderno** y se leen
+  sus ventas (productos, cantidades, precios y medio de pago); el vendedor revisa lo leído, corrige
+  lo que haga falta y las guarda. También se pueden cargar a mano. *Excepción a la carga manual,
+  justificada por la falta de modo offline.*
   `[OK]` Hasta 7 días atrás (configurable); quedan marcadas y listadas como anomalía informativa; se
   respeta el precio anotado en papel.
 - **RF-VE-06** `[OK]` Solo se venden productos de alguna lista de proveedor o productos provisorios (RF-CO-08).
