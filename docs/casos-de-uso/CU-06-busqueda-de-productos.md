@@ -2,7 +2,7 @@
 
 **Objetivo:** encontrar cualquier producto en segundos, por texto o escaneando.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-LP-08 (búsqueda en catálogo), RF-VE-01, RF-VE-10, RF-US-04, RF-US-06, RF-US-07.
+**Requisitos:** RF-LP-08 (búsqueda en catálogo), RF-VE-01, RF-VE-10, RF-US-04, RF-US-06, RF-US-07, RF-IN-11.
 **Dependencias:** CU-04 (dura: catálogo); CU-01 (blanda: sesión compartida celular–laptop).
 **Entrega para otros CU:** un **buscador reutilizable** con dos contextos: venta/conteo y compra (CU-09, CU-11, CU-12).
 

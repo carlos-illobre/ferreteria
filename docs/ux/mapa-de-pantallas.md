@@ -62,7 +62,8 @@
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 
 ### P-02 Catálogo (inicio)
-- **Muestra:** buscador con foco listo; resultados como tarjetas de producto.
+- **Muestra:** buscador con foco listo; resultados con la foto de cada producto y el **precio de lista
+  del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
 - **Estados:** sin listas importadas (invita a ir a P-12) · sin resultados · código desconocido (asociar).
 
