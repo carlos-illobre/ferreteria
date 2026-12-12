@@ -1,7 +1,8 @@
 # US — Usuarios y acceso
 
-- **RF-US-01** `[SI]` Login exclusivamente con cuentas Google. El correo del primer administrador
-  se carga al instalar; el administrador autoriza los demás correos desde una pantalla de usuarios.
+- **RF-US-01** `[SI]` Login exclusivamente con cuentas Google. El correo del primer usuario se
+  carga al instalar; cualquier usuario autoriza o quita los demás correos desde una pantalla de usuarios
+  (sin roles, RF-US-03).
 - **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector).
   Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente; al
   escanearlo con el celular, este pide la huella y la laptop queda logueada. La laptop también

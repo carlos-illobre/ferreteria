@@ -1,7 +1,7 @@
 # CU-01 — Acceso y usuarios
 
 **Objetivo:** que solo las personas autorizadas entren al sistema, rápido y sin contraseñas.
-**Actores:** cualquier usuario; administrador (autorizar correos).
+**Actores:** cualquier usuario.
 **Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05.
 **Dependencias:** ninguna.
 
@@ -17,8 +17,8 @@
 - Alternativa: "Continuar con Google" también en la laptop.
 
 ## Flujo — autorizar usuarios
-1. El correo del primer administrador se carga al instalar.
-2. El administrador agrega o quita correos autorizados. Quitar un correo cierra sus sesiones.
+1. El correo del primer usuario se carga al instalar.
+2. Cualquier usuario agrega o quita correos autorizados. Quitar un correo cierra sus sesiones.
 
 ## Reglas
 - MVP: todos los usuarios pueden ver y hacer todo (sin roles).
