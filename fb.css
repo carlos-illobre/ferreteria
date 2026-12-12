@@ -190,3 +190,9 @@ body.phone .fb-report .fb-shot:not(.big) { width: 104px; height: 72px; } body.ph
 .fb-tip::before { content: ""; position: absolute; top: -5px; left: calc(var(--ax, 50%) - 6px); width: 12px; height: 12px; background: inherit; border-radius: 3px; transform: rotate(45deg); }
 .fb-tip.up::before { top: auto; bottom: -5px; }
 .tip::before { content: ""; position: absolute; left: -5px; top: calc(50% - 6px); width: 12px; height: 12px; background: inherit; border-radius: 3px; transform: rotate(45deg); }
+
+/* Un valor que cambió titila un instante; la pantalla no se vuelve a armar */
+@keyframes fbFlash { 0% { transform: none; } 35% { transform: scale(1.06); color: var(--brand-text); } 100% { transform: none; } }
+html:not(.fb-still) .fb-changed { animation: fbFlash 480ms var(--ease); transform-origin: left center; }
+html:not(.fb-still) .r .fb-changed, html:not(.fb-still) .fb-formula .fb-changed, html:not(.fb-still) .end .fb-changed { transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) { .fb-changed { animation: none !important; } }

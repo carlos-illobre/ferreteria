@@ -79,6 +79,48 @@
   }
   window.FB.countUp = countUp;
 
+  /* Cambiar un valor sin volver a armar la pantalla: compara el HTML nuevo con lo que ya está,
+     cambia solo los textos y estados distintos y hace titilar los números que cambiaron.
+     Si la forma cambió (más o menos renglones), rearma solo esa parte. */
+  function flash(el) {
+    if (!el || el.nodeType !== 1) return;
+    el.classList.remove("fb-changed"); void el.offsetWidth; el.classList.add("fb-changed");
+  }
+  function same(a, b) { return a.nodeType === b.nodeType && (a.nodeType !== 1 || a.tagName === b.tagName); }
+  function sync(a, b) {
+    if (a.nodeType === 1 && a.hasAttribute("data-icon")) {
+      if (a.getAttribute("data-icon") !== b.getAttribute("data-icon")) { a.replaceWith(b.cloneNode(true)); }
+      return;
+    }
+    if (a.nodeType === 1) ["class", "aria-checked", "aria-selected", "disabled", "value"].forEach(function (k) {
+      var v = b.getAttribute(k), w = a.getAttribute(k);
+      if (k === "class") {
+        var on = a.classList.contains("fb-changed");
+        w = (w || "").replace(/(^|\s)fb-changed(?=\s|$)/, " ").trim(); v = (v || "").trim();
+        if (v !== w) a.setAttribute("class", (v + (on ? " fb-changed" : "")).trim());
+        return;
+      }
+      if (v === w) return;
+      if (v === null) a.removeAttribute(k); else a.setAttribute(k, v);
+      if (k === "disabled") a.disabled = v !== null;
+      if (k === "value") a.value = v || "";
+    });
+    var ac = a.childNodes, bc = b.childNodes, i, ok = ac.length === bc.length;
+    for (i = 0; ok && i < ac.length; i++) ok = same(ac[i], bc[i]);
+    if (!ok) { a.innerHTML = b.innerHTML; flash(a); return; }
+    for (i = 0; i < ac.length; i++) {
+      if (ac[i].nodeType === 3) { if (ac[i].data !== bc[i].data) { ac[i].data = bc[i].data; flash(a); } }
+      else if (ac[i].nodeType === 1) sync(ac[i], bc[i]);
+    }
+  }
+  function patch(el, html) {
+    if (!el) return;
+    var t = el.cloneNode(false); t.innerHTML = html;
+    if (window.paintIcons) window.paintIcons(t);
+    sync(el, t);
+  }
+  window.FB.patch = patch;
+
   /* Selector de versión: misma pantalla en computadora o celular */
   function switcher() {
     var parts = location.pathname.split("/").filter(Boolean);
