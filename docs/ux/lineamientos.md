@@ -110,14 +110,11 @@
 - **[OK]** Los productos se muestran con su foto, no con un ícono. La miniatura se toca y abre la cámara para
   sacarle una foto (o, en la computadora, elegir un archivo); si todavía no tiene foto, se ve una cámara sobre un
   recuadro punteado que invita a sacarla.
-- **[OK]** Un botón con un ojo, en la cabecera junto al de reportar, tapa con asteriscos el cálculo del precio
-  (costos, listas, IVA, porcentajes de ganancia: «$ ****», «** %»), como en las aplicaciones de los bancos, para
-  que un cliente cercano no vea costos ni ganancias. Tapa todos los importes salvo los de la venta en curso, que es
-  lo que se le cobra: el precio de cada renglón, su importe, el total, lo que se cobra con cada medio de pago y su
-  recargo. Los precios del catálogo, de la ficha y de las sugerencias del buscador también se tapan: son de
-  referencia, no precios finales. Se recuerda y vale para todas las pantallas.
-
-## Menú
+- **[OK]** Un botón con un ojo, en la cabecera junto al de reportar, tapa con asteriscos lo interno: precios de
+  lista, costos, IVA, porcentajes de ganancia, la fórmula y los importes de caja y reportes («$ ****», «** %»),
+  como en las aplicaciones de los bancos. El **precio de venta** sigue a la vista: en la ficha del catálogo y del
+  producto, en las sugerencias del buscador y en toda la venta en curso (precio y importe de cada renglón, total
+  y lo que se cobra con cada medio de pago, con su recargo). Se recuerda y vale para todas las pantallas.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Catálogo, Vender,
   Inventario, Ventas del día y caja y Listas de precios. El resto (Clientes, Anomalías, Facturas y gastos, Reportes,
   Administración, Configuración, Errores y mejoras) va en «Más», que se abre ahí mismo y queda abierto en una
