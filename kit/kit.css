@@ -156,15 +156,19 @@ body.show-keys .key { display: inline-flex; animation: key-in var(--time-micro) 
 /* ---------------- Campos: hundidos, sin relieve, con el anillo de marca al foco ---------------- */
 .field { display: grid; gap: 6px; }
 .field > label, .field > .label { font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+/* Ferrebress: en claro, el campo editable es blanco con borde marcado (el gris hundido parecía deshabilitado);
+   en oscuro sigue el tono hundido, que ya se distingue de la tarjeta. Solo lectura: gris y plano. */
+:root { --field: #FFFFFF; --field-border: color-mix(in srgb, var(--border-strong) 55%, var(--text-3)); }
+html[data-theme="dark"] { --field: var(--sunken); --field-border: var(--border-strong); }
 .input, .select, .textarea, .input-group, .search, .qty {
-  background: var(--sunken); border: 1px solid var(--border-strong); box-shadow: var(--shadow-field);
+  background: var(--field); border: 1px solid var(--field-border); box-shadow: var(--shadow-field);
   transition: box-shadow var(--time-micro), border-color var(--time-micro);
 }
 .input, .select, .textarea { width: 100%; height: 40px; padding: 0 var(--s3); border-radius: var(--radius); color: var(--ink); font-weight: 600; font-size: 15px; }
-.input::placeholder, .textarea::placeholder, .search input::placeholder { color: var(--text-2); font-weight: 500; }
+.input::placeholder, .textarea::placeholder, .search input::placeholder { color: var(--text-3); font-weight: 500; }
 .input:focus, .select:focus, .textarea:focus, .input-group:focus-within, .search:focus-within, .qty:focus-within { border-color: var(--brand); box-shadow: var(--ring); outline: none; }
 .input.is-invalid, .input-group.is-invalid, .qty.is-invalid { border-color: var(--error); box-shadow: var(--ring-error); }
-.input[readonly] { background: var(--surface); border-color: var(--border); box-shadow: none; }
+.input[readonly] { background: var(--sunken); border-color: transparent; box-shadow: none; }
 .input.lg { height: 52px; font-size: 17px; }
 .input.num { text-align: right; }
 .textarea { height: auto; min-height: 96px; padding: 10px var(--s3); line-height: 22px; resize: vertical; }
@@ -497,6 +501,13 @@ html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #2
 @keyframes screen-enter { from { opacity: 0; transform: translateY(6px); } }
 /* El «…» de la pantalla: lo poco usado */
 .dots { flex: none; }
+/* Las acciones secundarias, a la vista (sin menú «…») */
+.more-acts { display: flex; flex-wrap: wrap; gap: 4px var(--s1); padding: 4px var(--s8) 0 calc(var(--s8) - 12px); }
+.more-acts .btn { color: var(--text-2); }
+.more-acts .btn:hover { color: var(--ink); }
+.ph-more-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-more-acts .btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.more-acts .is-danger, .ph-more-acts .is-danger { color: var(--error-text); }
 
 /* Sin permiso: qué falta y la salida; el marco no copia los botones de la pantalla */
 .no-permission { max-width: 640px; margin: 24px auto; display: grid; grid-template-columns: 80px 1fr; gap: var(--s6); padding: var(--s6) var(--s8) var(--s6) var(--s6); }

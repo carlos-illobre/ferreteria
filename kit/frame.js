@@ -318,18 +318,22 @@
     var tpl = $("#header-actions");
     if (tpl && !denied) $(".actions", header).appendChild(tpl.content.cloneNode(true));
     if (tpl) tpl.remove();
+    /* Ferrebress: sin menú «…»; las acciones que iban ahí se ven en pantalla, en una fila debajo del título */
     var hidden = $$("[data-dots-item]", header);
+    var moreRow = null;
     if (hidden.length) {
-      var dots = h('<button class="btn btn-plain btn-icon dots" aria-label="Más acciones" data-tip="Más">' + icon("ellipsis", "icon") + "</button>");
-      $(".actions", header).appendChild(dots);
-      dots.addEventListener("click", function () {
-        menu(dots, $$("[data-dots-item]", header).map(function (b) {
-          var ic = b.dataset.icon || (b.querySelector("[data-icon]") ? b.querySelector("[data-icon]").dataset.icon : null);
-          return { icon: ic, label: esc(b.dataset.label || b.textContent.trim()), danger: b.classList.contains("btn-danger"), onClick: function () { b.click(); } };
-        }));
+      moreRow = h('<div class="more-acts"></div>');
+      var shown = $$(".actions .btn:not([data-dots-item])", header).map(function (x) { return x.textContent.trim(); });
+      hidden.forEach(function (b) {
+        if (shown.indexOf((b.dataset.label || b.textContent).trim()) >= 0) return;  /* ya está en la cabecera */
+        var ic = b.dataset.icon || (b.querySelector("[data-icon]") ? b.querySelector("[data-icon]").dataset.icon : null);
+        var v = h('<button class="btn btn-plain sm' + (b.classList.contains("btn-danger") ? " is-danger" : "") + '">' + (ic ? icon(ic, "icon-s") : "") + esc(b.dataset.label || b.textContent.trim()) + "</button>");
+        v.addEventListener("click", function () { b.click(); });
+        moreRow.appendChild(v);
       });
     }
     main.appendChild(header);
+    if (moreRow && moreRow.children.length) main.appendChild(moreRow);
     if (section.tabs && section.tabs.length > 1 && !denied) {
       var active = body.dataset.tab || screenId;
       var tabs = h('<nav class="tabs" role="tablist"></nav>');
