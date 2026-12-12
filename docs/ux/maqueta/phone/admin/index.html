@@ -62,7 +62,6 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 <body class="phone" data-screen="admin" data-title="Administración">
 <template id="header-actions">
 <button hidden data-dots-item data-desc="Deja todos los parámetros como venían de fábrica. Se puede deshacer." data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
-<button hidden data-dots-item data-desc="Muestra quién cambió cada parámetro, cuándo y qué valor tenía antes." data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
 </template>
 <main id="screen">
 <div class="stack">
@@ -89,12 +88,10 @@ var MODS = [
   { id: "sales", name: "Ventas y cobro", icon: "wallet", p: [
     { id: "card", icon: "credit-card", name: "Recargo con tarjeta", range: "Inicial 10 %", type: "pct", v: 10 },
     { id: "transfer", icon: "landmark", name: "Recargo con transferencia", range: "Inicial 0 %", type: "pct", v: 0 },
-    { id: "step", icon: "ruler", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" },
-    { id: "debtMax", icon: "hand-coins", name: "Tope de deuda por cliente", range: "Avisa al superarlo · inicial $ 300.000", type: "money", v: 300000 } ] },
+    { id: "step", icon: "ruler", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" } ] },
   { id: "stock", name: "Stock y conteo", icon: "warehouse", p: [
     { id: "days", icon: "calendar", name: "Días para medir el inventario", range: "Lo vendido en los últimos · inicial 30 días", type: "days", v: 30 },
-    { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 },
-    { id: "minDef", icon: "package", name: "Stock mínimo inicial", range: "Para productos nuevos · inicial 0", type: "num", v: 0 } ] },
+    { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 } ] },
   { id: "buy", name: "Compras y listas", icon: "truck", p: [
     { id: "priceDiff", icon: "file-check", name: "Diferencia de precio en factura que avisa", range: "Inicial 2 %", type: "pct", v: 2 },
     { id: "late", icon: "clock-alert", name: "Pedido atrasado después de", range: "Inicial 2 días de la fecha esperada", type: "days", v: 2 },

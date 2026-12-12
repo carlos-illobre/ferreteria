@@ -194,6 +194,8 @@
 - **[OK]** Cada parámetro es una ficha con su ícono, nombre y para qué sirve; el control va a la derecha y,
   debajo, su valor inicial. Un parámetro cambiado se resalta y ofrece «Volver a» su valor inicial. Los grupos
   se eligen con un selector (en el celular, en dos renglones si no entran).
+- **[OK]** Administración muestra solo los parámetros que piden los requisitos: sin historial de cambios,
+  tope de deuda por cliente ni stock mínimo inicial.
 - **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en el Catálogo y en la ficha del
   producto, en la computadora y en el celular; se puede cerrar.
 - **[OK]** En el ingreso del celular, «Escanear código QR» es un círculo claro con relieve (sombra abajo, se
