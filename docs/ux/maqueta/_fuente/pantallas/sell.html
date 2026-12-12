@@ -337,7 +337,7 @@ Mock.ready(function () {
     hits = FB.products.filter(function (p) { var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
     act = 0;
     sug.innerHTML = hits.length ? hits.map(function (p, i) {
-      return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + FB.stockHtml(p) + '</span></span><span class="pr num fb-keep">' + Mock.money(p.offer || FB.priceOf(p, p.lastPct || 100).price) + "</span></button>";
+      return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + FB.stockHtml(p) + '</span></span><span class="pr num">' + Mock.money(p.offer || FB.priceOf(p, p.lastPct || 100).price) + "</span></button>";
     }).join("") : '<div class="sug-none">No hay productos con «' + Mock.esc(q.value.trim()) + '»</div>';
     sug.hidden = false; q.setAttribute("aria-expanded", "true");
   }

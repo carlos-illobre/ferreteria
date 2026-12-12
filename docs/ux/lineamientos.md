@@ -105,9 +105,10 @@
   recuadro punteado que invita a sacarla.
 - **[OK]** Un botón con un ojo, en la cabecera junto al de reportar, tapa con asteriscos el cálculo del precio
   (costos, listas, IVA, porcentajes de ganancia: «$ ****», «** %»), como en las aplicaciones de los bancos, para
-  que un cliente cercano no vea costos ni ganancias. Lo que se le cobra sigue a la vista: el precio final de cada
-  producto, el importe de cada renglón, el total, lo que se cobra con cada medio de pago y su recargo. Se recuerda
-  y vale para todas las pantallas.
+  que un cliente cercano no vea costos ni ganancias. Tapa todos los importes salvo los de la venta en curso, que es
+  lo que se le cobra: el precio de cada renglón, su importe, el total, lo que se cobra con cada medio de pago y su
+  recargo. Los precios del catálogo, de la ficha y de las sugerencias del buscador también se tapan: son de
+  referencia, no precios finales. Se recuerda y vale para todas las pantallas.
 
 ## Menú
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Catálogo, Vender,
