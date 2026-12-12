@@ -81,35 +81,53 @@
 
   /* Cambiar un valor sin volver a armar la pantalla: compara el HTML nuevo con lo que ya está,
      cambia solo los textos y estados distintos y hace titilar los números que cambiaron.
-     Si la forma cambió (más o menos renglones), rearma solo esa parte. */
+     Un renglón nuevo entra con su animación; los demás se quedan quietos. */
   function flash(el) {
     if (!el || el.nodeType !== 1) return;
     el.classList.remove("fb-changed"); void el.offsetWidth; el.classList.add("fb-changed");
   }
   function same(a, b) { return a.nodeType === b.nodeType && (a.nodeType !== 1 || a.tagName === b.tagName); }
+  function real(n) {
+    if (n.nodeType === 3) return orig.has(n) ? orig.get(n) : n.data;
+    var t = ""; n.childNodes.forEach(function (c) { t += c.nodeType === 1 || c.nodeType === 3 ? real(c) : ""; }); return t;
+  }
+  function key(n) { return n.nodeType === 1 ? n.tagName + "|" + real(n) : "#" + n.nodeType + "|" + real(n); }
+  var DROP = ["disabled", "hidden", "readonly", "checked", "aria-checked", "aria-selected", "aria-pressed", "aria-expanded"];
+  function attrs(a, b) {
+    var on = a.classList.contains("fb-changed");
+    Array.prototype.forEach.call(b.attributes, function (x) {
+      var k = x.name, v = x.value, w = a.getAttribute(k);
+      if (k === "open" || (k === "title" && a.hasAttribute("data-fb-title"))) return;
+      if (k === "class") { w = (w || "").replace(/(^|\s)fb-changed(?=\s|$)/, " ").trim(); if (v.trim() !== w) a.setAttribute("class", (v.trim() + (on ? " fb-changed" : "")).trim()); return; }
+      if (v === w) return;
+      a.setAttribute(k, v);
+      if (k === "disabled") a.disabled = true;
+      if (k === "value") { a.value = v; flash(a); }
+    });
+    if (!b.hasAttribute("class") && a.getAttribute("class") && !on) a.removeAttribute("class");
+    DROP.forEach(function (k) { if (a.hasAttribute(k) && !b.hasAttribute(k)) { a.removeAttribute(k); if (k === "disabled") a.disabled = false; } });
+  }
   function sync(a, b) {
-    if (a.nodeType === 1 && a.hasAttribute("data-icon")) {
-      if (a.getAttribute("data-icon") !== b.getAttribute("data-icon")) { a.replaceWith(b.cloneNode(true)); }
-      return;
-    }
-    if (a.nodeType === 1) ["class", "aria-checked", "aria-selected", "disabled", "value"].forEach(function (k) {
-      var v = b.getAttribute(k), w = a.getAttribute(k);
-      if (k === "class") {
-        var on = a.classList.contains("fb-changed");
-        w = (w || "").replace(/(^|\s)fb-changed(?=\s|$)/, " ").trim(); v = (v || "").trim();
-        if (v !== w) a.setAttribute("class", (v + (on ? " fb-changed" : "")).trim());
+    if (a.nodeType === 1) attrs(a, b);
+    var ac = Array.prototype.slice.call(a.childNodes), bc = Array.prototype.slice.call(b.childNodes), i;
+    if (ac.length !== bc.length) {
+      /* Renglones que se sumaron o se sacaron: se alinean por el principio y por el final */
+      var p = 0, s = 0, n = Math.min(ac.length, bc.length);
+      while (p < n && same(ac[p], bc[p]) && key(ac[p]) === key(bc[p])) p++;
+      while (s < n - p && same(ac[ac.length - 1 - s], bc[bc.length - 1 - s]) && key(ac[ac.length - 1 - s]) === key(bc[bc.length - 1 - s])) s++;
+      if (p + s === n) {
+        var ref = ac[ac.length - s] || null;
+        ac.slice(p, ac.length - s).forEach(function (x) { a.removeChild(x); });
+        bc.slice(p, bc.length - s).forEach(function (x) { a.insertBefore(x.cloneNode(true), ref); });
+        for (i = 0; i < p; i++) if (ac[i].nodeType === 1) sync(ac[i], bc[i]);
+        for (i = 1; i <= s; i++) if (ac[ac.length - i].nodeType === 1) sync(ac[ac.length - i], bc[bc.length - i]);
         return;
       }
-      if (v === w) return;
-      if (v === null) a.removeAttribute(k); else a.setAttribute(k, v);
-      if (k === "disabled") a.disabled = v !== null;
-      if (k === "value") a.value = v || "";
-    });
-    var ac = a.childNodes, bc = b.childNodes, i, ok = ac.length === bc.length;
-    for (i = 0; ok && i < ac.length; i++) ok = same(ac[i], bc[i]);
-    if (!ok) { a.innerHTML = b.innerHTML; flash(a); return; }
+      a.innerHTML = b.innerHTML; return;
+    }
+    for (i = 0; i < ac.length; i++) if (!same(ac[i], bc[i])) { a.innerHTML = b.innerHTML; return; }
     for (i = 0; i < ac.length; i++) {
-      if (ac[i].nodeType === 3) { if (ac[i].data !== bc[i].data) { ac[i].data = bc[i].data; flash(a); } }
+      if (ac[i].nodeType === 3) { if (real(ac[i]) !== bc[i].data) { orig.delete(ac[i]); ac[i].data = bc[i].data; flash(a); } }
       else if (ac[i].nodeType === 1) sync(ac[i], bc[i]);
     }
   }
@@ -120,6 +138,135 @@
     sync(el, t);
   }
   window.FB.patch = patch;
+  /* El ojito: tapa los importes y los porcentajes con asteriscos, como en las aplicaciones de los bancos,
+     para que un cliente que está cerca de la pantalla no vea precios ni ganancias. Se recuerda. */
+  var MONEY = /\$\s?\d[\d.]*(,\d+)?/g, PCT = /\d+(,\d+)?\s?%/g, BARE = /^(\s*)\d[\d.]*(,\d+)?(\s*)$/;
+  var orig = new WeakMap(), hiding = false, busyMask = false, mo = null;
+  function isPrivate() { return document.documentElement.classList.contains("fb-private"); }
+  function maskText(n) {
+    var t = n.data, out = t.replace(MONEY, "$ ****").replace(PCT, "** %");
+    var prev = n.previousSibling;
+    if (out === t && prev && prev.nodeType === 1 && prev.classList && prev.classList.contains("peso")) out = t.replace(BARE, "$1****$3");
+    if (out !== t) { orig.set(n, t); n.data = out; }
+  }
+  function maskTree(root) {
+    if (!root) return;
+    if (root.nodeType === 3) return maskText(root);
+    if (root.nodeType !== 1 || root.closest && root.closest(".mock-states, .fb-tip, script, style, template")) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentElement; return p && !p.closest(".mock-states, script, style, template") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    var list = []; while (w.nextNode()) list.push(w.currentNode);
+    list.forEach(maskText);
+  }
+  function unmaskAll() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) list.push(w.currentNode);
+    list.forEach(function (n) { if (orig.has(n)) { n.data = orig.get(n); orig.delete(n); } });
+  }
+  /* Los inputs con importes (por ejemplo, un precio a mano) se tapan con CSS */
+  function setPrivate(on, quiet) {
+    document.documentElement.classList.toggle("fb-private", on);
+    try { localStorage.setItem("fb-private", on ? "1" : "0"); } catch (e) {}
+    if (mo) { mo.disconnect(); mo = null; }
+    if (on) {
+      maskTree(document.body);
+      mo = new MutationObserver(function (ms) {
+        if (busyMask) return; busyMask = true;
+        ms.forEach(function (m) {
+          if (m.type === "characterData") { orig.delete(m.target); maskText(m.target); }
+          else m.addedNodes.forEach(maskTree);
+        });
+        mo.takeRecords(); busyMask = false;
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    } else unmaskAll();
+    document.querySelectorAll(".fb-eye-btn").forEach(function (b) {
+      b.innerHTML = '<i class="icon" data-icon="' + (on ? "eye-off" : "eye") + '"></i>'; window.paintIcons(b);
+      b.title = on ? "Mostrar los importes" : "Ocultar los importes"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", on);
+      b.classList.toggle("is-on", on);
+    });
+    if (!quiet) Mock.toast(on ? "Importes y porcentajes ocultos" : "Importes a la vista", { icon: on ? "eye-off" : "eye" });
+  }
+  function eyeButton() {
+    var b = document.body; if (!b || b.dataset.screen === "login" || document.querySelector(".fb-eye-btn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "theme-btn fb-eye-btn" + (Mock.phone ? " sm" : "");
+    btn.addEventListener("click", function () { setPrivate(!isPrivate()); });
+    var rep = document.querySelector(".fb-report-btn");
+    var place = rep || (Mock.phone ? document.querySelector(".ph-title-row [data-theme-toggle]") : null);
+    if (place) place.parentNode.insertBefore(btn, place);
+    else { var a = document.querySelector(".header .actions"); if (!a) return; a.appendChild(btn); }
+    var on = false; try { on = localStorage.getItem("fb-private") === "1"; } catch (e) {}
+    setPrivate(on, true);
+  }
+  window.FB.setPrivate = setPrivate;
+
+  /* Fotos de los productos: dibujos que hacen de foto (en la maqueta no hay fotos reales).
+     La miniatura se toca y abre la cámara para sacarle una foto al producto. */
+  var BG = '<rect width="48" height="48" fill="#EFEBE5"/><ellipse cx="24" cy="41" rx="15" ry="3" fill="#000" opacity=".12"/>';
+  var ART = {
+    p1: '<rect x="14" y="12" width="20" height="28" rx="3" fill="#E2A900"/><ellipse cx="24" cy="12" rx="10" ry="3" fill="#B9BEC5"/><rect x="14" y="20" width="20" height="11" fill="#C62828"/><rect x="17" y="23" width="14" height="2" rx="1" fill="#fff"/><rect x="17" y="27" width="9" height="1.6" rx=".8" fill="#fff" opacity=".8"/><rect x="15.5" y="14" width="2.5" height="24" rx="1.2" fill="#fff" opacity=".25"/>',
+    p2: '<circle cx="24" cy="25" r="14" fill="#1E4FA8"/><circle cx="24" cy="25" r="11.5" fill="#2A63C9"/><circle cx="24" cy="25" r="6.5" fill="#EFEBE5"/><circle cx="24" cy="25" r="6.5" fill="none" stroke="#C9C2B6" stroke-width="1.5"/><path d="M15 18a12 12 0 0 1 8-5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".45"/>',
+    p3: '<g transform="rotate(-38 24 25)"><rect x="21" y="16" width="6" height="25" rx="3" fill="#8E979F"/><rect x="22" y="18" width="1.6" height="21" rx=".8" fill="#fff" opacity=".45"/><path d="M15 8h18v6a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4z" fill="#A9B1B8"/><rect x="21" y="6" width="6" height="7" fill="#EFEBE5"/><rect x="18" y="14" width="12" height="2" fill="#6F777E"/><circle cx="24" cy="36" r="1.6" fill="#EFEBE5"/></g>',
+    p4: '<g transform="rotate(-20 24 25)"><path d="M17 12h14l-2 24h-10z" fill="#F4C21B"/><path d="M17 12h14v4h-14z" fill="#E28C00"/><rect x="21" y="36" width="6" height="5" rx="1" fill="#333"/><rect x="19" y="20" width="10" height="8" rx="1.5" fill="#1F5FAD"/><rect x="20.5" y="22.5" width="7" height="1.6" rx=".8" fill="#fff"/><rect x="18.5" y="13" width="2" height="22" rx="1" fill="#fff" opacity=".3"/></g>',
+    p5: '<circle cx="24" cy="25" r="15" fill="#2B2B2B"/><circle cx="24" cy="25" r="15" fill="none" stroke="#555" stroke-width="1"/><circle cx="24" cy="25" r="9" fill="#1565C0"/><path d="M17 23a7 7 0 0 1 14 0" stroke="#FDD835" stroke-width="2" fill="none"/><circle cx="24" cy="25" r="2.6" fill="#EFEBE5"/>',
+    p6: '<rect x="18" y="13" width="12" height="27" rx="2" fill="#F7F7F5"/><rect x="18" y="13" width="12" height="27" rx="2" fill="none" stroke="#CFCAC2"/><path d="M22 13l2-8 2 8z" fill="#E9E6E0" stroke="#CFCAC2"/><rect x="18" y="20" width="12" height="9" fill="#2E7D32"/><rect x="20" y="23" width="8" height="1.6" rx=".8" fill="#fff"/><rect x="19.5" y="31" width="1.6" height="8" rx=".8" fill="#fff"/>',
+    p7: '<ellipse cx="24" cy="29" rx="13" ry="8" fill="none" stroke="#4FB6E8" stroke-width="3"/><ellipse cx="24" cy="26" rx="13" ry="8" fill="none" stroke="#5CC4F2" stroke-width="3"/><ellipse cx="24" cy="23" rx="13" ry="8" fill="none" stroke="#6FD0F7" stroke-width="3"/><path d="M36 22c4 2 5 6 6 10" stroke="#5CC4F2" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="42" cy="32.5" r="1.4" fill="#C98A3A"/>',
+    p8: '<g fill="#9AA1A8"><path d="M13 14h8l-1 3h-6z"/><rect x="15.6" y="17" width="2.8" height="18"/><path d="M15.6 35h2.8l-1.4 4z"/><path d="M27 10h8l-1 3h-6z"/><rect x="29.6" y="13" width="2.8" height="20"/><path d="M29.6 33h2.8l-1.4 4z"/></g><g stroke="#6F767D" stroke-width="1"><path d="M15 20l4 1.5M15 24l4 1.5M15 28l4 1.5M15 32l4 1.5"/><path d="M29 16l4 1.5M29 20l4 1.5M29 24l4 1.5M29 28l4 1.5"/></g>'
+  };
+  var NOPHOTO = { p2: 1, p8: 1 };
+  function taken() { try { return JSON.parse(sessionStorage.getItem("fb-photos") || "{}"); } catch (e) { return {}; } }
+  function hasPhoto(id) { return !!ART[id] && (!NOPHOTO[id] || !!taken()[id]); }
+  function art(id, bare) { return '<svg viewBox="0 0 48 48" aria-hidden="true">' + (bare ? '<ellipse cx="24" cy="41" rx="15" ry="3" fill="#000" opacity=".25"/>' : BG) + (ART[id] || "") + "</svg>"; }
+  function thumb(p, size, still) {
+    var cls = "thumb" + (size ? " " + size : ""), id = p && p.id, name = p ? Mock.esc(p.name) : "";
+    if (!id || !ART[id]) return '<span class="' + cls + '"><i class="icon' + (size === "lg" ? "-l" : "") + '" data-icon="' + ((p && p.icon) || "package") + '"></i></span>';
+    if (still) return hasPhoto(id) ? '<span class="' + cls + ' ph-img">' + art(id) + "</span>" : '<span class="' + cls + ' ph-none"><i class="icon-s" data-icon="camera"></i></span>';
+    if (hasPhoto(id)) return '<span class="' + cls + ' ph-img" role="button" tabindex="0" data-photo="' + id + '" title="Sacarle otra foto" aria-label="Foto de ' + name + ': tocá para sacarle otra">' + art(id) + "</span>";
+    return '<span class="' + cls + ' ph-none" role="button" tabindex="0" data-photo="' + id + '" title="Sacarle una foto" aria-label="Sacarle una foto a ' + name + '"><i class="icon' + (size === "lg" ? "" : "-s") + '" data-icon="camera"></i></span>';
+  }
+  function refresh(id) {
+    var p = window.FB.products.filter(function (x) { return x.id === id; })[0];
+    document.querySelectorAll('[data-photo="' + id + '"]').forEach(function (el) {
+      var size = el.classList.contains("sm") ? "sm" : el.classList.contains("lg") ? "lg" : "";
+      el.outerHTML = thumb(p, size);
+    });
+  }
+  function takePhoto(id) {
+    var p = window.FB.products.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var had = hasPhoto(id);
+    var body = '<div class="stack"><div class="fb-cam" id="fbCam"><div class="obj">' + art(id, true) + '</div><span class="frame"></span><span class="fb-cam-hint">Centrá el producto en el recuadro</span></div>' +
+      '<div class="fb-cam-row"><span class="quieter fb-cam-name">' + Mock.esc(p.name) + '</span><button class="fb-shutter" id="fbShot" aria-label="Sacar la foto"></button>' +
+      (Mock.phone ? '<span></span>' : '<label class="btn btn-plain sm"><i class="icon-s" data-icon="upload"></i>Elegir un archivo<input type="file" accept="image/*" hidden id="fbFile"></label>') + "</div></div>";
+    var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-primary" id="fbUse" disabled>Usar esta foto</button>';
+    var d = Mock.phone ? Mock.sheet({ title: had ? "Otra foto" : "Sacarle una foto", body: body, foot: foot })
+                       : Mock.dialog({ title: had ? "Sacarle otra foto" : "Sacarle una foto", icon: "camera", body: body, foot: foot });
+    var cam = d.el.querySelector("#fbCam"), use = d.el.querySelector("#fbUse"), shot = d.el.querySelector("#fbShot");
+    function snap() {
+      cam.classList.remove("flash"); void cam.offsetWidth; cam.classList.add("flash", "is-taken");
+      cam.querySelector(".fb-cam-hint").textContent = "¿Se ve bien? Si no, sacala de nuevo";
+      shot.classList.add("again"); shot.setAttribute("aria-label", "Sacarla de nuevo");
+      use.disabled = false;
+    }
+    shot.addEventListener("click", snap);
+    var f = d.el.querySelector("#fbFile"); if (f) f.addEventListener("change", function () { if (this.files.length) snap(); });
+    use.addEventListener("click", function () {
+      var t = taken(); t[id] = 1; try { sessionStorage.setItem("fb-photos", JSON.stringify(t)); } catch (e) {}
+      d.close(); refresh(id);
+      Mock.toast("Se guardó la foto de «" + Mock.esc(p.name) + "»", { ok: true });
+    });
+  }
+  function onPhoto(e) {
+    var t = e.target.closest && e.target.closest("[data-photo]"); if (!t) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); e.stopPropagation();
+    takePhoto(t.getAttribute("data-photo"));
+  }
+  document.addEventListener("click", onPhoto, true);
+  document.addEventListener("keydown", onPhoto, true);
+  window.FB.thumb = thumb;
+  window.FB.photoArt = art;
+  window.FB.takePhoto = takePhoto;
 
   /* Selector de versión: misma pantalla en computadora o celular */
   function switcher() {
@@ -233,7 +380,7 @@
   }
   document.addEventListener("mock:ready", function () {
     if (!document.body.classList.contains("phone")) tips();
-    countUp(); phoneLink(); reportButton();
+    countUp(); phoneLink(); reportButton(); eyeButton();
     /* El sol y la luna: en la cabecera, a la derecha del botón de reportar (computadora) */
     var th = document.querySelector(".sidebar [data-theme-toggle]"), acts = document.querySelector(".header .actions");
     if (th && acts) { acts.appendChild(th); th.classList.add("fb-head-theme"); }

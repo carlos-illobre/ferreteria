@@ -6,11 +6,11 @@
 <title>Contar · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/count.html: no editar a mano.
      La tarea, en una línea: escanear un producto del estante, escribir cuántos hay y seguir con el próximo -->
-<script src="../../kit/theme.js?v=a3c75338"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a3c75338">
+<script src="../../kit/theme.js?v=a39c833d"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=a39c833d">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a3c75338">
-<script src="../../fb.js?v=a3c75338"></script>
+<link rel="stylesheet" href="../../fb.css?v=a39c833d">
+<script src="../../fb.js?v=a39c833d"></script>
 <style>
 .ct { display: grid; grid-template-columns: minmax(0, 1.15fr) 330px minmax(0, .85fr); gap: var(--s5); height: 100%; min-height: 0; }
 .ct > * { min-height: 0; min-width: 0; }
@@ -72,9 +72,9 @@
   <button class="btn btn-primary lg grow" id="save">Guardar y seguir</button>
 </div>
 </template>
-<script src="../../app.js?v=a3c75338"></script>
-<script src="../../kit/icons.js?v=a3c75338"></script>
-<script src="../../kit/phone-frame.js?v=a3c75338"></script>
+<script src="../../app.js?v=a39c833d"></script>
+<script src="../../kit/icons.js?v=a39c833d"></script>
+<script src="../../kit/phone-frame.js?v=a39c833d"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["first", "Primer conteo"], ["diff", "Diferencia (ya contado)"], ["decimal", "Por metro (decimales)"], ["empty", "Nada escaneado"]] });
 var CASE = Mock.param("case", "first");
@@ -89,7 +89,7 @@ function foundHtml() {
   var notice = CASE === "diff" ? '<div class="notice urgent"><i class="icon" data-icon="triangle-alert"></i><span class="grow">Había 12 según el sistema y contaste 9. Al guardar queda la diferencia en <b>Anomalías</b>.</span></div>'
     : (!p.counted ? '<div class="notice info inline"><i class="icon-s" data-icon="info"></i><span class="grow">Primer conteo: al guardar pasa a inventariado.</span></div>' : "");
   var h = '<div class="card-body">' +
-    '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div>" + (Mock.phone ? '<button class="btn btn-plain btn-icon pick" aria-label="Buscar otro producto"><i class="icon" data-icon="search"></i></button>' : (p.counted ? state : "")) + "</div>" +
+    '<div class="head">' + FB.thumb(p) + '<div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div>" + (Mock.phone ? '<button class="btn btn-plain btn-icon pick" aria-label="Buscar otro producto"><i class="icon" data-icon="search"></i></button>' : (p.counted ? state : "")) + "</div>" +
     (Mock.phone ? notice : '<div class="was"><div class="box"><span class="quieter">Según el sistema</span><span class="t-number">' + FB.stockHtml(p) + '</span></div><div class="box"><span class="quieter">Ubicación</span><span class="t-row">' + (p.id === "p7" ? "Depósito · Rollo 3" : "Pasillo 4 · Estante A") + '</span></div><div class="box"><span class="quieter">Vendidos en 30 días</span><span class="t-row num">' + (p.id === "p7" ? "212 m" : "22 un.") + '</span></div><div class="box"><span class="quieter">Último conteo</span><span class="t-row">' + (p.counted ? "14/11" : "Nunca") + "</span></div></div>" + notice) +
     "</div>";
   if (!Mock.phone) h += '<div class="next"><span class="group-head" style="margin:0">Sugeridos para contar <button class="help-q" data-help="Los que más se venden y todavía no se contaron, cerca de donde estás." data-help-title="Sugeridos" aria-label="Ayuda">?</button></span>' +
@@ -109,7 +109,7 @@ function renderKeys() {
 }
 function renderRecent() {
   var el = Mock.$("#recent"); if (!el) return;
-  el.innerHTML = RECENT.map(function (r) { var x = byId[r[0]]; return '<div class="item"><span class="thumb sm"><i class="icon-s" data-icon="' + x.icon + '"></i></span><span class="main"><span class="t-row" style="font-size:14px">' + Mock.esc(x.name) + '</span><span class="quieter">' + r[2] + '</span></span><span class="end"><span class="t-row num">' + r[1] + "</span></span></div>"; }).join("");
+  el.innerHTML = RECENT.map(function (r) { var x = byId[r[0]]; return '<div class="item">' + FB.thumb(x, "sm") + '<span class="main"><span class="t-row" style="font-size:14px">' + Mock.esc(x.name) + '</span><span class="quieter">' + r[2] + '</span></span><span class="end"><span class="t-row num">' + r[1] + "</span></span></div>"; }).join("");
   var tn = Mock.$("#todayN"); if (tn) tn.textContent = RECENT.length;
 }
 /* En el celular: buscar el producto por nombre (CU-11: «busca o escanea») */
@@ -125,7 +125,7 @@ function pickProduct() {
     q = (q || "").toLowerCase();
     var list = FB.products.filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) >= 0 || x.brand.toLowerCase().indexOf(q) >= 0; });
     if (!list.length) return '<div class="empty"><div class="quiet">No hay productos con ese nombre</div></div>';
-    return list.map(function (x) { return '<button class="item" data-id="' + x.id + '"><span class="thumb sm"><i class="icon-s" data-icon="' + x.icon + '"></i></span><span class="main"><span class="t-row" style="font-size:15px">' + Mock.esc(x.name) + '</span><span class="quieter">' + Mock.esc(x.brand) + (x.counted ? "" : " · Sin contar") + '</span></span></button>'; }).join("");
+    return list.map(function (x) { return '<button class="item" data-id="' + x.id + '">' + FB.thumb(x, "sm") + '<span class="main"><span class="t-row" style="font-size:15px">' + Mock.esc(x.name) + '</span><span class="quieter">' + Mock.esc(x.brand) + (x.counted ? "" : " · Sin contar") + '</span></span></button>'; }).join("");
   }
   var sh = Mock.sheet({ title: "Buscar el producto", icon: "search",
     body: '<div class="stack"><label class="search lg"><i class="icon" data-icon="search"></i><input id="pickQ" placeholder="Escribí parte del nombre" autocomplete="off"></label><div class="list pick-list" id="pickList">' + rows("") + '</div></div>',
