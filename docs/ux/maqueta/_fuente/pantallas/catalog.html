@@ -15,6 +15,8 @@
 .price-row { display: flex; align-items: end; justify-content: space-between; gap: var(--s3); }
 .side-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
 .ph-detail .hero-n { font-size: 44px; }
+.lp { display: inline-grid; justify-items: end; line-height: 1.15; }
+.lp small { font-size: 12px; font-family: var(--font-body, inherit); font-weight: 500; }
 <!--@actions-->
 <button hidden data-dots-item data-icon="package-plus" onclick="Mock.toast('Se abrió el alta de un producto provisorio', {icon: 'package-plus'})">Producto provisorio</button>
 <button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el catálogo', {ok: true})">Bajar el catálogo</button>
@@ -62,6 +64,11 @@ function shown() {
   });
 }
 function priceOf(p) { return p.offer || FB.priceOf(p, pct[p.id]).price; }
+/* El catálogo muestra el precio de la lista del proveedor (RF-LP-17): sirve para armar pedidos y para
+   comprobar a mano el precio de venta. El precio de venta está en la ficha de al lado, con su fórmula. */
+function listHtml(p) {
+  return '<span class="lp"><span class="num">' + Mock.money(Math.round(p.list)) + '</span><small class="quieter">' + (p.iva ? "con IVA" : "sin IVA") + "</small></span>";
+}
 function priceHtml(p) {
   return p.offer ? '<span class="strike quieter num">' + Mock.money(FB.priceOf(p, pct[p.id]).price) + '</span> <span class="num">' + Mock.money(p.offer) + "</span>" : '<span class="num">' + Mock.money(priceOf(p)) + "</span>";
 }
@@ -101,10 +108,10 @@ function renderDesk() {
     document.getElementById("side").innerHTML = '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="package-search"></i></div><div class="quiet">Elegí un producto para ver su precio</div></div>';
     return;
   }
-  list.innerHTML = '<table class="table"><thead><tr><th>Producto</th><th>Proveedor</th><th class="r">Stock</th><th class="r">Precio</th></tr></thead><tbody>' +
+  list.innerHTML = '<table class="table"><thead><tr><th>Producto</th><th>Proveedor</th><th class="r">Stock</th><th class="r">Precio de lista</th></tr></thead><tbody>' +
     rows.map(function (p) {
       return '<tr data-id="' + p.id + '" class="' + (p.id === openId ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + Mock.esc(p.code) + " · " + Mock.esc(p.pres) + "</span></span></td>" +
-        '<td><span class="pill outline">' + p.sup + '</span></td><td class="r">' + FB.stockHtml(p) + '</td><td class="r t-row num">' + priceHtml(p) + "</td></tr>";
+        '<td><span class="pill outline">' + p.sup + '</span></td><td class="r">' + FB.stockHtml(p) + '</td><td class="r t-row">' + listHtml(p) + "</td></tr>";
     }).join("") + "</tbody></table>";
   renderSide();
 }
@@ -133,8 +140,6 @@ function sideHtml(p) {
 function repaint() {
   var p = P.filter(function (x) { return x.id === openId; })[0]; if (!p) return;
   FB.patch(document.getElementById("side"), sideHtml(p));
-  var td = document.querySelector('#list tr[data-id="' + p.id + '"] td:last-child');
-  if (td) FB.patch(td, priceHtml(p));
 }
 
 function renderPhone() {
@@ -142,7 +147,7 @@ function renderPhone() {
   list.hidden = !rows.length;
   if (!rows.length) { list.insertAdjacentHTML("afterend", '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">Sin resultados</div><button class="btn btn-soft sm">Producto provisorio</button></div>'); return; }
   list.innerHTML = rows.map(function (p) {
-    return '<button class="item" data-id="' + p.id + '">' + FB.thumb(p) + '<span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + p.sup + " · " + FB.stockHtml(p) + '</span></span><span class="end"><span class="t-row num">' + priceHtml(p) + "</span></span></button>";
+    return '<button class="item" data-id="' + p.id + '">' + FB.thumb(p) + '<span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + p.sup + " · " + FB.stockHtml(p) + '</span></span><span class="end"><span class="t-row">' + listHtml(p) + "</span></span></button>";
   }).join("");
 }
 
@@ -157,7 +162,7 @@ function openPhone(id) {
     pct[p.id] = +b.dataset.pct;
     Mock.$$("[data-pct]", pg.el).forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", x === b); });
     FB.patch(Mock.$("#pp", pg.el), Mock.moneyHtml(priceOf(p))); FB.patch(Mock.$("#pf", pg.el), formulaHtml(p));
-    FB.patch(Mock.$('#list .item[data-id="' + p.id + '"] .end .t-row'), priceHtml(p));
+
   });
   Mock.$("#padd", pg.el).addEventListener("click", function () { pg.close(); Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); });
 }

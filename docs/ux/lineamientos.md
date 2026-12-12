@@ -96,6 +96,8 @@
 - **[OK]** Elegir el cliente al cobrar se ve como una elección y no como un aviso: recuadro con borde lleno,
   avatar redondo, «Cliente de mostrador · Para factura A o cuenta corriente» y un botón «Elegir» a la vista.
   Con un cliente elegido, sus iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
+- **[OK]** La columna de precio del catálogo muestra el **precio de lista del proveedor**, con «sin IVA» o «con
+  IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
   botón se apaga hasta elegir otro y «Deshacer» lo trae de vuelta con su cantidad.
 - **[OK]** Un control va pegado a lo que muestra: la cantidad se lee dentro del selector («− 4 un. +»), no lejos.
