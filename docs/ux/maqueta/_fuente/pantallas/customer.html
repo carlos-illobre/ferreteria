@@ -42,7 +42,7 @@ body.phone .ph-title-row h1 { font-size: 24px; }
   </div>
   <aside class="card pay-side fb-pop" id="side"></aside>
 </div>
-<template id="help-today"><p>Lo que el cliente se llevó se guarda como <b>productos y cantidades</b>, no como plata.</p><p>Cuando paga, se cobra <b>al precio de hoy</b> de cada producto: así, si la lista del proveedor subió, no perdés plata.</p><p>Tocá cualquier renglón para ver la cuenta.</p></template>
+<template id="help-today"><p>Lo que el cliente se llevó se guarda como <b>productos y cantidades</b>, no como plata.</p><p>Cuando paga, se cobra <b>al precio de hoy</b> de cada producto: así, si la lista del proveedor subió, no perdés plata.</p><p>Si se vendió con <b>precio a mano</b>, a ese precio se le suma lo que subió el costo desde la venta.</p><p>Tocá cualquier renglón para ver la cuenta.</p></template>
 <template id="help-partial"><p>Paga lo que quiera: <b>todo o una parte</b>. Escribí el monto.</p><p>Lo que pague se descuenta de las compras <b>más viejas primero</b>: esas quedan pagadas a su precio de hoy y ya no cambian.</p></template>
 <!--@phone-->
 <div class="stack">
@@ -66,7 +66,7 @@ var OWE = [
   { d: "11/12", p: FB.products[0], q: 4, then: 6000 },
   { d: "04/12", p: FB.products[4], q: 20, then: 6000 },
   { d: "04/12", p: FB.products[1], q: 6, then: 7000 },
-  { d: "21/11", p: FB.products[2], q: 2, then: 15000 },
+  { d: "21/11", p: FB.products[2], q: 2, then: 17000, manual: 17000, costUp: 6 },
   { d: "21/11", p: FB.products[5], q: 10, then: 7000 },
   { d: "14/11", p: FB.products[7], q: 300, then: 100 }
 ];
@@ -74,11 +74,13 @@ var PAID = [["28/11", 150000, "transfer", "Transferencia"], ["31/10", 220000, "c
 if (CASE === "clear") OWE = [];
 var view = "owe", openRow = -1, method = "cash";
 function unit(o) { return o.p.unit === "m" ? 2000 : FB.priceOf(o.p, o.p.lastPct || 100).price; }
-function rowPrice(o) { return o.p.id === "p8" ? 200 : unit(o); }
+/* RF-CC-04: si se vendió con precio a mano, a ese precio se le suma lo que subió el costo desde la venta */
+function rowPrice(o) { return o.manual ? Math.round(o.manual * (1 + o.costUp / 100)) : o.p.id === "p8" ? 200 : unit(o); }
 function debt() { return OWE.reduce(function (a, o) { return a + rowPrice(o) * o.q; }, 0); }
 function then() { return OWE.reduce(function (a, o) { return a + o.then * o.q; }, 0); }
 function qty(o) { return String(o.q).replace(".", ",") + " " + (o.p.unit || "un."); }
 function formula(o) {
+  if (o.manual) return '<div class="fb-formula"><div class="step"><span>Precio a mano el ' + o.d + '</span><b class="num">' + Mock.money(o.manual) + '</b></div><div class="step"><span>+ ' + o.costUp + ' % que subió el costo de ' + o.p.sup + ' desde entonces</span><b class="num">' + Mock.money(rowPrice(o)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
   var f = FB.priceOf(o.p, o.p.lastPct || 100);
   return '<div class="fb-formula"><div class="step"><span>Lista ' + o.p.sup + ' de hoy</span><b class="num">' + Mock.money(Math.round(o.p.list)) + '</b></div><div class="step"><span>+ IVA ' + o.p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + '</b></div><div class="step"><span>+ ' + (o.p.lastPct || 100) + ' % (el de la venta)</span><b class="num">' + Mock.money(Math.round(f.raw)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
 }
@@ -105,13 +107,13 @@ function renderList() {
   if (!OWE.length) { list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="circle-check"></i></div><div class="t-section">Está al día</div><div class="quiet">No debe nada.</div></div>'; return; }
   if (Mock.phone) {
     list.innerHTML = OWE.map(function (o, i) {
-      return '<button class="item" data-i="' + i + '">' + FB.thumb(o.p) + '<span class="main"><span class="t-row">' + Mock.esc(o.p.name) + '</span><span class="quieter">' + o.d + " · " + qty(o) + '</span></span><span class="end"><span class="t-row num">' + Mock.money(rowPrice(o) * o.q) + "</span></span></button>";
+      return '<button class="item" data-i="' + i + '">' + FB.thumb(o.p) + '<span class="main"><span class="t-row">' + Mock.esc(o.p.name) + '</span><span class="quieter">' + o.d + " · " + qty(o) + (o.manual ? " · a mano" : "") + '</span></span><span class="end"><span class="t-row num">' + Mock.money(rowPrice(o) * o.q) + "</span></span></button>";
     }).join("");
     return;
   }
   list.innerHTML = '<table class="table"><thead><tr><th>Fecha</th><th>Producto</th><th class="r">Cantidad</th><th class="r">Precio hoy</th><th class="r">Debe</th></tr></thead><tbody>' +
     OWE.map(function (o, i) {
-      return '<tr data-i="' + i + '" class="' + (i === openRow ? "is-open" : "") + '"><td class="t-row num">' + o.d + '</td><td><span class="t-row" style="display:block">' + Mock.esc(o.p.name) + '</span><span class="quieter">Lo llevó a ' + Mock.money(o.then) + ' c/u</span></td><td class="r num">' + qty(o) + '</td><td class="r num quiet">' + Mock.money(rowPrice(o)) + '</td><td class="r t-row num">' + Mock.money(rowPrice(o) * o.q) + "</td></tr>" +
+      return '<tr data-i="' + i + '" class="' + (i === openRow ? "is-open" : "") + '"><td class="t-row num">' + o.d + '</td><td><span class="t-row" style="display:block">' + Mock.esc(o.p.name) + '</span><span class="quieter">Lo llevó a ' + Mock.money(o.then) + ' c/u' + (o.manual ? " · precio a mano" : "") + '</span></td><td class="r num">' + qty(o) + '</td><td class="r num quiet">' + Mock.money(rowPrice(o)) + '</td><td class="r t-row num">' + Mock.money(rowPrice(o) * o.q) + "</td></tr>" +
         (i === openRow ? '<tr class="formula"><td colspan="5">' + formula(o) + "</td></tr>" : "");
     }).join("") + "</tbody></table>";
 }

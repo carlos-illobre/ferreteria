@@ -136,7 +136,7 @@ function phoneBody() {
   return '<details class="disclosure"><summary>La foto<span class="sum-val">ERPA · 0003-00012457</span></summary><div class="disclosure-body"><div class="desk">' + paperHtml() + "</div></div></details>" +
     '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">2 diferencias · van a Anomalías</span></div>' +
     '<div class="list fb-anim-rows">' + LINES.map(function (l) { var p = l.p && byId[l.p];
-      return '<div class="item"><span class="tile ' + (l.st === "ok" ? "action" : "") + '"><i class="icon" data-icon="' + ST[l.st][1] + '"></i></span><span class="main"><span class="t-row">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\"") + '</span><span class="quieter">' + ST[l.st][2] + (l.note ? " · " + l.note : "") + '</span></span><span class="end"><span class="t-row num">' + l.qty + "</span></span></div>"; }).join("") + "</div>";
+      return '<div class="item">' + FB.thumb(p || { icon: "package-plus" }, "sm") + '<span class="main"><span class="t-row">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\"") + '</span><span class="quieter">' + ST[l.st][2] + (l.note ? " · " + l.note : "") + '</span></span><span class="end"><span class="t-row num">' + l.qty + "</span></span></div>"; }).join("") + "</div>";
 }
 function render() {
   Mock.$("#steps").innerHTML = stepsHtml();

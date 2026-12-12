@@ -270,3 +270,7 @@
   la ganancia, la fórmula, el descuento sugerido, «Precio a mano» y «Sacar».
 - **[OK]** Pedido: el buscador suma productos de la lista del proveedor del pedido, en la computadora y en el
   celular. En el celular, tocar un renglón abre cantidad, descuento propio y «Sacar», y «Llega …» abre la fecha.
+- **[OK]** En la deuda del cliente, un renglón vendido con precio a mano dice «a mano», y su cuenta muestra el
+  precio a mano de ese día más lo que subió el costo del proveedor desde entonces (RF-CC-04).
+- **[OK]** En el celular, los renglones de Vender y de Recibir llevan la foto del producto (o la cámara para
+  sacarla), como en la computadora (RF-IN-11).
