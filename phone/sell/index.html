@@ -76,7 +76,6 @@ body.phone .ph-total .quieter { font-size: 11px; }
 </head>
 <body class="phone" data-screen="sell" data-title="Vender">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" data-key="E" id="scanTop"><i class="icon-s" data-icon="scan-barcode"></i>Escanear con el celular</button>
 <button hidden data-dots-item data-icon="circle-pause" onclick="Mock.toast('La venta quedó en espera', {icon: 'circle-pause'})">Dejar en espera</button>
 <button hidden data-dots-item data-icon="trash-2" id="clearDots">Vaciar la venta</button>
 </template>
@@ -88,7 +87,7 @@ body.phone .ph-total .quieter { font-size: 11px; }
 </main>
 <template id="action-bar">
 <div class="bar-row">
-  <button class="btn btn-soft lg btn-icon" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
+  <button class="btn lg btn-icon scan-btn ph-scan" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
   <span class="ph-total grow"><span class="quieter">Total</span><span class="t-number num" id="phTotal"></span></span>
   <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
 </div>

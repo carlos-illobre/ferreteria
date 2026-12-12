@@ -5,7 +5,7 @@ window.MOCK_APP = {
   menu: [
     { id: "catalog", name: "Catálogo", icon: "search", key: "C" },
     { id: "sell", name: "Vender", icon: "shopping-cart", key: "V" },
-    { id: "depot", name: "Depósito", icon: "warehouse", key: "D", tabs: [
+    { id: "depot", name: "Inventario", icon: "warehouse", key: "N", tabs: [
       { id: "count", name: "Contar" }, { id: "receive", name: "Recibir mercadería" }, { id: "orders", name: "Pedidos", count: 3 }] },
     { id: "sales", name: "Ventas del día y caja", short: "Caja", icon: "wallet", key: "J" },
     { id: "customers", name: "Clientes", icon: "users", key: "L" },

@@ -31,7 +31,6 @@
 </head>
 <body class="phone" data-screen="catalog" data-title="Catálogo">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" data-key="E" id="scanTop"><i class="icon-s" data-icon="scan-barcode"></i>Escanear con el celular</button>
 <button hidden data-dots-item data-icon="package-plus" onclick="Mock.toast('Se abrió el alta de un producto provisorio', {icon: 'package-plus'})">Producto provisorio</button>
 <button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el catálogo', {ok: true})">Bajar el catálogo</button>
 </template>
@@ -43,7 +42,7 @@
 </main>
 <template id="action-bar">
 <div class="bar-row">
-  <button class="btn btn-soft lg btn-icon" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
+  <button class="btn lg btn-icon scan-btn ph-scan" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
   <label class="search grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto" autocomplete="off"></label>
 </div>
 </template>

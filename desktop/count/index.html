@@ -55,7 +55,6 @@
 </head>
 <body data-screen="count" data-title="Contar" data-section="depot">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" data-key="E" id="scanTop"><i class="icon-s" data-icon="scan-barcode"></i>Escanear con el celular</button>
 <button hidden data-dots-item data-icon="package-minus" onclick="fbBaja()">Dar de baja unidades</button>
 <button hidden data-dots-item data-icon="list-checks" onclick="Mock.toast('Se bajó la lista de lo que falta contar', {ok: true})">Bajar lo que falta contar</button>
 </template>
@@ -63,7 +62,8 @@
 <div class="ct">
   <div class="ct-left">
     <div class="row">
-      <label class="search lg grow"><i class="icon" data-icon="scan-barcode"></i><input id="q" placeholder="Escaneá o buscá" autocomplete="off" autofocus><span class="hint">Listo</span></label>
+      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear con el celular" aria-label="Escanear con el celular"><i class="icon" data-icon="scan-barcode"></i></button>
+      <label class="search lg grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto" autocomplete="off" autofocus><span class="hint">Listo</span></label>
       <button class="help-q" data-help="#help-scan" data-help-title="Cómo se cuenta" data-help-width="340" aria-label="Ayuda">?</button>
     </div>
     <div class="card found fb-pop" id="found"></div>
@@ -94,7 +94,7 @@
     </div>
   </div>
 </div>
-<template id="help-scan"><p>Así se cuenta, de a un producto:</p><ol><li><b>Escaneá</b> el código con el celular, o escribí parte del nombre.</li><li>Contá lo que hay en el estante y escribí la cantidad.</li><li>Tocá <b>Guardar y seguir</b>: queda listo para el próximo.</li></ol><p>No hace falta contar todo de una vez: de a poco, cuando haya un rato.</p></template>
+<template id="help-scan"><p>Así se cuenta, de a un producto:</p><ol><li>Tocá el botón de escanear, al lado del buscador, y apuntá al código con el celular, o escribí parte del nombre en el buscador.</li><li>Contá lo que hay en el estante y escribí la cantidad.</li><li>Tocá <b>Guardar y seguir</b>: queda listo para el próximo.</li></ol><p>No hace falta contar todo de una vez: de a poco, cuando haya un rato.</p></template>
 <template id="help-prog"><p>Cuánto de lo que más se vende ya tiene stock confiable.</p><p>Se mide sobre lo vendido en los <b>últimos 30 días</b>: contar primero lo que más se vende rinde más.</p></template>
 </main>
 <script src="../../app.js"></script>

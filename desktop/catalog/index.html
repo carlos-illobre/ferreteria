@@ -31,7 +31,6 @@
 </head>
 <body data-screen="catalog" data-title="Catálogo">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" data-key="E" id="scanTop"><i class="icon-s" data-icon="scan-barcode"></i>Escanear con el celular</button>
 <button hidden data-dots-item data-icon="package-plus" onclick="Mock.toast('Se abrió el alta de un producto provisorio', {icon: 'package-plus'})">Producto provisorio</button>
 <button hidden data-dots-item data-icon="file-down" onclick="Mock.toast('Se bajó el catálogo', {ok: true})">Bajar el catálogo</button>
 </template>
@@ -39,6 +38,7 @@
 <div class="cat">
   <div class="cat-left">
     <div class="row">
+      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear con el celular" aria-label="Escanear con el celular"><i class="icon" data-icon="scan-barcode"></i></button>
       <label class="search lg grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá por nombre, marca o código" autocomplete="off"><span class="hint">Enter</span></label>
       <button class="help-q" data-help="#help-search" data-help-title="Buscar un producto" data-help-width="340" aria-label="Ayuda">?</button>
     </div>
@@ -51,8 +51,8 @@
   </div>
   <aside class="card side fb-pop" id="side"></aside>
 </div>
-<template id="help-search"><p>Escribí parte del nombre, la marca o el código del proveedor. No hace falta escribirlo completo: <b>«cinta 3m azul»</b> encuentra la cinta.</p><p>También podés escanear el código de barras con el celular: tocá <b>Escanear con el celular</b> y apuntá al producto.</p></template>
-<template id="help-stock"><p><b>Sin contar</b> quiere decir que todavía no sabemos cuántos hay: nadie los contó.</p><p>No es lo mismo que <b>Sin stock</b>, que es cuando se contó y no queda ninguno.</p><p>Se cuentan desde <b>Depósito › Contar</b>, de a poco.</p></template>
+<template id="help-search"><p>Escribí parte del nombre, la marca o el código del proveedor. No hace falta escribirlo completo: <b>«cinta 3m azul»</b> encuentra la cinta.</p><p>También podés escanear el código de barras con el celular: tocá el botón de escanear, al lado del buscador, y apuntá al producto.</p></template>
+<template id="help-stock"><p><b>Sin contar</b> quiere decir que todavía no sabemos cuántos hay: nadie los contó.</p><p>No es lo mismo que <b>Sin stock</b>, que es cuando se contó y no queda ninguno.</p><p>Se cuentan desde <b>Inventario › Contar</b>, de a poco.</p></template>
 <template id="help-formula"><p>El precio sale de la lista del proveedor, en este orden:</p><ol><li>El precio de la lista, menos el descuento del último pedido.</li><li>Más el IVA, si la lista no lo trae.</li><li>Más el porcentaje que elegís (300, 200, 100, 50 o 25).</li><li>Redondeado <b>hacia arriba</b> a los $ 1.000.</li></ol><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 </main>
 <script src="../../app.js"></script>

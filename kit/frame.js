@@ -328,7 +328,7 @@
     var tpl = $("#header-actions");
     if (tpl && !denied) $(".actions", header).appendChild(tpl.content.cloneNode(true));
     if (tpl) tpl.remove();
-    /* Ferrebress: sin menú «…»; las acciones que iban ahí se ven en pantalla, en una fila debajo del título */
+    /* Ferrebress: sin menú «…»; las acciones que iban ahí se ven en pantalla, en la cabecera, a la derecha del título */
     var hidden = $$("[data-dots-item]", header);
     var moreRow = null;
     if (hidden.length) {
@@ -343,7 +343,7 @@
       });
     }
     main.appendChild(header);
-    if (moreRow && moreRow.children.length) main.appendChild(moreRow);
+    if (moreRow && moreRow.children.length) header.insertBefore(moreRow, $(".actions", header));
     if (section.tabs && section.tabs.length > 1 && !denied) {
       var active = body.dataset.tab || screenId;
       var tabs = h('<nav class="tabs" role="tablist"></nav>');

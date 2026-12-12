@@ -13,11 +13,9 @@
 <script src="../../fb.js"></script>
 <style>
 .all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
-.adm { display: grid; grid-template-columns: 220px minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
-.mods { display: grid; align-content: start; gap: 4px; }
-.mods .go-row { padding: 10px 12px; background: transparent; }
-.mods .go-row.is-on { background: var(--brand-soft); }
-.mods .go-row .count { margin-left: auto; }
+.adm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
+/* Los grupos de parámetros: fichas dentro de la tarjeta (no una segunda columna de menú) */
+.params .mods { padding: 0 var(--s5) var(--s3); border-bottom: 1px solid var(--rule); }
 .params { display: flex; flex-direction: column; min-height: 0; }
 .params .card-body { flex: 1; min-height: 0; overflow: auto; padding: 0; }
 .params .setting .s-ctl .input { width: 120px; text-align: right; }
@@ -48,9 +46,9 @@ body.phone .params .setting.wide .s-ctl, body.phone .params .setting.wide .pcts 
 </template>
 <main id="screen">
 <div class="adm">
-  <nav class="mods fb-anim" id="mods"></nav>
   <div class="card params fb-pop">
-    <div class="card-head"><h2 class="t-section" id="modTitle">Precios</h2><button class="help-q" data-help="#help-params" data-help-title="Los parámetros" data-help-width="360" aria-label="Ayuda">?</button></div>
+    <div class="card-head"><h2 class="t-section">Parámetros</h2><button class="help-q" data-help="#help-params" data-help-title="Los parámetros" data-help-width="360" aria-label="Ayuda">?</button></div>
+    <div class="chips mods" id="mods" role="tablist" aria-label="Grupos de parámetros"></div>
     <div class="card-body fb-anim-rows" id="params"></div>
     <div class="params-foot"><span class="quiet grow" id="changed">Sin cambios</span><button class="btn btn-plain" id="undo" disabled>Descartar</button><button class="btn btn-primary fb-shine" id="save" disabled data-key="G">Guardar cambios</button></div>
   </div>
@@ -106,8 +104,7 @@ function ctl(p) {
 function renderMods() {
   var el = Mock.$("#mods");
   el.innerHTML = MODS.map(function (m) {
-    return Mock.phone ? '<button class="chip ' + (m.id === mod ? "is-selected" : "") + '" data-m="' + m.id + '">' + m.name + "</button>" :
-      '<button class="go-row ' + (m.id === mod ? "is-on" : "") + '" data-m="' + m.id + '"><i class="icon" data-icon="' + m.icon + '"></i><span class="t-row">' + m.name + '</span><span class="count">' + m.p.length + "</span></button>";
+    return '<button class="chip ' + (m.id === mod ? "is-selected" : "") + '" role="tab" aria-selected="' + (m.id === mod) + '" data-m="' + m.id + '">' + m.name + "</button>";
   }).join("");
 }
 function renderParams() {
