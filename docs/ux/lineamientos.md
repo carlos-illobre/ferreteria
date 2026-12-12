@@ -93,6 +93,9 @@
   archivo encima, el borde se vuelve continuo y se resalta.
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
   Lo que es solo lectura va gris y plano, sin borde.
+- **[OK]** Elegir el cliente al cobrar se ve como una elección y no como un aviso: recuadro con borde lleno,
+  avatar redondo, «Cliente de mostrador · Para factura A o cuenta corriente» y un botón «Elegir» a la vista.
+  Con un cliente elegido, sus iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
 - **[OK]** Un control va pegado a lo que muestra: la cantidad se lee dentro del selector («− 4 un. +»), no lejos.
 - **[OK]** Donde se suman productos (Vender) hay un buscador por nombre, marca o código al lado del botón de
   escanear, también en el celular. Mientras se escribe aparecen hasta cinco sugerencias con foto, stock y precio;
