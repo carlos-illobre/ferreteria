@@ -96,6 +96,13 @@ html:not(.fb-still) .v1 .sombra-celular { animation: v1Sombra 6s 900ms ease-in-o
 .v1 .pasos div { display: grid; grid-template-columns: 38px 1fr; gap: 19px; font-size: 17px; line-height: 1.42; color: var(--text); }
 .v1 .pasos i { width: 38px; height: 38px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-style: normal; font-weight: 600; font-size: 19px; display: grid; place-items: center; }
 .v1 .renueva { position: absolute; left: 51px; top: 421px; width: 496px; height: 76px; border-radius: 12px; background: var(--brand-soft); display: flex; align-items: center; gap: 19px; padding: 0 17px; font-size: 16px; line-height: 1.5; color: var(--text); }
+/* La cuenta regresiva del código: el anillo se vacía y el número baja */
+.v1 .renueva svg.ring { width: 36px; height: 36px; transform: rotate(-90deg); stroke-width: 3.5; fill: none; }
+.v1 .renueva .ring .bg { stroke: color-mix(in srgb, var(--brand) 22%, transparent); }
+.v1 .renueva .ring .fg { stroke: var(--brand); stroke-linecap: round; stroke-dasharray: 97.39; transition: stroke-dashoffset 1s linear; }
+.v1 .renueva b { font-family: var(--font-display); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.v1 .qr svg { transition: opacity 260ms var(--ease), filter 260ms var(--ease); }
+.v1 .qr.renew svg { opacity: 0; filter: blur(4px); }
 .v1 .renueva svg, .v1 .aviso svg { flex: none; width: 28px; height: 28px; stroke: var(--brand); fill: none; stroke-width: 2; stroke-linecap: round; }
 .v1 .o { position: absolute; left: 51px; top: 518px; width: 496px; display: flex; align-items: center; gap: 20px; color: var(--text-2); font-size: 15px; }
 .v1 .o::before, .v1 .o::after { content: ""; flex: 1; height: 1px; background: var(--border); }
@@ -248,7 +255,7 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
       <div><i>1</i><span>En el celular, abrí Ferrebress, tocá «Escanear código QR» y apuntá a este código.</span></div>
       <div><i>2</i><span>Poné la huella en el celular. Esta pantalla entra sola.</span></div>
     </div>
-    <div class="renueva"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.2"/></svg><span>El código cambia solo cada tanto<br>y sirve una sola vez.</span></div>
+    <div class="renueva"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.5"/><circle class="fg" id="qrRing" cx="18" cy="18" r="15.5"/></svg><span>El código cambia en <b class="num" id="qrLeft" aria-live="off">1:00</b><br>y sirve una sola vez.</span></div>
     <div class="o">o</div>
     <button class="google" id="google"><span class="g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Continuar con Google</button>
     <div class="aviso" id="aviso"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg><span>Solo entran las cuentas de Google autorizadas. Si es tu primera vez, pedile a alguien del negocio que agregue tu correo.</span></div>
@@ -327,10 +334,41 @@ function ajustar() {
   var k = Math.min(innerWidth / 1536, innerHeight / 1024);
   l.style.setProperty("--k", k); l.style.setProperty("--x", Math.max(0, innerWidth / k - 1536) + "px");
 }
+/* Cada 60 segundos el código se renueva: en la maqueta se dibujan módulos nuevos al azar */
+var QR_EVERY = 60;
+function newModules(svg) {
+  var g = svg.querySelector("g"); if (!g) return;
+  var keep = g.querySelector("path"), d = "";
+  function busy(x, y) { return (x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20) || (x > 20 && x < 28 && y > 20 && y < 28); }
+  for (var y = 0; y < 29; y++) for (var x = 0; x < 29; x++) if (!busy(x, y) && Math.random() < .46) d += "M" + x + " " + y + "h1v1h-1z";
+  Array.prototype.slice.call(g.querySelectorAll("path")).forEach(function (pth) { if (pth !== keep) pth.remove(); });
+  var data = document.createElementNS("http://www.w3.org/2000/svg", "path"); data.setAttribute("d", d); g.appendChild(data);
+  var al = document.createElementNS("http://www.w3.org/2000/svg", "path"); al.setAttribute("fill-rule", "evenodd"); al.setAttribute("d", "M22 22h5v5h-5zM23 23v3h3v-3zM24 24h1v1h-1z"); g.appendChild(al);
+}
+function qrTimer(q) {
+  var ring = document.getElementById("qrRing"), left = document.getElementById("qrLeft"); if (!q || !ring || !left) return;
+  var t = 44;
+  function paint() {
+    left.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+    ring.style.strokeDashoffset = (97.39 * (1 - t / QR_EVERY)).toFixed(2);
+  }
+  paint();
+  setInterval(function () {
+    if (q.classList.contains("leyo")) return;
+    t -= 1;
+    if (t <= 0) {
+      q.classList.add("renew");
+      setTimeout(function () { newModules(q.querySelector("svg")); q.classList.remove("renew"); }, 280);
+      t = QR_EVERY; ring.style.transition = "none"; paint(); void ring.offsetWidth; ring.style.transition = ""; return;
+    }
+    paint();
+  }, 1000);
+}
 Mock.ready(function () {
   ajustar(); addEventListener("resize", ajustar);
   syncPhone();
   var q = document.getElementById("qrCode");
+  qrTimer(q);
   if (q) { q.addEventListener("click", function () { leer(q); }); q.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); leer(q); } }); }
   Mock.$$("#google, #finger").forEach(function (b) { b.addEventListener("click", function () { enter(b); }); });
   var qs = document.getElementById("qrScan");

@@ -53,6 +53,9 @@
   colores): azul en la computadora; blanco o negro en el celular.
 - **[OK]** El QR lleva el isotipo en el centro. En la maqueta, tocarlo simula la lectura («Leído · Esperando
   la huella») y entra. El sol y la luna van arriba a la derecha. El lema y su flecha corta se acercan al celular: la punta queda a un centímetro. «Cuenta no autorizada» se muestra en rojo en el lugar del aviso, no como un aviso pasajero.
+- **[OK]** Debajo del código QR, una cuenta regresiva muestra cuándo cambia: un anillo que se vacía y «El código
+  cambia en 0:44 y sirve una sola vez». Al llegar a cero el código se renueva con un fundido y la cuenta vuelve a
+  empezar (cada 60 segundos en la maqueta). Mientras el celular lo está leyendo, la cuenta se detiene.
 
 ## Ingreso en el celular
 - **[SI]** Escena oscura sobre la foto borrosa de góndolas: logo, «Iniciá sesión», Google, huella
