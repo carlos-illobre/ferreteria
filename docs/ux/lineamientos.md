@@ -79,6 +79,9 @@
 - **[SI]** En la computadora se escanea con el celular: los buscadores dicen
   «Buscá…», no «Escaneá…», porque en la computadora no hay lector. El botón de escanear va pegado a la izquierda
   del buscador, solo con el ícono: las cosas van cerca de donde se usan.
+- **[OK]** Una zona para soltar archivos no parece una tarjeta: borde punteado y fondo en el color de la marca, ícono
+  de subir que se mueve, «Arrastrá … acá» y un botón «Elegir archivo». Tocarla abre el selector de archivos; con un
+  archivo encima, el borde se vuelve continuo y se resalta.
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
   Lo que es solo lectura va gris y plano, sin borde.
 

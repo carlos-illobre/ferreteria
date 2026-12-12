@@ -4,9 +4,18 @@
 .card-body > * { min-width: 0; }
 .ls { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 380px); gap: var(--s6); height: 100%; min-height: 0; }
 .ls-left { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
-.drop { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); border: 2px dashed var(--border-strong); border-radius: var(--radius-card); background: var(--surface); }
-.drop .tile { width: 52px; height: 52px; border-radius: 16px; }
+.drop { position: relative; display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); cursor: pointer; text-align: left; width: 100%;
+  border: 2.5px dashed color-mix(in srgb, var(--brand) 70%, transparent); border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--brand-soft) 70%, var(--surface)); transition: background var(--time) var(--ease), transform var(--time-micro) var(--ease); }
+.drop:hover { background: var(--brand-soft); }
+.drop:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.drop.is-over { background: var(--brand-soft); border-style: solid; border-color: var(--brand); transform: scale(1.01); }
+.drop .tile { width: 56px; height: 56px; border-radius: 18px; background: var(--brand); color: var(--on-brand); }
 .drop .grow { display: grid; gap: 2px; }
+.drop .pick { flex: none; pointer-events: none; }
+html:not(.fb-still) .drop .tile .icon-l { animation: dropBob 1.8s var(--ease) infinite; }
+@keyframes dropBob { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
+.drop input[type=file] { display: none; }
 .ls-tools { display: flex; align-items: center; gap: var(--s2); }
 .ls-tools .quiet { margin-left: auto; }
 .ls .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
@@ -38,10 +47,12 @@
 <!--@desktop-->
 <div class="ls">
   <div class="ls-left">
-    <div class="drop fb-pop">
-      <span class="tile action"><i class="icon-l" data-icon="file-spreadsheet"></i></span>
-      <span class="grow"><span class="t-section">Arrastrá acá la planilla del proveedor</span><span class="quiet">Excel (.xlsx, .xls) o .csv. No hace falta decir de qué proveedor es: lo reconoce solo.</span></span>
+    <div class="drop fb-pop" id="drop" role="button" tabindex="0" aria-label="Arrastrá la planilla acá o tocá para elegirla">
+      <span class="tile"><i class="icon-l" data-icon="upload"></i></span>
+      <span class="grow"><span class="t-section">Arrastrá la planilla acá</span><span class="quiet">O tocá para elegirla. Excel (.xlsx, .xls) o .csv: reconoce solo de qué proveedor es.</span></span>
+      <span class="btn pick"><i class="icon-s" data-icon="folder-open"></i>Elegir archivo</span>
       <button class="help-q" data-help="#help-import" data-help-title="Cómo se importa" data-help-width="360" aria-label="Ayuda">?</button>
+      <input type="file" id="dropFile" accept=".xlsx,.xls,.csv">
     </div>
     <div class="ls-tools">
       <span class="group-head" style="margin:0">Listas vigentes</span>
@@ -165,4 +176,14 @@ Mock.ready(function () {
     if (r && r.dataset.s === "pending") Mock.toast("Avisado en Anomalías: «se pide un lector nuevo»", { icon: "triangle-alert", action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } });
   });
   var s = Mock.$("#search"); if (s) s.addEventListener("click", function () { Mock.go("catalog"); });
+  /* La zona para soltar la planilla: tocarla abre el selector de archivos; arrastrar encima la resalta */
+  var dz = Mock.$("#drop"), fi = Mock.$("#dropFile");
+  if (dz) {
+    dz.addEventListener("click", function (e) { if (e.target.closest(".help-q") || e.target === fi) return; fi.click(); });
+    dz.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } });
+    fi.addEventListener("change", function () { if (fi.files.length) { doImport(); fi.value = ""; } });
+    ["dragenter", "dragover"].forEach(function (t) { dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add("is-over"); }); });
+    ["dragleave", "dragend"].forEach(function (t) { dz.addEventListener(t, function (e) { if (!dz.contains(e.relatedTarget)) dz.classList.remove("is-over"); }); });
+    dz.addEventListener("drop", function (e) { e.preventDefault(); dz.classList.remove("is-over"); doImport(); });
+  }
 });
