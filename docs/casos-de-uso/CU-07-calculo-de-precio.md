@@ -2,7 +2,7 @@
 
 **Objetivo:** proponer un precio sugerido correcto y explicado.
 **Actores:** — (servicio usado por CU-09 y CU-14).
-**Requisitos:** RF-PR-01, RF-PR-02, RF-PR-03, RF-PR-04, RF-PR-07, RF-PR-08, RF-PR-09, RF-PR-11.
+**Requisitos:** RF-PR-01, RF-PR-02, RF-PR-03, RF-PR-04, RF-PR-07, RF-PR-08, RF-PR-09, RF-PR-11, RF-PR-12, RF-LP-17.
 **Dependencias:** CU-04 (dura: precios de lista), CU-02 (blanda: parámetros), CU-12 (blanda: descuento del último pedido; sin pedidos se usa la regla "sin pedido").
 **Entrega para otros CU:** cálculo + **explicación de la fórmula** como componente visible.
 
