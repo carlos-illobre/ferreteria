@@ -36,6 +36,8 @@
   cobrando sola en bucle; entra animado, flota y sigue el modo y la paleta del ingreso.
 - **[SI]** El botón de Google usa los colores de Google, no la paleta (azul, blanco o negro, con la G de
   colores): azul en la computadora; blanco o negro en el celular.
+- **[OK]** El QR lleva el isotipo en el centro. En la maqueta, tocarlo simula la lectura («Leído · Esperando
+  la huella») y entra. «Cuenta no autorizada» se muestra en rojo en el lugar del aviso, no como un aviso pasajero.
 
 ## Ingreso en el celular
 - **[SI]** Escena oscura sobre la foto borrosa de góndolas: logo, «Iniciá sesión», Google, huella

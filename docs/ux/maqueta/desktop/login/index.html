@@ -88,6 +88,18 @@ html:not(.fb-still) .v1 .sombra-celular { animation: v1Sombra 6s 900ms ease-in-o
 .v1 .tarjeta .sub { position: absolute; left: 59px; top: 88px; margin: 0; font-size: 19px; color: var(--text-2); }
 .v1 .qr { position: absolute; left: 51px; top: 152px; width: 234px; height: 236px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 4px 16px rgb(0 0 0 / .08), 0 0 0 1px var(--border); padding: 18px; }
 .v1 .qr svg { width: 100%; height: 100%; display: block; }
+.v1 .qr { cursor: pointer; overflow: hidden; }
+/* El isotipo en el centro del código, como los QR de marca */
+.v1 .qr .iso { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 6px; border-radius: 12px; background: #FFFFFF; }
+.v1 .qr .iso img { width: 100%; height: 100%; display: block; }
+/* Leído: el código queda tapado mientras el celular pide la huella */
+.v1 .qr .leido { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgb(255 255 255 / .95);
+  color: #280D5F; font-size: 18px; opacity: 0; transform: scale(1.04); transition: opacity 240ms var(--ease), transform 240ms var(--ease); pointer-events: none; }
+.v1 .qr .leido small { font-size: 15px; color: #4A3F63; }
+.v1 .qr .leido .ok { width: 46px; height: 46px; margin-bottom: 6px; border-radius: 50%; background: var(--success); color: #FFFFFF; display: grid; place-items: center; }
+.v1 .qr .leido .ok svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.v1 .qr.leyo .leido { opacity: 1; transform: none; }
+.v1 .qr:focus-visible, .v1 .google:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 .v1 .pasos { position: absolute; left: 315px; top: 152px; width: 232px; display: flex; flex-direction: column; gap: 22px; }
 .v1 .pasos div { display: grid; grid-template-columns: 38px 1fr; gap: 19px; font-size: 17px; line-height: 1.42; color: var(--text); }
 .v1 .pasos i { width: 38px; height: 38px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-style: normal; font-weight: 600; font-size: 19px; display: grid; place-items: center; }
@@ -99,9 +111,17 @@ html:not(.fb-still) .v1 .sombra-celular { animation: v1Sombra 6s 900ms ease-in-o
 .v1 .google { position: absolute; left: 51px; top: 561px; width: 496px; height: 60px; border: 0; border-radius: 30px; background: #1A73E8; display: flex; align-items: center; justify-content: center;
   color: #FFFFFF; font: 500 19px/1 Roboto, Arial, sans-serif; letter-spacing: .25px; cursor: pointer; box-shadow: 0 2px 6px rgb(26 115 232 / .3); transition: background 160ms, box-shadow 160ms; }
 .v1 .google:hover { background: #1765CC; box-shadow: 0 3px 10px rgb(26 115 232 / .4); }
+.v1 .google:active { transform: scale(.985); }
+.v1 .google { transition: background 160ms, box-shadow 160ms, transform 120ms ease-out; }
 .v1 .google .g { position: absolute; left: 3px; top: 3px; width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; }
 .v1 .google .g svg { width: 30px; height: 30px; }
 .v1 .aviso { position: absolute; left: 55px; top: 651px; width: 490px; display: grid; grid-template-columns: 28px 1fr; gap: 16px; font-size: 16px; line-height: 1.42; color: var(--text-2); }
+/* Cuenta no autorizada: el mismo lugar del aviso, en rojo, y queda a la vista */
+.v1 .aviso.error { left: 51px; top: 641px; width: 496px; padding: 12px 16px; border-radius: 14px; background: var(--error-soft); color: var(--error-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error) 30%, transparent); }
+.v1 .aviso.error svg { stroke: var(--error-text); }
+.v1 .aviso.error b { display: block; }
+html:not(.fb-still) .v1 .aviso.error { animation: v1Aviso 340ms var(--ease); }
+@keyframes v1Aviso { from { opacity: 0; transform: translateY(-6px); } }
 .v1 .pie { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--background); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 24px; color: var(--text-2); font-size: 15px; }
 .v1 .pie .candado { display: flex; align-items: center; gap: 10px; }
 .v1 .pie svg { width: 20px; height: 20px; stroke: var(--text-2); fill: none; stroke-width: 2; stroke-linecap: round; }
@@ -186,7 +206,7 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
   <div class="tarjeta ent" style="animation-delay:150ms">
     <h2>Entrá con tu celular</h2>
     <p class="sub">Con tu huella, sin contraseñas.</p>
-    <div class="qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="Código para entrar">
+    <div class="qr" id="qrCode" role="button" tabindex="0" title="En la maqueta: tocalo para simular que el celular lo leyó"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="Código para entrar">
       <rect width="29" height="29" fill="#fff"/>
       <g fill="#280D5F">
         <path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2z" fill-rule="evenodd"/>
@@ -198,7 +218,8 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
         <path d="M0 19h1v1H0zM3 20h1v1H3zM9 20h2v1H9zM12 20h1v2h-1zM15 20h2v1h-2zM18 19h1v2h-1zM20 20h2v1h-2zM25 20h2v1h-2zM28 20h1v1h-1z"/>
         <path d="M8 22h2v1H8zM11 23h1v1h-1zM13 22h2v2h-2zM16 23h3v1h-3zM20 22h1v1h-1zM22 22h5v5h-5zM23 23v3h3v-3zM24 24h1v1h-1z" fill-rule="evenodd"/>
         <path d="M9 25h1v2H9zM11 26h2v1h-2zM14 25h1v1h-1zM16 26h2v2h-2zM19 25h2v1h-2zM8 28h3v1H8zM13 28h2v1h-2zM19 27h1v2h-1zM27 27h2v2h-2zM28 23h1v2h-1z"/>
-      </g></svg></div>
+      </g></svg><span class="iso" aria-hidden="true"><img src="../../marca/isotipo.svg" alt=""></span>
+      <span class="leido" aria-hidden="true"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Leído</b><small>Esperando la huella</small></span></div>
     <div class="pasos">
       <div><i>1</i><span>En el celular, abrí Ferrebress, tocá «Escanear código QR» y apuntá a este código.</span></div>
       <div><i>2</i><span>Poné la huella en el celular. Esta pantalla entra sola.</span></div>
@@ -206,7 +227,7 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
     <div class="renueva"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.2"/></svg><span>El código cambia solo cada tanto<br>y sirve una sola vez.</span></div>
     <div class="o">o</div>
     <button class="google" id="google"><span class="g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Continuar con Google</button>
-    <div class="aviso"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg><span>Solo entran las cuentas de Google que autorizó el administrador. Si es tu primera vez, pedile que agregue tu correo.</span></div>
+    <div class="aviso" id="aviso"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></svg><span>Solo entran las cuentas de Google que autorizó el administrador. Si es tu primera vez, pedile que agregue tu correo.</span></div>
     <div class="pie"><span class="candado"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Solo cuentas autorizadas</span><span class="raya"></span><img class="fb-on-light" src="../../marca/logo.svg" alt="Ferrebress"><img class="fb-on-dark" src="../../marca/logo-oscuro.svg" alt="Ferrebress"></div>
   </div>
   </div>
@@ -219,16 +240,6 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Normal"], ["denied", "Cuenta no autorizada"]] });
 var CASE = Mock.param("case", "normal");
-function qr() {
-  var el = document.getElementById("qr"); if (!el) return;
-  var n = 25, h = "", seed = Math.floor(Math.random() * 9999);
-  function finder(x, y) { for (var a of [[0, 0], [n - 7, 0], [0, n - 7]]) { var dx = x - a[0], dy = y - a[1]; if (dx >= 0 && dx < 7 && dy >= 0 && dy < 7) return (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx > 1 && dx < 5 && dy > 1 && dy < 5)) ? 1 : 0; } return -1; }
-  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
-    var f = finder(x, y), on = f >= 0 ? f : ((x * 7 + y * 13 + seed + x * y) % 5 < 2);
-    h += '<i class="' + (on ? "on" : "") + '"></i>';
-  }
-  el.innerHTML = h;
-}
 /* El celular de muestra sigue el modo y la paleta de esta pantalla */
 function syncPhone() {
   var f = document.getElementById("demoPhone"); if (!f) return;
@@ -237,8 +248,25 @@ function syncPhone() {
   f.addEventListener("load", send);
 }
 function enter(btn) {
-  if (CASE === "denied") { Mock.toast("Esa cuenta no está autorizada. Pedile al administrador que la agregue.", { icon: "shield-x" }); return; }
+  if (CASE === "denied") { denied(); return; }
   Mock.busy(btn, 900, function () { location.href = "../catalog/index.html"; });
+}
+/* Cuenta no autorizada: en la computadora, en el lugar del aviso; en el celular, un aviso abajo */
+function denied() {
+  var av = document.getElementById("aviso");
+  if (!av || !av.offsetParent) { Mock.toast("Esa cuenta no está autorizada. Pedile al administrador que la agregue.", { icon: "shield-x" }); return; }
+  av.classList.remove("error"); void av.offsetWidth; av.classList.add("error");
+  av.querySelector("span").innerHTML = "<b>Esa cuenta no está autorizada</b>Pedile al administrador que agregue tu correo y probá de nuevo.";
+}
+/* En la maqueta, tocar el código simula que el celular lo leyó: «Leído», la huella y entra */
+function leer(q) {
+  if (q.classList.contains("leyo")) return;
+  q.classList.add("leyo");
+  setTimeout(function () {
+    if (CASE === "denied") { q.classList.remove("leyo"); denied(); return; }
+    Mock.toast("Listo: entraste con la huella del celular", { ok: true, icon: "fingerprint" });
+    setTimeout(function () { location.href = "../catalog/index.html"; }, 700);
+  }, 1600);
 }
 /* El lienzo de la computadora se escala para entrar entero en la ventana, como la original */
 function ajustar() {
@@ -248,10 +276,9 @@ function ajustar() {
 }
 Mock.ready(function () {
   ajustar(); addEventListener("resize", ajustar);
-  qr(); FB.shelves(document.getElementById("shelves")); FB.shelves(document.getElementById("pShelves")); syncPhone();
-  var s = 60, secs = document.getElementById("secs"), bar = document.getElementById("qrBar");
-  function tick() { secs.textContent = "0:" + String(s % 60 === 0 && s ? 60 : s).padStart(2, "0"); if (bar) bar.style.transform = "scaleX(" + s / 60 + ")"; }
-  if (secs) { tick(); setInterval(function () { s = s <= 1 ? (qr(), 60) : s - 1; tick(); }, 1000); }
+  FB.shelves(document.getElementById("shelves")); FB.shelves(document.getElementById("pShelves")); syncPhone();
+  var q = document.getElementById("qrCode");
+  if (q) { q.addEventListener("click", function () { leer(q); }); q.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); leer(q); } }); }
   Mock.$$("#google, #finger").forEach(function (b) { b.addEventListener("click", function () { enter(b); }); });
   var qs = document.getElementById("qrScan");
   if (qs) qs.addEventListener("click", function () {
