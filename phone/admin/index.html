@@ -6,11 +6,11 @@
 <title>Administración · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/admin.html: no editar a mano.
      La tarea, en una línea: ajustar los números con los que trabaja la aplicación y decidir quién puede entrar -->
-<script src="../../kit/theme.js?v=d05b495c"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d05b495c">
+<script src="../../kit/theme.js?v=657e7993"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=657e7993">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d05b495c">
-<script src="../../fb.js?v=d05b495c"></script>
+<link rel="stylesheet" href="../../fb.css?v=657e7993">
+<script src="../../fb.js?v=657e7993"></script>
 <style>
 .all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
 .adm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
@@ -33,6 +33,16 @@
 .pc .input-group .input { text-align: right; }
 .pc .pcts { display: flex; gap: var(--s2); flex-wrap: wrap; }
 .pc .pcts .input-group { width: 92px; }
+.pc .prows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s3); width: 100%; }
+.pc .prow { display: grid; gap: 4px; font-size: 13px; color: var(--text-2); font-weight: 600; }
+.pc .prow .input-group { width: 100%; }
+.pc .ptags { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.pc .ptags .chip { gap: 4px; padding-right: 4px; }
+.pc .ptags .chip .x { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: transparent; border: 0; color: inherit; cursor: pointer; }
+.pc .ptags .addtag { width: 190px; }
+.pc .ptags .addtag .input { text-align: left; }
+body.phone .pc .prows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.phone .pc .ptags .addtag { width: 100%; }
 .mods > button .icon-s { display: none; }
 .mods > button { white-space: nowrap; }
 .pc.is-changed { background: var(--action-soft); border-color: var(--action); }
@@ -74,9 +84,9 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-soft lg" id="addUser"><i class="icon" data-icon="user-plus"></i>Correo</button><button class="btn btn-primary lg grow" id="save" disabled>Guardar</button></div>
 </template>
-<script src="../../app.js?v=d05b495c"></script>
-<script src="../../kit/icons.js?v=d05b495c"></script>
-<script src="../../kit/phone-frame.js?v=d05b495c"></script>
+<script src="../../app.js?v=657e7993"></script>
+<script src="../../kit/icons.js?v=657e7993"></script>
+<script src="../../kit/phone-frame.js?v=657e7993"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
 var CASE = Mock.param("case", "normal");
@@ -85,27 +95,40 @@ var MODS = [
     { id: "pcts", icon: "badge-percent", name: "Porcentajes de ganancia", range: "Los que se ofrecen al vender · inicial 300, 200, 100, 50, 25", type: "pcts", v: [300, 200, 100, 50, 25] },
     { id: "round", icon: "coins", name: "Múltiplo de redondeo", range: "El total de cada venta se redondea hacia arriba a este múltiplo · inicial $ 1.000", type: "money", v: 1000 },
     { id: "manualTh", icon: "triangle-alert", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 } ] },
-  { id: "sales", name: "Ventas y cobro", icon: "wallet", p: [
-    { id: "card", icon: "credit-card", name: "Recargo con tarjeta", range: "Inicial 10 %", type: "pct", v: 10 },
-    { id: "transfer", icon: "landmark", name: "Recargo con transferencia", range: "Inicial 0 %", type: "pct", v: 0 },
-    { id: "step", icon: "ruler", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" } ] },
-  { id: "stock", name: "Stock y conteo", icon: "warehouse", p: [
+  { id: "sales", name: "Ventas", icon: "wallet", p: [
+    { id: "pay", icon: "credit-card", name: "Recargo o descuento por medio de pago", range: "Con signo menos es un descuento · inicial crédito 10 %, los demás 0 %", type: "rows",
+      v: [["Efectivo", 0, "%"], ["Mercado Pago", 0, "%"], ["Transferencia", 0, "%"], ["Débito", 0, "%"], ["Crédito", 10, "%"], ["Cuenta corriente", 0, "%"]] },
+    { id: "step", icon: "ruler", name: "Paso de venta de cada unidad", range: "Para lo que se vende fraccionado · inicial 0,5 m, 0,1 kg, 0,5 l", type: "rows",
+      v: [["Metro", "0,5", "m"], ["Kilo", "0,1", "kg"], ["Litro", "0,5", "l"]] },
+    { id: "paperDays", icon: "calendar-clock", name: "Ventas en papel hasta", range: "Cuántos días atrás se pueden cargar · inicial 7 días", type: "days", v: 7 } ] },
+  { id: "stock", name: "Stock", icon: "warehouse", p: [
     { id: "days", icon: "calendar", name: "Días para medir el inventario", range: "Lo vendido en los últimos · inicial 30 días", type: "days", v: 30 },
     { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 } ] },
-  { id: "buy", name: "Compras y listas", icon: "truck", p: [
+  { id: "buy", name: "Compras", icon: "truck", p: [
     { id: "priceDiff", icon: "file-check", name: "Diferencia de precio en factura que avisa", range: "Inicial 2 %", type: "pct", v: 2 },
     { id: "late", icon: "clock-alert", name: "Pedido atrasado después de", range: "Inicial 2 días de la fecha esperada", type: "days", v: 2 },
     { id: "aiMax", icon: "bot", name: "Gasto máximo de IA por mes", range: "Para armar lectores de planillas · inicial US$ 5", type: "usd", v: 5 } ] },
+  { id: "alerts", name: "Avisos", icon: "triangle-alert", p: [
+    { id: "costUp", icon: "trending-up", name: "Aumento de costo que avisa", range: "Cuando un proveedor sube más que esto · inicial 15 %", type: "pct", v: 15 },
+    { id: "belowCost", icon: "trending-down", name: "Venta por debajo del costo", range: "Avisa si el precio queda debajo del costo por más que esto · inicial 0 %", type: "pct", v: 0 },
+    { id: "badRows", icon: "file-x", name: "Filas sin leer que avisan", range: "Parte de la lista que no se pudo leer · inicial 5 %", type: "pct", v: 5 },
+    { id: "symbolic", icon: "circle-slash", name: "Precio simbólico", range: "Un ítem con precio menor se importa como no vendible · inicial $ 1", type: "money", v: 1 } ] },
+  { id: "exp", name: "Gastos", icon: "receipt-text", p: [
+    { id: "cats", icon: "tags", name: "Categorías de gastos", range: "Inicial alquiler, sueldos, servicios, impuestos y otros", type: "tags", v: ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"] } ] },
   { id: "login", name: "Ingreso", icon: "key-round", p: [
     { id: "qr", icon: "qr-code", name: "Vencimiento del QR", range: "Inicial 60 segundos", type: "secs", v: 60 } ] }
 ];
 var USERS = [["usuario1@ejemplo.com", "", "Hoy, 09:02"], ["usuario2@ejemplo.com", "", "Ayer, 19:40"], ["usuario3@ejemplo.com", "", "Hoy, 08:55"], ["usuario-de-prueba-con-nombre-largo@ejemplo.com", "", "Nunca entró"]];
-var mod = "prices", changed = 0;
+var mod = Mock.param("mod", CASE === "invalid" ? "sales" : "prices"), changed = 0;
 function ctl(p) {
   var aff = { money: ["$", ""], pct: ["", "%"], days: ["", "días"], secs: ["", "seg."], usd: ["US$", ""], num: ["", ""] }[p.type];
   if (p.type === "pcts") return '<span class="pcts">' + p.v.map(function (x) { return '<div class="input-group"><input class="input num" inputmode="numeric" value="' + x + '" aria-label="Porcentaje"><span class="affix">%</span></div>'; }).join("") + "</span>";
+  /* Varios valores con nombre (un recargo por medio de pago, un paso por unidad) */
+  if (p.type === "rows") return '<div class="prows">' + p.v.map(function (r) { return '<label class="prow"><span>' + r[0] + '</span><div class="input-group"><input class="input num" inputmode="decimal" value="' + r[1] + '" aria-label="' + r[0] + '"><span class="affix">' + r[2] + "</span></div></label>"; }).join("") + "</div>";
+  /* Una lista que se arma: se saca con la ✕ y se agrega escribiendo */
+  if (p.type === "tags") return '<div class="ptags">' + p.v.map(function (t) { return '<span class="chip is-selected">' + t + '<button class="x" data-rmtag aria-label="Sacar ' + t + '"><i class="icon-s" data-icon="x"></i></button></span>'; }).join("") + '<span class="input-group addtag"><input class="input" placeholder="Otra categoría" aria-label="Nueva categoría"><button class="btn btn-plain sm" data-addtag aria-label="Agregar"><i class="icon-s" data-icon="plus"></i></button></span></div>';
   if (p.type === "seg") return '<div class="segmented">' + p.opts.map(function (o) { return '<button class="' + (o[0] === p.v ? "is-selected" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
-  var bad = CASE === "invalid" && p.id === "card";
+  var bad = CASE === "invalid" && p.id === "paperDays";
   var val = p.type === "money" ? Mock.thousands(p.v) : (bad ? "-5" : p.v);
   return '<div class="input-group">' + (aff[0] ? '<span class="affix">' + aff[0] + "</span>" : "") + '<input class="input num' + (bad ? " is-invalid" : "") + '" inputmode="decimal" value="' + val + '">' + (aff[1] ? '<span class="affix">' + aff[1] + "</span>" : "") + "</div>" +
     "";
@@ -123,8 +146,8 @@ function renderParams() {
   var m = MODS.filter(function (x) { return x.id === mod; })[0];
   if (Mock.$("#modTitle")) Mock.$("#modTitle").textContent = m.name;
   Mock.$("#params").innerHTML = '<div class="pgrid">' + m.p.map(function (p) {
-    var ch = CASE === "changed" && p.id === "round", r = split(p.range), bad = CASE === "invalid" && p.id === "card";
-    return '<div class="pc' + (ch ? " is-changed" : "") + (p.type === "pcts" ? " span2" : "") + '" data-p="' + p.id + '"><span class="ic"><i class="icon" data-icon="' + p.icon + '"></i></span>' +
+    var ch = CASE === "changed" && p.id === "round", r = split(p.range), bad = CASE === "invalid" && p.id === "paperDays";
+    return '<div class="pc' + (ch ? " is-changed" : "") + (p.type === "pcts" || p.type === "rows" || p.type === "tags" ? " span2" : "") + '" data-p="' + p.id + '"><span class="ic"><i class="icon" data-icon="' + p.icon + '"></i></span>' +
       '<span class="nm">' + p.name + '</span><span class="ds">' + (r[0] || "&nbsp;") + "</span>" +
       '<div class="ft">' + ctl(p) + (ch ? '<button class="btn btn-plain sm back" data-back><i class="icon-s" data-icon="rotate-ccw"></i>Volver a ' + r[1] + "</button>" : (r[1] ? '<span class="ini">Inicial ' + r[1] + "</span>" : "")) + "</div>" +
       (bad ? '<span class="error-text"><i class="icon-s" data-icon="circle-alert"></i>Tiene que ser 0 o más</span>' : "") + "</div>";
@@ -145,6 +168,13 @@ function markChanged() {
   Mock.$("#save").disabled = false; if (Mock.$("#undo")) Mock.$("#undo").disabled = false;
 }
 Mock.ready(function () {
+  Mock.$("#params").addEventListener("click", function (e) {
+    var x = e.target.closest("[data-rmtag]"); if (x) { var c = x.closest(".chip"), t = c.firstChild.textContent; c.remove(); Mock.toast("Se sacó «" + Mock.esc(t) + "»", { undo: function () { renderParams(); } }); return; }
+    var ad = e.target.closest("[data-addtag]"); if (!ad) return;
+    var inp = ad.parentNode.querySelector("input"), v = inp.value.trim(); if (!v) { inp.focus(); return; }
+    ad.parentNode.insertAdjacentHTML("beforebegin", '<span class="chip is-selected">' + Mock.esc(v) + '<button class="x" data-rmtag aria-label="Sacar ' + Mock.esc(v) + '"><i class="icon-s" data-icon="x"></i></button></span>');
+    inp.value = ""; if (window.paintIcons) paintIcons(Mock.$("#params"));
+  });
   renderMods(); renderParams(); renderUsers();
   if (CASE === "changed") { changed = 0; markChanged(); }
   Mock.$("#mods").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; mod = b.dataset.m; renderMods(); renderParams(); });

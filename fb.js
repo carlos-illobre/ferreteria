@@ -437,7 +437,7 @@
     function show() {
       var words = fold(q.value).split(/\s+/).filter(Boolean);
       if (!words.length) { hide(); return; }
-      hits = FB.products.filter(function (p) { var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
+      hits = FB.products.filter(function (p) { if (opts.filter && !opts.filter(p)) return false; var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
       act = 0;
       sug.innerHTML = hits.length ? hits.map(function (p, i) {
         return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + " · " + FB.stockHtml(p) + FB.discHtml(p) + "</span></span>" + (opts.meta ? opts.meta(p) : "") + "</button>";
