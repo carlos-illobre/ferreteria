@@ -18,12 +18,12 @@
     products: [
       { id: "p1", name: "Cemento de contacto Fixnova 250 cc", brand: "Fixnova", pres: "Lata 250 cc", sup: "IXNOVA", list: 2759.44, iva: false, rate: 21, stock: 7, counted: true, code: "0020250/1", lastPct: 100, icon: "package" },
       { id: "p2", name: "Cinta aisladora 3M Temflex 1550 azul 20 m", brand: "3M", pres: "Rollo 20 m", sup: "3GE", list: 2198.25, iva: false, rate: 21, stock: null, counted: false, code: "3MELAIUH0464", lastPct: 200, icon: "circle-dot" },
-      { id: "p3", name: "Llave ajustable profesional 6\" serie 700 Cr-V", brand: "Bulit", pres: "Blister", sup: "ERPA", list: 9420.10, iva: false, rate: 21, stock: 3, counted: true, code: "PZA AJ P6", lastPct: 50, disc: 10, icon: "key-round", suggested: 15157 },
+      { id: "p3", name: "Llave ajustable profesional 6\" serie 700 Cr-V", brand: "Bulit", pres: "Blister", sup: "ERPA", list: 9420.10, iva: false, rate: 21, stock: 3, counted: true, code: "PZA AJ P6", lastPct: 50, disc: 10, qtyNote: "x 6 un. 5 % desc.", icon: "key-round", suggested: 15157, lastManual: { price: 17000, date: "28/11", who: "Usuario de prueba" } },
       { id: "p4", name: "Adhesivo de contacto Suprabond transparente 100 ml", brand: "Suprabond", pres: "Estuche 100 ml", sup: "ERPA", list: 7399.90, iva: false, rate: 21, stock: 0, counted: true, code: "SBD TR PR 100 E", lastPct: null, icon: "package", suggested: 11906 },
       { id: "p5", name: "Disco de corte Norton 115 x 1 mm metal", brand: "Norton", pres: "Unidad", sup: "IXNOVA", list: 1420.55, iva: false, rate: 21, stock: null, counted: false, code: "00NDC115", lastPct: 300, icon: "circle" },
       { id: "p6", name: "Silicona acética Fixnova A300 280 ml transparente", brand: "Fixnova", pres: "Cartucho 280 ml", sup: "IXNOVA", list: 3136.60, iva: false, rate: 21, stock: 12, counted: true, code: "0010280/1", lastPct: 100, icon: "package" },
       { id: "p7", name: "Cable unipolar 2,5 mm² celeste", brand: "Genérico", pres: "Por metro", sup: "3GE", list: 890.00, iva: false, rate: 21, stock: 85.5, counted: true, code: "CBUN25CE", lastPct: 200, icon: "cable", step: "0,5 m", unit: "m" },
-      { id: "p8", name: "Tornillo autoperforante 8 x 1/2\" punta mecha", brand: "TEL", pres: "Unidad (caja x 100)", sup: "IXNOVA", list: 41.30, iva: false, rate: 21, stock: null, counted: false, code: "00TA812", lastPct: 300, icon: "hash" }
+      { id: "p8", name: "Tornillo autoperforante 8 x 1/2\" punta mecha", brand: "TEL", pres: "Unidad (caja x 100)", sup: "IXNOVA", list: 41.30, iva: false, rate: 21, stock: null, counted: false, code: "00TA812", discontinued: true, lastPct: 300, icon: "hash" }
     ],
     pcts: [300, 200, 100, 50, 25],
     /* La foto borrosa del fondo del ingreso: góndolas de ferretería con productos y luces */
@@ -62,21 +62,29 @@
       return { base: base, withIva: withIva, raw: raw, price: raw == null ? null : Math.round(raw), disc: d };
     },
     /* RF-PR-04: la fórmula completa con el origen de la base; la misma en Vender, Catálogo y Producto */
+    /* RF-PR-08: descuento del último pedido a cada proveedor, para ofrecerlo de un toque en productos sin pedido */
+    supDisc: { ERPA: 10, IXNOVA: 8, "3GE": 5 },
     formula: function (p, pct, o) {
       o = o || {};
-      var f = this.priceOf(p, pct), M = Mock.money, step = function (a, b, cls) {
+      var sd = !p.disc && o.suggest ? this.supDisc[p.sup] : 0;
+      var f = this.priceOf(p, pct, p.disc ? null : (o.lineDisc || 0)), M = Mock.money, step = function (a, b, cls) {
         return '<div class="step' + (cls ? " " + cls : "") + '"><span>' + a + '</span><b class="num' + (cls ? " fb-keep" : "") + '">' + b + "</b></div>"; };
       var h = step("Lista " + Mock.esc(p.sup) + (f.disc ? "" : " vigente"), M(Math.round(p.list)));
-      if (f.disc) h += step("− " + f.disc + " % del último pedido", M(Math.round(f.base)));
+      if (p.disc) h += step("− " + f.disc + " % del último pedido", M(Math.round(f.base)));
+      else if (o.lineDisc) h += step("− " + f.disc + ' % sugerido <button class="link" data-sugdisc="off">Quitar</button>', M(Math.round(f.base)));
       if (!p.iva) h += step("+ IVA " + p.rate + " %", M(Math.round(f.withIva)));
       h += pct == null ? step("+ % de ganancia", '<span class="quiet">Elegilo</span>') : step("+ " + pct + " %", M(Math.round(f.raw)));
       var unit = o.unit != null ? o.unit : f.price;
       h += step("Por unidad", unit == null ? "—" : M(unit), "total");
-      var sug = p.suggested ? '<div class="fb-sug quiet"><i class="icon-s" data-icon="tag"></i>Sugerido por ' + Mock.esc(p.sup) + ': <b class="num">' + M(p.suggested) + "</b></div>" : "";
-      return '<div class="fb-formula">' + h + "</div>" + (o.sug === false ? "" : sug);
+      var tip = sd && !o.lineDisc ? '<button class="btn btn-soft sm fb-sugd" data-sugdisc="on"><i class="icon-s" data-icon="badge-percent"></i>Aplicar − ' + sd + " % del último pedido a " + Mock.esc(p.sup) + "</button>" : "";
+      var man = p.lastManual && o.manual !== false ? '<div class="fb-sug quiet"><i class="icon-s" data-icon="pen-line"></i><span>Último a mano: <b class="num">' + M(p.lastManual.price) + "</b> · " + p.lastManual.date + " · " + Mock.esc(p.lastManual.who) + "</span></div>" : "";
+      var sug = p.suggested ? '<div class="fb-sug quiet"><i class="icon-s" data-icon="tag"></i><span>Sugerido por ' + Mock.esc(p.sup) + ': <b class="num">' + M(p.suggested) + "</b></span></div>" : "";
+      return tip + '<div class="fb-formula">' + h + "</div>" + (o.sug === false ? "" : sug) + man;
     },
     /* RF-PR-06: el redondeo es siempre al final, sobre el total de la venta */
     roundUp: function (t) { return Math.ceil(t / this.round) * this.round; },
+    /* RF-VE-01: cada resultado dice si el producto está discontinuado (ya no viene en la lista) */
+    discHtml: function (p) { return p.discontinued ? ' <span class="pill urgent">Discontinuado</span>' : ""; },
     stockHtml: function (p) {
       if (p.counted === false || p.stock === null) return '<span class="fb-stock-unknown">Sin contar</span>';
       if (p.stock <= 0) return '<span class="pill error">Sin stock</span>';
@@ -432,7 +440,7 @@
       hits = FB.products.filter(function (p) { var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
       act = 0;
       sug.innerHTML = hits.length ? hits.map(function (p, i) {
-        return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + FB.stockHtml(p) + "</span></span>" + (opts.meta ? opts.meta(p) : "") + "</button>";
+        return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + " · " + FB.stockHtml(p) + FB.discHtml(p) + "</span></span>" + (opts.meta ? opts.meta(p) : "") + "</button>";
       }).join("") : '<div class="sug-none">No hay productos con «' + Mock.esc(q.value.trim()) + "»</div>";
       sug.hidden = false; q.setAttribute("aria-expanded", "true");
     }
@@ -505,8 +513,52 @@
     setTimeout(function () {
       if (done || !document.body.contains(d.el)) return; done = true;
       var cam = d.el.querySelector("#fbScanCam"); if (cam) { cam.classList.add("is-read"); cam.querySelector(".fb-cam-hint").textContent = "Leído"; }
+      if (o.unknown) { setTimeout(function () { unknown(d, onFound); }, 450); return; }
       setTimeout(function () { d.close(); onFound(id); }, 450);
     }, o.delay || 1500);
   }
+  /* RF-VE-10: un código que no se conoce se asocia, una sola vez, al producto que se busca por texto */
+  var CODE = "7 791 2345 0099 8";
+  function unknown(d, onFound) {
+    var st = d.el.querySelector("#fbScanCam").parentNode;
+    st.innerHTML = '<div class="notice info inline"><i class="icon-s" data-icon="barcode"></i><span class="grow">No conocemos el código <b class="num">' + CODE + '</b>. Buscá el producto: el código le queda asociado para siempre.</span></div>' +
+      '<div class="find fb-assoc"><label class="search"><i class="icon" data-icon="search"></i><input id="fbAssocQ" placeholder="Buscá el producto" autocomplete="off" role="combobox" aria-controls="fbAssocSug" aria-expanded="false"></label><div class="sug-pop" id="fbAssocSug" role="listbox" hidden></div></div>';
+    if (window.paintIcons) paintIcons(st);
+    var q = st.querySelector("#fbAssocQ");
+    FB.finder(q, st.querySelector("#fbAssocSug"), { onPick: function (pid) {
+      var p = FB.products.filter(function (x) { return x.id === pid; })[0];
+      d.close(); onFound(pid);
+      Mock.toast("El código quedó asociado a «" + Mock.esc(p.name) + "»", { ok: true, undo: function () {} });
+    } });
+    setTimeout(function () { q.focus(); }, 30);
+  }
+  /* Asociar un código a un producto que no tiene (desde el Catálogo): se escanea y queda asociado */
+  function assoc(p, after) {
+    scan(function () { Mock.toast("Se asoció el código " + CODE + " a «" + Mock.esc(p.name) + "»", { ok: true, undo: function () {} }); if (after) after(); }, { id: p.id });
+  }
   window.FB.scan = scan;
+  /* RF-IN-06 y RF-IN-07: ubicación en el local (texto libre) y stock mínimo, los dos opcionales.
+     FB.locMin(p, { loc, min }, onSave({ loc, min })) */
+  window.FB.locMin = function (p, cur, onSave) {
+    cur = cur || {};
+    var body = '<div class="stack"><div class="field"><label for="lmLoc">Dónde está en el local</label><input class="input" id="lmLoc" placeholder="Ej.: Pasillo 4 · Estante A" value="' + Mock.esc(cur.loc || "") + '"></div>' +
+      '<div class="field"><label for="lmMin">Stock mínimo, en ' + Mock.esc(p.unit || "unidades") + '</label><input class="input num" id="lmMin" inputmode="decimal" placeholder="Sin mínimo" value="' + (cur.min == null ? "" : cur.min) + '"></div>' +
+      '<p class="quiet" style="margin:0">Los dos son opcionales. Debajo del mínimo, el producto aparece sugerido al armar el pedido.</p></div>';
+    var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="lmOk">Guardar</button>';
+    var d = Mock.phone ? Mock.sheet({ title: "Ubicación y mínimo", body: body, foot: foot }) : Mock.dialog({ title: "Ubicación y mínimo", icon: "map-pin", subtitle: p.name, body: body, foot: foot });
+    var root = d.el;
+    function ok() {
+      var l = root.querySelector("#lmLoc").value.trim(), m = root.querySelector("#lmMin").value.trim();
+      d.close(); if (onSave) onSave({ loc: l || null, min: m === "" ? null : m });
+      Mock.toast("Se guardó la ubicación y el mínimo", { ok: true });
+    }
+    root.querySelector("#lmOk").addEventListener("click", ok);
+    Mock.$$("input", root).forEach(function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") ok(); }); });
+    setTimeout(function () { root.querySelector("#lmLoc").focus(); }, 60);
+  };
+  /* RF-LP-15: desde el catálogo, el producto va al pedido en borrador de su proveedor */
+  window.FB.toOrder = function (p) {
+    Mock.toast("Se sumó «" + Mock.esc(p.name) + "» al pedido en borrador de " + Mock.esc(p.sup), { ok: true, undo: function () {} });
+  };
+  window.FB.assocCode = assoc;
 })();

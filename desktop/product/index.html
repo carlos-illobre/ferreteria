@@ -6,11 +6,11 @@
 <title>Llave ajustable 6″ Bulit · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/product.html: no editar a mano.
      La tarea, en una línea: ver todo lo que se sabe de un producto, con su precio explicado, y agregarlo a la venta -->
-<script src="../../kit/theme.js?v=7fb76018"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
+<script src="../../kit/theme.js?v=05567798"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=05567798">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=7fb76018">
-<script src="../../fb.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../fb.css?v=05567798">
+<script src="../../fb.js?v=05567798"></script>
 <style>
 .pd { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .95fr); gap: var(--s5); height: 100%; min-height: 0; }
 .pd > * { min-height: 0; }
@@ -48,7 +48,7 @@
 <button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
 <button hidden data-dots-item data-desc="Abre Contar con este producto elegido." data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
 <button hidden data-dots-item data-desc="Lo suma al pedido abierto de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA', {ok: true})">Agregar a un pedido</button>
-<button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="Mock.toast('Editá la ubicación y el stock mínimo', {icon: 'map-pin'})">Editar ubicación y mínimo</button>
+<button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="FB.locMin(FB.products[2], { loc: 'Pasillo 2 · Estante C', min: 4 })">Editar ubicación y mínimo</button>
 <button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>
 </template>
 <main id="screen">
@@ -63,7 +63,7 @@
         <details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val">Lista − desc. + IVA + %</span></summary><div class="disclosure-body" id="formula"></div></details>
         <div class="compare">
           <div class="box"><span class="quieter">Sugerido por ERPA<button class="help-q" data-help="El precio de venta al público que sugiere el proveedor en su lista. Sirve para comparar: si el nuestro queda muy por encima, conviene revisar el porcentaje." data-help-title="Precio del proveedor" aria-label="Ayuda">?</button></span><span class="t-row num">$ 15.157</span></div>
-          <div class="box"><span class="quieter">Último a mano<button class="help-q" data-help="La última vez que alguien cambió el precio en la venta. Queda guardado y se vuelve a ofrecer." data-help-title="Precio a mano" aria-label="Ayuda">?</button></span><span class="t-row num">$ 17.000 <span class="quieter">· 28/11</span></span></div>
+          <div class="box"><span class="quieter">Último a mano<button class="help-q" data-help="La última vez que alguien cambió el precio en la venta. Queda guardado y se vuelve a ofrecer." data-help-title="Precio a mano" aria-label="Ayuda">?</button></span><span class="t-row num">$ 17.000 <span class="quieter">· 28/11 · Usuario de prueba</span></span></div>
         </div>
       </div>
       <div class="pd-foot">
@@ -99,6 +99,7 @@
           <dt>Proveedor</dt><dd><span class="pill outline">ERPA</span></dd>
           <dt>Código</dt><dd class="num">PZA AJ P6</dd>
           <dt>Lista</dt><dd>Del 02/12 · hoja «Herramientas»</dd>
+          <dt>Por cantidad</dt><dd>«x 6 un. 5 % desc.» <span class="quieter">(así dice la lista)</span></dd>
           <dt>IVA</dt><dd>21 %, no incluido</dd>
           <dt>Desc. último pedido</dt><dd>10 %</dd>
         </dl>
@@ -115,9 +116,9 @@
 <template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el IVA (21 %), porque la lista no lo trae.</li><li>Más el porcentaje elegido.</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 <template id="help-stock"><p><b>Inventariado</b> quiere decir que ya se contó al menos una vez: el número es confiable.</p><p>Cada venta descuenta sola y cada mercadería recibida suma sola.</p><p>Cuando baja del <b>mínimo</b>, aparece sugerido en el pedido al proveedor.</p></template>
 </main>
-<script src="../../app.js?v=7fb76018"></script>
-<script src="../../kit/icons.js?v=7fb76018"></script>
-<script src="../../kit/frame.js?v=7fb76018"></script>
+<script src="../../app.js?v=05567798"></script>
+<script src="../../kit/icons.js?v=05567798"></script>
+<script src="../../kit/frame.js?v=05567798"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Inventariado"], ["disc", "Discontinuado"], ["prov", "Provisorio"], ["nosale", "No vendible"]] });
 var CASE = Mock.param("case", "normal");
@@ -127,7 +128,7 @@ var HIST = [6830, 7120, 7550, 8100, 8470, 9420];
 var MONTHS = ["Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
 function priceObj() { return FB.priceOf(p, pct); }
-function formulaHtml() { return FB.formula(p, pct, { sug: false }); }
+function formulaHtml() { return FB.formula(p, pct, { sug: false, manual: false }); }
 function render(first) {
   var put = first ? function (el, h) { el.innerHTML = h; } : FB.patch;
   put(Mock.$("#price"), priceObj().price == null ? '<span class="quiet">Elegí el %</span>' : Mock.moneyHtml(priceObj().price));
