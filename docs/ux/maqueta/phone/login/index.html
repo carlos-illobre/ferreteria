@@ -30,7 +30,7 @@ html[data-theme="dark"] .v1 { --v-deep: #1A1130; --v-light: var(--background); -
 .v1 .g-fin { z-index: 2; position: absolute; top: 0; height: 1024px; width: 1536px; left: var(--x, 0px); pointer-events: none; }
 /* La escena y lo claro siguen más allá del grupo del medio, sin costura */
 .v1 .g-mid::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 4000px; }
-.v1 .g-mid::after { left: calc(100% - 4px); background: linear-gradient(180deg, var(--v-light) 25%, var(--v-light2)); }
+.v1 .g-mid::after { left: calc(100% - 4px); background: linear-gradient(180deg, var(--v-light), var(--v-light2)); }
 .v1 .capa { position: absolute; inset: 0; }
 /* La foto del local entre la escena oscura y lo claro: estantes desenfocados y la mesa de madera */
 .v1 .foto { overflow: hidden; background: #3a3127 url(../../recursos/local.jpg) 0 0/1536px 1024px no-repeat; }
@@ -38,8 +38,9 @@ html:not(.fb-still) .v1 .foto { animation: v1Foto 18s ease-in-out infinite alter
 @keyframes v1Foto { from { background-position: 0 0; } to { background-position: -10px -6px; } }
 .v1 .esquina { position: absolute; left: 0; top: 0; width: 700px; height: 1024px; z-index: 1; pointer-events: none; }
 .v1 .verde .solida { fill: url(#v1escena); }
-.v1 .verde .e0 { stop-color: color-mix(in srgb, var(--v-deep) 78%, #000); }
-.v1 .verde .e1 { stop-color: color-mix(in srgb, var(--v-deep) 82%, var(--brand-2)); }
+.v1 .verde .e0 { stop-color: color-mix(in srgb, var(--v-deep) 68%, #000); }
+.v1 .verde .em { stop-color: color-mix(in srgb, var(--v-deep) 86%, var(--brand-2)); }
+.v1 .verde .e1 { stop-color: color-mix(in srgb, var(--v-deep) 58%, var(--brand-2)); }
 /* La banda translúcida que sale de la escena por arriba, sobre la foto (como en la original) */
 .v1 .verde .banda { fill: url(#v1banda); }
 .v1 .verde .b0 { stop-color: color-mix(in srgb, var(--brand-2) 55%, var(--v-deep)); stop-opacity: .85; }
@@ -51,7 +52,7 @@ html:not(.fb-still) .v1 .foto { animation: v1Foto 18s ease-in-out infinite alter
 html[data-theme="dark"] .v1 .claro .c-veil { opacity: .88; }
 html[data-theme="dark"] .v1 .foto { filter: brightness(.78); }
 /* Lo claro también tiene degradado (más tinta hacia abajo) y una curva suave abajo a la derecha */
-.v1 { --v-light2: color-mix(in srgb, var(--v-light) 91%, var(--brand)); --v-suave1: color-mix(in srgb, var(--v-light) 86%, var(--brand)); --v-suave2: color-mix(in srgb, var(--v-light) 78%, var(--brand)); }
+.v1 { --v-light2: color-mix(in srgb, var(--v-light) 87%, var(--brand)); --v-suave1: color-mix(in srgb, var(--v-light) 86%, var(--brand)); --v-suave2: color-mix(in srgb, var(--v-light) 78%, var(--brand)); }
 .v1 .claro .c-base { fill: url(#v1claro); }
 .v1 .claro .k0 { stop-color: var(--v-light); } .v1 .claro .k1 { stop-color: var(--v-light2); }
 .v1 .claro .c-soft { fill: url(#v1suave); }
