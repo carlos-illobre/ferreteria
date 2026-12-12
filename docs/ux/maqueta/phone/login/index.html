@@ -30,7 +30,9 @@ html[data-theme="dark"] .v1 { --v-deep: #1A1130; --v-light: var(--background); -
 .v1 .g-fin { z-index: 2; position: absolute; top: 0; height: 1024px; width: 1536px; left: var(--x, 0px); pointer-events: none; }
 /* La escena y lo claro siguen más allá del grupo del medio, sin costura */
 .v1 .g-mid::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 4000px; }
-.v1 .g-mid::after { left: calc(100% - 4px); background: linear-gradient(180deg, var(--v-light), var(--v-light2)); }
+/* Lo claro: en ángulo, al revés que lo oscuro (claro arriba a la izquierda, más tinta abajo a la derecha).
+   Esta extensión repite exactamente el degradado del svg (de 850,0 a 1900,1024 en px del grupo) para que no haya costura. */
+.v1 .g-mid::after { left: calc(100% - 4px); background: linear-gradient(134.28deg, var(--v-light) -13.644%, var(--v-light2) 27.34%); }
 .v1 .capa { position: absolute; inset: 0; }
 /* La foto del local entre la escena oscura y lo claro: estantes desenfocados y la mesa de madera */
 .v1 .foto { overflow: hidden; background: #3a3127 url(../../recursos/local.jpg) 0 0/1536px 1024px no-repeat; }

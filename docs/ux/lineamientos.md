@@ -26,6 +26,8 @@
   escala a la ventana) y con los colores de la maqueta: escena oscura a la izquierda con la curva, la foto
   del local (`maqueta/recursos/local.jpg`) entre lo oscuro y lo claro, celular apoyado en la mesa y
   tarjeta «Entrá con tu celular» (QR, 2 pasos, «o», Google, aviso, pie). No se le agregan piezas.
+- **[SI]** Los dos fondos llevan degradado en ángulo: lo oscuro va de abajo a la izquierda (más oscuro) a arriba a la
+  derecha (más claro); lo claro, al revés: claro arriba a la izquierda y con más tinta abajo a la derecha.
 - **[SI]** El lienzo ocupa todo el ancho: el sobrante se reparte entre el texto, la escena y la tarjeta,
   sin franjas vacías a los costados.
 - **[SI]** Sin afirmaciones falsas ni exageradas: cada texto describe algo que el MVP hace (RF-VE, RF-PR,
