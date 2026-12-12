@@ -97,7 +97,7 @@
     </div>
   </div>
 </div>
-<template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el IVA (21 %), porque la lista no lo trae.</li><li>Más el porcentaje elegido.</li><li>Redondeado <b>hacia arriba</b> a los $ 1.000.</li></ol><p>El porcentaje que elijas queda recordado para este producto.</p></template>
+<template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el IVA (21 %), porque la lista no lo trae.</li><li>Más el porcentaje elegido.</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 <template id="help-stock"><p><b>Inventariado</b> quiere decir que ya se contó al menos una vez: el número es confiable.</p><p>Cada venta descuenta sola y cada mercadería recibida suma sola.</p><p>Cuando baja del <b>mínimo</b>, aparece sugerido en el pedido al proveedor.</p></template>
 <!--@phone-->
 <div class="stack ph-pd fb-anim" id="pd">
@@ -133,7 +133,7 @@ function formulaHtml() {
     '<div class="step"><span>− ' + DISC + ' % del último pedido</span><b class="num">' + Mock.money(Math.round(f.base)) + "</b></div>" +
     '<div class="step"><span>+ IVA 21 %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + "</b></div>" +
     '<div class="step"><span>+ ' + pct + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
-    '<div class="step total"><span>Redondeado a $ 1.000</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
+    '<div class="step total"><span>Por unidad</span><b class="num">' + Mock.money(f.price) + "</b></div></div>";
 }
 function render(first) {
   var put = first ? function (el, h) { el.innerHTML = h; } : FB.patch;

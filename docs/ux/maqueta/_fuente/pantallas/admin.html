@@ -64,7 +64,7 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
   </div>
 </div>
 <template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Debajo de cada uno se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>
-<template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><p>No hay roles: <b>todos pueden hacer todo</b>, también agregar o quitar correos.</p><p>Para quitar a alguien, tocá los tres puntos de su renglón: se le cierran las sesiones.</p></template>
+<template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><p><b>Todos pueden hacer todo</b>, también agregar o quitar correos.</p><p>Para quitar a alguien, tocá los tres puntos de su renglón: se le cierran las sesiones.</p></template>
 <!--@phone-->
 <div class="stack">
   <div class="ph-mods"><div class="segmented mods" id="mods" role="tablist" aria-label="Grupos de parámetros"></div></div>
@@ -80,7 +80,7 @@ var CASE = Mock.param("case", "normal");
 var MODS = [
   { id: "prices", name: "Precios", icon: "tag", p: [
     { id: "pcts", icon: "badge-percent", name: "Porcentajes de ganancia", range: "Los que se ofrecen al vender · inicial 300, 200, 100, 50, 25", type: "pcts", v: [300, 200, 100, 50, 25] },
-    { id: "round", icon: "coins", name: "Múltiplo de redondeo", range: "Los precios se redondean hacia arriba a este múltiplo · inicial $ 1.000", type: "money", v: 1000 },
+    { id: "round", icon: "coins", name: "Múltiplo de redondeo", range: "El total de cada venta se redondea hacia arriba a este múltiplo · inicial $ 1.000", type: "money", v: 1000 },
     { id: "manualTh", icon: "triangle-alert", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 },
     { id: "ivaDef", icon: "receipt-text", name: "IVA si la lista no lo dice", range: "Inicial 21 %", type: "pct", v: 21 } ] },
   { id: "sales", name: "Ventas y cobro", icon: "wallet", p: [

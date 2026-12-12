@@ -6,11 +6,11 @@
 <title>Constructora Los Álamos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/customer.html: no editar a mano.
      La tarea, en una línea: ver cuánto debe el cliente al precio de hoy y cobrarle todo o una parte -->
-<script src="../../kit/theme.js?v=065af702"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=065af702">
+<script src="../../kit/theme.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=065af702">
-<script src="../../fb.js?v=065af702"></script>
+<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
+<script src="../../fb.js?v=d40ca24e"></script>
 <style>
 body.phone .ph-title-row h1 { font-size: 24px; }
 .card-body { grid-template-columns: minmax(0, 1fr); }
@@ -56,9 +56,9 @@ body.phone .ph-title-row h1 { font-size: 24px; }
   <button class="btn btn-primary lg block" id="payP">Cobrar</button>
 </div>
 </template>
-<script src="../../app.js?v=065af702"></script>
-<script src="../../kit/icons.js?v=065af702"></script>
-<script src="../../kit/phone-frame.js?v=065af702"></script>
+<script src="../../app.js?v=d40ca24e"></script>
+<script src="../../kit/icons.js?v=d40ca24e"></script>
+<script src="../../kit/phone-frame.js?v=d40ca24e"></script>
 <script>
 if (new URLSearchParams(location.search).get("case") === "blocked") document.addEventListener("mock:ready", function () { Mock.$$("#block").forEach(function (b) { b.innerHTML = Mock.icon("circle-check", "icon-s") + "Desbloquear"; }); });
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con deuda"], ["clear", "Al día"], ["blocked", "Bloqueado"]] });
@@ -82,7 +82,7 @@ function then() { return OWE.reduce(function (a, o) { return a + o.then * o.q; }
 function qty(o) { return String(o.q).replace(".", ",") + " " + (o.p.unit || "un."); }
 function formula(o) {
   var f = FB.priceOf(o.p, o.p.lastPct || 100);
-  return '<div class="fb-formula"><div class="step"><span>Lista ' + o.p.sup + ' de hoy</span><b class="num">' + Mock.money(Math.round(o.p.list)) + '</b></div><div class="step"><span>+ IVA ' + o.p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + '</b></div><div class="step"><span>+ ' + (o.p.lastPct || 100) + ' % (el de la venta)</span><b class="num">' + Mock.money(Math.round(f.raw)) + '</b></div><div class="step"><span>Redondeado a $ 1.000</span><b class="num">' + Mock.money(rowPrice(o)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
+  return '<div class="fb-formula"><div class="step"><span>Lista ' + o.p.sup + ' de hoy</span><b class="num">' + Mock.money(Math.round(o.p.list)) + '</b></div><div class="step"><span>+ IVA ' + o.p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + '</b></div><div class="step"><span>+ ' + (o.p.lastPct || 100) + ' % (el de la venta)</span><b class="num">' + Mock.money(Math.round(f.raw)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
 }
 function heads() {
   document.getElementById("debt").innerHTML = '<span data-count="' + debt() + '" data-money>' + Mock.moneyHtml(debt()) + "</span>";

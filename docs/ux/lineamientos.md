@@ -166,12 +166,13 @@
   se cobra** con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
   En la computadora la lista se abre desde un solo renglón, para dejarle lugar a la fórmula.
 - **[OK]** En la computadora, el panel de cobro muestra **«Cómo sale el precio»** del renglón elegido
-  (se elige tocándolo): lista del proveedor, + IVA, + porcentaje y redondeo, hasta el precio de venta.
+  (se elige tocándolo): lista del proveedor, + IVA y + porcentaje, hasta el precio por unidad (sin redondear).
   Con un precio a mano o una oferta, lo dice en lugar de la fórmula. El botón «Cobrar» queda siempre a la vista.
-- **[OK]** Cómo se redondeó el total (por unidad o al total) y el recargo del medio van en la ayuda «?» de
+- **[OK]** Cómo se llegó al total (suma de renglones, recargo del medio y redondeo final) va en la ayuda «?» de
   «Total», no como texto debajo del importe.
-- **[SI]** Redondeo por unidad o al total: se elige **en cada venta** (por unidad de entrada), no en
-  Configuración ni en Administración. En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
+- **[SI]** El redondeo es siempre **al final, sobre el total de la venta** (ya con el recargo del medio de
+  pago); no hay redondeo por unidad ni selector. Los precios por unidad se muestran sin redondear en todas
+  partes (Catálogo, ficha, sugerencias, renglones). En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
 
 ## Pedidos
 - **[OK]** El pedido es de uso interno (CU-12): la aplicación no lo comparte ni lo manda al proveedor.
@@ -193,3 +194,8 @@
   se eligen con un selector (en el celular, en dos renglones si no entran).
 - **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en el Catálogo y en la ficha del
   producto, en la computadora y en el celular; se puede cerrar.
+- **[OK]** En el ingreso del celular, «Escanear código QR» es un círculo claro con relieve (sombra abajo, se
+  hunde al tocarlo) y una línea de escaneo que sube y baja, para que se note que se toca. La acción fuerte
+  sigue siendo «Ingresar con huella».
+- **[OK]** Los textos describen lo que la aplicación **hace**, no lo que no hace («Cada venta registra si fue con
+  factura A o B», no «No emite facturas»). Los avisos de estado vacío («No hay nada para revisar») siguen igual.

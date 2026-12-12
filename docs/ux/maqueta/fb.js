@@ -56,8 +56,10 @@
       var base = p.list * (1 - (disc || 0) / 100);
       var withIva = p.iva ? base : base * (1 + p.rate / 100);
       var raw = withIva * (1 + pct / 100);
-      return { base: base, withIva: withIva, raw: raw, price: Math.ceil(raw / this.round) * this.round };
+      return { base: base, withIva: withIva, raw: raw, price: Math.round(raw) };
     },
+    /* RF-PR-06: el redondeo es siempre al final, sobre el total de la venta */
+    roundUp: function (t) { return Math.ceil(t / this.round) * this.round; },
     stockHtml: function (p) {
       if (p.counted === false || p.stock === null) return '<span class="fb-stock-unknown">Sin contar</span>';
       if (p.stock <= 0) return '<span class="pill error">Sin stock</span>';

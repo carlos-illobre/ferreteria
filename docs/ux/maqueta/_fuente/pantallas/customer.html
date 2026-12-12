@@ -80,7 +80,7 @@ function then() { return OWE.reduce(function (a, o) { return a + o.then * o.q; }
 function qty(o) { return String(o.q).replace(".", ",") + " " + (o.p.unit || "un."); }
 function formula(o) {
   var f = FB.priceOf(o.p, o.p.lastPct || 100);
-  return '<div class="fb-formula"><div class="step"><span>Lista ' + o.p.sup + ' de hoy</span><b class="num">' + Mock.money(Math.round(o.p.list)) + '</b></div><div class="step"><span>+ IVA ' + o.p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + '</b></div><div class="step"><span>+ ' + (o.p.lastPct || 100) + ' % (el de la venta)</span><b class="num">' + Mock.money(Math.round(f.raw)) + '</b></div><div class="step"><span>Redondeado a $ 1.000</span><b class="num">' + Mock.money(rowPrice(o)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
+  return '<div class="fb-formula"><div class="step"><span>Lista ' + o.p.sup + ' de hoy</span><b class="num">' + Mock.money(Math.round(o.p.list)) + '</b></div><div class="step"><span>+ IVA ' + o.p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + '</b></div><div class="step"><span>+ ' + (o.p.lastPct || 100) + ' % (el de la venta)</span><b class="num">' + Mock.money(Math.round(f.raw)) + '</b></div><div class="step total"><span>× ' + qty(o) + '</span><b class="num">' + Mock.money(rowPrice(o) * o.q) + "</b></div></div>";
 }
 function heads() {
   document.getElementById("debt").innerHTML = '<span data-count="' + debt() + '" data-money>' + Mock.moneyHtml(debt()) + "</span>";

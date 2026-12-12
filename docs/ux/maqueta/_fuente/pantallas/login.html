@@ -200,7 +200,12 @@ html:not(.fb-still) .pl .rise { animation: plRise 600ms var(--ease) both; animat
 .round span.d { font-size: 15px; color: rgba(255,255,255,.72); }
 .round.finger .c { background: var(--action); color: var(--on-action); box-shadow: 0 6px 0 color-mix(in srgb, var(--action) 55%, #000), 0 14px 30px color-mix(in srgb, var(--action) 35%, transparent); }
 html:not(.fb-still) .round.finger .c { animation: fbPulse 2.4s ease-in-out infinite; }
-.round.qrb .c { width: 84px; height: 84px; border: 2px solid rgba(255,255,255,.5); background: rgba(255,255,255,.06); color: #FFFFFF; }
+.round.qrb .c { position: relative; overflow: hidden; width: 84px; height: 84px; background: #FFFFFF; color: var(--brand); box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.35); }
+.round.qrb .c::after { content: ""; position: absolute; left: 18px; right: 18px; top: 24px; height: 3px; border-radius: 3px; background: var(--action); box-shadow: 0 0 10px var(--action); opacity: .9; }
+html:not(.fb-still) .round.qrb .c::after { animation: fbScanLine 2.2s ease-in-out infinite; }
+@keyframes fbScanLine { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(34px); } }
+.round.qrb:hover .c { transform: translateY(-2px); }
+.round.qrb:active .c { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.3); }
 .round.is-busy { opacity: .7; pointer-events: none; }
 .knowit { margin-top: auto; padding-top: 22px; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; cursor: pointer; font: 600 16px/1 var(--font-display); color: var(--kick); }
 html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite; }
@@ -293,7 +298,7 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
       <li><span class="tile"><i class="icon" data-icon="camera"></i></span><span><b>Fotos de remitos</b><small>Sacás la foto del remito o la factura del proveedor.</small></span></li>
       <li><span class="tile"><i class="icon" data-icon="fingerprint"></i></span><span><b>Con tu huella</b><small>Entrás en el celular, y en la compu escaneando su código.</small></span></li>
     </ul>
-    <p class="nota">No emite facturas: cada venta registra si fue con factura A o B.</p>
+    <p class="nota">Cada venta registra si fue con factura A o B.</p>
     <button class="arriba" id="plArriba"><i class="icon-s" data-icon="chevron-up"></i>Volver a entrar</button>
   </section>
 </div>

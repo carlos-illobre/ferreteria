@@ -28,7 +28,7 @@
 | **Buscador** | Catálogo, Vender, Contar, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
-| **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia → recargo → redondeo, con valores (CU-07). |
+| **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |
 | **Selector de %** | Vender | 5 botones grandes (300/200/100/50/25); el último elegido, marcado (RF-PR-02). |
 | **Teclado numérico grande** | Cantidades, montos, precio manual | Respeta el paso de venta de los productos fraccionables (RF-VE-07). |
 | **Aviso de anomalía** | Tras una operación que la genera | Mensaje breve no bloqueante ("Quedó registrado en Anomalías"). |
@@ -76,7 +76,7 @@
 
 ### P-04 Vender
 - **Muestra:** buscador; renglones (producto, cantidad, precio sugerido con fórmula desplegable,
-  selector de %, redondeo unidad/total); total.
+  selector de %); total (redondeado al final).
 - **Acciones:** agregar/quitar renglón · cambiar cantidad · elegir % · precio manual · aplicar descuento
   sugerido del proveedor (un toque) · **Cobrar**.
 - **Cobrar (paso final, en la misma pantalla)** [SI]**:** Factura B (consumidor final, por defecto) o A (empresa con CUIT; se marca sola si el cliente es responsable inscripto) · cliente opcional (por defecto «Cliente de mostrador»), sin opción "sin factura" · un medio de pago, de una lista que muestra cuánto se cobra con cada uno (ya con su recargo)
@@ -86,7 +86,7 @@
 
 ### P-05 Ventas del día y caja [OK: ventas y caja en una sola pantalla]
 - **Muestra:** ventas del día (hora, total, medio, comprobante, marca de diferida/anulada); totales por medio de pago.
-- **Acciones:** anular · devolver productos (motivo) · **cargar venta diferida** (fecha y hora reales, precio del papel) · **cerrar caja** (lo esperado por medio vs. lo contado).
+- **Acciones:** anular · devolver productos (motivo) · **cargar venta diferida** (fecha real sin hora, cantidad y precio del papel) · **cerrar caja** (lo esperado por medio vs. lo contado).
 - **Estados:** sin ventas · caja cerrada · diferencia en el cierre (aviso de anomalía).
 
 ### P-06 Contar
