@@ -6,11 +6,11 @@
 <title>Pedidos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/orders.html: no editar a mano.
      La tarea, en una línea: ver qué pedidos a proveedores están en camino o atrasados, y abrir o armar uno -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .od { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px); gap: var(--s5); height: 100%; min-height: 0; }
 .od > * { min-height: 0; min-width: 0; }
@@ -36,7 +36,6 @@
 </head>
 <body class="phone" data-screen="orders" data-title="Pedidos" data-section="depot">
 <template id="header-actions">
-<button hidden data-dots-item data-desc="Baja una planilla con los pedidos que se ven en pantalla." data-icon="file-down" onclick="Mock.toast('Se bajó el resumen de pedidos', {ok: true})">Bajar el resumen</button>
 <button hidden data-dots-item data-desc="Muestra también los pedidos que se cancelaron." data-icon="history" onclick="Mock.toast('Mostrando también los cancelados', {icon: 'history'})">Ver los cancelados</button>
 </template>
 <main id="screen">
@@ -48,9 +47,9 @@
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-primary lg block" id="new">Nuevo pedido</button></div>
 </template>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/phone-frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/phone-frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con pedidos"], ["empty", "Ninguno todavía"]] });
 var CASE = Mock.param("case", "normal");
@@ -86,7 +85,7 @@ function render() {
     rows.map(function (o, i) {
       return '<tr class="' + (o.late ? "late" : "") + '" data-go="order"><td><div class="who"><span class="tile ' + (o.late ? "danger" : "") + '"><i class="icon" data-icon="truck"></i></span><span style="display:grid;gap:2px"><span class="t-row">' + o.sup + '</span><span class="quieter">' + o.id + "</span></span></div></td>" +
         "<td>" + stPill(o) + "</td><td>" + (o.late ? '<span class="pill error"><i class="icon-s" data-icon="clock-alert"></i>' + o.exp + "</span>" : '<span class="quiet">' + o.exp + "</span>") + '<div class="quieter">Hecho ' + (o.date === "Hoy" ? "hoy" : "el " + o.date) + "</div>" + "</td>" +
-        '<td class="r"><div class="t-row num">' + Mock.money(o.total) + '</div><div class="quieter">' + o.n + ' renglones</div></td><td><button class="btn btn-plain btn-icon sm" data-row-menu="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></td></tr>';
+        '<td class="r"><div class="t-row num">' + Mock.money(o.total) + '</div><div class="quieter">' + o.n + ' renglones</div></td><td>' + (o.st === "done" ? "" : '<button class="btn btn-plain btn-icon sm" data-cancel="' + o.id + '" aria-label="Cancelar el pedido" title="Cancelar el pedido"><i class="icon-s" data-icon="circle-x"></i></button>') + "</td></tr>";
     }).join("") + "</tbody></table>";
 }
 function renderSug() {
@@ -101,9 +100,8 @@ Mock.ready(function () {
   render(); renderSug();
   Mock.$("#filters").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; render(); } });
   Mock.$("#list").addEventListener("click", function (e) {
-    var m = e.target.closest("[data-row-menu]"); if (!m) return; e.stopPropagation();
-    Mock.menu(m, [{ icon: "external-link", label: "Abrir", onClick: function () { Mock.go("order"); } }, { icon: "send", label: "Volver a mandar al proveedor" }, "sep",
-      { icon: "circle-x", label: "Cancelar el pedido", danger: true, onClick: function () { Mock.toast("Se canceló el pedido", { undo: function () {} }); } }]);
+    var m = e.target.closest("[data-cancel]"); if (!m) return; e.stopPropagation();
+    Mock.toast("Se canceló el pedido " + m.dataset.cancel, { undo: function () {} });
   }, true);
   Mock.$("#new").addEventListener("click", function () {
     var body = '<div class="stack"><div class="field"><label>Proveedor</label><div class="chips"><button class="chip is-selected">ERPA</button><button class="chip">IXNOVA</button><button class="chip">3GE</button></div></div><label class="check"><input type="checkbox" checked> Sumar los sugeridos por stock mínimo</label></div>';
