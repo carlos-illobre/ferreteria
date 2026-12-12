@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=065af702"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=065af702">
+<script src="../../kit/theme.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=065af702">
-<script src="../../fb.js?v=065af702"></script>
+<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
+<script src="../../fb.js?v=d40ca24e"></script>
 <style>
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -133,9 +133,9 @@ body.phone .ph-find .search { height: 56px; }
   <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
 </div>
 </template>
-<script src="../../app.js?v=065af702"></script>
-<script src="../../kit/icons.js?v=065af702"></script>
-<script src="../../kit/phone-frame.js?v=065af702"></script>
+<script src="../../app.js?v=d40ca24e"></script>
+<script src="../../kit/icons.js?v=d40ca24e"></script>
+<script src="../../kit/phone-frame.js?v=d40ca24e"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con cuatro renglones"], ["manual", "Con un precio a mano fuera de rango"], ["empty", "Vacía"], ["done", "Venta cobrada"]] });
 var CASE = Mock.param("case", "normal");
@@ -152,8 +152,7 @@ var PAYS = [
   { id: "credit", cls: "card", icon: "credit-card", name: "Crédito", pct: 10 },
   { id: "account", cls: "account", icon: "notebook-pen", name: "Cuenta corriente", pct: 0, sub: "A nombre del cliente" }
 ];
-var pay = "cash", doc = "B", roundMode = "unit";
-function roundHtml() { return [["unit", "Redondeo por unidad"], ["total", "Al total"]].map(function (x) { return '<button data-round="' + x[0] + '" class="' + (roundMode === x[0] ? "is-selected" : "") + '">' + (Mock.phone ? x[1].replace("Al total", "Redondeo al total") : x[1]) + "</button>"; }).join(""); }
+var pay = "cash", doc = "B";
 /* El cliente es opcional en cualquier venta (Q-85) y la factura lo sigue (Q-84) */
 var CLIENTS = [
   { id: "la", name: "Constructora Los Álamos", doc: "A", cc: true, debt: 412000 },
@@ -186,7 +185,8 @@ function pickClient(after) {
   d.el.addEventListener("click", function (e) { var b = e.target.closest("[data-ci]"); if (!b) return; setClient(CLIENTS[+b.dataset.ci]); d.close(); after(); });
 }
 function payOf(id) { return PAYS.filter(function (x) { return x.id === id; })[0]; }
-function totalWith(id) { return Math.round(sum() * (1 + payOf(id).pct / 100)); }
+/* RF-PR-06: se suman los renglones, se aplica el recargo del medio y recién ahí se redondea hacia arriba */
+function totalWith(id) { return FB.roundUp(sum() * (1 + payOf(id).pct / 100)); }
 function docsHtml() {
   return '<div class="docs" role="radiogroup" aria-label="Factura">' + [["B", "Consumidor final"], ["A", "Empresa con CUIT"]].map(function (d) {
     return '<button class="doc" role="radio" data-doc="' + d[0] + '" aria-checked="' + (doc === d[0]) + '"><b>Factura ' + d[0] + "</b><span>" + d[1] + "</span></button>";
@@ -212,7 +212,7 @@ function whyHtml() {
     '<div class="step"><span>Lista ' + p.sup + '</span><b class="num">' + Mock.money(Math.round(p.list)) + "</b></div>" +
     '<div class="step"><span>+ IVA ' + p.rate + ' %</span><b class="num">' + Mock.money(Math.round(f.withIva)) + "</b></div>" +
     '<div class="step"><span>+ ' + l.pct + ' %</span><b class="num">' + Mock.money(Math.round(f.raw)) + "</b></div>" +
-    '<div class="step total"><span>' + (roundMode === "unit" ? "Redondeado a $ 1.000" : "Se redondea el total") + '</span><b class="num fb-keep">' + Mock.money(unitPrice(l)) + "</b></div></div>";
+    '<div class="step total"><span>Por unidad</span><b class="num fb-keep">' + Mock.money(unitPrice(l)) + "</b></div></div>";
   return '<div class="why"><div class="row"><span class="group-head grow" style="margin:0">Cómo sale el precio</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el precio" data-help-width="320" aria-label="Ayuda">?</button></div>' +
     '<div class="who"><span class="quieter">' + Mock.esc(p.name) + "</span></div>" + body + "</div>";
 }
@@ -222,9 +222,9 @@ function payPickHtml() {
     '<span class="nm"><b>' + x.name + "</b>" + (x.pct ? '<span class="fb-keep">Recargo ' + x.pct + " %</span>" : x.sub ? "<span>" + x.sub + "</span>" : "") + "</span>" +
     '<span class="amt num fb-keep">' + Mock.money(totalWith(x.id)) + '</span><i class="icon-s" data-icon="chevron-down"></i></button>';
 }
-function unitPrice(l) { var p = byId[l.id]; if (l.manual || p.offer) return l.manual || p.offer; var f = FB.priceOf(p, l.pct); return roundMode === "unit" ? f.price : Math.round(f.raw); }
+function unitPrice(l) { var p = byId[l.id]; if (l.manual || p.offer) return l.manual || p.offer; return FB.priceOf(p, l.pct).price; }
 function qtyTxt(l) { return String(l.qty).replace(".", ","); }
-function sum() { var t = lines.reduce(function (a, l) { return a + unitPrice(l) * l.qty; }, 0); return roundMode === "unit" ? t : Math.ceil(t / 1000) * 1000; }
+function sum() { return lines.reduce(function (a, l) { return a + unitPrice(l) * l.qty; }, 0); }
 function total() { return totalWith(pay); }
 
 function renderDesk() {
@@ -255,7 +255,7 @@ function renderPay() {
   }
   var s = sum(), t = total();
   put(el, '<div class="card-body">' +
-    '<div class="hero"><span class="hero-label">Total <button class="help-q" data-help-title="El total" data-help="' + (roundMode === "unit" ? "Cada precio se redondeó por unidad a $ 1.000." : "Se redondeó el total a $ 1.000.") + (payOf(pay).pct ? " Incluye " + Mock.money(t - s) + " de recargo por " + payOf(pay).name.toLowerCase() + "." : "") + '" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + Mock.moneyHtml(t) + "</span></div>" +
+    '<div class="hero"><span class="hero-label">Total <button class="help-q" data-help-title="El total" data-help="' + "Renglones: " + Mock.money(s) + "." + (payOf(pay).pct ? " Recargo por " + payOf(pay).name.toLowerCase() + ": " + Mock.money(Math.round(s * payOf(pay).pct / 100)) + "." : "") + " Al final se redondea hacia arriba a $ 1.000: " + Mock.money(t) + "." + '" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + Mock.moneyHtml(t) + "</span></div>" +
     '<div class="stack" style="gap:6px"><span class="group-head" style="margin:0">Cliente</span>' + clientHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Factura</span><button class="help-q" data-help="#help-doc" data-help-title="Factura A o B" data-help-width="320" aria-label="Ayuda">?</button></div>' + docsHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + payPickHtml() + "</div>" +
@@ -280,7 +280,6 @@ function renderPhone() {
 var soft = false;
 function put(el, html) { if (soft) FB.patch(el, html); else el.innerHTML = html; }
 function render() {
-  var rs = document.getElementById("roundSeg"); if (rs) rs.innerHTML = roundHtml();
   if (Mock.phone) renderPhone(); else renderDesk();
 }
 
@@ -294,7 +293,7 @@ function phoneCobrar() {
     body: '<div class="stack" id="psheet"></div>',
     foot: '<button class="btn btn-primary lg block" id="pconfirm"></button>' });
   function paint() {
-    Mock.$("#psheet", sh.el).innerHTML = clientHtml() + docsHtml() + '<div class="segmented block" id="proundSeg">' + roundHtml() + "</div>" + paysHtml();
+    Mock.$("#psheet", sh.el).innerHTML = clientHtml() + docsHtml() + paysHtml();
     Mock.$("#pconfirm", sh.el).textContent = "Cobrar " + Mock.money(total());
     if (window.paintIcons) paintIcons(sh.el);
   }
@@ -304,7 +303,6 @@ function phoneCobrar() {
     var d = e.target.closest("[data-doc]"); if (d) { doc = d.dataset.doc; paint(); return; }
     if (e.target.closest("#cliPick")) { pickClient(function () { paint(); renderPhone(); }); return; }
     if (e.target.closest("#cliClear")) { setClient(null); paint(); renderPhone(); return; }
-    var rr = e.target.closest("[data-round]"); if (rr) { roundMode = rr.dataset.round; paint(); renderPhone(); }
   });
   Mock.$("#pconfirm", sh.el).addEventListener("click", function () { var t = total(), btn = this; Mock.busy(btn, 800, function () { sh.close(); done(t); }); });
 }
@@ -336,7 +334,6 @@ function demo() {
 
 Mock.ready(function () {
   render(); soft = true;
-  var rs = document.getElementById("roundSeg"); if (rs) rs.addEventListener("click", function (e) { var b = e.target.closest("[data-round]"); if (b) { roundMode = b.dataset.round; render(); } });
   var list = document.getElementById("list");
   list.addEventListener("click", function (e) {
     var b = e.target.closest("[data-d]");
