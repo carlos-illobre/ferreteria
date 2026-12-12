@@ -30,8 +30,7 @@
   texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos
   a medida que se vende o se cuenta (la mayoría de las listas no los trae). *Carga manual mínima,
   una sola vez por producto.*
-- **RF-VE-11** `[OK]` La venta en curso se puede **vaciar** de un toque (se puede deshacer).
 - **RF-VE-12** `[OK]` Ventas del día: se filtran por medio de pago (efectivo, digitales, a cuenta) y
-  se ven las anuladas. También se pueden ver las ventas y la caja de un **día anterior**.
+  se ven las anuladas. También se pueden ver las ventas y la caja de **otro día**, eligiendo la fecha.
 - **RF-VE-13** `[OK]` **Apertura de caja:** se registra la hora y el fondo de cambio con el que
   empieza el día; el cierre (RF-VE-09) lo tiene en cuenta.
