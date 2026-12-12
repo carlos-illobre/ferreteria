@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=a39c833d"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a39c833d">
+<script src="../../kit/theme.js?v=adf6fe82"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=adf6fe82">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a39c833d">
-<script src="../../fb.js?v=a39c833d"></script>
+<link rel="stylesheet" href="../../fb.css?v=adf6fe82">
+<script src="../../fb.js?v=adf6fe82"></script>
 <style>
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -120,9 +120,9 @@ body.phone .ph-find .search { height: 56px; }
 <template id="help-doc"><p><b>Factura B:</b> para un consumidor final, la mayoría de las ventas de mostrador.</p><p><b>Factura A:</b> para una empresa o un profesional con CUIT que es responsable inscripto.</p><p>Toda venta lleva factura. Ferrebress anota cuál corresponde; todavía no la emite.</p></template>
 <template id="help-pay"><p>Tocá cómo paga el cliente. Cada medio muestra <b>cuánto se le cobra</b>, ya con su recargo si tiene.</p><p>Con <b>cuenta corriente</b> hay que elegir el cliente: la deuda queda a precio del día en que se pague.</p></template>
 </main>
-<script src="../../app.js?v=a39c833d"></script>
-<script src="../../kit/icons.js?v=a39c833d"></script>
-<script src="../../kit/frame.js?v=a39c833d"></script>
+<script src="../../app.js?v=adf6fe82"></script>
+<script src="../../kit/icons.js?v=adf6fe82"></script>
+<script src="../../kit/frame.js?v=adf6fe82"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con cuatro renglones"], ["manual", "Con un precio a mano fuera de rango"], ["empty", "Vacía"], ["done", "Venta cobrada"]] });
 var CASE = Mock.param("case", "normal");
@@ -178,8 +178,8 @@ function docsHtml() {
 function paysHtml() {
   return '<div class="pays" role="radiogroup" aria-label="Medio de pago">' + PAYS.map(function (x) {
     return '<button class="pm" role="radio" data-pay="' + x.id + '" aria-checked="' + (pay === x.id) + '"><span class="tile ' + x.cls + '"><i class="icon-s" data-icon="' + x.icon + '"></i></span>' +
-      '<span class="nm"><b>' + x.name + "</b>" + (x.pct ? "<span>Recargo " + x.pct + " %</span>" : x.sub ? "<span>" + x.sub + "</span>" : "") + "</span>" +
-      '<span class="amt num">' + Mock.money(totalWith(x.id)) + '</span><span class="radio"></span></button>';
+      '<span class="nm"><b>' + x.name + "</b>" + (x.pct ? "<span class=\"fb-keep\">Recargo " + x.pct + " %</span>" : x.sub ? "<span>" + x.sub + "</span>" : "") + "</span>" +
+      '<span class="amt num fb-keep">' + Mock.money(totalWith(x.id)) + '</span><span class="radio"></span></button>';
   }).join("") + "</div>";
 }
 
@@ -200,8 +200,8 @@ function renderDesk() {
         return '<tr><td>' + FB.thumb(p) + '<span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + FB.stockHtml(p) + (fuera ? ' · <span class="pill urgent"><i class="icon-s" data-icon="triangle-alert"></i>Precio muy bajo: va a Anomalías</span>' : "") + "</span>" +
           (l.manual ? '<span class="quieter">Precio a mano</span>' : '<span class="mini-pct">' + FB.pcts.map(function (x) { return '<button data-i="' + i + '" data-pct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '">' + x + "%</button>"; }).join("") + "</span>") + "</span></td>" +
           '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
-          '<td class="r num"><button class="' + (l.manual ? "manual" : "quiet") + '" data-price="' + i + '">' + Mock.money(unitPrice(l)) + (l.manual ? " ✎" : "") + "</button></td>" +
-          '<td class="r t-row num">' + Mock.money(unitPrice(l) * l.qty) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
+          '<td class="r num"><button class="fb-keep ' + (l.manual ? "manual" : "quiet") + '" data-price="' + i + '">' + Mock.money(unitPrice(l)) + (l.manual ? " ✎" : "") + "</button></td>" +
+          '<td class="r t-row num fb-keep">' + Mock.money(unitPrice(l) * l.qty) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
       }).join("") + "</tbody></table>");
   }
   renderPay();
@@ -216,13 +216,13 @@ function renderPay() {
   }
   var s = sum(), t = total();
   put(el, '<div class="card-body">' +
-    '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num">' + Mock.moneyHtml(t) + '</span>' +
-    '<span class="quiet">' + (payOf(pay).pct ? "Incluye " + Mock.money(t - s) + " de recargo (" + payOf(pay).name.toLowerCase() + ")" : (roundMode === "unit" ? "Redondeado por unidad a $ 1.000" : "Se redondeó el total a $ 1.000")) + "</span></div>" +
+    '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num fb-keep">' + Mock.moneyHtml(t) + '</span>' +
+    '<span class="quiet fb-keep">' + (payOf(pay).pct ? "Incluye " + Mock.money(t - s) + " de recargo (" + payOf(pay).name.toLowerCase() + ")" : (roundMode === "unit" ? "Redondeado por unidad a $ 1.000" : "Se redondeó el total a $ 1.000")) + "</span></div>" +
     '<div class="stack" style="gap:6px"><span class="group-head" style="margin:0">Cliente</span>' + clientHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Factura</span><button class="help-q" data-help="#help-doc" data-help-title="Factura A o B" data-help-width="320" aria-label="Ayuda">?</button></div>' + docsHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + paysHtml() + "</div>" +
     "</div>" +
-    '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + " · " + payOf(pay).name + '</span></button></div>');
+    '<div class="pay-foot"><button class="btn btn-primary lg block fb-shine fb-keep" id="confirm" data-key="C"' + (lines.length ? "" : " disabled") + '><span class="grow">Cobrar ' + Mock.money(t) + " · " + payOf(pay).name + '</span></button></div>');
 }
 
 function renderPhone() {
@@ -230,7 +230,7 @@ function renderPhone() {
   list.hidden = !lines.length;
   put(list, lines.map(function (l, i) {
     var p = byId[l.id];
-    return '<div class="item"><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter"><span class="num">' + Mock.money(unitPrice(l)) + '</span> c/u' + (l.manual ? " · a mano" : " · " + l.pct + " %") + '</span></span><span class="end"><span class="t-row num">' + Mock.money(unitPrice(l) * l.qty) + '</span><span class="qty ph-qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><span class="v num" aria-live="polite">' + qtyTxt(l) + " " + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
+    return '<div class="item"><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter"><span class="num fb-keep">' + Mock.money(unitPrice(l)) + '</span> c/u' + (l.manual ? " · a mano" : " · " + l.pct + " %") + '</span></span><span class="end"><span class="t-row num fb-keep">' + Mock.money(unitPrice(l) * l.qty) + '</span><span class="qty ph-qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><span class="v num" aria-live="polite">' + qtyTxt(l) + " " + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
   }).join(""));
   document.getElementById("rows-n").innerHTML = lines.length ? "" : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">Vacía</div><button class="btn btn-soft sm" data-go="catalog">Buscar</button></div>';
   var t = document.getElementById("phTotal"); if (t) put(t, Mock.money(total()));
@@ -336,7 +336,7 @@ Mock.ready(function () {
     hits = FB.products.filter(function (p) { var t = fold(p.name + " " + p.brand + " " + p.code); return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 5);
     act = 0;
     sug.innerHTML = hits.length ? hits.map(function (p, i) {
-      return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + FB.stockHtml(p) + '</span></span><span class="pr num">' + Mock.money(p.offer || FB.priceOf(p, p.lastPct || 100).price) + "</span></button>";
+      return '<button class="sug' + (i === act ? " is-active" : "") + '" role="option" data-add="' + p.id + '">' + FB.thumb(p, "sm", true) + '<span class="nm"><span class="t-row">' + mark(p.name, words) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + FB.stockHtml(p) + '</span></span><span class="pr num fb-keep">' + Mock.money(p.offer || FB.priceOf(p, p.lastPct || 100).price) + "</span></button>";
     }).join("") : '<div class="sug-none">No hay productos con «' + Mock.esc(q.value.trim()) + '»</div>';
     sug.hidden = false; q.setAttribute("aria-expanded", "true");
   }

@@ -227,3 +227,6 @@ html:not(.fb-still) .fb-cam:not(.is-taken) .frame { animation: fbPulse 2.4s var(
 
 /* El ojito: importes ocultos */
 .fb-eye-btn.is-on { color: var(--brand); background: var(--brand-soft); }
+/* En el celular, los tres botones redondos de la cabecera (ojo, reportar, claro/oscuro) miden lo mismo: 36 px */
+body.phone .ph-title-row .theme-btn { width: 36px; height: 36px; box-shadow: none; }
+body.phone .ph-title-row .theme-btn .icon { width: 20px; height: 20px; }

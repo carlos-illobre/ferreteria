@@ -138,12 +138,13 @@
     sync(el, t);
   }
   window.FB.patch = patch;
-  /* El ojito: tapa los importes y los porcentajes con asteriscos, como en las aplicaciones de los bancos,
-     para que un cliente que está cerca de la pantalla no vea precios ni ganancias. Se recuerda. */
+  /* El ojito: tapa con asteriscos el cálculo (costos, listas, porcentajes y totales internos), como en las
+     aplicaciones de los bancos. Lo que se le cobra al cliente sigue a la vista: va dentro de un .fb-keep. Se recuerda. */
   var MONEY = /\$\s?\d[\d.]*(,\d+)?/g, PCT = /\d+(,\d+)?\s?%/g, BARE = /^(\s*)\d[\d.]*(,\d+)?(\s*)$/;
   var orig = new WeakMap(), hiding = false, busyMask = false, mo = null;
   function isPrivate() { return document.documentElement.classList.contains("fb-private"); }
   function maskText(n) {
+    if (n.parentElement && n.parentElement.closest(".fb-keep")) return;
     var t = n.data, out = t.replace(MONEY, "$ ****").replace(PCT, "** %");
     var prev = n.previousSibling;
     if (out === t && prev && prev.nodeType === 1 && prev.classList && prev.classList.contains("peso")) out = t.replace(BARE, "$1****$3");
@@ -190,7 +191,7 @@
   function eyeButton() {
     var b = document.body; if (!b || b.dataset.screen === "login" || document.querySelector(".fb-eye-btn")) return;
     var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "theme-btn fb-eye-btn" + (Mock.phone ? " sm" : "");
+    btn.type = "button"; btn.className = "theme-btn fb-eye-btn";
     btn.addEventListener("click", function () { setPrivate(!isPrivate()); });
     var rep = document.querySelector(".fb-report-btn");
     var place = rep || (Mock.phone ? document.querySelector(".ph-title-row [data-theme-toggle]") : null);
@@ -344,7 +345,7 @@
     var b = document.body; if (!b || b.dataset.screen === "login" || b.dataset.screen === "feedback" || document.querySelector(".fb-report-btn")) return;
     var title = b.dataset.title || document.title;
     var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "theme-btn fb-report-btn" + (Mock.phone ? " sm" : "");
+    btn.type = "button"; btn.className = "theme-btn fb-report-btn";
     btn.title = "Reportar un error o una mejora"; btn.setAttribute("aria-label", btn.title);
     btn.innerHTML = '<i class="icon" data-icon="message-square-text"></i>';
     btn.addEventListener("click", function () { report({ from: title }); });

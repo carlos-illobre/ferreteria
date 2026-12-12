@@ -100,9 +100,11 @@
 - **[OK]** Los productos se muestran con su foto, no con un ícono. La miniatura se toca y abre la cámara para
   sacarle una foto (o, en la computadora, elegir un archivo); si todavía no tiene foto, se ve una cámara sobre un
   recuadro punteado que invita a sacarla.
-- **[OK]** Un botón con un ojo, en la cabecera junto al de reportar, tapa con asteriscos todos los importes y
-  porcentajes de la pantalla («$ ****», «** %»), como en las aplicaciones de los bancos, para que un cliente
-  cercano no vea precios ni ganancias. Se recuerda y vale para todas las pantallas.
+- **[OK]** Un botón con un ojo, en la cabecera junto al de reportar, tapa con asteriscos el cálculo del precio
+  (costos, listas, IVA, porcentajes de ganancia: «$ ****», «** %»), como en las aplicaciones de los bancos, para
+  que un cliente cercano no vea costos ni ganancias. Lo que se le cobra sigue a la vista: el precio final de cada
+  producto, el importe de cada renglón, el total, lo que se cobra con cada medio de pago y su recargo. Se recuerda
+  y vale para todas las pantallas.
 
 ## Menú
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Catálogo, Vender,

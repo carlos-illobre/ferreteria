@@ -6,11 +6,11 @@
 <title>Catálogo · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/catalog.html: no editar a mano.
      La tarea, en una línea: encontrar un producto, ver su precio explicado y agregarlo a la venta -->
-<script src="../../kit/theme.js?v=a39c833d"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a39c833d">
+<script src="../../kit/theme.js?v=adf6fe82"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=adf6fe82">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a39c833d">
-<script src="../../fb.js?v=a39c833d"></script>
+<link rel="stylesheet" href="../../fb.css?v=adf6fe82">
+<script src="../../fb.js?v=adf6fe82"></script>
 <style>
 .cat { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
 .cat-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -55,9 +55,9 @@
 <template id="help-stock"><p><b>Sin contar</b> quiere decir que todavía no sabemos cuántos hay: nadie los contó.</p><p>No es lo mismo que <b>Sin stock</b>, que es cuando se contó y no queda ninguno.</p><p>Se cuentan desde <b>Inventario › Contar</b>, de a poco.</p></template>
 <template id="help-formula"><p>El precio sale de la lista del proveedor, en este orden:</p><ol><li>El precio de la lista, menos el descuento del último pedido.</li><li>Más el IVA, si la lista no lo trae.</li><li>Más el porcentaje que elegís (300, 200, 100, 50 o 25).</li><li>Redondeado <b>hacia arriba</b> a los $ 1.000.</li></ol><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 </main>
-<script src="../../app.js?v=a39c833d"></script>
-<script src="../../kit/icons.js?v=a39c833d"></script>
-<script src="../../kit/frame.js?v=a39c833d"></script>
+<script src="../../app.js?v=adf6fe82"></script>
+<script src="../../kit/icons.js?v=adf6fe82"></script>
+<script src="../../kit/frame.js?v=adf6fe82"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con productos"], ["empty", "Sin resultados"], ["offer", "Con una oferta"]] });
 var CASE = Mock.param("case", "normal");
@@ -73,7 +73,7 @@ function shown() {
 }
 function priceOf(p) { return p.offer || FB.priceOf(p, pct[p.id]).price; }
 function priceHtml(p) {
-  return p.offer ? '<span class="strike quieter num">' + Mock.money(FB.priceOf(p, pct[p.id]).price) + '</span> <span class="num">' + Mock.money(p.offer) + "</span>" : '<span class="num">' + Mock.money(priceOf(p)) + "</span>";
+  return p.offer ? '<span class="strike quieter num fb-keep">' + Mock.money(FB.priceOf(p, pct[p.id]).price) + '</span> <span class="num fb-keep">' + Mock.money(p.offer) + "</span>" : '<span class="num fb-keep">' + Mock.money(priceOf(p)) + "</span>";
 }
 function formulaHtml(p) {
   var f = FB.priceOf(p, pct[p.id]);
@@ -128,7 +128,7 @@ function renderSide() {
 function sideHtml(p) {
   return '<div class="card-body">' +
     '<div class="head">' + FB.thumb(p) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div></div>" +
-    '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num">' + Mock.moneyHtml(priceOf(p)) + "</span>" +
+    '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + Mock.moneyHtml(priceOf(p)) + "</span>" +
     (p.offer ? '<span class="pill action"><i class="icon-s" data-icon="tag"></i>Oferta hasta el domingo</span>' : "") + "</div>" +
     '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
     '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Ganancia</span><button class="help-q" data-help="Elegí cuánto querés ganar sobre el costo. Queda recordado para la próxima vez que vendas este producto." data-help-title="El porcentaje" aria-label="Ayuda">?</button></div>' + pctHtml(p) + "</div>" +
@@ -159,7 +159,7 @@ function renderPhone() {
 function openPhone(id) {
   var p = P.filter(function (x) { return x.id === id; })[0];
   var pg = Mock.page({ title: p.brand, back: "Catálogo",
-    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="hero"><span class="hero-n num" id="pp">' + Mock.moneyHtml(priceOf(p)) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
+    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + Mock.moneyHtml(priceOf(p)) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
       '<details class="disclosure"><summary>Cómo sale<span class="sum-val">Lista + IVA + %</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details></div>",
     foot: '<button class="btn btn-primary lg block" id="padd">Agregar a la venta</button>' });
   pg.el.addEventListener("click", function (e) {
