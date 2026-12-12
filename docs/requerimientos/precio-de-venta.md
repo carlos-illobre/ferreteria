@@ -25,3 +25,9 @@
 - **RF-PR-10** `[OK]` Cuando se ingresa un precio a mano se registra quién lo hizo; si difiere del
   sugerido más que un % configurable, se genera una anomalía.
 - **RF-PR-11** `[OK]` Recargo o descuento por medio de pago, configurable (ej. crédito +10%), sin cuotas.
+- **RF-PR-12** `[OK]` Un botón con forma de ojo, siempre a mano y en todas las pantallas, oculta con
+  asteriscos los importes y porcentajes internos (precios de lista, costos, IVA, porcentajes de ganancia,
+  la fórmula, la caja), como en las aplicaciones de los bancos, para que un cliente cerca de la pantalla
+  no los vea. Solo quedan a la vista los importes de la **venta en curso**, que es lo que se le cobra:
+  el precio de cada renglón, su importe, el total y lo que se cobra con cada medio de pago con su
+  recargo. La elección se recuerda.
