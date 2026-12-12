@@ -63,6 +63,10 @@
 - **[SI]** En Contar del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
   tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
 
+## Usuarios
+- **[SI]** Sin roles (RF-US-03): nada de «Vendedor», «Administrador» o «Dueño», ni pantallas o avisos de permiso.
+  La lista de quién entra son solo correos; los textos dicen «alguien del negocio», no «el administrador».
+
 ## Cobrar la cuenta corriente
 - **[SI]** El cliente paga lo que quiere: «Cuánto paga» es un campo con el total y se escribe el monto. Sin
   montos sugeridos («Todo», «La mitad», cifras fijas): no hay valores frecuentes.

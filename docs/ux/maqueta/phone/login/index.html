@@ -266,9 +266,9 @@ function enter(btn) {
 /* Cuenta no autorizada: en la computadora, en el lugar del aviso; en el celular, un aviso abajo */
 function denied() {
   var av = document.getElementById("aviso");
-  if (!av || !av.offsetParent) { Mock.toast("Esa cuenta no está autorizada. Pedile al administrador que la agregue.", { icon: "shield-x" }); return; }
+  if (!av || !av.offsetParent) { Mock.toast("Esa cuenta no está autorizada. Pedile a alguien del negocio que la agregue.", { icon: "shield-x" }); return; }
   av.classList.remove("error"); void av.offsetWidth; av.classList.add("error");
-  av.querySelector("span").innerHTML = "<b>Esa cuenta no está autorizada</b>Pedile al administrador que agregue tu correo y probá de nuevo.";
+  av.querySelector("span").innerHTML = "<b>Esa cuenta no está autorizada</b>Pedile a alguien del negocio que agregue tu correo y probá de nuevo.";
 }
 /* En la maqueta, tocar el código simula que el celular lo leyó: «Leído», la huella y entra */
 function leer(q) {

@@ -1,5 +1,6 @@
 <!--@meta title="Administración" task="ajustar los números con los que trabaja la aplicación y decidir quién puede entrar"-->
 <!--@style-->
+.all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
 .adm { display: grid; grid-template-columns: 220px minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
 .mods { display: grid; align-content: start; gap: 4px; }
 .mods .go-row { padding: 10px 12px; background: transparent; }
@@ -26,8 +27,6 @@ body.phone .params .setting .s-ctl .input { width: 90px; }
 body.phone .params .setting .s-ctl .pcts { gap: 4px; }
 body.phone .params .setting .s-ctl .pcts .input { width: 0; flex: 1; min-width: 0; padding: 0 2px; }
 body.phone .params .setting.wide .s-ctl, body.phone .params .setting.wide .pcts { width: 100%; }
-.roles { margin-top: auto; padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); display: grid; gap: 6px; }
-.roles .r { display: grid; grid-template-columns: 110px 1fr; gap: var(--s2); font-size: 13px; }
 <!--@actions-->
 <button hidden data-dots-item data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
 <button hidden data-dots-item data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
@@ -43,14 +42,11 @@ body.phone .params .setting.wide .s-ctl, body.phone .params .setting.wide .pcts 
     <div class="card-head"><h2 class="t-section">Quién puede entrar</h2><button class="help-q" data-help="#help-users" data-help-title="Los correos autorizados" data-help-width="340" aria-label="Ayuda">?</button></div>
     <div class="add" style="padding-top:var(--s4)"><input class="input" id="mail" placeholder="correo@gmail.com"><button class="btn btn-soft" id="addUser"><i class="icon-s" data-icon="user-plus"></i>Agregar</button></div>
     <div class="list fb-anim-rows" id="users"></div>
-    <div class="roles"><div class="group-head" style="margin:0">Qué puede hacer cada uno</div>
-      <div class="r"><span class="pill outline">Vendedor</span><span class="quiet">Vende, cuenta y recibe mercadería</span></div>
-      <div class="r"><span class="pill outline">Administrador</span><span class="quiet">Además, cambia estos números y los correos</span></div>
-      <div class="r"><span class="pill outline">Dueño</span><span class="quiet">Todo, incluidos los reportes</span></div></div>
+    <div class="all-can quiet"><i class="icon" data-icon="users"></i><span>Todos los de la lista pueden hacer todo: vender, contar, cambiar estos números y agregar o quitar correos.</span></div>
   </div>
 </div>
 <template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Debajo de cada uno se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>
-<template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><ul><li><b>Vendedor:</b> vende, cuenta y recibe mercadería.</li><li><b>Administrador:</b> además cambia estos parámetros y la lista de correos.</li><li><b>Dueño:</b> ve todo, incluidos los reportes.</li></ul><p>Para quitar a alguien, tocá los tres puntos de su renglón.</p></template>
+<template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><p>No hay roles: <b>todos pueden hacer todo</b>, también agregar o quitar correos.</p><p>Para quitar a alguien, tocá los tres puntos de su renglón: se le cierran las sesiones.</p></template>
 <!--@phone-->
 <div class="stack">
   <div class="chips" id="mods"></div>
@@ -85,8 +81,7 @@ var MODS = [
   { id: "login", name: "Ingreso", icon: "key-round", p: [
     { id: "qr", name: "Vencimiento del QR", range: "Inicial 60 segundos", type: "secs", v: 60 } ] }
 ];
-var USERS = [["usuario1@ejemplo.com", "owner", "Hoy, 09:02"], ["usuario2@ejemplo.com", "admin", "Ayer, 19:40"], ["usuario3@ejemplo.com", "seller", "Hoy, 08:55"], ["usuario-de-prueba-con-nombre-largo@ejemplo.com", "seller", "Nunca entró"]];
-var ROLES = [["seller", "Vendedor"], ["admin", "Administrador"], ["owner", "Dueño"]];
+var USERS = [["usuario1@ejemplo.com", "", "Hoy, 09:02"], ["usuario2@ejemplo.com", "", "Ayer, 19:40"], ["usuario3@ejemplo.com", "", "Hoy, 08:55"], ["usuario-de-prueba-con-nombre-largo@ejemplo.com", "", "Nunca entró"]];
 var mod = "prices", changed = 0;
 function ctl(p) {
   var aff = { money: ["$", ""], pct: ["", "%"], days: ["", "días"], secs: ["", "seg."], usd: ["US$", ""], num: ["", ""] }[p.type];
@@ -117,7 +112,7 @@ function renderUsers() {
   Mock.$("#users").innerHTML = USERS.map(function (u, i) {
     var ini = "U" + (i + 1);
     return '<div class="item"><span class="avatar">' + ini + '</span><span class="main"><span class="t-row" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + Mock.esc(u[0]) + '</span><span class="quieter">' + u[2] + "</span></span>" +
-      '<span class="end"><select class="select" data-u="' + i + '">' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === u[1] ? " selected" : "") + ">" + r[1] + "</option>"; }).join("") + '</select><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></span></div>';
+      '<span class="end"><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></span></div>';
   }).join("");
 }
 function markChanged() {
@@ -136,7 +131,6 @@ Mock.ready(function () {
     Mock.busy(b, 700, function () { changed = 0; Mock.$$("#params .is-changed").forEach(function (s) { s.classList.remove("is-changed"); }); b.disabled = true; if (Mock.$("#undo")) { Mock.$("#undo").disabled = true; Mock.$("#changed").textContent = "Guardado recién"; } Mock.toast("Se guardaron los cambios", { ok: true }); });
   });
   if (Mock.$("#undo")) Mock.$("#undo").addEventListener("click", function () { changed = 0; renderParams(); this.disabled = true; Mock.$("#save").disabled = true; Mock.$("#changed").textContent = "Sin cambios"; });
-  Mock.$("#users").addEventListener("change", function (e) { var s = e.target.closest("[data-u]"); if (s) Mock.toast(Mock.esc(USERS[s.dataset.u][0]) + " ahora es " + s.options[s.selectedIndex].text.toLowerCase(), { ok: true }); });
   Mock.$("#users").addEventListener("click", function (e) {
     var b = e.target.closest("[data-rm]"); if (!b) return; var i = +b.dataset.rm;
     Mock.menu(b, [{ icon: "user-minus", label: "Quitar el acceso", danger: true, onClick: function () { var u = USERS.splice(i, 1)[0]; renderUsers(); Mock.toast("Se quitó a " + Mock.esc(u[0]), { undo: function () { USERS.splice(i, 0, u); renderUsers(); } }); } }]);

@@ -1,7 +1,7 @@
 /* Ferrebress — menú, usuario y pantallas hechas (compartido por computadora y celular) */
 window.MOCK_APP = {
   name: "Ferrebress", mark: "F",
-  user: { name: "Usuario de prueba", role: "Vendedor", initials: "UP" },
+  user: { name: "Usuario de prueba", role: "usuario1@ejemplo.com", initials: "UP" },
   menu: [
     { id: "catalog", name: "Catálogo", icon: "search", key: "C" },
     { id: "sell", name: "Vender", icon: "shopping-cart", key: "V" },
