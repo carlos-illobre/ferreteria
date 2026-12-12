@@ -85,8 +85,9 @@
 - **[SI]** Sin menú «…»: las acciones secundarias se ven en pantalla, como botones chicos. En la computadora van
   en la cabecera, a la derecha del título, para no gastar un renglón; en el celular, en una fila debajo del título.
   Si una ya está como botón en la cabecera, no se repite.
-- **[SI]** En la computadora se escanea con el celular: los buscadores dicen
-  «Buscá…», no «Escaneá…», porque en la computadora no hay lector. El botón de escanear va pegado a la izquierda
+- **[SI]** En la computadora se escanea con su cámara o con el celular conectado. Los buscadores dicen
+  «Buscá…», porque también se escribe. Al tocar escanear se abre el visor de la cámara, con la línea que
+  barre el código, y al leerlo se cierra solo. El botón de escanear va pegado a la izquierda
   del buscador, solo con el ícono: las cosas van cerca de donde se usan. Es un botón común (blanco, borde fino,
   ícono en el color de la marca), no uno de color lleno, y lleva el brillo con un reflejo lila suave.
 - **[OK]** En los botones anchos, el ícono y el texto van centrados juntos. Sin indicaciones de teclado («Enter»)
@@ -167,7 +168,7 @@
   En la computadora la lista se abre desde un solo renglón, para dejarle lugar a la fórmula.
 - **[OK]** En la computadora, el panel de cobro muestra **«Cómo sale el precio»** del renglón elegido
   (se elige tocándolo): lista del proveedor, + IVA y + porcentaje, hasta el precio por unidad (sin redondear).
-  Con un precio a mano o una oferta, lo dice en lugar de la fórmula. El botón «Cobrar» queda siempre a la vista.
+  Con un precio a mano, lo dice en lugar de la fórmula. El botón «Cobrar» queda siempre a la vista.
 - **[OK]** Cómo se llegó al total (suma de renglones, recargo del medio y redondeo final) va en la ayuda «?» de
   «Total», no como texto debajo del importe.
 - **[SI]** El redondeo es siempre **al final, sobre el total de la venta** (ya con el recargo del medio de
@@ -184,7 +185,8 @@
 
 ## Lo que no se ofrece
 - **[OK]** No se ofrece imprimir en ninguna pantalla: la ferretería no tiene impresora (RNF-07).
-- **[OK]** No se ofrece bajar listas que ya se ven en la propia pantalla (por ejemplo, Anomalías).
+- **[OK]** No se ofrece bajar planillas ni resúmenes: lo que hay se ve en la propia pantalla. Tampoco «Dejar en
+  espera» una venta.
 - **[OK]** El catálogo no tiene alta manual de productos provisorios: los crea la lectura del remito o la
   factura (RF-CO-08). Tampoco se baja el catálogo.
 
@@ -192,6 +194,8 @@
 - **[OK]** Cada parámetro es una ficha con su ícono, nombre y para qué sirve; el control va a la derecha y,
   debajo, su valor inicial. Un parámetro cambiado se resalta y ofrece «Volver a» su valor inicial. Los grupos
   se eligen con un selector (en el celular, en dos renglones si no entran).
+- **[OK]** Administración muestra solo los parámetros que piden los requisitos: sin historial de cambios,
+  tope de deuda por cliente ni stock mínimo inicial.
 - **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en el Catálogo y en la ficha del
   producto, en la computadora y en el celular; se puede cerrar.
 - **[OK]** En el ingreso del celular, «Escanear código QR» es un círculo claro con relieve (sombra abajo, se
@@ -199,3 +203,20 @@
   sigue siendo «Ingresar con huella».
 - **[OK]** Los textos describen lo que la aplicación **hace**, no lo que no hace («Cada venta registra si fue con
   factura A o B», no «No emite facturas»). Los avisos de estado vacío («No hay nada para revisar») siguen igual.
+
+## Precio, ofertas y revisión (revisión contra los requisitos)
+- **[OK]** La fórmula del precio es una sola pieza en Vender, Catálogo y Producto: lista del proveedor (dice
+  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo (RF-PR-08), + IVA si la lista no lo trae,
+  + porcentaje, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
+- **[OK]** Un producto que nunca se vendió entra sin porcentaje (RF-PR-03): el renglón dice «Elegí el %» y
+  el botón de cobrar también, hasta que se elige.
+- **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Catálogo muestran el precio de la fórmula.
+- **[OK]** «No vendible» es un ítem con precio simbólico en la lista (exhibidor, muestrario): no aparece al
+  vender (RF-LP-14). «Provisorio» es un renglón de remito que no está en ninguna lista (RF-CO-08).
+- **[OK]** Una anomalía se marca revisada con un comentario: los botones se habilitan al escribirlo (RF-AN-02).
+- **[OK]** Las acciones de un renglón van como botón directo con su ícono y su nombre al pasar el mouse
+  («Cancelar el pedido», «Quitar el acceso»), sin menú «…».
+- **[OK]** La configuración (colores, movimiento) se guarda por usuario (RF-CF-01): la misma en la computadora
+  y en el celular.
+- **[OK]** Reportes: «Gastos» son los del negocio (alquiler, sueldos, servicios, impuestos, otros); el costo
+  de la mercadería ya está en la ganancia. El avance del inventario usa los mismos números que Contar.

@@ -6,11 +6,11 @@
 <title>Contar · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/count.html: no editar a mano.
      La tarea, en una línea: escanear un producto del estante, escribir cuántos hay y seguir con el próximo -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .ct { display: grid; grid-template-columns: minmax(0, 1.15fr) 330px minmax(0, .85fr); gap: var(--s5); height: 100%; min-height: 0; }
 .ct > * { min-height: 0; min-width: 0; }
@@ -62,13 +62,12 @@
 <body data-screen="count" data-title="Contar" data-section="depot">
 <template id="header-actions">
 <button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="fbBaja()">Dar de baja unidades</button>
-<button hidden data-dots-item data-desc="Baja la lista de productos que todavía no se contaron, para recorrer el local con ella." data-icon="list-checks" onclick="Mock.toast('Se bajó la lista de lo que falta contar', {ok: true})">Bajar lo que falta contar</button>
 </template>
 <main id="screen">
 <div class="ct">
   <div class="ct-left">
     <div class="row">
-      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear con el celular" aria-label="Escanear con el celular"><i class="icon" data-icon="scan-barcode"></i></button>
+      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
       <div class="find grow"><label class="search lg"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto para contarlo" autocomplete="off" autofocus role="combobox" aria-controls="sug" aria-expanded="false"></label><div class="sug-pop" id="sug" role="listbox" hidden></div></div>
       <button class="help-q" data-help="#help-scan" data-help-title="Cómo se cuenta" data-help-width="340" aria-label="Ayuda">?</button>
     </div>
@@ -103,9 +102,9 @@
 <template id="help-scan"><p>Así se cuenta, de a un producto:</p><ol><li>Tocá el botón de escanear, al lado del buscador, y apuntá al código con el celular, o escribí parte del nombre en el buscador.</li><li>Contá lo que hay en el estante y escribí la cantidad.</li><li>Tocá <b>Guardar y seguir</b>: queda listo para el próximo.</li></ol><p>Se cuenta de a poco, cuando haya un rato.</p></template>
 <template id="help-prog"><p>Cuánto de lo que más se vende ya tiene stock confiable.</p><p>Se mide sobre lo vendido en los <b>últimos 30 días</b>: contar primero lo que más se vende rinde más.</p></template>
 </main>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["first", "Primer conteo"], ["diff", "Diferencia (ya contado)"], ["decimal", "Por metro (decimales)"], ["empty", "Nada escaneado"]] });
 var CASE = Mock.param("case", "first");
@@ -211,8 +210,8 @@ Mock.ready(function () {
   FB.finder(document.getElementById("q"), document.getElementById("sug"), { onPick: function (id) { setProduct(byId[id]); },
     meta: function (x) { return x.counted ? "" : '<span class="pill">Sin contar</span>'; } });
   Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () {
-    Mock.toast("Apuntá la cámara al código de barras", { icon: "scan-barcode" });
-    if (CASE === "empty") setTimeout(function () { var next = FB.products.filter(function (x) { return !x.counted && x.id !== p.id; })[0] || byId.p5; setProduct(next); }, 1100);
+    var next = FB.products.filter(function (x) { return !x.counted && x.id !== p.id; })[0] || byId.p5;
+    FB.scan(function (id) { setProduct(byId[id]); }, { id: next.id });
   }); });
   document.addEventListener("keydown", function (e) { if (Mock.phone || e.target.tagName === "INPUT") return; if (/^[0-9]$/.test(e.key)) { val += e.key; renderN(); } else if (e.key === "Backspace") { val = val.slice(0, -1); renderN(); } });
 });

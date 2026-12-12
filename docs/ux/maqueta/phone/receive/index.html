@@ -6,11 +6,11 @@
 <title>Recibir mercadería · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/receive.html: no editar a mano.
      La tarea, en una línea: sacarle una foto al remito, revisar lo que se leyó y sumar la mercadería al stock -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .rc { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s4); height: 100%; min-height: 0; }
 .steps { display: flex; align-items: center; gap: var(--s2); }
@@ -72,7 +72,6 @@ html.fb-still .scanline, .scanline[hidden] { display: none; }
 <template id="header-actions">
 <button class="btn btn-soft desk-only" data-key="P" data-go="order"><i class="icon-s" data-icon="clipboard-list"></i>Ver el pedido</button>
 <button hidden data-dots-item data-desc="Usa una foto del remito o la factura que ya está en la computadora, en vez de sacarla." data-icon="image-plus" onclick="Mock.toast('Elegí la foto del remito desde la computadora', {icon: 'image-plus'})">Subir una foto guardada</button>
-<button hidden data-dots-item data-desc="Carga lo que llegó renglón por renglón, si no hay remito." data-icon="pen-line" onclick="Mock.toast('Se abrió la carga a mano', {icon: 'pen-line'})">Cargar a mano, sin foto</button>
 </template>
 <main id="screen">
 <div class="stack ph-rc" id="rc">
@@ -83,9 +82,9 @@ html.fb-still .scanline, .scanline[hidden] { display: none; }
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-primary lg block" id="main">Confirmar y sumar</button></div>
 </template>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/phone-frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/phone-frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "step", label: "Paso", options: [["verify", "2 · Revisar lo leído"], ["photo", "1 · Sacar la foto"], ["reading", "Leyendo la foto"], ["noorder", "Sin pedido abierto"], ["done", "3 · Confirmado"]] });
 var STEP = Mock.param("step", "verify");

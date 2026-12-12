@@ -29,7 +29,6 @@
 .ph-sum .stat .value { font-size: 18px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="D" id="late"><i class="icon-s" data-icon="calendar-clock"></i>Cargar venta en papel</button>
-<button hidden data-dots-item data-desc="Baja una planilla con las ventas y la caja del día." data-icon="file-down" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
 <button hidden data-dots-item data-desc="Carga una venta que se anotó en papel (por ejemplo, sin luz o sin internet), con su fecha." data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
 <button hidden data-dots-item data-desc="Muestra las ventas y la caja de un día anterior." data-icon="history" onclick="Mock.toast('Se abrió el día anterior', {icon: 'history'})">Ver otro día</button>
 <!--@desktop-->
@@ -66,15 +65,15 @@ var M = {
   debit: ["Débito", "credit-card", "card"], credit: ["Crédito", "credit-card", "card"], account: ["Cuenta corriente", "notebook-pen", "account"]
 };
 var SALES = [
-  { h: "18:42", what: "Silicona acética Fixnova A300 · 2 un.", total: 8000, m: "cash", doc: "Sin comp." },
+  { h: "18:42", what: "Silicona acética Fixnova A300 · 2 un.", total: 8000, m: "cash", doc: "B" },
   { h: "18:05", what: "Cable unipolar 2,5 mm² · 25 m · y 3 más", total: 64000, m: "account", doc: "A", who: "Constructora Los Álamos" },
   { h: "17:31", what: "Llave ajustable 6\" Bulit", total: 18000, m: "debit", doc: "B" },
   { h: "16:58", what: "Disco de corte Norton 115 mm · 10 un.", total: 70000, m: "mp", doc: "B" },
-  { h: "16:12", what: "Cinta aisladora 3M Temflex azul", total: 8000, m: "cash", doc: "Sin comp.", void: true },
+  { h: "16:12", what: "Cinta aisladora 3M Temflex azul", total: 8000, m: "cash", doc: "B", void: true },
   { h: "15:40", what: "Cemento de contacto Fixnova 250 cc · 3 un.", total: 21000, m: "transfer", doc: "A", who: "Plomería Ruiz" },
-  { h: "11:20", what: "Tornillos autoperforantes · 200 un.", total: 26000, m: "cash", doc: "Sin comp." },
+  { h: "11:20", what: "Tornillos autoperforantes · 200 un.", total: 26000, m: "cash", doc: "B" },
   { h: "10:47", what: "Adhesivo Suprabond 100 ml · 2 un.", total: 36000, m: "credit", doc: "B" },
-  { h: "09:15", what: "Pinceleta 2\" y lija al agua · 4 un.", total: 12000, m: "cash", doc: "Sin comp.", paper: true }
+  { h: "09:15", what: "Pinceleta 2\" y lija al agua · 4 un.", total: 12000, m: "cash", doc: "B", paper: true }
 ];
 if (CASE === "empty") SALES = [];
 var closed = CASE === "closed" || CASE === "diff";

@@ -47,7 +47,6 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 .users .item .select { width: 136px; height: 36px; }
 <!--@actions-->
 <button hidden data-dots-item data-desc="Deja todos los parámetros como venían de fábrica. Se puede deshacer." data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
-<button hidden data-dots-item data-desc="Muestra quién cambió cada parámetro, cuándo y qué valor tenía antes." data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
 <!--@desktop-->
 <div class="adm">
   <div class="card params fb-pop">
@@ -81,17 +80,14 @@ var MODS = [
   { id: "prices", name: "Precios", icon: "tag", p: [
     { id: "pcts", icon: "badge-percent", name: "Porcentajes de ganancia", range: "Los que se ofrecen al vender · inicial 300, 200, 100, 50, 25", type: "pcts", v: [300, 200, 100, 50, 25] },
     { id: "round", icon: "coins", name: "Múltiplo de redondeo", range: "El total de cada venta se redondea hacia arriba a este múltiplo · inicial $ 1.000", type: "money", v: 1000 },
-    { id: "manualTh", icon: "triangle-alert", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 },
-    { id: "ivaDef", icon: "receipt-text", name: "IVA si la lista no lo dice", range: "Inicial 21 %", type: "pct", v: 21 } ] },
+    { id: "manualTh", icon: "triangle-alert", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 } ] },
   { id: "sales", name: "Ventas y cobro", icon: "wallet", p: [
     { id: "card", icon: "credit-card", name: "Recargo con tarjeta", range: "Inicial 10 %", type: "pct", v: 10 },
     { id: "transfer", icon: "landmark", name: "Recargo con transferencia", range: "Inicial 0 %", type: "pct", v: 0 },
-    { id: "step", icon: "ruler", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" },
-    { id: "debtMax", icon: "hand-coins", name: "Tope de deuda por cliente", range: "Avisa al superarlo · inicial $ 300.000", type: "money", v: 300000 } ] },
+    { id: "step", icon: "ruler", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" } ] },
   { id: "stock", name: "Stock y conteo", icon: "warehouse", p: [
     { id: "days", icon: "calendar", name: "Días para medir el inventario", range: "Lo vendido en los últimos · inicial 30 días", type: "days", v: 30 },
-    { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 },
-    { id: "minDef", icon: "package", name: "Stock mínimo inicial", range: "Para productos nuevos · inicial 0", type: "num", v: 0 } ] },
+    { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 } ] },
   { id: "buy", name: "Compras y listas", icon: "truck", p: [
     { id: "priceDiff", icon: "file-check", name: "Diferencia de precio en factura que avisa", range: "Inicial 2 %", type: "pct", v: 2 },
     { id: "late", icon: "clock-alert", name: "Pedido atrasado después de", range: "Inicial 2 días de la fecha esperada", type: "days", v: 2 },
@@ -136,7 +132,7 @@ function renderUsers() {
   Mock.$("#users").innerHTML = USERS.map(function (u, i) {
     var ini = "U" + (i + 1);
     return '<div class="item"><span class="avatar">' + ini + '</span><span class="main"><span class="t-row" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + Mock.esc(u[0]) + '</span><span class="quieter">' + u[2] + "</span></span>" +
-      '<span class="end"><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></span></div>';
+      '<span class="end"><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Quitar el acceso" title="Quitar el acceso"><i class="icon-s" data-icon="user-minus"></i></button></span></div>';
   }).join("");
 }
 function markChanged() {
@@ -159,7 +155,7 @@ Mock.ready(function () {
   if (Mock.$("#undo")) Mock.$("#undo").addEventListener("click", function () { changed = 0; CASE = "normal"; renderParams(); this.disabled = true; Mock.$("#save").disabled = true; Mock.$("#changed").textContent = "Sin cambios"; });
   Mock.$("#users").addEventListener("click", function (e) {
     var b = e.target.closest("[data-rm]"); if (!b) return; var i = +b.dataset.rm;
-    Mock.menu(b, [{ icon: "user-minus", label: "Quitar el acceso", danger: true, onClick: function () { var u = USERS.splice(i, 1)[0]; renderUsers(); Mock.toast("Se quitó a " + Mock.esc(u[0]), { undo: function () { USERS.splice(i, 0, u); renderUsers(); } }); } }]);
+    var u = USERS.splice(i, 1)[0]; renderUsers(); Mock.toast("Se quitó a " + Mock.esc(u[0]), { undo: function () { USERS.splice(i, 0, u); renderUsers(); } });
   });
   Mock.$("#addUser").addEventListener("click", function () {
     var inp = Mock.$("#mail");

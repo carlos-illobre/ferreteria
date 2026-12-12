@@ -6,11 +6,11 @@
 <title>Anomalías · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/anomalies.html: no editar a mano.
      La tarea, en una línea: revisar lo que salió distinto de lo esperado y resolverlo de un toque -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .an { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--s6); height: 100%; min-height: 0; }
 .an-left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -54,9 +54,9 @@
 </div>
 <template id="help-what"><p>Una <b>anomalía</b> es algo que salió distinto de lo esperado: un precio de factura que no coincide con la lista, un conteo que no da, una planilla que no se pudo leer.</p><p>Nada se frena: la venta o la compra se hace igual. Acá quedan anotadas para que alguien las mire con calma.</p><p>Las más nuevas y las que necesitan algo de vos van primero.</p></template>
 </main>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Cuatro abiertas"], ["empty", "Ninguna abierta"]] });
 var CASE = Mock.param("case", "normal"), filter = "all";
@@ -72,7 +72,7 @@ var A = CASE === "empty" ? [] : [
     body: '<div class="cmp"><div><span class="quiet">Según el sistema</span><b class="num">14 un.</b></div><div><span class="quiet">Contado</span><b class="num">9 un.</b></div></div><p class="quiet">Faltan 5. Puede ser una venta que no se cargó o una rotura.</p>',
     fix: "Quedarse con lo contado", alt: "Volver a contar", origin: "count" },
   { id: "a4", kind: "prov", title: "Producto provisorio para vincular", what: "«Tarugo 8 mm con tope» · vendido 3 veces", when: "Ayer, 11:27", who: "Usuario de prueba",
-    body: '<p class="quiet">Se cargó a mano en una venta porque no estaba en ninguna lista. Elegí el producto de la lista que corresponde:</p><button class="go-row"><i class="icon" data-icon="package"></i><span class="grow"><span class="t-row">Tarugo nylon 8 mm con tope x 100</span><small>IXNOVA · 00TN8T · parecido al 92 %</small></span><i class="icon" data-icon="chevron-right"></i></button>',
+    body: '<p class="quiet">Vino en un remito y no estaba en ninguna lista. Elegí el producto de la lista que corresponde:</p><button class="go-row"><i class="icon" data-icon="package"></i><span class="grow"><span class="t-row">Tarugo nylon 8 mm con tope x 100</span><small>IXNOVA · 00TN8T · parecido al 92 %</small></span><i class="icon" data-icon="chevron-right"></i></button>',
     fix: "Vincular con el sugerido", alt: "Elegir otro", origin: "product" },
   { id: "a5", kind: "cash", title: "Diferencia en el cierre de caja", what: "Efectivo · faltan $ 2.000", when: "Martes, 20:11", who: "Usuario de prueba",
     body: '<div class="cmp"><div><span class="quiet">Esperado</span><b class="num">$ 184.000</b></div><div><span class="quiet">Contado</span><b class="num">$ 182.000</b></div></div>',
@@ -109,14 +109,14 @@ function render() {
 }
 function detailHtml(a) {
   return a.body + '<details class="disclosure in-card"><summary>Origen<span class="sum-val">' + a.when + " · " + Mock.esc(a.who) + '</span></summary><div class="disclosure-body"><dl class="facts"><dt>Cuándo</dt><dd>' + a.when + "</dd><dt>Quién</dt><dd>" + Mock.esc(a.who) + '</dd><dt>Dónde</dt><dd><button class="link" data-go="' + a.origin + '">Abrir la operación</button></dd></dl></div></details>' +
-    '<div class="field"><label>Comentario (opcional)</label><input class="input" placeholder="Por ejemplo: llamé al proveedor"></div>';
+    '<div class="field"><label>Comentario</label><input class="input" id="anNote" placeholder="Por ejemplo: llamé al proveedor"></div>';
 }
 function renderSide() {
   var a = A.filter(function (x) { return x.id === openId; })[0], side = Mock.$("#side"), k = KINDS[a.kind];
   side.classList.remove("fb-pop"); void side.offsetWidth; side.classList.add("fb-pop");
   side.innerHTML = '<div class="card-body"><div class="head"><span class="tile lg ' + k[2] + '"><i class="icon-l" data-icon="' + k[1] + '"></i></span><div><div class="t-section">' + Mock.esc(a.title) + '</div><div class="quiet">' + Mock.esc(a.what) + "</div></div></div>" + detailHtml(a) + "</div>" +
     '<div class="an-foot">' + (a.done ? '<span class="pill success" style="justify-self:center"><i class="icon-s" data-icon="circle-check"></i>Revisada el martes</span>' :
-    '<button class="btn btn-primary lg block fb-shine" id="fix" data-key="S"><i class="icon" data-icon="check"></i><span class="grow">' + a.fix + '</span></button><button class="btn btn-plain sm" id="alt">' + a.alt + "</button>") + "</div>";
+    '<button class="btn btn-primary lg block fb-shine" id="fix" data-key="S" disabled><i class="icon" data-icon="check"></i><span class="grow">' + a.fix + '</span></button><button class="btn btn-plain sm" id="alt" disabled>' + a.alt + "</button>") + "</div>";
 }
 function resolve(a, label) {
   a.done = true; render();
@@ -133,13 +133,19 @@ Mock.ready(function () {
       var pg = Mock.page({ title: k[0], back: "Anomalías", body: '<div class="stack fb-anim ph-an">' +
         '<div class="card"><div class="card-body stack"><div class="head"><span class="tile lg ' + k[2] + '"><i class="icon-l" data-icon="' + k[1] + '"></i></span><div><div class="t-section">' + Mock.esc(a.title) + '</div><div class="quiet">' + Mock.esc(a.what) + "</div></div></div>" + a.body + "</div></div>" +
         '<div class="meta"><i class="icon-s" data-icon="clock"></i>' + a.when + " · " + Mock.esc(a.who) + '<button class="link" data-go="' + a.origin + '">Ver la operación</button></div>' +
-        '<input class="input note" placeholder="Comentario (opcional)">' + "</div>",
-        foot: a.done ? "" : '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="pfix">' + a.fix + '</button><button class="btn btn-plain block" id="palt">' + a.alt + "</button></div>" });
+        '<input class="input note" id="pNote" placeholder="Comentario para marcarla revisada">' + "</div>",
+        foot: a.done ? "" : '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="pfix" disabled>' + a.fix + '</button><button class="btn btn-plain block" id="palt" disabled>' + a.alt + "</button></div>" });
+      /* RF-AN-02: se marca revisada con un comentario */
+      var pn = Mock.$("#pNote", pg.el); if (pn) pn.addEventListener("input", function () { var ok = !!pn.value.trim(); ["#pfix", "#palt"].forEach(function (s) { var x = Mock.$(s, pg.el); if (x) x.disabled = !ok; }); });
       var al = Mock.$("#palt", pg.el); if (al) al.addEventListener("click", function () { pg.close(); resolve(a, a.alt); });
       var f = Mock.$("#pfix", pg.el); if (f) f.addEventListener("click", function () { pg.close(); resolve(a, a.fix); });
       return;
     }
     openId = a.id; Mock.$$("#list .item").forEach(function (i) { i.classList.toggle("is-open", i === r); }); renderSide();
+  });
+  if (!Mock.phone) Mock.$("#side").addEventListener("input", function (e) {
+    if (e.target.id !== "anNote") return; var ok = !!e.target.value.trim();
+    ["#fix", "#alt"].forEach(function (s) { var x = Mock.$(s); if (x) x.disabled = !ok; });
   });
   if (!Mock.phone) Mock.$("#side").addEventListener("click", function (e) {
     var a = A.filter(function (x) { return x.id === openId; })[0];

@@ -6,11 +6,11 @@
 <title>Reportes · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/reports.html: no editar a mano.
      La tarea, en una línea: ver cómo viene el negocio en el período elegido y abrir el detalle de un indicador -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .rep { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s4); height: 100%; min-height: 0; }
 .rep-top { display: flex; align-items: center; gap: var(--s3); }
@@ -56,7 +56,7 @@ body.phone .rep-ph .stat > span:last-child { display: grid; min-width: 0; }
 </head>
 <body data-screen="reports" data-title="Reportes">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" data-key="B" onclick="Mock.toast('Se bajó el reporte del período', {ok: true})"><i class="icon-s" data-icon="file-down"></i>Bajar el reporte</button>
+
 </template>
 <main id="screen">
 <div class="rep">
@@ -82,7 +82,7 @@ body.phone .rep-ph .stat > span:last-child { display: grid; min-width: 0; }
           <div class="row"><h2 class="t-section grow">Inventario</h2><button class="help-q" data-help="#help-inv" data-help-title="El avance del inventario" data-help-width="340" aria-label="Ayuda">?</button></div>
           <div class="row"><span class="quiet">De lo vendido en los últimos 30 días, ya contado</span><b class="t-number" data-count="62" data-pct>62%</b></div>
           <div class="meter"><b style="width:62%"></b></div>
-          <div class="row"><span class="quieter">418 productos contados · <span class="num">$ 14.820.000</span> en stock</span><button class="btn btn-plain sm" data-go="count">Contar</button></div>
+          <div class="row"><span class="quieter">318 productos contados · <span class="num">$ 4.865.000</span> contado</span><button class="btn btn-plain sm" data-go="count">Contar</button></div>
         </div>
       </div>
     </div>
@@ -91,16 +91,16 @@ body.phone .rep-ph .stat > span:last-child { display: grid; min-width: 0; }
 <template id="help-chart"><p>Cada barra es lo que se vendió en ese tramo (un día, una semana o un mes, según el período).</p><p>La barra de color fuerte es la del tramo <b>actual</b>, que todavía no terminó.</p><p>Tocá una barra para ver las ventas de ese tramo.</p></template>
 <template id="help-inv"><p>Mide cuánto de lo que <b>más se vende</b> ya está contado. Así sabés si el stock que muestra el sistema es confiable.</p><p>Contar primero lo que más se vende hace subir este número rápido.</p></template>
 </main>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con ventas"], ["empty", "Sin ventas todavía"]] });
 var CASE = Mock.param("case", "normal"), period = "month";
 var DATA = {
   day:   { range: "Hoy, jueves 11/12", sub: "Por hora", labels: ["8", "9", "10", "11", "12", "13", "16", "17", "18", "19"], v: [42, 118, 96, 210, 154, 38, 88, 176, 240, 132], sales: 1294000, profit: 512000, exp: 0, n: 37 },
   week:  { range: "Del 08/12 al 14/12", sub: "Por día", labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], v: [980, 1120, 1040, 1294, 0, 0, 0], sales: 4434000, profit: 1760000, exp: 180000, n: 128 },
-  month: { range: "Diciembre", sub: "Por día", labels: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"], v: [610,720,580,0,690,840,0,980,1120,1040,1294,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30], sales: 9644000, profit: 3820000, exp: 2140000, n: 286 },
+  month: { range: "Diciembre", sub: "Por día", labels: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"], v: [610,720,580,0,690,840,0,980,1120,1040,1294,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30], sales: 9644000, profit: 3820000, exp: 2052100, n: 286 },
   year:  { range: "2026", sub: "Por mes", labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"], v: [14.2, 12.8, 15.1, 16.4, 15.9, 14.7, 17.2, 18.1, 17.6, 19.3, 20.4, 9.6], sales: 191300000, profit: 75400000, exp: 26800000, n: 5420 }
 };
 var TOP = [["Cable unipolar 2,5 mm² celeste", 412000], ["Silicona acética Fixnova A300 280 ml", 368000], ["Cinta aisladora 3M Temflex 1550", 296000], ["Tornillo autoperforante 8 x 1/2\"", 244000], ["Disco de corte Norton 115 x 1 mm", 198000], ["Cemento de contacto Fixnova 250 cc", 171000], ["Llave ajustable Bulit 6\"", 136000]];
@@ -109,10 +109,10 @@ function render() {
   var d = DATA[period], empty = CASE === "empty";
   Mock.$("#range").textContent = d.range;
   if (Mock.$("#chart-sub")) Mock.$("#chart-sub").textContent = d.sub + (empty ? "" : " · " + d.n + " ventas");
-  var stats = [["receipt", "Ventas", d.sales, "+12 % que el anterior", "sales"], ["trending-up", "Ganancia estimada", d.profit, "39,6 % de margen", "profit"], ["receipt-text", "Gastos", d.exp, "Facturas y gastos", "expenses"], ["piggy-bank", "Resultado", d.profit - d.exp, "Ganancia menos gastos", "result"]];
+  var stats = [["receipt", "Ventas", d.sales, "+12 % que el anterior", "sales"], ["trending-up", "Ganancia estimada", d.profit, "39,6 % de margen", "profit"], ["receipt-text", "Gastos", d.exp, "Alquiler, sueldos y servicios", "expenses"], ["piggy-bank", "Resultado", d.profit - d.exp, "Ganancia menos gastos", "result"]];
   Mock.$("#stats").innerHTML = stats.map(function (s) {
     var v = empty ? 0 : s[2];
-    return '<button class="stat" data-stat="' + s[4] + '"><span class="ico"><i class="icon" data-icon="' + s[0] + '"></i></span><span><span class="label">' + s[1] + (Mock.phone ? "" : ' <span class="help-q" role="button" tabindex="0" data-help="' + ({ sales: "Todo lo cobrado en el período, sin contar lo anulado ni lo devuelto.", profit: "Lo vendido menos lo que costó cada producto según la lista del proveedor (con el descuento del último pedido).", expenses: "Las facturas de proveedores y los gastos cargados en el período.", result: "La ganancia estimada menos los gastos. Es una estimación, no un balance contable." })[s[4]] + '" data-help-title="' + s[1] + '" aria-label="Ayuda">?</span>') + '</span><span class="value num" data-count="' + v + '" data-money>' + Mock.moneyHtml(v) + '</span>' + (Mock.phone ? "" : '<span class="delta quieter" style="display:block">' + (empty ? "Sin datos" : s[3]) + "</span>") + "</span></button>";
+    return '<button class="stat" data-stat="' + s[4] + '"><span class="ico"><i class="icon" data-icon="' + s[0] + '"></i></span><span><span class="label">' + s[1] + (Mock.phone ? "" : ' <span class="help-q" role="button" tabindex="0" data-help="' + ({ sales: "Todo lo cobrado en el período, sin contar lo anulado ni lo devuelto.", profit: "Lo vendido menos lo que costó cada producto según la lista del proveedor (con el descuento del último pedido).", expenses: "Los gastos del negocio cargados en el período: alquiler, sueldos, servicios, impuestos y otros. El costo de la mercadería ya está descontado en la ganancia.", result: "La ganancia estimada menos los gastos. Es una estimación, no un balance contable." })[s[4]] + '" data-help-title="' + s[1] + '" aria-label="Ayuda">?</span>') + '</span><span class="value num" data-count="' + v + '" data-money>' + Mock.moneyHtml(v) + '</span>' + (Mock.phone ? "" : '<span class="delta quieter" style="display:block">' + (empty ? "Sin datos" : s[3]) + "</span>") + "</span></button>";
   }).join("");
   var max = Math.max.apply(null, d.v) || 1, ci = curIndex();
   Mock.$("#bars").innerHTML = empty ? '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="chart-column"></i></div><div class="t-section">Todavía no hay ventas</div><button class="btn btn-soft sm" data-go="sell">Hacer la primera</button></div>' :

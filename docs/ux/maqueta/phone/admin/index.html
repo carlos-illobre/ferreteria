@@ -6,11 +6,11 @@
 <title>Administración · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/admin.html: no editar a mano.
      La tarea, en una línea: ajustar los números con los que trabaja la aplicación y decidir quién puede entrar -->
-<script src="../../kit/theme.js?v=d40ca24e"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d40ca24e">
+<script src="../../kit/theme.js?v=7fb76018"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=7fb76018">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d40ca24e">
-<script src="../../fb.js?v=d40ca24e"></script>
+<link rel="stylesheet" href="../../fb.css?v=7fb76018">
+<script src="../../fb.js?v=7fb76018"></script>
 <style>
 .all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
 .adm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
@@ -62,7 +62,6 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 <body class="phone" data-screen="admin" data-title="Administración">
 <template id="header-actions">
 <button hidden data-dots-item data-desc="Deja todos los parámetros como venían de fábrica. Se puede deshacer." data-icon="rotate-ccw" onclick="Mock.toast('Se volvió a los valores iniciales', {icon: 'rotate-ccw', undo: function(){}})">Volver todo a los valores iniciales</button>
-<button hidden data-dots-item data-desc="Muestra quién cambió cada parámetro, cuándo y qué valor tenía antes." data-icon="history" onclick="Mock.toast('Se abrió el historial de cambios', {icon: 'history'})">Historial de cambios</button>
 </template>
 <main id="screen">
 <div class="stack">
@@ -75,9 +74,9 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-soft lg" id="addUser"><i class="icon" data-icon="user-plus"></i>Correo</button><button class="btn btn-primary lg grow" id="save" disabled>Guardar</button></div>
 </template>
-<script src="../../app.js?v=d40ca24e"></script>
-<script src="../../kit/icons.js?v=d40ca24e"></script>
-<script src="../../kit/phone-frame.js?v=d40ca24e"></script>
+<script src="../../app.js?v=7fb76018"></script>
+<script src="../../kit/icons.js?v=7fb76018"></script>
+<script src="../../kit/phone-frame.js?v=7fb76018"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
 var CASE = Mock.param("case", "normal");
@@ -85,17 +84,14 @@ var MODS = [
   { id: "prices", name: "Precios", icon: "tag", p: [
     { id: "pcts", icon: "badge-percent", name: "Porcentajes de ganancia", range: "Los que se ofrecen al vender · inicial 300, 200, 100, 50, 25", type: "pcts", v: [300, 200, 100, 50, 25] },
     { id: "round", icon: "coins", name: "Múltiplo de redondeo", range: "El total de cada venta se redondea hacia arriba a este múltiplo · inicial $ 1.000", type: "money", v: 1000 },
-    { id: "manualTh", icon: "triangle-alert", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 },
-    { id: "ivaDef", icon: "receipt-text", name: "IVA si la lista no lo dice", range: "Inicial 21 %", type: "pct", v: 21 } ] },
+    { id: "manualTh", icon: "triangle-alert", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 } ] },
   { id: "sales", name: "Ventas y cobro", icon: "wallet", p: [
     { id: "card", icon: "credit-card", name: "Recargo con tarjeta", range: "Inicial 10 %", type: "pct", v: 10 },
     { id: "transfer", icon: "landmark", name: "Recargo con transferencia", range: "Inicial 0 %", type: "pct", v: 0 },
-    { id: "step", icon: "ruler", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" },
-    { id: "debtMax", icon: "hand-coins", name: "Tope de deuda por cliente", range: "Avisa al superarlo · inicial $ 300.000", type: "money", v: 300000 } ] },
+    { id: "step", icon: "ruler", name: "Paso al vender por metro o kilo", range: "Inicial 0,5", type: "num", v: "0,5" } ] },
   { id: "stock", name: "Stock y conteo", icon: "warehouse", p: [
     { id: "days", icon: "calendar", name: "Días para medir el inventario", range: "Lo vendido en los últimos · inicial 30 días", type: "days", v: 30 },
-    { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 },
-    { id: "minDef", icon: "package", name: "Stock mínimo inicial", range: "Para productos nuevos · inicial 0", type: "num", v: 0 } ] },
+    { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 } ] },
   { id: "buy", name: "Compras y listas", icon: "truck", p: [
     { id: "priceDiff", icon: "file-check", name: "Diferencia de precio en factura que avisa", range: "Inicial 2 %", type: "pct", v: 2 },
     { id: "late", icon: "clock-alert", name: "Pedido atrasado después de", range: "Inicial 2 días de la fecha esperada", type: "days", v: 2 },
@@ -140,7 +136,7 @@ function renderUsers() {
   Mock.$("#users").innerHTML = USERS.map(function (u, i) {
     var ini = "U" + (i + 1);
     return '<div class="item"><span class="avatar">' + ini + '</span><span class="main"><span class="t-row" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + Mock.esc(u[0]) + '</span><span class="quieter">' + u[2] + "</span></span>" +
-      '<span class="end"><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></span></div>';
+      '<span class="end"><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Quitar el acceso" title="Quitar el acceso"><i class="icon-s" data-icon="user-minus"></i></button></span></div>';
   }).join("");
 }
 function markChanged() {
@@ -163,7 +159,7 @@ Mock.ready(function () {
   if (Mock.$("#undo")) Mock.$("#undo").addEventListener("click", function () { changed = 0; CASE = "normal"; renderParams(); this.disabled = true; Mock.$("#save").disabled = true; Mock.$("#changed").textContent = "Sin cambios"; });
   Mock.$("#users").addEventListener("click", function (e) {
     var b = e.target.closest("[data-rm]"); if (!b) return; var i = +b.dataset.rm;
-    Mock.menu(b, [{ icon: "user-minus", label: "Quitar el acceso", danger: true, onClick: function () { var u = USERS.splice(i, 1)[0]; renderUsers(); Mock.toast("Se quitó a " + Mock.esc(u[0]), { undo: function () { USERS.splice(i, 0, u); renderUsers(); } }); } }]);
+    var u = USERS.splice(i, 1)[0]; renderUsers(); Mock.toast("Se quitó a " + Mock.esc(u[0]), { undo: function () { USERS.splice(i, 0, u); renderUsers(); } });
   });
   Mock.$("#addUser").addEventListener("click", function () {
     var inp = Mock.$("#mail");

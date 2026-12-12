@@ -47,12 +47,11 @@
 .pick-list .item { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
 <!--@actions-->
 <button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="fbBaja()">Dar de baja unidades</button>
-<button hidden data-dots-item data-desc="Baja la lista de productos que todavía no se contaron, para recorrer el local con ella." data-icon="list-checks" onclick="Mock.toast('Se bajó la lista de lo que falta contar', {ok: true})">Bajar lo que falta contar</button>
 <!--@desktop-->
 <div class="ct">
   <div class="ct-left">
     <div class="row">
-      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear con el celular" aria-label="Escanear con el celular"><i class="icon" data-icon="scan-barcode"></i></button>
+      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
       <div class="find grow"><label class="search lg"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto para contarlo" autocomplete="off" autofocus role="combobox" aria-controls="sug" aria-expanded="false"></label><div class="sug-pop" id="sug" role="listbox" hidden></div></div>
       <button class="help-q" data-help="#help-scan" data-help-title="Cómo se cuenta" data-help-width="340" aria-label="Ayuda">?</button>
     </div>
@@ -203,8 +202,8 @@ Mock.ready(function () {
   FB.finder(document.getElementById("q"), document.getElementById("sug"), { onPick: function (id) { setProduct(byId[id]); },
     meta: function (x) { return x.counted ? "" : '<span class="pill">Sin contar</span>'; } });
   Mock.$$("#scan, #scanTop").forEach(function (b) { b.addEventListener("click", function () {
-    Mock.toast("Apuntá la cámara al código de barras", { icon: "scan-barcode" });
-    if (CASE === "empty") setTimeout(function () { var next = FB.products.filter(function (x) { return !x.counted && x.id !== p.id; })[0] || byId.p5; setProduct(next); }, 1100);
+    var next = FB.products.filter(function (x) { return !x.counted && x.id !== p.id; })[0] || byId.p5;
+    FB.scan(function (id) { setProduct(byId[id]); }, { id: next.id });
   }); });
   document.addEventListener("keydown", function (e) { if (Mock.phone || e.target.tagName === "INPUT") return; if (/^[0-9]$/.test(e.key)) { val += e.key; renderN(); } else if (e.key === "Backspace") { val = val.slice(0, -1); renderN(); } });
 });

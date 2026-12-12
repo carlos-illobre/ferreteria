@@ -1,4 +1,4 @@
-<!--@meta title="Configuración" task="ajustar cómo se ve y se mueve la aplicación en este aparato"-->
+<!--@meta title="Configuración" task="ajustar cómo se ve y se mueve la aplicación para cada usuario"-->
 <!--@style-->
 .cfg { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; }
 .cfg-col { display: grid; gap: var(--s4); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: auto; }
@@ -19,12 +19,12 @@ html:not(.fb-still) .dev-pair .link-line { animation: fbGrow 1.2s var(--ease) bo
 body.phone .cfg-ph .setting { padding-left: var(--s4); padding-right: var(--s4); }
 body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
 <!--@actions-->
-<button hidden data-dots-item data-desc="Deja la configuración de este dispositivo como venía." data-icon="rotate-ccw" onclick="fbReset()">Volver a como viene</button>
+<button hidden data-dots-item data-desc="Deja tu configuración como venía." data-icon="rotate-ccw" onclick="fbReset()">Volver a como viene</button>
 <!--@desktop-->
 <div class="cfg">
   <div class="cfg-col fb-anim">
     <div class="card">
-      <div class="card-head"><h2 class="t-section">Cómo se ve</h2><button class="help-q" data-help="Esto vale solo para este aparato: cada computadora y cada celular recuerdan lo suyo. El modo claro u oscuro se cambia con el sol y la luna del menú." data-help-title="Cómo se ve" data-help-width="320" aria-label="Ayuda">?</button></div>
+      <div class="card-head"><h2 class="t-section">Cómo se ve</h2><button class="help-q" data-help="Se guarda para tu usuario: la encontrás igual en la computadora y en el celular. El modo claro u oscuro se cambia con el sol y la luna del menú." data-help-title="Cómo se ve" data-help-width="320" aria-label="Ayuda">?</button></div>
       <div class="setting"><span class="s-name"><i class="icon" data-icon="sparkles"></i>Animaciones</span><span class="s-range">Movimientos al abrir pantallas y tocar botones. Apagarlas ahorra batería.</span><span class="s-ctl"><button class="switch" role="switch" id="anim" aria-label="Animaciones"></button></span></div>
       <div class="anim-demo" aria-hidden="true"><span class="tile"><i class="icon" data-icon="package"></i></span><span class="tile action"><i class="icon" data-icon="shopping-cart"></i></span><span class="tile muted"><i class="icon" data-icon="tag"></i></span><span class="tile"><i class="icon" data-icon="wallet"></i></span><span class="quiet" style="align-self:center" id="animTxt"></span></div>
       <div class="setting" style="border-bottom:0"><span class="s-name"><i class="icon" data-icon="layers"></i>Colores <button class="help-q" data-help="Elegí la combinación de colores que más te guste. Cambia en el acto." data-help-title="Colores" aria-label="Ayuda">?</button></span><span class="s-range" id="palName"></span></div>
@@ -75,7 +75,7 @@ function paintPhone() {
       '<div class="pills"><span class="pill success"><i class="icon-s" data-icon="scan-barcode"></i>Escanea para esta computadora</span><span class="pill success"><i class="icon-s" data-icon="camera"></i>Saca fotos de remitos</span></div>';
   } else {
     box.innerHTML = '<div class="dev"><span class="tile muted"><i class="icon" data-icon="smartphone"></i></span><div class="grow"><div class="t-row">Sin celular conectado</div><div class="quiet">Abrí Ferrebress en el celular con tu cuenta y aparece acá.</div></div></div>' +
-      (Mock.phone ? "" : '<div class="notice info"><i class="icon" data-icon="info"></i><span class="grow">Sin el celular, el escáner y la foto del remito se hacen a mano.</span></div>');
+      (Mock.phone ? "" : '<div class="notice info"><i class="icon" data-icon="info"></i><span class="grow">Sin el celular, se escanea y se sacan las fotos con la cámara de la computadora.</span></div>');
   }
 }
 Mock.ready(function () {
