@@ -8,7 +8,9 @@
 ## Flujos
 - **Anular o devolver:** se busca la venta, se elige anular (total) o devolver (productos y
   cantidades) con motivo; el stock vuelve (CU-08).
-- **Venta diferida:** después de un corte de internet se carga la venta del papel con su fecha real
+- **Venta diferida:** después de un corte de internet se saca una foto de la hoja del cuaderno y se
+  leen sus ventas; el vendedor revisa y corrige lo leído (también puede cargarlas a mano). Cada venta
+  del papel se carga con su fecha real
   (sin hora: no se registra a mano), cada producto con su cantidad y el precio anotado (hasta N días
   atrás); queda marcada como diferida.
 - **Cierre de caja:** al final del día el sistema muestra lo esperado por medio de pago; el vendedor

@@ -16,7 +16,10 @@
   tarjeta de crédito y cuenta corriente. **Un medio por venta.** Solo se registra el medio (sin
   integración). Nunca se guardan datos de tarjetas. En cuenta corriente se elige el cliente.
 - **RF-VE-05** `[SI]` Si se corta internet se vende en papel; después se cargan esas **ventas
-  diferidas** con su fecha real. *Excepción a la carga manual, justificada por la falta de modo offline.*
+  diferidas** con su fecha real. `[OK]` Se le saca una **foto a la hoja del cuaderno** y se leen
+  sus ventas (productos, cantidades, precios y medio de pago); el vendedor revisa lo leído, corrige
+  lo que haga falta y las guarda. También se pueden cargar a mano. *Excepción a la carga manual,
+  justificada por la falta de modo offline.*
   `[OK]` Hasta 7 días atrás (configurable); quedan marcadas y listadas como anomalía informativa; se
   respeta el precio anotado en papel.
 - **RF-VE-06** `[OK]` Solo se venden productos de alguna lista de proveedor o productos provisorios (RF-CO-08).
@@ -30,8 +33,7 @@
   texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos
   a medida que se vende o se cuenta (la mayoría de las listas no los trae). *Carga manual mínima,
   una sola vez por producto.*
-- **RF-VE-11** `[OK]` La venta en curso se puede **vaciar** de un toque (se puede deshacer).
 - **RF-VE-12** `[OK]` Ventas del día: se filtran por medio de pago (efectivo, digitales, a cuenta) y
-  se ven las anuladas. También se pueden ver las ventas y la caja de un **día anterior**.
+  se ven las anuladas. También se pueden ver las ventas y la caja de **otro día**, eligiendo la fecha.
 - **RF-VE-13** `[OK]` **Apertura de caja:** se registra la hora y el fondo de cambio con el que
   empieza el día; el cierre (RF-VE-09) lo tiene en cuenta.
