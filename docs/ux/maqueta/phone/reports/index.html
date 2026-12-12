@@ -6,11 +6,11 @@
 <title>Reportes · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/reports.html: no editar a mano.
      La tarea, en una línea: ver cómo viene el negocio en el período elegido y abrir el detalle de un indicador -->
-<script src="../../kit/theme.js?v=d05b495c"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=d05b495c">
+<script src="../../kit/theme.js?v=657e7993"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=657e7993">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=d05b495c">
-<script src="../../fb.js?v=d05b495c"></script>
+<link rel="stylesheet" href="../../fb.css?v=657e7993">
+<script src="../../fb.js?v=657e7993"></script>
 <style>
 .rep { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s4); height: 100%; min-height: 0; }
 .rep-top { display: flex; align-items: center; gap: var(--s3); }
@@ -52,6 +52,21 @@ body.phone .rep-ph .fb-bars .lbl { overflow: visible; white-space: nowrap; }
 body.phone .rep-ph { min-width: 0; }
 body.phone .rep-ph .stat > span:last-child { display: grid; min-width: 0; }
 .rep .fb-bars { gap: 6px; }
+.chart .biz { flex: 1; min-height: 0; overflow: auto; }
+.chart .biz[hidden], .chart .card-body[hidden] { display: none; }
+.bz-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); }
+.bz-col { display: grid; gap: 8px; align-content: start; }
+.bz-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: var(--s3); align-items: center; font-size: 14px; }
+.bz-row .pay, .bz-row .pill { justify-self: start; }
+.bz-row .meter { height: 8px; }
+.bz-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); align-content: start; }
+.bz-boxes .bx { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius); background: var(--sunken); border: 0; text-align: left; font: inherit; color: inherit; }
+.bz-boxes button.bx { cursor: pointer; }
+.bz-boxes button.bx:hover { background: var(--sunken-2); }
+.bz-boxes .bx b { font: 500 18px/1.2 var(--font-display); color: var(--ink); }
+.bz-boxes .bx .quieter { font-size: 12.5px; }
+body.phone .bz-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+body.phone .bz-row { grid-template-columns: 116px minmax(0, 1fr) auto; gap: var(--s2); }
 </style>
 </head>
 <body class="phone" data-screen="reports" data-title="Reportes">
@@ -64,12 +79,13 @@ body.phone .rep-ph .stat > span:last-child { display: grid; min-width: 0; }
   <div class="stats fb-anim" id="stats"></div>
   <div class="card fb-pop"><div class="card-body stack"><div class="row"><span class="t-section grow">Ventas</span><span class="quiet" id="range"></span></div><div class="fb-bars" id="bars"></div></div></div>
   <div class="card fb-pop"><div class="card-body stack"><div class="row"><span class="t-section grow">Inventario</span><b class="t-number" data-count="62" data-pct>62%</b></div><div class="meter"><b style="width:62%"></b></div><span class="quieter">De lo vendido en 30 días, ya contado</span></div></div>
+  <div class="card fb-pop"><div class="card-body"><div class="t-section" style="margin-bottom:6px">El negocio</div><div class="biz fb-anim" id="biz"></div></div></div>
   <div class="card fb-pop"><div class="card-body"><div class="t-section" style="margin-bottom:6px">Lo más vendido</div><div class="fb-anim top" id="top"></div></div></div>
 </div>
 </main>
-<script src="../../app.js?v=d05b495c"></script>
-<script src="../../kit/icons.js?v=d05b495c"></script>
-<script src="../../kit/phone-frame.js?v=d05b495c"></script>
+<script src="../../app.js?v=657e7993"></script>
+<script src="../../kit/icons.js?v=657e7993"></script>
+<script src="../../kit/phone-frame.js?v=657e7993"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con ventas"], ["empty", "Sin ventas todavía"]] });
 var CASE = Mock.param("case", "normal"), period = "month";
@@ -100,9 +116,40 @@ function render() {
     return '<div class="rk"><span class="n">' + (i + 1) + '</span><span class="nm">' + Mock.esc(t[0]) + '</span><span class="num t-row">' + Mock.money(t[1] * ({ day: .12, week: .45, month: 1, year: 11 })[period]) + "</span></div>";
   }).join("");
   FB.countUp(Mock.$("#stats"));
+  Mock.$("#biz").innerHTML = bizHtml(d, empty);
+}
+/* RF-RE-02: los números para saber si el negocio es rentable */
+function bizHtml(d, empty) {
+  var k = empty ? 0 : d.sales / 9644000, M = Mock.money;
+  var pays = [["cash", "Efectivo", .38], ["transfer", "Mercado Pago", .22], ["transfer", "Transferencia", .12], ["card", "Débito", .10], ["card", "Crédito", .09], ["account", "Cuenta corriente", .09]];
+  function box(lbl, v, sub, go) { return '<' + (go ? 'button data-go="' + go + '"' : "div") + ' class="bx"><span class="quieter">' + lbl + '</span><b class="num">' + v + "</b>" + (sub ? '<span class="quieter">' + sub + "</span>" : "") + "</" + (go ? "button" : "div") + ">"; }
+  return '<div class="bz-grid">' +
+    '<div class="bz-col"><span class="group-head" style="margin:0">Por medio de pago</span>' + pays.map(function (p) {
+      return '<div class="bz-row"><span class="pay ' + p[0] + '">' + p[1] + '</span><span class="meter"><b style="width:' + Math.round(p[2] * 250) + '%"></b></span><b class="num">' + M(Math.round(d.sales * p[2] * (empty ? 0 : 1))) + "</b></div>";
+    }).join("") +
+    '<span class="group-head" style="margin:var(--s3) 0 0">Por factura</span>' +
+    '<div class="bz-row"><span class="pill outline">Factura A</span><span class="meter"><b style="width:25%"></b></span><b class="num">' + M(Math.round(d.sales * .25 * (empty ? 0 : 1))) + "</b></div>" +
+    '<div class="bz-row"><span class="pill outline">Factura B</span><span class="meter"><b style="width:75%"></b></span><b class="num">' + M(Math.round(d.sales * .75 * (empty ? 0 : 1))) + "</b></div></div>" +
+    '<div class="bz-boxes">' +
+      box("Compras", M(Math.round(5480000 * k)), "Mercadería recibida", "receive") +
+      box("Pagado a proveedores", M(Math.round(5120000 * k)), "", "expenses") +
+      box("Cobrado a clientes", M(Math.round(612000 * k)), "De cuenta corriente", "customers") +
+      box("Margen bruto", empty ? "—" : "39,6 %", "Ganancia sobre ventas") +
+      box("Deben los clientes", M(486000), "Hoy", "customers") +
+      box("Se debe a proveedores", M(360000), "Hoy", "expenses") +
+      box("Anomalías abiertas", "4", "Para revisar", "anomalies") +
+    "</div></div>";
 }
 Mock.ready(function () {
   render();
+  var vw = Mock.$("#view");
+  if (vw) vw.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-v]"); if (!b) return;
+    Mock.$$("[data-v]", vw).forEach(function (x) { x.classList.toggle("is-selected", x === b); x.setAttribute("aria-selected", x === b); });
+    var biz = b.dataset.v === "biz";
+    Mock.$("#chartBody").hidden = biz; Mock.$("#biz").hidden = !biz; Mock.$("#legend").hidden = biz;
+    if (Mock.placeInk) Mock.placeInk(true);
+  });
   Mock.$("#period").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (!b) return; period = b.dataset.p; setTimeout(render, 0); });
   Mock.$("#stats").addEventListener("click", function (e) {
     if (e.target.closest(".help-q")) return;

@@ -255,3 +255,18 @@
 - **[OK]** Ingreso, primera vez en el celular: después de Google se ofrece «Registrar la huella» o «Ahora no»
   (CU-01). Al escanear el código de la compu, el celular dice «Código leído» y pide la huella antes de que la
   compu entre (RF-US-02).
+
+## Requisitos que se completan (tanda C)
+- **[OK]** Administración tiene todos los parámetros de RF-CF-04, en siete grupos de nombre corto (Precios,
+  Ventas, Stock, Compras, Avisos, Gastos, Ingreso): recargo o descuento de cada medio de pago (con signo menos
+  es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
+  de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de gastos (se
+  sacan con la ✕ y se agregan escribiendo). «Categorías de gastos» en Facturas y gastos abre ese grupo.
+- **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
+  por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
+  los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
+  Cada recuadro que tiene pantalla propia lleva a ella.
+- **[OK]** En el celular, Vender hace lo mismo que la computadora (RNF-06): tocar un renglón abre una hoja con
+  la ganancia, la fórmula, el descuento sugerido, «Precio a mano» y «Sacar».
+- **[OK]** Pedido: el buscador suma productos de la lista del proveedor del pedido, en la computadora y en el
+  celular. En el celular, tocar un renglón abre cantidad, descuento propio y «Sacar», y «Llega …» abre la fecha.
