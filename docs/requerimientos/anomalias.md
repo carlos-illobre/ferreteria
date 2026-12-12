@@ -3,6 +3,12 @@
 - **RF-AN-01** `[SI]` Pantalla de anomalías donde se listan los eventos extraños. Una anomalía
   nunca bloquea la operación que la origina.
 - **RF-AN-02** `[SI]` Una anomalía se marca como **revisada** con un comentario.
+  `[OK]` Según su tipo, la anomalía ofrece además **resolver el caso con un toque**, y resolverlo la
+  marca como revisada:
+  - precio facturado distinto: usar el precio de la factura o dejar el de la lista;
+  - planilla sin parser: pedir el parser nuevo (RF-LP-02) o descartar la planilla;
+  - diferencia de conteo: aceptar lo contado o volver a contar;
+  - producto provisorio: vincularlo con el producto sugerido o elegir otro.
 - **RF-AN-03** Anomalías del MVP (cada umbral se configura en Administración):
   | Anomalía | Origen |
   |---|---|
