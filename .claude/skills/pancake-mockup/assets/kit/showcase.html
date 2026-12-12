@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra del kit · pancake-mockup</title>
+<!-- La muestra de todas las piezas del kit, con el modo y la paleta. Cómo se usa cada una:
+     references/components.md de la skill. Se abre sola, sin internet. -->
+<script src="theme.js"></script>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .gal { max-width: 1240px; margin: 0 auto; padding: 32px 32px 96px; display: grid; gap: 24px; }
+  .gal-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .gal-head .t-title { margin-right: auto; }
+  .gal section > .card-body { display: grid; gap: 16px; }
+  .gal code { font: 600 12px/1.4 ui-monospace, monospace; background: var(--sunken); color: var(--text-2); padding: 1px 6px; border-radius: 6px; }
+  .sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .sw { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); }
+  .sw b { display: block; height: 44px; border-radius: 12px; border: 1px solid var(--border); }
+  .sw span { font-weight: 700; color: var(--ink); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+  .icons div { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; font-size: 11.5px; color: var(--text-2); overflow: hidden; white-space: nowrap; }
+  .icons div:hover { background: var(--sunken); color: var(--ink); }
+  .icons .icon { color: var(--brand); }
+  .demo-tabs { margin: 0; }
+</style>
+</head>
+<body class="scroll" data-frame="none">
+<div class="gal">
+  <header class="gal-head">
+    <h1 class="t-title">Muestra del kit</h1>
+    <div class="segmented" id="pal" aria-label="Paleta"></div>
+    <button class="theme-btn" data-theme-toggle aria-label="Modo oscuro"><span class="theme-ico sun"><i class="icon" data-icon="sun"></i></span><span class="theme-ico moon"><i class="icon" data-icon="moon"></i></span></button>
+  </header>
+  <p class="quiet" style="margin:-12px 0 0">Cada pieza, como se usa. Alt muestra las teclas; Alt O cambia el modo. El panel «Estados» está en el borde derecho.</p>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">La paleta en uso</h2>
+    <div class="sws" id="sws"></div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">La muestra de colores <span class="quiet">· para elegir la paleta, en la configuración de la aplicación; <code>MockPalette.mount(el)</code></span></h2>
+    <div id="palette-pick" aria-label="Colores" style="max-width:520px"></div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">La letra</h2>
+    <div class="g2">
+      <div class="stack">
+        <div class="t-total num"><span class="peso">$</span>48.250</div>
+        <div class="t-title">Título de la pantalla · Kanit 28</div>
+        <div class="t-section">Título de una tarjeta · Kanit 18</div>
+        <div class="t-number num">1.284</div>
+      </div>
+      <div class="stack">
+        <div class="t-row">Un renglón · Manrope 15 negrita</div>
+        <div class="t-body">El texto corrido va en Manrope: en párrafos se lee mejor que Kanit.</div>
+        <div class="quiet">.quiet · un dato al lado de la tarea</div>
+        <div class="quieter">.quieter · el dato de un dato</div>
+        <div class="group-head">.group-head · el encabezado de un grupo</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">Botones <span class="quiet">· uno solo .btn-primary por pantalla</span></h2>
+    <div class="wrap">
+      <button class="btn btn-primary" data-key="C">Cobrar</button>
+      <button class="btn">Normal</button>
+      <button class="btn btn-outline">Contorno</button>
+      <button class="btn btn-soft"><i class="icon-s" data-icon="scan-line"></i>Suave</button>
+      <button class="btn btn-plain"><i class="icon-s" data-icon="pen-line"></i>Liso</button>
+      <button class="btn btn-danger">Borrar</button>
+      <button class="btn btn-danger strong">Borrar para siempre</button>
+      <button class="btn" disabled>Apagado</button>
+      <button class="btn btn-icon" aria-label="Más"><i class="icon" data-icon="ellipsis"></i></button>
+    </div>
+    <div class="wrap">
+      <button class="btn btn-primary lg"><span>Cobrar</span><span class="hint">Enter</span></button>
+      <button class="btn lg">Grande</button>
+      <button class="btn sm">Chico</button>
+      <button class="btn btn-soft sm" id="busy-demo">Esperar un poco</button>
+      <a class="link" href="#">Un enlace</a>
+    </div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">Pestañas e interruptores</h2>
+    <nav class="tabs demo-tabs" id="demo-tabs"><a class="tab is-active" href="#">Pedidos</a><a class="tab" href="#">Para retirar <span class="count">2</span></a><a class="tab" href="#">Historial</a><span class="tab-ink"></span></nav>
+    <div class="wrap">
+      <div class="segmented"><button class="is-selected">Hoy</button><button>Semana</button><button>Mes</button></div>
+      <div class="chips"><button class="chip is-selected">Todos <span class="n">24</span></button><button class="chip">Activos <span class="n">18</span></button><button class="chip">Dados de baja</button></div>
+    </div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">Pastillas y números</h2>
+    <div class="wrap">
+      <span class="pill">Normal</span><span class="pill brand">Marca</span><span class="pill action">Acción</span><span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Bien</span>
+      <span class="pill urgent"><i class="icon-s" data-icon="triangle-alert"></i>Atención</span><span class="pill error">Error</span><span class="pill outline">Contorno</span>
+      <span class="count">3</span><span class="count strong">7</span><span class="soon">Pronto</span>
+      <span class="dot success"></span><span class="dot urgent"></span><span class="dot error"></span><span class="dot off"></span>
+    </div>
+    <div class="stat-pills">
+      <button class="stat-pill urgent" aria-pressed="true"><i class="icon-s" data-icon="clock"></i>Esperan <b class="n">5</b></button>
+      <button class="stat-pill error"><i class="icon-s" data-icon="triangle-alert"></i>Atrasados <b class="n">2</b></button>
+      <button class="stat-pill success"><i class="icon-s" data-icon="circle-check"></i>Listos <b class="n">3</b></button>
+    </div>
+    <div class="wrap"><span class="quiet">Colores fijos con significado:</span><span class="pay cash">Efectivo</span><span class="pay transfer">Transferencia</span><span class="pay card">Tarjeta</span><span class="pay account">Cuenta corriente</span></div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">Campos</h2>
+    <div class="search-top"><label class="search lg"><i class="icon" data-icon="search"></i><input placeholder="Buscá lo que sea la tarea"></label><button class="btn btn-soft"><i class="icon" data-icon="scan-line"></i>Escanear</button></div>
+    <div class="g3">
+      <div class="field"><label>Nombre</label><input class="input" value="Taller del centro"></div>
+      <div class="field"><label>Rubro</label><select class="select"><option>Gastronomía</option><option>Servicios</option></select></div>
+      <div class="field"><label>Precio</label><div class="input-group"><span class="affix">$</span><input class="input num" value="12.500"></div></div>
+      <div class="field"><label>Correo</label><input class="input is-invalid" value="sin-arroba"><span class="error-text"><i class="icon-s" data-icon="circle-alert"></i>Falta la @</span></div>
+      <div class="field"><label>Nota</label><textarea class="textarea" placeholder="Algo para recordar"></textarea></div>
+      <div class="stack">
+        <span class="qty"><button aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input value="2" aria-label="Cantidad"><span class="unit">un.</span><button aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span>
+        <label class="check"><input type="checkbox" checked> Avisar por correo</label>
+        <label class="check"><input type="radio" name="r" checked> Retira en el local</label>
+        <div class="row"><button class="switch is-on" role="switch" aria-checked="true" aria-label="Prendido" onclick="this.classList.toggle('is-on')"></button><span class="t-row">Prendido</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="g2">
+    <div class="card">
+      <div class="card-head"><h2 class="t-section">Tarjeta con su resumen</h2><button class="btn btn-plain btn-icon sm" id="card-dots" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></div>
+      <div class="card-body stack">
+        <div class="hero"><span class="hero-label">Se debe <button class="help-q" data-help="Lo vendido a cuenta que todavía no se cobró." data-help-title="Se debe" aria-label="Ayuda">?</button></span><span class="hero-n num"><span class="peso">$</span>1.234.000</span><span class="quiet">De 12 clientes · el más viejo, de hace 40 días</span></div>
+        <dl class="facts"><dt>Último pago</dt><dd>Ayer, 18:20</dd><dt>Tope</dt><dd>$ 2.000.000</dd></dl>
+        <details class="disclosure in-card"><summary>Datos<span class="sum-val">CUIT · condición · dirección</span></summary><div class="disclosure-body"><dl class="facts"><dt>Condición</dt><dd>Responsable inscripto</dd><dt>Dirección</dt><dd>Calle Falsa 123</dd></dl></div></details>
+      </div>
+      <div class="card-foot"><button class="btn btn-soft sm">Ver la cuenta</button><span class="grow"></span><button class="btn btn-primary sm">Cobrar</button></div>
+    </div>
+    <div class="stack">
+      <button class="go-row"><i class="icon" data-icon="users"></i><span class="grow">Clientes<small>12 con deuda</small></span><i class="icon-s" data-icon="chevron-right"></i></button>
+      <div class="card">
+        <div class="setting"><span class="s-name">Días para avisar <button class="help-q" data-help="Cuántos días antes del vencimiento se avisa al cliente." aria-label="Ayuda">?</button></span><span class="s-range">1 a 30 días</span><span class="s-ctl"><input class="input num" style="width:80px" value="5"></span></div>
+        <div class="setting"><span class="s-name">Avisos por correo</span><span class="s-range">Prendido</span><span class="s-ctl"><button class="switch is-on" role="switch" aria-checked="true" aria-label="Avisos" onclick="this.classList.toggle('is-on')"></button></span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="ico"><i class="icon" data-icon="receipt"></i></span><span><span class="label" style="display:block">Ventas</span><span class="value num">128</span></span></div>
+        <div class="stat"><span class="ico"><i class="icon" data-icon="trending-up"></i></span><span><span class="label" style="display:block">Ticket medio</span><span class="value num">$ 9.400</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="g2">
+    <div class="table-wrap"><table class="table"><thead><tr><th>Producto</th><th class="r">Stock</th><th class="r">Precio</th></tr></thead><tbody>
+      <tr><td><span class="t-row">Café en grano 1 kg</span><br><span class="quiet">Tostado medio</span></td><td class="r quiet">14</td><td class="r t-row num">$ 18.900</td></tr>
+      <tr class="is-open"><td><span class="t-row">Té verde en hebras</span><br><span class="quiet">Lata 100 g</span></td><td class="r"><span class="pill urgent sm">2</span></td><td class="r t-row num">$ 6.300</td></tr>
+      <tr><td><span class="t-row">Taza de cerámica</span><br><span class="quiet">350 ml</span></td><td class="r quiet">40</td><td class="r t-row num">$ 7.800</td></tr>
+    </tbody></table></div>
+    <div class="list">
+      <button class="item"><span class="thumb"><i class="icon" data-icon="coffee"></i></span><span class="main"><span class="t-row">Mesa 4</span><span class="quiet">2 cafés · 1 docena de medialunas</span></span><span class="end"><span class="t-row num">$ 14.000</span><span class="quieter">hace 6 min</span></span></button>
+      <button class="item"><span class="thumb"><i class="icon" data-icon="shopping-bag"></i></span><span class="main"><span class="t-row">Para llevar #128</span><span class="quiet">1 tostado · 1 jugo</span></span><span class="end"><span class="t-row num">$ 10.700</span><span class="quieter">hace 4 min</span></span></button>
+    </div>
+  </section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">Avisos, vacío y cargando</h2>
+    <div class="g2">
+      <div class="stack">
+        <div class="notice info"><i class="icon" data-icon="info"></i><span class="grow">Hay una versión nueva</span></div>
+        <div class="notice success"><i class="icon" data-icon="circle-check"></i><span class="grow">Se guardó</span></div>
+        <div class="notice urgent"><i class="icon" data-icon="triangle-alert"></i><span class="grow">Quedan 2 en stock</span><button class="help-q" data-help="Se avisa cuando queda menos que el mínimo." aria-label="Por qué">?</button></div>
+        <div class="notice error"><i class="icon" data-icon="circle-x"></i><span class="grow">No se pudo guardar · sin conexión</span></div>
+        <div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i>Aviso en línea, corto</div>
+      </div>
+      <div class="card"><div class="empty"><div class="badge"><i class="icon-l" data-icon="inbox"></i></div><div class="t-section">Todavía no hay pedidos</div><button class="btn btn-soft sm">Tomar uno</button></div>
+        <div class="card-body stack"><div class="skeleton" style="height:14px;width:70%"></div><div class="skeleton" style="height:14px;width:45%"></div></div></div>
+    </div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">Capas</h2>
+    <div class="wrap">
+      <button class="btn" id="open-dialog">Diálogo</button>
+      <button class="btn" id="open-drawer">Hoja lateral</button>
+      <button class="btn" id="open-menu"><i class="icon-s" data-icon="ellipsis"></i>Menú «…»</button>
+      <button class="btn" id="open-toast">Tostada con «Deshacer»</button>
+      <button class="help-q lg" data-help="#help-long" data-help-title="Una ayuda más larga" aria-label="Ayuda">?</button>
+      <template id="help-long"><p>Una ayuda puede tener <b>negritas</b>, párrafos y listas:</p><ul><li>cómo se calcula,</li><li>por qué está,</li><li>qué pasa si.</li></ul></template>
+      <span class="quiet">En el celular: <a class="link" href="templates/phone.html">la plantilla del celular</a> (hojas, ficha, barra de acción, menú de abajo) · <a class="link" href="templates/desktop.html">la de la computadora</a></span>
+    </div>
+  </div></section>
+
+  <section class="card"><div class="card-body">
+    <h2 class="t-section">Íconos <span class="quiet">· Lucide, <code>&lt;i class="icon" data-icon="nombre"&gt;&lt;/i&gt;</code></span></h2>
+    <div class="icons" id="icons"></div>
+  </div></section>
+</div>
+
+<script src="icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  var SW = [["background", "Fondo"], ["surface", "Tarjeta"], ["sunken", "Campo"], ["border", "Borde"], ["ink", "Texto"], ["text-2", "Secundario"], ["text-3", "Apagado"],
+    ["brand", "Marca"], ["brand-soft", "Marca suave"], ["action", "Acción"], ["on-action", "Letra sobre la acción"], ["selected", "Lo elegido"],
+    ["success", "Bien"], ["urgent", "Atención"], ["error", "Error"], ["pay-cash", "Efectivo"], ["pay-transfer", "Transferencia"], ["pay-card", "Tarjeta (pago)"], ["pay-account", "Cuenta corriente"]];
+  function swatches() {
+    var cs = getComputedStyle(document.documentElement);
+    document.getElementById("sws").innerHTML = SW.map(function (s) {
+      var v = cs.getPropertyValue("--" + s[0]).trim();
+      return '<div class="sw"><b style="background:var(--' + s[0] + ')"></b><span>' + s[1] + "</span><code>--" + s[0] + " · " + v + "</code></div>";
+    }).join("");
+  }
+  function palettes() {
+    var el = document.getElementById("pal");
+    el.innerHTML = MockPalette.list.map(function (p) { return '<button data-p="' + p[0] + '" class="' + (p[0] === MockPalette.get() ? "is-selected" : "") + '">' + p[1] + "</button>"; }).join("");
+  }
+  Mock.ready(function () {
+    palettes(); swatches();
+    MockPalette.mount(document.getElementById("palette-pick"));
+    document.getElementById("pal").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) MockPalette.set(b.dataset.p); });
+    document.addEventListener("palettechange", function () { palettes(); setTimeout(swatches, 60); });
+    document.addEventListener("themechange", function () { setTimeout(swatches, 300); });
+    document.getElementById("icons").innerHTML = Object.keys(ICONS).sort().map(function (n) { return "<div>" + iconSvg(n, "icon") + n + "</div>"; }).join("");
+    var tabs = document.getElementById("demo-tabs");
+    tabs.addEventListener("click", function (e) { var t = e.target.closest(".tab"); if (!t) return; e.preventDefault(); Mock.$$(".tab", tabs).forEach(function (x) { x.classList.toggle("is-active", x === t); }); Mock.placeInk(); });
+    document.getElementById("busy-demo").addEventListener("click", function () { Mock.busy(this, 1400, function () { Mock.toast("Listo", { ok: true }); }); });
+    document.getElementById("open-dialog").addEventListener("click", function () {
+      Mock.dialog({ title: "¿Borrar el pedido?", subtitle: "Mesa 4 · $ 14.000", icon: "trash-2", tone: "error", body: '<p class="quiet" style="margin:0">No se puede deshacer.</p>',
+        foot: '<button class="btn btn-plain" data-close>Volver</button><span class="spacer"></span><button class="btn btn-danger strong" data-close>Borrar</button>' });
+    });
+    document.getElementById("open-drawer").addEventListener("click", function () {
+      Mock.drawer({ title: "Mesa 4", subtitle: "Tomado hace 6 min", body: '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num"><span class="peso">$</span>14.000</span></div><dl class="facts"><dt>Lleva</dt><dd>2 cafés · 1 docena de medialunas</dd></dl>' });
+    });
+    document.getElementById("open-menu").addEventListener("click", function () {
+      Mock.menu(this, [{ icon: "printer", label: "Imprimir" }, { icon: "download", label: "Bajar", sub: "En una planilla" }, "sep", { icon: "trash-2", label: "Borrar", danger: true }], { alignRight: false });
+    });
+    document.getElementById("card-dots").addEventListener("click", function () { Mock.menu(this, [{ icon: "pen-line", label: "Cambiar el tope" }, { icon: "history", label: "Historial" }]); });
+    document.getElementById("open-toast").addEventListener("click", function () { Mock.toast("Se sacó «Café en grano»", { undo: function () { Mock.toast("Volvió", { ok: true }); } }); });
+  });
+</script>
+</body>
+</html>

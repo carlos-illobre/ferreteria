@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedidos · Bruma Café · celular</title>
+<!-- Plantilla de una pantalla de celular (390 × 844) del kit pancake-mockup.
+     La tarea, en una línea: ver qué pedidos hay que preparar y abrir uno.
+     Para copiarla a un proyecto (maqueta/phone/<id>/index.html), cambiá las rutas
+     "../" por "../../kit/" y usá el mismo MOCK_APP de la computadora (maqueta/app.js). -->
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../kit.css">
+<style>
+  .orders .item .main .t-row { display: flex; align-items: center; gap: 8px; }
+  .order-sum { display: grid; gap: 10px; }
+  .order-sum .line { display: flex; justify-content: space-between; }
+</style>
+</head>
+<body class="phone" data-screen="orders" data-title="Pedidos">
+
+<template id="header-actions">
+  <button hidden data-dots-item data-icon="download" onclick="Mock.toast('Se bajó el resumen del día', {ok: true})">Bajar el resumen del día</button>
+  <button hidden data-dots-item data-icon="printer" onclick="Mock.toast('Se mandó a imprimir', {ok: true})">Imprimir la lista</button>
+</template>
+
+<main id="screen">
+  <div class="stack">
+    <div class="row" style="justify-content:space-between">
+      <div class="stat-pills" id="filters"></div>
+      <button class="help-q" data-help="Los pedidos aparecen apenas se toman en el mostrador. Uno «listo» espera que lo retiren." data-help-title="Los pedidos del día" aria-label="Ayuda">?</button>
+    </div>
+    <div class="list orders" id="list"></div>
+    <div class="quieter" style="text-align:center" id="foot"></div>
+  </div>
+</main>
+
+<template id="action-bar">
+  <div class="bar-row">
+    <label class="search grow"><i class="icon" data-icon="search"></i><input placeholder="Buscá un pedido" autocomplete="off"></label>
+    <button class="btn btn-primary lg" id="new">Nuevo</button>
+  </div>
+</template>
+
+<script>
+  /* El mismo menú que la computadora (en un proyecto, en app.js) */
+  window.MOCK_APP = {
+    name: "Bruma", mark: "B",
+    user: { name: "Usuario de prueba", role: "Encargado", initials: "UP" },
+    menu: [
+      { id: "orders", name: "Pedidos", icon: "receipt", tabs: [
+        { id: "orders", name: "Pedidos" }, { id: "pickup", name: "Para retirar", count: 2 }, { id: "history", name: "Historial" }] },
+      { id: "products", name: "Productos", icon: "coffee" },
+      { id: "cash", name: "Caja", icon: "wallet" },
+      { id: "numbers", name: "Números", icon: "chart-column", count: 1 },
+      { id: "settings", name: "Ajustes", icon: "settings" }
+    ],
+    ready: ["orders"]
+  };
+</script>
+<script src="../icons.js"></script>
+<script src="../phone-frame.js"></script>
+<script>
+  var ORDERS = [
+    { id: "Mesa 4", what: "2 cafés con leche · 1 docena de medialunas", total: 14000, state: "prep", mins: 6 },
+    { id: "Para llevar #128", what: "1 tostado · 1 jugo de naranja", total: 10700, state: "prep", mins: 4 },
+    { id: "Mesa 7", what: "3 cortados · 2 budines", total: 13200, state: "prep", mins: 2 },
+    { id: "Para llevar #127", what: "1 torta de ricota entera", total: 18500, state: "ready", mins: 12 },
+    { id: "Mesa 2", what: "1 licuado · 1 tostado", total: 11300, state: "ready", mins: 9 },
+    { id: "Mesa 9", what: "2 submarinos · 4 churros", total: 12600, state: "prep", mins: 1 }
+  ];
+  var STATES = { prep: ["urgent", "Para preparar"], ready: ["success", "Listo"] };
+  var filter = "prep";
+  Mock.addState({ id: "case", label: "Caso", options: [["normal", "Seis pedidos"], ["empty", "Ninguno todavía"]] });
+  if (Mock.param("case") === "empty") ORDERS = [];
+
+  function render() {
+    var n = { prep: 0, ready: 0 };
+    ORDERS.forEach(function (o) { n[o.state]++; });
+    // La pastilla que vale cero no se muestra, salvo que sea el filtro puesto
+    document.getElementById("filters").innerHTML = Object.keys(STATES).filter(function (k) { return n[k] || k === filter; }).map(function (k) {
+      return '<button class="stat-pill ' + STATES[k][0] + '" data-f="' + k + '" aria-pressed="' + (k === filter) + '">' + STATES[k][1] + ' <b class="n">' + n[k] + "</b></button>";
+    }).join("");
+    var shown = ORDERS.filter(function (o) { return o.state === filter; });
+    var list = document.getElementById("list");
+    list.hidden = !shown.length;
+    list.innerHTML = shown.map(function (o) {
+      return '<button class="item" data-open="' + Mock.esc(o.id) + '"><span class="tile ' + (o.state === "ready" ? "action" : "") + '"><i class="icon" data-icon="' + (o.id.indexOf("Mesa") === 0 ? "coffee" : "shopping-bag") + '"></i></span>' +
+        '<span class="main"><span class="t-row">' + Mock.esc(o.id) + '</span><span class="quiet">' + Mock.esc(o.what) + "</span></span>" +
+        '<span class="end"><span class="t-row num">' + Mock.money(o.total) + '</span><span class="quieter">hace ' + o.mins + " min</span></span></button>";
+    }).join("");
+    var foot = document.getElementById("foot");
+    foot.innerHTML = shown.length ? shown.length + " pedidos" : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="inbox"></i></div><div class="t-section">No hay pedidos ' + (filter === "prep" ? "para preparar" : "listos") + "</div></div>";
+  }
+
+  function open(id) {
+    var o = ORDERS.filter(function (x) { return x.id === id; })[0];
+    var p = Mock.page({
+      title: o.id, back: "Pedidos",
+      body: '<div class="stack"><div class="card"><div class="card-body order-sum">' +
+        '<div class="hero"><span class="hero-label">Total <button class="help-q" data-help="Lo que lleva, con el redondeo a la decena." data-help-title="El total" aria-label="Ayuda">?</button></span><span class="hero-n num">' + Mock.moneyHtml(o.total) + "</span></div>" +
+        '<div class="quiet">' + Mock.esc(o.what) + "</div>" +
+        '<details class="disclosure in-card"><summary>Detalle<span class="sum-val">Tomado hace ' + o.mins + ' min · Barra</span></summary><div class="disclosure-body"><dl class="facts"><dt>Tomado por</dt><dd>Usuario de prueba</dd><dt>Dónde</dt><dd>Barra</dd><dt>Pago</dt><dd><span class="pay cash">Efectivo</span></dd></dl></div></details>' +
+        "</div></div></div>",
+      foot: o.state === "prep" ? '<button class="btn btn-primary lg block" id="done">Marcar listo</button>' : '<button class="btn btn-primary lg block" id="done">Entregado</button>'
+    });
+    Mock.$("#done", p.el).addEventListener("click", function () {
+      var was = o.state;
+      if (was === "prep") o.state = "ready"; else ORDERS.splice(ORDERS.indexOf(o), 1);
+      p.close(); render();
+      Mock.toast(was === "prep" ? "«" + Mock.esc(o.id) + "» está listo" : "Se entregó «" + Mock.esc(o.id) + "»", { ok: true, undo: function () { if (was === "prep") o.state = "prep"; else ORDERS.push(o); render(); } });
+    });
+  }
+
+  Mock.ready(function () {
+    render();
+    document.getElementById("filters").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; render(); } });
+    document.getElementById("list").addEventListener("click", function (e) { var b = e.target.closest("[data-open]"); if (b) open(b.dataset.open); });
+    document.getElementById("new").addEventListener("click", function () {
+      Mock.sheet({ title: "Nuevo pedido", subtitle: "¿Para dónde es?", body: '<div class="segmented block" style="margin-bottom:12px"><button class="is-selected">Mesa</button><button>Para llevar</button></div><div class="field"><label>Mesa</label><input class="input" inputmode="numeric" placeholder="Número"></div>',
+        foot: '<button class="btn btn-plain" data-close>Cancelar</button><button class="btn btn-primary" data-close onclick="Mock.toast(\'Pedido abierto\', {ok: true})">Empezar</button>' });
+    });
+  });
+</script>
+</body>
+</html>
