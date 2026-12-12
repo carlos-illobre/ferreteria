@@ -164,7 +164,33 @@
     if (Mock.phone) place.parentNode.insertBefore(btn, place); else place.appendChild(btn);
     window.paintIcons(btn);
   }
+  /* Globo de ayuda con estilo Pancake (Kanit, redondeado) en lugar del tooltip del navegador */
+  function tips() {
+    var tip = document.createElement("div"); tip.className = "fb-tip"; tip.setAttribute("role", "tooltip");
+    document.body.appendChild(tip);
+    var cur = null, timer = 0;
+    function hide() { clearTimeout(timer); tip.classList.remove("is-in"); if (cur && cur.dataset.fbTitle) { cur.setAttribute("title", cur.dataset.fbTitle); delete cur.dataset.fbTitle; } cur = null; }
+    document.addEventListener("mouseover", function (e) {
+      var el = e.target.closest && e.target.closest("[title]"); if (!el || el === cur) return;
+      if (el.closest(".sidebar") && document.querySelector(".app.is-collapsed")) { el.dataset.fbTitle = el.getAttribute("title"); el.removeAttribute("title"); cur = el; return; }
+      hide(); var t = el.getAttribute("title"); if (!t) return;
+      cur = el; el.dataset.fbTitle = t; el.removeAttribute("title");
+      timer = setTimeout(function () {
+        tip.textContent = t; tip.classList.remove("up");
+        var r = el.getBoundingClientRect(), w = tip.offsetWidth, hgt = tip.offsetHeight;
+        var x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = r.bottom + 10;
+        if (y + hgt > innerHeight - 8) { y = r.top - hgt - 10; tip.classList.add("up"); }
+        tip.style.left = x + "px"; tip.style.top = y + "px";
+        tip.style.setProperty("--ax", (r.left + r.width / 2 - x) + "px");
+        tip.classList.add("is-in");
+      }, 250);
+    });
+    document.addEventListener("mouseout", function (e) { if (cur && !cur.contains(e.relatedTarget)) hide(); });
+    document.addEventListener("mousedown", hide, true);
+    addEventListener("scroll", hide, true);
+  }
   document.addEventListener("mock:ready", function () {
+    if (!document.body.classList.contains("phone")) tips();
     countUp(); phoneLink(); reportButton();
     /* El sol y la luna: en la cabecera, a la derecha del botón de reportar (computadora) */
     var th = document.querySelector(".sidebar [data-theme-toggle]"), acts = document.querySelector(".header .actions");

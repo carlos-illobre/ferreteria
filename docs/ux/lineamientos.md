@@ -27,6 +27,8 @@
   realce al pasar el mouse). Solo `transform` y `opacity`.
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
+- **[OK]** Los globos de ayuda al pasar el mouse tienen estilo Pancake: letra Kanit, fondo oscuro redondeado, sombra
+  y una puntita hacia el botón. Nunca el tooltip del navegador.
 - **[SI]** Se apagan desde Configuración (ahorro de batería, RF-CF-01) y con `prefers-reduced-motion`.
 
 ## Ingreso en la computadora
@@ -80,7 +82,8 @@
   Si una ya está como botón en la cabecera, no se repite.
 - **[SI]** En la computadora se escanea con el celular: los buscadores dicen
   «Buscá…», no «Escaneá…», porque en la computadora no hay lector. El botón de escanear va pegado a la izquierda
-  del buscador, solo con el ícono: las cosas van cerca de donde se usan.
+  del buscador, solo con el ícono: las cosas van cerca de donde se usan. Es un botón común (blanco, borde fino,
+  ícono en el color de la marca), no uno de color lleno, y lleva el brillo con un reflejo lila suave.
 - **[OK]** En los botones anchos, el ícono y el texto van centrados juntos. Sin indicaciones de teclado («Enter»)
   en botones ni buscadores.
 - **[OK]** Una zona para soltar archivos no parece una tarjeta: borde punteado (los puntos avanzan muy despacio) y fondo en el color de la marca, ícono

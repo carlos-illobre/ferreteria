@@ -145,7 +145,10 @@ html.fb-demo ::-webkit-scrollbar { display: none; }
 /* Escanear: al lado del buscador, solo el ícono (se escanea con el celular conectado) */
 .scan-btn { width: 60px; height: 60px; padding: 0; border-radius: 20px; flex: none; }
 .scan-btn .icon { width: 24px; height: 24px; }
-.scan-btn, .scan-btn:hover { background: var(--brand); border-color: transparent; color: var(--on-brand); box-shadow: var(--shadow-press); }
+.scan-btn, .scan-btn:hover { background: var(--surface); border: 1px solid var(--border-strong); color: var(--brand); box-shadow: var(--shadow-press); }
+.scan-btn:hover { background: var(--surface-hover); }
+/* El brillo, en un tono suave de la marca (sobre fondo claro, uno blanco no se ve) */
+html:not(.fb-still) .scan-btn::after { background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--brand) 22%, transparent), transparent); opacity: 1; }
 body.phone .scan-btn.ph-scan { width: 56px; height: 56px; border-radius: 18px; }
 
 /* Errores y mejoras: el botón chico de reportar (cabecera) y las capturas */
@@ -176,3 +179,14 @@ body.phone .scan-btn.ph-scan { width: 56px; height: 56px; border-radius: 18px; }
 .fb-shot.big { width: 100%; height: auto; aspect-ratio: 16 / 10; }
 .fb-shot.big figcaption { font-size: 13px; padding: 3px 8px; left: 8px; right: auto; bottom: 8px; }
 body.phone .fb-report .fb-shot:not(.big) { width: 104px; height: 72px; } body.phone .fb-shot-add { width: 72px; height: 72px; }
+
+/* Globo de ayuda (reemplaza el tooltip del navegador): letra Kanit, redondeado y con puntita */
+.fb-tip, .tip { font-family: var(--font-display); font-size: 14px; font-weight: 500; letter-spacing: .01em; border-radius: 12px; padding: 7px 12px;
+  background: var(--float); color: var(--on-float); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.fb-tip { position: fixed; z-index: 9500; pointer-events: none; white-space: nowrap; max-width: 320px; opacity: 0; transform: translateY(-3px);
+  transition: opacity var(--time-micro) var(--ease), transform var(--time-micro) var(--ease); }
+.fb-tip.up { transform: translateY(3px); }
+.fb-tip.is-in { opacity: 1; transform: none; }
+.fb-tip::before { content: ""; position: absolute; top: -5px; left: calc(var(--ax, 50%) - 6px); width: 12px; height: 12px; background: inherit; border-radius: 3px; transform: rotate(45deg); }
+.fb-tip.up::before { top: auto; bottom: -5px; }
+.tip::before { content: ""; position: absolute; left: -5px; top: calc(50% - 6px); width: 12px; height: 12px; background: inherit; border-radius: 3px; transform: rotate(45deg); }
