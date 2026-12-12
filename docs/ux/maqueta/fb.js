@@ -86,10 +86,9 @@
     roundUp: function (t) { return Math.ceil(t / this.round) * this.round; },
     /* RF-VE-01: cada resultado dice si el producto está discontinuado (ya no viene en la lista) */
     discHtml: function (p) { return p.discontinued ? ' <span class="pill urgent">Discontinuado</span>' : ""; },
-    /* RF-VE-02: sin stock se vende igual; es un aviso, no un error. En la venta lo dice (inSale) */
-    stockHtml: function (p, inSale) {
+    stockHtml: function (p) {
       if (p.counted === false || p.stock === null) return '<span class="fb-stock-unknown">Sin contar</span>';
-      if (p.stock <= 0) return '<span class="pill urgent">Sin stock' + (inSale ? " · se vende igual" : "") + "</span>";
+      if (p.stock <= 0) return '<span class="pill error">Sin stock</span>';
       return '<span class="num">' + String(p.stock).replace(".", ",") + " " + (p.unit || "un.") + "</span>";
     }
   };
@@ -734,18 +733,23 @@
     function sumv() { return (p.disc ? "Lista − desc. + " : "Lista + ") + (pct == null ? "%" : pct + " %") + " + IVA"; }
     var body = '<div class="fb-pd">' +
       '<div class="fb-pd-head">' + FB.thumb(p, "", true) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + "</div></div></div>" +
+      (o.manual ? '<div class="notice info inline" id="pdMan"><i class="icon-s" data-icon="pen-line"></i><span class="grow">En esta venta va a mano: <b class="num">' + Mock.money(o.manual) + '</b>. <button class="link" data-pdauto>Volver al calculado</button></span></div>' : "") +
       '<div class="fb-pd-price"><div class="hero"><span class="hero-label">Precio de venta</span><span class="hero-n num fb-keep" id="pdP">' + price() + "</span></div>" +
       '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
       '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Ganancia</span><button class="help-q" data-help="Elegí cuánto querés ganar sobre el costo. Queda recordado para la próxima vez que vendas este producto." data-help-title="El porcentaje" aria-label="Ayuda">?</button></div>' + pcts() + "</div>" +
-      '<details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val" id="pdS">' + sumv() + '</span></summary><div class="disclosure-body" id="pdF">' + FB.formula(p, pct, { lineDisc: o.lineDisc }) + "</div></details>" +
+      '<details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val" id="pdS">' + sumv() + '</span></summary><div class="disclosure-body" id="pdF">' + FB.formula(p, pct, { suggest: o.suggest, lineDisc: o.lineDisc }) + "</div></details>" +
       moreHtml(p) + "</div>";
     var foot = '<button class="btn btn-plain" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button><span class="spacer"></span><button class="btn btn-soft" data-close>Listo</button>';
     var d = Mock.phone ? Mock.sheet({ title: "Producto", body: body, foot: foot }) : Mock.dialog({ title: "Producto", icon: "package", size: "fb-pdd", body: body, foot: foot });
+    function refresh() { FB.patch(Mock.$("#pdP", d.el), price()); Mock.$("#pdF", d.el).innerHTML = FB.formula(p, pct, { suggest: o.suggest, lineDisc: o.lineDisc }); if (window.paintIcons) paintIcons(d.el); }
     d.el.addEventListener("click", function (e) {
+      var sd = e.target.closest("[data-sugdisc]");
+      if (sd) { o.lineDisc = sd.dataset.sugdisc === "on" ? FB.supDisc[p.sup] : null; refresh(); if (o.onSd) o.onSd(o.lineDisc); return; }
+      if (e.target.closest("[data-pdauto]")) { var m = Mock.$("#pdMan", d.el); if (m) m.remove(); if (o.onAuto) o.onAuto(); return; }
       var b = e.target.closest("[data-dpct]"); if (!b) return;
       pct = +b.dataset.dpct;
       Mock.$$("[data-dpct]", d.el).forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", x === b); });
-      FB.patch(Mock.$("#pdP", d.el), price()); FB.patch(Mock.$("#pdF", d.el), FB.formula(p, pct, { lineDisc: o.lineDisc }));
+      refresh();
       Mock.$("#pdS", d.el).textContent = sumv();
       if (o.onPct) o.onPct(pct);
     });

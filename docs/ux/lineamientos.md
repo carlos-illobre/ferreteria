@@ -349,5 +349,7 @@
   precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa». Si se
   cambia el % ahí, cambia también en el renglón de la venta.
 - **[OK]** Al entrar a la aplicación se abre **Vender** (RF-US-07).
-- **[OK]** «Sin stock» es un aviso (amarillo), no un error: el producto se vende igual (RF-VE-02). En Vender el
-  renglón dice «Sin stock · se vende igual».
+- **[OK]** Vender dice siempre por qué no se puede cobrar. Si un producto nunca se vendió y no tiene % de
+  ganancia (RF-PR-03), su precio dice «Sin precio», el renglón explica «Nunca se vendió: elegí la ganancia, o
+  tocá el lápiz para poner el precio a mano» y el botón de cobrar dice «Falta el precio de 1 producto».
+- **[OK]** Cada precio de Vender lleva un lápiz: se ve que se puede cambiar a mano (RF-PR-05).

@@ -87,6 +87,15 @@ body.phone .pm { padding: 10px 12px; }
 .pay-card .hero-n { font-size: 36px; line-height: 40px; }
 .pay-card .pay-foot { padding-top: var(--s3); padding-bottom: var(--s4); }
 .why .fb-formula { padding: 0; }
+.why .tl .step { cursor: default; }
+.why .tl .step > span { min-width: 0; }
+.why .tl .tl-line { cursor: pointer; border-radius: 10px; }
+.why .tl .tl-line:hover { background: var(--sunken); }
+.why .tl .tl-line > span { display: grid; gap: 0; }
+.why .tl .tl-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.why .tl .tl-q { font-size: 12px; color: var(--text-3); font-weight: 600; }
+.why .tl .tl-line.is-miss .tl-q { color: var(--urgent-text); }
+.why .tl .tl-sum { border-top: 1px dashed var(--rule); }
 .why .fb-formula .step { min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
 .why .fb-formula .step.total { min-height: 38px; margin-top: 2px; }
 .why .thumb.sm { width: 28px; height: 28px; border-radius: 9px; }
@@ -125,7 +134,7 @@ body.phone .ph-find .search { height: 56px; }
 </div>
 <template id="help-add"><p>Escribí parte del nombre, la marca o el código y elegilo de la lista: se suma a la venta. Si ya estaba, suma uno más.</p><p>Con el celular conectado, lo que escanees se suma solo a esta venta.</p></template>
 <template id="help-lines"><p><b>Cantidad:</b> con + y −. Los que se venden por metro, kilo o litro van con el paso que se fijó en Administración (0,5 m, 0,1 kg, 0,5 l).</p><p><b>%:</b> cuánto ganás sobre el costo. Lo que elijas queda recordado para ese producto.</p><p><b>Precio:</b> tocalo para escribir uno a mano. Si se aleja mucho del sugerido, queda anotado en <b>Anomalías</b> para revisarlo.</p><p>Un producto <b>sin stock</b> o <b>sin contar</b> se vende igual.</p></template>
-<template id="help-why"><p>Tocá un renglón para ver de dónde sale su precio: la lista del proveedor (con el descuento del último pedido, si lo hubo), el porcentaje de ganancia y, al final, el IVA. El precio por unidad no se redondea: se redondea solo el total de la venta.</p><p>Un producto que nunca se vendió entra sin porcentaje: se elige antes de cobrar. Si el precio se cargó a mano, se avisa acá.</p></template>
+<template id="help-why"><p>Cada producto: cantidad por precio por unidad. Se suman, se aplica el recargo del medio de pago si tiene y, al final, se redondea hacia arriba el total. Es el único redondeo.</p><p>Tocá un producto para ver cómo sale su precio: la lista del proveedor (con el descuento del último pedido, si lo hubo), el porcentaje de ganancia y el IVA.</p></template>
 <template id="help-doc"><p><b>Factura B:</b> para un consumidor final, la mayoría de las ventas de mostrador.</p><p><b>Factura A:</b> para una empresa o un profesional con CUIT que es responsable inscripto.</p><p>Toda venta lleva factura. Ferrebress anota cuál corresponde.</p></template>
 <template id="help-pay"><p>Tocá cómo paga el cliente. Cada medio muestra <b>cuánto se le cobra</b>, ya con su recargo si tiene.</p><p>Con <b>cuenta corriente</b> hay que elegir el cliente: la deuda queda a precio del día en que se pague.</p></template>
 <!--@phone-->
@@ -224,13 +233,23 @@ function paysHtml() {
 /* El renglón elegido: su fórmula se ve en el panel de la derecha (RF-PR-04) */
 var selLine = null;
 function curLine() { if (lines.indexOf(selLine) < 0) selLine = lines[0] || null; return selLine; }
+/* RF-PR-04, RF-PR-06: cómo se llega al total de la venta, con todos los renglones.
+   Tocando un renglón se ve cómo sale su precio (los datos del producto). */
 function whyHtml() {
-  var l = curLine(); if (!l) return "";
-  var p = byId[l.id], f = FB.priceOf(p, l.pct), body;
-  if (l.manual) body = '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num fb-keep">' + Mock.money(l.manual) + '</b>.' + (f.price == null ? "" : ' El calculado es ' + Mock.money(f.price).replace(" ", "\u00a0") + ".") + ' <button class="link" id="whyAuto">Volver al calculado</button></span></div>' + (far(l) ? '<div>' + farHtml(l) + "</div>" : "");
-  else body = FB.formula(p, l.pct, { suggest: true, lineDisc: l.sd });
-  return '<div class="why"><div class="row"><span class="group-head grow" style="margin:0">Cómo sale el precio</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el precio" data-help-width="320" aria-label="Ayuda">?</button></div>' +
-    '<div class="who"><span class="quieter">' + Mock.esc(p.name) + "</span></div>" + body + "</div>";
+  if (!lines.length) return "";
+  var st = function (a, b, cls, attr) { return '<div class="step' + (cls ? " " + cls : "") + '"' + (attr || "") + '><span>' + a + '</span><b class="num fb-keep">' + b + "</b></div>"; };
+  var h = lines.map(function (l, i) {
+    var p = byId[l.id], miss = !l.manual && l.pct == null;
+    return st('<span class="tl-n">' + Mock.esc(p.name) + '</span><span class="tl-q">' + qtyTxt(l) + " " + (p.unit || "un.") + " × " + (miss ? "sin precio" : Mock.money(unitPrice(l)) + (l.manual ? " (a mano)" : "")) + "</span>",
+      miss ? "—" : Mock.money(Math.round(unitExact(l) * l.qty)), "tl-line" + (miss ? " is-miss" : ""), ' data-pdet="' + i + '" role="button" tabindex="0" title="Ver cómo sale su precio"');
+  }).join("");
+  var sm = sum(), po = payOf(pay), withPay = sm * (1 + po.pct / 100), tot = totalWith(pay);
+  h += st("Suma de los productos", Mock.money(Math.round(sm)), "tl-sum");
+  if (po.pct) h += st("+ " + po.pct + " % de recargo (" + po.name + ")", Mock.money(Math.round(withPay)));
+  if (tot - withPay >= 0.5) h += st("Redondeo hacia arriba (a " + Mock.money(FB.round) + ")", "+ " + Mock.money(Math.round(tot - withPay)));
+  h += st("Total", pending() ? "—" : Mock.money(tot), "total");
+  return '<div class="why"><div class="row"><span class="group-head grow" style="margin:0">Cómo sale el total</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el total" data-help-width="320" aria-label="Ayuda">?</button></div>' +
+    '<div class="fb-formula tl">' + h + "</div>" + (pending() ? '<span class="pct-hint">' + pendingTxt() + ": elegí su ganancia en el renglón o poné el precio a mano.</span>" : "") + "</div>";
 }
 function payPickHtml() {
   var x = payOf(pay);
@@ -258,14 +277,17 @@ function manualPrice(ln, after) {
    el descuento sugerido, el precio a mano y sacarlo */
 /* Tocando el nombre se ven todos los datos del producto, como en Buscar en lista; el % elegido ahí vale para el renglón */
 function openDetail(l) {
-  FB.productDetail(byId[l.id], { pct: l.manual ? byId[l.id].lastPct : l.pct, lineDisc: l.sd, onPct: function (x) { if (!l.manual) { l.pct = x; selLine = l; render(); } } });
+  FB.productDetail(byId[l.id], { pct: l.manual ? byId[l.id].lastPct : l.pct, lineDisc: l.sd, suggest: true, manual: l.manual,
+    onPct: function (x) { if (!l.manual) { l.pct = x; selLine = l; render(); } },
+    onSd: function (sd) { l.sd = sd; render(); },
+    onAuto: function () { var was = l.manual; l.manual = null; if (l.pct == null) l.pct = byId[l.id].lastPct; render(); Mock.toast("Volvió al precio calculado", { undo: function () { l.manual = was; render(); } }); } });
 }
 function phoneLine(i) {
   var l = lines[i], p = byId[l.id];
   var pg = Mock.sheet({ title: "Renglón", body: '<div class="stack" id="plBody"></div>',
     foot: '<button class="btn btn-plain" id="plDel"><i class="icon-s" data-icon="trash-2"></i>Sacar</button><span class="spacer"></span><button class="btn btn-soft" id="plMan"><i class="icon-s" data-icon="pen-line"></i>Precio a mano</button>' });
   function paint() {
-    Mock.$("#plBody", pg.el).innerHTML = '<div class="row" style="gap:var(--s3)">' + FB.thumb(p, "sm", true) + '<span class="grow"><button class="t-row fb-pname" data-pdet="' + i + '">' + Mock.esc(p.name) + '</button><br><span class="quieter">' + FB.stockHtml(p, true) + "</span></span></div>" +
+    Mock.$("#plBody", pg.el).innerHTML = '<div class="row" style="gap:var(--s3)">' + FB.thumb(p, "sm", true) + '<span class="grow"><button class="t-row fb-pname" data-pdet="' + i + '">' + Mock.esc(p.name) + '</button><br><span class="quieter">' + FB.stockHtml(p) + "</span></span></div>" +
       (l.manual ? '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num">' + Mock.money(l.manual) + '</b>. <button class="link" id="plAuto">Volver al calculado</button></span></div>' + (far(l) ? "<div>" + farHtml(l) + "</div>" : "")
         : '<div class="field"><label>Ganancia</label><div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-ppct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (l.pct === x) + '">' + x + "%</button>"; }).join("") + "</div></div>" +
           FB.formula(p, l.pct, { suggest: true, lineDisc: l.sd }));
@@ -293,7 +315,7 @@ function renderDesk() {
     put(list, '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
       lines.map(function (l, i) {
         var p = byId[l.id];
-        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><button class="t-row fb-pname" data-pdet="' + i + '" title="Ver los datos del producto">' + Mock.esc(p.name) + '</button><span class="quieter">' + FB.stockHtml(p, true) + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
+        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><button class="t-row fb-pname" data-pdet="' + i + '" title="Ver los datos del producto">' + Mock.esc(p.name) + '</button><span class="quieter">' + FB.stockHtml(p) + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
           (l.manual ? '<span class="quieter">Precio a mano</span>' : (l.pct == null ? '<span class="pct-hint">Nunca se vendió: elegí la ganancia, o tocá el lápiz para poner el precio a mano</span>' : "") + '<span class="mini-pct">' + FB.pcts.map(function (x) { return '<button data-i="' + i + '" data-pct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '">' + x + "%</button>"; }).join("") + "</span>") + "</span></td>" +
           '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
           '<td class="r num"><button class="pr-edit fb-keep ' + (l.manual ? "manual" : l.pct == null ? "missing" : "quiet") + '" data-price="' + i + '" title="Cambiar el precio a mano">' + unitTxt(l) + Mock.icon("pencil", "icon-s") + "</button></td>" +
@@ -410,6 +432,7 @@ Mock.ready(function () {
   if (payEl) payEl.addEventListener("click", function (e) {
     var sd = e.target.closest("[data-sugdisc]");
     if (sd) { var cl = curLine(); if (cl) { cl.sd = sd.dataset.sugdisc === "on" ? FB.supDisc[byId[cl.id].sup] : null; render(); } return; }
+    var pdl = e.target.closest("[data-pdet]"); if (pdl) { openDetail(lines[+pdl.dataset.pdet]); return; }
     var pk = e.target.closest("#payPick");
     if (pk) {
       pk.setAttribute("aria-expanded", "true");
