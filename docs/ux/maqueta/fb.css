@@ -52,8 +52,8 @@ html:not(.fb-still) .card.fb-hover:hover, html:not(.fb-still) .fb-lift:hover { t
 html:not(.fb-still) .btn { transition: transform 160ms var(--ease); }
 html:not(.fb-still) .btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
 html:not(.fb-still) .btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
-html:not(.fb-still) .btn-primary.fb-shine { position: relative; overflow: hidden; }
-html:not(.fb-still) .btn-primary.fb-shine::after { content: ""; position: absolute; inset: 0; width: 40%;
+html:not(.fb-still) .btn-primary:not(:disabled), html:not(.fb-still) .scan-btn { position: relative; overflow: hidden; }
+html:not(.fb-still) .btn-primary:not(:disabled)::after, html:not(.fb-still) .scan-btn::after { content: ""; position: absolute; inset: 0; width: 40%;
   background: linear-gradient(100deg, transparent, var(--surface), transparent); opacity: .35; animation: fbShine 2.8s var(--ease) infinite 1s; }
 html:not(.fb-still) .fb-float { animation: fbFloat 5s ease-in-out infinite; }
 html:not(.fb-still) .fb-pulse { animation: fbPulse 2s ease-in-out infinite; }
@@ -138,3 +138,9 @@ body.phone .segmented.fb-filters .n { opacity: .75; margin-left: 3px; }
 html.fb-demo .fb-switch, html.fb-demo .mock-states, html.fb-demo .mock-states-tab, html.fb-demo .fb-linked { display: none !important; }
 html.fb-demo, html.fb-demo body { scrollbar-width: none; }
 html.fb-demo ::-webkit-scrollbar { display: none; }
+
+/* Escanear: al lado del buscador, solo el ícono (se escanea con el celular conectado) */
+.scan-btn { width: 60px; height: 60px; padding: 0; border-radius: 20px; flex: none; }
+.scan-btn .icon { width: 24px; height: 24px; }
+.scan-btn, .scan-btn:hover { background: var(--brand); border-color: transparent; color: var(--on-brand); box-shadow: var(--shadow-press); }
+body.phone .scan-btn.ph-scan { width: 56px; height: 56px; border-radius: 18px; }

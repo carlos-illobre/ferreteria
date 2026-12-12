@@ -61,14 +61,14 @@ body.phone .ph-total { display: flex; flex-direction: column; line-height: 1.1; 
 body.phone .ph-total .quieter { font-size: 11px; }
 @media (max-width: 1440px) { .sell .qty input { width: 40px; } .sell .qty .unit { display: none; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 4px; padding-right: 8px; } }
 <!--@actions-->
-<button class="btn btn-soft desk-only" data-key="E" id="scanTop"><i class="icon-s" data-icon="scan-barcode"></i>Escanear con el celular</button>
 <button hidden data-dots-item data-icon="circle-pause" onclick="Mock.toast('La venta quedó en espera', {icon: 'circle-pause'})">Dejar en espera</button>
 <button hidden data-dots-item data-icon="trash-2" id="clearDots">Vaciar la venta</button>
 <!--@desktop-->
 <div class="sell">
   <div class="sell-left">
     <div class="row">
-      <label class="search lg grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá o escaneá un producto para sumarlo" autocomplete="off"><span class="hint">Enter</span></label>
+      <button class="btn scan-btn fb-shine" id="scanTop" data-key="E" title="Escanear con el celular" aria-label="Escanear con el celular"><i class="icon" data-icon="scan-barcode"></i></button>
+      <label class="search lg grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto para sumarlo" autocomplete="off"><span class="hint">Enter</span></label>
       <button class="help-q" data-help="#help-add" data-help-title="Sumar productos" data-help-width="340" aria-label="Ayuda">?</button>
     </div>
     <div class="tools">
@@ -93,7 +93,7 @@ body.phone .ph-total .quieter { font-size: 11px; }
 </div>
 <!--@bar-->
 <div class="bar-row">
-  <button class="btn btn-soft lg btn-icon" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
+  <button class="btn lg btn-icon scan-btn ph-scan" id="scan" aria-label="Escanear"><i class="icon" data-icon="scan-barcode"></i></button>
   <span class="ph-total grow"><span class="quieter">Total</span><span class="t-number num" id="phTotal"></span></span>
   <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
 </div>

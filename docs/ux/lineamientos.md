@@ -19,6 +19,8 @@
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
   realce al pasar el mouse). Solo `transform` y `opacity`.
+- **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
+  deshabilitado) y el de escanear.
 - **[SI]** Se apagan desde Configuración (ahorro de batería, RF-CF-01) y con `prefers-reduced-motion`.
 
 ## Ingreso en la computadora
@@ -67,19 +69,25 @@
   tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
 
 ## Acciones y campos
-- **[SI]** Sin menú «…»: las acciones secundarias se ven en pantalla, en una fila de botones chicos debajo del
-  título (computadora y celular). Si una ya está como botón en la cabecera, no se repite.
+- **[SI]** Sin menú «…»: las acciones secundarias se ven en pantalla, como botones chicos. En la computadora van
+  en la cabecera, a la derecha del título, para no gastar un renglón; en el celular, en una fila debajo del título.
+  Si una ya está como botón en la cabecera, no se repite.
+- **[SI]** En la computadora se escanea con el celular: los buscadores dicen
+  «Buscá…», no «Escaneá…», porque en la computadora no hay lector. El botón de escanear va pegado a la izquierda
+  del buscador, solo con el ícono: las cosas van cerca de donde se usan.
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
   Lo que es solo lectura va gris y plano, sin borde.
 
 ## Menú
-- **[OK]** El menú lateral de la computadora muestra lo de todos los días: Catálogo, Vender, Depósito, Ventas del
+- **[OK]** El menú lateral de la computadora muestra lo de todos los días: Catálogo, Vender, Inventario, Ventas del
   día y caja, Clientes, Listas de precios y Anomalías. Lo secundario (Facturas y gastos, Reportes,
   Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una pantalla secundaria.
 
 ## Usuarios
 - **[SI]** Sin roles (RF-US-03): nada de «Vendedor», «Administrador» o «Dueño», ni pantallas o avisos de permiso.
   La lista de quién entra son solo correos; los textos dicen «alguien del negocio», no «el administrador».
+- **[OK]** Los grupos de parámetros (Precios, Ventas y cobro…) son fichas dentro de la tarjeta de parámetros,
+  no una columna aparte que parezca un segundo menú.
 
 ## Cobrar la cuenta corriente
 - **[SI]** El cliente paga lo que quiere: «Cuánto paga» es un campo con el total y se escribe el monto. Sin

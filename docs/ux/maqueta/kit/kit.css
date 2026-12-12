@@ -513,7 +513,7 @@ html[data-theme="dark"] .pal-sw[data-v="forest"] { --s-bg: #070A08; --s-card: #2
 /* El «…» de la pantalla: lo poco usado */
 .dots { flex: none; }
 /* Las acciones secundarias, a la vista (sin menú «…») */
-.more-acts { display: flex; flex-wrap: wrap; gap: 4px var(--s1); padding: 4px var(--s8) 0 calc(var(--s8) - 12px); }
+.more-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s1); min-width: 0; margin-left: var(--s2); padding-top: 4px; }
 .more-acts .btn { color: var(--text-2); }
 .more-acts .btn:hover { color: var(--ink); }
 .ph-more-acts { display: flex; flex-wrap: wrap; gap: 6px; }
