@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=3c475597"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
+<script src="../../kit/theme.js?v=46af3d2d"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=46af3d2d">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=3c475597">
-<script src="../../fb.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../fb.css?v=46af3d2d">
+<script src="../../fb.js?v=46af3d2d"></script>
 <style>
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -139,9 +139,9 @@ body.phone .ph-find .search { height: 56px; }
 <template id="help-doc"><p><b>Factura B:</b> para un consumidor final, la mayoría de las ventas de mostrador.</p><p><b>Factura A:</b> para una empresa o un profesional con CUIT que es responsable inscripto.</p><p>Toda venta lleva factura. Ferrebress anota cuál corresponde.</p></template>
 <template id="help-pay"><p>Tocá cómo paga el cliente. Cada medio muestra <b>cuánto se le cobra</b>, ya con su recargo si tiene.</p><p>Con <b>cuenta corriente</b> hay que elegir el cliente: la deuda queda a precio del día en que se pague.</p></template>
 </main>
-<script src="../../app.js?v=3c475597"></script>
-<script src="../../kit/icons.js?v=3c475597"></script>
-<script src="../../kit/frame.js?v=3c475597"></script>
+<script src="../../app.js?v=46af3d2d"></script>
+<script src="../../kit/icons.js?v=46af3d2d"></script>
+<script src="../../kit/frame.js?v=46af3d2d"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -254,12 +254,16 @@ function manualPrice(ln, after) {
 }
 /* RNF-06: en el celular, tocar un renglón abre lo mismo que en la computadora: el porcentaje, la fórmula,
    el descuento sugerido, el precio a mano y sacarlo */
+/* Tocando el nombre se ven todos los datos del producto, como en Buscar en lista; el % elegido ahí vale para el renglón */
+function openDetail(l) {
+  FB.productDetail(byId[l.id], { pct: l.manual ? byId[l.id].lastPct : l.pct, lineDisc: l.sd, onPct: function (x) { if (!l.manual) { l.pct = x; selLine = l; render(); } } });
+}
 function phoneLine(i) {
   var l = lines[i], p = byId[l.id];
   var pg = Mock.sheet({ title: "Renglón", body: '<div class="stack" id="plBody"></div>',
     foot: '<button class="btn btn-plain" id="plDel"><i class="icon-s" data-icon="trash-2"></i>Sacar</button><span class="spacer"></span><button class="btn btn-soft" id="plMan"><i class="icon-s" data-icon="pen-line"></i>Precio a mano</button>' });
   function paint() {
-    Mock.$("#plBody", pg.el).innerHTML = '<div class="row" style="gap:var(--s3)">' + FB.thumb(p, "sm", true) + '<span class="grow"><span class="t-row">' + Mock.esc(p.name) + '</span><br><span class="quieter">' + FB.stockHtml(p) + "</span></span></div>" +
+    Mock.$("#plBody", pg.el).innerHTML = '<div class="row" style="gap:var(--s3)">' + FB.thumb(p, "sm", true) + '<span class="grow"><button class="t-row fb-pname" data-pdet="' + i + '">' + Mock.esc(p.name) + '</button><br><span class="quieter">' + FB.stockHtml(p) + "</span></span></div>" +
       (l.manual ? '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num">' + Mock.money(l.manual) + '</b>. <button class="link" id="plAuto">Volver al calculado</button></span></div>' + (far(l) ? "<div>" + farHtml(l) + "</div>" : "")
         : '<div class="field"><label>Ganancia</label><div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-ppct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (l.pct === x) + '">' + x + "%</button>"; }).join("") + "</div></div>" +
           FB.formula(p, l.pct, { suggest: true, lineDisc: l.sd }));
@@ -267,6 +271,7 @@ function phoneLine(i) {
   }
   paint();
   pg.el.addEventListener("click", function (e) {
+    var pd = e.target.closest("[data-pdet]"); if (pd) { FB.productDetail(p, { pct: l.manual ? p.lastPct : l.pct, lineDisc: l.sd, onPct: function (x) { if (!l.manual) { l.pct = x; paint(); render(); } } }); return; }
     var b = e.target.closest("[data-ppct]"); if (b) { l.pct = +b.dataset.ppct; paint(); render(); return; }
     var sd = e.target.closest("[data-sugdisc]"); if (sd) { l.sd = sd.dataset.sugdisc === "on" ? FB.supDisc[p.sup] : null; paint(); render(); return; }
     if (e.target.closest("#plAuto")) { var was = l.manual; l.manual = null; paint(); render(); Mock.toast("Volvió al precio calculado", { undo: function () { l.manual = was; paint(); render(); } }); return; }
@@ -286,7 +291,7 @@ function renderDesk() {
     put(list, '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
       lines.map(function (l, i) {
         var p = byId[l.id];
-        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + FB.stockHtml(p) + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
+        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><button class="t-row fb-pname" data-pdet="' + i + '" title="Ver los datos del producto">' + Mock.esc(p.name) + '</button><span class="quieter">' + FB.stockHtml(p) + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
           (l.manual ? '<span class="quieter">Precio a mano</span>' : '<span class="mini-pct">' + FB.pcts.map(function (x) { return '<button data-i="' + i + '" data-pct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '">' + x + "%</button>"; }).join("") + "</span>") + "</span></td>" +
           '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
           '<td class="r num"><button class="fb-keep ' + (l.manual ? "manual" : "quiet") + '" data-price="' + i + '">' + unitTxt(l) + (l.manual ? " ✎" : "") + "</button></td>" +
@@ -388,6 +393,7 @@ Mock.ready(function () {
   list.addEventListener("click", function (e) {
     var b = e.target.closest("[data-d]");
     if (b) { var l = lines[+b.dataset.i], st = stepOf(byId[l.id]); l.qty = Math.max(st, Math.round((l.qty + st * (+b.dataset.d)) * 10) / 10); render(); return; }
+    var pd = e.target.closest("[data-pdet]"); if (pd) { openDetail(lines[+pd.dataset.pdet]); return; }
     var ln0 = e.target.closest("[data-line]"); if (ln0) { phoneLine(+ln0.dataset.line); return; }
     var pc = e.target.closest("[data-pct]");
     if (pc) { selLine = lines[+pc.dataset.i]; selLine.pct = +pc.dataset.pct; render(); return; }

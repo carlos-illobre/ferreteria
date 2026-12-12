@@ -6,11 +6,11 @@
 <title>Ventas del día y caja · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sales.html: no editar a mano.
      La tarea, en una línea: ver lo vendido hoy y cerrar la caja comparando lo esperado con lo contado -->
-<script src="../../kit/theme.js?v=3c475597"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=3c475597">
+<script src="../../kit/theme.js?v=46af3d2d"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=46af3d2d">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=3c475597">
-<script src="../../fb.js?v=3c475597"></script>
+<link rel="stylesheet" href="../../fb.css?v=46af3d2d">
+<script src="../../fb.js?v=46af3d2d"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -52,21 +52,44 @@
 .nb .scanline { position: absolute; left: 6%; right: 6%; height: 3px; border-radius: 3px; background: var(--action); top: 10%; }
 html:not(.fb-still) .nb .scanline { animation: nbScan 1.4s ease-in-out infinite alternate; }
 @keyframes nbScan { from { transform: translateY(0); } to { transform: translateY(150px); } }
-.rd { display: grid; gap: var(--s2); }
-.rd .it { display: flex; align-items: center; gap: var(--s3); padding: 10px 12px; border-radius: var(--radius); background: var(--sunken); }
-.rd .it .grow { display: grid; gap: 2px; min-width: 0; }
-.paper-row .pf { display: grid; grid-template-rows: auto 1fr; gap: 4px; min-width: 0; }
-.paper-row .pf > :last-child { height: 100%; }
-.paper-row .pf .quieter { font-size: 12px; }
-.paper-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 140px; gap: var(--s2); }
-body.phone .paper-row { grid-template-columns: minmax(0, 1fr) 80px; }
-body.phone .paper-row .pf:last-child { grid-column: 1 / -1; }
+/* Cargar ventas en papel: una planilla con todas las ventas del día */
+.dialog.pv { width: min(1180px, calc(100vw - 48px)); }
+.pv-top { display: flex; align-items: end; gap: var(--s3); flex-wrap: wrap; }
+.pv-top .field { width: 190px; }
+.pv-top .note { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 6px; }
+.pv-photo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: start; }
+.pv-photo .nb { max-height: 180px; }
+.pv-head, .pv-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 112px 168px 186px 72px 32px 32px; gap: var(--s2); align-items: center; }
+.pv-head { font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; padding: 0 2px; }
+.pv-head .r { text-align: right; }
+.pv-rows { display: grid; gap: var(--s2); }
+.pv-sale { display: grid; gap: 6px; padding: 6px; border-radius: 16px; background: var(--sunken); }
+.pv-sale.is-read { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--action) 45%, transparent); }
+.pv-row .input, .pv-row .select, .pv-row .search { height: 40px; min-width: 0; }
+.pv-row .select { padding-left: 12px; font-size: 14px; }
+.pv-row .input.num { text-align: right; }
+.pv-row .input-group { min-width: 0; }
+.pv-row.sub .same { grid-column: 4 / 8; font-size: 12px; color: var(--text-3); font-weight: 600; padding-left: 4px; }
+.pv-row .x { width: 32px; height: 32px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); }
+.pv-row .x:hover { background: var(--surface); color: var(--error-text); }
+.pv-err { border-color: var(--error-text) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--error-text) 18%, transparent); }
+.pv-msg { font-size: 12px; font-weight: 600; color: var(--error-text); padding-left: 4px; }
+.pv-more { display: flex; gap: var(--s2); }
+.pv-tot { display: flex; align-items: baseline; gap: var(--s2); margin-right: auto; }
+body.phone .pv-head { display: none; }
+body.phone .pv-row { grid-template-columns: 1fr 1fr; }
+body.phone .pv-row .pv-p { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 4px; align-items: center; }
+body.phone .pv-row .pv-sel { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 64px; gap: var(--s2); }
+body.phone .pv-row.sub .same { grid-column: 1 / -1; }
+body.phone .pv-top .field { width: 100%; }
+body.phone .pv-top .note { margin-left: 0; }
+body.phone .pv-photo { grid-template-columns: 1fr; }
 </style>
 </head>
 <body class="phone" data-screen="sales" data-title="Ventas del día y caja">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" data-key="D" id="late"><i class="icon-s" data-icon="calendar-clock"></i>Cargar venta en papel</button>
-<button hidden data-dots-item data-desc="Carga una venta que se anotó en papel (por ejemplo, sin luz o sin internet), con su fecha." data-icon="calendar-clock" data-label="Cargar venta en papel" onclick="window.lateSale && lateSale()">Cargar venta en papel</button>
+<button class="btn btn-soft desk-only" data-key="D" id="late"><i class="icon-s" data-icon="calendar-clock"></i>Cargar ventas en papel</button>
+<button hidden data-dots-item data-desc="Carga juntas las ventas que se anotaron en papel en un día (por ejemplo, sin luz o sin internet), a mano o desde una foto del cuaderno." data-icon="calendar-clock" data-label="Cargar ventas en papel" onclick="window.lateSale && lateSale()">Cargar ventas en papel</button>
 <button hidden data-dots-item data-desc="Muestra las ventas y la caja de un día anterior." data-icon="history" onclick="window.otherDay && otherDay()">Ver otro día</button>
 </template>
 <main id="screen">
@@ -81,9 +104,9 @@ body.phone .paper-row .pf:last-child { grid-column: 1 / -1; }
   <button class="btn btn-primary lg block" id="closeP">Cerrar la caja</button>
 </div>
 </template>
-<script src="../../app.js?v=3c475597"></script>
-<script src="../../kit/icons.js?v=3c475597"></script>
-<script src="../../kit/phone-frame.js?v=3c475597"></script>
+<script src="../../app.js?v=46af3d2d"></script>
+<script src="../../kit/icons.js?v=46af3d2d"></script>
+<script src="../../kit/phone-frame.js?v=46af3d2d"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Día con ventas"], ["unopened", "Caja sin abrir"], ["empty", "Sin ventas todavía"], ["closed", "Caja cerrada"], ["diff", "Cerrada con diferencia"], ["past", "Un día anterior"]] });
 var CASE = Mock.param("case", "normal");
@@ -155,14 +178,12 @@ window.openBox = function () {
 /* RF-VE-12: se elige la fecha y se ven las ventas y la caja de ese día */
 window.otherDay = function () {
   var DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Ver otro día", icon: "history",
-    body: '<div class="field"><label for="odDate">Fecha</label><input class="input" type="date" id="odDate" value="2026-12-10" max="2026-12-11"></div>',
-    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="odOk">Ver ese día</button>' });
-  Mock.$("#odOk", d.el).addEventListener("click", function () {
-    var v = Mock.$("#odDate", d.el).value; if (!v) return;
+  var anchor = document.activeElement && document.activeElement.tagName === "BUTTON" ? document.activeElement : document.querySelector(".page-head, header") || document.body;
+  FB.calendar(anchor, { value: "2026-12-10", max: "2026-12-11", title: Mock.phone ? "Ver otro día" : "", onPick: function (v) {
+    if (v === "2026-12-11") { location.search = ""; return; }
     var x = new Date(v + "T12:00:00"), t = DAYS[x.getDay()] + " " + v.slice(8, 10) + "/" + v.slice(5, 7);
     location.search = "?case=past&day=" + encodeURIComponent(t);
-  });
+  } });
 };
 
 function renderDesk() {
@@ -303,83 +324,108 @@ function closeBox() {
 }
 
 var PCLI = [["Sin cliente", "B", false], ["Constructora Los Álamos", "A", true], ["Metalúrgica Sur SRL", "A", false], ["Plomería Ruiz", "B", true]];
-/* RF-VE-05: la hoja del cuaderno se fotografía y se leen sus ventas; se revisan y se guardan juntas */
+/* RF-VE-05: todas las ventas anotadas en papel en un día, juntas en una planilla.
+   La foto de la hoja del cuaderno llena la planilla; lo que no se leyó claro queda marcado para corregir. */
 var NB = [
-  { what: "Pinceleta 2\" Atlas", q: "2", pr: 3500, m: "cash", line: "Pinceleta 2\" Atlas ......... 2 x 3500 · efect." },
-  { what: "Cable unipolar 2,5 mm² celeste", q: "10 m", pr: 3200, m: "mp", line: "Cable 2,5 celeste .... 10 m x 3200 · MP" },
-  { what: "Lija al agua N° 120", q: "4", pr: null, m: "cash", line: "Lija agua 120 ......... 4 x <span class=\"dim\">1?00</span> · efect." }
+  { what: "Pinceleta 2\" Atlas", q: "2", pr: 3500, m: "cash", c: 0, line: "Pinceleta 2\" Atlas ......... 2 x 3500 · efect." },
+  { what: "Cable unipolar 2,5 mm² celeste", q: "10", pr: 3200, m: "account", c: 1, line: "Cable 2,5 celeste .... 10 m x 3200 · cta. Los Álamos" },
+  { what: "Lija al agua N° 120", q: "4", pr: null, m: "cash", c: 0, line: "Lija agua 120 ......... 4 x <span class=\"dim\">1?00</span> · efect." }
 ];
 function nbHtml(reading) {
   return '<div class="nb">10/12 &nbsp; (sin internet)<br>' + NB.map(function (x) { return x.line; }).join("<br>") + (reading ? '<span class="scanline"></span>' : "") + "</div>";
 }
-window.paperPhoto = function () {
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Ventas del cuaderno", icon: "camera", size: "lg",
-    body: '<div class="stack" id="nbBody">' + nbHtml(true) + '<span class="quiet">Leyendo la hoja…</span></div>',
-    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="nbOk" disabled>Guardar</button>' });
-  function review() {
-    var bad = NB.filter(function (x) { return x.pr == null; }).length, ok = Mock.$("#nbOk", d.el);
-    Mock.$("#nbBody", d.el).innerHTML = '<details class="disclosure"><summary>La foto<span class="sum-val">Hoja del 10/12</span></summary><div class="disclosure-body">' + nbHtml(false) + "</div></details>" +
-      '<div class="field"><label>Día</label><input class="input" type="date" value="2026-12-10" min="2026-12-04" max="2026-12-11" aria-label="Día de la venta"></div>' +
-      '<span class="group-head" style="margin:0">Se leyeron ' + NB.length + " ventas</span>" +
-      '<div class="rd">' + NB.map(function (x, i) {
-        return '<div class="it"><span class="grow"><span class="t-row" style="font-size:14px">' + Mock.esc(x.what) + " · " + x.q + (x.q.indexOf(" ") < 0 ? " un." : "") + '</span><span class="quieter">' + (x.pr == null ? '<span class="pill urgent"><i class="icon-s" data-icon="circle-help"></i>No se leyó el precio</span>' : Mock.money(x.pr) + " c/u") + " · " + M[x.m][0] + '</span></span><button class="btn btn-plain sm" data-nbfix="' + i + '"><i class="icon-s" data-icon="pencil"></i>Corregir</button></div>';
-      }).join("") + "</div>" +
-      '<p class="quiet" style="margin:0">' + (bad ? "Corregí lo que no se leyó para poder guardar." : "Quedan marcadas «En papel» y anotadas en Anomalías como aviso.") + "</p>";
-    ok.disabled = !!bad; ok.textContent = "Guardar las " + NB.length + " ventas";
-    if (window.paintIcons) paintIcons(d.el);
+window.lateSale = function (startPhoto) {
+  var sid = 0;
+  function opts(list, cur) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? " selected" : "") + ">" + Mock.esc(o[1]) + "</option>"; }).join(""); }
+  var PAY = Object.keys(M).map(function (k) { return [k, M[k][0]]; }), CLI = PCLI.map(function (c, i) { return [i, c[0]]; }), DOC = [["B", "B"], ["A", "A"]];
+  function prodCells(x, sub) {
+    x = x || {};
+    return '<div class="pv-p"><label class="search"><i class="icon" data-icon="search"></i><input placeholder="Buscá el producto" aria-label="Producto" value="' + Mock.esc(x.what || "") + '"></label>' + (Mock.phone ? (sub ? "" : '<button class="x" data-sub title="Otro producto en esta venta" aria-label="Otro producto en esta venta">' + Mock.icon("plus", "icon-s") + "</button>") + '<button class="x" data-del' + (sub ? "sub" : "") + ' aria-label="Quitar">' + Mock.icon("x", "icon-s") + "</button>" : "") + "</div>" +
+      '<input class="input num" inputmode="decimal" aria-label="Cantidad" placeholder="Cant." value="' + (x.q || "") + '">' +
+      '<div class="input-group"><span class="affix">$</span><input class="input num" data-pr aria-label="Precio anotado por unidad" placeholder="' + (x.read && x.pr == null ? "No se leyó" : "c/u") + '" value="' + (x.pr ? Mock.thousands(x.pr) : "") + '"></div>';
   }
-  setTimeout(function () { if (d.el.isConnected) review(); }, 1800);
-  d.el.addEventListener("click", function (e) {
-    var f = e.target.closest("[data-nbfix]"); if (!f) return;
-    var x = NB[+f.dataset.nbfix];
-    var c = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Corregir la venta", icon: "pencil",
-      body: '<div class="stack"><div class="field"><label>Producto</label><label class="search"><i class="icon" data-icon="search"></i><input value="' + Mock.esc(x.what) + '"></label></div><div class="g2"><div class="field"><label>Cantidad</label><input class="input num" value="' + x.q + '"></div><div class="field"><label>Precio anotado</label><div class="input-group"><span class="affix">$</span><input class="input num" id="nbPr" value="' + (x.pr == null ? "" : Mock.thousands(x.pr)) + '" placeholder="1.200"></div></div></div><div class="field"><label>Cómo pagó</label><div class="chips">' + Object.keys(M).map(function (k) { return '<button class="chip' + (k === x.m ? " is-selected" : "") + '" data-nm="' + k + '">' + M[k][0] + "</button>"; }).join("") + "</div></div></div>",
-      foot: '<button class="btn btn-plain" data-close>Volver</button><span class="spacer"></span><button class="btn btn-soft" id="nbFixOk">Listo</button>' });
-    c.el.addEventListener("click", function (ev) { var b = ev.target.closest("[data-nm]"); if (!b) return; x.m = b.dataset.nm; Mock.$$("[data-nm]", c.el).forEach(function (y) { y.classList.toggle("is-selected", y === b); }); });
-    Mock.$("#nbFixOk", c.el).addEventListener("click", function () { x.pr = +Mock.$("#nbPr", c.el).value.replace(/\D/g, "") || 1200; c.close(); review(); });
-  });
-  Mock.$("#nbOk", d.el).addEventListener("click", function () { if (this.disabled) return; d.close(); Mock.toast("Se guardaron " + NB.length + " ventas del 10/12 · quedan marcadas «En papel»", { ok: true }); });
-};
-window.lateSale = function () {
-  var n = 1, pp = "cash", pc = 0;
-  function rowHtml(i) {
-    return '<div class="paper-row" data-row="' + i + '"><div class="pf"><span class="quieter">Producto</span><label class="search"><i class="icon" data-icon="search"></i><input placeholder="Buscá el producto" aria-label="Producto"' + (i ? "" : ' value="Pinceleta 2&quot; Atlas"') + '></label></div>' +
-      '<div class="pf"><span class="quieter">Cantidad</span><input class="input num" inputmode="decimal" aria-label="Cantidad" value="' + (i ? "" : "2") + '" placeholder="0"></div>' +
-      '<div class="pf"><span class="quieter">Precio anotado</span><div class="input-group"><span class="affix">$</span><input class="input num" aria-label="Precio anotado por unidad" value="' + (i ? "" : "3.500") + '" placeholder="0"></div></div></div>';
+  function saleHtml(x) {
+    x = x || {}; var c = x.c || 0;
+    return '<div class="pv-sale' + (x.read ? " is-read" : "") + '" data-sale="' + (sid++) + '"><div class="pv-row">' + prodCells(x) +
+      '<div class="pv-sel"' + (Mock.phone ? "" : ' style="display:contents"') + '><select class="select" data-pay aria-label="Cómo pagó">' + opts(PAY, x.m || "cash") + "</select>" +
+      '<select class="select" data-cli aria-label="Cliente">' + opts(CLI, c) + "</select>" +
+      '<select class="select" data-doc aria-label="Factura">' + opts(DOC, PCLI[c][1]) + "</select></div>" +
+      (Mock.phone ? "" : '<button class="x" data-sub title="Otro producto en esta venta" aria-label="Otro producto en esta venta">' + Mock.icon("plus", "icon-s") + '</button><button class="x" data-del title="Quitar la venta" aria-label="Quitar la venta">' + Mock.icon("x", "icon-s") + "</button>") + "</div>" +
+      '<span class="pv-msg" hidden></span></div>';
   }
-  var body = '<div class="stack"><div class="notice info inline"><i class="icon" data-icon="info"></i><span class="grow">Para las ventas anotadas en papel, por ejemplo cuando se cortó internet. Hasta 7 días atrás. Se respeta el precio anotado.</span></div>' +
-    '<button class="btn btn-soft lg block" id="paperPhoto"><i class="icon" data-icon="camera"></i><span class="grow">Sacarle una foto al cuaderno</span></button><span class="quieter" style="text-align:center;margin-top:-6px">Se leen todas las ventas de la hoja. O cargá una a mano:</span>' +
-    '<div class="field"><label>Día</label><input class="input" type="date" value="2026-12-10" min="2026-12-04" max="2026-12-11" aria-label="Día de la venta"></div>' +
-    '<div class="field"><label>Lo que llevó</label><span class="quieter">El precio es el anotado por unidad</span><div class="stack" id="paperRows" style="gap:var(--s2)">' + rowHtml(0) + "</div>" +
-    '<button class="btn btn-plain sm" id="paperAdd" style="justify-self:start"><i class="icon-s" data-icon="plus"></i>Otro producto</button></div>' +
-    '<div class="field"><label>Cómo pagó</label><div class="chips" id="paperPay">' + Object.keys(M).map(function (k, i) { return '<button class="chip' + (i ? "" : " is-selected") + '" data-pp="' + k + '">' + M[k][0] + "</button>"; }).join("") + "</div></div>" +
-    '<div class="field"><label>Cliente</label><div class="chips" id="paperCli">' + PCLI.map(function (c, i) { return '<button class="chip' + (i ? "" : " is-selected") + '" data-pc="' + i + '">' + c[0] + "</button>"; }).join("") + '</div><span class="quieter" id="paperCliN"></span></div>' +
-    '<div class="field"><label>Factura</label><div class="segmented" id="paperDoc"><button class="is-selected" data-d="B">Factura B</button><button data-d="A">Factura A</button></div></div>' +
-    '<p class="quiet" style="margin:0">Queda marcada «En papel» y anotada en Anomalías como aviso.</p></div>';
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Cargar venta en papel", icon: "calendar-clock", size: "lg", body: body,
-    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
-  var ok = Mock.$("#ok", d.el);
-  /* RF-VE-04: a cuenta solo con un cliente que puede llevar a cuenta; la factura sigue al cliente */
+  function subHtml() { return '<div class="pv-row sub">' + prodCells(null, true) + '<span class="same">↳ Misma venta</span>' + (Mock.phone ? "" : '<button class="x" data-delsub aria-label="Quitar el producto">' + Mock.icon("x", "icon-s") + "</button>") + "</div>"; }
+  var body = '<div class="stack">' +
+    '<div class="pv-top"><div class="field"><label>Día</label><input class="input" type="date" value="2026-12-10" min="2026-12-04" max="2026-12-11" aria-label="Día de las ventas"></div>' +
+    '<button class="btn btn-soft" id="pvPhoto"><i class="icon-s" data-icon="camera"></i>Sacarle una foto al cuaderno</button>' +
+    '<span class="note quieter">Hasta 7 días atrás · se respeta el precio anotado <button class="help-q" data-help="Para cargar juntas todas las ventas que se anotaron a mano en un día (por ejemplo, cuando se cortó internet). Con la foto de la hoja se leen todas; si no, se cargan a mano, una por renglón. Quedan marcadas «En papel» y anotadas en Anomalías como aviso." data-help-title="Ventas en papel" aria-label="Ayuda">?</button></span></div>' +
+    '<div id="pvPic" hidden></div>' +
+    '<div class="pv-head"><span>Producto</span><span class="r">Cant.</span><span class="r">Precio c/u</span><span>Cómo pagó</span><span>Cliente</span><span>Factura</span><span></span><span></span></div>' +
+    '<div class="pv-rows" id="pvRows">' + saleHtml() + "</div>" +
+    '<div class="pv-more"><button class="btn btn-plain" id="pvAdd"><i class="icon-s" data-icon="plus"></i>Otra venta</button></div></div>';
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Cargar ventas en papel", icon: "calendar-clock", size: "lg pv", body: body,
+    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><span class="pv-tot"><span class="quiet" id="pvN"></span><b class="num" id="pvT"></b></span><button class="btn btn-soft" id="ok">Guardar</button>' });
+  var ok = Mock.$("#ok", d.el), rows = Mock.$("#pvRows", d.el);
+  function num(v) { return +String(v || "").replace(/\./g, "").replace(",", ".") || 0; }
+  /* Cuenta las ventas con producto, suma y marca lo que falta; a cuenta solo con un cliente que puede (RF-VE-04) */
   function sync() {
-    var c = PCLI[pc], bad = pp === "account" && !c[2];
-    Mock.$("#paperCliN", d.el).textContent = bad ? (pc ? "«" + c[0] + "» no puede llevar a cuenta" : "Para cuenta corriente, elegí el cliente") : "";
-    ok.disabled = bad;
+    var n = 0, tot = 0, bad = 0;
+    Mock.$$(".pv-sale", d.el).forEach(function (sl) {
+      var msg = Mock.$(".pv-msg", sl), m = [], any = false;
+      Mock.$$(".pv-row", sl).forEach(function (r) {
+        var ins = Mock.$$("input", r), name = ins[0].value.trim(), q = num(ins[1].value), pr = num(ins[2].value);
+        ins[2].classList.toggle("pv-err", !!name && !pr); ins[2].closest(".input-group").classList.toggle("pv-err", !!name && !pr);
+        if (name) { any = true; tot += q * pr; if (!pr) m.push("falta el precio"); }
+      });
+      var pay = Mock.$("[data-pay]", sl).value, cli = +Mock.$("[data-cli]", sl).value, cs = Mock.$("[data-cli]", sl);
+      var accBad = any && pay === "account" && !PCLI[cli][2];
+      cs.classList.toggle("pv-err", accBad);
+      if (accBad) m.push(cli ? "«" + PCLI[cli][0] + "» no puede llevar a cuenta" : "para cuenta corriente, elegí el cliente");
+      msg.hidden = !m.length; msg.textContent = m.length ? m.join(" · ").replace(/^./, function (c) { return c.toUpperCase(); }) : "";
+      if (any) n++; if (m.length) bad++;
+    });
+    Mock.$("#pvN", d.el).textContent = n === 1 ? "1 venta" : n + " ventas";
+    Mock.$("#pvT", d.el).textContent = Mock.money(Math.round(tot));
+    ok.disabled = !n || !!bad;
+    ok.textContent = n > 1 ? "Guardar las " + n + " ventas" : "Guardar la venta";
+  }
+  function photo() {
+    var pic = Mock.$("#pvPic", d.el); pic.hidden = false;
+    pic.innerHTML = '<div class="pv-photo">' + nbHtml(true) + '<span class="quiet">Leyendo la hoja…</span></div>';
+    setTimeout(function () {
+      if (!d.el.isConnected) return;
+      pic.innerHTML = '<details class="disclosure"><summary>La foto<span class="sum-val">Se leyeron ' + NB.length + " ventas · revisá las marcadas</span></summary><div class=\"disclosure-body\">" + nbHtml(false) + "</div></details>";
+      Mock.$$(".pv-sale", d.el).forEach(function (sl) { if (!Mock.$$("input", sl)[0].value.trim()) sl.remove(); });
+      rows.insertAdjacentHTML("beforeend", NB.map(function (x) { return saleHtml(Object.assign({ read: true }, x)); }).join(""));
+      if (window.paintIcons) paintIcons(d.el);
+      sync();
+    }, 1800);
   }
   d.el.addEventListener("click", function (e) {
-    if (e.target.closest("#paperPhoto")) { d.close(); paperPhoto(); return; }
-    if (e.target.closest("#paperAdd")) { Mock.$("#paperRows", d.el).insertAdjacentHTML("beforeend", rowHtml(n++)); if (window.paintIcons) paintIcons(d.el); return; }
-    var c = e.target.closest("#paperPay .chip, #paperDoc button, #paperCli .chip"); if (!c) return;
-    Mock.$$("button", c.parentNode).forEach(function (x) { x.classList.toggle("is-selected", x === c); });
-    if (c.dataset.pp) pp = c.dataset.pp;
-    if (c.dataset.pc) { pc = +c.dataset.pc; var dd = PCLI[pc][1]; Mock.$$("#paperDoc button", d.el).forEach(function (x) { x.classList.toggle("is-selected", x.dataset.d === dd); }); }
+    var t = e.target;
+    if (t.closest("#pvPhoto")) return photo();
+    if (t.closest("#pvAdd")) { rows.insertAdjacentHTML("beforeend", saleHtml()); if (window.paintIcons) paintIcons(d.el); var ins = Mock.$$(".pv-sale:last-child input", d.el); if (ins[0]) ins[0].focus(); return sync(); }
+    var sb = t.closest("[data-sub]"); if (sb) { Mock.$(".pv-msg", sb.closest(".pv-sale")).insertAdjacentHTML("beforebegin", subHtml()); if (window.paintIcons) paintIcons(d.el); return sync(); }
+    var ds = t.closest("[data-delsub]"); if (ds) { ds.closest(".pv-row").remove(); return sync(); }
+    var dl = t.closest("[data-del]"); if (dl) {
+      var sl = dl.closest(".pv-row.sub") || dl.closest(".pv-sale");
+      sl.remove(); if (!Mock.$(".pv-sale", d.el)) rows.insertAdjacentHTML("beforeend", saleHtml());
+      if (window.paintIcons) paintIcons(d.el); return sync();
+    }
+  });
+  d.el.addEventListener("input", sync);
+  d.el.addEventListener("change", function (e) {
+    var c = e.target.closest("[data-cli]");
+    if (c) { var doc = Mock.$("[data-doc]", c.closest(".pv-sale")); doc.value = PCLI[+c.value][1]; }
     sync();
   });
   sync();
+  if (startPhoto === true) photo();
   ok.addEventListener("click", function () {
-    if (ok.disabled) return; d.close();
-    Mock.toast("Se guardó la venta del 10/12 · queda marcada «En papel»", { ok: true });
+    if (ok.disabled) return; var t = ok.textContent; d.close();
+    Mock.toast((t === "Guardar la venta" ? "Se guardó la venta" : "Se guardaron " + t.replace("Guardar las ", "")) + " del 10/12 · quedan marcadas «En papel»", { ok: true });
   });
 };
+window.paperPhoto = function () { lateSale(true); };
 
 Mock.ready(function () {
   render();

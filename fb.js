@@ -319,7 +319,7 @@
     el.addEventListener("click", function () { if (window.Mock) Mock.toast("El celular de «Usuario de prueba» está listo para escanear", { icon: "smartphone" }); });
     foot.insertBefore(el, foot.firstChild);
   }
-  /* Errores y mejoras (RF-EM-01, 02): una captura falsa de la pantalla y el formulario de reporte */
+  /* Sugerencias (RF-EM-01, 02): una captura falsa de la pantalla y el formulario de reporte */
   function shotHtml(name, n) {
     return '<figure class="fb-shot' + (n ? " v" + (n % 3) : "") + '"><span class="s-side"></span><span class="s-head"></span><span class="s-a"></span><span class="s-b"></span><span class="s-c"></span>' +
       '<figcaption>' + esc(name) + "</figcaption></figure>";
@@ -422,7 +422,7 @@
   });
 })();
 
-/* Buscador de productos con sugerencias, el mismo en Vender y Contar.
+/* Buscador de productos con sugerencias, el mismo en Vender e Inventario.
    FB.finder(input, pop, { onPick(id), meta(p) → html a la derecha de cada sugerencia }) */
 (function () {
   function fold(t) { return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -585,4 +585,169 @@
     Mock.toast("Se sumó «" + Mock.esc(p.name) + "» al pedido en borrador de " + Mock.esc(p.sup), { ok: true, undo: function () {} });
   };
   window.FB.assocCode = assoc;
+})();
+
+/* Los desplegables (.select) abren un menú con el estilo de la maqueta en lugar de la lista del navegador.
+   El <select> sigue siendo el que guarda el valor y avisa con «change». */
+(function () {
+  var open = null;
+  function show(sel) {
+    if (open && open.anchor === sel) { open.close(); return; }
+    var list = document.createElement("div");
+    list.className = "menu-list fb-opts";
+    Array.prototype.forEach.call(sel.options, function (op, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "menu-item" + (op.selected ? " is-on" : "") + (op.disabled ? " is-disabled" : "");
+      b.setAttribute("role", "menuitemradio");
+      b.setAttribute("aria-checked", op.selected ? "true" : "false");
+      b.innerHTML = '<span class="grow">' + Mock.esc(op.textContent) + '</span><i class="icon-s fb-opt-ok" data-icon="check"></i>';
+      b.addEventListener("click", function () {
+        open && open.close();
+        if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+        sel.focus({ preventScroll: true });
+      });
+      list.appendChild(b);
+    });
+    open = Mock.popover(sel, list, { width: Math.max(sel.offsetWidth, 200), onClose: function () { open = null; sel.classList.remove("is-open"); } });
+    sel.classList.add("is-open");
+    var on = list.querySelector(".is-on") || list.querySelector(".menu-item");
+    if (on) setTimeout(function () { on.focus({ preventScroll: true }); }, 30);
+    list.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(list.querySelectorAll(".menu-item:not(.is-disabled)")), k = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); var n = items[(k + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]; n && n.focus(); }
+    });
+  }
+  document.addEventListener("mousedown", function (e) {
+    var sel = e.target.closest && e.target.closest("select.select");
+    if (!sel || sel.disabled) return;
+    e.preventDefault(); sel.focus({ preventScroll: true }); show(sel);
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    var sel = e.target;
+    if (!sel.matches || !sel.matches("select.select") || sel.disabled) return;
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown" || e.key === "ArrowUp" || (e.altKey && e.key === "ArrowDown")) { e.preventDefault(); show(sel); }
+  }, true);
+})();
+
+/* Al abrir un desplegable (details) tocándolo, se desplaza para que se vea lo que se abrió */
+(function () {
+  document.addEventListener("click", function (e) {
+    var sm = e.target.closest && e.target.closest("details > summary");
+    if (!sm) return;
+    var d = sm.parentElement;
+    setTimeout(function () {
+      if (!d.open) return;
+      var still = document.documentElement.classList.contains("fb-still");
+      d.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    }, 60);
+  });
+})();
+
+/* Calendario propio (estilo de la maqueta) para elegir una fecha.
+   FB.calendar(anchor, { value: "2026-12-10", min, max, title, onPick: function (iso) {} })
+   Los <input type="date"> se cambian solos por un campo que abre este calendario. */
+(function () {
+  var MES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  var DIA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+  var TODAY = "2026-12-11";
+  function iso(y, m, d) { return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
+  function parse(s) { var p = s.split("-"); return { y: +p[0], m: +p[1] - 1, d: +p[2] }; }
+  function show(s) { if (!s) return ""; var x = parse(s), dt = new Date(x.y, x.m, x.d); return DIA[dt.getDay()] + " " + String(x.d).padStart(2, "0") + "/" + String(x.m + 1).padStart(2, "0") + "/" + x.y; }
+  function calendar(anchor, o) {
+    o = o || {};
+    var sel = o.value || TODAY, cur = parse(sel), box = document.createElement("div");
+    box.className = "fb-cal";
+    function ok(s) { return (!o.min || s >= o.min) && (!o.max || s <= o.max); }
+    function render() {
+      var first = new Date(cur.y, cur.m, 1).getDay(), lead = (first + 6) % 7, n = new Date(cur.y, cur.m + 1, 0).getDate();
+      var prevOk = !o.min || iso(cur.y, cur.m, 1) > o.min, nextOk = !o.max || iso(cur.y, cur.m, n) < o.max;
+      var h = '<div class="fb-cal-head"><button type="button" class="btn-icon fb-cal-nav" data-nav="-1" aria-label="Mes anterior"' + (prevOk ? "" : " disabled") + ">" + Mock.icon("chevron-left", "icon") + "</button>" +
+        '<span class="fb-cal-month">' + MES[cur.m] + " " + cur.y + "</span>" +
+        '<button type="button" class="btn-icon fb-cal-nav" data-nav="1" aria-label="Mes siguiente"' + (nextOk ? "" : " disabled") + ">" + Mock.icon("chevron-right", "icon") + "</button></div>" +
+        '<div class="fb-cal-grid">' + ["L", "M", "M", "J", "V", "S", "D"].map(function (w) { return '<span class="fb-cal-w">' + w + "</span>"; }).join("");
+      for (var i = 0; i < lead; i++) h += "<span></span>";
+      for (var d = 1; d <= n; d++) {
+        var s = iso(cur.y, cur.m, d);
+        h += '<button type="button" class="fb-cal-d' + (s === sel ? " is-on" : "") + (s === TODAY ? " is-today" : "") + '" data-day="' + s + '"' + (ok(s) ? "" : " disabled") + ' aria-label="' + show(s) + '">' + d + "</button>";
+      }
+      h += "</div>";
+      var quick = [["Hoy", TODAY], ["Ayer", "2026-12-10"]].filter(function (q) { return ok(q[1]); });
+      if (quick.length) h += '<div class="fb-cal-foot">' + quick.map(function (q) { return '<button type="button" class="chip' + (q[1] === sel ? " is-selected" : "") + '" data-day="' + q[1] + '">' + q[0] + "</button>"; }).join("") + "</div>";
+      box.innerHTML = (o.title ? '<div class="fb-cal-title">' + Mock.esc(o.title) + "</div>" : "") + h;
+    }
+    render();
+    box.addEventListener("click", function (e) {
+      var nv = e.target.closest("[data-nav]"), dy = e.target.closest("[data-day]");
+      if (nv && !nv.disabled) { cur.m += +nv.dataset.nav; if (cur.m < 0) { cur.m = 11; cur.y--; } if (cur.m > 11) { cur.m = 0; cur.y++; } render(); }
+      else if (dy && !dy.disabled) { sel = dy.dataset.day; render(); setTimeout(function () { p.close(); if (o.onPick) o.onPick(sel); }, 140); }
+    });
+    var p = Mock.popover(anchor, box, { width: 304, onClose: o.onClose });
+    setTimeout(function () { var b = box.querySelector(".fb-cal-d.is-on") || box.querySelector(".fb-cal-d:not(:disabled)"); if (b) b.focus({ preventScroll: true }); }, 40);
+    return p;
+  }
+  window.FB = window.FB || {};
+  FB.calendar = calendar;
+  FB.dateText = show;
+  /* <input type="date"> → campo que muestra «Jue 10/12/2026» y abre el calendario; el valor ISO queda en data-iso */
+  function upgrade(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('input[type="date"]'), function (inp) {
+      var v = inp.getAttribute("value") || "";
+      inp.type = "text"; inp.readOnly = true; inp.classList.add("fb-date");
+      inp.dataset.iso = v; inp.value = show(v);
+      if (inp.min) inp.dataset.min = inp.getAttribute("min");
+      if (inp.max) inp.dataset.max = inp.getAttribute("max");
+      inp.removeAttribute("min"); inp.removeAttribute("max");
+      var w = document.createElement("span"); w.className = "fb-date-wrap";
+      inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+      w.insertAdjacentHTML("beforeend", window.Mock && Mock.icon ? Mock.icon("calendar", "icon-s fb-date-ic") : "");
+    });
+  }
+  new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) upgrade(n.matches && n.matches('input[type="date"]') ? n.parentNode : n); }); }); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", function () { upgrade(); });
+  function openFor(inp) {
+    if (inp.classList.contains("is-open")) return;
+    inp.classList.add("is-open");
+    calendar(inp, { value: inp.dataset.iso, min: inp.dataset.min, max: inp.dataset.max, title: Mock.phone ? (inp.getAttribute("aria-label") || (inp.closest(".field") && inp.closest(".field").querySelector("label") ? inp.closest(".field").querySelector("label").textContent : "Elegí la fecha")) : "",
+      onPick: function (s) { inp.dataset.iso = s; inp.value = show(s); inp.dispatchEvent(new Event("change", { bubbles: true })); },
+      onClose: function () { inp.classList.remove("is-open"); } });
+  }
+  document.addEventListener("mousedown", function (e) { var i = e.target.closest && e.target.closest("input.fb-date"); if (i) { e.preventDefault(); i.focus({ preventScroll: true }); openFor(i); } }, true);
+  document.addEventListener("keydown", function (e) { var i = e.target; if (i.classList && i.classList.contains("fb-date") && (e.key === "Enter" || e.key === " " || e.key === "ArrowDown")) { e.preventDefault(); openFor(i); } }, true);
+})();
+
+/* Los datos del producto, igual que en Buscar en lista, en una ventana: se abre tocando el nombre en Vender.
+   FB.productDetail(p, { pct, lineDisc, onPct: function (pct) {} }) */
+(function () {
+  var LISTD = { ERPA: "importada hoy, 09:12", "3GE": "del 02/12", IXNOVA: "del 25/11" };
+  function moreHtml(p) {
+    return '<details class="disclosure in-card"><summary>Más datos<span class="sum-val">Código · lista · código de barras</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + "</dd><dt>Lista</dt><dd>" + p.sup + " · " + LISTD[p.sup] + "</dd>" +
+      (p.qtyNote ? "<dt>Por cantidad</dt><dd>«" + Mock.esc(p.qtyNote) + '» <span class="quieter">(así dice la lista)</span></dd>' : "") +
+      "<dt>Código de barras</dt><dd>" + (p.id === "p2" ? '<span class="quieter">Sin código</span>' : "7 798 1234 5678 9") + "</dd></dl></div></details>";
+  }
+  FB.productDetail = function (p, o) {
+    o = o || {}; var pct = o.pct;
+    function price() { var v = FB.priceOf(p, pct, p.disc ? null : (o.lineDisc || 0)).price; return v == null ? '<span class="quiet">Elegí el %</span>' : Mock.moneyHtml(v); }
+    function pcts() { return '<div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-dpct="' + x + '" class="' + (pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (pct === x) + '">' + x + "%</button>"; }).join("") + "</div>"; }
+    function sumv() { return (p.disc ? "Lista − desc. + " : "Lista + ") + (pct == null ? "%" : pct + " %") + " + IVA"; }
+    var body = '<div class="fb-pd">' +
+      '<div class="fb-pd-head">' + FB.thumb(p, "", true) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + "</div></div></div>" +
+      '<div class="fb-pd-price"><div class="hero"><span class="hero-label">Precio de venta</span><span class="hero-n num fb-keep" id="pdP">' + price() + "</span></div>" +
+      '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
+      '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Ganancia</span><button class="help-q" data-help="Elegí cuánto querés ganar sobre el costo. Queda recordado para la próxima vez que vendas este producto." data-help-title="El porcentaje" aria-label="Ayuda">?</button></div>' + pcts() + "</div>" +
+      '<details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val" id="pdS">' + sumv() + '</span></summary><div class="disclosure-body" id="pdF">' + FB.formula(p, pct, { lineDisc: o.lineDisc }) + "</div></details>" +
+      moreHtml(p) + "</div>";
+    var foot = '<button class="btn btn-plain" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button><span class="spacer"></span><button class="btn btn-soft" data-close>Listo</button>';
+    var d = Mock.phone ? Mock.sheet({ title: "Producto", body: body, foot: foot }) : Mock.dialog({ title: "Producto", icon: "package", size: "fb-pdd", body: body, foot: foot });
+    d.el.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-dpct]"); if (!b) return;
+      pct = +b.dataset.dpct;
+      Mock.$$("[data-dpct]", d.el).forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", x === b); });
+      FB.patch(Mock.$("#pdP", d.el), price()); FB.patch(Mock.$("#pdF", d.el), FB.formula(p, pct, { lineDisc: o.lineDisc }));
+      Mock.$("#pdS", d.el).textContent = sumv();
+      if (o.onPct) o.onPct(pct);
+    });
+    return d;
+  };
 })();
