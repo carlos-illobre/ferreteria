@@ -86,9 +86,10 @@
     roundUp: function (t) { return Math.ceil(t / this.round) * this.round; },
     /* RF-VE-01: cada resultado dice si el producto está discontinuado (ya no viene en la lista) */
     discHtml: function (p) { return p.discontinued ? ' <span class="pill urgent">Discontinuado</span>' : ""; },
-    stockHtml: function (p) {
+    /* RF-VE-02: sin stock se vende igual; es un aviso, no un error. En la venta lo dice (inSale) */
+    stockHtml: function (p, inSale) {
       if (p.counted === false || p.stock === null) return '<span class="fb-stock-unknown">Sin contar</span>';
-      if (p.stock <= 0) return '<span class="pill error">Sin stock</span>';
+      if (p.stock <= 0) return '<span class="pill urgent">Sin stock' + (inSale ? " · se vende igual" : "") + "</span>";
       return '<span class="num">' + String(p.stock).replace(".", ",") + " " + (p.unit || "un.") + "</span>";
     }
   };
