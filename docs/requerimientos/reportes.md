@@ -9,3 +9,6 @@
   Categorías iniciales: alquiler, sueldos, servicios, impuestos, otros. Los gastos recurrentes se
   generan solos cada mes y se confirman con un toque.
 - **RF-RE-04** `[SI]` Montos nominales, sin ajuste por inflación.
+- **RF-RE-05** `[OK]` Gráficos e indicadores de apoyo: ventas por hora del día, cobrado por mes, los
+  clientes que más deben, el total por recibir de los pedidos enviados y la comparación de cada
+  indicador con el período anterior.

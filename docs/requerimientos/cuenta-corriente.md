@@ -14,3 +14,4 @@
   desde la fecha de venta. El **cálculo se muestra explícito** a quien cobra.
 - **RF-CC-05** `[SI]` Pagos parciales, imputados de la deuda más vieja a la más nueva.
 - **RF-CC-06** `[SI]` Bloquear un cliente para nuevas ventas en cuenta corriente, conservando su historial.
+- **RF-CC-07** `[OK]` La lista de clientes se filtra por **los que deben** y **los bloqueados**.
