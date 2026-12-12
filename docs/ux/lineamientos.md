@@ -93,6 +93,16 @@
   archivo encima, el borde se vuelve continuo y se resalta.
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
   Lo que es solo lectura va gris y plano, sin borde.
+- **[OK]** Un control va pegado a lo que muestra: la cantidad se lee dentro del selector («− 4 un. +»), no lejos.
+- **[OK]** Donde se suman productos (Vender) hay un buscador por nombre, marca o código al lado del botón de
+  escanear, también en el celular. Mientras se escribe aparecen hasta cinco sugerencias con foto, stock y precio;
+  tocar una la suma (si ya estaba, suma uno más). En la computadora se elige también con las flechas y Enter.
+- **[OK]** Los productos se muestran con su foto, no con un ícono. La miniatura se toca y abre la cámara para
+  sacarle una foto (o, en la computadora, elegir un archivo); si todavía no tiene foto, se ve una cámara sobre un
+  recuadro punteado que invita a sacarla.
+- **[OK]** Un botón con un ojo, en la cabecera junto al de reportar, tapa con asteriscos todos los importes y
+  porcentajes de la pantalla («$ ****», «** %»), como en las aplicaciones de los bancos, para que un cliente
+  cercano no vea precios ni ganancias. Se recuerda y vale para todas las pantallas.
 
 ## Menú
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender: Catálogo, Vender,

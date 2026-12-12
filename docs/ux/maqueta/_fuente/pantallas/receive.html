@@ -104,7 +104,7 @@ function linesHtml() {
   return '<table class="table"><thead><tr><th>Producto</th><th class="r">Llegó</th><th class="r">P. unit.</th><th>Estado</th></tr></thead><tbody>' +
     LINES.map(function (l, i) {
       var p = l.p && byId[l.p];
-      return '<tr class="' + (l.st === "diff" || l.st === "doubt" ? "warn" : "") + '"><td><span class="thumb sm"><i class="icon-s" data-icon="' + (p ? p.icon : "package-plus") + '"></i></span><span style="display:grid;gap:2px;min-width:0"><span class="t-row" style="font-size:14px">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\" (provisorio)") + '</span><span class="read">Leído: «' + Mock.esc(l.read) + "»</span></span></td>" +
+      return '<tr class="' + (l.st === "diff" || l.st === "doubt" ? "warn" : "") + '"><td>' + FB.thumb(p || { icon: "package-plus" }, "sm") + '<span style="display:grid;gap:2px;min-width:0"><span class="t-row" style="font-size:14px">' + (p ? Mock.esc(p.name) : "Pinza pico de loro 10\" (provisorio)") + '</span><span class="read">Leído: «' + Mock.esc(l.read) + "»</span></span></td>" +
         '<td class="r"><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + l.qty + '" readonly aria-label="Cantidad"><button data-i="' + i + '" data-d="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span>' + (l.ord != null ? '<div class="quieter" style="margin-top:2px">' + (l.ord ? "pedido: " + l.ord : "no se pidió") + "</div>" : "") + '</td>' +
                 '<td class="r num">' + Mock.money(Math.round(l.price)) + (l.st === "doubt" ? '<br><span class="quieter strike">' + Mock.money(3136.60) + "</span>" : "") + "</td>" +
         '<td><span class="pill ' + ST[l.st][0] + '"><i class="icon-s" data-icon="' + ST[l.st][1] + '"></i>' + ST[l.st][2] + "</span>" + (l.note ? '<div class="quieter" style="margin-top:2px">' + l.note + "</div>" : "") + "</td></tr>";
@@ -151,7 +151,7 @@ Mock.ready(function () {
   render();
   document.addEventListener("click", function (e) {
     var b = e.target.closest("#lines [data-d]");
-    if (b) { var l = LINES[+b.dataset.i]; l.qty = Math.max(0, l.qty + (+b.dataset.d)); Mock.$("#lines").innerHTML = linesHtml(); return; }
+    if (b) { var l = LINES[+b.dataset.i]; l.qty = Math.max(0, l.qty + (+b.dataset.d)); FB.patch(Mock.$("#lines"), linesHtml()); return; }
     var m = e.target.closest("#main"); if (!m) return;
     if (STEP === "photo") { Mock.busy(m, 700, function () { location.search = "?step=reading"; }); return; }
     if (STEP === "done") { location.search = "?step=photo"; return; }

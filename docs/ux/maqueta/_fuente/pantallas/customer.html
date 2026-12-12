@@ -106,7 +106,7 @@ function renderList() {
   if (!OWE.length) { list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="circle-check"></i></div><div class="t-section">Está al día</div><div class="quiet">No debe nada.</div></div>'; return; }
   if (Mock.phone) {
     list.innerHTML = OWE.map(function (o, i) {
-      return '<button class="item" data-i="' + i + '"><span class="thumb"><i class="icon" data-icon="' + o.p.icon + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(o.p.name) + '</span><span class="quieter">' + o.d + " · " + qty(o) + '</span></span><span class="end"><span class="t-row num">' + Mock.money(rowPrice(o) * o.q) + "</span></span></button>";
+      return '<button class="item" data-i="' + i + '">' + FB.thumb(o.p) + '<span class="main"><span class="t-row">' + Mock.esc(o.p.name) + '</span><span class="quieter">' + o.d + " · " + qty(o) + '</span></span><span class="end"><span class="t-row num">' + Mock.money(rowPrice(o) * o.q) + "</span></span></button>";
     }).join("");
     return;
   }

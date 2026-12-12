@@ -103,7 +103,7 @@ function renderDesk() {
   }
   list.innerHTML = '<table class="table"><thead><tr><th>Producto</th><th>Proveedor</th><th class="r">Stock</th><th class="r">Precio</th></tr></thead><tbody>' +
     rows.map(function (p) {
-      return '<tr data-id="' + p.id + '" class="' + (p.id === openId ? "is-open" : "") + '"><td><span class="thumb"><i class="icon" data-icon="' + p.icon + '"></i></span><span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + Mock.esc(p.code) + " · " + Mock.esc(p.pres) + "</span></span></td>" +
+      return '<tr data-id="' + p.id + '" class="' + (p.id === openId ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + Mock.esc(p.code) + " · " + Mock.esc(p.pres) + "</span></span></td>" +
         '<td><span class="pill outline">' + p.sup + '</span></td><td class="r">' + FB.stockHtml(p) + '</td><td class="r t-row num">' + priceHtml(p) + "</td></tr>";
     }).join("") + "</tbody></table>";
   renderSide();
@@ -117,7 +117,7 @@ function renderSide() {
 }
 function sideHtml(p) {
   return '<div class="card-body">' +
-    '<div class="head"><span class="thumb"><i class="icon-l" data-icon="' + p.icon + '"></i></span><div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div></div>" +
+    '<div class="head">' + FB.thumb(p) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div></div>" +
     '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num">' + Mock.moneyHtml(priceOf(p)) + "</span>" +
     (p.offer ? '<span class="pill action"><i class="icon-s" data-icon="tag"></i>Oferta hasta el domingo</span>' : "") + "</div>" +
     '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
@@ -142,7 +142,7 @@ function renderPhone() {
   list.hidden = !rows.length;
   if (!rows.length) { list.insertAdjacentHTML("afterend", '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">Sin resultados</div><button class="btn btn-soft sm">Producto provisorio</button></div>'); return; }
   list.innerHTML = rows.map(function (p) {
-    return '<button class="item" data-id="' + p.id + '"><span class="thumb"><i class="icon" data-icon="' + p.icon + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + p.sup + " · " + FB.stockHtml(p) + '</span></span><span class="end"><span class="t-row num">' + priceHtml(p) + "</span></span></button>";
+    return '<button class="item" data-id="' + p.id + '">' + FB.thumb(p) + '<span class="main"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + p.sup + " · " + FB.stockHtml(p) + '</span></span><span class="end"><span class="t-row num">' + priceHtml(p) + "</span></span></button>";
   }).join("");
 }
 

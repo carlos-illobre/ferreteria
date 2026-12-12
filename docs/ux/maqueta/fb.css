@@ -196,3 +196,34 @@ body.phone .fb-report .fb-shot:not(.big) { width: 104px; height: 72px; } body.ph
 html:not(.fb-still) .fb-changed { animation: fbFlash 480ms var(--ease); transform-origin: left center; }
 html:not(.fb-still) .r .fb-changed, html:not(.fb-still) .fb-formula .fb-changed, html:not(.fb-still) .end .fb-changed { transform-origin: right center; }
 @media (prefers-reduced-motion: reduce) { .fb-changed { animation: none !important; } }
+
+/* Fotos de los productos: la miniatura es la foto; si no tiene, invita a sacarla */
+.thumb.ph-img { padding: 0; background: #EFEBE5; }
+.thumb.ph-img svg { width: 100%; height: 100%; display: block; }
+.thumb.ph-none { color: var(--brand); background: var(--brand-soft); border: 1.5px dashed color-mix(in srgb, var(--brand) 55%, transparent); }
+.thumb[data-photo] { cursor: pointer; transition: transform 160ms var(--ease), box-shadow 160ms var(--ease); }
+.thumb[data-photo]:hover { transform: scale(1.06); box-shadow: 0 0 0 2px var(--brand); }
+.thumb[data-photo]:focus-visible { outline: none; box-shadow: var(--ring); }
+/* La cámara */
+.fb-cam { position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(180deg, #57514A 0%, #3B3631 58%, #8A7A66 58.5%, #A8967F 100%); }
+.fb-cam .obj { width: 46%; margin-top: 4%; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); transition: transform 300ms var(--ease); }
+.fb-cam .obj svg { width: 100%; height: auto; display: block; }
+.fb-cam .frame { position: absolute; inset: 12% 20%; border: 2px dashed rgba(255,255,255,.65); border-radius: 22px; transition: opacity 200ms var(--ease); }
+.fb-cam .fb-cam-hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff; font: 500 14px/1.2 var(--font-display); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.fb-cam.is-taken .frame { opacity: 0; }
+.fb-cam.is-taken .obj { transform: scale(1.12); }
+.fb-cam::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+html:not(.fb-still) .fb-cam.flash::after { animation: fbCamFlash 420ms ease-out; }
+@keyframes fbCamFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+html:not(.fb-still) .fb-cam:not(.is-taken) .frame { animation: fbPulse 2.4s var(--ease) infinite; }
+.fb-cam-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+.fb-cam-row > :last-child { justify-self: end; }
+.fb-cam-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-shutter { width: 64px; height: 64px; border-radius: 50%; background: var(--surface); border: 4px solid var(--brand); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 32px var(--brand-soft), var(--shadow-press); transition: transform 120ms var(--ease); }
+.fb-shutter:hover { transform: scale(1.05); }
+.fb-shutter:active { transform: scale(.94); }
+.fb-shutter.again { border-color: var(--border-strong); }
+
+/* El ojito: importes ocultos */
+.fb-eye-btn.is-on { color: var(--brand); background: var(--brand-soft); }

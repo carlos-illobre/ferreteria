@@ -78,7 +78,7 @@
     <div class="card pd-ident fb-pop" style="animation-delay:200ms">
       <div class="card-head"><h2 class="t-section">Datos de la lista</h2><button class="help-q" data-help="Todo lo que trae la lista del proveedor para identificar el producto. Se actualiza solo cuando llega una lista nueva." data-help-title="Datos de la lista" aria-label="Ayuda">?</button></div>
       <div class="card-body">
-        <div class="row"><span class="thumb lg"><i class="icon-l" data-icon="key-round"></i></span><div><div class="t-row">Llave ajustable profesional 6" serie 700 Cr-V</div><div class="quiet">Bulit · Blister</div></div></div>
+        <div class="row"><span class="thumb lg" data-pthumb="lg"></span><div><div class="t-row">Llave ajustable profesional 6" serie 700 Cr-V</div><div class="quiet">Bulit · Blister</div></div></div>
         <dl class="facts">
           <dt>Proveedor</dt><dd><span class="pill outline">ERPA</span></dd>
           <dt>Código</dt><dd class="num">PZA AJ P6</dd>
@@ -103,7 +103,7 @@
 <div class="stack ph-pd fb-anim" id="pd">
   <div id="notice"></div>
   <div class="card"><div class="card-body stack">
-    <div class="row"><span class="thumb"><i class="icon" data-icon="key-round"></i></span><div class="grow"><div class="t-row">Llave ajustable profesional 6" serie 700 Cr-V</div><div class="quieter">Bulit · ERPA · PZA AJ P6</div></div></div>
+    <div class="row"><span class="thumb" data-pthumb=""></span><div class="grow"><div class="t-row">Llave ajustable profesional 6" serie 700 Cr-V</div><div class="quieter">Bulit · ERPA · PZA AJ P6</div></div></div>
     <div class="hero"><span class="hero-n num" id="price"></span><span class="quiet" id="pctLbl"></span></div>
     <div class="fb-pct" id="pct" role="radiogroup" aria-label="Porcentaje"></div>
   </div></div>
@@ -167,6 +167,7 @@ window.fbBaja = function () {
 };
 
 Mock.ready(function () {
+  Mock.$$("[data-pthumb]").forEach(function (el) { el.outerHTML = FB.thumb(FB.products[2], el.getAttribute("data-pthumb")); });
   render(true); renderBars(); stateNotice();
   Mock.$("#pct").addEventListener("click", function (e) { var b = e.target.closest("[data-pct]"); if (!b) return; pct = +b.dataset.pct; render(); });
   Mock.$$("#add").forEach(function (b) { b.addEventListener("click", function () { Mock.toast("Se agregó a la venta", { ok: true, action: { label: "Ir a vender", fn: function () { Mock.go("sell"); } } }); }); });

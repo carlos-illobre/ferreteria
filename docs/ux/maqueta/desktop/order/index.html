@@ -6,11 +6,11 @@
 <title>Pedido a ERPA · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/order.html: no editar a mano.
      La tarea, en una línea: armar el pedido a un proveedor, con sus descuentos y la fecha, y marcarlo como enviado -->
-<script src="../../kit/theme.js?v=a3c75338"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a3c75338">
+<script src="../../kit/theme.js?v=a39c833d"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=a39c833d">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a3c75338">
-<script src="../../fb.js?v=a3c75338"></script>
+<link rel="stylesheet" href="../../fb.css?v=a39c833d">
+<script src="../../fb.js?v=a39c833d"></script>
 <style>
 .or { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px); gap: var(--s5); height: 100%; min-height: 0; }
 .or > * { min-height: 0; min-width: 0; }
@@ -78,9 +78,9 @@
 </div>
 <template id="help-disc"><p>El porcentaje que ERPA nos descuenta sobre su lista. Vale para todos los renglones.</p><p>Si un producto tiene otro descuento, cambialo en su renglón: queda marcado.</p><p>Este descuento se usa después para calcular el <b>precio de venta</b>.</p></template>
 </main>
-<script src="../../app.js?v=a3c75338"></script>
-<script src="../../kit/icons.js?v=a3c75338"></script>
-<script src="../../kit/frame.js?v=a3c75338"></script>
+<script src="../../app.js?v=a39c833d"></script>
+<script src="../../kit/icons.js?v=a39c833d"></script>
+<script src="../../kit/frame.js?v=a39c833d"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["draft", "Borrador"], ["sent", "Enviado"], ["empty", "Vacío"]] });
 var CASE = Mock.param("case", "draft");
@@ -95,20 +95,23 @@ var SUGS = ["Pinza universal 8\" · faltan 3", "Destornillador Phillips #2 · fa
 var disc = 10;
 function lp(l) { var p = l.p && byId[l.p]; return { name: p ? p.name : l.name, icon: p ? p.icon : l.icon, list: p ? p.list : l.list, code: p ? p.code : (l.code || "Sin código") }; }
 function net(l) { return lp(l).list * (1 - (l.disc != null ? l.disc : disc) / 100) * l.qty; }
+/* Al cambiar una cantidad no se rearma el pedido: solo cambian los números */
+var soft = false;
+function put(el, html) { if (soft) FB.patch(el, html); else el.innerHTML = html; }
 function render() {
   var ed = CASE !== "sent", el = Mock.$("#lines");
-  if (!LINES.length) el.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="clipboard-list"></i></div><div class="t-section">El pedido está vacío</div><div class="quiet">Buscá productos o sumá los sugeridos</div></div>';
-  else if (Mock.phone) el.innerHTML = LINES.map(function (l, i) { var x = lp(l); return '<div class="item"><span class="thumb"><i class="icon" data-icon="' + x.icon + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(x.name) + '</span><span class="quieter">' + l.qty + " × " + Mock.money(Math.round(x.list)) + (l.disc != null ? " · desc. " + l.disc + " %" : "") + '</span></span><span class="end"><span class="t-row num">' + Mock.money(Math.round(net(l))) + "</span></span></div>"; }).join("");
-  else el.innerHTML = '<table class="table"><thead><tr><th>Producto</th><th>Cantidad</th><th class="r">Lista</th><th class="r">Desc.</th><th class="r">Neto</th><th></th></tr></thead><tbody>' +
+  if (!LINES.length) put(el, '<div class="empty"><div class="badge"><i class="icon-l" data-icon="clipboard-list"></i></div><div class="t-section">El pedido está vacío</div><div class="quiet">Buscá productos o sumá los sugeridos</div></div>');
+  else if (Mock.phone) put(el, LINES.map(function (l, i) { var x = lp(l); return '<div class="item">' + FB.thumb(l.p ? byId[l.p] : { icon: x.icon }) + '<span class="main"><span class="t-row">' + Mock.esc(x.name) + '</span><span class="quieter">' + l.qty + " × " + Mock.money(Math.round(x.list)) + (l.disc != null ? " · desc. " + l.disc + " %" : "") + '</span></span><span class="end"><span class="t-row num">' + Mock.money(Math.round(net(l))) + "</span></span></div>"; }).join(""));
+  else put(el, '<table class="table"><thead><tr><th>Producto</th><th>Cantidad</th><th class="r">Lista</th><th class="r">Desc.</th><th class="r">Neto</th><th></th></tr></thead><tbody>' +
     LINES.map(function (l, i) { var x = lp(l);
-      return '<tr><td><span class="thumb"><i class="icon" data-icon="' + x.icon + '"></i></span><span class="nm"><span class="t-row">' + Mock.esc(x.name) + '</span><span class="quieter">' + Mock.esc(x.code) + (l.offer ? ' · <span class="pill action" style="height:20px">Oferta</span>' : "") + "</span></span></td>" +
+      return '<tr><td>' + FB.thumb(l.p ? byId[l.p] : { icon: x.icon }) + '<span class="nm"><span class="t-row">' + Mock.esc(x.name) + '</span><span class="quieter">' + Mock.esc(x.code) + (l.offer ? ' · <span class="pill action" style="height:20px">Oferta</span>' : "") + "</span></span></td>" +
         '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"' + (ed ? "" : " disabled") + '><i class="icon-s" data-icon="minus"></i></button><input value="' + l.qty + '" readonly aria-label="Cantidad"><button data-i="' + i + '" data-d="1" aria-label="Uno más"' + (ed ? "" : " disabled") + '><i class="icon-s" data-icon="plus"></i></button></span></td>' +
         '<td class="r quiet num">' + Mock.money(Math.round(x.list)) + '</td><td class="r"><span class="pctin ' + (l.disc != null ? "own" : "") + '" title="' + (l.disc != null ? "Descuento propio de este renglón" : "El del pedido") + '"><input data-ld="' + i + '" value="' + (l.disc != null ? l.disc : disc) + '"' + (ed ? "" : " disabled") + ' aria-label="Descuento"><span class="quieter">%</span></span></td>' +
         '<td class="r t-row num">' + Mock.money(Math.round(net(l))) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"' + (ed ? "" : " disabled") + '><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
-    }).join("") + "</tbody></table>";
+    }).join("") + "</tbody></table>");
   var listT = LINES.reduce(function (a, l) { return a + lp(l).list * l.qty; }, 0), netT = LINES.reduce(function (a, l) { return a + net(l); }, 0);
-  Mock.$("#tot").innerHTML = (Mock.phone ? "" : '<div class="line quiet"><span>Lista</span><span class="num">' + Mock.money(Math.round(listT)) + '</span></div><div class="line quiet"><span>Descuentos</span><span class="num">− ' + Mock.money(Math.round(listT - netT)) + "</span></div>") +
-    '<div class="line"><span class="t-row">Total sin IVA</span><span class="t-row num">' + Mock.money(Math.round(netT)) + "</span></div>" + (Mock.phone ? "" : '<div class="line quieter"><span>' + LINES.length + " renglones · con IVA</span><span class=\"num\">" + Mock.money(Math.round(netT * 1.21)) + "</span></div>");
+  put(Mock.$("#tot"), (Mock.phone ? "" : '<div class="line quiet"><span>Lista</span><span class="num">' + Mock.money(Math.round(listT)) + '</span></div><div class="line quiet"><span>Descuentos</span><span class="num">− ' + Mock.money(Math.round(listT - netT)) + "</span></div>") +
+    '<div class="line"><span class="t-row">Total sin IVA</span><span class="t-row num">' + Mock.money(Math.round(netT)) + "</span></div>" + (Mock.phone ? "" : '<div class="line quieter"><span>' + LINES.length + " renglones · con IVA</span><span class=\"num\">" + Mock.money(Math.round(netT * 1.21)) + "</span></div>"));
   var sp = Mock.$("#stPill"); if (sp) sp.innerHTML = CASE === "sent" ? '<span class="pill brand"><i class="icon-s" data-icon="truck"></i>Enviado</span>' : '<span class="pill"><i class="icon-s" data-icon="pen-line"></i>Borrador</span>';
 }
 function renderFoot() {
@@ -122,7 +125,7 @@ function renderSugs() { var el = Mock.$("#sugs"); if (el) el.innerHTML = SUGS.ma
 
 Mock.ready(function () {
   if (CASE === "sent") { var sb = Mock.$("#sugbar"); sb.hidden = true; sb.style.display = "none"; }
-  render(); renderFoot(); renderSugs();
+  render(); renderFoot(); renderSugs(); soft = true;
   Mock.$("#disc").addEventListener("input", function () { disc = parseFloat(this.value.replace(",", ".")) || 0; render(); });
   if (CASE === "sent") Mock.$("#disc").disabled = true;
   Mock.$("#lines").addEventListener("click", function (e) {
