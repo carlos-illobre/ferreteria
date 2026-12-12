@@ -60,6 +60,8 @@
 ## Coherencia entre pantallas
 - **[SI]** La misma pieza va en el mismo lugar en todas las pantallas. En la barra de abajo del celular,
   «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Catálogo, Vender, Contar).
+- **[SI]** En Contar del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
+  tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
 
 ## Scroll
 - **[SI]** Nunca scroll horizontal: el contenido se ajusta al ancho (columnas que se achican, filtros que
