@@ -306,7 +306,6 @@ Mock.ready(function () {
   if (up) up.addEventListener("click", function () { pl.scrollTo({ top: 0 }); });
   Mock.$$("#plModo, #dModo").forEach(function (b) { b.addEventListener("click", function () { MockTheme.toggle(); }); });
   var dm = document.getElementById("dModo");
-  addEventListener("keydown", function (e) { if (e.altKey && (e.key === "o" || e.key === "O") && dm && dm.offsetParent) { e.preventDefault(); MockTheme.toggle(); } });
 });
 </script>
 </body>

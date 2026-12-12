@@ -226,7 +226,7 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
 
   </div>
   <div class="g-der">
-  <button class="d-modo" id="dModo" aria-label="Cambiar el modo (Alt O)"><i class="icon sol" data-icon="sun"></i><i class="icon luna" data-icon="moon"></i></button>
+  <button class="d-modo" id="dModo" aria-label="Cambiar el modo"><i class="icon sol" data-icon="sun"></i><i class="icon luna" data-icon="moon"></i></button>
   <div class="tarjeta ent" style="animation-delay:150ms">
     <h2>Entrá con tu celular</h2>
     <p class="sub">Con tu huella, sin contraseñas.</p>
@@ -344,5 +344,4 @@ Mock.ready(function () {
   if (up) up.addEventListener("click", function () { pl.scrollTo({ top: 0 }); });
   Mock.$$("#plModo, #dModo").forEach(function (b) { b.addEventListener("click", function () { MockTheme.toggle(); }); });
   var dm = document.getElementById("dModo");
-  addEventListener("keydown", function (e) { if (e.altKey && (e.key === "o" || e.key === "O") && dm && dm.offsetParent) { e.preventDefault(); MockTheme.toggle(); } });
 });

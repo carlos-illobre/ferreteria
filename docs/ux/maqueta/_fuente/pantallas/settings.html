@@ -2,6 +2,7 @@
 <!--@style-->
 .cfg { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; }
 .cfg-col { display: grid; gap: var(--s4); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: auto; }
+.cfg-col > .card:only-child { grid-row: 1 / -1; }
 .cfg-col > .card:last-child { display: flex; flex-direction: column; }
 .cfg-col > .card:last-child .card-foot { margin-top: auto; }
 .cfg .card .setting { padding-left: var(--s5); padding-right: var(--s5); }
@@ -30,18 +31,11 @@ body.phone .cfg-ph .colors { padding: var(--s2) var(--s4) var(--s4); }
       <div class="colors"><div id="palette-pick" aria-label="Colores"></div></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2 class="t-section">Aprender a usarla</h2></div>
-      <div class="card-body stack" style="gap:8px">
-        <button class="go-row" onclick="Mock.toast('Se abrió el manual', {icon: 'book-open'})"><i class="icon" data-icon="book-open"></i><span class="grow"><span class="t-row">Manual</span><small>Cada pantalla, paso a paso</small></span><i class="icon" data-icon="chevron-right"></i></button>
-        <button class="go-row" onclick="Mock.toast('Ahora se ven las letras de cada botón: apretá Alt', {icon: 'keyboard'})"><i class="icon" data-icon="keyboard"></i><span class="grow"><span class="t-row">Atajos del teclado</span><small>Alt muestra la letra de cada botón · Alt O cambia a oscuro · Esc cierra</small></span><i class="icon" data-icon="chevron-right"></i></button>
-      </div>
-    </div>
-  </div>
-  <div class="cfg-col fb-anim">
-    <div class="card">
       <div class="card-head"><h2 class="t-section">Celular</h2><button class="help-q" data-help="#help-phone" data-help-title="Usar el celular con la computadora" data-help-width="340" aria-label="Ayuda">?</button></div>
       <div class="card-body stack" id="phoneBox"></div>
     </div>
+  </div>
+  <div class="cfg-col fb-anim">
     <div class="card">
       <div class="card-head"><h2 class="t-section">Tu cuenta</h2></div>
       <div class="card-body stack">

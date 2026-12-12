@@ -166,6 +166,9 @@
   }
   document.addEventListener("mock:ready", function () {
     countUp(); phoneLink(); reportButton();
+    /* El sol y la luna: en la cabecera, a la derecha del botón de reportar (computadora) */
+    var th = document.querySelector(".sidebar [data-theme-toggle]"), acts = document.querySelector(".header .actions");
+    if (th && acts) { acts.appendChild(th); th.classList.add("fb-head-theme"); }
     var mk = document.querySelector(".brand-mark");
     if (mk) { mk.classList.add("fb-iso"); mk.innerHTML = '<img class="fb-on-light" alt="" src="' + BASE + 'marca/isotipo-chico.svg"><img class="fb-on-dark" alt="" src="' + BASE + 'marca/isotipo-chico-oscuro.svg">'; }
     var sw = document.querySelector(".fb-switch"), foot = document.querySelector(".sidebar-foot");
