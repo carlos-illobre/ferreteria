@@ -1,7 +1,8 @@
 # PR — Precio de venta
 
-- **RF-PR-01** `[SI]` Fórmula. El redondeo es siempre el **último paso**:
-  `precio = redondearArriba( base × (1 + IVA si la base no lo incluye) × (1 + % ganancia), múltiplo )`.
+- **RF-PR-01** `[SI]` Fórmula del precio por unidad, **sin redondear**:
+  `precio = base × (1 + IVA si la base no lo incluye) × (1 + % ganancia)`.
+  El redondeo es siempre el **último paso**, sobre el total de la venta (RF-PR-06).
 - **RF-PR-02** `[SI]` El vendedor elige el % de ganancia entre opciones configurables
   (iniciales: **300, 200, 100, 50, 25**; siempre números redondos). La elección se guarda por
   producto y se preselecciona en la próxima venta de ese producto.
@@ -11,8 +12,10 @@
 - **RF-PR-05** `[SI]` El vendedor puede ingresar el precio a mano. Se guarda y se muestra como
   precio de referencia en las ventas siguientes del producto. Está **siempre disponible**: es el
   medio para corregir errores (*excepción permanente a la carga manual*).
-- **RF-PR-06** `[SI]` Redondeo **por unidad** por defecto; en la venta, un selector permite
-  redondear **el total** de la línea en su lugar.
+- **RF-PR-06** `[SI]` El redondeo se hace **siempre al final, sobre el total de la venta**:
+  `total = redondearArriba( Σ (precio por unidad × cantidad) × (1 + recargo del medio de pago), múltiplo )`.
+  No hay redondeo por unidad ni por renglón, ni un selector para elegirlo. Los precios por unidad se
+  muestran sin redondear en todas las pantallas.
 - **RF-PR-07** `[SI]` El múltiplo de redondeo se configura en Administración (inicial: $1000).
 - **RF-PR-08** `[OK]` **Base del cálculo:**
   - producto con pedido registrado: **precio de lista vigente × (1 − descuento del último pedido**
@@ -26,8 +29,8 @@
   sugerido más que un % configurable, se genera una anomalía.
 - **RF-PR-11** `[OK]` Recargo o descuento por medio de pago, configurable (ej. crédito +10%), sin cuotas.
 - **RF-PR-12** `[SI]` Un botón con forma de ojo, siempre a mano y en todas las pantallas, oculta con
-  asteriscos los importes y porcentajes internos (precios de lista, costos, IVA, porcentajes de ganancia,
-  la fórmula, la caja), como en las aplicaciones de los bancos, para que un cliente cerca de la pantalla
-  no los vea. Solo quedan a la vista los importes de la **venta en curso**, que es lo que se le cobra:
-  el precio de cada renglón, su importe, el total y lo que se cobra con cada medio de pago con su
-  recargo. La elección se recuerda.
+  asteriscos lo interno (precios de lista, costos, IVA, porcentajes de ganancia, la fórmula, la caja y los
+  reportes), como en las aplicaciones de los bancos, para que un cliente cerca de la pantalla no lo vea. El
+  **precio de venta** sigue a la vista: el de cada producto y todos los importes de la venta en curso (precio
+  y importe de cada renglón, total y lo que se cobra con cada medio de pago, con su recargo). La elección se
+  recuerda.

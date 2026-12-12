@@ -20,3 +20,5 @@
   si no la trae, tocando la miniatura se abre la cámara para sacarla (en la laptop también se puede
   elegir un archivo). Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
   cámara que invita a sacarla.
+- **RF-IN-12** `[OK]` Además de los motivos de RF-IN-08, una baja puede tener el motivo **«Otro»**, que
+  se escribe a mano (texto libre corto). Sin ese texto, la baja no se puede guardar.
