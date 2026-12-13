@@ -1,4 +1,4 @@
-# RE — Reportes y gastos
+# RE — Reportes y costos fijos
 
 - **RF-RE-01** `[SI]` Ventas totales por día, semana, mes y año, con gráficos.
 - **RF-RE-02** `[SI]` Panel con ventas, compras, pagos, cobros y otros datos para saber si el
@@ -6,7 +6,9 @@
   bruto; compras; deudas de clientes y con proveedores; productos más vendidos; avance del
   inventario; anomalías abiertas.
 - **RF-RE-03** `[SI]` Registrar **gastos** del negocio para calcular la rentabilidad. `[OK]`
-  Categorías iniciales: alquiler, sueldos, servicios, impuestos, otros. Los gastos recurrentes se
+  Se llaman **costos fijos**: lo que cuesta tener el negocio abierto, incluidos los impuestos pagados; el costo
+  de la mercadería (facturas de proveedores, RF-CO-04) va aparte.
+  Categorías iniciales: alquiler, sueldos, servicios, impuestos, otros. Los costos fijos recurrentes se
   generan solos cada mes y se confirman con un toque.
 - **RF-RE-04** `[SI]` Montos nominales, sin ajuste por inflación.
 - **RF-RE-05** `[OK]` Gráficos e indicadores de apoyo: ventas por hora del día, cobrado por mes, los
