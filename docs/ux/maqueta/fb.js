@@ -742,7 +742,7 @@
     function pcts() { return '<div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-dpct="' + x + '" class="' + (pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (pct === x) + '">' + x + "%</button>"; }).join("") + "</div>"; }
     function sumv() { return (p.disc ? "Lista − desc. + " : "Lista + ") + (pct == null ? "%" : pct + " %") + " + IVA"; }
     var body = '<div class="fb-pd">' +
-      '<div class="fb-pd-head">' + FB.thumb(p, "", true) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + "</div></div></div>" +
+      '<div class="fb-pd-head">' + FB.thumb(p, "", true) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + '</div><button class="btn btn-soft sm" data-pdbc style="margin-top:8px"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button></div></div>' +
       (o.manual ? '<div class="notice info inline" id="pdMan"><i class="icon-s" data-icon="pen-line"></i><span class="grow">En esta venta va a mano: <b class="num">' + Mock.money(o.manual) + '</b>. <button class="link" data-pdauto>Volver al calculado</button></span></div>' : "") +
       '<div class="fb-pd-price"><div class="hero"><span class="hero-label">Precio de venta</span><span class="hero-n num fb-keep" id="pdP">' + price() + "</span></div>" +
       '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
@@ -755,6 +755,7 @@
     d.el.addEventListener("click", function (e) {
       var sd = e.target.closest("[data-sugdisc]");
       if (sd) { o.lineDisc = sd.dataset.sugdisc === "on" ? FB.supDisc[p.sup] : null; refresh(); if (o.onSd) o.onSd(o.lineDisc); return; }
+      if (e.target.closest("[data-pdbc]")) { FB.assocCode(p); return; }
       if (e.target.closest("[data-pdauto]")) { var m = Mock.$("#pdMan", d.el); if (m) m.remove(); if (o.onAuto) o.onAuto(); return; }
       var b = e.target.closest("[data-dpct]"); if (!b) return;
       pct = +b.dataset.dpct;

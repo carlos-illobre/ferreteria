@@ -7,10 +7,10 @@ window.MOCK_APP = {
     { id: "sell", name: "Vender", icon: "shopping-cart", key: "V" },
     /* Importar lista y Buscar en lista, juntas: las dos son la lista de los proveedores */
     { id: "prices", name: "Listas de precios", short: "Listas", icon: "search", key: "C", tabs: [
-      { id: "lists", name: "Importar lista", icon: "upload" }, { id: "catalog", name: "Buscar en lista", icon: "search" },
-      { id: "price-history", name: "Historial", icon: "history" }] },
+      { id: "lists", name: "Importar lista" }, { id: "catalog", name: "Buscar en lista" },
+      { id: "price-history", name: "Historial" }] },
     { id: "depot", name: "Mercadería", icon: "warehouse", key: "N", tabs: [
-      { id: "count", name: "Inventario", icon: "clipboard-check" }, { id: "receive", name: "Recibir mercadería", icon: "truck" }, { id: "orders", name: "Pedidos", icon: "clipboard-list", count: 3 }] },
+      { id: "count", name: "Inventario" }, { id: "receive", name: "Recibir mercadería" }, { id: "orders", name: "Pedidos", count: 3 }] },
     { id: "sales", name: "Ventas del día y caja", short: "Caja", icon: "wallet", key: "J" },
     /* Secundarias: en la computadora van dentro de «Más» */
     { id: "customers", name: "Clientes", icon: "users", key: "L", more: true },

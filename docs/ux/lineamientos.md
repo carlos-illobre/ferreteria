@@ -371,6 +371,8 @@
 - **[OK]** Cada renglón de Vender tiene **«Actualizar código»**, chico y apagado al lado del stock: sirve para
   aprovechar la venta y guardarle el código de barras a un producto que no lo tenía (RF-VE-10). Lee el código
   (con la cámara o el celular) y lo asocia, con «Deshacer». En el celular está al abrir el renglón.
+- **[OK]** En la ventana «Producto» (al tocar el nombre en Vender) y en el detalle de Buscar en lista,
+  «Actualizar el código de barras» es un botón suave normal debajo del nombre, no el botoncito del renglón. No es
+  turquesa porque la acción fuerte de Buscar en lista es «Agregar a la venta».
 - **[OK]** «Historial» es la tercera pestaña de Listas de precios (Importar lista · Buscar en lista · Historial).
-- **[OK]** Todas las pestañas llevan ícono: Importar lista, Buscar en lista, Historial; Inventario, Recibir
-  mercadería, Pedidos.
+- **[OK]** Las pestañas van **sin íconos**: con ícono se confundían con los botones.

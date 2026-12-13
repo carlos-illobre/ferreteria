@@ -11,10 +11,6 @@
 .sell .table td { vertical-align: middle; }
 .sell .table .nm .pill { white-space: normal; height: auto; min-height: 24px; padding-top: 3px; padding-bottom: 3px; line-height: 1.25; }
 /* Actualizar el código de barras: secundario, apagado hasta pasar el mouse (RF-VE-10) */
-.bc-btn { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 6px; border-radius: 8px; font: 600 11.5px/1.4 var(--font-body, inherit); color: var(--text-3); opacity: .75; transition: opacity var(--time) var(--ease), color var(--time) var(--ease), background var(--time) var(--ease); }
-.bc-btn .icon-s { width: 12px; height: 12px; }
-tr:hover .bc-btn, .bc-btn:focus-visible { opacity: 1; }
-.bc-btn:hover { color: var(--brand); background: var(--brand-soft); }
 .mini-pct { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--sunken); }
 .mini-pct button { font: 500 12px/1 var(--font-display); padding: 6px 5px; border-radius: 10px; color: var(--text-2); }
 .mini-pct button.is-on { background: var(--selected); color: var(--on-selected); }
@@ -298,7 +294,7 @@ function phoneLine(i) {
       (l.manual ? '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num">' + Mock.money(l.manual) + '</b>. <button class="link" id="plAuto">Volver al calculado</button></span></div>' + (far(l) ? "<div>" + farHtml(l) + "</div>" : "")
         : '<div class="field"><label>Ganancia</label><div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-ppct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (l.pct === x) + '">' + x + "%</button>"; }).join("") + "</div></div>" +
           FB.formula(p, l.pct, { suggest: true, lineDisc: l.sd }));
-    Mock.$("#plBody", pg.el).insertAdjacentHTML("beforeend", '<button class="btn btn-plain sm" data-bcp style="justify-self:start"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button>');
+    Mock.$("#plBody", pg.el).insertAdjacentHTML("beforeend", '<button class="btn btn-soft sm" data-bcp style="justify-self:start"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button>');
     if (window.paintIcons) paintIcons(pg.el);
   }
   paint();

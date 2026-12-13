@@ -6,11 +6,11 @@
 <title>Buscar en lista · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/catalog.html: no editar a mano.
      La tarea, en una línea: encontrar un producto, ver su precio explicado y agregarlo a la venta -->
-<script src="../../kit/theme.js?v=f0ee7e32"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=f0ee7e32">
+<script src="../../kit/theme.js?v=1eb017ee"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=1eb017ee">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=f0ee7e32">
-<script src="../../fb.js?v=f0ee7e32"></script>
+<link rel="stylesheet" href="../../fb.css?v=1eb017ee">
+<script src="../../fb.js?v=1eb017ee"></script>
 <style>
 .cat { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
 .cat-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -47,9 +47,9 @@
   <label class="search grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto" autocomplete="off"></label>
 </div>
 </template>
-<script src="../../app.js?v=f0ee7e32"></script>
-<script src="../../kit/icons.js?v=f0ee7e32"></script>
-<script src="../../kit/phone-frame.js?v=f0ee7e32"></script>
+<script src="../../app.js?v=1eb017ee"></script>
+<script src="../../kit/icons.js?v=1eb017ee"></script>
+<script src="../../kit/phone-frame.js?v=1eb017ee"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -120,7 +120,7 @@ function renderSide() {
 }
 function sideHtml(p) {
   return '<div class="card-body">' +
-    '<div class="head">' + FB.thumb(p) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div></div>" +
+    '<div class="head">' + FB.thumb(p) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + '</div><button class="btn btn-soft sm" data-assoc="' + p.id + '" style="margin-top:8px"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button></div></div>' +
     '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + bigPrice(p) + "</span>" +
     "</div>" +
     '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
@@ -156,7 +156,7 @@ function moreHtml(p, inCard) {
 function openPhone(id) {
   var p = P.filter(function (x) { return x.id === id; })[0];
   var pg = Mock.page({ title: p.brand, back: "Buscar",
-    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="row" style="gap:var(--s3)">' + FB.thumb(p, "", true) + '<div class="t-row grow">' + Mock.esc(p.name) + '</div></div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + bigPrice(p) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
+    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="row" style="gap:var(--s3)">' + FB.thumb(p, "", true) + '<div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><button class="btn btn-soft sm" data-assoc="' + p.id + '" style="margin-top:8px"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button></div></div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + bigPrice(p) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
       '<details class="disclosure" open><summary>Cómo sale<span class="sum-val">' + (p.disc ? "Lista − desc. + % + IVA" : "Lista + % + IVA") + '</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details>" + moreHtml(p) + '<button class="btn btn-plain" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button></div>',
     foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="padd">Agregar a la venta</button><button class="btn btn-plain block" data-toorder="' + p.id + '">Al pedido de ' + Mock.esc(p.sup) + "</button></div>" });
   pg.el.addEventListener("click", function (e) {
