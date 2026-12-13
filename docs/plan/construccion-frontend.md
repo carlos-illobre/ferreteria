@@ -1,6 +1,6 @@
 # Plan de construcción del frontend
 
-- **Estado:** propuesta, para aprobar (Constitución 2.1.4).
+- **Estado:** aprobado por el responsable (Constitución 2.1.4).
 - **Objetivo:** las 20 pantallas de la maqueta, hechas con componentes de Preact, idénticas a la
   maqueta de computadora y navegables con datos de prueba (Constitución 2.1.2).
 - **Marco:** ADR-0006 a ADR-0012 y `src/CONVENTIONS.md`.
@@ -27,7 +27,7 @@
 
 | # | Tarea | Depende de | Qué entra |
 |---|---|---|---|
-| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
+| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 60 KB gzip de JS, ADR-0006); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
 | T1 | Tema, marco y **Configuración** (CU-02) | T0 | Ver el detalle abajo. |
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
 | T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras. |
@@ -129,7 +129,7 @@ Reglas de la etapa en paralelo:
 
 Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 
-1. **Revisión automática en verde:** lint, tipos, formato y build (ADR-0011).
+1. **Revisión automática en verde:** lint, tipos, formato, build y peso de la primera carga (ADR-0011, ADR-0006).
 2. **Igual a la maqueta de computadora (ADR-0010):**
    - se compara cada caso del panel «Estados» de las pantallas de la tarea;
    - en claro y en oscuro, a 1366 × 768, píxel por píxel;
