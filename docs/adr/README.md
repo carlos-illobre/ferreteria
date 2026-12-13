@@ -23,4 +23,4 @@ general los revisa. Los ADR 0006–0011 salen del **diseño arquitectónico de U
 | [0009](0009-ui-celular-y-computadora.md) | Un componente para celular y computadora | Aceptado (diseño de UI) |
 | [0010](0010-ui-comparacion-visual-provisoria.md) | Comparación visual provisoria contra la maqueta | Aceptado (diseño de UI) |
 | [0011](0011-ui-verificacion-publicacion-y-formato.md) | Revisión automática, publicación del frontend y formato del código | Aceptado (diseño de UI) |
-| [0012](0012-ui-piezas-del-negocio-compartidas.md) | Piezas del negocio compartidas entre funcionalidades | Propuesto (planificación) |
+| [0012](0012-ui-piezas-del-negocio-compartidas.md) | Piezas del negocio compartidas entre funcionalidades | Aceptado (planificación) |

@@ -1,6 +1,6 @@
 # ADR-0012 — Piezas del negocio compartidas entre funcionalidades
 
-- **Estado:** Propuesto (planificación). Se aprueba junto con el plan de construcción.
+- **Estado:** Aceptado (planificación)
 - **Fecha:** 2026-12-13
 - **Requerimientos relacionados:** ADR-0008; Constitución art. 12
 
@@ -33,6 +33,7 @@ Se agrega `src/frontend/domain/`:
 |---|---|---|
 | Ponerlas en `app/` | No suma carpetas | `app` deja de ser solo el marco: rutas y piezas del negocio mezcladas |
 | Una funcionalidad «products» que las otras importan | Todo lo del producto junto | Rompe la regla «una funcionalidad no importa de otra» y crea dependencias cruzadas |
+| Llamarla `components/` | Nombre conocido | Ya hay componentes en `lib/ui` y en cada funcionalidad: tres carpetas con el mismo sentido. El nombre no dice el criterio (conoce el negocio) y la carpeta también tiene datos de prueba. |
 | Copiarlas en cada funcionalidad | Sin dependencias | La misma regla en varios lugares (art. 12.5) |
 
 ## Consecuencias

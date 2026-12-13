@@ -11,11 +11,13 @@ Read before touching `src/`. Decisions: ADR-0006..0010 in `docs/adr/`. ESLint en
 - `src/frontend/lib/` knows nothing about this product: no Spanish domain words, no mocks, no routes.
 - `src/shared/` is plain TypeScript for both sides: no Preact, no DOM, no Node APIs.
 
-## Layout (ADR-0008)
+## Layout (ADR-0008, ADR-0012)
 ```
 src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
 src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters
+src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)
+src/frontend/domain/mocks/                             test data shared by several features
 src/frontend/app/                                      shell: routes, menu, session, preferences
 src/frontend/features/<feature>/<Name>Screen.tsx       one screen per route
 src/frontend/features/<feature>/components/<Name>.tsx  feature-only pieces
@@ -24,9 +26,12 @@ src/shared/<feature>/types.ts                          data exchanged with the b
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/backend/                                           empty until the backend stage
 ```
-Aliases: `@lib`, `@app`, `@features` (inside `src/frontend/`), `@shared`.
+Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`.
 Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `lib` → nothing above it.
-`features/x` → `lib`, `shared` (never another feature). `app` → `lib`, `features`, `shared`.
+`domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
+`app` → `lib`, `domain`, `features`, `shared`.
+Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;
+one feature only → `features/<feature>/components`; rule or type without UI → `shared`.
 
 ## Naming
 - Files: `PascalCase.tsx` for components, `camelCase.ts` otherwise, `<Name>.module.css` next to its component.
