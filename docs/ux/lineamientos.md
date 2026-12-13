@@ -162,7 +162,10 @@
 
 ## Cobrar
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)
-  y «Factura A · Empresa con CUIT». No existe «sin factura».
+  y «Factura A · Empresa con CUIT». No existe «sin factura». El botón dice solo «Factura B» o «Factura A»;
+  «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
+- **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
+  el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
 - **[SI]** La factura sigue al cliente: con un cliente responsable inscripto se marca sola la A, con la
   nota «Elegida por el cliente». El alta del cliente pide su factura y, si es A, su CUIT. (Q-84)
 - **[OK]** En Cobrar, arriba de la factura, «Cliente de mostrador» se toca para elegir un cliente
@@ -444,3 +447,8 @@
   papel, cobrar (la venta vuelve a la pantalla), confirmar una recepción (vuelve a revisión), sumar los sugeridos
   de un pedido, agregar a un pedido, dar de baja (vuelven las unidades), guardar ubicación y mínimo, guardar un
   cliente y guardar la foto de un producto.
+
+## Cerca de lo que se usa
+- **[SI]** Las cosas van cerca de lo que usan. En el panel de cobro de Vender, el orden es: **Total**, **Cómo sale el
+  total** (pegado al total), **Factura**, **Cliente**, **Cómo paga** y el botón **Cobrar** (el medio de pago va
+  pegado a cobrar). En el celular, la hoja «Cobrar» sigue el mismo orden.
