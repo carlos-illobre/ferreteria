@@ -18,6 +18,6 @@
 - **Escaneo desde el celular:** si el usuario tiene una pantalla con buscador abierta en la laptop,
   el código escaneado en el celular llega a esa pantalla.
 
-## Pantalla inicial
-El Catálogo es la primera pantalla al entrar (RF-US-07). Cada resultado tiene "Agregar a la venta",
+## Agregar a la venta
+Al entrar se abre Vender (RF-US-07). En el Catálogo, cada resultado tiene "Agregar a la venta",
 que abre la venta (CU-09) con ese producto.
