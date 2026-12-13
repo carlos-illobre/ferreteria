@@ -37,7 +37,7 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 - **Compras:** arma pedidos internos, recibe mercadería con la foto del remito o la factura y registra las
   facturas a pagar.
 - **Clientes:** carga clientes, cobra la deuda a precio actual e imputa pagos parciales.
-- **Control:** anomalías para revisar, reportes de rentabilidad y gastos, errores y mejoras.
+- **Control:** anomalías para revisar, reportes de rentabilidad y costos fijos, errores y mejoras.
 - **Acceso y ajustes:** ingreso con Google y huella, Administración para los parámetros de todos y
   Configuración para las preferencias de cada usuario.
 

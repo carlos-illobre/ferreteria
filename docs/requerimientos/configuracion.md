@@ -19,5 +19,5 @@
   | Paso de venta por defecto de cada unidad | Administración | RF-VE-07 |
   | Días considerados en el avance del inventario | Administración | RF-IN-10 |
   | Umbrales de anomalías | Administración | RF-AN-03 |
-  | Categorías de gastos | Administración | RF-RE-03 |
+  | Categorías de costos fijos | Administración | RF-RE-03 |
   | Usuarios autorizados | Administración | RF-US-01 |

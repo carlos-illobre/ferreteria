@@ -9,7 +9,7 @@
 1. El usuario elige período (día, semana, mes, año).
 2. El sistema muestra gráficos de ventas y los indicadores: ventas por medio de pago y comprobante;
    margen bruto; compras; deudas de clientes y con proveedores; productos más vendidos; avance del
-   inventario; anomalías abiertas; gastos y resultado.
+   inventario; anomalías abiertas; costos fijos y resultado.
 
 ## Reglas
 - Montos nominales, sin ajuste por inflación.
