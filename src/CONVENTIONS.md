@@ -1,0 +1,75 @@
+# Frontend conventions
+
+Read before touching `src/`. Decisions: ADR-0006..0010 in `docs/adr/`. ESLint enforces the limits;
+`pnpm lint` and `pnpm typecheck` must pass.
+
+## Principles
+- KISS, YAGNI. Build only what a screen of the mockup needs today.
+- One responsibility per module. Organize by feature (use case), never by technical layer.
+- No abstraction (interface, base component, generic layer) without two real users today.
+- One place per business rule; do not merge code that only looks alike.
+- `src/lib/` knows nothing about this product: no Spanish domain words, no mocks, no routes.
+
+## Layout (ADR-0008)
+```
+src/lib/ui/<Name>/<Name>.tsx + <Name>.module.css   reusable components
+src/lib/ui/index.ts                                 the only re-export file (public API of lib/ui)
+src/lib/theme/  src/lib/format/                     tokens, themes, fonts; formatters
+src/app/                                            shell: routes, menu, session, preferences
+src/features/<feature>/<Name>Screen.tsx             one screen per route
+src/features/<feature>/components/<Name>.tsx        feature-only pieces
+src/features/<feature>/{api.ts,types.ts,<rule>.ts,mocks/}
+```
+Imports: `lib` → nothing above it. `features/x` → `lib` only (never another feature). `app` → `lib`, `features`.
+
+## Naming
+- Files: `PascalCase.tsx` for components, `camelCase.ts` otherwise, `<Name>.module.css` next to its component.
+- One exported symbol per file, named like the file. Named exports only; no `export default`.
+- Props type: `<Name>Props`. Event props: `onX`. Booleans: `isX`, `hasX`, `canX`.
+- api.ts functions: `getX`, `listX`, `saveX`, `deleteX`; always `async`, return typed data.
+- CSS classes in modules: camelCase (`.row`, `.isOpen`). Tokens: `var(--name)` only, never raw colors/sizes.
+- Names are unique across `src/` (grep-friendly): no `utils.ts`, `helpers.ts`, `index.tsx` components.
+
+## Limits (ESLint)
+Cyclomatic complexity ≤ 5 · function ≤ 40 lines · file ≤ 150 lines · nesting depth ≤ 2 ·
+params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit return types on exports.
+
+## Components
+- Props in, events out. No data fetching, no mocks, no business rules inside `lib/ui`.
+- Texts come from props; `lib/ui` may default to Spanish (`closeLabel = "Cerrar"`).
+- State: local `useSignal`/`useComputed`; lift to the screen only when two children need it.
+- Desktop and phone share the component (ADR-0009). Layout differences: CSS media query at the
+  token breakpoint. Interaction differences (dialog vs sheet, sidebar vs bottom bar): `useViewport()`.
+- Motion: CSS `transform`/`opacity` only; respect reduced motion.
+
+## Comments
+English, only the why, one line when possible. First line of each screen: requirement ids
+(`// CU-09 RF-VE-02`). No comments that restate types or names.
+
+## Domain glossary (Spanish spec → code)
+| Spec | Code |
+|---|---|
+| Venta / Vender | sale / sell |
+| Renglón (de venta/pedido) | line |
+| Cobrar / Cobro | charge |
+| Medio de pago | paymentMethod |
+| Factura A / B | invoiceType `"A"`/`"B"` |
+| Lista de precios / Planilla | priceList / sheet |
+| Proveedor | supplier |
+| Producto provisorio | provisionalProduct |
+| Costo / Base del precio | cost / priceBase |
+| Ganancia (%) | markup |
+| Precio a mano | manualPrice |
+| Stock mínimo | minStock |
+| Inventariado / Sin contar | counted / uncounted |
+| Conteo | stockCount |
+| Pedido | order (purchase order to a supplier) |
+| Recepción / Remito | receiving / deliveryNote |
+| Factura de proveedor | supplierInvoice |
+| Caja / Cierre de caja | cashRegister / cashClose |
+| Cuenta corriente | account (customer credit) |
+| Cliente | customer |
+| Costo fijo | fixedCost |
+| Anomalía | anomaly |
+| Administración / Configuración | admin / settings |
+| Deshacer | undo |
