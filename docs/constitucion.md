@@ -30,6 +30,10 @@ para usar los mismos componentes.
 2.1.4. La **planificación** divide la construcción en tareas: por dónde se empieza, qué entra en
 cada una, de cuáles depende y cómo se verifica. La construcción empieza solo cuando el responsable
 aprueba el plan. Cada etapa termina cuando el responsable lo dice.
+2.1.5. Todo plan analiza la **paralelización**: qué tareas pueden hacer varios agentes a la vez.
+Solo se paraleliza donde ahorra tiempo de desarrollo, contando el retrabajo y las
+incompatibilidades que genera (por ejemplo, sobre una base que todavía cambia) y el ritmo de
+revisión del responsable.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
 2.3. Antes del diseño de la arquitectura general, las decisiones técnicas que surjan se registran
 como **ADR preliminares de tipo OK**. Esa fase los revisa y produce los ADR formales a
