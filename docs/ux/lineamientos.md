@@ -416,3 +416,10 @@
   en la misma columna, el valor inicial y el campo (todos del mismo ancho, con la unidad adentro). Un parámetro con
   varios valores (recargos por medio de pago, pasos por unidad, porcentajes de ganancia) muestra un renglón por valor.
   En el celular el valor inicial va debajo del nombre.
+
+## Planillas
+- **[OK]** En la computadora hay una sola entrada para importar: la zona de arriba (arrastrar o «Elegir archivo», que
+  es la acción fuerte). Se quitó el «Importar archivo» del costado porque hacía lo mismo. En el celular, que no tiene
+  zona para arrastrar, la barra de abajo dice «Importar archivo» y abre el selector de archivos.
+- **[OK]** Con la primera planilla, la pantalla deja de estar vacía: aparece la lista y el costado dice «Primera
+  importación» (productos nuevos, renglones no leídos), sin comparación porque no hay lista anterior.
