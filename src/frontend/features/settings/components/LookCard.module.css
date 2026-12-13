@@ -1,0 +1,63 @@
+/* docs/ux/maqueta/_fuente/pantallas/settings.html: .opt-box, .anim-demo, .colors */
+@layer components {
+  .box {
+    margin: 0 var(--s4) var(--s3);
+    border-radius: 20px;
+    background: var(--sunken);
+    overflow: hidden;
+  }
+  :not(.box) + .box {
+    margin-top: var(--s2);
+  }
+  .box > :first-child {
+    padding-left: var(--s4);
+    padding-right: var(--s4);
+  }
+  .demo {
+    display: flex;
+    gap: var(--s2);
+    padding: 0 var(--s4) var(--s4);
+  }
+  .demo > :last-child {
+    align-self: center;
+  }
+  .float {
+    animation: float 2.4s ease-in-out infinite;
+  }
+  .float:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+  .float:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+  .float:nth-child(4) {
+    animation-delay: 0.9s;
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  .colors {
+    padding: var(--s2) var(--s4) var(--s5);
+  }
+  @media (max-width: 899px) {
+    .box {
+      margin: var(--s2) var(--s2) 0;
+    }
+    .box:last-child {
+      margin-bottom: var(--s2);
+    }
+    .box > :first-child {
+      padding-left: var(--s3);
+      padding-right: var(--s3);
+    }
+    .colors {
+      padding: var(--s1) var(--s2) var(--s3);
+    }
+  }
+}

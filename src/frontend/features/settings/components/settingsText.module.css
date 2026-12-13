@@ -1,0 +1,29 @@
+/* Text styles of the mockup (docs/ux/maqueta/kit/kit.css «Letra») used by this screen. */
+@layer components {
+  .row {
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .quiet {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .quieter {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  @media (max-width: 899px) {
+    .row {
+      font-size: 16px;
+    }
+  }
+}

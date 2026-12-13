@@ -1,0 +1,7 @@
+import type { Settings } from "@shared/settings/types";
+
+export const settingsWithPhone: Settings = {
+  account: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
+  fingerprint: { registeredOn: "02/12" },
+  phone: { owner: "Usuario de prueba", lastSeen: "hace 1 min" },
+};
