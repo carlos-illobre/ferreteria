@@ -360,3 +360,18 @@ Las entradas no hablan del producto, solo del proceso.
     vacías (backend, código compartido) cuesta casi nada; moverlas después cuesta un PR entero.
   - Las prácticas de código van a la constitución como principios. Los números concretos van a
     un archivo de convenciones, para ajustarlos sin cambiar la constitución.
+
+## Entrada 20 — Planificar con agentes en paralelo, solo si ahorra tiempo
+
+- **Qué pasó:** el agente armó un plan de construcción pensado para trabajar de a una tarea por vez.
+  El usuario preguntó si el plan permitía que varios agentes trabajaran en paralelo, y si eso
+  ahorraría tiempo o lo aumentaría por retrabajo.
+- **Reacción del usuario:** aceptó la recomendación del agente, que fue no paralelizar las tareas
+  de la base y sí las que vienen después, en olas. Pidió que todo plan futuro analice la
+  paralelización y la use solo cuando ahorre tiempo.
+- **Aprendizaje:**
+  - Paralelizar sobre una base que todavía cambia multiplica el retrabajo. Conviene una etapa de a
+    una tarea por vez hasta que la base esté estable, y recién después trabajar en paralelo.
+  - Antes de paralelizar hay que cerrar lo compartido: piezas genéricas completas, una sola tarea
+    dueña de cada pieza compartida, y archivos comunes (rutas, menú) ya armados.
+  - El límite real suele ser el ritmo de revisión de la persona, no la cantidad de agentes.
