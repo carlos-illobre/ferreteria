@@ -135,7 +135,8 @@
 
 ## Sugerencias
 - **[OK]** El botón de reportar (ícono de mensaje, redondo como el del sol y la luna) está en la cabecera de todas
-  las pantallas menos el ingreso y la propia de sugerencias. Abre el formulario con la captura de esa
+  las pantallas menos el ingreso, también en Sugerencias (ahí no hay otro botón de «Nuevo reporte»: lo que se
+  manda entra a la lista). Abre el formulario con la captura de esa
   pantalla ya adjunta: «Un error» o «Una mejora», el mensaje (obligatorio) y las capturas, que se quitan o se suman.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
@@ -179,6 +180,14 @@
 ## Pedidos
 - **[OK]** El pedido es de uso interno (CU-12): la aplicación no lo comparte ni lo manda al proveedor.
   «Marcar como enviado» solo registra que ya se le pidió por fuera.
+- **[OK]** «Nuevo pedido» no abre una ventana intermedia: muestra los proveedores en un menú y con un toque se abre
+  el pedido. Si ese proveedor ya tiene un borrador, se sigue ese (CU-12: se agrega al borrador de su proveedor).
+  Los sugeridos por stock mínimo se suman adentro del pedido, con un toque o «Sumar todos», no con una casilla antes.
+- **[OK]** «Armar» en «Para pedir» abre el pedido de ese proveedor con esos sugeridos ya sumados.
+- **[OK]** Tocar un pedido de la lista lo abre directo, en su estado (borrador, enviado, recibido, cancelado), también
+  en el celular; cancelarlo está adentro, en el «…».
+- **[OK]** La fecha esperada tiene los atajos «Mañana» y «En 3 días»; «Elegir…» abre el calendario. En el celular,
+  el botón de la fecha abre directo el calendario con esos atajos.
 
 ## Ventas del día
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,

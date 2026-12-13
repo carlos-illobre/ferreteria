@@ -55,6 +55,35 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 .users .add { padding: 0 var(--s5) var(--s4); display: flex; gap: var(--s2); }
 .users .add .input { flex: 1; }
 .users .item .select { width: 136px; height: 36px; }
+/* Computadora: cada parámetro es un renglón limpio con su control a la derecha, no un bloque gris */
+body:not(.phone) .params .card-head { padding-bottom: var(--s2); }
+body:not(.phone) .params .mods { margin: 0 var(--s5) var(--s3); }
+body:not(.phone) .params .card-body { padding: 0 var(--s5) var(--s3); }
+body:not(.phone) .pgrid { gap: 0; }
+body:not(.phone) .pc { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: var(--s4) var(--s2); gap: 2px var(--s4); grid-template-columns: 44px minmax(0, 1fr) auto; }
+body:not(.phone) .pc:last-child { border-bottom: 0; }
+body:not(.phone) .pc .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--brand-soft); }
+body:not(.phone) .pc .nm { font-size: 15.5px; }
+body:not(.phone) .pc .ft { gap: 6px; }
+body:not(.phone) .pc .input-group { width: 150px; height: 44px; background: var(--sunken); border-color: transparent; }
+body:not(.phone) .pc .input-group:focus-within { background: var(--surface); border-color: var(--brand); }
+body:not(.phone) .pc .input-group .input { font: 600 16px var(--font-display); }
+body:not(.phone) .pc.span2 .ft { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
+body:not(.phone) .pc.span2 .ft > :not(:first-child) { margin-left: auto; }
+body:not(.phone) .pc.span2 .ft .ini, body:not(.phone) .pc.span2 .ft .back { align-self: flex-end; }
+body:not(.phone) .pc .pcts { flex-wrap: nowrap; }
+body:not(.phone) .pc .pcts .input-group { width: 88px; }
+body:not(.phone) .pc .pcts .input { padding-right: 2px; }
+body:not(.phone) .pc .ft .ini { font-weight: 600; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; background: var(--sunken); }
+body:not(.phone) .pc.is-changed { background: var(--action-soft); border-radius: var(--radius); border-bottom-color: transparent; box-shadow: inset 0 0 0 1.5px var(--action); }
+body:not(.phone) .pc .error-text { grid-column: 2 / -1; }
+/* Pantallas angostas: los parámetros arriba a todo el ancho y quién puede entrar debajo */
+@media (max-width: 1240px) {
+  body:not(.phone) .adm { grid-template-columns: minmax(0, 1fr); height: auto; }
+  body:not(.phone) .params .card-body { overflow: visible; }
+  body:not(.phone) .users .list { overflow: visible; }
+}
+body:not(.phone) .params-foot { background: var(--sunken); border-top: 0; border-radius: 0 0 var(--radius-card) var(--radius-card); }
 <!--@actions-->
 <!--@desktop-->
 <div class="adm">

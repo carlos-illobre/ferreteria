@@ -6,11 +6,11 @@
 <title>Administración · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/admin.html: no editar a mano.
      La tarea, en una línea: ajustar los números con los que trabaja la aplicación y decidir quién puede entrar -->
-<script src="../../kit/theme.js?v=37ef9c36"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=37ef9c36">
+<script src="../../kit/theme.js?v=f0ee7e32"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=f0ee7e32">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=37ef9c36">
-<script src="../../fb.js?v=37ef9c36"></script>
+<link rel="stylesheet" href="../../fb.css?v=f0ee7e32">
+<script src="../../fb.js?v=f0ee7e32"></script>
 <style>
 .all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
 .adm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
@@ -67,6 +67,35 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 .users .add { padding: 0 var(--s5) var(--s4); display: flex; gap: var(--s2); }
 .users .add .input { flex: 1; }
 .users .item .select { width: 136px; height: 36px; }
+/* Computadora: cada parámetro es un renglón limpio con su control a la derecha, no un bloque gris */
+body:not(.phone) .params .card-head { padding-bottom: var(--s2); }
+body:not(.phone) .params .mods { margin: 0 var(--s5) var(--s3); }
+body:not(.phone) .params .card-body { padding: 0 var(--s5) var(--s3); }
+body:not(.phone) .pgrid { gap: 0; }
+body:not(.phone) .pc { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: var(--s4) var(--s2); gap: 2px var(--s4); grid-template-columns: 44px minmax(0, 1fr) auto; }
+body:not(.phone) .pc:last-child { border-bottom: 0; }
+body:not(.phone) .pc .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--brand-soft); }
+body:not(.phone) .pc .nm { font-size: 15.5px; }
+body:not(.phone) .pc .ft { gap: 6px; }
+body:not(.phone) .pc .input-group { width: 150px; height: 44px; background: var(--sunken); border-color: transparent; }
+body:not(.phone) .pc .input-group:focus-within { background: var(--surface); border-color: var(--brand); }
+body:not(.phone) .pc .input-group .input { font: 600 16px var(--font-display); }
+body:not(.phone) .pc.span2 .ft { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
+body:not(.phone) .pc.span2 .ft > :not(:first-child) { margin-left: auto; }
+body:not(.phone) .pc.span2 .ft .ini, body:not(.phone) .pc.span2 .ft .back { align-self: flex-end; }
+body:not(.phone) .pc .pcts { flex-wrap: nowrap; }
+body:not(.phone) .pc .pcts .input-group { width: 88px; }
+body:not(.phone) .pc .pcts .input { padding-right: 2px; }
+body:not(.phone) .pc .ft .ini { font-weight: 600; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; background: var(--sunken); }
+body:not(.phone) .pc.is-changed { background: var(--action-soft); border-radius: var(--radius); border-bottom-color: transparent; box-shadow: inset 0 0 0 1.5px var(--action); }
+body:not(.phone) .pc .error-text { grid-column: 2 / -1; }
+/* Pantallas angostas: los parámetros arriba a todo el ancho y quién puede entrar debajo */
+@media (max-width: 1240px) {
+  body:not(.phone) .adm { grid-template-columns: minmax(0, 1fr); height: auto; }
+  body:not(.phone) .params .card-body { overflow: visible; }
+  body:not(.phone) .users .list { overflow: visible; }
+}
+body:not(.phone) .params-foot { background: var(--sunken); border-top: 0; border-radius: 0 0 var(--radius-card) var(--radius-card); }
 </style>
 </head>
 <body data-screen="admin" data-title="Administración">
@@ -91,9 +120,9 @@ body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
 <template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Debajo de cada uno se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>
 <template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><p><b>Todos pueden hacer todo</b>, también agregar o quitar correos.</p><p>Para quitar a alguien, tocá <b>Quitar el acceso</b> en su renglón: se le cierran las sesiones.</p></template>
 </main>
-<script src="../../app.js?v=37ef9c36"></script>
-<script src="../../kit/icons.js?v=37ef9c36"></script>
-<script src="../../kit/frame.js?v=37ef9c36"></script>
+<script src="../../app.js?v=f0ee7e32"></script>
+<script src="../../kit/icons.js?v=f0ee7e32"></script>
+<script src="../../kit/frame.js?v=f0ee7e32"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
 var CASE = Mock.param("case", "normal");

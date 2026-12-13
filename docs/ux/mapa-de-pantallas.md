@@ -108,7 +108,8 @@
 ### P-08 Pedidos
 - **Muestra:** pedidos agrupados por estado (borrador, enviado, recibido parcial, recibido,
   cancelado), con proveedor y fecha esperada; atrasados destacados.
-- **Acciones:** abrir (P-09) · nuevo pedido · cancelar.
+- **Acciones:** abrir (P-09) · nuevo pedido (se elige el proveedor y se abre P-09; si tiene borrador, ese) ·
+  armar con los sugeridos de un proveedor · cancelar.
 
 ### P-09 Pedido
 - **Muestra:** proveedor; renglones (producto, cantidad, precio de lista, descuento); % de descuento
@@ -161,7 +162,7 @@
 ### P-18 Sugerencias
 - **Muestra:** lista de reportes (pendientes primero) con tipo (error o mejora), mensaje, quién, cuándo,
   pantalla de origen y capturas; filtros por tipo y estado.
-- **Acciones:** nuevo reporte · ver un reporte con sus capturas en grande · marcar Pendiente, Hecho o Descartado.
+- **Acciones:** nuevo reporte (con el botón redondo de la cabecera, como en las demás) · ver un reporte con sus capturas en grande · marcar Pendiente, Hecho o Descartado.
 - **En todas las pantallas:** un botón chico de reportar abre el formulario con la captura de esa pantalla ya
   adjunta; al mandar, se vuelve a la pantalla igual que estaba.
 - **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar).

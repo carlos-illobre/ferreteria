@@ -367,15 +367,15 @@
   }
   window.FB.shotHtml = shotHtml;
   window.FB.report = report;
-  /* El botón chico de reportar, en la cabecera de todas las pantallas (menos el ingreso) */
+  /* El botón chico de reportar, en la cabecera de todas las pantallas (menos el ingreso; en Sugerencias, lo que se manda entra a la lista) */
   function reportButton() {
-    var b = document.body; if (!b || b.dataset.screen === "login" || b.dataset.screen === "feedback" || document.querySelector(".fb-report-btn")) return;
+    var b = document.body; if (!b || b.dataset.screen === "login" || document.querySelector(".fb-report-btn")) return;
     var title = b.dataset.title || document.title;
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "theme-btn fb-report-btn";
     btn.title = "Reportar un error o una mejora"; btn.setAttribute("aria-label", btn.title);
     btn.innerHTML = '<i class="icon" data-icon="message-square-text"></i>';
-    btn.addEventListener("click", function () { report({ from: title }); });
+    btn.addEventListener("click", function () { if (window.fbNewReport) window.fbNewReport(); else report({ from: title }); });
     var place = Mock.phone ? document.querySelector(".ph-title-row [data-theme-toggle]") : document.querySelector(".header .actions");
     if (!place) return;
     if (Mock.phone) place.parentNode.insertBefore(btn, place); else place.appendChild(btn);
@@ -682,7 +682,7 @@
         h += '<button type="button" class="fb-cal-d' + (s === sel ? " is-on" : "") + (s === TODAY ? " is-today" : "") + '" data-day="' + s + '"' + (ok(s) ? "" : " disabled") + ' aria-label="' + show(s) + '">' + d + "</button>";
       }
       h += "</div>";
-      var quick = [["Hoy", TODAY], ["Ayer", "2026-12-10"]].filter(function (q) { return ok(q[1]); });
+      var quick = (o.quick || [["Hoy", TODAY], ["Ayer", "2026-12-10"]]).filter(function (q) { return ok(q[1]); });
       if (quick.length) h += '<div class="fb-cal-foot">' + quick.map(function (q) { return '<button type="button" class="chip' + (q[1] === sel ? " is-selected" : "") + '" data-day="' + q[1] + '">' + q[0] + "</button>"; }).join("") + "</div>";
       box.innerHTML = (o.title ? '<div class="fb-cal-title">' + Mock.esc(o.title) + "</div>" : "") + h;
     }
