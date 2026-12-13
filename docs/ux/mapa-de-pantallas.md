@@ -17,8 +17,8 @@
 | **Vender** · **Listas** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
 
 - **Listas de precios:** Importar lista · Buscar en lista · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
-- **Mercadería:** Inventario · Recibir mercadería · Pedidos. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
-- **Más:** Clientes · Facturas y gastos · Reportes ·
+- **Mercadería:** Inventario · Recibir mercadería · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
+- **Más:** Clientes · Costos fijos · Reportes ·
   Anomalías · Administración · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
@@ -51,7 +51,8 @@
 | P-11 | Cliente | Más | CU-14 |
 | P-12 | Importar lista | Listas de precios | CU-04 |
 | P-12b | Historial de precios | Listas de precios | CU-04 (RF-LP-07) |
-| P-13 | Facturas y gastos | Más | CU-15 |
+| P-13 | Costos fijos | Más | CU-15 |
+| P-13b | Facturas de proveedores | Mercadería | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
 | P-15 | Anomalías | Más | CU-03 |
 | P-16 | Administración | Más | CU-02, CU-01 |
@@ -139,12 +140,21 @@
 - **Se llega:** desde la pestaña «Historial» de Listas de precios, o tocando una importación anterior en Importar lista.
 - **Estados:** con importaciones · primera lista del proveedor (nada para comparar) · ninguna importación.
 
-### P-13 Facturas y gastos
-- **Muestra:** facturas de proveedores por vencer y vencidas; gastos del mes; recurrentes a confirmar.
-- **Acciones:** registrar factura · marcar pagada · registrar gasto · confirmar recurrente (un toque).
+### P-13 Costos fijos
+- **Muestra:** costos fijos e impuestos pagados del mes, filtrables por categoría; total por categoría;
+  los que se repiten, para confirmar.
+- **Acciones:** anotar un costo fijo (categoría, qué fue, día del pago, monto, si se repite) · confirmar uno que
+  se repite (un toque).
+- **Estados:** con costos del mes · mes recién empezado (solo los que se repiten, para confirmar).
+
+### P-13b Facturas de proveedores (Mercadería › Facturas)
+- **Muestra:** a pagar, vencido y pagado este mes; facturas para pagar, vencidas y pagadas; lo que se debe a
+  cada proveedor.
+- **Acciones:** anotar una factura, para pagar (con vencimiento) o ya pagada (con el día del pago) · marcar pagada.
+- **Estados:** con facturas · nada para pagar · varias vencidas.
 
 ### P-14 Reportes
-- **Muestra:** selector de período (día/semana/mes/año); gráfico de ventas; indicadores de RF-RE-02; gastos y resultado.
+- **Muestra:** selector de período (día/semana/mes/año); gráfico de ventas; indicadores de RF-RE-02; costos fijos y resultado.
 - **Acciones:** cambiar período · tocar un indicador para ver el detalle.
 
 ### P-15 Anomalías
@@ -171,7 +181,7 @@
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13) · CU-16 (P-14) · CU-17 (P-18).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -222,7 +232,7 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuento precargado y estados (con «Cancelado») |
 | RF-CO-02, RF-CO-07, RF-CO-08, RF-CO-09 | P-07 | Foto del remito, lectura, diferencias, provisorio |
 | RF-CO-03 | Sin pantalla | Costo de la lectura de fotos |
-| RF-CO-04 | P-13 | Facturas con vencimiento, «Marcar pagada» |
+| RF-CO-04 | P-13b | Facturas con vencimiento, «Marcar pagada» |
 | RF-CC-01 | P-10, P-11 | «Nuevo cliente» y «Editar los datos» |
 | RF-CC-02, RF-CC-03, RF-CC-05 | P-11 | Deuda, cobrar, imputación de lo más viejo a lo más nuevo |
 | RF-CC-04 | P-11 | Cuenta de cada renglón: precio de hoy, o precio a mano más lo que subió el costo |
@@ -230,7 +240,7 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-CC-07 | P-10 | Filtros «Deben» y «Bloqueados» |
 | RF-RE-01, RF-RE-05 | P-14, P-05, P-10 | Gráfico de ventas; ventas por hora; cobrado por mes |
 | RF-RE-02 | P-14 | Vista «El negocio» |
-| RF-RE-03 | P-13, P-16 | «Anotar un gasto»; recurrentes; categorías en Gastos |
+| RF-RE-03 | P-13, P-16 | «Anotar un costo fijo»; recurrentes; categorías en el grupo Costos fijos |
 | RF-RE-04 | Sin pantalla | Montos nominales |
 | RF-AN-01 a RF-AN-03 | P-15, P-16 | Lista con filtros por tipo y fecha; revisar con comentario; umbrales en Avisos |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |

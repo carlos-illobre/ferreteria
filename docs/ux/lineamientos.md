@@ -128,7 +128,7 @@
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
   es lo más importante), Listas de precios (Importar lista y Buscar en lista, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Anomalías, Facturas y gastos, Reportes,
+  día y caja. El resto (Clientes, Anomalías, Costos fijos, Reportes,
   Administración, Configuración, Sugerencias) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -228,7 +228,7 @@
   («Cancelar el pedido», «Quitar el acceso»), sin menú «…».
 - **[OK]** La configuración (colores, movimiento) se guarda por usuario (RF-CF-01): la misma en la computadora
   y en el celular.
-- **[OK]** Reportes: «Gastos» son los del negocio (alquiler, sueldos, servicios, impuestos, otros); el costo
+- **[OK]** Reportes: «Costos fijos» (antes «Gastos») son los del negocio (alquiler, sueldos, servicios, impuestos, otros); el costo
   de la mercadería ya está en la ganancia. El avance del inventario usa los mismos números que la pantalla Inventario.
 
 ## Requisitos que se completan (tanda A)
@@ -271,10 +271,10 @@
 
 ## Requisitos que se completan (tanda C)
 - **[OK]** Administración tiene todos los parámetros de RF-CF-04, en siete grupos de nombre corto (Precios,
-  Ventas, Stock, Compras, Avisos, Gastos, Ingreso): recargo o descuento de cada medio de pago (con signo menos
+  Ventas, Stock, Compras, Avisos, Costos fijos, Ingreso): recargo o descuento de cada medio de pago (con signo menos
   es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
-  de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de gastos (se
-  sacan con la ✕ y se agregan escribiendo). «Categorías de gastos» en Facturas y gastos abre ese grupo.
+  de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
+  sacan con la ✕ y se agregan escribiendo). «Categorías» en el «…» de Costos fijos abre ese grupo.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
   por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
@@ -294,8 +294,8 @@
 - **[OK]** Se sacan, porque no hacen falta en el MVP: «Volver a como viene» (Configuración), «Volver todo a los
   valores iniciales» (Administración), «Subir una foto guardada» (Recibir), la nota de estado de los reportes
   (Sugerencias) y «Vaciar la venta» (Vender).
-- **[OK]** Facturas y gastos: «Anotar una factura» con proveedor, número, vencimiento y total, en lugar de leerla
-  de una foto.
+- **[OK]** «Anotar una factura» (Mercadería › Facturas) pide proveedor, número, vencimiento y total, en lugar de
+  leerla de una foto.
 - **[OK]** Recibir compara el precio de la factura con el del pedido (neto de descuento); la anomalía ofrece
   usar el de la factura o dejar el del pedido (RF-CO-09, RF-AN-02).
 - **[OK]** El precio por unidad se muestra al peso; el total se calcula con el precio exacto y se redondea al
@@ -376,3 +376,15 @@
   turquesa porque la acción fuerte de Buscar en lista es «Agregar a la venta».
 - **[OK]** «Historial» es la tercera pestaña de Listas de precios (Importar lista · Buscar en lista · Historial).
 - **[OK]** Las pestañas van **sin íconos**: con ícono se confundían con los botones.
+
+## Costos de la mercadería y costos fijos
+- **[OK]** Se separa el costo de la mercadería de los costos fijos. Las **facturas de proveedores** son una
+  pestaña de Mercadería, **«Facturas»** (Inventario · Recibir mercadería · Pedidos · Facturas): a pagar, vencidas
+  y pagadas, lo que se debe a cada proveedor y «Pagada» en cada renglón.
+- **[OK]** «Anotar una factura» pregunta «¿Ya está pagada?»: «Todavía no» pide el vencimiento; «Ya está pagada»
+  pide el día en que se pagó y la deja en «Pagadas». Las que llegan con la mercadería se toman de Recibir.
+- **[OK]** «Facturas y gastos» pasa a llamarse **«Costos fijos»**: alquiler, sueldos, servicios, impuestos
+  pagados y otros, con los que se repiten para confirmar, el total por categoría y «Anotar un costo fijo» como
+  acción principal. Arriba: este mes, impuestos pagados y lo que falta confirmar.
+- **[OK]** En Reportes, «Pagado a proveedores» y «Se debe a proveedores» abren Mercadería › Facturas; «Costos
+  fijos» abre Costos fijos. En Administración el grupo «Gastos» se llama «Costos fijos».

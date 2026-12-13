@@ -6,11 +6,11 @@
 <title>Reportes · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/reports.html: no editar a mano.
      La tarea, en una línea: ver cómo viene el negocio en el período elegido y abrir el detalle de un indicador -->
-<script src="../../kit/theme.js?v=1eb017ee"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=1eb017ee">
+<script src="../../kit/theme.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=1eb017ee">
-<script src="../../fb.js?v=1eb017ee"></script>
+<link rel="stylesheet" href="../../fb.css?v=641c184b">
+<script src="../../fb.js?v=641c184b"></script>
 <style>
 .rep { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s4); height: 100%; min-height: 0; }
 .rep-top { display: flex; align-items: center; gap: var(--s3); }
@@ -107,16 +107,16 @@ body.phone .bz-row { grid-template-columns: 116px minmax(0, 1fr) auto; gap: var(
 <template id="help-chart"><p><b>Ventas</b>: el gráfico del período. <b>El negocio</b>: ventas por medio de pago y por factura, compras, pagos y cobros, deudas y anomalías abiertas, para ver si el negocio es rentable.</p><p>Cada barra es lo que se vendió en ese tramo (un día, una semana o un mes, según el período).</p><p>La barra de color fuerte es la del tramo <b>actual</b>, que todavía no terminó.</p><p>Tocá una barra para ver las ventas de ese tramo.</p></template>
 <template id="help-inv"><p>Mide cuánto de lo que <b>más se vende</b> ya está contado. Así sabés si el stock que muestra el sistema es confiable.</p><p>Contar primero lo que más se vende hace subir este número rápido.</p></template>
 </main>
-<script src="../../app.js?v=1eb017ee"></script>
-<script src="../../kit/icons.js?v=1eb017ee"></script>
-<script src="../../kit/frame.js?v=1eb017ee"></script>
+<script src="../../app.js?v=641c184b"></script>
+<script src="../../kit/icons.js?v=641c184b"></script>
+<script src="../../kit/frame.js?v=641c184b"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con ventas"], ["empty", "Sin ventas todavía"]] });
 var CASE = Mock.param("case", "normal"), period = "month";
 /* Hoy es el viernes 11/12: el día coincide con Ventas del día (8 ventas, con la cuenta corriente) */
 var DATA = {
   day:   { range: "Hoy, viernes 11/12", sub: "Por hora", labels: ["9", "10", "11", "12", "13", "15", "16", "17", "18"], v: [12, 36, 26, 0, 0, 21, 70, 18, 116], sales: 299000, profit: 118000, exp: 0, n: 8, cur: 8,
-           dl: ["−77 % que ayer", "−77 % que ayer", "Sin gastos hoy", "−77 % que ayer"],
+           dl: ["−77 % que ayer", "−77 % que ayer", "Sin costos fijos hoy", "−77 % que ayer"],
            pay: { cash: 46000, mp: 70000, transfer: 21000, debit: 18000, credit: 36000, account: 108000 } },
   week:  { range: "Del 07/12 al 13/12", sub: "Por día", labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], v: [980, 1120, 1040, 1294, 299, 0, 0], sales: 4733000, profit: 1874000, exp: 263400, n: 132, cur: 4,
            dl: ["+12 % que la anterior", "+10 % que la anterior", "+3 % que la anterior", "+11 % que la anterior"] },
@@ -135,10 +135,10 @@ function render() {
   var d = DATA[period], empty = CASE === "empty";
   Mock.$("#range").textContent = d.range;
   if (Mock.$("#chart-sub")) Mock.$("#chart-sub").textContent = d.sub + (empty ? "" : " · " + d.n + " ventas");
-  var stats = [["receipt", "Ventas", d.sales, d.dl[0], "sales"], ["trending-up", "Ganancia estimada", d.profit, d.dl[1], "profit"], ["receipt-text", "Gastos", d.exp, d.dl[2], "expenses"], ["piggy-bank", "Resultado", d.profit - d.exp, d.dl[3], "result"]];
+  var stats = [["receipt", "Ventas", d.sales, d.dl[0], "sales"], ["trending-up", "Ganancia estimada", d.profit, d.dl[1], "profit"], ["wallet", "Costos fijos", d.exp, d.dl[2], "expenses"], ["piggy-bank", "Resultado", d.profit - d.exp, d.dl[3], "result"]];
   Mock.$("#stats").innerHTML = stats.map(function (s) {
     var v = empty ? 0 : s[2];
-    return '<button class="stat" data-stat="' + s[4] + '"><span class="ico"><i class="icon" data-icon="' + s[0] + '"></i></span><span><span class="label">' + s[1] + (Mock.phone ? "" : ' <span class="help-q" role="button" tabindex="0" data-help="' + ({ sales: "Todo lo cobrado en el período, sin contar lo anulado ni lo devuelto.", profit: "Lo vendido menos lo que costó cada producto según la lista del proveedor (con el descuento del último pedido).", expenses: "Los gastos del negocio cargados en el período: alquiler, sueldos, servicios, impuestos y otros. El costo de la mercadería ya está descontado en la ganancia.", result: "La ganancia estimada menos los gastos. Es una estimación, no un balance contable." })[s[4]] + '" data-help-title="' + s[1] + '" aria-label="Ayuda">?</span>') + '</span><span class="value num" data-count="' + v + '" data-money>' + Mock.moneyHtml(v) + '</span>' + '<span class="delta quieter" style="display:block">' + (empty ? "Sin datos" : s[3]) + "</span>" + "</span></button>";
+    return '<button class="stat" data-stat="' + s[4] + '"><span class="ico"><i class="icon" data-icon="' + s[0] + '"></i></span><span><span class="label">' + s[1] + (Mock.phone ? "" : ' <span class="help-q" role="button" tabindex="0" data-help="' + ({ sales: "Todo lo cobrado en el período, sin contar lo anulado ni lo devuelto.", profit: "Lo vendido menos lo que costó cada producto según la lista del proveedor (con el descuento del último pedido).", expenses: "Los costos fijos y los impuestos pagados en el período: alquiler, sueldos, servicios, impuestos y otros. El costo de la mercadería ya está descontado en la ganancia.", result: "La ganancia estimada menos los gastos. Es una estimación, no un balance contable." })[s[4]] + '" data-help-title="' + s[1] + '" aria-label="Ayuda">?</span>') + '</span><span class="value num" data-count="' + v + '" data-money>' + Mock.moneyHtml(v) + '</span>' + '<span class="delta quieter" style="display:block">' + (empty ? "Sin datos" : s[3]) + "</span>" + "</span></button>";
   }).join("");
   var max = Math.max.apply(null, d.v) || 1, ci = curIndex();
   Mock.$("#bars").innerHTML = empty ? '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="chart-column"></i></div><div class="t-section">Todavía no hay ventas</div><button class="btn btn-soft sm" data-go="sell">Hacer la primera</button></div>' :
@@ -166,11 +166,11 @@ function bizHtml(d, empty) {
     '<div class="bz-row"><span class="pill outline">Factura B</span><span class="meter"><b style="width:75%"></b></span><b class="num">' + M(Math.round(d.sales * .75 * (empty ? 0 : 1))) + "</b></div></div>" +
     '<div class="bz-boxes">' +
       box("Compras", M(Math.round(5480000 * k)), "Mercadería recibida", "receive") +
-      box("Pagado a proveedores", M(Math.round(5120000 * k)), "", "expenses") +
+      box("Pagado a proveedores", M(Math.round(5120000 * k)), "", "invoices") +
       box("Cobrado a clientes", M(Math.round(612000 * k)), "De cuenta corriente", "customers") +
       box("Margen bruto", empty ? "—" : "39,6 %", "Ganancia sobre ventas") +
       box("Deben los clientes", M(827279), "Hoy", "customers") +
-      box("Se debe a proveedores", M(3201750), "Hoy", "expenses") +
+      box("Se debe a proveedores", M(3201750), "Hoy", "invoices") +
       box("Anomalías abiertas", "4", "Para revisar", "anomalies") +
     "</div></div>";
 }
