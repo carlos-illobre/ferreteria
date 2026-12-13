@@ -166,6 +166,9 @@
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
 - **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
+- **[OK]** «Cómo sale el total» es un desplegable abierto por defecto. Si se cierra, sigue cerrado durante esa
+  venta y el panel se achica: no queda un hueco entre Cliente y «Cómo paga». Si el contenido no entra, el borde
+  de abajo se esfuma (sin línea ni espacio de más) y «Cómo paga» con «Cobrar» quedan siempre a la vista.
 - **[SI]** La factura sigue al cliente: con un cliente responsable inscripto se marca sola la A, con la
   nota «Elegida por el cliente». El alta del cliente pide su factura y, si es A, su CUIT. (Q-84)
 - **[OK]** En Cobrar, arriba de la factura, «Cliente de mostrador» se toca para elegir un cliente

@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=e78291e7"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=e78291e7">
+<script src="../../kit/theme.js?v=0ada3c4c"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=0ada3c4c">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=e78291e7">
-<script src="../../fb.js?v=e78291e7"></script>
+<link rel="stylesheet" href="../../fb.css?v=0ada3c4c">
+<script src="../../fb.js?v=0ada3c4c"></script>
 <style>
 .row-acts { display: inline-flex; gap: 2px; }
 @media (max-width: 1320px) { .row-acts { gap: 0; } .row-acts .btn-icon { width: 28px; min-width: 28px; padding: 0; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 2px; padding-right: 6px; } .sell .table td:first-child, .sell .table th:first-child { padding-left: 8px; } }
@@ -38,9 +38,11 @@
 .pr-edit.missing { color: var(--urgent-text, var(--text-2)); font-weight: 700; }
 .pct-hint { display: block; font-size: 12px; font-weight: 600; color: var(--urgent-text, var(--text-2)); margin: 2px 0 4px; max-width: 340px; }
 /* El contenido del panel tiene su propio scroll; «Cobrar» queda siempre a la vista abajo */
-.pay-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.pay-card { display: flex; flex-direction: column; min-height: 0; max-height: 100%; align-self: start; overflow: hidden; }
 .pay-card .card-body { display: grid; gap: var(--s4); flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; }
-.pay-card .pay-foot { flex: none; margin-top: 0; border-top: 1px solid var(--rule); padding-top: var(--s3); }
+.pay-card .pay-foot { flex: none; margin-top: 0; padding-top: 4px; }
+/* Si queda contenido abajo, el borde se esfuma en lugar de cortar de golpe */
+.pay-card .card-body.is-more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); }
 .steps { display: flex; gap: var(--s2); align-items: center; }
 .steps .st { display: flex; align-items: center; gap: 6px; font: 500 13px/1 var(--font-display); color: var(--text-3); }
 .steps .st b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sunken); color: var(--text-2); }
@@ -100,9 +102,13 @@ body.phone .pm { padding: 10px 12px; }
 .pay-pop .pm .nm b, .pay-pop .pm .nm span { white-space: nowrap; }
 /* De dónde sale el precio del renglón elegido */
 .why { display: grid; gap: 6px; }
+.why > summary { display: flex; width: 100%; padding: 0 0 0 0; min-height: 28px; color: var(--text-2); }
+.why > summary:hover { background: none; } .why > summary:hover .group-head { color: var(--brand); }
+.why > summary::after { order: 1; margin-left: 2px; } .why > summary .help-q { order: 2; margin-left: 8px; }
+.why > .disclosure-body { padding-top: 2px; }
 .pay-card .card-body { gap: var(--s3); padding-top: var(--s3); padding-bottom: var(--s2); }
 .pay-card .hero-n { font-size: 36px; line-height: 40px; }
-.pay-card .pay-foot { padding-top: var(--s3); padding-bottom: var(--s4); }
+.pay-card .pay-foot { padding-top: 4px; padding-bottom: var(--s4); }
 .why .fb-formula { padding: 0; }
 .why .tl .step { cursor: default; }
 .why .tl .step > span { min-width: 0; }
@@ -154,9 +160,9 @@ body.phone .ph-find .search { height: 56px; }
   <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
 </div>
 </template>
-<script src="../../app.js?v=e78291e7"></script>
-<script src="../../kit/icons.js?v=e78291e7"></script>
-<script src="../../kit/phone-frame.js?v=e78291e7"></script>
+<script src="../../app.js?v=0ada3c4c"></script>
+<script src="../../kit/icons.js?v=0ada3c4c"></script>
+<script src="../../kit/phone-frame.js?v=0ada3c4c"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -241,6 +247,7 @@ var selLine = null;
 function curLine() { if (lines.indexOf(selLine) < 0) selLine = lines[0] || null; return selLine; }
 /* RF-PR-04, RF-PR-06: cómo se llega al total de la venta, con todos los renglones.
    Tocando un renglón se ve cómo sale su precio (los datos del producto). */
+var whyOpen = true;
 function whyHtml(noTotal) {
   if (!lines.length) return "";
   var st = function (a, b, cls, attr) { return '<div class="step' + (cls ? " " + cls : "") + '"' + (attr || "") + '><span>' + a + '</span><b class="num fb-keep">' + b + "</b></div>"; };
@@ -255,8 +262,9 @@ function whyHtml(noTotal) {
   if (tot - withPay >= 0.5) h += st("Redondeo hacia arriba", "+ " + Mock.money(Math.round(tot - withPay)));
   /* Pegado al total grande no se repite el total (en la hoja del celular sí, porque ahí no hay total arriba) */
   if (!noTotal) h += st("Total", pending() ? "—" : Mock.money(tot), "total");
-  return '<div class="why"><div class="row"><span class="group-head grow" style="margin:0">Cómo sale el total</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el total" data-help-width="320" aria-label="Ayuda">?</button></div>' +
-    '<div class="fb-formula tl">' + h + "</div>" + (pending() ? '<span class="pct-hint">' + pendingTxt() + ": elegí su ganancia en el renglón o poné el precio a mano.</span>" : "") + "</div>";
+  /* Desplegable, abierto por defecto; recuerda si se cerró mientras dura la venta */
+  return '<details class="disclosure why"' + (whyOpen ? " open" : "") + '><summary><span class="group-head grow" style="margin:0">Cómo sale el total</span><button class="help-q" data-help="#help-why" data-help-title="Cómo sale el total" data-help-width="320" aria-label="Ayuda">?</button></summary>' +
+    '<div class="disclosure-body"><div class="fb-formula tl">' + h + "</div>" + (pending() ? '<span class="pct-hint">' + pendingTxt() + ": elegí su ganancia en el renglón o poné el precio a mano.</span>" : "") + "</div></details>";
 }
 function payPickHtml() {
   var x = payOf(pay);
@@ -420,8 +428,15 @@ function demo() {
   lines = []; render(); wait(700, function () { add(0); });
 }
 
+function moreFade() { var bd = document.querySelector("#pay .card-body"); if (bd) bd.classList.toggle("is-more", bd.scrollTop + bd.clientHeight < bd.scrollHeight - 2); }
 Mock.ready(function () {
-  render(); soft = true;
+  render(); soft = true; moreFade();
+  document.addEventListener("scroll", function (e) { if (e.target.matches && e.target.matches("#pay .card-body")) moreFade(); }, true);
+  window.addEventListener("resize", moreFade);
+  /* El «?» dentro del desplegable abre la ayuda sin plegarlo */
+  document.addEventListener("click", function (e) { if (e.target.closest(".why > summary .help-q")) e.preventDefault(); }, true);
+  document.addEventListener("toggle", function (e) { if (e.target.matches && e.target.matches("details.why")) { whyOpen = e.target.open; moreFade(); } }, true);
+  if (document.getElementById("pay")) new MutationObserver(moreFade).observe(document.getElementById("pay"), { childList: true, subtree: true });
   var list = document.getElementById("list");
   list.addEventListener("click", function (e) {
     var b = e.target.closest("[data-d]");
