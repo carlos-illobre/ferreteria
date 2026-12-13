@@ -6,96 +6,68 @@
 <title>Administración · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/admin.html: no editar a mano.
      La tarea, en una línea: ajustar los números con los que trabaja la aplicación y decidir quién puede entrar -->
-<script src="../../kit/theme.js?v=fa79cf42"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
+<script src="../../kit/theme.js?v=a6aa8213"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=a6aa8213">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
-<script src="../../fb.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../fb.css?v=a6aa8213">
+<script src="../../fb.js?v=a6aa8213"></script>
 <style>
-.all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
+/* Una sola columna de controles: cada valor es un renglón del kit (.setting) con el nombre a la izquierda
+   y, a la derecha, siempre en el mismo lugar, el valor inicial y el campo del mismo ancho. */
 .adm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
-/* Los grupos de parámetros: fichas dentro de la tarjeta (no una segunda columna de menú) */
+.params, .users { display: flex; flex-direction: column; min-height: 0; }
 .params .mods { margin: 0 var(--s5) var(--s3); align-self: flex-start; }
-.params { display: flex; flex-direction: column; min-height: 0; }
-.params .card-body { flex: 1; min-height: 0; overflow: auto; padding: var(--s2) var(--s5) var(--s4); border-top: 1px solid var(--rule); }
-.pgrid { display: grid; gap: var(--s2); align-content: start; }
-.pc { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s3); padding: var(--s3) var(--s4); border-radius: var(--radius-card); background: var(--sunken); border: 1px solid transparent; transition: border-color var(--time) var(--ease), background var(--time) var(--ease); }
-.pc.span2 { grid-column: 1 / -1; }
-.pc .ic { grid-row: 1 / span 2; grid-column: 1; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--surface); color: var(--brand); }
-.pc .nm { grid-column: 2; align-self: end; font-weight: 700; line-height: 1.25; }
-.pc .ds { grid-column: 2; align-self: start; font-size: 13px; color: var(--text-2); line-height: 1.35; }
-.pc .ft { grid-column: 3; grid-row: 1 / span 2; display: grid; justify-items: end; gap: 4px; }
-.pc.span2 .ft { grid-column: 1 / -1; grid-row: auto; display: grid; justify-items: start; margin-top: var(--s3); }
-.pc.span2 .ft .ini { justify-self: end; }
-.pc .ft .ini { font-size: 12.5px; color: var(--text-3); font-weight: 600; white-space: nowrap; }
-.pc .ft .back { min-height: 26px; padding: 0 6px; font-size: 13px; }
-.pc .input-group { width: 140px; height: 40px; background: var(--surface); }
-.pc .input-group .input { text-align: right; }
-.pc .pcts { display: flex; gap: var(--s2); flex-wrap: wrap; }
-.pc .pcts .input-group { width: 92px; }
-.pc .prows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s3); width: 100%; }
-.pc .prow { display: grid; gap: 4px; font-size: 13px; color: var(--text-2); font-weight: 600; }
-.pc .prow .input-group { width: 100%; }
-.pc .ptags { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
-.pc .ptags .chip { gap: 4px; padding-right: 4px; }
-.pc .ptags .chip .x { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: transparent; border: 0; color: inherit; cursor: pointer; }
-.pc .ptags .addtag { width: 190px; }
-.pc .ptags .addtag .input { text-align: left; }
-body.phone .pc .prows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-body.phone .pc .ptags .addtag { width: 100%; }
-.mods > button .icon-s { display: none; }
 .mods > button { white-space: nowrap; }
-.pc.is-changed { background: var(--action-soft); border-color: var(--action); }
-.pc .error-text { grid-column: 2 / -1; justify-self: end; margin-top: 4px; }
-.grp-head { display: flex; align-items: center; gap: var(--s2); margin: var(--s3) 0 var(--s3); color: var(--text-2); font-size: 14px; }
-.users .item .end { display: flex; flex-direction: row; align-items: center; gap: 4px; }
-.params-foot { padding: var(--s3) var(--s5) var(--s4); display: flex; align-items: center; gap: var(--s2); border-top: 1px solid var(--rule); }
-body.phone .pgrid { grid-template-columns: 1fr; }
-body.phone .pc { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-1); padding: 12px; grid-template-columns: 36px minmax(0, 1fr); }
-body.phone .pc .ic { width: 36px; height: 36px; background: var(--sunken); }
-body.phone .pc .ft { grid-column: 1 / -1; grid-row: auto; display: flex; align-items: center; justify-content: space-between; margin-top: var(--s2); }
-body.phone .pc .input-group { width: 120px; }
-body.phone .pc .pcts { flex-wrap: nowrap; gap: 6px; width: 100%; }
-body.phone .pc.span2 .ft { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
-body.phone .pc .pcts .input-group { width: 0; flex: 1; min-width: 0; }
-body.phone .pc .pcts .input { flex: 1; width: 0; padding: 0 2px; text-align: center; min-width: 0; }
-body.phone .pc .pcts .affix { display: none; }
-body.phone .ph-mods .segmented { display: flex; flex-wrap: wrap; }
-body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
-.users { display: flex; flex-direction: column; min-height: 0; }
+.params .card-body { flex: 1; min-height: 0; overflow: auto; padding: 0; border-top: 1px solid var(--rule); }
+.setting .s-ctl { display: grid; grid-template-columns: 116px 136px; align-items: center; gap: var(--s3); }
+.setting .s-ctl .ini { justify-self: end; font-size: 12.5px; font-weight: 600; color: var(--text-3); white-space: nowrap; }
+.setting .s-ctl .back { justify-self: end; min-height: 30px; padding: 0 8px; font-size: 13px; }
+.setting .input-group { width: 136px; height: 42px; }
+.setting .input-group .input { text-align: right; font: 600 16px var(--font-display); }
+.setting .input-group .input { flex: 1; width: 0; min-width: 0; padding-right: 4px; }
+.setting .input-group .affix { flex: none; padding-left: var(--s3); }
+.setting .input-group .affix.end { padding: 0 var(--s3) 0 6px; }
+.setting.sub .s-ctl { grid-row: auto; }
+.setting.sub .s-name { align-self: center; }
+.setting .s-range { font-weight: 500; color: var(--text-2); font-size: 13px; }
+.setting .err { grid-column: 1 / -1; justify-self: end; }
+/* Un parámetro con varios valores: un título y debajo un renglón por valor, con la misma columna */
+.setting.head { padding-bottom: 6px; border-bottom: 0; }
+.setting.sub { padding-top: 6px; padding-bottom: 6px; border-bottom: 0; }
+.setting.sub .s-name { font-weight: 600; color: var(--text-2); padding-left: var(--s4); }
+.setting.sub.last { padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.setting.wide { grid-template-columns: minmax(0, 1fr); }
+.setting.wide .s-ctl { grid-row: auto; grid-column: 1; display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+.setting.is-changed { background: var(--action-soft); box-shadow: inset 3px 0 0 var(--action); }
+.ptags .chip { gap: 4px; padding-right: 4px; }
+.ptags .chip .x { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: transparent; border: 0; color: inherit; cursor: pointer; }
+.ptags .addtag { width: 200px; }
+.ptags .addtag .input { text-align: left; font: inherit; }
+.params-foot { padding: var(--s3) var(--s5); display: flex; align-items: center; gap: var(--s2); border-top: 1px solid var(--rule); background: var(--sunken); border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .users .list { border: 0; box-shadow: none; overflow: auto; }
-.users .add { padding: 0 var(--s5) var(--s4); display: flex; gap: var(--s2); }
+.users .add { padding: var(--s4) var(--s5); display: flex; gap: var(--s2); }
 .users .add .input { flex: 1; }
-.users .item .select { width: 136px; height: 36px; }
-/* Computadora: cada parámetro es un renglón limpio con su control a la derecha, no un bloque gris */
-body:not(.phone) .params .card-head { padding-bottom: var(--s2); }
-body:not(.phone) .params .mods { margin: 0 var(--s5) var(--s3); }
-body:not(.phone) .params .card-body { padding: 0 var(--s5) var(--s3); }
-body:not(.phone) .pgrid { gap: 0; }
-body:not(.phone) .pc { background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: var(--s4) var(--s2); gap: 2px var(--s4); grid-template-columns: 44px minmax(0, 1fr) auto; }
-body:not(.phone) .pc:last-child { border-bottom: 0; }
-body:not(.phone) .pc .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--brand-soft); }
-body:not(.phone) .pc .nm { font-size: 15.5px; }
-body:not(.phone) .pc .ft { gap: 6px; }
-body:not(.phone) .pc .input-group { width: 150px; height: 44px; background: var(--sunken); border-color: transparent; }
-body:not(.phone) .pc .input-group:focus-within { background: var(--surface); border-color: var(--brand); }
-body:not(.phone) .pc .input-group .input { font: 600 16px var(--font-display); }
-body:not(.phone) .pc.span2 .ft { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
-body:not(.phone) .pc.span2 .ft > :not(:first-child) { margin-left: auto; }
-body:not(.phone) .pc.span2 .ft .ini, body:not(.phone) .pc.span2 .ft .back { align-self: flex-end; }
-body:not(.phone) .pc .pcts { flex-wrap: nowrap; }
-body:not(.phone) .pc .pcts .input-group { width: 88px; }
-body:not(.phone) .pc .pcts .input { padding-right: 2px; }
-body:not(.phone) .pc .ft .ini { font-weight: 600; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; background: var(--sunken); }
-body:not(.phone) .pc.is-changed { background: var(--action-soft); border-radius: var(--radius); border-bottom-color: transparent; box-shadow: inset 0 0 0 1.5px var(--action); }
-body:not(.phone) .pc .error-text { grid-column: 2 / -1; }
-/* Pantallas angostas: los parámetros arriba a todo el ancho y quién puede entrar debajo */
+.users .item .end { display: flex; align-items: center; gap: 4px; }
+.all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
 @media (max-width: 1240px) {
   body:not(.phone) .adm { grid-template-columns: minmax(0, 1fr); height: auto; }
-  body:not(.phone) .params .card-body { overflow: visible; }
-  body:not(.phone) .users .list { overflow: visible; }
+  body:not(.phone) .params .card-body, body:not(.phone) .users .list { overflow: visible; }
 }
-body:not(.phone) .params-foot { background: var(--sunken); border-top: 0; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+/* Celular: el valor inicial pasa debajo del nombre y queda solo el campo a la derecha */
+body.phone .setting .s-ctl { grid-template-columns: 112px; }
+body.phone .setting .s-ctl .ini { display: none; }
+body.phone .setting .input-group { width: 112px; }
+body.phone .setting.sub .s-name { padding-left: 0; }
+body.phone .setting.sub.last { border-bottom: 0; }
+body.phone .setting .s-ctl .back { grid-row: 2; }
+body.phone .ptags .addtag { width: 100%; }
+body.phone .ph-mods .segmented { display: flex; flex-wrap: wrap; }
+body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
+body.phone .pcard { padding: 0; overflow: hidden; }
+.ph-only { display: none; white-space: nowrap; }
+body.phone .ph-only { display: inline; }
+body.phone .setting.sub .ph-only { display: block; grid-column: 1; grid-row: 2; }
+body.phone .setting.sub .s-ctl { grid-row: 1 / span 2; }
 </style>
 </head>
 <body data-screen="admin" data-title="Administración">
@@ -112,124 +84,121 @@ body:not(.phone) .params-foot { background: var(--sunken); border-top: 0; border
   </div>
   <div class="card users fb-pop">
     <div class="card-head"><h2 class="t-section">Quién puede entrar</h2><button class="help-q" data-help="#help-users" data-help-title="Los correos autorizados" data-help-width="340" aria-label="Ayuda">?</button></div>
-    <div class="add" style="padding-top:var(--s4)"><input class="input" id="mail" placeholder="correo@gmail.com"><button class="btn btn-soft" id="addUser"><i class="icon-s" data-icon="user-plus"></i>Agregar</button></div>
+    <div class="add"><input class="input" id="mail" placeholder="correo@gmail.com"><button class="btn btn-soft" id="addUser"><i class="icon-s" data-icon="user-plus"></i>Agregar</button></div>
     <div class="list fb-anim-rows" id="users"></div>
     <div class="all-can quiet"><i class="icon" data-icon="users"></i><span>Todos los de la lista pueden hacer todo: vender, contar, cambiar estos números y agregar o quitar correos.</span></div>
   </div>
 </div>
-<template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Debajo de cada uno se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>
+<template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Al lado de cada campo se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>
 <template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><p><b>Todos pueden hacer todo</b>, también agregar o quitar correos.</p><p>Para quitar a alguien, tocá <b>Quitar el acceso</b> en su renglón: se le cierran las sesiones.</p></template>
 </main>
-<script src="../../app.js?v=fa79cf42"></script>
-<script src="../../kit/icons.js?v=fa79cf42"></script>
-<script src="../../kit/frame.js?v=fa79cf42"></script>
+<script src="../../app.js?v=a6aa8213"></script>
+<script src="../../kit/icons.js?v=a6aa8213"></script>
+<script src="../../kit/frame.js?v=a6aa8213"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
 var CASE = Mock.param("case", "normal");
+/* Cada valor tiene su unidad: el campo la muestra y el «Inicial» la repite */
 var MODS = [
-  { id: "prices", name: "Precios", icon: "tag", p: [
-    { id: "pcts", icon: "badge-percent", name: "Porcentajes de ganancia", range: "Los que se ofrecen al vender · inicial 300, 200, 100, 50, 25", type: "pcts", v: [300, 200, 100, 50, 25] },
-    { id: "round", icon: "coins", name: "Múltiplo de redondeo", range: "El total de cada venta se redondea hacia arriba a este múltiplo · inicial $ 1.000", type: "money", v: 1000 },
-    { id: "manualTh", icon: "triangle-alert", name: "Aviso de precio manual", range: "Diferencia con el sugerido que genera una anomalía · inicial 30 %", type: "pct", v: 30 } ] },
-  { id: "sales", name: "Ventas", icon: "wallet", p: [
-    { id: "pay", icon: "credit-card", name: "Recargo o descuento por medio de pago", range: "Con signo menos es un descuento · inicial crédito 10 %, los demás 0 %", type: "rows",
-      v: [["Efectivo", 0, "%"], ["Mercado Pago", 0, "%"], ["Transferencia", 0, "%"], ["Débito", 0, "%"], ["Crédito", 10, "%"], ["Cuenta corriente", 0, "%"]] },
-    { id: "step", icon: "ruler", name: "Paso de venta de cada unidad", range: "Para lo que se vende fraccionado · inicial 0,5 m, 0,1 kg, 0,5 l", type: "rows",
-      v: [["Metro", "0,5", "m"], ["Kilo", "0,1", "kg"], ["Litro", "0,5", "l"]] },
-    { id: "paperDays", icon: "calendar-clock", name: "Ventas en papel hasta", range: "Cuántos días atrás se pueden cargar · inicial 7 días", type: "days", v: 7 } ] },
-  { id: "stock", name: "Stock", icon: "warehouse", p: [
-    { id: "days", icon: "calendar", name: "Días para medir el inventario", range: "Lo vendido en los últimos · inicial 30 días", type: "days", v: 30 },
-    { id: "countDiff", icon: "scale", name: "Diferencia de conteo que avisa", range: "Inicial 1 unidad", type: "num", v: 1 } ] },
-  { id: "buy", name: "Compras", icon: "truck", p: [
-    { id: "priceDiff", icon: "file-check", name: "Diferencia de precio en factura que avisa", range: "Inicial 2 %", type: "pct", v: 2 },
-    { id: "late", icon: "clock-alert", name: "Pedido atrasado después de", range: "Inicial 2 días de la fecha esperada", type: "days", v: 2 },
-    { id: "aiMax", icon: "bot", name: "Gasto máximo de IA por mes", range: "Para armar lectores de planillas · inicial US$ 5", type: "usd", v: 5 } ] },
-  { id: "alerts", name: "Avisos", icon: "triangle-alert", p: [
-    { id: "costUp", icon: "trending-up", name: "Aumento de costo que avisa", range: "Cuando un proveedor sube más que esto · inicial 15 %", type: "pct", v: 15 },
-    { id: "belowCost", icon: "trending-down", name: "Venta por debajo del costo", range: "Avisa si el precio queda debajo del costo por más que esto · inicial 0 %", type: "pct", v: 0 },
-    { id: "badRows", icon: "file-x", name: "Filas sin leer que avisan", range: "Parte de la lista que no se pudo leer · inicial 5 %", type: "pct", v: 5 },
-    { id: "symbolic", icon: "circle-slash", name: "Precio simbólico", range: "Un ítem con precio menor se importa como no vendible · inicial $ 1", type: "money", v: 1 } ] },
-  { id: "exp", name: "Costos fijos", icon: "wallet", p: [
-    { id: "cats", icon: "tags", name: "Categorías de costos fijos", range: "Inicial alquiler, sueldos, servicios, impuestos y otros", type: "tags", v: ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"] } ] },
-  { id: "login", name: "Ingreso", icon: "key-round", p: [
-    { id: "qr", icon: "qr-code", name: "Vencimiento del QR", range: "Inicial 60 segundos", type: "secs", v: 60 } ] }
+  { id: "prices", name: "Precios", p: [
+    { id: "pcts", name: "Porcentajes de ganancia", desc: "Los que se ofrecen al vender", u: "%", rows: [["Primero", 300], ["Segundo", 200], ["Tercero", 100], ["Cuarto", 50], ["Quinto", 25]] },
+    { id: "round", name: "Múltiplo de redondeo", desc: "El total de cada venta se redondea hacia arriba", u: "$", v: 1000 },
+    { id: "manualTh", name: "Aviso de precio manual", desc: "Diferencia con el sugerido que genera una anomalía", u: "%", v: 30 } ] },
+  { id: "sales", name: "Ventas", p: [
+    { id: "pay", name: "Recargo o descuento por medio de pago", desc: "Con signo menos es un descuento", u: "%", rows: [["Efectivo", 0], ["Mercado Pago", 0], ["Transferencia", 0], ["Débito", 0], ["Crédito", 10], ["Cuenta corriente", 0]] },
+    { id: "step", name: "Paso de venta de cada unidad", desc: "Para lo que se vende fraccionado", rows: [["Metro", "0,5", "m"], ["Kilo", "0,1", "kg"], ["Litro", "0,5", "l"]] },
+    { id: "paperDays", name: "Ventas en papel hasta", desc: "Cuántos días atrás se pueden cargar", u: "días", v: 7 } ] },
+  { id: "stock", name: "Stock", p: [
+    { id: "days", name: "Días para medir el inventario", desc: "Se mira lo vendido en los últimos días", u: "días", v: 30 },
+    { id: "countDiff", name: "Diferencia de conteo que avisa", desc: "Entre lo contado y lo que dice el sistema", u: "un.", v: 1 } ] },
+  { id: "buy", name: "Compras", p: [
+    { id: "priceDiff", name: "Diferencia de precio en factura que avisa", desc: "Contra el costo que tenía el producto", u: "%", v: 2 },
+    { id: "late", name: "Pedido atrasado después de", desc: "Días pasada la fecha esperada", u: "días", v: 2 },
+    { id: "aiMax", name: "Gasto máximo de IA por mes", desc: "Para armar lectores de planillas", u: "US$", v: 5 } ] },
+  { id: "alerts", name: "Avisos", p: [
+    { id: "costUp", name: "Aumento de costo que avisa", desc: "Cuando un proveedor sube más que esto", u: "%", v: 15 },
+    { id: "belowCost", name: "Venta por debajo del costo", desc: "Avisa si el precio queda debajo del costo por más que esto", u: "%", v: 0 },
+    { id: "badRows", name: "Filas sin leer que avisan", desc: "Parte de la lista que no se pudo leer", u: "%", v: 5 },
+    { id: "symbolic", name: "Precio simbólico", desc: "Un ítem con precio menor se importa como no vendible", u: "$", v: 1 } ] },
+  { id: "exp", name: "Costos fijos", p: [
+    { id: "cats", name: "Categorías de costos fijos", desc: "Inicial: alquiler, sueldos, servicios, impuestos y otros", tags: ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"] } ] },
+  { id: "login", name: "Ingreso", p: [
+    { id: "qr", name: "Vencimiento del QR", desc: "Para entrar desde otro equipo", u: "seg.", v: 60 } ] }
 ];
 var USERS = [["usuario1@ejemplo.com", "", "Hoy, 09:02"], ["usuario2@ejemplo.com", "", "Ayer, 19:40"], ["usuario3@ejemplo.com", "", "Hoy, 08:55"], ["usuario-de-prueba-con-nombre-largo@ejemplo.com", "", "Nunca entró"]];
 var mod = Mock.param("mod", CASE === "invalid" ? "sales" : "prices"), changed = 0;
-function ctl(p) {
-  var aff = { money: ["$", ""], pct: ["", "%"], days: ["", "días"], secs: ["", "seg."], usd: ["US$", ""], num: ["", ""] }[p.type];
-  if (p.type === "pcts") return '<span class="pcts">' + p.v.map(function (x) { return '<div class="input-group"><input class="input num" inputmode="numeric" value="' + x + '" aria-label="Porcentaje"><span class="affix">%</span></div>'; }).join("") + "</span>";
-  /* Varios valores con nombre (un recargo por medio de pago, un paso por unidad) */
-  if (p.type === "rows") return '<div class="prows">' + p.v.map(function (r) { return '<label class="prow"><span>' + r[0] + '</span><div class="input-group"><input class="input num" inputmode="decimal" value="' + r[1] + '" aria-label="' + r[0] + '"><span class="affix">' + r[2] + "</span></div></label>"; }).join("") + "</div>";
-  /* Una lista que se arma: se saca con la ✕ y se agrega escribiendo */
-  if (p.type === "tags") return '<div class="ptags">' + p.v.map(function (t) { return '<span class="chip is-selected">' + t + '<button class="x" data-rmtag aria-label="Sacar ' + t + '"><i class="icon-s" data-icon="x"></i></button></span>'; }).join("") + '<span class="input-group addtag"><input class="input" placeholder="Otra categoría" aria-label="Nueva categoría"><button class="btn btn-plain sm" data-addtag aria-label="Agregar"><i class="icon-s" data-icon="plus"></i></button></span></div>';
-  if (p.type === "seg") return '<div class="segmented">' + p.opts.map(function (o) { return '<button class="' + (o[0] === p.v ? "is-selected" : "") + '">' + o[1] + "</button>"; }).join("") + "</div>";
-  var bad = CASE === "invalid" && p.id === "paperDays";
-  var val = p.type === "money" ? Mock.thousands(p.v) : (bad ? "-5" : p.v);
-  return '<div class="input-group">' + (aff[0] ? '<span class="affix">' + aff[0] + "</span>" : "") + '<input class="input num' + (bad ? " is-invalid" : "") + '" inputmode="decimal" value="' + val + '">' + (aff[1] ? '<span class="affix">' + aff[1] + "</span>" : "") + "</div>" +
-    "";
+var PRE = { "$": 1, "US$": 1 };
+function show(v, u) { var t = u === "$" ? Mock.thousands(v) : String(v); return u ? (PRE[u] ? u + " " + t : t + " " + u) : t; }
+/* Un campo: siempre del mismo ancho, con la unidad adentro; a su izquierda el valor inicial */
+function field(v, u, label, opt) {
+  opt = opt || {};
+  var val = opt.bad ? "-5" : (opt.now != null ? opt.now : (u === "$" ? Mock.thousands(v) : v));
+  var side = opt.ch ? '<button class="btn btn-plain sm back" data-back><i class="icon-s" data-icon="rotate-ccw"></i>Volver a ' + show(v, u) + "</button>" : '<span class="ini">Inicial ' + show(v, u) + "</span>";
+  return '<span class="s-ctl">' + side + '<div class="input-group' + (opt.bad ? " is-invalid" : "") + '">' + (PRE[u] ? '<span class="affix">' + u + "</span>" : "") +
+    '<input class="input num" inputmode="decimal" value="' + val + '" aria-label="' + label + '">' + (u && !PRE[u] ? '<span class="affix end">' + u + "</span>" : "") + "</div></span>";
 }
 function renderMods() {
   var el = Mock.$("#mods");
-  el.innerHTML = MODS.map(function (m) {
-    return '<button class="' + (m.id === mod ? "is-selected" : "") + '" role="tab" aria-selected="' + (m.id === mod) + '" data-m="' + m.id + '"><i class="icon-s" data-icon="' + m.icon + '"></i>' + m.name + "</button>";
-  }).join("");
-  if (window.paintIcons) paintIcons(el);
+  el.innerHTML = MODS.map(function (m) { return '<button class="' + (m.id === mod ? "is-selected" : "") + '" role="tab" aria-selected="' + (m.id === mod) + '" data-m="' + m.id + '">' + m.name + "</button>"; }).join("");
+  if (Mock.placeInk) Mock.placeInk(true);
 }
-/* «inicial X» va aparte, abajo a la derecha de la ficha */
-function split(r) { var m = r.match(/^(.*?)(?:\s·\s)?[Ii]nicial (.*)$/); return m ? [m[1], m[2]] : [r, ""]; }
 function renderParams() {
   var m = MODS.filter(function (x) { return x.id === mod; })[0];
-  if (Mock.$("#modTitle")) Mock.$("#modTitle").textContent = m.name;
-  Mock.$("#params").innerHTML = '<div class="pgrid">' + m.p.map(function (p) {
-    var ch = CASE === "changed" && p.id === "round", r = split(p.range), bad = CASE === "invalid" && p.id === "paperDays";
-    return '<div class="pc' + (ch ? " is-changed" : "") + (p.type === "pcts" || p.type === "rows" || p.type === "tags" ? " span2" : "") + '" data-p="' + p.id + '"><span class="ic"><i class="icon" data-icon="' + p.icon + '"></i></span>' +
-      '<span class="nm">' + p.name + '</span><span class="ds">' + (r[0] || "&nbsp;") + "</span>" +
-      '<div class="ft">' + ctl(p) + (ch ? '<button class="btn btn-plain sm back" data-back><i class="icon-s" data-icon="rotate-ccw"></i>Volver a ' + r[1] + "</button>" : (r[1] ? '<span class="ini">Inicial ' + r[1] + "</span>" : "")) + "</div>" +
-      (bad ? '<span class="error-text"><i class="icon-s" data-icon="circle-alert"></i>Tiene que ser 0 o más</span>' : "") + "</div>";
-  }).join("") + "</div>";
+  Mock.$("#params").innerHTML = m.p.map(function (p) {
+    var ch = CASE === "changed" && p.id === "round", bad = CASE === "invalid" && p.id === "paperDays";
+    var range = '<span class="s-range">' + p.desc + (p.v != null ? '<span class="ph-only"> · Inicial ' + show(p.v, p.u) + "</span>" : "") + "</span>";
+    if (p.tags) return '<div class="setting wide" data-p="' + p.id + '"><span class="s-name">' + p.name + "</span>" + range +
+      '<span class="s-ctl ptags">' + p.tags.map(function (t) { return '<span class="chip is-selected">' + t + '<button class="x" data-rmtag aria-label="Sacar ' + t + '"><i class="icon-s" data-icon="x"></i></button></span>'; }).join("") +
+      '<span class="input-group addtag"><input class="input" placeholder="Otra categoría" aria-label="Nueva categoría"><button class="btn btn-plain sm" data-addtag aria-label="Agregar la categoría" title="Agregar la categoría"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
+    if (p.rows) return '<div class="setting head" data-p="' + p.id + '"><span class="s-name">' + p.name + "</span>" + range + "</div>" +
+      p.rows.map(function (r, i) {
+        var u = r[2] || p.u;
+        return '<div class="setting sub' + (i === p.rows.length - 1 ? " last" : "") + '" data-p="' + p.id + i + '"><span class="s-name">' + r[0] + '</span><span class="ph-only s-range">Inicial ' + show(r[1], u) + "</span>" + field(r[1], u, r[0]) + "</div>";
+      }).join("");
+    return '<div class="setting' + (ch ? " is-changed" : "") + '" data-p="' + p.id + '"><span class="s-name">' + p.name + "</span>" + range +
+      field(p.v, p.u, p.name, { ch: ch, bad: bad, now: ch ? "500" : null }) +
+      (bad ? '<span class="error-text err"><i class="icon-s" data-icon="circle-alert"></i>Tiene que ser 0 o más</span>' : "") + "</div>";
+  }).join("");
   if (window.paintIcons) paintIcons(Mock.$("#params"));
-  if (CASE === "changed" && mod === "prices") { var i = Mock.$('#params .is-changed input'); if (i) i.value = "500"; }
 }
 function renderUsers() {
   Mock.$("#users").innerHTML = USERS.map(function (u, i) {
-    var ini = "U" + (i + 1);
-    return '<div class="item"><span class="avatar">' + ini + '</span><span class="main"><span class="t-row" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + Mock.esc(u[0]) + '</span><span class="quieter">' + u[2] + "</span></span>" +
+    return '<div class="item"><span class="avatar">U' + (i + 1) + '</span><span class="main"><span class="t-row" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + Mock.esc(u[0]) + '</span><span class="quieter">' + u[2] + "</span></span>" +
       '<span class="end"><button class="btn btn-plain btn-icon sm" data-rm="' + i + '" aria-label="Quitar el acceso" title="Quitar el acceso"><i class="icon-s" data-icon="user-minus"></i></button></span></div>';
   }).join("");
 }
+function setFoot(txt) { if (Mock.$("#changed")) Mock.$("#changed").textContent = txt; }
 function markChanged() {
   changed++;
-  if (Mock.$("#changed")) Mock.$("#changed").textContent = changed + (changed === 1 ? " cambio sin guardar" : " cambios sin guardar");
+  setFoot(changed + (changed === 1 ? " cambio sin guardar" : " cambios sin guardar"));
   Mock.$("#save").disabled = false; if (Mock.$("#undo")) Mock.$("#undo").disabled = false;
 }
+function reset(txt) { changed = 0; CASE = "normal"; Mock.$("#save").disabled = true; if (Mock.$("#undo")) Mock.$("#undo").disabled = true; setFoot(txt); }
 Mock.ready(function () {
+  renderMods(); renderParams(); renderUsers();
+  if (CASE === "changed") markChanged();
+  Mock.$("#mods").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; mod = b.dataset.m; renderMods(); renderParams(); });
+  Mock.$("#params").addEventListener("input", function (e) { var s = e.target.closest(".setting"); if (s && !s.classList.contains("is-changed") && !s.classList.contains("wide")) { s.classList.add("is-changed"); markChanged(); } });
   Mock.$("#params").addEventListener("click", function (e) {
+    if (e.target.closest("[data-back]")) { reset("Sin cambios"); renderParams(); Mock.toast("Volvió a su valor inicial", { ok: true }); return; }
     var x = e.target.closest("[data-rmtag]"); if (x) { var c = x.closest(".chip"), t = c.firstChild.textContent; c.remove(); Mock.toast("Se sacó «" + Mock.esc(t) + "»", { undo: function () { renderParams(); } }); return; }
     var ad = e.target.closest("[data-addtag]"); if (!ad) return;
     var inp = ad.parentNode.querySelector("input"), v = inp.value.trim(); if (!v) { inp.focus(); return; }
     ad.parentNode.insertAdjacentHTML("beforebegin", '<span class="chip is-selected">' + Mock.esc(v) + '<button class="x" data-rmtag aria-label="Sacar ' + Mock.esc(v) + '"><i class="icon-s" data-icon="x"></i></button></span>');
     inp.value = ""; if (window.paintIcons) paintIcons(Mock.$("#params"));
   });
-  renderMods(); renderParams(); renderUsers();
-  if (CASE === "changed") { changed = 0; markChanged(); }
-  Mock.$("#mods").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; mod = b.dataset.m; renderMods(); renderParams(); });
-  Mock.$("#params").addEventListener("input", function (e) { var s = e.target.closest(".pc"); if (s && !s.classList.contains("is-changed")) { s.classList.add("is-changed"); markChanged(); } });
-  Mock.$("#params").addEventListener("click", function (e) {
-    if (e.target.closest("[data-back]")) { CASE = "normal"; changed = 0; renderParams(); Mock.$("#save").disabled = true; if (Mock.$("#undo")) { Mock.$("#undo").disabled = true; Mock.$("#changed").textContent = "Sin cambios"; } Mock.toast("Volvió a su valor inicial", { ok: true }); }
-  });
   Mock.$("#save").addEventListener("click", function () {
     var b = this;
-    Mock.busy(b, 700, function () { changed = 0; CASE = "normal"; Mock.$$("#params .is-changed").forEach(function (s) { s.classList.remove("is-changed"); }); b.disabled = true; if (Mock.$("#undo")) { Mock.$("#undo").disabled = true; Mock.$("#changed").textContent = "Guardado recién"; } Mock.toast("Se guardaron los cambios", { ok: true }); });
+    Mock.busy(b, 700, function () { Mock.$$("#params .is-changed").forEach(function (s) { s.classList.remove("is-changed"); }); reset("Guardado recién"); Mock.toast("Se guardaron los cambios", { ok: true }); });
   });
-  if (Mock.$("#undo")) Mock.$("#undo").addEventListener("click", function () { changed = 0; CASE = "normal"; renderParams(); this.disabled = true; Mock.$("#save").disabled = true; Mock.$("#changed").textContent = "Sin cambios"; });
+  if (Mock.$("#undo")) Mock.$("#undo").addEventListener("click", function () { reset("Sin cambios"); renderParams(); });
   Mock.$("#users").addEventListener("click", function (e) {
     var b = e.target.closest("[data-rm]"); if (!b) return; var i = +b.dataset.rm;
     var u = USERS.splice(i, 1)[0]; renderUsers(); Mock.toast("Se quitó a " + Mock.esc(u[0]), { undo: function () { USERS.splice(i, 0, u); renderUsers(); } });
   });
   Mock.$("#addUser").addEventListener("click", function () {
     var inp = Mock.$("#mail");
-    function add(v) { USERS.push([v, "seller", "Nunca entró"]); renderUsers(); var it = Mock.$$("#users .item").pop(); if (it) it.classList.add("enter-row"); Mock.toast("Se autorizó a " + Mock.esc(v), { ok: true }); }
+    function add(v) { USERS.push([v, "", "Nunca entró"]); renderUsers(); var it = Mock.$$("#users .item").pop(); if (it) it.classList.add("enter-row"); Mock.toast("Se autorizó a " + Mock.esc(v), { ok: true }); }
     if (inp) { var v = inp.value.trim(); if (v.indexOf("@") < 1) { inp.classList.add("is-invalid"); Mock.toast("Escribí un correo completo", { icon: "circle-alert" }); return; } inp.classList.remove("is-invalid"); inp.value = ""; add(v); return; }
     var sh = Mock.sheet({ title: "Autorizar un correo", body: '<div class="field"><label>Correo de Google</label><input class="input" id="pmail" inputmode="email" placeholder="correo@gmail.com"></div>', foot: '<button class="btn btn-plain" data-close>Cancelar</button><button class="btn btn-soft" id="padd">Autorizar</button>' });
     Mock.$("#padd", sh.el).addEventListener("click", function () { var v = Mock.$("#pmail", sh.el).value.trim() || "usuario5@ejemplo.com"; sh.close(); add(v); });
