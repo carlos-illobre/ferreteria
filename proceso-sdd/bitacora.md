@@ -316,3 +316,21 @@ Las entradas no hablan del producto, solo del proceso.
   - Una pantalla modelo antes de paralelizar mantiene la coherencia entre agentes.
   - La pantalla de entrada que también presenta el producto exige **no exagerar**: cifras y
     promesas solo verificables con lo que el MVP realmente hace.
+
+## Entrada 18 — Cierre de las maquetas y una etapa de diseño solo para la UI
+
+- **Qué pasó:** con la maqueta de computadora aprobada como versión final, el usuario cerró la etapa
+  de UI/UX y la declaró **fuente de verdad visual** (ante una contradicción, manda sobre la del
+  celular). Pidió pasar a componentes de código, y el agente señaló que la constitución exigía antes
+  un plan de proyecto y el diseño arquitectónico.
+- **Decisión del usuario:** eliminó el plan de proyecto y reemplazó el diseño arquitectónico por un
+  **diseño arquitectónico de UI**, sin backend y con todos los datos como mocks. Después viene una
+  **construcción solo del frontend**, y las etapas siguientes se definen al terminar.
+- **Por qué:** en experiencias anteriores, al empezar a programar no se respetaba la maqueta y hubo
+  que rehacer todo. Asegurar primero que los componentes de código igualan la calidad gráfica de la
+  maqueta evita ese retrabajo antes de pensar el backend.
+- **Aprendizaje:**
+  - Cuando la maqueta es el entregable más valioso, conviene **probar que el código la puede igualar**
+    antes de invertir en arquitectura general.
+  - Las pruebas visuales contra la maqueta son **provisorias**: sirven mientras se construyen los
+    componentes y desaparecen con la maqueta.
