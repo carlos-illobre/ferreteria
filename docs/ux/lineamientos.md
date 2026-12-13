@@ -77,7 +77,7 @@
 
 ## Coherencia entre pantallas
 - **[SI]** La misma pieza va en el mismo lugar en todas las pantallas. En la barra de abajo del celular,
-  «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Buscar en lista, Vender, Inventario).
+  «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Productos, Vender, Inventario).
 - **[SI]** En Inventario del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
   tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
 
@@ -129,7 +129,7 @@
   y lo que se cobra con cada medio de pago, con su recargo). Se recuerda y vale para todas las pantallas.
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
-  es lo más importante), Listas de precios (Importar lista y Buscar en lista, juntas), Mercadería y Ventas del
+  es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
   día y caja. El resto (Clientes, Costos fijos, Reportes, Anomalías,
   Administración, Configuración, Sugerencias) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
@@ -177,7 +177,7 @@
   «Total», no como texto debajo del importe.
 - **[SI]** El redondeo es siempre **al final, sobre el total de la venta** (ya con el recargo del medio de
   pago); no hay redondeo por unidad ni selector. Los precios por unidad se muestran sin redondear en todas
-  partes (Buscar en lista, ficha, sugerencias, renglones). En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
+  partes (Productos, ficha, sugerencias, renglones). En Administración queda solo el múltiplo ($ 1.000, RF-PR-07).
 
 ## Pedidos
 - **[OK]** El pedido es de uso interno (CU-12): la aplicación no lo comparte ni lo manda al proveedor.
@@ -208,7 +208,7 @@
   se eligen con un selector (en el celular, en dos renglones si no entran).
 - **[OK]** Administración muestra solo los parámetros que piden los requisitos: sin historial de cambios,
   tope de deuda por cliente ni stock mínimo inicial.
-- **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en «Buscar en lista» y en la ficha del
+- **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en «Productos» y en la ficha del
   producto, en la computadora y en el celular; se puede cerrar.
 - **[OK]** En el ingreso del celular, «Escanear código QR» es un círculo claro con relieve (sombra abajo, se
   hunde al tocarlo) y una línea de escaneo que sube y baja, para que se note que se toca. La acción fuerte
@@ -217,12 +217,12 @@
   factura A o B», no «No emite facturas»). Los avisos de estado vacío («No hay nada para revisar») siguen igual.
 
 ## Precio, ofertas y revisión (revisión contra los requisitos)
-- **[OK]** La fórmula del precio es una sola pieza en Vender, Buscar en lista y Producto: lista del proveedor (dice
+- **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
   «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo (RF-PR-08), + porcentaje, + IVA al final si
   la lista no lo trae, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
 - **[OK]** Un producto que nunca se vendió entra sin porcentaje (RF-PR-03): el renglón dice «Elegí el %» y
   el botón de cobrar también, hasta que se elige.
-- **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Buscar en lista muestran el precio de la fórmula.
+- **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Productos muestran el precio de la fórmula.
 - **[OK]** «No vendible» es un ítem con precio simbólico en la lista (exhibidor, muestrario): no aparece al
   vender (RF-LP-14). «Provisorio» es un renglón de remito que no está en ninguna lista (RF-CO-08).
 - **[OK]** Una anomalía se marca revisada con un comentario: los botones se habilitan al escribirlo (RF-AN-02).
@@ -237,13 +237,13 @@
 - **[OK]** Código desconocido (RF-VE-10): al leer un código que no se conoce, el mismo visor de escanear dice
   «No conocemos el código …» y ofrece el buscador; al elegir el producto, el código le queda asociado y se
   sigue (se suma a la venta, se abre en el catálogo o se cuenta). En el panel «Estados»: «Escaneo».
-- **[OK]** En el Buscar en lista, «Asociar uno» abre el escáner y asocia el código leído a ese producto.
+- **[OK]** En el Productos, «Asociar uno» abre el escáner y asocia el código leído a ese producto.
 - **[OK]** Cada resultado de búsqueda muestra marca, presentación, proveedor, stock y, si corresponde, la
   marca «Discontinuado» (RF-VE-01), en la computadora y en el celular.
 - **[OK]** En Vender, un producto sin pedido ofrece arriba de la fórmula «Aplicar − X % del último pedido a
   PROVEEDOR» (RF-PR-08); aplicado, el paso aparece en la fórmula con «Quitar».
 - **[OK]** Debajo de la fórmula se ve el último precio a mano, con la fecha y quién lo cargó (RF-PR-05, RF-PR-10).
-- **[OK]** Desde «Buscar en lista», «Al pedido de PROVEEDOR» suma el producto al pedido en borrador (RF-LP-15).
+- **[OK]** Desde «Productos», «Al pedido de PROVEEDOR» suma el producto al pedido en borrador (RF-LP-15).
 - **[OK]** El descuento por cantidad que escribe la lista se muestra tal cual, entre comillas, en «Más datos»
   y en la ficha (RF-LP-13).
 - **[OK]** «Ubicación y mínimo» es un solo formulario, igual en la ficha y en Inventario (computadora y celular):
@@ -317,15 +317,15 @@
 - **[OK]** Los datos de prueba coinciden entre pantallas: hoy es el viernes 11/12; la deuda de Constructora
   Los Álamos es la misma en Clientes, Cliente y Vender; Reportes del día coincide con Ventas del día; el remito
   de ERPA trae solo productos de ERPA.
-- **[OK]** En el celular también están: la ficha del producto desde «Buscar en lista», «Más datos», historial y
+- **[OK]** En el celular también están: la ficha del producto desde «Productos», «Más datos», historial y
   códigos del producto, sugeridos para contar, corregir cantidades al recibir, «Para pedir» y «Por recibir»,
   cancelar un pedido, los que más deben, gastos recurrentes, desbloquear un cliente, el resumen de la última
   importación, el filtro por tipo de Sugerencias y «Descartar» en Administración (RNF-06).
 - **[OK]** Se pueden deshacer también: guardar un conteo con diferencia, bloquear o desbloquear un cliente,
   marcar pagada una factura en el celular, anotar una factura o un gasto y confirmar un gasto recurrente (RNF-08).
-- **[OK]** «Agregar a la venta» desde «Buscar en lista» o el Producto abre Vender (RF-US-07).
-- **[OK]** La sección del menú «Inventario» se llama **«Mercadería»** (Inventario, Recibir mercadería, Pedidos).
-- **[OK]** El catálogo se llama **«Buscar en lista»** en el menú y en su título. Importar lista no tiene un
+- **[OK]** «Agregar a la venta» desde «Productos» o el Producto abre Vender (RF-US-07).
+- **[OK]** La sección del menú «Inventario» se llama **«Mercadería»** (Inventario, Recepción, Pedidos).
+- **[OK]** El catálogo se llama **«Productos»** en el menú y en su título. Planillas no tiene un
   botón para ir a buscar: ya está en el menú.
 - **[OK]** «Sacarle una foto al cuaderno» llena la planilla con las ventas de la hoja (producto, cantidad,
   precio anotado, medio y cliente). Lo que no se leyó claro queda marcado en rojo («Falta el precio») y no deja
@@ -346,7 +346,7 @@
   elegida va marcada y se puede usar con el teclado.
 - **[OK]** Clientes no tiene «Ver solo los bloqueados»: ya lo hace el filtro «Bloqueados».
 - **[OK]** La sección del menú se llama **«Listas de precios»** («Listas» en la barra del celular). Sus pestañas,
-  en este orden: **«Importar lista»** (la pantalla de subir planillas) y **«Buscar en lista»**.
+  en este orden: **«Planillas»** (la pantalla de subir planillas) y **«Productos»**.
 - **[OK]** Al abrir un desplegable (por ejemplo «Más datos»), la pantalla se desplaza sola para que se vea lo que
   se abrió.
 - **[OK]** La pantalla y la pestaña de contar el stock se llaman **«Inventario»** (antes «Contar»), dentro de
@@ -356,7 +356,7 @@
   marcado con un anillo, el día elegido lleno, los días que no se pueden elegir apagados, y atajos «Hoy» y
   «Ayer». El campo muestra la fecha como «Jue 10/12/2026».
 - **[OK]** **Vender** es la primera opción del menú, en la computadora y en el celular.
-- **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Buscar en lista:
+- **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Productos:
   precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa». Si se
   cambia el % ahí, cambia también en el renglón de la venta.
 - **[OK]** Al entrar a la aplicación se abre **Vender** (RF-US-07).
@@ -370,19 +370,19 @@
   (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
 - **[OK]** En la computadora, el botón de escanear pregunta primero con qué: **«Con la cámara de la
   computadora»** o **«Con el celular»** (el conectado). Con el celular, la computadora espera lo que lea.
-- **[OK]** Cada renglón de Vender tiene un botón de **solo ícono** (código de barras) a la izquierda del tacho, con
+- **[OK]** Cada renglón de Vender tiene un botón de **solo ícono** (código de barras) debajo de la foto del producto, con
   el globo «Actualizar el código de barras» al pasar el mouse: sirve para
   aprovechar la venta y guardarle el código de barras a un producto que no lo tenía (RF-VE-10). Lee el código
   (con la cámara o el celular) y lo asocia, con «Deshacer». En el celular está al abrir el renglón.
-- **[OK]** En la ventana «Producto» (al tocar el nombre en Vender) y en el detalle de Buscar en lista,
+- **[OK]** En la ventana «Producto» (al tocar el nombre en Vender) y en el detalle de Productos,
   «Actualizar el código de barras» es un botón suave normal debajo del nombre, no el botoncito del renglón. No es
-  turquesa porque la acción fuerte de Buscar en lista es «Agregar a la venta».
-- **[OK]** «Historial» es la tercera pestaña de Listas de precios (Importar lista · Buscar en lista · Historial).
+  turquesa porque la acción fuerte de Productos es «Agregar a la venta».
+- **[OK]** «Historial» es la tercera pestaña de Listas de precios (Planillas · Productos · Historial).
 - **[OK]** Las pestañas van **sin íconos**: con ícono se confundían con los botones.
 
 ## Costos de la mercadería y costos fijos
 - **[OK]** Se separa el costo de la mercadería de los costos fijos. Las **facturas de proveedores** son una
-  pestaña de Mercadería, **«Facturas»** (Inventario · Recibir mercadería · Pedidos · Facturas): a pagar, vencidas
+  pestaña de Mercadería, **«Facturas»** (Inventario · Recepción · Pedidos · Facturas): a pagar, vencidas
   y pagadas, lo que se debe a cada proveedor y «Marcar pagada» en cada renglón (al pagarla pasa a «Pagadas» con la fecha de hoy).
 - **[OK]** Al revisar la factura leída se elige «¿Ya está pagada?»: «Todavía no» pide el vencimiento; «Ya está pagada»
   pide el día en que se pagó y la deja en «Pagadas».
@@ -405,3 +405,14 @@
 - **[OK]** Los ítems de «Más» van por cuánto se usan: Clientes, Costos fijos, Reportes, Anomalías, Administración,
   Configuración y Sugerencias. Costos fijos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
 
+
+## Nombres de las pestañas
+- **[OK]** Las pestañas nombran un **contexto**, no una acción: van con sustantivo y nunca con verbo en infinitivo,
+  para no confundirse con los botones. Por eso «Recibir mercadería» pasa a **«Recepción»**, «Importar lista» a
+  **«Planillas»** y «Buscar en lista» a **«Productos»**. Los botones siguen con verbo (en Pedido, «Recibir mercadería»).
+
+## Administración
+- **[OK]** Los parámetros usan el renglón de ajuste del kit: nombre y explicación a la izquierda y, a la derecha, siempre
+  en la misma columna, el valor inicial y el campo (todos del mismo ancho, con la unidad adentro). Un parámetro con
+  varios valores (recargos por medio de pago, pasos por unidad, porcentajes de ganancia) muestra un renglón por valor.
+  En el celular el valor inicial va debajo del nombre.

@@ -16,8 +16,8 @@
 |---|---|
 | **Vender** · **Listas** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
 
-- **Listas de precios:** Importar lista · Buscar en lista · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
-- **Mercadería:** Inventario · Recibir mercadería · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
+- **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
+- **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
 - **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
   Anomalías · Administración · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
@@ -26,7 +26,7 @@
 ## Componentes comunes
 | Componente | Dónde se usa | Qué hace |
 |---|---|---|
-| **Buscador** | Buscar en lista, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). |
+| **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |
@@ -39,17 +39,17 @@
 | ID | Pantalla | Sección | CU |
 |---|---|---|---|
 | P-01 | Ingreso | — | CU-01 |
-| P-02 | Buscar en lista | Listas de precios | CU-06 |
+| P-02 | Productos | Listas de precios | CU-06 |
 | P-03 | Detalle de producto | Listas de precios | CU-06, CU-07, CU-08, CU-11 |
 | P-04 | Vender (inicio) | Vender | CU-09, CU-07, CU-14 |
 | P-05 | Ventas del día y caja | Ventas del día y caja | CU-10 |
 | P-06 | Inventario | Mercadería | CU-11 |
-| P-07 | Recibir mercadería | Mercadería | CU-13 |
+| P-07 | Recepción | Mercadería | CU-13 |
 | P-08 | Pedidos | Mercadería | CU-12 |
 | P-09 | Pedido | Mercadería | CU-12 |
 | P-10 | Clientes | Más | CU-14 |
 | P-11 | Cliente | Más | CU-14 |
-| P-12 | Importar lista | Listas de precios | CU-04 |
+| P-12 | Planillas | Listas de precios | CU-04 |
 | P-12b | Historial de precios | Listas de precios | CU-04 (RF-LP-07) |
 | P-13 | Costos fijos | Más | CU-15 |
 | P-13b | Facturas de proveedores | Mercadería | CU-15 |
@@ -64,7 +64,7 @@
 - **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop: confirmación + huella.
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 
-### P-02 Buscar en lista
+### P-02 Productos
 - **Muestra:** buscador con foco listo; resultados con la foto de cada producto y el **precio de lista
   del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
@@ -98,7 +98,7 @@
 - **Acciones:** ingresar cantidad contada · siguiente producto (flujo continuo) · dar de baja.
 - **Estados:** primer conteo (pasa a inventariado) · diferencia en producto ya inventariado (aviso de anomalía).
 
-### P-07 Recibir mercadería
+### P-07 Recepción
 - **Paso 1:** sacar foto del remito o factura (cámara).
 - **Paso 2:** verificación: proveedor, número, fecha y renglones leídos, vinculados a productos y al
   pedido abierto; lo dudoso, resaltado para corregir.
@@ -125,7 +125,7 @@
 - **Muestra:** deuda a precio actual con su cálculo explícito; compras pendientes (fecha, productos, cantidades); pagos.
 - **Acciones:** **cobrar** (total o parcial) · bloquear/desbloquear · editar.
 
-### P-12 Importar lista
+### P-12 Planillas
 - **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes de parser.
 - **Acciones:** **importar archivo** · ver resumen de la última importación (nuevos, cambios de precio,
   discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
@@ -137,7 +137,7 @@
   anterior, el nuevo y el cambio. Se compara con la importación anterior del mismo proveedor (RF-LP-07).
 - **Acciones:** filtrar por proveedor · elegir una importación · ver subieron / bajaron / nuevos / ya no
   están · buscar un producto · abrir su ficha.
-- **Se llega:** desde la pestaña «Historial» de Listas de precios, o tocando una importación anterior en Importar lista.
+- **Se llega:** desde la pestaña «Historial» de Listas de precios, o tocando una importación anterior en Planillas.
 - **Estados:** con importaciones · primera lista del proveedor (nada para comparar) · ninguna importación.
 
 ### P-13 Costos fijos
@@ -219,7 +219,7 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-VE-07 | P-04, P-16 | Cantidades por metro; paso por unidad en Ventas |
 | RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
 | RF-VE-09 | P-05 | «Cerrar la caja» |
-| RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Buscar en lista» |
+| RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Productos» |
 | RF-VE-12, RF-VE-13 | P-05 | Filtros, «Ver otro día» con fecha; «Abrir la caja» con hora y cambio |
 | RF-IN-01 a RF-IN-03 | P-03, P-06 · sin pantalla | Stock, inventariado, valor contado |
 | RF-IN-04, RF-IN-05 | P-06 | Inventario; caso «Diferencia» |

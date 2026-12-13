@@ -5,12 +5,12 @@ window.MOCK_APP = {
   menu: [
     /* Vender va primero: es lo más importante */
     { id: "sell", name: "Vender", icon: "shopping-cart", key: "V" },
-    /* Importar lista y Buscar en lista, juntas: las dos son la lista de los proveedores */
+    /* Planillas y Productos, juntas: las dos son la lista de los proveedores */
     { id: "prices", name: "Listas de precios", short: "Listas", icon: "search", key: "C", tabs: [
-      { id: "lists", name: "Importar lista" }, { id: "catalog", name: "Buscar en lista" },
+      { id: "lists", name: "Planillas" }, { id: "catalog", name: "Productos" },
       { id: "price-history", name: "Historial" }] },
     { id: "depot", name: "Mercadería", icon: "warehouse", key: "N", tabs: [
-      { id: "count", name: "Inventario" }, { id: "receive", name: "Recibir mercadería" }, { id: "orders", name: "Pedidos", count: 3 }, { id: "invoices", name: "Facturas" }] },
+      { id: "count", name: "Inventario" }, { id: "receive", name: "Recepción" }, { id: "orders", name: "Pedidos", count: 3 }, { id: "invoices", name: "Facturas" }] },
     { id: "sales", name: "Ventas del día y caja", short: "Caja", icon: "wallet", key: "J" },
     /* Secundarias: en la computadora van dentro de «Más» */
     { id: "customers", name: "Clientes", icon: "users", key: "L", more: true },
