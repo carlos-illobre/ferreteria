@@ -21,6 +21,7 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 | `docs/analisis/muestras/` | Listas de precios reales y análisis de sus formatos |
 | `docs/adr/` | Decisiones técnicas (preliminares hasta el diseño arquitectónico) |
 | `docs/ux/` | Referencias y maquetas de UI/UX |
+| `docs/plan/` | Plan de construcción: tareas, orden y dependencias |
 | `proceso-sdd/` | Registro genérico del proceso de desarrollo (experimento SDD) |
 
 ## Etapas
