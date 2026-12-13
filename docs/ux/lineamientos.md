@@ -166,8 +166,9 @@
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
 - **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
-- **[OK]** El selector de porcentajes del renglón lleva delante el rótulo «Ganancia:». Si el ancho no alcanza
-  (pantallas de menos de ~1366 px), el rótulo queda arriba de los porcentajes.
+- **[OK]** El selector de porcentajes del renglón lleva el rótulo «GANANCIA» **dentro de su misma píldora**, en
+  letra chica de título de grupo, para que no se confunda con los datos del producto. Por debajo de 1500 px de
+  ancho, el rótulo va arriba de los porcentajes, dentro de la píldora.
 - **[OK]** «Cómo sale el total» es un desplegable abierto por defecto. Si se cierra, sigue cerrado durante esa
   venta y el panel se achica: no queda un hueco entre Cliente y «Cómo paga». Si el contenido no entra, el borde
   de abajo se esfuma (sin línea ni espacio de más) y «Cómo paga» con «Cobrar» quedan siempre a la vista.
@@ -445,8 +446,8 @@
 - **[OK]** Productos tiene un filtro por **proveedor**, que se combina con Todos / Sin contar / Sin stock.
 - **[OK]** En el detalle del producto, debajo de la foto va el botón para actualizar el código de barras y al
   lado, el **código actual** (o «Sin código de barras»). En las filas de Productos, el botón va debajo de la foto.
-- **[OK]** El código de barras se muestra como una etiqueta: ficha suave, cifras tabulares, los grupos separados
-  (7 798 4567 7799 1) y el primer y el último dígito más suaves, como en el envase.
+- **[OK]** El código de barras se muestra como **texto plano** (sin fondo ni borde, para que no parezca un botón):
+  cifras tabulares, los grupos separados (7 798 4567 7799 1) y el primer y el último dígito más suaves, como en el envase.
 - **[OK]** En Escanear (computadora), «Escanear con el celular» es el botón fuerte de la ventana, con la marca
   «Conectado», porque va a ser la opción más elegida. «Usar la cámara de la computadora» queda como botón suave.
 

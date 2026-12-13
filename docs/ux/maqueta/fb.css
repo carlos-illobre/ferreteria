@@ -337,10 +337,9 @@ body.phone .ph-tab { justify-content: center; height: auto; min-height: 44px; pa
 .fb-code-head .thumb { width: 56px; height: 56px; }
 .fb-code-head .fb-ch-btn { width: 56px; min-width: 56px; height: 30px; min-height: 30px; padding: 0; justify-self: center; }
 .fb-code-head .fb-ch-code { font-size: 14px; color: var(--text-2); min-width: 0; }
-/* Código de barras como etiqueta: ficha suave, cifras tabulares y grupos con aire */
-.fb-ean { display: inline-flex; align-items: center; gap: .55em; padding: 3px 10px; border-radius: 8px; background: var(--sunken);
-  box-shadow: inset 0 0 0 1px var(--rule); font: 600 14px/20px var(--font-display); letter-spacing: .06em; color: var(--ink); white-space: nowrap; }
-.fb-ean .e { color: var(--text-2); font-weight: 500; }
+/* Código de barras: texto plano (no parece un botón); cifras tabulares, grupos con aire y los extremos más suaves */
+.fb-ean { display: inline-flex; align-items: baseline; gap: .5em; font: 500 14px/20px var(--font-display); letter-spacing: .05em; color: var(--text-2); white-space: nowrap; }
+.fb-ean .e { color: var(--text-3); }
 .side .head > .fb-code-head, .fb-pd-head > .fb-code-head { flex: 1; min-width: 0; }
 
 /* En Escanear, el celular es la opción más elegida: botón fuerte, con el aviso de que está conectado */
