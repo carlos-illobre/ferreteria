@@ -281,7 +281,7 @@
     use.addEventListener("click", function () {
       var t = taken(); t[id] = 1; try { sessionStorage.setItem("fb-photos", JSON.stringify(t)); } catch (e) {}
       d.close(); refresh(id);
-      Mock.toast("Se guardó la foto de «" + Mock.esc(p.name) + "»", { ok: true });
+      Mock.toast("Se guardó la foto de «" + Mock.esc(p.name) + "»", { ok: true, undo: function () { var u = taken(); delete u[id]; try { sessionStorage.setItem("fb-photos", JSON.stringify(u)); } catch (e) {} refresh(id); } });
     });
   }
   function onPhoto(e) {
@@ -492,7 +492,7 @@
       if (ok.disabled) return;
       var q = nIn.value.trim() || "1";
       layer.close();
-      Mock.toast("Se dio de baja " + q + " " + u + " · " + Mock.esc(why()), { ok: true, undo: function () {} });
+      Mock.toast("Se dio de baja " + q + " " + u + " · " + Mock.esc(why()), { ok: true, undo: function () { Mock.toast("Volvieron " + q + " " + u + " al stock", { icon: "undo-2" }); } });
     });
     sync();
   }
@@ -603,7 +603,7 @@
     var ok = Mock.$("#cfOk", d.el), nm = Mock.$("#cfName", d.el);
     function sync() { ok.disabled = !nm.value.trim(); }
     nm.addEventListener("input", sync); sync();
-    ok.addEventListener("click", function () { if (ok.disabled) return; d.close(); Mock.toast(o.ok || "Se cargó el cliente", { ok: true }); });
+    ok.addEventListener("click", function () { if (ok.disabled) return; d.close(); Mock.toast(o.ok || "Se cargó el cliente", { ok: true, undo: function () { if (o.onUndo) o.onUndo(); Mock.toast(o.ok ? "Volvieron los datos de antes" : "Se sacó el cliente nuevo", { icon: "undo-2" }); } }); });
     return d;
   };
   /* RF-IN-06 y RF-IN-07: ubicación en el local (texto libre) y stock mínimo, los dos opcionales.
@@ -619,7 +619,7 @@
     function ok() {
       var l = root.querySelector("#lmLoc").value.trim(), m = root.querySelector("#lmMin").value.trim();
       d.close(); if (onSave) onSave({ loc: l || null, min: m === "" ? null : m });
-      Mock.toast("Se guardó la ubicación y el mínimo", { ok: true });
+      Mock.toast("Se guardó la ubicación y el mínimo", { ok: true, undo: function () { if (onSave) onSave({ loc: cur.loc || null, min: cur.min == null ? null : cur.min }); Mock.toast("Volvieron la ubicación y el mínimo de antes", { icon: "undo-2" }); } });
     }
     root.querySelector("#lmOk").addEventListener("click", ok);
     Mock.$$("input", root).forEach(function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") ok(); }); });

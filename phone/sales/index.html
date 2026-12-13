@@ -6,11 +6,11 @@
 <title>Ventas del día y caja · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sales.html: no editar a mano.
      La tarea, en una línea: ver lo vendido hoy y cerrar la caja comparando lo esperado con lo contado -->
-<script src="../../kit/theme.js?v=54582ceb"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
+<script src="../../kit/theme.js?v=e78291e7"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=e78291e7">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=54582ceb">
-<script src="../../fb.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../fb.css?v=e78291e7">
+<script src="../../fb.js?v=e78291e7"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -104,9 +104,9 @@ body.phone .pv-photo { grid-template-columns: 1fr; }
   <button class="btn btn-primary lg block" id="closeP">Cerrar la caja</button>
 </div>
 </template>
-<script src="../../app.js?v=54582ceb"></script>
-<script src="../../kit/icons.js?v=54582ceb"></script>
-<script src="../../kit/phone-frame.js?v=54582ceb"></script>
+<script src="../../app.js?v=e78291e7"></script>
+<script src="../../kit/icons.js?v=e78291e7"></script>
+<script src="../../kit/phone-frame.js?v=e78291e7"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Día con ventas"], ["unopened", "Caja sin abrir"], ["empty", "Sin ventas todavía"], ["closed", "Caja cerrada"], ["diff", "Cerrada con diferencia"], ["past", "Un día anterior"]] });
 var CASE = Mock.param("case", "normal");
@@ -322,7 +322,7 @@ function closeBox() {
   var d = Mock.phone ? Mock.sheet({ title: "Cerrar la caja", body: body, foot: foot }) : Mock.dialog({ title: "Cerrar la caja", icon: "lock", size: "lg", body: body, foot: foot });
   Mock.$("#ok", d.el).addEventListener("click", function () {
     var btn = this;
-    Mock.busy(btn, 900, function () { d.close(); closed = true; CASE = "diff"; render(); Mock.toast("Caja cerrada · la diferencia quedó en Anomalías", { icon: "triangle-alert", action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
+    Mock.busy(btn, 900, function () { var was = CASE; d.close(); closed = true; CASE = "diff"; render(); Mock.toast("Caja cerrada · la diferencia quedó en Anomalías", { icon: "triangle-alert", undo: function () { closed = false; CASE = was; render(); Mock.toast("La caja volvió a quedar abierta", { icon: "undo-2" }); } }); });
   });
 }
 
@@ -425,7 +425,7 @@ window.lateSale = function (startPhoto) {
   if (startPhoto === true) photo();
   ok.addEventListener("click", function () {
     if (ok.disabled) return; var t = ok.textContent; d.close();
-    Mock.toast((t === "Guardar la venta" ? "Se guardó la venta" : "Se guardaron " + t.replace("Guardar las ", "")) + " del 10/12 · quedan marcadas «En papel»", { ok: true });
+    Mock.toast((t === "Guardar la venta" ? "Se guardó la venta" : "Se guardaron " + t.replace("Guardar las ", "")) + " del 10/12 · quedan marcadas «En papel»", { ok: true, undo: function () { Mock.toast("Se sacaron las ventas en papel recién cargadas", { icon: "undo-2" }); } });
   });
 };
 window.paperPhoto = function () { lateSale(true); };

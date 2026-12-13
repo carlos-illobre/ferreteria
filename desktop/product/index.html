@@ -6,11 +6,11 @@
 <title>Llave ajustable 6″ Bulit · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/product.html: no editar a mano.
      La tarea, en una línea: ver todo lo que se sabe de un producto, con su precio explicado, y agregarlo a la venta -->
-<script src="../../kit/theme.js?v=54582ceb"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
+<script src="../../kit/theme.js?v=e78291e7"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=e78291e7">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=54582ceb">
-<script src="../../fb.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../fb.css?v=e78291e7">
+<script src="../../fb.js?v=e78291e7"></script>
 <style>
 .pd { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .95fr); gap: var(--s5); height: 100%; min-height: 0; }
 .pd > * { min-height: 0; }
@@ -46,7 +46,7 @@
 <body data-screen="product" data-title="Llave ajustable 6″ Bulit" data-section="prices" data-tab="catalog" data-crumb="Productos|catalog">
 <template id="header-actions">
 <button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
-<button hidden data-dots-item data-desc="Lo suma al pedido en borrador de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA (borrador)', {ok: true})">Agregar a un pedido</button>
+<button hidden data-dots-item data-desc="Lo suma al pedido en borrador de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA (borrador)', {ok: true, undo: function () { Mock.toast('Se sacó del pedido de ERPA', {icon: 'undo-2'}); }})">Agregar a un pedido</button>
 <button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="FB.locMin(FB.products[2], { loc: 'Pasillo 2 · Estante C', min: 4 })">Editar ubicación y mínimo</button>
 </template>
 <main id="screen">
@@ -114,9 +114,9 @@
 <template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el porcentaje elegido.</li><li>Al final, más el IVA (21 %), porque la lista no lo trae.</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 <template id="help-stock"><p><b>Inventariado</b> quiere decir que ya se contó al menos una vez: el número es confiable.</p><p>Cada venta descuenta sola y cada mercadería recibida suma sola.</p><p>Cuando baja del <b>mínimo</b>, aparece sugerido en el pedido al proveedor.</p></template>
 </main>
-<script src="../../app.js?v=54582ceb"></script>
-<script src="../../kit/icons.js?v=54582ceb"></script>
-<script src="../../kit/frame.js?v=54582ceb"></script>
+<script src="../../app.js?v=e78291e7"></script>
+<script src="../../kit/icons.js?v=e78291e7"></script>
+<script src="../../kit/frame.js?v=e78291e7"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Inventariado"], ["disc", "Discontinuado"], ["prov", "Provisorio"], ["nosale", "No vendible"]] });
 var CASE = Mock.param("case", "normal");
@@ -158,7 +158,7 @@ Mock.ready(function () {
   render(true); renderBars(); stateNotice();
   Mock.$("#pct").addEventListener("click", function (e) { var b = e.target.closest("[data-pct]"); if (!b) return; pct = +b.dataset.pct; render(); });
   Mock.$$("#add").forEach(function (b) { b.addEventListener("click", function () { Mock.go("sell"); }); });
-  var to = Mock.$("#toOrder"); if (to) to.addEventListener("click", function () { Mock.toast("Se agregó al pedido de ERPA (borrador)", { ok: true, action: { label: "Ver el pedido", fn: function () { Mock.go("order"); } } }); });
+  var to = Mock.$("#toOrder"); if (to) to.addEventListener("click", function () { Mock.toast("Se agregó al pedido de ERPA (borrador)", { ok: true, undo: function () { Mock.toast("Se sacó del pedido de ERPA", { icon: "undo-2" }); } }); });
   var as = Mock.$("#assoc"); if (as) as.addEventListener("click", function () { FB.assocCode(p); });
 });
 </script>
