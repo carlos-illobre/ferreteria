@@ -318,7 +318,10 @@
     if (bt && !denied) bar.appendChild(bt.content.cloneNode(true));
     app.appendChild(bar);
     ["#header-actions", "#action-bar"].forEach(function (s) { var t = $(s); if (t) t.remove(); });
-    var shown = MENU.length > 4 ? MENU.slice(0, 3) : MENU, rest = MENU.length > 4 ? MENU.slice(3) : [];
+    /* Ferrebress: en la barra van las partes principales (sin «more») y las demás en «Más»; sin marcas, como el kit */
+    var main = MENU.filter(function (m) { return !m.more; });
+    var shown = main.length < MENU.length && main.length <= 4 ? main : MENU.length > 4 ? MENU.slice(0, 3) : MENU;
+    var rest = MENU.filter(function (m) { return shown.indexOf(m) < 0; });
     var nav = h('<nav class="ph-nav" aria-label="Menú"></nav>');
     nav.innerHTML = shown.map(function (m) {
       return '<button class="ph-nav-item' + (m.id === section.id ? " is-active" : "") + '" data-go="' + firstOf(m) + '"><span class="pip">' + icon(m.icon || "circle", "icon-l") +

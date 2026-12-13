@@ -560,8 +560,29 @@
     setTimeout(function () { q.focus(); }, 30);
   }
   /* Asociar un código a un producto que no tiene (desde el Catálogo): se escanea y queda asociado */
+  /* El código de barras actual de cada producto (el p2 todavía no tiene) */
+  var BC = {};
+  window.FB.barcode = function (p) {
+    if (p.id in BC) return BC[p.id];
+    if (p.id === "p2") return "";
+    var n = parseInt(String(p.id).replace(/\D/g, ""), 10) || 1;
+    return "7 798 " + String(1234 + n * 1111).slice(-4) + " " + String(5678 + n * 707).slice(-4) + " " + (n * 7) % 10;
+  };
+  function codeTxt(p) { var c = FB.barcode(p); return c ? '<span class="num">' + c + "</span>" : '<span class="quieter">Sin código de barras</span>'; }
+  window.FB.codeTxt = codeTxt;
+  function paintCode(p) { Mock.$$('[data-code-for="' + p.id + '"]').forEach(function (el) { el.innerHTML = codeTxt(p); }); }
+  /* Cabecera de un producto: foto con el botón del código debajo y, al lado del botón, el código actual */
+  window.FB.codeHead = function (p, attr, sub, still) {
+    return '<div class="fb-code-head">' + FB.thumb(p, "", still) + '<div class="fb-ch-txt"><div class="t-row">' + Mock.esc(p.name) + '</div>' + (sub ? '<div class="quiet">' + sub + "</div>" : "") + "</div>" +
+      '<button class="btn btn-soft btn-icon sm fb-ch-btn" ' + attr + ' aria-label="Actualizar el código de barras" title="Actualizar el código de barras"><i class="icon-s" data-icon="barcode"></i></button>' +
+      '<span class="fb-ch-code" data-code-for="' + p.id + '">' + codeTxt(p) + "</span></div>";
+  };
   function assoc(p, after) {
-    scan(function () { Mock.toast("Se asoció el código " + CODE + " a «" + Mock.esc(p.name) + "»", { ok: true, undo: function () {} }); if (after) after(); }, { id: p.id });
+    scan(function () {
+      var before = FB.barcode(p); BC[p.id] = String(CODE).replace(/^(\d)(\d{3})(\d{4})(\d{4})(\d)$/, "$1 $2 $3 $4 $5"); paintCode(p);
+      Mock.toast("Se asoció el código " + CODE + " a «" + Mock.esc(p.name) + "»", { ok: true, undo: function () { BC[p.id] = before; paintCode(p); } });
+      if (after) after();
+    }, { id: p.id });
   }
   window.FB.scan = scan;
   /* RF-CC-01: datos del cliente (nombre para buscarlo, descripción libre, factura y CUIT, si puede llevar a cuenta).
@@ -748,7 +769,7 @@
   function moreHtml(p) {
     return '<details class="disclosure in-card"><summary>Más datos<span class="sum-val">Código · lista · código de barras</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + "</dd><dt>Lista</dt><dd>" + p.sup + " · " + LISTD[p.sup] + "</dd>" +
       (p.qtyNote ? "<dt>Por cantidad</dt><dd>«" + Mock.esc(p.qtyNote) + '» <span class="quieter">(así dice la lista)</span></dd>' : "") +
-      "<dt>Código de barras</dt><dd>" + (p.id === "p2" ? '<span class="quieter">Sin código</span>' : "7 798 1234 5678 9") + "</dd></dl></div></details>";
+      "<dt>Código de barras</dt><dd><span data-code-for=\"" + p.id + "\">" + codeTxt(p) + "</span></dd></dl></div></details>";
   }
   FB.productDetail = function (p, o) {
     o = o || {}; var pct = o.pct;
@@ -756,7 +777,7 @@
     function pcts() { return '<div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-dpct="' + x + '" class="' + (pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (pct === x) + '">' + x + "%</button>"; }).join("") + "</div>"; }
     function sumv() { return (p.disc ? "Lista − desc. + " : "Lista + ") + (pct == null ? "%" : pct + " %") + " + IVA"; }
     var body = '<div class="fb-pd">' +
-      '<div class="fb-pd-head">' + FB.thumb(p, "", true) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup + '</div><button class="btn btn-soft sm" data-pdbc style="margin-top:8px"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button></div></div>' +
+      '<div class="fb-pd-head">' + FB.codeHead(p, "data-pdbc", Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + p.sup, true) + "</div>" +
       (o.manual ? '<div class="notice info inline" id="pdMan"><i class="icon-s" data-icon="pen-line"></i><span class="grow">En esta venta va a mano: <b class="num">' + Mock.money(o.manual) + '</b>. <button class="link" data-pdauto>Volver al calculado</button></span></div>' : "") +
       '<div class="fb-pd-price"><div class="hero"><span class="hero-label">Precio de venta</span><span class="hero-n num fb-keep" id="pdP">' + price() + "</span></div>" +
       '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +

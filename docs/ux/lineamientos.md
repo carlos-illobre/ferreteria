@@ -203,18 +203,12 @@
   factura (RF-CO-08). Tampoco se baja el catálogo.
 
 ## Administración
-- **[OK]** Cada parámetro es una ficha con su ícono, nombre y para qué sirve; el control va a la derecha y,
-  debajo, su valor inicial. Un parámetro cambiado se resalta y ofrece «Volver a» su valor inicial. Los grupos
-  se eligen con un selector (en el celular, en dos renglones si no entran).
-- **[OK]** Administración muestra solo los parámetros que piden los requisitos: sin historial de cambios,
-  tope de deuda por cliente ni stock mínimo inicial.
-- **[OK]** «Cómo sale el precio» (la fórmula) aparece **abierto** de entrada en «Productos» y en la ficha del
-  producto, en la computadora y en el celular; se puede cerrar.
-- **[OK]** En el ingreso del celular, «Escanear código QR» es un círculo claro con relieve (sombra abajo, se
-  hunde al tocarlo) y una línea de escaneo que sube y baja, para que se note que se toca. La acción fuerte
-  sigue siendo «Ingresar con huella».
-- **[OK]** Los textos describen lo que la aplicación **hace**, no lo que no hace («Cada venta registra si fue con
-  factura A o B», no «No emite facturas»). Los avisos de estado vacío («No hay nada para revisar») siguen igual.
+- **[OK]** Cada valor es una **ficha** del mismo tamaño (nombre, el campo a todo el ancho de la ficha y el valor
+  inicial debajo), en una grilla de tres columnas en la computadora y de dos en el celular, así los campos quedan
+  alineados por fila y no queda espacio vacío en el centro. Los valores de un mismo parámetro (recargos por medio de
+  pago, pasos por unidad, porcentajes de ganancia) van juntos bajo su título. Lo cambiado se resalta y ofrece
+  «Volver a» su valor inicial.
+- **[OK]** En el celular no hay pestañas de grupos: cada grupo es una tarjeta con su título, una debajo de la otra.
 
 ## Precio, ofertas y revisión (revisión contra los requisitos)
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
@@ -423,3 +417,23 @@
   zona para arrastrar, la barra de abajo dice «Importar archivo» y abre el selector de archivos.
 - **[OK]** Con la primera planilla, la pantalla deja de estar vacía: aparece la lista y el costado dice «Primera
   importación» (productos nuevos, renglones no leídos), sin comparación porque no hay lista anterior.
+
+## Correcciones de la revisión 3
+- **[OK]** Los números inventados coinciden entre pantallas: Reportes toma los costos fijos de Costos fijos
+  (2.090.800 en el mes, 320.800 en la semana), lo pagado a proveedores de Facturas (1.286.600) y el día de Ventas
+  del día. «Vendido hoy» incluye lo vendido a cuenta corriente (299.000); la caja cuenta solo lo cobrado.
+- **[OK]** Pedido: cada pedido abre con sus datos (proveedor, fechas, renglones). Estados: Borrador, Enviado,
+  Atrasado, **Recibido parcial** (dice qué falta y ofrece «Recibir lo que falta») y Recibido. Enviado, ya no se
+  busca ni se cambia la fecha: se ve la fecha esperada. «Cancelar el pedido» solo mientras se espera.
+- **[OK]** Sin acciones repetidas: Producto deja Contar y Dar de baja solo en la tarjeta de stock; Cliente tiene un
+  solo Bloquear/Desbloquear arriba; Pedido no repite Recibir en la cabecera; Productos no repite «Asociar uno».
+- **[OK]** **Recepción** lee también la factura que vino con la mercadería (número, total y vencimiento) y al
+  confirmar pasa sola a **Facturas**. Las que llegan aparte se fotografían desde Facturas.
+- **[OK]** En el celular **no hay desplazamiento horizontal**. Administración muestra los grupos uno debajo del
+  otro, sin pestañas. La barra de abajo es Vender · Listas · Mercadería · Caja · Más.
+- **[OK]** En el celular también están: «Cómo sale el total» al cobrar, lo que se debe a cada proveedor, los costos
+  por categoría, la lista, los descuentos y el total con IVA del pedido, las ventas por hora y, en el cliente,
+  cómo se descuenta el pago, cuánto era cuando lo llevó y el último pago.
+- **[OK]** Productos tiene un filtro por **proveedor**, que se combina con Todos / Sin contar / Sin stock.
+- **[OK]** En el detalle del producto, debajo de la foto va el botón para actualizar el código de barras y al
+  lado, el **código actual** (o «Sin código de barras»). En las filas de Productos, el botón va debajo de la foto.

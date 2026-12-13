@@ -105,7 +105,7 @@ function catsHtml() {
 function render() {
   var st = Mock.$("#stats"); if (st) st.innerHTML = statsHtml();
   var ps = Mock.$("#psum"); if (ps) ps.innerHTML = '<div class="hero"><span class="hero-label">Costos fijos de diciembre</span><span class="hero-n num" data-count="' + sum(EXP) + '" data-money>' + Mock.moneyHtml(sum(EXP)) + '</span><span class="quiet">Impuestos pagados ' + Mock.money(sum(taxes())) + "</span></div>";
-  Mock.$("#side").innerHTML = recHtml() + (Mock.phone ? "" : catsHtml());
+  Mock.$("#side").innerHTML = recHtml() + (Mock.phone ? (EXP.length ? '<details class="disclosure"><summary>Por categoría</summary><div class="disclosure-body">' + catsHtml() + "</div></details>" : "") : catsHtml());
   renderChips(); renderList(); FB.countUp();
 }
 function addCost() {

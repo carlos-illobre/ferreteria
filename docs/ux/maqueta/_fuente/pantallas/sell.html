@@ -1,9 +1,6 @@
 <!--@meta title="Vender" task="armar la venta del cliente y cobrarla"-->
 <!--@style-->
 .row-acts { display: inline-flex; gap: 2px; }
-/* El código de barras, debajo de la foto del producto */
-.ph-col { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
-.ph-col .bc-under { width: 36px; min-width: 36px; min-height: 28px; height: 28px; padding: 0; }
 @media (max-width: 1320px) { .row-acts { gap: 0; } .row-acts .btn-icon { width: 28px; min-width: 28px; padding: 0; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 2px; padding-right: 6px; } .sell .table td:first-child, .sell .table th:first-child { padding-left: 8px; } }
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -140,7 +137,7 @@ body.phone .ph-find .search { height: 56px; }
   </div>
   <aside class="card pay-card fb-pop" id="pay"></aside>
 </div>
-<template id="help-add"><p>Escribí parte del nombre, la marca o el código y elegilo de la lista: se suma a la venta. Si ya estaba, suma uno más.</p><p>Con el celular conectado, lo que escanees se suma solo a esta venta.</p></template>
+<template id="help-add"><p>Escribí parte del nombre, la marca o el código y elegilo de la lista: se suma a la venta. Si ya estaba, suma uno más.</p><p>Con el botón de escanear, a la izquierda, se abre la cámara de la computadora (o, si lo elegís ahí, el celular): lo que leas se suma a esta venta.</p></template>
 <template id="help-lines"><p><b>Cantidad:</b> con + y −. Los que se venden por metro, kilo o litro van con el paso que se fijó en Administración (0,5 m, 0,1 kg, 0,5 l).</p><p><b>%:</b> cuánto ganás sobre el costo. Lo que elijas queda recordado para ese producto.</p><p><b>Precio:</b> tocalo para escribir uno a mano. Si se aleja mucho del sugerido, queda anotado en <b>Anomalías</b> para revisarlo.</p><p>Un producto <b>sin stock</b> o <b>sin contar</b> se vende igual.</p></template>
 <template id="help-why"><p>Cada producto: cantidad por precio por unidad. Se suman, se aplica el recargo del medio de pago si tiene y, al final, se redondea hacia arriba el total. Es el único redondeo.</p><p>Tocá un producto para ver cómo sale su precio: la lista del proveedor (con el descuento del último pedido, si lo hubo), el porcentaje de ganancia y el IVA.</p></template>
 <template id="help-doc"><p><b>Factura B:</b> para un consumidor final, la mayoría de las ventas de mostrador.</p><p><b>Factura A:</b> para una empresa o un profesional con CUIT que es responsable inscripto.</p><p>Toda venta lleva factura. Ferrebress anota cuál corresponde.</p></template>
@@ -320,7 +317,7 @@ function renderDesk() {
   var list = document.getElementById("list");
   document.getElementById("rows-n").textContent = lines.length ? lines.length + " renglones" : "";
   if (!lines.length) {
-    put(list, '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">La venta está vacía</div><div class="quiet">Buscá un producto o escanealo con el celular.</div><button class="btn btn-soft sm" data-go="catalog"><i class="icon-s" data-icon="search"></i>Ir al catálogo</button></div>');
+    put(list, '<div class="empty"><div class="badge"><i class="icon-l" data-icon="shopping-cart"></i></div><div class="t-section">La venta está vacía</div><div class="quiet">Buscá un producto arriba o escanealo.</div><button class="btn btn-soft sm" data-go="catalog"><i class="icon-s" data-icon="search"></i>Ver los productos</button></div>');
   } else {
     put(list, '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
       lines.map(function (l, i) {
@@ -344,7 +341,7 @@ function renderPay() {
   }
   var s = sum(), t = total();
   put(el, '<div class="card-body">' +
-    '<div class="hero"><span class="hero-label">Total <button class="help-q" data-help-title="El total" data-help="' + "Renglones: " + Mock.money(s) + "." + (payOf(pay).pct ? " Recargo por " + payOf(pay).name.toLowerCase() + ": " + Mock.money(Math.round(s * payOf(pay).pct / 100)) + "." : "") + " Al final se redondea hacia arriba a $ 1.000: " + Mock.money(t) + "." + '" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + Mock.moneyHtml(t) + "</span></div>" +
+    '<div class="hero"><span class="hero-label">Total</span><span class="hero-n num fb-keep">' + Mock.moneyHtml(t) + "</span></div>" +
     '<div class="stack" style="gap:6px"><span class="group-head" style="margin:0">Cliente</span>' + clientHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Factura</span><button class="help-q" data-help="#help-doc" data-help-title="Factura A o B" data-help-width="320" aria-label="Ayuda">?</button></div>' + docsHtml() + "</div>" +
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head grow" style="margin:0">Cómo paga</span><button class="help-q" data-help="#help-pay" data-help-title="Medio de pago" data-help-width="320" aria-label="Ayuda">?</button></div>' + payPickHtml() + "</div>" +
@@ -382,7 +379,7 @@ function phoneCobrar() {
     body: '<div class="stack" id="psheet"></div>',
     foot: '<button class="btn btn-primary lg block" id="pconfirm"></button>' });
   function paint() {
-    Mock.$("#psheet", sh.el).innerHTML = clientHtml() + docsHtml() + paysHtml();
+    Mock.$("#psheet", sh.el).innerHTML = clientHtml() + docsHtml() + paysHtml() + whyHtml();
     Mock.$("#pconfirm", sh.el).textContent = "Cobrar " + Mock.money(total()) + " · " + payOf(pay).name;
     if (window.paintIcons) paintIcons(sh.el);
   }

@@ -324,3 +324,17 @@ body.phone .fb-cal { padding: 0 var(--s2) var(--s3); }
 body.phone .ph-tabs .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 body.phone .ph-tab { justify-content: center; height: auto; min-height: 44px; padding: 4px 6px; gap: 4px; font-size: 13.5px; line-height: 1.2; white-space: normal; text-align: center; }
 
+
+/* El código de barras, debajo de la foto del producto */
+.ph-col { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.ph-col .bc-under { width: 36px; min-width: 36px; min-height: 28px; height: 28px; padding: 0; }
+
+/* Un buscador al lado de un botón no empuja la pantalla hacia el costado */
+.row > .find.grow { min-width: 0; }
+
+/* Cabecera de producto: el botón del código debajo de la foto y, al lado, el código actual */
+.fb-code-head { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px var(--s3); align-items: center; }
+.fb-code-head .thumb { width: 56px; height: 56px; }
+.fb-code-head .fb-ch-btn { width: 56px; min-width: 56px; height: 30px; min-height: 30px; padding: 0; justify-self: center; }
+.fb-code-head .fb-ch-code { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.side .head > .fb-code-head, .fb-pd-head > .fb-code-head { flex: 1; min-width: 0; }

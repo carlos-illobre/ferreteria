@@ -118,7 +118,7 @@ var SALES = [
   { h: "16:58", what: "Disco de corte Norton 115 mm · 10 un.", total: 70000, m: "mp", doc: "B" },
   { h: "16:12", what: "Cinta aisladora 3M Temflex azul", total: 8000, m: "cash", doc: "B", void: true },
   { h: "15:40", what: "Cemento de contacto Fixnova 250 cc · 3 un.", total: 21000, m: "transfer", doc: "B", who: "Plomería Ruiz" },
-  { h: "11:20", what: "Tornillos autoperforantes · 200 un.", total: 26000, m: "cash", doc: "B" },
+  { h: "11:20", what: "Tornillos autoperforantes · 130 un.", total: 26000, m: "cash", doc: "B" },
   { h: "10:47", what: "Silicona acética Fixnova A300 · 6 un.", total: 36000, m: "credit", doc: "B" },
   { h: "09:15", what: "Pinceleta 2\" y lija al agua · 4 un.", total: 12000, m: "cash", doc: "B", paper: true }
 ];
@@ -133,7 +133,9 @@ var OPEN = 25000; // cambio con el que abrió la caja
 function live() { return SALES.filter(function (s) { return !s.void; }); }
 function sumBy(m) { return live().filter(function (s) { return s.m === m; }).reduce(function (a, s) { return a + s.total; }, 0); }
 function digital() { return sumBy("mp") + sumBy("transfer") + sumBy("debit") + sumBy("credit"); }
-function total() { return live().filter(function (s) { return s.m !== "account"; }).reduce(function (a, s) { return a + s.total; }, 0); }
+/* Lo cobrado: lo vendido menos lo que quedó a cuenta corriente (eso no entra a la caja) */
+function cobrado() { return total() - sumBy("account"); }
+function total() { return live().reduce(function (a, s) { return a + s.total; }, 0); }
 function payPill(m) { return '<span class="pay ' + M[m][2] + '">' + M[m][0] + "</span>"; }
 
 function statsHtml() {
@@ -201,14 +203,13 @@ function renderBox() {
   var box = document.getElementById("box");
   var methods = ["cash", "mp", "transfer", "debit", "credit"];
   var max = Math.max.apply(null, methods.map(sumBy).concat([1]));
-  var hours = [["9", 12000], ["10", 36000], ["11", 26000], ["12", 0], ["15", 21000], ["16", 70000], ["17", 18000], ["18", 72000]];
-  var hmax = 72000;
+  var hours = HOURS, hmax = HMAX;
   var head = !opened ? '<div class="row"><span class="pill outline"><i class="icon-s" data-icon="lock"></i>Caja sin abrir</span></div>' : closed
     ? dayBar() + '<div class="notice ' + (CASE === "diff" ? "urgent" : "success") + ' inline"><i class="icon" data-icon="' + (CASE === "diff" ? "triangle-alert" : "circle-check") + '"></i><span class="grow">' + (CASE === "diff" ? "Cerrada a las 19:05. Faltaron <b>$ 2.000</b> en efectivo: quedó en Anomalías." : "Cerrada a las 19:05. Todo coincidió.") + "</span></div>"
     : '<div class="row"><span class="pill success"><i class="icon-s" data-icon="circle-check"></i>Caja abierta</span><span class="quieter">' + openTxt() + "</span></div>";
   box.innerHTML = '<div class="card-body">' + head +
     '<div class="hero"><span class="hero-label">Tendría que haber <button class="help-q" data-help="#help-box" data-help-title="Cómo se cierra la caja" data-help-width="360" aria-label="Ayuda">?</button></span>' +
-    '<span class="hero-n num" data-count="' + (total() + OPEN) + '" data-money>' + Mock.moneyHtml(total() + OPEN) + '</span><span class="quiet">Lo vendido más el cambio del inicio</span></div>' +
+    '<span class="hero-n num" data-count="' + (cobrado() + OPEN) + '" data-money>' + Mock.moneyHtml(cobrado() + OPEN) + '</span><span class="quiet">Lo cobrado (sin la cuenta corriente) más el cambio del inicio</span></div>' +
     '<div class="by-method">' + methods.map(function (m) {
       var v = sumBy(m) + (m === "cash" ? OPEN : 0);
       return '<div><div class="line"><span class="grow">' + payPill(m) + '</span><span class="t-row num">' + Mock.money(v) + '</span></div><div class="meter"><b style="width:' + Math.round(100 * v / (max + OPEN)) + '%"></b></div></div>';
@@ -243,12 +244,14 @@ function renderPhone() {
 }
 
 /* RNF-06: lo esperado por medio y las ventas por hora, también en el celular */
+var HOURS = [["9", 12000], ["10", 36000], ["11", 26000], ["12", 0], ["15", 21000], ["16", 70000], ["17", 18000], ["18", 116000]], HMAX = 116000;
+function hourBars() { return '<div class="hours"><div class="fb-bars">' + HOURS.map(function (h) { return '<div class="col"><span class="bar" style="height:' + Math.max(4, Math.round(100 * h[1] / HMAX)) + '%"></span><span class="lbl">' + h[0] + "</span></div>"; }).join("") + "</div></div>"; }
 function phoneMore() {
   var methods = ["cash", "mp", "transfer", "debit", "credit", "account"];
   return '<details class="disclosure"><summary>Por medio y por hora</summary><div class="disclosure-body stack"><div class="by-method">' + methods.map(function (m) {
     var v = sumBy(m) + (m === "cash" && opened ? OPEN : 0);
     return '<div class="line"><span class="grow">' + payPill(m) + '</span><span class="t-row num">' + Mock.money(v) + "</span></div>";
-  }).join("") + '</div><span class="quieter">El efectivo incluye el cambio del inicio. Más movimiento: 16 a 19 h.</span></div></details>';
+  }).join("") + '</div><span class="quieter">El efectivo incluye el cambio del inicio.</span><span class="group-head" style="margin:0">Por hora · más movimiento de 16 a 19 h</span>' + hourBars() + "</div></details>";
 }
 function render() { renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); }
 

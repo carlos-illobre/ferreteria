@@ -6,11 +6,11 @@
 <title>Pedidos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/orders.html: no editar a mano.
      La tarea, en una línea: ver qué pedidos a proveedores están en camino o atrasados, y abrir o armar uno -->
-<script src="../../kit/theme.js?v=a6aa8213"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a6aa8213">
+<script src="../../kit/theme.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a6aa8213">
-<script src="../../fb.js?v=a6aa8213"></script>
+<link rel="stylesheet" href="../../fb.css?v=54582ceb">
+<script src="../../fb.js?v=54582ceb"></script>
 <style>
 .od { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px); gap: var(--s5); height: 100%; min-height: 0; }
 .od > * { min-height: 0; min-width: 0; }
@@ -41,7 +41,7 @@
 <main id="screen">
 <div class="stack">
   <div class="card"><div class="card-body"><div class="hero"><span class="hero-label">Por recibir</span><span class="hero-n num">$ 812.400</span><span class="quiet">2 en camino · 1 atrasado · 1 borrador</span></div></div></div>
-  <details class="disclosure"><summary>Para pedir<span class="sum-val">13 productos</span></summary><div class="disclosure-body stack" id="sug"></div></details>
+  <details class="disclosure"><summary>Para pedir<span class="sum-val">11 productos</span></summary><div class="disclosure-body stack" id="sug"></div></details>
   <div class="stat-pills" id="filters"></div>
   <div class="list fb-anim-rows" id="list"></div>
 </div>
@@ -49,9 +49,9 @@
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-primary lg block" id="new">Hacer un pedido</button></div>
 </template>
-<script src="../../app.js?v=a6aa8213"></script>
-<script src="../../kit/icons.js?v=a6aa8213"></script>
-<script src="../../kit/phone-frame.js?v=a6aa8213"></script>
+<script src="../../app.js?v=54582ceb"></script>
+<script src="../../kit/icons.js?v=54582ceb"></script>
+<script src="../../kit/phone-frame.js?v=54582ceb"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con pedidos"], ["empty", "Ninguno todavía"]] });
 var CASE = Mock.param("case", "normal");
@@ -70,7 +70,7 @@ var filter = "open";
 var FIL = [["open", "Abiertos", function (o) { return o.st !== "done" && o.st !== "cancel"; }], ["late", "Atrasados", function (o) { return o.late && o.st !== "cancel"; }], ["done", "Recibidos", function (o) { return o.st === "done"; }], ["cancel", "Cancelados", function (o) { return o.st === "cancel"; }]];
 var SUPS = ["ERPA", "IXNOVA", "3GE"];
 var SUG = [
-  { sup: "ERPA", n: 6, total: 96300, items: [["Llave ajustable 6\" Bulit", "faltan 1"], ["Suprabond transparente 100 ml", "faltan 12"], ["Pinza universal 8\"", "faltan 3"]] },
+  { sup: "ERPA", n: 4, total: 61200, items: [["Suprabond transparente 100 ml", "faltan 12"], ["Destornillador Phillips #2", "faltan 5"], ["Cinta métrica 5 m", "faltan 4"]] },
   { sup: "IXNOVA", n: 4, total: 35600, items: [["Disco de corte Norton 115 mm", "faltan 25"]] },
   { sup: "3GE", n: 3, total: 28900, items: [["Cable unipolar 2,5 mm² celeste", "faltan 100 m"]] }
 ];
@@ -110,10 +110,10 @@ Mock.ready(function () {
   }
   function byOid(id) { return ORDERS.filter(function (x) { return x.id === id; })[0]; }
   function openQ(q) { location.href = "../order/index.html" + q; }
-  function openOrder(o) { openQ("?case=" + (o.st === "draft" ? "draft" : o.st === "cancel" ? "cancel" : o.st === "done" ? "done" : "sent") + "&sup=" + o.sup); }
+  function openOrder(o) { openQ("?case=" + (o.st === "draft" ? "draft" : o.st === "cancel" ? "cancel" : o.st === "done" ? "done" : o.st === "partial" ? "partial" : o.late ? "late" : "sent") + "&sup=" + o.sup + "&po=" + o.id); }
   Mock.$("#list").addEventListener("click", function (e) {
     var m = e.target.closest("[data-cancel]"); if (m) { e.stopPropagation(); cancel(byOid(m.dataset.cancel)); return; }
-    /* Tocar un pedido lo abre directo; cancelarlo está adentro, en el «…» */
+    /* Tocar un pedido lo abre directo; cancelarlo se hace con el botón del renglón o adentro del pedido */
     var po = e.target.closest("[data-po]"); if (po) openOrder(byOid(po.dataset.po));
   });
   /* Nuevo pedido: solo se elige el proveedor y se abre el pedido. Los sugeridos se suman adentro, con un toque.

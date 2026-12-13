@@ -31,10 +31,8 @@
 .ph-pd .stock-grid .box .t-number { font-size: 20px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
-<button hidden data-dots-item data-desc="Abre Inventario con este producto elegido." data-icon="clipboard-check" onclick="Mock.go('count')">Contar este producto</button>
 <button hidden data-dots-item data-desc="Lo suma al pedido en borrador de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA (borrador)', {ok: true})">Agregar a un pedido</button>
 <button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="FB.locMin(FB.products[2], { loc: 'Pasillo 2 · Estante C', min: 4 })">Editar ubicación y mínimo</button>
-<button hidden data-dots-item data-desc="Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta." data-icon="package-minus" onclick="window.fbBaja && fbBaja()">Dar de baja unidades</button>
 <!--@desktop-->
 <div id="notice"></div>
 <div class="pd" id="pd">
@@ -97,7 +95,7 @@
     </div>
   </div>
 </div>
-<template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el IVA (21 %), porque la lista no lo trae.</li><li>Más el porcentaje elegido.</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
+<template id="help-price"><p>El precio sale de la lista de ERPA:</p><ol><li>Precio de lista menos el <b>10 %</b> de descuento del último pedido.</li><li>Más el porcentaje elegido.</li><li>Al final, más el IVA (21 %), porque la lista no lo trae.</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 <template id="help-stock"><p><b>Inventariado</b> quiere decir que ya se contó al menos una vez: el número es confiable.</p><p>Cada venta descuenta sola y cada mercadería recibida suma sola.</p><p>Cuando baja del <b>mínimo</b>, aparece sugerido en el pedido al proveedor.</p></template>
 <!--@phone-->
 <div class="stack ph-pd fb-anim" id="pd">

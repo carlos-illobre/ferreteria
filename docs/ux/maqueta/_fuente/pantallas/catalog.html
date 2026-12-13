@@ -15,6 +15,8 @@
 .price-row { display: flex; align-items: end; justify-content: space-between; gap: var(--s3); }
 .side-foot { margin-top: auto; padding: var(--s4) var(--s5) var(--s5); display: grid; gap: var(--s2); }
 .ph-detail .hero-n { font-size: 44px; }
+.sup-f { flex: none; white-space: nowrap; }
+body.phone .sup-f { align-self: flex-start; }
 .lp { display: inline-grid; justify-items: end; line-height: 1.15; }
 .lp small { font-size: 12px; font-family: var(--font-body, inherit); font-weight: 500; }
 <!--@actions-->
@@ -35,9 +37,9 @@
   </div>
   <aside class="card side fb-pop" id="side"></aside>
 </div>
-<template id="help-search"><p>Escribí parte del nombre, la marca o el código del proveedor. No hace falta escribirlo completo: <b>«cinta 3m azul»</b> encuentra la cinta.</p><p>También podés escanear el código de barras con el celular: tocá el botón de escanear, al lado del buscador, y apuntá al producto.</p></template>
-<template id="help-stock"><p><b>Sin contar</b> quiere decir que todavía no sabemos cuántos hay: nadie los contó.</p><p><b>Sin stock</b> es otra cosa: se contó y quedan cero.</p><p>Se cuentan desde <b>Inventario › Contar</b>, de a poco.</p></template>
-<template id="help-formula"><p>El precio sale de la lista del proveedor, en este orden:</p><ol><li>El precio de la lista, menos el descuento del último pedido.</li><li>Más el IVA, si la lista no lo trae.</li><li>Más el porcentaje que elegís (300, 200, 100, 50 o 25).</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
+<template id="help-search"><p>Escribí parte del nombre, la marca o el código del proveedor. No hace falta escribirlo completo: <b>«cinta 3m azul»</b> encuentra la cinta.</p><p>También podés escanear el código de barras: tocá el botón de escanear, a la izquierda del buscador. Se abre la cámara de la computadora y, desde ahí, podés pasar a usar el celular.</p></template>
+<template id="help-stock"><p><b>Sin contar</b> quiere decir que todavía no sabemos cuántos hay: nadie los contó.</p><p><b>Sin stock</b> es otra cosa: se contó y quedan cero.</p><p>Se cuentan desde <b>Mercadería › Inventario</b>, de a poco.</p></template>
+<template id="help-formula"><p>El precio sale de la lista del proveedor, en este orden:</p><ol><li>El precio de la lista, menos el descuento del último pedido.</li><li>Más el porcentaje que elegís (300, 200, 100, 50 o 25).</li><li>Al final, más el IVA, si la lista no lo trae.</li></ol><p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p><p>El porcentaje que elijas queda recordado para este producto.</p></template>
 <!--@phone-->
 <div class="stack">
   <div class="chips" id="chips"></div>
@@ -57,9 +59,13 @@ var P = FB.products.slice(), filter = "all", openId = "p3";
 var pct = {}; P.forEach(function (p) { pct[p.id] = p.lastPct; });
 var FILTERS = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"]];
 
+/* Filtro por proveedor: se combina con Todos / Sin contar / Sin stock */
+var sup = Mock.param("sup", "all");
+function supOk(p) { return sup === "all" || p.sup === sup; }
 function shown() {
   if (CASE === "empty") return [];
   return P.filter(function (p) {
+    if (!supOk(p)) return false;
     return filter === "all" || (filter === "uncounted" && !p.counted) || (filter === "out" && p.counted && p.stock <= 0);
   });
 }
@@ -80,7 +86,22 @@ function pctHtml(p) {
   }).join("") + "</div>";
 }
 
+function renderSup() {
+  var ch = document.getElementById("chips"), el = document.getElementById("supF");
+  if (!el) { ch.insertAdjacentHTML("afterend", '<button class="chip sup-f" id="supF" aria-haspopup="menu"></button>'); el = document.getElementById("supF"); el.addEventListener("click", pickSup); }
+  el.classList.toggle("is-selected", sup !== "all");
+  el.innerHTML = '<i class="icon-s" data-icon="truck"></i>' + (sup === "all" ? "Todos los proveedores" : sup) + ' <i class="icon-s" data-icon="chevron-down"></i>';
+  if (window.paintIcons) paintIcons(el);
+}
+function pickSup() {
+  var sups = ["all"].concat(P.map(function (p) { return p.sup; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort());
+  Mock.menu(document.getElementById("supF"), sups.map(function (x) {
+    var n = P.filter(function (p) { return x === "all" || p.sup === x; }).length;
+    return { icon: x === sup ? "check" : "truck", label: x === "all" ? "Todos los proveedores" : x, sub: n + " productos", onClick: function () { sup = x; renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); } };
+  }), { title: "Proveedor" });
+}
 function renderChips() {
+  renderSup();
   if (Mock.phone) {
     var ch = document.getElementById("chips"); ch.className = "segmented fb-filters";
     ch.innerHTML = [["all", "Todos"], ["uncounted", "Sin contar"], ["out", "Sin stock"]].map(function (f) {
@@ -89,7 +110,7 @@ function renderChips() {
     return;
   }
   document.getElementById("chips").innerHTML = FILTERS.map(function (f) {
-    var n = P.filter(function (p) { return f[0] === "all" || (f[0] === "uncounted" && !p.counted) || (f[0] === "out" && p.counted && p.stock <= 0); }).length;
+    var n = P.filter(function (p) { return supOk(p) && (f[0] === "all" || (f[0] === "uncounted" && !p.counted) || (f[0] === "out" && p.counted && p.stock <= 0)); }).length;
     return '<button class="chip ' + (filter === f[0] ? "is-selected" : "") + '" data-f="' + f[0] + '">' + f[1] + ' <span class="n">' + n + "</span></button>";
   }).join("");
 }
@@ -104,7 +125,7 @@ function renderDesk() {
   }
   list.innerHTML = '<table class="table"><thead><tr><th>Producto</th><th>Proveedor</th><th class="r">Stock</th><th class="r">Precio de lista</th></tr></thead><tbody>' +
     rows.map(function (p) {
-      return '<tr data-id="' + p.id + '" class="' + (p.id === openId ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + Mock.esc(p.code) + FB.discHtml(p) + "</span></span></td>" +
+      return '<tr data-id="' + p.id + '" class="' + (p.id === openId ? "is-open" : "") + '"><td><span class="ph-col">' + FB.thumb(p) + '<button class="btn btn-plain btn-icon sm bc-under" data-assoc="' + p.id + '" aria-label="Actualizar el código de barras" title="Actualizar el código de barras"><i class="icon-s" data-icon="barcode"></i></button></span><span class="nm"><span class="t-row">' + Mock.esc(p.name) + '</span><span class="quieter">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + " · " + Mock.esc(p.code) + FB.discHtml(p) + "</span></span></td>" +
         '<td><span class="pill outline">' + p.sup + '</span></td><td class="r">' + FB.stockHtml(p) + '</td><td class="r t-row">' + listHtml(p) + "</td></tr>";
     }).join("") + "</tbody></table>";
   renderSide();
@@ -118,7 +139,7 @@ function renderSide() {
 }
 function sideHtml(p) {
   return '<div class="card-body">' +
-    '<div class="head">' + FB.thumb(p) + '<div><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + '</div><button class="btn btn-soft sm" data-assoc="' + p.id + '" style="margin-top:8px"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button></div></div>' +
+    '<div class="head">' + FB.codeHead(p, 'data-assoc="' + p.id + '"', Mock.esc(p.brand) + " · " + Mock.esc(p.pres)) + "</div>" +
     '<div class="price-row"><div class="hero"><span class="hero-label">Precio de venta <button class="help-q" data-help="#help-formula" data-help-title="Cómo sale el precio" data-help-width="360" aria-label="Ayuda">?</button></span><span class="hero-n num fb-keep">' + bigPrice(p) + "</span>" +
     "</div>" +
     '<div class="hero" style="text-align:right"><span class="hero-label">Stock</span><span class="t-number">' + FB.stockHtml(p) + "</span></div></div>" +
@@ -149,12 +170,12 @@ function renderPhone() {
 /* La lista de cada proveedor, con su fecha (la misma que en Planillas) */
 var LISTD = { ERPA: "importada hoy, 09:12", "3GE": "del 02/12", IXNOVA: "del 25/11" };
 function moreHtml(p, inCard) {
-  return '<details class="disclosure' + (inCard ? " in-card" : "") + '"><summary>Más datos<span class="sum-val">Código · lista · código de barras</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + '</dd><dt>Lista</dt><dd>' + p.sup + " · " + LISTD[p.sup] + "</dd>" + (p.qtyNote ? '<dt>Por cantidad</dt><dd>«' + Mock.esc(p.qtyNote) + '» <span class="quieter">(así dice la lista)</span></dd>' : "") + '<dt>Código de barras</dt><dd>' + (p.id === "p2" ? '<button class="link" data-assoc="' + p.id + '">Asociar uno</button>' : "7 798 1234 5678 9") + "</dd></dl></div></details>";
+  return '<details class="disclosure' + (inCard ? " in-card" : "") + '"><summary>Más datos<span class="sum-val">Código · lista · código de barras</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + '</dd><dt>Lista</dt><dd>' + p.sup + " · " + LISTD[p.sup] + "</dd>" + (p.qtyNote ? '<dt>Por cantidad</dt><dd>«' + Mock.esc(p.qtyNote) + '» <span class="quieter">(así dice la lista)</span></dd>' : "") + '<dt>Código de barras</dt><dd>' + '<span data-code-for="' + p.id + '">' + FB.codeTxt(p) + "</span>" + "</dd></dl></div></details>";
 }
 function openPhone(id) {
   var p = P.filter(function (x) { return x.id === id; })[0];
   var pg = Mock.page({ title: p.brand, back: "Productos",
-    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="row" style="gap:var(--s3)">' + FB.thumb(p, "", true) + '<div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><button class="btn btn-soft sm" data-assoc="' + p.id + '" style="margin-top:8px"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button></div></div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + bigPrice(p) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
+    body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack">' + FB.codeHead(p, 'data-assoc="' + p.id + '"', Mock.esc(p.brand) + " · " + Mock.esc(p.pres), true) + '<div class="hero"><span class="hero-n num fb-keep" id="pp">' + bigPrice(p) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
       '<details class="disclosure" open><summary>Cómo sale<span class="sum-val">' + (p.disc ? "Lista − desc. + % + IVA" : "Lista + % + IVA") + '</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details>" + moreHtml(p) + '<button class="btn btn-plain" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button></div>',
     foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="padd">Agregar a la venta</button><button class="btn btn-plain block" data-toorder="' + p.id + '">Sumar al pedido de ' + Mock.esc(p.sup) + "</button></div>" });
   pg.el.addEventListener("click", function (e) {
@@ -186,6 +207,7 @@ Mock.ready(function () {
   if (CASE === "empty") Mock.$("#q").value = "llave francesa 12";
   document.getElementById("chips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); });
   document.getElementById("list").addEventListener("click", function (e) {
+    if (e.target.closest("[data-assoc]")) return;
     var r = e.target.closest("[data-id]"); if (!r) return;
     if (Mock.phone) return openPhone(r.dataset.id);
     openId = r.dataset.id; Mock.$$("#list tr").forEach(function (t) { t.classList.toggle("is-open", t === r); }); renderSide();

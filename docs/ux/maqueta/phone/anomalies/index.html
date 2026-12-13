@@ -6,11 +6,11 @@
 <title>Anomalías · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/anomalies.html: no editar a mano.
      La tarea, en una línea: revisar lo que salió distinto de lo esperado y resolverlo de un toque -->
-<script src="../../kit/theme.js?v=a6aa8213"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a6aa8213">
+<script src="../../kit/theme.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a6aa8213">
-<script src="../../fb.js?v=a6aa8213"></script>
+<link rel="stylesheet" href="../../fb.css?v=54582ceb">
+<script src="../../fb.js?v=54582ceb"></script>
 <style>
 .an { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--s6); height: 100%; min-height: 0; }
 .an-left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -49,19 +49,19 @@ body.phone .an-when { flex: 1; margin-left: 0; }
   <div class="list fb-anim-rows" id="list"></div>
 </div>
 </main>
-<script src="../../app.js?v=a6aa8213"></script>
-<script src="../../kit/icons.js?v=a6aa8213"></script>
-<script src="../../kit/phone-frame.js?v=a6aa8213"></script>
+<script src="../../app.js?v=54582ceb"></script>
+<script src="../../kit/icons.js?v=54582ceb"></script>
+<script src="../../kit/phone-frame.js?v=54582ceb"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Cuatro abiertas"], ["empty", "Ninguna abierta"]] });
 var CASE = Mock.param("case", "normal"), filter = "all";
 var KINDS = { price: ["Precio", "receipt-text", "urgent"], parser: ["Planilla", "file-spreadsheet", "error"], count: ["Conteo", "clipboard-check", "urgent"], prov: ["Provisorio", "package-plus", "muted"], cash: ["Caja", "wallet", "urgent"] };
 var A = CASE === "empty" ? [] : [
   { id: "a1", kind: "price", title: "La factura de ERPA trae otro precio", what: "Adhesivo Suprabond transparente 100 ml", when: "Hoy, 10:42", who: "Usuario de prueba",
-    body: '<div class="cmp"><div><span class="quiet">En el pedido P-0042</span><b class="num">$ 6.660</b></div><div><span class="quiet">En la factura A 0003-00018422</span><b class="num">$ 7.128</b></div></div><p class="quiet">Sube 7 % sobre lo pedido. Puede ser un aumento que todavía no llegó en la lista, o un error de la factura.</p>',
+    body: '<div class="cmp"><div><span class="quiet">En el pedido P-0042</span><b class="num">$ 6.660</b></div><div><span class="quiet">En la factura A 0004-00018560</span><b class="num">$ 7.128</b></div></div><p class="quiet">Sube 7 % sobre lo pedido. Puede ser un aumento que todavía no llegó en la lista, o un error de la factura.</p>',
     fix: "Usar el precio de la factura", alt: "Dejar el del pedido", origin: "receive" },
   { id: "a2", kind: "parser", title: "Llegó una planilla que no sabemos leer", what: "lista-precios-dic.xlsx · proveedor nuevo", when: "Hoy, 09:15", who: "Usuario de prueba",
-    body: '<div class="notice info"><i class="icon" data-icon="bot"></i><span class="grow">El administrador le pide a la IA el lector para este formato y lo suma a Ferrebress. Con el lector listo, la planilla se importa.</span></div><dl class="facts"><dt>Hojas</dt><dd>2</dd><dt>Filas</dt><dd>1.318</dd><dt>Columnas</dt><dd>Código · Descripción · Precio s/IVA</dd></dl>',
+    body: '<div class="notice info"><i class="icon" data-icon="bot"></i><span class="grow">Desde acá se le pide a la IA el lector para este formato y lo suma a Ferrebress. Con el lector listo, la planilla se importa.</span></div><dl class="facts"><dt>Hojas</dt><dd>2</dd><dt>Filas</dt><dd>1.318</dd><dt>Columnas</dt><dd>Código · Descripción · Precio s/IVA</dd></dl>',
     fix: "Pedir el lector nuevo", alt: "Descartar la planilla", origin: "lists" },
   { id: "a3", kind: "count", title: "El conteo no coincide", what: "Cemento de contacto Fixnova 250 cc", when: "Ayer, 18:03", who: "Usuario de prueba",
     body: '<div class="cmp"><div><span class="quiet">Según el sistema</span><b class="num">9 un.</b></div><div><span class="quiet">Contado</span><b class="num">7 un.</b></div></div><p class="quiet">Faltan 2. Puede ser una venta que no se cargó o una rotura.</p>',

@@ -65,6 +65,7 @@ body.phone .ph-qty { height: 40px; } body.phone .ph-qty button { width: 38px; }
 </div>
 <template id="help-read"><p>La foto se lee sola: proveedor, número, fecha y cada renglón.</p><p>Cada renglón se busca en las listas y en el <b>pedido abierto</b> de ese proveedor.</p><ul><li><b>Coincide</b>: está todo bien.</li><li><b>Dudoso</b>: no se leyó claro, revisalo.</li><li><b>Distinto al pedido</b>: llegó otra cantidad o vino algo que no se pidió.</li></ul><p>Podés corregir cualquier cantidad tocándola antes de confirmar.</p></template>
 <template id="help-photo"><p>Sacale una foto al remito o a la factura con el celular, de frente y con buena luz.</p><p>Lo que no se lea claro queda resaltado para revisarlo.</p></template>
+<template id="help-inv"><p>Si la factura vino con la mercadería, se lee de la misma foto: número, total y vencimiento.</p><p>Al confirmar, pasa sola a <b>Facturas</b>, para pagar. Si no vino, se fotografía después desde Facturas.</p></template>
 <!--@phone-->
 <div class="stack ph-rc" id="rc">
   <div class="steps" id="steps"></div>
@@ -125,22 +126,25 @@ function deskBody() {
   var done = STEP === "done";
   return '<div class="rc-body" style="height:100%">' +
     '<div class="card photo-card fb-pop"><div class="card-head"><h2 class="t-section">La foto</h2><span class="quieter">09/12, 11:05</span><button class="help-q" data-help="Lo resaltado en la foto es lo que no se leyó claro. Tocá la foto para verla grande." data-help-title="La foto" aria-label="Ayuda">?</button></div>' +
-    '<div class="desk">' + paperHtml() + '</div><div class="photo-foot"><button class="btn btn-plain sm"><i class="icon-s" data-icon="zoom-in"></i>Ver grande</button><button class="btn btn-plain sm" onclick="location.search=\'?step=photo\'"><i class="icon-s" data-icon="camera"></i>Sacar otra</button></div></div>' +
+    '<div class="desk">' + paperHtml() + '</div><div class="photo-foot"><button class="btn btn-plain sm" data-zoom><i class="icon-s" data-icon="zoom-in"></i>Ver grande</button><button class="btn btn-plain sm" onclick="location.search=\'?step=photo\'"><i class="icon-s" data-icon="camera"></i>Sacar otra</button></div></div>' +
     '<div class="card ver fb-pop" style="animation-delay:100ms"><div class="card-head"><h2 class="t-section">' + (STEP === "reading" ? "Leyendo la foto…" : done ? "Recibido" : "Lo que se leyó") + '</h2><button class="help-q" data-help="#help-read" data-help-title="Revisar lo leído" data-help-width="360" aria-label="Ayuda">?</button></div>' +
     (STEP === "reading" ? '<div class="card-body stack">' + [80, 60, 90, 70, 85, 55].map(function (w) { return '<div class="skeleton" style="height:16px;width:' + w + '%"></div>'; }).join("") + "</div>" :
-      '<div class="ver-top fb-anim"><div class="box"><span class="quieter">Proveedor</span><span class="t-row">ERPA</span></div><div class="box"><span class="quieter">Remito</span><span class="t-row num">0003-00012457</span></div><div class="box"><span class="quieter">Fecha</span><span class="t-row">09/12/2026</span></div><div class="box"><span class="quieter">Pedido</span><span class="t-row">' + (STEP === "noorder" ? "Sin pedido" : 'P-0042 <span class="pill outline">Enviado</span>') + "</span></div></div>" +
-      (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron ' + units() + ' unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · ' + warns() + ' avisos en Anomalías</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
+      '<div class="ver-top fb-anim"><div class="box"><span class="quieter">Proveedor</span><span class="t-row">ERPA</span></div><div class="box"><span class="quieter">Remito</span><span class="t-row num">0003-00012457</span></div><div class="box"><span class="quieter">Fecha</span><span class="t-row">09/12/2026</span></div><div class="box"><span class="quieter">Pedido</span><span class="t-row">' + (STEP === "noorder" ? "Sin pedido" : 'P-0042 <span class="pill outline">Enviado</span>') + "</span></div>" +
+      '<div class="box"><span class="quieter">Factura <button class="help-q" data-help="#help-inv" data-help-title="La factura" aria-label="Ayuda">?</button></span><span class="t-row num">' + INV.num + '</span><span class="quieter num">' + Mock.money(INV.total) + " · vence " + INV.due + "</span></div></div>" +
+      (done ? '<div class="empty" style="flex:1"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">Se sumaron ' + units() + ' unidades al stock</div><div class="quiet">El pedido P-0042 quedó recibido parcial · ' + warns() + ' avisos en Anomalías</div><div class="quiet">La factura ' + INV.num + ' pasó a <button class="link" data-go="invoices">Facturas</button>, para pagar antes del ' + INV.due + '</div><button class="btn btn-soft sm" onclick="location.search=\'?step=photo\'">Recibir otro remito</button></div>' :
       '<div class="ver-notes">' + notesHtml() + '</div><div class="lines table-wrap fb-anim-rows" id="lines">' + linesHtml() + "</div>" +
       '<div class="ver-foot"><span class="quiet" id="tot">' + totTxt() + '</span><button class="btn btn-primary lg fb-shine" id="main" data-key="S"><i class="icon" data-icon="package-check"></i>Confirmar y sumar al stock</button></div>')) +
     "</div></div>";
 }
+var INV = { num: "A 0004-00018560", total: 356200, due: "26/12" };
 function totTxt() { return LINES.length + " renglones · " + units() + " un. · " + Mock.money(amount()); }
 function phoneBody() {
   if (STEP === "photo") return '<div class="cam" style="height:440px"><span class="frame" style="inset:30px 24px"></span><div class="t"><i class="icon-xl" data-icon="camera"></i><div class="quiet">Encuadrá el remito</div></div></div>';
   if (STEP === "reading") return '<div class="desk" style="position:relative">' + paperHtml() + "</div>";
-  if (STEP === "done") return '<div class="empty"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">' + units() + ' unidades sumadas</div><div class="quiet">' + warns() + ' avisos en Anomalías</div></div>';
+  if (STEP === "done") return '<div class="empty"><div class="badge fb-pop"><i class="icon-l" data-icon="package-check"></i></div><div class="t-section">' + units() + ' unidades sumadas</div><div class="quiet">' + warns() + ' avisos en Anomalías</div><div class="quiet">La factura ' + INV.num + ' pasó a Facturas</div></div>';
   return '<details class="disclosure"><summary>La foto<span class="sum-val">ERPA · 0003-00012457</span></summary><div class="disclosure-body"><div class="desk">' + paperHtml() + "</div></div></details>" +
     '<div class="row"><span class="quiet grow">Pedido ' + (STEP === "noorder" ? "ninguno" : 'P-0042 <span class="pill outline">Enviado</span>') + '</span>' + (STEP === "noorder" ? "" : '<button class="btn btn-plain sm" data-go="order">Ver el pedido</button>') + "</div>" +
+    '<div class="row"><span class="quiet grow">Factura <span class="num">' + INV.num + "</span> · " + Mock.money(INV.total) + " · vence " + INV.due + "</span></div>" +
     '<div class="notice urgent inline"><i class="icon-s" data-icon="triangle-alert"></i><span class="grow">' + warns() + ' diferencias · van a Anomalías</span></div>' +
     '<div class="list fb-anim-rows" id="lines">' + phLines() + "</div>" + '<span class="quiet" id="tot">' + totTxt() + "</span>";
 }
@@ -158,6 +162,8 @@ function render() {
 }
 
 Mock.ready(function () {
+  /* «Ver grande»: la foto del remito en grande */
+  document.addEventListener("click", function (e) { if (!e.target.closest("[data-zoom]")) return; Mock.dialog({ title: "La foto del remito", icon: "zoom-in", body: '<div class="desk">' + paperHtml() + "</div>" }); });
   render();
   document.addEventListener("click", function (e) {
     var b = e.target.closest("#lines [data-d]");
