@@ -1,0 +1,6 @@
+docs/
+proceso-sdd/
+.claude/
+dist/
+pnpm-lock.yaml
+*.md

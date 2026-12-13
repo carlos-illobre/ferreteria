@@ -38,3 +38,17 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 - `main`: ambiente de pruebas (único ambiente por ahora).
 - Cada tarea se trabaja en un branch descriptivo con commits chicos y llega a `main` por un PR
   que se abre al terminar la tarea (Constitución, art. 8).
+
+## Frontend
+
+Necesita Node 22 y pnpm 10 (`corepack enable`).
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm install` | Instala las dependencias |
+| `pnpm dev` | Levanta la aplicación en `http://localhost:5173` |
+| `pnpm check` | Corre lo mismo que la revisión automática de cada PR: lint, tipos, formato, build y peso |
+| `pnpm format` | Deja el código con el formato del proyecto |
+| `pnpm mockup-diff --screen sell --case normal` | Compara una pantalla con la maqueta de computadora (con `pnpm dev` corriendo; necesita Playwright) |
+
+Publicado en GitHub Pages, al lado de la maqueta: `main` en `app/` y cada rama en `ramas/<rama>/`.

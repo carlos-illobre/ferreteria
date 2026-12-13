@@ -1,0 +1,56 @@
+# Publica el frontend navegable en GitHub Pages, al lado de la maqueta (ADR-0011):
+# main en app/ y cada rama en ramas/<rama>/. Lo último publicado es lo que se ve.
+name: Frontend en GitHub Pages
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "tools/pages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "vite.config.ts"
+      - ".github/workflows/frontend-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# El mismo grupo que la maqueta: las publicaciones van de a una y ninguna pisa a otra.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Carpeta de destino
+        id: dest
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = "main" ]; then dir="app"; else dir="ramas/$(echo "$BRANCH" | tr '/' '-')"; fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      - name: Build
+        env:
+          APP_BASE: /${{ github.event.repository.name }}/${{ steps.dest.outputs.dir }}/
+        run: pnpm build
+      - name: Armar lo que se publica
+        run: |
+          mkdir -p "site/${{ steps.dest.outputs.dir }}"
+          cp -r dist/frontend/. "site/${{ steps.dest.outputs.dir }}/"
+          cp tools/pages/404.html site/404.html
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./site
+          keep_files: true

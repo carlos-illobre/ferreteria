@@ -19,10 +19,11 @@
     "types": ["vite/client"],
     "paths": {
       "@lib/*": ["./src/frontend/lib/*"],
+      "@domain/*": ["./src/frontend/domain/*"],
       "@app/*": ["./src/frontend/app/*"],
       "@features/*": ["./src/frontend/features/*"],
       "@shared/*": ["./src/shared/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }

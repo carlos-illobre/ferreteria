@@ -1,4 +1,4 @@
-// Enforces src/CONVENTIONS.md: limits, exports and folder dependencies (ADR-0008).
+// Enforces src/CONVENTIONS.md: limits, exports and folder dependencies (ADR-0008, ADR-0012).
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
@@ -16,7 +16,18 @@ export default tseslint.config(
       "max-params": ["error", 3],
       "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }],
       "max-lines": ["error", { max: 150, skipBlankLines: true, skipComments: true }],
-      "no-restricted-exports": ["error", { restrictDefaultExports: { direct: true, named: true, defaultFrom: true, namedFrom: true, namespaceFrom: true } }],
+      "no-restricted-exports": [
+        "error",
+        {
+          restrictDefaultExports: {
+            direct: true,
+            named: true,
+            defaultFrom: true,
+            namedFrom: true,
+            namespaceFrom: true,
+          },
+        },
+      ],
       "@typescript-eslint/explicit-module-boundary-types": "error",
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-non-null-assertion": "error",
@@ -25,23 +36,72 @@ export default tseslint.config(
   },
   {
     files: ["src/shared/**"],
-    rules: { "no-restricted-imports": noImport(["@lib/*", "@app/*", "@features/*", "**/frontend/**", "**/backend/**", "preact", "preact/*", "@preact/*"], "shared is plain TypeScript for frontend and backend: no UI, no Preact.") },
+    rules: {
+      "no-restricted-imports": noImport(
+        [
+          "@lib/*",
+          "@domain/*",
+          "@app/*",
+          "@features/*",
+          "**/frontend/**",
+          "**/backend/**",
+          "preact",
+          "preact/*",
+          "@preact/*",
+        ],
+        "shared is plain TypeScript for frontend and backend: no UI, no Preact.",
+      ),
+    },
   },
   {
     files: ["src/frontend/lib/**"],
-    rules: { "no-restricted-imports": noImport(["@app/*", "@features/*", "@shared/*", "**/app/**", "**/features/**", "**/shared/**", "**/backend/**"], "lib is product-agnostic: it cannot import app, features, shared or backend.") },
+    rules: {
+      "no-restricted-imports": noImport(
+        [
+          "@domain/*",
+          "@app/*",
+          "@features/*",
+          "@shared/*",
+          "**/domain/**",
+          "**/app/**",
+          "**/features/**",
+          "**/shared/**",
+          "**/backend/**",
+        ],
+        "lib is product-agnostic: it cannot import domain, app, features, shared or backend.",
+      ),
+    },
+  },
+  {
+    files: ["src/frontend/domain/**"],
+    rules: {
+      "no-restricted-imports": noImport(
+        ["@app/*", "@features/*", "**/app/**", "**/features/**", "**/backend/**"],
+        "domain imports only from @lib, @shared and itself (ADR-0012).",
+      ),
+    },
   },
   {
     files: ["src/frontend/app/**"],
-    rules: { "no-restricted-imports": noImport(["**/backend/**"], "The frontend never imports the backend: it talks to it through api.ts.") },
+    rules: {
+      "no-restricted-imports": noImport(
+        ["**/backend/**"],
+        "The frontend never imports the backend: it talks to it through api.ts.",
+      ),
+    },
   },
   {
     files: ["src/frontend/features/**"],
-    rules: { "no-restricted-imports": noImport(["@app/*", "@features/*", "**/backend/**"], "A feature imports only from @lib, @shared and its own folder (relative).") },
+    rules: {
+      "no-restricted-imports": noImport(
+        ["@app/*", "@features/*", "**/backend/**"],
+        "A feature imports only from @lib, @domain, @shared and its own folder (relative).",
+      ),
+    },
   },
   {
     // Mocks are throwaway: no size or complexity limits.
-    files: ["src/frontend/features/*/mocks/**"],
+    files: ["src/frontend/features/*/mocks/**", "src/frontend/domain/mocks/**"],
     rules: { "max-lines": "off", "max-lines-per-function": "off", complexity: "off" },
   },
 );
