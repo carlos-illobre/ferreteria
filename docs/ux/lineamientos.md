@@ -437,3 +437,10 @@
 - **[OK]** Productos tiene un filtro por **proveedor**, que se combina con Todos / Sin contar / Sin stock.
 - **[OK]** En el detalle del producto, debajo de la foto va el botón para actualizar el código de barras y al
   lado, el **código actual** (o «Sin código de barras»). En las filas de Productos, el botón va debajo de la foto.
+
+## Deshacer (RNF-08)
+- **[OK]** Toda acción que cambia datos ofrece **«Deshacer»** en el aviso que la confirma, durante unos segundos:
+  guardar en Administración (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
+  papel, cobrar (la venta vuelve a la pantalla), confirmar una recepción (vuelve a revisión), sumar los sugeridos
+  de un pedido, agregar a un pedido, dar de baja (vuelven las unidades), guardar ubicación y mínimo, guardar un
+  cliente y guardar la foto de un producto.

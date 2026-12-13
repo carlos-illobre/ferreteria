@@ -171,7 +171,7 @@ Mock.ready(function () {
     var m = e.target.closest("#main"); if (!m) return;
     if (STEP === "photo") { Mock.busy(m, 700, function () { location.search = "?step=reading"; }); return; }
     if (STEP === "done") { location.search = "?step=photo"; return; }
-    Mock.busy(m, 900, function () { STEP = "done"; render(); Mock.toast("Se sumaron " + units() + " unidades al stock · " + warns() + " avisos en Anomalías", { ok: true, action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
+    Mock.busy(m, 900, function () { var was = STEP; STEP = "done"; render(); Mock.toast("Se sumaron " + units() + " unidades al stock · " + warns() + " avisos en Anomalías", { ok: true, undo: function () { STEP = was; render(); Mock.toast("Se sacaron esas unidades del stock: el remito volvió a revisión", { icon: "undo-2" }); } }); });
   });
   if (STEP === "reading") setTimeout(function () { STEP = "verify"; render(); }, 2600);
 });

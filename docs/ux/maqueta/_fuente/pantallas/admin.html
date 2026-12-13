@@ -163,6 +163,8 @@ Mock.ready(function () {
   renderMods(); renderParams(); renderUsers();
   if (CASE === "changed") markChanged();
   if (Mock.$("#mods")) Mock.$("#mods").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; mod = b.dataset.m; renderMods(); renderParams(); });
+  /* El valor de antes de tocarlo: lo usa «Deshacer» después de guardar */
+  Mock.$("#params").addEventListener("focusin", function (e) { var i = e.target.closest(".cell input"); if (i && i.dataset.was == null) i.dataset.was = i.value; });
   Mock.$("#params").addEventListener("input", function (e) { var s = e.target.closest(".cell"); if (s && !s.classList.contains("is-changed")) { s.classList.add("is-changed"); markChanged(); } });
   Mock.$("#params").addEventListener("click", function (e) {
     if (e.target.closest("[data-back]")) { reset("Sin cambios"); renderParams(); Mock.toast("Volvió a su valor inicial", { ok: true }); return; }
@@ -174,7 +176,14 @@ Mock.ready(function () {
   });
   Mock.$("#save").addEventListener("click", function () {
     var b = this;
-    Mock.busy(b, 700, function () { Mock.$$("#params .is-changed").forEach(function (s) { s.classList.remove("is-changed"); }); reset("Guardado recién"); Mock.toast("Se guardaron los cambios", { ok: true }); });
+    Mock.busy(b, 700, function () {
+      var saved = Mock.$$("#params .is-changed"), n = changed;
+      saved.forEach(function (s) { s.classList.remove("is-changed"); }); reset("Guardado recién");
+      Mock.toast("Se guardaron los cambios", { ok: true, undo: function () {
+        saved.forEach(function (s) { var i = s.querySelector("input"); if (i && i.dataset.was != null) i.value = i.dataset.was; });
+        reset("Sin cambios"); Mock.toast(n === 1 ? "Volvió el valor de antes" : "Volvieron los valores de antes", { icon: "undo-2" });
+      } });
+    });
   });
   if (Mock.$("#undo")) Mock.$("#undo").addEventListener("click", function () { reset("Sin cambios"); renderParams(); });
   Mock.$("#users").addEventListener("click", function (e) {
@@ -183,7 +192,7 @@ Mock.ready(function () {
   });
   Mock.$("#addUser").addEventListener("click", function () {
     var inp = Mock.$("#mail");
-    function add(v) { USERS.push([v, "", "Nunca entró"]); renderUsers(); var it = Mock.$$("#users .item").pop(); if (it) it.classList.add("enter-row"); Mock.toast("Se autorizó a " + Mock.esc(v), { ok: true }); }
+    function add(v) { USERS.push([v, "", "Nunca entró"]); renderUsers(); var it = Mock.$$("#users .item").pop(); if (it) it.classList.add("enter-row"); Mock.toast("Se autorizó a " + Mock.esc(v), { ok: true, undo: function () { USERS.pop(); renderUsers(); } }); }
     if (inp) { var v = inp.value.trim(); if (v.indexOf("@") < 1) { inp.classList.add("is-invalid"); Mock.toast("Escribí un correo completo", { icon: "circle-alert" }); return; } inp.classList.remove("is-invalid"); inp.value = ""; add(v); return; }
     var sh = Mock.sheet({ title: "Autorizar un correo", body: '<div class="field"><label>Correo de Google</label><input class="input" id="pmail" inputmode="email" placeholder="correo@gmail.com"></div>', foot: '<button class="btn btn-plain" data-close>Cancelar</button><button class="btn btn-soft" id="padd">Autorizar</button>' });
     Mock.$("#padd", sh.el).addEventListener("click", function () { var v = Mock.$("#pmail", sh.el).value.trim() || "usuario5@ejemplo.com"; sh.close(); add(v); });

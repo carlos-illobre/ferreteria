@@ -6,11 +6,11 @@
 <title>Pedido a ERPA · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/order.html: no editar a mano.
      La tarea, en una línea: armar el pedido a un proveedor, con sus descuentos y la fecha, y marcarlo como enviado -->
-<script src="../../kit/theme.js?v=54582ceb"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
+<script src="../../kit/theme.js?v=e78291e7"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=e78291e7">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=54582ceb">
-<script src="../../fb.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../fb.css?v=e78291e7">
+<script src="../../fb.js?v=e78291e7"></script>
 <style>
 .or { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px); gap: var(--s5); height: 100%; min-height: 0; }
 .or > * { min-height: 0; min-width: 0; }
@@ -76,9 +76,9 @@
 </div>
 <template id="help-disc"><p>El porcentaje que ERPA nos descuenta sobre su lista. Vale para todos los renglones.</p><p>Si un producto tiene otro descuento, cambialo en su renglón: queda marcado.</p><p>Este descuento se usa después para calcular el <b>precio de venta</b>.</p></template>
 </main>
-<script src="../../app.js?v=54582ceb"></script>
-<script src="../../kit/icons.js?v=54582ceb"></script>
-<script src="../../kit/frame.js?v=54582ceb"></script>
+<script src="../../app.js?v=e78291e7"></script>
+<script src="../../kit/icons.js?v=e78291e7"></script>
+<script src="../../kit/frame.js?v=e78291e7"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["draft", "Borrador"], ["sent", "Enviado"], ["late", "Enviado y atrasado"], ["partial", "Recibido parcial"], ["done", "Recibido"], ["cancel", "Cancelado"], ["empty", "Recién empezado"]] });
 var CASE = Mock.param("case", "draft");
@@ -226,7 +226,7 @@ Mock.ready(function () {
   var sg = Mock.$("#sugs"); if (sg) sg.addEventListener("click", function (e) { var c = e.target.closest("[data-s]"); if (!c) return; var t = SUGS.splice(+c.dataset.s, 1)[0]; LINES.push({ name: t.split(" · ")[0], icon: "package", list: 3150, qty: +t.replace(/\D+/g, " ").trim().split(" ").pop() || 1, disc: null }); renderSugs(); render(); var rows = Mock.$$("#lines tbody tr"); if (rows.length) rows[rows.length - 1].classList.add("enter-row"); });
   /* Desde «Armar» en Pedidos: los sugeridos ya vienen sumados */
   if (Mock.param("sug", "") === "1" && CASE !== "sent" && SUGS.length) setTimeout(function () { Mock.$("#addAll").click(); }, 350);
-  Mock.$("#addAll").addEventListener("click", function () { var n = SUGS.length || 6; SUGS.forEach(function (t) { LINES.push({ name: t.split(" · ")[0], icon: "package", list: 3150, qty: +t.split("faltan ")[1] || 1, disc: null }); }); SUGS = []; renderSugs(); render(); Mock.toast("Se sumaron " + n + " sugeridos", { ok: true }); });
+  Mock.$("#addAll").addEventListener("click", function () { var n = SUGS.length || 6, before = LINES.length, sg0 = SUGS.slice(); SUGS.forEach(function (t) { LINES.push({ name: t.split(" · ")[0], icon: "package", list: 3150, qty: +t.split("faltan ")[1] || 1, disc: null }); }); SUGS = []; renderSugs(); render(); Mock.toast("Se sumaron " + n + " sugeridos", { ok: true, undo: function () { LINES.length = before; SUGS = sg0; var bar = Mock.$("#sugbar"); if (bar) { bar.hidden = false; bar.style.display = ""; } renderSugs(); render(); } }); });
 });
 </script>
 </body>

@@ -370,8 +370,9 @@ function render() {
 }
 
 function done(t) {
+  var was = lines.slice();
   lines = []; setClient(null); render();
-  Mock.toast("Cobrado · " + Mock.money(t), { ok: true });
+  Mock.toast("Cobrado · " + Mock.money(t), { ok: true, undo: function () { lines = was; render(); Mock.toast("Se anuló el cobro: la venta volvió a la pantalla", { icon: "undo-2" }); } });
 }
 
 function phoneCobrar() {

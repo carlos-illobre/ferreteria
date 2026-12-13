@@ -31,7 +31,7 @@
 .ph-pd .stock-grid .box .t-number { font-size: 20px; }
 <!--@actions-->
 <button class="btn btn-soft desk-only" data-key="P" id="toOrder"><i class="icon-s" data-icon="clipboard-plus"></i>Agregar a un pedido</button>
-<button hidden data-dots-item data-desc="Lo suma al pedido en borrador de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA (borrador)', {ok: true})">Agregar a un pedido</button>
+<button hidden data-dots-item data-desc="Lo suma al pedido en borrador de su proveedor." data-icon="clipboard-plus" onclick="Mock.toast('Se agregó al pedido de ERPA (borrador)', {ok: true, undo: function () { Mock.toast('Se sacó del pedido de ERPA', {icon: 'undo-2'}); }})">Agregar a un pedido</button>
 <button hidden data-dots-item data-desc="Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo." data-icon="map-pin" onclick="FB.locMin(FB.products[2], { loc: 'Pasillo 2 · Estante C', min: 4 })">Editar ubicación y mínimo</button>
 <!--@desktop-->
 <div id="notice"></div>
@@ -158,6 +158,6 @@ Mock.ready(function () {
   render(true); renderBars(); stateNotice();
   Mock.$("#pct").addEventListener("click", function (e) { var b = e.target.closest("[data-pct]"); if (!b) return; pct = +b.dataset.pct; render(); });
   Mock.$$("#add").forEach(function (b) { b.addEventListener("click", function () { Mock.go("sell"); }); });
-  var to = Mock.$("#toOrder"); if (to) to.addEventListener("click", function () { Mock.toast("Se agregó al pedido de ERPA (borrador)", { ok: true, action: { label: "Ver el pedido", fn: function () { Mock.go("order"); } } }); });
+  var to = Mock.$("#toOrder"); if (to) to.addEventListener("click", function () { Mock.toast("Se agregó al pedido de ERPA (borrador)", { ok: true, undo: function () { Mock.toast("Se sacó del pedido de ERPA", { icon: "undo-2" }); } }); });
   var as = Mock.$("#assoc"); if (as) as.addEventListener("click", function () { FB.assocCode(p); });
 });

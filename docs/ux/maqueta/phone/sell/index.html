@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=54582ceb"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
+<script src="../../kit/theme.js?v=e78291e7"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=e78291e7">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=54582ceb">
-<script src="../../fb.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../fb.css?v=e78291e7">
+<script src="../../fb.js?v=e78291e7"></script>
 <style>
 .row-acts { display: inline-flex; gap: 2px; }
 @media (max-width: 1320px) { .row-acts { gap: 0; } .row-acts .btn-icon { width: 28px; min-width: 28px; padding: 0; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 2px; padding-right: 6px; } .sell .table td:first-child, .sell .table th:first-child { padding-left: 8px; } }
@@ -153,9 +153,9 @@ body.phone .ph-find .search { height: 56px; }
   <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
 </div>
 </template>
-<script src="../../app.js?v=54582ceb"></script>
-<script src="../../kit/icons.js?v=54582ceb"></script>
-<script src="../../kit/phone-frame.js?v=54582ceb"></script>
+<script src="../../app.js?v=e78291e7"></script>
+<script src="../../kit/icons.js?v=e78291e7"></script>
+<script src="../../kit/phone-frame.js?v=e78291e7"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -370,8 +370,9 @@ function render() {
 }
 
 function done(t) {
+  var was = lines.slice();
   lines = []; setClient(null); render();
-  Mock.toast("Cobrado · " + Mock.money(t), { ok: true });
+  Mock.toast("Cobrado · " + Mock.money(t), { ok: true, undo: function () { lines = was; render(); Mock.toast("Se anuló el cobro: la venta volvió a la pantalla", { icon: "undo-2" }); } });
 }
 
 function phoneCobrar() {
