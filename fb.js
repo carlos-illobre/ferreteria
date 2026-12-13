@@ -769,7 +769,7 @@
   function moreHtml(p) {
     return '<details class="disclosure in-card"><summary>Más datos<span class="sum-val">Código · lista · código de barras</span></summary><div class="disclosure-body"><dl class="facts"><dt>Código</dt><dd>' + Mock.esc(p.code) + "</dd><dt>Lista</dt><dd>" + p.sup + " · " + LISTD[p.sup] + "</dd>" +
       (p.qtyNote ? "<dt>Por cantidad</dt><dd>«" + Mock.esc(p.qtyNote) + '» <span class="quieter">(así dice la lista)</span></dd>' : "") +
-      "<dt>Código de barras</dt><dd><span data-code-for=\"" + p.id + "\">" + codeTxt(p) + "</span></dd></dl></div></details>";
+      "<dt>Código de barras</dt><dd><span data-code-for=\"" + p.id + "\">" + FB.codeTxt(p) + "</span></dd></dl></div></details>";
   }
   FB.productDetail = function (p, o) {
     o = o || {}; var pct = o.pct;
