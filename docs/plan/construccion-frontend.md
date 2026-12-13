@@ -20,18 +20,19 @@
 - **El orden va de lo que usa todo a lo que usa poco.** Primero el tema y el marco, porque los usan
   las 20 pantallas. Después Vender, que es lo más importante y estrena la mayoría de las piezas del
   negocio. Después, cada pantalla reutiliza lo anterior y suma poco.
-- **Se trabaja de a una tarea por vez.** Mientras el responsable revisa un PR, el agente arranca la
-  tarea siguiente en un branch nuevo, siempre que no dependa de lo que se está revisando.
+- **Primero de a una tarea, después en paralelo.** De T0 a T4 trabaja un solo agente, de a una tarea
+  por vez. Desde T5, hasta 3 agentes en paralelo (ver «Trabajo en paralelo»).
 
 ## Las tareas
 
 | # | Tarea | Depende de | Qué entra |
 |---|---|---|---|
-| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque y rutas); regla de ESLint de `domain/`. Sin pantallas. |
+| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
 | T1 | Tema, marco y **Configuración** (CU-02) | T0 | Ver el detalle abajo. |
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
 | T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras. |
 | T4 | **Productos** y **Ficha de producto** (CU-06, CU-07, CU-08) | T3 | Piezas nuevas: el selector de proveedor (20 o más); la ubicación y el stock mínimo; dar de baja unidades; mandar un producto al pedido. |
+| T4b | Piezas genéricas que faltan | T4 | Completa `lib/ui` con lo que usan las pantallas que faltan, antes del trabajo en paralelo. |
 | T5 | **Planillas** e **Historial de precios** (CU-04, CU-05) | T4 | Usa el selector de proveedor. |
 | T6 | **Inventario** (CU-11) | T3, T4 | Usa el buscador, escanear, dar de baja y la ubicación. |
 | T7 | **Pedidos** y **Pedido** (CU-12) | T3, T4 | Pieza nueva: el calendario. |
@@ -44,23 +45,13 @@
 
 ```mermaid
 graph LR
-  T0 --> T1 --> T2 --> T3 --> T4
-  T4 --> T5
-  T3 --> T6
-  T4 --> T6
-  T3 --> T7
-  T4 --> T7
-  T7 --> T8
-  T4 --> T8
-  T7 --> T9
-  T2 --> T10
-  T1 --> T11
-  T1 --> T12
-  T2 --> T13
+  T0 --> T1 --> T2 --> T3 --> T4 --> T4b
+  T4b --> A["Ola A: T5 · T6 · T7"] --> B["Ola B: T8 · T9 · T10"] --> C["Ola C: T11 · T12 · T13"]
 ```
 
-Desde T4 el orden puede cambiar si el responsable prefiere ver antes otra pantalla. Las
-dependencias de la tabla son las que no se pueden saltear.
+Todas las tareas desde T5 esperan a T4b, además de las dependencias de la tabla. Dentro de la
+etapa en paralelo, las tareas pueden cambiar de ola si el responsable prefiere ver antes otra
+pantalla, siempre que respeten esas dependencias.
 
 ### Detalle de T1 — Tema, marco y Configuración
 
@@ -102,6 +93,37 @@ Además, ahí se elige la paleta, el modo y el movimiento, que es justo lo que u
 Vender es la pantalla más grande de la maqueta. Por eso se reparte en dos tareas: T2 tiene lo que
 se ve en la pantalla y T3 las ventanas que se abren desde ella. Así cada PR se revisa en un tamaño
 razonable.
+
+## Trabajo en paralelo
+
+**De T0 a T4, un solo agente, de a una tarea por vez.** Esas tareas arman la base que usa todo lo
+demás (tema, piezas genéricas, marco, Vender y Productos), y es donde más se corrige: al construir
+una pantalla y en cada revisión se ajustan piezas de la base. Si otros agentes trabajaran sobre esa
+base mientras cambia, habría que rehacer su trabajo. Mientras el responsable revisa un PR, el agente
+arranca la tarea siguiente en un branch nuevo, si no depende de lo que se está revisando.
+
+**Antes de pasar a paralelo, un PR chico (T4b)** completa `lib/ui` con las piezas genéricas que usan
+las pantallas que faltan y todavía no existen. Desde ahí, las tareas en paralelo solo usan `lib`, no
+le agregan nada. Si aparece una pieza que faltó, va en un PR chico propio antes de seguir.
+
+**Desde T5, hasta 3 agentes en paralelo**, en olas que respetan las dependencias:
+
+| Ola | Tareas en paralelo |
+|---|---|
+| A | T5 · T6 · T7 |
+| B | T8 · T9 · T10 |
+| C | T11 · T12 · T13 |
+
+Reglas de la etapa en paralelo:
+- **Una tarea por agente**, cada una en su branch y en su propia copia del repositorio. El agente
+  coordinador le pasa al resto un brief: qué tarea hace, qué piezas puede usar y qué no puede tocar.
+- **Cada pieza de `domain/` tiene una sola tarea dueña** (la tabla de tareas dice cuál). Una tarea que
+  la necesita espera a que se mergee la de su dueña.
+- **Cada tarea toca solo su carpeta** y la línea de su pantalla en las rutas, que ya existen desde T0.
+- **El coordinador corre la comparación con la maqueta** en cada PR antes de pasarlo a revisión.
+  Cuando se mergea un PR de la ola, actualiza los otros branches.
+- **El paralelo se ajusta al ritmo de revisión.** Si el responsable revisa de a un PR por vez, se
+  baja a uno o dos agentes: varios PRs esperando en fila no ahorran tiempo.
 
 ## Cómo se verifica cada tarea
 
