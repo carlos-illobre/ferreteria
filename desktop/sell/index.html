@@ -6,11 +6,11 @@
 <title>Vender · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=f0ee7e32"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=f0ee7e32">
+<script src="../../kit/theme.js?v=1eb017ee"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=1eb017ee">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=f0ee7e32">
-<script src="../../fb.js?v=f0ee7e32"></script>
+<link rel="stylesheet" href="../../fb.css?v=1eb017ee">
+<script src="../../fb.js?v=1eb017ee"></script>
 <style>
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
@@ -23,10 +23,6 @@
 .sell .table td { vertical-align: middle; }
 .sell .table .nm .pill { white-space: normal; height: auto; min-height: 24px; padding-top: 3px; padding-bottom: 3px; line-height: 1.25; }
 /* Actualizar el código de barras: secundario, apagado hasta pasar el mouse (RF-VE-10) */
-.bc-btn { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 6px; border-radius: 8px; font: 600 11.5px/1.4 var(--font-body, inherit); color: var(--text-3); opacity: .75; transition: opacity var(--time) var(--ease), color var(--time) var(--ease), background var(--time) var(--ease); }
-.bc-btn .icon-s { width: 12px; height: 12px; }
-tr:hover .bc-btn, .bc-btn:focus-visible { opacity: 1; }
-.bc-btn:hover { color: var(--brand); background: var(--brand-soft); }
 .mini-pct { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--sunken); }
 .mini-pct button { font: 500 12px/1 var(--font-display); padding: 6px 5px; border-radius: 10px; color: var(--text-2); }
 .mini-pct button.is-on { background: var(--selected); color: var(--on-selected); }
@@ -162,9 +158,9 @@ body.phone .ph-find .search { height: 56px; }
 <template id="help-doc"><p><b>Factura B:</b> para un consumidor final, la mayoría de las ventas de mostrador.</p><p><b>Factura A:</b> para una empresa o un profesional con CUIT que es responsable inscripto.</p><p>Toda venta lleva factura. Ferrebress anota cuál corresponde.</p></template>
 <template id="help-pay"><p>Tocá cómo paga el cliente. Cada medio muestra <b>cuánto se le cobra</b>, ya con su recargo si tiene.</p><p>Con <b>cuenta corriente</b> hay que elegir el cliente: la deuda queda a precio del día en que se pague.</p></template>
 </main>
-<script src="../../app.js?v=f0ee7e32"></script>
-<script src="../../kit/icons.js?v=f0ee7e32"></script>
-<script src="../../kit/frame.js?v=f0ee7e32"></script>
+<script src="../../app.js?v=1eb017ee"></script>
+<script src="../../kit/icons.js?v=1eb017ee"></script>
+<script src="../../kit/frame.js?v=1eb017ee"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -305,7 +301,7 @@ function phoneLine(i) {
       (l.manual ? '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num">' + Mock.money(l.manual) + '</b>. <button class="link" id="plAuto">Volver al calculado</button></span></div>' + (far(l) ? "<div>" + farHtml(l) + "</div>" : "")
         : '<div class="field"><label>Ganancia</label><div class="fb-pct" role="radiogroup" aria-label="Porcentaje">' + FB.pcts.map(function (x) { return '<button data-ppct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '" role="radio" aria-checked="' + (l.pct === x) + '">' + x + "%</button>"; }).join("") + "</div></div>" +
           FB.formula(p, l.pct, { suggest: true, lineDisc: l.sd }));
-    Mock.$("#plBody", pg.el).insertAdjacentHTML("beforeend", '<button class="btn btn-plain sm" data-bcp style="justify-self:start"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button>');
+    Mock.$("#plBody", pg.el).insertAdjacentHTML("beforeend", '<button class="btn btn-soft sm" data-bcp style="justify-self:start"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button>');
     if (window.paintIcons) paintIcons(pg.el);
   }
   paint();
