@@ -16,7 +16,7 @@ leen agentes de IA. Para el MVP el único navegador es **Chrome** (Android y com
 - **Vite 8** con `@preact/preset-vite`; **preact-iso** para rutas con carga diferida por pantalla.
 - **lucide-preact** con importación por ícono (solo se empaqueta lo usado).
 - **pnpm** como gestor de paquetes. Un solo paquete (sin workspaces): lo reutilizable vive en
-  `src/lib/` (ADR-0008) y se separa a un paquete propio recién cuando otro proyecto lo use.
+  `src/frontend/lib/` (ADR-0008) y se separa a un paquete propio recién cuando otro proyecto lo use.
 - Objetivo de **Chrome actual**: se usan `:has()`, `@layer`, *container queries* y View Transitions
   sin parches.
 - Presupuesto: primera carga (marco + pantalla de entrada) **< 60 KB gzip** de JS.

@@ -30,4 +30,4 @@ oscuro). Hay que portarla sin perder fidelidad, sin repeticiones y sin costo en 
 
 ## Consecuencias
 - Cambiar una paleta o una medida se hace en un solo archivo de tokens.
-- Los componentes de `src/lib/ui` quedan listos para otro proyecto con solo cambiar los tokens.
+- Los componentes de `src/frontend/lib/ui` quedan listos para otro proyecto con solo cambiar los tokens.

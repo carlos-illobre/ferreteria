@@ -24,16 +24,24 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/lib/**"],
-    rules: { "no-restricted-imports": noImport(["@app/*", "@features/*", "**/app/**", "**/features/**"], "lib is product-agnostic: it cannot import app or features.") },
+    files: ["src/shared/**"],
+    rules: { "no-restricted-imports": noImport(["@lib/*", "@app/*", "@features/*", "**/frontend/**", "**/backend/**", "preact", "preact/*", "@preact/*"], "shared is plain TypeScript for frontend and backend: no UI, no Preact.") },
   },
   {
-    files: ["src/features/**"],
-    rules: { "no-restricted-imports": noImport(["@app/*", "@features/*"], "A feature imports only from @lib and its own folder (relative).") },
+    files: ["src/frontend/lib/**"],
+    rules: { "no-restricted-imports": noImport(["@app/*", "@features/*", "@shared/*", "**/app/**", "**/features/**", "**/shared/**", "**/backend/**"], "lib is product-agnostic: it cannot import app, features, shared or backend.") },
   },
   {
-    // Los mocks son descartables: sin límites de tamaño ni de complejidad.
-    files: ["src/features/*/mocks/**"],
+    files: ["src/frontend/app/**"],
+    rules: { "no-restricted-imports": noImport(["**/backend/**"], "The frontend never imports the backend: it talks to it through api.ts.") },
+  },
+  {
+    files: ["src/frontend/features/**"],
+    rules: { "no-restricted-imports": noImport(["@app/*", "@features/*", "**/backend/**"], "A feature imports only from @lib, @shared and its own folder (relative).") },
+  },
+  {
+    // Mocks are throwaway: no size or complexity limits.
+    files: ["src/frontend/features/*/mocks/**"],
     rules: { "max-lines": "off", "max-lines-per-function": "off", complexity: "off" },
   },
 );

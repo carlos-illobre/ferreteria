@@ -18,9 +18,10 @@
     "noEmit": true,
     "types": ["vite/client"],
     "paths": {
-      "@lib/*": ["./src/lib/*"],
-      "@app/*": ["./src/app/*"],
-      "@features/*": ["./src/features/*"]
+      "@lib/*": ["./src/frontend/lib/*"],
+      "@app/*": ["./src/frontend/app/*"],
+      "@features/*": ["./src/frontend/features/*"],
+      "@shared/*": ["./src/shared/*"]
     }
   },
   "include": ["src", "vite.config.ts"]

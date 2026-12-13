@@ -1,4 +1,4 @@
-# Frontend conventions
+# Code conventions
 
 Read before touching `src/`. Decisions: ADR-0006..0010 in `docs/adr/`. ESLint enforces the limits;
 `pnpm lint` and `pnpm typecheck` must pass.
@@ -8,19 +8,25 @@ Read before touching `src/`. Decisions: ADR-0006..0010 in `docs/adr/`. ESLint en
 - One responsibility per module. Organize by feature (use case), never by technical layer.
 - No abstraction (interface, base component, generic layer) without two real users today.
 - One place per business rule; do not merge code that only looks alike.
-- `src/lib/` knows nothing about this product: no Spanish domain words, no mocks, no routes.
+- `src/frontend/lib/` knows nothing about this product: no Spanish domain words, no mocks, no routes.
+- `src/shared/` is plain TypeScript for both sides: no Preact, no DOM, no Node APIs.
 
 ## Layout (ADR-0008)
 ```
-src/lib/ui/<Name>/<Name>.tsx + <Name>.module.css   reusable components
-src/lib/ui/index.ts                                 the only re-export file (public API of lib/ui)
-src/lib/theme/  src/lib/format/                     tokens, themes, fonts; formatters
-src/app/                                            shell: routes, menu, session, preferences
-src/features/<feature>/<Name>Screen.tsx             one screen per route
-src/features/<feature>/components/<Name>.tsx        feature-only pieces
-src/features/<feature>/{api.ts,types.ts,<rule>.ts,mocks/}
+src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
+src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
+src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters
+src/frontend/app/                                      shell: routes, menu, session, preferences
+src/frontend/features/<feature>/<Name>Screen.tsx       one screen per route
+src/frontend/features/<feature>/components/<Name>.tsx  feature-only pieces
+src/frontend/features/<feature>/{api.ts,mocks/}        data access (mocks today, backend later)
+src/shared/<feature>/types.ts                          data exchanged with the backend (contract)
+src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
+src/backend/                                           empty until the backend stage
 ```
-Imports: `lib` → nothing above it. `features/x` → `lib` only (never another feature). `app` → `lib`, `features`.
+Aliases: `@lib`, `@app`, `@features` (inside `src/frontend/`), `@shared`.
+Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `lib` → nothing above it.
+`features/x` → `lib`, `shared` (never another feature). `app` → `lib`, `features`, `shared`.
 
 ## Naming
 - Files: `PascalCase.tsx` for components, `camelCase.ts` otherwise, `<Name>.module.css` next to its component.
