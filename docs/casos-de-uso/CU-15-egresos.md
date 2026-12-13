@@ -6,7 +6,8 @@
 **Dependencias:** CU-02 (blanda: categorías); CU-13 (blanda: la factura puede venir de una recepción).
 
 ## Flujos
-- **Factura de proveedor (costo de la mercadería):** se registra (o se toma de la recepción) con su vencimiento
+- **Factura de proveedor (costo de la mercadería):** se registra con una foto que se lee y se verifica (o se toma
+  de la recepción) con su vencimiento
   y se marca pagada; o se registra ya pagada, con la fecha del pago.
 - **Costo fijo (incluidos los impuestos pagados):** se registra con categoría, fecha y monto. Los recurrentes
   se generan solos cada mes y se confirman con un toque.

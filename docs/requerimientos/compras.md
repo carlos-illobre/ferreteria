@@ -8,7 +8,9 @@
 - **RF-CO-03** `[OK]` La lectura de fotos debe tener un **costo mínimo**. La tecnología se decide en
   el diseño arquitectónico.
 - **RF-CO-04** `[OK]` Facturas de proveedores con vencimiento, que se marcan como pagadas; sin conciliación bancaria.
-  También se registra una factura que ya está pagada, con la fecha del pago. Son el costo de la mercadería.
+  La factura se registra con una **foto**: el sistema lee proveedor, número, total y vencimiento, y el usuario
+  verifica la lectura (como en RF-CO-02). También se registra una factura que ya está pagada, con la fecha del
+  pago. Son el costo de la mercadería.
 - **RF-CO-05** `[OK]` Descuento del proveedor en el pedido: un único % por pedido, **precargado con
   el último descuento** usado con ese proveedor, editable y modificable en un renglón puntual; sin
   descuentos sucesivos en el MVP. *Excepción a la carga manual:* el descuento se negocia en cada compra.
