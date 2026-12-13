@@ -1,0 +1,34 @@
+import type { ComponentType } from "preact";
+import { NotReadyScreen } from "./NotReadyScreen";
+
+export interface ScreenRoute {
+  id: string;
+  path: string;
+  title: string;
+  Screen: ComponentType;
+}
+
+// One line per screen of the mockup (docs/ux/maqueta). Each construction task swaps only its own
+// line, so tasks running in parallel do not collide here (plan, «Trabajo en paralelo»).
+export const screens: ScreenRoute[] = [
+  { id: "login", path: "/login", title: "Ingreso", Screen: NotReadyScreen },
+  { id: "sell", path: "/sell", title: "Vender", Screen: NotReadyScreen },
+  { id: "lists", path: "/lists", title: "Planillas", Screen: NotReadyScreen },
+  { id: "catalog", path: "/catalog", title: "Productos", Screen: NotReadyScreen },
+  { id: "product", path: "/product/:id", title: "Producto", Screen: NotReadyScreen },
+  { id: "price-history", path: "/price-history", title: "Historial de precios", Screen: NotReadyScreen },
+  { id: "count", path: "/count", title: "Inventario", Screen: NotReadyScreen },
+  { id: "receive", path: "/receive", title: "Recepción", Screen: NotReadyScreen },
+  { id: "orders", path: "/orders", title: "Pedidos", Screen: NotReadyScreen },
+  { id: "order", path: "/order/:id", title: "Pedido", Screen: NotReadyScreen },
+  { id: "invoices", path: "/invoices", title: "Facturas", Screen: NotReadyScreen },
+  { id: "sales", path: "/sales", title: "Ventas del día y caja", Screen: NotReadyScreen },
+  { id: "customers", path: "/customers", title: "Clientes", Screen: NotReadyScreen },
+  { id: "customer", path: "/customer/:id", title: "Cliente", Screen: NotReadyScreen },
+  { id: "expenses", path: "/expenses", title: "Costos fijos", Screen: NotReadyScreen },
+  { id: "reports", path: "/reports", title: "Reportes", Screen: NotReadyScreen },
+  { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: NotReadyScreen },
+  { id: "admin", path: "/admin", title: "Administración", Screen: NotReadyScreen },
+  { id: "settings", path: "/settings", title: "Configuración", Screen: NotReadyScreen },
+  { id: "feedback", path: "/feedback", title: "Sugerencias", Screen: NotReadyScreen },
+];

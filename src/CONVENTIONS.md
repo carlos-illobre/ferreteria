@@ -1,7 +1,7 @@
 # Code conventions
 
-Read before touching `src/`. Decisions: ADR-0006..0010 in `docs/adr/`. ESLint enforces the limits;
-`pnpm lint` and `pnpm typecheck` must pass.
+Read before touching `src/`. Decisions: ADR-0006..0012 in `docs/adr/`; build order: `docs/plan/`. ESLint enforces the limits;
+`pnpm check` must pass (the same checks every PR runs: ADR-0011).
 
 ## Principles
 - KISS, YAGNI. Build only what a screen of the mockup needs today.
