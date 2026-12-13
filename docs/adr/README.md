@@ -5,8 +5,8 @@ si cambia la decisión, se crea uno nuevo que lo **reemplaza**.
 
 Estados: `Preliminar (OK)` → `Aceptado` | `Rechazado` | `Reemplazado por ADR-XXXX`.
 
-Los ADR actuales son **preliminares** (tipo OK, Constitución art. 2.3): la fase de diseño
-arquitectónico los revisa y produce los ADR formales.
+Los ADR 0001–0005 son **preliminares** (tipo OK, Constitución art. 2.3): la fase de arquitectura
+general los revisa. Los ADR 0006–0010 salen del **diseño arquitectónico de UI** (art. 2.1.1).
 
 | ADR | Título | Estado |
 |---|---|---|
@@ -16,3 +16,8 @@ arquitectónico los revisa y produce los ADR formales.
 | [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Preliminar (OK) |
 | [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Preliminar (OK) |
 | [0005](0005-parsers-como-codigo-generado-por-ia.md) | Parsers de listas de precios como código generado por IA | Preliminar (OK) |
+| [0006](0006-ui-preact-signals-typescript.md) | UI con Preact, Signals y TypeScript | Aceptado (diseño de UI) |
+| [0007](0007-ui-css-tokens-y-temas.md) | CSS: tokens, capas y CSS Modules | Aceptado (diseño de UI) |
+| [0008](0008-ui-estructura-de-src.md) | Estructura de `src/` y regla de dependencias | Aceptado (diseño de UI) |
+| [0009](0009-ui-celular-y-computadora.md) | Un componente para celular y computadora | Aceptado (diseño de UI) |
+| [0010](0010-ui-comparacion-visual-provisoria.md) | Comparación visual provisoria contra la maqueta | Aceptado (diseño de UI) |
