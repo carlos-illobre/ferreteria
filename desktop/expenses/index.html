@@ -6,11 +6,11 @@
 <title>Costos fijos · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/expenses.html: no editar a mano.
      La tarea, en una línea: anotar los costos fijos y los impuestos pagados del mes, y confirmar los que se repiten -->
-<script src="../../kit/theme.js?v=641c184b"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
+<script src="../../kit/theme.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=641c184b">
-<script src="../../fb.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
+<script src="../../fb.js?v=fa79cf42"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -38,7 +38,7 @@
 </head>
 <body data-screen="expenses" data-title="Costos fijos">
 <template id="header-actions">
-<button hidden data-dots-item data-desc="Abre Administración para agregar o cambiar las categorías de costos fijos." data-icon="tags" onclick="location.href='../admin/index.html?mod=exp'">Categorías</button>
+<button hidden data-dots-item data-desc="Abre Administración para agregar o cambiar las categorías de costos fijos." data-icon="tags" onclick="location.href='../admin/index.html?mod=exp'">Cambiar las categorías</button>
 </template>
 <main id="screen">
 <div class="ex">
@@ -58,9 +58,9 @@
 <template id="help-exp"><p>Lo que cuesta tener el negocio abierto, se venda o no: alquiler, sueldos, servicios, impuestos y otros. Con esto se calcula cuánto se gana de verdad.</p><p>Las <b>facturas de los proveedores</b> (lo que se compra para vender) no van acá: están en <b>Mercadería › Facturas</b>.</p></template>
 <template id="help-rec"><p>Los costos que se repiten todos los meses (como el alquiler) <b>se crean solos</b>.</p><p>Vos solo confirmás el monto con un toque.</p></template>
 </main>
-<script src="../../app.js?v=641c184b"></script>
-<script src="../../kit/icons.js?v=641c184b"></script>
-<script src="../../kit/frame.js?v=641c184b"></script>
+<script src="../../app.js?v=fa79cf42"></script>
+<script src="../../kit/icons.js?v=fa79cf42"></script>
+<script src="../../kit/frame.js?v=fa79cf42"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con costos del mes"], ["empty", "Mes recién empezado"]] });
 var CASE = Mock.param("case", "normal");
@@ -122,7 +122,7 @@ function render() {
 function addCost() {
   var pick = "Servicios";
   var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Anotar un costo fijo", icon: "wallet",
-    body: '<div class="stack"><div class="field"><label>Categoría</label><div class="chips" id="cat">' + CATS.map(function (c) { return '<button class="chip ' + (c === pick ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + '</div></div><div class="g2"><div class="field"><label>Qué fue</label><input class="input" value="Gas"></div><div class="field"><label>Se pagó el</label><input class="input" type="date" value="2026-12-11" max="2026-12-11"></div></div><div class="field"><label>Monto</label><div class="input-group"><span class="affix">$</span><input class="input num" value="24.600" inputmode="numeric"></div></div><label class="check"><input type="checkbox"> Se repite todos los meses</label></div>',
+    body: '<div class="stack"><div class="field"><label class="row" style="gap:6px">Categoría <button type="button" class="help-q" data-help="Sirve para agrupar: los filtros de arriba, el total «Por categoría» y los impuestos pagados del mes salen de acá. Las categorías se cambian en Administración." data-help-title="La categoría" aria-label="Ayuda">?</button></label><div class="chips" id="cat">' + CATS.map(function (c) { return '<button class="chip ' + (c === pick ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + '</div></div><div class="g2"><div class="field"><label>Qué fue</label><input class="input" value="Gas"></div><div class="field"><label>Se pagó el</label><input class="input" type="date" value="2026-12-11" max="2026-12-11"></div></div><div class="field"><label>Monto</label><div class="input-group"><span class="affix">$</span><input class="input num" value="24.600" inputmode="numeric"></div></div><label class="check"><input type="checkbox"> Se repite todos los meses</label></div>',
     foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
   d.el.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) { pick = c.textContent; Mock.$$(".chip", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); }); } });
   Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); var g = { cat: pick, what: "Gas", date: "11/12", amount: 24600, icon: pick === "Impuestos" ? "landmark" : "zap" }; EXP.push(g); render(); Mock.toast("Se anotó el costo fijo", { ok: true, undo: function () { EXP.splice(EXP.indexOf(g), 1); render(); } }); });

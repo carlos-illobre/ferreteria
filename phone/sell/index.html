@@ -6,12 +6,14 @@
 <title>Vender · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sell.html: no editar a mano.
      La tarea, en una línea: armar la venta del cliente y cobrarla -->
-<script src="../../kit/theme.js?v=641c184b"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
+<script src="../../kit/theme.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=641c184b">
-<script src="../../fb.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
+<script src="../../fb.js?v=fa79cf42"></script>
 <style>
+.row-acts { display: inline-flex; gap: 2px; }
+@media (max-width: 1320px) { .row-acts { gap: 0; } .row-acts .btn-icon { width: 28px; min-width: 28px; padding: 0; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 2px; padding-right: 6px; } .sell .table td:first-child, .sell .table th:first-child { padding-left: 8px; } }
 .sell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 360px); gap: var(--s6); height: 100%; min-height: 0; }
 .sell-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .tools { display: flex; align-items: center; gap: var(--s2); }
@@ -127,7 +129,7 @@ body.phone .ph-qty { height: 40px; } body.phone .ph-qty button { width: 38px; }
 html:not(.fb-still) .ph-qty .v.fb-changed { transform-origin: center; }
 body.phone .ph-find { gap: 10px; flex-wrap: nowrap; }
 body.phone .ph-find .search { height: 56px; }
-@media (max-width: 1320px) { .sell .table th, .sell .table td { padding-left: 8px; padding-right: 8px; } .sell .table td:first-child, .sell .table th:first-child { padding-left: 12px; } }
+@media (max-width: 1320px) { .sell .table th, .sell .table td { padding-left: 8px; padding-right: 8px; } .sell .table td:first-child, .sell .table th:first-child { padding-left: 8px; } .mini-pct button { padding: 6px 4px; } .sell .table td:first-child { gap: 8px; } }
 @media (max-width: 1440px) { .sell .qty input { width: 40px; } .sell .qty .unit { display: none; } .sell .table th:last-child, .sell .table td:last-child { padding-left: 4px; padding-right: 8px; } }
 </style>
 </head>
@@ -151,9 +153,9 @@ body.phone .ph-find .search { height: 56px; }
   <button class="btn btn-primary lg" id="payBtn">Cobrar</button>
 </div>
 </template>
-<script src="../../app.js?v=641c184b"></script>
-<script src="../../kit/icons.js?v=641c184b"></script>
-<script src="../../kit/phone-frame.js?v=641c184b"></script>
+<script src="../../app.js?v=fa79cf42"></script>
+<script src="../../kit/icons.js?v=fa79cf42"></script>
+<script src="../../kit/phone-frame.js?v=fa79cf42"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -288,7 +290,7 @@ function openDetail(l) {
 function phoneLine(i) {
   var l = lines[i], p = byId[l.id];
   var pg = Mock.sheet({ title: "Renglón", body: '<div class="stack" id="plBody"></div>',
-    foot: '<button class="btn btn-plain" id="plDel"><i class="icon-s" data-icon="trash-2"></i>Sacar</button><span class="spacer"></span><button class="btn btn-soft" id="plMan"><i class="icon-s" data-icon="pen-line"></i>Precio a mano</button>' });
+    foot: '<button class="btn btn-plain" id="plDel"><i class="icon-s" data-icon="trash-2"></i>Sacar</button><span class="spacer"></span><button class="btn btn-soft" id="plMan"><i class="icon-s" data-icon="pen-line"></i>Poner el precio a mano</button>' });
   function paint() {
     Mock.$("#plBody", pg.el).innerHTML = '<div class="row" style="gap:var(--s3)">' + FB.thumb(p, "sm", true) + '<span class="grow"><button class="t-row fb-pname" data-pdet="' + i + '">' + Mock.esc(p.name) + '</button><br><span class="quieter">' + FB.stockHtml(p) + "</span></span></div>" +
       (l.manual ? '<div class="notice info inline"><i class="icon-s" data-icon="pen-line"></i><span class="grow">Precio a mano: <b class="num">' + Mock.money(l.manual) + '</b>. <button class="link" id="plAuto">Volver al calculado</button></span></div>' + (far(l) ? "<div>" + farHtml(l) + "</div>" : "")
@@ -320,11 +322,11 @@ function renderDesk() {
     put(list, '<table class="table"><thead><tr><th>Producto y ganancia</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
       lines.map(function (l, i) {
         var p = byId[l.id];
-        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><button class="t-row fb-pname" data-pdet="' + i + '" title="Ver los datos del producto">' + Mock.esc(p.name) + '</button><span class="quieter">' + FB.stockHtml(p) + ' <button class="bc-btn" data-bc="' + i + '" title="Leer el código de barras de este producto y guardarlo"><i class="icon-s" data-icon="barcode"></i>Actualizar código</button>' + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
+        return '<tr data-row="' + i + '" class="' + (l === curLine() ? "is-open" : "") + '"><td>' + FB.thumb(p) + '<span class="nm"><button class="t-row fb-pname" data-pdet="' + i + '" title="Ver los datos del producto">' + Mock.esc(p.name) + '</button><span class="quieter">' + FB.stockHtml(p) + ' ' + (far(l) ? " · " + farHtml(l) : "") + "</span>" +
           (l.manual ? '<span class="quieter">Precio a mano</span>' : (l.pct == null ? '<span class="pct-hint">Nunca se vendió: elegí la ganancia, o tocá el lápiz para poner el precio a mano</span>' : "") + '<span class="mini-pct">' + FB.pcts.map(function (x) { return '<button data-i="' + i + '" data-pct="' + x + '" class="' + (l.pct === x ? "is-on" : "") + '">' + x + "%</button>"; }).join("") + "</span>") + "</span></td>" +
           '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + qtyTxt(l) + '" aria-label="Cantidad" readonly><span class="unit">' + (p.unit || "un.") + '</span><button data-i="' + i + '" data-d="1" aria-label="Más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
           '<td class="r num"><button class="pr-edit fb-keep ' + (l.manual ? "manual" : l.pct == null ? "missing" : "quiet") + '" data-price="' + i + '" title="Cambiar el precio a mano">' + unitTxt(l) + Mock.icon("pencil", "icon-s") + "</button></td>" +
-          '<td class="r t-row num fb-keep">' + (!l.manual && l.pct == null ? "—" : Mock.money(Math.round(unitExact(l) * l.qty))) + '</td><td><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar"><i class="icon-s" data-icon="trash-2"></i></button></td></tr>';
+          '<td class="r t-row num fb-keep">' + (!l.manual && l.pct == null ? "—" : Mock.money(Math.round(unitExact(l) * l.qty))) + '</td><td><span class="row-acts"><button class="btn btn-plain btn-icon sm" data-bc="' + i + '" aria-label="Actualizar el código de barras" title="Actualizar el código de barras"><i class="icon-s" data-icon="barcode"></i></button><button class="btn btn-plain btn-icon sm" data-del="' + i + '" aria-label="Sacar" title="Sacar de la venta"><i class="icon-s" data-icon="trash-2"></i></button></span></td></tr>';
       }).join("") + "</tbody></table>");
   }
   renderPay();
@@ -334,7 +336,7 @@ function renderPay() {
   var el = document.getElementById("pay");
   if (CASE === "done") {
     el.innerHTML = '<div class="done fb-pop"><div class="badge"><i class="icon-xl" data-icon="circle-check"></i></div><div class="t-section">Venta cobrada</div><div class="t-total num" data-count="' + totalWith("cash") + '" data-money></div><div class="quiet">Efectivo · Factura B · ' + lines.length + ' renglones</div><span class="pill success"><i class="icon-s" data-icon="package-minus"></i>El stock ya se descontó</span></div>' +
-      '<div class="pay-foot"><button class="btn btn-primary lg block" onclick="location.search=\'\'"><i class="icon" data-icon="plus"></i>Nueva venta</button></div>';
+      '<div class="pay-foot"><button class="btn btn-primary lg block" onclick="location.search=\'\'"><i class="icon" data-icon="plus"></i>Empezar otra venta</button></div>';
     FB.countUp(el); return;
   }
   var s = sum(), t = total();

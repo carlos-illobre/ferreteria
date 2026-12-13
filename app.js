@@ -14,9 +14,9 @@ window.MOCK_APP = {
     { id: "sales", name: "Ventas del día y caja", short: "Caja", icon: "wallet", key: "J" },
     /* Secundarias: en la computadora van dentro de «Más» */
     { id: "customers", name: "Clientes", icon: "users", key: "L", more: true },
-    { id: "anomalies", name: "Anomalías", icon: "triangle-alert", key: "A", count: 4, more: true },
-    { id: "expenses", name: "Costos fijos", icon: "wallet", key: "F", more: true },
+    { id: "expenses", name: "Costos fijos", icon: "calendar-clock", key: "F", more: true },
     { id: "reports", name: "Reportes", icon: "chart-column", key: "R", more: true },
+    { id: "anomalies", name: "Anomalías", icon: "triangle-alert", key: "A", count: 4, more: true },
     { id: "admin", name: "Administración", icon: "sliders-horizontal", key: "M", more: true },
     { id: "settings", name: "Configuración", icon: "settings", key: "G", more: true },
     { id: "feedback", name: "Sugerencias", icon: "message-square-text", key: "B", more: true }

@@ -6,11 +6,11 @@
 <title>Pedido a ERPA · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/order.html: no editar a mano.
      La tarea, en una línea: armar el pedido a un proveedor, con sus descuentos y la fecha, y marcarlo como enviado -->
-<script src="../../kit/theme.js?v=641c184b"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
+<script src="../../kit/theme.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=641c184b">
-<script src="../../fb.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
+<script src="../../fb.js?v=fa79cf42"></script>
 <style>
 .or { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px); gap: var(--s5); height: 100%; min-height: 0; }
 .or > * { min-height: 0; min-width: 0; }
@@ -77,9 +77,9 @@
 </div>
 <template id="help-disc"><p>El porcentaje que ERPA nos descuenta sobre su lista. Vale para todos los renglones.</p><p>Si un producto tiene otro descuento, cambialo en su renglón: queda marcado.</p><p>Este descuento se usa después para calcular el <b>precio de venta</b>.</p></template>
 </main>
-<script src="../../app.js?v=641c184b"></script>
-<script src="../../kit/icons.js?v=641c184b"></script>
-<script src="../../kit/frame.js?v=641c184b"></script>
+<script src="../../app.js?v=fa79cf42"></script>
+<script src="../../kit/icons.js?v=fa79cf42"></script>
+<script src="../../kit/frame.js?v=fa79cf42"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["draft", "Borrador"], ["sent", "Enviado"], ["done", "Recibido"], ["cancel", "Cancelado"], ["empty", "Recién empezado"]] });
 var CASE = Mock.param("case", "draft");
@@ -172,7 +172,7 @@ Mock.ready(function () {
   var wp = Mock.$("#whenP");
   if (wp) wp.addEventListener("click", function () {
     if (CASE === "sent") return;
-    FB.calendar(wp, { value: arrive, min: "2026-12-12", title: "Cuándo llega", quick: QUICK, onPick: function (v) { arrive = v; wp.lastChild.textContent = "Llega " + v.slice(8) + "/" + v.slice(5, 7); } });
+    FB.calendar(wp, { value: arrive, min: "2026-12-12", title: "Cuándo llega", quick: QUICK, onPick: function (v) { arrive = v; wp.lastChild.textContent = "Cambiar llegada (" + v.slice(8) + "/" + v.slice(5, 7) + ")"; } });
   });
   /* RNF-06: en el celular, el renglón se toca para cambiar cantidad y descuento, o sacarlo */
   function phoneLine(i) {
@@ -181,7 +181,7 @@ Mock.ready(function () {
     var sh = Mock.sheet({ title: "Renglón", body: '<div class="stack"><div class="t-row">' + Mock.esc(x.name) + '</div>' + offerHtml(l) +
       '<div class="field"><label>Cantidad</label><span class="qty" style="justify-self:start"><button data-sd="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input id="slQ" value="' + l.qty + '" readonly aria-label="Cantidad"><button data-sd="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span></div>' +
       '<div class="field"><label>Descuento de este renglón</label><div class="input-group" style="width:140px"><input class="input num" id="slD" inputmode="decimal" value="' + (l.disc != null ? l.disc : disc) + '"><span class="affix">%</span></div></div></div>',
-      foot: '<button class="btn btn-plain" id="slDel"><i class="icon-s" data-icon="trash-2"></i>Sacar</button><span class="spacer"></span><button class="btn btn-soft" data-close>Listo</button>' });
+      foot: '<button class="btn btn-plain" id="slDel"><i class="icon-s" data-icon="trash-2"></i>Sacar</button><span class="spacer"></span><button class="btn btn-soft" data-close>Cerrar</button>' });
     sh.el.addEventListener("click", function (e) { var b = e.target.closest("[data-sd]"); if (!b) return; l.qty = Math.max(1, l.qty + +b.dataset.sd); Mock.$("#slQ", sh.el).value = l.qty; render(); });
     Mock.$("#slD", sh.el).addEventListener("input", function () { var v = parseFloat(this.value.replace(",", ".")); l.disc = isNaN(v) || v === disc ? null : v; render(); });
     Mock.$("#slDel", sh.el).addEventListener("click", function () { sh.close(); var gone = LINES.splice(i, 1)[0]; render(); Mock.toast("Se sacó del pedido", { undo: function () { LINES.splice(i, 0, gone); render(); } }); });

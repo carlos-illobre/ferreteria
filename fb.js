@@ -506,29 +506,43 @@
   /* En la computadora primero se pregunta con qué escanear: la cámara de la computadora o el celular conectado */
   function scan(onFound, o) {
     o = o || {};
-    if (!Mock.phone && !o.via) {
-      var a = document.activeElement && document.activeElement.tagName === "BUTTON" ? document.activeElement : document.querySelector(".scan-btn") || document.body;
-      Mock.menu(a, [
-        { icon: "laptop", label: "Con la cámara de la computadora", sub: "Acercás el código a la cámara", onClick: function () { scan(onFound, Object.assign({}, o, { via: "pc" })); } },
-        { icon: "smartphone", label: "Con el celular", sub: "Celular de Usuario de prueba · conectado", onClick: function () { scan(onFound, Object.assign({}, o, { via: "phone" })); } }
-      ], { alignRight: false, width: 300 });
-      return;
+    /* En la computadora se abre directo la cámara de la computadora; ahí mismo se puede pasar al celular conectado */
+    var id = o.id || "p6", via = Mock.phone ? "own" : (o.via || "pc"), token = 0, done = false;
+    function camHtml() {
+      return via === "phone"
+        ? '<div class="fb-wait" id="fbScanCam"><span class="tile action fb-pulse"><i class="icon-l" data-icon="smartphone"></i></span><div class="t-section">Escaneá con el celular</div><span class="quiet fb-cam-hint">En el celular se abrió la cámara. Lo que lea aparece acá.</span></div>'
+        : '<div class="fb-cam fb-scan" id="fbScanCam"><div class="obj">' + FB.photoArt(id, true) + '</div><span class="frame bar"></span><span class="fb-scan-line"></span>' +
+          '<span class="fb-cam-hint">Acercá el código de barras a la cámara</span></div>';
     }
-    var id = o.id || "p6";
-    var body = o.via === "phone"
-      ? '<div class="stack"><div class="fb-wait" id="fbScanCam"><span class="tile action fb-pulse"><i class="icon-l" data-icon="smartphone"></i></span><div class="t-section">Escaneá con el celular</div><span class="quiet fb-cam-hint">En el celular se abrió la cámara. Lo que lea aparece acá.</span></div></div>'
-      : '<div class="stack"><div class="fb-cam fb-scan" id="fbScanCam"><div class="obj">' + FB.photoArt(id, true) + '</div><span class="frame bar"></span><span class="fb-scan-line"></span>' +
-      '<span class="fb-cam-hint">Acercá el código de barras a la cámara</span></div></div>';
-    var foot = '<span class="spacer"></span><button class="btn btn-plain" data-close>Cancelar</button>';
+    function switchHtml() {
+      if (Mock.phone) return "";
+      return via === "phone"
+        ? '<button class="btn btn-plain" id="fbVia"><i class="icon-s" data-icon="laptop"></i>Usar la cámara de la computadora</button>'
+        : '<button class="btn btn-plain" id="fbVia" title="Celular de Usuario de prueba · conectado"><i class="icon-s" data-icon="smartphone"></i>Usar el celular</button>';
+    }
+    var body = '<div class="stack" id="fbScanBox">' + camHtml() + "</div>";
+    var foot = '<span id="fbViaBox">' + switchHtml() + '</span><span class="spacer"></span><button class="btn btn-plain" data-close>Cancelar</button>';
     var d = Mock.phone ? Mock.sheet({ title: "Escanear", body: body, foot: foot })
                        : Mock.dialog({ title: "Escanear", icon: "scan-barcode", body: body, foot: foot });
-    var done = false;
-    setTimeout(function () {
-      if (done || !document.body.contains(d.el)) return; done = true;
-      var cam = d.el.querySelector("#fbScanCam"); if (cam) { cam.classList.add("is-read"); cam.querySelector(".fb-cam-hint").textContent = o.via === "phone" ? "El celular leyó el código" : "Leído"; }
-      if (o.unknown) { setTimeout(function () { unknown(d, onFound); }, 450); return; }
-      setTimeout(function () { d.close(); onFound(id); }, 450);
-    }, o.delay || (o.via === "phone" ? 2200 : 1500));
+    function read() {
+      var my = ++token;
+      setTimeout(function () {
+        if (my !== token || done || !document.body.contains(d.el)) return; done = true;
+        var cam = d.el.querySelector("#fbScanCam"); if (cam) { cam.classList.add("is-read"); cam.querySelector(".fb-cam-hint").textContent = via === "phone" ? "El celular leyó el código" : "Leído"; }
+        var vb = d.el.querySelector("#fbViaBox"); if (vb) vb.innerHTML = "";
+        if (o.unknown) { setTimeout(function () { unknown(d, onFound); }, 450); return; }
+        setTimeout(function () { d.close(); onFound(id); }, 450);
+      }, o.delay || (via === "phone" ? 2400 : Mock.phone ? 1500 : 2600));
+    }
+    d.el.addEventListener("click", function (e) {
+      if (!e.target.closest("#fbVia") || done) return;
+      via = via === "phone" ? "pc" : "phone";
+      d.el.querySelector("#fbScanBox").innerHTML = camHtml();
+      d.el.querySelector("#fbViaBox").innerHTML = switchHtml();
+      if (window.paintIcons) { paintIcons(d.el.querySelector("#fbScanBox")); paintIcons(d.el.querySelector("#fbViaBox")); }
+      read();
+    });
+    read();
   }
   /* RF-VE-10: un código que no se conoce se asocia, una sola vez, al producto que se busca por texto */
   var CODE = "7 791 2345 0099 8";
@@ -749,7 +763,7 @@
       '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Ganancia</span><button class="help-q" data-help="Elegí cuánto querés ganar sobre el costo. Queda recordado para la próxima vez que vendas este producto." data-help-title="El porcentaje" aria-label="Ayuda">?</button></div>' + pcts() + "</div>" +
       '<details class="disclosure in-card" open><summary>Cómo sale el precio<span class="sum-val" id="pdS">' + sumv() + '</span></summary><div class="disclosure-body" id="pdF">' + FB.formula(p, pct, { suggest: o.suggest, lineDisc: o.lineDisc }) + "</div></details>" +
       moreHtml(p) + "</div>";
-    var foot = '<button class="btn btn-plain" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button><span class="spacer"></span><button class="btn btn-soft" data-close>Listo</button>';
+    var foot = '<button class="btn btn-plain" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button><span class="spacer"></span><button class="btn btn-soft" data-close>Cerrar</button>';
     var d = Mock.phone ? Mock.sheet({ title: "Producto", body: body, foot: foot }) : Mock.dialog({ title: "Producto", icon: "package", size: "fb-pdd", body: body, foot: foot });
     function refresh() { FB.patch(Mock.$("#pdP", d.el), price()); Mock.$("#pdF", d.el).innerHTML = FB.formula(p, pct, { suggest: o.suggest, lineDisc: o.lineDisc }); if (window.paintIcons) paintIcons(d.el); }
     d.el.addEventListener("click", function (e) {
