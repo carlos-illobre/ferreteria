@@ -334,3 +334,29 @@ Las entradas no hablan del producto, solo del proceso.
     antes de invertir en arquitectura general.
   - Las pruebas visuales contra la maqueta son **provisorias**: sirven mientras se construyen los
     componentes y desaparecen con la maqueta.
+
+## Entrada 19 — Diseño de la UI pensado para agentes y para el backend futuro
+
+- **Qué pasó:**
+  - El agente propuso tecnologías, una estructura de carpetas y convenciones de código en ADRs.
+  - El usuario aprobó las tecnologías y preguntó si su lista de principios (KISS, YAGNI,
+    responsabilidad única, convenciones fijas) ayudaba o perjudicaba a los agentes de IA.
+- **Reacción del usuario:**
+  - Avisó a mitad del trabajo que la misma carpeta de código va a tener el backend, y pidió dejar
+    la división hecha para no mover archivos después.
+  - Pidió llevar las prácticas de código a la constitución, para que rijan para cualquier código y
+    no solo para el frontend.
+- **Aprendizaje:**
+  - Los principios ayudan a un agente cuando **reducen la búsqueda**:
+    - organizar por caso de uso;
+    - usar nombres únicos;
+    - tener un glosario que traduzca la especificación al código.
+
+    Fragmentar el código en archivos muy chicos perjudica, porque hay que abrir muchos para
+    entender una sola cosa.
+  - Una regla de código que no verifica una herramienta es solo una sugerencia. Los límites
+    conviene ponerlos en el linter desde el primer día.
+  - Conviene preguntar temprano **qué más va a vivir en el repositorio**. Reservar carpetas
+    vacías (backend, código compartido) cuesta casi nada; moverlas después cuesta un PR entero.
+  - Las prácticas de código van a la constitución como principios. Los números concretos van a
+    un archivo de convenciones, para ajustarlos sin cambiar la constitución.
