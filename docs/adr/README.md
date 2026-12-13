@@ -6,7 +6,8 @@ si cambia la decisión, se crea uno nuevo que lo **reemplaza**.
 Estados: `Preliminar (OK)` → `Aceptado` | `Rechazado` | `Reemplazado por ADR-XXXX`.
 
 Los ADR 0001–0005 son **preliminares** (tipo OK, Constitución art. 2.3): la fase de arquitectura
-general los revisa. Los ADR 0006–0010 salen del **diseño arquitectónico de UI** (art. 2.1.1).
+general los revisa. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
+**planificación** (art. 2.1.4).
 
 | ADR | Título | Estado |
 |---|---|---|
@@ -21,3 +22,5 @@ general los revisa. Los ADR 0006–0010 salen del **diseño arquitectónico de U
 | [0008](0008-ui-estructura-de-src.md) | Estructura de `src/` y regla de dependencias | Aceptado (diseño de UI) |
 | [0009](0009-ui-celular-y-computadora.md) | Un componente para celular y computadora | Aceptado (diseño de UI) |
 | [0010](0010-ui-comparacion-visual-provisoria.md) | Comparación visual provisoria contra la maqueta | Aceptado (diseño de UI) |
+| [0011](0011-ui-verificacion-publicacion-y-formato.md) | Revisión automática, publicación del frontend y formato del código | Aceptado (diseño de UI) |
+| [0012](0012-ui-piezas-del-negocio-compartidas.md) | Piezas del negocio compartidas entre funcionalidades | Propuesto (planificación) |
