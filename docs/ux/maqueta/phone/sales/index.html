@@ -6,11 +6,11 @@
 <title>Ventas del día y caja · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/sales.html: no editar a mano.
      La tarea, en una línea: ver lo vendido hoy y cerrar la caja comparando lo esperado con lo contado -->
-<script src="../../kit/theme.js?v=641c184b"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
+<script src="../../kit/theme.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=641c184b">
-<script src="../../fb.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
+<script src="../../fb.js?v=fa79cf42"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -104,9 +104,9 @@ body.phone .pv-photo { grid-template-columns: 1fr; }
   <button class="btn btn-primary lg block" id="closeP">Cerrar la caja</button>
 </div>
 </template>
-<script src="../../app.js?v=641c184b"></script>
-<script src="../../kit/icons.js?v=641c184b"></script>
-<script src="../../kit/phone-frame.js?v=641c184b"></script>
+<script src="../../app.js?v=fa79cf42"></script>
+<script src="../../kit/icons.js?v=fa79cf42"></script>
+<script src="../../kit/phone-frame.js?v=fa79cf42"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Día con ventas"], ["unopened", "Caja sin abrir"], ["empty", "Sin ventas todavía"], ["closed", "Caja cerrada"], ["diff", "Cerrada con diferencia"], ["past", "Un día anterior"]] });
 var CASE = Mock.param("case", "normal");
@@ -361,7 +361,7 @@ window.lateSale = function (startPhoto) {
     '<div id="pvPic" hidden></div>' +
     '<div class="pv-head"><span>Producto</span><span class="r">Cant.</span><span class="r">Precio c/u</span><span>Cómo pagó</span><span>Cliente</span><span>Factura</span><span></span><span></span></div>' +
     '<div class="pv-rows" id="pvRows">' + saleHtml() + "</div>" +
-    '<div class="pv-more"><button class="btn btn-plain" id="pvAdd"><i class="icon-s" data-icon="plus"></i>Otra venta</button></div></div>';
+    '<div class="pv-more"><button class="btn btn-plain" id="pvAdd"><i class="icon-s" data-icon="plus"></i>Sumar otra venta</button></div></div>';
   var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Cargar ventas en papel", icon: "calendar-clock", size: "lg pv", body: body,
     foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><span class="pv-tot"><span class="quiet" id="pvN"></span><b class="num" id="pvT"></b></span><button class="btn btn-soft" id="ok">Guardar</button>' });
   var ok = Mock.$("#ok", d.el), rows = Mock.$("#pvRows", d.el);

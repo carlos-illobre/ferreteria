@@ -6,11 +6,11 @@
 <title>Pedidos · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/orders.html: no editar a mano.
      La tarea, en una línea: ver qué pedidos a proveedores están en camino o atrasados, y abrir o armar uno -->
-<script src="../../kit/theme.js?v=641c184b"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
+<script src="../../kit/theme.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=641c184b">
-<script src="../../fb.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
+<script src="../../fb.js?v=fa79cf42"></script>
 <style>
 .od { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px); gap: var(--s5); height: 100%; min-height: 0; }
 .od > * { min-height: 0; min-width: 0; }
@@ -56,14 +56,14 @@
   <aside class="card sug fb-pop">
     <div class="card-head"><h2 class="t-section">Para pedir</h2><span class="count strong">13</span><button class="help-q" data-help="Los productos que bajaron de su stock mínimo, agrupados por proveedor. «Armar» abre el pedido de ese proveedor con esos productos ya sumados; después lo revisás." data-help-title="Sugeridos para pedir" aria-label="Ayuda">?</button></div>
     <div class="card-body fb-anim" id="sug"></div>
-    <div class="sug-foot"><button class="btn btn-primary lg block fb-shine" id="new" data-key="N"><i class="icon" data-icon="clipboard-plus"></i><span class="grow">Nuevo pedido</span></button></div>
+    <div class="sug-foot"><button class="btn btn-primary lg block fb-shine" id="new" data-key="N"><i class="icon" data-icon="clipboard-plus"></i><span class="grow">Hacer un pedido</span></button></div>
   </aside>
 </div>
 <template id="help-states"><ul><li><b>Borrador</b>: se está armando, el proveedor todavía no lo tiene.</li><li><b>Enviado</b>: ya se le mandó al proveedor; esperamos la mercadería.</li><li><b>Recibido parcial</b>: llegó una parte.</li><li><b>Recibido</b>: llegó todo.</li><li><b>Cancelado</b>: ya no se espera; queda en el filtro «Cancelados».</li></ul><p>Un pedido está <b>atrasado</b> cuando pasaron 2 días de la fecha esperada y todavía no llegó. Esos días se cambian en Administración.</p></template>
 </main>
-<script src="../../app.js?v=641c184b"></script>
-<script src="../../kit/icons.js?v=641c184b"></script>
-<script src="../../kit/frame.js?v=641c184b"></script>
+<script src="../../app.js?v=fa79cf42"></script>
+<script src="../../kit/icons.js?v=fa79cf42"></script>
+<script src="../../kit/frame.js?v=fa79cf42"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con pedidos"], ["empty", "Ninguno todavía"]] });
 var CASE = Mock.param("case", "normal");

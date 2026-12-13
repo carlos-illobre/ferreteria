@@ -1,4 +1,4 @@
-<!--@meta title="Facturas" task="ver qué facturas de proveedores hay que pagar, marcarlas pagadas y anotar las que llegan (también las que ya se pagaron)" section="depot"-->
+<!--@meta title="Facturas" task="ver qué facturas de proveedores hay que pagar, marcarlas pagadas y sacarle una foto a cada una que llega (también a las ya pagadas)" section="depot"-->
 <!--@style-->
 .iv { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px); gap: var(--s5); height: 100%; min-height: 0; }
 .iv > * { min-height: 0; min-width: 0; }
@@ -16,6 +16,15 @@
 .owe .meter > b { background: var(--brand); }
 .side-foot { padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
 .paidq .segmented { width: 100%; }
+.iv-cam { background: linear-gradient(180deg, #5a554f, #8d8273); }
+.iv-cam .obj { width: 52%; transform: rotate(-3deg); }
+.iv-cam.is-taken .obj { transform: rotate(0) scale(1.08); }
+.iv-paper { background: #fbfaf7; color: #3b3a36; border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; font: 600 9px/1.2 var(--font-body); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.iv-paper .iv-ph, .iv-paper .iv-pl, .iv-paper .iv-pt { display: flex; justify-content: space-between; gap: 6px; }
+.iv-paper .iv-ph b { font-size: 11px; }
+.iv-paper .iv-pl { color: #6d6a63; }
+.iv-paper i { display: block; height: 5px; border-radius: 3px; background: #dedad1; }
+.iv-paper .iv-pt { border-top: 1px solid #d6d1c6; padding-top: 5px; font-size: 10px; }
 <!--@actions-->
 <!--@desktop-->
 <div class="iv">
@@ -30,10 +39,10 @@
   <aside class="card side fb-pop">
     <div class="card-head"><h2 class="t-section">Se debe a cada proveedor</h2></div>
     <div class="card-body fb-anim" id="owe"></div>
-    <div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="add" data-key="F"><i class="icon" data-icon="receipt-text"></i><span class="grow">Anotar una factura</span></button><span class="quieter" style="text-align:center">Para pagar o ya pagada</span></div>
+    <div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="add" data-key="F"><i class="icon" data-icon="camera"></i><span class="grow">Fotografiar una factura</span></button><span class="quieter" style="text-align:center">Se lee sola; si todavía no la pagaste, queda en «Para pagar»</span></div>
   </aside>
 </div>
-<template id="help-inv"><p>Las facturas de lo que se compra para vender: es el <b>costo de la mercadería</b>. Los costos fijos (alquiler, sueldos, servicios, impuestos) van en <b>Costos fijos</b>.</p><p>Las facturas que llegan con la mercadería se toman de <b>Recibir mercadería</b>: no hace falta anotarlas de nuevo.</p><p>Cuando pagues una, tocá <b>Pagada</b>. Si la anotás cuando ya está pagada, elegí <b>Ya está pagada</b> y poné el día en que se pagó.</p></template>
+<template id="help-inv"><p>Las facturas de lo que se compra para vender: es el <b>costo de la mercadería</b>. Los costos fijos (alquiler, sueldos, servicios, impuestos) van en <b>Costos fijos</b>.</p><p>Las facturas no se tipean: se les saca una <b>foto</b>, la aplicación lee el proveedor, el número, el total y el vencimiento, y vos revisás que esté bien.</p><p>Una factura anotada como «Todavía no» queda en <b>Para pagar</b> hasta que la pagues: ese día tocá <b>Marcar pagada</b> en su renglón y pasa a <b>Pagadas</b> con la fecha de hoy. Si le sacás la foto cuando ya está pagada, elegí <b>Ya está pagada</b> y poné el día en que se pagó.</p></template>
 <!--@phone-->
 <div class="stack">
   <div class="card"><div class="card-body" id="psum"></div></div>
@@ -41,7 +50,7 @@
   <div class="list fb-anim-rows" id="list"></div>
 </div>
 <!--@bar-->
-<div class="bar-row"><button class="btn btn-primary lg block" id="addP"><i class="icon" data-icon="receipt-text"></i>Anotar una factura</button></div>
+<div class="bar-row"><button class="btn btn-primary lg block" id="addP"><i class="icon" data-icon="camera"></i>Fotografiar una factura</button></div>
 <!--@script-->
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con facturas"], ["empty", "Nada para pagar"], ["late", "Con varias vencidas"]] });
 var CASE = Mock.param("case", "normal");
@@ -69,7 +78,7 @@ function duePill(x) {
 }
 function emptyHtml() {
   return filter === "paid" ? '<div class="empty"><div class="badge"><i class="icon-l" data-icon="receipt-text"></i></div><div class="t-section">Todavía no se pagó ninguna</div></div>'
-    : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="circle-check"></i></div><div class="t-section">No hay facturas para pagar</div><div class="quiet">Las que llegan con la mercadería aparecen solas.</div></div>';
+    : '<div class="empty"><div class="badge"><i class="icon-l" data-icon="circle-check"></i></div><div class="t-section">No hay facturas para pagar</div><div class="quiet">Sacale una foto a cada factura que llegue.</div></div>';
 }
 function renderFilters() {
   Mock.$("#filters").innerHTML = FIL.map(function (f) { var n = INV.filter(f[2]).length; if (!n && f[0] === "late" && filter !== "late") return ""; return '<button class="stat-pill ' + (f[0] === "late" ? "error" : "") + '" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + ' <b class="n">' + n + "</b></button>"; }).join("");
@@ -87,7 +96,7 @@ function renderList() {
   list.innerHTML = '<table class="table"><thead><tr><th>Proveedor</th><th>' + (filter === "paid" ? "Pago" : "Vencimiento") + '</th><th class="r">Total</th><th class="r"></th></tr></thead><tbody>' +
     rows.map(function (r) { var x = r[0], i = r[1];
       return '<tr class="' + (x.paid ? "is-paid" : "") + '"><td><span class="tile ' + (x.d < 0 && !x.paid ? "danger" : "") + '"><i class="icon" data-icon="receipt-text"></i></span><span class="nm"><span class="t-row">' + x.sup + '</span><span class="quieter">Factura ' + x.num + "</span></span></td><td>" + duePill(x) + '</td><td class="r t-row num">' + Mock.money(x.amount) + '</td><td class="r">' +
-        (x.paid ? "" : '<button class="btn btn-soft sm" data-pay="' + i + '"><i class="icon-s" data-icon="check"></i>Pagada</button>') + "</td></tr>";
+        (x.paid ? "" : '<button class="btn btn-soft sm" data-pay="' + i + '" title="Anota que ya se pagó por fuera: la aplicación no hace pagos"><i class="icon-s" data-icon="check"></i>Marcar pagada</button>') + "</td></tr>";
     }).join("") + "</tbody></table>";
 }
 function renderStats() {
@@ -111,15 +120,48 @@ function markPaid(x) {
   var was = x.due, wd = x.d; x.paid = true; x.due = "Pagada hoy"; render();
   Mock.toast("Factura de " + x.sup + " marcada pagada", { ok: true, undo: function () { x.paid = false; x.due = was; x.d = wd; render(); } });
 }
-/* Anotar una factura: para pagar (con su vencimiento) o ya pagada (con el día del pago) */
+/* La factura no se tipea: se le saca una foto, se lee y se revisa lo leído (como el remito en Recibir, RF-CO-02).
+   Se elige si ya está pagada: «Todavía no» queda en «Para pagar» con su vencimiento; «Ya está pagada», con el día del pago */
+function invArt() {
+  return '<div class="iv-paper"><div class="iv-ph"><b>IXNOVA S.A.</b><span>FACTURA A</span></div><div class="iv-pl"><span>N.º 0012-00093402</span><span>Vto. 02/01/2027</span></div>' +
+    '<i></i><i style="width:70%"></i><i style="width:84%"></i><i style="width:60%"></i><div class="iv-pt"><span>TOTAL</span><b>$ 487.320</b></div></div>';
+}
 function addInvoice() {
   var paidNow = false;
-  var body = '<div class="stack"><div class="field"><label>Proveedor</label><div class="chips" id="sup">' + ["ERPA", "IXNOVA", "3GE"].map(function (c, i) { return '<button class="chip ' + (i === 1 ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + "</div></div>" +
-    '<div class="field paidq"><label>¿Ya está pagada?</label><div class="segmented block" id="pq"><button class="is-selected" data-pq="no">Todavía no</button><button data-pq="yes">Ya está pagada</button></div></div>' +
-    '<div class="field"><label>Número</label><input class="input num" value="A 0012-00093402"></div>' +
-    '<div class="g2"><div class="field"><label id="dl">Vence</label><input class="input" type="date" value="2027-01-02" id="dd"></div><div class="field"><label>Total</label><div class="input-group"><span class="affix">$</span><input class="input num" value="487.320" inputmode="numeric"></div></div></div></div>';
-  var foot = '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>';
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Anotar una factura", icon: "receipt-text", body: body, foot: foot });
+  var shoot = '<div class="stack"><div class="fb-cam iv-cam" id="ivCam"><div class="obj">' + invArt() + '</div><span class="frame"></span><span class="fb-cam-hint">Encuadrá la factura entera, de frente</span></div>' +
+    '<div class="fb-cam-row"><span class="quieter fb-cam-name">Factura de un proveedor</span><button class="fb-shutter" id="ivShot" aria-label="Sacar la foto"></button>' +
+    (Mock.phone ? "<span></span>" : '<label class="btn btn-plain sm"><i class="icon-s" data-icon="upload"></i>Elegir un archivo<input type="file" accept="image/*" hidden id="ivFile"></label>') + "</div></div>";
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Sacarle una foto a la factura", icon: "camera", body: shoot,
+    foot: '<span class="spacer"></span><button class="btn btn-plain" data-close>Cancelar</button>' });
+  function review() {
+    var body = d.el.querySelector(Mock.phone ? ".sheet-body" : ".dialog-body") || d.el.querySelector("#ivCam").parentNode.parentNode;
+    var box = d.el.querySelector("#ivCam").parentNode;
+    box.innerHTML = '<div class="notice info inline"><i class="icon-s" data-icon="scan-text"></i><span class="grow">Se leyó la factura. Revisá que esté bien.</span></div>' +
+      '<div class="stack" style="gap:10px">' +
+      '<div class="field"><label>Proveedor</label><div class="chips" id="sup">' + ["ERPA", "IXNOVA", "3GE"].map(function (c) { return '<button class="chip ' + (c === "IXNOVA" ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + "</div></div>" +
+      '<div class="g2"><div class="field"><label>Número</label><input class="input num" value="A 0012-00093402"></div><div class="field"><label>Total</label><div class="input-group"><span class="affix">$</span><input class="input num" value="487.320" inputmode="numeric"></div></div></div></div>' +
+      '<div class="field"><label>¿Ya está pagada?</label><div class="segmented block" id="pq"><button class="is-selected" data-pq="no">Todavía no</button><button data-pq="yes">Ya está pagada</button></div></div>' +
+      '<div class="field"><label id="dl">Vence</label><input class="input" type="date" value="2027-01-02" id="dd"></div>';
+    var foot = d.el.querySelector(".spacer").parentNode;
+    foot.innerHTML = '<button class="btn btn-plain" id="ivAgain"><i class="icon-s" data-icon="camera"></i>Sacarla de nuevo</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>';
+    var h = d.el.querySelector("h2"); if (h) h.textContent = "Revisá la factura";
+    if (window.paintIcons) paintIcons(d.el);
+    Mock.$("#ivAgain", d.el).addEventListener("click", function () { d.close(); addInvoice(); });
+    Mock.$("#ok", d.el).addEventListener("click", function () {
+      d.close();
+      var x = paidNow ? { sup: "IXNOVA", num: "A 0012-00093402", due: "Pagada hoy", d: 99, amount: 487320, paid: true } : { sup: "IXNOVA", num: "A 0012-00093402", due: "Vence el 02/01", d: 22, amount: 487320 };
+      INV.splice(1, 0, x); filter = paidNow ? "paid" : "open"; render();
+      Mock.toast(paidNow ? "Se guardó la factura pagada de IXNOVA" : "Se guardó la factura de IXNOVA: queda para pagar", { ok: true, undo: function () { INV.splice(INV.indexOf(x), 1); render(); } });
+    });
+  }
+  function snap() {
+    var cam = Mock.$("#ivCam", d.el); cam.classList.remove("flash"); void cam.offsetWidth; cam.classList.add("flash", "is-taken");
+    cam.querySelector(".fb-cam-hint").textContent = "Leyendo la factura…";
+    Mock.$("#ivShot", d.el).disabled = true;
+    setTimeout(review, 1100);
+  }
+  Mock.$("#ivShot", d.el).addEventListener("click", snap);
+  var f = Mock.$("#ivFile", d.el); if (f) f.addEventListener("change", function () { if (this.files.length) snap(); });
   d.el.addEventListener("click", function (e) {
     var c = e.target.closest("#sup .chip"); if (c) Mock.$$("#sup .chip", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); });
     var q = e.target.closest("[data-pq]"); if (!q) return;
@@ -127,12 +169,6 @@ function addInvoice() {
     Mock.$$("[data-pq]", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === q); });
     Mock.$("#dl", d.el).textContent = paidNow ? "Se pagó el" : "Vence";
     var dd = Mock.$("#dd", d.el); dd.dataset.iso = paidNow ? "2026-12-11" : "2027-01-02"; dd.dataset.max = paidNow ? "2026-12-11" : ""; dd.value = FB.dateText(dd.dataset.iso);
-  });
-  Mock.$("#ok", d.el).addEventListener("click", function () {
-    d.close();
-    var x = paidNow ? { sup: "IXNOVA", num: "A 0012-00093402", due: "Pagada hoy", d: 99, amount: 487320, paid: true } : { sup: "IXNOVA", num: "A 0012-00093402", due: "Vence el 02/01", d: 22, amount: 487320 };
-    INV.splice(1, 0, x); filter = paidNow ? "paid" : "open"; render();
-    Mock.toast(paidNow ? "Se anotó la factura pagada de IXNOVA" : "Se anotó la factura de IXNOVA", { ok: true, undo: function () { INV.splice(INV.indexOf(x), 1); render(); } });
   });
 }
 Mock.ready(function () {

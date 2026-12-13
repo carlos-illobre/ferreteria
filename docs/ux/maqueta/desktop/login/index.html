@@ -6,11 +6,11 @@
 <title>Ingreso · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/login.html: no editar a mano.
      La tarea, en una línea: entrar a Ferrebress (y, para quien no la conoce, entender en un vistazo qué hace) -->
-<script src="../../kit/theme.js?v=641c184b"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
+<script src="../../kit/theme.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=641c184b">
-<script src="../../fb.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
+<script src="../../fb.js?v=fa79cf42"></script>
 <style>
 /* Ingreso en la computadora: copia de la pantalla original (lienzo de 1536 × 1024 que se escala a la
    ventana), con los colores de la maqueta. El celular muestra la pantalla Vender real, vendiendo sola. */
@@ -288,9 +288,9 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
 </div>
 </div>
 </main>
-<script src="../../app.js?v=641c184b"></script>
-<script src="../../kit/icons.js?v=641c184b"></script>
-<script src="../../kit/frame.js?v=641c184b"></script>
+<script src="../../app.js?v=fa79cf42"></script>
+<script src="../../kit/icons.js?v=fa79cf42"></script>
+<script src="../../kit/frame.js?v=fa79cf42"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Normal"], ["first", "Primera vez (sin huella)"], ["denied", "Cuenta no autorizada"]] });
 var CASE = Mock.param("case", "normal");
@@ -311,7 +311,7 @@ function enter(btn) {
 function registerFinger(btn) {
   var sh = Mock.sheet({ title: "Registrá tu huella", icon: "fingerprint",
     body: '<div class="empty"><div class="badge fb-pulse"><i class="icon-xl" data-icon="fingerprint"></i></div><div class="t-section">Es la primera vez en este celular</div><div class="quiet">Con la huella registrada, la próxima vez entrás sin Google y podés entrar en la compu escaneando su código.</div></div>',
-    foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="regOk">Registrar la huella</button><button class="btn btn-plain block" id="regNo">Ahora no</button></div>' });
+    foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="regOk">Registrar la huella</button><button class="btn btn-plain block" id="regNo">Hacerlo después</button></div>' });
   function go(msg) { sh.close(); if (msg) Mock.toast(msg, { ok: true, icon: "fingerprint" }); setTimeout(function () { location.href = "../sell/index.html"; }, msg ? 700 : 0); }
   Mock.$("#regOk", sh.el).addEventListener("click", function () { var b = this; Mock.busy(b, 1100, function () { go("Huella registrada"); }); });
   Mock.$("#regNo", sh.el).addEventListener("click", function () { go(""); });

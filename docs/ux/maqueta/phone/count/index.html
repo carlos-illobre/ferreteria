@@ -6,11 +6,11 @@
 <title>Inventario · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/count.html: no editar a mano.
      La tarea, en una línea: escanear un producto del estante, escribir cuántos hay y seguir con el próximo -->
-<script src="../../kit/theme.js?v=641c184b"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
+<script src="../../kit/theme.js?v=fa79cf42"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=fa79cf42">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=641c184b">
-<script src="../../fb.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../fb.css?v=fa79cf42">
+<script src="../../fb.js?v=fa79cf42"></script>
 <style>
 .ct { display: grid; grid-template-columns: minmax(0, 1.15fr) 330px minmax(0, .85fr); gap: var(--s5); height: 100%; min-height: 0; }
 .ct > * { min-height: 0; min-width: 0; }
@@ -78,9 +78,9 @@
   <button class="btn btn-primary lg grow" id="save">Guardar y seguir</button>
 </div>
 </template>
-<script src="../../app.js?v=641c184b"></script>
-<script src="../../kit/icons.js?v=641c184b"></script>
-<script src="../../kit/phone-frame.js?v=641c184b"></script>
+<script src="../../app.js?v=fa79cf42"></script>
+<script src="../../kit/icons.js?v=fa79cf42"></script>
+<script src="../../kit/phone-frame.js?v=fa79cf42"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -110,7 +110,7 @@ function foundHtml() {
     : (!p.counted ? '<div class="notice info inline"><i class="icon-s" data-icon="info"></i><span class="grow">Primer conteo: al guardar pasa a inventariado.</span></div>' : "");
   var h = '<div class="card-body">' +
     '<div class="head">' + FB.thumb(p) + '<div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><div class="quiet">' + Mock.esc(p.brand) + " · " + Mock.esc(p.pres) + "</div></div>" + (Mock.phone ? '<button class="btn btn-plain btn-icon pick" aria-label="Buscar otro producto"><i class="icon" data-icon="search"></i></button>' : (p.counted ? state : "")) + "</div>" +
-    (Mock.phone ? notice + (p.counted ? '<span class="quieter">Según el sistema: ' + (CASE === "diff" ? 12 : p.stock) + " " + (p.unit || "un.") + "</span>" : "") + '<button class="btn btn-plain sm" id="loc"><i class="icon-s" data-icon="map-pin"></i>' + (LOC[p.id] ? Mock.esc(LOC[p.id]) : "Ubicación") + " · " + minTxt() + "</button>" : '<div class="was"><div class="box"><span class="quieter">Según el sistema</span><span class="t-number">' + FB.stockHtml(p) + '</span></div><button class="box loc" id="loc" aria-label="Cambiar la ubicación y el mínimo"><span class="quieter">Ubicación<i class="icon-s" data-icon="' + (LOC[p.id] ? "pencil" : "plus") + '"></i></span>' + (LOC[p.id] ? '<span class="t-row">' + Mock.esc(LOC[p.id]) + "</span>" : '<span class="t-row add">Agregar</span>') + '<span class="quieter">' + minTxt() + "</span></button>" + '<div class="box"><span class="quieter">Vendidos en 30 días</span><span class="t-row num">' + (p.id === "p7" ? "212 m" : "22 un.") + '</span></div><div class="box"><span class="quieter">Último conteo</span><span class="t-row">' + (p.counted ? "14/11" : "Nunca") + "</span></div></div>" + notice) +
+    (Mock.phone ? notice + (p.counted ? '<span class="quieter">Según el sistema: ' + (CASE === "diff" ? 12 : p.stock) + " " + (p.unit || "un.") + "</span>" : "") + '<span class="quieter"><i class="icon-s" data-icon="map-pin"></i> ' + (LOC[p.id] ? Mock.esc(LOC[p.id]) : "Sin ubicación") + " · " + minTxt() + '</span><button class="btn btn-plain sm" id="loc"><i class="icon-s" data-icon="pencil"></i>Cambiar</button>' : '<div class="was"><div class="box"><span class="quieter">Según el sistema</span><span class="t-number">' + FB.stockHtml(p) + '</span></div><button class="box loc" id="loc" aria-label="Cambiar la ubicación y el mínimo"><span class="quieter">Ubicación<i class="icon-s" data-icon="' + (LOC[p.id] ? "pencil" : "plus") + '"></i></span>' + (LOC[p.id] ? '<span class="t-row">' + Mock.esc(LOC[p.id]) + "</span>" : '<span class="t-row add">Agregar</span>') + '<span class="quieter">' + minTxt() + "</span></button>" + '<div class="box"><span class="quieter">Vendidos en 30 días</span><span class="t-row num">' + (p.id === "p7" ? "212 m" : "22 un.") + '</span></div><div class="box"><span class="quieter">Último conteo</span><span class="t-row">' + (p.counted ? "14/11" : "Nunca") + "</span></div></div>" + notice) +
     "</div>";
   /* RF-IN-13: los sugeridos para contar, en los dos aparatos; tocar uno lo abre para contarlo */
   var sg = SUGC.filter(function (x) { return x[0] !== p.id; }).map(function (x) { var q = byId[x[0]]; return '<button class="go-row" data-sc="' + q.id + '"><i class="icon" data-icon="' + q.icon + '"></i><span class="grow">' + Mock.esc(q.name) + "<small>" + x[1] + '</small></span><i class="icon" data-icon="chevron-right"></i></button>'; }).join("");

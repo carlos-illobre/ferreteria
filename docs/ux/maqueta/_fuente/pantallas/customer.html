@@ -181,7 +181,7 @@ Mock.ready(function () {
   document.getElementById("list").addEventListener("click", function (e) {
     var r = e.target.closest("[data-i]"); if (!r) return;
     var o = OWE[+r.dataset.i];
-    if (Mock.phone) { Mock.sheet({ title: "Cuánto debe por esto", icon: "calculator", subtitle: o.p.name + " · llevado el " + o.d, body: formula(o), foot: '<button class="btn btn-soft block" data-close>Listo</button>' }); return; }
+    if (Mock.phone) { Mock.sheet({ title: "Cuánto debe por esto", icon: "calculator", subtitle: o.p.name + " · llevado el " + o.d, body: formula(o), foot: '<button class="btn btn-soft block" data-close>Cerrar</button>' }); return; }
     openRow = openRow === +r.dataset.i ? -1 : +r.dataset.i; renderList();
   });
   /* RF-CC-06: bloquear y desbloquear, en los dos aparatos y con deshacer */

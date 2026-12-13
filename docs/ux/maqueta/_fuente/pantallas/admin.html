@@ -110,7 +110,7 @@ body:not(.phone) .params-foot { background: var(--sunken); border-top: 0; border
   <div class="list fb-anim-rows" id="users"></div>
 </div>
 <!--@bar-->
-<div class="bar-row"><button class="btn btn-soft lg" id="addUser"><i class="icon" data-icon="user-plus"></i>Correo</button><button class="btn btn-plain lg btn-icon" id="undo" disabled aria-label="Descartar los cambios"><i class="icon" data-icon="rotate-ccw"></i></button><button class="btn btn-primary lg grow" id="save" disabled>Guardar</button><span id="changed" hidden></span></div>
+<div class="bar-row"><button class="btn btn-soft lg" id="addUser"><i class="icon" data-icon="user-plus"></i>Agregar</button><button class="btn btn-plain lg btn-icon" id="undo" disabled aria-label="Descartar los cambios"><i class="icon" data-icon="rotate-ccw"></i></button><button class="btn btn-primary lg grow" id="save" disabled>Guardar</button><span id="changed" hidden></span></div>
 <!--@script-->
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
 var CASE = Mock.param("case", "normal");

@@ -59,11 +59,11 @@
 
 ## Ingreso en el celular
 - **[SI]** Escena oscura sobre la foto borrosa de góndolas: logo, «Iniciá sesión», Google, huella
-  (la acción fuerte) y escanear QR para entrar en la compu; «Conocela» abajo.
+  (la acción fuerte) y escanear QR para entrar en la compu; «Conocer más» abajo.
 - **[SI]** La escena es oscura en los dos modos (la versión clara no se eligió). La foto real del local
   desenfocada (`maqueta/recursos/tienda.webp`) lleva un velo del tono hondo de cada paleta. El sol y la luna
   van arriba a la derecha, y las piezas entran de a una.
-- **[OK]** «Conocela» baja a tarjetas de vidrio sobre la foto: «Para el día a día» (vender, precios, stock) y
+- **[OK]** «Conocer más» baja a tarjetas de vidrio sobre la foto: «Para el día a día» (vender, precios, stock) y
   «El celular y la compu» (lector de códigos, fotos de remitos, huella). Sin «?» y solo con lo que el MVP hace.
 
 ## Datos de la maqueta
@@ -87,7 +87,9 @@
   Si una ya está como botón en la cabecera, no se repite.
 - **[SI]** En la computadora se escanea con su cámara o con el celular conectado. Los buscadores dicen
   «Buscá…», porque también se escribe. Al tocar escanear se abre el visor de la cámara, con la línea que
-  barre el código, y al leerlo se cierra solo. El botón de escanear va pegado a la izquierda
+  barre el código, y al leerlo se cierra solo. En la computadora abre directo la cámara de la computadora; en
+  esa misma ventana, «Usar el celular» pasa al celular conectado (y «Usar la cámara de la computadora» vuelve).
+  El botón de escanear va pegado a la izquierda
   del buscador, solo con el ícono: las cosas van cerca de donde se usan. Es un botón común (blanco, borde fino,
   ícono en el color de la marca), no uno de color lleno, y lleva el brillo con un reflejo lila suave.
 - **[OK]** En los botones anchos, el ícono y el texto van centrados juntos. Sin indicaciones de teclado («Enter»)
@@ -128,7 +130,7 @@
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
   es lo más importante), Listas de precios (Importar lista y Buscar en lista, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Anomalías, Costos fijos, Reportes,
+  día y caja. El resto (Clientes, Costos fijos, Reportes, Anomalías,
   Administración, Configuración, Sugerencias) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -180,7 +182,7 @@
 ## Pedidos
 - **[OK]** El pedido es de uso interno (CU-12): la aplicación no lo comparte ni lo manda al proveedor.
   «Marcar como enviado» solo registra que ya se le pidió por fuera.
-- **[OK]** «Nuevo pedido» no abre una ventana intermedia: muestra los proveedores en un menú y con un toque se abre
+- **[OK]** «Hacer un pedido» (antes «Nuevo pedido») no abre una ventana intermedia: muestra los proveedores en un menú y con un toque se abre
   el pedido. Si ese proveedor ya tiene un borrador, se sigue ese (CU-12: se agrega al borrador de su proveedor).
   Los sugeridos por stock mínimo se suman adentro del pedido, con un toque o «Sumar todos», no con una casilla antes.
 - **[OK]** «Armar» en «Para pedir» abre el pedido de ese proveedor con esos sugeridos ya sumados.
@@ -274,7 +276,7 @@
   Ventas, Stock, Compras, Avisos, Costos fijos, Ingreso): recargo o descuento de cada medio de pago (con signo menos
   es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
   de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
-  sacan con la ✕ y se agregan escribiendo). «Categorías» en el «…» de Costos fijos abre ese grupo.
+  sacan con la ✕ y se agregan escribiendo). «Cambiar las categorías» en el «…» de Costos fijos abre ese grupo.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
   por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
@@ -294,8 +296,8 @@
 - **[OK]** Se sacan, porque no hacen falta en el MVP: «Volver a como viene» (Configuración), «Volver todo a los
   valores iniciales» (Administración), «Subir una foto guardada» (Recibir), la nota de estado de los reportes
   (Sugerencias) y «Vaciar la venta» (Vender).
-- **[OK]** «Anotar una factura» (Mercadería › Facturas) pide proveedor, número, vencimiento y total, en lugar de
-  leerla de una foto.
+- **[OK]** Las facturas de proveedores no se tipean: en Mercadería › Facturas se les saca una **foto**, la aplicación
+  lee proveedor, número, total y vencimiento, y se revisa lo leído antes de guardar (como el remito en Recibir).
 - **[OK]** Recibir compara el precio de la factura con el del pedido (neto de descuento); la anomalía ofrece
   usar el de la factura o dejar el del pedido (RF-CO-09, RF-AN-02).
 - **[OK]** El precio por unidad se muestra al peso; el total se calcula con el precio exacto y se redondea al
@@ -368,7 +370,8 @@
   (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
 - **[OK]** En la computadora, el botón de escanear pregunta primero con qué: **«Con la cámara de la
   computadora»** o **«Con el celular»** (el conectado). Con el celular, la computadora espera lo que lea.
-- **[OK]** Cada renglón de Vender tiene **«Actualizar código»**, chico y apagado al lado del stock: sirve para
+- **[OK]** Cada renglón de Vender tiene un botón de **solo ícono** (código de barras) a la izquierda del tacho, con
+  el globo «Actualizar el código de barras» al pasar el mouse: sirve para
   aprovechar la venta y guardarle el código de barras a un producto que no lo tenía (RF-VE-10). Lee el código
   (con la cámara o el celular) y lo asocia, con «Deshacer». En el celular está al abrir el renglón.
 - **[OK]** En la ventana «Producto» (al tocar el nombre en Vender) y en el detalle de Buscar en lista,
@@ -380,11 +383,25 @@
 ## Costos de la mercadería y costos fijos
 - **[OK]** Se separa el costo de la mercadería de los costos fijos. Las **facturas de proveedores** son una
   pestaña de Mercadería, **«Facturas»** (Inventario · Recibir mercadería · Pedidos · Facturas): a pagar, vencidas
-  y pagadas, lo que se debe a cada proveedor y «Pagada» en cada renglón.
-- **[OK]** «Anotar una factura» pregunta «¿Ya está pagada?»: «Todavía no» pide el vencimiento; «Ya está pagada»
-  pide el día en que se pagó y la deja en «Pagadas». Las que llegan con la mercadería se toman de Recibir.
+  y pagadas, lo que se debe a cada proveedor y «Marcar pagada» en cada renglón (al pagarla pasa a «Pagadas» con la fecha de hoy).
+- **[OK]** Al revisar la factura leída se elige «¿Ya está pagada?»: «Todavía no» pide el vencimiento; «Ya está pagada»
+  pide el día en que se pagó y la deja en «Pagadas».
 - **[OK]** «Facturas y gastos» pasa a llamarse **«Costos fijos»**: alquiler, sueldos, servicios, impuestos
   pagados y otros, con los que se repiten para confirmar, el total por categoría y «Anotar un costo fijo» como
   acción principal. Arriba: este mes, impuestos pagados y lo que falta confirmar.
 - **[OK]** En Reportes, «Pagado a proveedores» y «Se debe a proveedores» abren Mercadería › Facturas; «Costos
   fijos» abre Costos fijos. En Administración el grupo «Gastos» se llama «Costos fijos».
+- **[OK]** En «Anotar un costo fijo», el «?» de la categoría explica para qué sirve: los filtros, el total por
+  categoría y los impuestos pagados del mes salen de ahí.
+
+## Textos de los botones
+- **[OK]** Todo botón que hace algo dice un **verbo en infinitivo**: «Marcar pagada», «Hacer un pedido», «Agregar un
+  cliente», «Empezar otra venta», «Sumar otra venta», «Sumar al pedido de …», «Poner el precio a mano», «Cerrar»
+  (en lugar de «Listo»), «Hacerlo después», «Conocer más», «Cambiar llegada (14/12)», «Fotografiar una factura».
+  No aplica a las opciones que se eligen (chips, pestañas, segmentados como «Con IVA» o «Factura B»), que nombran
+  la opción.
+
+## Orden de «Más»
+- **[OK]** Los ítems de «Más» van por cuánto se usan: Clientes, Costos fijos, Reportes, Anomalías, Administración,
+  Configuración y Sugerencias. Costos fijos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
+

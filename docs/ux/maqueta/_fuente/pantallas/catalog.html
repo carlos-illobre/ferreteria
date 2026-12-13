@@ -127,7 +127,7 @@ function sideHtml(p) {
     moreHtml(p, true) +
     "</div>" +
     '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="add" data-key="A"><i class="icon" data-icon="shopping-cart"></i><span class="grow">Agregar a la venta</span></button>' +
-    '<div class="row" style="justify-content:center;gap:0;flex-wrap:wrap"><button class="btn btn-plain sm" data-toorder="' + p.id + '"><i class="icon-s" data-icon="clipboard-plus"></i>Al pedido de ' + Mock.esc(p.sup) + '</button>' +
+    '<div class="row" style="justify-content:center;gap:0;flex-wrap:wrap"><button class="btn btn-plain sm" data-toorder="' + p.id + '"><i class="icon-s" data-icon="clipboard-plus"></i>Sumar al pedido de ' + Mock.esc(p.sup) + '</button>' +
     '<button class="btn btn-plain sm" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button></div></div>';
 }
 
@@ -156,7 +156,7 @@ function openPhone(id) {
   var pg = Mock.page({ title: p.brand, back: "Buscar",
     body: '<div class="stack ph-detail fb-anim"><div class="card"><div class="card-body stack"><div class="row" style="gap:var(--s3)">' + FB.thumb(p, "", true) + '<div class="grow"><div class="t-row">' + Mock.esc(p.name) + '</div><button class="btn btn-soft sm" data-assoc="' + p.id + '" style="margin-top:8px"><i class="icon-s" data-icon="barcode"></i>Actualizar el código de barras</button></div></div><div class="hero"><span class="hero-n num fb-keep" id="pp">' + bigPrice(p) + '</span><span class="quiet">Stock: ' + FB.stockHtml(p) + "</span></div>" + pctHtml(p) + "</div></div>" +
       '<details class="disclosure" open><summary>Cómo sale<span class="sum-val">' + (p.disc ? "Lista − desc. + % + IVA" : "Lista + % + IVA") + '</span></summary><div class="disclosure-body" id="pf">' + formulaHtml(p) + "</div></details>" + moreHtml(p) + '<button class="btn btn-plain" data-go="product"><i class="icon-s" data-icon="external-link"></i>Ver la ficha completa</button></div>',
-    foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="padd">Agregar a la venta</button><button class="btn btn-plain block" data-toorder="' + p.id + '">Al pedido de ' + Mock.esc(p.sup) + "</button></div>" });
+    foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="padd">Agregar a la venta</button><button class="btn btn-plain block" data-toorder="' + p.id + '">Sumar al pedido de ' + Mock.esc(p.sup) + "</button></div>" });
   pg.el.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pct]"); if (!b) return;
     pct[p.id] = +b.dataset.pct;

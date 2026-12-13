@@ -283,7 +283,7 @@ html:not(.fb-still) .knowit .icon-s { animation: fbFloat 2s ease-in-out infinite
     <button class="round finger rise" style="--d:210ms" id="finger"><span class="c"><i class="icon-xl" data-icon="fingerprint"></i></span><b>Ingresar con huella</b><span class="d">Sin contraseña</span></button>
     <div class="or rise" style="--d:240ms">o</div>
     <button class="round qrb rise" style="--d:270ms" id="qrScan"><span class="c"><i class="icon-xl" data-icon="qr-code"></i></span><b>Escanear código QR</b><span class="d">Entrá en la compu con su código</span></button>
-    <button class="knowit rise" style="--d:320ms" id="more">Conocela<i class="icon-s" data-icon="chevron-down"></i></button>
+    <button class="knowit rise" style="--d:320ms" id="more">Conocer más<i class="icon-s" data-icon="chevron-down"></i></button>
   </div>
   <section class="pl-mas" id="plMas">
     <h2>Para el día a día</h2>
@@ -322,7 +322,7 @@ function enter(btn) {
 function registerFinger(btn) {
   var sh = Mock.sheet({ title: "Registrá tu huella", icon: "fingerprint",
     body: '<div class="empty"><div class="badge fb-pulse"><i class="icon-xl" data-icon="fingerprint"></i></div><div class="t-section">Es la primera vez en este celular</div><div class="quiet">Con la huella registrada, la próxima vez entrás sin Google y podés entrar en la compu escaneando su código.</div></div>',
-    foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="regOk">Registrar la huella</button><button class="btn btn-plain block" id="regNo">Ahora no</button></div>' });
+    foot: '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="regOk">Registrar la huella</button><button class="btn btn-plain block" id="regNo">Hacerlo después</button></div>' });
   function go(msg) { sh.close(); if (msg) Mock.toast(msg, { ok: true, icon: "fingerprint" }); setTimeout(function () { location.href = "../sell/index.html"; }, msg ? 700 : 0); }
   Mock.$("#regOk", sh.el).addEventListener("click", function () { var b = this; Mock.busy(b, 1100, function () { go("Huella registrada"); }); });
   Mock.$("#regNo", sh.el).addEventListener("click", function () { go(""); });

@@ -44,7 +44,7 @@
 <!--@bar-->
 <div class="bar-row">
   <label class="search grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un cliente" autocomplete="off"></label>
-  <button class="btn btn-primary lg" id="newP">Nuevo</button>
+  <button class="btn btn-primary lg" id="newP">Agregar un cliente</button>
 </div>
 <!--@script-->
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con clientes"], ["empty", "Ninguno todavía"], ["search", "Búsqueda sin resultados"]] });
@@ -98,7 +98,7 @@ function renderDesk() {
     '<div class="stack" style="gap:6px"><div class="row"><span class="group-head" style="margin:0">Cobrado por mes</span><button class="help-q" data-help="Lo que pagaron los clientes de cuenta corriente en cada mes." data-help-title="Cobrado por mes" aria-label="Ayuda">?</button></div><div class="fb-bars" style="min-height:0;height:96px">' + [["Jul", 52], ["Ago", 61], ["Sep", 48], ["Oct", 74], ["Nov", 66], ["Dic", 30]].map(function (m, i) { return '<div class="col' + (i === 5 ? " is-today" : "") + '"><span class="bar" style="height:' + m[1] + '%"></span><span class="lbl">' + m[0] + "</span></div>"; }).join("") + "</div></div>" +
     '<div class="notice urgent inline"><i class="icon" data-icon="clock-alert"></i><span class="grow">«Vecino de la esquina» no paga hace 41 días y está bloqueado. <button class="help-q" data-help="#help-block" data-help-title="Bloqueado" aria-label="Ayuda">?</button></span></div>' +
     "</div>" +
-    '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="new" data-key="N"><i class="icon" data-icon="user-plus"></i><span class="grow">Nuevo cliente</span></button><span class="quieter" style="text-align:center">Solo hace falta el nombre</span></div>';
+    '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="new" data-key="N"><i class="icon" data-icon="user-plus"></i><span class="grow">Agregar un cliente</span></button><span class="quieter" style="text-align:center">Solo hace falta el nombre</span></div>';
   FB.countUp(document.getElementById("side"));
 }
 function renderPhone() {

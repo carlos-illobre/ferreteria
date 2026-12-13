@@ -18,7 +18,7 @@
 
 - **Listas de precios:** Importar lista · Buscar en lista · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recibir mercadería · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
-- **Más:** Clientes · Costos fijos · Reportes ·
+- **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
   Anomalías · Administración · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
@@ -150,7 +150,8 @@
 ### P-13b Facturas de proveedores (Mercadería › Facturas)
 - **Muestra:** a pagar, vencido y pagado este mes; facturas para pagar, vencidas y pagadas; lo que se debe a
   cada proveedor.
-- **Acciones:** anotar una factura, para pagar (con vencimiento) o ya pagada (con el día del pago) · marcar pagada.
+- **Acciones:** sacarle una foto a una factura, revisar lo leído y guardarla para pagar (con vencimiento) o ya
+  pagada (con el día del pago) · marcar pagada.
 - **Estados:** con facturas · nada para pagar · varias vencidas.
 
 ### P-14 Reportes
@@ -233,7 +234,7 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-CO-02, RF-CO-07, RF-CO-08, RF-CO-09 | P-07 | Foto del remito, lectura, diferencias, provisorio |
 | RF-CO-03 | Sin pantalla | Costo de la lectura de fotos |
 | RF-CO-04 | P-13b | Facturas con vencimiento, «Marcar pagada» |
-| RF-CC-01 | P-10, P-11 | «Nuevo cliente» y «Editar los datos» |
+| RF-CC-01 | P-10, P-11 | «Agregar un cliente» y «Editar los datos» |
 | RF-CC-02, RF-CC-03, RF-CC-05 | P-11 | Deuda, cobrar, imputación de lo más viejo a lo más nuevo |
 | RF-CC-04 | P-11 | Cuenta de cada renglón: precio de hoy, o precio a mano más lo que subió el costo |
 | RF-CC-06 | P-11 | «Bloquear» / «Desbloquear» |
