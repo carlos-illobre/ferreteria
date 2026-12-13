@@ -3,181 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Facturas y gastos · Ferrebress · celular</title>
+<title>Costos fijos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/expenses.html: no editar a mano.
-     La tarea, en una línea: ver qué facturas de proveedores hay que pagar, marcarlas pagadas y anotar los gastos del negocio -->
-<script src="../../kit/theme.js?v=1eb017ee"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=1eb017ee">
+     La tarea, en una línea: anotar los costos fijos y los impuestos pagados del mes, y confirmar los que se repiten -->
+<script src="../../kit/theme.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=1eb017ee">
-<script src="../../fb.js?v=1eb017ee"></script>
+<link rel="stylesheet" href="../../fb.css?v=641c184b">
+<script src="../../fb.js?v=641c184b"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
-.ex { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
-.ex-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+.ex { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s5); height: 100%; min-height: 0; }
+.ex > * { min-height: 0; min-width: 0; }
+.ex-left { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .ex .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ex-tools { display: flex; align-items: center; gap: var(--s2); }
-.ex-tools .quiet { margin-left: auto; }
+.ex-tools .stat-pills { flex-wrap: nowrap; }
+@media (max-width: 1320px) { .ex { grid-template-columns: minmax(0, 1fr) 320px; } }
 .ex .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
 .ex .table td .nm { display: grid; gap: 2px; }
-.ex .table tr.is-paid td { opacity: .6; }
-.side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
-.side .card-body { display: grid; gap: var(--s4); }
+.side { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.side .card-body { flex: 1; min-height: 0; overflow: auto; display: grid; gap: var(--s4); align-content: start; }
 .rec { display: grid; gap: 8px; }
 .rec .line { display: flex; align-items: center; gap: var(--s2); padding: 8px 10px; border-radius: 14px; background: var(--sunken); }
 .rec .line .grow { display: grid; gap: 0; min-width: 0; }
 .rec .line > .btn { flex: none; padding-left: 10px; padding-right: 10px; }
 .rec .line .grow > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side { overflow-x: hidden; }
 .cats { display: grid; gap: 8px; }
 .cats .line { display: flex; justify-content: space-between; font-size: 14px; }
 .cats .meter > b { background: var(--brand); }
-.side-foot { margin-top: auto; padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
-.pgroup { display: grid; gap: 8px; }
+.side-foot { padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
 </style>
 </head>
-<body class="phone" data-screen="expenses" data-title="Facturas y gastos">
+<body class="phone" data-screen="expenses" data-title="Costos fijos">
 <template id="header-actions">
-<button class="btn btn-soft desk-only" id="gasto" data-key="G"><i class="icon-s" data-icon="plus"></i>Anotar un gasto</button>
-<button hidden data-dots-item data-desc="Abre Administración para agregar o cambiar las categorías de gastos." data-icon="tags" onclick="location.href='../admin/index.html?mod=exp'">Categorías de gastos</button>
+<button hidden data-dots-item data-desc="Abre Administración para agregar o cambiar las categorías de costos fijos." data-icon="tags" onclick="location.href='../admin/index.html?mod=exp'">Categorías</button>
 </template>
 <main id="screen">
 <div class="stack">
   <div class="card"><div class="card-body" id="psum"></div></div>
-  <div class="segmented block" id="seg"><button class="is-selected" data-v="inv">Facturas</button><button data-v="exp">Gastos</button></div>
+  <div class="card"><div class="card-body stack" id="side"></div></div>
+  <div class="stat-pills" id="cf"></div>
   <div class="list fb-anim-rows" id="list"></div>
 </div>
 </main>
 <template id="action-bar">
-<div class="bar-row">
-  <button class="btn btn-soft lg" id="gastoP">Gasto</button>
-  <button class="btn btn-primary lg grow" id="photoP"><i class="icon" data-icon="receipt-text"></i>Anotar factura</button>
-</div>
+<div class="bar-row"><button class="btn btn-primary lg block" id="addP"><i class="icon" data-icon="plus"></i>Anotar un costo fijo</button></div>
 </template>
-<script src="../../app.js?v=1eb017ee"></script>
-<script src="../../kit/icons.js?v=1eb017ee"></script>
-<script src="../../kit/phone-frame.js?v=1eb017ee"></script>
+<script src="../../app.js?v=641c184b"></script>
+<script src="../../kit/icons.js?v=641c184b"></script>
+<script src="../../kit/phone-frame.js?v=641c184b"></script>
 <script>
-Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con facturas y gastos"], ["empty", "Nada para pagar"], ["late", "Con varias vencidas"]] });
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con costos del mes"], ["empty", "Mes recién empezado"]] });
 var CASE = Mock.param("case", "normal");
-var INV = [
-  { sup: "ERPA", num: "A 0004-00018342", due: "Vencida hace 2 días", d: -2, amount: 1284500 },
-  { sup: "IXNOVA", num: "A 0012-00093117", due: "Vence mañana", d: 1, amount: 642300 },
-  { sup: "3GE", num: "A 0002-00045501", due: "Vence el 19/12", d: 8, amount: 918750 },
-  { sup: "ERPA", num: "A 0004-00018560", due: "Vence el 26/12", d: 15, amount: 356200 },
-  { sup: "3GE", num: "A 0002-00044987", due: "Pagada el 05/12", d: 99, amount: 774000, paid: true }
-];
-if (CASE === "late") { INV[1].due = "Vencida hace 1 día"; INV[1].d = -1; INV[2].due = "Vencida hace 4 días"; INV[2].d = -4; }
-if (CASE === "empty") INV = INV.filter(function (x) { return x.paid; });
+var CATS = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
 var EXP = [
   { cat: "Alquiler", what: "Alquiler del local", date: "01/12", amount: 850000, icon: "store" },
   { cat: "Sueldos", what: "Sueldo de noviembre", date: "05/12", amount: 920000, icon: "users" },
   { cat: "Servicios", what: "Luz (Edenor)", date: "07/12", amount: 86400, icon: "zap" },
   { cat: "Servicios", what: "Internet", date: "09/12", amount: 32000, icon: "wifi" },
   { cat: "Impuestos", what: "Ingresos brutos", date: "10/12", amount: 145200, icon: "landmark" },
-  { cat: "Otros", what: "Bolsas y cinta de embalar", date: "10/12", amount: 18500, icon: "package" }
+  { cat: "Impuestos", what: "Tasa municipal", date: "10/12", amount: 38700, icon: "landmark" },
+  { cat: "Otros", what: "Monitoreo de la alarma", date: "10/12", amount: 18500, icon: "shield-check" }
 ];
-var REC = [["Agua", "circle-dot", 21300], ["Seguro del local", "shield-check", 48000], ["Contador", "calculator", 95000]];
-var view = "inv";
-function toPay() { return INV.filter(function (x) { return !x.paid; }).reduce(function (a, x) { return a + x.amount; }, 0); }
-function late() { return INV.filter(function (x) { return !x.paid && x.d < 0; }); }
-function expSum() { return EXP.reduce(function (a, x) { return a + x.amount; }, 0); }
-function duePill(x) {
-  if (x.paid) return '<span class="pill success"><i class="icon-s" data-icon="circle-check"></i>' + x.due + "</span>";
-  if (x.d < 0) return '<span class="pill error"><i class="icon-s" data-icon="clock-alert"></i>' + x.due + "</span>";
-  if (x.d <= 3) return '<span class="pill urgent"><i class="icon-s" data-icon="clock"></i>' + x.due + "</span>";
-  return '<span class="quiet">' + x.due + "</span>";
-}
+var REC = [["Agua", "circle-dot", 21300, "Servicios"], ["Seguro del local", "shield-check", 48000, "Otros"], ["Contador", "calculator", 95000, "Otros"]];
+if (CASE === "empty") { EXP = []; REC = REC.concat([["Alquiler del local", "store", 850000, "Alquiler"]]); }
+var cat = "all";
+function sum(a) { return a.reduce(function (t, x) { return t + x.amount; }, 0); }
+function taxes() { return EXP.filter(function (x) { return x.cat === "Impuestos"; }); }
+function rows() { return EXP.filter(function (x) { return cat === "all" || x.cat === cat; }); }
 function statsHtml() {
-  var lateSum = late().reduce(function (a, x) { return a + x.amount; }, 0);
-  return [["A pagar", "receipt-text", toPay()], ["Vencido", "clock-alert", lateSum], ["Gastos del mes", "wallet", expSum()]].map(function (d) {
+  return [["Este mes", "wallet", sum(EXP)], ["Impuestos pagados", "landmark", sum(taxes())], ["Para confirmar", "calendar-clock", REC.reduce(function (t, r) { return t + r[2]; }, 0)]].map(function (d) {
     return '<div class="stat"><span class="ico"><i class="icon" data-icon="' + d[1] + '"></i></span><span><span class="label">' + d[0] + '</span><br><span class="value num" data-count="' + d[2] + '" data-money>' + Mock.moneyHtml(d[2]) + "</span></span></div>";
   }).join("");
 }
-function emptyInv() { return '<div class="empty"><div class="badge"><i class="icon-l" data-icon="circle-check"></i></div><div class="t-section">No hay facturas para pagar</div><div class="quiet">Las que llegan con la mercadería aparecen solas.</div></div>'; }
+function renderChips() {
+  var used = CATS.filter(function (c) { return EXP.some(function (x) { return x.cat === c; }); });
+  Mock.$("#cf").innerHTML = '<button class="stat-pill" data-c="all" aria-pressed="' + (cat === "all") + '">Todos <b class="n">' + EXP.length + "</b></button>" +
+    used.map(function (c) { return '<button class="stat-pill" data-c="' + c + '" aria-pressed="' + (cat === c) + '">' + c + ' <b class="n">' + EXP.filter(function (x) { return x.cat === c; }).length + "</b></button>"; }).join("");
+}
 function renderList() {
-  var list = document.getElementById("list"), cnt = document.getElementById("count");
-  var open = INV.filter(function (x) { return !x.paid; });
-  if (view === "inv") {
-    if (cnt) cnt.textContent = open.length ? open.length + " para pagar" : "";
-    if (!open.length && Mock.phone) { list.innerHTML = '<div class="card-body">' + emptyInv() + "</div>"; return; }
-    if (Mock.phone) {
-      list.innerHTML = INV.map(function (x, i) {
-        return '<button class="item" data-i="' + i + '"><span class="tile ' + (x.d < 0 && !x.paid ? "danger" : x.paid ? "muted" : "") + '"><i class="icon" data-icon="receipt-text"></i></span><span class="main"><span class="t-row">' + x.sup + '</span><span class="quieter">' + x.due + '</span></span><span class="end"><span class="t-row num">' + Mock.money(x.amount) + "</span></span></button>";
-      }).join("");
-      return;
-    }
-    list.innerHTML = (open.length ? "" : emptyInv()) + '<table class="table"><thead><tr><th>Proveedor</th><th>Vencimiento</th><th class="r">Total</th><th class="r"></th></tr></thead><tbody>' +
-      INV.map(function (x, i) {
-        return '<tr class="' + (x.paid ? "is-paid" : "") + '"><td><span class="tile ' + (x.d < 0 && !x.paid ? "danger" : "") + '"><i class="icon" data-icon="receipt-text"></i></span><span class="nm"><span class="t-row">' + x.sup + '</span><span class="quieter">Factura ' + x.num + "</span></span></td><td>" + duePill(x) + '</td><td class="r t-row num">' + Mock.money(x.amount) + '</td><td class="r">' +
-          (x.paid ? "" : '<button class="btn btn-soft sm" data-pay="' + i + '"><i class="icon-s" data-icon="check"></i>Pagada</button>') + "</td></tr>";
-      }).join("") + "</tbody></table>";
-    return;
-  }
-  if (cnt) cnt.textContent = EXP.length + " gastos · " + Mock.money(expSum());
+  var list = Mock.$("#list"), cnt = Mock.$("#count"), r = rows();
+  if (cnt) cnt.textContent = r.length ? Mock.money(sum(r)) : "";
+  if (!r.length) { list.innerHTML = (Mock.phone ? '<div class="card"><div class="card-body">' : "") + '<div class="empty"><div class="badge"><i class="icon-l" data-icon="wallet"></i></div><div class="t-section">Todavía no hay costos este mes</div><div class="quiet">Los que se repiten esperan para confirmarlos.</div></div>' + (Mock.phone ? "</div></div>" : ""); return; }
   list.innerHTML = Mock.phone
-    ? '<div class="card"><div class="card-body stack">' + recHtml() + catsHtml() + '</div></div>' + EXP.map(function (x) { return '<div class="item"><span class="tile muted"><i class="icon" data-icon="' + x.icon + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(x.what) + '</span><span class="quieter">' + x.cat + " · " + x.date + '</span></span><span class="end"><span class="t-row num">' + Mock.money(x.amount) + "</span></span></div>"; }).join("")
-    : '<table class="table"><thead><tr><th>Gasto</th><th>Categoría</th><th>Fecha</th><th class="r">Monto</th></tr></thead><tbody>' + EXP.map(function (x) {
+    ? r.map(function (x) { return '<div class="item"><span class="tile muted"><i class="icon" data-icon="' + x.icon + '"></i></span><span class="main"><span class="t-row">' + Mock.esc(x.what) + '</span><span class="quieter">' + x.cat + " · " + x.date + '</span></span><span class="end"><span class="t-row num">' + Mock.money(x.amount) + "</span></span></div>"; }).join("")
+    : '<table class="table"><thead><tr><th>Costo</th><th>Categoría</th><th>Fecha</th><th class="r">Monto</th></tr></thead><tbody>' + r.map(function (x) {
         return '<tr><td><span class="tile muted"><i class="icon" data-icon="' + x.icon + '"></i></span><span class="nm"><span class="t-row">' + Mock.esc(x.what) + '</span></span></td><td><span class="pill outline">' + x.cat + '</span></td><td class="quiet num">' + x.date + '</td><td class="r t-row num">' + Mock.money(x.amount) + "</td></tr>";
       }).join("") + "</tbody></table>";
 }
 function recHtml() {
-  if (!REC.length) return "";
-  return '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Para confirmar este mes</span>' + (Mock.phone ? "" : '<button class="help-q" data-help="#help-rec" data-help-title="Gastos que se repiten" aria-label="Ayuda">?</button>') + '</div><div class="rec" id="rec">' +
-    REC.map(function (r, i) { return '<div class="line" data-r="' + i + '"><span class="tile muted"><i class="icon" data-icon="' + r[1] + '"></i></span><span class="grow"><span class="t-row" style="font-size:14px">' + r[0] + '</span><span class="quieter num">' + Mock.money(r[2]) + ' · como el mes pasado</span></span><button class="btn btn-soft sm" data-ok="' + i + '"><i class="icon-s" data-icon="check"></i>Confirmar</button></div>'; }).join("") + "</div></div>";
+  if (!REC.length) return '<div class="row quiet" style="gap:8px"><i class="icon-s" data-icon="circle-check"></i>Los que se repiten ya están confirmados</div>';
+  return '<div class="stack" style="gap:8px"><div class="row"><span class="group-head" style="margin:0">Para confirmar este mes</span><button class="help-q" data-help="#help-rec" data-help-title="Los que se repiten" aria-label="Ayuda">?</button></div><div class="rec">' +
+    REC.map(function (r, i) { return '<div class="line"><span class="tile muted"><i class="icon" data-icon="' + r[1] + '"></i></span><span class="grow"><span class="t-row" style="font-size:14px">' + r[0] + '</span><span class="quieter num">' + Mock.money(r[2]) + ' · como el mes pasado</span></span><button class="btn btn-soft sm" data-ok="' + i + '"><i class="icon-s" data-icon="check"></i>Confirmar</button></div>'; }).join("") + "</div></div>";
 }
 function catsHtml() {
-  var cats = {}; EXP.forEach(function (x) { cats[x.cat] = (cats[x.cat] || 0) + x.amount; });
-  var max = Math.max.apply(null, Object.keys(cats).map(function (k) { return cats[k]; }));
-  return '<div class="cats"><span class="group-head" style="margin:0">Gastos por categoría</span>' + Object.keys(cats).map(function (k) {
-      return '<div><div class="line"><span>' + k + '</span><span class="num t-row" style="font-size:14px">' + Mock.money(cats[k]) + '</span></div><div class="meter"><b style="width:' + Math.round(100 * cats[k] / max) + '%"></b></div></div>';
-    }).join("") + "</div>";
-}
-function renderSide() {
-  document.getElementById("side").innerHTML = '<div class="card-body">' + recHtml() + catsHtml() + "</div>" +
-    '<div class="side-foot"><button class="btn btn-primary lg block fb-shine" id="photo" data-key="F"><i class="icon" data-icon="receipt-text"></i><span class="grow">Anotar una factura</span></button><span class="quieter" style="text-align:center">Número, total y vencimiento <button class="help-q" data-help="#help-photo" data-help-title="Anotar una factura" aria-label="Ayuda">?</button></span></div>';
-}
-function renderPhone() {
-  document.getElementById("psum").innerHTML = '<div class="hero"><span class="hero-label">A pagar a proveedores</span><span class="hero-n num" data-count="' + toPay() + '" data-money>' + Mock.moneyHtml(toPay()) + '</span><span class="quiet">' + (late().length ? late().length + " vencida" + (late().length > 1 ? "s" : "") : "Nada vencido") + "</span></div>";
-  renderList(); FB.countUp(document.getElementById("psum"));
+  if (!EXP.length) return "";
+  var by = {}; EXP.forEach(function (x) { by[x.cat] = (by[x.cat] || 0) + x.amount; });
+  var max = Math.max.apply(null, Object.keys(by).map(function (k) { return by[k]; }));
+  return '<div class="cats"><span class="group-head" style="margin:0">Por categoría</span>' + Object.keys(by).map(function (k) {
+    return '<div><div class="line"><span>' + k + '</span><span class="num t-row" style="font-size:14px">' + Mock.money(by[k]) + '</span></div><div class="meter"><b style="width:' + Math.round(100 * by[k] / max) + '%"></b></div></div>';
+  }).join("") + "</div>";
 }
 function render() {
-  if (Mock.phone) return renderPhone();
-  document.getElementById("stats").innerHTML = statsHtml(); renderList(); renderSide(); FB.countUp();
+  var st = Mock.$("#stats"); if (st) st.innerHTML = statsHtml();
+  var ps = Mock.$("#psum"); if (ps) ps.innerHTML = '<div class="hero"><span class="hero-label">Costos fijos de diciembre</span><span class="hero-n num" data-count="' + sum(EXP) + '" data-money>' + Mock.moneyHtml(sum(EXP)) + '</span><span class="quiet">Impuestos pagados ' + Mock.money(sum(taxes())) + "</span></div>";
+  Mock.$("#side").innerHTML = recHtml() + (Mock.phone ? "" : catsHtml());
+  renderChips(); renderList(); FB.countUp();
 }
-function photo() {
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Anotar una factura", icon: "receipt-text",
-    body: '<div class="stack"><div class="field"><label>Proveedor</label><div class="chips" id="sup">' + ["ERPA", "IXNOVA", "3GE"].map(function (c, i) { return '<button class="chip ' + (i === 1 ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + '</div></div><div class="field"><label>Número</label><input class="input num" value="A 0012-00093402"></div><div class="g2"><div class="field"><label>Vence</label><input class="input" type="date" value="2027-01-02"></div><div class="field"><label>Total</label><div class="input-group"><span class="affix">$</span><input class="input num" value="487.320" inputmode="numeric"></div></div></div></div>',
+function addCost() {
+  var pick = "Servicios";
+  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Anotar un costo fijo", icon: "wallet",
+    body: '<div class="stack"><div class="field"><label>Categoría</label><div class="chips" id="cat">' + CATS.map(function (c) { return '<button class="chip ' + (c === pick ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + '</div></div><div class="g2"><div class="field"><label>Qué fue</label><input class="input" value="Gas"></div><div class="field"><label>Se pagó el</label><input class="input" type="date" value="2026-12-11" max="2026-12-11"></div></div><div class="field"><label>Monto</label><div class="input-group"><span class="affix">$</span><input class="input num" value="24.600" inputmode="numeric"></div></div><label class="check"><input type="checkbox"> Se repite todos los meses</label></div>',
     foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
-  d.el.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) Mock.$$(".chip", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); }); });
-  Mock.$("#ok", d.el).addEventListener("click", function () {
-    d.close(); var x = { sup: "IXNOVA", num: "A 0012-00093402", due: "Vence el 02/01", d: 22, amount: 487320 }; INV.splice(1, 0, x); render();
-    Mock.toast("Se anotó la factura de IXNOVA", { ok: true, undo: function () { INV.splice(INV.indexOf(x), 1); render(); } });
-  });
-}
-function gasto() {
-  var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Anotar un gasto", icon: "wallet",
-    body: '<div class="stack"><div class="chips" id="cat">' + ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"].map(function (c, i) { return '<button class="chip ' + (i === 2 ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + '</div><div class="g2"><div class="field"><label>Qué fue</label><input class="input" value="Gas"></div><div class="field"><label>Fecha</label><input class="input" type="date" value="2026-12-11"></div></div><div class="field"><label>Monto</label><div class="input-group"><span class="affix">$</span><input class="input num" value="24.600" inputmode="numeric"></div></div><label class="check"><input type="checkbox"> Se repite todos los meses</label></div>',
-    foot: '<button class="btn btn-plain" data-close>Cancelar</button><span class="spacer"></span><button class="btn btn-soft" id="ok">Guardar</button>' });
-  d.el.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) Mock.$$(".chip", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); }); });
-  Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); var g = { cat: "Servicios", what: "Gas", date: "11/12", amount: 24600, icon: "zap" }; EXP.push(g); render(); Mock.toast("Se anotó el gasto", { ok: true, undo: function () { EXP.splice(EXP.indexOf(g), 1); render(); } }); });
+  d.el.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) { pick = c.textContent; Mock.$$(".chip", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); }); } });
+  Mock.$("#ok", d.el).addEventListener("click", function () { d.close(); var g = { cat: pick, what: "Gas", date: "11/12", amount: 24600, icon: pick === "Impuestos" ? "landmark" : "zap" }; EXP.push(g); render(); Mock.toast("Se anotó el costo fijo", { ok: true, undo: function () { EXP.splice(EXP.indexOf(g), 1); render(); } }); });
 }
 Mock.ready(function () {
   render();
-  document.getElementById("seg").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { view = b.dataset.v; renderList(); } });
+  Mock.$("#cf").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) { cat = b.dataset.c; renderChips(); renderList(); } });
   document.addEventListener("click", function (e) {
-    var p = e.target.closest("[data-pay]");
-    if (p) { var x = INV[+p.dataset.pay], was = x.due; x.paid = true; x.due = "Pagada hoy"; render(); Mock.toast("Factura de " + x.sup + " marcada pagada", { ok: true, undo: function () { x.paid = false; x.due = was; render(); } }); }
+    if (e.target.closest("#add, #addP")) { addCost(); return; }
     var ok = e.target.closest("[data-ok]");
-    if (ok) { var ri = +ok.dataset.ok, r = REC.splice(ri, 1)[0], g = { cat: "Servicios", what: r[0], date: "11/12", amount: r[2], icon: r[1] }; EXP.push(g); render(); Mock.toast("Se confirmó «" + r[0] + "»", { ok: true, undo: function () { REC.splice(ri, 0, r); EXP.splice(EXP.indexOf(g), 1); render(); } }); }
-    if (e.target.closest("#photo, #photoP")) photo();
-    if (e.target.closest("#gasto, #gastoP")) gasto();
-    var it = e.target.closest("#list .item[data-i]");
-    if (it) { var inv = INV[+it.dataset.i]; if (inv.paid) return;
-      var s = Mock.sheet({ title: inv.sup, subtitle: inv.num, body: '<div class="hero"><span class="hero-n num">' + Mock.moneyHtml(inv.amount) + '</span><span class="quiet">' + inv.due + "</span></div>", foot: '<button class="btn btn-soft lg block" id="sp">Marcar pagada</button>' });
-      Mock.$("#sp", s.el).addEventListener("click", function () { s.close(); var was = inv.due; inv.paid = true; inv.due = "Pagada hoy"; render(); Mock.toast("Factura de " + inv.sup + " marcada pagada", { ok: true, undo: function () { inv.paid = false; inv.due = was; render(); } }); });
-    }
+    if (ok) { var ri = +ok.dataset.ok, r = REC.splice(ri, 1)[0], g = { cat: r[3], what: r[0], date: "11/12", amount: r[2], icon: r[1] }; EXP.push(g); render(); Mock.toast("Se confirmó «" + r[0] + "»", { ok: true, undo: function () { REC.splice(ri, 0, r); EXP.splice(EXP.indexOf(g), 1); render(); } }); }
   });
 });
 </script>

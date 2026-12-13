@@ -6,11 +6,11 @@
 <title>Administración · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/admin.html: no editar a mano.
      La tarea, en una línea: ajustar los números con los que trabaja la aplicación y decidir quién puede entrar -->
-<script src="../../kit/theme.js?v=1eb017ee"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=1eb017ee">
+<script src="../../kit/theme.js?v=641c184b"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=641c184b">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=1eb017ee">
-<script src="../../fb.js?v=1eb017ee"></script>
+<link rel="stylesheet" href="../../fb.css?v=641c184b">
+<script src="../../fb.js?v=641c184b"></script>
 <style>
 .all-can { margin-top: auto; display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.4; }
 .adm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
@@ -120,9 +120,9 @@ body:not(.phone) .params-foot { background: var(--sunken); border-top: 0; border
 <template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Debajo de cada uno se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>
 <template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><p><b>Todos pueden hacer todo</b>, también agregar o quitar correos.</p><p>Para quitar a alguien, tocá <b>Quitar el acceso</b> en su renglón: se le cierran las sesiones.</p></template>
 </main>
-<script src="../../app.js?v=1eb017ee"></script>
-<script src="../../kit/icons.js?v=1eb017ee"></script>
-<script src="../../kit/frame.js?v=1eb017ee"></script>
+<script src="../../app.js?v=641c184b"></script>
+<script src="../../kit/icons.js?v=641c184b"></script>
+<script src="../../kit/frame.js?v=641c184b"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
 var CASE = Mock.param("case", "normal");
@@ -149,8 +149,8 @@ var MODS = [
     { id: "belowCost", icon: "trending-down", name: "Venta por debajo del costo", range: "Avisa si el precio queda debajo del costo por más que esto · inicial 0 %", type: "pct", v: 0 },
     { id: "badRows", icon: "file-x", name: "Filas sin leer que avisan", range: "Parte de la lista que no se pudo leer · inicial 5 %", type: "pct", v: 5 },
     { id: "symbolic", icon: "circle-slash", name: "Precio simbólico", range: "Un ítem con precio menor se importa como no vendible · inicial $ 1", type: "money", v: 1 } ] },
-  { id: "exp", name: "Gastos", icon: "receipt-text", p: [
-    { id: "cats", icon: "tags", name: "Categorías de gastos", range: "Inicial alquiler, sueldos, servicios, impuestos y otros", type: "tags", v: ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"] } ] },
+  { id: "exp", name: "Costos fijos", icon: "wallet", p: [
+    { id: "cats", icon: "tags", name: "Categorías de costos fijos", range: "Inicial alquiler, sueldos, servicios, impuestos y otros", type: "tags", v: ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"] } ] },
   { id: "login", name: "Ingreso", icon: "key-round", p: [
     { id: "qr", icon: "qr-code", name: "Vencimiento del QR", range: "Inicial 60 segundos", type: "secs", v: 60 } ] }
 ];
