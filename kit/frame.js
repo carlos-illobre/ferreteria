@@ -328,7 +328,7 @@
     var main = h('<div class="main"></div>');
     var header = h('<header class="header"><div class="titles"></div><div class="actions"></div></header>');
     var crumb = body.dataset.crumb ? body.dataset.crumb.split("|") : null;
-    $(".titles", header).innerHTML = (crumb ? '<div class="crumb"><a href="#" data-go="' + esc(crumb[1]) + '">' + esc(crumb[0]) + "</a>" + icon("chevron-right", "icon-s") + "</div>" : "") + '<h1 class="t-title">' + esc(title) + "</h1>";
+    $(".titles", header).innerHTML = (crumb ? '<div class="crumb"><a href="#" class="crumb-back" data-go="' + esc(crumb[1]) + '" title="Volver a ' + esc(crumb[0]) + '">' + icon("arrow-left", "icon-s") + esc(crumb[0]) + "</a></div>" : "") + '<h1 class="t-title">' + esc(title) + "</h1>";
     var tpl = $("#header-actions");
     if (tpl && !denied) $(".actions", header).appendChild(tpl.content.cloneNode(true));
     if (tpl) tpl.remove();

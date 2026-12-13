@@ -336,5 +336,48 @@ body.phone .ph-tab { justify-content: center; height: auto; min-height: 44px; pa
 .fb-code-head { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px var(--s3); align-items: center; }
 .fb-code-head .thumb { width: 56px; height: 56px; }
 .fb-code-head .fb-ch-btn { width: 56px; min-width: 56px; height: 30px; min-height: 30px; padding: 0; justify-self: center; }
-.fb-code-head .fb-ch-code { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.fb-code-head .fb-ch-code { font-size: 14px; color: var(--text-2); min-width: 0; }
+/* Código de barras como etiqueta: ficha suave, cifras tabulares y grupos con aire */
+.fb-ean { display: inline-flex; align-items: center; gap: .55em; padding: 3px 10px; border-radius: 8px; background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--rule); font: 600 14px/20px var(--font-display); letter-spacing: .06em; color: var(--ink); white-space: nowrap; }
+.fb-ean .e { color: var(--text-2); font-weight: 500; }
 .side .head > .fb-code-head, .fb-pd-head > .fb-code-head { flex: 1; min-width: 0; }
+
+/* En Escanear, el celular es la opción más elegida: botón fuerte, con el aviso de que está conectado */
+.fb-via-phone .fb-via-ok { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent); font-size: 12px; font-weight: 500; }
+.fb-via-phone .fb-via-ok .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success, currentColor); box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent); }
+
+/* Selector de proveedor (FB.supPick): buscador arriba y lista de alto fijo, para 20 o más */
+.fb-sp { display: grid; gap: 6px; }
+.fb-sp-q { position: relative; padding: 4px 4px 2px; }
+.fb-sp-q .icon-s { position: absolute; left: 16px; top: 50%; transform: translateY(-40%); color: var(--text-3); pointer-events: none; }
+.fb-sp-q .input { padding-left: 36px; min-height: 40px; height: 40px; }
+.fb-sp-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+body.phone .fb-sp-list { max-height: 52vh; }
+.fb-sp-i.is-on { color: var(--brand); font-weight: 700; }
+.fb-sp-none { padding: 8px 12px 10px; font-size: 13px; }
+.fb-sup-btn { flex: none; white-space: nowrap; max-width: 100%; }
+.fb-sup-btn .fb-sup-v { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fb-sup-btn.field-like { justify-content: flex-start; width: 100%; min-height: 44px; border-radius: var(--radius); }
+.fb-sup-btn.field-like .fb-sup-v { flex: 1; text-align: left; }
+
+/* Volver a la lista: un botón suave bien visible arriba del título, no una miga que parece texto */
+.header .crumb { margin-bottom: 4px; }
+.header .crumb a.crumb-back { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand); font: 600 13px/20px var(--font-display); transition: background var(--time-micro) var(--ease); }
+.header .crumb a.crumb-back:hover { background: var(--sunken); color: var(--ink); }
+
+/* Alta de cliente: el logo (opcional, solo para reconocerlo) al lado del nombre */
+.cf-logo-row { display: flex; align-items: center; gap: var(--s3); }
+.cf-logo-row .cf-logo-up { margin-left: -10px; }
+.cf-logo-row .quieter { font-size: 12px; }
+.cf-logo-w { position: relative; display: block; flex: none; }
+.cf-logo { width: 48px; height: 48px; padding: 0; border-radius: var(--radius); border: 1.5px dashed var(--border-strong); display: grid; place-items: center;
+  color: var(--brand); background: var(--sunken); cursor: pointer; overflow: hidden; transition: background var(--time-micro) var(--ease); }
+.cf-logo:hover { background: var(--brand-soft); }
+.cf-logo.has-img { border-style: solid; background: var(--surface); }
+.cf-logo img { width: 100%; height: 100%; object-fit: contain; }
+.cf-logo-x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); color: var(--text-2); box-shadow: 0 0 0 1px var(--rule), 0 2px 6px rgb(0 0 0 / .12); }
+.cf-logo-x:hover { color: var(--ink); }
