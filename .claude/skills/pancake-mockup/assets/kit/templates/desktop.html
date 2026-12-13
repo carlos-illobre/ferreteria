@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuevo pedido · Bruma Café · computadora</title>
+<!-- Plantilla de una pantalla de computadora (1366 × 768) del kit pancake-mockup.
+     La tarea, en una línea: armar el pedido del cliente y cobrarlo.
+     Para copiarla a un proyecto (maqueta/desktop/<id>/index.html), cambiá las rutas
+     "../" por "../../kit/" y pasá MOCK_APP a maqueta/app.js, compartido con el celular. -->
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../kit.css">
+<style>
+  /* Lo propio de esta pantalla: solo variables del kit, ningún color fijo */
+  .order { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s6); height: 100%; min-height: 0; }
+  .order-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
+  .tools { display: flex; align-items: center; gap: var(--s1); }
+  .tools .quiet { margin-left: auto; }
+  .order-list { min-height: 0; }
+  .order-list .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
+  .side-card { display: flex; flex-direction: column; min-height: 0; }
+  .who { margin: var(--s4) var(--s4) 0; display: flex; align-items: center; gap: var(--s2); }
+  .who .btn { flex: 1; justify-content: flex-start; border-style: dashed; box-shadow: none; }
+  .totals { margin-top: auto; padding: var(--s4) var(--s5) var(--s2); display: grid; gap: 6px; }
+  .totals .line { display: flex; justify-content: space-between; }
+  .total-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .total-n { text-align: right; }
+  .pay-cta { padding: var(--s2) var(--s4) var(--s3); display: grid; gap: var(--s2); justify-items: center; }
+  .later { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: var(--s2) var(--s4) var(--s4); border-top: 1px solid var(--rule); margin: 0 var(--s4); }
+  .later .btn { justify-content: flex-start; }
+  .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
+  .pay-tile { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-press); text-align: left; transition: transform var(--time-micro) var(--ease); }
+  .pay-tile:active { transform: translateY(1px); }
+  .pay-tile[aria-pressed="true"] { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .pay-tile .tile.cash { background: var(--pay-cash-soft); color: var(--pay-cash); }
+  .pay-tile .tile.transfer { background: var(--pay-transfer-soft); color: var(--pay-transfer); }
+  .pay-tile .tile.card { background: var(--pay-card-soft); color: var(--pay-card); }
+  .pay-tile .tile.account { background: var(--pay-account-soft); color: var(--pay-account); }
+</style>
+</head>
+<body data-screen="new-order" data-title="Nuevo pedido" data-perm="Tomar pedidos">
+
+<template id="header-actions">
+  <button class="btn btn-soft" data-key="E"><i class="icon-s" data-icon="circle-pause"></i>En espera <span class="count">2</span></button>
+  <!-- Lo poco usado va al «…»: un botón oculto con data-dots-item aparece en el menú -->
+  <button hidden data-dots-item data-icon="printer" onclick="Mock.toast('Se mandó a imprimir', {ok: true})">Imprimir la lista</button>
+  <button hidden data-dots-item data-icon="eye" onclick="Mock.toast('Ahora se ven los costos', {icon: 'eye'})">Ver los costos</button>
+</template>
+
+<main id="screen">
+  <div class="order">
+    <div class="order-left">
+      <label class="search lg"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto" autocomplete="off"><span class="hint">Enter</span></label>
+      <div class="tools">
+        <button class="btn btn-plain sm" data-key="N"><i class="icon-s" data-icon="pen-line"></i>Nota</button>
+        <button class="btn btn-plain sm" data-key="D"><i class="icon-s" data-icon="percent"></i>Descuento</button>
+        <button class="help-q" data-help="#help-search" data-help-title="Buscar y sumar" aria-label="Ayuda">?</button>
+        <span class="quiet" id="rows-n"></span>
+      </div>
+      <div class="table-wrap order-list" id="list"></div>
+    </div>
+
+    <aside class="card side-card">
+      <div class="who"><button class="btn"><i class="icon-s" data-icon="user-plus"></i>Elegir un cliente</button><button class="help-q" data-help="Con un cliente elegido, el pedido queda en su historial y se le puede avisar cuando esté listo." data-help-title="El cliente" aria-label="Ayuda">?</button></div>
+      <div class="totals">
+        <div class="line quiet"><span>Suma</span><span class="num" id="sum"></span></div>
+        <div class="line quiet" id="disc-line" hidden><span>Descuento</span><span class="num" id="disc"></span></div>
+        <div class="total-row"><span class="group-head" style="margin:0">Total</span><button class="help-q" data-help="La suma de lo que lleva, menos el descuento. Se redondea a la decena." data-help-title="El total" aria-label="Ayuda">?</button></div>
+        <div class="t-total total-n num" id="total"></div>
+      </div>
+      <div class="pay-cta">
+        <button class="btn btn-primary lg block" id="pay" data-key="C"><span class="grow">Cobrar</span><span class="hint">Enter</span></button>
+        <span class="quiet">En efectivo, de una <button class="help-q" data-help="Alt C abre el cobro; Enter con el buscador vacío cobra en efectivo el total justo." data-help-title="Cobrar de una" aria-label="Ayuda">?</button></span>
+      </div>
+      <div class="later">
+        <button class="btn btn-plain sm"><i class="icon-s" data-icon="circle-pause"></i>En espera</button>
+        <button class="btn btn-plain sm" id="clear"><i class="icon-s" data-icon="trash-2"></i>Vaciar</button>
+      </div>
+    </aside>
+  </div>
+  <template id="help-search"><p>Escribí parte del nombre o el código y apretá <b>Enter</b>: se suma el primero que aparece.</p><p>Con <b>Alt</b> apretado se ven las teclas de cada botón.</p></template>
+</main>
+
+<script>
+  /* El menú, la persona y las pantallas hechas: lo mismo en la computadora y el celular (en un proyecto, en app.js) */
+  window.MOCK_APP = {
+    name: "Bruma", mark: "B",
+    user: { name: "Usuario de prueba", role: "Encargado", initials: "UP" },
+    menu: [
+      { id: "orders", name: "Pedidos", icon: "receipt", key: "P", tabs: [
+        { id: "new-order", name: "Nuevo pedido" }, { id: "orders", name: "Pedidos del día", count: 4 }, { id: "pickup", name: "Para retirar" }] },
+      { id: "products", name: "Productos", icon: "coffee", key: "R" },
+      { id: "cash", name: "Caja", icon: "wallet", key: "J" },
+      { id: "numbers", name: "Números", icon: "chart-column", key: "U", count: 1 },
+      { id: "settings", name: "Ajustes", icon: "settings", key: "A" }
+    ],
+    ready: ["new-order"]
+  };
+</script>
+<script src="../icons.js"></script>
+<script src="../frame.js"></script>
+<script>
+  /* La pantalla: datos de mentira verosímiles, sin lógica de verdad */
+  var CASES = {
+    normal: [
+      { name: "Café con leche grande", detail: "Taza · Barra", qty: 2, price: 3400 },
+      { name: "Medialunas de manteca", detail: "Docena · Vitrina", qty: 1, price: 7200 },
+      { name: "Tostado de jamón y queso", detail: "Pan de miga · Cocina", qty: 1, price: 6900 },
+      { name: "Jugo de naranja exprimido", detail: "Vaso 400 ml · Barra", qty: 2, price: 3800 },
+      { name: "Budín de limón", detail: "Porción · Vitrina", qty: 1, price: 2900 }
+    ],
+    empty: []
+  };
+  var items = (CASES[Mock.param("case", "normal")] || CASES.normal).map(function (x) { return Object.assign({}, x); });
+  var discount = Mock.param("case") === "discount" ? 10 : 0;
+  if (Mock.param("case") === "discount") items = CASES.normal.map(function (x) { return Object.assign({}, x); });
+
+  Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con cinco productos"], ["discount", "Con descuento"], ["empty", "Vacío"]] });
+
+  function render() {
+    var list = document.getElementById("list");
+    if (!items.length) {
+      list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="coffee"></i></div><div class="t-section">Todavía no lleva nada</div></div>';
+    } else {
+      list.innerHTML = '<table class="table"><thead><tr><th>Lo que lleva</th><th>Cantidad</th><th class="r">Precio</th><th class="r">Importe</th><th></th></tr></thead><tbody>' +
+        items.map(function (it, i) {
+          return '<tr><td><span class="thumb"><i class="icon" data-icon="coffee"></i></span><span><span class="t-row" style="display:block">' + Mock.esc(it.name) + '</span><span class="quiet">' + Mock.esc(it.detail) + "</span></span></td>" +
+            '<td><span class="qty"><button data-i="' + i + '" data-d="-1" aria-label="Uno menos"><i class="icon-s" data-icon="minus"></i></button><input value="' + it.qty + '" aria-label="Cantidad" readonly><span class="unit">un.</span><button data-i="' + i + '" data-d="1" aria-label="Uno más"><i class="icon-s" data-icon="plus"></i></button></span></td>' +
+            '<td class="r quiet num">' + Mock.money(it.price) + '</td><td class="r t-row num">' + Mock.money(it.price * it.qty) + '</td>' +
+            '<td><button class="btn btn-plain btn-icon sm" data-row-menu="' + i + '" aria-label="Más"><i class="icon-s" data-icon="ellipsis"></i></button></td></tr>';
+        }).join("") + "</tbody></table>";
+    }
+    var sum = items.reduce(function (a, it) { return a + it.price * it.qty; }, 0);
+    var disc = Math.round(sum * discount / 100);
+    var total = Math.round((sum - disc) / 10) * 10;
+    document.getElementById("sum").textContent = Mock.money(sum);
+    document.getElementById("disc-line").hidden = !disc;
+    document.getElementById("disc").textContent = "- " + Mock.money(disc);
+    document.getElementById("total").innerHTML = Mock.moneyHtml(total);
+    document.getElementById("rows-n").textContent = items.length ? items.length + " renglones" : "";
+    var pay = document.getElementById("pay");
+    pay.disabled = !items.length;
+    return total;
+  }
+
+  Mock.ready(function () {
+    var total = render();
+    document.getElementById("list").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-d]");
+      if (b) { var it = items[+b.dataset.i]; it.qty = Math.max(1, it.qty + (+b.dataset.d)); total = render(); return; }
+      var m = e.target.closest("[data-row-menu]");
+      if (m) {
+        var i = +m.dataset.rowMenu;
+        Mock.menu(m, [{ icon: "pen-line", label: "Cambiar el precio" }, { icon: "percent", label: "Descuento a este" }, "sep",
+          { icon: "trash-2", label: "Sacar", danger: true, onClick: function () { var gone = items.splice(i, 1)[0]; total = render(); Mock.toast("Se sacó «" + Mock.esc(gone.name) + "»", { undo: function () { items.splice(i, 0, gone); total = render(); } }); } }]);
+      }
+    });
+    document.getElementById("q").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      if (!this.value.trim()) { if (items.length) document.getElementById("pay").click(); return; }
+      items.unshift({ name: "Alfajor de maicena", detail: "Unidad · Vitrina", qty: 1, price: 1500 });
+      this.value = ""; total = render();
+      var row = document.querySelector("#list tbody tr"); if (row) row.classList.add("enter-row");
+    });
+    document.getElementById("clear").addEventListener("click", function () {
+      var old = items; items = []; total = render();
+      Mock.toast("Se vació el pedido", { undo: function () { items = old; total = render(); } });
+    });
+    document.getElementById("pay").addEventListener("click", function () {
+      var tiles = [["cash", "banknote", "Efectivo", ""], ["transfer", "landmark", "Transferencia", ""], ["card", "credit-card", "Tarjeta", "+5 %"], ["account", "notebook-pen", "Cuenta corriente", "Elegí un cliente"]];
+      var d = Mock.dialog({
+        title: "Cobrar " + Mock.money(total), icon: "wallet",
+        body: '<div class="pay-grid">' + tiles.map(function (t, i) {
+          return '<button class="pay-tile" aria-pressed="' + (i === 0) + '"' + (t[0] === "account" ? " disabled style=\"opacity:.55;border-style:dashed\"" : "") + ' data-pay="' + t[0] + '"><span class="tile ' + t[0] + '"><i class="icon" data-icon="' + t[1] + '"></i></span><span class="t-row">' + t[2] + "</span>" + (t[3] ? '<span class="quieter">' + t[3] + "</span>" : "") + "</button>";
+        }).join("") + "</div>",
+        foot: '<button class="btn btn-plain" data-close>Volver</button><span class="spacer"></span><button class="btn btn-primary lg" id="confirm">Cobrar</button>'
+      });
+      d.el.addEventListener("click", function (e) {
+        var t = e.target.closest("[data-pay]"); if (!t) return;
+        Mock.$$("[data-pay]", d.el).forEach(function (x) { x.setAttribute("aria-pressed", String(x === t)); });
+      });
+      Mock.$("#confirm", d.el).addEventListener("click", function () {
+        var btn = this, paid = total;
+        Mock.busy(btn, 900, function () { d.close("ok"); items = []; total = render(); Mock.toast("Cobrado · " + Mock.money(paid), { ok: true }); });
+      });
+    });
+  });
+</script>
+</body>
+</html>

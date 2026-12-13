@@ -1,0 +1,108 @@
+/* =========================================================================
+   pancake-mockup · el modo oscuro de la paleta «Lavanda» (lavender)
+   Las mismas variables que tokens.css, con los valores del tema oscuro de
+   PancakeSwap (@pancakeswap/uikit, darkColors), bajo html[data-theme="dark"].
+   Solo colores y sombras: la letra, los espacios, los radios y el movimiento
+   no cambian. Lo pone theme.js (como el dispositivo, o lo elegido).
+   Contraste (WCAG), oscuro:
+     Texto / tarjeta: 13.2:1
+     Texto / fondo: 17.8:1
+     Texto / campo: 11.2:1
+     Secundario / tarjeta: 7.1:1
+     Secundario / fondo: 9.6:1
+     Secundario / campo: 6.0:1
+     Apagado / tarjeta: 5.4:1
+     Apagado / fondo: 7.2:1
+     Apagado / campo: 4.5:1
+     Letra / acción: 8.8:1
+     Letra / acción apretada: 5.2:1
+     Letra / elegido: 5.8:1
+     Letra / marca: 6.5:1
+     Letra / flotante: 10.6:1
+     Marca / tarjeta: 5.4:1
+     Marca / campo: 4.5:1
+     Marca como texto / tarjeta: 7.3:1
+     Acción como texto / tarjeta: 9.3:1
+     Bien (texto) / tarjeta: 9.2:1
+     Aviso (texto) / tarjeta: 9.8:1
+     Mal (texto) / tarjeta: 6.4:1
+     Bien (texto) / su fondo: 8.1:1
+     Aviso (texto) / su fondo: 8.6:1
+     Mal (texto) / su fondo: 6.2:1
+   ========================================================================= */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  /* Fondo, tarjetas y campos */
+  --background: #08060B;
+  --wash: linear-gradient(139.73deg, #0D1118 0%, #120D1B 55%, #09070D 100%);
+  --surface: #27262C;
+  --surface-hover: #2F2D36;
+  --pressed: #353240;
+  --sunken: #372F47;
+  --sunken-2: #433A57;
+  --border: #383241;
+  --border-strong: #524B63;
+  --rule: #322D3A;
+  /* Textos */
+  --ink: #F4EEFF;
+  --text-2: #B8ADD2;
+  --text-3: #9D97B1;              /* 4.5:1 sobre un campo */
+  --disabled-text: #7D7596;
+  /* El color de marca: lo secundario, los enlaces, dónde estoy, el foco */
+  --brand: #AB85FC;               /* #A881FC de PancakeSwap, un punto más claro: 4.5:1 sobre un campo */
+  --brand-2: #9A6AFF;
+  --brand-soft: #33294D;
+  --brand-text: #C2A6FF;
+  --on-brand: #1A1030;
+  /* La acción: el único color fuerte de cada pantalla */
+  --action: #1FC7D4;
+  --action-strong: #0098A1;
+  --action-soft: #15363F;
+  --action-text: #53DEE9;
+  --on-action: #191326;
+  /* Lo elegido en un interruptor (pestaña, segmento, filtro) y lo que flota encima */
+  --selected: #6B55B5;
+  --on-selected: #FFFFFF;
+  --float: #3A3349;
+  --on-float: #F4EEFF;
+  /* Señales: siempre con texto o ícono, nunca solo color */
+  --success: #31D0AA;
+  --success-soft: #16352F;
+  --success-text: #5EE0BF;
+  --urgent: #FFB237;
+  --urgent-soft: #3A2E1A;
+  --urgent-text: #FFC867;
+  --error: #ED4B9E;
+  --error-soft: #3E1F34;
+  --error-text: #FF7DBF;
+  --notice-success: #9FEBD5;
+  --notice-urgent: #FFD58F;
+  --notice-error: #FFB0D6;
+  /* Colores fijos con significado (ejemplo: medios de pago); el mismo color en todas partes */
+  --pay-cash: #2DBE93;
+  --pay-cash-soft: #16362D;
+  --pay-transfer: #5A9CF0;
+  --pay-transfer-soft: #1A2B42;
+  --pay-card: #B48AF7;
+  --pay-card-soft: #31274A;
+  --pay-account: #E0954A;
+  --pay-account-soft: #3A2A1B;
+  --chart-prev: #5A5368;
+  /* Capas, vidrio y lo de afuera del teléfono */
+  --backdrop: rgba(0, 0, 0, .6);
+  --on-soft: rgba(255, 255, 255, .1);
+  --glass-bg: rgba(18, 14, 26, .92);
+  --glass-surface: rgba(39, 38, 44, .95);
+  --stage: #000000;
+  /* Sombras y foco: solo cambia el color; la forma es siempre la misma */
+  --shadow-1: 0 2px 12px -6px rgba(0, 0, 0, .55), 0 1px 1px rgba(0, 0, 0, .35);
+  --shadow-2: 0 12px 30px -14px rgba(0, 0, 0, .75), 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-3: 0 28px 60px -20px rgba(0, 0, 0, .85), 0 4px 14px rgba(0, 0, 0, .45);
+  --shadow-up: 0 -12px 30px -16px rgba(0, 0, 0, .7), 0 -1px 0 rgba(255, 255, 255, .04);
+  --shadow-action: inset 0 -2px 0 rgba(0, 0, 0, .32);
+  --shadow-press: inset 0 -1px 0 rgba(0, 0, 0, .3);
+  --shadow-field: none;
+  --ring: 0 0 0 1px #AB85FC, 0 0 0 4px rgba(171, 133, 252, .35);
+  --ring-error: 0 0 0 1px #ED4B9E, 0 0 0 4px rgba(237, 75, 158, .3);
+}
