@@ -25,7 +25,7 @@ entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: 
 | [CU-12](CU-12-pedidos.md) | Pedidos a proveedores | CO-01, 05, 06, LP-15, 16 | CU-04, CU-06 | — |
 | [CU-13](CU-13-recepcion.md) | Recepción de mercadería | CO-02, 03, 07 a 09 | CU-03, CU-08, CU-12 | — |
 | [CU-14](CU-14-cuenta-corriente.md) | Cuenta corriente | CC-01 a 06, VE-04 (parcial) | CU-07, CU-09 | — |
-| [CU-15](CU-15-egresos.md) | Facturas de proveedores y gastos | CO-04, RE-03 | — | CU-02, CU-13 |
+| [CU-15](CU-15-egresos.md) | Facturas de proveedores y costos fijos | CO-04, RE-03 | — | CU-02, CU-13 |
 | [CU-16](CU-16-reportes.md) | Reportes y panel | RE-01, 02, 04 | — | CU-09 a CU-15 |
 | [CU-17](CU-17-errores-y-mejoras.md) | Sugerencias | EM-01 a 03 | — | CU-01 |
 

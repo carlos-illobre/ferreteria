@@ -1,4 +1,4 @@
-# CU-15 — Egresos: facturas de proveedores y gastos
+# CU-15 — Egresos: facturas de proveedores y costos fijos
 
 **Objetivo:** registrar lo que sale de la caja para calcular la rentabilidad.
 **Actores:** cualquier usuario.
@@ -6,9 +6,10 @@
 **Dependencias:** CU-02 (blanda: categorías); CU-13 (blanda: la factura puede venir de una recepción).
 
 ## Flujos
-- **Factura de proveedor:** se registra (o se toma de la recepción) con su vencimiento; se marca pagada.
-- **Gasto:** se registra con categoría, fecha y monto. Los gastos recurrentes se generan solos cada
-  mes y se confirman con un toque.
+- **Factura de proveedor (costo de la mercadería):** se registra (o se toma de la recepción) con su vencimiento
+  y se marca pagada; o se registra ya pagada, con la fecha del pago.
+- **Costo fijo (incluidos los impuestos pagados):** se registra con categoría, fecha y monto. Los recurrentes
+  se generan solos cada mes y se confirman con un toque.
 
 ## Parámetros
-Categorías de gastos.
+Categorías de costos fijos.

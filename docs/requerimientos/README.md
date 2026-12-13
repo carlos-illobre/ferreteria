@@ -20,7 +20,7 @@ Un requisito que depende de una pregunta abierta la cita como `→ Q-NN`.
 | IN — Inventario | [inventario.md](inventario.md) |
 | CO — Compras, recepción y proveedores | [compras.md](compras.md) |
 | CC — Cuenta corriente | [cuenta-corriente.md](cuenta-corriente.md) |
-| RE — Reportes y gastos | [reportes.md](reportes.md) |
+| RE — Reportes y costos fijos | [reportes.md](reportes.md) |
 | AN — Anomalías | [anomalias.md](anomalias.md) |
 | US — Usuarios y acceso | [usuarios.md](usuarios.md) |
 | CF — Configuración y Administración | [configuracion.md](configuracion.md) |
