@@ -1,0 +1,43 @@
+/* docs/ux/maqueta/kit/kit.css «Pastillas». */
+@layer components {
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: var(--radius-round);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    background: var(--sunken);
+    color: var(--text-2);
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .pill svg {
+    width: 14px;
+    height: 14px;
+  }
+  .success {
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+  .urgent {
+    background: var(--urgent-soft);
+    color: var(--urgent-text);
+  }
+  .error {
+    background: var(--error-soft);
+    color: var(--error-text);
+  }
+  .brand {
+    background: var(--brand-soft);
+    color: var(--brand-text);
+  }
+  .action {
+    background: var(--action-soft);
+    color: var(--action-text);
+  }
+}

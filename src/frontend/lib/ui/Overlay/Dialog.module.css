@@ -1,0 +1,50 @@
+@layer components {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--backdrop);
+    opacity: 0;
+    transition: opacity var(--time-nav) var(--ease);
+  }
+  .dialog {
+    position: fixed;
+    z-index: 50;
+    left: 50%;
+    top: 50%;
+    width: 520px;
+    max-width: calc(100vw - 48px);
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--shadow-3);
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 16px)) scale(0.985);
+    transition:
+      transform var(--time-nav) var(--ease),
+      opacity var(--time) var(--ease);
+    overflow: hidden;
+  }
+  .isIn {
+    opacity: 1;
+  }
+  .dialog.isIn {
+    transform: translate(-50%, -50%);
+  }
+  .body {
+    padding: var(--s2) var(--s6) var(--s5);
+    overflow: auto;
+    display: grid;
+    gap: var(--s4);
+    align-content: start;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s2) var(--s6) var(--s5);
+  }
+}

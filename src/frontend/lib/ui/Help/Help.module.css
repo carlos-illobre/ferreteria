@@ -1,0 +1,66 @@
+/* docs/ux/maqueta/kit/kit.css «La ayuda». */
+@layer components {
+  .q {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex: none;
+    vertical-align: middle;
+    position: relative;
+    background: var(--sunken);
+    color: var(--text-2);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    transition: transform var(--time-micro) var(--ease);
+  }
+  .q:hover,
+  .isOpen {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .q:active {
+    transform: scale(0.9);
+  }
+  .pop {
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px 16px;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .title svg {
+    color: var(--brand);
+  }
+  .body {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .body b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .body p {
+    margin: 0 0 8px;
+  }
+  .body p:last-child {
+    margin: 0;
+  }
+  @media (max-width: 899px) {
+    .q {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+@layer components {
+  .ico {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition:
+      transform 320ms var(--spring),
+      opacity 200ms var(--ease);
+  }
+  .sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+  html[data-theme="dark"] .sun {
+    opacity: 1;
+    transform: none;
+  }
+  html[data-theme="dark"] .moon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+  }
+}

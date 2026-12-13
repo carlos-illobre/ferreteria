@@ -1,0 +1,23 @@
+@layer components {
+  .tile {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: transform 220ms var(--ease);
+  }
+  .brand {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .muted {
+    background: var(--sunken);
+    color: var(--text-2);
+  }
+  .action {
+    background: var(--action-soft);
+    color: var(--action-text);
+  }
+}

@@ -1,0 +1,73 @@
+/* docs/ux/maqueta/kit/kit.css .toast */
+@layer components {
+  .stack {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: grid;
+    gap: var(--s2);
+    justify-items: center;
+    pointer-events: none;
+    z-index: 80;
+  }
+  .toast {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: 48px;
+    padding: 6px 8px 6px 16px;
+    border-radius: 18px;
+    background: var(--float);
+    color: var(--on-float);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 15px;
+    box-shadow: var(--shadow-3);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      transform var(--time-nav) var(--spring),
+      opacity var(--time) var(--ease);
+  }
+  .isIn {
+    opacity: 1;
+    transform: none;
+  }
+  html[data-theme="dark"] .toast {
+    border: 1px solid var(--border-strong);
+  }
+  .ok {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--success);
+    color: var(--on-signal);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .toast .undo {
+    min-height: 36px;
+    background: color-mix(in srgb, var(--on-float) 12%, transparent);
+    border-color: transparent;
+    color: var(--on-float);
+    box-shadow: none;
+  }
+  @media (max-width: 899px) {
+    .stack {
+      left: 12px;
+      right: 12px;
+      transform: none;
+      bottom: calc(var(--nav-h) + var(--home-bar) + 12px);
+      justify-items: stretch;
+    }
+    .toast {
+      min-height: 52px;
+    }
+    .text {
+      flex: 1;
+    }
+  }
+}

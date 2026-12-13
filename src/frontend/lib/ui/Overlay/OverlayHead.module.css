@@ -1,0 +1,53 @@
+/* docs/ux/maqueta/kit/kit.css .dialog-head and .sheet-head */
+@layer components {
+  .head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s3);
+    padding: var(--s6) var(--s6) var(--s3);
+  }
+  .icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--brand-soft);
+    color: var(--brand);
+    flex: none;
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+  }
+  .close {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+    flex: none;
+  }
+  .close:hover {
+    background: var(--sunken);
+    color: var(--ink);
+  }
+  .sheet {
+    flex: none;
+    gap: 12px;
+    padding: 2px var(--pad) 6px;
+  }
+  .sheet .title {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .sheet .close {
+    border-radius: 50%;
+    background: var(--sunken);
+  }
+}

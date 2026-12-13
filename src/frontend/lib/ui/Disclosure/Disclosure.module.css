@@ -1,0 +1,53 @@
+@layer components {
+  .summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    min-height: 32px;
+    padding: 0 10px 0 12px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--brand);
+  }
+  .summary::-webkit-details-marker {
+    display: none;
+  }
+  .summary:hover {
+    background: var(--sunken);
+  }
+  .summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--time) var(--ease);
+  }
+  .disclosure[open] > .summary::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
+  .disclosure[open] > .body {
+    animation: disclose var(--time) var(--ease) both;
+  }
+  .body {
+    padding: 6px 0 0;
+  }
+  @keyframes disclose {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @media (max-width: 899px) {
+    .summary {
+      min-height: 40px;
+      font-size: 15px;
+    }
+  }
+}
