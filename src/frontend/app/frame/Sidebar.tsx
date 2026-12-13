@@ -1,0 +1,66 @@
+import type { JSX } from "preact";
+import { Button, Icon } from "@lib/ui/index";
+import { menu } from "../menu";
+import { sectionOf } from "../sectionOf";
+import { useGo } from "../useGo";
+import isoDark from "../brand/isotipo-chico-oscuro.svg";
+import iso from "../brand/isotipo-chico.svg";
+import logoDark from "../brand/logo-oscuro.svg";
+import logo from "../brand/logo.svg";
+import { MoreButton } from "./MoreButton";
+import { SideItem } from "./SideItem";
+import { SidebarFoot } from "./SidebarFoot";
+import { useMoreOpen } from "./useMoreOpen";
+import styles from "./Sidebar.module.css";
+
+export interface SidebarProps {
+  screenId: string;
+  isCollapsed: boolean;
+  onToggle: () => void;
+}
+
+const main = menu.filter((section) => !section.isMore);
+const more = menu.filter((section) => section.isMore);
+
+const Brand = ({ isCollapsed, onToggle }: Omit<SidebarProps, "screenId">): JSX.Element => {
+  const label = isCollapsed ? "Agrandar el menú" : "Minimizar el menú";
+  return (
+    <div class={styles.brand}>
+      <span class={styles.mark}>
+        <img class={styles.onLight} alt="" src={iso} />
+        <img class={styles.onDark} alt="" src={isoDark} />
+      </span>
+      <span class={styles.logo}>
+        <img class={styles.onLight} alt="Ferrebress" src={logo} />
+        <img class={styles.onDark} alt="Ferrebress" src={logoDark} />
+      </span>
+      <Button variant="plain" size="sm" isIcon label={label} onClick={onToggle}>
+        <Icon name={isCollapsed ? "panel-left-open" : "panel-left-close"} />
+      </Button>
+    </div>
+  );
+};
+
+// The secondary sections go inside «Más» (docs/ux/lineamientos.md).
+export const Sidebar = ({ screenId, isCollapsed, onToggle }: SidebarProps): JSX.Element => {
+  const active = sectionOf(screenId);
+  const isMoreActive = Boolean(active?.isMore);
+  const [isMoreOpen, toggleMore] = useMoreOpen(isMoreActive);
+  const go = useGo();
+  // Expanded, the menu already shows the names: tooltips only when collapsed.
+  const [collapsedClass, tips] = isCollapsed ? [styles.isCollapsed, "on"] : ["", "off"];
+  const item = (section: (typeof menu)[number]): JSX.Element => (
+    <SideItem key={section.id} section={section} isActive={section === active} onGo={go} />
+  );
+  return (
+    <nav class={`${styles.sidebar} ${collapsedClass}`} aria-label="Menú" data-tips={tips}>
+      <Brand isCollapsed={isCollapsed} onToggle={onToggle} />
+      <div class={styles.scroll}>
+        {main.map(item)}
+        <MoreButton sections={more} isOpen={isMoreOpen} hasActive={isMoreActive} onToggle={toggleMore} />
+        {isMoreOpen && more.map(item)}
+      </div>
+      <SidebarFoot />
+    </nav>
+  );
+};
