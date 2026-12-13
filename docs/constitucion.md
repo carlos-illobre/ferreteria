@@ -17,11 +17,19 @@ para poder trazarlo del requerimiento al código y a la prueba.
 ## Artículo 2 — Fases y roles
 
 2.1. Orden de las fases: **análisis** (rol Business Analyst) → **casos de uso** → **UI/UX**
-(maquetas) → **plan de proyecto** (rol Project Manager) → **diseño arquitectónico** →
-**desarrollo**.
+(maquetas) → **diseño arquitectónico de UI** → **construcción del frontend**. Las fases siguientes
+(arquitectura general, backend) se definen al terminar estas.
+2.1.1. El **diseño arquitectónico de UI** asume que no hay backend y que todos los datos son mocks.
+Decide tecnologías, estructura de carpetas, organización del código y buenas prácticas para
+construir una **biblioteca de componentes** que reproduzca la maqueta de computadora al 100 %.
+2.1.2. La **construcción del frontend** solo hace componentes y pantallas con datos de prueba.
+Ningún componente se da por terminado si no es idéntico a la maqueta de computadora.
+2.1.3. Desde el cierre de las maquetas, la **maqueta de computadora es la fuente de verdad visual**:
+ante una contradicción con la del celular, manda la de computadora. La del celular puede rehacerse
+para usar los mismos componentes.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
-2.3. Antes del diseño arquitectónico, las decisiones técnicas que surjan se registran como **ADR
-preliminares de tipo OK**. La fase de diseño arquitectónico los revisa y produce los ADR formales a
+2.3. Antes del diseño de la arquitectura general, las decisiones técnicas que surjan se registran
+como **ADR preliminares de tipo OK**. Esa fase los revisa y produce los ADR formales a
 partir de toda la especificación, considerando rendimiento, simplicidad del código, ahorro de
 batería, reutilización y costo.
 
