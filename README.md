@@ -27,9 +27,10 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 
 1. **Análisis**: requerimientos → casos de uso.
 2. **UI/UX**: mapa de pantallas → maquetas (terminada; la de computadora es la fuente de verdad visual).
-3. **Diseño arquitectónico de UI** (actual): tecnologías y organización de la biblioteca de componentes, sin backend.
-4. **Construcción del frontend**: componentes y pantallas idénticos a la maqueta, con datos de prueba.
-5. Las etapas siguientes se definen al terminar estas.
+3. **Diseño arquitectónico de UI** (terminada): tecnologías y organización de la biblioteca de componentes, sin backend.
+4. **Planificación** (actual): tareas de la construcción, su orden y sus dependencias.
+5. **Construcción del frontend**: componentes y pantallas idénticos a la maqueta, con datos de prueba.
+6. Las etapas siguientes se definen al terminar estas.
 
 ## Ambientes
 
