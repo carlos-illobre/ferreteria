@@ -317,7 +317,7 @@ function closeBox() {
   var d = Mock.phone ? Mock.sheet({ title: "Cerrar la caja", body: body, foot: foot }) : Mock.dialog({ title: "Cerrar la caja", icon: "lock", size: "lg", body: body, foot: foot });
   Mock.$("#ok", d.el).addEventListener("click", function () {
     var btn = this;
-    Mock.busy(btn, 900, function () { var was = CASE; d.close(); closed = true; CASE = "diff"; render(); Mock.toast("Caja cerrada · la diferencia quedó en Anomalías", { icon: "triangle-alert", undo: function () { closed = false; CASE = was; render(); Mock.toast("La caja volvió a quedar abierta", { icon: "undo-2" }); } }); });
+    Mock.busy(btn, 900, function () { var was = CASE; d.close(); closed = true; CASE = "diff"; render(); Mock.toast("Caja cerrada · la diferencia quedó en Anomalías", { icon: "triangle-alert", undo: function () { closed = false; CASE = was; render(); Mock.toast("La caja volvió a quedar abierta", { icon: "undo-2" }); }, action: { label: "Ver", fn: function () { Mock.go("anomalies"); } } }); });
   });
 }
 
