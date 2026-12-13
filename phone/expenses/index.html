@@ -6,11 +6,11 @@
 <title>Costos fijos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/expenses.html: no editar a mano.
      La tarea, en una línea: anotar los costos fijos y los impuestos pagados del mes, y confirmar los que se repiten -->
-<script src="../../kit/theme.js?v=a6aa8213"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a6aa8213">
+<script src="../../kit/theme.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a6aa8213">
-<script src="../../fb.js?v=a6aa8213"></script>
+<link rel="stylesheet" href="../../fb.css?v=54582ceb">
+<script src="../../fb.js?v=54582ceb"></script>
 <style>
 .card-body { grid-template-columns: minmax(0, 1fr); }
 .card-body > * { min-width: 0; }
@@ -51,9 +51,9 @@
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-primary lg block" id="addP"><i class="icon" data-icon="plus"></i>Anotar un costo fijo</button></div>
 </template>
-<script src="../../app.js?v=a6aa8213"></script>
-<script src="../../kit/icons.js?v=a6aa8213"></script>
-<script src="../../kit/phone-frame.js?v=a6aa8213"></script>
+<script src="../../app.js?v=54582ceb"></script>
+<script src="../../kit/icons.js?v=54582ceb"></script>
+<script src="../../kit/phone-frame.js?v=54582ceb"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con costos del mes"], ["empty", "Mes recién empezado"]] });
 var CASE = Mock.param("case", "normal");
@@ -109,7 +109,7 @@ function catsHtml() {
 function render() {
   var st = Mock.$("#stats"); if (st) st.innerHTML = statsHtml();
   var ps = Mock.$("#psum"); if (ps) ps.innerHTML = '<div class="hero"><span class="hero-label">Costos fijos de diciembre</span><span class="hero-n num" data-count="' + sum(EXP) + '" data-money>' + Mock.moneyHtml(sum(EXP)) + '</span><span class="quiet">Impuestos pagados ' + Mock.money(sum(taxes())) + "</span></div>";
-  Mock.$("#side").innerHTML = recHtml() + (Mock.phone ? "" : catsHtml());
+  Mock.$("#side").innerHTML = recHtml() + (Mock.phone ? (EXP.length ? '<details class="disclosure"><summary>Por categoría</summary><div class="disclosure-body">' + catsHtml() + "</div></details>" : "") : catsHtml());
   renderChips(); renderList(); FB.countUp();
 }
 function addCost() {

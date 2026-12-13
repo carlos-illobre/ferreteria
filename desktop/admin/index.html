@@ -6,39 +6,17 @@
 <title>Administración · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/admin.html: no editar a mano.
      La tarea, en una línea: ajustar los números con los que trabaja la aplicación y decidir quién puede entrar -->
-<script src="../../kit/theme.js?v=a6aa8213"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=a6aa8213">
+<script src="../../kit/theme.js?v=54582ceb"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=54582ceb">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=a6aa8213">
-<script src="../../fb.js?v=a6aa8213"></script>
+<link rel="stylesheet" href="../../fb.css?v=54582ceb">
+<script src="../../fb.js?v=54582ceb"></script>
 <style>
-/* Una sola columna de controles: cada valor es un renglón del kit (.setting) con el nombre a la izquierda
-   y, a la derecha, siempre en el mismo lugar, el valor inicial y el campo del mismo ancho. */
 .adm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); height: 100%; min-height: 0; }
 .params, .users { display: flex; flex-direction: column; min-height: 0; }
 .params .mods { margin: 0 var(--s5) var(--s3); align-self: flex-start; }
 .mods > button { white-space: nowrap; }
 .params .card-body { flex: 1; min-height: 0; overflow: auto; padding: 0; border-top: 1px solid var(--rule); }
-.setting .s-ctl { display: grid; grid-template-columns: 116px 136px; align-items: center; gap: var(--s3); }
-.setting .s-ctl .ini { justify-self: end; font-size: 12.5px; font-weight: 600; color: var(--text-3); white-space: nowrap; }
-.setting .s-ctl .back { justify-self: end; min-height: 30px; padding: 0 8px; font-size: 13px; }
-.setting .input-group { width: 136px; height: 42px; }
-.setting .input-group .input { text-align: right; font: 600 16px var(--font-display); }
-.setting .input-group .input { flex: 1; width: 0; min-width: 0; padding-right: 4px; }
-.setting .input-group .affix { flex: none; padding-left: var(--s3); }
-.setting .input-group .affix.end { padding: 0 var(--s3) 0 6px; }
-.setting.sub .s-ctl { grid-row: auto; }
-.setting.sub .s-name { align-self: center; }
-.setting .s-range { font-weight: 500; color: var(--text-2); font-size: 13px; }
-.setting .err { grid-column: 1 / -1; justify-self: end; }
-/* Un parámetro con varios valores: un título y debajo un renglón por valor, con la misma columna */
-.setting.head { padding-bottom: 6px; border-bottom: 0; }
-.setting.sub { padding-top: 6px; padding-bottom: 6px; border-bottom: 0; }
-.setting.sub .s-name { font-weight: 600; color: var(--text-2); padding-left: var(--s4); }
-.setting.sub.last { padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
-.setting.wide { grid-template-columns: minmax(0, 1fr); }
-.setting.wide .s-ctl { grid-row: auto; grid-column: 1; display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
-.setting.is-changed { background: var(--action-soft); box-shadow: inset 3px 0 0 var(--action); }
 .ptags .chip { gap: 4px; padding-right: 4px; }
 .ptags .chip .x { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: transparent; border: 0; color: inherit; cursor: pointer; }
 .ptags .addtag { width: 200px; }
@@ -53,21 +31,35 @@
   body:not(.phone) .adm { grid-template-columns: minmax(0, 1fr); height: auto; }
   body:not(.phone) .params .card-body, body:not(.phone) .users .list { overflow: visible; }
 }
-/* Celular: el valor inicial pasa debajo del nombre y queda solo el campo a la derecha */
-body.phone .setting .s-ctl { grid-template-columns: 112px; }
-body.phone .setting .s-ctl .ini { display: none; }
-body.phone .setting .input-group { width: 112px; }
-body.phone .setting.sub .s-name { padding-left: 0; }
-body.phone .setting.sub.last { border-bottom: 0; }
-body.phone .setting .s-ctl .back { grid-row: 2; }
 body.phone .ptags .addtag { width: 100%; }
-body.phone .ph-mods .segmented { display: flex; flex-wrap: wrap; }
-body.phone .ph-mods .segmented > button { flex: 1 1 auto; }
+/* Celular: sin pestañas de grupos; cada grupo es una tarjeta con su título, una debajo de la otra */
+body.phone .ph-grp { margin: var(--s3) 0 var(--s2); }
+body.phone .ph-grp:first-child { margin-top: 0; }
 body.phone .pcard { padding: 0; overflow: hidden; }
-.ph-only { display: none; white-space: nowrap; }
-body.phone .ph-only { display: inline; }
-body.phone .setting.sub .ph-only { display: block; grid-column: 1; grid-row: 2; }
-body.phone .setting.sub .s-ctl { grid-row: 1 / span 2; }
+
+/* Fichas: cada valor en una ficha del mismo tamaño, en grilla de tres; el campo ocupa el ancho de la ficha */
+.pgroup { display: grid; gap: var(--s5); padding: var(--s4) var(--s5) var(--s5); }
+.pblock { display: grid; gap: var(--s3); }
+.pb-head { display: grid; gap: 2px; }
+.pb-name { font-weight: 700; }
+.pb-desc { font-size: 13px; color: var(--text-2); }
+.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.cell { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius); background: var(--sunken); border: 1px solid transparent; transition: background var(--time) var(--ease), border-color var(--time) var(--ease); }
+.cell .c-name { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+.cell .c-desc { font-size: 12.5px; color: var(--text-2); line-height: 1.35; }
+.cell .c-foot { margin-top: auto; padding-top: var(--s2); display: grid; gap: 4px; }
+.cell .input-group { width: 100%; height: 42px; background: var(--surface); }
+.cell .input-group .input { flex: 1; width: 0; min-width: 0; text-align: right; font: 600 16px var(--font-display); padding-right: 4px; }
+.cell .input-group .affix { flex: none; padding-left: var(--s3); }
+.cell .input-group .affix.end { padding: 0 var(--s3) 0 6px; }
+.cell .c-ini { font-size: 12px; font-weight: 600; color: var(--text-3); }
+.cell .back { justify-self: start; min-height: 24px; padding: 0 4px; font-size: 12.5px; }
+.cell.is-changed { background: var(--action-soft); border-color: var(--action); }
+@media (max-width: 1240px) { body:not(.phone) .cells { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+body.phone .pgroup { padding: 14px; gap: var(--s4); }
+body.phone .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+body.phone .cell { padding: 10px 12px; }
+body.phone .cell.single { grid-column: 1 / -1; }
 </style>
 </head>
 <body data-screen="admin" data-title="Administración">
@@ -92,9 +84,9 @@ body.phone .setting.sub .s-ctl { grid-row: 1 / span 2; }
 <template id="help-params"><p>Acá están <b>todos los números</b> con los que trabaja la aplicación. Ninguno está fijo: si cambia la forma de trabajar, se cambia acá.</p><p>Al lado de cada campo se ve su <b>valor inicial</b>, por si querés volver atrás.</p><p>Lo que cambiás queda resaltado hasta que tocás <b>Guardar cambios</b>.</p></template>
 <template id="help-users"><p>Solo pueden entrar las cuentas de Google de esta lista.</p><p><b>Todos pueden hacer todo</b>, también agregar o quitar correos.</p><p>Para quitar a alguien, tocá <b>Quitar el acceso</b> en su renglón: se le cierran las sesiones.</p></template>
 </main>
-<script src="../../app.js?v=a6aa8213"></script>
-<script src="../../kit/icons.js?v=a6aa8213"></script>
-<script src="../../kit/frame.js?v=a6aa8213"></script>
+<script src="../../app.js?v=54582ceb"></script>
+<script src="../../kit/icons.js?v=54582ceb"></script>
+<script src="../../kit/frame.js?v=54582ceb"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Como viene"], ["changed", "Con un cambio sin guardar"], ["invalid", "Con un valor que no vale"]] });
 var CASE = Mock.param("case", "normal");
@@ -129,37 +121,43 @@ var USERS = [["usuario1@ejemplo.com", "", "Hoy, 09:02"], ["usuario2@ejemplo.com"
 var mod = Mock.param("mod", CASE === "invalid" ? "sales" : "prices"), changed = 0;
 var PRE = { "$": 1, "US$": 1 };
 function show(v, u) { var t = u === "$" ? Mock.thousands(v) : String(v); return u ? (PRE[u] ? u + " " + t : t + " " + u) : t; }
-/* Un campo: siempre del mismo ancho, con la unidad adentro; a su izquierda el valor inicial */
-function field(v, u, label, opt) {
+/* Una ficha por valor: nombre arriba, el campo a todo el ancho de la ficha y el valor inicial debajo.
+   Todas las fichas miden lo mismo y van en grilla: los campos quedan alineados por fila */
+function cell(id, name, desc, v, u, opt) {
   opt = opt || {};
   var val = opt.bad ? "-5" : (opt.now != null ? opt.now : (u === "$" ? Mock.thousands(v) : v));
-  var side = opt.ch ? '<button class="btn btn-plain sm back" data-back><i class="icon-s" data-icon="rotate-ccw"></i>Volver a ' + show(v, u) + "</button>" : '<span class="ini">Inicial ' + show(v, u) + "</span>";
-  return '<span class="s-ctl">' + side + '<div class="input-group' + (opt.bad ? " is-invalid" : "") + '">' + (PRE[u] ? '<span class="affix">' + u + "</span>" : "") +
-    '<input class="input num" inputmode="decimal" value="' + val + '" aria-label="' + label + '">' + (u && !PRE[u] ? '<span class="affix end">' + u + "</span>" : "") + "</div></span>";
+  var foot = opt.ch ? '<button class="btn btn-plain sm back" data-back><i class="icon-s" data-icon="rotate-ccw"></i>Volver a ' + show(v, u) + "</button>" : '<span class="c-ini">Inicial ' + show(v, u) + "</span>";
+  return '<div class="cell' + (opt.single ? " single" : "") + (opt.ch ? " is-changed" : "") + '" data-p="' + id + '"><span class="c-name">' + name + "</span>" + (desc ? '<span class="c-desc">' + desc + "</span>" : "") +
+    '<div class="c-foot"><div class="input-group' + (opt.bad ? " is-invalid" : "") + '">' + (PRE[u] ? '<span class="affix">' + u + "</span>" : "") +
+    '<input class="input num" inputmode="decimal" value="' + val + '" aria-label="' + name + '">' + (u && !PRE[u] ? '<span class="affix end">' + u + "</span>" : "") + "</div>" + foot +
+    (opt.bad ? '<span class="error-text"><i class="icon-s" data-icon="circle-alert"></i>Tiene que ser 0 o más</span>' : "") + "</div></div>";
 }
 function renderMods() {
-  var el = Mock.$("#mods");
+  var el = Mock.$("#mods"); if (!el) return;
   el.innerHTML = MODS.map(function (m) { return '<button class="' + (m.id === mod ? "is-selected" : "") + '" role="tab" aria-selected="' + (m.id === mod) + '" data-m="' + m.id + '">' + m.name + "</button>"; }).join("");
   if (Mock.placeInk) Mock.placeInk(true);
 }
 function renderParams() {
   var m = MODS.filter(function (x) { return x.id === mod; })[0];
-  Mock.$("#params").innerHTML = m.p.map(function (p) {
-    var ch = CASE === "changed" && p.id === "round", bad = CASE === "invalid" && p.id === "paperDays";
-    var range = '<span class="s-range">' + p.desc + (p.v != null ? '<span class="ph-only"> · Inicial ' + show(p.v, p.u) + "</span>" : "") + "</span>";
-    if (p.tags) return '<div class="setting wide" data-p="' + p.id + '"><span class="s-name">' + p.name + "</span>" + range +
-      '<span class="s-ctl ptags">' + p.tags.map(function (t) { return '<span class="chip is-selected">' + t + '<button class="x" data-rmtag aria-label="Sacar ' + t + '"><i class="icon-s" data-icon="x"></i></button></span>'; }).join("") +
-      '<span class="input-group addtag"><input class="input" placeholder="Otra categoría" aria-label="Nueva categoría"><button class="btn btn-plain sm" data-addtag aria-label="Agregar la categoría" title="Agregar la categoría"><i class="icon-s" data-icon="plus"></i></button></span></span></div>';
-    if (p.rows) return '<div class="setting head" data-p="' + p.id + '"><span class="s-name">' + p.name + "</span>" + range + "</div>" +
-      p.rows.map(function (r, i) {
-        var u = r[2] || p.u;
-        return '<div class="setting sub' + (i === p.rows.length - 1 ? " last" : "") + '" data-p="' + p.id + i + '"><span class="s-name">' + r[0] + '</span><span class="ph-only s-range">Inicial ' + show(r[1], u) + "</span>" + field(r[1], u, r[0]) + "</div>";
-      }).join("");
-    return '<div class="setting' + (ch ? " is-changed" : "") + '" data-p="' + p.id + '"><span class="s-name">' + p.name + "</span>" + range +
-      field(p.v, p.u, p.name, { ch: ch, bad: bad, now: ch ? "500" : null }) +
-      (bad ? '<span class="error-text err"><i class="icon-s" data-icon="circle-alert"></i>Tiene que ser 0 o más</span>' : "") + "</div>";
-  }).join("");
+  Mock.$("#params").innerHTML = Mock.phone ? MODS.map(function (g) { return '<div class="t-section ph-grp">' + g.name + '</div><div class="card pcard">' + groupHtml(g) + "</div>"; }).join("") : groupHtml(m);
   if (window.paintIcons) paintIcons(Mock.$("#params"));
+}
+function groupHtml(m) {
+  var out = [], singles = [];
+  function flush() { if (singles.length) { out.push('<div class="cells">' + singles.join("") + "</div>"); singles = []; } }
+  m.p.forEach(function (p) {
+    if (p.v != null) {
+      var ch = CASE === "changed" && p.id === "round", bad = CASE === "invalid" && p.id === "paperDays";
+      singles.push(cell(p.id, p.name, p.desc, p.v, p.u, { single: true, ch: ch, bad: bad, now: ch ? "500" : null })); return;
+    }
+    flush();
+    var head = '<div class="pb-head"><span class="pb-name">' + p.name + '</span><span class="pb-desc">' + p.desc + "</span></div>";
+    if (p.tags) out.push('<section class="pblock" data-p="' + p.id + '">' + head + '<div class="ptags">' + p.tags.map(function (t) { return '<span class="chip is-selected">' + t + '<button class="x" data-rmtag aria-label="Sacar ' + t + '"><i class="icon-s" data-icon="x"></i></button></span>'; }).join("") +
+      '<span class="input-group addtag"><input class="input" placeholder="Otra categoría" aria-label="Nueva categoría"><button class="btn btn-plain sm" data-addtag aria-label="Agregar la categoría" title="Agregar la categoría"><i class="icon-s" data-icon="plus"></i></button></span></div></section>');
+    else out.push('<section class="pblock">' + head + '<div class="cells">' + p.rows.map(function (r, i) { return cell(p.id + i, r[0], "", r[1], r[2] || p.u); }).join("") + "</div></section>");
+  });
+  flush();
+  return '<div class="pgroup">' + out.join("") + "</div>";
 }
 function renderUsers() {
   Mock.$("#users").innerHTML = USERS.map(function (u, i) {
@@ -177,8 +175,8 @@ function reset(txt) { changed = 0; CASE = "normal"; Mock.$("#save").disabled = t
 Mock.ready(function () {
   renderMods(); renderParams(); renderUsers();
   if (CASE === "changed") markChanged();
-  Mock.$("#mods").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; mod = b.dataset.m; renderMods(); renderParams(); });
-  Mock.$("#params").addEventListener("input", function (e) { var s = e.target.closest(".setting"); if (s && !s.classList.contains("is-changed") && !s.classList.contains("wide")) { s.classList.add("is-changed"); markChanged(); } });
+  if (Mock.$("#mods")) Mock.$("#mods").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; mod = b.dataset.m; renderMods(); renderParams(); });
+  Mock.$("#params").addEventListener("input", function (e) { var s = e.target.closest(".cell"); if (s && !s.classList.contains("is-changed")) { s.classList.add("is-changed"); markChanged(); } });
   Mock.$("#params").addEventListener("click", function (e) {
     if (e.target.closest("[data-back]")) { reset("Sin cambios"); renderParams(); Mock.toast("Volvió a su valor inicial", { ok: true }); return; }
     var x = e.target.closest("[data-rmtag]"); if (x) { var c = x.closest(".chip"), t = c.firstChild.textContent; c.remove(); Mock.toast("Se sacó «" + Mock.esc(t) + "»", { undo: function () { renderParams(); } }); return; }
