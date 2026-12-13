@@ -1,0 +1,121 @@
+/* Tokens of the approved mockup (docs/ux/maqueta/kit/tokens.css): the Lavender palette, light mode. */
+@layer tokens {
+  :root {
+    /* Fondo, tarjetas y campos */
+    --background: #f5f2fc;
+    --wash: linear-gradient(139.73deg, #eefcfe 0%, #f4f0fd 55%, #f7f4fd 100%);
+    --surface: #ffffff;
+    --surface-hover: #faf8fe;
+    --pressed: #f1edf8;
+    --sunken: #eeeaf4;
+    --sunken-2: #e3dcf1;
+    --border: #e7e3eb;
+    --border-strong: #d7caec;
+    --rule: #f1eef5;
+    /* Textos */
+    --ink: #280d5f;
+    --text-2: #6e629f;
+    --text-3: #6e61a2; /* 4.5:1 también sobre un campo: casi el tono del secundario; los separa el tamaño y el peso */
+    --disabled-text: #bdb6d4;
+    /* El color de marca: lo secundario, los enlaces, dónde estoy, el foco */
+    --brand: #7645d9;
+    --brand-2: #6534c8;
+    --brand-soft: #efe8fd;
+    --brand-text: #6a3bcb;
+    --on-brand: #ffffff;
+    /* La acción: el único color fuerte de cada pantalla */
+    --action: #1fc7d4;
+    --action-strong: #0098a1;
+    --action-soft: #e5fbfd;
+    --action-text: #00767e;
+    --on-action: #280d5f;
+    /* Lo elegido en un interruptor (pestaña, segmento, filtro) y lo que flota encima */
+    --selected: #6e629f;
+    --on-selected: #ffffff;
+    --float: #280d5f;
+    --on-float: #ffffff;
+    /* Señales: siempre con texto o ícono, nunca solo color */
+    --success: #31d0aa;
+    --success-soft: #e4f9f3;
+    --success-text: #0d795c;
+    --urgent: #ffb237;
+    --urgent-soft: #fff4df;
+    --urgent-text: #9a5e00;
+    --error: #ed4b9e;
+    --error-soft: #fdeaf3;
+    --error-text: #c0246f;
+    --notice-success: #0b5434;
+    --notice-urgent: #5e3d00;
+    --notice-error: #7d1d15;
+    /* Colores fijos con significado (ejemplo: medios de pago); el mismo color en todas partes */
+    --pay-cash: #1f9e78;
+    --pay-cash-soft: #e3f6ef;
+    --pay-transfer: #2f7fe0;
+    --pay-transfer-soft: #e6f0fc;
+    --pay-card: #9a5cf0;
+    --pay-card-soft: #f1e9fe;
+    --pay-account: #c0762a;
+    --pay-account-soft: #fbefe2;
+    --chart-prev: #cec8ba;
+    /* Capas, vidrio y lo de afuera del teléfono */
+    --backdrop: rgba(69, 42, 122, 0.32);
+    --on-soft: rgba(255, 255, 255, 0.6);
+    --glass-bg: rgba(247, 244, 253, 0.92);
+    --glass-surface: rgba(255, 255, 255, 0.94);
+    --stage: #1e0a47;
+    /* Sombras y foco: solo cambia el color; la forma es siempre la misma */
+    --shadow-1: 0 2px 12px -8px rgba(25, 19, 38, 0.1), 0 1px 1px rgba(25, 19, 38, 0.05);
+    --shadow-2: 0 10px 28px -14px rgba(40, 13, 95, 0.22), 0 1px 2px rgba(25, 19, 38, 0.05);
+    --shadow-3: 0 28px 60px -20px rgba(40, 13, 95, 0.35), 0 4px 14px rgba(40, 13, 95, 0.08);
+    --shadow-up: 0 -12px 30px -16px rgba(40, 13, 95, 0.25), 0 -1px 0 rgba(40, 13, 95, 0.05);
+    --shadow-action: inset 0 -2px 0 rgba(14, 14, 44, 0.28);
+    --shadow-press: inset 0 -1px 0 rgba(14, 14, 44, 0.18);
+    --shadow-field: inset 0 2px 2px -1px rgba(74, 74, 104, 0.1);
+    --ring: 0 0 0 1px #7645d9, 0 0 0 4px rgba(118, 69, 217, 0.28);
+    --ring-error: 0 0 0 1px #ed4b9e, 0 0 0 4px rgba(237, 75, 158, 0.2);
+    /* Lo que no cambia con la paleta ni con el modo: el redondel de un interruptor, la letra sobre una señal llena */
+    --knob: #ffffff;
+    --on-signal: #ffffff;
+
+    /* Letra: Kanit (redondeada) en títulos, números, botones, pestañas y menú; Manrope en el texto */
+    --font-display: "Kanit", "Manrope", system-ui, sans-serif;
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Espacios: múltiplos de 4 */
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 20px;
+    --s6: 24px;
+    --s8: 32px;
+    --s10: 40px;
+    --s12: 48px;
+
+    /* Radios: grandes y amables */
+    --radius-sm: 12px;
+    --radius: 16px;
+    --radius-card: 24px;
+    --radius-sheet: 32px;
+    --radius-round: 999px;
+
+    /* Movimiento: solo transform y opacity, entre 120 y 320 ms */
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-out: cubic-bezier(0.4, 0, 1, 1);
+    --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --time-micro: 120ms;
+    --time: 200ms;
+    --time-nav: 320ms;
+
+    /* El marco */
+    --sidebar: 252px;
+    --sidebar-collapsed: 72px;
+    --nav-h: 64px;
+    --home-bar: 14px;
+    --pad: 16px;
+  }
+  :root {
+    --field: #ffffff;
+    --field-border: color-mix(in srgb, var(--border-strong) 55%, var(--text-3));
+  }
+}

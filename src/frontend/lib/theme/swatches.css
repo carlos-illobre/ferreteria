@@ -1,0 +1,65 @@
+/* The palette picker shows every palette in the current mode, so it needs their colors as tokens
+   (docs/ux/maqueta/kit/kit.css, .pal-sw[data-v]). */
+@layer tokens {
+  :root {
+    --swatch-act-relief: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+    --swatch-lavender-bg: #f5f2fc;
+    --swatch-lavender-card: #ffffff;
+    --swatch-lavender-border: #e7e3eb;
+    --swatch-lavender-ink: #280d5f;
+    --swatch-lavender-text: #6e629f;
+    --swatch-lavender-brand: #7645d9;
+    --swatch-lavender-act: #1fc7d4;
+    --swatch-clay-bg: #fbf5ee;
+    --swatch-clay-card: #ffffff;
+    --swatch-clay-border: #ede3d9;
+    --swatch-clay-ink: #2e1b10;
+    --swatch-clay-text: #83614c;
+    --swatch-clay-brand: #1d6f8c;
+    --swatch-clay-act: #f47b20;
+    --swatch-steel-bg: #f0f3f7;
+    --swatch-steel-card: #ffffff;
+    --swatch-steel-border: #e1e6ed;
+    --swatch-steel-ink: #13233a;
+    --swatch-steel-text: #56667d;
+    --swatch-steel-brand: #2d5bd8;
+    --swatch-steel-act: #ffc21a;
+    --swatch-forest-bg: #f1f4ec;
+    --swatch-forest-card: #ffffff;
+    --swatch-forest-border: #e2e7db;
+    --swatch-forest-ink: #1b2b1f;
+    --swatch-forest-text: #596b5c;
+    --swatch-forest-brand: #2e6b4a;
+    --swatch-forest-act: #8bc53f;
+  }
+  html[data-theme="dark"] {
+    --swatch-lavender-bg: #08060b;
+    --swatch-lavender-card: #27262c;
+    --swatch-lavender-border: #383241;
+    --swatch-lavender-ink: #f4eeff;
+    --swatch-lavender-text: #b8add2;
+    --swatch-lavender-brand: #ab85fc;
+    --swatch-lavender-act: #1fc7d4;
+    --swatch-clay-bg: #0c0907;
+    --swatch-clay-card: #2a2420;
+    --swatch-clay-border: #3d342e;
+    --swatch-clay-ink: #fbf1e8;
+    --swatch-clay-text: #cdb4a2;
+    --swatch-clay-brand: #55b6d6;
+    --swatch-clay-act: #f7892f;
+    --swatch-steel-bg: #07090d;
+    --swatch-steel-card: #1f242c;
+    --swatch-steel-border: #2f3642;
+    --swatch-steel-ink: #eef3fa;
+    --swatch-steel-text: #a9b6c9;
+    --swatch-steel-brand: #7a9cff;
+    --swatch-steel-act: #ffc21a;
+    --swatch-forest-bg: #070a08;
+    --swatch-forest-card: #222823;
+    --swatch-forest-border: #313931;
+    --swatch-forest-ink: #eef5ec;
+    --swatch-forest-text: #adbdae;
+    --swatch-forest-brand: #6cc497;
+    --swatch-forest-act: #9ad14b;
+  }
+}
