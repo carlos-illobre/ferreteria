@@ -107,3 +107,27 @@ anteriores): esa historia queda en git y, a nivel proceso, en `proceso-sdd/`.
 
 11.1. Todo material recibido se revisa antes de subirlo al repositorio. No se publican datos
 personales de terceros aunque vengan junto con material autorizado.
+
+## Artículo 12 — Código orientado a agentes
+
+12.1. Rige para **todo el código** del proyecto: frontend, backend, scripts y pruebas. El código lo
+escriben y lo leen principalmente agentes de IA: debe poder entenderse y cambiarse leyendo pocos
+archivos y gastando pocos tokens.
+12.2. **KISS y YAGNI:** se construye lo que hace falta hoy, de la forma más simple.
+12.3. **Responsabilidad única:** cada módulo hace una sola cosa. El código se organiza **por caso de
+uso**, no por capa técnica, para que un cambio toque pocas carpetas.
+12.4. Ninguna abstracción (interfaz, componente base, capa genérica) sin **dos usos reales** hoy.
+12.5. **Cada regla del negocio vive en un solo lugar**. No se unifica código que solo se parece.
+12.6. **Convenciones fijas**, escritas una vez en `src/CONVENTIONS.md` y respetadas siempre:
+estructura, nombres, glosario del dominio (término de la especificación → nombre en el código) y
+nombres únicos en todo el proyecto, para que una búsqueda encuentre una sola cosa. Si un cambio
+necesita apartarse de una convención, primero se cambia la convención; no hay excepciones sueltas.
+12.7. **Límites medibles verificados por una herramienta** (complejidad, largo de funciones y
+archivos, anidamiento, parámetros, dependencias entre carpetas): una regla que no se verifica
+automáticamente es solo una sugerencia. Los límites evitan archivos enormes sin fragmentar el
+código en piezas tan chicas que haya que abrir muchas para entender una.
+12.8. Lo reutilizable en otros proyectos queda separado de lo propio del producto. Los datos de
+prueba quedan separados del código y de las reglas.
+12.9. **Idioma:** código y comentarios en inglés (menos tokens y coherencia con los nombres). La
+especificación y la conversación con el responsable siguen en castellano. Los comentarios explican
+solo el porqué, y cada pantalla o caso de uso cita su identificador (1.3).
