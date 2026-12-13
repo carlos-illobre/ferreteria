@@ -518,7 +518,7 @@
       if (Mock.phone) return "";
       return via === "phone"
         ? '<button class="btn btn-plain" id="fbVia"><i class="icon-s" data-icon="laptop"></i>Usar la cámara de la computadora</button>'
-        : '<button class="btn btn-plain" id="fbVia" title="Celular de Usuario de prueba · conectado"><i class="icon-s" data-icon="smartphone"></i>Usar el celular</button>';
+        : '<button class="btn btn-primary fb-via-phone" id="fbVia" title="Celular de Usuario de prueba · conectado"><i class="icon-s" data-icon="smartphone"></i>Escanear con el celular<span class="fb-via-ok"><span class="dot"></span>Conectado</span></button>';
     }
     var body = '<div class="stack" id="fbScanBox">' + camHtml() + "</div>";
     var foot = '<span id="fbViaBox">' + switchHtml() + '</span><span class="spacer"></span><button class="btn btn-plain" data-close>Cancelar</button>';
@@ -568,8 +568,54 @@
     var n = parseInt(String(p.id).replace(/\D/g, ""), 10) || 1;
     return "7 798 " + String(1234 + n * 1111).slice(-4) + " " + String(5678 + n * 707).slice(-4) + " " + (n * 7) % 10;
   };
-  function codeTxt(p) { var c = FB.barcode(p); return c ? '<span class="num">' + c + "</span>" : '<span class="quieter">Sin código de barras</span>'; }
+  /* El código como etiqueta impresa: grupos separados; el primer y el último dígito, más suaves */
+  function codeTxt(p) {
+    var c = FB.barcode(p); if (!c) return '<span class="quieter">Sin código de barras</span>';
+    var g = c.split(" ");
+    return '<span class="fb-ean num" aria-label="Código de barras ' + c + '">' + g.map(function (x, i) { return '<span' + (g.length > 2 && (i === 0 || i === g.length - 1) ? ' class="e"' : "") + ">" + x + "</span>"; }).join("") + "</span>";
+  }
   window.FB.codeTxt = codeTxt;
+  /* Proveedores: el negocio trabaja con unos 20. Los tres primeros tienen datos en la maqueta; el resto es de relleno */
+  window.FB.SUPS = ["ERPA", "3GE", "IXNOVA", "Abrasivos Cuyo", "Adhesivos del Plata", "Bulonera Sur", "Cerrajería Austral", "Distribuidora Oeste",
+    "Eléctrica Norte", "Ferromax", "Grifería Río", "Herrajes Pampa", "Iluminación Litoral", "Maderas del Delta", "Mangueras Sierra",
+    "Pinturas Centro", "Plásticos Andinos", "Químicos Mesopotamia", "Sanitarios Centro", "Tornillería Patagonia"];
+  /* Selector de proveedor que aguanta 20 o más sin cambiar la pantalla: un solo botón abre una lista con buscador
+     y alto fijo (popover en la computadora, hoja en el celular).
+     o: { title, sel, all: "Todos los proveedores", sub: fn(sup) -> texto, order: fn(a, b), onPick: fn(sup) } */
+  window.FB.supPick = function (anchor, o) {
+    o = o || {};
+    var list = (o.order ? FB.SUPS.slice().sort(o.order) : FB.SUPS.slice());
+    if (o.all) list.unshift("all");
+    var row = function (x) {
+      var on = x === o.sel, sub = x === "all" ? "" : o.sub ? o.sub(x) : "";
+      return '<button class="menu-item fb-sp-i' + (on ? " is-on" : "") + '" data-spv="' + Mock.esc(x) + '">' + Mock.icon(on ? "check" : x === "all" ? "layers" : "truck", "icon") +
+        '<span class="grow">' + (x === "all" ? o.all : Mock.esc(x)) + (sub ? "<small>" + sub + "</small>" : "") + "</span></button>";
+    };
+    var html = '<div class="fb-sp"><div class="find fb-sp-q"><i class="icon-s" data-icon="search"></i><input class="input" placeholder="Buscar entre ' + FB.SUPS.length + ' proveedores" aria-label="Buscar proveedor"></div>' +
+      '<div class="fb-sp-list" role="listbox">' + list.map(row).join("") + '</div><div class="fb-sp-none quiet" hidden>Ningún proveedor con ese nombre</div></div>';
+    var layer = Mock.phone ? Mock.sheet({ title: o.title || "Proveedor", body: html })
+                           : Mock.popover(anchor, html, { width: 300, alignRight: !!o.alignRight });
+    var el = layer.el, inp = el.querySelector(".fb-sp-q input");
+    if (window.paintIcons) paintIcons(el);
+    inp.addEventListener("input", function () {
+      var q = inp.value.trim().toLowerCase(), any = false;
+      Mock.$$(".fb-sp-i", el).forEach(function (b) { var v = b.dataset.spv, ok = !q || v !== "all" && v.toLowerCase().indexOf(q) >= 0; b.hidden = !ok; any = any || ok; });
+      el.querySelector(".fb-sp-none").hidden = any;
+    });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { var f = Mock.$$(".fb-sp-i", el).filter(function (b) { return !b.hidden; })[0]; if (f) f.click(); } });
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest(".fb-sp-i"); if (!b) return;
+      layer.close(); if (o.onPick) setTimeout(function () { o.onPick(b.dataset.spv); }, 40);
+    });
+    if (!Mock.phone) setTimeout(function () { inp.focus(); }, 60);
+    var cur = el.querySelector(".fb-sp-i.is-on"); if (cur) cur.scrollIntoView({ block: "nearest" });
+    return layer;
+  };
+  /* El botón que lo abre: siempre del mismo ancho de contenido, diga lo que diga */
+  window.FB.supBtn = function (id, sel, all, cls) {
+    return '<button class="chip fb-sup-btn' + (sel !== "all" ? " is-selected" : "") + (cls ? " " + cls : "") + '" id="' + id + '" aria-haspopup="listbox">' + Mock.icon("truck", "icon-s") +
+      '<span class="fb-sup-v">' + (sel === "all" ? all : Mock.esc(sel)) + "</span>" + Mock.icon("chevron-down", "icon-s") + "</button>";
+  };
   function paintCode(p) { Mock.$$('[data-code-for="' + p.id + '"]').forEach(function (el) { el.innerHTML = codeTxt(p); }); }
   /* Cabecera de un producto: foto con el botón del código debajo y, al lado del botón, el código actual */
   window.FB.codeHead = function (p, attr, sub, still) {
@@ -590,8 +636,14 @@
   window.FB.clientForm = function (o) {
     o = o || {};
     var A = o.doc === "A";
+    /* El logo es opcional y solo descriptivo: ayuda a reconocer al cliente en las listas */
+    var logo = '<div class="field"><label>Logo <span class="quieter">· opcional</span></label><div class="cf-logo-row"><span class="cf-logo-w"><button type="button" class="cf-logo' + (o.logo ? " has-img" : "") + '" aria-label="Subir el logo">' +
+      (o.logo ? '<img src="' + o.logo + '" alt="">' : Mock.icon("image-plus", "icon")) + '</button><input type="file" accept="image/*" hidden id="cfLogo">' +
+      '<button type="button" class="cf-logo-x" id="cfLogoX" aria-label="Sacar el logo" title="Sacar el logo"' + (o.logo ? "" : " hidden") + '>' + Mock.icon("x", "icon-s") + "</button></span>" +
+      '<span class="grow"><button type="button" class="btn btn-plain sm cf-logo-up">' + Mock.icon("upload", "icon-s") + '<span id="cfLogoT">' + (o.logo ? "Cambiar la imagen" : "Subir una imagen") + '</span></button><br><span class="quieter">Solo para reconocerlo en las listas</span></span></div></div>';
     var body = '<div class="stack"><div class="field"><label>Nombre</label><input class="input" id="cfName" placeholder="Ej.: Plomería Ruiz" value="' + Mock.esc(o.name || "") + '"></div>' +
       '<div class="field"><label>Descripción <span class="quieter">· opcional</span></label><textarea class="textarea" id="cfDesc" rows="2" placeholder="Ej.: hace obras en el barrio; viene los sábados">' + Mock.esc(o.desc || "") + "</textarea></div>" +
+      logo +
       '<div class="field"><label>Factura</label><div class="segmented block" id="cfDoc"><button class="' + (A ? "" : "is-selected") + '" data-d="B">B · Consumidor final</button><button class="' + (A ? "is-selected" : "") + '" data-d="A">A · Empresa con CUIT</button></div></div>' +
       '<div class="field" id="cfCuit"' + (A ? "" : " hidden") + '><label>CUIT</label><input class="input num" placeholder="30-12345678-9" inputmode="numeric" value="' + Mock.esc(o.cuit || "") + '"></div>' +
       '<div class="row" style="gap:12px"><span class="grow"><b class="t-row">Puede llevar a cuenta</b><br><span class="quieter">Solo quien demostró que paga</span></span><button class="switch' + (o.cc === false ? "" : " is-on") + '" role="switch" aria-checked="' + (o.cc !== false) + '" id="cfCc" aria-label="Puede llevar a cuenta"></button></div>' +
@@ -600,6 +652,13 @@
     var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: o.title || "Nuevo cliente", icon: "user-plus", subtitle: o.subtitle, body: body, foot: foot });
     Mock.$("#cfDoc", d.el).addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (!b) return; Mock.$$("[data-d]", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === b); }); Mock.$("#cfCuit", d.el).hidden = b.dataset.d !== "A"; if (Mock.placeInk) Mock.placeInk(true); });
     Mock.$("#cfCc", d.el).addEventListener("click", function () { var on = this.getAttribute("aria-checked") !== "true"; this.setAttribute("aria-checked", on); this.classList.toggle("is-on", on); });
+    var lg = Mock.$(".cf-logo", d.el), lx = Mock.$("#cfLogoX", d.el);
+    var lf = Mock.$("#cfLogo", d.el);
+    function setLogo(src) { lg.classList.toggle("has-img", !!src); lg.innerHTML = src ? '<img src="' + src + '" alt="Logo del cliente">' : Mock.icon("image-plus", "icon"); lx.hidden = !src; lf.value = ""; Mock.$("#cfLogoT", d.el).textContent = src ? "Cambiar la imagen" : "Subir una imagen"; if (window.paintIcons) paintIcons(lg); }
+    lg.addEventListener("click", function () { lf.click(); });
+    Mock.$(".cf-logo-up", d.el).addEventListener("click", function () { lf.click(); });
+    lf.addEventListener("change", function () { var f = lf.files && lf.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { setLogo(r.result); }; r.readAsDataURL(f); });
+    lx.addEventListener("click", function () { setLogo(null); });
     var ok = Mock.$("#cfOk", d.el), nm = Mock.$("#cfName", d.el);
     function sync() { ok.disabled = !nm.value.trim(); }
     nm.addEventListener("input", sync); sync();

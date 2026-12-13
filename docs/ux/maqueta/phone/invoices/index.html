@@ -6,11 +6,11 @@
 <title>Facturas · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/invoices.html: no editar a mano.
      La tarea, en una línea: ver qué facturas de proveedores hay que pagar, marcarlas pagadas y sacarle una foto a cada una que llega (también a las ya pagadas) -->
-<script src="../../kit/theme.js?v=0ada3c4c"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=0ada3c4c">
+<script src="../../kit/theme.js?v=2e4132e9"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=2e4132e9">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=0ada3c4c">
-<script src="../../fb.js?v=0ada3c4c"></script>
+<link rel="stylesheet" href="../../fb.css?v=2e4132e9">
+<script src="../../fb.js?v=2e4132e9"></script>
 <style>
 .iv { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px); gap: var(--s5); height: 100%; min-height: 0; }
 .iv > * { min-height: 0; min-width: 0; }
@@ -54,9 +54,9 @@
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-primary lg block" id="addP"><i class="icon" data-icon="camera"></i>Fotografiar una factura</button></div>
 </template>
-<script src="../../app.js?v=0ada3c4c"></script>
-<script src="../../kit/icons.js?v=0ada3c4c"></script>
-<script src="../../kit/phone-frame.js?v=0ada3c4c"></script>
+<script src="../../app.js?v=2e4132e9"></script>
+<script src="../../kit/icons.js?v=2e4132e9"></script>
+<script src="../../kit/phone-frame.js?v=2e4132e9"></script>
 <script>
 Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con facturas"], ["empty", "Nada para pagar"], ["late", "Con varias vencidas"]] });
 var CASE = Mock.param("case", "normal");
@@ -144,7 +144,7 @@ function addInvoice() {
     var box = d.el.querySelector("#ivCam").parentNode;
     box.innerHTML = '<div class="notice info inline"><i class="icon-s" data-icon="scan-text"></i><span class="grow">Se leyó la factura. Revisá que esté bien.</span></div>' +
       '<div class="stack" style="gap:10px">' +
-      '<div class="field"><label>Proveedor</label><div class="chips" id="sup">' + ["ERPA", "IXNOVA", "3GE"].map(function (c) { return '<button class="chip ' + (c === "IXNOVA" ? "is-selected" : "") + '">' + c + "</button>"; }).join("") + "</div></div>" +
+      '<div class="field"><label>Proveedor</label>' + FB.supBtn("supV", "IXNOVA", "", "field-like") + "</div>" +
       '<div class="g2"><div class="field"><label>Número</label><input class="input num" value="A 0012-00093402"></div><div class="field"><label>Total</label><div class="input-group"><span class="affix">$</span><input class="input num" value="487.320" inputmode="numeric"></div></div></div></div>' +
       '<div class="field"><label>¿Ya está pagada?</label><div class="segmented block" id="pq"><button class="is-selected" data-pq="no">Todavía no</button><button data-pq="yes">Ya está pagada</button></div></div>' +
       '<div class="field"><label id="dl">Vence</label><input class="input" type="date" value="2027-01-02" id="dd"></div>';
@@ -154,10 +154,11 @@ function addInvoice() {
     if (window.paintIcons) paintIcons(d.el);
     Mock.$("#ivAgain", d.el).addEventListener("click", function () { d.close(); addInvoice(); });
     Mock.$("#ok", d.el).addEventListener("click", function () {
+      var sp = Mock.$("#supV .fb-sup-v", d.el).textContent;
       d.close();
-      var x = paidNow ? { sup: "IXNOVA", num: "A 0012-00093402", due: "Pagada hoy", d: 99, amount: 487320, paid: true } : { sup: "IXNOVA", num: "A 0012-00093402", due: "Vence el 02/01", d: 22, amount: 487320 };
+      var x = paidNow ? { sup: sp, num: "A 0012-00093402", due: "Pagada hoy", d: 99, amount: 487320, paid: true } : { sup: sp, num: "A 0012-00093402", due: "Vence el 02/01", d: 22, amount: 487320 };
       INV.splice(1, 0, x); filter = paidNow ? "paid" : "open"; render();
-      Mock.toast(paidNow ? "Se guardó la factura pagada de IXNOVA" : "Se guardó la factura de IXNOVA: queda para pagar", { ok: true, undo: function () { INV.splice(INV.indexOf(x), 1); render(); } });
+      Mock.toast(paidNow ? "Se guardó la factura pagada de " + Mock.esc(sp) : "Se guardó la factura de " + Mock.esc(sp) + ": queda para pagar", { ok: true, undo: function () { INV.splice(INV.indexOf(x), 1); render(); } });
     });
   }
   function snap() {
@@ -169,7 +170,7 @@ function addInvoice() {
   Mock.$("#ivShot", d.el).addEventListener("click", snap);
   var f = Mock.$("#ivFile", d.el); if (f) f.addEventListener("change", function () { if (this.files.length) snap(); });
   d.el.addEventListener("click", function (e) {
-    var c = e.target.closest("#sup .chip"); if (c) Mock.$$("#sup .chip", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === c); });
+    var c = e.target.closest("#supV"); if (c) FB.supPick(c, { title: "Proveedor", sel: c.querySelector(".fb-sup-v").textContent, onPick: function (x) { c.querySelector(".fb-sup-v").textContent = x; } });
     var q = e.target.closest("[data-pq]"); if (!q) return;
     paidNow = q.dataset.pq === "yes";
     Mock.$$("[data-pq]", d.el).forEach(function (x) { x.classList.toggle("is-selected", x === q); });

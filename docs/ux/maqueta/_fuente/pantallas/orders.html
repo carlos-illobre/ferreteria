@@ -120,11 +120,12 @@ Mock.ready(function () {
      Si el proveedor ya tiene un borrador, se sigue ese (CU-12: se agrega al borrador de su proveedor) */
   function newOrder(anchor) {
     var draftOf = {}; ORDERS.forEach(function (o) { if (o.st === "draft") draftOf[o.sup] = o; });
-    Mock.menu(anchor, SUPS.map(function (sp) {
-      var d = draftOf[sp], g = SUG.filter(function (x) { return x.sup === sp; })[0];
-      return { icon: d ? "pen-line" : "truck", label: sp, sub: d ? "Seguir el borrador " + d.id : g ? g.n + " sugeridos por stock mínimo" : "Sin sugeridos",
-        onClick: function () { d ? openOrder(d) : openQ("?case=empty&sup=" + sp); } };
-    }), { title: "¿A qué proveedor?", alignRight: !!anchor.closest(".sug-foot"), width: 290 });
+    /* Con unos 20 proveedores: buscador y lista de alto fijo; primero los que tienen borrador o sugeridos */
+    var rank = function (sp) { return draftOf[sp] ? 0 : SUG.some(function (x) { return x.sup === sp; }) ? 1 : 2; };
+    FB.supPick(anchor, { title: "¿A qué proveedor?", alignRight: !!anchor.closest(".sug-foot"),
+      order: function (a, b) { return rank(a) - rank(b) || FB.SUPS.indexOf(a) - FB.SUPS.indexOf(b); },
+      sub: function (sp) { var d = draftOf[sp], g = SUG.filter(function (x) { return x.sup === sp; })[0]; return d ? "Seguir el borrador " + d.id : g ? g.n + " sugeridos por stock mínimo" : "Sin sugeridos"; },
+      onPick: function (sp) { draftOf[sp] ? openOrder(draftOf[sp]) : openQ("?case=empty&sup=" + encodeURIComponent(sp)); } });
   }
   document.addEventListener("click", function (e) {
     var n = e.target.closest("#new, [data-new]"); if (n) { newOrder(n); return; }

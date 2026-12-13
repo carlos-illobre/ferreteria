@@ -6,16 +6,17 @@
 <title>Productos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/catalog.html: no editar a mano.
      La tarea, en una línea: encontrar un producto, ver su precio explicado y agregarlo a la venta -->
-<script src="../../kit/theme.js?v=0ada3c4c"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=0ada3c4c">
+<script src="../../kit/theme.js?v=2e4132e9"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=2e4132e9">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=0ada3c4c">
-<script src="../../fb.js?v=0ada3c4c"></script>
+<link rel="stylesheet" href="../../fb.css?v=2e4132e9">
+<script src="../../fb.js?v=2e4132e9"></script>
 <style>
 .cat { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); height: 100%; min-height: 0; }
 .cat-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s3); min-height: 0; }
 .cat-tools { display: flex; align-items: center; gap: var(--s2); }
-.cat-tools .quiet { margin-left: auto; }
+.cat-tools .quiet { margin-left: auto; white-space: nowrap; }
+.cat-tools .chips { flex-wrap: nowrap; }
 .cat .table tbody tr { cursor: pointer; }
 .cat .table td:first-child { display: flex; align-items: center; gap: var(--s3); }
 .cat .table td .nm { display: grid; gap: 2px; min-width: 0; }
@@ -49,9 +50,9 @@ body.phone .sup-f { align-self: flex-start; }
   <label class="search grow"><i class="icon" data-icon="search"></i><input id="q" placeholder="Buscá un producto" autocomplete="off"></label>
 </div>
 </template>
-<script src="../../app.js?v=0ada3c4c"></script>
-<script src="../../kit/icons.js?v=0ada3c4c"></script>
-<script src="../../kit/phone-frame.js?v=0ada3c4c"></script>
+<script src="../../app.js?v=2e4132e9"></script>
+<script src="../../kit/icons.js?v=2e4132e9"></script>
+<script src="../../kit/phone-frame.js?v=2e4132e9"></script>
 <script>
 Mock.addState({ id: "code", label: "Escaneo", options: [["known", "Código conocido"], ["unknown", "Código desconocido"]] });
 var UNKNOWN = Mock.param("code", "known") === "unknown";
@@ -90,17 +91,16 @@ function pctHtml(p) {
 
 function renderSup() {
   var ch = document.getElementById("chips"), el = document.getElementById("supF");
-  if (!el) { ch.insertAdjacentHTML("afterend", '<button class="chip sup-f" id="supF" aria-haspopup="menu"></button>'); el = document.getElementById("supF"); el.addEventListener("click", pickSup); }
-  el.classList.toggle("is-selected", sup !== "all");
-  el.innerHTML = '<i class="icon-s" data-icon="truck"></i>' + (sup === "all" ? "Todos los proveedores" : sup) + ' <i class="icon-s" data-icon="chevron-down"></i>';
+  if (el) el.remove();
+  ch.insertAdjacentHTML("afterend", FB.supBtn("supF", sup, "Todos los proveedores", "sup-f"));
+  el = document.getElementById("supF"); el.addEventListener("click", pickSup);
   if (window.paintIcons) paintIcons(el);
 }
 function pickSup() {
-  var sups = ["all"].concat(P.map(function (p) { return p.sup; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort());
-  Mock.menu(document.getElementById("supF"), sups.map(function (x) {
-    var n = P.filter(function (p) { return x === "all" || p.sup === x; }).length;
-    return { icon: x === sup ? "check" : "truck", label: x === "all" ? "Todos los proveedores" : x, sub: n + " productos", onClick: function () { sup = x; renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); } };
-  }), { title: "Proveedor" });
+  /* Con unos 20 proveedores: buscador y lista de alto fijo (FB.supPick) */
+  FB.supPick(document.getElementById("supF"), { title: "Proveedor", sel: sup, all: "Todos los proveedores",
+    sub: function (x) { var n = P.filter(function (p) { return p.sup === x; }).length; return n ? n + (n === 1 ? " producto" : " productos") : "Sin productos en la maqueta"; },
+    onPick: function (x) { sup = x; renderChips(); if (Mock.phone) renderPhone(); else renderDesk(); } });
 }
 function renderChips() {
   renderSup();
@@ -119,7 +119,7 @@ function renderChips() {
 
 function renderDesk() {
   var rows = shown(), list = document.getElementById("list");
-  document.getElementById("count").textContent = rows.length ? rows.length + " de 7.005 productos" : "";
+  var cnt = document.getElementById("count"); cnt.textContent = rows.length ? rows.length + " de 7.005" : ""; cnt.title = rows.length ? "Se ven " + rows.length + " de los 7.005 productos" : "";
   if (!rows.length) {
     list.innerHTML = '<div class="empty"><div class="badge"><i class="icon-l" data-icon="search-x"></i></div><div class="t-section">No encontramos «llave francesa 12»</div><div class="quiet">Probá con menos palabras, o con la marca o el código.</div></div>';
     document.getElementById("side").innerHTML = '<div class="empty" style="margin:auto"><div class="badge"><i class="icon-l" data-icon="package-search"></i></div><div class="quiet">Elegí un producto para ver su precio</div></div>';

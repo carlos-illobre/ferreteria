@@ -101,7 +101,7 @@ function render() {
 }
 function detailHtml(a) {
   return a.body + '<details class="disclosure in-card"><summary>Origen<span class="sum-val">' + a.when + " · " + Mock.esc(a.who) + '</span></summary><div class="disclosure-body"><dl class="facts"><dt>Cuándo</dt><dd>' + a.when + "</dd><dt>Quién</dt><dd>" + Mock.esc(a.who) + '</dd><dt>Dónde</dt><dd><button class="link" data-go="' + a.origin + '">Abrir la operación</button></dd></dl></div></details>' +
-    '<div class="field"><label>Comentario</label><input class="input" id="anNote" placeholder="Por ejemplo: llamé al proveedor"></div>';
+    '<div class="field"><label>Comentario</label><textarea class="textarea" id="anNote" rows="3" placeholder="Por ejemplo: llamé al proveedor y quedó en mandar la lista nueva"></textarea></div>';
 }
 function renderSide() {
   var a = A.filter(function (x) { return x.id === openId; })[0], side = Mock.$("#side"), k = KINDS[a.kind];
@@ -125,7 +125,7 @@ Mock.ready(function () {
       var pg = Mock.page({ title: k[0], back: "Anomalías", body: '<div class="stack fb-anim ph-an">' +
         '<div class="card"><div class="card-body stack"><div class="head"><span class="tile lg ' + k[2] + '"><i class="icon-l" data-icon="' + k[1] + '"></i></span><div><div class="t-section">' + Mock.esc(a.title) + '</div><div class="quiet">' + Mock.esc(a.what) + "</div></div></div>" + a.body + "</div></div>" +
         '<div class="meta"><i class="icon-s" data-icon="clock"></i>' + a.when + " · " + Mock.esc(a.who) + '<button class="link" data-go="' + a.origin + '">Ver la operación</button></div>' +
-        '<input class="input note" id="pNote" placeholder="Comentario para marcarla revisada">' + "</div>",
+        '<textarea class="textarea note" id="pNote" rows="3" placeholder="Comentario para marcarla revisada"></textarea>' + "</div>",
         foot: a.done ? "" : '<div class="stack" style="gap:6px;width:100%"><button class="btn btn-primary lg block" id="pfix" disabled>' + a.fix + '</button><button class="btn btn-plain block" id="palt" disabled>' + a.alt + "</button></div>" });
       /* RF-AN-02: se marca revisada con un comentario */
       var pn = Mock.$("#pNote", pg.el); if (pn) pn.addEventListener("input", function () { var ok = !!pn.value.trim(); ["#pfix", "#palt"].forEach(function (s) { var x = Mock.$(s, pg.el); if (x) x.disabled = !ok; }); });

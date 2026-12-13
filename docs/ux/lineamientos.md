@@ -166,6 +166,8 @@
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
 - **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
+- **[OK]** El selector de porcentajes del renglón lleva delante el rótulo «Ganancia:». Si el ancho no alcanza
+  (pantallas de menos de ~1366 px), el rótulo queda arriba de los porcentajes.
 - **[OK]** «Cómo sale el total» es un desplegable abierto por defecto. Si se cierra, sigue cerrado durante esa
   venta y el panel se achica: no queda un hueco entre Cliente y «Cómo paga». Si el contenido no entra, el borde
   de abajo se esfuma (sin línea ni espacio de más) y «Cómo paga» con «Cobrar» quedan siempre a la vista.
@@ -443,6 +445,10 @@
 - **[OK]** Productos tiene un filtro por **proveedor**, que se combina con Todos / Sin contar / Sin stock.
 - **[OK]** En el detalle del producto, debajo de la foto va el botón para actualizar el código de barras y al
   lado, el **código actual** (o «Sin código de barras»). En las filas de Productos, el botón va debajo de la foto.
+- **[OK]** El código de barras se muestra como una etiqueta: ficha suave, cifras tabulares, los grupos separados
+  (7 798 4567 7799 1) y el primer y el último dígito más suaves, como en el envase.
+- **[OK]** En Escanear (computadora), «Escanear con el celular» es el botón fuerte de la ventana, con la marca
+  «Conectado», porque va a ser la opción más elegida. «Usar la cámara de la computadora» queda como botón suave.
 
 ## Deshacer (RNF-08)
 - **[OK]** Toda acción que cambia datos ofrece **«Deshacer»** en el aviso que la confirma, durante unos segundos:
@@ -455,3 +461,26 @@
 - **[SI]** Las cosas van cerca de lo que usan. En el panel de cobro de Vender, el orden es: **Total**, **Cómo sale el
   total** (pegado al total), **Factura**, **Cliente**, **Cómo paga** y el botón **Cobrar** (el medio de pago va
   pegado a cobrar). En el celular, la hoja «Cobrar» sigue el mismo orden.
+
+## Proveedores: unos 20
+- **[OK]** El negocio trabaja con unos 20 proveedores. Todo filtro o selector de proveedor es **un solo botón**
+  («Todos los proveedores ▾» o el nombre elegido) que abre una lista con **buscador** y **alto fijo** (popover en
+  la computadora, hoja en el celular): la pantalla no cambia aunque haya 3 o 30. Nada de una fila de chips por
+  proveedor. Se usa en Productos (filtro), Historial de precios (filtro), Facturas (al cargar una) y Pedidos
+  (Nuevo pedido, con los que tienen borrador o sugeridos primero).
+
+## Volver
+- **[OK]** Las pantallas que se abren desde una lista (un pedido, un producto, un cliente) tienen arriba del título
+  un botón suave «← Lista» para volver, bien visible. La pestaña de la sección también vuelve a la lista.
+
+## Clientes
+- **[OK]** El alta y la edición del cliente permiten subir, de forma **opcional**, una imagen con su **logo**, solo
+  para reconocerlo (va después de la descripción: recuadro con la imagen, «Subir una imagen» y la ✕ para sacarla).
+
+## Costos fijos
+- **[OK]** Al anotar un costo fijo se puede subir, de forma **opcional**, su factura o comprobante (foto o archivo).
+  Se leen los datos (categoría, qué fue, fecha y monto) y se completan solos, con el aviso «Revisá que esté bien»;
+  el comprobante queda guardado con el costo. Sin comprobante, todo se carga a mano.
+
+## Comentarios
+- **[OK]** Todo campo de comentario es un cuadro de varias líneas (3 a la vista), nunca un campo de una sola línea.
