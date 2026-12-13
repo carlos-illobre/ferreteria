@@ -1,6 +1,6 @@
 # Plan de construcción del frontend
 
-- **Estado:** propuesta, para aprobar (Constitución 2.1.4).
+- **Estado:** aprobado por el responsable (Constitución 2.1.4).
 - **Objetivo:** las 20 pantallas de la maqueta, hechas con componentes de Preact, idénticas a la
   maqueta de computadora y navegables con datos de prueba (Constitución 2.1.2).
 - **Marco:** ADR-0006 a ADR-0012 y `src/CONVENTIONS.md`.
