@@ -36,6 +36,11 @@
     min-width: 0;
     max-width: 100%;
   }
+  .actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
   /* A long title wraps to two lines instead of pushing the buttons out of the screen. */
   .title {
     flex: 1;

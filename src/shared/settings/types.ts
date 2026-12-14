@@ -2,6 +2,8 @@
 export interface LinkedPhone {
   // Shown as «Celular de <owner>».
   owner: string;
+  // The computer it works for, shown on the phone as «<computer> · <lastSeen>».
+  computer: string;
   lastSeen: string;
 }
 

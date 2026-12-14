@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import type { LinkedPhone } from "@shared/settings/types";
-import { Card, CardBody, Help, Notice, Pill, Tile } from "@lib/ui/index";
+import { Card, CardBody, Help, Notice, Pill, Tile, useViewport } from "@lib/ui/index";
 import styles from "./PhoneCard.module.css";
 import text from "./settingsText.module.css";
 
@@ -42,7 +42,18 @@ const Linked = ({ phone }: { phone: LinkedPhone }): JSX.Element => (
   </>
 );
 
-const NotLinked = (): JSX.Element => (
+// On the phone itself: which computer it is working for.
+const LinkedHere = ({ phone }: { phone: LinkedPhone }): JSX.Element => (
+  <div class={styles.device}>
+    <Tile icon="monitor-smartphone" tone="action" class={styles.big} />
+    <div class={text.grow}>
+      <div class={text.row}>Conectado a la computadora</div>
+      <div class={text.quieter}>{`${phone.computer} · ${phone.lastSeen}`}</div>
+    </div>
+  </div>
+);
+
+const NotLinked = ({ isPhone }: { isPhone: boolean }): JSX.Element => (
   <>
     <div class={styles.device}>
       <Tile icon="smartphone" tone="muted" class={styles.big} />
@@ -51,17 +62,25 @@ const NotLinked = (): JSX.Element => (
         <div class={text.quiet}>Abrí Ferrebress en el celular con tu cuenta y aparece acá.</div>
       </div>
     </div>
-    <div class={styles.deskOnly}>
+    {!isPhone && (
       <Notice tone="info" icon="info">
         Sin el celular, se escanea y se sacan las fotos con la cámara de la computadora.
       </Notice>
-    </div>
+    )}
   </>
 );
 
+const body = (phone: LinkedPhone | null, isPhone: boolean): JSX.Element => {
+  if (!phone) return <NotLinked isPhone={isPhone} />;
+  return isPhone ? <LinkedHere phone={phone} /> : <Linked phone={phone} />;
+};
+
 // RF-US-06: the phone signed in with the same user works as this computer's reader and camera.
-export const PhoneCard = ({ phone }: PhoneCardProps): JSX.Element => (
-  <Card title="Celular" help={help}>
-    <CardBody>{phone ? <Linked phone={phone} /> : <NotLinked />}</CardBody>
-  </Card>
-);
+export const PhoneCard = ({ phone }: PhoneCardProps): JSX.Element => {
+  const isPhone = useViewport().isPhone.value;
+  return (
+    <Card {...(isPhone ? {} : { title: "Celular", help })}>
+      <CardBody>{body(phone, isPhone)}</CardBody>
+    </Card>
+  );
+};

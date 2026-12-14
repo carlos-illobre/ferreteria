@@ -34,9 +34,4 @@
       opacity: 0.85;
     }
   }
-  @media (max-width: 899px) {
-    .deskOnly {
-      display: none;
-    }
-  }
 }

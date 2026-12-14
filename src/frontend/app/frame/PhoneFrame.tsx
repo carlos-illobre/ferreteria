@@ -17,6 +17,8 @@ export const PhoneFrame = ({ screenId, title, children }: PhoneFrameProps): JSX.
         <div class={styles.titleRow}>
           <h1 class={styles.title}>{title}</h1>
           <HeaderButtons title={title} />
+          {/* The screen's own actions go here (kit .ph-actions); empty, it still takes its gap. */}
+          <div class={styles.actions} />
         </div>
       </header>
       <section key={screenId} class={styles.screen}>
