@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
 import { StepRow, useFlash } from "@lib/ui/index";
+import { detailMorph } from "@domain/ProductDetail/detailMorph";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -34,8 +35,7 @@ export const WhyLine = ({ line }: WhyLineProps): JSX.Element => {
       amount={price === null ? "—" : formatMoney(price * line.quantity)}
       isPublic
       tip="Ver cómo sale su precio"
-      // The product detail opens in T3 (docs/plan/construccion-frontend.md).
-      onClick={() => undefined}
+      onClick={() => detailMorph.open(null, () => (sell.detailId.value = product.id))}
     />
   );
 };

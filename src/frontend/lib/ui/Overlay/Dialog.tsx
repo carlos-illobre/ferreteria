@@ -5,6 +5,9 @@ import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
 import styles from "./Dialog.module.css";
 
+const sizeOf = (width: number | undefined): { width: string } | undefined =>
+  width ? { width: `${width}px` } : undefined;
+
 // The desktop form of Overlay: a centered window over a backdrop (docs/ux/maqueta/kit/kit.css .dialog).
 export const Dialog = ({
   title = "",
@@ -13,6 +16,7 @@ export const Dialog = ({
   children,
   foot,
   closeLabel = "Cerrar",
+  width,
   onClose,
 }: OverlayProps): JSX.Element => {
   const { isIn, ref } = useEnter<HTMLDivElement>(true);
@@ -21,7 +25,14 @@ export const Dialog = ({
   return createPortal(
     <>
       <div ref={backdrop} class={`${styles.backdrop} ${state}`} onMouseDown={onClose} />
-      <div ref={ref} class={`${styles.dialog} ${state}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div
+        ref={ref}
+        class={`${styles.dialog} ${state}`}
+        style={sizeOf(width)}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+      >
         <OverlayHead
           title={title}
           subtitle={subtitle}

@@ -42,7 +42,9 @@
   .table tr:last-child td {
     border-bottom: 0;
   }
+  /* Opaque, as the table: a line sliding over another covers it. */
   .table tbody tr {
+    background: var(--surface);
     cursor: pointer;
     animation: up 460ms var(--ease) both;
   }
@@ -63,6 +65,23 @@
   }
   .table tbody tr:nth-child(n + 7) {
     animation-delay: 360ms;
+  }
+  .table tbody tr[data-added] {
+    animation: none;
+  }
+  /* A line added, taken out or brought back: the others slide to their place and it grows in or out
+     (lib/motion/viewTransition, type «lines»; the groups' look is in sellList.module.css). */
+  :root:active-view-transition-type(lines) .wrap {
+    view-transition-name: match-element;
+    view-transition-class: lines-box;
+  }
+  :root:active-view-transition-type(lines) .table tbody tr {
+    view-transition-name: match-element;
+    view-transition-class: line;
+    view-transition-group: nearest;
+  }
+  :root:active-view-transition-type(lines) .table tbody tr[data-entering] {
+    view-transition-class: line entering;
   }
   .table tbody tr:hover {
     background: var(--surface-hover);

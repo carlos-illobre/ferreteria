@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { isMotionReduced } from "../CountUp/isMotionReduced";
+import { isMotionReduced } from "../../motion/isMotionReduced";
 
 export type FlashOrigin = "left" | "right" | "center";
 

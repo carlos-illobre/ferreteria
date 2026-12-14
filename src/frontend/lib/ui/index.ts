@@ -4,6 +4,7 @@ export { ActionBarSlot } from "./ActionBar/ActionBarSlot";
 export { Amount } from "./Amount/Amount";
 export { Avatar } from "./Avatar/Avatar";
 export { Button } from "./Button/Button";
+export { CameraView } from "./CameraView/CameraView";
 export { Card } from "./Card/Card";
 export { CardBody } from "./CardBody/CardBody";
 export { CircleButton } from "./CircleButton/CircleButton";

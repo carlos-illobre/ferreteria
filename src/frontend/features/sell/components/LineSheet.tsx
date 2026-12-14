@@ -4,6 +4,9 @@ import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { PriceFormula } from "@domain/PriceFormula/PriceFormula";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
+import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoMorph } from "@domain/ProductPhoto/photoMorph";
+import { detailMorph } from "@domain/ProductDetail/detailMorph";
 import { useSell } from "../useSell";
 import { LineSheetManual } from "./LineSheetManual";
 import text from "./sellText.module.css";
@@ -40,12 +43,22 @@ const LinePricing = ({ line }: { line: SaleLine }): JSX.Element => {
 };
 
 const LineSheetHead = ({ line }: { line: SaleLine }): JSX.Element => {
-  const product = useSell().productOf(line);
+  const sell = useSell();
+  const product = sell.productOf(line);
   return (
     <div class={styles.head}>
-      <Thumb src={product.photoUrl} size="sm" />
+      <Thumb
+        src={product.photoUrl}
+        size="sm"
+        {...photoLabels(product)}
+        onClick={(thumb) => photoMorph.open(thumb, () => (sell.photoId.value = product.id))}
+      />
       <span class={text.grow}>
-        <button type="button" class={styles.name}>
+        <button
+          type="button"
+          class={styles.name}
+          onClick={() => detailMorph.open(null, () => (sell.detailId.value = product.id))}
+        >
           {product.name}
         </button>
         <br />
@@ -57,8 +70,8 @@ const LineSheetHead = ({ line }: { line: SaleLine }): JSX.Element => {
   );
 };
 
-// RNF-06: tapping a line on the phone opens the same as on the computer. Product data and barcode
-// open in T3 (docs/plan/construccion-frontend.md): their buttons do nothing yet.
+// RNF-06: tapping a line on the phone opens the same as on the computer: the markup, the formula, the
+// manual price, «Sacar», the product's data (its name) and «Actualizar el código de barras».
 export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
   const sell = useSell();
   const remove = (): void => {
@@ -83,7 +96,12 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
       <div class={dialog.stack}>
         <LineSheetHead line={line} />
         {line.manualPrice === null ? <LinePricing line={line} /> : <LineSheetManual line={line} />}
-        <Button variant="soft" size="sm" class={styles.barcode}>
+        <Button
+          variant="soft"
+          size="sm"
+          class={styles.barcode}
+          onClick={() => (sell.barcodeId.value = line.productId)}
+        >
           <Icon name="barcode" size="s" />
           Actualizar el código de barras
         </Button>

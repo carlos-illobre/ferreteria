@@ -60,4 +60,56 @@
       min-height: 60px;
     }
   }
+  /* The lines' View Transition (type «lines», LinesTable and SellPhone): a new line grows in from the top,
+     a removed one shrinks away, the others slide. */
+  ::view-transition-group(*:global(.line)) {
+    z-index: 1;
+    animation-duration: 380ms;
+  }
+  /* A new line comes in under the ones that make room for it. */
+  ::view-transition-group(*:global(.entering)) {
+    z-index: 0;
+  }
+  /* Around the lines nothing cross-fades: totals change at once and flash, as without a transition. */
+  :root:active-view-transition-type(lines)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(lines)::view-transition-new(root) {
+    animation: none;
+  }
+  /* The lines move inside their box, never over what is around it. */
+  ::view-transition-group(*:global(.lines-box)) {
+    overflow: clip;
+    border-radius: var(--radius-card);
+  }
+  /* On the phone the box grows or shrinks with its lines: its picture stretches along. */
+  ::view-transition-old(*:global(.lines-box)),
+  ::view-transition-new(*:global(.lines-box)) {
+    height: 100%;
+  }
+  /* A line that only moves shows its new look at once: no cross-fade of the same text. */
+  ::view-transition-old(*:global(.line)):not(:only-child) {
+    display: none;
+  }
+  ::view-transition-new(*:global(.line)):not(:only-child) {
+    animation: none;
+  }
+  ::view-transition-new(*:global(.line)):only-child {
+    animation: line-in 380ms var(--ease) both;
+  }
+  ::view-transition-old(*:global(.line)):only-child {
+    animation: line-out 240ms var(--ease) both;
+  }
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+    }
+  }
+  @keyframes line-out {
+    to {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
 }

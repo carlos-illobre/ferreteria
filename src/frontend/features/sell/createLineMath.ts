@@ -1,3 +1,4 @@
+import { computed, type ReadonlySignal } from "@preact/signals";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import { manualPriceDeviation } from "@shared/sell/manualPriceDeviation";
 import { priceFromCost } from "@shared/sell/priceFromCost";
@@ -13,10 +14,11 @@ export interface LineMath {
   deviationOf: (line: SaleLine) => number;
 }
 
-// What each line of the sale is worth, with the rules of shared/sell.
-export const createLineMath = (products: Product[], settings: PricingSettings): LineMath => {
-  const byId = new Map(products.map((product) => [product.id, product]));
-  const productOf = (line: SaleLine): Product => byId.get(line.productId) as Product;
+// What each line of the sale is worth, with the rules of shared/sell. Products change (a new photo or
+// barcode), so each line reads the current one.
+export const createLineMath = (products: ReadonlySignal<Product[]>, settings: PricingSettings): LineMath => {
+  const byId = computed(() => new Map(products.value.map((product) => [product.id, product])));
+  const productOf = (line: SaleLine): Product => byId.value.get(line.productId) as Product;
   return {
     productOf,
     unitPrice: (line) => lineUnitPrice(line, productOf(line)),

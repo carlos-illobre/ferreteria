@@ -18,9 +18,15 @@ export interface Product {
   presentation: string;
   supplier: string;
   code: string;
+  // EAN-13 digits without spaces; null until one is associated (RF-VE-10).
+  barcode: string | null;
   // The supplier's list price and whether it already includes VAT (RF-LP-17).
   listPrice: number;
   listIncludesVat: boolean;
+  // When the list in use was imported, as «Más datos» says it («importada hoy, 09:12»).
+  listDate: string;
+  // The quantity discount the list writes, shown as it comes (RF-LP-13).
+  quantityNote: string | null;
   vatRate: number;
   // Discount of the last order to the supplier (RF-PR-08); null when there was none.
   lastOrderDiscount: number | null;

@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useEntersByTransition } from "@lib/motion/useEntersByTransition";
 import { Amount, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
@@ -15,8 +16,10 @@ export const PayCard = (): JSX.Element => {
   const sell = useSell();
   const body = useMoreFade<HTMLDivElement>(styles.isMore ?? "");
   const total = useFlash<HTMLSpanElement>(sell.total.value);
+  // Grown from «Venta cobrada» by the transition (type «charge»), it skips its own pop.
+  const isMorphed = useEntersByTransition("charge");
   return (
-    <aside class={styles.card}>
+    <aside class={`${styles.card} ${isMorphed ? styles.isMorphed : ""}`}>
       <div ref={body} class={styles.body}>
         <div class={styles.hero}>
           <span class={styles.label}>Total</span>
