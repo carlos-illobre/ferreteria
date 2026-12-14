@@ -8,13 +8,3 @@
     padding: 10px 0;
   }
 }
-/* Phone rows: docs/ux/maqueta/_fuente/pantallas/settings.html (.cfg-ph .setting, kit .setting border). */
-@layer components {
-  .row {
-    padding-left: var(--s4);
-    padding-right: var(--s4);
-  }
-  .row + .row {
-    border-top: 1px solid var(--rule);
-  }
-}

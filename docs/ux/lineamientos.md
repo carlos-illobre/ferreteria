@@ -20,7 +20,13 @@
 - **[SI]** Las dos versiones existen para cada pantalla, con un selector para pasar de una a otra.
 - **[SI]** Computadora: quien la usa está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
   cada parte tiene su ayuda «?» que explica cómo funciona.
-- **[SI]** Celular: quien lo usa ya conoce la aplicación. Minimalista, sin ayudas.
+- **[SI]** Celular: tiene **todo lo que tiene la computadora** (los mismos datos, textos, íconos y
+  funciones), adaptado a la pantalla del celular con las buenas prácticas de diseño para celular (una
+  columna, hojas en lugar de ventanas, la acción a mano abajo). Solo cambian:
+  - **las ayudas «?»**, que en el celular no van;
+  - **la cámara**: el celular usa la suya directo; la computadora usa la suya y tiene un botón para
+    usar la del celular conectado.
+  Donde la maqueta del celular muestra menos que la de la computadora, vale esta regla.
 
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,

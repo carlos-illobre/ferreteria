@@ -15,8 +15,10 @@
   - la carpeta de la pantalla si es solo suya.
 
   Nada se construye antes de que una pantalla lo use (YAGNI).
-- **Cada tarea incluye el celular** de sus pantallas, con los mismos componentes. Las diferencias
-  con la maqueta del celular que salgan de compartir componentes se aceptan (ADR-0009).
+- **Cada tarea incluye el celular** de sus pantallas, con los mismos componentes. El celular tiene
+  todo lo que tiene la computadora, adaptado al celular, salvo las ayudas «?» y la cámara
+  (lineamientos, «Computadora y celular»). Las diferencias con la maqueta del celular que salgan de
+  esa regla o de compartir componentes se aceptan (ADR-0009).
 - **El orden va de lo que usa todo a lo que usa poco.** Primero el tema y el marco, porque los usan
   las 20 pantallas. Después Vender, que es lo más importante y estrena la mayoría de las piezas del
   negocio. Después, cada pantalla reutiliza lo anterior y suma poco.
@@ -140,7 +142,10 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
    explica en el PR con la captura de la diferencia.
 3. **El celular:**
    - capturas en claro y en oscuro, a 390 × 844, puestas al lado de la maqueta del celular;
-   - las diferencias que queden se listan en el PR.
+   - se revisa que tenga todo lo de la computadora (salvo las ayudas «?» y la cámara);
+   - las diferencias que queden se listan en el PR;
+   - todo cambio en el celular que se aparte de la maqueta se consulta antes con capturas de
+     «actual» contra «con cambios».
 4. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
    cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
    [SI]). Es
