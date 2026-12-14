@@ -97,6 +97,12 @@ sin branch ni PR.
 `main`**, sin branch ni PR: el responsable revisa la maqueta publicada, no el código. Si el cambio
 toca requisitos o lineamientos, esa parte sigue el flujo de 8.2–8.4.
 
+8.7. Al terminar cada tarea, el agente revisa las **licencias** de todo lo que la tarea agregó
+(librerías, fuentes, íconos, imágenes, datos). Si alguna pone condiciones para usar o vender el
+producto, no se descarta por eso: se le informan al responsable las condiciones para cumplirla,
+incluida la opción de comprar una licencia, y el responsable decide. Lo de terceros queda listado
+en `TERCEROS.md`.
+
 ## Artículo 9 — Registro del proceso
 
 9.1. Los pasos relevantes del proceso y de la interacción con el responsable del proyecto se
