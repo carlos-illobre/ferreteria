@@ -1,0 +1,21 @@
+// CU-08 CU-11 RF-IN-08 RF-IN-12 RNF-08
+import type { JSX } from "preact";
+import { Thumb } from "@lib/ui/index";
+import type { Product } from "@shared/sell/types";
+import { StockLabel } from "../StockLabel/StockLabel";
+import styles from "./WriteOff.module.css";
+
+// Which product and how many there are now.
+export const WriteOffProduct = ({ product }: { product: Product }): JSX.Element => (
+  <div class={styles.product}>
+    <Thumb src={product.photoUrl} size="sm" />
+    <span class={styles.grow}>
+      <span class={styles.name}>{product.name}</span>
+      <br />
+      <span class={styles.quieter}>
+        {product.isCounted && "Hay "}
+        <StockLabel product={product} />
+      </span>
+    </span>
+  </div>
+);

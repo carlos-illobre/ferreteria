@@ -1,0 +1,179 @@
+/* docs/ux/maqueta/kit/kit.css «Tabla y lista», fb.css .ph-col and catalog.html «<style>» (.cat .table,
+   .lp). */
+@layer components {
+  .wrap {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 15px;
+  }
+  .table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    padding: 12px var(--s4);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .table td {
+    padding: 12px var(--s4);
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .table td:first-child {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .table tr:last-child td {
+    border-bottom: 0;
+  }
+  /* Opaque, as the table: a row sliding over another covers it. */
+  .table tbody tr {
+    background: var(--surface);
+    cursor: pointer;
+    animation: up 460ms var(--ease) both;
+  }
+  .table tbody tr:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .table tbody tr:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .table tbody tr:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .table tbody tr:nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .table tbody tr:nth-child(6) {
+    animation-delay: 300ms;
+  }
+  .table tbody tr:nth-child(n + 7) {
+    animation-delay: 360ms;
+  }
+  .table tbody tr[data-added] {
+    animation: none;
+  }
+  .table tbody tr:hover {
+    background: var(--surface-hover);
+  }
+  .table tbody tr.isOpen {
+    background: var(--brand-soft);
+  }
+  .table .r {
+    text-align: right;
+  }
+  .photoCol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+  .barcode.barcode {
+    width: 36px;
+    min-width: 36px;
+    min-height: 28px;
+    height: 28px;
+    padding: 0;
+  }
+  .nm {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .listPrice {
+    display: inline-grid;
+    justify-items: end;
+    line-height: 1.15;
+  }
+  .listPrice small {
+    font-size: 12px;
+    font-family: var(--font);
+    font-weight: 500;
+  }
+  /* Filtering (lib/motion/viewTransition, type «rows»): the rows that stay slide to their place, the
+     others fade in or out (T4: added to the mockup's motion). */
+  :root:active-view-transition-type(rows) .wrap {
+    view-transition-name: match-element;
+    view-transition-class: catalog-box;
+  }
+  :root:active-view-transition-type(rows) .table tbody tr {
+    view-transition-name: match-element;
+    view-transition-class: catalog-row;
+    view-transition-group: nearest;
+  }
+  ::view-transition-group(*:global(.catalog-row)) {
+    animation-duration: 380ms;
+  }
+  ::view-transition-group(*:global(.catalog-box)) {
+    overflow: clip;
+    border-radius: var(--radius-card);
+  }
+  ::view-transition-old(*:global(.catalog-box)),
+  ::view-transition-new(*:global(.catalog-box)) {
+    height: 100%;
+  }
+  /* Around the rows nothing cross-fades: the chips and the count change at once. */
+  :root:active-view-transition-type(rows)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(rows)::view-transition-new(root) {
+    animation: none;
+  }
+  /* A row that only moves shows its new look at once; one that comes or goes fades and shrinks. */
+  ::view-transition-old(*:global(.catalog-row)):not(:only-child) {
+    display: none;
+  }
+  ::view-transition-new(*:global(.catalog-row)):not(:only-child) {
+    animation: none;
+  }
+  ::view-transition-new(*:global(.catalog-row)):only-child {
+    animation: row-in 380ms var(--ease) both;
+  }
+  ::view-transition-old(*:global(.catalog-row)):only-child {
+    animation: row-out 240ms var(--ease) both;
+  }
+  /* fb.css: narrower cells up to 1440 px. */
+  @media (max-width: 1440px) {
+    .table td,
+    .table th {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes row-out {
+    to {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+}

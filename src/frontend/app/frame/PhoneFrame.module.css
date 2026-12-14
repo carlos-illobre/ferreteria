@@ -10,6 +10,11 @@
     margin: 0 auto;
     background: var(--wash), var(--background);
     overflow: hidden;
+    transition: transform var(--time-nav) var(--ease);
+  }
+  /* A page pushed over the screen (lib/ui Page) moves it a little to the left (kit.css .ph-app.is-behind). */
+  :global(html[data-page-open]) .device {
+    transform: translateX(-22%);
   }
   .scroll {
     position: relative;
@@ -35,6 +40,15 @@
     min-height: 44px;
     min-width: 0;
     max-width: 100%;
+  }
+  /* docs/ux/maqueta/kit/kit.css .ph-more-acts */
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .more:empty {
+    display: none;
   }
   .actions {
     display: flex;

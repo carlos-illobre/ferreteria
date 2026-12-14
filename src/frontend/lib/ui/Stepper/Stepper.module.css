@@ -61,5 +61,11 @@
     .step {
       width: 38px;
     }
+    .kit {
+      height: 44px;
+    }
+    .kit .step {
+      width: 44px;
+    }
   }
 }

@@ -1,0 +1,110 @@
+/* docs/ux/maqueta/kit/kit.css «Las pestañas» (.tabs, .tab-ink, .ph-tabs) and fb.css body.phone .ph-tab. */
+@layer components {
+  .desktop {
+    align-self: flex-start;
+    margin: 14px var(--s8) 0;
+  }
+  .strip {
+    position: relative;
+    gap: 2px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 1px solid var(--border-strong);
+  }
+  .desktop .strip {
+    display: inline-flex;
+    padding: 4px;
+  }
+  .tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--brand);
+    white-space: nowrap;
+    transition: color var(--time) var(--ease);
+  }
+  .desktop .tab {
+    height: 36px;
+    padding: 0 16px;
+    gap: 7px;
+    font-size: 15px;
+  }
+  .desktop .tab:hover {
+    color: var(--brand-2);
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+  .tab[aria-selected="true"],
+  .desktop .tab[aria-selected="true"]:hover {
+    color: var(--on-selected);
+    background: transparent;
+  }
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--radius-round);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    background: var(--urgent-soft);
+    color: var(--urgent-text);
+  }
+  .tab[aria-selected="true"] .count {
+    background: color-mix(in srgb, var(--on-selected) 25%, transparent);
+    color: var(--on-selected);
+  }
+  .ink {
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    border-radius: var(--radius-sm);
+    background: var(--selected);
+    box-shadow: var(--shadow-press);
+    transition: transform var(--time-nav) var(--ease);
+  }
+  .phone {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 4px var(--pad) 6px;
+  }
+  /* Under the slim title that comes in on scroll (CompactHead). */
+  :global([data-compact]) > .phone {
+    top: 48px;
+  }
+  .phone .strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 3px;
+    overflow: hidden;
+  }
+  .phone .tab {
+    justify-content: center;
+    min-height: 44px;
+    padding: 4px 6px;
+    gap: 4px;
+    font-size: 13.5px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+  .phone .ink {
+    top: 3px;
+    bottom: 3px;
+  }
+  /* In a View Transition the tabs stay put above the content that moves (lib/theme/motion.css). */
+  :root:active-view-transition .tabs {
+    view-transition-name: match-element;
+    view-transition-class: frame;
+  }
+}

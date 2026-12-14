@@ -44,13 +44,12 @@
     line-height: 34px;
     font-weight: 600;
   }
+  /* Inside the big price it keeps its font (kit.css .quiet does not change it). */
   .quiet {
-    font-family: var(--font);
     font-size: 13px;
     line-height: 18px;
     font-weight: 600;
     color: var(--text-2);
-    letter-spacing: 0;
   }
   .quieter {
     font-size: 12px;

@@ -1,55 +1,9 @@
-/* docs/ux/maqueta/fb.css «Escanear» and sell.html .row / .ph-find. */
+/* docs/ux/maqueta/_fuente/pantallas/sell.html .row / .ph-find. */
 @layer components {
   .row {
     display: flex;
     align-items: center;
     gap: var(--s2);
-  }
-  .scan {
-    position: relative;
-    overflow: hidden;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 60px;
-    height: 60px;
-    border-radius: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    color: var(--brand);
-    box-shadow: var(--shadow-press);
-    transition: transform 160ms var(--ease);
-  }
-  .scan:hover {
-    background: var(--surface-hover);
-    opacity: 0.9;
-    transform: translateY(-1px) scale(1.02);
-  }
-  .scan:active {
-    transform: translateY(1px) scale(0.98);
-    box-shadow: none;
-    opacity: 0.85;
-  }
-  /* The shine, in a soft tone of the brand (a white one is not seen on a light background). */
-  .scan::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 80%;
-    background: linear-gradient(
-      100deg,
-      transparent 0%,
-      color-mix(in srgb, var(--brand) 4%, transparent) 30%,
-      color-mix(in srgb, var(--brand) 9%, transparent) 50%,
-      color-mix(in srgb, var(--brand) 4%, transparent) 70%,
-      transparent 100%
-    );
-    animation: shine 2.8s var(--ease) infinite 1s;
-  }
-  .scanIcon {
-    width: 24px;
-    height: 24px;
   }
   .price {
     font-family: var(--font-display);
@@ -57,25 +11,9 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  @keyframes shine {
-    from {
-      transform: translateX(-120%);
-    }
-    to {
-      transform: translateX(220%);
-    }
-  }
   @media (max-width: 899px) {
     .row {
       gap: 10px;
-    }
-    .scan {
-      width: 56px;
-      height: 56px;
-      border-radius: 18px;
-    }
-    .scan:hover {
-      opacity: 1;
     }
   }
 }

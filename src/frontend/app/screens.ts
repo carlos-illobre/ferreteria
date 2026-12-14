@@ -1,4 +1,5 @@
 import type { ComponentType } from "preact";
+import { lazy } from "preact-iso";
 import { SellScreen } from "@features/sell/SellScreen";
 import { SettingsScreen } from "@features/settings/SettingsScreen";
 import { NotReadyScreen } from "./NotReadyScreen";
@@ -8,7 +9,17 @@ export interface ScreenRoute {
   path: string;
   title: string;
   Screen: ComponentType;
+  // A screen opened from a list (a product, an order): it goes back to it, under its tab.
+  parent?: string;
 }
+
+// Loaded apart, so the first load stays small (ADR-0006); fetched once the first screen is up.
+const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then((m) => m.CatalogScreen));
+const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
+export const preloadScreens = (): void => {
+  void CatalogScreen.preload();
+  void ProductScreen.preload();
+};
 
 // One line per screen of the mockup (docs/ux/maqueta). Each construction task swaps only its own
 // line, so tasks running in parallel do not collide here (plan, «Trabajo en paralelo»).
@@ -16,8 +27,8 @@ export const screens: ScreenRoute[] = [
   { id: "login", path: "/login", title: "Ingreso", Screen: NotReadyScreen },
   { id: "sell", path: "/sell", title: "Vender", Screen: SellScreen },
   { id: "lists", path: "/lists", title: "Planillas", Screen: NotReadyScreen },
-  { id: "catalog", path: "/catalog", title: "Productos", Screen: NotReadyScreen },
-  { id: "product", path: "/product/:id", title: "Producto", Screen: NotReadyScreen },
+  { id: "catalog", path: "/catalog", title: "Productos", Screen: CatalogScreen },
+  { id: "product", path: "/product/:id", title: "Producto", Screen: ProductScreen, parent: "catalog" },
   { id: "price-history", path: "/price-history", title: "Historial de precios", Screen: NotReadyScreen },
   { id: "count", path: "/count", title: "Inventario", Screen: NotReadyScreen },
   { id: "receive", path: "/receive", title: "Recepción", Screen: NotReadyScreen },

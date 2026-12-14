@@ -1,0 +1,29 @@
+import { signal, type Signal } from "@preact/signals";
+import type { ProductFile } from "@shared/catalog/types";
+import type { ProductData } from "./api";
+
+// The months the price history shows.
+export type HistorySpan = 6 | 12;
+
+export interface ProductStore {
+  data: ProductData;
+  file: Signal<ProductFile>;
+  // RF-PR-02: the markup of its last sale, until another is chosen.
+  markup: Signal<number | null>;
+  span: Signal<HistorySpan>;
+  isPlacing: Signal<boolean>;
+  isWritingOff: Signal<boolean>;
+  isAssociating: Signal<boolean>;
+  isTakingPhoto: Signal<boolean>;
+}
+
+export const createProduct = (data: ProductData): ProductStore => ({
+  data,
+  file: signal(data.file),
+  markup: signal(data.file.product.lastMarkup),
+  span: signal<HistorySpan>(6),
+  isPlacing: signal(false),
+  isWritingOff: signal(false),
+  isAssociating: signal(false),
+  isTakingPhoto: signal(false),
+});

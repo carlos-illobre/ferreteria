@@ -4,7 +4,7 @@ import styles from "./Pill.module.css";
 
 export interface PillProps {
   children: ComponentChildren;
-  tone?: "neutral" | "success" | "urgent" | "error" | "brand" | "action";
+  tone?: "neutral" | "success" | "urgent" | "error" | "brand" | "action" | "outline";
   icon?: IconName;
   class?: string | undefined;
 }

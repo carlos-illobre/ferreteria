@@ -9,6 +9,11 @@
     color: var(--text-2);
     transition: transform 220ms var(--ease);
   }
+  .lg {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius);
+  }
   .md {
     width: 44px;
     height: 44px;

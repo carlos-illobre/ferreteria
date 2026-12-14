@@ -1,0 +1,40 @@
+/* docs/ux/maqueta/kit/kit.css .header .crumb, .ph-back and fb.css .crumb-back. */
+@layer components {
+  .crumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .crumb .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font: 600 13px/20px var(--font-display);
+    text-decoration: none;
+    transition: background var(--time-micro) var(--ease);
+  }
+  .crumb .back:hover {
+    background: var(--sunken);
+    color: var(--ink);
+  }
+  .phone {
+    display: grid;
+  }
+  .phone .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    margin-left: -8px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    color: var(--brand);
+    font: 500 16px/1 var(--font-display);
+    justify-self: start;
+  }
+}

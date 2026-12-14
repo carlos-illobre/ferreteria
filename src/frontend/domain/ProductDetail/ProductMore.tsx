@@ -7,13 +7,15 @@ import styles from "./ProductDetail.module.css";
 
 export interface ProductMoreProps {
   product: Product;
+  // Folded at the edge of a card (false: on its own, as on the phone's page).
+  isInCard?: boolean;
 }
 
 // «Más datos»: the supplier's code, the list in use, its quantity discount as written (RF-LP-13) and
 // the barcode.
-export const ProductMore = ({ product }: ProductMoreProps): JSX.Element => (
+export const ProductMore = ({ product, isInCard = true }: ProductMoreProps): JSX.Element => (
   <Disclosure
-    class={styles.inCard}
+    class={isInCard ? styles.inCard : ""}
     summary={
       <>
         Más datos<span class={styles.sumVal}>Código · lista · código de barras</span>

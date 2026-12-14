@@ -1,0 +1,111 @@
+/* docs/ux/maqueta/fb.css «Selector de proveedor» (.fb-sp, .fb-sup-btn) and kit.css .menu-item, .input. */
+@layer components {
+  .button {
+    flex: none;
+    max-width: 100%;
+  }
+  .value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .picker {
+    display: grid;
+    gap: 6px;
+  }
+  .find {
+    position: relative;
+    padding: 4px 4px 2px;
+  }
+  .findIcon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-40%);
+    color: var(--text-3);
+    pointer-events: none;
+  }
+  .input {
+    width: 100%;
+    height: 40px;
+    padding: 0 var(--s3) 0 36px;
+    border-radius: var(--radius);
+    background: var(--field);
+    border: 1px solid var(--field-border);
+    box-shadow: var(--shadow-field);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 15px;
+    transition:
+      box-shadow var(--time-micro),
+      border-color var(--time-micro);
+  }
+  @media (max-width: 899px) {
+    .input {
+      height: 48px;
+      font-size: 16px;
+    }
+  }
+  .input::placeholder {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .input:focus {
+    border-color: var(--brand);
+    box-shadow: var(--ring);
+    outline: none;
+  }
+  .list {
+    max-height: 300px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: 40px;
+    padding: 0 var(--s3);
+    border-radius: var(--radius-sm);
+    font-weight: 650;
+    color: var(--ink);
+    text-align: left;
+    width: 100%;
+  }
+  .row:hover {
+    background: var(--sunken);
+  }
+  .row[aria-selected="true"] {
+    color: var(--brand);
+    font-weight: 700;
+  }
+  .rowIcon {
+    color: var(--text-2);
+  }
+  .text {
+    flex: 1;
+  }
+  .text small {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 550;
+    color: var(--text-2);
+  }
+  .none {
+    padding: 8px 12px 10px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  @media (max-width: 899px) {
+    .list {
+      max-height: 52vh;
+    }
+    .row {
+      min-height: 54px;
+      font-size: 16px;
+      padding: 8px 4px;
+    }
+  }
+}

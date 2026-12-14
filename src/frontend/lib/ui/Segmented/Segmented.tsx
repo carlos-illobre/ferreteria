@@ -13,13 +13,14 @@ export interface SegmentedProps<T extends string> {
   value: T;
   label: string;
   isBlock?: boolean;
+  class?: string | undefined;
   onChange: (value: T) => void;
 }
 
 // Choose one option inside a screen; same shape as the tabs (docs/ux/maqueta/kit/kit.css .segmented).
 export const Segmented = <T extends string>(props: SegmentedProps<T>): JSX.Element => (
   <div
-    class={`${styles.segmented} ${props.isBlock ? styles.block : ""}`}
+    class={`${styles.segmented} ${props.isBlock ? styles.block : ""} ${props.class ?? ""}`}
     role="radiogroup"
     aria-label={props.label}
   >

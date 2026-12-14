@@ -40,4 +40,8 @@
     background: var(--action-soft);
     color: var(--action-text);
   }
+  .outline {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+  }
 }

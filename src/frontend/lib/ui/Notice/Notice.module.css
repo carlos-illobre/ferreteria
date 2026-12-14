@@ -48,4 +48,8 @@
     gap: 6px;
     align-items: center;
   }
+  /* Its small icon takes the text's color (kit.css colors only the notice's big .icon). */
+  .inline .icon {
+    color: inherit;
+  }
 }
