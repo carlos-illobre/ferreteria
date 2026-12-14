@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Icon } from "@lib/ui/index";
+import { Icon, useFlash } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import text from "./sellText.module.css";
@@ -19,16 +19,19 @@ const toneOf = (line: SaleLine, price: number | null): string => {
 export const LinePrice = ({ line }: LinePriceProps): JSX.Element => {
   const sell = useSell();
   const price = sell.unitPrice(line);
+  const shown = price === null ? "Sin precio" : formatMoney(price);
+  const flash = useFlash<HTMLButtonElement>(shown, "right");
   return (
     <>
       <button
+        ref={flash}
         type="button"
         class={`${styles.edit} ${toneOf(line, price)}`}
         data-keep
         data-tip="Cambiar el precio a mano"
         onClick={() => (sell.manualLineId.value = line.productId)}
       >
-        {price === null ? "Sin precio" : formatMoney(price)}
+        {shown}
         <Icon name="pencil" size="s" class={styles.pencil} />
       </button>
       <span

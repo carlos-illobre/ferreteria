@@ -28,6 +28,10 @@
   .sheet.isIn {
     transform: translateY(0);
   }
+  .sheet.isOut {
+    transition-duration: 240ms;
+    transition-timing-function: var(--ease-out);
+  }
   .grabber {
     flex: none;
     display: grid;

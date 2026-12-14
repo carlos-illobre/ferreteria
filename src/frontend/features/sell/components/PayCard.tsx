@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { Amount } from "@lib/ui/index";
+import { Amount, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { CustomerBox } from "./CustomerBox";
@@ -14,12 +14,13 @@ import styles from "./PayCard.module.css";
 export const PayCard = (): JSX.Element => {
   const sell = useSell();
   const body = useMoreFade<HTMLDivElement>(styles.isMore ?? "");
+  const total = useFlash<HTMLSpanElement>(sell.total.value);
   return (
     <aside class={styles.card}>
       <div ref={body} class={styles.body}>
         <div class={styles.hero}>
           <span class={styles.label}>Total</span>
-          <span class={`${styles.total} ${text.num}`} data-keep>
+          <span ref={total} class={`${styles.total} ${text.num}`} data-keep>
             <Amount value={sell.total.value} />
           </span>
         </div>

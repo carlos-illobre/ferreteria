@@ -35,6 +35,11 @@
     opacity: 1;
     transform: none;
   }
+  .isOut {
+    opacity: 0;
+    transform: translateY(8px);
+    transition-timing-function: var(--ease-out);
+  }
   html[data-theme="dark"] .toast {
     border: 1px solid var(--border-strong);
   }

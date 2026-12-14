@@ -1,5 +1,6 @@
 import { createPortal, type ComponentChildren, type JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useExit } from "../useExit/useExit";
 import { useLayer } from "../useLayer/useLayer";
 import { placePopover, type PopoverPlacement } from "./placePopover";
 import styles from "./Popover.module.css";
@@ -18,6 +19,7 @@ export const Popover = (props: PopoverProps): JSX.Element => {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"" | "up" | "in">("");
   useLayer(onClose);
+  useExit(ref, { isIn: styles.in, isOut: styles.out, ms: 160 });
   useLayoutEffect(() => {
     if (ref.current) setState(placePopover(anchor, ref.current, props) ? "up" : "");
     requestAnimationFrame(() => setState("in"));

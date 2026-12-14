@@ -30,9 +30,11 @@
 
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
-  realce al pasar el mouse). Solo `transform` y `opacity`.
+  realce al pasar el mouse). Las animaciones son muy importantes: no se limitan a `transform` y `opacity`;
+  se puede animar color, sombra, tamaño o lo que mejore la experiencia, en cualquier lugar donde sume.
 - **[OK]** Al cambiar un valor (por ejemplo, el porcentaje de ganancia) la pantalla no se vuelve a armar ni
-  repite las entradas: solo cambian, con un titileo corto, los números que dependen de ese valor.
+  repite las entradas: solo cambian, con un titileo corto (se agrandan apenas y se ponen del color de la marca), los números que
+  dependen de ese valor.
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
 - **[OK]** Los globos de ayuda al pasar el mouse tienen el estilo de la maqueta: letra Kanit, fondo oscuro redondeado, sombra

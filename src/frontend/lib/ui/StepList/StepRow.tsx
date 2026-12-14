@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
+import { useFlash } from "../useFlash/useFlash";
 import styles from "./StepList.module.css";
 
 export interface StepRowProps {
@@ -15,6 +16,7 @@ export interface StepRowProps {
 
 export const StepRow = (props: StepRowProps): JSX.Element => {
   const action = props.onClick ? { role: "button" as const, tabIndex: 0, onClick: props.onClick } : {};
+  const flash = useFlash<HTMLElement>(props.amount, "right");
   return (
     <div
       {...action}
@@ -22,7 +24,9 @@ export const StepRow = (props: StepRowProps): JSX.Element => {
       data-tip={props.tip}
     >
       <span>{props.label}</span>
-      <b data-keep={props.isPublic ? "" : undefined}>{props.amount}</b>
+      <b ref={flash} data-keep={props.isPublic ? "" : undefined}>
+        {props.amount}
+      </b>
     </div>
   );
 };

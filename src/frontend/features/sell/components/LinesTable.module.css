@@ -55,8 +55,14 @@
   .table tbody tr:nth-child(4) {
     animation-delay: 180ms;
   }
-  .table tbody tr:nth-child(n + 5) {
+  .table tbody tr:nth-child(5) {
     animation-delay: 240ms;
+  }
+  .table tbody tr:nth-child(6) {
+    animation-delay: 300ms;
+  }
+  .table tbody tr:nth-child(n + 7) {
+    animation-delay: 360ms;
   }
   .table tbody tr:hover {
     background: var(--surface-hover);

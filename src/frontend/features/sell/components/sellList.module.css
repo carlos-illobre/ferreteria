@@ -31,6 +31,10 @@
     height: 1px;
     background: var(--rule);
   }
+  /* docs/ux/maqueta/fb.css: hovering a line tilts its photo. */
+  .item:hover .thumb {
+    transform: rotate(-6deg) scale(1.08);
+  }
   button.item:hover {
     background: var(--surface-hover);
   }

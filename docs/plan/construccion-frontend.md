@@ -146,13 +146,17 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
    - las diferencias que queden se listan en el PR;
    - todo cambio en el celular que se aparte de la maqueta se consulta antes con capturas de
      «actual» contra «con cambios».
-4. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
+4. **Las animaciones** (son muy importantes): cada animación de la maqueta está en la app, en
+   computadora y celular (entradas, números que cuentan, titileos, capas que abren y cierran, realces).
+   Se revisa con cuadros o videos de la maqueta al lado de la app, y se suman las que mejoren la
+   experiencia (ADR-0014).
+5. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
    cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
    [SI]). Es
    provisorio, como la comparación: no queda como prueba permanente.
-5. **Sin errores en la consola ni scroll horizontal**, en computadora y celular.
-6. **Publicada:** el PR trae el link a la versión navegable de su rama.
-7. **Trazable:**
+6. **Sin errores en la consola ni scroll horizontal**, en computadora y celular.
+7. **Publicada:** el PR trae el link a la versión navegable de su rama.
+8. **Trazable:**
    - el PR lista los requisitos y los casos de uso que cubre;
    - cada pantalla los cita en su primera línea (Constitución 1.3).
 

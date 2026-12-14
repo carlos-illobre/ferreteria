@@ -34,6 +34,11 @@
   .dialog.isIn {
     transform: translate(-50%, -50%);
   }
+  .dialog.isOut {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.99);
+    transition-duration: var(--time);
+  }
   .body {
     padding: var(--s2) var(--s6) var(--s5);
     overflow: auto;

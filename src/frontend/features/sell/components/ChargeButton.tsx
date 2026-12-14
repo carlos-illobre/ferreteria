@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button } from "@lib/ui/index";
+import { Button, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { pendingText } from "./pendingText";
 import { useAfterDelay } from "./useAfterDelay";
@@ -20,6 +20,8 @@ export const ChargeButton = ({ isShort, onCharge }: ChargeButtonProps): JSX.Elem
   const pending = sell.pendingCount.value;
   const isBusy = useAfterDelay(sell.isCharging.value);
   const full = `Cobrar ${formatMoney(sell.total.value)} · ${sell.payment.value.name}`;
+  const label = labelOf(pending, isShort ? "Cobrar" : full);
+  const flash = useFlash<HTMLSpanElement>(label);
   return (
     <Button
       variant="primary"
@@ -29,8 +31,8 @@ export const ChargeButton = ({ isShort, onCharge }: ChargeButtonProps): JSX.Elem
       isDisabled={!sell.lines.value.length || pending > 0}
       onClick={onCharge ?? (() => void sell.charge())}
     >
-      <span class={styles.text} data-keep="">
-        {labelOf(pending, isShort ? "Cobrar" : full)}
+      <span ref={flash} class={styles.text} data-keep="">
+        {label}
       </span>
     </Button>
   );

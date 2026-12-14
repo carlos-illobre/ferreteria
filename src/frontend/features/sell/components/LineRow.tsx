@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button, Icon, Stepper } from "@lib/ui/index";
+import { Button, Icon, Stepper, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -16,12 +16,18 @@ export interface LineRowProps {
 }
 
 // A click on the row (not on its buttons, fields or photo) selects it.
+const useAmount = (line: SaleLine): string => {
+  const unitPrice = useSell().unitPrice(line);
+  return unitPrice === null ? "—" : formatMoney(unitPrice * line.quantity);
+};
+
 const isOnControl = (event: MouseEvent): boolean =>
   (event.target as Element).closest("button, input, [role='button']") !== null;
 
 export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
   const sell = useSell();
-  const unitPrice = sell.unitPrice(line);
+  const amount = useAmount(line);
+  const flash = useFlash<HTMLTableCellElement>(amount);
   return (
     <tr class={isSelected ? styles.isOpen : ""} onClick={(event) => isOnControl(event) || sell.select(line)}>
       <td>
@@ -38,8 +44,8 @@ export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
       <td class={`${styles.r} ${text.num}`}>
         <LinePrice line={line} />
       </td>
-      <td class={`${styles.r} ${text.row} ${text.num}`} data-keep>
-        {unitPrice === null ? "—" : formatMoney(unitPrice * line.quantity)}
+      <td ref={flash} class={`${styles.r} ${text.row} ${text.num}`} data-keep>
+        {amount}
       </td>
       <td>
         <span class={styles.acts}>

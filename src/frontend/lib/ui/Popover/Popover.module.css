@@ -25,4 +25,8 @@
     opacity: 1;
     transform: none;
   }
+  .out {
+    opacity: 0;
+    transition-duration: var(--time-micro);
+  }
 }

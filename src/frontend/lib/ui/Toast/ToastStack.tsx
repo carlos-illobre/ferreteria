@@ -1,7 +1,8 @@
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
+import { useExit } from "../useExit/useExit";
 import { toastList, type ToastItem } from "./toastList";
 import styles from "./Toast.module.css";
 
@@ -11,6 +12,8 @@ export interface ToastStackProps {
 
 const Toast = ({ toast, undoLabel }: { toast: ToastItem; undoLabel: string }): JSX.Element => {
   const [isIn, setIsIn] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useExit(ref, { isIn: styles.isIn, isOut: styles.isOut, ms: 260 });
   useEffect(() => {
     requestAnimationFrame(() => setIsIn(true));
   }, []);
@@ -19,7 +22,7 @@ const Toast = ({ toast, undoLabel }: { toast: ToastItem; undoLabel: string }): J
     toastList.value = toastList.value.filter(({ id }) => id !== toast.id);
   };
   return (
-    <div class={`${styles.toast} ${isIn ? styles.isIn : ""}`} role="status">
+    <div ref={ref} class={`${styles.toast} ${isIn ? styles.isIn : ""}`} role="status">
       {toast.isOk ? (
         <span class={styles.ok}>
           <Icon name="check" size="s" />
