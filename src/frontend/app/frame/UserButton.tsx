@@ -20,6 +20,7 @@ export const UserButton = (): JSX.Element => {
         type="button"
         class={styles.user}
         aria-haspopup="menu"
+        aria-label={user.name}
         data-tip={user.name}
         data-tip-side="right"
         onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 
 // Open layers (dialog, sheet, popover, menu), newest last: Esc closes only the top one.
 const stack: (() => void)[] = [];
@@ -13,7 +13,8 @@ document.addEventListener("keydown", (event) => {
 export const useLayer = (onClose: () => void): void => {
   const latest = useRef(onClose);
   latest.current = onClose;
-  useEffect(() => {
+  // Layout effect: registered before the browser paints, so an Esc right after opening is not lost.
+  useLayoutEffect(() => {
     const close = (): void => latest.current();
     stack.push(close);
     return () => {

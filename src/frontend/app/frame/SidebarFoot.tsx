@@ -10,6 +10,7 @@ export const SidebarFoot = (): JSX.Element => (
     <button
       type="button"
       class={styles.linked}
+      aria-label="Celular conectado"
       data-tip="Celular conectado"
       data-tip-side="right"
       onClick={() =>

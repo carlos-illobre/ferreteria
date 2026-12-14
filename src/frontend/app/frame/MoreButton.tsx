@@ -19,6 +19,7 @@ export const MoreButton = ({ sections, isOpen, hasActive, onToggle }: MoreButton
       type="button"
       class={`${styles.item} ${styles.more} ${highlight}`}
       aria-expanded={isOpen}
+      aria-label="Más"
       data-tip="Más"
       data-tip-side="right"
       onClick={onToggle}
