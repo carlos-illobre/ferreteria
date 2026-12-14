@@ -1,5 +1,5 @@
 /* =========================================================================
-   pancake-mockup · los íconos
+   kit de la maqueta · los íconos
    Lucide 0.460 (https://lucide.dev, licencia ISC): trazo 2, color = currentColor.
    En HTML: <i class="icon" data-icon="search"></i>
      (tamaño por clase: .icon 20 · .icon-s 16 · .icon-l 24 · .icon-xl 32)

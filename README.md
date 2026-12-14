@@ -52,3 +52,9 @@ Necesita Node 22 y pnpm 10 (`corepack enable`).
 | `pnpm mockup-diff --screen sell --case normal` | Compara una pantalla con la maqueta de computadora (con `pnpm dev` corriendo; necesita Playwright) |
 
 Publicado en GitHub Pages, al lado de la maqueta: `main` en `app/` y cada rama en `ramas/<rama>/`.
+
+## Licencia
+
+**0BSD** (`LICENSE`): cualquiera puede usar, copiar, cambiar y vender Ferrebress, con o sin pago,
+sin ninguna condición. El material de terceros que incluye mantiene su propia licencia: ver
+`TERCEROS.md`.

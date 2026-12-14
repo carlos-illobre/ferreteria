@@ -1,7 +1,7 @@
 /* =========================================================================
-   pancake-mockup · el modo oscuro de la paleta «Lavanda» (lavender)
-   Las mismas variables que tokens.css, con los valores del tema oscuro de
-   PancakeSwap (@pancakeswap/uikit, darkColors), bajo html[data-theme="dark"].
+   kit de la maqueta · el modo oscuro de la paleta «Lavanda» (lavender)
+   Las mismas variables que tokens.css, con los valores del tema oscuro,
+   bajo html[data-theme="dark"].
    Solo colores y sombras: la letra, los espacios, los radios y el movimiento
    no cambian. Lo pone theme.js (como el dispositivo, o lo elegido).
    Contraste (WCAG), oscuro:
@@ -50,7 +50,7 @@ html[data-theme="dark"] {
   --text-3: #9D97B1;              /* 4.5:1 sobre un campo */
   --disabled-text: #7D7596;
   /* El color de marca: lo secundario, los enlaces, dónde estoy, el foco */
-  --brand: #AB85FC;               /* #A881FC de PancakeSwap, un punto más claro: 4.5:1 sobre un campo */
+  --brand: #AB85FC;               /* un punto más claro: 4.5:1 sobre un campo */
   --brand-2: #9A6AFF;
   --brand-soft: #33294D;
   --brand-text: #C2A6FF;
