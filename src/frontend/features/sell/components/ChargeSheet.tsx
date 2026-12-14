@@ -23,7 +23,7 @@ export const ChargeSheet = ({ onClose }: ChargeSheetProps): JSX.Element => {
     <Overlay
       title="Cobrar"
       icon="wallet"
-      foot={<ChargeButton isPrivate onCharge={() => void charge()} />}
+      foot={<ChargeButton onCharge={() => void charge()} />}
       onClose={onClose}
     >
       <div class={dialog.stack}>

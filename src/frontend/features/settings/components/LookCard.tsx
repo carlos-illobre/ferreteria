@@ -5,14 +5,10 @@ import { Card, Help, PalettePicker, Setting, showToast, Switch, Tile, useViewpor
 import styles from "./LookCard.module.css";
 import text from "./settingsText.module.css";
 
-// RF-CF-01: animations off save battery; the toast offers to undo the change.
+// RF-CF-01: animations off save battery. No Deshacer: the same switch turns them back (RNF-08).
 const setMotion = (isOn: boolean): void => {
   theme.setMotion(isOn);
-  showToast({
-    text: isOn ? "Animaciones activadas" : "Animaciones apagadas",
-    icon: "sparkles",
-    onUndo: () => theme.setMotion(!isOn),
-  });
+  showToast({ text: isOn ? "Animaciones activadas" : "Animaciones apagadas", icon: "sparkles" });
 };
 
 // The phone is minimal: no icons, no help, no demo, and the state as the detail.
