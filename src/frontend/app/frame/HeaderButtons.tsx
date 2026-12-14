@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { CircleButton, ThemeToggle } from "@lib/ui/index";
-import { privacy } from "../privacy";
+import { privacy } from "@lib/privacy/privacy";
 import { ReportDialog } from "./ReportDialog";
 import styles from "./HeaderButtons.module.css";
 
