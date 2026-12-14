@@ -381,7 +381,7 @@
     if (Mock.phone) place.parentNode.insertBefore(btn, place); else place.appendChild(btn);
     window.paintIcons(btn);
   }
-  /* Globo de ayuda con estilo Pancake (Kanit, redondeado) en lugar del tooltip del navegador */
+  /* Globo de ayuda con el estilo de la maqueta (Kanit, redondeado) en lugar del tooltip del navegador */
   function tips() {
     var tip = document.createElement("div"); tip.className = "fb-tip"; tip.setAttribute("role", "tooltip");
     document.body.appendChild(tip);

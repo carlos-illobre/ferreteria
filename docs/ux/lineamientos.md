@@ -4,7 +4,7 @@
 > La maqueta navegable está en `maqueta/` y se publica en GitHub Pages.
 
 ## Estilo
-- **[SI]** Estilo PancakeSwap (kit `pancake-mockup`): tarjetas muy redondeadas, Kanit en títulos y números,
+- **[SI]** Estilo del kit de la maqueta: tarjetas muy redondeadas, Kanit en títulos y números,
   Manrope en el texto, una sola acción fuerte (turquesa) por pantalla. Modo claro y oscuro.
 - **[OK]** El logo es uno solo: la F del ícono es la F de «Ferrebress» (`maqueta/marca/logo.svg` y `logo-oscuro.svg`).
   Nunca el ícono al lado de la palabra entera. Donde solo entra el ícono (menú minimizado), va el ícono solo.
@@ -29,7 +29,7 @@
   repite las entradas: solo cambian, con un titileo corto, los números que dependen de ese valor.
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
-- **[OK]** Los globos de ayuda al pasar el mouse tienen estilo Pancake: letra Kanit, fondo oscuro redondeado, sombra
+- **[OK]** Los globos de ayuda al pasar el mouse tienen el estilo de la maqueta: letra Kanit, fondo oscuro redondeado, sombra
   y una puntita hacia el botón. Nunca el tooltip del navegador.
 - **[SI]** Se apagan desde Configuración (ahorro de batería, RF-CF-01) y con `prefers-reduced-motion`.
 
@@ -158,7 +158,7 @@
 - **[SI]** Nunca scroll horizontal: el contenido se ajusta al ancho (columnas que se achican, filtros que
   pasan a otra línea, pestañas que se reparten el ancho). `maqueta/_fuente/scroll_check.py` lo verifica
   en todas las pantallas, en anchos de 1280 a 1920 (computadora) y de 360 a 430 (celular).
-- **[SI]** El scroll vertical está permitido, con barra fina y redondeada al estilo PancakeSwap.
+- **[SI]** El scroll vertical está permitido, con barra fina y redondeada.
 
 ## Cobrar
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)

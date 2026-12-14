@@ -19,7 +19,7 @@
     --text-3: #9d97b1; /* 4.5:1 sobre un campo */
     --disabled-text: #7d7596;
     /* El color de marca: lo secundario, los enlaces, dónde estoy, el foco */
-    --brand: #ab85fc; /* #A881FC de PancakeSwap, un punto más claro: 4.5:1 sobre un campo */
+    --brand: #ab85fc; /* a shade lighter: 4.5:1 on a field */
     --brand-2: #9a6aff;
     --brand-soft: #33294d;
     --brand-text: #c2a6ff;

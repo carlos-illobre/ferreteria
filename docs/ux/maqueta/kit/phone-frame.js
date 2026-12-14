@@ -1,5 +1,5 @@
 /* =========================================================================
-   pancake-mockup · el marco del celular (390 × 844, táctil)
+   kit de la maqueta · el marco del celular (390 × 844, táctil)
    Arma el aparato: la cabecera (título grande, el sol y la luna, los botones de
    la pantalla y el «…»), la cabecera chica que aparece al desplazarse, las
    pestañas como interruptor segmentado, la barra de la acción principal, el
@@ -21,7 +21,7 @@
    ========================================================================= */
 (function () {
   "use strict";
-  if (!window.MockTheme) console.error("pancake-mockup: falta cargar theme.js en el <head>, antes de kit.css");
+  if (!window.MockTheme) console.error("maqueta: falta cargar theme.js en el <head>, antes de kit.css");
   var APP = window.MOCK_APP || {};
   var MENU = APP.menu || [];
   var body = document.body;

@@ -1,5 +1,5 @@
 /* =========================================================================
-   pancake-mockup · el marco de la computadora (1366 × 768)
+   kit de la maqueta · el marco de la computadora (1366 × 768)
    Arma el menú lateral (con la marca, el sol y la luna y la persona), la
    cabecera (título, botones de la pantalla y el «…»), las pestañas como
    interruptor segmentado, las capas (diálogo, hoja lateral, menú flotante,
@@ -25,7 +25,7 @@
    ========================================================================= */
 (function () {
   "use strict";
-  if (!window.MockTheme) console.error("pancake-mockup: falta cargar theme.js en el <head>, antes de kit.css");
+  if (!window.MockTheme) console.error("maqueta: falta cargar theme.js en el <head>, antes de kit.css");
   var APP = window.MOCK_APP || {};
   var MENU = APP.menu || [];
   var body = document.body;

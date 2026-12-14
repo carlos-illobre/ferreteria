@@ -1,7 +1,7 @@
 /* =========================================================================
-   pancake-mockup · los tokens: letra, color, forma y movimiento
-   La paleta «Lavanda» (lavender), la de arranque, en modo claro (la de
-   PancakeSwap: lavanda, violeta y turquesa). El modo oscuro está en theme-dark.css; las otras paletas, en
+   kit de la maqueta · los tokens: letra, color, forma y movimiento
+   La paleta «Lavanda» (lavender), la de arranque, en modo claro
+   (lavanda, violeta y turquesa). El modo oscuro está en theme-dark.css; las otras paletas, en
    palettes/<id>.css, que redefinen SOLO los colores con estos mismos nombres.
    Ninguna pieza escribe un color fijo: todo sale de acá.
    Para qué sirve cada variable: references/tokens.md de la skill.
