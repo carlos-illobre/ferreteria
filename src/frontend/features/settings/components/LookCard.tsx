@@ -5,27 +5,14 @@ import { Card, Help, PalettePicker, Setting, showToast, Switch, Tile, useViewpor
 import styles from "./LookCard.module.css";
 import text from "./settingsText.module.css";
 
-// RF-CF-01: animations off save battery; the toast offers to undo the change.
+// RF-CF-01: animations off save battery. No Deshacer: the same switch turns them back (RNF-08).
 const setMotion = (isOn: boolean): void => {
   theme.setMotion(isOn);
-  showToast({
-    text: isOn ? "Animaciones activadas" : "Animaciones apagadas",
-    icon: "sparkles",
-    onUndo: () => theme.setMotion(!isOn),
-  });
+  showToast({ text: isOn ? "Animaciones activadas" : "Animaciones apagadas", icon: "sparkles" });
 };
 
-// The phone is minimal: no icons, no help, no demo, and the state as the detail.
-const motionTexts = {
-  desktop: {
-    detail: () => "Movimientos al abrir pantallas y tocar botones. Apagarlas ahorra batería.",
-    state: (isOn: boolean) => (isOn ? "Así se mueve" : "Quietas: ahorran batería"),
-  },
-  phone: {
-    detail: (isOn: boolean) => (isOn ? "Activadas" : "Apagadas · ahorra batería"),
-    state: () => "",
-  },
-};
+const motionDetail = "Movimientos al abrir pantallas y tocar botones. Apagarlas ahorra batería.";
+const motionState = (isOn: boolean): string => (isOn ? "Así se mueve" : "Quietas: ahorran batería");
 
 const Demo = ({ state }: { state: string }): JSX.Element => (
   <div class={styles.demo} aria-hidden="true">
@@ -37,18 +24,17 @@ const Demo = ({ state }: { state: string }): JSX.Element => (
   </div>
 );
 
-const MotionBox = ({ isPhone }: { isPhone: boolean }): JSX.Element => {
+const MotionBox = (): JSX.Element => {
   const isOn = theme.isMotionOn.value;
-  const texts = motionTexts[isPhone ? "phone" : "desktop"];
   return (
     <div class={styles.box}>
       <Setting
         name="Animaciones"
-        icon={isPhone ? undefined : "sparkles"}
-        detail={texts.detail(isOn)}
+        icon="sparkles"
+        detail={motionDetail}
         control={<Switch isOn={isOn} label="Animaciones" onChange={setMotion} />}
       />
-      {!isPhone && <Demo state={texts.state(isOn)} />}
+      <Demo state={motionState(isOn)} />
     </div>
   );
 };
@@ -60,7 +46,7 @@ const ColorsBox = ({ isPhone }: { isPhone: boolean }): JSX.Element => {
   );
   return (
     <div class={styles.box}>
-      <Setting name={<>Colores {help}</>} icon={isPhone ? undefined : "layers"} detail={`Puesta: ${name}`} />
+      <Setting name={isPhone ? "Colores" : <>Colores {help}</>} icon="layers" detail={`Puesta: ${name}`} />
       <div class={styles.colors}>
         <PalettePicker />
       </div>
@@ -76,11 +62,12 @@ const help = (
 );
 
 // «Cómo se ve»: animations and palette, each in its own box so they read as two choices.
+// The phone has the same, without the «?» help (lineamientos).
 export const LookCard = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   return (
-    <Card {...(isPhone ? {} : { title: "Cómo se ve", help })}>
-      <MotionBox isPhone={isPhone} />
+    <Card title="Cómo se ve" {...(isPhone ? {} : { help })}>
+      <MotionBox />
       <ColorsBox isPhone={isPhone} />
     </Card>
   );

@@ -1,0 +1,22 @@
+/* docs/ux/maqueta/kit/kit.css .ph-actionbar */
+@layer components {
+  .bar {
+    position: relative;
+    z-index: 7;
+    padding: 12px var(--pad);
+    background: var(--glass-surface);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-up);
+    border-radius: 28px 28px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+  .bar:empty {
+    display: none;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}

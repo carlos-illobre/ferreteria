@@ -1,0 +1,42 @@
+/* docs/ux/maqueta/fb.css .fb-sugd, .fb-sug and .fb-formula .step .link */
+@layer components {
+  .apply {
+    margin: 0 0 var(--s2);
+  }
+  .link {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand);
+    border-bottom: 1px solid transparent;
+  }
+  .link:hover {
+    border-bottom-color: currentColor;
+  }
+  .choose {
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 0 0 30px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .note svg {
+    margin-top: 2px;
+  }
+  .note b {
+    color: var(--ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

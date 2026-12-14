@@ -60,7 +60,7 @@
       left: 12px;
       right: 12px;
       transform: none;
-      bottom: calc(var(--nav-h) + var(--home-bar) + 12px);
+      bottom: calc(var(--nav-h) + var(--home-bar) + var(--action-bar-h, 0px) + 12px);
       justify-items: stretch;
     }
     .toast {

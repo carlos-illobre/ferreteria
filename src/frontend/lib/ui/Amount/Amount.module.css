@@ -1,0 +1,8 @@
+@layer components {
+  .peso {
+    font-size: 0.62em;
+    font-weight: 500;
+    vertical-align: 0.32em;
+    margin-right: 0.1em;
+  }
+}

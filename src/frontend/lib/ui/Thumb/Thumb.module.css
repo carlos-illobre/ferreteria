@@ -1,0 +1,49 @@
+/* docs/ux/maqueta/kit/kit.css .thumb and fb.css «Fotos de los productos». */
+@layer components {
+  .thumb {
+    display: grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    background: var(--sunken);
+    color: var(--text-2);
+    transition: transform 220ms var(--ease);
+  }
+  .md {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .photo {
+    width: 100%;
+    height: 100%;
+  }
+  .hasPhoto {
+    padding: 0;
+    background-size: cover;
+  }
+  .noPhoto {
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1.5px dashed color-mix(in srgb, var(--brand) 55%, transparent);
+  }
+  .isAction {
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease),
+      box-shadow 160ms var(--ease);
+  }
+  .isAction:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 2px var(--brand);
+  }
+  .isAction:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+}

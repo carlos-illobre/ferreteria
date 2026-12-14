@@ -1,0 +1,46 @@
+/* docs/ux/maqueta/_fuente/pantallas/sell.html .pr-edit, .cost-under. */
+@layer components {
+  .edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 2px;
+    margin-right: -2px;
+    white-space: nowrap;
+    border-radius: 10px;
+    font: inherit;
+  }
+  .edit .pencil {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    color: var(--brand);
+    opacity: 0.55;
+    transition: opacity var(--time) var(--ease);
+  }
+  .edit:hover {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .edit:hover .pencil,
+  .manual .pencil {
+    opacity: 1;
+  }
+  /* «font: inherit» above wins over the weight of .manual and .quiet (as in the mockup). */
+  .quiet {
+    color: var(--text-2);
+  }
+  .manual {
+    color: var(--brand);
+  }
+  .edit.missing {
+    color: var(--urgent-text);
+    font-weight: 700;
+  }
+  .cost {
+    display: block;
+    font-size: 12px;
+    margin-top: -2px;
+    white-space: nowrap;
+  }
+}

@@ -79,7 +79,7 @@ const body = (phone: LinkedPhone | null, isPhone: boolean): JSX.Element => {
 export const PhoneCard = ({ phone }: PhoneCardProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   return (
-    <Card {...(isPhone ? {} : { title: "Celular", help })}>
+    <Card title="Celular" {...(isPhone ? {} : { help })}>
       <CardBody>{body(phone, isPhone)}</CardBody>
     </Card>
   );

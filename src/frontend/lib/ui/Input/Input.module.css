@@ -39,3 +39,40 @@
     }
   }
 }
+/* docs/ux/maqueta/kit/kit.css .input-group and .input.num */
+@layer components {
+  .numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Also 40 px on the phone, where a bare field is 48 (as in the mockup). */
+  .group {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--field);
+    border: 1px solid var(--field-border);
+    box-shadow: var(--shadow-field);
+    transition:
+      box-shadow var(--time-micro),
+      border-color var(--time-micro);
+  }
+  .group:focus-within {
+    border-color: var(--brand);
+    box-shadow: var(--ring);
+  }
+  .group .input,
+  .group .input:focus {
+    height: 100%;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .affix {
+    padding: 0 0 0 var(--s3);
+    color: var(--text-2);
+    font-weight: 700;
+  }
+}

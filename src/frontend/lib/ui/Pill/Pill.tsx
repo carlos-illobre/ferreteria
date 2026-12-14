@@ -6,10 +6,11 @@ export interface PillProps {
   children: ComponentChildren;
   tone?: "neutral" | "success" | "urgent" | "error" | "brand" | "action";
   icon?: IconName;
+  class?: string | undefined;
 }
 
-export const Pill = ({ children, tone = "neutral", icon }: PillProps): JSX.Element => (
-  <span class={`${styles.pill} ${styles[tone] ?? ""}`}>
+export const Pill = ({ children, tone = "neutral", icon, class: className = "" }: PillProps): JSX.Element => (
+  <span class={`${styles.pill} ${styles[tone] ?? ""} ${className}`}>
     {icon && <Icon name={icon} size="s" />}
     {children}
   </span>

@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import type { Settings } from "@shared/settings/types";
-import { Avatar, Button, Card, CardBody, Icon, Pill, Setting, showToast, useViewport } from "@lib/ui/index";
+import { Avatar, Button, Card, CardBody, Icon, Pill, Setting, showToast } from "@lib/ui/index";
 import { useLocation } from "preact-iso";
 import styles from "./AccountCard.module.css";
 import text from "./settingsText.module.css";
@@ -27,7 +27,8 @@ const Foot = (): JSX.Element => (
   </>
 );
 
-const Desktop = ({ settings: { account, fingerprint } }: AccountCardProps): JSX.Element => (
+// RF-US-02: the fingerprint is registered on the phone only. The phone shows the same card.
+export const AccountCard = ({ settings: { account, fingerprint } }: AccountCardProps): JSX.Element => (
   <Card title="Tu cuenta" foot={<Foot />}>
     <CardBody>
       <div class={styles.person}>
@@ -53,23 +54,3 @@ const Desktop = ({ settings: { account, fingerprint } }: AccountCardProps): JSX.
     </CardBody>
   </Card>
 );
-
-// On the phone the account is two short rows: the fingerprint and the email with «Salir».
-const Phone = ({ settings: { account, fingerprint } }: AccountCardProps): JSX.Element => (
-  <Card>
-    {fingerprint && <Setting name="Huella" control={<Pill tone="success">Activa</Pill>} class={styles.row} />}
-    <Setting
-      name={account.email}
-      control={
-        <Button variant="plain" size="sm" onClick={useLogout()}>
-          Salir
-        </Button>
-      }
-      class={styles.row}
-    />
-  </Card>
-);
-
-// RF-US-02: the fingerprint is registered on the phone only.
-export const AccountCard = ({ settings }: AccountCardProps): JSX.Element =>
-  useViewport().isPhone.value ? <Phone settings={settings} /> : <Desktop settings={settings} />;

@@ -1,0 +1,90 @@
+/* docs/ux/maqueta/_fuente/pantallas/sell.html .why («Cómo sale el total»). */
+@layer components {
+  .why {
+    display: grid;
+    gap: 6px;
+  }
+  .why > summary {
+    display: flex;
+    width: 100%;
+    padding: 0;
+    min-height: 28px;
+    color: var(--text-2);
+  }
+  .why > summary:hover {
+    background: none;
+  }
+  .why > summary:hover > span:first-child {
+    color: var(--brand);
+  }
+  .why > summary::after {
+    order: 1;
+    margin-left: 2px;
+  }
+  .help {
+    display: inline-flex;
+    order: 2;
+    margin-left: 8px;
+  }
+  .why > div {
+    padding-top: 2px;
+  }
+  .why .list {
+    padding: 0;
+  }
+  .why .step {
+    min-height: 30px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    cursor: default;
+  }
+  .why .total {
+    min-height: 38px;
+    margin-top: 2px;
+  }
+  .why .line {
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .why .line:hover {
+    background: var(--sunken);
+  }
+  .why .line > span {
+    display: grid;
+    gap: 0;
+  }
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .quantity {
+    font-size: 12px;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  .isMissing .quantity {
+    color: var(--urgent-text);
+  }
+  .why .sum {
+    border-top: 1px dashed var(--rule);
+  }
+  .hint {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--urgent-text);
+    margin: 2px 0 4px;
+    max-width: 340px;
+  }
+  @media (max-width: 899px) {
+    .why > summary {
+      min-height: 40px;
+    }
+    /* The phone has no help bubbles. */
+    .help {
+      display: none;
+    }
+  }
+}

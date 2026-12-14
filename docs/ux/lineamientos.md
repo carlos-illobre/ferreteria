@@ -20,7 +20,13 @@
 - **[SI]** Las dos versiones existen para cada pantalla, con un selector para pasar de una a otra.
 - **[SI]** Computadora: quien la usa está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
   cada parte tiene su ayuda «?» que explica cómo funciona.
-- **[SI]** Celular: quien lo usa ya conoce la aplicación. Minimalista, sin ayudas.
+- **[SI]** Celular: tiene **todo lo que tiene la computadora** (los mismos datos, textos, íconos y
+  funciones), adaptado a la pantalla del celular con las buenas prácticas de diseño para celular (una
+  columna, hojas en lugar de ventanas, la acción a mano abajo). Solo cambian:
+  - **las ayudas «?»**, que en el celular no van;
+  - **la cámara**: el celular usa la suya directo; la computadora usa la suya y tiene un botón para
+    usar la del celular conectado.
+  Donde la maqueta del celular muestra menos que la de la computadora, vale esta regla.
 
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
@@ -119,9 +125,9 @@
 - **[OK]** Donde se suman productos (Vender) hay un buscador por nombre, marca o código al lado del botón de
   escanear, también en el celular. Mientras se escribe aparecen hasta cinco sugerencias con foto, stock y precio;
   tocar una la suma (si ya estaba, suma uno más). En la computadora se elige también con las flechas y Enter.
-- **[OK]** Los productos se muestran con su foto, no con un ícono. La miniatura se toca y abre la cámara para
-  sacarle una foto (o, en la computadora, elegir un archivo); si todavía no tiene foto, se ve una cámara sobre un
-  recuadro punteado que invita a sacarla.
+- **[SI]** Los productos se muestran con su foto, no con un ícono. Tocar la miniatura **agranda la foto** en una
+  ventana, que tiene un botón para **actualizarla** sacando una foto nueva (o, en la computadora, eligiendo un
+  archivo). Si todavía no tiene foto, se ve una cámara sobre un recuadro punteado, y tocarla abre la cámara.
 - **[OK]** Un botón con un ojo, en la cabecera junto al de reportar, tapa con asteriscos lo interno: precios de
   lista, costos, IVA, porcentajes de ganancia, la fórmula y los importes de caja y reportes («$ ****», «** %»),
   como en las aplicaciones de los bancos. El **precio de venta** sigue a la vista: en la ficha del catálogo y del
@@ -452,7 +458,9 @@
   «Conectado», porque va a ser la opción más elegida. «Usar la cámara de la computadora» queda como botón suave.
 
 ## Deshacer (RNF-08)
-- **[OK]** Toda acción que cambia datos ofrece **«Deshacer»** en el aviso que la confirma, durante unos segundos:
+- **[SI]** **«Deshacer» solo donde tiene sentido:** lo ofrecen, en el aviso que las confirma y durante unos
+  segundos, las acciones que no se revierten con el mismo control. Los cambios que se vuelven atrás con el mismo
+  control (cantidad, porcentaje, precio a mano, animaciones, paleta) no llevan Deshacer. Lo ofrecen:
   guardar en Administración (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
   papel, cobrar (la venta vuelve a la pantalla), confirmar una recepción (vuelve a revisión), sumar los sugeridos
   de un pedido, agregar a un pedido, dar de baja (vuelven las unidades), guardar ubicación y mínimo, guardar un

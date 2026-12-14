@@ -1,0 +1,11 @@
+/* docs/ux/maqueta/fb.js FB.stockHtml and fb.css .fb-stock-unknown */
+@layer components {
+  .unknown {
+    color: var(--text-3);
+    font-style: italic;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,69 @@
+import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { chargeTotal, type ChargeTotal } from "@shared/sell/chargeTotal";
+import type { Customer, InvoiceType, PaymentMethod, PaymentMethodId, SaleLine } from "@shared/sell/types";
+import type { SellData } from "./api";
+import { createLineMath, type LineMath } from "./createLineMath";
+
+// Who the customer dialog is choosing for: any sale, or one on account (only those who can).
+export type CustomerPick = "sale" | "account";
+
+export interface SellStore extends LineMath {
+  data: SellData;
+  lines: Signal<SaleLine[]>;
+  selectedId: Signal<string | null>;
+  invoice: Signal<InvoiceType>;
+  customer: Signal<Customer | null>;
+  paymentId: Signal<PaymentMethodId>;
+  // «Cómo sale el total» stays as the seller left it during the sale.
+  isWhyOpen: Signal<boolean>;
+  isCharged: Signal<boolean>;
+  isCharging: Signal<boolean>;
+  // The open layers that more than one place opens.
+  manualLineId: Signal<string | null>;
+  customerPick: Signal<CustomerPick | null>;
+  subtotal: ReadonlySignal<number>;
+  payment: ReadonlySignal<PaymentMethod>;
+  // The selected line, or the first one when it was removed.
+  selected: ReadonlySignal<SaleLine | undefined>;
+  pendingCount: ReadonlySignal<number>;
+  total: ReadonlySignal<number>;
+  totalWith: (method: PaymentMethod) => ChargeTotal;
+}
+
+// The sale in progress: its signals and what is computed from them.
+export const createSellStore = (data: SellData): SellStore => {
+  const math = createLineMath(data.products, data.settings);
+  const lines = signal(data.sale.lines);
+  const selectedId = signal(data.sale.lines[0]?.productId ?? null);
+  const paymentId = signal<PaymentMethodId>("cash");
+  const subtotal = computed(() =>
+    lines.value.reduce((sum, line) => sum + (math.unitPrice(line) ?? 0) * line.quantity, 0),
+  );
+  const totalWith = (method: PaymentMethod): ChargeTotal =>
+    chargeTotal(subtotal.value, method.surcharge, data.settings.roundMultiple);
+  const payment = computed(
+    () => data.paymentMethods.find(({ id }) => id === paymentId.value) as PaymentMethod,
+  );
+  return {
+    ...math,
+    data,
+    lines,
+    selectedId,
+    invoice: signal<InvoiceType>("B"),
+    customer: signal<Customer | null>(null),
+    paymentId,
+    isWhyOpen: signal(true),
+    isCharged: signal(data.sale.isCharged),
+    isCharging: signal(false),
+    manualLineId: signal<string | null>(null),
+    customerPick: signal<CustomerPick | null>(null),
+    subtotal,
+    payment,
+    selected: computed(
+      () => lines.value.find((line) => line.productId === selectedId.value) ?? lines.value[0],
+    ),
+    pendingCount: computed(() => lines.value.filter((line) => math.unitPrice(line) === null).length),
+    total: computed(() => totalWith(payment.value).total),
+    totalWith,
+  };
+};

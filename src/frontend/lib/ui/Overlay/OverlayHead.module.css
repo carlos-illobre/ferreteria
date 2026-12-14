@@ -16,13 +16,20 @@
     color: var(--brand);
     flex: none;
   }
-  .title {
+  .titles {
     flex: 1;
     min-width: 0;
+  }
+  .title {
     font-family: var(--font-display);
     font-size: 22px;
     line-height: 28px;
     font-weight: 600;
+  }
+  .subtitle {
+    margin: 2px 0 0;
+    color: var(--text-2);
+    font-size: 14px;
   }
   .close {
     width: 36px;
@@ -45,6 +52,9 @@
   .sheet .title {
     font-size: 20px;
     line-height: 26px;
+  }
+  .sheet .subtitle {
+    line-height: 19px;
   }
   .sheet .close {
     border-radius: 50%;

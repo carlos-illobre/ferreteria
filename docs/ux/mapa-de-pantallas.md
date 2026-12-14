@@ -249,4 +249,4 @@ Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se 
 | RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |
-| RNF-08 | Varias | «Deshacer» en el aviso después de cada cambio |
+| RNF-08 | Varias | «Deshacer» en el aviso de las acciones que no se revierten con el mismo control |

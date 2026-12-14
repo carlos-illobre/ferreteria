@@ -1,0 +1,26 @@
+/* docs/ux/maqueta/_fuente/pantallas/sell.html, phone: .stack, #rows-n and the bar's .ph-total. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .center {
+    text-align: center;
+  }
+  .total {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .total > :first-child {
+    font-size: 11px;
+  }
+  .number {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 32px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

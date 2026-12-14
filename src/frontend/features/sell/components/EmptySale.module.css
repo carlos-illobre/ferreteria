@@ -1,0 +1,10 @@
+/* The empty sale sits in the same card as the lines would (docs/ux/maqueta sell.html #list). */
+@layer components {
+  .wrap {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+}

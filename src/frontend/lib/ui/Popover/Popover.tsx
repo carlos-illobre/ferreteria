@@ -31,7 +31,12 @@ export const Popover = (props: PopoverProps): JSX.Element => {
     return () => document.removeEventListener("mousedown", onDown);
   }, [anchor, onClose]);
   return createPortal(
-    <div ref={ref} role={role} class={`${styles.popover} ${styles[state] ?? ""}`} style={{ width }}>
+    <div
+      ref={ref}
+      role={role}
+      class={`${styles.popover} ${styles[state] ?? ""}`}
+      style={width === undefined ? undefined : { width: `${width}px` }}
+    >
       {children}
     </div>,
     document.body,

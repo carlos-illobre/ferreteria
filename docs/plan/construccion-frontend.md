@@ -15,8 +15,10 @@
   - la carpeta de la pantalla si es solo suya.
 
   Nada se construye antes de que una pantalla lo use (YAGNI).
-- **Cada tarea incluye el celular** de sus pantallas, con los mismos componentes. Las diferencias
-  con la maqueta del celular que salgan de compartir componentes se aceptan (ADR-0009).
+- **Cada tarea incluye el celular** de sus pantallas, con los mismos componentes. El celular tiene
+  todo lo que tiene la computadora, adaptado al celular, salvo las ayudas «?» y la cámara
+  (lineamientos, «Computadora y celular»). Las diferencias con la maqueta del celular que salgan de
+  esa regla o de compartir componentes se aceptan (ADR-0009).
 - **El orden va de lo que usa todo a lo que usa poco.** Primero el tema y el marco, porque los usan
   las 20 pantallas. Después Vender, que es lo más importante y estrena la mayoría de las piezas del
   negocio. Después, cada pantalla reutiliza lo anterior y suma poco.
@@ -30,7 +32,7 @@
 | T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 60 KB gzip de JS, ADR-0006); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
 | T1 | Tema, marco y **Configuración** (CU-02) | T0 | Ver el detalle abajo. |
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
-| T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras. |
+| T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras; la foto agrandada con el botón para actualizarla. |
 | T4 | **Productos** y **Ficha de producto** (CU-06, CU-07, CU-08) | T3 | Piezas nuevas: el selector de proveedor (20 o más); la ubicación y el stock mínimo; dar de baja unidades; mandar un producto al pedido. |
 | T4b | Piezas genéricas que faltan | T4 | Completa `lib/ui` con lo que usan las pantallas que faltan, antes del trabajo en paralelo. |
 | T5 | **Planillas** e **Historial de precios** (CU-04, CU-05) | T4 | Usa el selector de proveedor. |
@@ -140,9 +142,12 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
    explica en el PR con la captura de la diferencia.
 3. **El celular:**
    - capturas en claro y en oscuro, a 390 × 844, puestas al lado de la maqueta del celular;
-   - las diferencias que queden se listan en el PR.
+   - se revisa que tenga todo lo de la computadora (salvo las ayudas «?» y la cámara);
+   - las diferencias que queden se listan en el PR;
+   - todo cambio en el celular que se aparte de la maqueta se consulta antes con capturas de
+     «actual» contra «con cambios».
 4. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
-   cerrar cada capa, Esc, Enter y Deshacer en todo lo que cambia datos (sin atajos con Alt: lineamientos
+   cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
    [SI]). Es
    provisorio, como la comparación: no queda como prueba permanente.
 5. **Sin errores en la consola ni scroll horizontal**, en computadora y celular.

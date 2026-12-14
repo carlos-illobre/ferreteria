@@ -1,0 +1,65 @@
+/* docs/ux/maqueta/kit/kit.css .qty; the phone form is sell.html .ph-qty. */
+@layer components {
+  .qty {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--field);
+    border: 1px solid var(--field-border);
+    box-shadow: var(--shadow-field);
+    transition:
+      box-shadow var(--time-micro),
+      border-color var(--time-micro);
+  }
+  .qty:focus-within {
+    border-color: var(--brand);
+    box-shadow: var(--ring);
+  }
+  .step {
+    width: 30px;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--brand);
+  }
+  .step:hover {
+    background: var(--sunken-2);
+  }
+  .value {
+    width: 52px;
+    height: 100%;
+    border: 0;
+    text-align: right;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    padding: 0 2px;
+    background: transparent;
+  }
+  .unit {
+    padding: 0 8px 0 4px;
+    font-size: 14px;
+    color: var(--text-2);
+    font-weight: 650;
+  }
+  .both {
+    min-width: 52px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 899px) {
+    .qty {
+      height: 40px;
+    }
+    .step {
+      width: 38px;
+    }
+  }
+}

@@ -1,0 +1,60 @@
+/* docs/ux/maqueta/fb.css .ph-col, .fb-pname and sell.html .nm, .pct-hint. */
+@layer components {
+  .photoCol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+  .barcode {
+    width: 36px;
+    min-width: 36px;
+    min-height: 28px;
+    height: 28px;
+    padding: 0;
+  }
+  .nm {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    justify-items: start;
+  }
+  /* «font: inherit» wins over .t-row in the mockup: the name has the cell's font. */
+  .name {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+      text-decoration-color var(--time) var(--ease),
+      color var(--time) var(--ease);
+  }
+  .name:hover {
+    color: var(--brand);
+    text-decoration-color: currentColor;
+  }
+  .name:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .nm .pill {
+    white-space: normal;
+    height: auto;
+    min-height: 24px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    line-height: 1.25;
+  }
+  .hint {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--urgent-text);
+    margin: 2px 0 4px;
+    max-width: 340px;
+  }
+}

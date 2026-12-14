@@ -1,0 +1,116 @@
+/* docs/ux/maqueta/kit/kit.css «Tablas» and sell.html «@style» (.sell .table, media queries). */
+@layer components {
+  .wrap {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 15px;
+  }
+  .table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    padding: 12px var(--s4);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .table td {
+    padding: 12px var(--s4);
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .table td:first-child {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .table tr:last-child td {
+    border-bottom: 0;
+  }
+  .table tbody tr {
+    cursor: pointer;
+    animation: up 460ms var(--ease) both;
+  }
+  .table tbody tr:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .table tbody tr:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .table tbody tr:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .table tbody tr:nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+  .table tbody tr:hover {
+    background: var(--surface-hover);
+  }
+  .table tbody tr.isOpen {
+    background: var(--brand-soft);
+  }
+  .table .r {
+    text-align: right;
+  }
+  .acts {
+    display: inline-flex;
+    gap: 2px;
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+  @media (max-width: 1440px) {
+    .table td,
+    .table th {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .table th:last-child,
+    .table td:last-child {
+      padding-left: 4px;
+      padding-right: 8px;
+    }
+    .qty input {
+      width: 40px;
+    }
+    .qty input + span {
+      display: none;
+    }
+  }
+  @media (max-width: 1320px) {
+    .table th,
+    .table td {
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+    .table td:first-child {
+      gap: 8px;
+    }
+    .acts {
+      gap: 0;
+    }
+    .acts button {
+      width: 28px;
+      min-width: 28px;
+      padding: 0;
+    }
+  }
+}
