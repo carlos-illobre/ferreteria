@@ -115,7 +115,7 @@ html[data-theme="dark"] .fb-on-light, html:not([data-theme="dark"]) .fb-on-dark 
 .brand-name.fb-logo img { height: 44px; width: auto; display: block; }
 
 /* ---- Scroll: nunca horizontal (el contenido se ajusta); el vertical, con barra fina y redondeada
-        como la de PancakeSwap: pastilla de 8 px en el tono del borde, sin riel ---- */
+        pastilla de 8 px en el tono del borde, sin riel ---- */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }

@@ -1,5 +1,5 @@
 /* =========================================================================
-   pancake-mockup · el modo (claro u oscuro) y la paleta
+   kit de la maqueta · el modo (claro u oscuro) y la paleta
    Cargalo en el <head>, ANTES de las hojas de estilo, para que la página se
    pinte ya en su modo y no titile:
      <script src="…/kit/theme.js"></script>
@@ -12,8 +12,8 @@
    La paleta:
      - la de arranque es Lavanda (lavender: tokens.css y theme-dark.css, sin archivo propio);
      - ?palette=<id> la elige y la recuerda en localStorage «pm-palette»;
-       ?palette=lavender vuelve a Lavanda; «pancake» y «current», sus nombres
-       viejos, valen igual (en la dirección, guardados y en data-palette-*);
+       ?palette=lavender vuelve a Lavanda; «current», su nombre
+       viejo, vale igual (en la dirección, guardados y en data-palette-*);
      - <html data-palette-default="clay"> fija la del proyecto, si no se eligió otra;
      - <html data-palette-list="lavender:Lavanda,clay:Arcilla,mia:La mía"> cambia la
        lista que ofrecen el panel «Estados» y la muestra de colores (una paleta
@@ -88,7 +88,7 @@
   if (media && media.addEventListener) media.addEventListener("change", function () { if (!forced && !stored()) swap(device()); });
 
   /* ---------------- La paleta ---------------- */
-  var PKEY = "pm-palette", BASE = "lavender", ALIAS = { pancake: BASE, current: BASE };
+  var PKEY = "pm-palette", BASE = "lavender", ALIAS = { current: BASE };
   function canon(v) { v = (v || "").trim(); return ALIAS[v] || v; }
   var LIST = [["lavender", "Lavanda"], ["clay", "Arcilla"], ["steel", "Acero"], ["forest", "Bosque"]];
   if (root.dataset.paletteList) {
