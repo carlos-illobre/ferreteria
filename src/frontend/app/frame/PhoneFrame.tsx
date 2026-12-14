@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
+import { ActionBarSlot } from "@lib/ui/index";
 import { BottomBar } from "./BottomBar";
 import { HeaderButtons } from "./HeaderButtons";
 import styles from "./PhoneFrame.module.css";
@@ -9,7 +10,8 @@ export interface PhoneFrameProps {
   children: ComponentChildren;
 }
 
-// The phone frame (docs/ux/maqueta/kit/phone-frame.js): title with the round buttons and the bottom bar.
+// The phone frame (docs/ux/maqueta/kit/phone-frame.js): title with the round buttons,
+// the screen's action bar and the bottom bar.
 export const PhoneFrame = ({ screenId, title, children }: PhoneFrameProps): JSX.Element => (
   <div class={styles.device}>
     <div class={styles.scroll}>
@@ -25,6 +27,7 @@ export const PhoneFrame = ({ screenId, title, children }: PhoneFrameProps): JSX.
         {children}
       </section>
     </div>
+    <ActionBarSlot />
     <BottomBar screenId={screenId} />
   </div>
 );
