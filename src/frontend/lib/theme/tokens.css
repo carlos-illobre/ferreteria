@@ -99,7 +99,7 @@
     --radius-sheet: 32px;
     --radius-round: 999px;
 
-    /* Movimiento: solo transform y opacity, entre 120 y 320 ms */
+    /* Movimiento: cualquier propiedad que mejore la experiencia (lineamientos, «Movimiento») */
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-out: cubic-bezier(0.4, 0, 1, 1);
     --spring: cubic-bezier(0.34, 1.4, 0.64, 1);

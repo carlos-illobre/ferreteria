@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Stepper, Thumb } from "@lib/ui/index";
+import { Stepper, Thumb, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -47,10 +47,18 @@ export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
   const sell = useSell();
   const product = sell.productOf(line);
   const price = sell.unitPrice(line);
+  const amount = price === null ? "—" : formatMoney(price * line.quantity);
+  const flash = useFlash<HTMLSpanElement>(amount, "right");
   return (
     <div class={list.item}>
       {/* Taking the photo opens in T3 (docs/plan/construccion-frontend.md). */}
-      <Thumb src={product.photoUrl} size="sm" {...photoLabels(product)} onClick={() => undefined} />
+      <Thumb
+        src={product.photoUrl}
+        size="sm"
+        class={list.thumb}
+        {...photoLabels(product)}
+        onClick={() => undefined}
+      />
       <span
         class={list.main}
         role="button"
@@ -61,8 +69,8 @@ export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
         <PhoneLineText line={line} />
       </span>
       <span class={list.end}>
-        <span class={`${text.row} ${text.num}`} data-keep>
-          {price === null ? "—" : formatMoney(price * line.quantity)}
+        <span ref={flash} class={`${text.row} ${text.num}`} data-keep>
+          {amount}
         </span>
         <Stepper
           value={formatDecimal(line.quantity)}

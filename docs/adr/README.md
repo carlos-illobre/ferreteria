@@ -25,3 +25,4 @@ general los revisa. Los ADR 0006–0011 salen del **diseño arquitectónico de U
 | [0011](0011-ui-verificacion-publicacion-y-formato.md) | Revisión automática, publicación del frontend y formato del código | Aceptado (diseño de UI) |
 | [0012](0012-ui-piezas-del-negocio-compartidas.md) | Piezas del negocio compartidas entre funcionalidades | Aceptado (planificación) |
 | [0013](0013-ui-iconos-de-la-maqueta.md) | Íconos: los SVG de la maqueta | Aceptado (construcción) |
+| [0014](0014-ui-animaciones-sin-limite-de-propiedades.md) | Animaciones: cualquier propiedad que mejore la experiencia | Aceptado (construcción) |

@@ -33,4 +33,5 @@ export { Thumb } from "./Thumb/Thumb";
 export { Tile } from "./Tile/Tile";
 export { ToastStack } from "./Toast/ToastStack";
 export { Tooltips } from "./Tooltips/Tooltips";
+export { useFlash } from "./useFlash/useFlash";
 export { useViewport } from "./useViewport/useViewport";

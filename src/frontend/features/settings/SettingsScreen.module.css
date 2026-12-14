@@ -44,5 +44,9 @@
       gap: var(--s3);
       overflow: visible;
     }
+    /* One column on the phone: the account card is the third to enter. */
+    .col + .col > :first-child {
+      animation-delay: 120ms;
+    }
   }
 }

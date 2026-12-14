@@ -1,0 +1,36 @@
+/* docs/ux/maqueta/kit/kit.css .ph-compact */
+@layer components {
+  .compact {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 6;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 56px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--border);
+    font: 500 16px/1 var(--font-display);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--time) var(--ease);
+  }
+  .isIn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .theme {
+    position: absolute;
+    right: 8px;
+    top: 6px;
+  }
+}

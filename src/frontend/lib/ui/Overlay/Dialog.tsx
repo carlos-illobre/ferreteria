@@ -1,8 +1,8 @@
 import { createPortal, type JSX } from "preact";
-import { useLayer } from "../useLayer/useLayer";
 import type { OverlayProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
 import { useEnter } from "./useEnter";
+import { useOverlayLayer } from "./useOverlayLayer";
 import styles from "./Dialog.module.css";
 
 // The desktop form of Overlay: a centered window over a backdrop (docs/ux/maqueta/kit/kit.css .dialog).
@@ -16,11 +16,11 @@ export const Dialog = ({
   onClose,
 }: OverlayProps): JSX.Element => {
   const { isIn, ref } = useEnter<HTMLDivElement>(true);
-  useLayer(onClose);
+  const backdrop = useOverlayLayer(ref, { look: styles, ms: 260, onClose });
   const state = isIn ? styles.isIn : "";
   return createPortal(
     <>
-      <div class={`${styles.backdrop} ${state}`} onMouseDown={onClose} />
+      <div ref={backdrop} class={`${styles.backdrop} ${state}`} onMouseDown={onClose} />
       <div ref={ref} class={`${styles.dialog} ${state}`} role="dialog" aria-modal="true" aria-label={title}>
         <OverlayHead
           title={title}

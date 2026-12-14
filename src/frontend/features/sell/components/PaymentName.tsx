@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Icon } from "@lib/ui/index";
+import { Icon, useFlash } from "@lib/ui/index";
 import type { PaymentMethod } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { paymentLook } from "./paymentLook";
@@ -14,20 +14,22 @@ export interface PaymentNameProps {
 export const PaymentName = ({ method }: PaymentNameProps): JSX.Element => {
   const look = paymentLook[method.id];
   const total = useSell().totalWith(method).total;
+  const name = useFlash<HTMLElement>(method.name);
+  const amount = useFlash<HTMLSpanElement>(total);
   return (
     <>
       <span class={`${styles.tile} ${styles[look.tone] ?? ""}`}>
         <Icon name={look.icon} size="s" />
       </span>
       <span class={styles.nm}>
-        <b>{method.name}</b>
+        <b ref={name}>{method.name}</b>
         {method.surcharge ? (
           <span data-keep>{`Recargo ${method.surcharge} %`}</span>
         ) : (
           look.note && <span>{look.note}</span>
         )}
       </span>
-      <span class={styles.amt} data-keep>
+      <span ref={amount} class={styles.amt} data-keep>
         {formatMoney(total)}
       </span>
     </>

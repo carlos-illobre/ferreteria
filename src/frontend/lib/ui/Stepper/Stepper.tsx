@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { Icon } from "../Icon/Icon";
+import { useFlash } from "../useFlash/useFlash";
 import { useViewport } from "../useViewport/useViewport";
 import styles from "./Stepper.module.css";
 
@@ -21,13 +22,15 @@ export const Stepper = ({
   onStep,
 }: StepperProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
+  // The phone flashes its quantity when it changes (docs/ux/maqueta/phone/sell .ph-qty .v).
+  const flash = useFlash<HTMLSpanElement>(isPhone ? value : null, "center");
   return (
     <span class={`${styles.qty} ${className}`}>
       <button type="button" class={styles.step} aria-label="Menos" onClick={() => onStep(-1)}>
         <Icon name="minus" size="s" />
       </button>
       {isPhone ? (
-        <span class={styles.both} aria-live="polite">
+        <span ref={flash} class={styles.both} aria-live="polite">
           {value} {unit}
         </span>
       ) : (

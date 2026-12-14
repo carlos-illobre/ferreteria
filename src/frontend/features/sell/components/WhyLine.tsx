@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
-import { StepRow } from "@lib/ui/index";
+import { StepRow, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -18,15 +18,17 @@ export const WhyLine = ({ line }: WhyLineProps): JSX.Element => {
   const price = sell.unitPrice(line);
   const each =
     price === null ? "sin precio" : `${formatMoney(price)}${line.manualPrice === null ? "" : " (a mano)"}`;
+  const quantity = `${formatDecimal(line.quantity)} ${unitLabel(product)} × ${each}`;
+  const flash = useFlash<HTMLSpanElement>(quantity, "right");
   return (
     <StepRow
       class={`${styles.step} ${styles.line} ${price === null ? styles.isMissing : ""}`}
       label={
         <>
           <span class={styles.name}>{product.name}</span>
-          <span
-            class={styles.quantity}
-          >{`${formatDecimal(line.quantity)} ${unitLabel(product)} × ${each}`}</span>
+          <span ref={flash} class={styles.quantity}>
+            {quantity}
+          </span>
         </>
       }
       amount={price === null ? "—" : formatMoney(price * line.quantity)}

@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
-import { ActionBar } from "@lib/ui/index";
+import { ActionBar, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { ChargeSheet } from "./ChargeSheet";
@@ -24,7 +24,7 @@ const Lines = ({ onOpen }: { onOpen: (productId: string) => void }): JSX.Element
       </div>
     );
   return (
-    <div class={list.list}>
+    <div class={`${list.list} ${styles.lines}`}>
       {lines.map((each) => (
         <PhoneLine key={each.productId} line={each} onOpen={() => onOpen(each.productId)} />
       ))}
@@ -33,17 +33,21 @@ const Lines = ({ onOpen }: { onOpen: (productId: string) => void }): JSX.Element
 };
 
 // The total and «Cobrar» always at hand; once charged, the done card takes their place.
-const TotalBar = ({ onCharge }: { onCharge: () => void }): JSX.Element => (
-  <ActionBar>
-    <span class={`${styles.total} ${text.grow}`}>
-      <span class={text.quieter}>Total</span>
-      <span class={styles.number} data-keep>
-        {formatMoney(useSell().total.value)}
+const TotalBar = ({ onCharge }: { onCharge: () => void }): JSX.Element => {
+  const total = formatMoney(useSell().total.value);
+  const flash = useFlash<HTMLSpanElement>(total);
+  return (
+    <ActionBar>
+      <span class={`${styles.total} ${text.grow}`}>
+        <span class={text.quieter}>Total</span>
+        <span ref={flash} class={styles.number} data-keep>
+          {total}
+        </span>
       </span>
-    </span>
-    <ChargeButton isShort onCharge={onCharge} />
-  </ActionBar>
-);
+      <ChargeButton isShort onCharge={onCharge} />
+    </ActionBar>
+  );
+};
 
 // The phone: the same as the computer, in one column; the lines open in a sheet.
 export const SellPhone = (): JSX.Element => {

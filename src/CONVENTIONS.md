@@ -1,6 +1,6 @@
 # Code conventions
 
-Read before touching `src/`. Decisions: ADR-0006..0012 in `docs/adr/`; build order: `docs/plan/`. ESLint enforces the limits;
+Read before touching `src/`. Decisions: ADR-0006..0014 in `docs/adr/`; build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs: ADR-0011).
 
 ## Principles
@@ -51,7 +51,8 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - State: local `useSignal`/`useComputed`; lift to the screen only when two children need it.
 - Desktop and phone share the component (ADR-0009). Layout differences: CSS media query at the
   token breakpoint. Interaction differences (dialog vs sheet, sidebar vs bottom bar): `useViewport()`.
-- Motion: CSS `transform`/`opacity` only; respect reduced motion.
+- Motion: abundant; any property may be animated when it improves the experience (docs/ux/lineamientos.md
+  «Movimiento»); everything turns off with the motion setting and reduced motion.
 
 ## Comments
 English, only the why, one line when possible. First line of each screen: requirement ids
