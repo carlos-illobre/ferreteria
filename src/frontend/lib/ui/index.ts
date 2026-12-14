@@ -1,9 +1,13 @@
 // The public API of lib/ui: import components from "@lib/ui/index" only.
+export { ActionBar } from "./ActionBar/ActionBar";
+export { ActionBarSlot } from "./ActionBar/ActionBarSlot";
+export { Amount } from "./Amount/Amount";
 export { Avatar } from "./Avatar/Avatar";
 export { Button } from "./Button/Button";
 export { Card } from "./Card/Card";
 export { CardBody } from "./CardBody/CardBody";
 export { CircleButton } from "./CircleButton/CircleButton";
+export { CountUp } from "./CountUp/CountUp";
 export { Disclosure } from "./Disclosure/Disclosure";
 export { Empty } from "./Empty/Empty";
 export { Field } from "./Field/Field";
@@ -20,8 +24,12 @@ export { Segmented } from "./Segmented/Segmented";
 export { Select } from "./Select/Select";
 export { Setting } from "./Setting/Setting";
 export { showToast } from "./Toast/showToast";
+export { StepList } from "./StepList/StepList";
+export { Stepper } from "./Stepper/Stepper";
+export { StepRow } from "./StepList/StepRow";
 export { Switch } from "./Switch/Switch";
 export { ThemeToggle } from "./ThemeToggle/ThemeToggle";
+export { Thumb } from "./Thumb/Thumb";
 export { Tile } from "./Tile/Tile";
 export { ToastStack } from "./Toast/ToastStack";
 export { Tooltips } from "./Tooltips/Tooltips";

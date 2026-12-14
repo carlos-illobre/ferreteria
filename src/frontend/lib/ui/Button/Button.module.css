@@ -39,6 +39,12 @@
     font-size: 14px;
     gap: 6px;
   }
+  .lg {
+    min-height: 56px;
+    padding: 0 var(--s6);
+    border-radius: 18px;
+    font-size: 19px;
+  }
   .block {
     display: flex;
     width: 100%;
@@ -134,6 +140,10 @@
     .sm {
       min-height: 36px;
       font-size: 14px;
+    }
+    .lg {
+      min-height: 56px;
+      font-size: 19px;
     }
     .icon {
       width: 44px;

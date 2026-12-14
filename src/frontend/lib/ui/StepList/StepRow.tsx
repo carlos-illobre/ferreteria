@@ -1,0 +1,28 @@
+import type { ComponentChildren, JSX } from "preact";
+import styles from "./StepList.module.css";
+
+export interface StepRowProps {
+  label: ComponentChildren;
+  amount: ComponentChildren;
+  // The result: a highlighted card at the end of the line.
+  isTotal?: boolean;
+  // Its amount stays visible when the eye hides the numbers.
+  isPublic?: boolean;
+  tip?: string;
+  class?: string | undefined;
+  onClick?: () => void;
+}
+
+export const StepRow = (props: StepRowProps): JSX.Element => {
+  const action = props.onClick ? { role: "button" as const, tabIndex: 0, onClick: props.onClick } : {};
+  return (
+    <div
+      {...action}
+      class={`${styles.step} ${props.isTotal ? styles.total : ""} ${props.class ?? ""}`}
+      data-tip={props.tip}
+    >
+      <span>{props.label}</span>
+      <b data-keep={props.isPublic ? "" : undefined}>{props.amount}</b>
+    </div>
+  );
+};

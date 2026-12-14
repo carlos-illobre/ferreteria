@@ -8,20 +8,28 @@ import styles from "./Dialog.module.css";
 // The desktop form of Overlay: a centered window over a backdrop (docs/ux/maqueta/kit/kit.css .dialog).
 export const Dialog = ({
   title = "",
+  subtitle,
   icon,
   children,
   foot,
   closeLabel = "Cerrar",
   onClose,
 }: OverlayProps): JSX.Element => {
-  const { isIn, ref } = useEnter<HTMLDivElement>();
+  const { isIn, ref } = useEnter<HTMLDivElement>(true);
   useLayer(onClose);
   const state = isIn ? styles.isIn : "";
   return createPortal(
     <>
       <div class={`${styles.backdrop} ${state}`} onMouseDown={onClose} />
       <div ref={ref} class={`${styles.dialog} ${state}`} role="dialog" aria-modal="true" aria-label={title}>
-        <OverlayHead title={title} icon={icon} closeLabel={closeLabel} isSheet={false} onClose={onClose} />
+        <OverlayHead
+          title={title}
+          subtitle={subtitle}
+          icon={icon}
+          closeLabel={closeLabel}
+          isSheet={false}
+          onClose={onClose}
+        />
         <div class={styles.body}>{children}</div>
         {foot && <div class={styles.foot}>{foot}</div>}
       </div>

@@ -40,4 +40,12 @@
   .success .icon {
     color: var(--success-text);
   }
+  .inline {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 18px;
+    gap: 6px;
+    align-items: center;
+  }
 }

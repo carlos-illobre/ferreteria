@@ -6,12 +6,17 @@ export interface NoticeProps {
   children: ComponentChildren;
   tone?: "neutral" | "info" | "urgent" | "error" | "success";
   icon?: IconName;
+  // Smaller, for a line inside a form or a sheet.
+  isInline?: boolean;
 }
 
+const classOf = ({ tone = "neutral", isInline }: NoticeProps): string =>
+  `${styles.notice} ${styles[tone] ?? ""} ${isInline ? styles.inline : ""}`;
+
 // One line with the fact; the why goes behind a «?» (docs/ux/maqueta/kit/kit.css «Avisos»).
-export const Notice = ({ children, tone = "neutral", icon }: NoticeProps): JSX.Element => (
-  <div class={`${styles.notice} ${styles[tone] ?? ""}`}>
-    {icon && <Icon name={icon} class={styles.icon} />}
-    <span class={styles.text}>{children}</span>
+export const Notice = (props: NoticeProps): JSX.Element => (
+  <div class={classOf(props)}>
+    {props.icon && <Icon name={props.icon} size={props.isInline ? "s" : "m"} class={styles.icon} />}
+    <span class={styles.text}>{props.children}</span>
   </div>
 );

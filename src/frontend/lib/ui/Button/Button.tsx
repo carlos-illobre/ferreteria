@@ -4,18 +4,21 @@ import styles from "./Button.module.css";
 export interface ButtonProps {
   children?: ComponentChildren;
   variant?: "default" | "primary" | "soft" | "plain";
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   isIcon?: boolean;
   isBlock?: boolean;
   isBusy?: boolean;
   isDisabled?: boolean;
   label?: string;
+  // Shown as a tooltip (the mockup never shows the browser one).
+  tip?: string | undefined;
   class?: string | undefined;
   onClick?: (event: MouseEvent) => void;
 }
 
 const flags = (props: ButtonProps): [boolean | undefined, string | undefined][] => [
   [props.size === "sm", styles.sm],
+  [props.size === "lg", styles.lg],
   [props.isIcon, styles.icon],
   [props.isBlock, styles.block],
   [props.isBusy, styles.isBusy],
@@ -34,6 +37,7 @@ export const Button = (props: ButtonProps): JSX.Element => (
     class={`${classes(props)} ${props.class ?? ""}`}
     disabled={props.isDisabled}
     aria-label={props.label}
+    data-tip={props.tip}
     aria-busy={props.isBusy}
     onClick={props.onClick}
   >

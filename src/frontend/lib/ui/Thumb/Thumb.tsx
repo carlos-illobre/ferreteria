@@ -1,0 +1,47 @@
+import type { JSX } from "preact";
+import { Icon } from "../Icon/Icon";
+import styles from "./Thumb.module.css";
+
+export interface ThumbProps {
+  src: string | null;
+  size?: "md" | "sm";
+  // With onClick it is a button (take a photo); its label and tip say what it does.
+  label?: string;
+  tip?: string;
+  class?: string | undefined;
+  onClick?: () => void;
+}
+
+const actionOf = ({ label, tip, onClick }: ThumbProps) =>
+  onClick
+    ? {
+        role: "button" as const,
+        tabIndex: 0,
+        "aria-label": label,
+        "data-tip": tip,
+        onClick,
+        class: styles.isAction,
+      }
+    : { class: "" };
+
+// A photo in a rounded square; without one, a camera on a dashed square that invites to take it
+// (docs/ux/maqueta/fb.js FB.thumb).
+const Photo = ({ src }: { src: string }): JSX.Element => <img src={src} alt="" class={styles.photo} />;
+
+export const Thumb = (props: ThumbProps): JSX.Element => {
+  const { src, size = "md", class: className = "" } = props;
+  const action = actionOf(props);
+  // The photo also paints the background: the rounded edge blends with it, not with the grey.
+  const look = src
+    ? { class: styles.hasPhoto, style: { backgroundImage: `url("${src}")` }, content: <Photo src={src} /> }
+    : { class: styles.noPhoto, style: undefined, content: <Icon name="camera" size="s" /> };
+  return (
+    <span
+      {...action}
+      class={`${styles.thumb} ${styles[size]} ${look.class} ${action.class} ${className}`}
+      style={look.style}
+    >
+      {look.content}
+    </span>
+  );
+};
