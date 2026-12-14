@@ -1,0 +1,43 @@
+import type { ComponentChildren, JSX } from "preact";
+import { Pill, Thumb } from "@lib/ui/index";
+import type { Product } from "@shared/sell/types";
+import { StockLabel } from "../StockLabel/StockLabel";
+import { MarkedName } from "./MarkedName";
+import styles from "./ProductFinder.module.css";
+
+export interface SuggestionProps {
+  product: Product;
+  words: string[];
+  isActive: boolean;
+  meta: ComponentChildren;
+  onPick: () => void;
+}
+
+// One result: photo, name, brand, presentation, supplier, stock and whether it was discontinued (RF-VE-01).
+export const Suggestion = ({ product, words, isActive, meta, onPick }: SuggestionProps): JSX.Element => (
+  <button
+    type="button"
+    role="option"
+    aria-selected={isActive}
+    class={`${styles.sug} ${isActive ? styles.isActive : ""}`}
+    onClick={onPick}
+  >
+    <Thumb src={product.photoUrl} size="sm" />
+    <span class={styles.nm}>
+      <span class={styles.name}>
+        <MarkedName name={product.name} words={words} />
+      </span>
+      <span class={styles.facts}>
+        {`${product.brand} · ${product.presentation} · ${product.supplier} · `}
+        <StockLabel product={product} />
+        {product.isDiscontinued && (
+          <>
+            {" "}
+            <Pill tone="urgent">Discontinuado</Pill>
+          </>
+        )}
+      </span>
+    </span>
+    {meta}
+  </button>
+);

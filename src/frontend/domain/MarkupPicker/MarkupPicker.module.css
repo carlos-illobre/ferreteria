@@ -1,0 +1,23 @@
+/* docs/ux/maqueta/fb.css .fb-pct */
+@layer components {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .option {
+    font-family: var(--font-display);
+    font-size: 15px;
+    padding: 8px 0;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-press);
+  }
+  .option[aria-checked="true"] {
+    background: var(--selected);
+    color: var(--on-selected);
+    border-color: transparent;
+  }
+}
