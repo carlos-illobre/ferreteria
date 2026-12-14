@@ -71,6 +71,12 @@
     box-shadow: var(--shadow-up);
     animation: pop-in 200ms var(--ease) both;
   }
+  /* docs/ux/maqueta/fb.css .fb-assoc .sug-pop */
+  .inline {
+    position: static;
+    margin-top: var(--s2);
+    box-shadow: none;
+  }
   .sug {
     display: flex;
     align-items: center;
@@ -126,6 +132,10 @@
     }
     .search input {
       font-size: 16px;
+    }
+    /* Next to the scan button it is 56 px (sell.html .ph-find); elsewhere, the kit's 52. */
+    .isInline .search {
+      height: 52px;
     }
     .name {
       font-size: 16px;

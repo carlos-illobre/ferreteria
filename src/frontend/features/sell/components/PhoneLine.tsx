@@ -6,7 +6,7 @@ import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
-import { photoLabels } from "./photoLabels";
+import { photoLabels } from "@domain/ProductPhoto/photoLabels";
 import text from "./sellText.module.css";
 import list from "./sellList.module.css";
 
@@ -51,13 +51,12 @@ export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
   const flash = useFlash<HTMLSpanElement>(amount, "right");
   return (
     <div class={list.item}>
-      {/* Taking the photo opens in T3 (docs/plan/construccion-frontend.md). */}
       <Thumb
         src={product.photoUrl}
         size="sm"
         class={list.thumb}
         {...photoLabels(product)}
-        onClick={() => undefined}
+        onClick={() => (sell.photoId.value = product.id)}
       />
       <span
         class={list.main}

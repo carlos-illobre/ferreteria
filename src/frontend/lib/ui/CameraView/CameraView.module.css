@@ -1,0 +1,102 @@
+/* docs/ux/maqueta/fb.css «La cámara» and «Escanear con la cámara del aparato». The scene is a
+   photo of the real world, so its colours do not follow the theme. */
+@layer components {
+  .cam {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--camera-scene);
+  }
+  .obj {
+    width: 46%;
+    margin-top: 4%;
+    filter: drop-shadow(0 10px 18px var(--camera-shadow));
+    transition: transform 300ms var(--ease);
+  }
+  .obj svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .frame {
+    position: absolute;
+    inset: 12% 20%;
+    border: 2px dashed var(--camera-frame);
+    border-radius: 22px;
+    transition: opacity 200ms var(--ease);
+  }
+  .cam:not(.isDone) .frame {
+    animation: pulse 2.4s var(--ease) infinite;
+  }
+  .hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    text-align: center;
+    color: var(--camera-text);
+    font: 500 14px/1.2 var(--font-display);
+    text-shadow: 0 1px 3px var(--camera-text-shadow);
+  }
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: var(--camera-text);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .isDone:not(.barcode) .frame {
+    opacity: 0;
+  }
+  .isDone:not(.barcode) .obj {
+    transform: scale(1.12);
+  }
+  .barcode .frame {
+    inset: 30% 14%;
+    border-radius: 14px;
+  }
+  .line {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    top: 50%;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--camera-scan);
+    box-shadow: 0 0 12px var(--camera-scan);
+  }
+  .barcode:not(.isDone) .line {
+    animation: sweep 1.4s ease-in-out infinite;
+  }
+  .barcode.isDone .frame {
+    border-style: solid;
+    border-color: var(--camera-read);
+  }
+  .barcode.isDone .line {
+    background: var(--camera-read);
+    box-shadow: 0 0 12px var(--camera-read);
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.85;
+    }
+  }
+  @keyframes sweep {
+    0%,
+    100% {
+      transform: translateY(-38px);
+    }
+    50% {
+      transform: translateY(38px);
+    }
+  }
+}

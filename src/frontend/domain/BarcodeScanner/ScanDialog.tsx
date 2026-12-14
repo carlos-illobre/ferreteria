@@ -1,0 +1,66 @@
+// CU-06 RF-VE-01 RF-VE-10 RF-US-06
+import type { ComponentChildren, JSX } from "preact";
+import { useState } from "preact/hooks";
+import { Button, Overlay, useViewport } from "@lib/ui/index";
+import type { CameraSample } from "../CameraSample/CameraSample";
+import { ScanSource } from "./ScanSource";
+import type { ScanVia } from "./scanVia";
+import { ScanViaButton } from "./ScanViaButton";
+import { useScanRead } from "./useScanRead";
+import styles from "./BarcodeScanner.module.css";
+
+export interface ScanDialogProps {
+  sample: CameraSample;
+  // Who the linked phone belongs to; null when there is none.
+  phoneOwner: string | null;
+  onRead: (code: string) => void;
+  onClose: () => void;
+  // What replaces the camera once the code is read (an unknown code asks for its product).
+  after?: ComponentChildren;
+}
+
+interface ScanFootProps {
+  via: ScanVia;
+  // Null when the camera cannot be switched (on the phone, without a linked phone, or once read).
+  phoneOwner: string | null;
+  onSwitch: () => void;
+  onClose: () => void;
+}
+
+const ScanFoot = ({ via, phoneOwner, onSwitch, onClose }: ScanFootProps): JSX.Element => (
+  <>
+    <span>
+      {phoneOwner !== null && <ScanViaButton via={via} phoneOwner={phoneOwner} onSwitch={onSwitch} />}
+    </span>
+    <span class={styles.spacer} />
+    <Button variant="plain" onClick={onClose}>
+      Cancelar
+    </Button>
+  </>
+);
+
+// The phone uses only its own camera; the computer can switch until the code is read.
+const switchOwner = (props: ScanDialogProps, isPhone: boolean, isRead: boolean): string | null =>
+  isPhone || isRead ? null : props.phoneOwner;
+
+// Escanear (RF-VE-01): the computer opens its own camera, and the same window switches to the linked
+// phone; the phone uses its own. The code is read and the window moves on by itself.
+export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
+  const { sample, onRead, onClose, after } = props;
+  const isPhone = useViewport().isPhone.value;
+  const [via, setVia] = useState<ScanVia>(isPhone ? "own" : "computer");
+  const isRead = useScanRead(via, () => onRead(sample.code));
+  const foot = (
+    <ScanFoot
+      via={via}
+      phoneOwner={switchOwner(props, isPhone, isRead)}
+      onSwitch={() => setVia(via === "phone" ? "computer" : "phone")}
+      onClose={onClose}
+    />
+  );
+  return (
+    <Overlay title="Escanear" icon={isPhone ? undefined : "scan-barcode"} foot={foot} onClose={onClose}>
+      <div class={styles.stack}>{after ?? <ScanSource via={via} sample={sample} isRead={isRead} />}</div>
+    </Overlay>
+  );
+};

@@ -34,8 +34,7 @@ export const WhyLine = ({ line }: WhyLineProps): JSX.Element => {
       amount={price === null ? "—" : formatMoney(price * line.quantity)}
       isPublic
       tip="Ver cómo sale su precio"
-      // The product detail opens in T3 (docs/plan/construccion-frontend.md).
-      onClick={() => undefined}
+      onClick={() => (sell.detailId.value = product.id)}
     />
   );
 };

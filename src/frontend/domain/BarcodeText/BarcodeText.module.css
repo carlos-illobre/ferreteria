@@ -1,0 +1,22 @@
+/* docs/ux/maqueta/fb.css .fb-ean */
+@layer components {
+  .ean {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    font: 500 14px/20px var(--font-display);
+    letter-spacing: 0.05em;
+    color: var(--text-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .end {
+    color: var(--text-3);
+  }
+  .none {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+}

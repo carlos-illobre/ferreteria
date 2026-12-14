@@ -113,6 +113,15 @@
     --nav-h: 64px;
     --home-bar: 14px;
     --pad: 16px;
+
+    /* Lo que muestra la cámara: el mundo real, igual en todos los temas (docs/ux/maqueta/fb.css) */
+    --camera-scene: linear-gradient(180deg, #57514a 0%, #3b3631 58%, #8a7a66 58.5%, #a8967f 100%);
+    --camera-text: #ffffff;
+    --camera-scan: #ff5a5a;
+    --camera-read: #3ddc97;
+    --camera-frame: rgba(255, 255, 255, 0.65);
+    --camera-shadow: rgba(0, 0, 0, 0.35);
+    --camera-text-shadow: rgba(0, 0, 0, 0.5);
   }
   :root {
     --field: #ffffff;

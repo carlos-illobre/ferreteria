@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { Icon } from "../Icon/Icon";
+import { useFlash } from "../useFlash/useFlash";
 import styles from "./Thumb.module.css";
 
 export interface ThumbProps {
@@ -31,12 +32,15 @@ const Photo = ({ src }: { src: string }): JSX.Element => <img src={src} alt="" c
 export const Thumb = (props: ThumbProps): JSX.Element => {
   const { src, size = "md", class: className = "" } = props;
   const action = actionOf(props);
+  // A new photo pops in place (T3: added to the mockup's motion).
+  const flash = useFlash<HTMLSpanElement>(src, "center");
   // The photo also paints the background: the rounded edge blends with it, not with the grey.
   const look = src
     ? { class: styles.hasPhoto, style: { backgroundImage: `url("${src}")` }, content: <Photo src={src} /> }
     : { class: styles.noPhoto, style: undefined, content: <Icon name="camera" size="s" /> };
   return (
     <span
+      ref={flash}
       {...action}
       class={`${styles.thumb} ${styles[size]} ${look.class} ${action.class} ${className}`}
       style={look.style}

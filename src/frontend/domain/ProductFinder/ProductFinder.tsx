@@ -9,14 +9,26 @@ export interface ProductFinderProps {
   products: Product[];
   placeholder: string;
   isLarge?: boolean;
+  // Inside a window the suggestions take their place below the field, instead of floating.
+  isInline?: boolean;
   // What each result shows on the right (the price in Vender).
   meta?: (product: Product) => ComponentChildren;
   onPick: (product: Product) => void;
 }
 
-const Results = ({ finder, meta }: { finder: Finder; meta: ProductFinderProps["meta"] }): JSX.Element => (
+interface ResultsProps {
+  finder: Finder;
+  meta: ProductFinderProps["meta"];
+  isInline: boolean | undefined;
+}
+
+const Results = ({ finder, meta, isInline }: ResultsProps): JSX.Element => (
   // mousedown would blur the field before the click picks.
-  <div class={styles.pop} role="listbox" onMouseDown={(event) => event.preventDefault()}>
+  <div
+    class={`${styles.pop} ${isInline ? styles.inline : ""}`}
+    role="listbox"
+    onMouseDown={(event) => event.preventDefault()}
+  >
     {finder.hits.map((product, index) => (
       <Suggestion
         key={product.id}
@@ -37,12 +49,13 @@ export const ProductFinder = ({
   products,
   placeholder,
   isLarge,
+  isInline,
   meta,
   onPick,
 }: ProductFinderProps): JSX.Element => {
   const finder = useFinder(products, onPick);
   return (
-    <div ref={finder.wrap} class={styles.find}>
+    <div ref={finder.wrap} class={`${styles.find} ${isInline ? styles.isInline : ""}`}>
       <label class={`${styles.search} ${isLarge ? styles.lg : ""}`}>
         <Icon name="search" class={styles.icon} />
         <input
@@ -56,7 +69,7 @@ export const ProductFinder = ({
           onKeyDown={finder.onKey}
         />
       </label>
-      {finder.isShown && <Results finder={finder} meta={meta} />}
+      {finder.isShown && <Results finder={finder} meta={meta} isInline={isInline} />}
     </div>
   );
 };

@@ -5,7 +5,7 @@ import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { LineMarkup } from "./LineMarkup";
-import { photoLabels } from "./photoLabels";
+import { photoLabels } from "@domain/ProductPhoto/photoLabels";
 import text from "./sellText.module.css";
 import styles from "./LineProduct.module.css";
 
@@ -28,14 +28,19 @@ const MarkupOrManual = ({ line }: LineProductProps): JSX.Element => {
   );
 };
 
-// Photo, name, stock and markup of a line. Photo, barcode and product data open in T3
-// (docs/plan/construccion-frontend.md): their buttons are here and do nothing yet.
+// Photo, name, stock and markup of a line. The photo enlarges, the button under it updates the
+// barcode (RF-VE-10) and the name opens the product's data.
 export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
-  const product = useSell().productOf(line);
+  const sell = useSell();
+  const product = sell.productOf(line);
   return (
     <>
       <span class={styles.photoCol}>
-        <Thumb src={product.photoUrl} {...photoLabels(product)} onClick={() => undefined} />
+        <Thumb
+          src={product.photoUrl}
+          {...photoLabels(product)}
+          onClick={() => (sell.photoId.value = product.id)}
+        />
         <Button
           variant="plain"
           size="sm"
@@ -43,12 +48,18 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
           class={styles.barcode}
           label="Actualizar el código de barras"
           tip="Actualizar el código de barras"
+          onClick={() => (sell.barcodeId.value = product.id)}
         >
           <Icon name="barcode" size="s" />
         </Button>
       </span>
       <span class={styles.nm}>
-        <button type="button" class={styles.name} data-tip="Ver los datos del producto">
+        <button
+          type="button"
+          class={styles.name}
+          data-tip="Ver los datos del producto"
+          onClick={() => (sell.detailId.value = product.id)}
+        >
           {product.name}
         </button>
         <span class={text.quieter}>

@@ -1,6 +1,13 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { chargeTotal, type ChargeTotal } from "@shared/sell/chargeTotal";
-import type { Customer, InvoiceType, PaymentMethod, PaymentMethodId, SaleLine } from "@shared/sell/types";
+import type {
+  Customer,
+  InvoiceType,
+  PaymentMethod,
+  PaymentMethodId,
+  Product,
+  SaleLine,
+} from "@shared/sell/types";
 import type { SellData } from "./api";
 import { createLineMath, type LineMath } from "./createLineMath";
 
@@ -9,6 +16,8 @@ export type CustomerPick = "sale" | "account";
 
 export interface SellStore extends LineMath {
   data: SellData;
+  // The products, as their photo and barcode get updated during the sale.
+  products: Signal<Product[]>;
   lines: Signal<SaleLine[]>;
   selectedId: Signal<string | null>;
   invoice: Signal<InvoiceType>;
@@ -21,6 +30,11 @@ export interface SellStore extends LineMath {
   // The open layers that more than one place opens.
   manualLineId: Signal<string | null>;
   customerPick: Signal<CustomerPick | null>;
+  isScanning: Signal<boolean>;
+  // The product whose data, barcode or photo is open (T3: CU-06, RF-VE-10).
+  detailId: Signal<string | null>;
+  barcodeId: Signal<string | null>;
+  photoId: Signal<string | null>;
   subtotal: ReadonlySignal<number>;
   payment: ReadonlySignal<PaymentMethod>;
   // The selected line, or the first one when it was removed.
@@ -30,9 +44,22 @@ export interface SellStore extends LineMath {
   totalWith: (method: PaymentMethod) => ChargeTotal;
 }
 
+const layers = (): Pick<
+  SellStore,
+  "manualLineId" | "customerPick" | "isScanning" | "detailId" | "barcodeId" | "photoId"
+> => ({
+  manualLineId: signal<string | null>(null),
+  customerPick: signal<CustomerPick | null>(null),
+  isScanning: signal(false),
+  detailId: signal<string | null>(null),
+  barcodeId: signal<string | null>(null),
+  photoId: signal<string | null>(null),
+});
+
 // The sale in progress: its signals and what is computed from them.
 export const createSellStore = (data: SellData): SellStore => {
-  const math = createLineMath(data.products, data.settings);
+  const products = signal(data.products);
+  const math = createLineMath(products, data.settings);
   const lines = signal(data.sale.lines);
   const selectedId = signal(data.sale.lines[0]?.productId ?? null);
   const paymentId = signal<PaymentMethodId>("cash");
@@ -47,6 +74,7 @@ export const createSellStore = (data: SellData): SellStore => {
   return {
     ...math,
     data,
+    products,
     lines,
     selectedId,
     invoice: signal<InvoiceType>("B"),
@@ -55,8 +83,7 @@ export const createSellStore = (data: SellData): SellStore => {
     isWhyOpen: signal(true),
     isCharged: signal(data.sale.isCharged),
     isCharging: signal(false),
-    manualLineId: signal<string | null>(null),
-    customerPick: signal<CustomerPick | null>(null),
+    ...layers(),
     subtotal,
     payment,
     selected: computed(
