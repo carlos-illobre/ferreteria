@@ -51,3 +51,14 @@ export const saveProduct = async (product: Product): Promise<Product> => product
 
 // Charging takes a moment (the backend records the sale and discounts the stock, CU-09 step 5).
 export const saveCharge = async (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 900));
+
+// RF-US-07: «Agregar a la venta» from another screen opens Vender with ?add=<product id>; the product
+// goes to the sale once, and the address loses the parameter.
+export const takeProductToAdd = (): string | null => {
+  const url = new URL(window.location.href);
+  const id = url.searchParams.get("add");
+  if (id === null) return null;
+  url.searchParams.delete("add");
+  history.replaceState(history.state, "", url);
+  return id;
+};

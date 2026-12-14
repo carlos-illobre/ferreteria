@@ -13,8 +13,8 @@
   .link:hover {
     border-bottom-color: currentColor;
   }
+  /* The amount's font (kit.css .quiet does not change it). */
   .choose {
-    font-family: var(--font);
     font-size: 13px;
     line-height: 18px;
     font-weight: 600;

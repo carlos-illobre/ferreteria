@@ -13,14 +13,18 @@ export interface PriceFormulaProps {
   // The last order's discount of the supplier, offered with one tap (RF-PR-08); omit to not offer it.
   suggestedDiscount?: number | undefined;
   onDiscount?: (isOn: boolean) => void;
+  // Without the supplier's suggested price and the last manual one under it (a screen that shows them apart).
+  hasNotes?: boolean;
 }
+
+const offerOf = ({ product, suggestedDiscount, lineDiscount }: PriceFormulaProps): number =>
+  !product.lastOrderDiscount && suggestedDiscount && lineDiscount === null ? suggestedDiscount : 0;
 
 // RF-PR-04: how the unit price comes out, step by step, with the origin of the base; the same in
 // Vender, Productos and Producto. Below, the supplier's suggested price (RF-PR-09) and the last manual one.
 export const PriceFormula = (props: PriceFormulaProps): JSX.Element => {
-  const { product, suggestedDiscount, lineDiscount } = props;
-  const offer =
-    !product.lastOrderDiscount && suggestedDiscount && lineDiscount === null ? suggestedDiscount : 0;
+  const { product } = props;
+  const offer = offerOf(props);
   return (
     <>
       {offer > 0 && (
@@ -32,7 +36,7 @@ export const PriceFormula = (props: PriceFormulaProps): JSX.Element => {
       <StepList>
         <FormulaSteps {...props} />
       </StepList>
-      <FormulaNotes product={product} />
+      {props.hasNotes !== false && <FormulaNotes product={product} />}
     </>
   );
 };

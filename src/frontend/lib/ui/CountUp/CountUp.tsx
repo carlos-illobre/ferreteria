@@ -1,16 +1,22 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { formatDecimal } from "../../format/formatDecimal";
 import { Amount } from "../Amount/Amount";
 import { isMotionReduced } from "../../motion/isMotionReduced";
 
 export interface CountUpProps {
   value: number;
+  // A count of units (whole numbers on the way), not an amount of money.
+  isPlain?: boolean;
 }
 
 const DURATION = 900;
 
+const plain = (shown: number, value: number): string =>
+  formatDecimal(shown === value ? value : Math.round(shown));
+
 // An amount that counts up from zero when it appears (docs/ux/lineamientos.md «Movimiento»).
-export const CountUp = ({ value }: CountUpProps): JSX.Element => {
+export const CountUp = ({ value, isPlain }: CountUpProps): JSX.Element => {
   const [shown, setShown] = useState(isMotionReduced() ? value : 0);
   useEffect(() => {
     if (isMotionReduced()) return setShown(value);
@@ -23,5 +29,5 @@ export const CountUp = ({ value }: CountUpProps): JSX.Element => {
     });
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return <Amount value={shown} />;
+  return isPlain ? <>{plain(shown, value)}</> : <Amount value={shown} />;
 };

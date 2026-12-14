@@ -1,21 +1,37 @@
-import type { ComponentChildren, JSX } from "preact";
+import type { JSX } from "preact";
 import { useState } from "preact/hooks";
+import { Slot } from "@lib/ui/index";
+import { BackLink } from "./BackLink";
+import type { FrameProps } from "./frameProps";
+import { FrameTabs } from "./FrameTabs";
 import { HeaderButtons } from "./HeaderButtons";
 import { Sidebar } from "./Sidebar";
 import { useScreenEnter } from "./useScreenEnter";
 import styles from "./DesktopFrame.module.css";
 
-export interface DesktopFrameProps {
-  screenId: string;
-  title: string;
-  children: ComponentChildren;
-}
-
 const KEY = "frame-collapsed";
 
+// The title, with the way back above it, and the screen's secondary actions next to it (no «…» menu,
+// docs/ux/lineamientos.md); its own buttons go before the ones always there.
+const Header = ({ title, back }: Pick<FrameProps, "title" | "back">): JSX.Element => (
+  <header class={styles.header}>
+    <div class={styles.titles}>
+      {back && <BackLink {...back} />}
+      <h1 class={styles.title} data-screen-title>
+        {title}
+      </h1>
+    </div>
+    <Slot name="head-more" class={styles.more} />
+    <div class={styles.actions}>
+      <Slot name="head-actions" class={styles.contents} />
+      <HeaderButtons title={title} />
+    </div>
+  </header>
+);
+
 // The desktop frame (docs/ux/maqueta/kit/frame.js): side menu, header with the title and the
-// always-visible buttons, and the screen.
-export const DesktopFrame = ({ screenId, title, children }: DesktopFrameProps): JSX.Element => {
+// always-visible buttons, the section's tabs and the screen.
+export const DesktopFrame = ({ screenId, tabId, title, back, children }: FrameProps): JSX.Element => {
   const [isCollapsed, setIsCollapsed] = useState(sessionStorage.getItem(KEY) === "1");
   const enter = useScreenEnter(screenId, styles.enters ?? "", true);
   const toggle = (): void => {
@@ -24,14 +40,10 @@ export const DesktopFrame = ({ screenId, title, children }: DesktopFrameProps): 
   };
   return (
     <div class={`${styles.app} ${isCollapsed ? styles.isCollapsed : ""}`}>
-      <Sidebar screenId={screenId} isCollapsed={isCollapsed} onToggle={toggle} />
+      <Sidebar screenId={tabId} isCollapsed={isCollapsed} onToggle={toggle} />
       <div class={styles.main}>
-        <header class={styles.header}>
-          <h1 class={styles.title}>{title}</h1>
-          <div class={styles.actions}>
-            <HeaderButtons title={title} />
-          </div>
-        </header>
+        <Header title={title} back={back} />
+        <FrameTabs screenId={screenId} tabId={tabId} />
         <section key={screenId} class={`${styles.screen} ${enter}`}>
           {children}
         </section>

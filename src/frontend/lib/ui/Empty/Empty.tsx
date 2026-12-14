@@ -4,7 +4,8 @@ import styles from "./Empty.module.css";
 
 export interface EmptyProps {
   icon: IconName;
-  title: string;
+  // Without one, only the line under the badge.
+  title?: string;
   children?: ComponentChildren;
 }
 
@@ -13,7 +14,7 @@ export const Empty = ({ icon, title, children }: EmptyProps): JSX.Element => (
     <div class={styles.badge}>
       <Icon name={icon} size="l" />
     </div>
-    <h2 class={styles.title}>{title}</h2>
+    {title && <h2 class={styles.title}>{title}</h2>}
     {children}
   </div>
 );

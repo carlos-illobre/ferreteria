@@ -1,0 +1,118 @@
+/* docs/ux/maqueta/phone/catalog: kit.css .stack, .list, .item and fb.css .fb-filters, .sup-f. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .filters.filters {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .filters.filters > button {
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .supplier {
+    justify-self: start;
+    white-space: nowrap;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
+  }
+  .item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: 60px;
+    padding: 10px var(--s4);
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    color: var(--ink);
+    animation: up 460ms var(--ease) both;
+    transition:
+      transform 220ms var(--ease),
+      box-shadow 220ms var(--ease);
+  }
+  .item:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .item:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .item:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .item:nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .item:nth-child(6) {
+    animation-delay: 300ms;
+  }
+  .item:nth-child(n + 7) {
+    animation-delay: 360ms;
+  }
+  .item[data-added] {
+    animation: none;
+  }
+  .item + .item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--s4);
+    height: 1px;
+    background: var(--rule);
+  }
+  .item:hover {
+    background: var(--surface-hover);
+  }
+  /* fb.css: touching an item tilts its photo. */
+  .item:hover .thumb {
+    transform: rotate(-6deg) scale(1.08);
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .end {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    text-align: right;
+    flex: none;
+  }
+  /* Filtering (type «rows», as the computer's table): the items that stay slide to their place. */
+  :root:active-view-transition-type(rows) .list {
+    view-transition-name: match-element;
+    view-transition-class: catalog-box;
+  }
+  :root:active-view-transition-type(rows) .item {
+    view-transition-name: match-element;
+    view-transition-class: catalog-row;
+    view-transition-group: nearest;
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+}

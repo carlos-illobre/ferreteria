@@ -1,0 +1,46 @@
+/* docs/ux/maqueta/fb.js FB.baja and fb.css .fb-baja (kit.css .stack, .chips, .t-row, .quieter). */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .spacer {
+    flex: 1;
+  }
+  .product {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .grow {
+    flex: 1;
+  }
+  .name {
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .quieter {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .qty {
+    justify-self: start;
+    width: max-content;
+  }
+  .chips {
+    display: flex;
+    gap: var(--s2);
+    flex-wrap: wrap;
+  }
+  @media (max-width: 899px) {
+    .spacer {
+      flex: none;
+    }
+    .name {
+      font-size: 16px;
+    }
+  }
+}

@@ -1,0 +1,76 @@
+/* docs/ux/maqueta/desktop/product .hist and fb.css .fb-bars (fbBarUp). */
+@layer components {
+  .hist {
+    flex: 1;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 0 var(--s5) var(--s4);
+    gap: var(--s2);
+  }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 100%;
+    min-height: 120px;
+    padding-top: 8px;
+  }
+  .col {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 6px;
+    height: 100%;
+    text-align: center;
+  }
+  .bar {
+    position: relative;
+    align-self: end;
+    border-radius: 10px 10px 4px 4px;
+    background: var(--brand);
+    transform-origin: bottom;
+    animation: bar-up 700ms var(--ease) both;
+  }
+  .dense {
+    gap: 4px;
+  }
+  .dense .col {
+    min-width: 0;
+  }
+  .dense .bar {
+    border-radius: 6px 6px 3px 3px;
+  }
+  .dense .lbl {
+    font-size: 11px;
+  }
+  .dense .lbl br,
+  .dense .num {
+    display: none;
+  }
+  .isToday .bar {
+    background: var(--action);
+  }
+  .lbl {
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .quieter {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  @keyframes bar-up {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+}

@@ -96,6 +96,12 @@
     background: var(--sunken);
     color: var(--brand);
   }
+  .danger {
+    background: var(--error-soft);
+    border-color: transparent;
+    color: var(--error-text);
+    box-shadow: none;
+  }
   .btn:disabled {
     opacity: 1;
     background: var(--sunken);

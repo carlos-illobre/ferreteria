@@ -1,0 +1,62 @@
+import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { viewTransition } from "@lib/motion/viewTransition";
+import type { Product } from "@shared/sell/types";
+import type { CatalogData } from "./api";
+import { filterProducts, type StockFilter } from "./filterProducts";
+
+export interface Catalog {
+  data: CatalogData;
+  products: Signal<Product[]>;
+  query: Signal<string>;
+  stock: Signal<StockFilter>;
+  supplier: Signal<string | null>;
+  // The product in the side card (computer) or in its page (phone).
+  openId: Signal<string | null>;
+  pageId: Signal<string | null>;
+  // The markup chosen for each product (RF-PR-02: remembered for the next sale).
+  markups: Signal<Record<string, number | null>>;
+  isScanning: Signal<boolean>;
+  barcodeId: Signal<string | null>;
+  photoId: Signal<string | null>;
+  // The supplier button whose list is open.
+  supplierAnchor: Signal<HTMLElement | null>;
+  shown: ReadonlySignal<Product[]>;
+}
+
+// The screen remembers its search while the app is open: back from a product, it is as it was left.
+let kept: Pick<Catalog, "query" | "stock" | "supplier" | "openId" | "markups"> | null = null;
+
+const keptOrNew = (data: CatalogData): NonNullable<typeof kept> =>
+  (kept ??= {
+    query: signal(data.query),
+    stock: signal<StockFilter>("all"),
+    supplier: signal(data.supplier),
+    openId: signal(data.openId),
+    markups: signal(Object.fromEntries(data.products.map(({ id, lastMarkup }) => [id, lastMarkup]))),
+  });
+
+export const createCatalog = (data: CatalogData): Catalog => {
+  const state = keptOrNew(data);
+  const products = signal(data.products);
+  const shown = computed(() =>
+    filterProducts(products.value, {
+      stock: state.stock.value,
+      supplier: state.supplier.value,
+      query: state.query.value,
+    }),
+  );
+  return {
+    data,
+    products,
+    ...state,
+    pageId: signal(null),
+    isScanning: signal(false),
+    barcodeId: signal(null),
+    photoId: signal(null),
+    supplierAnchor: signal(null),
+    shown,
+  };
+};
+
+// Filtering, the rows that stay slide to their place and the others fade (T4: added to the mockup's motion).
+export const refilter = (update: () => void): void => viewTransition(update, { types: ["rows"] });

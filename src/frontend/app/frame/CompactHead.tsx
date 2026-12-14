@@ -13,7 +13,12 @@ export const CompactHead = ({ title, scroller }: CompactHeadProps): JSX.Element 
   const [isIn, setIsIn] = useState(false);
   useEffect(() => {
     const scroll = scroller.current;
-    const onScroll = (): void => setIsIn((scroll?.scrollTop ?? 0) > 44);
+    const onScroll = (): void => {
+      const isPast = (scroll?.scrollTop ?? 0) > 44;
+      setIsIn(isPast);
+      // The sticky tabs go down under it (docs/ux/maqueta/kit/kit.css .ph-scroll.has-compact).
+      scroll?.toggleAttribute("data-compact", isPast);
+    };
     scroll?.addEventListener("scroll", onScroll, { passive: true });
     return () => scroll?.removeEventListener("scroll", onScroll);
   }, []);

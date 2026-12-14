@@ -73,6 +73,10 @@ English, only the why, one line when possible. First line of each screen: requir
 | Ganancia (%) | markup |
 | Precio a mano | manualPrice |
 | Stock mínimo | minStock |
+| Ubicación (en el local) / Ubicación y mínimo | location / stockPlace |
+| Dar de baja / Baja | writeOff |
+| Discontinuado / No vendible | discontinued / notForSale |
+| Ficha (de un producto) | productFile |
 | Inventariado / Sin contar | counted / uncounted |
 | Conteo | stockCount |
 | Pedido | order (purchase order to a supplier) |

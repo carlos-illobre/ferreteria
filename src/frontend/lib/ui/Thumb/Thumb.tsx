@@ -5,7 +5,7 @@ import styles from "./Thumb.module.css";
 
 export interface ThumbProps {
   src: string | null;
-  size?: "md" | "sm";
+  size?: "lg" | "md" | "sm";
   // With onClick it is a button (take a photo); its label and tip say what it does.
   label?: string;
   tip?: string;
@@ -38,7 +38,11 @@ export const Thumb = (props: ThumbProps): JSX.Element => {
   // The photo also paints the background: the rounded edge blends with it, not with the grey.
   const look = src
     ? { class: styles.hasPhoto, style: { backgroundImage: `url("${src}")` }, content: <Photo src={src} /> }
-    : { class: styles.noPhoto, style: undefined, content: <Icon name="camera" size="s" /> };
+    : {
+        class: styles.noPhoto,
+        style: undefined,
+        content: <Icon name="camera" size={size === "lg" ? "m" : "s"} />,
+      };
   return (
     <span
       ref={flash}

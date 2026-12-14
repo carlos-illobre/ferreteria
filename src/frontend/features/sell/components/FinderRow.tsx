@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Help, Icon, useViewport } from "@lib/ui/index";
+import { Help, useViewport } from "@lib/ui/index";
+import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { Product } from "@shared/sell/types";
@@ -24,15 +25,7 @@ export const FinderRow = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   return (
     <div class={styles.row}>
-      <button
-        type="button"
-        class={styles.scan}
-        aria-label="Escanear"
-        data-tip={isPhone ? undefined : "Escanear"}
-        onClick={() => (sell.isScanning.value = true)}
-      >
-        <Icon name="scan-barcode" class={styles.scanIcon} />
-      </button>
+      <ScanButton onScan={() => (sell.isScanning.value = true)} />
       <ProductFinder
         products={sell.products.value.filter(isSellable)}
         placeholder={isPhone ? "Buscá un producto" : "Buscá un producto para sumarlo"}
