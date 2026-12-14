@@ -1,0 +1,43 @@
+@layer components {
+  .notice {
+    display: flex;
+    gap: var(--s3);
+    align-items: flex-start;
+    padding: var(--s3) var(--s4);
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    background: var(--sunken);
+    color: var(--ink);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+  .info {
+    background: var(--brand-soft);
+    color: var(--brand-text);
+  }
+  .urgent {
+    background: var(--urgent-soft);
+    color: var(--notice-urgent);
+  }
+  .urgent .icon {
+    color: var(--urgent-text);
+  }
+  .error {
+    background: var(--error-soft);
+    color: var(--notice-error);
+  }
+  .error .icon {
+    color: var(--error-text);
+  }
+  .success {
+    background: var(--success-soft);
+    color: var(--notice-success);
+  }
+  .success .icon {
+    color: var(--success-text);
+  }
+}

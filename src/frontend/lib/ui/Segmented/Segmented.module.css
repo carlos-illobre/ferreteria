@@ -1,0 +1,35 @@
+@layer components {
+  .segmented {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 1px solid var(--border-strong);
+  }
+  .segmented > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 var(--s3);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--brand);
+    transition: color var(--time) var(--ease);
+  }
+  .segmented > button[aria-checked="true"] {
+    background: var(--selected);
+    color: var(--on-selected);
+    box-shadow: var(--shadow-press);
+  }
+  .block {
+    display: flex;
+  }
+  .block > button {
+    flex: 1;
+  }
+}

@@ -1,0 +1,238 @@
+/* docs/ux/maqueta/kit/kit.css «El marco de la computadora» and fb.css (logo, «Celular conectado»). */
+@layer components {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: var(--s5) var(--s3) var(--s3);
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    max-height: 100vh;
+    min-height: 0;
+  }
+  .sidebar > * {
+    flex: none;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    height: 40px;
+    padding: 0 4px 0 8px;
+    margin-bottom: 20px;
+  }
+  .mark {
+    display: none;
+    width: 34px;
+    height: 34px;
+    flex: none;
+  }
+  .mark img {
+    width: 34px;
+    height: 34px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .logo img {
+    height: 44px;
+    width: auto;
+  }
+  html[data-theme="dark"] .onLight,
+  html:not([data-theme="dark"]) .onDark {
+    display: none;
+  }
+  .sidebar > .scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin: 0 calc(-1 * var(--s3));
+    padding: 0 var(--s3);
+  }
+  .item {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    height: 44px;
+    padding: 0 var(--s3);
+    border-radius: var(--radius);
+    color: var(--text-2);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 16px;
+    text-align: left;
+    width: 100%;
+    transition: background-color var(--time-micro);
+  }
+  .item:hover {
+    background: var(--sunken);
+    color: var(--brand);
+  }
+  .label {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .isActive {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .isMore {
+    padding-left: calc(var(--s3) + 12px);
+  }
+  .hasActive {
+    color: var(--brand);
+  }
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-round);
+    background: var(--urgent-soft);
+    color: var(--urgent-text);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .moreCount {
+    margin-left: auto;
+    margin-right: 4px;
+  }
+  .chev {
+    transition: transform var(--time-micro) var(--ease);
+  }
+  .more[aria-expanded="true"] .chev {
+    transform: rotate(180deg);
+  }
+  .foot {
+    margin-top: auto;
+    display: grid;
+    gap: var(--s2);
+  }
+  .linked {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--success-text);
+    background: var(--success-soft);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--success);
+    flex: none;
+  }
+  .user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: var(--radius);
+    text-align: left;
+    width: 100%;
+    transition: background-color var(--time-micro) var(--ease);
+  }
+  .user:hover {
+    background: var(--sunken);
+  }
+  .avatar {
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .userText {
+    flex: 1;
+    min-width: 0;
+  }
+  .name {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .role {
+    display: block;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Collapsed: icons only; the isotype replaces the logo. */
+  .isCollapsed {
+    padding: var(--s4) 10px var(--s3);
+    align-items: center;
+  }
+  .isCollapsed .brand {
+    flex-direction: column;
+    height: auto;
+    padding: 0;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .isCollapsed .mark {
+    display: block;
+  }
+  .isCollapsed .logo,
+  .isCollapsed .label,
+  .isCollapsed .chev,
+  .isCollapsed .userText,
+  .isCollapsed .userChev,
+  .isCollapsed .linkedLabel {
+    display: none;
+  }
+  .isCollapsed .item {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .isCollapsed .count {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .isCollapsed .linked {
+    justify-content: center;
+    padding: 0;
+  }
+  .isCollapsed .user {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    margin: 0 auto;
+    border-radius: 50%;
+    justify-content: center;
+  }
+}

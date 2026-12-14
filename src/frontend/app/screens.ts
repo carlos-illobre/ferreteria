@@ -1,4 +1,5 @@
 import type { ComponentType } from "preact";
+import { SettingsScreen } from "@features/settings/SettingsScreen";
 import { NotReadyScreen } from "./NotReadyScreen";
 
 export interface ScreenRoute {
@@ -29,6 +30,6 @@ export const screens: ScreenRoute[] = [
   { id: "reports", path: "/reports", title: "Reportes", Screen: NotReadyScreen },
   { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: NotReadyScreen },
   { id: "admin", path: "/admin", title: "Administración", Screen: NotReadyScreen },
-  { id: "settings", path: "/settings", title: "Configuración", Screen: NotReadyScreen },
+  { id: "settings", path: "/settings", title: "Configuración", Screen: SettingsScreen },
   { id: "feedback", path: "/feedback", title: "Sugerencias", Screen: NotReadyScreen },
 ];

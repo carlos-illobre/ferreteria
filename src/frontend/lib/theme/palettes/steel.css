@@ -1,0 +1,152 @@
+/* Palette «steel», light and dark (docs/ux/maqueta/kit/palettes/steel.css). */
+@layer tokens {
+  html[data-palette="steel"] {
+    /* Fondo, tarjetas y campos */
+    --background: #f0f3f7;
+    --wash: linear-gradient(139.73deg, #e9f1fb 0%, #eff2f7 55%, #f3f5f8 100%);
+    --surface: #ffffff;
+    --surface-hover: #f7f9fc;
+    --pressed: #edf1f6;
+    --sunken: #e8edf3;
+    --sunken-2: #dbe2eb;
+    --border: #e1e6ed;
+    --border-strong: #c9d3df;
+    --rule: #eef1f5;
+    /* Textos */
+    --ink: #13233a;
+    --text-2: #56667d;
+    --text-3: #606c81;
+    --disabled-text: #aeb8c6;
+    /* El color de marca: lo secundario, los enlaces, dónde estoy, el foco */
+    --brand: #2d5bd8;
+    --brand-2: #2149bd;
+    --brand-soft: #e6edfd;
+    --brand-text: #2650c7;
+    --on-brand: #ffffff;
+    /* La acción: el único color fuerte de cada pantalla */
+    --action: #ffc21a;
+    --action-strong: #d99a00;
+    --action-soft: #fff6d9;
+    --action-text: #855c00;
+    --on-action: #13233a;
+    /* Lo elegido en un interruptor (pestaña, segmento, filtro) y lo que flota encima */
+    --selected: #56667d;
+    --on-selected: #ffffff;
+    --float: #13233a;
+    --on-float: #ffffff;
+    /* Señales: siempre con texto o ícono, nunca solo color */
+    --success: #22b07d;
+    --success-soft: #e2f6ee;
+    --success-text: #0b7a55;
+    --urgent: #f2851e;
+    --urgent-soft: #fff0e0;
+    --urgent-text: #a34d00;
+    --error: #e5484d;
+    --error-soft: #fde8e8;
+    --error-text: #c1272d;
+    --notice-success: #0b5434;
+    --notice-urgent: #5c2e00;
+    --notice-error: #7a1418;
+    /* Colores fijos con significado (ejemplo: medios de pago); el mismo color en todas partes */
+    --pay-cash: #1f9e78;
+    --pay-cash-soft: #e3f6ef;
+    --pay-transfer: #2f7fe0;
+    --pay-transfer-soft: #e6f0fc;
+    --pay-card: #9a5cf0;
+    --pay-card-soft: #f1e9fe;
+    --pay-account: #c0762a;
+    --pay-account-soft: #fbefe2;
+    --chart-prev: #c5ceda;
+    /* Capas, vidrio y lo de afuera del teléfono */
+    --backdrop: rgba(19, 35, 58, 0.32);
+    --on-soft: rgba(255, 255, 255, 0.6);
+    --glass-bg: rgba(240, 243, 247, 0.92);
+    --glass-surface: rgba(255, 255, 255, 0.94);
+    --stage: #0c1726;
+    /* Sombras y foco: solo cambia el color; la forma es siempre la misma */
+    --shadow-1: 0 2px 12px -8px rgba(19, 35, 58, 0.1), 0 1px 1px rgba(19, 35, 58, 0.05);
+    --shadow-2: 0 10px 28px -14px rgba(19, 35, 58, 0.22), 0 1px 2px rgba(19, 35, 58, 0.05);
+    --shadow-3: 0 28px 60px -20px rgba(19, 35, 58, 0.35), 0 4px 14px rgba(19, 35, 58, 0.08);
+    --shadow-up: 0 -12px 30px -16px rgba(19, 35, 58, 0.25), 0 -1px 0 rgba(19, 35, 58, 0.05);
+    --shadow-action: inset 0 -2px 0 rgba(19, 35, 58, 0.28);
+    --shadow-press: inset 0 -1px 0 rgba(19, 35, 58, 0.18);
+    --shadow-field: inset 0 2px 2px -1px rgba(19, 35, 58, 0.1);
+    --ring: 0 0 0 1px #2d5bd8, 0 0 0 4px rgba(45, 91, 216, 0.28);
+    --ring-error: 0 0 0 1px #e5484d, 0 0 0 4px rgba(229, 72, 77, 0.2);
+  }
+
+  html[data-palette="steel"][data-theme="dark"] {
+    /* Fondo, tarjetas y campos */
+    --background: #07090d;
+    --wash: linear-gradient(139.73deg, #0b1018 0%, #0c1119 55%, #08090c 100%);
+    --surface: #1f242c;
+    --surface-hover: #262c35;
+    --pressed: #2d343f;
+    --sunken: #2a3240;
+    --sunken-2: #343e4e;
+    --border: #2f3642;
+    --border-strong: #4a546b;
+    --rule: #2a303a;
+    /* Textos */
+    --ink: #eef3fa;
+    --text-2: #a9b6c9;
+    --text-3: #8f9aac;
+    --disabled-text: #6e7a8f;
+    /* El color de marca: lo secundario, los enlaces, dónde estoy, el foco */
+    --brand: #7a9cff;
+    --brand-2: #6489fa;
+    --brand-soft: #222d4a;
+    --brand-text: #a0b8ff;
+    --on-brand: #0b1330;
+    /* La acción: el único color fuerte de cada pantalla */
+    --action: #ffc21a;
+    --action-strong: #d99a00;
+    --action-soft: #3a3116;
+    --action-text: #ffd45c;
+    --on-action: #13233a;
+    /* Lo elegido en un interruptor (pestaña, segmento, filtro) y lo que flota encima */
+    --selected: #4d5d7c;
+    --on-selected: #ffffff;
+    --float: #313947;
+    --on-float: #eef3fa;
+    /* Señales: siempre con texto o ícono, nunca solo color */
+    --success: #2fc48e;
+    --success-soft: #14342a;
+    --success-text: #5eddb0;
+    --urgent: #f59a3c;
+    --urgent-soft: #3b2a17;
+    --urgent-text: #ffb46b;
+    --error: #f0646a;
+    --error-soft: #3f1e22;
+    --error-text: #ff9095;
+    --notice-success: #9febd5;
+    --notice-urgent: #ffc48a;
+    --notice-error: #ffb0b3;
+    /* Colores fijos con significado (ejemplo: medios de pago); el mismo color en todas partes */
+    --pay-cash: #2dbe93;
+    --pay-cash-soft: #16362d;
+    --pay-transfer: #5a9cf0;
+    --pay-transfer-soft: #1a2b42;
+    --pay-card: #b48af7;
+    --pay-card-soft: #31274a;
+    --pay-account: #e0954a;
+    --pay-account-soft: #3a2a1b;
+    --chart-prev: #4a546b;
+    /* Capas, vidrio y lo de afuera del teléfono */
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --on-soft: rgba(255, 255, 255, 0.1);
+    --glass-bg: rgba(17, 17, 21, 0.92);
+    --glass-surface: rgba(31, 36, 44, 0.95);
+    /* Sombras y foco: solo cambia el color; la forma es siempre la misma */
+    --shadow-1: 0 2px 12px -6px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 12px 30px -14px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-3: 0 28px 60px -20px rgba(0, 0, 0, 0.85), 0 4px 14px rgba(0, 0, 0, 0.45);
+    --shadow-up: 0 -12px 30px -16px rgba(0, 0, 0, 0.7), 0 -1px 0 rgba(255, 255, 255, 0.04);
+    --shadow-action: inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+    --shadow-press: inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+    --shadow-field: none;
+    --ring: 0 0 0 1px #7a9cff, 0 0 0 4px rgba(122, 156, 255, 0.35);
+    --ring-error: 0 0 0 1px #f0646a, 0 0 0 4px rgba(240, 100, 106, 0.3);
+    --stage: #000000;
+  }
+}

@@ -1,0 +1,68 @@
+/* docs/ux/maqueta/kit/kit.css «El celular». */
+@layer components {
+  .device {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: var(--wash), var(--background);
+    overflow: hidden;
+  }
+  .scroll {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .head {
+    padding: 14px var(--pad) 8px;
+    display: grid;
+    gap: 6px;
+  }
+  .titleRow {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 44px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  /* A long title wraps to two lines instead of pushing the buttons out of the screen. */
+  .title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 600;
+  }
+  .screen {
+    position: relative;
+    padding: var(--s3) var(--pad) var(--s6);
+    animation: fade-in var(--time) var(--ease) both;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

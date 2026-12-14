@@ -1,0 +1,10 @@
+@layer components {
+  .report {
+    margin-left: var(--s1);
+  }
+  @media (max-width: 899px) {
+    .report {
+      margin-left: 0;
+    }
+  }
+}

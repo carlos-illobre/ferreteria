@@ -1,0 +1,28 @@
+/* docs/ux/maqueta/kit/kit.css .popover */
+@layer components {
+  .popover {
+    position: fixed;
+    z-index: 60;
+    min-width: 220px;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-3);
+    padding: var(--s2);
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top left;
+    transition:
+      transform var(--time) var(--ease),
+      opacity var(--time) var(--ease);
+  }
+  .up {
+    transform-origin: bottom left;
+    transform: translateY(4px) scale(0.98);
+  }
+  .in {
+    opacity: 1;
+    transform: none;
+  }
+}

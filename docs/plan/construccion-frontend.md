@@ -66,11 +66,12 @@ Además, ahí se elige la paleta, el modo y el movimiento, que es justo lo que u
 - **Piezas básicas de `lib/ui`:**
   - Icon, Button, Pill, Segmented, Field, Input y Select;
   - Card, Notice, Empty y Disclosure;
-  - la ayuda «?» con su globo y la tecla que aparece con Alt;
+  - la ayuda «?» con su globo;
   - la tostada con Deshacer;
   - Overlay (ventana en la computadora, hoja en el celular), Menu y Popover.
 - **AppFrame:**
-  - en la computadora: menú lateral con «Más» y cabecera (título, volver, acciones y «…»);
+  - en la computadora: menú lateral con «Más» y cabecera (título, volver y acciones; sin menú «…»,
+    lineamientos [SI]);
   - siempre a la vista: el sol y la luna, el ojito que tapa los números internos, el botón de
     reportar con su ventana, y el aviso de celular conectado;
   - en el celular: barra de abajo.
@@ -141,7 +142,8 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
    - capturas en claro y en oscuro, a 390 × 844, puestas al lado de la maqueta del celular;
    - las diferencias que queden se listan en el PR.
 4. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
-   cerrar cada capa, Esc, Enter, las teclas con Alt, y Deshacer en todo lo que cambia datos. Es
+   cerrar cada capa, Esc, Enter y Deshacer en todo lo que cambia datos (sin atajos con Alt: lineamientos
+   [SI]). Es
    provisorio, como la comparación: no queda como prueba permanente.
 5. **Sin errores en la consola ni scroll horizontal**, en computadora y celular.
 6. **Publicada:** el PR trae el link a la versión navegable de su rama.

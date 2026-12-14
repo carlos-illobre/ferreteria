@@ -1,0 +1,33 @@
+/* docs/ux/maqueta/kit/kit.css .theme-btn */
+@layer components {
+  .circle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--brand);
+    box-shadow: var(--shadow-press);
+    transition: transform var(--time-micro) var(--ease);
+  }
+  .circle:hover {
+    background: var(--surface-hover);
+  }
+  .circle:active {
+    transform: scale(0.92);
+  }
+  .circle[aria-pressed="true"] {
+    background: var(--brand-soft);
+  }
+  @media (max-width: 899px) {
+    .circle {
+      width: 36px;
+      height: 36px;
+      box-shadow: none;
+    }
+  }
+}

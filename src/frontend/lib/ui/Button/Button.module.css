@@ -1,0 +1,148 @@
+/* docs/ux/maqueta/kit/kit.css «Botones» and fb.css (hover lift). */
+@layer components {
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    min-height: 40px;
+    padding: 0 var(--s4);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--brand);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    box-shadow: var(--shadow-press);
+    white-space: nowrap;
+    text-decoration: none;
+    user-select: none;
+    transition: transform 160ms var(--ease);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    opacity: 0.9;
+    transform: translateY(-1px) scale(1.02);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: none;
+    opacity: 0.85;
+  }
+  .sm {
+    min-height: 34px;
+    padding: 0 var(--s3);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    gap: 6px;
+  }
+  .block {
+    display: flex;
+    width: 100%;
+  }
+  .icon {
+    width: 40px;
+    padding: 0;
+  }
+  .icon.sm {
+    width: 34px;
+  }
+  .primary {
+    background: var(--action);
+    border-color: transparent;
+    color: var(--on-action);
+    box-shadow: var(--shadow-action);
+    overflow: hidden;
+  }
+  .primary:hover:not(:disabled) {
+    background: var(--action);
+    opacity: 0.88;
+  }
+  /* The shine that runs across the main button (docs/ux/lineamientos.md, «Movimiento»). */
+  .primary:not(:disabled)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, var(--surface), transparent);
+    opacity: 0.35;
+    animation: shine 2.8s var(--ease) infinite 1s;
+  }
+  .soft {
+    background: var(--sunken);
+    border-color: transparent;
+    color: var(--brand);
+    box-shadow: none;
+  }
+  .soft:hover:not(:disabled) {
+    background: var(--sunken-2);
+  }
+  .plain {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-2);
+    box-shadow: none;
+  }
+  .plain:hover:not(:disabled) {
+    background: var(--sunken);
+    color: var(--brand);
+  }
+  .btn:disabled {
+    opacity: 1;
+    background: var(--sunken);
+    color: var(--disabled-text);
+    border-color: transparent;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .isBusy {
+    pointer-events: none;
+  }
+  .isBusy > :not(.spinner) {
+    opacity: 0.35;
+  }
+  .spinner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid currentColor;
+    border-right-color: transparent;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes shine {
+    from {
+      transform: translateX(-120%);
+    }
+    to {
+      transform: translateX(220%);
+    }
+  }
+  @media (max-width: 899px) {
+    .btn {
+      min-height: 44px;
+      font-size: 16px;
+    }
+    .sm {
+      min-height: 36px;
+      font-size: 14px;
+    }
+    .icon {
+      width: 44px;
+    }
+    .icon.sm {
+      width: 36px;
+    }
+    .btn:hover:not(:disabled) {
+      opacity: 1;
+    }
+  }
+}

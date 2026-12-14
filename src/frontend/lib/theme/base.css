@@ -1,0 +1,94 @@
+/* Layer order (ADR-0007): later layers win, whatever the specificity. */
+@layer reset, tokens, base, components, utilities;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--ink);
+    font: 500 15px/1.47 var(--font);
+    font-feature-settings:
+      "tnum" 1,
+      "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  a {
+    color: var(--brand);
+  }
+  html[data-theme="dark"] select option {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  /* Never a horizontal scroll; the vertical one is a thin rounded pill without a track. */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-3);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  /* Phone (ADR-0009: up to 899 px). */
+  @media (max-width: 899px) {
+    body {
+      background: var(--stage);
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+}

@@ -1,0 +1,26 @@
+@layer components {
+  .s,
+  .m,
+  .l,
+  .xl {
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .s {
+    width: 16px;
+    height: 16px;
+  }
+  .m {
+    width: 20px;
+    height: 20px;
+  }
+  .l {
+    width: 24px;
+    height: 24px;
+  }
+  .xl {
+    width: 32px;
+    height: 32px;
+  }
+}
