@@ -58,6 +58,19 @@
     background-size: cover;
     animation: grow var(--time-nav) var(--ease) both;
   }
+  .isMorphed {
+    animation: none;
+  }
+  /* «La foto» and its thumbnail morph into each other (photoMorph): the square keeps its crop. */
+  :root:active-view-transition-type(photo)::view-transition-group(morph) {
+    animation-duration: 380ms;
+    animation-timing-function: var(--ease);
+  }
+  :root:active-view-transition-type(photo)::view-transition-old(morph),
+  :root:active-view-transition-type(photo)::view-transition-new(morph) {
+    height: 100%;
+    object-fit: cover;
+  }
   @keyframes grow {
     from {
       opacity: 0;

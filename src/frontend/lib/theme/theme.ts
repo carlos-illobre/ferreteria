@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { localValue } from "../storage/localValue";
-import { fade } from "./fade";
+import { viewTransition } from "../motion/viewTransition";
 import { palettes, type PaletteId } from "./palettes";
 import "./fonts.css";
 import "./base.css";
@@ -49,7 +49,7 @@ paintMotion(isMotionOn.value);
 
 const swapMode = (value: ColorMode): void => {
   mode.value = value;
-  fade(() => paintMode(value));
+  viewTransition(() => paintMode(value));
 };
 
 // Until the user picks a mode with the sun and moon, the page follows the device.
@@ -71,7 +71,7 @@ export const theme = {
     if (value === palette.value) return;
     palette.value = value;
     localValue.write(PALETTE_KEY, value);
-    fade(() => paintPalette(value));
+    viewTransition(() => paintPalette(value));
   },
   setMotion: (isOn: boolean): void => {
     isMotionOn.value = isOn;

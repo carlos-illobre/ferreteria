@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useEntryMarks } from "@lib/motion/useEntryMarks";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Button, Icon, Stepper, useFlash } from "@lib/ui/index";
@@ -24,12 +25,35 @@ const useAmount = (line: SaleLine): string => {
 const isOnControl = (event: MouseEvent): boolean =>
   (event.target as Element).closest("button, input, [role='button']") !== null;
 
+const RemoveButton = ({ line }: { line: SaleLine }): JSX.Element => {
+  const sell = useSell();
+  return (
+    <span class={styles.acts}>
+      <Button
+        variant="plain"
+        size="sm"
+        isIcon
+        label="Sacar"
+        tip="Sacar de la venta"
+        onClick={() => sell.remove(line)}
+      >
+        <Icon name="trash-2" size="s" />
+      </Button>
+    </span>
+  );
+};
+
 export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
   const sell = useSell();
   const amount = useAmount(line);
   const flash = useFlash<HTMLTableCellElement>(amount);
   return (
-    <tr class={isSelected ? styles.isOpen : ""} onClick={(event) => isOnControl(event) || sell.select(line)}>
+    // A line added later is brought in by the transition, not by the entrance of the first ones.
+    <tr
+      class={isSelected ? styles.isOpen : ""}
+      {...useEntryMarks("lines")}
+      onClick={(event) => isOnControl(event) || sell.select(line)}
+    >
       <td>
         <LineProduct line={line} />
       </td>
@@ -48,18 +72,7 @@ export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
         {amount}
       </td>
       <td>
-        <span class={styles.acts}>
-          <Button
-            variant="plain"
-            size="sm"
-            isIcon
-            label="Sacar"
-            tip="Sacar de la venta"
-            onClick={() => sell.remove(line)}
-          >
-            <Icon name="trash-2" size="s" />
-          </Button>
-        </span>
+        <RemoveButton line={line} />
       </td>
     </tr>
   );

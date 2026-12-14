@@ -1,7 +1,7 @@
 // RF-VE-01 RF-IN-11 (generic viewfinder)
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { isMotionReduced } from "../CountUp/isMotionReduced";
+import { isMotionReduced } from "../../motion/isMotionReduced";
 import styles from "./CameraView.module.css";
 
 export interface CameraViewProps {

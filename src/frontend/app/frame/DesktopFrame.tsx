@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { HeaderButtons } from "./HeaderButtons";
 import { Sidebar } from "./Sidebar";
+import { useScreenEnter } from "./useScreenEnter";
 import styles from "./DesktopFrame.module.css";
 
 export interface DesktopFrameProps {
@@ -16,6 +17,7 @@ const KEY = "frame-collapsed";
 // always-visible buttons, and the screen.
 export const DesktopFrame = ({ screenId, title, children }: DesktopFrameProps): JSX.Element => {
   const [isCollapsed, setIsCollapsed] = useState(sessionStorage.getItem(KEY) === "1");
+  const enter = useScreenEnter(screenId, styles.enters ?? "", true);
   const toggle = (): void => {
     sessionStorage.setItem(KEY, isCollapsed ? "0" : "1");
     setIsCollapsed(!isCollapsed);
@@ -30,7 +32,7 @@ export const DesktopFrame = ({ screenId, title, children }: DesktopFrameProps): 
             <HeaderButtons title={title} />
           </div>
         </header>
-        <section key={screenId} class={styles.screen}>
+        <section key={screenId} class={`${styles.screen} ${enter}`}>
           {children}
         </section>
       </div>

@@ -1,5 +1,6 @@
 // RF-IN-11 RNF-08
 import type { JSX } from "preact";
+import { useEntersByTransition } from "@lib/motion/useEntersByTransition";
 import { Button, Icon, Overlay, useViewport } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import styles from "./ProductPhoto.module.css";
@@ -14,6 +15,8 @@ export interface PhotoViewerProps {
 // rule [SI]). The mockup does not draw this window: it follows the kit's dialog and sheet.
 export const PhotoViewer = ({ product, onRetake, onClose }: PhotoViewerProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
+  // Grown from the thumbnail by the transition, it skips its own entrance.
+  const isMorphed = useEntersByTransition("photo");
   const foot = (
     <>
       <Button variant="plain" onClick={onClose}>
@@ -35,7 +38,12 @@ export const PhotoViewer = ({ product, onRetake, onClose }: PhotoViewerProps): J
       foot={foot}
       onClose={onClose}
     >
-      <img src={product.photoUrl} alt={`Foto de ${product.name}`} class={styles.big} />
+      <img
+        src={product.photoUrl}
+        alt={`Foto de ${product.name}`}
+        class={`${styles.big} ${isMorphed ? styles.isMorphed : ""}`}
+        data-photo-big
+      />
     </Overlay>
   );
 };

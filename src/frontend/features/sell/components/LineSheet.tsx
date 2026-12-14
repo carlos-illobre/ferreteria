@@ -5,6 +5,8 @@ import { PriceFormula } from "@domain/PriceFormula/PriceFormula";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoMorph } from "@domain/ProductPhoto/photoMorph";
+import { detailMorph } from "@domain/ProductDetail/detailMorph";
 import { useSell } from "../useSell";
 import { LineSheetManual } from "./LineSheetManual";
 import text from "./sellText.module.css";
@@ -49,10 +51,14 @@ const LineSheetHead = ({ line }: { line: SaleLine }): JSX.Element => {
         src={product.photoUrl}
         size="sm"
         {...photoLabels(product)}
-        onClick={() => (sell.photoId.value = product.id)}
+        onClick={(thumb) => photoMorph.open(thumb, () => (sell.photoId.value = product.id))}
       />
       <span class={text.grow}>
-        <button type="button" class={styles.name} onClick={() => (sell.detailId.value = product.id)}>
+        <button
+          type="button"
+          class={styles.name}
+          onClick={() => detailMorph.open(null, () => (sell.detailId.value = product.id))}
+        >
           {product.name}
         </button>
         <br />

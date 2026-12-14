@@ -4,6 +4,7 @@ import { ToastStack, Tooltips, useViewport } from "@lib/ui/index";
 import { findScreen } from "./findScreen";
 import { DesktopFrame } from "./frame/DesktopFrame";
 import { PhoneFrame } from "./frame/PhoneFrame";
+import "./frame/screenTransition.css";
 
 export interface AppFrameProps {
   children: ComponentChildren;

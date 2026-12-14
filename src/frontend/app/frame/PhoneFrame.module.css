@@ -59,6 +59,10 @@
     position: relative;
     padding: var(--s3) var(--pad) var(--s6);
   }
+  /* Moving between screens (type «nav»): the title and the screen slide and fade; the bars stay. */
+  :root:active-view-transition-type(nav) .scroll {
+    view-transition-name: screen;
+  }
   .navFade {
     animation: fade-in var(--time) var(--ease) both;
   }

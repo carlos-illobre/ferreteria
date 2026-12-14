@@ -26,6 +26,25 @@
   .lines > :nth-child(n + 7) {
     animation-delay: 360ms;
   }
+  .lines > [data-added] {
+    animation: none;
+  }
+  /* Lines that come and go (type «lines»; the groups' look is in sellList.module.css). */
+  :root:active-view-transition-type(lines) .lines {
+    view-transition-name: match-element;
+    view-transition-class: lines-box;
+  }
+  :root:active-view-transition-type(lines) .lines > * {
+    view-transition-name: match-element;
+    view-transition-class: line;
+    view-transition-group: nearest;
+  }
+  :root:active-view-transition-type(lines) .lines > [data-entering] {
+    view-transition-class: line entering;
+  }
+  :root:active-view-transition-type(charge) [data-action-bar] > * {
+    view-transition-name: pay-card;
+  }
   @keyframes up {
     from {
       opacity: 0;

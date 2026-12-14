@@ -1,8 +1,9 @@
 import { formatMoney } from "@lib/format/formatMoney";
 import { showToast } from "@lib/ui/index";
-import type { Customer, InvoiceType, PaymentMethodId } from "@shared/sell/types";
+import type { Customer, InvoiceType, PaymentMethodId, SaleLine } from "@shared/sell/types";
 import { saveCharge } from "../api";
 import type { SellStore } from "../createSellStore";
+import { moveLines } from "./moveLines";
 
 export interface ChargeActions {
   setInvoice: (invoice: InvoiceType) => void;
@@ -31,6 +32,12 @@ const choosePayment = (store: SellStore, id: PaymentMethodId): void => {
   else store.customerPick.value = "account";
 };
 
+const undoCharge = (store: SellStore, lines: SaleLine[]): void =>
+  moveLines(() => {
+    store.lines.value = lines;
+    showToast({ text: "Se anuló el cobro: la venta volvió a la pantalla", icon: "undo-2" });
+  });
+
 // CU-09 step 5: the sale is recorded and the screen is free for the next customer; undo brings it back.
 const charge = async (store: SellStore): Promise<void> => {
   const total = store.total.value;
@@ -39,15 +46,14 @@ const charge = async (store: SellStore): Promise<void> => {
   store.isCharging.value = true;
   await saveCharge();
   store.isCharging.value = false;
-  store.lines.value = [];
-  setCustomer(store, null);
-  showToast({
-    text: `Cobrado · ${formatMoney(total)}`,
-    isOk: true,
-    onUndo: () => {
-      store.lines.value = lines;
-      showToast({ text: "Se anuló el cobro: la venta volvió a la pantalla", icon: "undo-2" });
-    },
+  moveLines(() => {
+    store.lines.value = [];
+    setCustomer(store, null);
+    showToast({
+      text: `Cobrado · ${formatMoney(total)}`,
+      isOk: true,
+      onUndo: () => undoCharge(store, lines),
+    });
   });
 };
 
@@ -56,8 +62,9 @@ export const chargeActions = (store: SellStore): ChargeActions => ({
   setCustomer: (customer) => setCustomer(store, customer),
   choosePayment: (id) => choosePayment(store, id),
   charge: () => charge(store),
-  startOver: () => {
-    store.isCharged.value = false;
-    store.lines.value = [];
-  },
+  startOver: () =>
+    moveLines(() => {
+      store.isCharged.value = false;
+      store.lines.value = [];
+    }, true),
 });

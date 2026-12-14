@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { useEntryMarks } from "@lib/motion/useEntryMarks";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Stepper, Thumb, useFlash } from "@lib/ui/index";
@@ -7,6 +8,7 @@ import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoMorph } from "@domain/ProductPhoto/photoMorph";
 import text from "./sellText.module.css";
 import list from "./sellList.module.css";
 
@@ -50,13 +52,14 @@ export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
   const amount = price === null ? "—" : formatMoney(price * line.quantity);
   const flash = useFlash<HTMLSpanElement>(amount, "right");
   return (
-    <div class={list.item}>
+    // A line added later is brought in by the transition (SellPhone.module.css).
+    <div class={list.item} {...useEntryMarks("lines")}>
       <Thumb
         src={product.photoUrl}
         size="sm"
         class={list.thumb}
         {...photoLabels(product)}
-        onClick={() => (sell.photoId.value = product.id)}
+        onClick={(thumb) => photoMorph.open(thumb, () => (sell.photoId.value = product.id))}
       />
       <span
         class={list.main}

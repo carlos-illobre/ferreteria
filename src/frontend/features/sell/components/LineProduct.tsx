@@ -6,6 +6,8 @@ import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { LineMarkup } from "./LineMarkup";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoMorph } from "@domain/ProductPhoto/photoMorph";
+import { detailMorph } from "@domain/ProductDetail/detailMorph";
 import text from "./sellText.module.css";
 import styles from "./LineProduct.module.css";
 
@@ -39,7 +41,7 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
         <Thumb
           src={product.photoUrl}
           {...photoLabels(product)}
-          onClick={() => (sell.photoId.value = product.id)}
+          onClick={(thumb) => photoMorph.open(thumb, () => (sell.photoId.value = product.id))}
         />
         <Button
           variant="plain"
@@ -58,7 +60,7 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
           type="button"
           class={styles.name}
           data-tip="Ver los datos del producto"
-          onClick={() => (sell.detailId.value = product.id)}
+          onClick={(event) => detailMorph.open(event.currentTarget, () => (sell.detailId.value = product.id))}
         >
           {product.name}
         </button>

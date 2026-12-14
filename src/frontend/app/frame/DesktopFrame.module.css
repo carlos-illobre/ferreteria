@@ -45,7 +45,14 @@
     padding: var(--s5) var(--s8);
     position: relative;
     overflow: hidden;
+  }
+  .enters {
     animation: screen-enter var(--time-nav) var(--ease) both;
+  }
+  /* Moving between screens (lib/motion/viewTransition, type «nav»): the screen slides and fades while
+     the menu and the header stay. */
+  :root:active-view-transition-type(nav) .screen {
+    view-transition-name: screen;
   }
   @keyframes screen-enter {
     from {

@@ -1,0 +1,26 @@
+/* Moving between screens (lib/motion/viewTransition, type «nav»; the «screen» name is set by
+   DesktopFrame and PhoneFrame): the old screen fades up and away, the new one rises in its place, and the
+   frame around them cross-fades in place. */
+@layer components {
+  ::view-transition-group(screen) {
+    overflow: clip;
+  }
+  ::view-transition-old(screen) {
+    animation: screen-out 180ms var(--ease-out) both;
+  }
+  ::view-transition-new(screen) {
+    animation: screen-in var(--time-nav) var(--ease) 60ms both;
+  }
+  @keyframes screen-out {
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes screen-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}

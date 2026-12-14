@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Amount } from "../Amount/Amount";
-import { isMotionReduced } from "./isMotionReduced";
+import { isMotionReduced } from "../../motion/isMotionReduced";
 
 export interface CountUpProps {
   value: number;

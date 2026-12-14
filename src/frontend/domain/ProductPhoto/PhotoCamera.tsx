@@ -93,13 +93,16 @@ export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProp
       onClose={onClose}
     >
       <div class={styles.stack}>
-        <CameraView
-          scene={sample.scene}
-          look="photo"
-          hint={isTaken ? "¿Se ve bien? Si no, sacala de nuevo" : "Centrá el producto en el recuadro"}
-          isDone={isTaken}
-          shot={shots}
-        />
+        {/* The shot flies into the thumbnail when it is used (photoMorph). */}
+        <div data-photo-shot>
+          <CameraView
+            scene={sample.scene}
+            look="photo"
+            hint={isTaken ? "¿Se ve bien? Si no, sacala de nuevo" : "Centrá el producto en el recuadro"}
+            isDone={isTaken}
+            shot={shots}
+          />
+        </div>
         <ShotRow name={product.name} isTaken={isTaken} isPhone={isPhone} onShoot={shoot} />
       </div>
     </Overlay>

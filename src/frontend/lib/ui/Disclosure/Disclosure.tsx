@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
-import { isMotionReduced } from "../CountUp/isMotionReduced";
+import { isMotionReduced } from "../../motion/isMotionReduced";
 import styles from "./Disclosure.module.css";
 
 export interface DisclosureProps {
