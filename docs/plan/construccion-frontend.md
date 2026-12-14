@@ -149,7 +149,7 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 4. **Las animaciones** (son muy importantes): cada animación de la maqueta está en la app, en
    computadora y celular (entradas, números que cuentan, titileos, capas que abren y cierran, realces).
    Se revisa con cuadros o videos de la maqueta al lado de la app, y se suman las que mejoren la
-   experiencia (ADR-0014).
+   experiencia (ADR-0014), entre ellas las View Transitions (ver «Lo aprendido en T2 y T3»).
 5. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
    cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
    [SI]). Es
@@ -159,6 +159,26 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 8. **Trazable:**
    - el PR lista los requisitos y los casos de uso que cubre;
    - cada pantalla los cita en su primera línea (Constitución 1.3).
+
+## Lo aprendido en T2 y T3 (vale para todas las tareas que siguen)
+
+- **El celular tiene todo lo de la computadora**, adaptado al celular, salvo las ayudas «?» y la
+  cámara (Constitución 2.1.3). Lo que se aparte de la maqueta del celular se muestra al responsable
+  con capturas de «actual» contra «con cambios» y se sube al PR solo cuando lo aprueba.
+- **Las animaciones son muy importantes.** Están todas las de la maqueta: entradas escalonadas,
+  números que cuentan, titileo del número que cambia (se agranda y toma el color de la marca),
+  apertura y cierre de ventanas, hojas, globos y avisos, realces y brillos. Se suman las que mejoren
+  la experiencia; las nuevas se muestran en video y se suben cuando el responsable las aprueba.
+- **View Transitions** (`lib/motion/viewTransition`) donde algo cambia de lugar o de forma: un
+  elemento que se convierte en otro (la miniatura en la foto grande, un nombre en el título de su
+  ficha), listas que se reacomodan al sumar o sacar, el cambio de pantalla con el marco quieto y una
+  tarjeta que se transforma en otra. Las capas y barras quedan por encima de lo que se mueve.
+- **Todo se apaga** con el interruptor de Animaciones y con «reducir movimiento».
+- **Las ventanas se comparan abiertas**, una por una, contra la maqueta (0 píxeles), además de los
+  estados quietos; el comparador usa los nombres de caso de la maqueta.
+- **Las piezas del negocio** se reusan de `domain/` (escanear, ficha, código de barras, foto); una
+  pieza nueva que van a usar otras pantallas va ahí.
+- **Licencias:** se revisan solo si la tarea agrega una librería nueva (Constitución 8.7).
 
 ## Fuera de este plan
 
