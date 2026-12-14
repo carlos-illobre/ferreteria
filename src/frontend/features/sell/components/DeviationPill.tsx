@@ -1,0 +1,25 @@
+import type { JSX } from "preact";
+import { Pill } from "@lib/ui/index";
+import type { SaleLine } from "@shared/sell/types";
+import { useSell } from "../useSell";
+
+export interface DeviationPillProps {
+  line: SaleLine;
+  // After the stock, on the same line: « · » separates them.
+  hasDot?: boolean;
+  class?: string | undefined;
+}
+
+// RF-PR-10: a manual price far from the suggested one is noted in Anomalías.
+export const DeviationPill = ({ line, hasDot, class: className }: DeviationPillProps): JSX.Element | null => {
+  const deviation = useSell().deviationOf(line);
+  if (!deviation) return null;
+  return (
+    <>
+      {hasDot && " · "}
+      <Pill tone="urgent" icon="triangle-alert" class={className}>
+        {`${deviation > 0 ? "+" : "−"}${Math.abs(deviation)} % del sugerido: va a Anomalías`}
+      </Pill>
+    </>
+  );
+};

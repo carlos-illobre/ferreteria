@@ -1,0 +1,47 @@
+import type { JSX } from "preact";
+import { formatMoney } from "@lib/format/formatMoney";
+import { StepList, StepRow } from "@lib/ui/index";
+import { useSell } from "../useSell";
+import { WhyLine } from "./WhyLine";
+import styles from "./TotalWhy.module.css";
+
+export interface WhyStepsProps {
+  // Next to the big total it is not repeated; the phone sheet has no total above, so it shows it.
+  hasTotal: boolean;
+}
+
+const WhyStep = (props: { label: string; amount: string; class?: string | undefined }): JSX.Element => (
+  <StepRow label={props.label} amount={props.amount} class={`${styles.step} ${props.class ?? ""}`} isPublic />
+);
+
+// RF-PR-06: the lines are added, the payment surcharge applied and only then the total rounded up.
+export const WhySteps = ({ hasTotal }: WhyStepsProps): JSX.Element => {
+  const sell = useSell();
+  const payment = sell.payment.value;
+  const { withSurcharge, total } = sell.totalWith(payment);
+  const rounding = total - withSurcharge;
+  return (
+    <StepList class={styles.list}>
+      {sell.lines.value.map((line) => (
+        <WhyLine key={line.productId} line={line} />
+      ))}
+      <WhyStep class={styles.sum} label="Suma de los productos" amount={formatMoney(sell.subtotal.value)} />
+      {payment.surcharge !== 0 && (
+        <WhyStep
+          label={`+ ${payment.surcharge} % de recargo (${payment.name})`}
+          amount={formatMoney(withSurcharge)}
+        />
+      )}
+      {rounding >= 0.5 && <WhyStep label="Redondeo hacia arriba" amount={`+ ${formatMoney(rounding)}`} />}
+      {hasTotal && (
+        <StepRow
+          class={`${styles.step} ${styles.total}`}
+          label="Total"
+          amount={sell.pendingCount.value ? "—" : formatMoney(total)}
+          isTotal
+          isPublic
+        />
+      )}
+    </StepList>
+  );
+};

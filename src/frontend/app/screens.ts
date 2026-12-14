@@ -1,4 +1,5 @@
 import type { ComponentType } from "preact";
+import { SellScreen } from "@features/sell/SellScreen";
 import { SettingsScreen } from "@features/settings/SettingsScreen";
 import { NotReadyScreen } from "./NotReadyScreen";
 
@@ -13,7 +14,7 @@ export interface ScreenRoute {
 // line, so tasks running in parallel do not collide here (plan, «Trabajo en paralelo»).
 export const screens: ScreenRoute[] = [
   { id: "login", path: "/login", title: "Ingreso", Screen: NotReadyScreen },
-  { id: "sell", path: "/sell", title: "Vender", Screen: NotReadyScreen },
+  { id: "sell", path: "/sell", title: "Vender", Screen: SellScreen },
   { id: "lists", path: "/lists", title: "Planillas", Screen: NotReadyScreen },
   { id: "catalog", path: "/catalog", title: "Productos", Screen: NotReadyScreen },
   { id: "product", path: "/product/:id", title: "Producto", Screen: NotReadyScreen },

@@ -1,0 +1,6 @@
+@layer components {
+  .text {
+    flex: none;
+    text-align: center;
+  }
+}

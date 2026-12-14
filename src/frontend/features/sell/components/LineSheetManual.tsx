@@ -1,0 +1,28 @@
+import type { JSX } from "preact";
+import { formatMoney } from "@lib/format/formatMoney";
+import { Notice } from "@lib/ui/index";
+import type { SaleLine } from "@shared/sell/types";
+import { useSell } from "../useSell";
+import { DeviationPill } from "./DeviationPill";
+import text from "./sellText.module.css";
+import styles from "./LineSheet.module.css";
+
+// A line at a manual price: it says so, offers going back to the calculated one and warns if far.
+export const LineSheetManual = ({ line }: { line: SaleLine }): JSX.Element => {
+  const sell = useSell();
+  return (
+    <>
+      <Notice tone="info" icon="pen-line" isInline>
+        Precio a mano: <b class={text.num}>{formatMoney(line.manualPrice ?? 0)}</b>.{" "}
+        <button type="button" class={styles.link} onClick={() => sell.backToCalculated(line)}>
+          Volver al calculado
+        </button>
+      </Notice>
+      {sell.deviationOf(line) !== 0 && (
+        <div>
+          <DeviationPill line={line} />
+        </div>
+      )}
+    </>
+  );
+};

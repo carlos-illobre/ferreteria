@@ -1,0 +1,20 @@
+/* docs/ux/maqueta/kit/kit.css .stack, .spacer, .list, .item: the bodies of Vender's dialogs. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  /* The mockup keeps the paragraph's default margins here. */
+  .note {
+    margin: 1em 0;
+  }
+  .spacer {
+    flex: 1;
+  }
+  /* In a sheet the buttons share the row and the spacer takes nothing (kit.css .sheet-foot). */
+  @media (max-width: 899px) {
+    .spacer {
+      flex: none;
+    }
+  }
+}
