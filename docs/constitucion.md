@@ -26,7 +26,8 @@ construir una **biblioteca de componentes** que reproduzca la maqueta de computa
 Ningún componente se da por terminado si no es idéntico a la maqueta de computadora.
 2.1.3. Desde el cierre de las maquetas, la **maqueta de computadora es la fuente de verdad visual**:
 ante una contradicción con la del celular, manda la de computadora. La del celular puede rehacerse
-para usar los mismos componentes.
+para usar los mismos componentes. **Ante la duda sobre un comportamiento, el celular hace lo mismo que la
+computadora.**
 2.1.4. La **planificación** divide la construcción en tareas: por dónde se empieza, qué entra en
 cada una, de cuáles depende y cómo se verifica. La construcción empieza solo cuando el responsable
 aprueba el plan. Cada etapa termina cuando el responsable lo dice.
