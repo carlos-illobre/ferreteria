@@ -1,33 +1,24 @@
 // CU-08 CU-11 RF-IN-08 RF-IN-12 RNF-08
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
 import { formatDecimal } from "@lib/format/formatDecimal";
-import { Button, Field, Input, Overlay, showToast, Stepper, useViewport } from "@lib/ui/index";
+import { Button, Field, Input, Overlay, Stepper, useViewport } from "@lib/ui/index";
 import type { WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
-import { unitLabel } from "../StockLabel/unitLabel";
-import { WriteOffProduct } from "./WriteOffProduct";
+import { useWriteOff } from "./useWriteOff";
+import { WriteOffPick } from "./WriteOffPick";
 import { WriteOffReasons } from "./WriteOffReasons";
 import styles from "./WriteOff.module.css";
 
 export interface WriteOffDialogProps {
-  product: Product;
+  // Without it (Inventario with nothing scanned) the dialog searches for it first.
+  product?: Product | undefined;
+  // Where to search when there is no product.
+  products?: Product[];
   onSave: (writeOff: WriteOff) => void;
   // «Deshacer»: the units go back to the stock.
   onUndo: (writeOff: WriteOff) => void;
   onClose: () => void;
 }
-
-const OTHER = "Otro";
-
-const toastOf = (writeOff: WriteOff, unit: string, onUndo: () => void): void => {
-  const amount = `${formatDecimal(writeOff.quantity)} ${unit}`;
-  const undo = (): void => {
-    onUndo();
-    showToast({ text: `Volvieron ${amount} al stock`, icon: "undo-2" });
-  };
-  showToast({ text: `Se dio de baja ${amount} · ${writeOff.reason}`, isOk: true, onUndo: undo });
-};
 
 const WriteOffFoot = ({
   isOff,
@@ -70,24 +61,28 @@ const OtherReason = ({ value, onInput, onEnter }: OtherReasonProps): JSX.Element
 
 // «Dar de baja»: the product, how many and why; «Otro» asks to write it and, without it, the button
 // stays off (docs/ux/lineamientos.md; docs/ux/maqueta/fb.js FB.baja). The same from Inventario.
-export const WriteOffDialog = ({ product, onSave, onUndo, onClose }: WriteOffDialogProps): JSX.Element => {
+export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
+  const { onClose } = props;
   const isPhone = useViewport().isPhone.value;
-  const [quantity, setQuantity] = useState(1);
-  const [reason, setReason] = useState("Rota");
-  const [other, setOther] = useState("");
-  const why = reason === OTHER ? other.trim() : reason;
-  const unit = unitLabel(product);
-  const save = (): void => {
-    const writeOff = { productId: product.id, quantity, reason: why };
-    onClose();
-    onSave(writeOff);
-    toastOf(writeOff, unit, () => onUndo(writeOff));
-  };
-  const foot = <WriteOffFoot isOff={!why} onSave={save} onClose={onClose} />;
+  const {
+    product,
+    setProduct,
+    quantity,
+    setQuantity,
+    reason,
+    setReason,
+    isOther,
+    other,
+    setOther,
+    unit,
+    canSave,
+    save,
+  } = useWriteOff(props);
+  const foot = <WriteOffFoot isOff={!canSave} onSave={save} onClose={onClose} />;
   return (
     <Overlay title="Dar de baja" icon={isPhone ? undefined : "package-minus"} foot={foot} onClose={onClose}>
       <div class={styles.stack}>
-        <WriteOffProduct product={product} />
+        <WriteOffPick product={product} products={props.products ?? []} onPick={setProduct} />
         <Field label="Cuántas">
           <Stepper
             value={formatDecimal(quantity)}
@@ -98,7 +93,7 @@ export const WriteOffDialog = ({ product, onSave, onUndo, onClose }: WriteOffDia
           />
         </Field>
         <WriteOffReasons reason={reason} onPick={setReason} />
-        {reason === OTHER && <OtherReason value={other} onInput={setOther} onEnter={() => why && save()} />}
+        {isOther && <OtherReason value={other} onInput={setOther} onEnter={save} />}
       </div>
     </Overlay>
   );
