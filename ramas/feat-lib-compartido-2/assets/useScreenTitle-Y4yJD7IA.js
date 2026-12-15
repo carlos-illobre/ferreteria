@@ -1,0 +1,1 @@
+import{Et as e,H as t}from"./index-s7le_sKM.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};

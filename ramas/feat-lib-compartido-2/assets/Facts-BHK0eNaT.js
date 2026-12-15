@@ -1,0 +1,1 @@
+import{gt as e,kt as t}from"./index-s7le_sKM.js";var n={facts:`_facts_j3pey_1`},r=({rows:r,class:i=``})=>e(`dl`,{class:`${n.facts} ${i}`,children:r.map(([n,r])=>e(t,{children:[e(`dt`,{children:n}),e(`dd`,{children:r})]},n))});export{r as t};
