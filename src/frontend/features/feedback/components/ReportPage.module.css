@@ -1,0 +1,43 @@
+/* feedback.html .ph-fe (.meta) inside phone-frame.js Mock.page, and fb.css .fb-anim. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .enter > * {
+    animation: up 460ms var(--ease) both;
+  }
+  .enter > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .card {
+    display: grid;
+    gap: var(--s3);
+    padding: var(--s3) var(--s4) var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+    color: var(--text-2);
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .foot {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    justify-items: stretch;
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+}

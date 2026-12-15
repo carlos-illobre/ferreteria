@@ -1,0 +1,40 @@
+/* feedback.html .fe-shots and .fe-noshot. */
+@layer components {
+  .shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+  }
+  .shot {
+    display: block;
+    padding: 0;
+    text-align: left;
+    cursor: zoom-in;
+    border-radius: var(--radius-sm);
+    transition: transform 220ms var(--ease);
+  }
+  .shot:hover {
+    transform: scale(1.02);
+  }
+  .one {
+    grid-column: 1 / -1;
+  }
+  .none {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+    font-size: 14px;
+  }
+}
+@layer components {
+  /* feedback.html .fe-big: the capture as wide as the dialog, with its small name. */
+  .zoom {
+    display: grid;
+  }
+  .zoom figure {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
