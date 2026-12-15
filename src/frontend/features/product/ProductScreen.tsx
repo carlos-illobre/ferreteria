@@ -1,6 +1,6 @@
 // CU-06 CU-07 CU-08 RF-VE-10 RF-IN-06 RF-IN-07 RF-IN-08 RF-IN-11 RF-IN-12 RF-PR-01 RF-PR-02 RF-PR-04 RF-PR-05 RF-PR-09 RF-LP-07 RF-LP-13 RF-LP-14 RF-LP-15 RF-CO-08 RF-US-07
 import type { JSX } from "preact";
-import { useLayoutEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { useRoute } from "preact-iso";
 import { Empty, useScreenTitle, useViewport } from "@lib/ui/index";
 import { getProductData } from "./api";
@@ -16,9 +16,7 @@ import { ProductContext, type ProductState } from "./ProductContext";
 const useProductState = (): ProductState | null | undefined => {
   const id = useRoute().params["id"] ?? "";
   const [state, setState] = useState<ProductState | null | undefined>(undefined);
-  // A layout effect: inside the View Transition that brings the screen, the product and its title are
-  // in before the transition captures it, so a name can fly into the title.
-  useLayoutEffect(() => {
+  useEffect(() => {
     void getProductData(id).then((data) => {
       const store = data && createProduct(data);
       setState(store && { ...store, ...productActions(store) });

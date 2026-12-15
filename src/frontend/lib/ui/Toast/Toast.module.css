@@ -75,9 +75,4 @@
       flex: 1;
     }
   }
-  /* In a View Transition the layer is its own group: it stays above the content that moves. */
-  :root:active-view-transition .stack {
-    view-transition-name: match-element;
-    view-transition-class: layer;
-  }
 }

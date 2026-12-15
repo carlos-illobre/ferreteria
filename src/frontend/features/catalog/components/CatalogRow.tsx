@@ -1,9 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-11 RF-LP-17
 import type { JSX } from "preact";
-import { useEntryMarks } from "@lib/motion/useEntryMarks";
 import { Button, Icon, Pill, Thumb } from "@lib/ui/index";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
-import { photoMorph } from "@domain/ProductPhoto/photoMorph";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
@@ -27,7 +25,7 @@ const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
       <Thumb
         src={product.photoUrl}
         {...photoLabels(product)}
-        onClick={(thumb) => photoMorph.open(thumb, () => (catalog.photoId.value = product.id))}
+        onClick={() => (catalog.photoId.value = product.id)}
       />
       <Button
         variant="plain"
@@ -44,12 +42,10 @@ const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
   );
 };
 
-// The name with brand, presentation and code; the open one is where the title of its screen comes back.
-const Name = ({ product, isOpen }: CatalogRowProps): JSX.Element => (
+// The name with brand, presentation and code.
+const Name = ({ product }: { product: Product }): JSX.Element => (
   <span class={styles.nm}>
-    <span class={text.row} data-row-name data-back-target={isOpen || undefined}>
-      {product.name}
-    </span>
+    <span class={text.row}>{product.name}</span>
     <span class={text.quieter}>
       {`${product.brand} · ${product.presentation} · ${product.code}`}
       {product.isDiscontinued && (
@@ -68,12 +64,11 @@ export const CatalogRow = ({ product, isOpen }: CatalogRowProps): JSX.Element =>
   return (
     <tr
       class={isOpen ? styles.isOpen : ""}
-      {...useEntryMarks("rows")}
-      onClick={(event) => isOnControl(event) || catalog.open(product.id, event.currentTarget)}
+      onClick={(event) => isOnControl(event) || catalog.open(product.id)}
     >
       <td>
         <PhotoCol product={product} />
-        <Name product={product} isOpen={isOpen} />
+        <Name product={product} />
       </td>
       <td>
         <Pill tone="outline">{product.supplier}</Pill>

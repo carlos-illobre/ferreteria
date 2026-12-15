@@ -17,9 +17,7 @@ const Header = ({ title, back }: Pick<FrameProps, "title" | "back">): JSX.Elemen
   <header class={styles.header}>
     <div class={styles.titles}>
       {back && <BackLink {...back} />}
-      <h1 class={styles.title} data-screen-title>
-        {title}
-      </h1>
+      <h1 class={styles.title}>{title}</h1>
     </div>
     <Slot name="head-more" class={styles.more} />
     <div class={styles.actions}>

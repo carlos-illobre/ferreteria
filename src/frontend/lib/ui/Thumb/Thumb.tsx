@@ -10,8 +10,7 @@ export interface ThumbProps {
   label?: string;
   tip?: string;
   class?: string | undefined;
-  // Gets the thumbnail, so what it opens can grow out of it.
-  onClick?: (thumb: HTMLElement) => void;
+  onClick?: () => void;
 }
 
 const actionOf = ({ label, tip, onClick }: ThumbProps) =>
@@ -21,7 +20,7 @@ const actionOf = ({ label, tip, onClick }: ThumbProps) =>
         tabIndex: 0,
         "aria-label": label,
         "data-tip": tip,
-        onClick: (event: MouseEvent) => onClick(event.currentTarget as HTMLElement),
+        onClick,
         class: styles.isAction,
       }
     : { class: "" };

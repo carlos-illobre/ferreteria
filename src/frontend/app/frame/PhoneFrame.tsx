@@ -25,9 +25,7 @@ export const PhoneFrame = ({ screenId, tabId, title, back, children }: FrameProp
         <header class={styles.head}>
           {back && <BackLink {...back} />}
           <div class={styles.titleRow}>
-            <h1 class={styles.title} data-screen-title>
-              {title}
-            </h1>
+            <h1 class={styles.title}>{title}</h1>
             <HeaderButtons title={title} />
             {/* The screen's own actions go here (kit .ph-actions); empty, it still takes its gap. */}
             <div class={styles.actions} />

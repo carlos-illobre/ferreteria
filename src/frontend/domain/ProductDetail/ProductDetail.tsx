@@ -23,7 +23,7 @@ export interface ProductDetailProps {
   onMarkup: (markup: number) => void;
   onDiscount: (isOn: boolean) => void;
   onBackToCalculated: () => void;
-  onPhoto: (thumb: HTMLElement) => void;
+  onPhoto: () => void;
   onBarcode: () => void;
   onOpenCard: () => void;
   onClose: () => void;
