@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01 RF-VE-03
-import type { ComponentChildren, JSX } from "preact";
-import { Input, Segmented, Switch } from "@lib/ui/index";
+import type { JSX } from "preact";
+import { Field, Input, Segmented, Switch } from "@lib/ui/index";
 import type { CustomerFields } from "@shared/customers/types";
 import type { InvoiceType } from "@shared/sell/types";
 import { CustomerLogo } from "./CustomerLogo";
@@ -17,23 +17,12 @@ const invoices = [
   { value: "A" as const, label: "A · Empresa con CUIT" },
 ];
 
-interface LabeledProps {
-  label: string;
-  for?: string;
-  isOptional?: boolean;
-  class?: string | undefined;
-  children: ComponentChildren;
-}
-
-// A field whose label may say «· opcional» (lib Field takes a plain text label).
-const Labeled = (props: LabeledProps): JSX.Element => (
-  <div class={`${styles.field} ${props.class ?? ""}`}>
-    <label class={styles.label} for={props.for}>
-      {props.label}
-      {props.isOptional && <span class={styles.quieter}>· opcional</span>}
-    </label>
-    {props.children}
-  </div>
+// The label of an optional field (kit.css .quieter «· opcional»).
+const optional = (label: string): JSX.Element => (
+  <>
+    {label}
+    <span class={styles.quieter}>· opcional</span>
+  </>
 );
 
 const AccountSwitch = ({ value, onChange }: Omit<CustomerFormFieldsProps, "onEnter">): JSX.Element => (
@@ -53,7 +42,7 @@ const AccountSwitch = ({ value, onChange }: Omit<CustomerFormFieldsProps, "onEnt
 
 const InvoiceFields = ({ value, onChange, onEnter }: CustomerFormFieldsProps): JSX.Element => (
   <>
-    <Labeled label="Factura">
+    <Field label="Factura">
       <Segmented<InvoiceType>
         label="Factura"
         isBlock
@@ -61,19 +50,21 @@ const InvoiceFields = ({ value, onChange, onEnter }: CustomerFormFieldsProps): J
         value={value.invoiceType}
         onChange={(invoiceType) => onChange({ invoiceType })}
       />
-    </Labeled>
+    </Field>
     {value.invoiceType === "A" && (
-      <Labeled label="CUIT" for="customer-cuit" class={styles.reveal}>
-        <Input
-          id="customer-cuit"
-          value={value.cuit ?? ""}
-          placeholder="30-12345678-9"
-          isNumeric
-          inputMode="numeric"
-          onInput={(cuit) => onChange({ cuit })}
-          onEnter={onEnter}
-        />
-      </Labeled>
+      <div class={styles.reveal}>
+        <Field label="CUIT" for="customer-cuit">
+          <Input
+            id="customer-cuit"
+            value={value.cuit ?? ""}
+            placeholder="30-12345678-9"
+            isNumeric
+            inputMode="numeric"
+            onInput={(cuit) => onChange({ cuit })}
+            onEnter={onEnter}
+          />
+        </Field>
+      </div>
     )}
   </>
 );
@@ -83,7 +74,7 @@ export const CustomerFormFields = (props: CustomerFormFieldsProps): JSX.Element 
   const { value, onChange, onEnter } = props;
   return (
     <div class={styles.stack}>
-      <Labeled label="Nombre" for="customer-name">
+      <Field label="Nombre" for="customer-name">
         <Input
           id="customer-name"
           value={value.name}
@@ -91,8 +82,8 @@ export const CustomerFormFields = (props: CustomerFormFieldsProps): JSX.Element 
           onInput={(name) => onChange({ name })}
           onEnter={onEnter}
         />
-      </Labeled>
-      <Labeled label="Descripción" for="customer-description" isOptional class={styles.description}>
+      </Field>
+      <Field label={optional("Descripción")} for="customer-description">
         <Input
           id="customer-description"
           rows={2}
@@ -100,10 +91,10 @@ export const CustomerFormFields = (props: CustomerFormFieldsProps): JSX.Element 
           placeholder="Ej.: hace obras en el barrio; viene los sábados"
           onInput={(description) => onChange({ description })}
         />
-      </Labeled>
-      <Labeled label="Logo" isOptional>
+      </Field>
+      <Field label={optional("Logo")}>
         <CustomerLogo logoUrl={value.logoUrl} onChange={(logoUrl) => onChange({ logoUrl })} />
-      </Labeled>
+      </Field>
       <InvoiceFields {...props} />
       <AccountSwitch value={value} onChange={onChange} />
       <span class={styles.quieter}>Sus ventas toman esta factura sola; se puede cambiar en cada venta.</span>

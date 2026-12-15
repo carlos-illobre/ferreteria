@@ -1,7 +1,7 @@
 import { showToast } from "@lib/ui/index";
 import type { CustomerFields } from "@shared/customers/types";
 import { deleteCustomer, saveCustomer } from "./api";
-import { moveRows, type Customers } from "./createCustomers";
+import type { Customers } from "./createCustomers";
 import type { CustomerFilter } from "./filterCustomers";
 
 export interface CustomersActions {
@@ -13,20 +13,19 @@ export interface CustomersActions {
 
 const remove = async (customers: Customers, id: string): Promise<void> => {
   await deleteCustomer(id);
-  moveRows(() => (customers.customers.value = customers.customers.value.filter((each) => each.id !== id)));
+  customers.customers.value = customers.customers.value.filter((each) => each.id !== id);
   showToast({ text: "Se sacó el cliente nuevo", icon: "undo-2" });
 };
 
 export const customersActions = (customers: Customers): CustomersActions => ({
-  search: (query) => moveRows(() => (customers.query.value = query)),
-  pickFilter: (filter) => moveRows(() => (customers.filter.value = filter)),
+  search: (query) => (customers.query.value = query),
+  pickFilter: (filter) => (customers.filter.value = filter),
   add: async (fields) => {
     const customer = await saveCustomer(fields);
-    moveRows(() => {
-      customers.customers.value = [customer, ...customers.customers.value];
-      customers.query.value = "";
-      customers.filter.value = "all";
-    });
+    // It springs in at the top (lib row-entry animation for a row added later).
+    customers.customers.value = [customer, ...customers.customers.value];
+    customers.query.value = "";
+    customers.filter.value = "all";
     showToast({ text: "Se cargó el cliente", isOk: true, onUndo: () => void remove(customers, customer.id) });
   },
 });

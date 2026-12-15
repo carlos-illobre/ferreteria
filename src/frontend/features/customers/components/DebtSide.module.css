@@ -56,15 +56,6 @@
     min-height: 0;
     height: 96px;
   }
-  /* kit.css .notice.inline with its regular icon, and .notice .help-q (lib Notice: a small icon). */
-  .overdue.overdue > svg {
-    width: 20px;
-    height: 20px;
-    color: var(--urgent-text);
-  }
-  .overdue.overdue button {
-    background: var(--on-soft);
-  }
   .foot {
     margin-top: auto;
     padding: var(--s3) var(--s5) var(--s5);

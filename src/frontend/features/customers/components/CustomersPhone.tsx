@@ -58,15 +58,9 @@ const Items = (): JSX.Element => {
           key={customer.id}
           lead={<CustomerAvatar customer={customer} />}
           end={<CustomerDebt customer={customer} />}
-          onClick={(event) => open(customer, event.currentTarget as Element)}
+          onClick={() => open(customer)}
         >
-          <span
-            class={text.row}
-            data-row-name
-            data-back-target={customers.openId.value === customer.id || undefined}
-          >
-            {customer.name}
-          </span>
+          <span class={text.row}>{customer.name}</span>
           <span
             class={text.quieter}
           >{`${customer.lastPurchase}${customer.isBlocked ? " · Bloqueado" : ""}`}</span>

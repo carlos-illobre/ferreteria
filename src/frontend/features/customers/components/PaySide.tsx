@@ -26,7 +26,7 @@ export const PayButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
 };
 
 const Blocked = (): JSX.Element => (
-  <Notice tone="error" icon="ban" isInline class={styles.blocked}>
+  <Notice tone="error" icon="ban" isInline iconSize="m">
     {`Bloqueado desde el ${useAccount().account.value.blockedSince ?? ""}: no puede llevar más a cuenta.`}
   </Notice>
 );

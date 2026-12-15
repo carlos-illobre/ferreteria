@@ -31,7 +31,7 @@ const LineRow = ({ line, product, index }: LineRowProps): JSX.Element => {
   const price = accountLinePrice(line, product);
   return (
     <>
-      <TableRow isOpen={isOpen} class={styles.row} onClick={() => store.toggleLine(index)}>
+      <TableRow isOpen={isOpen} onClick={() => store.toggleLine(index)}>
         <TableCell class={`${text.row} ${text.num}`}>{line.date}</TableCell>
         <TableCell>
           <span class={`${text.row} ${styles.name}`}>{product.name}</span>
@@ -64,7 +64,7 @@ const LineRow = ({ line, product, index }: LineRowProps): JSX.Element => {
 export const OwedTable = (): JSX.Element => {
   const store = useAccount();
   return (
-    <Table columns={columns} class={styles.wrap}>
+    <Table columns={columns}>
       {store.account.value.lines.map((line, index) => {
         const product = store.products.find(({ id }) => id === line.productId);
         return (

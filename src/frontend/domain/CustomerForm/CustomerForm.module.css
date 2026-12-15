@@ -4,25 +4,6 @@
     display: grid;
     gap: var(--s3);
   }
-  .field {
-    display: grid;
-    gap: 6px;
-  }
-  .label {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  /* kit.css .textarea: 96 px and the field's weight (lib Input's area is the report's: taller, lighter). */
-  .description textarea {
-    min-height: 96px;
-    font-weight: 600;
-    padding: 10px var(--s3);
-    line-height: 22px;
-  }
   .row {
     display: flex;
     align-items: center;

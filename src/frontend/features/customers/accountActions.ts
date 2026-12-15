@@ -1,5 +1,4 @@
 import { formatMoney } from "@lib/format/formatMoney";
-import { viewTransition } from "@lib/motion/viewTransition";
 import { showToast } from "@lib/ui/index";
 import type { CustomerAccount, CustomerFields } from "@shared/customers/types";
 import { saveAccount, savePayment, today } from "./api";
@@ -14,16 +13,12 @@ export interface AccountActions {
   toggleLine: (index: number) => void;
 }
 
-// The account changes in a View Transition: the lines paid leave and the others slide up.
-const show = (store: Account, next: CustomerAccount): void =>
-  viewTransition(
-    () => {
-      store.account.value = next;
-      store.amount.value = store.debt.value;
-      store.openLine.value = null;
-    },
-    { types: ["rows"] },
-  );
+// The account changes: the lines paid leave; lines back with «Deshacer» come in with the row-entry animation.
+const show = (store: Account, next: CustomerAccount): void => {
+  store.account.value = next;
+  store.amount.value = store.debt.value;
+  store.openLine.value = null;
+};
 
 const restore = async (store: Account, before: CustomerAccount, text: string): Promise<void> => {
   show(store, await saveAccount(before));

@@ -22,11 +22,8 @@
   .head.head {
     margin: 0;
   }
-  /* No width of its own: the bar's row (a grid item) would grow past the screen to fit the field. */
   .grow {
     flex: 1;
-    min-width: 0;
-    width: 0;
   }
   .add.add {
     flex: none;

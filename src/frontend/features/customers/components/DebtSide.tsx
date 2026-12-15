@@ -37,7 +37,7 @@ const Collected = (): JSX.Element => (
 );
 
 const Overdue = ({ customer }: { customer: CustomerSummary }): JSX.Element => (
-  <Notice tone="urgent" icon="clock-alert" isInline class={styles.overdue}>
+  <Notice tone="urgent" icon="clock-alert" isInline iconSize="m">
     {`«${customer.name}» no paga hace ${customer.daysWithoutPaying ?? 0} días y está bloqueado. `}
     <Help title="Bloqueado">
       <p>

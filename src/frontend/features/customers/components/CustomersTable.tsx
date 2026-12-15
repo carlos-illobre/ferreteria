@@ -16,30 +16,20 @@ const columns = [
   { label: "" },
 ];
 
-// Opening a customer, its name flies into the title of its screen.
-export const useOpenCustomer = (): ((customer: CustomerSummary, row: Element) => void) => {
-  const customers = useCustomers();
+// Opening a customer goes to its account.
+export const useOpenCustomer = (): ((customer: CustomerSummary) => void) => {
   const navigate = useNavigate();
-  return (customer, row) => {
-    customers.openId.value = customer.id;
-    navigate(`/customer/${customer.id}`, {
-      from: () => row.querySelector("[data-row-name]"),
-      to: () => document.querySelector("[data-screen-title]"),
-    });
-  };
+  return (customer) => navigate(`/customer/${customer.id}`);
 };
 
 const Row = ({ customer }: { customer: CustomerSummary }): JSX.Element => {
   const open = useOpenCustomer();
-  const isLast = useCustomers().openId.value === customer.id;
   return (
-    <TableRow class={styles.row} onClick={(event) => open(customer, event.currentTarget as Element)}>
+    <TableRow onClick={() => open(customer)}>
       <TableCell isLead>
         <CustomerAvatar customer={customer} />
         <span class={styles.name}>
-          <span class={text.row} data-row-name data-back-target={isLast || undefined}>
-            {customer.name}
-          </span>
+          <span class={text.row}>{customer.name}</span>
           <span class={text.quieter}>{customer.description}</span>
         </span>
       </TableCell>
@@ -64,7 +54,7 @@ const Row = ({ customer }: { customer: CustomerSummary }): JSX.Element => {
 
 // RF-CC-02: each customer with the last purchase and what they owe today; the blocked ones, marked.
 export const CustomersTable = (): JSX.Element => (
-  <Table columns={columns} class={styles.wrap}>
+  <Table columns={columns}>
     {useCustomers().shown.value.map((customer) => (
       <Row key={customer.id} customer={customer} />
     ))}
