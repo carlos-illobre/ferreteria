@@ -1,0 +1,1 @@
+import{_t as e}from"./index-PIsqV7Gz.js";var t={link:`_link_pzl33_1`},n=({children:n,class:r=``,onClick:i})=>e(`button`,{type:`button`,class:`${t.link} ${r}`,onClick:i,children:n});export{n as t};
