@@ -1,6 +1,7 @@
 import { showToast } from "@lib/ui/index";
+import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { Anomaly } from "@shared/anomalies/types";
-import { refilter, type Anomalies, type KindFilter, type SinceFilter } from "./createAnomalies";
+import type { Anomalies, KindFilter, SinceFilter } from "./createAnomalies";
 
 export interface AnomalyActions {
   pickKind: (kind: KindFilter) => void;
@@ -10,17 +11,22 @@ export interface AnomalyActions {
   resolve: (anomaly: Anomaly, how: string, comment: string) => void;
 }
 
-const setReview = (store: Anomalies, id: string, review: Anomaly["review"]): void =>
-  refilter(() => {
-    store.items.value = store.items.value.map((anomaly) =>
-      anomaly.id === id ? { ...anomaly, review } : anomaly,
-    );
-  });
+// The menu's badge follows the open ones.
+export const countOpen = (items: Anomaly[]): void => {
+  openAnomalyCount.value = items.filter((anomaly) => !anomaly.review).length;
+};
+
+const setReview = (store: Anomalies, id: string, review: Anomaly["review"]): void => {
+  store.items.value = store.items.value.map((anomaly) =>
+    anomaly.id === id ? { ...anomaly, review } : anomaly,
+  );
+  countOpen(store.items.value);
+};
 
 export const anomalyActions = (store: Anomalies): AnomalyActions => ({
-  pickKind: (kind) => refilter(() => (store.kind.value = kind)),
-  pickSince: (since) => refilter(() => (store.since.value = since)),
-  toggleDone: () => refilter(() => (store.isDoneShown.value = !store.isDoneShown.value)),
+  pickKind: (kind) => (store.kind.value = kind),
+  pickSince: (since) => (store.since.value = since),
+  toggleDone: () => (store.isDoneShown.value = !store.isDoneShown.value),
   resolve: (anomaly, how, comment) => {
     setReview(store, anomaly.id, { label: "Revisada recién", comment });
     showToast({

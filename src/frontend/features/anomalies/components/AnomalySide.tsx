@@ -36,15 +36,13 @@ const Comment = (props: {
     {props.anomaly.review ? (
       <p class={`${text.quiet} ${styles.comment}`}>{props.anomaly.review.comment}</p>
     ) : (
-      <div class={styles.area}>
-        <Input
-          id="anomaly-comment"
-          rows={3}
-          value={props.value}
-          placeholder="Por ejemplo: llamé al proveedor y quedó en mandar la lista nueva"
-          onInput={props.onInput}
-        />
-      </div>
+      <Input
+        id="anomaly-comment"
+        rows={3}
+        value={props.value}
+        placeholder="Por ejemplo: llamé al proveedor y quedó en mandar la lista nueva"
+        onInput={props.onInput}
+      />
     )}
   </Field>
 );

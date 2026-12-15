@@ -9,7 +9,6 @@ import { useAnomalies } from "../useAnomalies";
 import { AnomalyDetail } from "./AnomalyDetail";
 import { AnomalyHead } from "./AnomalyHead";
 import { ResolveButtons } from "./ResolveButtons";
-import side from "./AnomalySide.module.css";
 import styles from "./AnomalyPage.module.css";
 
 // When, who and the way to the operation, in one line under the card.
@@ -40,14 +39,12 @@ const Body = (props: {
     {props.anomaly.review ? (
       <p class={styles.comment}>{props.anomaly.review.comment}</p>
     ) : (
-      <div class={side.area}>
-        <Input
-          rows={3}
-          value={props.comment}
-          placeholder="Comentario para marcarla revisada"
-          onInput={props.onComment}
-        />
-      </div>
+      <Input
+        rows={3}
+        value={props.comment}
+        placeholder="Comentario para marcarla revisada"
+        onInput={props.onComment}
+      />
     )}
   </div>
 );

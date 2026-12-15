@@ -9,6 +9,7 @@ import { ShotZoom } from "./components/ShotZoom";
 import { FeedbackContext, type FeedbackStore } from "./FeedbackContext";
 import { createFeedback } from "./createFeedback";
 import { feedbackActions } from "./feedbackActions";
+import { followSent } from "./followSent";
 
 // Sugerencias: every error and improvement reported, with its captures, to mark it done or discarded.
 export const FeedbackScreen = (): JSX.Element | null => {
@@ -20,6 +21,7 @@ export const FeedbackScreen = (): JSX.Element | null => {
       setStore({ ...feedback, ...feedbackActions(feedback) });
     });
   }, []);
+  useEffect(() => (store ? followSent(store) : undefined), [store]);
   if (!store) return null;
   return (
     <FeedbackContext.Provider value={store}>

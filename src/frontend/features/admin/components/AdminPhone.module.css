@@ -20,10 +20,6 @@
   .usersTitle {
     margin-top: 6px;
   }
-  /* As wide as the mockup's bar-row icon button (doubled class: it outweighs lib/ui Button .icon). */
-  .undo.undo {
-    width: 50px;
-  }
   .grow {
     flex: 1;
   }

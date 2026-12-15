@@ -30,15 +30,6 @@
   .done {
     justify-self: center;
   }
-  /* kit.css .textarea: lib/ui Input's multi-line look is the report dialog's (fb.css .fb-report), so the
-     plain one is set here until lib/ui offers it. */
-  .area textarea {
-    display: block;
-    min-height: 96px;
-    padding: 10px var(--s3);
-    line-height: 22px;
-    font-weight: 600;
-  }
   .comment {
     margin: 0;
   }

@@ -1,5 +1,4 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { viewTransition } from "@lib/motion/viewTransition";
 import type { Anomaly, AnomalyKind } from "@shared/anomalies/types";
 
 export type KindFilter = AnomalyKind | "all";
@@ -47,6 +46,3 @@ export const createAnomalies = (items: Anomaly[], isPhone: boolean): Anomalies =
   });
   return store;
 };
-
-// Filtering, the rows that stay slide to their place and the others fade (as Productos, T4).
-export const refilter = (update: () => void): void => viewTransition(update, { types: ["rows"] });

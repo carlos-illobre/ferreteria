@@ -28,15 +28,13 @@
   }
 }
 @layer components {
+  /* feedback.html .fe-big: the capture as wide as the dialog, with its small name. */
   .zoom {
     display: grid;
   }
-  /* The capture and its big one morph into each other (shotMorph). */
-  :root:active-view-transition-type(shot)::view-transition-group(morph) {
-    animation-duration: 380ms;
-  }
-  :root:active-view-transition-type(shot)::view-transition-old(morph),
-  :root:active-view-transition-type(shot)::view-transition-new(morph) {
-    height: 100%;
+  .zoom figure {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
 }

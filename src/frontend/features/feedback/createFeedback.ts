@@ -1,5 +1,4 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { viewTransition } from "@lib/motion/viewTransition";
 import type { Report, ReportKind, ReportState } from "@shared/feedback/types";
 
 export type KindFilter = ReportKind | "all";
@@ -41,6 +40,3 @@ export const createFeedback = (items: Report[]): Feedback => {
   });
   return store;
 };
-
-// Filtering, the rows that stay slide to their place and the others fade (as Productos, T4).
-export const refilter = (update: () => void): void => viewTransition(update, { types: ["rows"] });

@@ -43,17 +43,16 @@ const unitProps = (cell: ParamCell): { affix?: string; suffix?: string } => {
 const Field = ({ cell, text, isValid }: { cell: ParamCell; text: string; isValid: boolean }): JSX.Element => {
   const admin = useAdmin();
   return (
-    <div class={styles.box}>
-      <Input
-        value={text}
-        label={cell.name}
-        isNumeric
-        inputMode="decimal"
-        isInvalid={!isValid}
-        {...unitProps(cell)}
-        onInput={(value) => admin.type(cell.id, value)}
-      />
-    </div>
+    <Input
+      value={text}
+      label={cell.name}
+      isNumeric
+      inputMode="decimal"
+      isInvalid={!isValid}
+      groupClass={styles.group}
+      {...unitProps(cell)}
+      onInput={(value) => admin.type(cell.id, value)}
+    />
   );
 };
 

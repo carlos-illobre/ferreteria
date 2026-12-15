@@ -1,6 +1,6 @@
 import { showToast } from "@lib/ui/index";
 import type { Report, ReportState } from "@shared/feedback/types";
-import { refilter, type Feedback, type KindFilter } from "./createFeedback";
+import type { Feedback, KindFilter } from "./createFeedback";
 
 export interface FeedbackActions {
   pickState: (state: ReportState) => void;
@@ -15,14 +15,13 @@ const sayState: Record<ReportState, string> = {
   open: "Volvió a pendiente",
 };
 
-const patch = (store: Feedback, id: string, state: ReportState): void =>
-  refilter(() => {
-    store.items.value = store.items.value.map((report) => (report.id === id ? { ...report, state } : report));
-  });
+const patch = (store: Feedback, id: string, state: ReportState): void => {
+  store.items.value = store.items.value.map((report) => (report.id === id ? { ...report, state } : report));
+};
 
 export const feedbackActions = (store: Feedback): FeedbackActions => ({
-  pickState: (state) => refilter(() => (store.state.value = state)),
-  pickKind: (kind) => refilter(() => (store.kind.value = kind)),
+  pickState: (state) => (store.state.value = state),
+  pickKind: (kind) => (store.kind.value = kind),
   setState: (report, state) => {
     patch(store, report.id, state);
     showToast({

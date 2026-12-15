@@ -4,7 +4,7 @@ import { useEffect, useState } from "preact/hooks";
 import { useViewport } from "@lib/ui/index";
 import { listAnomalies } from "./api";
 import { AnomaliesContext, type AnomaliesStore } from "./AnomaliesContext";
-import { anomalyActions } from "./anomalyActions";
+import { anomalyActions, countOpen } from "./anomalyActions";
 import { AnomaliesDesktop } from "./components/AnomaliesDesktop";
 import { AnomaliesPhone } from "./components/AnomaliesPhone";
 import { createAnomalies } from "./createAnomalies";
@@ -16,6 +16,7 @@ export const AnomaliesScreen = (): JSX.Element | null => {
   useEffect(() => {
     void listAnomalies().then((items) => {
       const anomalies = createAnomalies(items, isPhone);
+      countOpen(items);
       setStore({ ...anomalies, ...anomalyActions(anomalies) });
     });
   }, [isPhone]);

@@ -24,7 +24,6 @@ const Bar = ({ onAdd }: { onAdd: () => void }): JSX.Element => {
         variant="plain"
         size="lg"
         isIcon
-        class={styles.undo}
         label="Descartar los cambios"
         isDisabled={!count}
         onClick={admin.discard}
