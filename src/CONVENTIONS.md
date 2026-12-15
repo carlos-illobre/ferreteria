@@ -72,6 +72,9 @@ the default state on desktop and phone, light and dark; every other view and lay
 reachable from the UI that have their own design. Only drive the UI (no hooks in `src/`); use `open()` and
 `shot()`. A failing shot is a design change: fix it, or have it approved and refresh the snapshots with the
 «Frontend · pruebas visuales» workflow (`pnpm test:visual:update` locally).
+They run in CI on every PR, next to the review; nobody waits for them. Locally, don't run the whole suite:
+only when a change is meant to touch how something looks, run the screens it touches
+(`pnpm test:visual -g <screen>`, seconds). If CI fails, its «informe-visual» artifact has the diffs.
 
 ## Comments
 English, only the why, one line when possible. First line of each screen: requirement ids

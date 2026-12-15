@@ -1,5 +1,5 @@
 # Pruebas visuales (ADR-0015): capturas de la aplicación aprobada en tests/visual/__screenshots__/.
-# Si un cambio mueve algo de una pantalla, la prueba falla y el informe (artefacto «informe-visual»)
+# Si un cambio mueve algo de una pantalla, la prueba falla y el informe (artefactos «informe-visual-N»)
 # muestra la captura guardada, la nueva y la diferencia.
 # Corre en la imagen oficial de Playwright, la misma versión que package.json: así las capturas salen
 # igual en cada corrida.
@@ -38,11 +38,21 @@ on:
       - ".github/workflows/frontend-*.yml"
   workflow_dispatch:
 
+# Un push nuevo al mismo PR corta la corrida anterior: solo importa la última.
+concurrency:
+  group: visual-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Corre al lado del deploy y de la revisión del PR, sin frenarlos: en 3 partes a la vez (~1 minuto).
   comparar:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.63.0-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -52,12 +62,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Pruebas visuales
-        run: pnpm test:visual
+        run: pnpm test:visual --shard=${{ matrix.parte }}/3
       - name: Informe con las diferencias
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: informe-visual
+          name: informe-visual-${{ matrix.parte }}
           path: playwright-report/
           retention-days: 14
 

@@ -18,7 +18,7 @@
     "size": "node tools/bundle-size/check.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm build && pnpm size",
     "test:visual": "playwright test -c tests/visual",
-    "test:visual:update": "playwright test -c tests/visual --update-snapshots"
+    "test:visual:update": "playwright test -c tests/visual --update-snapshots=changed"
   },
   "dependencies": {
     "@preact/signals": "2.12.0",
