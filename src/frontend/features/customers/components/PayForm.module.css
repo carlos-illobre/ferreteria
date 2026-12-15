@@ -1,0 +1,93 @@
+/* docs/ux/maqueta/desktop/customer «<style>» (.pay-opts, .amount, .left-after) and kit.css .field. */
+@layer components {
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  .label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .amount input {
+    font-family: var(--font-display);
+    font-size: 28px;
+  }
+  .methods {
+    display: grid;
+    gap: 6px;
+  }
+  .head.head {
+    margin: 0;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .option {
+    padding: 10px 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-press);
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+    transition:
+      outline-color var(--time-micro) var(--ease),
+      transform var(--time-micro) var(--ease);
+  }
+  .option[aria-checked="true"] {
+    outline-color: var(--brand);
+  }
+  .option:active {
+    transform: scale(0.96);
+  }
+  .left,
+  .purchase {
+    display: flex;
+    justify-content: space-between;
+  }
+  .left {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .impute {
+    display: grid;
+    gap: 8px;
+  }
+  .quiet {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .pays {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .still {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+}

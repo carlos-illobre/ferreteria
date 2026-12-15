@@ -1,0 +1,94 @@
+/* docs/ux/maqueta/desktop/customers «<style>» (.side, .top, .side-foot) and kit.css .card. */
+@layer components {
+  .side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    animation: pop 520ms var(--ease) both;
+  }
+  .body {
+    display: grid;
+    gap: var(--s4);
+    padding: var(--s4) var(--s5);
+  }
+  .head.head {
+    margin: 0;
+  }
+  .top {
+    display: grid;
+    gap: 10px;
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s2);
+  }
+  .name,
+  .amount {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .collected {
+    display: grid;
+    gap: 6px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .bars.bars {
+    min-height: 0;
+    height: 96px;
+  }
+  /* kit.css .notice.inline with its regular icon, and .notice .help-q (lib Notice: a small icon). */
+  .overdue.overdue > svg {
+    width: 20px;
+    height: 20px;
+    color: var(--urgent-text);
+  }
+  .overdue.overdue button {
+    background: var(--on-soft);
+  }
+  .foot {
+    margin-top: auto;
+    padding: var(--s3) var(--s5) var(--s5);
+    display: grid;
+    gap: var(--s2);
+  }
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

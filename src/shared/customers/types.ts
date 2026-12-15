@@ -1,0 +1,64 @@
+// What Clientes and Cliente exchange with the backend (CU-14). Amounts in pesos, percentages 0–100.
+import type { InvoiceType, PaymentMethodId } from "../sell/types";
+
+// What the seller types for a customer (RF-CC-01): only the name is required.
+export interface CustomerFields {
+  name: string;
+  description: string;
+  // Only to recognise the customer in the lists; null without one.
+  logoUrl: string | null;
+  invoiceType: InvoiceType;
+  // Only with invoice A.
+  cuit: string | null;
+  canUseAccount: boolean;
+}
+
+// A customer as the list shows it.
+export interface CustomerSummary extends CustomerFields {
+  id: string;
+  initials: string;
+  isBlocked: boolean;
+  // What the customer owes at today's prices (RF-CC-04).
+  debt: number;
+  // «Hoy», «Hace 3 días».
+  lastPurchase: string;
+  // Days since the customer last paid, while owing; null when it does not matter.
+  daysWithoutPaying: number | null;
+}
+
+// A product the customer took on account: stored as product and quantity, not as money (RF-CC-04).
+export interface AccountLine {
+  // The day of the purchase («11/12»); the lines of one day are one purchase.
+  date: string;
+  productId: string;
+  quantity: number;
+  // The unit price the day it was taken.
+  takenPrice: number;
+  // The markup of that sale.
+  markup: number;
+  // A sale with a manual price: that price and how much the cost rose since (RF-CC-04 [OK]).
+  manualPrice: number | null;
+  costRise: number;
+}
+
+export interface AccountPayment {
+  date: string;
+  amount: number;
+  method: AccountPaymentMethod;
+  // What it paid off («Compras del mes anterior»).
+  covered: string;
+}
+
+export interface CustomerAccount {
+  customer: CustomerSummary;
+  // Oldest last.
+  lines: AccountLine[];
+  // Newest first.
+  payments: AccountPayment[];
+  // Of a purchase paid in part (RF-CC-05): how much of it is already paid, by date.
+  paidInPart: Record<string, number>;
+  blockedSince: string | null;
+}
+
+// The ways a customer pays the account.
+export type AccountPaymentMethod = Extract<PaymentMethodId, "cash" | "mp" | "transfer">;

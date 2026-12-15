@@ -1,0 +1,33 @@
+/* docs/ux/maqueta/desktop/customer «<style>» (.cs .table tr.formula .fb-formula). */
+@layer components {
+  .row {
+    background: var(--surface);
+  }
+  .name {
+    display: block;
+  }
+  .formula.formula {
+    max-width: 420px;
+    margin-left: auto;
+  }
+  /* The calculation unfolds under its row (T10: added to the mockup's motion). */
+  .formulaRow td > * {
+    animation: unfold 300ms var(--ease) both;
+  }
+  /* A payment (type «rows»): the lines paid leave and the others slide up. */
+  :root:active-view-transition-type(rows) .wrap {
+    view-transition-name: match-element;
+    view-transition-class: customers-box;
+  }
+  :root:active-view-transition-type(rows) .row {
+    view-transition-name: match-element;
+    view-transition-class: customers-row;
+    view-transition-group: nearest;
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}

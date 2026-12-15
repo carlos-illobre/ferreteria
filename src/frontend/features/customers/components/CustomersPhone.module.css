@@ -1,0 +1,35 @@
+/* docs/ux/maqueta/phone/customers: kit.css .stack, .card, .card-body and «<style>» .ph-total. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .card {
+    display: grid;
+    gap: var(--s2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+  /* The total and how many owe on one line; what complements it folds under them. */
+  .total {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .head.head {
+    margin: 0;
+  }
+  /* No width of its own: the bar's row (a grid item) would grow past the screen to fit the field. */
+  .grow {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+  }
+  .add.add {
+    flex: none;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,130 @@
+/* docs/ux/maqueta/fb.js FB.clientForm and fb.css .cf-logo* (kit.css .field, .stack, .row, .quieter). */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  .label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* kit.css .textarea: 96 px and the field's weight (lib Input's area is the report's: taller, lighter). */
+  .description textarea {
+    min-height: 96px;
+    font-weight: 600;
+    padding: 10px var(--s3);
+    line-height: 22px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .strong {
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .quieter {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .spacer {
+    flex: 1;
+  }
+  /* The CUIT comes in under the invoice when A is chosen (T10: added to the mockup's motion). */
+  .reveal {
+    animation: reveal 260ms var(--ease) both;
+  }
+  .logoRow {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .upload.upload {
+    margin-left: -10px;
+  }
+  .logoWrap {
+    position: relative;
+    display: block;
+    flex: none;
+  }
+  .logo {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: var(--radius);
+    border: 1.5px dashed var(--border-strong);
+    display: grid;
+    place-items: center;
+    color: var(--brand);
+    background: var(--sunken);
+    cursor: pointer;
+    overflow: hidden;
+    transition: background var(--time-micro) var(--ease);
+  }
+  .logo:hover {
+    background: var(--brand-soft);
+  }
+  .hasImage {
+    border-style: solid;
+    background: var(--surface);
+  }
+  .logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .logoOff {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    color: var(--text-2);
+    /* fb.css .cf-logo-x: a ring and a soft shadow (the closest tokens). */
+    box-shadow:
+      0 0 0 1px var(--rule),
+      var(--shadow-2);
+    animation: pop 260ms var(--ease) both;
+  }
+  .logoOff:hover {
+    color: var(--ink);
+  }
+  @media (max-width: 899px) {
+    .spacer {
+      flex: none;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+}
