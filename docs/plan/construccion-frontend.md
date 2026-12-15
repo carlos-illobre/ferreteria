@@ -153,7 +153,7 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 4. **Las animaciones** (son muy importantes): cada animación de la maqueta está en la app, en
    computadora y celular (entradas, números que cuentan, titileos, capas que abren y cierran, realces).
    Se revisa con cuadros o videos de la maqueta al lado de la app, y se suman las que mejoren la
-   experiencia (ADR-0014), entre ellas las View Transitions (ver «Lo aprendido en T2 y T3»).
+   experiencia (ADR-0014), sin View Transitions (ver «Lo aprendido en T2 y T3»).
 5. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
    cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
    [SI]). Es
@@ -173,10 +173,10 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
   números que cuentan, titileo del número que cambia (se agranda y toma el color de la marca),
   apertura y cierre de ventanas, hojas, globos y avisos, realces y brillos. Se suman las que mejoren
   la experiencia; las nuevas se muestran en video y se suben cuando el responsable las aprueba.
-- **View Transitions** (`lib/motion/viewTransition`) donde algo cambia de lugar o de forma: un
-  elemento que se convierte en otro (la miniatura en la foto grande, un nombre en el título de su
-  ficha), listas que se reacomodan al sumar o sacar, el cambio de pantalla con el marco quieto y una
-  tarjeta que se transforma en otra. Las capas y barras quedan por encima de lo que se mueve.
+- **Sin View Transitions.** Se probaron en T3 y T4 (un elemento que se convierte en otro, listas que
+  se reacomodan, el cambio de pantalla) y el responsable decidió sacarlas: no quedaban bien. Se usan
+  animaciones comunes de CSS o de JavaScript (entradas, salidas, fundidos, desplazamientos). La única
+  excepción es el fundido al cambiar el modo o la paleta, que es el de la maqueta.
 - **Todo se apaga** con el interruptor de Animaciones y con «reducir movimiento».
 - **Las ventanas se comparan abiertas**, una por una, contra la maqueta (0 píxeles), además de los
   estados quietos; el comparador usa los nombres de caso de la maqueta.
