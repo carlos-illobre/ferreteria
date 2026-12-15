@@ -9,9 +9,8 @@ export interface HistoryBarsProps {
   months: MonthPrice[];
 }
 
-// One bar per month, as tall as its price against the highest; they grow one after the other
-// (docs/ux/maqueta product.html renderBars, fb.css .fb-bars). A year of bars is too narrow for the
-// prices: it keeps the months and each price goes to the bar's tooltip.
+// One bar per month, as tall as its price against the highest; they grow one after the other. A year
+// of bars is too narrow for the prices: it keeps the months and each price goes to the bar's tooltip.
 export const HistoryBars = ({ months }: HistoryBarsProps): JSX.Element => {
   const max = Math.max(...months.map(({ price }) => price));
   return (

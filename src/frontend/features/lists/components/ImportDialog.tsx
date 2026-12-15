@@ -13,7 +13,7 @@ const steps = [
   [<Icon name="git-merge" />, "Comparando con la lista anterior"],
 ] as const;
 
-// Each step lights up when it is done (docs/ux/maqueta lists.html doImport).
+// Each step lights up when it is done.
 const Step = ({ index, done }: { index: number; done: number }): JSX.Element => {
   const [icon, label] = steps[index] ?? steps[0];
   const isDone = index < done;

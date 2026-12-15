@@ -8,7 +8,7 @@ import local from "./historyText.module.css";
 
 const totals = { up: "upCount", down: "downCount", new: "newCount", gone: "goneCount" } as const;
 
-// price-history.html: an «empty» with only its title.
+// An empty state with only its title.
 const None = ({ title }: { title: string }): JSX.Element => (
   <div class={local.none}>
     <span class={text.section}>{title}</span>
@@ -32,8 +32,7 @@ const Some = ({
 const totalOf = (history: ReturnType<typeof useHistory>): number =>
   history.open.value?.[totals[history.kind.value]] ?? 0;
 
-// Only some of the changes are shown, the ones that changed the most; a search finds any other
-// (price-history.html moreNote).
+// Only some of the changes are shown, the ones that changed the most; a search finds any other.
 export const MoreNote = (): JSX.Element | null => {
   const history = useHistory();
   const shown = history.rows.value.length;

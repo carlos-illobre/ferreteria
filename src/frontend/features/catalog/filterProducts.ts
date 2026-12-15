@@ -20,7 +20,7 @@ const stockTests: Record<StockFilter, (product: Product) => boolean> = {
   out: (product) => !isUncounted(product) && (product.stock ?? 0) <= 0,
 };
 
-// The stock filter goes with the supplier one (docs/ux/maqueta catalog.html shown()).
+// The stock filter goes with the supplier one.
 export const filterProducts = (products: Product[], { stock, supplier, query }: ProductFilter): Product[] =>
   products.filter(
     (product) =>

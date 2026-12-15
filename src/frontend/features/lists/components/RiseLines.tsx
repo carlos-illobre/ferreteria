@@ -6,7 +6,7 @@ import type { PriceChange } from "@shared/lists/types";
 import local from "./listsText.module.css";
 import styles from "./RiseLines.module.css";
 
-// Each product with its old price struck out and the new one (docs/ux/maqueta lists.html .changes).
+// Each product with its old price struck out and the new one.
 export const RiseLines = ({ rises }: { rises: PriceChange[] }): JSX.Element => (
   <div class={styles.changes}>
     {rises.map((rise) => (

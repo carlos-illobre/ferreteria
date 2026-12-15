@@ -1,4 +1,4 @@
-/* price-history.html: the options do not wrap or shrink; on the phone, 2 by 2 (.p-filter). */
+/* The options do not wrap or shrink; on the phone, 2 by 2. */
 @layer components {
   .filter.filter > button {
     flex: none;

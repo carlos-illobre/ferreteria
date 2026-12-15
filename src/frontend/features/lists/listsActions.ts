@@ -10,7 +10,7 @@ export interface ListsActions {
   tellState: (list: SupplierList) => void;
 }
 
-// docs/ux/maqueta lists.html doImport: a step every 650 ms, then the window closes.
+// The simulated import: a step every 650 ms, then the window closes.
 const STEP_MS = 650;
 const STEPS = 4;
 const DONE_MS = 700;

@@ -80,8 +80,7 @@ const Body = ({ product }: { product: Product }): JSX.Element => {
   );
 };
 
-// A product on the phone: the side card of the computer, in a page pushed from the side
-// (docs/ux/maqueta catalog.html openPhone).
+// A product on the phone: the side card of the computer, in a page pushed from the side.
 export const ProductPage = (): JSX.Element | null => {
   const catalog = useCatalog();
   const product = catalog.products.value.find(({ id }) => id === catalog.pageId.value);

@@ -2,8 +2,7 @@ import type { ProductFile } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import { priceHistoryOf } from "./priceHistory";
 
-// What the mockup knows of the llave ajustable (docs/ux/maqueta/desktop/product): its barcodes are the
-// ones the mockup shows, one from the list and one associated.
+// All that is known of the llave ajustable: two barcodes, one from the list and one associated.
 const LLAVE: Omit<ProductFile, "product" | "priceHistory"> = {
   shortName: "Llave ajustable 6″ Bulit",
   status: "listed",

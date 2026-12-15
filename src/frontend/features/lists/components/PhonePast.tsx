@@ -8,7 +8,7 @@ import { changeText } from "@shared/lists/changeText";
 import { useLists } from "../useLists";
 import styles from "./ListsPhone.module.css";
 
-// The past imports, as on the computer: each opens in Historial de precios (T5: added to the phone mockup).
+// The past imports, as on the computer: each opens in Historial de precios.
 export const PhonePast = (): JSX.Element | null => {
   const lists = useLists();
   const navigate = useNavigate();

@@ -12,7 +12,7 @@ interface StatusLook {
   text: (supplier: string) => string;
 }
 
-// What each state means, in one line (docs/ux/maqueta product.html stateNotice).
+// What each state means, in one line.
 const looks: Partial<Record<ProductStatus, StatusLook>> = {
   discontinued: {
     tone: "urgent",

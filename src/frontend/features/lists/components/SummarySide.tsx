@@ -46,7 +46,7 @@ const NoLists = (): JSX.Element => (
 const sides = { summary: LastImport, vat: VatAsk, first: FirstImport, empty: NoLists };
 
 // What the last import changed, or the question it is waiting for (P-12). The card pops in once;
-// when what it shows changes, the new content fades up in its place (T5: added to the mockup's motion).
+// when what it shows changes, the new content fades up in its place.
 export const SummarySide = (): JSX.Element => {
   const side = useLists().side.value;
   const first = useRef(side);

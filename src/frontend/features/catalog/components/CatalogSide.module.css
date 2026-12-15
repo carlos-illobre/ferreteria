@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/catalog/index.html «<style>»: the empty side card and .side-foot's links. */
+/* The empty side card and the links at its foot. */
 @layer components {
   .empty {
     margin: auto;

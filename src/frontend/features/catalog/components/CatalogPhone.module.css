@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/catalog: fb.css .fb-filters (the stock filters across) and .sup-f. */
+/* The phone's catalog: the stock filters across and the supplier's filter. */
 @layer components {
   .filters.filters {
     display: grid;

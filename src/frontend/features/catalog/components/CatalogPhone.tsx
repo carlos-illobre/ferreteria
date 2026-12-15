@@ -11,7 +11,7 @@ import { PhoneItem } from "./PhoneItem";
 import { ProductPage } from "./ProductPage";
 import styles from "./CatalogPhone.module.css";
 
-// Scan and search at hand, in the bar above the bottom one (docs/ux/maqueta phone/catalog).
+// Scan and search at hand, in the bar above the bottom one.
 const SearchBar = (): JSX.Element => {
   const catalog = useCatalog();
   return (

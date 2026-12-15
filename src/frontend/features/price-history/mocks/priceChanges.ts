@@ -1,6 +1,6 @@
 import type { PriceChange } from "@shared/lists/types";
 
-// docs/ux/maqueta price-history.html ROWS: a few changes of each import (the real ones have hundreds).
+// A few changes of each import (the real ones have hundreds).
 // Codes of the products in the mocks open their screen.
 const products: Record<string, string> = {
   "PZA AJ P6": "p3",

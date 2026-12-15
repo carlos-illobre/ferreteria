@@ -16,7 +16,7 @@ const kinds: [PriceChangeKind, string][] = [
 const countOf = (open: PriceImport, kind: PriceChangeKind): number =>
   ({ up: open.upCount, down: open.downCount, new: open.newCount, gone: open.goneCount })[kind];
 
-// What changed, each option with how many (price-history.html filterHtml); 2 by 2 on the phone.
+// What changed, each option with how many; 2 by 2 on the phone.
 export const ChangeFilter = ({ isPhone = false }: { isPhone?: boolean }): JSX.Element | null => {
   const history = useHistory();
   const open = history.open.value;

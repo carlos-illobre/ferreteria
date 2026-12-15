@@ -23,8 +23,7 @@ const StockHelp = (): JSX.Element => (
   </Help>
 );
 
-// About 20 suppliers: a search and a list of fixed height (docs/ux/maqueta catalog.html pickSup); each
-// says how many products it has.
+// About 20 suppliers: a search and a list of fixed height; each says how many products it has.
 export const CatalogSupplier = ({ class: className }: { class: string | undefined }): JSX.Element => {
   const catalog = useCatalog();
   const countOf = (supplier: string): number =>
@@ -46,7 +45,7 @@ export const CatalogSupplier = ({ class: className }: { class: string | undefine
 };
 
 // The stock filters go with the supplier one; each chip says how many products it leaves (the search
-// apart: docs/ux/maqueta catalog.html renderChips). At the end, how many of all the products are in sight.
+// apart). At the end, how many of all the products are in sight.
 export const CatalogTools = (): JSX.Element => {
   const catalog = useCatalog();
   const shown = catalog.shown.value.length;

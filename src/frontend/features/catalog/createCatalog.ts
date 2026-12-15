@@ -19,8 +19,8 @@ export interface Catalog {
   barcodeId: Signal<string | null>;
   photoId: Signal<string | null>;
   shown: ReadonlySignal<Product[]>;
-  // Changes with the stock and supplier filters: the list is drawn anew and its rows replay their entrance
-  // (catalog.html). Not with the search: while typing, rows that stay stay and new ones play their own.
+  // Changes with the stock and supplier filters: the list is drawn anew and its rows replay their entrance.
+  // Not with the search: while typing, rows that stay stay and new ones play their own.
   filterKey: ReadonlySignal<string>;
 }
 

@@ -60,7 +60,7 @@ const StockButtons = (): JSX.Element => {
 };
 
 // The phone: the same as the computer in one column; what is not the price folds under «Datos» and
-// «Historial», and «Agregar a la venta» stays at hand (docs/ux/maqueta/phone/product).
+// «Historial», and «Agregar a la venta» stays at hand.
 export const ProductPhone = (): JSX.Element => {
   const record = useProductRecord();
   const { product, status } = record.file.value;

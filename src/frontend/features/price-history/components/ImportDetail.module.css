@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .det-head, .tools, .chg. */
+/* The chosen import: its head, its tools and its changes. */
 @layer components {
   /* The head's parts wrap when the window is narrow. */
   .head {
