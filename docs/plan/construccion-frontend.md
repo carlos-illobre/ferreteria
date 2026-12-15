@@ -30,7 +30,7 @@
 
 | # | Tarea | Depende de | Qué entra |
 |---|---|---|---|
-| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 60 KB gzip de JS, ADR-0006); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
+| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 100 KB gzip de JS, ADR-0006); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
 | T1 | Tema, marco y **Configuración** (CU-02) | T0 | Ver el detalle abajo. |
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
 | T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras; la foto agrandada con el botón para actualizarla. |
