@@ -1,3 +1,5 @@
+import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
+
 export interface MenuTab {
   id: string;
   name: string;
@@ -11,7 +13,7 @@ export interface MenuSection {
   icon: string;
   key: string;
   tabs?: MenuTab[];
-  count?: number;
+  count?: number | undefined;
   isMore?: boolean;
 }
 
@@ -46,7 +48,17 @@ export const menu: MenuSection[] = [
   { id: "customers", name: "Clientes", icon: "users", key: "L", isMore: true },
   { id: "expenses", name: "Costos fijos", icon: "calendar-clock", key: "F", isMore: true },
   { id: "reports", name: "Reportes", icon: "chart-column", key: "R", isMore: true },
-  { id: "anomalies", name: "Anomalías", icon: "triangle-alert", key: "A", count: 4, isMore: true },
+  {
+    id: "anomalies",
+    name: "Anomalías",
+    icon: "triangle-alert",
+    key: "A",
+    isMore: true,
+    // Read while rendering, so the badge follows the signal; none when there are no open ones.
+    get count(): number | undefined {
+      return openAnomalyCount.value || undefined;
+    },
+  },
   { id: "admin", name: "Administración", icon: "sliders-horizontal", key: "M", isMore: true },
   { id: "settings", name: "Configuración", icon: "settings", key: "G", isMore: true },
   { id: "feedback", name: "Sugerencias", icon: "message-square-text", key: "B", isMore: true },

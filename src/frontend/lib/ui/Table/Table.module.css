@@ -51,6 +51,9 @@
   .isAction {
     cursor: pointer;
   }
+  .table tbody tr.isOpen {
+    background: var(--brand-soft);
+  }
   .isOpen td {
     background: var(--brand-soft);
   }
