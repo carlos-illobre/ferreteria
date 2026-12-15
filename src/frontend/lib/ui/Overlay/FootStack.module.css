@@ -1,0 +1,8 @@
+/* A foot with its buttons one under the other (kit .stack, gap 6px). */
+@layer components {
+  .stack {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+  }
+}

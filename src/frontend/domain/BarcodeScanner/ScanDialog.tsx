@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay, useViewport } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot, useViewport } from "@lib/ui/index";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { ScanSource } from "./ScanSource";
 import type { ScanVia } from "./scanVia";
@@ -27,17 +27,20 @@ interface ScanFootProps {
   onClose: () => void;
 }
 
-const ScanFoot = ({ via, phoneOwner, onSwitch, onClose }: ScanFootProps): JSX.Element => (
-  <>
+const ScanFoot = ({ via, phoneOwner, onSwitch, onClose }: ScanFootProps): JSX.Element => {
+  const start = (
     <span>
       {phoneOwner !== null && <ScanViaButton via={via} phoneOwner={phoneOwner} onSwitch={onSwitch} />}
     </span>
-    <span class={styles.spacer} />
-    <Button variant="plain" onClick={onClose}>
-      Cancelar
-    </Button>
-  </>
-);
+  );
+  return (
+    <OverlayFoot start={start}>
+      <Button variant="plain" onClick={onClose}>
+        Cancelar
+      </Button>
+    </OverlayFoot>
+  );
+};
 
 // The phone uses only its own camera; the computer can switch until the code is read.
 const switchOwner = (props: ScanDialogProps, isPhone: boolean, isRead: boolean): string | null =>
@@ -59,7 +62,7 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
     />
   );
   return (
-    <Overlay title="Escanear" icon={isPhone ? undefined : "scan-barcode"} foot={foot} onClose={onClose}>
+    <Overlay title="Escanear" icon="scan-barcode" isIconDesktopOnly foot={foot} onClose={onClose}>
       <div class={styles.stack}>{after ?? <ScanSource via={via} sample={sample} isRead={isRead} />}</div>
     </Overlay>
   );

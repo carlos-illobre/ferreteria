@@ -1,12 +1,9 @@
 /* docs/ux/maqueta/fb.css «Escanear con el celular desde la computadora» (.fb-wait) and «En Escanear,
-   el celular es la opción más elegida» (.fb-via-phone); kit.css .stack, .spacer, .t-section, .quiet. */
+   el celular es la opción más elegida» (.fb-via-phone); kit.css .stack, .t-section, .quiet. */
 @layer components {
   .stack {
     display: grid;
     gap: var(--s3);
-  }
-  .spacer {
-    flex: 1;
   }
   .wait {
     display: grid;
@@ -74,11 +71,6 @@
     50% {
       transform: scale(1.06);
       opacity: 0.85;
-    }
-  }
-  @media (max-width: 899px) {
-    .spacer {
-      flex: none;
     }
   }
 }

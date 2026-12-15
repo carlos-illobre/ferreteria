@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { showToast } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { ScanDialog } from "./ScanDialog";
@@ -29,12 +29,11 @@ export const ScanToFind = (props: ScanToFindProps): JSX.Element => {
     onFound(hit);
   };
   const associate = (product: Product, code: string): void => {
-    const before = product.barcode;
-    onSaveBarcode(product, code);
+    const text = `El código quedó asociado a «${product.name}»`;
+    const save = (value: string | null): void => onSaveBarcode(product, value);
+    saveWithUndo({ save, before: product.barcode, after: code, text, isOk: true });
     onClose();
     onFound(product);
-    const text = `El código quedó asociado a «${product.name}»`;
-    showToast({ text, isOk: true, onUndo: () => onSaveBarcode(product, before) });
   };
   const after = unknown && (
     <ScanUnknown code={unknown} products={products} onPick={(product) => associate(product, unknown)} />

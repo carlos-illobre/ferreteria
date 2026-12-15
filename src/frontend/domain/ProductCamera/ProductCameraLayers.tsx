@@ -1,0 +1,77 @@
+// CU-06 RF-VE-01 RF-VE-10 RF-IN-11
+import type { JSX } from "preact";
+import type { Product } from "@shared/sell/types";
+import { ScanToAssociate } from "../BarcodeScanner/ScanToAssociate";
+import { ScanToFind } from "../BarcodeScanner/ScanToFind";
+import type { CameraSample } from "../CameraSample/CameraSample";
+import { PhotoFlow } from "../ProductPhoto/PhotoFlow";
+
+// Scan to find a product: what is read gives its product; an unknown code is associated first.
+export interface ProductCameraScan {
+  products: Product[];
+  sample: CameraSample;
+  onFound: (product: Product) => void;
+  onClose: () => void;
+}
+
+// A window open on one product (its barcode or its photo).
+export interface ProductCameraTarget {
+  product: Product;
+  onClose: () => void;
+}
+
+export interface ProductCameraLayersProps {
+  phoneOwner: string | null;
+  // What the camera shows for a product's barcode or photo (api.ts: productSample).
+  sampleOf: (product: Product) => CameraSample;
+  // Each window, while open.
+  scan?: ProductCameraScan | null | undefined;
+  barcode?: ProductCameraTarget | null | undefined;
+  photo?: ProductCameraTarget | null | undefined;
+  // Stores a product's barcode, from the scan (an unknown code) or from «Actualizar el código».
+  onSaveBarcode?: (product: Product, code: string | null) => void;
+  onSavePhoto?: (product: Product, photoUrl: string | null) => void;
+}
+
+const noop = (): void => undefined;
+
+const Barcode = ({
+  phoneOwner,
+  sampleOf,
+  barcode,
+  onSaveBarcode = noop,
+}: ProductCameraLayersProps): JSX.Element | null =>
+  barcode ? (
+    <ScanToAssociate
+      product={barcode.product}
+      sample={sampleOf(barcode.product)}
+      phoneOwner={phoneOwner}
+      onSave={(code) => onSaveBarcode(barcode.product, code)}
+      onClose={barcode.onClose}
+    />
+  ) : null;
+
+const Photo = ({ sampleOf, photo, onSavePhoto = noop }: ProductCameraLayersProps): JSX.Element | null =>
+  photo ? (
+    <PhotoFlow
+      key={photo.product.id}
+      product={photo.product}
+      sample={sampleOf(photo.product)}
+      onSave={(photoUrl) => onSavePhoto(photo.product, photoUrl)}
+      onClose={photo.onClose}
+    />
+  ) : null;
+
+// The camera's windows over a screen with products: scan to find, a product's barcode and its photo.
+// Replaces the ScanToFind / ScanToAssociate / PhotoFlow wiring of catalog CatalogLayers, count
+// CountLayers, orders OrderLayers, product ProductLayers, receive ReceiveLayers and sell SellLayers.
+export const ProductCameraLayers = (props: ProductCameraLayersProps): JSX.Element => {
+  const { scan, phoneOwner, onSaveBarcode = noop } = props;
+  return (
+    <>
+      {scan && <ScanToFind {...scan} phoneOwner={phoneOwner} onSaveBarcode={onSaveBarcode} />}
+      <Barcode {...props} />
+      <Photo {...props} />
+    </>
+  );
+};

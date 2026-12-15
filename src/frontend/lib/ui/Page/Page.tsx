@@ -1,6 +1,7 @@
 import { createPortal, type ComponentChildren, type JSX } from "preact";
 import { useLayoutEffect } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
+import { FootStack } from "../Overlay/FootStack";
 import { useEnter } from "../Overlay/useEnter";
 import { useExit } from "../useExit/useExit";
 import { useLayer } from "../useLayer/useLayer";
@@ -13,6 +14,10 @@ export interface PageProps {
   back: string;
   children: ComponentChildren;
   foot?: ComponentChildren;
+  // The foot's buttons one under the other, full width (catalog ProductPage, AnomalyPage, ReportPage).
+  isFootStacked?: boolean | undefined;
+  // The body's children come in one after the other (fb.css .fb-anim), in a column with gap s3.
+  isStaggered?: boolean | undefined;
   onClose: () => void;
 }
 
@@ -26,9 +31,25 @@ const useBehind = (): void =>
     };
   }, []);
 
+const Body = ({ isStaggered, children }: Pick<PageProps, "isStaggered" | "children">): JSX.Element => (
+  <div class={styles.body}>{isStaggered ? <div class={styles.stagger}>{children}</div> : children}</div>
+);
+
+const Foot = ({ isFootStacked, foot }: Pick<PageProps, "isFootStacked" | "foot">): JSX.Element => (
+  <div class={styles.foot}>{isFootStacked ? <FootStack>{foot}</FootStack> : foot}</div>
+);
+
 // A phone screen pushed from the side over the current one, with «‹ Back» on top
 // (docs/ux/maqueta/kit/phone-frame.js Mock.page). Esc, or «‹», closes it.
-export const Page = ({ title, back, children, foot, onClose }: PageProps): JSX.Element => {
+export const Page = ({
+  title,
+  back,
+  children,
+  foot,
+  isFootStacked,
+  isStaggered,
+  onClose,
+}: PageProps): JSX.Element => {
   const { isIn, ref } = useEnter<HTMLElement>(false);
   useLayer(onClose);
   useExit(ref, { isIn: styles.isIn, isOut: styles.isOut, ms: 280 });
@@ -53,8 +74,8 @@ export const Page = ({ title, back, children, foot, onClose }: PageProps): JSX.E
           <ThemeToggle />
         </div>
       </div>
-      <div class={styles.body}>{children}</div>
-      {foot && <div class={styles.foot}>{foot}</div>}
+      <Body isStaggered={isStaggered}>{children}</Body>
+      {foot && <Foot isFootStacked={isFootStacked} foot={foot} />}
     </section>,
     document.body,
   );

@@ -1,0 +1,12 @@
+/* kit.css .dialog-foot .spacer: it spreads a dialog's foot; in a phone sheet the buttons share the row
+   and the spacer takes nothing (kit.css .sheet-foot). */
+@layer components {
+  .spacer {
+    flex: 1;
+  }
+  @media (max-width: 899px) {
+    .spacer {
+      flex: none;
+    }
+  }
+}
