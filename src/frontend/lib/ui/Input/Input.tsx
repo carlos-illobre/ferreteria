@@ -1,4 +1,6 @@
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, JSX, RefObject } from "preact";
+import { useRef } from "preact/hooks";
+import { useAutoFocus } from "../useAutoFocus/useAutoFocus";
 import styles from "./Input.module.css";
 
 export interface InputProps {
@@ -22,6 +24,10 @@ export interface InputProps {
   maxLength?: number | undefined;
   // A class on the border that holds the affix or suffix.
   groupClass?: string | undefined;
+  // The cursor goes in when it shows up (after focusDelay ms): useAutoFocus.
+  hasFocus?: boolean;
+  focusDelay?: number;
+  inputRef?: RefObject<HTMLInputElement | null>;
   onInput: (value: string) => void;
   onEnter?: () => void;
 }
@@ -41,17 +47,23 @@ const entered =
     onEnter();
   };
 
-const Line = (props: InputProps): JSX.Element => (
-  <input
-    class={`${styles.input} ${props.isNumeric ? styles.numeric : ""} ${props.isInvalid ? styles.invalid : ""}`}
-    {...{ id: props.id, placeholder: props.placeholder, value: props.value }}
-    inputMode={props.inputMode}
-    maxLength={props.maxLength}
-    aria-label={props.label}
-    onInput={typed(props.onInput)}
-    onKeyDown={entered(props.onEnter)}
-  />
-);
+const Line = (props: InputProps): JSX.Element => {
+  const own = useRef<HTMLInputElement>(null);
+  const ref = props.inputRef ?? own;
+  useAutoFocus(ref, Boolean(props.hasFocus), props.focusDelay);
+  return (
+    <input
+      ref={ref}
+      class={`${styles.input} ${props.isNumeric ? styles.numeric : ""} ${props.isInvalid ? styles.invalid : ""}`}
+      {...{ id: props.id, placeholder: props.placeholder, value: props.value }}
+      inputMode={props.inputMode}
+      maxLength={props.maxLength}
+      aria-label={props.label}
+      onInput={typed(props.onInput)}
+      onKeyDown={entered(props.onEnter)}
+    />
+  );
+};
 
 // The field with its affix or suffix inside one border, which carries the invalid look.
 const Group = (props: InputProps): JSX.Element => (

@@ -6,7 +6,9 @@ import styles from "./Stepper.module.css";
 
 export interface StepperProps {
   value: string;
-  unit: string;
+  // Without it the place of the unit stays, empty (features/orders LineSheet, OrderLineRow;
+  // features/receive ReceivedTable, PhoneLines passed unit="").
+  unit?: string;
   label?: string;
   class?: string | undefined;
   // Off keeps the computer's form on the phone too (kit.css body.phone .qty), only bigger.
@@ -50,7 +52,7 @@ export const Stepper = ({ label = "Cantidad", hasPhoneForm = true, ...props }: S
       <button type="button" class={styles.step} aria-label="Menos" onClick={() => props.onStep(-1)}>
         <Icon name="minus" size="s" />
       </button>
-      <Shown value={props.value} unit={props.unit} label={label} isPhone={isPhone} />
+      <Shown value={props.value} unit={props.unit ?? ""} label={label} isPhone={isPhone} />
       <button type="button" class={styles.step} aria-label="Más" onClick={() => props.onStep(1)}>
         <Icon name="plus" size="s" />
       </button>
