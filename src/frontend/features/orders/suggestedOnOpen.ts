@@ -1,5 +1,5 @@
-// «Armar» in Pedidos opens the supplier's order with its suggested products already added (docs/ux/maqueta
-// orders.html data-arm → order.html ?sug=1): the order takes them once it is open, where it can be undone.
+// «Armar» in Pedidos opens the supplier's order with its suggested products already added: the order
+// takes them once it is open, where it can be undone.
 const pending = new Set<string>();
 
 export const suggestedOnOpen = {

@@ -65,7 +65,7 @@ const SupplierRow = (): JSX.Element => {
   );
 };
 
-// Step 2 on the phone: the same as the computer in one column (docs/ux/maqueta/phone/receive).
+// Step 2 on the phone: the same as the computer in one column.
 export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
   const { invoice } = note;

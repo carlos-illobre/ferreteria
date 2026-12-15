@@ -9,7 +9,7 @@ export const madeOn = (order: Order): string => order.sentOn ?? order.createdOn;
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-// The «Cuándo» of the list (docs/ux/maqueta orders.html ORDERS exp).
+// The «Cuándo» of the list.
 export const whenText = (order: Order, today: string, isLate: boolean): string => {
   const expected = order.expectedOn ? dayMonth(order.expectedOn) : "";
   if (isLate) return `Llegaba el ${expected}`;

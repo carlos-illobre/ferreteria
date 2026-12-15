@@ -4,7 +4,7 @@ import { CountUp, Stat, Stats } from "@lib/ui/index";
 import { useOrders } from "../useOrders";
 import styles from "./OrdersDesktop.module.css";
 
-// What needs attention, at a glance; the numbers count up (docs/ux/maqueta orders.html data-count).
+// What needs attention, at a glance; the numbers count up.
 export const OrdersStats = (): JSX.Element => {
   const { late, onTheWay, drafts, toReceive } = useOrders().summary.value;
   return (

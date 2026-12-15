@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/receive «<style>» .rc (its .rc-body: lib/ui Columns). */
+/* The computer's Recepción (its body: lib/ui Columns). */
 @layer components {
   .rc {
     display: grid;

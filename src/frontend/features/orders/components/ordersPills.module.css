@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .stat-pills */
+/* A row of pills with a figure each. */
 @layer components {
   .pills {
     display: flex;

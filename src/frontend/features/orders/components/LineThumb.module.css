@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .thumb (without a photo: an icon on the sunken square). */
+/* A line's thumbnail without a photo: an icon on the sunken square. */
 @layer components {
   .thumb {
     width: 44px;

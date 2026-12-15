@@ -1,4 +1,4 @@
-/* docs/ux/maqueta count.html «@style»: .ct, .ct-left and .ct-right. */
+/* The computer's Inventario: its three columns, left, middle and right. */
 @layer components {
   .ct {
     display: grid;

@@ -4,8 +4,8 @@ import { HeadActions } from "@lib/ui/index";
 import { isAwaited } from "../orderLook";
 import { useOrder } from "../useOrder";
 
-// «Cancelar el pedido» in the header, only while it is awaited or a draft (docs/ux/maqueta order.html
-// data-dots-item; no «…» menu: docs/ux/lineamientos.md).
+// «Cancelar el pedido» in the header, only while it is awaited or a draft (no «…» menu:
+// docs/ux/lineamientos.md).
 export const OrderHeadActions = (): JSX.Element | null => {
   const order = useOrder();
   const { status } = order.order.value;

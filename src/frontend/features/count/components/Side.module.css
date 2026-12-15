@@ -1,4 +1,4 @@
-/* docs/ux/maqueta count.html «@style»: .prog, .big, .mini and .recent. */
+/* The right column: how the inventory goes, its big figures and what was counted today. */
 @layer components {
   .big {
     display: flex;

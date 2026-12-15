@@ -10,7 +10,7 @@ export const madeText = (order: Order, today: string): string => {
   return `${order.id} · empezado ${onDay(order.createdOn, today)}`;
 };
 
-// Once sent, when it arrived or is expected (docs/ux/maqueta order.html #whenTxt).
+// Once sent, when it arrived or is expected.
 export const arrivalText = (order: Order): string => {
   if (order.status === "received" && order.receivedOn) return `Llegó el ${dayMonth(order.receivedOn)}`;
   return order.expectedOn ? `Esperado el ${dayMonth(order.expectedOn)}` : "Sin fecha";

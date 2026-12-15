@@ -10,7 +10,7 @@ import type { Receive } from "./createReceive";
 import { invoiceOf } from "./invoiceOf";
 
 export interface ReceiveActions {
-  // The linked phone takes the photo (docs/ux/maqueta: «Sacar la foto»), or a file is uploaded.
+  // The linked phone takes the photo («Sacar la foto»), or a file is uploaded.
   shoot: () => void;
   read: () => Promise<void>;
   retake: () => void;

@@ -2,7 +2,7 @@ import { sumBy } from "@shared/arrays/sumBy";
 import type { OrderStatus, SupplierSuggestions } from "@shared/orders/types";
 import type { OrderRow } from "./createOrders";
 
-// The board's columns: «Para pedir» and then each state of an order (docs/ux/maqueta orders.html COLS).
+// The board's columns: «Para pedir» and then each state of an order.
 export type BoardCol = "sug" | OrderStatus;
 
 export type BoardItem =
@@ -18,8 +18,7 @@ export const columnOf = (item: BoardItem): BoardCol => (item.kind === "sug" ? "s
 
 export const totalOf = (item: BoardItem): number => (item.kind === "sug" ? item.total : item.row.net);
 
-// The suggestions first, then the orders as they are; the sent ones last with the late ones on top
-// (docs/ux/maqueta orders.html items()).
+// The suggestions first, then the orders as they are; the sent ones last with the late ones on top.
 export const boardItems = (groups: SupplierSuggestions[], rows: OrderRow[]): BoardItem[] => {
   const isSent = ({ order }: OrderRow): boolean => order.status === "sent";
   const sent = rows.filter(isSent).sort((a, b) => Number(b.isLate) - Number(a.isLate));

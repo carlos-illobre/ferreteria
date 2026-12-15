@@ -21,7 +21,7 @@ const listLine = ([name, icon, code, listPrice, quantity]: ListItem): OrderLine 
   offer: null,
 });
 
-// The lines of the mockup's orders, by supplier (docs/ux/maqueta order.html LINES).
+// The lines of the mock orders, by supplier.
 export const linesOf = (supplier: string): OrderLine[] => {
   if (supplier === "3GE")
     return [

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/receive «<style>» .ver .lines, .ver .table, .ver .read. */
+/* The lines read: the list, the table and what was read of each. */
 @layer components {
   .lines {
     flex: 1;
@@ -27,7 +27,7 @@
   .pill {
     white-space: nowrap;
   }
-  /* The mockup's quantity has no unit: the Stepper's empty unit takes no room. */
+  /* The quantity has no unit: the Stepper's empty unit takes no room. */
   .qty > span:empty {
     display: none;
   }

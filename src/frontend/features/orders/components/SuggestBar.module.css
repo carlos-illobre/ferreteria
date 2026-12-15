@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/order/index.html «<style>»: .sugbar; kit.css .chips. */
+/* The bar of suggested products and its chips. */
 @layer components {
   .bar {
     display: flex;
@@ -11,7 +11,7 @@
   .pop {
     animation: pop 520ms var(--ease) both;
   }
-  /* In ink, as the mockup paints it (its inline brand colour is lost when the icon is drawn). */
+  /* In ink (the icon does not keep an inline brand colour). */
   .bulb {
     flex: none;
   }

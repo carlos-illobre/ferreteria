@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/orders/index.html «<style>»: .sug .sup, .sug-foot (the card: lib/ui Card). */
+/* «Para pedir»: each supplier and the card's foot (the card: lib/ui Card). */
 @layer components {
   .title.title {
     margin-right: auto;

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/receive «<style>» .desk, .paper, .scanline (and .ph-rc on the phone). */
+/* The desk, the delivery note's paper and the line that scans it (and the phone's form). */
 @layer components {
   .desk {
     flex: 1;
@@ -120,7 +120,7 @@
       top: calc(100% - 3px);
     }
   }
-  /* fb.css fbPop, keeping the paper's tilt (the mockup's loses it once the animation ends). */
+  /* The paper pops in, keeping its tilt once the animation ends. */
   @keyframes pop {
     0% {
       opacity: 0;

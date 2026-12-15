@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/receive «<style>» .steps. */
+/* The steps of CU-13 on top of the screen. */
 @layer components {
   .steps {
     display: flex;
@@ -37,7 +37,7 @@
   .isDone .mark {
     background: var(--success-soft);
     color: var(--success-text);
-    /* T8: the tick pops in when its step is done (not in the mockup). */
+    /* T8: the tick pops in when its step is done. */
     animation: tick 420ms var(--ease) both;
   }
   .isOn {

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/order/index.html #q: the price of each product found. */
+/* The order's search: the price of each product found. */
 @layer components {
   .price {
     font-family: var(--font-display);

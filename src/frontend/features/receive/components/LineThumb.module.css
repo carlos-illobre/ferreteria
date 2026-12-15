@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .thumb.sm, with the icon fb.js FB.thumb puts when there is no product. */
+/* A small line thumbnail, with an icon when there is no product. */
 @layer components {
   .provisional {
     width: 32px;

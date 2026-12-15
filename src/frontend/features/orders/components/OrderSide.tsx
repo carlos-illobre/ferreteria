@@ -21,7 +21,7 @@ const Head = (): JSX.Element => {
         <h2 class={text.section}>{order.order.value.supplier}</h2>
         <div class={text.quieter}>{madeText(order.order.value, order.settings.today)}</div>
       </div>
-      {/* Inline, as the mockup's #stPill: it sits on the text's baseline. */}
+      {/* Inline: it sits on the text's baseline. */}
       <span>
         <Pill tone={look.tone} icon={look.icon}>
           {look.label}

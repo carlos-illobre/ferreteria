@@ -4,7 +4,7 @@ import { Button, Empty } from "@lib/ui/index";
 import { useOrders } from "../useOrders";
 import styles from "./OrdersTable.module.css";
 
-// No orders yet: the first one starts by choosing its supplier (docs/ux/maqueta orders.html «Ninguno todavía»).
+// No orders yet: the first one starts by choosing its supplier.
 export const NoOrders = (): JSX.Element => {
   const orders = useOrders();
   return (

@@ -32,7 +32,7 @@ const Line = ({ line }: { line: OrderLine }): JSX.Element => {
   );
 };
 
-// The lines in one column; a draft's open their sheet (docs/ux/maqueta phone/order #lines).
+// The lines in one column; a draft's open their sheet.
 export const PhoneLines = (): JSX.Element => {
   const { lines } = useOrder().order.value;
   if (!lines.length) return <EmptyOrder />;

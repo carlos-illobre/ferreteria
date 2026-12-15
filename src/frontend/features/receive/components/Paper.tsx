@@ -48,7 +48,7 @@ const Lines = ({ photo }: { photo: DeliveryPhoto }): JSX.Element => (
   </table>
 );
 
-// The photo of the delivery note (simulated until the real camera: docs/ux/maqueta paperHtml).
+// The photo of the delivery note (simulated until the real camera).
 export const Paper = ({ photo, isReading }: PaperProps): JSX.Element => (
   <div class={styles.paper}>
     <Head photo={photo} />

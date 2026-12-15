@@ -4,7 +4,7 @@ import { Empty } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import styles from "./OrderLinesTable.module.css";
 
-// Nothing yet: search or add the suggested ones (docs/ux/maqueta order.html «Recién empezado»).
+// Nothing yet: search or add the suggested ones.
 export const EmptyOrder = (): JSX.Element => (
   <div class={styles.empty}>
     <Empty icon="clipboard-list" title="El pedido está vacío">

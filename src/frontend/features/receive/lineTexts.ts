@@ -5,7 +5,7 @@ import type { IconName } from "@lib/ui/index";
 import { isPriceOff, isQuantityOff, type LineCheck } from "@shared/receive/lineCheck";
 import type { OpenOrder, ReceivedLine } from "@shared/receive/types";
 
-// docs/ux/maqueta/desktop/receive ST: how each state is shown.
+// How each state of a line is shown.
 export const CHECK_LOOK: Record<
   LineCheck,
   { tone: "success" | "urgent" | "brand"; icon: IconName; label: string }

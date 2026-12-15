@@ -15,14 +15,14 @@ export interface PercentInputProps {
   isOwn?: boolean;
   isDisabled?: boolean;
   tip?: string;
-  // While typing (the order's) or once it is left (a line's: docs/ux/maqueta order.html «change»).
+  // While typing (the order's) or once it is left (a line's).
   isLive?: boolean;
   onChange: (value: number) => void;
 }
 
 const parse = (typed: string): number => parseDecimal(typed) ?? 0;
 
-// «10 %» in a sunken box (docs/ux/maqueta order.html .pctin).
+// «10 %» in a sunken box.
 export const PercentInput = (props: PercentInputProps): JSX.Element => {
   const [text, setText] = useState(String(props.value));
   useEffect(() => setText(String(props.value)), [props.value]);

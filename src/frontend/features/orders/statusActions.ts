@@ -6,7 +6,7 @@ import type { ShownOrder } from "./createOrder";
 import { keepOrder } from "./keepOrder";
 
 export interface StatusActions {
-  // RF-CO-01: an internal record; the supplier gets it as always (docs/ux/maqueta order.html #send).
+  // RF-CO-01: an internal record; the supplier gets it as always.
   markSent: () => void;
   // RF-CO-06: it is no longer awaited.
   cancel: () => void;

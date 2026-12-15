@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/receive «<style>» .photo-card .card-head, .photo-foot. */
+/* The photo card: its head and foot. */
 @layer components {
   .title.title {
     margin-right: auto;

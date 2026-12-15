@@ -7,7 +7,7 @@ export interface StatusLook {
   label: string;
 }
 
-// RF-CO-06: how each state is shown (docs/ux/maqueta orders.html ST).
+// RF-CO-06: how each state is shown.
 const looks: Record<OrderStatus, StatusLook> = {
   draft: { tone: "neutral", icon: "pen-line", label: "Borrador" },
   sent: { tone: "brand", icon: "truck", label: "Enviado" },

@@ -6,7 +6,7 @@ import { useReceive } from "../useReceive";
 import { PhotoDesk } from "./PhotoDesk";
 import styles from "./PhotoCard.module.css";
 
-// The photo taken, to enlarge it or take another (docs/ux/maqueta/desktop/receive .photo-card).
+// The photo taken, to enlarge it or take another.
 export const PhotoCard = (): JSX.Element => {
   const receive = useReceive();
   const head = (

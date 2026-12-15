@@ -2,7 +2,7 @@ import type { IconName } from "@lib/ui/index";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday, CountFacts, CountProgress, CountSuggestion } from "@shared/count/types";
 
-// Invented data of the mockup (docs/ux/maqueta/_fuente/pantallas/count.html LOC, MIN, SUGC, RECENT).
+// Invented data: where each product is, its minimum, what to count next and what was counted today.
 export const countProgress: CountProgress = { days: 30, percent: 62, counted: 318, value: 4865000 };
 
 const place = (location: string | null, minStock: number | null = null): StockPlace => ({
@@ -47,5 +47,5 @@ export const countSuggestions: CountSuggestion[] = [
   { productId: "p8", area: "Pasillo 4", sales: 31 },
 ];
 
-// The mockup draws each suggestion with its product's icon (fb.js FB.products icon).
+// Each suggestion is drawn with its product's icon.
 export const productIcons: Record<string, IconName> = { p2: "circle-dot", p5: "circle", p8: "hash" };

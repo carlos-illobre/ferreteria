@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/orders/index.html «<style>»: .od-tools, .od .stats. */
+/* The orders list: its tools and the stats. */
 @layer components {
   .tools {
     display: flex;

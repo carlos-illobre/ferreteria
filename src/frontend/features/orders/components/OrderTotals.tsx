@@ -10,7 +10,7 @@ export interface OrderTotalsProps {
   class?: string | undefined;
 }
 
-// List, discounts, the net without VAT and, smaller, with VAT (docs/ux/maqueta order.html #tot).
+// List, discounts, the net without VAT and, smaller, with VAT.
 export const OrderTotals = ({ class: className = "" }: OrderTotalsProps): JSX.Element => {
   const totals = useOrder().totals.value;
   return (

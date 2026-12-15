@@ -1,4 +1,4 @@
-/* docs/ux/maqueta count.html, phone: .ph-prog and the found card's lines. */
+/* The phone: how the inventory goes and the found card's lines. */
 @layer components {
   .prog {
     display: flex;

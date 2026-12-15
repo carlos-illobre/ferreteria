@@ -43,7 +43,7 @@ const Shoot = (): JSX.Element => {
   );
 };
 
-// The steps on top; the photo and, beside it, what was read (docs/ux/maqueta/desktop/receive).
+// The steps on top; the photo and, beside it, what was read.
 export const ReceiveDesktop = (): JSX.Element => {
   const isPhoto = useReceive().step.value === "photo";
   return (

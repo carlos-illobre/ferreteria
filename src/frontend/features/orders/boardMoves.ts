@@ -59,7 +59,7 @@ const moveOrder = (orders: Orders, { order, to, anchor }: Move): Answer => {
   return false;
 };
 
-// The mockup's rules for each move of the board (docs/ux/maqueta orders.html move()).
+// The rules for each move of the board.
 export const boardMove =
   (orders: Orders) =>
   (id: string, to: BoardCol, anchor: HTMLElement): Answer => {
