@@ -1,42 +1,34 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { createSelection, type Selection } from "@lib/store/createSelection";
 import type { Report, ReportKind, ReportState } from "@shared/feedback/types";
 
-export type KindFilter = ReportKind | "all";
+export type ReportKindFilter = ReportKind | "all";
 
-export interface Feedback {
+export interface Feedback extends Selection<Report> {
   items: Signal<Report[]>;
   state: Signal<ReportState>;
-  kind: Signal<KindFilter>;
-  // The one in the side card (computer) or in its page (phone).
-  openId: Signal<string | null>;
-  pageId: Signal<string | null>;
+  kind: Signal<ReportKindFilter>;
   // The capture shown big: its report and its place among the report's captures.
   zoom: Signal<{ report: Report; index: number } | null>;
   shown: ReadonlySignal<Report[]>;
-  // The open one if it is in the list; else the first of the list.
-  opened: ReadonlySignal<Report | null>;
 }
 
 // CU-17: the list by state (pending first) and by kind.
 export const createFeedback = (items: Report[]): Feedback => {
-  const store = {
-    items: signal(items),
-    state: signal<ReportState>("open"),
-    kind: signal<KindFilter>("all"),
-    openId: signal(items[0]?.id ?? null),
-    pageId: signal<string | null>(null),
-    zoom: signal(null),
-  } as Feedback;
-  store.shown = computed(() =>
-    store.items.value.filter(
-      (report) =>
-        report.state === store.state.value &&
-        (store.kind.value === "all" || report.kind === store.kind.value),
+  const all = signal(items);
+  const state = signal<ReportState>("open");
+  const kind = signal<ReportKindFilter>("all");
+  const shown = computed(() =>
+    all.value.filter(
+      (report) => report.state === state.value && (kind.value === "all" || report.kind === kind.value),
     ),
   );
-  store.opened = computed(() => {
-    const shown = store.shown.value;
-    return shown.find(({ id }) => id === store.openId.value) ?? shown[0] ?? null;
-  });
-  return store;
+  return {
+    items: all,
+    state,
+    kind,
+    zoom: signal(null),
+    shown,
+    ...createSelection(shown, items[0]?.id ?? null),
+  };
 };

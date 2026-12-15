@@ -1,11 +1,13 @@
 // CU-14 RF-CC-03 RF-CC-05 RF-CC-06
-import type { JSX } from "preact";
+import type { ComponentProps, JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Empty, Icon, Notice, useAfterDelay } from "@lib/ui/index";
+import { Button, Card, CardBody, Empty, Notice, useAfterDelay } from "@lib/ui/index";
 import { useAccount } from "../useAccount";
 import { PayForm } from "./PayForm";
-import text from "./customersText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./PaySide.module.css";
+
+type CardProps = ComponentProps<typeof Card>;
 
 export const PayButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
   const store = useAccount();
@@ -15,11 +17,11 @@ export const PayButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
       variant="primary"
       size="lg"
       isBlock
+      icon={hasIcon ? "hand-coins" : undefined}
       isBusy={isBusy}
       isDisabled={!store.debt.value}
       onClick={() => void store.pay()}
     >
-      {hasIcon && <Icon name="hand-coins" />}
       <span>Cobrar</span>
     </Button>
   );
@@ -34,52 +36,35 @@ const Blocked = (): JSX.Element => (
 const NothingToCharge = (): JSX.Element => {
   const navigate = useNavigate();
   return (
-    <div class={styles.empty}>
-      <Empty icon="circle-check" title="No hay nada para cobrar">
-        <div class={text.quiet}>Puede seguir llevando a cuenta.</div>
-        <Button variant="soft" size="sm" onClick={() => navigate("/sell")}>
-          <Icon name="shopping-cart" size="s" />
-          Venderle algo
-        </Button>
-      </Empty>
-    </div>
+    <Empty icon="circle-check" title="No hay nada para cobrar" class={styles.empty}>
+      <div class={text.quiet}>Puede seguir llevando a cuenta.</div>
+      <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
+        Venderle algo
+      </Button>
+    </Empty>
   );
 };
 
-// Not blocked and owing nothing: nothing to charge, sell them something.
-const AllPaid = (): JSX.Element => (
-  <aside class={styles.side}>
-    <div class={styles.body}>
-      <NothingToCharge />
-    </div>
-  </aside>
-);
-
-const ChargeBody = ({ isBlocked }: { isBlocked: boolean }): JSX.Element => (
-  <div class={styles.body}>
-    {isBlocked && <Blocked />}
-    {useAccount().debt.value ? <PayForm /> : <NothingToCharge />}
-  </div>
-);
-
-const ChargeFoot = ({ isBlocked }: { isBlocked: boolean }): JSX.Element => (
-  <div class={styles.foot}>
-    <PayButton hasIcon />
-    {!isBlocked && <span class={styles.hint}>Se descuenta de lo más viejo primero</span>}
-  </div>
-);
+// The card's title and foot: charging has «Cobrar» and its hint, except for a blocked customer; with
+// nothing owed and not blocked there is nothing to charge.
+const chargeOf = (owes: boolean, isBlocked: boolean): Partial<CardProps> => {
+  if (!owes && !isBlocked) return {};
+  if (isBlocked) return { foot: <PayButton hasIcon /> };
+  return { title: "Cobrar", foot: <PayButton hasIcon />, footHint: "Se descuenta de lo más viejo primero" };
+};
 
 // Charging, always in sight: all or part of the debt; blocked, the customer can still pay
-// (docs/ux/maqueta customer.html renderSide).
+// (docs/ux/maqueta customer.html renderSide). Not blocked and owing nothing: sell them something.
 export const PaySide = (): JSX.Element => {
   const store = useAccount();
   const isBlocked = store.account.value.customer.isBlocked;
-  if (!store.debt.value && !isBlocked) return <AllPaid />;
+  const owes = store.debt.value > 0;
   return (
-    <aside class={styles.side}>
-      {!isBlocked && <h2 class={styles.title}>Cobrar</h2>}
-      <ChargeBody isBlocked={isBlocked} />
-      <ChargeFoot isBlocked={isBlocked} />
-    </aside>
+    <Card tag="aside" isScroll isPop isFootStacked {...chargeOf(owes, isBlocked)}>
+      <CardBody gap="s4" class={styles.body}>
+        {isBlocked && <Blocked />}
+        {owes ? <PayForm /> : <NothingToCharge />}
+      </CardBody>
+    </Card>
   );
 };

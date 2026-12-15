@@ -4,7 +4,7 @@ import { Tile } from "@lib/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { reportLooks } from "../reportLooks";
 import { ShotGrid } from "./ShotGrid";
-import text from "./feedbackText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./ReportHead.module.css";
 
 // The kind, when and from where; then the whole message and the captures (feedback.html headHtml).

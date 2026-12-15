@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04 RF-US-01
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { accessActions } from "./accessActions";
 import { AdminContext, type AdminStore } from "./AdminContext";
@@ -10,16 +10,15 @@ import { AdminPhone } from "./components/AdminPhone";
 import { createAdmin } from "./createAdmin";
 import { paramActions } from "./paramActions";
 
+const loadAdmin = async (): Promise<AdminStore> => {
+  const admin = createAdmin(await getAdminData());
+  return { ...admin, ...paramActions(admin), ...accessActions(admin) };
+};
+
 // Administración: every number the app works with, for everyone, and who may sign in.
 export const AdminScreen = (): JSX.Element | null => {
   const isPhone = useViewport().isPhone.value;
-  const [store, setStore] = useState<AdminStore | null>(null);
-  useEffect(() => {
-    void getAdminData().then((data) => {
-      const admin = createAdmin(data);
-      setStore({ ...admin, ...paramActions(admin), ...accessActions(admin) });
-    });
-  }, []);
+  const store = useLoaded(loadAdmin);
   if (!store) return null;
   return (
     <AdminContext.Provider value={store}>{isPhone ? <AdminPhone /> : <AdminDesktop />}</AdminContext.Provider>

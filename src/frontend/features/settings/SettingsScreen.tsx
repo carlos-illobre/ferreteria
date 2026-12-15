@@ -1,7 +1,7 @@
 // CU-02 RF-CF-01 RF-US-02 RF-US-06
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
-import type { Settings } from "@shared/settings/types";
+import { useLoaded } from "@lib/store/useLoaded";
+import { Stack } from "@lib/ui/index";
 import { getSettings } from "./api";
 import { AccountCard } from "./components/AccountCard";
 import { LookCard } from "./components/LookCard";
@@ -10,20 +10,17 @@ import styles from "./SettingsScreen.module.css";
 
 // Configuración: how the app looks and moves for this user, the linked phone and the account.
 export const SettingsScreen = (): JSX.Element | null => {
-  const [settings, setSettings] = useState<Settings | null>(null);
-  useEffect(() => {
-    void getSettings().then(setSettings);
-  }, []);
+  const settings = useLoaded(getSettings);
   if (!settings) return null;
   return (
     <div class={styles.cfg}>
-      <div class={styles.col}>
+      <Stack gap="s4" isStaggered class={styles.col}>
         <LookCard />
         <PhoneCard phone={settings.phone} />
-      </div>
-      <div class={styles.col}>
+      </Stack>
+      <Stack gap="s4" isStaggered class={styles.col}>
         <AccountCard settings={settings} />
-      </div>
+      </Stack>
     </div>
   );
 };

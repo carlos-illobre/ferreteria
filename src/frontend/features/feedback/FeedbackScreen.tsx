@@ -1,6 +1,7 @@
 // CU-17 RF-EM-01 RF-EM-02 RF-EM-03
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect } from "preact/hooks";
+import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { listReports } from "./api";
 import { FeedbackDesktop } from "./components/FeedbackDesktop";
@@ -11,16 +12,15 @@ import { createFeedback } from "./createFeedback";
 import { feedbackActions } from "./feedbackActions";
 import { followSent } from "./followSent";
 
+const loadFeedback = async (): Promise<FeedbackStore> => {
+  const feedback = createFeedback(await listReports());
+  return { ...feedback, ...feedbackActions(feedback) };
+};
+
 // Sugerencias: every error and improvement reported, with its captures, to mark it done or discarded.
 export const FeedbackScreen = (): JSX.Element | null => {
   const isPhone = useViewport().isPhone.value;
-  const [store, setStore] = useState<FeedbackStore | null>(null);
-  useEffect(() => {
-    void listReports().then((items) => {
-      const feedback = createFeedback(items);
-      setStore({ ...feedback, ...feedbackActions(feedback) });
-    });
-  }, []);
+  const store = useLoaded(loadFeedback);
   useEffect(() => (store ? followSent(store) : undefined), [store]);
   if (!store) return null;
   return (

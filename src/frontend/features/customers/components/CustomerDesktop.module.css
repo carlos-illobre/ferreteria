@@ -1,32 +1,7 @@
-/* docs/ux/maqueta/desktop/customer/index.html «<style>»: .cs, .cs-left, .cs-head, .cs-tools. */
+/* docs/ux/maqueta/desktop/customer/index.html «<style>»: .cs-head and its cards. */
 @layer components {
-  .cs {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: var(--s6);
-    height: 100%;
-    min-height: 0;
-  }
-  .left {
-    display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    gap: var(--s3);
-    min-height: 0;
-  }
   .head {
-    display: grid;
     grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
-    gap: var(--s3);
-  }
-  /* fb.css .fb-anim: the cards come in one after the other. */
-  .head > * {
-    animation: up 460ms var(--ease) both;
-  }
-  .head > :nth-child(2) {
-    animation-delay: 60ms;
-  }
-  .head > :nth-child(3) {
-    animation-delay: 120ms;
   }
   .headBody.headBody {
     grid-template-columns: minmax(0, 1fr);
@@ -37,38 +12,18 @@
     font-weight: 650;
     color: var(--text-2);
   }
+  /* kit.css .t-number, as customers.html sizes it. */
+  .number {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 34px;
+    font-weight: 600;
+  }
   /* The mockup's card ends 20 px under the pill (a .pill.brand margin that leaks into it); the pill
      itself keeps the kit's look. */
   .invoice.invoice {
     margin: 10px 0 20px;
     justify-self: start;
     width: fit-content;
-  }
-  .tools {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-  }
-  .count {
-    margin-left: auto;
-    white-space: nowrap;
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    color: var(--text-2);
-  }
-  /* kit.css .table-wrap, holding the empty state. */
-  .box {
-    overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
-  }
-  @keyframes up {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.985);
-    }
   }
 }

@@ -1,13 +1,13 @@
 // CU-02 RF-CF-02 RF-US-01
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { ActionBar, Button, Icon } from "@lib/ui/index";
+import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { ParamGroupBody } from "./ParamGroupBody";
 import { UserList } from "./UserList";
 import { AllCan } from "./UsersCard";
-import text from "./adminText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./AdminPhone.module.css";
 
 // Add an account, discard the changes or save them, at hand above the bottom bar.
@@ -16,20 +16,18 @@ const Bar = ({ onAdd }: { onAdd: () => void }): JSX.Element => {
   const count = admin.changed.value.length;
   return (
     <ActionBar>
-      <Button variant="soft" size="lg" onClick={onAdd}>
-        <Icon name="user-plus" />
+      <Button variant="soft" size="lg" icon="user-plus" onClick={onAdd}>
         Agregar
       </Button>
       <Button
         variant="plain"
         size="lg"
         isIcon
+        icon="rotate-ccw"
         label="Descartar los cambios"
         isDisabled={!count}
         onClick={admin.discard}
-      >
-        <Icon name="rotate-ccw" />
-      </Button>
+      />
       <Button
         variant="primary"
         size="lg"
@@ -49,14 +47,14 @@ export const AdminPhone = (): JSX.Element => {
   const admin = useAdmin();
   const [isAdding, setIsAdding] = useState(false);
   return (
-    <div class={styles.stack}>
-      <div>
+    <Stack>
+      <div class={styles.groups}>
         {admin.data.groups.map((group) => (
           <div key={group.id}>
             <h2 class={`${text.section} ${styles.groupTitle}`}>{group.name}</h2>
-            <div class={styles.card}>
+            <Card class={styles.card}>
               <ParamGroupBody group={group} />
-            </div>
+            </Card>
           </div>
         ))}
       </div>
@@ -65,6 +63,6 @@ export const AdminPhone = (): JSX.Element => {
       <AllCan />
       <Bar onAdd={() => setIsAdding(true)} />
       {isAdding && <AddUserSheet onClose={() => setIsAdding(false)} />}
-    </div>
+    </Stack>
   );
 };

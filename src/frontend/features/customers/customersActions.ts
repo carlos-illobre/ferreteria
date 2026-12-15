@@ -14,7 +14,6 @@ export interface CustomersActions {
 const remove = async (customers: Customers, id: string): Promise<void> => {
   await deleteCustomer(id);
   customers.customers.value = customers.customers.value.filter((each) => each.id !== id);
-  showToast({ text: "Se sacó el cliente nuevo", icon: "undo-2" });
 };
 
 export const customersActions = (customers: Customers): CustomersActions => ({
@@ -26,6 +25,11 @@ export const customersActions = (customers: Customers): CustomersActions => ({
     customers.customers.value = [customer, ...customers.customers.value];
     customers.query.value = "";
     customers.filter.value = "all";
-    showToast({ text: "Se cargó el cliente", isOk: true, onUndo: () => void remove(customers, customer.id) });
+    showToast({
+      text: "Se cargó el cliente",
+      isOk: true,
+      onUndo: () => void remove(customers, customer.id),
+      undoneText: "Se sacó el cliente nuevo",
+    });
   },
 });

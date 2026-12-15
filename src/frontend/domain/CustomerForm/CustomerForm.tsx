@@ -1,10 +1,9 @@
 // CU-14 RF-CC-01 RF-VE-03 RNF-08
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import type { CustomerFields } from "@shared/customers/types";
 import { CustomerFormFields } from "./CustomerFormFields";
-import styles from "./CustomerForm.module.css";
 
 export interface CustomerFormProps {
   title: string;
@@ -29,15 +28,11 @@ interface FootProps {
 }
 
 const Foot = ({ canSave, onSave, onClose }: FootProps): JSX.Element => (
-  <>
-    <Button variant="plain" onClick={onClose}>
-      Cancelar
-    </Button>
-    <span class={styles.spacer} />
+  <OverlayFoot back={{ onClick: onClose }}>
     <Button variant="soft" isDisabled={!canSave} onClick={onSave}>
       Guardar
     </Button>
-  </>
+  </OverlayFoot>
 );
 
 // «Nuevo cliente» and «Editar el cliente»: the same form, a dialog on the computer and a sheet on the

@@ -1,10 +1,7 @@
-/* admin.html .users, .users .add, .all-can and fb.css .fb-pop. */
+/* admin.html .users, .users .add, .all-can. */
 @layer components {
   .users {
     min-height: 0;
-  }
-  .pop {
-    animation: pop 520ms 60ms var(--ease) both;
   }
   .add {
     padding: var(--s4) var(--s5);
@@ -35,19 +32,6 @@
     line-height: 1.4;
     font-weight: 600;
     color: var(--text-2);
-  }
-  @keyframes pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    70% {
-      transform: scale(1.08);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
   }
   @media (max-width: 899px) {
     .list {
