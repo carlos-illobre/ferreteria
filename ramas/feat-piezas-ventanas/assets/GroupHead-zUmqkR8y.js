@@ -1,0 +1,1 @@
+import{Ct as e}from"./index-rvVPVwJw.js";var t={head:`_head_tobg3_3`},n=({children:n,class:r=``})=>e(`h3`,{class:`${t.head} ${r}`,children:n});export{n as t};

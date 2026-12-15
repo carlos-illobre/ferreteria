@@ -1,0 +1,1 @@
+import{Ct as e}from"./index-rvVPVwJw.js";var t={link:`_link_pzl33_1`},n=({children:n,class:r=``,onClick:i})=>e(`button`,{type:`button`,class:`${t.link} ${r}`,onClick:i,children:n});export{n as t};
