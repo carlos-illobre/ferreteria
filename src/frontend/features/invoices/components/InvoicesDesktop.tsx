@@ -48,7 +48,7 @@ const ListPane = (): JSX.Element => {
 };
 
 // The totals and the invoices (a list, or a board by state) on the left; what is owed to each supplier
-// and «Fotografiar una factura» on the right (docs/ux/maqueta/desktop/invoices).
+// and «Fotografiar una factura» on the right.
 export const InvoicesDesktop = ({ view }: { view: ViewChoice }): JSX.Element => (
   <Columns
     side={<OwedSide />}

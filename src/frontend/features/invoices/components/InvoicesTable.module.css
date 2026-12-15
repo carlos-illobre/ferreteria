@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/desktop/invoices «<style>»: .iv .table td .nm, tr.is-paid td, .pill. */
 @layer components {
   .name {
     display: grid;

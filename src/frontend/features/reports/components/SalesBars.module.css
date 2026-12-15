@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/desktop/reports «<style>»: .rep .fb-bars, .fb-bars .col; phone: .rep-ph .fb-bars
-   (150 px, a label every five). */
+/* The sales bars; phone: 150 px, a label every five. */
 @layer components {
   .bars {
     justify-content: center;
@@ -8,7 +7,7 @@
   .bars > * {
     max-width: 120px;
   }
-  /* The empty case sits where the bars go (fb.css .fb-bars), in the middle. */
+  /* The empty case sits where the bars go, in the middle. */
   .none {
     display: flex;
     align-items: flex-end;

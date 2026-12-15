@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/desktop/invoices «<style>» (.kb-card .kbi-r1, .is-paid .kb-amt) and fb.css .kb-amt,
-   .kb-card .pill, .kb-empty .icon. */
+/* A board card (its first row, the amount, quieter once paid, and the due pill) and an empty column's icon. */
 @layer components {
   .r1 {
     display: flex;

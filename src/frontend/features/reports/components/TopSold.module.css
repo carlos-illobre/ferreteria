@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/reports «<style>»: .top .rk, one under the other with a rule between them. */
+/* The ranking, one under the other with a rule between them. */
 @layer components {
   .rank {
     display: grid;

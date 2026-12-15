@@ -6,7 +6,7 @@ import type { SupplierInvoice } from "@shared/invoices/types";
 import { DuePill } from "./DuePill";
 import styles from "./InvoicesBoard.module.css";
 
-// Supplier and total, the number, and when it is due or was paid (docs/ux/maqueta invoices.html card()).
+// Supplier and total, the number, and when it is due or was paid.
 export const InvoiceCard = ({ invoice }: { invoice: SupplierInvoice }): JSX.Element => (
   <>
     <div class={styles.r1}>

@@ -45,8 +45,7 @@ const Foot = ({ invoice, onPay, onClose }: FootProps): JSX.Element => {
   );
 };
 
-// An invoice opened from its card or its phone row: the total, when it is due, and «Marcar pagada»
-// (docs/ux/maqueta invoices.html open()).
+// An invoice opened from its card or its phone row: the total, when it is due, and «Marcar pagada».
 export const InvoiceDetail = (): JSX.Element | null => {
   const invoices = useInvoices();
   const opened = invoices.opened.value;

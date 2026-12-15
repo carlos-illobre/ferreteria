@@ -22,7 +22,7 @@ import { InvoicesEmpty } from "./InvoicesEmpty";
 import { InvoicesPhoneList } from "./InvoicesPhoneList";
 import { OwedList } from "./OwedList";
 
-// The total to pay, how many are overdue and what was paid this month (docs/ux/maqueta invoices.html #psum).
+// The total to pay, how many are overdue and what was paid this month.
 const Total = (): JSX.Element => {
   const invoices = useInvoices();
   const summary = invoiceSummary(invoices.all.value, invoices.data.today);

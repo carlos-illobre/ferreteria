@@ -1,7 +1,7 @@
 import type { PaymentMethodId } from "@shared/sell/types";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
 
-// docs/ux/maqueta/desktop/reports: today is Friday 11/12/2026; the day matches Ventas del día (8 sales).
+// Today is Friday 11/12/2026; the day matches Ventas del día (8 sales).
 interface Seed {
   range: string;
   stretchName: string;
@@ -77,7 +77,7 @@ const seeds: Record<ReportPeriod, Seed> = {
   },
 };
 
-// The usual share of each payment method, when the mockup gives no exact split.
+// The usual share of each payment method, when a period gives no exact split.
 const SHARE: Record<PaymentMethodId, number> = {
   cash: 0.38,
   mp: 0.22,
@@ -120,7 +120,7 @@ const paymentsOf = (seed: Seed): PeriodReport["payments"] =>
 
 const reportOf = (period: ReportPeriod): PeriodReport => {
   const { labels, values, changes, ...seed } = seeds[period];
-  // What the month's purchases and collections scale with, as the mockup does.
+  // What the month's purchases and collections scale with.
   const scale = seed.sales / seeds.month.sales;
   const unit = period === "year" ? 1000000 : 1000;
   return {

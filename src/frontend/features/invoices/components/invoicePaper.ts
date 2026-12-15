@@ -3,7 +3,7 @@ import { dayMonthYear } from "@shared/dates/dayMonthYear";
 import type { ReadInvoice } from "../api";
 import styles from "./InvoiceCamera.module.css";
 
-// What the camera sees until the real one: the paper invoice (docs/ux/maqueta invoices.html invArt).
+// What the camera sees until the real one: the paper invoice.
 export const invoicePaper = (invoice: ReadInvoice): string =>
   `<div class="${styles.paper}"><div class="${styles.head}"><b>${invoice.supplier} S.A.</b><span>FACTURA ${invoice.number.slice(0, 1)}</span></div>` +
   `<div class="${styles.meta}"><span>N.º ${invoice.number.slice(2)}</span><span>Vto. ${dayMonthYear(invoice.dueDate)}</span></div>` +

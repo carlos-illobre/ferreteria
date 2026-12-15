@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/desktop/reports «<style>»: .bz-grid, .bz-col, .bz-row, .bz-boxes (fb.css .fb-anim);
-   phone: one column. */
+/* «El negocio»: columns of rows and boxes; phone: one column. */
 @layer components {
   .grid {
     display: grid;

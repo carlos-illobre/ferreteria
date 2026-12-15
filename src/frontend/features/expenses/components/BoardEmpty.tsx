@@ -10,7 +10,7 @@ interface BoardEmptyProps {
   hasRecurring: boolean;
 }
 
-// What an empty column says (docs/ux/maqueta/_fuente/pantallas/expenses.html «Tablero», empty()).
+// What an empty column of the board says.
 export const BoardEmpty = ({ column, hasRecurring }: BoardEmptyProps): JSX.Element => {
   if (column === "rec")
     return (

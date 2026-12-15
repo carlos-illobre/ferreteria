@@ -40,8 +40,7 @@ const Foot = ({ step, onAgain, onSave, onClose }: FootProps): JSX.Element => {
   );
 };
 
-// «Fotografiar una factura»: the photo, its reading and the review; saved to be paid or already paid
-// (docs/ux/maqueta invoices.html addInvoice).
+// «Fotografiar una factura»: the photo, its reading and the review; saved to be paid or already paid.
 export const AddInvoice = (): JSX.Element | null => {
   const invoices = useInvoices();
   const [step, setStep] = useState<Step>({ kind: "camera" });

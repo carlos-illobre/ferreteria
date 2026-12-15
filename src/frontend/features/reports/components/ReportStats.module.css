@@ -1,10 +1,9 @@
-/* docs/ux/maqueta/desktop/reports «<style>»: .rep .stats, .rep .stat (.value 24 px, .delta); phone:
-   .rep-ph .stats (two columns, no icon, 20 px). */
+/* Four numbers (24 px) with their change; phone: two columns, no icon, 20 px. */
 @layer components {
   .stats {
     grid-template-columns: repeat(4, 1fr);
   }
-  /* As the mockup's cards, the number follows the label and wraps under it only when it does not fit. */
+  /* As in the other stat cards, the number follows the label and wraps under it only when it does not fit. */
   .stat > :last-child > br {
     display: none;
   }

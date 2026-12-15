@@ -39,7 +39,7 @@ const Side = (): JSX.Element => (
 );
 
 // The period on top, its four numbers, the chart (or «El negocio») and, at the side, what sold most
-// and the count's progress (docs/ux/maqueta/desktop/reports).
+// and the count's progress.
 export const ReportsDesktop = (): JSX.Element => (
   <div class={styles.rep}>
     <div class={styles.bar}>

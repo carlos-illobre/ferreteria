@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/expenses.html «Tablero»: .kbe-r1, .kbe-meta (fb.css .kb-amt). */
+/* A board card: the icon, name and amount on the first row; the category and receipt pills under it. */
 @layer components {
   .r1 {
     display: flex;
