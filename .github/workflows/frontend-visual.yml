@@ -24,7 +24,7 @@ on:
       - ".prettier*"
       - ".github/workflows/frontend-*.yml"
   push:
-    branches: [main, feat/pruebas-visuales]
+    branches: [main]
     paths:
       - "src/**"
       - "tests/**"
