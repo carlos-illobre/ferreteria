@@ -1,6 +1,5 @@
 import { batch } from "@preact/signals";
 import { formatThousands } from "@lib/format/formatThousands";
-import { viewTransition } from "@lib/motion/viewTransition";
 import { showToast } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import type { Lists } from "./createLists";
@@ -21,17 +20,13 @@ const finish = (lists: Lists): void => {
   const { list, changedCount } = lists.data.sample;
   const isFirst = lists.side.value === "empty";
   const count = formatThousands(list.productCount);
-  viewTransition(
-    () =>
-      batch(() => {
-        lists.importStep.value = null;
-        lists.isImportShown.value = false;
-        if (!isFirst) return;
-        lists.lists.value = [list];
-        lists.side.value = "first";
-      }),
-    { types: ["lists"] },
-  );
+  batch(() => {
+    lists.importStep.value = null;
+    lists.isImportShown.value = false;
+    if (!isFirst) return;
+    lists.lists.value = [list];
+    lists.side.value = "first";
+  });
   showToast({
     isOk: true,
     text: isFirst
@@ -53,7 +48,8 @@ const stateNote: Partial<Record<SupplierList["state"], string>> = {
   rejected: "Quedó en Anomalías: dos lectores la reconocen",
 };
 
-export const listsActions = (lists: Lists): ListsActions => ({
+// openAnomalies: the toast of a file no reader takes offers to see it in Anomalías.
+export const listsActions = (lists: Lists, openAnomalies: () => void): ListsActions => ({
   // The file is read in the background: closing the window does not stop it (CU-04).
   startImport: () => {
     if (lists.importStep.value !== null) return void (lists.isImportShown.value = true);
@@ -68,7 +64,7 @@ export const listsActions = (lists: Lists): ListsActions => ({
   confirmVat: () => {
     const { supplier, previousHasVat } = lists.data.vatQuestion;
     const vat = `${supplier} · ${lists.hasVat.value ? "con" : "sin"} IVA`;
-    viewTransition(() => (lists.side.value = "summary"), { types: ["lists"] });
+    lists.side.value = "summary";
     showToast({
       isOk: true,
       text:
@@ -79,6 +75,6 @@ export const listsActions = (lists: Lists): ListsActions => ({
   },
   tellState: (list) => {
     const text = stateNote[list.state];
-    if (text) showToast({ text, icon: "triangle-alert" });
+    if (text) showToast({ text, icon: "triangle-alert", action: { label: "Ver", onClick: openAnomalies } });
   },
 });

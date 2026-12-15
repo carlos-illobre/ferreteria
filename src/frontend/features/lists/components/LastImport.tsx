@@ -1,11 +1,10 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
-import { Disclosure, Help, Pill } from "@lib/ui/index";
+import { CountUp, Disclosure, Help, Pill } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
 import { SumBox } from "./SumBox";
-import { CountThousands } from "./CountThousands";
 import text from "./listsText.module.css";
 import styles from "./SummarySide.module.css";
 
@@ -14,10 +13,10 @@ const Counts = (): JSX.Element => {
   return (
     <div class={styles.sum}>
       <SumBox label="Nuevos">
-        <CountThousands value={last.newCount} />
+        <CountUp value={last.newCount} isPlain />
       </SumBox>
       <SumBox label="Cambiaron de precio">
-        <CountThousands value={last.changedCount} />
+        <CountUp value={last.changedCount} isPlain />
       </SumBox>
       <SumBox
         label="Ya no están"
@@ -27,7 +26,7 @@ const Counts = (): JSX.Element => {
           </Help>
         }
       >
-        <CountThousands value={last.goneCount} />
+        <CountUp value={last.goneCount} isPlain />
       </SumBox>
       <SumBox
         label="Renglones no leídos"
@@ -38,7 +37,7 @@ const Counts = (): JSX.Element => {
           </Help>
         }
       >
-        <CountThousands value={last.unreadCount} />
+        <CountUp value={last.unreadCount} isPlain />
       </SumBox>
     </div>
   );

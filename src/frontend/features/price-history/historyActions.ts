@@ -1,5 +1,4 @@
 import { batch } from "@preact/signals";
-import { viewTransition } from "@lib/motion/viewTransition";
 import type { PriceChangeKind } from "@shared/lists/priceChangeKind";
 import type { History } from "./createHistory";
 
@@ -9,8 +8,8 @@ export interface HistoryActions {
   pickKind: (kind: PriceChangeKind) => void;
 }
 
-// Another import or filter: the detail changes in a View Transition (T5: added to the mockup's motion).
-const change = (update: () => void): void => viewTransition(() => batch(update), { types: ["history"] });
+// Another import or filter: its rows and counts come in again (keyed in ChangesTable, DetailCounts).
+const change = (update: () => void): void => batch(update);
 
 export const historyActions = (history: History): HistoryActions => ({
   // The open import stays if it is of that supplier; if not, its newest one opens.

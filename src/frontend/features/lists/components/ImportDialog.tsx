@@ -3,15 +3,14 @@ import type { JSX } from "preact";
 import { formatThousands } from "@lib/format/formatThousands";
 import { Button, Icon, Meter, Overlay } from "@lib/ui/index";
 import { useLists } from "../useLists";
-import { ListsIcon } from "./ListsIcon";
 import text from "./listsText.module.css";
 import styles from "./ImportDialog.module.css";
 
 const steps = [
-  [<ListsIcon name="file-check" />, "Se subió el archivo"],
+  [<Icon name="file-check" />, "Se subió el archivo"],
   [<Icon name="scan-text" />, "Reconociendo el proveedor"],
-  [<ListsIcon name="list-checks" />, "Leyendo productos"],
-  [<ListsIcon name="git-merge" />, "Comparando con la lista anterior"],
+  [<Icon name="list-checks" />, "Leyendo productos"],
+  [<Icon name="git-merge" />, "Comparando con la lista anterior"],
 ] as const;
 
 // Each step lights up when it is done (docs/ux/maqueta lists.html doImport).

@@ -1,11 +1,11 @@
 // CU-04 RF-LP-05 RF-LP-06 RF-LP-07
 import type { JSX } from "preact";
-import { Empty, Pill } from "@lib/ui/index";
+import { useRef } from "preact/hooks";
+import { CountUp, Empty, Pill } from "@lib/ui/index";
 import { useLists } from "../useLists";
 import { LastImport } from "./LastImport";
 import { SumBox } from "./SumBox";
 import { VatAsk } from "./VatAsk";
-import { CountThousands } from "./CountThousands";
 import text from "./listsText.module.css";
 import styles from "./SummarySide.module.css";
 
@@ -21,10 +21,10 @@ const FirstImport = (): JSX.Element => {
       <div class={styles.body}>
         <div class={styles.sum}>
           <SumBox label="Productos nuevos">
-            <CountThousands value={list.productCount} />
+            <CountUp value={list.productCount} isPlain />
           </SumBox>
           <SumBox label="Renglones no leídos">
-            <CountThousands value={unreadCount} />
+            <CountUp value={unreadCount} isPlain />
           </SumBox>
         </div>
         <span class={text.quiet}>
@@ -45,12 +45,15 @@ const NoLists = (): JSX.Element => (
 
 const sides = { summary: LastImport, vat: VatAsk, first: FirstImport, empty: NoLists };
 
-// What the last import changed, or the question it is waiting for (P-12).
+// What the last import changed, or the question it is waiting for (P-12). The card pops in once;
+// when what it shows changes, the new content fades up in its place (T5: added to the mockup's motion).
 export const SummarySide = (): JSX.Element => {
-  const Side = sides[useLists().side.value];
+  const side = useLists().side.value;
+  const first = useRef(side);
+  const Side = sides[side];
   return (
-    <aside class={styles.side}>
-      <Side />
+    <aside class={`${styles.side} ${side === first.current ? "" : styles.swapped}`}>
+      <Side key={side} />
     </aside>
   );
 };

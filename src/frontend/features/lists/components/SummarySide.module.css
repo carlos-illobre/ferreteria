@@ -11,6 +11,9 @@
     box-shadow: var(--shadow-1);
     animation: pop 520ms var(--ease) backwards;
   }
+  .swapped > * {
+    animation: swap 360ms var(--ease) both;
+  }
   .head {
     display: flex;
     align-items: center;
@@ -84,11 +87,6 @@
     display: grid;
     gap: var(--s2);
   }
-  /* The mockup's notice keeps the 20 px icon («.icon») though it is inline. */
-  .fileNotice svg {
-    width: 20px;
-    height: 20px;
-  }
   @keyframes up {
     from {
       opacity: 0;
@@ -106,6 +104,12 @@
     100% {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
   }
 }

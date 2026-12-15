@@ -16,8 +16,6 @@ export const PriceHistoryScreen = (): JSX.Element | null => {
   const [history, setHistory] = useState<HistoryStore | null>(null);
   const wanted = useLocation().query["imp"] ?? null;
   const isPhone = useViewport().isPhone.value;
-  // A layout effect: opened from Planillas, the import is in place before the View Transition
-  // captures the screen, so the tapped one can fly to it.
   useLayoutEffect(() => {
     void getHistoryData().then((data) => {
       const store = createHistory(data, wanted);

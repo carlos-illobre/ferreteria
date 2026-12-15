@@ -1,46 +1,10 @@
-/* lib/ui Segmented (kit.css .segmented) with price-history.html's counts and .p-filter (phone). */
+/* price-history.html: the options do not wrap or shrink; on the phone, 2 by 2 (.p-filter). */
 @layer components {
-  .segmented {
-    display: inline-flex;
-    padding: 3px;
-    gap: 2px;
-    border-radius: var(--radius);
-    background: var(--sunken);
-    border: 1px solid var(--border-strong);
-  }
-  .segmented > button {
-    display: inline-flex;
+  .filter.filter > button {
     flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 var(--s3);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-    color: var(--brand);
-    transition:
-      color var(--time) var(--ease),
-      background var(--time) var(--ease);
-  }
-  .segmented > button[aria-checked="true"] {
-    background: var(--selected);
-    color: var(--on-selected);
-    box-shadow: var(--shadow-press);
-  }
-  .n {
-    color: var(--text-3);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  [aria-checked="true"] > .n {
-    color: inherit;
-    opacity: 0.8;
-  }
-  .grid {
+  .grid.grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     width: 100%;

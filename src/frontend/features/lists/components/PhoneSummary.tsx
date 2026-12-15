@@ -1,11 +1,10 @@
 // CU-04 RF-LP-05 RF-LP-06 RF-LP-07
 import type { JSX } from "preact";
-import { Button, Disclosure, Empty, Facts, Hero } from "@lib/ui/index";
+import { Button, CountUp, Disclosure, Empty, Facts, Hero } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
 import { VatChoice } from "./VatAsk";
-import { CountThousands } from "./CountThousands";
 import text from "./listsText.module.css";
 import styles from "./ListsPhone.module.css";
 
@@ -13,7 +12,7 @@ const Total = ({ note }: { note: string }): JSX.Element => {
   const total = useLists().lists.value.reduce((sum, list) => sum + list.productCount, 0);
   return (
     <Hero label="Productos en las listas" note={note}>
-      <CountThousands value={total} />
+      <CountUp value={total} isPlain />
     </Hero>
   );
 };

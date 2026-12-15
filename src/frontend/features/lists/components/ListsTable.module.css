@@ -4,9 +4,3 @@
     font-size: 14px;
   }
 }
-/* kit.css .table tbody tr.is-open paints the row too: under a cell that is shorter than its row. */
-@layer components {
-  .open {
-    background: var(--brand-soft);
-  }
-}

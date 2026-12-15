@@ -20,16 +20,12 @@ const Price = ({ value }: { value: number | null }): JSX.Element =>
 
 const Row = ({ change }: { change: PriceChange }): JSX.Element => {
   const open = useOpenProduct();
-  const onClick = change.productId
-    ? (event: MouseEvent) => open(change, event.currentTarget as Element)
-    : undefined;
+  const onClick = change.productId ? () => open(change) : undefined;
   return (
     <TableRow {...(onClick ? { onClick } : {})}>
       <TableCell>
         <span class={text.nm}>
-          <span class={text.row} data-change-name>
-            {change.name}
-          </span>
+          <span class={text.row}>{change.name}</span>
           <span class={text.quieter}>{change.code}</span>
         </span>
       </TableCell>

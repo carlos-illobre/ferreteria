@@ -31,13 +31,9 @@ export const PhoneChanges = (): JSX.Element | null => {
         <ListItem
           key={change.code}
           end={<ChangeCell change={change} />}
-          {...(change.productId
-            ? { onClick: (event: MouseEvent) => open(change, event.currentTarget as Element) }
-            : {})}
+          {...(change.productId ? { onClick: () => open(change) } : {})}
         >
-          <span class={text.row} data-change-name>
-            {change.name}
-          </span>
+          <span class={text.row}>{change.name}</span>
           <span class={`${text.quieter} ${text.num}`}>
             <Prices change={change} />
           </span>

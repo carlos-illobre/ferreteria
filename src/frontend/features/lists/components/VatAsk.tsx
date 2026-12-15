@@ -52,7 +52,7 @@ export const VatAsk = (): JSX.Element => {
         <h2 class={`${text.section} ${styles.title}`}>Una pregunta</h2>
       </div>
       <div class={styles.body}>
-        <Notice tone="info" icon="file-spreadsheet" isInline class={styles.fileNotice}>
+        <Notice tone="info" icon="file-spreadsheet" isInline iconSize="m">
           <b>{question.file}</b>
           {` · ${formatThousands(question.readCount)} productos leídos`}
         </Notice>

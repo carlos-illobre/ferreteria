@@ -83,7 +83,7 @@ const Row = ({ list }: { list: SupplierList }): JSX.Element => {
   return (
     <TableRow
       isOpen={list.state === "new"}
-      class={list.state === "new" ? styles.open : ""}
+
       onClick={(event) => isOnControl(event) || lists.tellState(list)}
     >
       <Name list={list} />

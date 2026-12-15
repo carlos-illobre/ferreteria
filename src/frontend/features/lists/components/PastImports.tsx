@@ -9,21 +9,16 @@ import { useLists } from "../useLists";
 import text from "./listsText.module.css";
 import styles from "./PastImports.module.css";
 
-// Opens it in Historial de precios: the tapped import flies to its place in that list (T5: added to
-// the mockup's motion).
-const useOpenImport = (): ((past: PriceImport, from: Element) => void) => {
+// Opens it in Historial de precios, chosen there.
+const useOpenImport = (): ((past: PriceImport) => void) => {
   const navigate = useNavigate();
-  return (past, from) =>
-    navigate(`/price-history?imp=${past.id}`, {
-      from: () => from,
-      to: () => document.querySelector("[data-import-open]"),
-    });
+  return (past) => navigate(`/price-history?imp=${past.id}`);
 };
 
 const Item = ({ past }: { past: PriceImport }): JSX.Element => {
   const open = useOpenImport();
   return (
-    <button type="button" class={styles.item} onClick={(event) => open(past, event.currentTarget)}>
+    <button type="button" class={styles.item} onClick={() => open(past)}>
       <Tile icon="history" tone="muted" />
       <span class={styles.main}>
         <span class={`${text.row} ${styles.name}`}>{`${past.supplier} · ${past.importedAt}`}</span>
