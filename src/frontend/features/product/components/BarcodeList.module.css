@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/product .codes: the barcodes, one after the other. */
+/* The barcodes, one after the other. */
 @layer components {
   .codes {
     display: grid;

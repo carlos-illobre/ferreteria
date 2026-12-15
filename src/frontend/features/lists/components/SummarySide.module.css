@@ -1,5 +1,5 @@
-/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .sum4, .iva and kit.css .card-head (each side brings
-   its own head, so that it comes in with the rest when the side changes). */
+/* The summary's counts, the VAT question and the card's head (each side brings its own head, so that it
+   comes in with the rest when the side changes). */
 @layer components {
   .swapped > * {
     animation: swap 360ms var(--ease) both;

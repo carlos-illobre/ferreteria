@@ -1,6 +1,6 @@
 import type { PriceImport } from "@shared/lists/types";
 
-// docs/ux/maqueta price-history.html IMPS: every import, newest first.
+// Every import, newest first.
 const imported = (
   [id, supplier, file, importedAt]: [string, string, string, string],
   [productCount, newCount, upCount, downCount, goneCount]: [number, number, number, number, number],
@@ -27,10 +27,3 @@ export const priceImports: PriceImport[] = [
   imported(["i10", "IXNOVA", "IXNOVA lista 47.xlsx", "28/10"], [4087, 30, 3911, 22, 8], 5.2),
   imported(["e10", "ERPA", "Lista ERPA octubre.xlsx", "06/10"], [705, 7, 688, 3, 1], 7.0),
 ];
-
-// ?case=first: ERPA's first list, with nothing before it to compare.
-export const firstImport: PriceImport = imported(
-  ["e10", "ERPA", "Lista ERPA octubre.xlsx", "06/10"],
-  [705, 0, 0, 0, 0],
-  null,
-);

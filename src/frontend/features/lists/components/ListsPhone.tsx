@@ -45,7 +45,7 @@ const ImportBar = (): JSX.Element => {
   );
 };
 
-// The phone: the summary on top, then the lists and the past imports (docs/ux/maqueta/phone/lists).
+// The phone: the summary on top, then the lists and the past imports.
 export const ListsPhone = (): JSX.Element => {
   const lists = useLists().lists.value;
   return (

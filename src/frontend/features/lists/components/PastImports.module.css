@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .hist-body and kit.css .item. */
+/* The past imports: the card's body and each import's row. */
 @layer components {
   .body {
     overflow: auto;

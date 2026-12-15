@@ -23,7 +23,7 @@ const HowTo = (): JSX.Element => (
   </Help>
 );
 
-// Dragging a file over it lights it up; dropping it imports it (docs/ux/maqueta lists.html «drop»).
+// Dragging a file over it lights it up; dropping it imports it.
 const useDrag = (onDrop: () => void): [boolean, HTMLAttributes<HTMLDivElement>] => {
   const [isOver, setIsOver] = useState(false);
   const over = (event: DragEvent): void => {

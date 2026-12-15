@@ -9,7 +9,7 @@ export interface SumBoxProps {
   children: ComponentChildren;
 }
 
-// One count of the summary (docs/ux/maqueta lists.html .sum4 .box).
+// One count of the summary.
 export const SumBox = ({ label, help, children }: SumBoxProps): JSX.Element => (
   <div class={styles.box}>
     <span class={styles.label}>

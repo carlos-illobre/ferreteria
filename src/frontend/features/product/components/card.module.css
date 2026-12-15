@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/desktop/product «<style>»: .stock-grid, .compare, the stock's .t-number (22 px here) and
-   kit.css .row. */
+/* The stock's grid, the price comparison, the stock's number (22 px here) and the cards' rows. */
 @layer components {
   .grid,
   .compare {

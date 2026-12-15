@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .changes. */
+/* The products whose price changed, old price and new. */
 @layer components {
   .changes {
     display: grid;

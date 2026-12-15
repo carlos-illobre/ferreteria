@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
 import { productSample, scanSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
@@ -20,13 +19,6 @@ export interface CatalogData {
   openId: string | null;
 }
 
-// ?case=empty (development only) is the «Sin resultados» case of the mockup's «Estados» panel;
-// ?sup=ERPA opens filtered by a supplier, as the mockup's parameter.
-const supplierOf = (): string | null => {
-  const supplier = devCase("sup");
-  return supplier && supplier !== "all" ? supplier : null;
-};
-
 // Mock data until the backend exists: the products of the lists and what pricing them needs.
 export const getCatalogData = async (): Promise<CatalogData> => ({
   products,
@@ -34,12 +26,12 @@ export const getCatalogData = async (): Promise<CatalogData> => ({
   total: 7005,
   settings: pricingSettings,
   phoneOwner: linkedPhoneOwner,
-  query: devCase() === "empty" ? "llave francesa 12" : "",
-  supplier: supplierOf(),
+  query: "",
+  supplier: null,
   openId: "p3",
 });
 
-// The simulated camera: scanning reads the silicone of the mockup (p6).
+// The simulated camera: scanning reads the silicone (p6).
 export const getScanSample = (all: Product[]): CameraSample =>
   scanSample(all.find(({ id }) => id === "p6") as Product);
 

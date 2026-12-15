@@ -20,7 +20,7 @@ export interface DetailCountsProps {
 }
 
 // How many products the list has, rose, went down, are new and are gone. They come in again each time
-// another import is chosen (T5: added to the mockup's motion).
+// another import is chosen.
 export const DetailCounts = ({ open, isPhone = false }: DetailCountsProps): JSX.Element => (
   <Stack gap="s2" isStaggered step={40} class={isPhone ? styles.two : styles.five}>
     {countsOf(open, isPhone).map(([label, value]) => (

@@ -74,7 +74,7 @@ const Detail = (): JSX.Element => {
   );
 };
 
-// The phone: the supplier and the import on top, what changed under them (docs/ux/maqueta/phone/price-history).
+// The phone: the supplier and the import on top, what changed under them.
 export const HistoryPhone = (): JSX.Element => (
   <Stack>
     <HistorySupplier class={styles.supplier} />

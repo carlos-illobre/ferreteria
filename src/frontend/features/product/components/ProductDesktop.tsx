@@ -8,8 +8,7 @@ import { StatusNotice } from "./StatusNotice";
 import { StockCard } from "./StockCard";
 import styles from "./ProductDesktop.module.css";
 
-// Three columns, all in sight: the price, the stock with its history, and the list's data
-// (docs/ux/maqueta/desktop/product).
+// Three columns, all in sight: the price, the stock with its history, and the list's data.
 export const ProductDesktop = (): JSX.Element => {
   const isListed = useProductRecord().file.value.status === "listed";
   return (

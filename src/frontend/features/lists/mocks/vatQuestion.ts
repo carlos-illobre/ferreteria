@@ -1,6 +1,6 @@
 import type { VatQuestion } from "@shared/lists/types";
 
-// docs/ux/maqueta lists.html ?case=iva: IXNOVA's new list does not say whether it includes VAT.
+// IXNOVA's new list does not say whether it includes VAT.
 export const vatQuestion: VatQuestion = {
   supplier: "IXNOVA",
   file: "IXNOVA lista 49.xlsx",

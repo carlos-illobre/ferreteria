@@ -1,6 +1,6 @@
 import type { SupplierList } from "@shared/lists/types";
 
-// docs/ux/maqueta lists.html L: the three suppliers of the samples, ERPA just imported.
+// The three suppliers of the samples, ERPA just imported.
 export const supplierLists: SupplierList[] = [
   {
     supplier: "ERPA",
@@ -30,27 +30,6 @@ export const supplierLists: SupplierList[] = [
     state: "current",
   },
 ];
-
-// ?case=pending: a file no reader knows; ?case=rejected: one two readers recognise.
-export const pendingList: SupplierList = {
-  supplier: null,
-  file: "Lista Pinturas Sur 12-2025.xls",
-  importedAt: "Hoy, 10:40",
-  productCount: 0,
-  offerCount: 0,
-  vat: null,
-  state: "pending",
-};
-
-export const rejectedList: SupplierList = {
-  supplier: null,
-  file: "precios_nuevos.csv",
-  importedAt: "Hoy, 10:52",
-  productCount: 0,
-  offerCount: 0,
-  vat: null,
-  state: "rejected",
-};
 
 // The first list imported on an empty screen (lineamientos «Planillas»).
 export const firstList: SupplierList = {

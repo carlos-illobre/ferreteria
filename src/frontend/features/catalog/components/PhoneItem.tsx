@@ -12,7 +12,7 @@ export interface PhoneItemProps {
   product: Product;
 }
 
-// A product of the list (docs/ux/maqueta catalog.html renderPhone): photo, name, brand and presentation, supplier and stock, and its list price.
+// A product of the list: photo, name, brand and presentation, supplier and stock, and its list price.
 export const PhoneItem = ({ product }: PhoneItemProps): JSX.Element => {
   const catalog = useCatalog();
   // The photo takes a new one; the rest of the item opens the product's page.

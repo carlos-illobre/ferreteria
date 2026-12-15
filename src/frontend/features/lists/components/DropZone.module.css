@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .drop and its dotted line. */
+/* The drop zone and its dotted line. */
 @layer components {
   .drop {
     position: relative;

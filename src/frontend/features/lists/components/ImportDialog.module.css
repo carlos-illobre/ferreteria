@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .imp .step and kit.css .tile. */
+/* The import's steps, each with its icon tile. */
 @layer components {
   .imp {
     display: grid;
@@ -24,7 +24,7 @@
     color: var(--brand);
     transition: transform 220ms var(--ease);
   }
-  /* A step just done pops its icon (T5: added to the mockup's motion). */
+  /* A step just done pops its icon. */
   .step:not(.isOff) .tile {
     animation: done 420ms var(--spring) both;
   }

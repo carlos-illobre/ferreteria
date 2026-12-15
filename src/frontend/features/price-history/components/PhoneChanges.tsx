@@ -20,7 +20,7 @@ const Prices = ({ change: { before, now } }: { change: PriceChange }): JSX.Eleme
   return <>{now !== null ? formatMoney(now) : `Antes ${formatMoney(before ?? 0)}`}</>;
 };
 
-// Each product in a list (price-history.html listPhone); one of the catalog opens its screen.
+// Each product in a list; one of the catalog opens its screen.
 export const PhoneChanges = (): JSX.Element | null => {
   const history = useHistory();
   const open = useOpenProduct();

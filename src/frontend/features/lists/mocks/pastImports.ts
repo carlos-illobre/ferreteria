@@ -1,6 +1,6 @@
 import type { PriceImport } from "@shared/lists/types";
 
-// docs/ux/maqueta lists.html «Importaciones anteriores»: the same imports Historial de precios shows.
+// «Importaciones anteriores»: the same imports Historial de precios shows.
 const past = (
   [id, supplier, file, importedAt]: [string, string, string, string],
   [productCount, newCount, upCount, downCount, goneCount]: [number, number, number, number, number],
