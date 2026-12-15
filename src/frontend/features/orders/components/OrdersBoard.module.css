@@ -1,0 +1,82 @@
+/* docs/ux/maqueta/desktop/orders/index.html «<style>»: .kbv, .kbo-tools, .kbo-due, .kbo-board; kit.css .stat-pill. */
+@layer components {
+  .view {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-width: 0;
+  }
+  .due {
+    margin-left: auto;
+    margin-right: var(--s2);
+    display: grid;
+    justify-items: end;
+  }
+  .dueLabel {
+    font-size: 12px;
+    line-height: 1.47;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .dueValue {
+    font: 600 20px/1.1 var(--font-display);
+    color: var(--ink);
+  }
+  .board {
+    min-height: 0;
+  }
+  .late {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
+    box-shadow: var(--shadow-press);
+    white-space: nowrap;
+    transition: transform var(--time-micro) var(--ease);
+  }
+  .late:active {
+    transform: translateY(1px);
+  }
+  .late[aria-pressed="true"] {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+    color: var(--ink);
+  }
+  .n {
+    font-weight: 600;
+    color: var(--error-text);
+  }
+  @media (max-width: 899px) {
+    .view {
+      height: auto;
+      display: block;
+    }
+    .tools {
+      margin-bottom: var(--s3);
+    }
+    .tools:empty {
+      display: none;
+    }
+    .late {
+      height: 40px;
+      border-radius: 14px;
+      font-size: 14.5px;
+    }
+  }
+}

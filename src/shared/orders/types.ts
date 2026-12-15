@@ -1,0 +1,62 @@
+// What Pedidos and a single order exchange with the backend (CU-12). Dates are ISO days
+// («2026-12-14»), amounts in pesos without VAT, percentages as 0–100.
+
+// RF-CO-06: draft → sent → partly received → received; cancelled at any point while it is awaited.
+export type OrderStatus = "draft" | "sent" | "partial" | "received" | "cancelled";
+
+// RF-LP-16: an offer of the supplier's list, with its price and until when it holds (as the list says it).
+export interface Offer {
+  price: number;
+  until: string;
+}
+
+export interface OrderLine {
+  // The product of the catalog; null for one that only the supplier's list has (no photo, an icon).
+  productId: string | null;
+  name: string;
+  code: string | null;
+  photoUrl: string | null;
+  // Without a product of the catalog, the drawing of its kind (an icon name: «zap», «ruler»).
+  icon: string | null;
+  listPrice: number;
+  offer: Offer | null;
+  quantity: number;
+  // RF-CO-05: a discount of its own; null takes the order's.
+  discount: number | null;
+  // How many arrived, once something was received.
+  received: number | null;
+}
+
+export interface Order {
+  id: string;
+  supplier: string;
+  status: OrderStatus;
+  // RF-CO-05: one % for the whole order, preloaded with the last one used with the supplier.
+  discount: number;
+  lines: OrderLine[];
+  createdOn: string;
+  sentOn: string | null;
+  // RF-CO-01: when the goods are expected.
+  expectedOn: string | null;
+  receivedOn: string | null;
+  cancelledOn: string | null;
+  // What is still missing of a partly received order, long and short («Falta 1 llave»).
+  missing: { text: string; short: string } | null;
+  // Once sent (or cancelled), the total and number of lines as they were then (a draft computes them).
+  sentTotal: { net: number; lines: number } | null;
+}
+
+// RF-IN-07: a product under its minimum stock, suggested for the next order to its supplier.
+export interface SuggestedProduct {
+  name: string;
+  missing: number;
+  unit: string | null;
+  listPrice: number;
+  // Already out of stock: the first ones to show.
+  isOut: boolean;
+}
+
+export interface SupplierSuggestions {
+  supplier: string;
+  products: SuggestedProduct[];
+}

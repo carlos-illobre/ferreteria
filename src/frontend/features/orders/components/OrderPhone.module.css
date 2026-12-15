@@ -1,0 +1,18 @@
+/* docs/ux/maqueta/phone/order/index.html: .stack, the discount card and the totals card. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .terms {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* kit.css body.phone .card-body */
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+  .totals.totals {
+    padding: 12px 16px;
+    border-top: 0;
+  }
+}

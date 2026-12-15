@@ -1,0 +1,67 @@
+/* docs/ux/maqueta/desktop/order/index.html «<style>»: .sugbar; kit.css .chips, .chip. */
+@layer components {
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: 8px 10px 8px 14px;
+    border-radius: var(--radius);
+    background: var(--brand-soft);
+  }
+  .pop {
+    animation: pop 520ms var(--ease) both;
+  }
+  /* In ink, as the mockup paints it (its inline brand colour is lost when the icon is drawn). */
+  .bulb {
+    flex: none;
+  }
+  .chips {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: var(--s2);
+    overflow: hidden;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    height: 34px;
+    padding: 0 var(--s3);
+    border-radius: var(--radius-round);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition: transform var(--time-micro) var(--ease);
+  }
+  .chip:hover {
+    color: var(--brand);
+  }
+  .chip:active {
+    transform: scale(0.97);
+  }
+  .count {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
