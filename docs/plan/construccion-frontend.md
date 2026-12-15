@@ -23,7 +23,8 @@
   las 20 pantallas. Después Vender, que es lo más importante y estrena la mayoría de las piezas del
   negocio. Después, cada pantalla reutiliza lo anterior y suma poco.
 - **Primero de a una tarea, después en paralelo.** De T0 a T4 trabaja un solo agente, de a una tarea
-  por vez. Desde T5, hasta 3 agentes en paralelo (ver «Trabajo en paralelo»).
+  por vez. Desde T5, todos los agentes que puedan trabajar a la vez sin pisarse (ver «Trabajo en
+  paralelo»).
 
 ## Las tareas
 
@@ -48,7 +49,8 @@
 ```mermaid
 graph LR
   T0 --> T1 --> T2 --> T3 --> T4 --> T4b
-  T4b --> A["Ola A: T5 · T6 · T7"] --> B["Ola B: T8 · T9 · T10"] --> C["Ola C: T11 · T12 · T13"]
+  T4b --> A["Ola A: T5 · T6 · T7 · T10 · T11 · T12 · T13"]
+  A --> B["Ola B: T8 · T9 (después de T7)"]
 ```
 
 Todas las tareas desde T5 esperan a T4b, además de las dependencias de la tabla. Dentro de la
@@ -109,13 +111,14 @@ arranca la tarea siguiente en un branch nuevo, si no depende de lo que se está 
 las pantallas que faltan y todavía no existen. Desde ahí, las tareas en paralelo solo usan `lib`, no
 le agregan nada. Si aparece una pieza que faltó, va en un PR chico propio antes de seguir.
 
-**Desde T5, hasta 3 agentes en paralelo**, en olas que respetan las dependencias:
+**Desde T5, la mayor cantidad de agentes que puedan trabajar a la vez** sin repetir trabajo ni
+rehacer el de otro: arranca toda tarea cuyas dependencias ya están mergeadas. El ritmo de revisión
+del responsable no limita cuántos agentes trabajan.
 
-| Ola | Tareas en paralelo |
-|---|---|
-| A | T5 · T6 · T7 |
-| B | T8 · T9 · T10 |
-| C | T11 · T12 · T13 |
+| Ola | Tareas en paralelo | Por qué |
+|---|---|---|
+| A | T5 · T6 · T7 · T10 · T11 · T12 · T13 | Solo dependen de lo que ya está (T1 a T4b). |
+| B | T8 · T9 | Usan el calendario, cuya dueña es T7: arrancan cuando se mergea T7. |
 
 Reglas de la etapa en paralelo:
 - **Una tarea por agente**, cada una en su branch y en su propia copia del repositorio. El agente
@@ -125,8 +128,9 @@ Reglas de la etapa en paralelo:
 - **Cada tarea toca solo su carpeta** y la línea de su pantalla en las rutas, que ya existen desde T0.
 - **El coordinador corre la comparación con la maqueta** en cada PR antes de pasarlo a revisión.
   Cuando se mergea un PR de la ola, actualiza los otros branches.
-- **El paralelo se ajusta al ritmo de revisión.** Si el responsable revisa de a un PR por vez, se
-  baja a uno o dos agentes: varios PRs esperando en fila no ahorran tiempo.
+- **Lo compartido lo cambia solo el coordinador.** Si una tarea necesita un cambio en `lib/`, en el
+  marco, en una pieza de `domain/` que no es suya o en el glosario, no lo hace: lo propone en su
+  informe y el coordinador lo resuelve en un PR chico propio.
 
 ## Cómo se verifica cada tarea
 
