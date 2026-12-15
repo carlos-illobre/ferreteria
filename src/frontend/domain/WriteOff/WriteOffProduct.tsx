@@ -1,5 +1,6 @@
 // CU-08 CU-11 RF-IN-08 RF-IN-12 RNF-08
 import type { JSX } from "preact";
+import text from "@lib/theme/text.module.css";
 import { Thumb } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import { StockLabel } from "../StockLabel/StockLabel";
@@ -10,9 +11,9 @@ export const WriteOffProduct = ({ product }: { product: Product }): JSX.Element 
   <div class={styles.product}>
     <Thumb src={product.photoUrl} size="sm" />
     <span class={styles.grow}>
-      <span class={styles.name}>{product.name}</span>
+      <span class={text.row}>{product.name}</span>
       <br />
-      <span class={styles.quieter}>
+      <span class={text.quieter}>
         {product.isCounted && "Hay "}
         <StockLabel product={product} />
       </span>

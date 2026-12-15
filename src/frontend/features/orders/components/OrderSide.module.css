@@ -1,33 +1,7 @@
-/* docs/ux/maqueta/desktop/order/index.html «<style>»: .side, .disc-big, .side-foot; kit.css .card. */
+/* docs/ux/maqueta/desktop/order/index.html «<style>»: .side .who, .disc-big (the card: lib/ui Card). */
 @layer components {
-  .side {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-1);
-    animation: pop 520ms var(--ease) both;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: var(--s4) var(--s5) 0;
-  }
   .who {
     margin-right: auto;
-  }
-  .body {
-    display: grid;
-    gap: var(--s4);
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    align-content: start;
-    padding: var(--s4) var(--s5);
   }
   .group {
     display: grid;
@@ -43,26 +17,5 @@
     display: flex;
     align-items: center;
     gap: var(--s3);
-  }
-  .foot {
-    padding: var(--s3) var(--s5) var(--s5);
-    display: grid;
-    gap: var(--s2);
-  }
-  .hint {
-    text-align: center;
-  }
-  @keyframes pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    70% {
-      transform: scale(1.08);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
   }
 }

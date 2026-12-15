@@ -1,4 +1,5 @@
 import { showToast, type BoardMoveResult } from "@lib/ui/index";
+import { insertAt } from "@shared/arrays/insertAt";
 import type { Order, SupplierSuggestions } from "@shared/orders/types";
 import { deleteOrder, saveNewOrder, saveOrder, saveSuggestionTaken } from "./api";
 import type { Orders } from "./createOrders";
@@ -20,9 +21,7 @@ const takeGroup = (orders: Orders, group: SupplierSuggestions): (() => void) => 
   orders.suggestions.value = orders.suggestions.value.filter((each) => each !== group);
   return () => {
     take(group, false);
-    const now = [...orders.suggestions.value];
-    now.splice(at, 0, group);
-    orders.suggestions.value = now;
+    orders.suggestions.value = insertAt(orders.suggestions.value, at, group);
   };
 };
 

@@ -1,7 +1,8 @@
 // CU-12 RF-CO-05 RF-LP-16
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button, Icon, Stepper, TableCell, TableRow } from "@lib/ui/index";
+import { Button, Stepper, TableCell, TableRow } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { lineDiscount, lineListPrice, lineNet } from "@shared/orders/orderTotals";
 import type { OrderLine } from "@shared/orders/types";
 import { lineKey } from "../lineKey";
@@ -9,7 +10,6 @@ import { useOrder } from "../useOrder";
 import { LineTags } from "./LineTags";
 import { LineThumb } from "./LineThumb";
 import { PercentInput } from "./PercentInput";
-import text from "./ordersText.module.css";
 import styles from "./OrderLinesTable.module.css";
 
 export interface OrderLineRowProps {
@@ -52,13 +52,12 @@ const Remove = ({ line }: OrderLineRowProps): JSX.Element => {
     <Button
       variant="plain"
       size="sm"
+      icon="trash-2"
       isIcon
       label="Sacar"
       isDisabled={!order.isDraft.value}
       onClick={() => order.remove(lineKey(line))}
-    >
-      <Icon name="trash-2" size="s" />
-    </Button>
+    />
   );
 };
 
@@ -75,12 +74,7 @@ export const OrderLineRow = ({ line }: OrderLineRowProps): JSX.Element => {
       </TableCell>
       <TableCell>
         <span inert={!isDraft}>
-          <Stepper
-            value={String(line.quantity)}
-            unit=""
-            class={styles.qty}
-            onStep={(way) => order.step(key, way)}
-          />
+          <Stepper value={String(line.quantity)} class={styles.qty} onStep={(way) => order.step(key, way)} />
         </span>
       </TableCell>
       <TableCell isRight class={`${text.quiet} ${text.num}`}>

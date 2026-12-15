@@ -1,6 +1,7 @@
 // CU-12 RF-CO-05
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { parseDecimal } from "@lib/format/parseDecimal";
 import styles from "./PercentInput.module.css";
 
 export interface PercentInputProps {
@@ -19,7 +20,7 @@ export interface PercentInputProps {
   onChange: (value: number) => void;
 }
 
-const parse = (text: string): number => parseFloat(text.replace(",", ".")) || 0;
+const parse = (typed: string): number => parseDecimal(typed) ?? 0;
 
 // «10 %» in a sunken box (docs/ux/maqueta order.html .pctin).
 export const PercentInput = (props: PercentInputProps): JSX.Element => {

@@ -3,22 +3,24 @@ import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { isCountDifferent } from "@shared/count/isCountDifferent";
 import type { Product } from "@shared/sell/types";
 import { saveCount } from "./api";
-import type { CountStore } from "./createCount";
-import { patchProduct } from "./patchProduct";
+import type { Count } from "./createCount";
+
+type Patch = (productId: string, patch: Partial<Product>) => void;
 
 // «Deshacer»: the product comes back to the screen as it was, with what was typed.
-const undoOf = (store: CountStore, product: Product): (() => void) => {
+const undoOf = (store: Count, product: Product, patch: Patch): (() => void) => {
   const { typed, today } = { typed: store.typed.value, today: store.today.value };
   return () => {
-    patchProduct(store, product.id, { stock: product.stock, isCounted: product.isCounted });
+    patch(product.id, { stock: product.stock, isCounted: product.isCounted });
     store.today.value = today;
     store.productId.value = product.id;
     store.typed.value = typed;
   };
 };
 
-const toastOf = (store: CountStore, product: Product, quantity: number): void => {
-  const onUndo = undoOf(store, product);
+const toastOf = (store: Count, product: Product, patch: Patch): void => {
+  const onUndo = undoOf(store, product, patch);
+  const quantity = store.quantity.value ?? 0;
   if (isCountDifferent(product, quantity))
     return void showToast({
       text: "Guardado · quedó registrado en Anomalías",
@@ -31,7 +33,7 @@ const toastOf = (store: CountStore, product: Product, quantity: number): void =>
 
 // «Guardar y seguir» (CU-11): the count replaces the stock, joins «Contados hoy» and the screen is left
 // ready for the next product; a difference goes to Anomalías (RF-IN-05).
-export const saveCounted = async (store: CountStore): Promise<void> => {
+export const saveCounted = async (store: Count, patch: Patch): Promise<void> => {
   const product = store.product.value;
   const quantity = store.quantity.value;
   if (!product || store.isSaving.value) return;
@@ -39,9 +41,9 @@ export const saveCounted = async (store: CountStore): Promise<void> => {
   store.isSaving.value = true;
   await saveCount();
   store.isSaving.value = false;
-  toastOf(store, product, quantity);
+  toastOf(store, product, patch);
   const entry = { productId: product.id, quantity, time: "Ahora" };
-  patchProduct(store, product.id, { stock: quantity, isCounted: true });
+  patch(product.id, { stock: quantity, isCounted: true });
   store.today.value = [entry, ...store.today.value];
   store.productId.value = null;
   store.typed.value = "";

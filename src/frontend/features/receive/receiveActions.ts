@@ -1,9 +1,11 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RNF-08
+import { countText } from "@lib/format/countText";
 import { showToast } from "@lib/ui/index";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
+import { productEdits } from "@domain/ProductEdits/productEdits";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import type { DeliveryNote } from "@shared/receive/types";
-import { handInvoice, readDeliveryNote, saveReceiving } from "./api";
+import { handInvoice, readDeliveryNote, saveReceiving, takeDeliveryPhoto } from "./api";
 import type { Receive } from "./createReceive";
 import { invoiceOf } from "./invoiceOf";
 
@@ -17,9 +19,9 @@ export interface ReceiveActions {
   pickSupplier: (event: MouseEvent) => void;
   // go: to open Anomalías from the toast.
   confirm: (go: (path: string) => void) => void;
+  // A product's new photo, taken from its line (only in the screen).
+  savePhoto: (productId: string, photoUrl: string | null) => void;
 }
-
-const SHOOT_MS = 700;
 
 const applyNote = (receive: Receive, note: DeliveryNote): void => {
   receive.note.value = note;
@@ -33,17 +35,21 @@ const confirmed = (receive: Receive, go: (path: string) => void): void => {
   const warnings = receive.warnings.value;
   const units = unitsToStock(receive.lines.value);
   const note = receive.note.value as DeliveryNote;
-  const takeBack = note.invoice ? handInvoice(invoiceOf(note, receive.supplier.value)) : () => undefined;
+  const invoice = note.invoice && invoiceOf(note, receive.supplier.value, receive.data.today);
+  const takeBack = invoice ? handInvoice(invoice) : () => undefined;
   openAnomalyCount.value += warnings;
   receive.step.value = "done";
-  const undo = (): void => {
-    takeBack();
-    openAnomalyCount.value -= warnings;
-    receive.step.value = "verify";
-    showToast({ text: "Se sacaron esas unidades del stock: el remito volvió a revisión", icon: "undo-2" });
-  };
-  const text = `Se sumaron ${units} unidades al stock · ${warnings} avisos en Anomalías`;
-  showToast({ text, isOk: true, onUndo: undo, action: { label: "Ver", onClick: () => go("/anomalies") } });
+  showToast({
+    text: `Se sumaron ${units} unidades al stock · ${countText(warnings, "aviso")} en Anomalías`,
+    isOk: true,
+    onUndo: () => {
+      takeBack();
+      openAnomalyCount.value -= warnings;
+      receive.step.value = "verify";
+    },
+    undoneText: "Se sacaron esas unidades del stock: el remito volvió a revisión",
+    action: { label: "Ver", onClick: () => go("/anomalies") },
+  });
 };
 
 export const receiveActions = (receive: Receive): ReceiveActions => {
@@ -54,10 +60,10 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
   return {
     shoot: () => {
       receive.isShooting.value = true;
-      setTimeout(() => {
+      void takeDeliveryPhoto().then(() => {
         receive.isShooting.value = false;
         void read();
-      }, SHOOT_MS);
+      });
     },
     read,
     retake: () => (receive.step.value = "photo"),
@@ -74,5 +80,6 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
         confirmed(receive, go);
       });
     },
+    savePhoto: productEdits(receive.products).savePhoto,
   };
 };

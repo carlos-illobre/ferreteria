@@ -1,11 +1,11 @@
 import { devCase } from "@lib/dev/devCase";
+import { mockDelay } from "@lib/dev/mockDelay";
 import type { IconName } from "@lib/ui/index";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { cameraSample } from "@domain/mocks/cameraSample";
+import { productSample, scanSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";
-import { unknownBarcode } from "@domain/mocks/unknownBarcode";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday, CountFacts, CountProgress, CountSuggestion } from "@shared/count/types";
 import type { Product, SaleUnit } from "@shared/sell/types";
@@ -60,14 +60,14 @@ export const getCountData = async (): Promise<CountData> => ({
 });
 
 // Saving a count waits for the backend, as Guardar would (docs/ux/maqueta count.html Mock.busy 500).
-export const saveCount = async (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 500));
+export const saveCount = async (): Promise<void> => mockDelay(500);
 
 // The simulated camera reads the next product not counted yet (the mockup's scan), or, with
 // ?code=unknown (the «Escaneo» state), a code no product has.
 export const getScanSample = (all: Product[], currentId: string | null): CameraSample => {
   const next = all.find(({ id, isCounted, barcode }) => !isCounted && barcode && id !== currentId) ?? all[0];
-  return cameraSample(next as Product, devCase("code") === "unknown" ? unknownBarcode : undefined);
+  return scanSample(next as Product);
 };
 
 // A photo of the product reads the product itself.
-export const getProductSample = (product: Product): CameraSample => cameraSample(product, unknownBarcode);
+export const getProductSample = productSample;

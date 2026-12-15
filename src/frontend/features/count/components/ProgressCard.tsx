@@ -1,9 +1,10 @@
 // CU-11 RF-IN-10
 import type { JSX } from "preact";
-import { CountUp, Help, Meter } from "@lib/ui/index";
+import { Card, CardBody, CountUp, Help, Meter, MiniStat } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { useCount } from "../useCount";
 import card from "./countCard.module.css";
-import text from "./countText.module.css";
+import look from "./countLook.module.css";
 import styles from "./Side.module.css";
 
 const ProgressHelp = ({ days }: { days: number }): JSX.Element => (
@@ -20,13 +21,15 @@ const ProgressHelp = ({ days }: { days: number }): JSX.Element => (
 // numbers count up as they appear (fb.js data-count).
 export const ProgressCard = (): JSX.Element => {
   const { days, percent, counted, value } = useCount().data.progress;
+  const head = (
+    <>
+      <h2 class={look.section}>Avance del inventario</h2>
+      <ProgressHelp days={days} />
+    </>
+  );
   return (
-    <div class={`${card.card} ${styles.prog}`}>
-      <div class={card.head}>
-        <h2 class={text.section}>Avance del inventario</h2>
-        <ProgressHelp days={days} />
-      </div>
-      <div class={`${card.body} ${styles.body}`}>
+    <Card head={head} isHeadTight isFill isPop delay={160}>
+      <CardBody gap="s4" isScroll class={card.body}>
         <div class={styles.big}>
           <span class={`${styles.total} ${text.num}`} data-keep>
             <CountUp value={percent} isPlain suffix="%" />
@@ -35,20 +38,18 @@ export const ProgressCard = (): JSX.Element => {
         </div>
         <Meter value={percent} size="lg" label="Avance del inventario" />
         <div class={styles.mini}>
-          <div class={card.box}>
-            <span class={text.quieter}>Productos contados</span>
+          <MiniStat label="Productos contados" class={styles.box}>
             <span class={`${styles.figure} ${text.num}`}>
               <CountUp value={counted} isPlain />
             </span>
-          </div>
-          <div class={card.box}>
-            <span class={text.quieter}>Valor contado</span>
+          </MiniStat>
+          <MiniStat label="Valor contado" class={styles.box}>
             <span class={`${styles.figure} ${text.num}`}>
               <CountUp value={value} />
             </span>
-          </div>
+          </MiniStat>
         </div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 };

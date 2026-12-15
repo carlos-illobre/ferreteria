@@ -1,11 +1,5 @@
 /* docs/ux/maqueta count.html «@style»: .prog, .big, .mini and .recent. */
 @layer components {
-  .prog {
-    animation-delay: 160ms;
-  }
-  .prog .body {
-    gap: var(--s4);
-  }
   .big {
     display: flex;
     align-items: baseline;
@@ -30,9 +24,11 @@
     font-weight: 600;
     white-space: nowrap;
   }
+  .box {
+    min-width: 0;
+  }
   .recent {
     flex: 1;
-    animation-delay: 220ms;
   }
   .bare.bare {
     padding: 0;

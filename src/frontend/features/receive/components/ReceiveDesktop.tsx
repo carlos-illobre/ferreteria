@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02
 import type { JSX } from "preact";
-import { Button, Fill, Icon } from "@lib/ui/index";
+import { Button, Columns, Fill } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
 import { useReceive } from "../useReceive";
@@ -16,8 +16,11 @@ const OrderButton = (): JSX.Element => {
   const navigate = useNavigate();
   return (
     <Fill name="head-actions">
-      <Button variant="soft" onClick={() => navigate(order ? `/order/${order.id}` : "/orders")}>
-        <Icon name="clipboard-list" size="s" />
+      <Button
+        variant="soft"
+        icon="clipboard-list"
+        onClick={() => navigate(order ? `/order/${order.id}` : "/orders")}
+      >
         Ver el pedido
       </Button>
     </Fill>
@@ -54,10 +57,9 @@ export const ReceiveDesktop = (): JSX.Element => {
       {isPhoto ? (
         <Shoot />
       ) : (
-        <div class={styles.body}>
-          <PhotoCard />
+        <Columns side={<PhotoCard />} sideWidth="330px" gap="s5" isSideFirst>
           <ReadCard />
-        </div>
+        </Columns>
       )}
     </div>
   );

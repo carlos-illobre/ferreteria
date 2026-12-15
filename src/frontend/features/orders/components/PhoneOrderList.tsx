@@ -2,12 +2,12 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { List, ListItem, Tile } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import type { OrderRow } from "../createOrders";
 import { whenText } from "../orderDates";
 import { statusLook } from "../orderLook";
 import { useOrders } from "../useOrders";
 import { NoOrders } from "./NoOrders";
-import text from "./ordersText.module.css";
 
 const Item = ({ row }: { row: OrderRow }): JSX.Element => {
   const orders = useOrders();

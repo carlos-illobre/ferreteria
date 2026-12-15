@@ -2,11 +2,6 @@
 @layer components {
   .pad {
     gap: var(--s3);
-    animation-delay: 80ms;
-  }
-  .pad .body {
-    flex: 1;
-    align-content: start;
   }
   .counted {
     display: grid;

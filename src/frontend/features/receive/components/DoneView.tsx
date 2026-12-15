@@ -1,12 +1,12 @@
 // CU-13 CU-15 RF-CO-04 RF-CO-06
 import type { JSX } from "preact";
-import { Button, Icon, LinkButton, useViewport } from "@lib/ui/index";
+import { Button, Empty, LinkButton, useViewport } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
+import text from "@lib/theme/text.module.css";
+import { dayMonth } from "@shared/dates/dayMonth";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import { useReceive } from "../useReceive";
 import { doneText } from "../receiveTexts";
-import { shortDate } from "../shortDate";
-import text from "./receiveText.module.css";
 import styles from "./DoneView.module.css";
 
 // RF-CO-04: the invoice that came with the goods is already in Facturas, to be paid.
@@ -18,7 +18,7 @@ const InvoiceLine = (): JSX.Element | null => {
     <div class={text.quiet}>
       {`La factura ${invoice.number} pasó a `}
       <LinkButton onClick={() => navigate("/invoices")}>Facturas</LinkButton>
-      {`, para pagar antes del ${shortDate(invoice.dueDate, false)}`}
+      {`, para pagar antes del ${dayMonth(invoice.dueDate)}`}
     </div>
   );
 };
@@ -30,13 +30,12 @@ export const DoneView = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const units = unitsToStock(receive.lines.value);
   return (
-    <div class={styles.done}>
-      <div class={styles.badge}>
-        <Icon name="package-check" size="l" />
-      </div>
-      <h2 class={`${text.section} ${styles.title}`}>
-        {isPhone ? `${units} unidades sumadas` : `Se sumaron ${units} unidades al stock`}
-      </h2>
+    <Empty
+      icon="package-check"
+      title={isPhone ? `${units} unidades sumadas` : `Se sumaron ${units} unidades al stock`}
+      badgeMotion="pop"
+      class={styles.done}
+    >
       <div class={text.quiet}>
         {doneText(receive.order.value, receive.lines.value, receive.warnings.value)}
       </div>
@@ -46,6 +45,6 @@ export const DoneView = (): JSX.Element => {
           Recibir otro remito
         </Button>
       )}
-    </div>
+    </Empty>
   );
 };

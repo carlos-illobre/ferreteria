@@ -1,4 +1,4 @@
-import { useContext } from "preact/hooks";
+import { useStore } from "@lib/store/useStore";
 import { OrdersContext, type OrdersStore } from "./OrdersContext";
 
-export const useOrders = (): OrdersStore => useContext(OrdersContext) as OrdersStore;
+export const useOrders = (): OrdersStore => useStore(OrdersContext);

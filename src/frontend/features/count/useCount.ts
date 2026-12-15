@@ -1,4 +1,4 @@
-import { useContext } from "preact/hooks";
-import { CountContext, type CountState } from "./CountContext";
+import { useStore } from "@lib/store/useStore";
+import { CountContext, type CountStore } from "./CountContext";
 
-export const useCount = (): CountState => useContext(CountContext) as CountState;
+export const useCount = (): CountStore => useStore(CountContext);
