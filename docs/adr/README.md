@@ -27,3 +27,4 @@ general los revisa. Los ADR 0006–0011 salen del **diseño arquitectónico de U
 | [0013](0013-ui-iconos-de-la-maqueta.md) | Íconos: los SVG de la maqueta | Aceptado (construcción) |
 | [0014](0014-ui-animaciones-sin-limite-de-propiedades.md) | Animaciones: cualquier propiedad que mejore la experiencia | Aceptado (construcción) |
 | [0015](0015-ui-sin-maqueta.md) | Sin maqueta: la aplicación aprobada es la referencia visual | Aceptado (construcción) |
+| [0016](0016-ui-pruebas-visuales.md) | Pruebas visuales: capturas de la aplicación aprobada | Propuesto (construcción) |
