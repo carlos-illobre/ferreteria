@@ -58,6 +58,10 @@
   .body p:last-child {
     margin: 0;
   }
+  .body ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
   @media (max-width: 899px) {
     .q {
       display: none;
