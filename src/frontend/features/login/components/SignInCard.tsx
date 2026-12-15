@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
-import logo from "../assets/logo.svg";
-import logoDark from "../assets/logo-oscuro.svg";
+import logo from "@domain/Brand/logo.svg";
+import logoDark from "@domain/Brand/logo-oscuro.svg";
 import { GoogleButton } from "./GoogleButton";
 import { QrCode } from "./QrCode";
 import { SignInNotice } from "./SignInNotice";

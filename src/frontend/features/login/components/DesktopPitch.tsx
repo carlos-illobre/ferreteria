@@ -1,5 +1,5 @@
 import type { CSSProperties, JSX } from "preact";
-import logoDark from "../assets/logo-oscuro.svg";
+import logoDark from "@domain/Brand/logo-oscuro.svg";
 import styles from "./DesktopPitch.module.css";
 
 const delay = (ms: number): CSSProperties => ({ "--d": `${ms}ms` });
