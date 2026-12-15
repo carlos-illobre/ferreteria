@@ -1,0 +1,1 @@
+import{At as e,U as t}from"./index-DSrefQEO.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
