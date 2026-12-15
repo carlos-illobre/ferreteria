@@ -6,11 +6,11 @@
 <title>Costos fijos · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/expenses.html: no editar a mano.
      La tarea, en una línea: anotar los costos fijos y los impuestos pagados del mes, y confirmar los que se repiten -->
-<script src="../../kit/theme.js?v=e0d722e1"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=e0d722e1">
+<script src="../../kit/theme.js?v=c8974728"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=c8974728">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=e0d722e1">
-<script src="../../fb.js?v=e0d722e1"></script>
+<link rel="stylesheet" href="../../fb.css?v=c8974728">
+<script src="../../fb.js?v=c8974728"></script>
 <style>
 .ex-doc { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; padding: 10px 12px; border-radius: var(--radius); border: 1.5px dashed var(--border-strong); background: var(--sunken); }
 .ex-doc .grow { min-width: 160px; }
@@ -38,10 +38,20 @@ body.phone .ex-doc label.btn { width: 100%; justify-content: center; }
 .cats .line { display: flex; justify-content: space-between; font-size: 14px; }
 .cats .meter > b { background: var(--brand); }
 .side-foot { padding: var(--s3) var(--s5) var(--s5); display: grid; gap: var(--s2); }
+/* Tablero (vista «Tablero»): Para confirmar · Pagados */
+.ex-left > .kbv { grid-row: 3; min-height: 0; }
+body.fbv-board #side > :first-child:not(.cats):not(details) { display: none; }
+.kb-card .kbe-r1 { display: flex; align-items: center; gap: var(--s2); }
+.kb-card .kbe-r1 .grow { display: grid; gap: 1px; min-width: 0; }
+.kb-card .kbe-r1 .grow > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-card .kbe-r1 .kb-amt { flex: none; }
+.kb-card .kbe-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+body.phone .kbv { margin-top: var(--s3); }
 </style>
 </head>
 <body class="phone" data-screen="expenses" data-title="Costos fijos">
 <template id="header-actions">
+<div class="segmented fb-view" role="group" aria-label="Vista"><button data-view="list" class="is-selected" aria-pressed="true" aria-label="Lista" title="Ver como lista"><i class="icon-s" data-icon="rows-3"></i><span>Lista</span></button><button data-view="board" aria-pressed="false" aria-label="Tablero" title="Ver como tablero, una columna por estado"><i class="icon-s" data-icon="layout-grid"></i><span>Tablero</span></button></div>
 <button hidden data-dots-item data-desc="Abre Administración para agregar o cambiar las categorías de costos fijos." data-icon="tags" onclick="location.href='../admin/index.html?mod=exp'">Cambiar las categorías</button>
 </template>
 <main id="screen">
@@ -51,15 +61,16 @@ body.phone .ex-doc label.btn { width: 100%; justify-content: center; }
   <div class="stat-pills" id="cf"></div>
   <div class="list fb-anim-rows" id="list"></div>
 </div>
+<div class="kbv" id="kbView" style="display:none"></div>
 </main>
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-primary lg block" id="addP"><i class="icon" data-icon="plus"></i>Anotar un costo fijo</button></div>
 </template>
-<script src="../../app.js?v=e0d722e1"></script>
-<script src="../../kit/icons.js?v=e0d722e1"></script>
-<script src="../../kit/phone-frame.js?v=e0d722e1"></script>
+<script src="../../app.js?v=c8974728"></script>
+<script src="../../kit/icons.js?v=c8974728"></script>
+<script src="../../kit/phone-frame.js?v=c8974728"></script>
 <script>
-Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con costos del mes"], ["empty", "Mes recién empezado"]] });
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con costos del mes"], ["many", "Con muchos costos"], ["empty", "Mes recién empezado"]] });
 var CASE = Mock.param("case", "normal");
 var CATS = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
 var EXP = [
@@ -159,6 +170,60 @@ Mock.ready(function () {
     if (ok) { var ri = +ok.dataset.ok, r = REC.splice(ri, 1)[0], g = { cat: r[3], what: r[0], date: "11/12", amount: r[2], icon: r[1] }; EXP.push(g); render(); Mock.toast("Se confirmó «" + r[0] + "»", { ok: true, undo: function () { REC.splice(ri, 0, r); EXP.splice(EXP.indexOf(g), 1); render(); } }); }
   });
 });
+/* ---- Vista «Tablero» (kanban): the same REC and EXP; a repeating cost goes from «Para confirmar» to «Pagados» (CU-15) ---- */
+if (CASE === "many") [["Gas (Metrogas)", "Servicios", "zap", 24600], ["Seguridad e higiene", "Otros", "shield-check", 42000], ["Monotributo", "Impuestos", "landmark", 61800], ["Limpieza del local", "Otros", "store", 35000], ["Telefonía", "Servicios", "smartphone", 18900], ["Sueldo de medio aguinaldo", "Sueldos", "users", 460000]].forEach(function (r, i) {
+  EXP.push({ cat: r[1], what: r[0], date: (11 - (i % 3)) + "/12", amount: r[3], icon: r[2] });
+});
+if (CASE === "many") REC.push(["Hosting de la página", "wifi", 12500, "Servicios"], ["Mantenimiento del matafuego", "shield-check", 15800, "Otros"]);
+(function () {
+  var COLS = [
+    { id: "rec", name: "Para confirmar", icon: "calendar-clock", tone: "urgent", help: "Los costos que se repiten todos los meses (como el alquiler) se crean solos. Vos solo los pasás a Pagados, con un toque o arrastrándolos: quedan con el monto del mes pasado." },
+    { id: "paid", name: "Pagados en diciembre", short: "Pagados", icon: "circle-check", tone: "success" }
+  ];
+  var board = null, quiet = false, seq = 0;
+  function idOf(x) { if (!x._id) x._id = "c" + (++seq); return x._id; }
+  function isRec(x) { return Array.isArray(x); }
+  function catOf(x) { return isRec(x) ? x[3] : x.cat; }
+  function items() { return REC.concat(EXP.slice().reverse()).filter(function (x) { idOf(x); return cat === "all" || catOf(x) === cat; }); }
+  function card(x) {
+    var r = isRec(x), what = r ? x[0] : x.what, ic = r ? x[1] : x.icon, amt = r ? x[2] : x.amount;
+    return '<div class="kbe-r1"><span class="tile muted"><i class="icon" data-icon="' + ic + '"></i></span><span class="grow"><span class="t-row">' + Mock.esc(what) + '</span><span class="quieter">' + (r ? "Se repite · como el mes pasado" : "Se pagó el " + x.date) + '</span></span><span class="kb-amt num">' + Mock.money(amt) + '</span></div><div class="kbe-meta"><span class="pill outline">' + catOf(x) + "</span>" + (x.doc ? '<span class="pill"><i class="icon-s" data-icon="paperclip"></i>Comprobante</span>' : "") + "</div>";
+  }
+  /* The list keeps rendering as always; the board follows every change made from either view */
+  var listRender = render;
+  render = function () { listRender(); if (board && !quiet && Mock.$("#kbView").style.display !== "none") board.render(); };
+  /* Confirming is the same one-tap rule as in the list (its hidden «Confirmar» does it, with its «Deshacer») */
+  function move(x, to, done) {
+    var b = Mock.$('#side [data-ok="' + REC.indexOf(x) + '"]'); if (!b) { done(false); return; }
+    quiet = true; b.click(); quiet = false;
+    done(true, { map: idOf(EXP[EXP.length - 1]) });
+  }
+  if (Mock.phone) Mock.addState({ id: "col", label: "Columna (tablero)", options: [["rec", "Para confirmar"], ["paid", "Pagados"]] });
+  FB.views({
+    hide: ["#list"],
+    board: Mock.$("#kbView"), rows: "#list tr, #list .item", item: function (id) { return REC.concat(EXP).filter(function (x) { return x._id === id; })[0]; },
+    keys: function (x) { return isRec(x) ? ["\u0000"] : [x.what, Mock.money(x.amount)]; },
+    show: function () {
+      if (!board) {
+        var kv = Mock.$("#kbView"); if (!Mock.phone) Mock.$(".ex-left").appendChild(kv);
+        board = FB.board(kv, {
+          cols: COLS, start: Mock.param("col", REC.length ? "rec" : "paid"),
+          items: items, id: idOf, colOf: function (x) { return isRec(x) ? "rec" : "paid"; }, card: card,
+          targets: function (x) { return isRec(x) ? ["paid"] : []; }, move: move,
+          moveTip: function () { return "Lo confirma con el monto del mes pasado"; },
+          sum: function (c, xs) { return xs.length ? Mock.money(xs.reduce(function (t, x) { return t + (isRec(x) ? x[2] : x.amount); }, 0)) : ""; },
+          empty: function (c) {
+            return c.id === "rec" ? Mock.icon("circle-check", "icon") + "<span>Los que se repiten ya están confirmados</span>"
+              : Mock.icon("wallet", "icon") + "<span>Todavía no hay costos este mes</span>" + (REC.length ? '<span class="quieter">Los que se repiten esperan para confirmarlos.</span>' : "");
+          }
+        });
+        /* The category chips filter the board too */
+        Mock.$("#cf").addEventListener("click", function (e) { if (e.target.closest("[data-c]") && board) board.render(); });
+      } else board.render();
+      return board;
+    }
+  });
+})();
 </script>
 </body>
 </html>
