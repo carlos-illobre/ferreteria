@@ -20,7 +20,8 @@ export interface Catalog {
   // The supplier button whose list is open.
   supplierAnchor: Signal<HTMLElement | null>;
   shown: ReadonlySignal<Product[]>;
-  // Changes with every filter: the list is drawn anew and its rows replay their entrance (catalog.html).
+  // Changes with the stock and supplier filters: the list is drawn anew and its rows replay their entrance
+  // (catalog.html). Not with the search: while typing, rows that stay stay and new ones play their own.
   filterKey: ReadonlySignal<string>;
 }
 
@@ -56,6 +57,6 @@ export const createCatalog = (data: CatalogData): Catalog => {
     photoId: signal(null),
     supplierAnchor: signal(null),
     shown,
-    filterKey: computed(() => `${state.stock.value}|${state.supplier.value ?? ""}|${state.query.value}`),
+    filterKey: computed(() => `${state.stock.value}|${state.supplier.value ?? ""}`),
   };
 };
