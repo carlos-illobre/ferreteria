@@ -4,19 +4,24 @@ import text from "@lib/theme/text.module.css";
 import { Empty, useViewport } from "@lib/ui/index";
 import { useCatalog } from "../useCatalog";
 
-// Nothing matches the search: what to try instead (docs/ux/lineamientos.md «Vacíos»).
+// Nothing matches the search: what to try instead (docs/ux/lineamientos.md «Vacíos»). Fewer words only
+// when something was typed; otherwise it was the filters.
 export const NoResults = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const query = useCatalog().query.value.trim();
-  if (isPhone)
-    return (
-      <Empty icon="search-x" title="Sin resultados">
-        <div class={text.quiet}>Probá con menos palabras.</div>
-      </Empty>
-    );
+  const hint = query
+    ? isPhone
+      ? "Probá con menos palabras."
+      : "Probá con menos palabras, o con la marca o el código."
+    : "Probá con otro proveedor u otro filtro de stock.";
   return (
-    <Empty icon="search-x" title={query ? `No encontramos «${query}»` : "No hay productos con ese filtro"}>
-      <div class={text.quiet}>Probá con menos palabras, o con la marca o el código.</div>
+    <Empty
+      icon="search-x"
+      title={
+        isPhone ? "Sin resultados" : query ? `No encontramos «${query}»` : "No hay productos con ese filtro"
+      }
+    >
+      <div class={text.quiet}>{hint}</div>
     </Empty>
   );
 };

@@ -32,12 +32,14 @@ export const riseOf = (months: MonthPrice[], span: HistorySpan): Rise => {
 };
 
 // RF-LP-07: how the supplier's list price changed, month by month; the last bar is today's list.
-export const HistorySpanSwitch = (): JSX.Element => {
+// On the phone the switch takes the whole width, like the phone's other switches.
+export const HistorySpanSwitch = ({ isBlock = false }: { isBlock?: boolean }): JSX.Element => {
   const record = useProductRecord();
   return (
     <Segmented
       label="Meses"
       options={spans}
+      isBlock={isBlock}
       value={`${record.span.value}`}
       onChange={(value) => (record.span.value = Number(value) as HistorySpan)}
     />

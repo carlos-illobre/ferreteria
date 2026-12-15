@@ -20,7 +20,7 @@ const labelOf = (each: PriceImport): string =>
 // The imports in a list to choose from: the phone has no room for both columns.
 const ImportSelect = (): JSX.Element | null => {
   const history = useHistory();
-  if (!history.data.imports.length) return null;
+  if (!history.shown.value.length) return null;
   return (
     <Select
       label="Importación"
