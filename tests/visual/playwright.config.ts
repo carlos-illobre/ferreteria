@@ -22,6 +22,17 @@ export default defineConfig({
     reducedMotion: "reduce",
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",
+    // The same text rendering on every Linux host (this container and CI's Playwright image):
+    // no font hinting, no subpixel text, no GPU, sRGB.
+    launchOptions: {
+      args: [
+        "--font-render-hinting=none",
+        "--disable-font-subpixel-positioning",
+        "--disable-lcd-text",
+        "--disable-gpu",
+        "--force-color-profile=srgb",
+      ],
+    },
   },
   projects: [
     { name: "desktop", use: { viewport: { width: 1366, height: 768 } } },
