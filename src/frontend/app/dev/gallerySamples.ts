@@ -1,4 +1,5 @@
 import type { ComponentType } from "preact";
+import { BoardSample, BoardViewsSample } from "./boardSamples";
 import {
   CheckSample,
   ChipSample,
@@ -50,4 +51,6 @@ export const gallerySamples: Record<string, ComponentType> = {
   pill: PillSample,
   danger: DangerSample,
   skeleton: SkeletonSample,
+  board: BoardSample,
+  "board-views": BoardViewsSample,
 };
