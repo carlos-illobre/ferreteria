@@ -19,6 +19,10 @@
     align-items: center;
     gap: 10px;
   }
+  /* Its buttons may shrink to fit the phone's width (a long label ellipsizes instead of overflowing). */
+  .row > * {
+    min-width: 0;
+  }
   /* In a View Transition it stays put above the content that moves (lib/theme/motion.css). */
   :root:active-view-transition .bar {
     view-transition-name: match-element;
