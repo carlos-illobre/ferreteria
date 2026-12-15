@@ -1,7 +1,6 @@
 // CU-15 RF-CO-04 RF-RE-03
 import type { JSX } from "preact";
-import { Help } from "@lib/ui/index";
-import type { ViewChoice } from "@lib/ui/index";
+import { Columns, Help, Toolbar, type ViewChoice } from "@lib/ui/index";
 import { useShown } from "../useShown";
 import { InvoiceFilters } from "./InvoiceFilters";
 import { InvoicesBoard } from "./InvoicesBoard";
@@ -37,9 +36,11 @@ const ListPane = (): JSX.Element => {
   const shown = useShown();
   return (
     <>
-      <div class={styles.tools} data-view-pane>
-        <InvoiceFilters />
-        <InvoicesHelp />
+      <div data-view-pane>
+        <Toolbar>
+          <InvoiceFilters />
+          <InvoicesHelp />
+        </Toolbar>
       </div>
       <div class={styles.list} data-view-pane>
         {shown.length ? <InvoicesTable shown={shown} /> : <InvoicesEmpty />}
@@ -51,17 +52,20 @@ const ListPane = (): JSX.Element => {
 // The totals and the invoices (a list, or a board by state) on the left; what is owed to each supplier
 // and «Fotografiar una factura» on the right (docs/ux/maqueta/desktop/invoices).
 export const InvoicesDesktop = ({ view }: { view: ViewChoice }): JSX.Element => (
-  <div class={styles.iv}>
-    <div class={styles.left}>
-      <InvoiceStats />
-      {view === "board" ? (
-        <div class={styles.board} data-view-pane>
-          <InvoicesBoard />
-        </div>
-      ) : (
-        <ListPane />
-      )}
-    </div>
-    <OwedSide />
-  </div>
+  <Columns
+    side={<OwedSide />}
+    sideWidth="clamp(300px, 24vw, 340px)"
+    gap="s5"
+    mainRows="auto auto minmax(0, 1fr)"
+    mainClass={styles.main}
+  >
+    <InvoiceStats />
+    {view === "board" ? (
+      <div class={styles.board} data-view-pane>
+        <InvoicesBoard />
+      </div>
+    ) : (
+      <ListPane />
+    )}
+  </Columns>
 );

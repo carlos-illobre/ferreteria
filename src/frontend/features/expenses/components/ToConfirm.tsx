@@ -1,10 +1,10 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button, GroupHead, Help, Icon, Tile, useViewport } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, GroupHead, Help, Icon, Stack, Tile, useViewport } from "@lib/ui/index";
 import type { RecurringRow } from "../api";
 import { useExpenses } from "../useExpenses";
-import text from "./expensesText.module.css";
 import styles from "./ToConfirm.module.css";
 
 const Line = ({ line }: { line: RecurringRow }): JSX.Element => {
@@ -18,8 +18,7 @@ const Line = ({ line }: { line: RecurringRow }): JSX.Element => {
           class={`${text.quieter} ${text.num}`}
         >{`${formatMoney(line.amount)} · como el mes pasado`}</span>
       </span>
-      <Button variant="soft" size="sm" class={styles.ok} onClick={() => confirm(line.id)}>
-        <Icon name="check" size="s" />
+      <Button variant="soft" size="sm" icon="check" class={styles.ok} onClick={() => confirm(line.id)}>
         Confirmar
       </Button>
     </div>
@@ -28,7 +27,7 @@ const Line = ({ line }: { line: RecurringRow }): JSX.Element => {
 
 const Head = (): JSX.Element => (
   <div class={styles.head}>
-    <GroupHead class={styles.flush}>Para confirmar este mes</GroupHead>
+    <GroupHead isFlush>Para confirmar este mes</GroupHead>
     {!useViewport().isPhone.value && (
       <Help title="Los que se repiten">
         <p>
@@ -51,13 +50,13 @@ export const ToConfirm = (): JSX.Element => {
       </div>
     );
   return (
-    <div class={styles.stack}>
+    <Stack gap="s2">
       <Head />
-      <div class={styles.lines}>
+      <Stack gap="s2">
         {recurring.map((line) => (
           <Line key={line.id} line={line} />
         ))}
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 };

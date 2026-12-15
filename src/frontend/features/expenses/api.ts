@@ -1,4 +1,5 @@
 import { devCase } from "@lib/dev/devCase";
+import { mockDelay } from "@lib/dev/mockDelay";
 import { today } from "@domain/mocks/today";
 import type { IconName } from "@lib/ui/index";
 import type { FixedCost, RecurringCost } from "@shared/expenses/types";
@@ -51,5 +52,5 @@ const gasBill = {
   paidOn: today,
 };
 
-export const readReceipt = (file: File): Promise<ReceiptData> =>
-  new Promise((resolve) => setTimeout(() => resolve({ ...gasBill, receiptName: file.name }), 1100));
+export const readReceipt = async (file: File): Promise<ReceiptData> =>
+  mockDelay(1100, { ...gasBill, receiptName: file.name });

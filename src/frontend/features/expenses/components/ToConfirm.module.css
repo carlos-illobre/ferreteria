@@ -1,20 +1,9 @@
-/* docs/ux/maqueta/desktop/expenses «<style>»: .rec, .rec .line (kit.css .stack, .row, .t-row). */
+/* docs/ux/maqueta/desktop/expenses «<style>»: .rec, .rec .line (kit.css .row, .t-row). */
 @layer components {
-  .stack {
-    display: grid;
-    gap: 8px;
-  }
   .head {
     display: flex;
     align-items: center;
     gap: var(--s2);
-  }
-  .flush {
-    margin: 0;
-  }
-  .lines {
-    display: grid;
-    gap: 8px;
   }
   .line {
     display: flex;

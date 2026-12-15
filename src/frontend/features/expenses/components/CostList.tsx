@@ -1,10 +1,10 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { List, ListItem, Tile } from "@lib/ui/index";
-import { dayMonth } from "../dayMonth";
+import { dayMonth } from "@shared/dates/dayMonth";
 import { useExpenses } from "../useExpenses";
-import text from "./expensesText.module.css";
 
 // The phone's list of the month's costs: what, its category and day, and the amount.
 export const CostList = (): JSX.Element => (

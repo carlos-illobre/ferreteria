@@ -1,12 +1,12 @@
 // CU-16 RF-RE-02
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { Drawer, Table, TableCell, TableRow } from "@lib/ui/index";
 import { PaymentPill } from "@domain/PaymentPill/PaymentPill";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { StatDetail } from "../createReports";
 import { useReports } from "../useReports";
-import text from "./reportsText.module.css";
 
 const titles: Record<StatDetail, string> = {
   sales: "Ventas",

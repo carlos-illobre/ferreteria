@@ -1,5 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
+import { Columns } from "@lib/ui/index";
 import { useExpenses } from "../useExpenses";
 import { CostFilters } from "./CostFilters";
 import { CostStats } from "./CostStats";
@@ -28,12 +29,15 @@ const Costs = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
 // board has its own column for them), the total of each category and the button to note a new one
 // (docs/ux/maqueta/desktop/expenses).
 export const ExpensesDesktop = ({ isBoard }: { isBoard: boolean }): JSX.Element => (
-  <div class={styles.ex}>
-    <div class={styles.left}>
-      <CostStats />
-      <CostFilters />
-      <Costs isBoard={isBoard} />
-    </div>
-    <ExpensesSide isBoard={isBoard} />
-  </div>
+  <Columns
+    side={<ExpensesSide isBoard={isBoard} />}
+    gap="s5"
+    mainRows="auto auto minmax(0, 1fr)"
+    class={styles.ex}
+    mainClass={styles.oneColumn}
+  >
+    <CostStats />
+    <CostFilters />
+    <Costs isBoard={isBoard} />
+  </Columns>
 );

@@ -12,9 +12,6 @@
     gap: 8px;
     align-content: start;
   }
-  .flush {
-    margin: 0;
-  }
   .second {
     margin: var(--s3) 0 0;
   }
@@ -31,44 +28,21 @@
   .meter.meter {
     height: 8px;
   }
-  .num {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
   .boxes {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--s2);
     align-content: start;
   }
-  .box {
-    display: grid;
-    gap: 2px;
-    padding: 10px 12px;
-    border-radius: var(--radius);
-    background: var(--sunken);
-    border: 0;
-    text-align: left;
-    font: inherit;
-    color: inherit;
-  }
-  .isAction {
-    cursor: pointer;
-  }
-  .isAction:hover {
-    background: var(--sunken-2);
+  /* The label and the note of each lib/ui MiniStat: 12.5 px here (.bz-boxes .bx .quieter). */
+  .box > span {
+    font-size: 12.5px;
   }
   .boxValue {
     font: 500 18px/1.2 var(--font-display);
     color: var(--ink);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  .quieter {
-    font-size: 12.5px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--text-3);
   }
   @media (max-width: 899px) {
     .grid {

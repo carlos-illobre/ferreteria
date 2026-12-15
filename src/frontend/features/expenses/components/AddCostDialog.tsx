@@ -1,10 +1,9 @@
 // CU-15 RF-RE-03 RNF-08
 import type { JSX } from "preact";
-import { Button, Overlay } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import { useCostForm } from "../useCostForm";
 import { useExpenses } from "../useExpenses";
 import { CostForm } from "./CostForm";
-import styles from "./AddCostDialog.module.css";
 
 export interface AddCostDialogProps {
   onClose: () => void;
@@ -21,15 +20,11 @@ export const AddCostDialog = ({ onClose }: AddCostDialogProps): JSX.Element => {
     expenses.add(state.toCost());
   };
   const foot = (
-    <>
-      <Button variant="plain" onClick={onClose}>
-        Cancelar
-      </Button>
-      <span class={styles.spacer} />
+    <OverlayFoot back={{ onClick: onClose }}>
       <Button variant="soft" isDisabled={!state.canSave} onClick={save}>
         Guardar
       </Button>
-    </>
+    </OverlayFoot>
   );
   return (
     <Overlay title="Anotar un costo fijo" icon="wallet" foot={foot} onClose={onClose}>

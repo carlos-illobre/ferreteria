@@ -1,11 +1,11 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
 import { Pill } from "@lib/ui/index";
-import { today } from "@domain/mocks/today";
-import { daysBetween } from "@shared/invoices/daysBetween";
+import text from "@lib/theme/text.module.css";
+import { daysBetween } from "@shared/dates/daysBetween";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import { dueText } from "../dueText";
-import text from "./invoicesText.module.css";
+import { useInvoices } from "../useInvoices";
 
 export interface DuePillProps {
   invoice: SupplierInvoice;
@@ -15,6 +15,7 @@ export interface DuePillProps {
 // Paid in green, overdue in red, due within 3 days in amber; later, quiet text
 // (docs/ux/maqueta invoices.html duePill).
 export const DuePill = ({ invoice, class: className }: DuePillProps): JSX.Element => {
+  const { today } = useInvoices().data;
   const label = dueText(invoice, today);
   if (invoice.paidDate !== null)
     return (

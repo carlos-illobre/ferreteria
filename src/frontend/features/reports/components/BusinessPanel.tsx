@@ -1,6 +1,7 @@
 // CU-16 RF-RE-02
 import type { ComponentChildren, JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { GroupHead, Meter, Pill } from "@lib/ui/index";
 import { PaymentPill } from "@domain/PaymentPill/PaymentPill";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
@@ -21,7 +22,7 @@ const ShareRow = ({ name, amount, share, scale }: ShareRowProps): JSX.Element =>
   <div class={styles.row}>
     {name}
     <Meter value={Math.min(100, Math.round(share * scale))} class={styles.meter} />
-    <b class={styles.num}>{formatMoney(amount)}</b>
+    <b class={text.num}>{formatMoney(amount)}</b>
   </div>
 );
 
@@ -30,7 +31,7 @@ const Sales = (): JSX.Element => {
   const shareOf = (amount: number): number => (sales ? amount / sales : 0);
   return (
     <div class={styles.col}>
-      <GroupHead class={styles.flush}>Por medio de pago</GroupHead>
+      <GroupHead isFlush>Por medio de pago</GroupHead>
       {payments.map(({ method, name, amount }) => (
         <ShareRow
           key={method}

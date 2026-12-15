@@ -1,26 +1,40 @@
 // CU-16 RF-RE-01 RF-RE-02
 import type { JSX } from "preact";
-import { Help } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Card, CardBody, Columns, Help } from "@lib/ui/index";
 import { useReports } from "../useReports";
 import { ChartCard } from "./ChartCard";
 import { InventoryCard } from "./InventoryCard";
 import { PeriodPicker } from "./PeriodPicker";
 import { ReportStats } from "./ReportStats";
 import { TopSold } from "./TopSold";
-import text from "./reportsText.module.css";
 import styles from "./ReportsDesktop.module.css";
 
 const TopCard = (): JSX.Element => (
-  <div class={`${styles.card} ${styles.top}`}>
-    <div class={styles.head}>
-      <h2 class={styles.title}>Lo más vendido</h2>
+  <Card
+    title="Lo más vendido"
+    help={
       <Help title="Lo más vendido">
         Los productos que más plata dejaron en el período, sumando todas sus ventas.
       </Help>
-    </div>
-    <div class={`${styles.body} ${styles.scroll}`}>
+    }
+    isFill
+    isPop
+  >
+    <CardBody gap="none" class={styles.scroll}>
       <TopSold />
-    </div>
+    </CardBody>
+  </Card>
+);
+
+const Side = (): JSX.Element => (
+  <div class={styles.side}>
+    <TopCard />
+    <Card isPop>
+      <CardBody gap="none">
+        <InventoryCard />
+      </CardBody>
+    </Card>
   </div>
 );
 
@@ -36,16 +50,8 @@ export const ReportsDesktop = (): JSX.Element => (
       <span class={`${text.quiet} ${styles.range}`}>{useReports().report.value.range}</span>
     </div>
     <ReportStats />
-    <div class={styles.main}>
+    <Columns side={<Side />} gap="s4">
       <ChartCard />
-      <div class={styles.side}>
-        <TopCard />
-        <div class={styles.card}>
-          <div class={styles.body}>
-            <InventoryCard />
-          </div>
-        </div>
-      </div>
-    </div>
+    </Columns>
   </div>
 );

@@ -1,0 +1,6 @@
+/* docs/ux/maqueta/desktop/expenses addCost (kit.css .stack): one column that never grows past the dialog. */
+@layer components {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

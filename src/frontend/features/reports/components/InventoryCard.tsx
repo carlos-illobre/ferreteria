@@ -2,9 +2,9 @@
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button, CountUp, Help, Meter, useViewport } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, CountUp, Help, Meter, Stack, useViewport } from "@lib/ui/index";
 import { useReports } from "../useReports";
-import text from "./reportsText.module.css";
 import styles from "./InventoryCard.module.css";
 
 const InventoryHelp = (): JSX.Element => (
@@ -35,20 +35,20 @@ const CountButton = (): JSX.Element => {
 const PhoneInventory = (): JSX.Element => {
   const today = useReports().data.today;
   return (
-    <div class={styles.stack}>
+    <Stack>
       <div class={styles.row}>
         <span class={styles.title}>Inventario</span>
         <Share value={today.countedShare} />
       </div>
       <Meter value={today.countedShare} label="Inventario" />
       <div class={styles.row}>
-        <span class={`${text.quieter} ${styles.grow}`}>
+        <span class={`${text.quieter} ${text.grow}`}>
           {`De lo vendido en 30 días, ya contado · ${today.countedProducts} productos · `}
           <span class={text.num}>{formatMoney(today.countedValue)}</span>
         </span>
         <CountButton />
       </div>
-    </div>
+    </Stack>
   );
 };
 
@@ -57,7 +57,7 @@ export const InventoryCard = (): JSX.Element => {
   const today = useReports().data.today;
   if (useViewport().isPhone.value) return <PhoneInventory />;
   return (
-    <div class={styles.stack}>
+    <Stack>
       <div class={styles.row}>
         <h2 class={styles.title}>Inventario</h2>
         <InventoryHelp />
@@ -74,6 +74,6 @@ export const InventoryCard = (): JSX.Element => {
         </span>
         <CountButton />
       </div>
-    </div>
+    </Stack>
   );
 };
