@@ -5,6 +5,23 @@
     padding: var(--s4) var(--s5);
     overflow-x: clip;
   }
+  .s2 {
+    gap: var(--s2);
+  }
+  .s4 {
+    gap: var(--s4);
+  }
+  /* kit.css .card-body as it is: plain flow, no grid. */
+  .none {
+    display: block;
+  }
+  /* In a Card isFill: it takes the rest of the height and scrolls; its content stays on top. */
+  .isScroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+  }
   @media (max-width: 899px) {
     .body {
       padding: var(--s3) var(--s4) var(--s4);

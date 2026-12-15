@@ -10,4 +10,7 @@
     color: var(--text-2);
     margin: 0 0 6px;
   }
+  .isFlush {
+    margin: 0;
+  }
 }

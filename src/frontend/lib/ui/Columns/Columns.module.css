@@ -1,0 +1,28 @@
+/* The desktop screens' main column and side column (docs/ux/maqueta/desktop/*: .cat, .cu, .an, .fe, .ls,
+   .ex, .iv, .od, .or, .sl, .sell, .adm, .rc-body, .ph, .rep-main) with the main column's rows (.cat-left…). */
+@layer components {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--columns-side, 360px);
+    gap: var(--s6);
+    height: 100%;
+    min-height: 0;
+  }
+  .columns > * {
+    min-height: 0;
+    min-width: 0;
+  }
+  .isSideFirst {
+    grid-template-columns: var(--columns-side, 360px) minmax(0, 1fr);
+  }
+  .s4 {
+    gap: var(--s4);
+  }
+  .s5 {
+    gap: var(--s5);
+  }
+  .main {
+    display: grid;
+    gap: var(--s3);
+  }
+}

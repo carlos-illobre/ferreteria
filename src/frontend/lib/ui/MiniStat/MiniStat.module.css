@@ -1,0 +1,43 @@
+/* A label and a value on the sunken ground (count.html .was .box, .mini .box; product.html .compare .box,
+   .stock-grid .box; receive .ver-top .box; reports .bz-boxes .bx). */
+@layer components {
+  .box {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+    text-align: left;
+  }
+  .sm {
+    padding: 8px 12px;
+  }
+  .isRound {
+    border-radius: var(--radius);
+  }
+  .label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  /* product.html .compare .box > .quieter: the «?» at the right end of the label. */
+  .hasHelp {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  /* T8: a box read wrong is corrected by tapping it (not in the mockup). */
+  .isAction {
+    cursor: pointer;
+    transition: background var(--time-micro);
+  }
+  .isAction:hover {
+    background: var(--sunken-2);
+  }
+  .isAction:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+}

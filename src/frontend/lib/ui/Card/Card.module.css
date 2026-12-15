@@ -1,4 +1,6 @@
-/* docs/ux/maqueta/kit/kit.css «Tarjetas». */
+/* docs/ux/maqueta/kit/kit.css «Tarjetas»; the side cards of the desktop screens (.side, .side-foot of
+   catalog, anomalies, feedback, customers, customer, expenses, invoices, order, orders…) and fb.css
+   .fb-pop. */
 @layer components {
   .card {
     background: var(--surface);
@@ -12,11 +14,27 @@
       transform 220ms var(--ease),
       box-shadow 220ms var(--ease);
   }
+  /* In a column of the screen: it never grows past it; its CardBody isScroll scrolls. */
+  .isFill {
+    min-height: 0;
+    overflow: hidden;
+  }
+  /* In a column of the screen: the whole card scrolls. */
+  .isScroll {
+    min-height: 0;
+    overflow: auto;
+  }
+  .isPop {
+    animation: card-pop 520ms var(--ease) both;
+  }
   .head {
     display: flex;
     align-items: center;
     gap: var(--s3);
     padding: var(--s4) var(--s5) 0;
+  }
+  .isHeadTight {
+    gap: var(--s2);
   }
   .title {
     flex: 1;
@@ -32,6 +50,36 @@
     gap: var(--s2);
     padding: var(--s3) var(--s5) var(--s4);
     border-top: 1px solid var(--rule);
+  }
+  /* The side cards' foot: the main action across, a hint under it, no rule. */
+  .isStacked {
+    display: grid;
+    align-items: normal;
+    padding: var(--s3) var(--s5) var(--s5);
+    border-top: 0;
+  }
+  .isStacked.isLoose {
+    padding-top: var(--s4);
+  }
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  @keyframes card-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
   @media (max-width: 899px) {
     .head {
