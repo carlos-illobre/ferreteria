@@ -8,6 +8,7 @@ export { Board, type BoardProps } from "./Board/Board";
 export type { BoardColumn, BoardMoveResult } from "./Board/boardTypes";
 export { Button } from "./Button/Button";
 export { Calendar } from "./Calendar/Calendar";
+export { addDays, dateText, dayMonth } from "./Calendar/calendarDates";
 export { CalendarPopover } from "./Calendar/CalendarPopover";
 export { CameraView } from "./CameraView/CameraView";
 export { Card } from "./Card/Card";

@@ -53,6 +53,7 @@ export const BoardMoveButton = (props: BoardMoveButtonProps): JSX.Element | null
       {anchor && (
         <Menu
           anchor={anchor}
+          isAlignedRight
           title={props.label}
           items={props.targets.map((to) => itemOf(props, to, anchor))}
           onClose={() => setAnchor(null)}

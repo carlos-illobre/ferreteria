@@ -1,9 +1,11 @@
 import type { JSX } from "preact";
+import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./StatPill.module.css";
 
 export interface StatPillProps {
   label: string;
   count: number;
+  icon?: IconName;
   // The colour of the number, for what needs attention.
   tone?: "neutral" | "urgent" | "error" | "success";
   isSelected?: boolean;
@@ -16,6 +18,7 @@ export interface StatPillProps {
 export const StatPill = ({
   label,
   count,
+  icon,
   tone = "neutral",
   isSelected,
   class: className = "",
@@ -27,6 +30,7 @@ export const StatPill = ({
     aria-pressed={Boolean(isSelected)}
     onClick={onClick}
   >
+    {icon && <Icon name={icon} size="s" />}
     {label} <b class={styles.n}>{count}</b>
   </button>
 );

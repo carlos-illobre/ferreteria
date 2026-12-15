@@ -27,8 +27,9 @@ export const PhoneFrame = ({ screenId, tabId, title, back, children }: FrameProp
           <div class={styles.titleRow}>
             <h1 class={styles.title}>{title}</h1>
             <HeaderButtons title={title} />
-            {/* The screen's own actions go here (kit .ph-actions); empty, it still takes its gap. */}
-            <div class={styles.actions} />
+            {/* The screen's own actions go here (kit .ph-actions), filled with Fill name="head-actions" like
+                the desktop header; empty, it still takes its gap. */}
+            <Slot name="head-actions" class={styles.actions} />
           </div>
           <Slot name="head-more" class={styles.more} />
         </header>
