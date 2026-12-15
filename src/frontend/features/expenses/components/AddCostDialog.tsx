@@ -10,7 +10,7 @@ export interface AddCostDialogProps {
 }
 
 // «Anotar un costo fijo» (taxes paid too): the receipt, optional, fills the form by itself; without it,
-// by hand. Saving needs what it was and the amount (docs/ux/maqueta/desktop/expenses addCost).
+// by hand. Saving needs what it was and the amount.
 export const AddCostDialog = ({ onClose }: AddCostDialogProps): JSX.Element => {
   const expenses = useExpenses();
   const state = useCostForm(expenses.data.today);

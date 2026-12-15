@@ -1,4 +1,4 @@
-/* docs/ux/maqueta invoices.html review(): the supplier and the two fields under it, 10 px apart. */
+/* The supplier and the two fields under it, 10 px apart. */
 @layer components {
   .fields {
     display: grid;

@@ -45,8 +45,7 @@ const Row = ({ invoice }: { invoice: SupplierInvoice }): JSX.Element => {
   );
 };
 
-// The invoices of the chosen filter: supplier and number, due or payment day, total, «Marcar pagada»
-// (docs/ux/maqueta invoices.html renderList).
+// The invoices of the chosen filter: supplier and number, due or payment day, total, «Marcar pagada».
 export const InvoicesTable = ({ shown }: { shown: SupplierInvoice[] }): JSX.Element => {
   const isPaid = useInvoices().filter.value === "paid";
   const columns = [

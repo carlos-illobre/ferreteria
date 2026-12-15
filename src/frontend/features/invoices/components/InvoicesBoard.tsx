@@ -1,7 +1,6 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { devChoice } from "@lib/dev/devChoice";
 import text from "@lib/theme/text.module.css";
 import { Board, Icon, type BoardColumn } from "@lib/ui/index";
 import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
@@ -35,22 +34,20 @@ const emptyOf = (column: BoardColumn<InvoiceState>): JSX.Element => (
   </>
 );
 
-// Unpaid ones by due day, the paid ones as they come (docs/ux/maqueta invoices.html items()).
+// Unpaid ones by due day, the paid ones as they come.
 const byDue = (all: SupplierInvoice[]): SupplierInvoice[] => [
   ...all.filter((x) => x.paidDate === null).sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
   ...all.filter((x) => x.paidDate !== null),
 ];
 
-// ?col= (development only) is the phone mockup's «Columna (tablero)»; else the most urgent one.
+// The most urgent column to start with.
 const firstInvoiceColumn = (
   all: SupplierInvoice[],
   stateOf: (x: SupplierInvoice) => InvoiceState,
-): InvoiceState =>
-  devChoice<InvoiceState>("col", ["late", "open", "paid"]) ??
-  (all.some((x) => stateOf(x) === "late") ? "late" : "open");
+): InvoiceState => (all.some((x) => stateOf(x) === "late") ? "late" : "open");
 
 // «Tablero»: the same invoices, one column per state; a card to be paid only moves to «Pagadas», which
-// marks it paid as «Marcar pagada» does (docs/ux/maqueta invoices.html «Vista Tablero»).
+// marks it paid as «Marcar pagada» does.
 export const InvoicesBoard = (): JSX.Element => {
   const invoices = useInvoices();
   const all = invoices.all.value;

@@ -13,7 +13,7 @@ export interface InvoiceCameraProps {
 const scene = invoicePaper(photographedInvoice);
 
 // The camera framing the invoice, the shutter and, on the computer, a saved file; once shot it is
-// read by itself (docs/ux/maqueta invoices.html addInvoice, shoot).
+// read by itself.
 export const InvoiceCamera = ({ isTaken, onShoot }: InvoiceCameraProps): JSX.Element => (
   <Stack>
     <div class={`${styles.cam} ${isTaken ? styles.isTaken : ""}`}>

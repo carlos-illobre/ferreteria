@@ -59,7 +59,7 @@ const Costs = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
 };
 
 // The phone: the month's total on top, then what to confirm (on the board, its own column), the filters
-// and the costs; the main action in the bar above the bottom one (docs/ux/maqueta/phone/expenses).
+// and the costs; the main action in the bar above the bottom one.
 export const ExpensesPhone = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
   return (
     <Stack isOneColumn>

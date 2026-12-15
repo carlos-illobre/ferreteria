@@ -26,8 +26,7 @@ const Costs = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
 };
 
 // The month's costs on the left, as a list or a board; on the right, the recurring ones to confirm (the
-// board has its own column for them), the total of each category and the button to note a new one
-// (docs/ux/maqueta/desktop/expenses).
+// board has its own column for them), the total of each category and the button to note a new one.
 export const ExpensesDesktop = ({ isBoard }: { isBoard: boolean }): JSX.Element => (
   <Columns
     side={<ExpensesSide isBoard={isBoard} />}

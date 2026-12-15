@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/desktop/reports «<style>»: .rep, .rep-top, .rep-side, .top. */
 @layer components {
   .rep {
     display: grid;

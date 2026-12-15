@@ -21,7 +21,7 @@ export interface CostFormState {
   toCost: () => NewCost;
 }
 
-// The «Anotar un costo fijo» form: «Servicios» and today to start with (docs/ux/maqueta expenses).
+// The «Anotar un costo fijo» form: «Servicios» and today to start with.
 export const useCostForm = (today: string): CostFormState => {
   const [form, setForm] = useState<CostForm>({
     category: "Servicios",

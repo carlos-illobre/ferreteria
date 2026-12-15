@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/expenses «<style>»: .ex (a narrower side under 1320 px), .ex-left. */
+/* A narrower side under 1320 px. */
 @layer components {
   @media (max-width: 1320px) {
     .ex {

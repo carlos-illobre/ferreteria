@@ -12,8 +12,7 @@ export interface DuePillProps {
   class?: string | undefined;
 }
 
-// Paid in green, overdue in red, due within 3 days in amber; later, quiet text
-// (docs/ux/maqueta invoices.html duePill).
+// Paid in green, overdue in red, due within 3 days in amber; later, quiet text.
 export const DuePill = ({ invoice, class: className }: DuePillProps): JSX.Element => {
   const { today } = useInvoices().data;
   const label = dueText(invoice, today);

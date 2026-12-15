@@ -20,8 +20,7 @@ const PhoneCard = ({ title, children }: { title?: string; children: ComponentChi
   </Card>
 );
 
-// The phone: the same in one column; the chart and «El negocio» one under the other
-// (docs/ux/maqueta/phone/reports).
+// The phone: the same in one column; the chart and «El negocio» one under the other.
 export const ReportsPhone = (): JSX.Element => (
   <Stack isOneColumn>
     <PeriodPicker isBlock />
