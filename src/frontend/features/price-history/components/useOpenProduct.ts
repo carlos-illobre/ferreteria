@@ -1,4 +1,4 @@
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import type { PriceChange } from "@shared/lists/types";
 
 // A product of the catalog opens its screen.
