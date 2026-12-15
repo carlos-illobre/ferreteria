@@ -48,7 +48,11 @@ respaldos, seguridad y demás. Prioriza el **rendimiento**: poco consumo de bate
 rápidas y datos por la red optimizados, para no gastar datos móviles fuera del wifi. Aplica los
 mismos principios del frontend: reutilización de código, KISS y YAGNI. La arquitectura se optimiza
 para que la **mantengan y la lean agentes de IA**, no personas, con las mismas reglas que la
-construcción de las pantallas (artículos 10 y 12).
+construcción de las pantallas (artículos 10 y 12). Su **única restricción son los requerimientos
+funcionales**: todo lo demás (lenguajes, frameworks, librerías, base de datos, alojamiento, e incluso
+lo ya elegido para el frontend y las ADR preliminares) lo decide él, con una justificación técnica
+para cada decisión. Los objetivos de este punto son criterios para evaluar sus decisiones, no
+soluciones impuestas.
 2.1.7. En la arquitectura general se definen por completo los **requisitos no funcionales**: los
 actuales son provisorios, porque el análisis se enfocó en los funcionales. El arquitecto le pregunta
 al responsable lo que haga falta para definirlos.
