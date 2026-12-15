@@ -1,0 +1,33 @@
+import type { BarsItem } from "@lib/ui/index";
+import type { CustomerSummary } from "@shared/customers/types";
+import type { MonthCollected } from "./api";
+
+export interface DebtSummary {
+  total: number;
+  debtors: number;
+  // The four who owe the most, most first.
+  top: CustomerSummary[];
+  // Blocked customers who still owe: the ones to chase.
+  overdue: CustomerSummary[];
+}
+
+export const debtSummary = (customers: CustomerSummary[]): DebtSummary => {
+  const owing = customers.filter(({ debt }) => debt > 0);
+  return {
+    total: owing.reduce((sum, { debt }) => sum + debt, 0),
+    debtors: owing.length,
+    top: [...owing].sort((a, b) => b.debt - a.debt).slice(0, 4),
+    overdue: owing.filter(({ isBlocked }) => isBlocked),
+  };
+};
+
+// The bars reach up to the next power of ten of the best month ($ 740.000 → $ 1.000.000), this month
+// in the action colour (docs/ux/maqueta customers.html «Cobrado por mes»).
+export const collectedBars = (months: MonthCollected[]): BarsItem[] => {
+  const top = 10 ** Math.ceil(Math.log10(Math.max(1, ...months.map(({ amount }) => amount))));
+  return months.map(({ month, amount }, index) => ({
+    label: month,
+    value: Math.round((100 * amount) / top),
+    state: index === months.length - 1 ? "today" : undefined,
+  }));
+};
