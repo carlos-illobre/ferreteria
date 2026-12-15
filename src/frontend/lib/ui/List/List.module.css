@@ -1,0 +1,63 @@
+/* docs/ux/maqueta/kit/kit.css .list, .item and fb.css (a hovered item tilts its photo). */
+@layer components {
+  .list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
+  }
+  .item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: 56px;
+    padding: 10px var(--s4);
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .item + .item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--s4);
+    height: 1px;
+    background: var(--rule);
+  }
+  button.item:hover {
+    background: var(--surface-hover);
+  }
+  .item:hover [data-thumb] {
+    transform: rotate(-6deg) scale(1.08);
+  }
+  .item.isOpen,
+  .item.isOpen:hover {
+    background: var(--brand-soft);
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .end {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    text-align: right;
+    flex: none;
+  }
+  .chevron {
+    color: var(--text-3);
+    flex: none;
+  }
+  @media (max-width: 899px) {
+    .item {
+      min-height: 60px;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+/* docs/ux/maqueta/kit/kit.css .count */
+@layer components {
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-round);
+    background: var(--urgent-soft);
+    color: var(--urgent-text);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .strong {
+    background: var(--action);
+    color: var(--on-action);
+  }
+}

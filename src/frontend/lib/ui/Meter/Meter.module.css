@@ -1,0 +1,31 @@
+/* docs/ux/maqueta/kit/kit.css .meter and fb.css (fbGrow); the width transition comes from lists.html. */
+@layer components {
+  .meter {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--sunken-2);
+    overflow: hidden;
+  }
+  .lg {
+    height: 10px;
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    transform-origin: left;
+    transition: width 400ms var(--ease);
+    animation: grow 900ms var(--ease) 200ms both;
+  }
+  .action {
+    background: var(--action);
+  }
+  .brand {
+    background: var(--brand);
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}

@@ -1,0 +1,24 @@
+import type { ComponentChildren, JSX } from "preact";
+import { useRowAdded } from "../useRowAdded/useRowAdded";
+import styles from "./Table.module.css";
+
+export interface TableRowProps {
+  children: ComponentChildren;
+  // The one shown beside the table.
+  isOpen?: boolean;
+  // A row that needs attention: late, doubtful, or a detail under its row.
+  tone?: "error" | "urgent" | "sunken";
+  class?: string | undefined;
+  onClick?: (event: MouseEvent) => void;
+}
+
+const classOf = ({ isOpen, tone, onClick, class: className = "" }: TableRowProps): string =>
+  [isOpen ? styles.isOpen : "", tone ? styles[tone] : "", onClick ? styles.isAction : "", className].join(
+    " ",
+  );
+
+export const TableRow = (props: TableRowProps): JSX.Element => (
+  <tr class={`${useRowAdded()} ${classOf(props)}`} onClick={props.onClick}>
+    {props.children}
+  </tr>
+);

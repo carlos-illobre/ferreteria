@@ -3,7 +3,7 @@ import styles from "./Button.module.css";
 
 export interface ButtonProps {
   children?: ComponentChildren;
-  variant?: "default" | "primary" | "soft" | "plain" | "danger";
+  variant?: "default" | "primary" | "soft" | "plain" | "danger" | "dangerStrong";
   size?: "sm" | "md" | "lg";
   isIcon?: boolean;
   isBlock?: boolean;

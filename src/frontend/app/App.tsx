@@ -1,9 +1,20 @@
 import type { JSX } from "preact";
-import { LocationProvider, Route, Router } from "preact-iso";
+import { lazy, LocationProvider, Route, Router } from "preact-iso";
 import { AppFrame } from "./AppFrame";
 import { routePath } from "./routePath";
 import { screens } from "./screens";
 import { NotReadyScreen } from "./NotReadyScreen";
+
+// Dev only: the gallery of lib/ui pieces, without a menu entry; the production build drops it.
+const devRoutes = import.meta.env.DEV
+  ? [
+      <Route
+        key="dev-ui"
+        path={routePath("/dev/ui")}
+        component={lazy(() => import("./dev/UiGallery").then((m) => m.UiGallery))}
+      />,
+    ]
+  : [];
 
 export const App = (): JSX.Element => (
   <LocationProvider>
@@ -12,6 +23,7 @@ export const App = (): JSX.Element => (
         {screens.map(({ id, path, Screen }) => (
           <Route key={id} path={routePath(path)} component={Screen} />
         ))}
+        {devRoutes}
         <Route default component={NotReadyScreen} />
       </Router>
     </AppFrame>

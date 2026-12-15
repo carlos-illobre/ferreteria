@@ -1,0 +1,113 @@
+/* Dev-only gallery of lib/ui (app/dev/UiGallery): the text styles of the mockup (kit.css «Letra»)
+   and the little screen-only looks its samples need. */
+@layer components {
+  .index {
+    display: grid;
+    gap: var(--s5);
+    padding-bottom: var(--s10);
+    overflow: auto;
+    height: 100%;
+  }
+  .sample {
+    display: grid;
+    gap: var(--s2);
+    max-width: 720px;
+  }
+  .name {
+    font: 600 12px/16px var(--font-display);
+    color: var(--text-3);
+  }
+  .placed {
+    position: fixed;
+    z-index: 30;
+  }
+  .four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 899px) {
+    .four {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .tight {
+    padding: 10px var(--s4);
+  }
+  .surface {
+    background: var(--surface);
+  }
+  .sunken {
+    background: var(--sunken);
+  }
+  .row {
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .quiet {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .quieter {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .nm {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .flush {
+    margin: 0;
+  }
+  .inCard {
+    margin: 0 var(--s5);
+  }
+  .changes {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s2);
+    font-size: 14px;
+  }
+  .line > :first-child {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .strike {
+    text-decoration: line-through;
+    color: var(--text-3);
+  }
+  .up {
+    color: var(--error-text);
+    font-weight: 700;
+  }
+  .bars96 {
+    min-height: 0;
+    height: 96px;
+  }
+  /* In the mockup the frame's .brand rule leaks into .pill.brand (gap 8 px); the kit's pill keeps 6 px. */
+  .pillLg {
+    width: fit-content;
+    gap: var(--s2);
+  }
+  .ico {
+    width: 14px;
+    height: 14px;
+  }
+}

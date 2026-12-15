@@ -1,3 +1,5 @@
+import { morePaths } from "./morePaths";
+
 // SVG children of the Lucide 0.460 icons (ISC license), copied from docs/ux/maqueta/kit/icons.js:
 // lucide-preact 1.x redraws many of them, so it does not render like the mockup.
 export const iconPaths = {
@@ -58,6 +60,8 @@ export const iconPaths = {
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   "undo-2": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  "circle-alert":
+    '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
   "circle-help":
     '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
@@ -116,4 +120,5 @@ export const iconPaths = {
   "package-plus":
     '<path d="M16 16h6" /> <path d="M19 13v6" /> <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" /> <path d="m7.5 4.27 9 5.15" /> <polyline points="3.29 7 12 12 20.71 7" /> <line x1="12" x2="12" y1="22" y2="12" />',
   "circle-slash": '<circle cx="12" cy="12" r="10" /> <line x1="9" x2="15" y1="15" y2="9" />',
+  ...morePaths,
 };

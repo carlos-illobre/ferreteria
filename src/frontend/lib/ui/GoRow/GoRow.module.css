@@ -1,0 +1,35 @@
+/* docs/ux/maqueta/kit/kit.css .go-row */
+@layer components {
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    text-align: left;
+    color: var(--ink);
+    transition: transform var(--time-micro) var(--ease);
+  }
+  .row:hover {
+    background: var(--brand-soft);
+  }
+  .row:active {
+    transform: scale(0.98);
+  }
+  .icon {
+    color: var(--brand);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .text small {
+    font-size: 13px;
+    color: var(--text-2);
+    font-weight: 600;
+  }
+}

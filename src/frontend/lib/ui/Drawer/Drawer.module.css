@@ -1,0 +1,49 @@
+/* docs/ux/maqueta/kit/kit.css .drawer, .dialog-body and .dialog-foot. */
+@layer components {
+  .drawer {
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 460px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    border-radius: var(--radius-sheet) 0 0 var(--radius-sheet);
+    box-shadow: var(--shadow-3);
+    opacity: 0;
+    transform: translateX(24px);
+    transition:
+      transform var(--time-nav) var(--ease),
+      opacity var(--time) var(--ease);
+  }
+  .drawer.isIn {
+    opacity: 1;
+    transform: none;
+  }
+  .drawer.isOut {
+    opacity: 0;
+    transform: translateX(16px);
+    transition-duration: var(--time);
+  }
+  .body {
+    padding: var(--s2) var(--s6) var(--s5);
+    overflow: auto;
+    display: grid;
+    gap: var(--s4);
+    align-content: start;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s2) var(--s6) var(--s5);
+  }
+  /* In a View Transition the drawer is its own group: it stays above the content that moves. */
+  :root:active-view-transition .drawer {
+    view-transition-name: match-element;
+    view-transition-class: layer;
+  }
+}

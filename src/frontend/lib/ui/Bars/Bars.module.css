@@ -1,0 +1,46 @@
+/* docs/ux/maqueta/fb.css .fb-bars (fbBarUp) and reports.html (.is-future, the 4 px floor). */
+@layer components {
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 100%;
+    min-height: 160px;
+    padding-top: 8px;
+  }
+  .column {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 6px;
+    height: 100%;
+    text-align: center;
+  }
+  button.column {
+    cursor: pointer;
+  }
+  .bar {
+    display: block;
+    align-self: end;
+    min-height: 4px;
+    border-radius: 10px 10px 4px 4px;
+    background: var(--brand);
+    transform-origin: bottom;
+    animation: bar-up 700ms var(--ease) both;
+  }
+  .today .bar {
+    background: var(--action);
+  }
+  .future .bar {
+    background: var(--sunken-2);
+  }
+  .label {
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  @keyframes bar-up {
+    from {
+      transform: scaleY(0);
+    }
+  }
+}

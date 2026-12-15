@@ -21,3 +21,23 @@
     color: var(--action-text);
   }
 }
+/* kit.css .tile.lg and .tile.danger; anomalies.html and expenses.html (.tile.urgent, .tile.success). */
+@layer components {
+  .lg {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+  }
+  .danger {
+    background: var(--error-soft);
+    color: var(--error-text);
+  }
+  .urgent {
+    background: var(--urgent-soft);
+    color: var(--urgent-text);
+  }
+  .success {
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+}

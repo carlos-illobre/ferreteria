@@ -1,0 +1,18 @@
+/* docs/ux/maqueta/kit/kit.css .facts */
+@layer components {
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px var(--s5);
+    margin: 0;
+  }
+  .facts dt {
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 650;
+  }
+}

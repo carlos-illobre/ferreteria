@@ -10,6 +10,10 @@ export interface InputProps {
   rows?: number;
   // Shown inside the field, before the text («$», a search icon).
   affix?: ComponentChildren;
+  // Shown inside the field, after the text («%», a unit).
+  suffix?: ComponentChildren;
+  // The value is not valid: red border and ring.
+  isInvalid?: boolean;
   isNumeric?: boolean;
   // The phone's keyboard for it (decimals for quantities).
   inputMode?: "decimal" | "numeric" | undefined;
@@ -35,7 +39,7 @@ const entered =
 
 const Line = (props: InputProps): JSX.Element => (
   <input
-    class={`${styles.input} ${props.isNumeric ? styles.numeric : ""}`}
+    class={`${styles.input} ${props.isNumeric ? styles.numeric : ""} ${props.isInvalid ? styles.invalid : ""}`}
     {...{ id: props.id, placeholder: props.placeholder, value: props.value }}
     inputMode={props.inputMode}
     maxLength={props.maxLength}
@@ -43,6 +47,15 @@ const Line = (props: InputProps): JSX.Element => (
     onInput={typed(props.onInput)}
     onKeyDown={entered(props.onEnter)}
   />
+);
+
+// The field with its affix or suffix inside one border, which carries the invalid look.
+const Group = (props: InputProps): JSX.Element => (
+  <div class={`${styles.group} ${props.isInvalid ? styles.invalid : ""}`}>
+    {props.affix !== undefined && <span class={styles.affix}>{props.affix}</span>}
+    <Line {...props} isInvalid={false} />
+    {props.suffix !== undefined && <span class={`${styles.affix} ${styles.end}`}>{props.suffix}</span>}
+  </div>
 );
 
 export const Input = (props: InputProps): JSX.Element => {
@@ -56,11 +69,5 @@ export const Input = (props: InputProps): JSX.Element => {
       />
     );
   }
-  if (props.affix === undefined) return <Line {...props} />;
-  return (
-    <div class={styles.group}>
-      <span class={styles.affix}>{props.affix}</span>
-      <Line {...props} />
-    </div>
-  );
+  return props.affix === undefined && props.suffix === undefined ? <Line {...props} /> : <Group {...props} />;
 };

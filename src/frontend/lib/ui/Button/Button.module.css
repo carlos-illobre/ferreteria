@@ -102,6 +102,16 @@
     color: var(--error-text);
     box-shadow: none;
   }
+  /* kit.css .btn-danger.strong: the confirmation of what cannot be undone. */
+  .dangerStrong {
+    background: var(--error);
+    border-color: transparent;
+    color: var(--on-signal);
+    box-shadow: var(--shadow-action);
+  }
+  .dangerStrong:hover:not(:disabled) {
+    background: var(--error);
+  }
   .btn:disabled {
     opacity: 1;
     background: var(--sunken);

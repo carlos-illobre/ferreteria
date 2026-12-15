@@ -4,7 +4,9 @@ import styles from "./Tile.module.css";
 
 export interface TileProps {
   icon: IconName;
-  tone?: "brand" | "muted" | "action";
+  tone?: "brand" | "muted" | "action" | "danger" | "urgent" | "success";
+  // Default md (40 px); lg (44 px, the head of a side panel) goes with iconSize l.
+  size?: "md" | "lg";
   iconSize?: "m" | "l";
   class?: string | undefined;
 }
@@ -13,10 +15,11 @@ export interface TileProps {
 export const Tile = ({
   icon,
   tone = "brand",
+  size,
   iconSize = "m",
   class: className = "",
 }: TileProps): JSX.Element => (
-  <span class={`${styles.tile} ${styles[tone]} ${className}`}>
+  <span class={`${styles.tile} ${styles[tone]} ${size === "lg" ? styles.lg : ""} ${className}`}>
     <Icon name={icon} size={iconSize} />
   </span>
 );

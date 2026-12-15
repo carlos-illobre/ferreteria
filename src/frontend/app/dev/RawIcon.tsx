@@ -1,0 +1,24 @@
+import type { JSX } from "preact";
+import { iconPaths } from "@lib/ui/Icon/iconPaths";
+
+// Icon at an exact pixel size (the gallery needs 14 px, which lib/ui/Icon has no size for).
+
+export interface RawIconProps {
+  name: keyof typeof iconPaths;
+  size: number;
+}
+
+export const RawIcon = ({ name, size }: RawIconProps): JSX.Element => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    dangerouslySetInnerHTML={{ __html: iconPaths[name] }}
+  />
+);

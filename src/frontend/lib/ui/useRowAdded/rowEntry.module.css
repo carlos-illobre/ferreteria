@@ -1,0 +1,39 @@
+/* docs/ux/maqueta/fb.css .fb-anim-rows (fbUp, 60 ms apart) and kit.css .enter-row. */
+@layer components {
+  .row {
+    animation: row-up 460ms var(--ease) both;
+  }
+  .row:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .row:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .row:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .row:nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .row:nth-child(6) {
+    animation-delay: 300ms;
+  }
+  .row:nth-child(n + 7) {
+    animation-delay: 360ms;
+  }
+  .added {
+    animation: row-added var(--time-nav) var(--spring) both;
+  }
+  @keyframes row-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+  @keyframes row-added {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

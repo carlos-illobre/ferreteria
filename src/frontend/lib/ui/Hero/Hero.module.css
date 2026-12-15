@@ -1,0 +1,38 @@
+/* docs/ux/maqueta/kit/kit.css .hero, .hero-label, .hero-n and .quiet. */
+@layer components {
+  .hero {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+  }
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--text-2);
+  }
+  .number {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 44px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .note {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  @media (max-width: 899px) {
+    .number {
+      font-size: 38px;
+      line-height: 42px;
+    }
+  }
+}

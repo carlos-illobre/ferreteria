@@ -75,4 +75,13 @@
     color: var(--text-2);
     font-weight: 700;
   }
+  .affix.end {
+    padding: 0 var(--s3) 0 0;
+  }
+  .invalid,
+  .invalid:focus,
+  .group.invalid:focus-within {
+    border-color: var(--error);
+    box-shadow: var(--ring-error);
+  }
 }

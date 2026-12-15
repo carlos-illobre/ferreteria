@@ -5,7 +5,11 @@ import styles from "./Disclosure.module.css";
 export interface DisclosureProps {
   summary: ComponentChildren;
   children: ComponentChildren;
+  // A short value at the right of the summary: what is inside, at a glance.
+  value?: ComponentChildren;
   isOpen?: boolean;
+  // Across the bottom of a card, from edge to edge, with a rule over it.
+  isInCard?: boolean;
   class?: string | undefined;
   onToggle?: (isOpen: boolean) => void;
 }
@@ -23,17 +27,20 @@ const showOpened = (event: MouseEvent): void => {
 export const Disclosure = ({
   summary,
   children,
+  value,
   isOpen,
+  isInCard,
   class: className = "",
   onToggle,
 }: DisclosureProps): JSX.Element => (
   <details
-    class={`${styles.disclosure} ${className}`}
+    class={`${styles.disclosure} ${isInCard ? styles.inCard : ""} ${className}`}
     open={isOpen}
     onToggle={(event) => onToggle?.((event.currentTarget as HTMLDetailsElement).open)}
   >
     <summary class={styles.summary} onClick={showOpened}>
       {summary}
+      {value !== undefined && <span class={styles.value}>{value}</span>}
     </summary>
     <div class={styles.body}>{children}</div>
   </details>
