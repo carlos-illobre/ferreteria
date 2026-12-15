@@ -1,0 +1,148 @@
+/* docs/ux/maqueta/fb.css «Calendario» (.fb-cal). */
+@layer components {
+  .calendar {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s1);
+    overflow: hidden;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    padding: 0 var(--s1);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+  }
+  .month {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .nav {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand);
+    background: var(--sunken);
+    transition:
+      background var(--time-micro) var(--ease),
+      transform var(--time-micro) var(--ease);
+  }
+  .nav:hover:not(:disabled) {
+    background: var(--brand-soft);
+  }
+  .nav:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+  .nav:disabled {
+    color: var(--text-3);
+    opacity: 0.5;
+    cursor: default;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  /* Moving to another month, its days slide in from that side (T7: added to the mockup's motion). */
+  .fromNext {
+    animation: from-next var(--time) var(--ease) both;
+  }
+  .fromPrev {
+    animation: from-prev var(--time) var(--ease) both;
+  }
+  .weekday {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-3);
+    padding: 4px 0;
+    text-transform: uppercase;
+  }
+  .day {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background var(--time-micro) var(--ease),
+      transform var(--time-micro) var(--ease);
+  }
+  .day:hover:not(:disabled) {
+    background: var(--sunken);
+  }
+  .day:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .day:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .isToday {
+    box-shadow: inset 0 0 0 2px var(--action);
+  }
+  .day[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--on-brand);
+    box-shadow: 0 2px 0 var(--brand);
+  }
+  /* The day just chosen pops before the calendar closes (T7: added to the mockup's motion). */
+  .isPicked {
+    animation: picked 220ms var(--ease);
+  }
+  .day:disabled {
+    color: var(--text-3);
+    opacity: 0.45;
+    cursor: default;
+  }
+  .foot {
+    display: flex;
+    gap: var(--s2);
+    border-top: 1px solid var(--rule);
+    padding-top: var(--s2);
+  }
+  @media (max-width: 899px) {
+    .calendar {
+      padding: 0 var(--s2) var(--s3);
+    }
+    .day {
+      font-size: 16px;
+    }
+    /* kit.css body.phone .btn-icon: wider to tap. */
+    .nav {
+      width: 44px;
+    }
+  }
+  @keyframes from-next {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes from-prev {
+    from {
+      opacity: 0;
+      transform: translateX(-24px);
+    }
+  }
+  @keyframes picked {
+    50% {
+      transform: scale(1.15);
+    }
+  }
+}
