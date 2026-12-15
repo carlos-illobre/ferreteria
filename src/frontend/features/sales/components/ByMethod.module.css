@@ -1,0 +1,19 @@
+/* docs/ux/maqueta/desktop/sales «<style>»: .by-method; kit.css .grow. */
+@layer components {
+  .byMethod {
+    display: grid;
+    gap: 8px;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .meter {
+    margin-top: 4px;
+  }
+}

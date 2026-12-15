@@ -1,0 +1,13 @@
+/* docs/ux/maqueta/desktop/sales «<style>»: .sl .stats (four columns), .sl .stat (12 px, 20 px number). */
+@layer components {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stat.stat {
+    padding: var(--s3);
+  }
+  /* The Stat's number (label, <br>, number). */
+  .stat > :last-child > span:nth-of-type(2) {
+    font-size: 20px;
+  }
+}

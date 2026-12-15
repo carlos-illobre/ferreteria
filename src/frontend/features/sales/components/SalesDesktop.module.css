@@ -1,0 +1,16 @@
+/* docs/ux/maqueta/desktop/sales «<style>»: .sl, .sl-left. */
+@layer components {
+  .sl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--s6);
+    height: 100%;
+    min-height: 0;
+  }
+  .left {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--s3);
+    min-height: 0;
+  }
+}

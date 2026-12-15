@@ -1,0 +1,16 @@
+/* docs/ux/maqueta/desktop/sales «<style>»: .sl-tools; kit.css .chips. */
+@layer components {
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .chips {
+    display: flex;
+    gap: var(--s2);
+    flex-wrap: wrap;
+  }
+  .count {
+    margin-left: auto;
+  }
+}

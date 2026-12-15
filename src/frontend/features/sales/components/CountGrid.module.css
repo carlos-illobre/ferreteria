@@ -1,0 +1,15 @@
+/* docs/ux/maqueta/desktop/sales «<style>»: .cnt, .cnt .r; «.group-head» with margin 0. */
+@layer components {
+  .cnt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 130px;
+    gap: 8px var(--s3);
+    align-items: center;
+  }
+  .r {
+    text-align: right;
+  }
+  .head.head {
+    margin: 0;
+  }
+}

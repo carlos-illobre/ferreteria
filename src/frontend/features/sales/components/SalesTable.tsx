@@ -1,0 +1,86 @@
+// CU-10 RF-VE-05 RF-VE-08 RF-VE-12
+import type { JSX } from "preact";
+import { formatMoney } from "@lib/format/formatMoney";
+import { Pill, Table, TableCell, TableRow } from "@lib/ui/index";
+import type { DaySale } from "@shared/sales/types";
+import { useSales } from "../useSales";
+import { MethodPill } from "./MethodPill";
+import { SalesEmpty } from "./SalesEmpty";
+import text from "./salesText.module.css";
+import styles from "./SalesTable.module.css";
+
+const columns = [
+  { label: "Hora" },
+  { label: "Lo que llevó" },
+  { label: "Pago" },
+  { label: "Comprobante" },
+  { label: "Total", isRight: true },
+];
+
+// A paper sale has no time: it was loaded with its day only (RF-VE-05).
+const Time = ({ time }: { time: string | null }): JSX.Element =>
+  time ? (
+    <>{time}</>
+  ) : (
+    <span class={text.quieter} data-tip="Sin hora: se cargó del papel">
+      —
+    </span>
+  );
+
+// Loaded from paper, voided.
+const Marks = ({ sale }: { sale: DaySale }): JSX.Element => (
+  <>
+    {!sale.time && <Pill tone="outline">En papel</Pill>}
+    {!sale.time && " "}
+    {sale.voidNote && <Pill tone="error">Anulada</Pill>}
+  </>
+);
+
+const What = ({ sale }: { sale: DaySale }): JSX.Element => (
+  <>
+    <span class={`${text.row} ${styles.what}`}>{sale.summary}</span>
+    {sale.customer && <span class={text.quieter}>{sale.customer}</span>}
+    {sale.customer && " "}
+    <Marks sale={sale} />
+  </>
+);
+
+const SaleRow = ({ sale }: { sale: DaySale }): JSX.Element => {
+  const { layer } = useSales();
+  const strike = sale.voidNote ? styles.struck : "";
+  return (
+    <TableRow
+      class={sale.voidNote ? styles.isVoid : undefined}
+      onClick={() => (layer.value = { kind: "sale", saleId: sale.id })}
+    >
+      <TableCell class={`${text.num} ${text.row} ${strike}`}>
+        <Time time={sale.time} />
+      </TableCell>
+      <TableCell>
+        <What sale={sale} />
+      </TableCell>
+      <TableCell>
+        <MethodPill method={sale.paymentMethod} />
+      </TableCell>
+      <TableCell>
+        <span class={text.quiet}>{sale.invoiceType}</span>
+      </TableCell>
+      <TableCell isRight class={`${text.row} ${text.num} ${strike}`}>
+        {formatMoney(sale.total)}
+      </TableCell>
+    </TableRow>
+  );
+};
+
+// Each sale of the day: a tap opens it, to void it or return products (sales.html renderDesk).
+export const SalesTable = (): JSX.Element => {
+  const sales = useSales();
+  if (!sales.day.value.sales.length) return <SalesEmpty class={styles.empty} />;
+  return (
+    <Table key={sales.listKey.value} columns={columns}>
+      {sales.shown.value.map((sale) => (
+        <SaleRow key={sale.id} sale={sale} />
+      ))}
+    </Table>
+  );
+};

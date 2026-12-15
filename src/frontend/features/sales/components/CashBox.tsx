@@ -1,0 +1,52 @@
+// CU-10 RF-VE-09 RF-VE-13
+import type { JSX } from "preact";
+import { CountUp, Help, Hero } from "@lib/ui/index";
+import { expectedTotal } from "@shared/sales/cashTotals";
+import { useSales } from "../useSales";
+import { useChange } from "../useChange";
+import { ByMethod } from "./ByMethod";
+import { CashBoxFoot } from "./CashBoxFoot";
+import { CashBoxHead } from "./CashBoxHead";
+import { BoxHours } from "./BoxHours";
+import styles from "./CashBox.module.css";
+
+const BoxHelp = (): JSX.Element => (
+  <Help title="Cómo se cierra la caja" width={360}>
+    <p>
+      La caja compara <b>lo que debería haber</b> (lo vendido en cada medio de pago) con <b>lo que contás</b>{" "}
+      al final del día.
+    </p>
+    <ol>
+      <li>Contá el efectivo del cajón.</li>
+      <li>Mirá en Mercado Pago, el banco y el posnet cuánto entró.</li>
+      <li>
+        Escribí cada número y tocá <b>Cerrar la caja</b>.
+      </li>
+    </ol>
+    <p>Si algo no coincide no pasa nada malo: la diferencia queda anotada en Anomalías para revisarla.</p>
+  </Help>
+);
+
+// The cash register of the day: its state, what should be in it by payment method, the sales by
+// hour and the button to open or close it (sales.html renderBox).
+export const CashBox = (): JSX.Element => {
+  const { sales } = useSales().day.value;
+  const change = useChange();
+  return (
+    <aside class={styles.box}>
+      <div class={styles.body}>
+        <CashBoxHead />
+        <Hero
+          label="Tendría que haber"
+          help={<BoxHelp />}
+          note="Lo cobrado (sin la cuenta corriente) más el cambio del inicio"
+        >
+          <CountUp value={expectedTotal(sales, change)} />
+        </Hero>
+        <ByMethod />
+        <BoxHours />
+      </div>
+      <CashBoxFoot />
+    </aside>
+  );
+};
