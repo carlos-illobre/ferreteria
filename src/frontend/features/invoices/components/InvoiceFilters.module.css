@@ -1,0 +1,8 @@
+/* docs/ux/maqueta/kit/kit.css .stat-pills. */
+@layer components {
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

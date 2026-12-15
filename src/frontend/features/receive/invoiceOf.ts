@@ -1,4 +1,5 @@
-import type { DeliveryNote, SupplierInvoice } from "@shared/receive/types";
+import type { SupplierInvoice } from "@shared/invoices/types";
+import type { DeliveryNote } from "@shared/receive/types";
 import { today } from "@domain/mocks/today";
 
 // The invoice read from the delivery note's photo, as Facturas receives it (RF-CO-04).

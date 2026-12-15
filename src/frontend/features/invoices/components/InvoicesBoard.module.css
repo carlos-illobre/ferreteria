@@ -1,0 +1,33 @@
+/* docs/ux/maqueta/desktop/invoices «<style>» (.kb-card .kbi-r1, .is-paid .kb-amt) and fb.css .kb-amt,
+   .kb-card .pill, .kb-empty .icon. */
+@layer components {
+  .r1 {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .r1 > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .amt {
+    margin-left: auto;
+    font: 600 17px/1.1 var(--font-display);
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .isPaid .amt {
+    color: var(--text-2);
+  }
+  .pill {
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .emptyIcon {
+    color: var(--text-3);
+  }
+}

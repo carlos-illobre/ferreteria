@@ -1,0 +1,33 @@
+/* docs/ux/maqueta invoices.html review(): kit.css .stack, .g2; fb.css .fb-sup-btn.field-like. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .fields {
+    display: grid;
+    gap: 10px;
+  }
+  .g2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s5);
+    align-items: start;
+  }
+  .supplier.supplier {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    border-radius: var(--radius);
+  }
+  .supplier > :nth-child(2) {
+    flex: 1;
+    text-align: left;
+  }
+  @media (max-width: 899px) {
+    .g2 {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s3);
+    }
+  }
+}

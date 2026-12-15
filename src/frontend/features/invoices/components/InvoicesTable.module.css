@@ -1,0 +1,13 @@
+/* docs/ux/maqueta/desktop/invoices «<style>»: .iv .table td .nm, tr.is-paid td, .pill. */
+@layer components {
+  .name {
+    display: grid;
+    gap: 2px;
+  }
+  .isPaid > td {
+    opacity: 0.65;
+  }
+  .pill {
+    white-space: nowrap;
+  }
+}
