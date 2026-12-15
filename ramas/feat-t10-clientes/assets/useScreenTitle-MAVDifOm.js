@@ -1,0 +1,1 @@
+import{Ct as e,dt as t,vt as n,xt as r,yt as i,z as a}from"./index-BCPAXjsZ.js";var o=({name:a,children:o})=>{let[s,c]=i(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(t(r,{children:o}),s)},s=e=>{n(()=>(a.value=e,()=>{a.value=null}),[e])};export{o as n,s as t};
