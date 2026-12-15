@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .ret-list, .ret-row. */
+/* The products given back, one row each. */
 @layer components {
   .list {
     display: grid;

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .pays, .pm, .pay-pick, .pay-pop. */
+/* The payment methods: tiles, the pick and its popover. */
 @layer components {
   .pays {
     display: grid;
@@ -57,7 +57,7 @@
     background: var(--pay-transfer-soft);
     color: var(--pay-transfer);
   }
-  /* In the mockup this tile also takes the card's border and shadow (its class is «card»). */
+  /* The card payment tile also takes a card's border and shadow. */
   .card {
     background: var(--pay-card-soft);
     color: var(--pay-card);

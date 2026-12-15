@@ -14,7 +14,7 @@ export interface ReturnItemsProps {
   onStep: (index: number, direction: 1 | -1) => void;
 }
 
-// What the customer gives back, product by product (sales.html reason «ret-list»).
+// What the customer gives back, product by product.
 export const ReturnItems = ({ items, back, onStep }: ReturnItemsProps): JSX.Element => (
   <Field label="Qué devuelve">
     <div class={styles.list}>

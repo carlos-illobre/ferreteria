@@ -16,7 +16,7 @@ export interface NotebookPage {
   lines: NotebookLine[];
 }
 
-// The notebook page of the mockup (sales.html NB): three paper sales of 10/12, one price unreadable.
+// The sample notebook page: three paper sales of 10/12, one price unreadable.
 export const notebookPage: NotebookPage = {
   head: "10/12   (sin internet)",
   lines: [

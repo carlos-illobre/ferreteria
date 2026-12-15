@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .cnt, .cnt .r. */
+/* The close's count: method, expected and counted. */
 @layer components {
   .cnt {
     display: grid;

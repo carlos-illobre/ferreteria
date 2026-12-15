@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .done; kit.css .t-total. */
+/* The charged sale, with its total. */
 @layer components {
   /* Vender's .t-section is ink (lib/theme/text .section inherits the color). */
   .title {

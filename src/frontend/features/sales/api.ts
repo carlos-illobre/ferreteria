@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { customers } from "@domain/mocks/customers";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
@@ -30,29 +29,12 @@ export interface SalesData {
 // «2026-12-10» → «Jueves 10/12», the way the screen names a past day (RF-VE-12).
 const dayLabel = (date: string): string => `${weekdayName(date)} ${dayMonth(date)}`;
 
-// The mockup's «Un día anterior» opens on Thursday 10/12.
-const PAST = "2026-12-10";
-
-// ?case= (development only) picks the day of each case of the mockup's «Estados» panel.
-const cases: Record<string, () => SalesDay> = {
-  unopened: () => days.todayUnopened,
-  empty: () => days.todayEmpty,
-  closed: () => days.todayClosed,
-  diff: () => days.todayWithDifference,
-};
-
 // Mock data until the backend exists: today, or the day chosen (RF-VE-12).
-const todayOf = (): SalesDay => cases[devCase() ?? ""]?.() ?? days.todayNormal;
-
 export const getSalesDay = async (date: string = today): Promise<SalesDay> =>
-  date === today ? todayOf() : days.pastDay(date, dayLabel(date));
-
-// ?case=past opens on the mockup's «Un día anterior»; «Volver a hoy» goes to the usual today.
-const firstDay = async (): Promise<SalesDay> =>
-  devCase() === "past" ? days.pastDay(PAST, dayLabel(PAST)) : getSalesDay();
+  date === today ? days.todayNormal : days.pastDay(date, dayLabel(date));
 
 export const getSalesData = async (): Promise<SalesData> => ({
-  day: await firstDay(),
+  day: await getSalesDay(),
   today,
   user: "Usuario de prueba",
   now: "19:05",
@@ -71,5 +53,5 @@ export const saveClose = async (): Promise<void> => mockDelay(900);
 export const takeNotebookPhoto = (): NotebookPage => notebookPage;
 export const readNotebookPage = async (page: NotebookPage): Promise<NotebookPage> => mockDelay(1800, page);
 
-// What the seller counted, until it is typed: the mockup's count, 2.000 short in cash.
+// What the seller counted, until it is typed: a sample count, 2.000 short in cash.
 export const countedSample = (expected: number, isCash: boolean): number => expected - (isCash ? 2000 : 0);

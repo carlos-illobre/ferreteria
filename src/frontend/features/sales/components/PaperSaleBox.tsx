@@ -47,7 +47,7 @@ const Problems = ({ problems }: { problems: string[] }): JSX.Element | null => {
 };
 
 // One paper sale: its products (one per line, «↳ Misma venta»), how it was paid, the customer and the
-// invoice, and what it lacks (sales.html saleHtml).
+// invoice, and what it lacks.
 export const PaperSaleBox = ({ paper, sale, problems }: PaperSaleBoxProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const [first, ...rest] = sale.lines;

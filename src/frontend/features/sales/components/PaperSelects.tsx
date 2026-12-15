@@ -25,7 +25,7 @@ export interface PaperSelectsProps {
   isCustomerWrong: boolean;
 }
 
-// How it was paid, the customer (it brings its invoice type) and the invoice (sales.html .pv-sel).
+// How it was paid, the customer (it brings its invoice type) and the invoice.
 export const PaperSelects = ({ paper, sale, isCustomerWrong }: PaperSelectsProps): JSX.Element => {
   const { customers } = useSales().data;
   const people = [

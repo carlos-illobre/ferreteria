@@ -1,9 +1,9 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .hours, .hours .fb-bars. */
+/* The sales by hour. */
 @layer components {
   .hours {
     height: 120px;
   }
-  /* As the body of a disclosure the mockup's 120 px include its 6 px top padding; the bars overflow. */
+  /* As the body of a disclosure the 120 px include its 6 px top padding; the bars overflow. */
   .inBox {
     height: 114px;
   }
@@ -13,7 +13,7 @@
     gap: 6px;
   }
 }
-/* The mockup's quiet hour is 4 % of the column, under the Bars' 4 px floor. */
+/* A quiet hour is 4 % of the column, under the Bars' 4 px floor. */
 @layer components {
   .bars.bars > * > :first-child {
     min-height: 0;

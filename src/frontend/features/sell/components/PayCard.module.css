@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .pay-card, .pay-foot (the shell is lib/ui Card). */
+/* The charge card and its foot (the shell is lib/ui Card). */
 @layer components {
   .card {
     min-height: 0;

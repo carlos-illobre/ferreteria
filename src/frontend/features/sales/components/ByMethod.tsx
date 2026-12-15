@@ -22,7 +22,7 @@ const AccountHelp = (): JSX.Element => (
 );
 
 // What should be in each payment method, with a bar against the biggest; the customer account apart,
-// because it is owed, not charged (sales.html renderBox .by-method).
+// because it is owed, not charged.
 export const ByMethod = (): JSX.Element => {
   const { sales } = useSales().day.value;
   const change = useChange();

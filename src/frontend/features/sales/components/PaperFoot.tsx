@@ -13,7 +13,7 @@ export interface PaperFootProps {
   onClose: () => void;
 }
 
-// How many sales and how much, and saving them once nothing is missing (sales.html lateSale foot).
+// How many sales and how much, and saving them once nothing is missing.
 export const PaperFoot = ({ check, onSave, onClose }: PaperFootProps): JSX.Element => (
   <OverlayFoot back={{ onClick: onClose }}>
     <span class={styles.tot}>

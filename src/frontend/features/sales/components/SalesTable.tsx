@@ -72,7 +72,7 @@ const SaleRow = ({ sale }: { sale: DaySale }): JSX.Element => {
   );
 };
 
-// Each sale of the day: a tap opens it, to void it or return products (sales.html renderDesk).
+// Each sale of the day: a tap opens it, to void it or return products.
 export const SalesTable = (): JSX.Element => {
   const sales = useSales();
   return (

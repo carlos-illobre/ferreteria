@@ -9,7 +9,7 @@ import text from "@lib/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 // RF-VE-09: what is expected in each payment method against what was counted; it closes even with
-// differences, which go to Anomalías (sales.html closeBox).
+// differences, which go to Anomalías.
 export const CloseDialog = (): JSX.Element => {
   const { layer } = useSales();
   const count = useCashCount();

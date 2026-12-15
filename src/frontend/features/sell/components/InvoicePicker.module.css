@@ -1,4 +1,4 @@
-/* RF-VE-03: «Factura B | Factura A» (kit.css .segmented), with the customer's choice noted below. */
+/* RF-VE-03: «Factura B | Factura A» (a segmented choice), with the customer's choice noted below. */
 @layer components {
   .picker {
     display: grid;

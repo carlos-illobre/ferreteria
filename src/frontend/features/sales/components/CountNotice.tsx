@@ -22,7 +22,7 @@ const Difference = ({
   );
 };
 
-// What the count found different, live as it is typed: it can be closed anyway (sales.html #diffn).
+// What the count found different, live as it is typed: it can be closed anyway.
 export const CountNotice = ({ differences }: { differences: CashDifference[] }): JSX.Element => {
   if (!differences.length)
     return (

@@ -18,7 +18,7 @@ const Written = ({ line }: { line: string }): JSX.Element => (
   </>
 );
 
-// The photo of the notebook page, with a line that sweeps it while it is read (sales.html nbHtml).
+// The photo of the notebook page, with a line that sweeps it while it is read.
 export const Notebook = ({ page, isReading, isShort }: NotebookProps): JSX.Element => (
   <div class={`${styles.nb} ${isShort ? styles.short : ""}`}>
     {page.head}

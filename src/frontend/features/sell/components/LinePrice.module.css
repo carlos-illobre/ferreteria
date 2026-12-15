@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .pr-edit, .cost-under. */
+/* A line's price, editable, with the cost under it. */
 @layer components {
   .edit {
     display: inline-flex;
@@ -26,7 +26,7 @@
   .manual .pencil {
     opacity: 1;
   }
-  /* «font: inherit» above wins over the weight of .manual and .quiet (as in the mockup). */
+  /* «font: inherit» above wins over the weight of .manual and .quiet. */
   .quiet {
     color: var(--text-2);
   }

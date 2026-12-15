@@ -4,7 +4,7 @@ import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { PaymentMethodId } from "@shared/sell/types";
 import styles from "./MethodPill.module.css";
 
-// A payment method in its fixed color (sales.html payPill).
+// A payment method in its fixed color.
 export const MethodPill = ({ method }: { method: PaymentMethodId }): JSX.Element => (
   <PaymentPill tone={paymentLook[method].tone} class={styles.pay ?? ""}>
     {paymentLook[method].name}

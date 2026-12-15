@@ -12,7 +12,7 @@ interface CustomerListProps {
   onPick: (customer: Customer) => void;
 }
 
-// Its small «›» stays at the end (sell.html), not the List's own chevron.
+// Its small «›» stays at the end, not the List's own chevron.
 const CustomerList = ({ customers, onPick }: CustomerListProps): JSX.Element => (
   <List>
     {customers.map((customer) => (

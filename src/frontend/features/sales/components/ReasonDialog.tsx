@@ -22,7 +22,7 @@ const words = {
 } as const;
 
 // RF-VE-08: void the whole sale or return some of its products, always with a reason; the stock comes
-// back and it goes to Anomalías (sales.html reason). «Volver» goes back to the sale.
+// back and it goes to Anomalías. «Volver» goes back to the sale.
 export const ReasonDialog = ({ kind, sale }: ReasonDialogProps): JSX.Element => {
   const { layer } = useSales();
   const state = useReason(kind, sale);

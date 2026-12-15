@@ -13,8 +13,8 @@ export interface PaperLineCellsProps {
   buttons?: ComponentChildren;
 }
 
-// The product, the quantity and the price noted on paper, by the unit (sales.html prodCells). A product
-// without its price is marked.
+// The product, the quantity and the price noted on paper, by the unit. A product without its price is
+// marked.
 export const PaperLineCells = ({ paper, saleId, line, buttons }: PaperLineCellsProps): JSX.Element => {
   const set = (patch: Partial<PaperLine>): void => setLine(paper, [saleId, line.id], patch);
   const isMissing = line.product.trim() !== "" && !line.price;

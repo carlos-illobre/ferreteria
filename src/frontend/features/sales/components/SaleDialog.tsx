@@ -54,8 +54,8 @@ const SaleSummary = ({ sale }: { sale: DaySale }): JSX.Element => (
 
 const titleOf = (sale: DaySale): string => (sale.time ? `Venta de las ${sale.time}` : "Venta en papel");
 
-// One sale: when, how much, what and how it was paid; it is voided or its products returned from here
-// (sales.html openSale). The phone's sheet just says «Venta».
+// One sale: when, how much, what and how it was paid; it is voided or its products returned from here.
+// The phone's sheet just says «Venta».
 export const SaleDialog = ({ sale }: { sale: DaySale }): JSX.Element => {
   const { layer } = useSales();
   const isPhone = useViewport().isPhone.value;

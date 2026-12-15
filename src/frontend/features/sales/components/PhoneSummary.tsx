@@ -32,7 +32,7 @@ const State = ({ day }: { day: SalesDay }): JSX.Element => {
   );
 };
 
-// What was sold, how the cash register is, cash and digital (sales.html renderPhone).
+// What was sold, how the cash register is, cash and digital.
 export const PhoneSummary = (): JSX.Element => {
   const day = useSales().day.value;
   return (

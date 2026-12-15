@@ -13,7 +13,7 @@ const detailOf = (sale: DaySale): string =>
     .filter(Boolean)
     .join(" · ");
 
-// The day's sales as a list; a tap opens the sale (sales.html renderPhone).
+// The day's sales as a list; a tap opens the sale.
 export const PhoneSaleList = (): JSX.Element => {
   const { shown, listKey, layer } = useSales();
   return (

@@ -28,7 +28,7 @@ const BoxHelp = (): JSX.Element => (
 );
 
 // The cash register of the day: its state, what should be in it by payment method, the sales by
-// hour and the button to open or close it (sales.html renderBox).
+// hour and the button to open or close it.
 export const CashBox = (): JSX.Element => {
   const { sales, opening } = useSales().day.value;
   const change = useChange();

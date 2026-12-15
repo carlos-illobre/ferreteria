@@ -1,8 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { qrModules } from "./qrModules";
 
-// lineamientos «Ingreso en la computadora» [OK]: the code changes every 60 seconds (in the mockup it
-// starts at 0:44) and the countdown stops while the phone is reading it.
+// lineamientos «Ingreso en la computadora» [OK]: the code changes every 60 seconds (the first one starts
+// at 0:44) and the countdown stops while the phone is reading it.
 const QR_EVERY = 60;
 const FIRST_LEFT = 44;
 const FADE_MS = 280;
