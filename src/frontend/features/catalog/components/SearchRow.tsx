@@ -2,7 +2,6 @@
 import type { JSX } from "preact";
 import { Help, SearchField } from "@lib/ui/index";
 import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
-import { refilter } from "../createCatalog";
 import { useCatalog } from "../useCatalog";
 import styles from "./CatalogDesktop.module.css";
 
@@ -17,7 +16,7 @@ export const SearchRow = (): JSX.Element => {
         class={styles.grow}
         value={catalog.query.value}
         placeholder="Buscá por nombre, marca o código"
-        onInput={(query) => refilter(() => (catalog.query.value = query))}
+        onInput={(query) => (catalog.query.value = query)}
       />
       <Help title="Buscar un producto" width={340}>
         <p>

@@ -2,8 +2,6 @@
 import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { ProductDetail } from "@domain/ProductDetail/ProductDetail";
-import { photoMorph } from "@domain/ProductPhoto/photoMorph";
-import { detailMorph } from "@domain/ProductDetail/detailMorph";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 
@@ -25,10 +23,10 @@ const Detail = ({ line }: { line: SaleLine }): JSX.Element => {
       onMarkup={(markup) => isManual || sell.setMarkup(line, markup)}
       onDiscount={(isOn) => sell.setSupplierDiscount(line, isOn)}
       onBackToCalculated={() => sell.backToCalculated(line)}
-      onPhoto={(thumb) => photoMorph.open(thumb, () => (sell.photoId.value = product.id))}
+      onPhoto={() => (sell.photoId.value = product.id)}
       onBarcode={() => (sell.barcodeId.value = product.id)}
       onOpenCard={() => route(`${import.meta.env.BASE_URL}product/${product.id}`)}
-      onClose={() => detailMorph.close(() => (sell.detailId.value = null))}
+      onClose={() => (sell.detailId.value = null)}
     />
   );
 };

@@ -1,6 +1,6 @@
 // CU-16 RF-RE-02
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { formatMoney } from "@lib/format/formatMoney";
 import { grossMargin } from "@shared/reports/grossMargin";
 import { useReports } from "../useReports";

@@ -6,7 +6,6 @@ import { DesktopFrame } from "./frame/DesktopFrame";
 import type { FrameProps } from "./frame/frameProps";
 import { PhoneFrame } from "./frame/PhoneFrame";
 import { screens, type ScreenRoute } from "./screens";
-import "./frame/screenTransition.css";
 
 export interface AppFrameProps {
   children: ComponentChildren;
