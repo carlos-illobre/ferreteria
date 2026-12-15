@@ -33,7 +33,7 @@ export const OrderFind = (): JSX.Element => {
       <ScanButton onScan={() => (order.isScanning.value = true)} />
       <div class={styles.grow}>
         <ProductFinder
-          products={order.products}
+          products={order.products.value}
           placeholder={`Sumá un producto de ${supplier}`}
           isLarge={!isPhone}
           meta={(product) => <PriceOf product={product} />}

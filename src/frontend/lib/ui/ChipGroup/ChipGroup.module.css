@@ -1,0 +1,17 @@
+/* docs/ux/maqueta/kit/kit.css .chips and .stat-pills; expenses «<style>» .ex-tools (one row, wrapping on
+   the phone). */
+@layer components {
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  .nowrap {
+    flex-wrap: nowrap;
+  }
+  @media (max-width: 899px) {
+    .nowrap {
+      flex-wrap: wrap;
+    }
+  }
+}
