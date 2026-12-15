@@ -1,6 +1,22 @@
 import type { ComponentType } from "preact";
 import { BoardSample, BoardViewsSample } from "./boardSamples";
 import {
+  ChipGroupSample,
+  FindRowSample,
+  HeadActionsSample,
+  SearchSmSample,
+  StatGroupSample,
+  SupplierSelectSample,
+  ThemeSolidSample,
+} from "./controlSamples";
+import {
+  DecisionSample,
+  FieldRowSample,
+  MoneyInputSample,
+  ReasonOtherSample,
+  ReasonPickerSample,
+} from "./formControlSamples";
+import {
   CheckSample,
   ChipSample,
   DangerSample,
@@ -53,4 +69,16 @@ export const gallerySamples: Record<string, ComponentType> = {
   skeleton: SkeletonSample,
   board: BoardSample,
   "board-views": BoardViewsSample,
+  "head-actions": HeadActionsSample,
+  "chip-group": ChipGroupSample,
+  "stat-group": StatGroupSample,
+  "search-sm": SearchSmSample,
+  "find-row": FindRowSample,
+  "supplier-select": SupplierSelectSample,
+  "theme-solid": ThemeSolidSample,
+  "reason-picker": ReasonPickerSample,
+  "reason-other": ReasonOtherSample,
+  "money-input": MoneyInputSample,
+  decision: DecisionSample,
+  "field-row": FieldRowSample,
 };

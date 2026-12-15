@@ -12,3 +12,15 @@
     gap: 8px;
   }
 }
+/* kit.css .quieter (the «· opcional») and the expenses category's «?» (6 px). */
+@layer components {
+  .optional {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .tight {
+    gap: 6px;
+  }
+}

@@ -52,6 +52,17 @@
   .lg input {
     font-size: 18px;
   }
+  /* kit.css .input-group with a search .affix: 40 px on the phone too, the text where an input's starts
+     after the affix (12 + 16 + 12; the input keeps its own 2 px). */
+  .sm {
+    height: 40px;
+    padding-left: var(--s3);
+    gap: 10px;
+  }
+  /* The affix's icon sits on the text's line, a little under the middle. */
+  .sm .icon {
+    transform: translateY(0.92px);
+  }
   @media (max-width: 899px) {
     .search {
       height: 52px;
@@ -59,6 +70,9 @@
     }
     .search input {
       font-size: 16px;
+    }
+    .sm {
+      height: 40px;
     }
   }
 }
