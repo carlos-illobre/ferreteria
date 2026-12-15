@@ -1,0 +1,20 @@
+/* docs/ux/maqueta/desktop/expenses «<style>»: .cats (kit.css .group-head, .t-row). */
+@layer components {
+  .cats {
+    display: grid;
+    gap: 8px;
+  }
+  .flush {
+    margin: 0;
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .amount {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+}
