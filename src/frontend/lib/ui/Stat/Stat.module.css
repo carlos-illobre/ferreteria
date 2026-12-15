@@ -35,6 +35,19 @@
   .isAction {
     cursor: pointer;
   }
+  /* With a «?» the label is the button; its layer covers the card so all of it stays clickable. */
+  .hasHit {
+    position: relative;
+  }
+  .hit {
+    font-weight: inherit;
+  }
+  .hit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
   .icon {
     width: 36px;
     height: 36px;
