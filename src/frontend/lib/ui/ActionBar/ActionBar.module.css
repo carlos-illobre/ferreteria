@@ -19,4 +19,8 @@
     align-items: center;
     gap: 10px;
   }
+  /* Its buttons may shrink to fit the phone's width (a long label ellipsizes instead of overflowing). */
+  .row > * {
+    min-width: 0;
+  }
 }

@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { useSizeMorph } from "./useSizeMorph";
 
 // Starts the enter transition one frame after mounting, focuses the first field (not on the phone,
 // where it would raise the keyboard over the sheet) and gives the focus back when the layer closes.
+// While open, it eases to a new height when its content changes.
 export const useEnter = <T extends HTMLElement>(
   isFocusing: boolean,
 ): { isIn: boolean; ref: { current: T | null } } => {
   const [isIn, setIsIn] = useState(false);
   const ref = useRef<T | null>(null);
+  useSizeMorph(ref);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const frame = requestAnimationFrame(() => setIsIn(true));

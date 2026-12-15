@@ -24,12 +24,19 @@
     box-shadow: var(--ring);
     outline: none;
   }
+  /* kit.css .textarea */
   .area {
     height: auto;
+    min-height: 96px;
+    padding: 10px var(--s3);
+    line-height: 22px;
+    resize: vertical;
+  }
+  /* fb.css «Errores y mejoras»: the report's message. */
+  .roomy {
     min-height: 104px;
     padding: var(--s3);
     line-height: 1.45;
-    resize: vertical;
     font-weight: 500;
   }
   @media (max-width: 899px) {

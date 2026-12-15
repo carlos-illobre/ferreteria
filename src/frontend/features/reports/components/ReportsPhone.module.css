@@ -1,0 +1,56 @@
+/* docs/ux/maqueta/phone/reports: .rep-ph (kit.css .stack, .card, .card-body, .row, .t-section; fb.css
+   .fb-pop). */
+@layer components {
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+    min-width: 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    animation: pop 520ms var(--ease) both;
+  }
+  .body {
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+  .stackBody {
+    display: grid;
+    gap: var(--s3);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .section {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .title {
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

@@ -91,3 +91,7 @@ English, only the why, one line when possible. First line of each screen: requir
 | Anomalía | anomaly |
 | Administración / Configuración | admin / settings |
 | Deshacer | undo |
+| Sugerencias | feedback |
+| Reporte (error o mejora) | report |
+| Parámetro | param |
+| Usuario autorizado | authorizedUser |

@@ -2,7 +2,8 @@ import type { ComponentChildren, JSX } from "preact";
 import styles from "./Field.module.css";
 
 export interface FieldProps {
-  label: string;
+  // Text, or text with a «· opcional» or a «?» after it.
+  label: ComponentChildren;
   children: ComponentChildren;
   // Pass it when the child is a single control with that id: clicking the label focuses it.
   for?: string;

@@ -48,8 +48,12 @@
     gap: 6px;
     align-items: center;
   }
-  /* Its small icon takes the text's color (kit.css colors only the notice's big .icon). */
-  .inline .icon {
+  /* A small icon takes the text's color (kit.css colors only the notice's normal .icon). */
+  .icon.small {
     color: inherit;
+  }
+  /* kit.css .notice .help-q (the «?» keeps its hover and open look). */
+  .notice [data-help]:not(:hover, [aria-expanded="true"]) {
+    background: var(--on-soft);
   }
 }

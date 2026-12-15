@@ -7,6 +7,14 @@ export interface ToastItem {
   icon?: IconName;
   isOk?: boolean;
   onUndo?: () => void;
+  // Any other button, drawn like «Deshacer» (e.g. «Ver»); the toast closes after it.
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  icon?: IconName;
+  onClick: () => void;
 }
 
 // The toasts on screen, oldest first; showToast adds, ToastStack renders.
