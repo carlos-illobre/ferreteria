@@ -3,7 +3,7 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { Icon, useFlash } from "@lib/ui/index";
 import type { PaymentMethod } from "@shared/sell/types";
 import { useSell } from "../useSell";
-import { paymentLook } from "./paymentLook";
+import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import styles from "./Payment.module.css";
 
 export interface PaymentNameProps {

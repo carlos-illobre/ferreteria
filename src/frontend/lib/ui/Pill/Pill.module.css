@@ -44,4 +44,14 @@
     background: var(--surface);
     border: 1px solid var(--border-strong);
   }
+  .sm {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .lg {
+    height: 28px;
+    padding: 0 11px;
+    font-size: 14px;
+  }
 }

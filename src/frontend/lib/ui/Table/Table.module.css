@@ -1,0 +1,73 @@
+/* docs/ux/maqueta/kit/kit.css «Tabla» and fb.css (narrower cells up to 1440 px). */
+@layer components {
+  .wrap {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 15px;
+  }
+  .table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    padding: 12px var(--s4);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .table td {
+    padding: 12px var(--s4);
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .table tr:last-child td {
+    border-bottom: 0;
+  }
+  .table tbody tr:hover {
+    background: var(--surface-hover);
+  }
+  .table .right {
+    text-align: right;
+  }
+  .table .lead {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .isAction {
+    cursor: pointer;
+  }
+  .isOpen td {
+    background: var(--brand-soft);
+  }
+  .error td {
+    background: var(--error-soft);
+  }
+  .urgent td {
+    background: var(--urgent-soft);
+  }
+  .sunken td {
+    background: var(--sunken);
+  }
+  @media (max-width: 1440px) {
+    .table td,
+    .table th {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
+}

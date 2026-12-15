@@ -1,0 +1,81 @@
+/* docs/ux/maqueta/kit/kit.css .stats, .stat and fb.css .fb-anim (the cards come in one by one). */
+@layer components {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--s3);
+  }
+  .stats > * {
+    animation: up 460ms var(--ease) both;
+  }
+  .stats > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .stats > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .stats > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .stats > :nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+  .stat {
+    display: flex;
+    gap: var(--s3);
+    align-items: center;
+    padding: var(--s3) var(--s4);
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-1);
+    text-align: left;
+    color: var(--ink);
+  }
+  .isAction {
+    cursor: pointer;
+  }
+  .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .brand {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .error {
+    background: var(--error-soft);
+    color: var(--error-text);
+  }
+  .label {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-2);
+    font-weight: 650;
+  }
+  .value {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .note {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+}

@@ -1,9 +1,8 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button, useFlash } from "@lib/ui/index";
+import { Button, useAfterDelay, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { pendingText } from "./pendingText";
-import { useAfterDelay } from "./useAfterDelay";
 import styles from "./ChargeButton.module.css";
 
 export interface ChargeButtonProps {

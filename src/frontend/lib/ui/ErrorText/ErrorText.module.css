@@ -1,0 +1,12 @@
+/* docs/ux/maqueta/kit/kit.css .error-text */
+@layer components {
+  .error {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    color: var(--error-text);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 650;
+  }
+}

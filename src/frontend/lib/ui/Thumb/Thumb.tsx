@@ -46,6 +46,8 @@ export const Thumb = (props: ThumbProps): JSX.Element => {
   return (
     <span
       ref={flash}
+      // A ListItem tilts it on hover.
+      data-thumb
       {...action}
       class={`${styles.thumb} ${styles[size]} ${look.class} ${action.class} ${className}`}
       style={look.style}

@@ -44,10 +44,41 @@
       transform: translateY(-6px);
     }
   }
+  /* kit.css .disclosure .sum-val and .disclosure.in-card */
+  .value {
+    margin-left: auto;
+    padding-left: 12px;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 62%;
+  }
+  .inCard {
+    border-top: 1px solid var(--rule);
+    margin: 0 calc(-1 * var(--s5));
+    padding: 4px var(--s5) 0;
+  }
+  .inCard > .summary {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+  .inCard > .summary::after {
+    margin-left: 8px;
+  }
   @media (max-width: 899px) {
     .summary {
       min-height: 40px;
       font-size: 15px;
+    }
+    .inCard {
+      margin: 0 -16px;
+      padding: 2px 16px 0;
     }
   }
 }
