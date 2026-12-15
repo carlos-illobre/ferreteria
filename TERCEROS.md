@@ -8,7 +8,7 @@ Ferrebress. **No cubre** el material de terceros de esta lista, que mantiene su 
 |---|---|---|---|
 | Preact, @preact/signals, preact-iso | dependencias (`package.json`), dentro del build | MIT | Incluir su aviso de copyright |
 | Íconos Lucide 0.460 | `src/frontend/lib/ui/Icon/iconPaths.ts`, `docs/ux/maqueta/kit/icons.js` | ISC | Incluir su aviso de copyright |
-| Fuentes Kanit, Manrope y Caveat | `src/frontend/lib/theme/fonts/`, `docs/ux/maqueta/kit/fonts/`, `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
+| Fuentes Kanit, Manrope y Caveat | `src/frontend/lib/theme/fonts/`, `src/frontend/features/login/assets/` (Caveat), `docs/ux/maqueta/kit/fonts/`, `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
 | Listas de precios de proveedores | `docs/analisis/muestras/*.xlsx` | De cada proveedor | Listas viejas, ya sin vigencia, publicadas como muestras de formato |
 
 El logo y las fotos del local de la maqueta los generó una IA con indicaciones propias de este
