@@ -7,7 +7,7 @@ import styles from "./Help.module.css";
 export interface HelpProps {
   title: string;
   children: ComponentChildren;
-  width?: number;
+  width?: number | undefined;
   label?: string;
 }
 
@@ -22,6 +22,7 @@ export const Help = ({ title, children, width = 300, label = "Ayuda" }: HelpProp
         type="button"
         class={`${styles.q} ${anchor ? styles.isOpen : ""}`}
         aria-label={label}
+        data-help
         aria-expanded={anchor !== null}
         onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
       >
