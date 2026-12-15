@@ -1,7 +1,7 @@
 import { showToast } from "@lib/ui/index";
 import type { OrderLine } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
-import { getOffer } from "./api";
+import { getOffer, saveProduct } from "./api";
 import type { OrderStore } from "./createOrder";
 import { keepLines, keepOrder } from "./keepOrder";
 import { lineKey } from "./lineKey";
@@ -16,6 +16,8 @@ export interface OrderActions extends SuggestionActions {
   remove: (key: string) => void;
   add: (product: Product) => void;
   setExpected: (day: string) => void;
+  // RF-VE-10: an unknown code scanned stays with the product picked (null: back to none, «Deshacer»).
+  saveBarcode: (productId: string, barcode: string | null) => void;
 }
 
 const mapLine = (store: OrderStore, key: string, change: (line: OrderLine) => OrderLine): void =>
@@ -31,6 +33,15 @@ const add = (store: OrderStore, product: Product): void => {
   if (there) mapLine(store, product.id, (line) => ({ ...line, quantity: line.quantity + 1 }));
   else keepLines(store, [...lines, productLine(product, 1, getOffer(product.id))]);
   showToast({ text: `Se sumó «${product.name}»`, isOk: true });
+};
+
+const saveBarcode = (store: OrderStore, id: string, barcode: string | null): void => {
+  store.products.value = store.products.value.map((product) => {
+    if (product.id !== id) return product;
+    const changed = { ...product, barcode };
+    void saveProduct(changed);
+    return changed;
+  });
 };
 
 export const orderActions = (store: OrderStore): OrderActions => ({
@@ -52,5 +63,6 @@ export const orderActions = (store: OrderStore): OrderActions => ({
   },
   add: (product) => add(store, product),
   setExpected: (day) => keepOrder(store, { ...store.order.value, expectedOn: day }),
+  saveBarcode: (productId, barcode) => saveBarcode(store, productId, barcode),
   ...suggestionActions(store),
 });

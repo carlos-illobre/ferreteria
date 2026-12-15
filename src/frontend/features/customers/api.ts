@@ -1,5 +1,6 @@
 import { devCase } from "@lib/dev/devCase";
 import { products } from "@domain/mocks/products";
+import { today as mockToday } from "@domain/mocks/today";
 import { accountDebt } from "@shared/customers/accountDebt";
 import { payAccount, type AccountPay } from "@shared/customers/payAccount";
 import type { CustomerAccount, CustomerFields, CustomerSummary } from "@shared/customers/types";
@@ -24,8 +25,9 @@ export interface CustomerData {
   products: Product[];
 }
 
-// The day of the mock (the backend dates the payments and blocks).
-export const today = "15/12";
+// The day of the mocks, as the accounts write their dates («2026-12-11» → «11/12»): the backend dates
+// the payments and blocks.
+export const today = `${mockToday.slice(8, 10)}/${mockToday.slice(5, 7)}`;
 
 // ?case= (development only) picks each case of the mockup's «Estados» panels: Clientes «empty» and
 // «search», Cliente «clear» and «blocked».

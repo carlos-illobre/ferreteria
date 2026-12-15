@@ -1,5 +1,6 @@
 import { showToast } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
+import { saveProduct } from "./api";
 import type { Catalog } from "./createCatalog";
 import type { StockFilter } from "./filterProducts";
 
@@ -17,9 +18,12 @@ export interface CatalogActions {
 }
 
 const patchProduct = (catalog: Catalog, id: string, patch: Partial<Product>): void => {
-  catalog.products.value = catalog.products.value.map((product) =>
-    product.id === id ? { ...product, ...patch } : product,
-  );
+  catalog.products.value = catalog.products.value.map((product) => {
+    if (product.id !== id) return product;
+    const changed = { ...product, ...patch };
+    void saveProduct(changed);
+    return changed;
+  });
 };
 
 export const catalogActions = (catalog: Catalog): CatalogActions => ({
