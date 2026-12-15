@@ -1,0 +1,28 @@
+/* docs/ux/maqueta orders.html move(): the receiving dialog's body (kit.css .stack, .t-body, .spacer). */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 500;
+  }
+  .quiet {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .spacer {
+    flex: 1;
+  }
+  @media (max-width: 899px) {
+    .spacer {
+      flex: none;
+    }
+  }
+}

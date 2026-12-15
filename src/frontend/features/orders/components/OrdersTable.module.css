@@ -1,0 +1,28 @@
+/* docs/ux/maqueta/desktop/orders/index.html «<style>»: .od .table. */
+@layer components {
+  .table {
+    min-height: 0;
+  }
+  .wrap {
+    display: grid;
+    align-content: start;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .names {
+    display: grid;
+    gap: 2px;
+  }
+  .pill {
+    white-space: nowrap;
+  }
+}

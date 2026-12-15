@@ -1,0 +1,45 @@
+// CU-12 RF-CO-05 RF-LP-16 RNF-06
+import type { JSX } from "preact";
+import { formatMoney } from "@lib/format/formatMoney";
+import { List, ListItem } from "@lib/ui/index";
+import { lineListPrice, lineNet } from "@shared/orders/orderTotals";
+import type { OrderLine } from "@shared/orders/types";
+import { lineKey } from "../lineKey";
+import { useOrder } from "../useOrder";
+import { EmptyOrder } from "./EmptyOrder";
+import { LineTags } from "./LineTags";
+import { LineThumb } from "./LineThumb";
+import text from "./ordersText.module.css";
+
+const Line = ({ line }: { line: OrderLine }): JSX.Element => {
+  const order = useOrder();
+  const { discount } = order.order.value;
+  const own = line.discount !== null ? ` · desc. ${line.discount} %` : "";
+  const open = order.isDraft.value ? () => (order.sheetLine.value = lineKey(line)) : undefined;
+  return (
+    <ListItem
+      lead={<LineThumb line={line} />}
+      end={<span class={`${text.row} ${text.num}`}>{formatMoney(lineNet(line, discount))}</span>}
+      {...(open ? { onClick: open } : {})}
+    >
+      <span class={text.row}>{line.name}</span>
+      <span class={text.quieter}>
+        {`${line.quantity} × ${formatMoney(lineListPrice(line))}${own}`}
+        <LineTags line={line} />
+      </span>
+    </ListItem>
+  );
+};
+
+// The lines in one column; a draft's open their sheet (docs/ux/maqueta phone/order #lines).
+export const PhoneLines = (): JSX.Element => {
+  const { lines } = useOrder().order.value;
+  if (!lines.length) return <EmptyOrder />;
+  return (
+    <List>
+      {lines.map((line) => (
+        <Line key={lineKey(line)} line={line} />
+      ))}
+    </List>
+  );
+};

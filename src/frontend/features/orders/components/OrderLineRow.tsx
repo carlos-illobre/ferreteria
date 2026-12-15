@@ -1,0 +1,100 @@
+// CU-12 RF-CO-05 RF-LP-16
+import type { JSX } from "preact";
+import { formatMoney } from "@lib/format/formatMoney";
+import { Button, Icon, Stepper, TableCell, TableRow } from "@lib/ui/index";
+import { lineDiscount, lineListPrice, lineNet } from "@shared/orders/orderTotals";
+import type { OrderLine } from "@shared/orders/types";
+import { lineKey } from "../lineKey";
+import { useOrder } from "../useOrder";
+import { LineTags } from "./LineTags";
+import { LineThumb } from "./LineThumb";
+import { PercentInput } from "./PercentInput";
+import text from "./ordersText.module.css";
+import styles from "./OrderLinesTable.module.css";
+
+export interface OrderLineRowProps {
+  line: OrderLine;
+}
+
+const Product = ({ line }: OrderLineRowProps): JSX.Element => (
+  <>
+    <LineThumb line={line} class={styles.thumb} />
+    <span class={styles.name}>
+      <span class={`${text.row} ${styles.small}`}>{line.name}</span>
+      <span class={text.quieter}>
+        {line.code ?? "Sin código"}
+        <LineTags line={line} />
+      </span>
+    </span>
+  </>
+);
+
+// RF-CO-05: the order's discount, or one of its own (outlined).
+const Discount = ({ line }: OrderLineRowProps): JSX.Element => {
+  const order = useOrder();
+  const isOwn = line.discount !== null;
+  return (
+    <PercentInput
+      value={lineDiscount(line, order.order.value.discount)}
+      label="Descuento"
+      isLine
+      isOwn={isOwn}
+      isDisabled={!order.isDraft.value}
+      tip={isOwn ? "Descuento propio de este renglón" : "El del pedido"}
+      onChange={(value) => order.setLineDiscount(lineKey(line), value)}
+    />
+  );
+};
+
+const Remove = ({ line }: OrderLineRowProps): JSX.Element => {
+  const order = useOrder();
+  return (
+    <Button
+      variant="plain"
+      size="sm"
+      isIcon
+      label="Sacar"
+      isDisabled={!order.isDraft.value}
+      onClick={() => order.remove(lineKey(line))}
+    >
+      <Icon name="trash-2" size="s" />
+    </Button>
+  );
+};
+
+// One line: only a draft changes its quantity or discount, or takes it out.
+export const OrderLineRow = ({ line }: OrderLineRowProps): JSX.Element => {
+  const order = useOrder();
+  const key = lineKey(line);
+  const isDraft = order.isDraft.value;
+  const { discount } = order.order.value;
+  return (
+    <TableRow>
+      <TableCell isLead>
+        <Product line={line} />
+      </TableCell>
+      <TableCell>
+        <span inert={!isDraft}>
+          <Stepper
+            value={String(line.quantity)}
+            unit=""
+            class={styles.qty}
+            onStep={(way) => order.step(key, way)}
+          />
+        </span>
+      </TableCell>
+      <TableCell isRight class={`${text.quiet} ${text.num}`}>
+        {formatMoney(lineListPrice(line))}
+      </TableCell>
+      <TableCell isRight>
+        <Discount line={line} />
+      </TableCell>
+      <TableCell isRight class={`${text.row} ${text.num} ${styles.small}`}>
+        {formatMoney(lineNet(line, discount))}
+      </TableCell>
+      <TableCell>
+        <Remove line={line} />
+      </TableCell>
+    </TableRow>
+  );
+};
