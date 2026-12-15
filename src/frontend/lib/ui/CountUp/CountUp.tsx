@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { formatDecimal } from "../../format/formatDecimal";
+import { formatThousands } from "../../format/formatThousands";
 import { Amount } from "../Amount/Amount";
 import { isMotionReduced } from "../../motion/isMotionReduced";
 
@@ -8,15 +9,21 @@ export interface CountUpProps {
   value: number;
   // A count of units (whole numbers on the way), not an amount of money.
   isPlain?: boolean;
+  // Text right after a plain count ("%"), in the same text node so it lays out like the mockup.
+  suffix?: string;
 }
 
 const DURATION = 900;
 
-const plain = (shown: number, value: number): string =>
-  formatDecimal(shown === value ? value : Math.round(shown));
+// Whole counts get thousands dots (2180 → "2.180"); a final fraction keeps its decimal comma.
+const plain = (shown: number, value: number): string => {
+  const n = shown === value ? value : Math.round(shown);
+  if (!Number.isInteger(n)) return formatDecimal(n);
+  return `${n < 0 ? "-" : ""}${formatThousands(n)}`;
+};
 
 // An amount that counts up from zero when it appears (docs/ux/lineamientos.md «Movimiento»).
-export const CountUp = ({ value, isPlain }: CountUpProps): JSX.Element => {
+export const CountUp = ({ value, isPlain, suffix = "" }: CountUpProps): JSX.Element => {
   const [shown, setShown] = useState(isMotionReduced() ? value : 0);
   useEffect(() => {
     if (isMotionReduced()) return setShown(value);
@@ -29,5 +36,5 @@ export const CountUp = ({ value, isPlain }: CountUpProps): JSX.Element => {
     });
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return isPlain ? <>{plain(shown, value)}</> : <Amount value={shown} />;
+  return isPlain ? <>{`${plain(shown, value)}${suffix}`}</> : <Amount value={shown} />;
 };

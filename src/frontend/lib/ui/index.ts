@@ -44,6 +44,7 @@ export { Segmented } from "./Segmented/Segmented";
 export { Select } from "./Select/Select";
 export { Setting } from "./Setting/Setting";
 export { showToast } from "./Toast/showToast";
+export type { ToastAction } from "./Toast/toastList";
 export { Skeleton } from "./Skeleton/Skeleton";
 export { Slot } from "./Slot/Slot";
 export { Stat } from "./Stat/Stat";

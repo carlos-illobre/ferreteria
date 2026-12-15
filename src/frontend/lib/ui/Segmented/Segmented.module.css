@@ -26,6 +26,15 @@
     color: var(--on-selected);
     box-shadow: var(--shadow-press);
   }
+  .n {
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .segmented > button[aria-checked="true"] > .n {
+    color: inherit;
+    opacity: 0.8;
+  }
   .block {
     display: flex;
   }
