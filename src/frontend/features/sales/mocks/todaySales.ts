@@ -1,0 +1,61 @@
+import type { DaySale } from "@shared/sales/types";
+
+const one = (name: string, quantity = 1): DaySale["items"] => [{ name, quantity, unit: null }];
+
+// The sales of the mockup's day (docs/ux/maqueta/_fuente/pantallas/sales.html), newest first.
+export const todaySales: DaySale[] = [
+  {
+    ...{ id: "v9", time: "18:42", summary: "Silicona acética Fixnova A300 · 2 un." },
+    ...{ items: one("Silicona acética Fixnova A300", 2), total: 8000, paymentMethod: "cash" },
+    ...{ invoiceType: "B", customer: null, voidNote: null },
+  },
+  {
+    ...{ id: "v8", time: "18:05", summary: "Cable unipolar 2,5 mm² · 25 m · y 1 más" },
+    items: [
+      { name: "Cable unipolar 2,5 mm² celeste", quantity: 25, unit: "m" },
+      { name: "Cemento de contacto Fixnova 250 cc", quantity: 4, unit: null },
+    ],
+    ...{ total: 108000, paymentMethod: "account", invoiceType: "A" },
+    ...{ customer: "Constructora Los Álamos", voidNote: null },
+  },
+  {
+    ...{
+      id: "v7",
+      time: "17:31",
+      summary: 'Llave ajustable 6" Bulit',
+      items: one('Llave ajustable 6" Bulit'),
+    },
+    ...{ total: 18000, paymentMethod: "debit", invoiceType: "B", customer: null, voidNote: null },
+  },
+  {
+    ...{ id: "v6", time: "16:58", summary: "Disco de corte Norton 115 mm · 10 un." },
+    ...{ items: one("Disco de corte Norton 115 mm", 10), total: 70000, paymentMethod: "mp" },
+    ...{ invoiceType: "B", customer: null, voidNote: null },
+  },
+  {
+    ...{ id: "v5", time: "16:12", summary: "Cinta aisladora 3M Temflex azul" },
+    ...{ items: one("Cinta aisladora 3M Temflex azul"), total: 8000, paymentMethod: "cash" },
+    ...{ invoiceType: "B", customer: null },
+    voidNote: "Anulada a las 16:20. Motivo: «se cobró dos veces».",
+  },
+  {
+    ...{ id: "v4", time: "15:40", summary: "Cemento de contacto Fixnova 250 cc · 3 un." },
+    ...{ items: one("Cemento de contacto Fixnova 250 cc", 3), total: 21000, paymentMethod: "transfer" },
+    ...{ invoiceType: "B", customer: "Plomería Ruiz", voidNote: null },
+  },
+  {
+    ...{ id: "v3", time: "11:20", summary: "Tornillos autoperforantes · 130 un." },
+    ...{ items: one("Tornillos autoperforantes", 130), total: 26000, paymentMethod: "cash" },
+    ...{ invoiceType: "B", customer: null, voidNote: null },
+  },
+  {
+    ...{ id: "v2", time: "10:47", summary: "Silicona acética Fixnova A300 · 6 un." },
+    ...{ items: one("Silicona acética Fixnova A300", 6), total: 36000, paymentMethod: "credit" },
+    ...{ invoiceType: "B", customer: null, voidNote: null },
+  },
+  {
+    ...{ id: "v1", time: null, summary: 'Pinceleta 2" y lija al agua · 4 un.' },
+    ...{ items: one('Pinceleta 2" y lija al agua', 4), total: 12000, paymentMethod: "cash" },
+    ...{ invoiceType: "B", customer: null, voidNote: null },
+  },
+];

@@ -1,0 +1,24 @@
+/* docs/ux/maqueta/desktop/sales «<style>»: .ret-list, .ret-row; kit.css .grow. */
+@layer components {
+  .list {
+    display: grid;
+    gap: var(--s2);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s2) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .qty {
+    flex: none;
+  }
+}

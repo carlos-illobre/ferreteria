@@ -1,0 +1,45 @@
+import type { CashClose, CashOpening, HourSales, SalesDay } from "@shared/sales/types";
+import { today } from "@domain/mocks/today";
+import { todaySales } from "./todaySales";
+
+const opening: CashOpening = { time: "08:30", by: "Usuario de prueba", change: 25000 };
+
+const hours: HourSales[] = [
+  ...[
+    { hour: "9", amount: 12000 },
+    { hour: "10", amount: 36000 },
+    { hour: "11", amount: 26000 },
+  ],
+  ...[
+    { hour: "12", amount: 0 },
+    { hour: "15", amount: 21000 },
+    { hour: "16", amount: 70000 },
+  ],
+  ...[
+    { hour: "17", amount: 18000 },
+    { hour: "18", amount: 116000 },
+  ],
+];
+
+const closedFine: CashClose = { time: "19:05", by: "Usuario de prueba", differences: [] };
+
+// Mockup's «Estados»: «Día con ventas», «Caja sin abrir», «Sin ventas todavía», «Caja cerrada»,
+// «Cerrada con diferencia».
+export const todayNormal: SalesDay = {
+  ...{ date: today, pastLabel: null, sales: todaySales, opening, close: null },
+  ...{ hours, busiest: "16 a 19 h" },
+};
+export const todayUnopened: SalesDay = { ...todayNormal, sales: [], opening: null };
+export const todayEmpty: SalesDay = { ...todayNormal, sales: [] };
+export const todayClosed: SalesDay = { ...todayNormal, close: closedFine };
+export const todayWithDifference: SalesDay = {
+  ...todayNormal,
+  close: { ...closedFine, differences: [{ paymentMethod: "cash", amount: -2000 }] },
+};
+
+// «Un día anterior»: the same day without the last two sales, none voided, closed.
+export const pastDay = (date: string, pastLabel: string): SalesDay => ({
+  ...todayClosed,
+  ...{ date, pastLabel },
+  sales: todaySales.slice(2).map((sale) => ({ ...sale, voidNote: null })),
+});

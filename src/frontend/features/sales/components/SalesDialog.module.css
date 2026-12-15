@@ -1,0 +1,40 @@
+/* docs/ux/maqueta/kit/kit.css .stack, .row, .spacer, .g2 and «<p class="quiet" style="margin:0">»:
+   the bodies of the screen's windows. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .note {
+    margin: 0;
+  }
+  .g2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s5);
+    align-items: start;
+  }
+  .chips {
+    display: flex;
+    gap: var(--s2);
+    flex-wrap: wrap;
+  }
+  .spacer {
+    flex: 1;
+  }
+  /* In a sheet the buttons share the row and the spacer takes nothing (kit.css .sheet-foot). */
+  @media (max-width: 899px) {
+    .spacer {
+      flex: none;
+    }
+    .g2 {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s3);
+    }
+  }
+}

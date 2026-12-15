@@ -1,0 +1,39 @@
+import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import type { DaySale, SalesDay } from "@shared/sales/types";
+import type { SalesData } from "./api";
+import { filterSales, type SaleFilter } from "./saleFilters";
+
+// What a sale's reason window does: void all of it or return some products (RF-VE-08).
+export type ReasonKind = "void" | "return";
+
+// The windows the screen opens; one at a time.
+export type SalesLayer =
+  | { kind: "sale"; saleId: string }
+  | { kind: ReasonKind; saleId: string }
+  | { kind: "open" | "close" | "paper" };
+
+export interface Sales {
+  data: SalesData;
+  day: Signal<SalesDay>;
+  filter: Signal<SaleFilter>;
+  layer: Signal<SalesLayer | null>;
+  // The button that opened «Ver otro día» (the calendar opens next to it).
+  dayAnchor: Signal<HTMLElement | null>;
+  shown: ReadonlySignal<DaySale[]>;
+  // The list is drawn anew (its rows replay their entrance) when the filter or the day changes.
+  listKey: ReadonlySignal<string>;
+}
+
+export const createSales = (data: SalesData): Sales => {
+  const day = signal(data.day);
+  const filter = signal<SaleFilter>("all");
+  return {
+    data,
+    day,
+    filter,
+    layer: signal(null),
+    dayAnchor: signal(null),
+    shown: computed(() => filterSales(day.value.sales, filter.value)),
+    listKey: computed(() => `${day.value.date}|${filter.value}`),
+  };
+};
