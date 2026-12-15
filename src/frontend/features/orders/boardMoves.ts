@@ -1,0 +1,69 @@
+import { showToast, type BoardMoveResult } from "@lib/ui/index";
+import { orderTotals } from "@shared/orders/orderTotals";
+import type { Order } from "@shared/orders/types";
+import { saveOrder } from "./api";
+import { columnOf, type BoardCol } from "./boardItems";
+import { moveSuggested } from "./boardSuggest";
+import type { Orders } from "./createOrders";
+import { replaceOrder } from "./ordersActions";
+
+type Answer = BoardMoveResult | Promise<BoardMoveResult>;
+
+// The board waits for the user's answer in a layer (BoardLayers).
+const ask = (
+  asked: Orders["board"]["sending"],
+  order: Order,
+  anchor: HTMLElement,
+): Promise<BoardMoveResult> => new Promise((answer) => (asked.value = { order, anchor, answer }));
+
+// «Borrador» → «Enviado», once the day it arrives is chosen (RF-CO-01); with «Deshacer».
+export const markSent = (orders: Orders, draft: Order, expectedOn: string): void => {
+  const { net, lines } = orderTotals(draft);
+  const sentOn = orders.settings.today;
+  replaceOrder(orders, { ...draft, status: "sent", sentOn, expectedOn, sentTotal: { net, lines } });
+  showToast({
+    text: `Pedido ${draft.id} marcado como enviado`,
+    isOk: true,
+    onUndo: () => replaceOrder(orders, draft),
+  });
+};
+
+// → «Cancelado»: it goes first among the cancelled ones; «Deshacer» puts it back where it was.
+const cancel = (orders: Orders, order: Order): BoardMoveResult => {
+  const before = orders.orders.value;
+  const cancelled: Order = { ...order, status: "cancelled", cancelledOn: orders.settings.today };
+  void saveOrder(cancelled);
+  orders.orders.value = [cancelled, ...before.filter((each) => each.id !== order.id)];
+  showToast({
+    text: `Se canceló el pedido ${order.id}`,
+    onUndo: () => {
+      void saveOrder(order);
+      orders.orders.value = before;
+    },
+  });
+  return true;
+};
+
+interface Move {
+  order: Order;
+  to: BoardCol;
+  anchor: HTMLElement;
+}
+
+const moveOrder = (orders: Orders, { order, to, anchor }: Move): Answer => {
+  if (to === "cancelled") return cancel(orders, order);
+  // RF-CO-02: what arrives comes in with the photo of the delivery note, in Recepción, never by hand.
+  if (to === "partial" || to === "received") return ask(orders.board.receiving, order, anchor);
+  if (to === "sent") return ask(orders.board.sending, order, anchor);
+  return false;
+};
+
+// The mockup's rules for each move of the board (docs/ux/maqueta orders.html move()).
+export const boardMove =
+  (orders: Orders) =>
+  (id: string, to: BoardCol, anchor: HTMLElement): Answer => {
+    const item = orders.board.items.value.find((each) => each.id === id);
+    if (!item || item.kind === "sug") return item ? moveSuggested(orders, item.group) : false;
+    if (columnOf(item) === to) return false;
+    return moveOrder(orders, { order: item.row.order, to, anchor });
+  };

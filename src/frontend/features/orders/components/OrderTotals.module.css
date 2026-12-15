@@ -1,0 +1,13 @@
+/* docs/ux/maqueta/desktop/order/index.html «<style>»: .tot. */
+@layer components {
+  .totals {
+    display: grid;
+    gap: 6px;
+    padding-top: var(--s3);
+    border-top: 1px dashed var(--rule);
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+  }
+}

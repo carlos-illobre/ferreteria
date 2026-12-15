@@ -1,0 +1,11 @@
+/* docs/ux/maqueta/phone/orders/index.html: .stack and the groups of «Para pedir». */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .groups {
+    display: grid;
+    gap: var(--s3);
+  }
+}

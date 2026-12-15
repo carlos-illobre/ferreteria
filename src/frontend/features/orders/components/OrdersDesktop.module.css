@@ -1,0 +1,32 @@
+/* docs/ux/maqueta/desktop/orders/index.html «<style>»: .od, .od-left, .od-tools. */
+@layer components {
+  .orders {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px);
+    gap: var(--s5);
+    height: 100%;
+    min-height: 0;
+  }
+  .orders > * {
+    min-height: 0;
+    min-width: 0;
+  }
+  .left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--s3);
+    min-height: 0;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stat {
+    padding: 10px var(--s4);
+  }
+}

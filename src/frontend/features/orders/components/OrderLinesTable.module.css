@@ -1,0 +1,46 @@
+/* docs/ux/maqueta/desktop/order/index.html «<style>»: .or .table. */
+@layer components {
+  .table {
+    min-height: 0;
+  }
+  .empty {
+    display: grid;
+    align-content: start;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+  .product {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .thumb.thumb {
+    width: 36px;
+    height: 36px;
+  }
+  .name {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  /* .or .table .t-row */
+  .small.small {
+    font-size: 14px;
+  }
+  /* The kit's .qty has no unit here. */
+  .qty > span:empty {
+    display: none;
+  }
+  .qty:has(button:disabled) {
+    pointer-events: none;
+  }
+  .tag {
+    height: auto;
+    min-height: 20px;
+    white-space: normal;
+    max-width: 100%;
+  }
+}

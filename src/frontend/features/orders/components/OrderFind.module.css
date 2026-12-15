@@ -1,0 +1,17 @@
+/* docs/ux/maqueta/desktop/order/index.html: the row with the scan button, the finder and its «?». */
+@layer components {
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .price {
+    font-family: var(--font-display);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
