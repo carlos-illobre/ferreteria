@@ -1,0 +1,115 @@
+/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .side, .sum4, .iva and kit.css .card-head. */
+@layer components {
+  .side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    animation: pop 520ms var(--ease) backwards;
+  }
+  .swapped > * {
+    animation: swap 360ms var(--ease) both;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s4) var(--s5) 0;
+  }
+  .title {
+    flex: 1;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+    padding: var(--s4) var(--s5);
+    overflow-x: clip;
+  }
+  .body > * {
+    min-width: 0;
+  }
+  .foot {
+    margin-top: auto;
+  }
+  .empty {
+    margin: auto;
+    padding: var(--s4) var(--s5);
+  }
+  .sum {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+  }
+  .box {
+    display: grid;
+    gap: 2px;
+    padding: var(--s3);
+    border-radius: 16px;
+    background: var(--sunken);
+    animation: up 460ms var(--ease) both;
+  }
+  .box:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .box:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .box:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--text-2);
+  }
+  .number {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 34px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .vat {
+    display: grid;
+    gap: var(--s2);
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

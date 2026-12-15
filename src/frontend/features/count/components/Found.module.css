@@ -1,0 +1,90 @@
+/* docs/ux/maqueta count.html «@style»: .found .head, .was, .loc, .next and the empty card's badge. */
+@layer components {
+  /* Another product takes the card's place: its parts fade and rise in (T6: added to the mockup's motion). */
+  .found > * {
+    animation: swap-in 280ms var(--ease) both;
+  }
+  @keyframes swap-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .head {
+    display: flex;
+    gap: var(--s3);
+    align-items: center;
+  }
+  .thumb.thumb {
+    width: 56px;
+    height: 56px;
+  }
+  .was {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+  }
+  .was .row {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .loc {
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: background var(--time-micro) var(--ease);
+  }
+  .loc:hover {
+    background: var(--brand-soft);
+  }
+  .locHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .add {
+    color: var(--brand-text);
+  }
+  .next {
+    margin-top: auto;
+    padding: 0 var(--s5) var(--s4);
+    display: grid;
+    gap: 6px;
+  }
+  .groupHead.groupHead {
+    margin: 0;
+  }
+  .goRow.goRow {
+    padding: 10px 14px;
+  }
+  .none {
+    margin: auto;
+  }
+  /* fb.css .fb-pulse on the empty card's badge. */
+  .none > * > :first-child {
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .pick {
+    flex: none;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.85;
+    }
+  }
+}
+@layer components {
+  .searchByName {
+    margin-top: var(--s3);
+  }
+}
