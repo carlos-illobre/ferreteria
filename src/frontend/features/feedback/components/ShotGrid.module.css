@@ -1,0 +1,42 @@
+/* feedback.html .fe-shots and .fe-noshot. */
+@layer components {
+  .shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+  }
+  .shot {
+    display: block;
+    padding: 0;
+    text-align: left;
+    cursor: zoom-in;
+    border-radius: var(--radius-sm);
+    transition: transform 220ms var(--ease);
+  }
+  .shot:hover {
+    transform: scale(1.02);
+  }
+  .one {
+    grid-column: 1 / -1;
+  }
+  .none {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+    font-size: 14px;
+  }
+}
+@layer components {
+  .zoom {
+    display: grid;
+  }
+  /* The capture and its big one morph into each other (shotMorph). */
+  :root:active-view-transition-type(shot)::view-transition-group(morph) {
+    animation-duration: 380ms;
+  }
+  :root:active-view-transition-type(shot)::view-transition-old(morph),
+  :root:active-view-transition-type(shot)::view-transition-new(morph) {
+    height: 100%;
+  }
+}

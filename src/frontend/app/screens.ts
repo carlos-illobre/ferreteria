@@ -16,9 +16,17 @@ export interface ScreenRoute {
 // Loaded apart, so the first load stays small (ADR-0006); fetched once the first screen is up.
 const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then((m) => m.CatalogScreen));
 const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
+const AnomaliesScreen = lazy(() =>
+  import("@features/anomalies/AnomaliesScreen").then((m) => m.AnomaliesScreen),
+);
+const AdminScreen = lazy(() => import("@features/admin/AdminScreen").then((m) => m.AdminScreen));
+const FeedbackScreen = lazy(() => import("@features/feedback/FeedbackScreen").then((m) => m.FeedbackScreen));
 export const preloadScreens = (): void => {
   void CatalogScreen.preload();
   void ProductScreen.preload();
+  void AnomaliesScreen.preload();
+  void AdminScreen.preload();
+  void FeedbackScreen.preload();
 };
 
 // One line per screen of the mockup (docs/ux/maqueta). Each construction task swaps only its own
@@ -40,8 +48,8 @@ export const screens: ScreenRoute[] = [
   { id: "customer", path: "/customer/:id", title: "Cliente", Screen: NotReadyScreen },
   { id: "expenses", path: "/expenses", title: "Costos fijos", Screen: NotReadyScreen },
   { id: "reports", path: "/reports", title: "Reportes", Screen: NotReadyScreen },
-  { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: NotReadyScreen },
-  { id: "admin", path: "/admin", title: "Administración", Screen: NotReadyScreen },
+  { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: AnomaliesScreen },
+  { id: "admin", path: "/admin", title: "Administración", Screen: AdminScreen },
   { id: "settings", path: "/settings", title: "Configuración", Screen: SettingsScreen },
-  { id: "feedback", path: "/feedback", title: "Sugerencias", Screen: NotReadyScreen },
+  { id: "feedback", path: "/feedback", title: "Sugerencias", Screen: FeedbackScreen },
 ];

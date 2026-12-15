@@ -1,0 +1,77 @@
+/* admin.html «Fichas»: .cell and its parts. */
+@layer components {
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 1px solid transparent;
+    transition:
+      background var(--time) var(--ease),
+      border-color var(--time) var(--ease);
+  }
+  .name {
+    font-weight: 700;
+    font-size: 14.5px;
+    line-height: 1.3;
+  }
+  .desc {
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.35;
+  }
+  .foot {
+    margin-top: auto;
+    padding-top: var(--s2);
+    display: grid;
+    gap: 4px;
+  }
+  /* The field of lib/ui Input, as admin.html .cell .input-group sets it. */
+  .box > div {
+    width: 100%;
+    height: 42px;
+    background: var(--surface);
+  }
+  .box input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    text-align: right;
+    font: 600 16px var(--font-display);
+    padding-right: 4px;
+  }
+  .box span:first-child {
+    flex: none;
+    padding-left: var(--s3);
+  }
+  /* Doubled class: it outweighs lib/ui Input .affix.end. */
+  .box.box input + span {
+    flex: none;
+    padding: 0 var(--s3) 0 6px;
+  }
+  .initial {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .back {
+    justify-self: start;
+    min-height: 24px;
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
+  .isChanged {
+    background: var(--action-soft);
+    border-color: var(--action);
+  }
+  @media (max-width: 899px) {
+    .cell {
+      padding: 10px 12px;
+    }
+    .single {
+      grid-column: 1 / -1;
+    }
+  }
+}

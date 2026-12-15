@@ -1,0 +1,30 @@
+/* docs/ux/maqueta/phone/admin/index.html: .stack, .ph-grp, .pcard. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .groupTitle {
+    margin: var(--s3) 0 var(--s2);
+  }
+  .stack > div > :first-child > .groupTitle {
+    margin-top: 0;
+  }
+  .card {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+  }
+  .usersTitle {
+    margin-top: 6px;
+  }
+  /* As wide as the mockup's bar-row icon button (doubled class: it outweighs lib/ui Button .icon). */
+  .undo.undo {
+    width: 50px;
+  }
+  .grow {
+    flex: 1;
+  }
+}

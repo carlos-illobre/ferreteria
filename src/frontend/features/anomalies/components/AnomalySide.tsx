@@ -1,0 +1,83 @@
+// CU-03 RF-AN-01 RF-AN-02
+import type { JSX } from "preact";
+import { useState } from "preact/hooks";
+import { useNavigate } from "@lib/motion/useNavigate";
+import { Disclosure, Empty, Facts, Field, Input, LinkButton } from "@lib/ui/index";
+import type { Anomaly } from "@shared/anomalies/types";
+import { useAnomalies } from "../useAnomalies";
+import { AnomalyDetail } from "./AnomalyDetail";
+import { AnomalyHead } from "./AnomalyHead";
+import { ResolveButtons } from "./ResolveButtons";
+import text from "./anomalyText.module.css";
+import styles from "./AnomalySide.module.css";
+
+// Who and when, and the way to the operation it comes from (RF-AN-01).
+const Origin = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
+  const navigate = useNavigate();
+  const rows = [
+    ["Cuándo", anomaly.when],
+    ["Quién", anomaly.who],
+    ["Dónde", <LinkButton onClick={() => navigate(anomaly.origin)}>Abrir la operación</LinkButton>],
+  ] as const;
+  return (
+    <Disclosure summary="Origen" value={`${anomaly.when} · ${anomaly.who}`} isInCard>
+      <Facts rows={rows} />
+    </Disclosure>
+  );
+};
+
+// A reviewed one shows the comment it was closed with; an open one asks for it.
+const Comment = (props: {
+  anomaly: Anomaly;
+  value: string;
+  onInput: (value: string) => void;
+}): JSX.Element => (
+  <Field label="Comentario" for="anomaly-comment">
+    {props.anomaly.review ? (
+      <p class={`${text.quiet} ${styles.comment}`}>{props.anomaly.review.comment}</p>
+    ) : (
+      <div class={styles.area}>
+        <Input
+          id="anomaly-comment"
+          rows={3}
+          value={props.value}
+          placeholder="Por ejemplo: llamé al proveedor y quedó en mandar la lista nueva"
+          onInput={props.onInput}
+        />
+      </div>
+    )}
+  </Field>
+);
+
+// The open anomaly; a new one pops in (anomalies.html renderSide, .fb-pop).
+const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
+  const [comment, setComment] = useState("");
+  return (
+    <aside class={`${styles.side} ${styles.pop}`}>
+      <div class={styles.body}>
+        <AnomalyHead anomaly={anomaly} />
+        <AnomalyDetail detail={anomaly.detail} />
+        <Origin anomaly={anomaly} />
+        <Comment anomaly={anomaly} value={comment} onInput={setComment} />
+      </div>
+      <div class={styles.foot}>
+        <ResolveButtons anomaly={anomaly} comment={comment} />
+      </div>
+    </aside>
+  );
+};
+
+export const AnomalySide = (): JSX.Element => {
+  const anomaly = useAnomalies().opened.value;
+  if (!anomaly)
+    return (
+      <aside class={`${styles.side} ${styles.pop}`}>
+        <div class={styles.empty}>
+          <Empty icon="shield-check">
+            <div class={text.quiet}>Cuando algo salga distinto de lo esperado, aparece acá.</div>
+          </Empty>
+        </div>
+      </aside>
+    );
+  return <SideCard key={anomaly.id} anomaly={anomaly} />;
+};
