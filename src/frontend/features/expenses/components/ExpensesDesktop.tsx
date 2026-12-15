@@ -1,0 +1,39 @@
+// CU-15 RF-RE-03
+import type { JSX } from "preact";
+import { useExpenses } from "../useExpenses";
+import { CostFilters } from "./CostFilters";
+import { CostStats } from "./CostStats";
+import { CostTable } from "./CostTable";
+import { ExpensesBoard } from "./ExpensesBoard";
+import { ExpensesSide } from "./ExpensesSide";
+import { NoCosts } from "./NoCosts";
+import styles from "./ExpensesDesktop.module.css";
+
+const Costs = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
+  const hasCosts = useExpenses().shown.value.length > 0;
+  if (isBoard)
+    return (
+      <div class={styles.pane} data-view-pane>
+        <ExpensesBoard />
+      </div>
+    );
+  return (
+    <div class={styles.pane} data-view-pane>
+      {hasCosts ? <CostTable /> : <NoCosts />}
+    </div>
+  );
+};
+
+// The month's costs on the left, as a list or a board; on the right, the recurring ones to confirm (the
+// board has its own column for them), the total of each category and the button to note a new one
+// (docs/ux/maqueta/desktop/expenses).
+export const ExpensesDesktop = ({ isBoard }: { isBoard: boolean }): JSX.Element => (
+  <div class={styles.ex}>
+    <div class={styles.left}>
+      <CostStats />
+      <CostFilters />
+      <Costs isBoard={isBoard} />
+    </div>
+    <ExpensesSide isBoard={isBoard} />
+  </div>
+);

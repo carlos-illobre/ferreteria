@@ -1,0 +1,41 @@
+/* docs/ux/maqueta/_fuente/pantallas/expenses.html «Tablero»: .kbe-r1, .kbe-meta (fb.css .kb-amt). */
+@layer components {
+  .r1 {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .grow {
+    flex: 1;
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .grow > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .amt {
+    flex: none;
+    font: 600 17px/1.1 var(--font-display);
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .emptyIcon {
+    color: var(--text-3);
+  }
+}
