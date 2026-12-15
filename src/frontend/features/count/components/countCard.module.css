@@ -1,0 +1,59 @@
+/* docs/ux/maqueta count.html «@style» .ct .card, .ct .card-head, .ct .card-body, .box and kit.css .card;
+   the cards pop in one after the other (fb.css .fb-pop, delays 0, 80, 160 and 220 ms). */
+@layer components {
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    animation: pop 520ms var(--ease) both;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s4) var(--s5) 0;
+  }
+  .body {
+    display: grid;
+    gap: var(--s3);
+    min-height: 0;
+    overflow: auto;
+    padding: var(--s4) var(--s5);
+  }
+  .box {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @media (max-width: 899px) {
+    .head {
+      padding: 14px var(--s4) 4px;
+    }
+    .body {
+      display: block;
+      overflow: visible;
+      padding: var(--s3) var(--s4) var(--s4);
+    }
+  }
+}

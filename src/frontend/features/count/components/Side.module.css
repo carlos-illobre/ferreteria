@@ -1,0 +1,51 @@
+/* docs/ux/maqueta count.html «@style»: .prog, .big, .mini and .recent. */
+@layer components {
+  .prog {
+    animation-delay: 160ms;
+  }
+  .prog .body {
+    gap: var(--s4);
+  }
+  .big {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .total {
+    font-family: var(--font-display);
+    font-size: 44px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .mini {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--s2);
+  }
+  .figure {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 34px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .recent {
+    flex: 1;
+    animation-delay: 220ms;
+  }
+  .bare.bare {
+    padding: 0;
+  }
+  .list.list {
+    box-shadow: none;
+    border: 0;
+  }
+  .item.item {
+    min-height: 48px;
+    padding: 8px var(--s4);
+  }
+  .name {
+    font-size: 14px;
+  }
+}

@@ -1,9 +1,6 @@
-import { NotReadyScreen } from "../NotReadyScreen";
+import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 
-export const route: ScreenRoute = {
-  id: "count",
-  path: "/count",
-  title: "Inventario",
-  Screen: NotReadyScreen,
-};
+const CountScreen = lazy(() => import("@features/count/CountScreen").then((m) => m.CountScreen));
+
+export const route: ScreenRoute = { id: "count", path: "/count", title: "Inventario", Screen: CountScreen };

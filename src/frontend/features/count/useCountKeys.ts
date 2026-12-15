@@ -1,0 +1,38 @@
+import { useEffect } from "preact/hooks";
+import type { CountState } from "./CountContext";
+import { ERASE } from "./typeKey";
+
+const KEYS: Record<string, string> = { Backspace: ERASE, ",": ",", ".": "," };
+
+// A shortcut of the browser, or of someone else.
+const isModified = (event: KeyboardEvent): boolean => event.ctrlKey || event.metaKey || event.altKey;
+
+// Nothing is typed into the count while a window is open or a field has the keys.
+const isElsewhere = (count: CountState, event: KeyboardEvent): boolean =>
+  isModified(event) ||
+  (event.target as Element).closest("input, textarea, [role='dialog']") !== null ||
+  document.querySelector("[role='dialog']") !== null ||
+  count.isScanning.value;
+
+const keyOf = (event: KeyboardEvent): string | undefined =>
+  /^[0-9]$/.test(event.key) ? event.key : KEYS[event.key];
+
+const onKeyOf =
+  (count: CountState) =>
+  (event: KeyboardEvent): void => {
+    if (isElsewhere(count, event)) return;
+    const key = keyOf(event);
+    // Enter on a focused button is that button's.
+    if (event.key === "Enter" && !(event.target as Element).closest("button")) void count.save();
+    else if (key) count.press(key);
+  };
+
+// The computer's keys type the count, as the keypad does; Enter saves it (RNF-08).
+export const useCountKeys = (count: CountState | null, isPhone: boolean): void => {
+  useEffect(() => {
+    if (!count || isPhone) return;
+    const onKey = onKeyOf(count);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [count, isPhone]);
+};
