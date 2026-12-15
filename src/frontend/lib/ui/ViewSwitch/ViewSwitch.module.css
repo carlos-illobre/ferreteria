@@ -1,0 +1,12 @@
+/* docs/ux/maqueta/fb.css .fb-view: «Lista | Tablero» in the head of a screen. */
+@layer components {
+  .switch {
+    flex: none;
+  }
+  /* Phone: icons only, a bit taller for the finger. */
+  .isPhone > button[role="radio"] {
+    min-height: 34px;
+    min-width: 40px;
+    padding: 0 9px;
+  }
+}
