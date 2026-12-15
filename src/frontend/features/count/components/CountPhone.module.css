@@ -1,0 +1,21 @@
+/* docs/ux/maqueta count.html, phone: .stack.ph-ct, .ph-prog and the found card's lines. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .prog {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .meter {
+    flex: 1;
+  }
+  .sub {
+    margin-top: -8px;
+  }
+  .search {
+    flex: none;
+  }
+}
