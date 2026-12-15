@@ -17,7 +17,7 @@ export const ShotZoom = (): JSX.Element | null => {
   return (
     <Overlay title={`Captura de «${name}»`} width={760} onClose={close}>
       <div class={styles.zoom} data-shot-zoom>
-        <ReportShot name={name} index={zoom.index} />
+        <ReportShot name={name} index={zoom.index} isBig />
       </div>
     </Overlay>
   );

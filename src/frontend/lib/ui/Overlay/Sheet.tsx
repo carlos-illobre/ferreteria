@@ -28,7 +28,7 @@ export const Sheet = ({
         aria-modal="true"
         aria-label={title}
       >
-        <div class={styles.grabber} aria-hidden="true" />
+        <div class={styles.grabber} aria-hidden="true" data-sheet />
         {title !== undefined && (
           <OverlayHead
             title={title}

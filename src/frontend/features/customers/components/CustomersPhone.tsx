@@ -90,7 +90,9 @@ export const CustomersPhone = (): JSX.Element => {
         <SearchField
           class={styles.grow}
           value={customers.query.value}
-          placeholder="Buscá un cliente"
+          // What fits beside «Agregar un cliente»; read aloud in full.
+          placeholder="Buscá"
+          inputProps={{ label: "Buscá un cliente" }}
           onInput={customers.search}
         />
         <Button

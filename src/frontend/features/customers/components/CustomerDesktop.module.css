@@ -19,10 +19,18 @@
     line-height: 34px;
     font-weight: 600;
   }
-  /* The card ends 20 px under the pill; the pill itself keeps its usual look. */
+  /* The card ends 20 px under the pill; the pill itself keeps its usual look. When the card is too
+     narrow for it, the CUIT goes to a second line (its corners as round as one line's). */
   .invoice.invoice {
     margin: 10px 0 20px;
     justify-self: start;
     width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    height: auto;
+    min-height: 28px;
+    padding-block: 6px;
+    border-radius: 14px;
   }
 }

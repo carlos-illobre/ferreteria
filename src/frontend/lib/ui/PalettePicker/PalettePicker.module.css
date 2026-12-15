@@ -123,9 +123,18 @@
       gap: 10px;
     }
     .sw {
+      grid-template-columns: minmax(0, 1fr);
       font-size: 13.5px;
       line-height: 17px;
       min-height: 44px;
+    }
+    /* The four side by side on the phone's width: a slimmer frame, and the drawing's bars give way. */
+    .mini {
+      padding: 7px;
+    }
+    .card {
+      min-width: 0;
+      padding: 7px 7px 8px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
