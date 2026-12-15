@@ -1,6 +1,5 @@
 import { useEffect } from "preact/hooks";
 import { isMotionReduced } from "../../motion/isMotionReduced";
-import { isViewTransitionUpdating } from "../../motion/isViewTransitionUpdating";
 
 const MS = 280;
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -18,7 +17,7 @@ export const useSizeMorph = (ref: { current: HTMLElement | null }): void => {
       const next = layer.offsetHeight;
       const from = last;
       last = next;
-      if (from === next || isMotionReduced() || isViewTransitionUpdating()) return;
+      if (from === next || isMotionReduced()) return;
       running = layer.animate(
         [
           { height: `${from}px`, overflow: "clip" },

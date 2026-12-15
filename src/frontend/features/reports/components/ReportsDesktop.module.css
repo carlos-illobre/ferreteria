@@ -1,0 +1,77 @@
+/* docs/ux/maqueta/desktop/reports «<style>»: .rep, .rep-top, .rep-main, .rep-side, .top (kit.css .card,
+   .card-head, .card-body, .t-section; fb.css .fb-pop). */
+@layer components {
+  .rep {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--s4);
+    height: 100%;
+    min-height: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .range {
+    margin-left: auto;
+  }
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--s4);
+    min-height: 0;
+  }
+  .side {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--s4);
+    min-height: 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    animation: pop 520ms var(--ease) both;
+  }
+  .top {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s4) var(--s5) 0;
+  }
+  .title {
+    flex: 1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .body {
+    padding: var(--s4) var(--s5);
+  }
+  .scroll {
+    overflow: auto;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

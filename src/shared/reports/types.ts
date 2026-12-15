@@ -1,0 +1,54 @@
+// What Reportes gets from the backend (CU-16, RF-RE-01, RF-RE-02, RF-RE-04: nominal amounts).
+import type { PaymentMethodId } from "../sell/types";
+
+export type ReportPeriod = "day" | "week" | "month" | "year";
+
+export interface PaymentShare {
+  method: PaymentMethodId;
+  name: string;
+  amount: number;
+  // How many sales were paid this way.
+  count: number;
+}
+
+// The sales of one stretch of the chart (an hour, a day or a month, by the period).
+export interface SalesStretch {
+  label: string;
+  amount: number;
+}
+
+// The numbers of the period chosen (RF-RE-02). The changes against the last period are texts already
+// worded by the backend (RF-RE-05).
+export interface PeriodReport {
+  range: string;
+  // What each bar is («Por día»).
+  stretchName: string;
+  stretches: SalesStretch[];
+  // The stretch still running: the ones after it have not come yet.
+  current: number;
+  sales: number;
+  salesCount: number;
+  // Sales minus what each product cost (RF-PR-01).
+  profit: number;
+  fixedCosts: number;
+  changes: { sales: string; profit: string; fixedCosts: string; result: string };
+  payments: PaymentShare[];
+  // By invoice type (RF-RE-02 «comprobante»).
+  invoiceA: number;
+  invoiceB: number;
+  purchases: number;
+  paidToSuppliers: number;
+  collectedFromCustomers: number;
+  topSold: { name: string; amount: number }[];
+}
+
+// What does not depend on the period: today's debts, open anomalies and the count's progress.
+export interface BusinessToday {
+  customersOwe: number;
+  owedToSuppliers: number;
+  openAnomalies: number;
+  // RF-IN: of what sold in the last 30 days, the part already counted.
+  countedShare: number;
+  countedProducts: number;
+  countedValue: number;
+}
