@@ -1,6 +1,7 @@
 // CU-12 RF-CO-05
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { formatPercent } from "@lib/format/formatPercent";
 import { parseDecimal } from "@lib/format/parseDecimal";
 import styles from "./PercentInput.module.css";
 
@@ -13,7 +14,8 @@ export interface PercentInputProps {
   isLine?: boolean;
   // A line's own discount, different from the order's: outlined.
   isOwn?: boolean;
-  isDisabled?: boolean;
+  // Once the order is sent: the value as text, no field (RF-CO-06).
+  isReadOnly?: boolean;
   tip?: string;
   // While typing (the order's) or once it is left (a line's).
   isLive?: boolean;
@@ -22,10 +24,20 @@ export interface PercentInputProps {
 
 const parse = (typed: string): number => parseDecimal(typed) ?? 0;
 
-// «10 %» in a sunken box.
+const ReadOnly = ({ value, isBig, isOwn, tip }: PercentInputProps): JSX.Element => (
+  <span
+    class={[styles.read, isBig ? styles.readBig : "", isOwn ? styles.readOwn : ""].join(" ")}
+    data-tip={tip}
+  >
+    {formatPercent(value)}
+  </span>
+);
+
+// «10 %» in a sunken box; read-only, just the text.
 export const PercentInput = (props: PercentInputProps): JSX.Element => {
   const [text, setText] = useState(String(props.value));
   useEffect(() => setText(String(props.value)), [props.value]);
+  if (props.isReadOnly) return <ReadOnly {...props} />;
   const look = [styles.pct, props.isBig ? styles.big : "", props.isOwn ? styles.own : ""].join(" ");
   return (
     <span class={look} data-tip={props.tip}>
@@ -34,7 +46,6 @@ export const PercentInput = (props: PercentInputProps): JSX.Element => {
         value={text}
         inputMode="decimal"
         aria-label={props.label}
-        disabled={props.isDisabled}
         onInput={(event) => {
           setText(event.currentTarget.value);
           if (props.isLive) props.onChange(parse(event.currentTarget.value));

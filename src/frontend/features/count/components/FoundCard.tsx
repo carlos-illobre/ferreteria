@@ -25,7 +25,7 @@ const Next = (): JSX.Element => (
 
 const Found = ({ product }: { product: Product }): JSX.Element => (
   <>
-    <CardBody isScroll class={card.body}>
+    <CardBody isScroll class={`${card.body} ${styles.top}`}>
       <FoundHead
         product={product}
         end={

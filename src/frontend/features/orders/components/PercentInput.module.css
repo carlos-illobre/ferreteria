@@ -18,8 +18,19 @@
     font: 600 15px var(--font-display);
     color: var(--ink);
   }
-  .input:disabled {
-    opacity: 1;
+  /* Read-only (a sent order): the figure alone. */
+  .read {
+    font: 600 15px var(--font-display);
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .readBig {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  /* A line's own discount, as the outline marks it in a draft. */
+  .readOwn {
+    color: var(--brand-text);
   }
   .own {
     outline: 2px solid var(--brand);

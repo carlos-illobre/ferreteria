@@ -53,7 +53,7 @@ const Discount = (): JSX.Element => {
           label="Descuento del pedido"
           isBig
           isLive
-          isDisabled={!order.isDraft.value}
+          isReadOnly={!order.isDraft.value}
           onChange={order.setDiscount}
         />
         <span class={text.quieter}>{`Precargado del último pedido a ${supplier}`}</span>
