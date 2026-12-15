@@ -2,7 +2,7 @@
 import type { JSX, RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Overlay, Popover, SearchField, useViewport } from "@lib/ui/index";
-import { foldText } from "../ProductFinder/foldText";
+import { foldText } from "@lib/format/foldText";
 import { SupplierRow } from "./SupplierRow";
 import styles from "./SupplierPicker.module.css";
 

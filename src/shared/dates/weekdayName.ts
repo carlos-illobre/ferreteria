@@ -1,0 +1,9 @@
+import { dateOf } from "./dateOf";
+
+const NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+// «2026-12-10» → «Jueves» («Jue» when short). features/sales/dayLabel.ts is `${weekdayName(day)}
+// ${dayMonth(day)}`.
+export const weekdayName = (iso: string, isShort = false): string =>
+  (isShort ? SHORT : NAMES)[dateOf(iso).getUTCDay()] ?? "";

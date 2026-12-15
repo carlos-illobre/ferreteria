@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
-import { dateText, isInRange, monthDays, type Month } from "./calendarDates";
+import { dateText } from "@shared/dates/dateText";
+import { isInRange, monthDays, type Month } from "./calendarDates";
 import type { CalendarProps } from "./Calendar";
 import styles from "./Calendar.module.css";
 

@@ -15,7 +15,9 @@ Read before touching `src/`. Decisions: ADR-0006..0014 in `docs/adr/`; build ord
 ```
 src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
-src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters
+src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (money, percent, plurals, search words)
+src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
+src/frontend/lib/dev/                                  development-only plumbing: ?case= readers, mock delay, kept mock
 src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)
 src/frontend/domain/mocks/                             test data shared by several features
 src/frontend/app/                                      shell: routes, menu, session, preferences
@@ -24,10 +26,12 @@ src/frontend/features/<feature>/components/<Name>.tsx  feature-only pieces
 src/frontend/features/<feature>/{api.ts,mocks/}        data access (mocks today, backend later)
 src/shared/<feature>/types.ts                          data exchanged with the backend (contract)
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
+src/shared/dates/  src/shared/arrays/                  plain helpers both sides use: ISO days; replaceById, insertAt, sumBy
 src/backend/                                           empty until the backend stage
 ```
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`.
-Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `lib` → nothing above it.
+Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `lib` → nothing above it, except
+`@shared/dates` (generic ISO-day functions that `shared` rules also need; ESLint allows only that folder).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
 Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;
@@ -40,6 +44,10 @@ one feature only → `features/<feature>/components`; rule or type without UI �
 - api.ts functions: `getX`, `listX`, `saveX`, `deleteX`; always `async`, return typed data.
 - CSS classes in modules: camelCase (`.row`, `.isOpen`). Tokens: `var(--name)` only, never raw colors/sizes.
 - Names are unique across `src/` (grep-friendly): no `utils.ts`, `helpers.ts`, `index.tsx` components.
+- A screen's store: `createX(data): X` builds the signals (`features/x/createX.ts`), `xActions(store): XActions`
+  the actions, and the context holds `XStore = X & XActions` (`XContext`, read with `useX()` built on
+  lib/store `useStore(XContext)`). No `XState` for a store: `State` is for a value of a state machine
+  (`InvoiceState`, `ReportState`). Filter types carry their screen: `AnomalyKindFilter`, not `KindFilter`.
 
 ## Limits (ESLint)
 Cyclomatic complexity ≤ 5 · function ≤ 40 lines · file ≤ 150 lines · nesting depth ≤ 2 ·
