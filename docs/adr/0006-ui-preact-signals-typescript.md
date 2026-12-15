@@ -19,7 +19,8 @@ leen agentes de IA. Para el MVP el único navegador es **Chrome** (Android y com
   `src/frontend/lib/` (ADR-0008) y se separa a un paquete propio recién cuando otro proyecto lo use.
 - Objetivo de **Chrome actual**: se usan `:has()`, `@layer`, *container queries* y View Transitions
   sin parches.
-- Presupuesto: primera carga (marco + pantalla de entrada) **< 60 KB gzip** de JS.
+- Presupuesto: primera carga (marco + pantalla de entrada) **< 100 KB gzip** de JS (era 60 KB;
+  el dueño lo subió el 2026-12-15 para dar margen a las piezas compartidas).
 
 ## Alternativas consideradas
 | Alternativa | Pros | Contras |
