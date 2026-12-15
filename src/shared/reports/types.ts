@@ -31,6 +31,8 @@ export interface PeriodReport {
   // Sales minus what each product cost (RF-PR-01).
   profit: number;
   fixedCosts: number;
+  // What each category of Costos fijos adds up to in the period (RF-RE-03), the ones with costs only.
+  fixedCostsByCategory: { category: string; amount: number }[];
   changes: { sales: string; profit: string; fixedCosts: string; result: string };
   payments: PaymentShare[];
   // By invoice type (RF-RE-02 «comprobante»).

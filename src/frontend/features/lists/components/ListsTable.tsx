@@ -56,13 +56,17 @@ const Products = ({ list }: { list: SupplierList }): JSX.Element => (
   </TableCell>
 );
 
+// The tile and the name in a row inside the cell (not isLead: a flex cell is no table cell, and its
+// rule under it would stop at its own height when another cell of the row is taller).
 const Name = ({ list }: { list: SupplierList }): JSX.Element => (
-  <TableCell isLead>
-    <ListTile list={list} />
-    <span class={local.nm}>
-      <span class={text.row}>{list.supplier ?? "¿?"}</span>
-      <span class={text.quieter}>{list.file}</span>
-    </span>
+  <TableCell>
+    <div class={styles.lead}>
+      <ListTile list={list} />
+      <span class={local.nm}>
+        <span class={text.row}>{list.supplier ?? "¿?"}</span>
+        <span class={text.quieter}>{list.file}</span>
+      </span>
+    </div>
   </TableCell>
 );
 

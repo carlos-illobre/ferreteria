@@ -30,4 +30,16 @@ test.describe("views and layers", () => {
     await page.getByRole("dialog", { name: "Ventas" }).waitFor();
     await shot(page, "reports-detail");
   });
+
+  // Each detail explains its own number: how the profit is made, and the result after the fixed costs.
+  for (const [name, card] of [
+    ["profit", "Ganancia estimada"],
+    ["result", "Resultado"],
+  ] as const) {
+    test(`detail of ${card}`, async ({ page }) => {
+      await page.getByRole("button", { name: new RegExp(`^${card}(\\s*\\$|$)`) }).click();
+      await page.getByRole("dialog", { name: card }).waitFor();
+      await shot(page, `reports-detail-${name}`);
+    });
+  }
 });

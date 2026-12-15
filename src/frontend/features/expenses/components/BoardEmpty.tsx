@@ -8,15 +8,22 @@ import styles from "./CostCard.module.css";
 interface BoardEmptyProps {
   column: CostColumn;
   hasRecurring: boolean;
+  // The category filter; null: all of them.
+  category: string | null;
 }
 
 // What an empty column of the board says.
-export const BoardEmpty = ({ column, hasRecurring }: BoardEmptyProps): JSX.Element => {
+// Filtered, other recurring costs may still wait: it only speaks of the category.
+export const BoardEmpty = ({ column, hasRecurring, category }: BoardEmptyProps): JSX.Element => {
   if (column === "rec")
     return (
       <>
         <Icon name="circle-check" class={styles.emptyIcon} />
-        <span>Los que se repiten ya están confirmados</span>
+        <span>
+          {category && hasRecurring
+            ? `Nada para confirmar en ${category}`
+            : "Los que se repiten ya están confirmados"}
+        </span>
       </>
     );
   return (

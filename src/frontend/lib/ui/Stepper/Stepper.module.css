@@ -38,6 +38,10 @@
     padding: 0 2px;
     background: transparent;
   }
+  /* The control's ring already shows the focus. */
+  .value:focus-visible {
+    outline: none;
+  }
   .unit {
     padding: 0 8px 0 4px;
     font-size: 14px;

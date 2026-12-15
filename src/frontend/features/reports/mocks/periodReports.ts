@@ -12,6 +12,8 @@ interface Seed {
   sales: number;
   profit: number;
   fixedCosts: number;
+  // The same costs as Costos fijos: December's so far, by category.
+  fixedCostsByCategory: Record<string, number>;
   paidToSuppliers: number;
   salesCount: number;
   changes: [string, string, string, string];
@@ -29,6 +31,7 @@ const seeds: Record<ReportPeriod, Seed> = {
     values: [12, 36, 26, 0, 0, 21, 70, 18, 116],
     current: 8,
     ...{ sales: 299000, profit: 118000, fixedCosts: 0, paidToSuppliers: 0, salesCount: 8 },
+    fixedCostsByCategory: {},
     changes: ["−77 % que ayer", "−77 % que ayer", "Sin costos fijos hoy", "−77 % que ayer"],
     payments: { cash: 46000, mp: 70000, transfer: 21000, debit: 18000, credit: 36000, account: 108000 },
   },
@@ -39,6 +42,7 @@ const seeds: Record<ReportPeriod, Seed> = {
     values: [980, 1120, 1040, 1294, 299, 0, 0],
     current: 4,
     ...{ sales: 4733000, profit: 1874000, fixedCosts: 320800, paidToSuppliers: 0, salesCount: 132 },
+    fixedCostsByCategory: { Servicios: 118400, Impuestos: 183900, Otros: 18500 },
     changes: [
       "+12 % que la anterior",
       "+10 % que la anterior",
@@ -53,6 +57,13 @@ const seeds: Record<ReportPeriod, Seed> = {
     values: MONTH_VALUES,
     current: 10,
     ...{ sales: 8173000, profit: 3236000, fixedCosts: 2090800, paidToSuppliers: 1286600, salesCount: 247 },
+    fixedCostsByCategory: {
+      Alquiler: 850000,
+      Sueldos: 920000,
+      Servicios: 118400,
+      Impuestos: 183900,
+      Otros: 18500,
+    },
     changes: [
       "+12 % que noviembre a esta altura",
       "+9 % que noviembre",
@@ -72,6 +83,13 @@ const seeds: Record<ReportPeriod, Seed> = {
       fixedCosts: 26800000,
       paidToSuppliers: 61400000,
       salesCount: 5381,
+    },
+    fixedCostsByCategory: {
+      Alquiler: 10200000,
+      Sueldos: 11040000,
+      Servicios: 1560000,
+      Impuestos: 2500000,
+      Otros: 1500000,
     },
     changes: ["+31 % que 2025", "+28 % que 2025", "+22 % que 2025", "+31 % que 2025"],
   },
@@ -119,13 +137,17 @@ const paymentsOf = (seed: Seed): PeriodReport["payments"] =>
   });
 
 const reportOf = (period: ReportPeriod): PeriodReport => {
-  const { labels, values, changes, ...seed } = seeds[period];
+  const { labels, values, changes, fixedCostsByCategory, ...seed } = seeds[period];
   // What the month's purchases and collections scale with.
   const scale = seed.sales / seeds.month.sales;
   const unit = period === "year" ? 1000000 : 1000;
   return {
     ...seed,
     stretches: labels.map((label, index) => ({ label, amount: (values[index] ?? 0) * unit })),
+    fixedCostsByCategory: Object.entries(fixedCostsByCategory).map(([category, amount]) => ({
+      category,
+      amount,
+    })),
     changes: { sales: changes[0], profit: changes[1], fixedCosts: changes[2], result: changes[3] },
     payments: paymentsOf(seeds[period]),
     invoiceA: Math.round(seed.sales * 0.25),

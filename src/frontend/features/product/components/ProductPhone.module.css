@@ -5,4 +5,8 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
     padding: 0;
   }
+  /* Scrolled into sight when opened, its last line stays clear of the action bar. */
+  .histFold {
+    scroll-margin-bottom: var(--s4);
+  }
 }

@@ -33,7 +33,7 @@ export const ExpensesBoard = (): JSX.Element => {
     items,
     columnOf,
     amountOf: (cost) => cost.amount,
-    emptyOf: (column) => <BoardEmpty column={column.id} hasRecurring={hasRecurring} />,
+    emptyOf: (column) => <BoardEmpty column={column.id} hasRecurring={hasRecurring} category={category} />,
   });
   return (
     <Board<CostColumn, BoardCost>

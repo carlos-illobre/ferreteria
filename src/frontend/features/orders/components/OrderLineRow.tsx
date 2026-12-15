@@ -39,7 +39,7 @@ const Discount = ({ line }: OrderLineRowProps): JSX.Element => {
       label="Descuento"
       isLine
       isOwn={isOwn}
-      isDisabled={!order.isDraft.value}
+      isReadOnly={!order.isDraft.value}
       tip={isOwn ? "Descuento propio de este renglón" : "El del pedido"}
       onChange={(value) => order.setLineDiscount(lineKey(line), value)}
     />
@@ -55,13 +55,12 @@ const Remove = ({ line }: OrderLineRowProps): JSX.Element => {
       icon="trash-2"
       isIcon
       label="Sacar"
-      isDisabled={!order.isDraft.value}
       onClick={() => order.remove(lineKey(line))}
     />
   );
 };
 
-// One line: only a draft changes its quantity or discount, or takes it out.
+// One line: only a draft changes its quantity or discount, or takes it out; once sent it is read (RF-CO-06).
 export const OrderLineRow = ({ line }: OrderLineRowProps): JSX.Element => {
   const order = useOrder();
   const key = lineKey(line);
@@ -73,9 +72,11 @@ export const OrderLineRow = ({ line }: OrderLineRowProps): JSX.Element => {
         <Product line={line} />
       </TableCell>
       <TableCell>
-        <span inert={!isDraft}>
+        {isDraft ? (
           <Stepper value={String(line.quantity)} class={styles.qty} onStep={(way) => order.step(key, way)} />
-        </span>
+        ) : (
+          <span class={`${text.body} ${text.num}`}>{line.quantity}</span>
+        )}
       </TableCell>
       <TableCell isRight class={`${text.quiet} ${text.num}`}>
         {formatMoney(lineListPrice(line))}
@@ -86,9 +87,11 @@ export const OrderLineRow = ({ line }: OrderLineRowProps): JSX.Element => {
       <TableCell isRight class={`${text.row} ${text.num} ${styles.small}`}>
         {formatMoney(lineNet(line, discount))}
       </TableCell>
-      <TableCell>
-        <Remove line={line} />
-      </TableCell>
+      {isDraft && (
+        <TableCell>
+          <Remove line={line} />
+        </TableCell>
+      )}
     </TableRow>
   );
 };
