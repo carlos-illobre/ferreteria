@@ -380,3 +380,109 @@ body.phone .fb-sp-list { max-height: 52vh; }
 .cf-logo-x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center;
   background: var(--surface); color: var(--text-2); box-shadow: 0 0 0 1px var(--rule), 0 2px 6px rgb(0 0 0 / .12); }
 .cf-logo-x:hover { color: var(--ink); }
+
+/* ---- Tablero (Pedidos, Facturas, Costos fijos): una columna por estado y tarjetas que pasan de una a otra ---- */
+.kb { display: grid; gap: var(--s3); height: 100%; min-height: 0; transition: grid-template-columns var(--time-nav) var(--ease); }
+.kb-col { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 50%, transparent); border: 1px solid var(--border);
+  transition: background var(--time) var(--ease), border-color var(--time) var(--ease), opacity var(--time) var(--ease), box-shadow var(--time) var(--ease); }
+.kb-head { display: flex; align-items: center; gap: 6px; padding: 12px 12px 8px 12px; min-width: 0; }
+.kb-fold { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border-radius: var(--radius-sm); text-align: left; }
+button.kb-fold { cursor: pointer; }
+button.kb-fold:hover .kb-name { color: var(--brand-text); }
+.kb-ic { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+.kb-col[data-tone="error"] .kb-ic { background: var(--error-soft); color: var(--error-text); }
+.kb-col[data-tone="success"] .kb-ic { background: var(--success-soft); color: var(--success-text); }
+.kb-col[data-tone="urgent"] .kb-ic { background: var(--urgent-soft); color: var(--urgent-text); }
+.kb-col[data-tone="action"] .kb-ic { background: var(--action-soft); color: var(--action-text); }
+.kb-col[data-tone="muted"] .kb-ic { background: var(--sunken); color: var(--text-2); }
+.kb-tt { display: grid; gap: 1px; min-width: 0; }
+.kb-name { font: 500 15px/1.2 var(--font-display); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--time-micro) var(--ease); }
+.kb-sum { font: 500 12.5px/1.2 var(--font-display); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kb-sum:empty { display: none; }
+.kb-head .kb-n { flex: none; margin-left: auto; background: var(--sunken); color: var(--ink); }
+.kb-col[data-tone="error"] .kb-head .kb-n { background: var(--error-soft); color: var(--error-text); }
+.kb-head .help-q { flex: none; }
+.kb-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.kb-card { flex: none; display: grid; gap: 8px; padding: 12px; border-radius: var(--radius); cursor: grab; user-select: none; -webkit-user-select: none; text-align: left; min-width: 0;
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), background 220ms var(--ease), opacity 220ms var(--ease); }
+.kb-card:hover { background: var(--surface-hover); }
+.kb-card:focus-visible { outline: none; box-shadow: var(--ring); }
+html:not(.fb-still) .kb-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.kb-card > * { min-width: 0; }
+.kb-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kb-foot .kb-move { margin-left: auto; }
+.kb-card .kb-top { display: flex; align-items: flex-start; gap: 8px; }
+.kb-card .kb-top .grow { display: grid; gap: 1px; min-width: 0; }
+.kb-card .kb-top .grow > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-card .kb-amt { font: 600 17px/1.1 var(--font-display); color: var(--ink); white-space: nowrap; }
+.kb-card .pill { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kb-empty { display: grid; justify-items: center; gap: 6px; padding: var(--s6) var(--s3); text-align: center; color: var(--text-2); font-size: 13px; border-radius: var(--radius); border: 1.5px dashed var(--border); transition: opacity var(--time) var(--ease); }
+.kb-empty .icon { color: var(--text-3); }
+.kb-empty.is-hidden { display: none; }
+
+/* La columna achicada (los cancelados): una franja con el nombre de costado y la cantidad */
+.kb-col.is-collapsed .kb-head { flex-direction: column; padding: 12px 0; height: 100%; }
+.kb-col.is-collapsed .kb-fold { flex-direction: column; height: 100%; }
+.kb-col.is-collapsed .kb-name { writing-mode: vertical-rl; transform: rotate(180deg); }
+.kb-col.is-collapsed .kb-tt { order: 3; }
+.kb-col.is-collapsed .kb-head .kb-n { margin-left: 0; }
+.kb-col.is-collapsed .kb-sum, .kb-col.is-collapsed .kb-list, .kb-col.is-collapsed .help-q { display: none; }
+
+/* Mientras se arrastra: las columnas que aceptan la tarjeta se marcan, las otras se apagan */
+.kb.is-dragging .kb-col.kb-no { opacity: .45; }
+.kb.is-dragging .kb-col.kb-ok { border-style: dashed; border-color: var(--brand); }
+.kb.is-dragging .kb-col.kb-over { background: color-mix(in srgb, var(--brand-soft) 70%, transparent); box-shadow: 0 0 0 2px var(--brand); border-color: transparent; }
+.kb-card.is-source { opacity: .35; box-shadow: none; outline: 2px dashed var(--border-strong); outline-offset: -2px; transform: none; }
+.kb-gap { flex: none; height: 0; margin-bottom: -10px; border-radius: var(--radius); border: 2px dashed var(--brand); background: color-mix(in srgb, var(--brand-soft) 60%, transparent); opacity: 0;
+  transition: height 240ms var(--ease), margin 240ms var(--ease), opacity 200ms var(--ease); }
+.kb-gap.is-open { opacity: 1; margin-bottom: 0; }
+body.kb-grabbing, body.kb-grabbing * { cursor: grabbing !important; }
+.kb-ghost, .kb-fly { position: fixed; z-index: 40; margin: 0; pointer-events: none; box-sizing: border-box; overflow: hidden; }
+.kb-ghost { box-shadow: var(--shadow-3); transition: scale 200ms var(--ease), rotate 200ms var(--ease), box-shadow 200ms var(--ease); }
+.kb-ghost.is-lifted { scale: 1.04; rotate: -2deg; }
+.kb-fly { box-shadow: var(--shadow-3); }
+
+/* Entradas: las columnas una tras otra y sus tarjetas en cascada; lo nuevo aparece con un salto; los números saltan al cambiar */
+@keyframes kbIn { from { opacity: 0; transform: translateY(-10px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes kbBump { 0% { transform: scale(1); } 35% { transform: scale(1.4); background: var(--action); color: var(--on-action); } 100% { transform: scale(1); } }
+@keyframes kbLand { 0% { box-shadow: 0 0 0 0 var(--brand); } 100% { box-shadow: 0 0 0 10px transparent; } }
+html:not(.fb-still) .kb.kb-enter .kb-col { animation: fbUp 460ms var(--ease) both; animation-delay: calc(var(--i) * 80ms); }
+html:not(.fb-still) .kb.kb-enter .kb-card { animation: fbUp 420ms var(--ease) both; animation-delay: calc(var(--i) * 80ms + var(--j) * 55ms + 140ms); }
+html:not(.fb-still) .kb-card.kb-new { animation: kbIn 460ms var(--spring) both; }
+html:not(.fb-still) .kb-bump { animation: kbBump 560ms var(--spring); }
+html:not(.fb-still) .kb-card.kb-landed { animation: kbLand 600ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .kb *, .kb-ghost, .kb-fly { animation: none !important; transition: none !important; } }
+
+/* Celular: una columna por vez; la píldora (con la cantidad de cada una) y el deslizar de costado la cambian */
+body.phone .kb-tabs { position: relative; overflow: hidden; contain: inline-size; margin: 0 calc(-1 * var(--pad)) var(--s3); padding: 0 var(--pad); }
+body.phone .kb-tabs::before, body.phone .kb-tabs::after { content: ""; position: absolute; top: 0; bottom: 0; width: 28px; z-index: 2; pointer-events: none; opacity: 0; transition: opacity var(--time) var(--ease); }
+body.phone .kb-tabs::before { left: 0; background: linear-gradient(90deg, var(--background), transparent); }
+body.phone .kb-tabs::after { right: 0; background: linear-gradient(270deg, var(--background), transparent); }
+body.phone .kb-tabs.fade-l::before, body.phone .kb-tabs.fade-r::after { opacity: 1; }
+body.phone .kb-strip { position: relative; display: inline-flex; min-width: 100%; transition: transform var(--time-nav) var(--ease); }
+body.phone .kb-strip > button { position: relative; z-index: 1; flex: 1 0 auto; min-height: 40px; padding: 0 12px; white-space: nowrap; background: transparent; box-shadow: none; transition: color var(--time) var(--ease); }
+body.phone .kb-strip > button.is-selected { background: transparent; box-shadow: none; color: var(--on-selected); }
+body.phone .kb-strip .n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius-round); font-size: 12.5px; background: var(--surface); color: var(--ink); }
+body.phone .kb-strip .is-selected .n { background: color-mix(in srgb, var(--on-selected) 22%, transparent); color: var(--on-selected); }
+.kb-ink { position: absolute; z-index: 0; left: 0; top: 3px; bottom: 3px; width: 0; border-radius: var(--radius-sm); background: var(--selected); box-shadow: var(--shadow-press);
+  transition: transform var(--time-nav) var(--ease), width var(--time-nav) var(--ease); }
+body.phone .kb-view { overflow: hidden; contain: inline-size; margin: 0 calc(-1 * var(--pad)); transition: height var(--time-nav) var(--ease); }
+body.phone .kb-track { display: flex; align-items: flex-start; gap: 0; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+body.phone .kb-track > .kb-col { flex: 0 0 100%; background: none; border: 0; border-radius: 0; padding: 0 var(--pad); }
+body.phone .kb-head { padding: 0 2px 8px; }
+body.phone .kb-head .kb-ic, body.phone .kb-head .kb-name, body.phone .kb-head .kb-n { display: none; }
+body.phone .kb-sum { font-size: 14px; }
+body.phone .kb-head:has(.kb-sum:empty) { display: none; }
+body.phone .kb-list { overflow: visible; padding: 0 0 4px; }
+body.phone .kb-card { cursor: pointer; padding: 14px; }
+html:not(.fb-still) body.phone .kb.kb-enter .kb-col { animation: none; }
+html:not(.fb-still) body.phone .kb.kb-enter .kb-card { animation-delay: calc(var(--j) * 60ms + 80ms); }
+
+/* «Lista | Tablero»: el interruptor de la vista, en la cabecera (computadora y celular) */
+.fb-view { flex: none; }
+.fb-view > button { gap: 6px; }
+body.phone .fb-view > button { min-height: 34px; min-width: 40px; padding: 0 9px; }
+body.phone .fb-view > button span { display: none; }
+body.phone .fb-view.in-more { margin-left: auto; padding: 2px; }
+body.phone .fb-view.in-more > button { min-height: 30px; }

@@ -6,11 +6,11 @@
 <title>Facturas · Ferrebress · celular</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/invoices.html: no editar a mano.
      La tarea, en una línea: ver qué facturas de proveedores hay que pagar, marcarlas pagadas y sacarle una foto a cada una que llega (también a las ya pagadas) -->
-<script src="../../kit/theme.js?v=e0d722e1"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=e0d722e1">
+<script src="../../kit/theme.js?v=c8974728"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=c8974728">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=e0d722e1">
-<script src="../../fb.js?v=e0d722e1"></script>
+<link rel="stylesheet" href="../../fb.css?v=c8974728">
+<script src="../../fb.js?v=c8974728"></script>
 <style>
 .iv { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px); gap: var(--s5); height: 100%; min-height: 0; }
 .iv > * { min-height: 0; min-width: 0; }
@@ -37,11 +37,18 @@
 .iv-paper .iv-pl { color: #6d6a63; }
 .iv-paper i { display: block; height: 5px; border-radius: 3px; background: #dedad1; }
 .iv-paper .iv-pt { border-top: 1px solid #d6d1c6; padding-top: 5px; font-size: 10px; }
+/* Tablero (vista «Tablero»): Vencidas · Para pagar · Pagadas */
+.iv-left > .kbv { grid-row: 2 / 4; min-height: 0; }
+.kb-card .kbi-r1 { display: flex; align-items: baseline; gap: 6px; }
+.kb-card .kbi-r1 .t-row { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-card .kbi-r1 .kb-amt { margin-left: auto; }
+.kb-card.is-paid .kb-amt { color: var(--text-2); }
+body.phone .kbv { margin-top: var(--s3); }
 </style>
 </head>
 <body class="phone" data-screen="invoices" data-title="Facturas" data-section="depot">
 <template id="header-actions">
-
+<div class="segmented fb-view" role="group" aria-label="Vista"><button data-view="list" class="is-selected" aria-pressed="true" aria-label="Lista" title="Ver como lista"><i class="icon-s" data-icon="rows-3"></i><span>Lista</span></button><button data-view="board" aria-pressed="false" aria-label="Tablero" title="Ver como tablero, una columna por estado"><i class="icon-s" data-icon="layout-grid"></i><span>Tablero</span></button></div>
 </template>
 <main id="screen">
 <div class="stack">
@@ -50,15 +57,16 @@
   <div class="stat-pills" id="filters"></div>
   <div class="list fb-anim-rows" id="list"></div>
 </div>
+<div class="kbv" id="kbView" style="display:none"></div>
 </main>
 <template id="action-bar">
 <div class="bar-row"><button class="btn btn-primary lg block" id="addP"><i class="icon" data-icon="camera"></i>Fotografiar una factura</button></div>
 </template>
-<script src="../../app.js?v=e0d722e1"></script>
-<script src="../../kit/icons.js?v=e0d722e1"></script>
-<script src="../../kit/phone-frame.js?v=e0d722e1"></script>
+<script src="../../app.js?v=c8974728"></script>
+<script src="../../kit/icons.js?v=c8974728"></script>
+<script src="../../kit/phone-frame.js?v=c8974728"></script>
 <script>
-Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con facturas"], ["empty", "Nada para pagar"], ["late", "Con varias vencidas"]] });
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con facturas"], ["many", "Con muchas facturas"], ["empty", "Nada para pagar"], ["late", "Con varias vencidas"]] });
 var CASE = Mock.param("case", "normal");
 var INV = [
   { sup: "ERPA", num: "A 0004-00018342", due: "Vencida hace 2 días", d: -2, amount: 1284500 },
@@ -192,6 +200,60 @@ Mock.ready(function () {
     }
   });
 });
+/* ---- Vista «Tablero» (kanban): the same INV, one column per state (RF-CO-04) ---- */
+if (CASE === "many") ["Herrajes Pampa", "Pinturas Centro", "Eléctrica Norte", "Grifería Río", "Tornillería Patagonia", "Ferromax", "Sanitarios Centro", "Plásticos Andinos"].forEach(function (s, i) {
+  INV.push(i % 3 === 2 ? { sup: s, num: "B 0001-000" + (31200 + i * 17), due: "Pagada el 0" + (i + 1) + "/12", d: 99, amount: 98000 + i * 61300, paid: true }
+    : { sup: s, num: "A 0003-000" + (52800 + i * 23), due: i === 4 ? "Vencida hace 6 días" : "Vence el " + (17 + i) + "/12", d: i === 4 ? -6 : 6 + i, amount: 143500 + i * 87250 });
+});
+(function () {
+  var COLS = [
+    { id: "late", name: "Vencidas", icon: "clock-alert", tone: "error" },
+    { id: "open", name: "Para pagar", icon: "receipt-text" },
+    { id: "paid", name: "Pagadas", icon: "circle-check", tone: "success" }
+  ];
+  var board = null, quiet = false, seq = 0;
+  function items() { INV.forEach(function (x) { if (!x.id) x.id = "f" + (++seq); }); return INV.slice().sort(function (a, b) { return a.paid || b.paid ? 0 : a.d - b.d; }); }
+  function colOf(x) { return x.paid ? "paid" : x.d < 0 ? "late" : "open"; }
+  function card(x) { return '<div class="kbi-r1"><span class="t-row">' + Mock.esc(x.sup) + '</span><span class="kb-amt num">' + Mock.money(x.amount) + '</span></div><span class="quieter">Factura ' + x.num + "</span><div>" + duePill(x) + "</div>"; }
+  /* The list keeps rendering as always; the board follows every change made from either view */
+  var listRender = render;
+  render = function () { listRender(); if (board && !quiet && Mock.$("#kbView").style.display !== "none") board.render(); };
+  /* «Marcar pagada» is the same rule as in the list: it only records that it was paid outside the app; it can be undone */
+  function move(x, to, done) { quiet = true; markPaid(x); quiet = false; done(true); }
+  /* Tapping a card opens its detail (the same sheet the phone list opens), with «Marcar pagada» if not paid (RNF-06) */
+  function open(x) {
+    var body = '<div class="hero"><span class="hero-n num">' + Mock.moneyHtml(x.amount) + '</span><span class="quiet">' + x.due + "</span></div>";
+    var foot = x.paid ? '<span class="spacer"></span><button class="btn btn-soft" data-close>Cerrar</button>'
+      : Mock.phone ? '<button class="btn btn-soft lg block" data-kbpay><i class="icon-s" data-icon="check"></i>Marcar pagada</button>'
+      : '<button class="btn btn-plain" data-close>Cerrar</button><span class="spacer"></span><button class="btn btn-soft" data-kbpay title="Anota que ya se pagó por fuera: la aplicación no hace pagos"><i class="icon-s" data-icon="check"></i>Marcar pagada</button>';
+    var s = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: x.sup, subtitle: "Factura " + x.num, icon: "receipt-text", body: body, foot: foot });
+    var b = Mock.$("[data-kbpay]", s.el); if (b) b.addEventListener("click", function () { s.close(); markPaid(x); });
+  }
+  if (Mock.phone) Mock.addState({ id: "col", label: "Columna (tablero)", options: [["", "La más urgente"], ["late", "Vencidas"], ["open", "Para pagar"], ["paid", "Pagadas"]] });
+  FB.views({
+    hide: Mock.phone ? ["#filters", "#list"] : [".iv-tools", "#list"],
+    board: Mock.$("#kbView"), rows: "#list tr, #list .item", item: function (id) { return INV.filter(function (x) { return x.id === id; })[0]; },
+    keys: function (x) { return [x.sup, Mock.money(x.amount)]; },
+    show: function () {
+      if (!board) {
+        var kv = Mock.$("#kbView"); if (!Mock.phone) Mock.$(".iv-left").appendChild(kv);
+        board = FB.board(kv, {
+          cols: COLS, start: Mock.param("col", "") || (INV.some(function (x) { return !x.paid && x.d < 0; }) ? "late" : "open"),
+          items: items, id: function (x) { return x.id; }, colOf: colOf, card: card, cls: function (x) { return x.paid ? "is-paid" : ""; },
+          targets: function (x) { return x.paid ? [] : ["paid"]; }, move: move, open: open,
+          moveTip: function () { return "Anota que ya se pagó por fuera: la aplicación no hace pagos"; },
+          sum: function (c, xs) { return xs.length ? Mock.money(sum(xs)) : ""; },
+          empty: function (c) {
+            return { late: Mock.icon("circle-check", "icon") + "<span>Ninguna vencida</span>",
+              open: Mock.icon("circle-check", "icon") + '<span>No hay facturas para pagar</span><span class="quieter">Sacale una foto a cada factura que llegue.</span>',
+              paid: Mock.icon("receipt-text", "icon") + "<span>Todavía no se pagó ninguna</span>" }[c.id];
+          }
+        });
+      } else board.render();
+      return board;
+    }
+  });
+})();
 </script>
 </body>
 </html>
