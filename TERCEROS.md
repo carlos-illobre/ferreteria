@@ -15,5 +15,5 @@ El logo (`src/frontend/domain/Brand/`, `src/frontend/features/login/assets/isoti
 local (`src/frontend/features/login/assets/local.jpg` y `tienda.webp`) los generó una IA con
 indicaciones propias de este proyecto: son parte de Ferrebress y quedan bajo 0BSD.
 
-Las herramientas de desarrollo (Vite, TypeScript, ESLint, Prettier) no forman parte de la
-aplicación: se usan para construirla, con sus propias licencias (MIT, Apache 2.0, ISC).
+Las herramientas de desarrollo (Vite, TypeScript, ESLint, Prettier, Playwright) no forman parte de la
+aplicación: se usan para construirla y probarla, con sus propias licencias (MIT, Apache 2.0, ISC).
