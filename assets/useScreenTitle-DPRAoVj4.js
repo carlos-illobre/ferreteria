@@ -1,1 +1,0 @@
-import{it as e,tn as t}from"./index-CMNjfbmJ.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
