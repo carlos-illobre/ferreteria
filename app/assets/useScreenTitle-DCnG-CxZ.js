@@ -1,0 +1,1 @@
+import{H as e,Pt as t}from"./index-Kpr2DdxM.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
