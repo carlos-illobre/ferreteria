@@ -102,9 +102,4 @@
     top: 3px;
     bottom: 3px;
   }
-  /* In a View Transition the tabs stay put above the content that moves (lib/theme/motion.css). */
-  :root:active-view-transition .tabs {
-    view-transition-name: match-element;
-    view-transition-class: frame;
-  }
 }

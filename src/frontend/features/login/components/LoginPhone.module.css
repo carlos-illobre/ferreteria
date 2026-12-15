@@ -1,0 +1,149 @@
+/* docs/ux/maqueta/_fuente/pantallas/login.html «.pl»: a dark scene over the blurred photo of the shelves,
+   dark in both modes; the veil takes the deep tone of each palette (lineamientos «Ingreso en el celular»). */
+@layer components {
+  .scene {
+    --scene-a: #2b1170;
+    --scene-b: #120638;
+    --kick: #cdb8ff;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden auto;
+    color: #ffffff;
+    scroll-behavior: smooth;
+  }
+  html[data-palette="clay"] .scene {
+    --scene-a: #4a2a16;
+    --scene-b: #1c0f07;
+    --kick: #f5c9a6;
+  }
+  html[data-palette="steel"] .scene {
+    --scene-a: #1a3560;
+    --scene-b: #08131f;
+    --kick: #a9c0ff;
+  }
+  html[data-palette="forest"] .scene {
+    --scene-a: #17493a;
+    --scene-b: #071a12;
+    --kick: #a6d4bc;
+  }
+  .photo {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .photo::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    background: url("../assets/tienda.webp") 50% 50% / cover no-repeat;
+    animation: photo-drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes photo-drift {
+    to {
+      transform: scale(1.06) translate(-10px, -8px);
+    }
+  }
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--scene-b) 92%, transparent) 0%,
+      color-mix(in srgb, var(--scene-a) 48%, transparent) 45%,
+      color-mix(in srgb, var(--scene-b) 62%, transparent) 75%,
+      color-mix(in srgb, var(--scene-b) 92%, transparent) 100%
+    );
+  }
+  .in {
+    position: relative;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 40px 26px 18px;
+    gap: 6px;
+  }
+  .logo {
+    height: 74px;
+  }
+  .eyebrow {
+    font: 600 11px/1 var(--font-display);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--kick);
+    margin: 12px 0 26px;
+  }
+  .title {
+    margin: 0;
+    font: 600 40px/1.1 var(--font-display);
+    letter-spacing: -0.5px;
+  }
+  .sub {
+    margin: 6px 0 24px;
+    font-size: 18px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .sub em {
+    font-style: normal;
+    color: var(--action);
+  }
+  .google {
+    width: 100%;
+  }
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    width: 70%;
+    margin: 12px 0;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .or::before,
+  .or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .know {
+    margin-top: auto;
+    padding-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: 600 16px/1 var(--font-display);
+    color: var(--kick);
+  }
+  .know svg {
+    animation: know-float 2s ease-in-out infinite;
+  }
+  @keyframes know-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  /* The pieces come in one after the other (--d: the delay of each). */
+  .rise {
+    animation: rise 600ms var(--ease) var(--d, 0ms) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}

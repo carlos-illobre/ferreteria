@@ -1,0 +1,108 @@
+/* docs/ux/maqueta/_fuente/pantallas/login.html «.round»: the fingerprint (the strong action) and the
+   computer's code. */
+@layer components {
+  .round {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+  }
+  .c {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin-bottom: 10px;
+    transition: transform 160ms var(--ease);
+  }
+  .round:active .c {
+    transform: scale(0.94);
+  }
+  .c svg {
+    width: 40px;
+    height: 40px;
+  }
+  .label {
+    font: 600 18px/1.2 var(--font-display);
+  }
+  .desc {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .finger .c {
+    background: var(--action);
+    color: var(--on-action);
+    box-shadow:
+      0 6px 0 color-mix(in srgb, var(--action) 55%, #000000),
+      0 14px 30px color-mix(in srgb, var(--action) 35%, transparent);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  .code .c {
+    position: relative;
+    overflow: hidden;
+    width: 84px;
+    height: 84px;
+    background: #ffffff;
+    color: var(--brand);
+    box-shadow:
+      0 5px 0 rgba(0, 0, 0, 0.35),
+      0 12px 26px rgba(0, 0, 0, 0.35);
+  }
+  .code .c::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 24px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--action);
+    box-shadow: 0 0 10px var(--action);
+    opacity: 0.9;
+    animation: scan-line 2.2s ease-in-out infinite;
+  }
+  .code:hover .c {
+    transform: translateY(-2px);
+  }
+  .code:active .c {
+    transform: translateY(3px);
+    box-shadow:
+      0 2px 0 rgba(0, 0, 0, 0.35),
+      0 6px 14px rgba(0, 0, 0, 0.3);
+  }
+  .round:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 16px;
+  }
+  .isBusy {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.85;
+    }
+  }
+  @keyframes scan-line {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(34px);
+    }
+  }
+}

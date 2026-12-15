@@ -1,6 +1,6 @@
 // CU-16 RF-RE-02 RF-RE-03 RF-RE-05
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { CountUp, Stat, Stats, useViewport, type IconName } from "@lib/ui/index";
 import { periodResult } from "@shared/reports/periodResult";
 import type { StatDetail } from "../createReports";

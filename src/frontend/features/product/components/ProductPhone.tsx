@@ -1,11 +1,10 @@
 // CU-07 CU-08 RF-PR-01 RF-IN-07 RF-US-07
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { ActionBar, Button, Thumb } from "@lib/ui/index";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
-import { photoMorph } from "@domain/ProductPhoto/photoMorph";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import { useProduct } from "../useProduct";
 import { PhoneData } from "./PhoneData";
@@ -25,7 +24,7 @@ const PriceBox = (): JSX.Element => {
         <Thumb
           src={product.photoUrl}
           {...photoLabels(product)}
-          onClick={(thumb) => photoMorph.open(thumb, () => (state.isTakingPhoto.value = true))}
+          onClick={() => (state.isTakingPhoto.value = true)}
         />
         <div class={styles.grow}>
           <div class={styles.name}>{product.name}</div>
