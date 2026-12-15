@@ -1,0 +1,26 @@
+/* docs/ux/maqueta/phone/customer: kit.css .stack, .card, .card-body and the invoice pill. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+  /* As on the computer, the card ends 20 px under the pill (the mockup's .pill.brand margin). */
+  .invoice.invoice {
+    margin-bottom: 20px;
+    justify-self: start;
+    width: fit-content;
+  }
+  .list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+  }
+}

@@ -1,0 +1,74 @@
+import type { Report } from "@shared/feedback/types";
+
+// docs/ux/maqueta/desktop/feedback: four pending, one done, one discarded. People are invented.
+export const reports: Report[] = [
+  {
+    id: "r1",
+    kind: "error",
+    state: "open",
+    message:
+      "Cobré con Mercado Pago y el total no cambió hasta que toqué otro medio y volví. Pasó dos veces hoy.",
+    from: "Vender",
+    fromPath: "/sell",
+    who: "usuario2@ejemplo.com",
+    when: "Hoy, 10:12",
+    shots: ["Vender"],
+  },
+  {
+    id: "r2",
+    kind: "idea",
+    state: "open",
+    message:
+      "Que en Inventario se pueda pasar al siguiente sugerido sin guardar, cuando el producto no está en el estante.",
+    from: "Inventario",
+    fromPath: "/count",
+    who: "usuario3@ejemplo.com",
+    when: "Hoy, 09:40",
+    shots: ["Inventario", "Foto 1"],
+  },
+  {
+    id: "r3",
+    kind: "error",
+    state: "open",
+    message:
+      "La planilla nueva de 3GE se importó, pero los precios parecen sin IVA: el cemento quedó más barato que antes.",
+    from: "Planillas",
+    fromPath: "/lists",
+    who: "usuario1@ejemplo.com",
+    when: "Ayer, 17:25",
+    shots: ["Listas de precios"],
+  },
+  {
+    id: "r4",
+    kind: "idea",
+    state: "open",
+    message: "Ver el teléfono del cliente en su cuenta corriente, para llamarlo cuando debe hace mucho.",
+    from: "Cliente",
+    fromPath: "/customers",
+    who: "usuario2@ejemplo.com",
+    when: "Ayer, 12:03",
+    shots: [],
+  },
+  {
+    id: "r5",
+    kind: "idea",
+    state: "done",
+    message: "Que al buscar aparezca primero lo que más se vende.",
+    from: "Productos",
+    fromPath: "/catalog",
+    who: "usuario1@ejemplo.com",
+    when: "Lunes, 11:30",
+    shots: ["Productos"],
+  },
+  {
+    id: "r6",
+    kind: "error",
+    state: "gone",
+    message: "No encontraba cómo escanear en la computadora.",
+    from: "Inventario",
+    fromPath: "/count",
+    who: "usuario3@ejemplo.com",
+    when: "Lunes, 09:12",
+    shots: ["Inventario"],
+  },
+];

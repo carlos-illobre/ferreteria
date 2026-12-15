@@ -1,0 +1,174 @@
+/* docs/ux/maqueta/_fuente/pantallas/login.html «.v1»: the original screen (a 1536 × 1024 canvas scaled to
+   the window), with the mockup's colors. The spare width goes to the text, the scene and the card. */
+@layer components {
+  .desk {
+    --v-deep: var(--ink);
+    --v-light: var(--background);
+    --v-soft: color-mix(in srgb, var(--brand-soft) 70%, var(--background));
+    --v-line: color-mix(in srgb, var(--action) 40%, var(--background));
+    --v-ante: color-mix(in srgb, var(--brand) 45%, #ffffff);
+    --v-tile: color-mix(in srgb, #ffffff 13%, var(--v-deep));
+    --v-light2: color-mix(in srgb, var(--v-light) 87%, var(--brand));
+    --v-suave1: color-mix(in srgb, var(--v-light) 86%, var(--brand));
+    --v-suave2: color-mix(in srgb, var(--v-light) 78%, var(--brand));
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    font-family: var(--font);
+    color: var(--text);
+    background: linear-gradient(90deg, var(--v-deep) 50%, var(--v-light) 50%);
+  }
+  html[data-theme="dark"] .desk {
+    --v-deep: #1a1130;
+    --v-soft: color-mix(in srgb, var(--brand-soft) 60%, var(--background));
+    --v-line: color-mix(in srgb, var(--action) 35%, var(--background));
+    --v-ante: #b9a3f0;
+  }
+  .canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(1536px + var(--x, 0px));
+    height: 1024px;
+    transform-origin: 0 0;
+    transform: scale(var(--k, 1));
+    background: linear-gradient(90deg, var(--v-deep) 50%, var(--v-light) 50%);
+  }
+  .left,
+  .mid,
+  .right {
+    position: absolute;
+    top: 0;
+    width: 1536px;
+    height: 1024px;
+    pointer-events: none;
+  }
+  .left {
+    left: calc(var(--x, 0px) * 0.3);
+    z-index: 3;
+  }
+  .mid {
+    left: calc(var(--x, 0px) * 0.5);
+  }
+  .right {
+    left: calc(var(--x, 0px) * 0.72);
+    z-index: 3;
+  }
+  .left > *,
+  .right > * {
+    pointer-events: auto;
+  }
+  .end {
+    z-index: 2;
+    position: absolute;
+    top: 0;
+    height: 1024px;
+    width: 1536px;
+    left: var(--x, 0px);
+    pointer-events: none;
+  }
+  /* The scene and the light side go on past the middle group, without a seam: this repeats the svg's
+     gradient (from 850,0 to 1900,1024 in px of the group). */
+  .mid::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    width: 4000px;
+    left: calc(100% - 4px);
+    background: linear-gradient(134.28deg, var(--v-light) -13.644%, var(--v-light2) 27.34%);
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* The shop's photo between the dark scene and the light side: blurred shelves and the wooden table. */
+  .photo {
+    overflow: hidden;
+    background: #3a3127 url("../assets/local.jpg") 0 0 / 1536px 1024px no-repeat;
+    animation: photo-drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes photo-drift {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: -10px -6px;
+    }
+  }
+  html[data-theme="dark"] .photo {
+    filter: brightness(0.78);
+  }
+  .corner {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 700px;
+    height: 1024px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .scene {
+    position: absolute;
+    top: 0;
+    left: -2304px;
+    width: 3840px;
+    height: 1024px;
+  }
+  .solid {
+    fill: url(#loginScene);
+  }
+  .e0 {
+    stop-color: color-mix(in srgb, var(--v-deep) 62%, #000000);
+  }
+  .em {
+    stop-color: color-mix(in srgb, var(--v-deep) 88%, var(--brand-2));
+  }
+  .e1 {
+    stop-color: color-mix(in srgb, var(--v-deep) 54%, var(--brand-2));
+  }
+  /* The translucent band that leaves the scene at the top, over the photo (as in the original). */
+  .band {
+    fill: url(#loginBand);
+  }
+  .b0 {
+    stop-color: color-mix(in srgb, var(--brand-2) 55%, var(--v-deep));
+    stop-opacity: 0.85;
+  }
+  .b1 {
+    stop-color: color-mix(in srgb, var(--brand-2) 35%, var(--v-deep));
+    stop-opacity: 0.7;
+  }
+  .light {
+    pointer-events: none;
+  }
+  .veil {
+    fill: var(--v-light);
+    opacity: 0.6;
+  }
+  html[data-theme="dark"] .veil {
+    opacity: 0.88;
+  }
+  /* The light side has its gradient too (more ink downwards) and a soft curve at the bottom right. */
+  .base {
+    fill: url(#loginLight);
+  }
+  .k0 {
+    stop-color: var(--v-light);
+  }
+  .k1 {
+    stop-color: var(--v-light2);
+  }
+  .soft {
+    fill: url(#loginSoft);
+  }
+  .s0 {
+    stop-color: var(--v-suave1);
+  }
+  .s1 {
+    stop-color: var(--v-suave2);
+  }
+}
