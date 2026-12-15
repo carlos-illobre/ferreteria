@@ -1,0 +1,1 @@
+import{Dt as e,Et as t,gt as n,jt as r,kt as i}from"./index-DQ-os_1s.js";var a=({name:a,children:o})=>{let[s,c]=e(null);return t(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&r(n(i,{children:o}),s)};export{a as t};
