@@ -1,34 +1,30 @@
 import type { JSX } from "preact";
+import { Segmented, type SegmentedOption } from "@lib/ui/index";
 import type { InvoiceType } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import styles from "./InvoicePicker.module.css";
 
-const INVOICES: [InvoiceType, string][] = [
-  ["B", "Consumidor final"],
-  ["A", "Empresa con CUIT"],
+const INVOICES: SegmentedOption<InvoiceType>[] = [
+  { value: "B", label: "Factura B", tip: "Consumidor final" },
+  { value: "A", label: "Factura A", tip: "Empresa con CUIT" },
 ];
 
 // RF-VE-03: every sale has an invoice; the customer's type is chosen for it, and can be changed.
+// A selector, so the choice slides from one to the other.
 export const InvoicePicker = (): JSX.Element => {
   const sell = useSell();
   const chosen = sell.invoice.value;
-  const byCustomer = sell.customer.value?.invoiceType;
+  const isByCustomer = sell.customer.value?.invoiceType === chosen;
   return (
-    <div class={styles.docs} role="radiogroup" aria-label="Factura">
-      {INVOICES.map(([type, tip]) => (
-        <button
-          key={type}
-          type="button"
-          role="radio"
-          aria-checked={chosen === type}
-          class={styles.doc}
-          data-tip={tip}
-          onClick={() => sell.setInvoice(type)}
-        >
-          <b>{`Factura ${type}`}</b>
-          {byCustomer === type && chosen === type && <span>Elegida por el cliente</span>}
-        </button>
-      ))}
+    <div class={styles.picker}>
+      <Segmented<InvoiceType>
+        label="Factura"
+        isBlock
+        options={INVOICES}
+        value={chosen}
+        onChange={(type) => sell.setInvoice(type)}
+      />
+      {isByCustomer && <span class={styles.note}>Elegida por el cliente</span>}
     </div>
   );
 };

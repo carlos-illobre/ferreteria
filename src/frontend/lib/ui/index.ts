@@ -45,7 +45,7 @@ export { Popover } from "./Popover/Popover";
 export { RemovableChip } from "./Chip/RemovableChip";
 export { screenTitle } from "./useScreenTitle/screenTitle";
 export { SearchField } from "./SearchField/SearchField";
-export { Segmented } from "./Segmented/Segmented";
+export { Segmented, type SegmentedOption } from "./Segmented/Segmented";
 export { Select } from "./Select/Select";
 export { Setting } from "./Setting/Setting";
 export { showToast } from "./Toast/showToast";
