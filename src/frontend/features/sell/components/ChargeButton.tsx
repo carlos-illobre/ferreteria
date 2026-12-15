@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Button, useAfterDelay, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
-import { pendingText } from "./pendingText";
+import { pendingText, shortPendingText } from "./pendingText";
 import styles from "./ChargeButton.module.css";
 
 export interface ChargeButtonProps {
@@ -11,7 +11,10 @@ export interface ChargeButtonProps {
   onCharge?: () => void;
 }
 
-const labelOf = (pending: number, text: string): string => (pending ? pendingText(pending) : text);
+const pendingOf = (pending: number, isShort?: boolean): string =>
+  isShort ? shortPendingText(pending) : pendingText(pending);
+const labelOf = (pending: number, text: string, isShort?: boolean): string =>
+  pending ? pendingOf(pending, isShort) : text;
 
 // CU-09 step 5: charge the sale; not while it is empty or a line has no price (RF-PR-03).
 export const ChargeButton = ({ isShort, onCharge }: ChargeButtonProps): JSX.Element => {
@@ -19,7 +22,7 @@ export const ChargeButton = ({ isShort, onCharge }: ChargeButtonProps): JSX.Elem
   const pending = sell.pendingCount.value;
   const isBusy = useAfterDelay(sell.isCharging.value);
   const full = `Cobrar ${formatMoney(sell.total.value)} · ${sell.payment.value.name}`;
-  const label = labelOf(pending, isShort ? "Cobrar" : full);
+  const label = labelOf(pending, isShort ? "Cobrar" : full, isShort);
   const flash = useFlash<HTMLSpanElement>(label);
   return (
     <Button
