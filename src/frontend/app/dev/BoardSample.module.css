@@ -1,0 +1,80 @@
+/* Dev gallery: the card contents of docs/ux/maqueta/_fuente/pantallas/orders.html «Tablero». */
+@layer components {
+  .box {
+    height: 538px;
+  }
+  .r1 {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .r1 > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .amt {
+    margin-left: auto;
+    font: 600 15px/1.1 var(--font-display);
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    align-items: center;
+  }
+  .lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 2px;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .lines li {
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .lines li > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .lines li > :last-child {
+    flex: none;
+  }
+  .pill {
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .late {
+    background: var(--error-soft);
+  }
+  .late:hover {
+    background: color-mix(in srgb, var(--error-soft) 80%, var(--surface));
+  }
+  .emptyIcon {
+    color: var(--text-3);
+  }
+  .views {
+    display: grid;
+    gap: var(--s3);
+  }
+  @media (max-width: 899px) {
+    .box {
+      height: auto;
+    }
+    .r1 > :first-child {
+      font-size: 16px;
+    }
+  }
+}
