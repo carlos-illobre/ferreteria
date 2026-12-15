@@ -1,51 +1,20 @@
 import type { ComponentType } from "preact";
-import { lazy } from "preact-iso";
-import { SellScreen } from "@features/sell/SellScreen";
-import { SettingsScreen } from "@features/settings/SettingsScreen";
-import { NotReadyScreen } from "./NotReadyScreen";
+import type { ScreenRoute } from "./routes/ScreenRoute";
 
-export interface ScreenRoute {
-  id: string;
-  path: string;
-  title: string;
-  Screen: ComponentType;
-  // A screen opened from a list (a product, an order): it goes back to it, under its tab.
-  parent?: string;
-}
+export type { ScreenRoute };
 
-// Loaded apart, so the first load stays small (ADR-0006); fetched once the first screen is up.
-const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then((m) => m.CatalogScreen));
-const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
-const ReportsScreen = lazy(() => import("@features/reports/ReportsScreen").then((m) => m.ReportsScreen));
-const ReceiveScreen = lazy(() => import("@features/receive/ReceiveScreen").then((m) => m.ReceiveScreen));
+// One file per screen of the mockup (docs/ux/maqueta) in ./routes, gathered here at build time:
+// each construction task edits only its own file, so tasks merged one after another never collide
+// (plan, «Trabajo en paralelo»). A file exports `route`; a screen not built yet uses NotReadyScreen.
+const files = import.meta.glob<{ route: ScreenRoute }>("./routes/*.ts", { eager: true });
+
+export const screens: ScreenRoute[] = Object.values(files)
+  .map((file) => file.route)
+  .filter(Boolean);
+
+type Lazy = ComponentType & { preload?: () => Promise<unknown> };
+
+// Screens loaded apart (ADR-0006) are fetched once the first one is up: moving to them is immediate.
 export const preloadScreens = (): void => {
-  void CatalogScreen.preload();
-  void ProductScreen.preload();
-  void ReportsScreen.preload();
-  void ReceiveScreen.preload();
+  for (const { Screen } of screens) void (Screen as Lazy).preload?.();
 };
-
-// One line per screen of the mockup (docs/ux/maqueta). Each construction task swaps only its own
-// line, so tasks running in parallel do not collide here (plan, «Trabajo en paralelo»).
-export const screens: ScreenRoute[] = [
-  { id: "login", path: "/login", title: "Ingreso", Screen: NotReadyScreen },
-  { id: "sell", path: "/sell", title: "Vender", Screen: SellScreen },
-  { id: "lists", path: "/lists", title: "Planillas", Screen: NotReadyScreen },
-  { id: "catalog", path: "/catalog", title: "Productos", Screen: CatalogScreen },
-  { id: "product", path: "/product/:id", title: "Producto", Screen: ProductScreen, parent: "catalog" },
-  { id: "price-history", path: "/price-history", title: "Historial de precios", Screen: NotReadyScreen },
-  { id: "count", path: "/count", title: "Inventario", Screen: NotReadyScreen },
-  { id: "receive", path: "/receive", title: "Recepción", Screen: ReceiveScreen },
-  { id: "orders", path: "/orders", title: "Pedidos", Screen: NotReadyScreen },
-  { id: "order", path: "/order/:id", title: "Pedido", Screen: NotReadyScreen },
-  { id: "invoices", path: "/invoices", title: "Facturas", Screen: NotReadyScreen },
-  { id: "sales", path: "/sales", title: "Ventas del día y caja", Screen: NotReadyScreen },
-  { id: "customers", path: "/customers", title: "Clientes", Screen: NotReadyScreen },
-  { id: "customer", path: "/customer/:id", title: "Cliente", Screen: NotReadyScreen },
-  { id: "expenses", path: "/expenses", title: "Costos fijos", Screen: NotReadyScreen },
-  { id: "reports", path: "/reports", title: "Reportes", Screen: ReportsScreen },
-  { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: NotReadyScreen },
-  { id: "admin", path: "/admin", title: "Administración", Screen: NotReadyScreen },
-  { id: "settings", path: "/settings", title: "Configuración", Screen: SettingsScreen },
-  { id: "feedback", path: "/feedback", title: "Sugerencias", Screen: NotReadyScreen },
-];

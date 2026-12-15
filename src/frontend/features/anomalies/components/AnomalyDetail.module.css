@@ -1,0 +1,26 @@
+/* anomalies.html .cmp. */
+@layer components {
+  .cmp {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+  }
+  .cmp > div {
+    background: var(--sunken);
+    border-radius: var(--radius);
+    padding: var(--s3);
+    display: grid;
+    gap: 2px;
+  }
+  .cmp > div:last-child {
+    background: var(--brand-soft);
+  }
+  .cmp b {
+    font-family: var(--font-display);
+    font-size: 22px;
+  }
+  /* A paragraph of the mockup keeps the browser's margins (1em), which the app's base resets. */
+  .note {
+    margin: 1em 0;
+  }
+}

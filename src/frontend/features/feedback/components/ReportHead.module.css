@@ -1,0 +1,20 @@
+/* feedback.html .fe-head, .fe-msg and .ph-fe .fe-head. */
+@layer components {
+  .head {
+    display: flex;
+    gap: var(--s3);
+    align-items: center;
+  }
+  .message {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0;
+  }
+  @media (max-width: 899px) {
+    .title {
+      font-size: 17px;
+      line-height: 1.3;
+    }
+  }
+}
