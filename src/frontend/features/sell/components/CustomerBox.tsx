@@ -70,10 +70,9 @@ export const CustomerBox = (): JSX.Element => {
           size="sm"
           isIcon
           label="Sacar el cliente"
+          icon="x"
           onClick={() => sell.setCustomer(null)}
-        >
-          <Icon name="x" size="s" />
-        </Button>
+        />
       )}
     </div>
   );

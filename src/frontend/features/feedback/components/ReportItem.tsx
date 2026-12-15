@@ -1,10 +1,11 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { ListItem, Tile } from "@lib/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { reportLooks } from "../reportLooks";
 import { StatePill } from "./StatePill";
-import text from "./feedbackText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./FeedbackList.module.css";
 
 export interface ReportItemProps {
@@ -17,9 +18,7 @@ export interface ReportItemProps {
 const headline = (message: string): string => message.split(/[.:,]/)[0] ?? message;
 
 const detailOf = ({ from, who, shots }: Report): string =>
-  [from, who, shots.length && `${shots.length} ${shots.length > 1 ? "capturas" : "captura"}`]
-    .filter(Boolean)
-    .join(" · ");
+  [from, who, shots.length && countText(shots.length, "captura")].filter(Boolean).join(" · ");
 
 // One report: its kind, the start of its message, where from and who, and its state.
 export const ReportItem = ({ report, isOpen, onOpen }: ReportItemProps): JSX.Element => {
@@ -34,7 +33,7 @@ export const ReportItem = ({ report, isOpen, onOpen }: ReportItemProps): JSX.Ele
         </>
       }
       isOpen={isOpen}
-      class={`${styles.item} ${report.state === "open" ? "" : styles.isClosed}`}
+      class={report.state === "open" ? undefined : styles.isClosed}
       onClick={onOpen}
     >
       <span class={`${text.row} ${styles.title}`}>{headline(report.message)}</span>

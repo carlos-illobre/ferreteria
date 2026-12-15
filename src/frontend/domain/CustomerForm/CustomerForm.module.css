@@ -1,31 +1,14 @@
-/* docs/ux/maqueta/fb.js FB.clientForm and fb.css .cf-logo* (kit.css .field, .stack, .row, .quieter). */
+/* docs/ux/maqueta/fb.js FB.clientForm and fb.css .cf-logo* (kit.css .row). */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
   .row {
     display: flex;
     align-items: center;
     gap: 12px;
   }
-  .grow {
-    flex: 1;
-    min-width: 0;
-  }
   .strong {
     font-size: 15px;
     line-height: 21px;
     font-weight: 700;
-  }
-  .quieter {
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--text-3);
-  }
-  .spacer {
-    flex: 1;
   }
   /* The CUIT comes in under the invoice when A is chosen (T10: added to the mockup's motion). */
   .reveal {
@@ -90,11 +73,6 @@
   }
   .logoOff:hover {
     color: var(--ink);
-  }
-  @media (max-width: 899px) {
-    .spacer {
-      flex: none;
-    }
   }
   @keyframes reveal {
     from {

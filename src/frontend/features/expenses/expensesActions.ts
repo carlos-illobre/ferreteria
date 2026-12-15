@@ -1,5 +1,6 @@
 import { batch } from "@preact/signals";
 import { showToast } from "@lib/ui/index";
+import { insertAt } from "@shared/arrays/insertAt";
 import { isTax } from "@shared/expenses/isTax";
 import type { CostRow } from "./api";
 import type { Expenses } from "./createExpenses";
@@ -44,7 +45,7 @@ export const expensesActions = (expenses: Expenses): ExpensesActions => {
       });
       const undo = (): void =>
         batch(() => {
-          recurring.value = [...recurring.value.slice(0, index), line, ...recurring.value.slice(index)];
+          recurring.value = insertAt(recurring.value, index, line);
           costs.value = without(costs.value, row);
         });
       showToast({ text: `Se confirmó «${line.name}»`, isOk: true, onUndo: undo });

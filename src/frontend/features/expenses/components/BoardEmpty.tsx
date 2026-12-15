@@ -1,8 +1,8 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
+import text from "@lib/theme/text.module.css";
 import { Icon } from "@lib/ui/index";
 import type { CostColumn } from "../boardCost";
-import text from "./expensesText.module.css";
 import styles from "./CostCard.module.css";
 
 interface BoardEmptyProps {

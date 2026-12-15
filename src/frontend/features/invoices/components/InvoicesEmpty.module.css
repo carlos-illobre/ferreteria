@@ -1,0 +1,10 @@
+/* The phone puts the empty list in a card with its body padding (kit.css body.phone .card-body), inside
+   the list's 1 px border. */
+@layer components {
+  @media (max-width: 899px) {
+    .box.box {
+      margin: 1px;
+      padding: var(--s3) var(--s4) var(--s4);
+    }
+  }
+}

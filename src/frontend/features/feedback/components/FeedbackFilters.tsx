@@ -1,10 +1,9 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Chip, Segmented } from "@lib/ui/index";
+import { ChipGroup, Segmented } from "@lib/ui/index";
 import type { ReportState } from "@shared/feedback/types";
-import type { KindFilter } from "../createFeedback";
+import type { ReportKindFilter } from "../createFeedback";
 import { useFeedback } from "../useFeedback";
-import styles from "./FeedbackDesktop.module.css";
 
 const states: [ReportState, string][] = [
   ["open", "Pendientes"],
@@ -12,7 +11,7 @@ const states: [ReportState, string][] = [
   ["gone", "Descartados"],
 ];
 
-const kinds: { value: KindFilter; label: string }[] = [
+const kinds: { value: ReportKindFilter; label: string }[] = [
   { value: "all", label: "Todos" },
   { value: "error", label: "Errores" },
   { value: "idea", label: "Mejoras" },
@@ -21,22 +20,12 @@ const kinds: { value: KindFilter; label: string }[] = [
 // One chip per state, each with how many reports it has.
 export const StateChips = (): JSX.Element => {
   const store = useFeedback();
-  const countOf = (state: ReportState): number =>
-    store.items.value.filter((report) => report.state === state).length;
-  return (
-    <div class={styles.chips}>
-      {states.map(([state, label]) => (
-        <Chip
-          key={state}
-          isSelected={store.state.value === state}
-          count={countOf(state)}
-          onClick={() => store.pickState(state)}
-        >
-          {label}
-        </Chip>
-      ))}
-    </div>
-  );
+  const options = states.map(([state, label]) => ({
+    value: state,
+    label,
+    count: store.items.value.filter((report) => report.state === state).length,
+  }));
+  return <ChipGroup options={options} value={store.state.value} label="Estado" onChange={store.pickState} />;
 };
 
 export const KindSegmented = ({

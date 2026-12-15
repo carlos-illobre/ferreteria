@@ -1,41 +1,5 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html, phone: .stack, #rows-n and the bar's .ph-total. */
+/* docs/ux/maqueta/_fuente/pantallas/sell.html, phone: the bar's .ph-total. */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
-  /* The lines enter one after the other (docs/ux/maqueta/fb.css .fb-anim-rows .item). */
-  .lines > * {
-    animation: up 460ms var(--ease) both;
-  }
-  .lines > :nth-child(2) {
-    animation-delay: 60ms;
-  }
-  .lines > :nth-child(3) {
-    animation-delay: 120ms;
-  }
-  .lines > :nth-child(4) {
-    animation-delay: 180ms;
-  }
-  .lines > :nth-child(5) {
-    animation-delay: 240ms;
-  }
-  .lines > :nth-child(6) {
-    animation-delay: 300ms;
-  }
-  .lines > :nth-child(n + 7) {
-    animation-delay: 360ms;
-  }
-  @keyframes up {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
   .center {
     text-align: center;
   }

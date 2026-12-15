@@ -1,32 +1,35 @@
 // CU-06 RF-PR-01 RF-PR-04
 import type { JSX } from "preact";
-import { Empty } from "@lib/ui/index";
-import type { Product } from "@shared/sell/types";
+import text from "@lib/theme/text.module.css";
+import { Card, Empty } from "@lib/ui/index";
 import { useCatalog } from "../useCatalog";
-import { SideProduct } from "./SideProduct";
-import text from "./catalogText.module.css";
+import { SideFoot, SideProduct } from "./SideProduct";
 import styles from "./CatalogSide.module.css";
 
-// A new product pops in, as the mockup's card does when a row is chosen (catalog.html renderSide).
-const SideCard = ({ product }: { product: Product }): JSX.Element => (
-  <aside class={`${styles.side} ${styles.pop}`}>
-    <SideProduct product={product} />
-  </aside>
-);
-
-// The side card: the product chosen, or what to do while there is none (docs/ux/lineamientos.md).
+// The side card: the product chosen, or what to do while there is none (docs/ux/lineamientos.md). A new
+// product pops in, as the mockup's card does when a row is chosen (catalog.html renderSide).
 export const CatalogSide = (): JSX.Element => {
   const catalog = useCatalog();
   const product = catalog.products.value.find(({ id }) => id === catalog.openId.value);
   if (!catalog.shown.value.length || !product)
     return (
-      <aside class={`${styles.side} ${styles.pop}`}>
-        <div class={styles.empty}>
-          <Empty icon="package-search">
-            <div class={text.quiet}>Elegí un producto para ver su precio</div>
-          </Empty>
-        </div>
-      </aside>
+      <Card tag="aside" isScroll isPop>
+        <Empty icon="package-search" class={styles.empty}>
+          <div class={text.quiet}>Elegí un producto para ver su precio</div>
+        </Empty>
+      </Card>
     );
-  return <SideCard key={product.id} product={product} />;
+  return (
+    <Card
+      key={product.id}
+      tag="aside"
+      isScroll
+      isPop
+      isFootStacked
+      isFootLoose
+      foot={<SideFoot product={product} />}
+    >
+      <SideProduct product={product} />
+    </Card>
+  );
 };

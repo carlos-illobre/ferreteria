@@ -6,7 +6,7 @@ import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";
 import { SalesEmpty } from "./SalesEmpty";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./SalesTable.module.css";
 
 const columns = [
@@ -75,9 +75,12 @@ const SaleRow = ({ sale }: { sale: DaySale }): JSX.Element => {
 // Each sale of the day: a tap opens it, to void it or return products (sales.html renderDesk).
 export const SalesTable = (): JSX.Element => {
   const sales = useSales();
-  if (!sales.day.value.sales.length) return <SalesEmpty class={styles.empty} />;
   return (
-    <Table key={sales.listKey.value} columns={columns}>
+    <Table
+      bodyKey={sales.listKey.value}
+      columns={columns}
+      empty={!sales.day.value.sales.length && <SalesEmpty />}
+    >
       {sales.shown.value.map((sale) => (
         <SaleRow key={sale.id} sale={sale} />
       ))}

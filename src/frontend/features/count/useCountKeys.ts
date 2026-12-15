@@ -1,5 +1,5 @@
 import { useEffect } from "preact/hooks";
-import type { CountState } from "./CountContext";
+import type { CountStore } from "./CountContext";
 import { ERASE } from "./typeKey";
 
 const KEYS: Record<string, string> = { Backspace: ERASE, ",": ",", ".": "," };
@@ -8,7 +8,7 @@ const KEYS: Record<string, string> = { Backspace: ERASE, ",": ",", ".": "," };
 const isModified = (event: KeyboardEvent): boolean => event.ctrlKey || event.metaKey || event.altKey;
 
 // Nothing is typed into the count while a window is open or a field has the keys.
-const isElsewhere = (count: CountState, event: KeyboardEvent): boolean =>
+const isElsewhere = (count: CountStore, event: KeyboardEvent): boolean =>
   isModified(event) ||
   (event.target as Element).closest("input, textarea, [role='dialog']") !== null ||
   document.querySelector("[role='dialog']") !== null ||
@@ -18,7 +18,7 @@ const keyOf = (event: KeyboardEvent): string | undefined =>
   /^[0-9]$/.test(event.key) ? event.key : KEYS[event.key];
 
 const onKeyOf =
-  (count: CountState) =>
+  (count: CountStore) =>
   (event: KeyboardEvent): void => {
     if (isElsewhere(count, event)) return;
     const key = keyOf(event);
@@ -28,7 +28,7 @@ const onKeyOf =
   };
 
 // The computer's keys type the count, as the keypad does; Enter saves it (RNF-08).
-export const useCountKeys = (count: CountState | null, isPhone: boolean): void => {
+export const useCountKeys = (count: CountStore | null, isPhone: boolean): void => {
   useEffect(() => {
     if (!count || isPhone) return;
     const onKey = onKeyOf(count);

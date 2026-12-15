@@ -1,5 +1,4 @@
-import { useContext } from "preact/hooks";
-import type { Sales } from "./createSales";
-import { SalesContext } from "./SalesContext";
+import { useStore } from "@lib/store/useStore";
+import { SalesContext, type SalesStore } from "./SalesContext";
 
-export const useSales = (): Sales => useContext(SalesContext) as Sales;
+export const useSales = (): SalesStore => useStore(SalesContext);

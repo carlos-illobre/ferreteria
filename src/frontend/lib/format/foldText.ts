@@ -1,3 +1,3 @@
 // Lowercase and without accents, so «acetica» finds «acética».
-// Replaces domain/ProductFinder/foldText.ts (now a re-export of this one).
+// Replaced the copy that lived in domain/ProductFinder.
 export const foldText = (text: string): string => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

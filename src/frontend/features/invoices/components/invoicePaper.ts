@@ -1,8 +1,7 @@
 import { formatMoney } from "@lib/format/formatMoney";
+import { dayMonthYear } from "@shared/dates/dayMonthYear";
 import type { ReadInvoice } from "../api";
 import styles from "./InvoiceCamera.module.css";
-
-const dayMonthYear = (iso: string): string => iso.split("-").reverse().join("/");
 
 // What the camera sees until the real one: the paper invoice (docs/ux/maqueta invoices.html invArt).
 export const invoicePaper = (invoice: ReadInvoice): string =>

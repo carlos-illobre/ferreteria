@@ -1,27 +1,20 @@
 // CU-07 RF-IN-02 RF-IN-06 RF-IN-07
 import type { ComponentChildren, JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
-import { CountUp } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { CountUp, MiniStat } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";
-import { useProduct } from "../useProduct";
+import { useProductRecord } from "../useProductRecord";
 import styles from "./card.module.css";
-import grid from "./StockGrid.module.css";
 
 export interface StockGridProps {
   // With where it is and when it was counted (the computer; the phone shows them under «Datos»).
   isFull?: boolean;
 }
 
-const Box = ({ label, children }: { label: string; children: ComponentChildren }): JSX.Element => (
-  <div class={styles.box}>
-    <span class={grid.quieter}>{label}</span>
-    {children}
-  </div>
-);
-
 const Big = ({ children }: { children: ComponentChildren }): JSX.Element => (
-  <span class={`${styles.number} ${grid.num}`}>{children}</span>
+  <span class={`${styles.number} ${text.num}`}>{children}</span>
 );
 
 // How many there are, counting up as it appears (docs/ux/maqueta product.html data-count).
@@ -36,30 +29,30 @@ const Have = ({ product }: { product: Product }): JSX.Element => {
 };
 
 const Place = (): JSX.Element => {
-  const { location, countedAt } = useProduct().file.value;
+  const { location, countedAt } = useProductRecord().file.value;
   return (
     <>
-      <Box label="Ubicación">
-        <span class={grid.row}>{location ?? "Sin ubicación"}</span>
-      </Box>
-      <Box label="Contado">
-        <span class={grid.row}>{countedAt ?? "Nunca"}</span>
-      </Box>
+      <MiniStat label="Ubicación">
+        <span class={text.row}>{location ?? "Sin ubicación"}</span>
+      </MiniStat>
+      <MiniStat label="Contado">
+        <span class={text.row}>{countedAt ?? "Nunca"}</span>
+      </MiniStat>
     </>
   );
 };
 
 // How many there are and the minimum, in boxes.
 export const StockGrid = ({ isFull }: StockGridProps): JSX.Element => {
-  const { product, minStock } = useProduct().file.value;
+  const { product, minStock } = useProductRecord().file.value;
   return (
     <div class={styles.grid}>
-      <Box label="Hay">
+      <MiniStat label="Hay">
         <Have product={product} />
-      </Box>
-      <Box label="Mínimo">
+      </MiniStat>
+      <MiniStat label="Mínimo">
         <Big>{minStock === null ? "—" : `${formatDecimal(minStock)} ${unitLabel(product)}`}</Big>
-      </Box>
+      </MiniStat>
       {isFull && <Place />}
     </div>
   );

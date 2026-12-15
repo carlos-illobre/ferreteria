@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .cnt, .cnt .r; «.group-head» with margin 0. */
+/* docs/ux/maqueta/desktop/sales «<style>»: .cnt, .cnt .r. */
 @layer components {
   .cnt {
     display: grid;
@@ -8,8 +8,5 @@
   }
   .r {
     text-align: right;
-  }
-  .head.head {
-    margin: 0;
   }
 }

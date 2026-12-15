@@ -1,9 +1,5 @@
-/* docs/ux/maqueta/phone/anomalies/index.html: .stack and the row of the date and the reviewed ones. */
+/* docs/ux/maqueta/phone/anomalies/index.html: the row of the date and the reviewed ones. */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
   .row {
     display: flex;
     align-items: center;

@@ -2,24 +2,18 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatThousands } from "@lib/format/formatThousands";
-import { Button, Field, Icon, Input, Overlay } from "@lib/ui/index";
+import { Button, Field, FieldRow, Input, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
 import { parseAmount } from "../parseAmount";
-import { openCash } from "../salesActions";
 import { useSales } from "../useSales";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 const OpenFoot = ({ onOpen, onClose }: { onOpen: () => void; onClose: () => void }): JSX.Element => (
-  <>
-    <Button variant="plain" onClick={onClose}>
-      Cancelar
-    </Button>
-    <span class={styles.spacer} />
-    <Button variant="primary" onClick={onOpen}>
-      <Icon name="lock-open" size="s" />
+  <OverlayFoot back={{ onClick: onClose }}>
+    <Button variant="primary" icon="lock-open" onClick={onOpen}>
       Abrir la caja
     </Button>
-  </>
+  </OverlayFoot>
 );
 
 const numeric = { isNumeric: true, inputMode: "numeric" } as const;
@@ -34,7 +28,7 @@ export const OpenDialog = (): JSX.Element => {
   const close = (): void => void (sales.layer.value = null);
   const open = (): void => {
     close();
-    openCash(sales, { time, by: sales.data.user, change: parseAmount(change) });
+    sales.openCash({ time, by: sales.data.user, change: parseAmount(change) });
   };
   return (
     <Overlay
@@ -43,8 +37,8 @@ export const OpenDialog = (): JSX.Element => {
       foot={<OpenFoot onOpen={open} onClose={close} />}
       onClose={close}
     >
-      <div class={styles.stack}>
-        <div class={styles.g2}>
+      <Stack>
+        <FieldRow>
           <Field label="Hora" for="open-time">
             <Input id="open-time" {...numeric} value={time} onInput={setTime} onEnter={open} />
           </Field>
@@ -58,9 +52,9 @@ export const OpenDialog = (): JSX.Element => {
               onEnter={open}
             />
           </Field>
-        </div>
+        </FieldRow>
         <p class={`${styles.note} ${text.quiet}`}>El cambio se suma a lo esperado en efectivo al cerrar.</p>
-      </div>
+      </Stack>
     </Overlay>
   );
 };

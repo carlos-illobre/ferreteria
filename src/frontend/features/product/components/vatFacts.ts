@@ -1,0 +1,10 @@
+import { formatPercent } from "@lib/format/formatPercent";
+import type { Product } from "@shared/sell/types";
+
+// The VAT of the list and the discount of the last order, as facts of a list.
+export const vatFacts = (product: Product): [string, string][] => [
+  ["IVA", `${formatPercent(product.vatRate)}, ${product.listIncludesVat ? "incluido" : "no incluido"}`],
+  ...(product.lastOrderDiscount === null
+    ? []
+    : [["Desc. último pedido", formatPercent(product.lastOrderDiscount)] as [string, string]]),
+];

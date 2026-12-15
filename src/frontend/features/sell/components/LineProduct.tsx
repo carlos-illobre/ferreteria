@@ -1,12 +1,12 @@
 import type { JSX } from "preact";
-import { Button, Icon, Thumb } from "@lib/ui/index";
+import { Button, Thumb } from "@lib/ui/index";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { LineMarkup } from "./LineMarkup";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
-import text from "./sellText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./LineProduct.module.css";
 
 export interface LineProductProps {
@@ -48,10 +48,9 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
           class={styles.barcode}
           label="Actualizar el código de barras"
           tip="Actualizar el código de barras"
+          icon="barcode"
           onClick={() => (sell.barcodeId.value = product.id)}
-        >
-          <Icon name="barcode" size="s" />
-        </Button>
+        />
       </span>
       <span class={styles.nm}>
         <button

@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { formatPercent } from "@lib/format/formatPercent";
 import { Pill } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -18,7 +19,7 @@ export const DeviationPill = ({ line, hasDot, class: className }: DeviationPillP
     <>
       {hasDot && " · "}
       <Pill tone="urgent" icon="triangle-alert" class={className}>
-        {`${deviation > 0 ? "+" : "−"}${Math.abs(deviation)} % del sugerido: va a Anomalías`}
+        {`${deviation > 0 ? "+" : "−"}${formatPercent(Math.abs(deviation))} del sugerido: va a Anomalías`}
       </Pill>
     </>
   );

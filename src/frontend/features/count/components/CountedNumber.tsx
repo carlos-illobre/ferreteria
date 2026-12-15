@@ -2,10 +2,10 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { useFlash } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
-import text from "./countText.module.css";
 import styles from "./Pad.module.css";
 
 const stepText = (product: Product | null, step: number | null): string =>

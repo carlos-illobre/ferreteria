@@ -1,10 +1,11 @@
 // CU-11 RF-IN-10
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { formatThousands } from "@lib/format/formatThousands";
+import { countText } from "@lib/format/countText";
+import { formatPercent } from "@lib/format/formatPercent";
 import { Meter } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { useCount } from "../useCount";
-import text from "./countText.module.css";
 import styles from "./CountPhone.module.css";
 
 // RF-IN-10 in two lines over the card: the bar, and how many products and their value.
@@ -15,10 +16,12 @@ export const PhoneProgress = (): JSX.Element => {
       <div class={styles.prog}>
         <span class={text.quieter}>Inventario</span>
         <Meter value={percent} class={styles.meter} label="Avance del inventario" />
-        <span class={`${text.row} ${text.num}`} data-keep>{`${percent}%`}</span>
+        <span class={`${text.row} ${text.num}`} data-keep>
+          {formatPercent(percent, { isTight: true })}
+        </span>
       </div>
       <span class={`${text.quieter} ${styles.sub}`}>
-        {`${formatThousands(counted)} productos contados · `}
+        {`${countText(counted, "producto contado", { many: "productos contados", hasThousands: true })} · `}
         <span class={text.num}>{formatMoney(value)}</span>
       </span>
     </>

@@ -1,6 +1,6 @@
-import { showToast } from "@lib/ui/index";
+import { saveWithUndo, showToast } from "@lib/ui/index";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
-import { today } from "@domain/mocks/today";
+import { replaceById } from "@shared/arrays/replaceById";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import { saveInvoices, type ReadInvoice } from "./api";
 import type { Invoices } from "./createInvoices";
@@ -13,11 +13,9 @@ export interface InvoicesActions {
 }
 
 const setPaid = (invoices: Invoices, id: string, paidDate: string | null): void => {
-  const change = (list: SupplierInvoice[]): SupplierInvoice[] =>
-    list.map((each) => (each.id === id ? { ...each, paidDate } : each));
   if (receivedInvoices.value.some((each) => each.id === id))
-    receivedInvoices.value = change(receivedInvoices.value);
-  else invoices.own.value = change(invoices.own.value);
+    receivedInvoices.value = replaceById(receivedInvoices.value, id, { paidDate });
+  else invoices.own.value = replaceById(invoices.own.value, id, { paidDate });
   void saveInvoices(invoices.own.value);
 };
 
@@ -30,11 +28,12 @@ export const invoicesActions = (invoices: Invoices): InvoicesActions => ({
   markPaid: (id) => {
     const invoice = invoices.all.value.find((each) => each.id === id);
     if (!invoice) return;
-    setPaid(invoices, id, today);
-    showToast({
+    saveWithUndo({
+      save: (paidDate: string | null) => setPaid(invoices, id, paidDate),
+      before: null,
+      after: invoices.data.today,
       text: `Factura de ${invoice.supplier} marcada pagada`,
       isOk: true,
-      onUndo: () => setPaid(invoices, id, null),
     });
   },
   add: (read, paidDate) => {
@@ -45,8 +44,7 @@ export const invoicesActions = (invoices: Invoices): InvoicesActions => ({
       deliveryNote: null,
       receivedDate: null,
     };
-    const before = invoices.own.value;
-    setOwn(invoices, [invoice, ...before]);
+    setOwn(invoices, [invoice, ...invoices.own.value]);
     invoices.filter.value = paidDate ? "paid" : "open";
     showToast({
       text: paidDate

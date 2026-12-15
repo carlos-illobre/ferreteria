@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-CF-03
 import type { JSX } from "preact";
-import { Button, ErrorText, Icon, Input } from "@lib/ui/index";
+import { Button, ErrorText, Input } from "@lib/ui/index";
 import { isParamValueValid, readParamValue } from "@shared/admin/paramValue";
 import type { ParamCell } from "@shared/admin/types";
 import { isUnitBefore, paramText, paramWithUnit } from "../paramText";
@@ -27,8 +27,13 @@ const Foot = ({ cell, isChanged }: { cell: ParamCell; isChanged: boolean }): JSX
   if (!isChanged || isInitial)
     return <span class={styles.initial}>{`Inicial ${paramWithUnit(cell, cell.initial)}`}</span>;
   return (
-    <Button variant="plain" size="sm" class={styles.back} onClick={() => admin.backToInitial(cell)}>
-      <Icon name="rotate-ccw" size="s" />
+    <Button
+      variant="plain"
+      size="sm"
+      icon="rotate-ccw"
+      class={styles.back}
+      onClick={() => admin.backToInitial(cell)}
+    >
       {`Volver a ${paramWithUnit(cell, cell.initial)}`}
     </Button>
   );

@@ -2,10 +2,10 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { List, ListItem, Thumb } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { useCount } from "../useCount";
-import text from "./countText.module.css";
 import styles from "./Side.module.css";
 
 // What was counted today, newest first; the one just saved springs in on top.

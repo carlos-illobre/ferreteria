@@ -1,12 +1,10 @@
 // CU-15 RF-CO-04 RNF-06
 import type { JSX } from "preact";
-import { Amount, Button, Hero, Icon, Overlay, useViewport } from "@lib/ui/index";
-import { today } from "@domain/mocks/today";
+import { Amount, Button, Hero, Overlay, OverlayFoot, useViewport } from "@lib/ui/index";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import { dueText } from "../dueText";
 import { useInvoices } from "../useInvoices";
 import { payTip } from "../payTip";
-import styles from "./InvoiceDetail.module.css";
 
 interface FootProps {
   invoice: SupplierInvoice;
@@ -18,11 +16,12 @@ const PayButton = ({ isPhone, onPay }: { isPhone: boolean; onPay: () => void }):
   <Button
     variant="soft"
     size={isPhone ? "lg" : "md"}
+    icon="check"
+    iconSize="s"
     isBlock={isPhone}
     tip={isPhone ? undefined : payTip}
     onClick={onPay}
   >
-    <Icon name="check" size="s" />
     Marcar pagada
   </Button>
 );
@@ -32,22 +31,17 @@ const Foot = ({ invoice, onPay, onClose }: FootProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   if (invoice.paidDate !== null)
     return (
-      <>
-        <span class={styles.spacer} />
+      <OverlayFoot>
         <Button variant="soft" onClick={onClose}>
           Cerrar
         </Button>
-      </>
+      </OverlayFoot>
     );
   if (isPhone) return <PayButton isPhone onPay={onPay} />;
   return (
-    <>
-      <Button variant="plain" onClick={onClose}>
-        Cerrar
-      </Button>
-      <span class={styles.spacer} />
+    <OverlayFoot back={{ label: "Cerrar", onClick: onClose }}>
       <PayButton isPhone={false} onPay={onPay} />
-    </>
+    </OverlayFoot>
   );
 };
 
@@ -71,7 +65,7 @@ export const InvoiceDetail = (): JSX.Element | null => {
       foot={<Foot invoice={invoice} onPay={pay} onClose={close} />}
       onClose={close}
     >
-      <Hero note={dueText(invoice, today)}>
+      <Hero note={dueText(invoice, invoices.data.today)}>
         <Amount value={invoice.total} />
       </Hero>
     </Overlay>

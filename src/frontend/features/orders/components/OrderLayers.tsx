@@ -1,8 +1,9 @@
 // CU-06 CU-12 RF-CO-01 RF-US-06 RF-VE-10
 import type { JSX } from "preact";
-import { addDays, CalendarPopover } from "@lib/ui/index";
-import { ScanToFind } from "@domain/BarcodeScanner/ScanToFind";
-import { getScanSample } from "../api";
+import { CalendarPopover } from "@lib/ui/index";
+import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
+import { addDays } from "@shared/dates/addDays";
+import { getProductSample, getScanSample } from "../api";
 import { arrivalQuick } from "../arrivalQuick";
 import { lineKey } from "../lineKey";
 import { useOrder } from "../useOrder";
@@ -11,14 +12,18 @@ import { LineSheet } from "./LineSheet";
 // RF-US-06: scanning adds the product read; an unknown code is associated first (RF-VE-10).
 const Scan = (): JSX.Element => {
   const order = useOrder();
+  const scan = {
+    products: order.products.value,
+    sample: getScanSample(),
+    onFound: order.add,
+    onClose: () => (order.isScanning.value = false),
+  };
   return (
-    <ScanToFind
-      products={order.products.value}
-      sample={getScanSample()}
+    <ProductCameraLayers
       phoneOwner={order.settings.phoneOwner}
-      onFound={order.add}
+      sampleOf={getProductSample}
+      scan={scan}
       onSaveBarcode={(product, code) => order.saveBarcode(product.id, code)}
-      onClose={() => (order.isScanning.value = false)}
     />
   );
 };

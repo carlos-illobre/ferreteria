@@ -5,7 +5,7 @@ import { Notice, Pill } from "@lib/ui/index";
 import { useSales } from "../useSales";
 import { CloseDifferences } from "./CloseDifferences";
 import { DayBar } from "./DayBar";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./CashBox.module.css";
 
 const Closed = (): JSX.Element | null => {

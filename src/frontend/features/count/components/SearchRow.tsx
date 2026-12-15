@@ -2,11 +2,10 @@
 import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { Help, Pill } from "@lib/ui/index";
-import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
+import { FindRow } from "@domain/ProductFinder/FindRow";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
-import styles from "./CountDesktop.module.css";
 
 const ScanHelp = (): JSX.Element => (
   <Help title="Cómo se cuenta" width={340}>
@@ -29,22 +28,23 @@ const ScanHelp = (): JSX.Element => (
 const uncounted = (product: Product): JSX.Element | null =>
   product.isCounted ? null : <Pill>Sin contar</Pill>;
 
-// Scan or search the product to count, with the finder ready to type (CU-11 «Contar»).
+// Scan or search the product to count, with the finder ready to type (CU-11 «Contar»). ProductFinder
+// takes no focus of its own: the row puts the cursor in it.
 export const SearchRow = (): JSX.Element => {
   const count = useCount();
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => row.current?.querySelector("input")?.focus(), []);
   return (
-    <div ref={row} class={styles.row}>
-      <ScanButton onScan={() => (count.isScanning.value = true)} />
-      <ProductFinder
-        products={count.products.value}
-        placeholder="Buscá un producto para contarlo"
-        isLarge
-        meta={uncounted}
-        onPick={(product) => count.open(product)}
-      />
-      <ScanHelp />
+    <div ref={row}>
+      <FindRow help={<ScanHelp />} onScan={() => (count.isScanning.value = true)}>
+        <ProductFinder
+          products={count.products.value}
+          placeholder="Buscá un producto para contarlo"
+          isLarge
+          meta={uncounted}
+          onPick={(product) => count.open(product)}
+        />
+      </FindRow>
     </div>
   );
 };

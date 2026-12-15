@@ -1,13 +1,13 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button, Icon, Table, TableCell, TableRow } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, Table, TableCell, TableRow } from "@lib/ui/index";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import { payTip } from "../payTip";
 import { useInvoices } from "../useInvoices";
 import { DuePill } from "./DuePill";
 import { InvoiceTile } from "./InvoiceTile";
-import text from "./invoicesText.module.css";
 import styles from "./InvoicesTable.module.css";
 
 const Row = ({ invoice }: { invoice: SupplierInvoice }): JSX.Element => {
@@ -30,8 +30,13 @@ const Row = ({ invoice }: { invoice: SupplierInvoice }): JSX.Element => {
       </TableCell>
       <TableCell isRight>
         {state !== "paid" && (
-          <Button variant="soft" size="sm" tip={payTip} onClick={() => invoices.markPaid(invoice.id)}>
-            <Icon name="check" size="s" />
+          <Button
+            variant="soft"
+            size="sm"
+            icon="check"
+            tip={payTip}
+            onClick={() => invoices.markPaid(invoice.id)}
+          >
             Marcar pagada
           </Button>
         )}

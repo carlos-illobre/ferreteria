@@ -1,11 +1,12 @@
 // CU-14 RF-CC-02 RF-CC-07
 import type { JSX } from "preact";
-import { Help, SearchField } from "@lib/ui/index";
+import { countText } from "@lib/format/countText";
+import { Columns, Help, SearchField, Toolbar } from "@lib/ui/index";
 import { useCustomers } from "../useCustomers";
-import { CustomersEmpty } from "./CustomersEmpty";
 import { CustomersTable } from "./CustomersTable";
 import { DebtSide } from "./DebtSide";
 import { FilterChips } from "./FilterChips";
+import text from "@lib/theme/text.module.css";
 import styles from "./CustomersDesktop.module.css";
 
 const WhoHelp = (): JSX.Element => (
@@ -25,10 +26,9 @@ const WhoHelp = (): JSX.Element => (
 const Tools = (): JSX.Element => {
   const shown = useCustomers().shown.value.length;
   return (
-    <div class={styles.tools}>
+    <Toolbar count={shown ? countText(shown, "cliente") : ""}>
       <FilterChips />
-      <span class={styles.count}>{shown ? `${shown} clientes` : ""}</span>
-    </div>
+    </Toolbar>
   );
 };
 
@@ -37,22 +37,19 @@ const Tools = (): JSX.Element => {
 export const CustomersDesktop = (): JSX.Element => {
   const customers = useCustomers();
   return (
-    <div class={styles.cu}>
-      <div class={styles.left}>
-        <div class={styles.row}>
-          <SearchField
-            isLarge
-            class={styles.grow}
-            value={customers.query.value}
-            placeholder="Buscá un cliente por nombre"
-            onInput={customers.search}
-          />
-          <WhoHelp />
-        </div>
-        <Tools />
-        {customers.shown.value.length ? <CustomersTable /> : <CustomersEmpty />}
+    <Columns side={<DebtSide />} mainRows="auto auto minmax(0, 1fr)">
+      <div class={styles.row}>
+        <SearchField
+          size="lg"
+          class={text.grow}
+          value={customers.query.value}
+          placeholder="Buscá un cliente por nombre"
+          onInput={customers.search}
+        />
+        <WhoHelp />
       </div>
-      <DebtSide />
-    </div>
+      <Tools />
+      <CustomersTable />
+    </Columns>
   );
 };

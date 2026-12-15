@@ -1,11 +1,11 @@
 // CU-03 RF-AN-01
 import type { JSX } from "preact";
 import { Select } from "@lib/ui/index";
-import type { SinceFilter } from "../createAnomalies";
+import type { AnomalySinceFilter } from "../createAnomalies";
 import { useAnomalies } from "../useAnomalies";
 import styles from "./AnomaliesDesktop.module.css";
 
-const options: { value: SinceFilter; label: string }[] = [
+const options: { value: AnomalySinceFilter; label: string }[] = [
   { value: "all", label: "Todas las fechas" },
   { value: "0", label: "Hoy" },
   { value: "1", label: "Desde ayer" },

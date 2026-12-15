@@ -1,9 +1,9 @@
 // CU-04 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-07
 import type { JSX } from "preact";
 import { formatThousands } from "@lib/format/formatThousands";
-import { Button, Icon, Meter, Overlay } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, Icon, Meter, Overlay, OverlayFoot } from "@lib/ui/index";
 import { useLists } from "../useLists";
-import text from "./listsText.module.css";
 import styles from "./ImportDialog.module.css";
 
 const steps = [
@@ -20,7 +20,7 @@ const Step = ({ index, done }: { index: number; done: number }): JSX.Element => 
   return (
     <div class={`${styles.step} ${isDone ? "" : styles.isOff}`}>
       <span class={styles.tile}>{icon}</span>
-      <span class={styles.grow}>{label}</span>
+      <span class={text.grow}>{label}</span>
       <span class={text.quieter}>{isDone ? "Listo" : ""}</span>
     </div>
   );
@@ -38,12 +38,11 @@ export const ImportDialog = (): JSX.Element => {
       title="Importando"
       icon="upload"
       foot={
-        <>
-          <span class={styles.spacer} />
+        <OverlayFoot>
           <Button variant="plain" onClick={close}>
             Seguir en segundo plano
           </Button>
-        </>
+        </OverlayFoot>
       }
       onClose={close}
     >

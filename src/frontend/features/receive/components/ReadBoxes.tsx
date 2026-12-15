@@ -1,89 +1,84 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07
 import type { ComponentChildren, JSX } from "preact";
-import { Help, Pill } from "@lib/ui/index";
+import { Help, MiniStat, Pill, Stack } from "@lib/ui/index";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
+import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonthYear } from "@shared/dates/dayMonthYear";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
-import { ORDER_STATE } from "../receiveTexts";
-import { shortDate } from "../shortDate";
-import text from "./receiveText.module.css";
+import { ORDER_STATUS } from "../receiveTexts";
 import styles from "./ReadCard.module.css";
 
-interface BoxProps {
-  label: ComponentChildren;
-  children: ComponentChildren;
-  tip?: string;
-  onClick?: ((event: MouseEvent) => void) | undefined;
-}
-
-const Box = ({ label, children, tip, onClick }: BoxProps): JSX.Element => {
-  const parts = (
-    <>
-      <span class={text.quieter}>{label}</span>
-      <span class={text.row}>{children}</span>
-    </>
-  );
-  if (!onClick) return <div class={styles.box}>{parts}</div>;
-  return (
-    <button type="button" class={`${styles.box} ${styles.isAction}`} data-tip={tip} onClick={onClick}>
-      {parts}
-    </button>
-  );
-};
+// The boxes' value line.
+const Value = ({ children }: { children: ComponentChildren }): JSX.Element => (
+  <span class={text.row}>{children}</span>
+);
 
 const OrderBox = (): JSX.Element => {
   const order = useReceive().order.value;
   return (
-    <Box label="Pedido">
-      {order ? (
-        <>
-          {order.id} <Pill tone="outline">{ORDER_STATE[order.state]}</Pill>
-        </>
-      ) : (
-        "Sin pedido"
-      )}
-    </Box>
+    <MiniStat label="Pedido" size="sm">
+      <Value>
+        {order ? (
+          <>
+            {order.id} <Pill tone="outline">{ORDER_STATUS[order.status]}</Pill>
+          </>
+        ) : (
+          "Sin pedido"
+        )}
+      </Value>
+    </MiniStat>
   );
 };
 
 // RF-CO-04: the invoice read from the same photo goes to Facturas once confirmed.
 const InvoiceBox = ({ invoice }: { invoice: NonNullable<DeliveryNote["invoice"]> }): JSX.Element => (
-  <div class={styles.box}>
-    <span class={text.quieter}>
-      Factura{" "}
-      <Help title="La factura">
-        <p>Si la factura vino con la mercadería, se lee de la misma foto: número, total y vencimiento.</p>
-        <p>
-          Al confirmar, pasa sola a <b>Facturas</b>, para pagar. Si no vino, se fotografía después desde
-          Facturas.
-        </p>
-      </Help>
-    </span>
+  <MiniStat
+    label={
+      <>
+        Factura{" "}
+        <Help title="La factura">
+          <p>Si la factura vino con la mercadería, se lee de la misma foto: número, total y vencimiento.</p>
+          <p>
+            Al confirmar, pasa sola a <b>Facturas</b>, para pagar. Si no vino, se fotografía después desde
+            Facturas.
+          </p>
+        </Help>
+      </>
+    }
+    note={
+      <span class={text.num}>{`${formatMoney(invoice.total)} · vence ${dayMonth(invoice.dueDate)}`}</span>
+    }
+    size="sm"
+  >
     <span class={`${text.row} ${text.num}`}>{invoice.number}</span>
-    <span class={`${text.quieter} ${text.num}`}>
-      {`${formatMoney(invoice.total)} · vence ${shortDate(invoice.dueDate, false)}`}
-    </span>
-  </div>
+  </MiniStat>
 );
 
 // What was read on top: supplier (tap to correct it), number, date, the open order and the invoice.
 export const ReadBoxes = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
   return (
-    <div class={styles.top}>
-      <Box
+    <Stack gap="s2" isStaggered class={styles.top}>
+      <MiniStat
         label="Proveedor"
+        size="sm"
         tip="Corregir el proveedor"
         onClick={receive.step.value === "verify" ? receive.pickSupplier : undefined}
       >
-        {receive.supplier.value}
-      </Box>
-      <Box label="Remito">
-        <span class={text.num}>{note.number}</span>
-      </Box>
-      <Box label="Fecha">{shortDate(note.date)}</Box>
+        <Value>{receive.supplier.value}</Value>
+      </MiniStat>
+      <MiniStat label="Remito" size="sm">
+        <Value>
+          <span class={text.num}>{note.number}</span>
+        </Value>
+      </MiniStat>
+      <MiniStat label="Fecha" size="sm">
+        <Value>{dayMonthYear(note.date)}</Value>
+      </MiniStat>
       <OrderBox />
       {note.invoice && <InvoiceBox invoice={note.invoice} />}
-    </div>
+    </Stack>
   );
 };

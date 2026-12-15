@@ -1,10 +1,11 @@
 // CU-06 RF-VE-01 RF-IN-14 RF-LP-08
 import type { JSX } from "preact";
-import { ActionBar, SearchField, Segmented } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { ActionBar, List, SearchField, Segmented, Stack } from "@lib/ui/index";
 import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
-import { SupplierButton } from "@domain/SupplierPicker/SupplierButton";
 import { stockFilters } from "../stockFilters";
 import { useCatalog } from "../useCatalog";
+import { CatalogSupplier } from "./CatalogTools";
 import { NoResults } from "./NoResults";
 import { PhoneItem } from "./PhoneItem";
 import { ProductPage } from "./ProductPage";
@@ -17,7 +18,7 @@ const SearchBar = (): JSX.Element => {
     <ActionBar>
       <ScanButton onScan={() => (catalog.isScanning.value = true)} />
       <SearchField
-        class={styles.grow}
+        class={text.grow}
         value={catalog.query.value}
         placeholder="Buscá un producto"
         onInput={(query) => (catalog.query.value = query)}
@@ -26,16 +27,16 @@ const SearchBar = (): JSX.Element => {
   );
 };
 
-const List = (): JSX.Element => {
+const Products = (): JSX.Element => {
   const catalog = useCatalog();
   const shown = catalog.shown.value;
   if (!shown.length) return <NoResults />;
   return (
-    <div key={catalog.filterKey.value} class={styles.list}>
+    <List key={catalog.filterKey.value}>
       {shown.map((product) => (
         <PhoneItem key={product.id} product={product} />
       ))}
-    </div>
+    </List>
   );
 };
 
@@ -43,7 +44,7 @@ const List = (): JSX.Element => {
 export const CatalogPhone = (): JSX.Element => {
   const catalog = useCatalog();
   return (
-    <div class={styles.stack}>
+    <Stack>
       <Segmented
         class={styles.filters}
         label="Stock"
@@ -51,15 +52,10 @@ export const CatalogPhone = (): JSX.Element => {
         value={catalog.stock.value}
         onChange={catalog.pickStock}
       />
-      <SupplierButton
-        supplier={catalog.supplier.value}
-        allLabel="Todos los proveedores"
-        class={styles.supplier}
-        onOpen={(anchor) => (catalog.supplierAnchor.value = anchor)}
-      />
-      <List />
+      <CatalogSupplier class={styles.supplier} />
+      <Products />
       <SearchBar />
       <ProductPage />
-    </div>
+    </Stack>
   );
 };

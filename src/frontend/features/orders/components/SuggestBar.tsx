@@ -1,6 +1,6 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
-import { Button, Help, Icon, useViewport } from "@lib/ui/index";
+import { Button, Chip, Help, Icon, useViewport } from "@lib/ui/index";
 import type { SuggestedProduct } from "@shared/orders/types";
 import { useOrder } from "../useOrder";
 import styles from "./SuggestBar.module.css";
@@ -13,15 +13,10 @@ const Chips = (): JSX.Element => {
   return (
     <div class={styles.chips}>
       {order.suggestions.value.map((product) => (
-        <button
-          key={product.name}
-          type="button"
-          class={styles.chip}
-          onClick={() => order.addSuggested(product)}
-        >
+        <Chip key={product.name} isAction onClick={() => order.addSuggested(product)}>
           <Icon name="plus" size="s" />
           {missingText(product)}
-        </button>
+        </Chip>
       ))}
     </div>
   );

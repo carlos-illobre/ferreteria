@@ -1,0 +1,7 @@
+/* docs/ux/maqueta/desktop/price-history: the cards pop in once and leave no transform behind (backwards,
+   not both). */
+@layer components {
+  .card.card {
+    animation-fill-mode: backwards;
+  }
+}

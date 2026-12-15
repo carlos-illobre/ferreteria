@@ -8,7 +8,7 @@ import type { Product } from "@shared/sell/types";
 import { quantityText } from "../accountText";
 import { useAccount } from "../useAccount";
 import { LineFormula } from "./LineFormula";
-import text from "./customersText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./OwedTable.module.css";
 
 const columns = [

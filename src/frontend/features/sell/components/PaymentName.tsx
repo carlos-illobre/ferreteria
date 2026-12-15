@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import { formatPercent } from "@lib/format/formatPercent";
 import { Icon, useFlash } from "@lib/ui/index";
 import type { PaymentMethod } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -24,7 +25,7 @@ export const PaymentName = ({ method }: PaymentNameProps): JSX.Element => {
       <span class={styles.nm}>
         <b ref={name}>{method.name}</b>
         {method.surcharge ? (
-          <span data-keep>{`Recargo ${method.surcharge} %`}</span>
+          <span data-keep>{`Recargo ${formatPercent(method.surcharge)}`}</span>
         ) : (
           look.note && <span>{look.note}</span>
         )}

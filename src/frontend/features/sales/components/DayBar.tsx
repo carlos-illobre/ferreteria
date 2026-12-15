@@ -1,7 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
 import { Button, Pill } from "@lib/ui/index";
-import { showDay } from "../salesActions";
 import { useSales } from "../useSales";
 import styles from "./CashBox.module.css";
 
@@ -15,7 +14,7 @@ export const DayBar = (): JSX.Element | null => {
       <Pill tone="outline" icon="history">
         {label}
       </Pill>
-      <Button variant="plain" size="sm" onClick={() => void showDay(sales)}>
+      <Button variant="plain" size="sm" onClick={() => void sales.showDay()}>
         Volver a hoy
       </Button>
     </div>

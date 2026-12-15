@@ -1,7 +1,7 @@
 import { showToast } from "@lib/ui/index";
 import type { SuggestedProduct } from "@shared/orders/types";
 import { saveSuggestionTaken } from "./api";
-import type { OrderStore } from "./createOrder";
+import type { ShownOrder } from "./createOrder";
 import { keepLines } from "./keepOrder";
 import { suggestedLine } from "./suggestedLine";
 
@@ -12,10 +12,10 @@ export interface SuggestionActions {
   addAllSuggested: () => void;
 }
 
-const take = (store: OrderStore, products: SuggestedProduct[], isTaken: boolean): void =>
+const take = (store: ShownOrder, products: SuggestedProduct[], isTaken: boolean): void =>
   products.forEach(({ name }) => saveSuggestionTaken(store.order.value.supplier, name, isTaken));
 
-export const suggestionActions = (store: OrderStore): SuggestionActions => ({
+export const suggestionActions = (store: ShownOrder): SuggestionActions => ({
   addSuggested: (product) => {
     take(store, [product], true);
     store.suggestions.value = store.suggestions.value.filter((each) => each !== product);

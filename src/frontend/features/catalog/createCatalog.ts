@@ -1,4 +1,5 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { createSelection } from "@lib/store/createSelection";
 import type { Product } from "@shared/sell/types";
 import type { CatalogData } from "./api";
 import { filterProducts, type StockFilter } from "./filterProducts";
@@ -17,8 +18,6 @@ export interface Catalog {
   isScanning: Signal<boolean>;
   barcodeId: Signal<string | null>;
   photoId: Signal<string | null>;
-  // The supplier button whose list is open.
-  supplierAnchor: Signal<HTMLElement | null>;
   shown: ReadonlySignal<Product[]>;
   // Changes with the stock and supplier filters: the list is drawn anew and its rows replay their entrance
   // (catalog.html). Not with the search: while typing, rows that stay stay and new ones play their own.
@@ -47,15 +46,16 @@ export const createCatalog = (data: CatalogData): Catalog => {
       query: state.query.value,
     }),
   );
+  const { openId, pageId } = createSelection(shown, state.openId);
   return {
     data,
     products,
     ...state,
-    pageId: signal(null),
+    openId,
+    pageId,
     isScanning: signal(false),
     barcodeId: signal(null),
     photoId: signal(null),
-    supplierAnchor: signal(null),
     shown,
     filterKey: computed(() => `${state.stock.value}|${state.supplier.value ?? ""}`),
   };

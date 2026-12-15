@@ -1,11 +1,12 @@
 // CU-03 RF-AN-01 RF-AN-02
 import type { JSX } from "preact";
-import { Button, Fill, Help, Icon } from "@lib/ui/index";
+import { Button, Columns, Fill, Help } from "@lib/ui/index";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyList } from "./AnomalyList";
 import { AnomalySide } from "./AnomalySide";
 import { KindChips } from "./KindChips";
 import { SinceSelect } from "./SinceSelect";
+import text from "@lib/theme/text.module.css";
 import styles from "./AnomaliesDesktop.module.css";
 
 const WhatHelp = (): JSX.Element => (
@@ -27,8 +28,7 @@ const DoneButton = (): JSX.Element => {
   const store = useAnomalies();
   return (
     <Fill name="head-actions">
-      <Button variant="soft" onClick={store.toggleDone}>
-        <Icon name="history" size="s" />
+      <Button variant="soft" icon="history" onClick={store.toggleDone}>
         {store.isDoneShown.value ? "Ocultar las revisadas" : "Ver las revisadas"}
       </Button>
     </Fill>
@@ -37,13 +37,13 @@ const DoneButton = (): JSX.Element => {
 
 const Count = (): JSX.Element => {
   const count = useAnomalies().shown.value.length;
-  return <span class={styles.count}>{count ? `${count} en la lista` : ""}</span>;
+  return <span class={`${text.quiet} ${styles.count}`}>{count ? `${count} en la lista` : ""}</span>;
 };
 
 // The computer: the list with its filters on the left; the open anomaly, always in sight, on the right.
 export const AnomaliesDesktop = (): JSX.Element => (
-  <div class={styles.an}>
-    <div class={styles.left}>
+  <>
+    <Columns side={<AnomalySide />} sideWidth="400px" mainRows="auto minmax(0, 1fr)">
       <div class={styles.tools}>
         <KindChips />
         <WhatHelp />
@@ -51,8 +51,7 @@ export const AnomaliesDesktop = (): JSX.Element => (
         <SinceSelect />
       </div>
       <AnomalyList />
-    </div>
-    <AnomalySide />
+    </Columns>
     <DoneButton />
-  </div>
+  </>
 );

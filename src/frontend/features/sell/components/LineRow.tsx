@@ -1,13 +1,13 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Button, Icon, Stepper, useFlash } from "@lib/ui/index";
+import { Button, Stepper, TableCell, TableRow, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { LinePrice } from "./LinePrice";
 import { LineProduct } from "./LineProduct";
-import text from "./sellText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./LinesTable.module.css";
 
 export interface LineRowProps {
@@ -29,25 +29,25 @@ export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
   const amount = useAmount(line);
   const flash = useFlash<HTMLTableCellElement>(amount);
   return (
-    <tr class={isSelected ? styles.isOpen : ""} onClick={(event) => isOnControl(event) || sell.select(line)}>
-      <td>
+    <TableRow isOpen={isSelected} onClick={(event) => isOnControl(event) || sell.select(line)}>
+      <TableCell isLead>
         <LineProduct line={line} />
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <Stepper
           class={styles.qty}
           value={formatDecimal(line.quantity)}
           unit={unitLabel(sell.productOf(line))}
           onStep={(direction) => sell.step(line, direction)}
         />
-      </td>
-      <td class={`${styles.r} ${text.num}`}>
+      </TableCell>
+      <TableCell isRight class={text.num}>
         <LinePrice line={line} />
-      </td>
-      <td ref={flash} class={`${styles.r} ${text.row} ${text.num}`} data-keep>
+      </TableCell>
+      <td ref={flash} class={`${styles.amount} ${text.row} ${text.num}`} data-keep>
         {amount}
       </td>
-      <td>
+      <TableCell>
         <span class={styles.acts}>
           <Button
             variant="plain"
@@ -55,12 +55,11 @@ export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
             isIcon
             label="Sacar"
             tip="Sacar de la venta"
+            icon="trash-2"
             onClick={() => sell.remove(line)}
-          >
-            <Icon name="trash-2" size="s" />
-          </Button>
+          />
         </span>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 };

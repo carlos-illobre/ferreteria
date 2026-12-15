@@ -1,4 +1,4 @@
-import { useContext } from "preact/hooks";
+import { useStore } from "@lib/store/useStore";
 import { ReceiveContext, type ReceiveStore } from "./ReceiveContext";
 
-export const useReceive = (): ReceiveStore => useContext(ReceiveContext) as ReceiveStore;
+export const useReceive = (): ReceiveStore => useStore(ReceiveContext);

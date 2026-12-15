@@ -121,9 +121,6 @@
     gap: var(--s2);
     margin-right: auto;
   }
-  .spacer {
-    flex: 1;
-  }
   @media (max-width: 899px) {
     .head {
       display: none;
@@ -162,9 +159,6 @@
     }
     .photoRow {
       grid-template-columns: 1fr;
-    }
-    .spacer {
-      flex: none;
     }
   }
 }

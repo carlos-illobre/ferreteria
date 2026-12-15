@@ -1,4 +1,5 @@
 // CU-13 RF-CO-07 RF-CO-08 RF-CO-09 RF-IN-09
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
 import type { IconName } from "@lib/ui/index";
 import { isPriceOff, isQuantityOff, type LineCheck } from "@shared/receive/lineCheck";
@@ -15,9 +16,7 @@ export const CHECK_LOOK: Record<
 };
 
 const packNote = ({ quantity, unitsPerPack }: ReceivedLine): string =>
-  unitsPerPack > 1
-    ? `${quantity} ${quantity === 1 ? "caja" : "cajas"} = ${quantity * unitsPerPack} un. al stock`
-    : "";
+  unitsPerPack > 1 ? `${countText(quantity, "caja")} = ${quantity * unitsPerPack} un. al stock` : "";
 
 // The line under the state: why it is not «Coincide», or how many units a box adds.
 export const lineNote = (line: ReceivedLine, order: OpenOrder | null): string => {

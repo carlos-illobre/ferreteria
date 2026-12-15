@@ -1,31 +1,10 @@
-/* docs/ux/maqueta/desktop/invoices «<style>»: .iv, .iv-left, .iv .stats, .iv-tools, .kbv; kit.css
-   .table-wrap (holding the empty state). */
+/* docs/ux/maqueta/desktop/invoices «<style>»: .iv-left, .iv .stats, .kbv. */
 @layer components {
-  .iv {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 340px);
-    gap: var(--s5);
-    height: 100%;
-    min-height: 0;
-  }
-  .iv > * {
-    min-height: 0;
-    min-width: 0;
-  }
-  .left {
-    display: grid;
+  .main {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    gap: var(--s3);
-    min-height: 0;
   }
   .stats.stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .tools {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
   }
   .list {
     display: grid;
@@ -34,20 +13,5 @@
   .board {
     grid-row: 2 / 4;
     min-height: 0;
-  }
-  .box {
-    overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
-  }
-  /* The phone puts it in a card with its body padding (kit.css body.phone .card-body), inside the
-     list's 1 px border. */
-  @media (max-width: 899px) {
-    .box {
-      margin: 1px;
-      padding: var(--s3) var(--s4) var(--s4);
-    }
   }
 }

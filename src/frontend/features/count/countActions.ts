@@ -1,7 +1,7 @@
+import { productEdits } from "@domain/ProductEdits/productEdits";
 import type { StockPlace, WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
-import type { CountStore } from "./createCount";
-import { patchProduct } from "./patchProduct";
+import type { Count } from "./createCount";
 import { saveCounted } from "./saveCounted";
 import { typeKey } from "./typeKey";
 
@@ -17,24 +17,27 @@ export interface CountActions {
   savePhoto: (productId: string, photoUrl: string | null) => void;
 }
 
-const press = (store: CountStore, key: string): void => {
+const press = (store: Count, key: string): void => {
   store.typed.value = typeKey(store.typed.value, key, store.step.value !== null);
 };
 
-const writeOff = (store: CountStore, { productId, quantity }: WriteOff, isUndo: boolean): void => {
-  const stock = store.products.value.find(({ id }) => id === productId)?.stock ?? 0;
-  patchProduct(store, productId, { stock: stock + (isUndo ? quantity : -quantity) });
+export const countActions = (store: Count): CountActions => {
+  // Only in the screen: the count's backend gets the stock, not the barcode or the photo.
+  const edits = productEdits(store.products);
+  const writeOff = ({ productId, quantity }: WriteOff, isUndo: boolean): void => {
+    const stock = store.products.value.find(({ id }) => id === productId)?.stock ?? 0;
+    edits.patch(productId, { stock: stock + (isUndo ? quantity : -quantity) });
+  };
+  return {
+    open: (product) => {
+      store.productId.value = product.id;
+      store.typed.value = "";
+    },
+    press: (key) => press(store, key),
+    save: () => saveCounted(store, edits.patch),
+    savePlace: (productId, place) => (store.places.value = { ...store.places.value, [productId]: place }),
+    writeOff,
+    saveBarcode: edits.saveBarcode,
+    savePhoto: edits.savePhoto,
+  };
 };
-
-export const countActions = (store: CountStore): CountActions => ({
-  open: (product) => {
-    store.productId.value = product.id;
-    store.typed.value = "";
-  },
-  press: (key) => press(store, key),
-  save: () => saveCounted(store),
-  savePlace: (productId, place) => (store.places.value = { ...store.places.value, [productId]: place }),
-  writeOff: (each, isUndo) => writeOff(store, each, isUndo),
-  saveBarcode: (productId, barcode) => patchProduct(store, productId, { barcode }),
-  savePhoto: (productId, photoUrl) => patchProduct(store, productId, { photoUrl }),
-});

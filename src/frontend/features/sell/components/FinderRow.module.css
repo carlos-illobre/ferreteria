@@ -1,19 +1,9 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .row / .ph-find. */
+/* The price of each suggestion (docs/ux/maqueta/fb.css «Buscador de productos con sugerencias»). */
 @layer components {
-  .row {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-  }
   .price {
     font-family: var(--font-display);
     font-weight: 600;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-  }
-  @media (max-width: 899px) {
-    .row {
-      gap: 10px;
-    }
   }
 }

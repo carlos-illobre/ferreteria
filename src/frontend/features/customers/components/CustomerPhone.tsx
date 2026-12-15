@@ -2,12 +2,23 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { useNavigate } from "@lib/router/useNavigate";
-import { ActionBar, Button, CountUp, Empty, Hero, Icon, Pill, Segmented } from "@lib/ui/index";
+import {
+  ActionBar,
+  Button,
+  Card,
+  CardBody,
+  CountUp,
+  Empty,
+  Hero,
+  Pill,
+  Segmented,
+  Stack,
+} from "@lib/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, takenTotal } from "../accountText";
 import type { AccountView } from "../createAccount";
 import { useAccount } from "../useAccount";
 import { PhoneLines, PhonePayments } from "./PhoneAccountList";
-import text from "./customersText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./CustomerPhone.module.css";
 
 const views: { value: AccountView; label: string }[] = [
@@ -44,15 +55,14 @@ const Note = (): JSX.Element => {
 const AllPaid = (): JSX.Element => {
   const navigate = useNavigate();
   return (
-    <div class={styles.list}>
+    <Card>
       <Empty icon="circle-check" title="Está al día">
         <div class={text.quiet}>No debe nada.</div>
-        <Button variant="soft" size="sm" onClick={() => navigate("/sell")}>
-          <Icon name="shopping-cart" size="s" />
+        <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
           Venderle algo
         </Button>
       </Empty>
-    </div>
+    </Card>
   );
 };
 
@@ -67,15 +77,17 @@ const List = (): JSX.Element => {
 export const CustomerPhone = (): JSX.Element => {
   const store = useAccount();
   return (
-    <div class={styles.stack}>
-      <div class={`${styles.card} ${styles.stack}`}>
-        <Hero label="Debe hoy" note={<Note />}>
-          <CountUp value={store.debt.value} />
-        </Hero>
-        <Pill tone="brand" size="lg" icon="receipt" class={styles.invoice}>
-          {invoiceText(store.account.value)}
-        </Pill>
-      </div>
+    <Stack>
+      <Card>
+        <CardBody>
+          <Hero label="Debe hoy" note={<Note />}>
+            <CountUp value={store.debt.value} />
+          </Hero>
+          <Pill tone="brand" size="lg" icon="receipt" class={styles.invoice}>
+            {invoiceText(store.account.value)}
+          </Pill>
+        </CardBody>
+      </Card>
       <Segmented
         label="Qué ver"
         isBlock
@@ -95,6 +107,6 @@ export const CustomerPhone = (): JSX.Element => {
           Cobrar
         </Button>
       </ActionBar>
-    </div>
+    </Stack>
   );
 };

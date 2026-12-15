@@ -4,9 +4,8 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { Table, TableCell, TableRow } from "@lib/ui/index";
 import { PaymentPill } from "@domain/PaymentPill/PaymentPill";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
-import { methodNames } from "../accountText";
 import { useAccount } from "../useAccount";
-import text from "./customersText.module.css";
+import text from "@lib/theme/text.module.css";
 
 const columns = [
   { label: "Fecha" },
@@ -22,7 +21,9 @@ export const PaymentsTable = (): JSX.Element => (
       <TableRow key={`${payment.date}-${index}`}>
         <TableCell class={`${text.row} ${text.num}`}>{payment.date}</TableCell>
         <TableCell>
-          <PaymentPill tone={paymentLook[payment.method].tone}>{methodNames[payment.method]}</PaymentPill>
+          <PaymentPill tone={paymentLook[payment.method].tone}>
+            {paymentLook[payment.method].name}
+          </PaymentPill>
         </TableCell>
         <TableCell class={text.quiet}>{payment.covered}</TableCell>
         <TableCell isRight class={`${text.row} ${text.num}`}>

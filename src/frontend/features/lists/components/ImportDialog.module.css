@@ -28,19 +28,6 @@
   .step:not(.isOff) .tile {
     animation: done 420ms var(--spring) both;
   }
-  .grow {
-    flex: 1;
-    min-width: 0;
-  }
-  /* kit.css .dialog-foot .spacer: it only spreads a dialog's foot; in a phone sheet the button takes it. */
-  .spacer {
-    flex: 1;
-  }
-  @media (max-width: 899px) {
-    .spacer {
-      flex: none;
-    }
-  }
   @keyframes done {
     50% {
       transform: scale(1.18);

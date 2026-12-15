@@ -1,18 +1,18 @@
 // CU-04 RF-LP-05 RF-LP-06 RF-LP-07
 import type { JSX } from "preact";
-import { Button, CountUp, Disclosure, Empty, Facts, Hero } from "@lib/ui/index";
+import { countText } from "@lib/format/countText";
+import text from "@lib/theme/text.module.css";
+import { Button, CountUp, Disclosure, Empty, Facts, Hero, Stack } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
 import { VatChoice } from "./VatAsk";
-import text from "./listsText.module.css";
 import styles from "./ListsPhone.module.css";
 
 const Total = ({ note }: { note: string }): JSX.Element => {
-  const total = useLists().lists.value.reduce((sum, list) => sum + list.productCount, 0);
   return (
     <Hero label="Productos en las listas" note={note}>
-      <CountUp value={total} isPlain />
+      <CountUp value={useLists().productCount.value} isPlain />
     </Hero>
   );
 };
@@ -49,17 +49,20 @@ const Vat = (): JSX.Element => {
   const lists = useLists();
   const question = lists.data.vatQuestion;
   return (
-    <div class={styles.stack}>
+    <Stack>
       <span class={text.row}>{`${question.file.replace(/\.\w+$/, "")}: ¿incluye IVA?`}</span>
       <VatChoice />
       <span class={text.quieter}>{question.previousNote}</span>
-      <Disclosure summary="Ejemplo de la planilla" value={`${question.sample.length} renglones`}>
+      <Disclosure
+        summary="Ejemplo de la planilla"
+        value={countText(question.sample.length, "renglón", { many: "renglones" })}
+      >
         <Facts rows={question.sample} />
       </Disclosure>
       <Button variant="soft" isBlock onClick={lists.confirmVat}>
         Confirmar
       </Button>
-    </div>
+    </Stack>
   );
 };
 

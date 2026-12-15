@@ -1,0 +1,6 @@
+@layer components {
+  /* The mockup keeps the paragraph's default margins here. */
+  .note {
+    margin: 1em 0;
+  }
+}

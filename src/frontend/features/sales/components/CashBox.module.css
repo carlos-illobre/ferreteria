@@ -1,51 +1,14 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .box, .box .card-body, .box-foot (kit.css .card,
-   .card-body; fb.css .fb-pop). */
+/* docs/ux/maqueta/desktop/sales «<style>»: .box .card-body (the card is lib/ui Card). */
 @layer components {
-  .box {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-1);
-    animation: pop 520ms var(--ease) both;
-  }
   .body {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--s4);
-    padding: var(--s4) var(--s5);
   }
   .body > * {
     min-width: 0;
-  }
-  .foot {
-    margin-top: auto;
-    padding: var(--s3) var(--s5) var(--s5);
-    display: grid;
-    gap: var(--s2);
-  }
-  .footNote {
-    text-align: center;
   }
   .head {
     display: flex;
     align-items: center;
     gap: var(--s2);
-  }
-  @keyframes pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    70% {
-      transform: scale(1.08);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
   }
 }

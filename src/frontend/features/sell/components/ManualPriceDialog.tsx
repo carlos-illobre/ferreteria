@@ -1,13 +1,12 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
-import { formatThousands } from "@lib/format/formatThousands";
-import { Button, Field, Input, Overlay } from "@lib/ui/index";
+import { Button, Field, MoneyInput, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
-import text from "./sellText.module.css";
-import styles from "./SellDialog.module.css";
+import text from "@lib/theme/text.module.css";
+import styles from "./ManualPriceDialog.module.css";
 
 interface PriceFormProps {
   line: SaleLine;
@@ -17,47 +16,33 @@ interface PriceFormProps {
 const suggestionOf = (suggested: number | null): string =>
   suggested === null ? "" : `Sugerido: ${formatMoney(suggested)}. `;
 
-interface PriceFieldProps {
-  value: string;
-  onInput: (value: string) => void;
-  onEnter: () => void;
-}
-
-// The phone opens its number keyboard, as in the other money inputs.
-const PriceField = (props: PriceFieldProps): JSX.Element => (
-  <Field label="Precio por unidad" for="manual-price">
-    <Input id="manual-price" affix="$" isNumeric inputMode="numeric" {...props} />
-  </Field>
-);
-
 const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
   const sell = useSell();
   const product = sell.productOf(line);
-  const [value, setValue] = useState(formatThousands(sell.unitPrice(line) ?? 0));
+  const [value, setValue] = useState<number | null>(sell.unitPrice(line) ?? 0);
   const suggested = priceFromCost(product, line.markup, line.supplierDiscount).unitPrice;
+  // Empty or zero: no manual price.
   const use = (): void => {
-    sell.setManualPrice(line, Number(value.replace(/\./g, "")) || null);
+    sell.setManualPrice(line, value || null);
     onClose();
   };
   const foot = (
-    <>
-      <Button variant="plain" onClick={onClose}>
-        Volver
-      </Button>
-      <span class={styles.spacer} />
+    <OverlayFoot back={{ label: "Volver", onClick: onClose }}>
       <Button variant="soft" onClick={use}>
         Usar este precio
       </Button>
-    </>
+    </OverlayFoot>
   );
   return (
     <Overlay title="Precio a mano" icon="pen-line" subtitle={product.name} foot={foot} onClose={onClose}>
-      <div class={styles.stack}>
-        <PriceField value={value} onInput={setValue} onEnter={use} />
+      <Stack>
+        <Field label="Precio por unidad" for="manual-price">
+          <MoneyInput id="manual-price" value={value} onChange={setValue} onEnter={use} />
+        </Field>
         <p class={`${text.quiet} ${styles.note}`}>
           {`${suggestionOf(suggested)}Queda recordado para este producto. Si se aleja mucho, se anota en Anomalías.`}
         </p>
-      </div>
+      </Stack>
     </Overlay>
   );
 };

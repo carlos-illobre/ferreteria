@@ -1,7 +1,8 @@
-import { showToast } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/index";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order } from "@shared/orders/types";
-import type { OrderStore } from "./createOrder";
+import { saveOrderSent } from "./api";
+import type { ShownOrder } from "./createOrder";
 import { keepOrder } from "./keepOrder";
 
 export interface StatusActions {
@@ -11,29 +12,28 @@ export interface StatusActions {
   cancel: () => void;
 }
 
-const changeStatus = (store: OrderStore, order: Order): void => keepOrder(store, order);
+const sentOf = (draft: Order, today: string): Order => {
+  const { net, lines } = orderTotals(draft);
+  return { ...draft, status: "sent", sentOn: today, sentTotal: { net, lines } };
+};
 
-const SENDING_MS = 700;
-
-export const statusActions = (store: OrderStore): StatusActions => ({
-  markSent: () => {
-    store.isSending.value = true;
-    setTimeout(() => {
-      store.isSending.value = false;
-      const draft = store.order.value;
-      const { net, lines } = orderTotals(draft);
-      const sentOn = store.settings.today;
-      changeStatus(store, { ...draft, status: "sent", sentOn, sentTotal: { net, lines } });
-      showToast({
-        text: "Pedido marcado como enviado",
-        isOk: true,
-        onUndo: () => changeStatus(store, draft),
+// Each change of state offers «Deshacer», which puts the order back as it was.
+export const statusActions = (store: ShownOrder): StatusActions => {
+  const save = (order: Order): void => keepOrder(store, order);
+  return {
+    markSent: () => {
+      store.isSending.value = true;
+      void saveOrderSent().then(() => {
+        store.isSending.value = false;
+        const draft = store.order.value;
+        const after = sentOf(draft, store.settings.today);
+        saveWithUndo({ save, before: draft, after, text: "Pedido marcado como enviado", isOk: true });
       });
-    }, SENDING_MS);
-  },
-  cancel: () => {
-    const before = store.order.value;
-    changeStatus(store, { ...before, status: "cancelled", cancelledOn: store.settings.today });
-    showToast({ text: "Se canceló el pedido", onUndo: () => changeStatus(store, before) });
-  },
-});
+    },
+    cancel: () => {
+      const before = store.order.value;
+      const after: Order = { ...before, status: "cancelled", cancelledOn: store.settings.today };
+      saveWithUndo({ save, before, after, text: "Se canceló el pedido" });
+    },
+  };
+};

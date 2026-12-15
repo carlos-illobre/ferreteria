@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-CC-04 RF-CC-06 RF-CC-07 RF-VE-03
 import type { JSX } from "preact";
-import { useLayoutEffect, useState } from "preact/hooks";
+import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { CustomerForm } from "@domain/CustomerForm/CustomerForm";
 import type { CustomerFields } from "@shared/customers/types";
@@ -37,18 +37,17 @@ const NewCustomer = (): JSX.Element | null => {
   );
 };
 
+const loadCustomers = async (): Promise<CustomersStore> => {
+  const store = createCustomers(await getCustomersData());
+  return { ...store, ...customersActions(store) };
+};
+
 // Clientes: find an account customer, see how much they owe and open them.
 export const CustomersScreen = (): JSX.Element | null => {
-  const [customers, setCustomers] = useState<CustomersStore | null>(null);
-  const isPhone = useViewport().isPhone.value;
-  // A layout effect: coming back from a customer, the data is in before the View Transition captures
+  // Before the paint: coming back from a customer, the data is in before the View Transition captures
   // the screen, so the title can fly into the customer's name.
-  useLayoutEffect(() => {
-    void getCustomersData().then((data) => {
-      const store = createCustomers(data);
-      setCustomers({ ...store, ...customersActions(store) });
-    });
-  }, []);
+  const customers = useLoaded(loadCustomers, [], { isBeforePaint: true });
+  const isPhone = useViewport().isPhone.value;
   if (!customers) return null;
   return (
     <CustomersContext.Provider value={customers}>

@@ -1,10 +1,10 @@
 // CU-10 RF-VE-08
 import { useState } from "preact/hooks";
+import { OTHER_REASON, reasonText } from "@domain/ReasonPicker/reasonText";
 import { returnQuantity } from "@shared/sales/returnQuantity";
 import type { DaySale } from "@shared/sales/types";
-import { firstReason, OTHER } from "./components/ReasonChips";
 import type { ReasonKind } from "./createSales";
-import { registerReturn, voidSale } from "./salesActions";
+import { saleReasons } from "./saleReasons";
 import { useSales } from "./useSales";
 
 export interface Reason {
@@ -26,23 +26,24 @@ const firstBack = ({ items }: DaySale): number[] =>
 // each product comes back; it is ready when both are given.
 export const useReason = (kind: ReasonKind, sale: DaySale): Reason => {
   const sales = useSales();
-  const [reason, setReason] = useState(firstReason);
+  const [reason, setReason] = useState(saleReasons[0] as string);
   const [other, setOther] = useState("");
   const [back, setBack] = useState(() => firstBack(sale));
-  const isOther = reason === OTHER;
   const step = (index: number, direction: 1 | -1): void => {
     const { quantity: sold, unit } = sale.items[index] ?? { quantity: 0, unit: null };
     const next = returnQuantity({ quantity: back[index] ?? 0, sold, unit, direction }, sales.data.unitSteps);
     setBack(back.map((quantity, at) => (at === index ? next : quantity)));
   };
+  // A chip's reason goes in lowercase inside the void's note («Motivo: «se cobró mal»»).
+  const why = reasonText(reason, other);
   const confirm = (): void => {
     sales.layer.value = null;
-    if (kind === "return") return registerReturn();
-    voidSale(sales, sale.id, isOther ? other.trim() : reason.toLowerCase());
+    if (kind === "return") return sales.registerReturn();
+    sales.voidSale(sale.id, reason === OTHER_REASON ? why : why.toLowerCase());
   };
   const hasItems = kind === "void" || back.some((quantity) => quantity > 0);
   return {
     ...{ reason, other, back, setReason, setOther, step, confirm },
-    isReady: (!isOther || other.trim() !== "") && hasItems,
+    isReady: why !== "" && hasItems,
   };
 };

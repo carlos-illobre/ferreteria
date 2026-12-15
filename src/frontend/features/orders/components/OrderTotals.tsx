@@ -1,8 +1,9 @@
 // CU-12 RF-CO-05
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { useOrder } from "../useOrder";
-import text from "./ordersText.module.css";
 import styles from "./OrderTotals.module.css";
 
 export interface OrderTotalsProps {
@@ -27,7 +28,7 @@ export const OrderTotals = ({ class: className = "" }: OrderTotalsProps): JSX.El
         <span class={`${text.row} ${text.num}`}>{formatMoney(totals.net)}</span>
       </div>
       <div class={`${styles.line} ${text.quieter}`}>
-        <span>{`${totals.lines} renglones · con IVA`}</span>
+        <span>{`${countText(totals.lines, "renglón", { many: "renglones" })} · con IVA`}</span>
         <span class={text.num}>{formatMoney(totals.withVat)}</span>
       </div>
     </div>

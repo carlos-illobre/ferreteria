@@ -3,7 +3,7 @@ import { palettes } from "@lib/theme/palettes";
 import { theme } from "@lib/theme/theme";
 import { Card, Help, PalettePicker, Setting, showToast, Switch, Tile, useViewport } from "@lib/ui/index";
 import styles from "./LookCard.module.css";
-import text from "./settingsText.module.css";
+import text from "@lib/theme/text.module.css";
 
 // RF-CF-01: animations off save battery. No Deshacer: the same switch turns them back (RNF-08).
 const setMotion = (isOn: boolean): void => {

@@ -4,13 +4,12 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { List, ListItem, Tile } from "@lib/ui/index";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { DaySale } from "@shared/sales/types";
-import { methodNames } from "../methodNames";
 import { useSales } from "../useSales";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 
 // «18:42 · Efectivo», «Efectivo · Anulada», «Efectivo · En papel».
 const detailOf = (sale: DaySale): string =>
-  [sale.time, methodNames[sale.paymentMethod], sale.voidNote && "Anulada", !sale.time && "En papel"]
+  [sale.time, paymentLook[sale.paymentMethod].name, sale.voidNote && "Anulada", !sale.time && "En papel"]
     .filter(Boolean)
     .join(" · ");
 

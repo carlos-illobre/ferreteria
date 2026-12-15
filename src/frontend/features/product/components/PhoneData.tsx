@@ -1,79 +1,50 @@
 // CU-07 RF-IN-06 RF-PR-05 RF-PR-09 RF-LP-13
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Disclosure } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Disclosure, Facts, Stack } from "@lib/ui/index";
 import type { ProductFile } from "@shared/catalog/types";
-import { useProduct } from "../useProduct";
+import { useProductRecord } from "../useProductRecord";
 import { BarcodeList } from "./BarcodeList";
 import { listText } from "./listText";
-import { VatFacts } from "./VatFacts";
-import data from "./ListDataCard.module.css";
-import styles from "./ProductPhone.module.css";
+import { vatFacts } from "./vatFacts";
+
+type Fact = [string, ComponentChildren];
 
 // Where it is, when it was counted and the prices to compare with.
-const PlaceFacts = ({ file }: { file: ProductFile }): JSX.Element => {
+const placeFacts = (file: ProductFile): Fact[] => {
   const { supplierSuggestedPrice: suggested, lastManualPrice: manual, supplier } = file.product;
-  return (
-    <>
-      <dt>Ubicación</dt>
-      <dd>{file.location ?? "Sin ubicación"}</dd>
-      <dt>Contado</dt>
-      <dd>{file.countedAt ?? "Nunca"}</dd>
-      {suggested !== null && (
-        <>
-          <dt>{`Sugerido ${supplier}`}</dt>
-          <dd>{formatMoney(suggested)}</dd>
-        </>
-      )}
-      {manual && (
-        <>
-          <dt>Último a mano</dt>
-          <dd>{`${formatMoney(manual.price)} · ${manual.date} · ${manual.by}`}</dd>
-        </>
-      )}
-    </>
-  );
+  return [
+    ["Ubicación", file.location ?? "Sin ubicación"],
+    ["Contado", file.countedAt ?? "Nunca"],
+    ...(suggested === null ? [] : [[`Sugerido ${supplier}`, formatMoney(suggested)] as Fact]),
+    ...(manual
+      ? [["Último a mano", `${formatMoney(manual.price)} · ${manual.date} · ${manual.by}`] as Fact]
+      : []),
+  ];
 };
 
 // What the supplier's list says of it.
-const ListFacts = ({ file }: { file: ProductFile }): JSX.Element => {
+const listFacts = (file: ProductFile): Fact[] => {
   const { product } = file;
-  return (
-    <>
-      <dt>Código</dt>
-      <dd class={data.num}>{product.code}</dd>
-      <dt>Lista</dt>
-      <dd>{listText(file, false)}</dd>
-      {product.quantityNote && (
-        <>
-          <dt>Por cantidad</dt>
-          <dd>{`«${product.quantityNote}»`}</dd>
-        </>
-      )}
-      <VatFacts product={product} />
-    </>
-  );
+  return [
+    ["Código", <span class={text.num}>{product.code}</span>],
+    ["Lista", listText(file, false)],
+    ...(product.quantityNote ? [["Por cantidad", `«${product.quantityNote}»`] as Fact] : []),
+    ...vatFacts(product),
+  ];
 };
 
 export const PhoneData = (): JSX.Element => {
-  const file = useProduct().file.value;
-  const codes = file.barcodes.length;
-  const summary = `${file.location?.split(" · ")[0] ?? "Sin ubicación"} · ${codes} ${codes === 1 ? "código" : "códigos"}`;
+  const file = useProductRecord().file.value;
+  const place = file.location?.split(" · ")[0] ?? "Sin ubicación";
   return (
-    <Disclosure
-      summary={
-        <>
-          Datos<span class={styles.sumVal}>{summary}</span>
-        </>
-      }
-    >
-      <div class={styles.data}>
-        <dl class={data.facts}>
-          <PlaceFacts file={file} />
-          <ListFacts file={file} />
-        </dl>
+    <Disclosure summary="Datos" value={`${place} · ${countText(file.barcodes.length, "código")}`}>
+      <Stack>
+        <Facts rows={[...placeFacts(file), ...listFacts(file)]} />
         <BarcodeList />
-      </div>
+      </Stack>
     </Disclosure>
   );
 };

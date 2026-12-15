@@ -1,12 +1,13 @@
 // CU-07 RF-LP-07
 import type { JSX } from "preact";
-import { Help, Segmented } from "@lib/ui/index";
+import { formatPercent } from "@lib/format/formatPercent";
+import text from "@lib/theme/text.module.css";
+import { Card, Help, Segmented } from "@lib/ui/index";
 import { priceRise } from "@shared/catalog/priceRise";
 import type { MonthPrice } from "@shared/catalog/types";
-import { useProduct } from "../useProduct";
-import type { HistorySpan } from "../createProduct";
+import { useProductRecord } from "../useProductRecord";
+import type { HistorySpan } from "../createProductRecord";
 import { HistoryBars } from "./HistoryBars";
-import { ProductCard } from "./ProductCard";
 import styles from "./HistoryCard.module.css";
 
 const spans: { value: `${HistorySpan}`; label: string }[] = [
@@ -25,47 +26,47 @@ export const riseOf = (months: MonthPrice[], span: HistorySpan): Rise => {
   const rise = priceRise(months);
   return {
     verb: rise < 0 ? "bajó" : "subió",
-    percent: `${Math.abs(rise)} %`,
+    percent: formatPercent(Math.abs(rise)),
     span: span === 6 ? "6 meses" : "1 año",
   };
 };
 
 // RF-LP-07: how the supplier's list price changed, month by month; the last bar is today's list.
 export const HistorySpanSwitch = (): JSX.Element => {
-  const state = useProduct();
+  const record = useProductRecord();
   return (
     <Segmented
       label="Meses"
       options={spans}
-      value={`${state.span.value}`}
-      onChange={(value) => (state.span.value = Number(value) as HistorySpan)}
+      value={`${record.span.value}`}
+      onChange={(value) => (record.span.value = Number(value) as HistorySpan)}
     />
   );
 };
 
 export const HistoryCard = (): JSX.Element => {
-  const state = useProduct();
-  const span = state.span.value;
-  const months = state.file.value.priceHistory.slice(-span);
+  const record = useProductRecord();
+  const span = record.span.value;
+  const months = record.file.value.priceHistory.slice(-span);
   const rise = riseOf(months, span);
-  const head = (
+  const help = (
     <>
       <HistorySpanSwitch />
       <Help title="Historial">
-        {`Cómo fue cambiando el precio de lista de ${state.file.value.product.supplier}, mes a mes. La barra turquesa es la lista actual.`}
+        {`Cómo fue cambiando el precio de lista de ${record.file.value.product.supplier}, mes a mes. La barra turquesa es la lista actual.`}
       </Help>
     </>
   );
   return (
-    <ProductCard title="Historial" head={head} delay={120}>
+    <Card title="Historial" help={help} isHeadTight isFill isPop delay={120}>
       <div class={styles.hist}>
         <HistoryBars months={months} />
-        <span class={styles.quieter}>
+        <span class={text.quieter}>
           {`Precio de lista sin IVA · ${rise.verb} `}
           <b>{rise.percent}</b>
           {` en ${rise.span}`}
         </span>
       </div>
-    </ProductCard>
+    </Card>
   );
 };

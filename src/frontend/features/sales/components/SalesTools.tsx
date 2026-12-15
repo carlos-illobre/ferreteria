@@ -1,10 +1,8 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
-import { Help, Pill } from "@lib/ui/index";
+import { Help, Pill, Toolbar } from "@lib/ui/index";
 import { SaleChips } from "./SaleChips";
 import { SaleCount } from "./SaleCount";
-import text from "./salesText.module.css";
-import styles from "./SalesTools.module.css";
 
 const ListHelp = (): JSX.Element => (
   <Help title="Las ventas del día" width={340}>
@@ -21,11 +19,8 @@ const ListHelp = (): JSX.Element => (
 );
 
 export const SalesTools = (): JSX.Element => (
-  <div class={styles.tools}>
+  <Toolbar count={<SaleCount />}>
     <SaleChips />
     <ListHelp />
-    <span class={`${text.quiet} ${styles.count}`}>
-      <SaleCount />
-    </span>
-  </div>
+  </Toolbar>
 );

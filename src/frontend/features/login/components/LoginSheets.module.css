@@ -1,8 +1,0 @@
-/* The foot of the entry's sheets: the buttons one under the other (kit .stack, gap 6px). */
-@layer components {
-  .foot {
-    display: grid;
-    gap: 6px;
-    width: 100%;
-  }
-}

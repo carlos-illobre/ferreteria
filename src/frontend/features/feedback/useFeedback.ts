@@ -1,4 +1,4 @@
-import { useContext } from "preact/hooks";
+import { useStore } from "@lib/store/useStore";
 import { FeedbackContext, type FeedbackStore } from "./FeedbackContext";
 
-export const useFeedback = (): FeedbackStore => useContext(FeedbackContext) as FeedbackStore;
+export const useFeedback = (): FeedbackStore => useStore(FeedbackContext);

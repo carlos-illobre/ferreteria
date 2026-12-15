@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .sl .table tr.is-void; kit.css .table-wrap (the empty day). */
+/* docs/ux/maqueta/desktop/sales «<style>»: .sl .table tr.is-void. */
 @layer components {
   .what {
     display: block;
@@ -8,12 +8,5 @@
   }
   .struck {
     text-decoration: line-through;
-  }
-  .empty {
-    overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
   }
 }

@@ -13,7 +13,8 @@ export interface OrderData {
   settings: OrdersSettings;
 }
 
-export interface OrderStore {
+// The order on the screen (`Order` is the data it exchanges with the backend).
+export interface ShownOrder {
   settings: OrdersSettings;
   products: Signal<Product[]>;
   order: Signal<Order>;
@@ -30,7 +31,7 @@ export interface OrderStore {
   sheetLine: Signal<string | null>;
 }
 
-export const createOrder = (data: OrderData): OrderStore => {
+export const createOrder = (data: OrderData): ShownOrder => {
   const order = signal(data.order);
   return {
     settings: data.settings,

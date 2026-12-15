@@ -1,10 +1,10 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { Pill, Tile } from "@lib/ui/index";
-import { dayMonth } from "../dayMonth";
+import { dayMonth } from "@shared/dates/dayMonth";
 import { isPaid, type BoardCost } from "../boardCost";
-import text from "./expensesText.module.css";
 import styles from "./CostCard.module.css";
 
 // A card of the board: a cost to confirm (last month's amount) or one paid, with its category and,

@@ -1,7 +1,7 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
 import { Empty } from "@lib/ui/index";
-import text from "./ordersText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./OrderLinesTable.module.css";
 
 // Nothing yet: search or add the suggested ones (docs/ux/maqueta order.html «Recién empezado»).

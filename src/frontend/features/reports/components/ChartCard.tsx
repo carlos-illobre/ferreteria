@@ -1,6 +1,7 @@
 // CU-16 RF-RE-01 RF-RE-02
 import type { JSX } from "preact";
-import { Help, Segmented } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Card, CardBody, Help, Segmented } from "@lib/ui/index";
 import { useReports } from "../useReports";
 import { BusinessPanel } from "./BusinessPanel";
 import { SalesBars } from "./SalesBars";
@@ -41,12 +42,12 @@ const Legend = (): JSX.Element => (
 const Chart = (): JSX.Element => {
   const report = useReports().report.value;
   return (
-    <div class={styles.body}>
-      <div class={styles.quiet}>
+    <CardBody class={styles.body}>
+      <div class={text.quiet}>
         {report.salesCount ? `${report.stretchName} · ${report.salesCount} ventas` : report.stretchName}
       </div>
       <SalesBars />
-    </div>
+    </CardBody>
   );
 };
 
@@ -54,25 +55,27 @@ const Chart = (): JSX.Element => {
 export const ChartCard = (): JSX.Element => {
   const { view } = useReports();
   const isChart = view.value === "chart";
+  const head = (
+    <>
+      <Segmented
+        label="Qué mostrar"
+        options={views}
+        value={view.value}
+        onChange={(value) => (view.value = value)}
+      />
+      <ChartHelp />
+      {isChart && <Legend />}
+    </>
+  );
   return (
-    <div class={styles.card}>
-      <div class={styles.head}>
-        <Segmented
-          label="Qué mostrar"
-          options={views}
-          value={view.value}
-          onChange={(value) => (view.value = value)}
-        />
-        <ChartHelp />
-        {isChart && <Legend />}
-      </div>
+    <Card head={head} isPop class={styles.card}>
       {isChart ? (
         <Chart />
       ) : (
-        <div class={`${styles.body} ${styles.business}`}>
+        <CardBody class={`${styles.body} ${styles.business}`}>
           <BusinessPanel />
-        </div>
+        </CardBody>
       )}
-    </div>
+    </Card>
   );
 };

@@ -1,6 +1,6 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13
 import type { JSX } from "preact";
-import { Button, Icon, Overlay, useViewport } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import { ProductHead } from "../ProductHead/ProductHead";
 import { ManualNotice } from "./ManualNotice";
@@ -30,16 +30,17 @@ export interface ProductDetailProps {
 }
 
 const DetailFoot = ({ onOpenCard, onClose }: ProductDetailProps): JSX.Element => (
-  <>
-    <Button variant="plain" onClick={onOpenCard}>
-      <Icon name="external-link" size="s" />
-      Ver la ficha completa
-    </Button>
-    <span class={styles.spacer} />
+  <OverlayFoot
+    start={
+      <Button variant="plain" icon="external-link" onClick={onOpenCard}>
+        Ver la ficha completa
+      </Button>
+    }
+  >
     <Button variant="soft" onClick={onClose}>
       Cerrar
     </Button>
-  </>
+  </OverlayFoot>
 );
 
 // All the data of a product, the same as in Productos: sale price, stock, markup, how the price comes
@@ -47,13 +48,13 @@ const DetailFoot = ({ onOpenCard, onClose }: ProductDetailProps): JSX.Element =>
 // chosen here also goes to whoever opened it (the line of the sale).
 export const ProductDetail = (props: ProductDetailProps): JSX.Element => {
   const { product } = props;
-  const isPhone = useViewport().isPhone.value;
   const { markup, discount, price, pick, applyDiscount } = useDetailPrice(props);
   const sub = `${product.brand} · ${product.presentation} · ${product.supplier}`;
   return (
     <Overlay
       title="Producto"
-      icon={isPhone ? undefined : "package"}
+      icon="package"
+      isIconDesktopOnly
       width={460}
       foot={<DetailFoot {...props} />}
       onClose={props.onClose}

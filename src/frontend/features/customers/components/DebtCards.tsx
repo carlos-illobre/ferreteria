@@ -1,10 +1,10 @@
 // CU-14 RF-CC-02 RF-CC-04
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Card, CardBody, CountUp, Help, Hero, Pill } from "@lib/ui/index";
+import { Card, CardBody, CountUp, Help, Hero, Pill, Stack } from "@lib/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, lastPaymentText, takenTotal } from "../accountText";
 import { useAccount } from "../useAccount";
-import text from "./customersText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./CustomerDesktop.module.css";
 
 export const TodayHelp = (): JSX.Element => (
@@ -45,7 +45,7 @@ const FactCard = ({ label, value, note }: { label: string; value: string; note: 
   <Card>
     <CardBody class={styles.headBody}>
       <span class={styles.label}>{label}</span>
-      <span class={`${text.number} ${text.num}`}>{value}</span>
+      <span class={`${styles.number} ${text.num}`}>{value}</span>
       <span class={text.quieter}>{note}</span>
     </CardBody>
   </Card>
@@ -58,7 +58,7 @@ export const DebtCards = (): JSX.Element => {
   const then = takenTotal(account);
   const rise = store.debt.value - then;
   return (
-    <div class={styles.head}>
+    <Stack isStaggered class={styles.head}>
       <DebtCard />
       <FactCard
         label="Cuando lo llevó"
@@ -66,6 +66,6 @@ export const DebtCards = (): JSX.Element => {
         note={account.lines.length ? `Subió ${formatMoney(rise)} por la lista nueva` : "—"}
       />
       <FactCard label="Último pago" value={lastPaymentAmount(account)} note={lastPaymentText(account)} />
-    </div>
+    </Stack>
   );
 };

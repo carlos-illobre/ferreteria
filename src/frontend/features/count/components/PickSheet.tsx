@@ -1,19 +1,13 @@
 // CU-11 CU-06 RF-IN-04
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
-import { Button, List, ListItem, Overlay, SearchField, Thumb } from "@lib/ui/index";
-import { foldText } from "@domain/ProductFinder/foldText";
+import { useState } from "preact/hooks";
+import { hasWords } from "@lib/format/hasWords";
+import text from "@lib/theme/text.module.css";
+import { Button, List, ListItem, Overlay, SearchField, Stack, Thumb } from "@lib/ui/index";
+import { productText } from "@domain/ProductFinder/productText";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
-import text from "./countText.module.css";
 import styles from "./PickSheet.module.css";
-
-const matches = (products: Product[], query: string): Product[] => {
-  const words = foldText(query).split(/\s+/).filter(Boolean);
-  return products.filter((each) =>
-    words.every((word) => foldText(`${each.name} ${each.brand}`).includes(word)),
-  );
-};
 
 const Rows = ({ shown, onPick }: { shown: Product[]; onPick: (product: Product) => void }): JSX.Element => {
   if (!shown.length) return <div class={`${text.quiet} ${styles.none}`}>No hay productos con ese nombre</div>;
@@ -37,11 +31,6 @@ const Rows = ({ shown, onPick }: { shown: Product[]; onPick: (product: Product) 
 export const PickSheet = (): JSX.Element => {
   const count = useCount();
   const [query, setQuery] = useState("");
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const timer = setTimeout(() => box.current?.querySelector("input")?.focus(), 300);
-    return () => clearTimeout(timer);
-  }, []);
   const close = (): void => void (count.isPicking.value = false);
   const pick = (product: Product): void => {
     close();
@@ -54,10 +43,21 @@ export const PickSheet = (): JSX.Element => {
   );
   return (
     <Overlay title="Buscar el producto" icon="search" foot={foot} onClose={close}>
-      <div ref={box} class={styles.stack}>
-        <SearchField isLarge value={query} placeholder="Escribí parte del nombre" onInput={setQuery} />
-        <Rows shown={matches(count.products.value, query)} onPick={pick} />
-      </div>
+      <Stack>
+        {/* The sheet slides in first. */}
+        <SearchField
+          isLarge
+          value={query}
+          placeholder="Escribí parte del nombre"
+          hasFocus
+          focusDelay={300}
+          onInput={setQuery}
+        />
+        <Rows
+          shown={count.products.value.filter((product) => hasWords(productText(product), query))}
+          onPick={pick}
+        />
+      </Stack>
     </Overlay>
   );
 };

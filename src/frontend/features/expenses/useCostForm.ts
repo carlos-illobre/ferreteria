@@ -1,5 +1,4 @@
 import { useState } from "preact/hooks";
-import { formatThousands } from "@lib/format/formatThousands";
 import type { ReceiptData } from "./api";
 import type { NewCost } from "./expensesActions";
 
@@ -7,8 +6,8 @@ export interface CostForm {
   category: string;
   name: string;
   paidOn: string;
-  // As typed, with the thousands dots («24.600»).
-  amount: string;
+  // Whole pesos; null while the field is empty.
+  amount: number | null;
   isRecurring: boolean;
   receiptName: string | null;
 }
@@ -22,24 +21,23 @@ export interface CostFormState {
   toCost: () => NewCost;
 }
 
-const pesos = (amount: string): number => Number(amount.replace(/\D/g, "")) || 0;
-
 // The «Anotar un costo fijo» form: «Servicios» and today to start with (docs/ux/maqueta expenses).
 export const useCostForm = (today: string): CostFormState => {
   const [form, setForm] = useState<CostForm>({
     category: "Servicios",
     name: "",
     paidOn: today,
-    amount: "",
+    amount: null,
     isRecurring: false,
     receiptName: null,
   });
   const patch = (change: Partial<CostForm>): void => setForm((current) => ({ ...current, ...change }));
+  const amount = form.amount ?? 0;
   return {
     form,
     patch,
-    fill: (data) => patch({ ...data, amount: formatThousands(data.amount) }),
-    canSave: Boolean(form.name.trim()) && pesos(form.amount) > 0,
-    toCost: () => ({ ...form, name: form.name.trim(), amount: pesos(form.amount) }),
+    fill: patch,
+    canSave: Boolean(form.name.trim()) && amount > 0,
+    toCost: () => ({ ...form, name: form.name.trim(), amount }),
   };
 };

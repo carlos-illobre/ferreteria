@@ -2,13 +2,13 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Disclosure, Empty, Facts, Field, Input, LinkButton } from "@lib/ui/index";
+import { Card, CardBody, Disclosure, Empty, Facts, Field, Input, LinkButton } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyDetail } from "./AnomalyDetail";
 import { AnomalyHead } from "./AnomalyHead";
 import { ResolveButtons } from "./ResolveButtons";
-import text from "./anomalyText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./AnomalySide.module.css";
 
 // Who and when, and the way to the operation it comes from (RF-AN-01).
@@ -51,17 +51,21 @@ const Comment = (props: {
 const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
   const [comment, setComment] = useState("");
   return (
-    <aside class={`${styles.side} ${styles.pop}`}>
-      <div class={styles.body}>
+    <Card
+      tag="aside"
+      isScroll
+      isPop
+      isFootStacked
+      isFootLoose
+      foot={<ResolveButtons anomaly={anomaly} comment={comment} />}
+    >
+      <CardBody gap="s4">
         <AnomalyHead anomaly={anomaly} />
         <AnomalyDetail detail={anomaly.detail} />
         <Origin anomaly={anomaly} />
         <Comment anomaly={anomaly} value={comment} onInput={setComment} />
-      </div>
-      <div class={styles.foot}>
-        <ResolveButtons anomaly={anomaly} comment={comment} />
-      </div>
-    </aside>
+      </CardBody>
+    </Card>
   );
 };
 
@@ -69,13 +73,11 @@ export const AnomalySide = (): JSX.Element => {
   const anomaly = useAnomalies().opened.value;
   if (!anomaly)
     return (
-      <aside class={`${styles.side} ${styles.pop}`}>
-        <div class={styles.empty}>
-          <Empty icon="shield-check">
-            <div class={text.quiet}>Cuando algo salga distinto de lo esperado, aparece acá.</div>
-          </Empty>
-        </div>
-      </aside>
+      <Card tag="aside" isScroll isPop>
+        <Empty icon="shield-check" class={styles.empty}>
+          <div class={text.quiet}>Cuando algo salga distinto de lo esperado, aparece acá.</div>
+        </Empty>
+      </Card>
     );
   return <SideCard key={anomaly.id} anomaly={anomaly} />;
 };

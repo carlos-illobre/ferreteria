@@ -1,12 +1,11 @@
 import type { JSX } from "preact";
-import { Overlay } from "@lib/ui/index";
+import { Overlay, Stack } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { CustomerBox } from "./CustomerBox";
 import { InvoicePicker } from "./InvoicePicker";
 import { PaymentList } from "./PaymentList";
 import { TotalWhy } from "./TotalWhy";
-import dialog from "./SellDialog.module.css";
 
 export interface ChargeSheetProps {
   onClose: () => void;
@@ -26,12 +25,12 @@ export const ChargeSheet = ({ onClose }: ChargeSheetProps): JSX.Element => {
       foot={<ChargeButton onCharge={() => void charge()} />}
       onClose={onClose}
     >
-      <div class={dialog.stack}>
+      <Stack>
         <TotalWhy hasTotal />
         <InvoicePicker />
         <CustomerBox />
         <PaymentList />
-      </div>
+      </Stack>
     </Overlay>
   );
 };

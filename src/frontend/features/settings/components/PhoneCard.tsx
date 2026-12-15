@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import type { LinkedPhone } from "@shared/settings/types";
 import { Card, CardBody, Help, Notice, Pill, Tile, useViewport } from "@lib/ui/index";
 import styles from "./PhoneCard.module.css";
-import text from "./settingsText.module.css";
+import text from "@lib/theme/text.module.css";
 
 export interface PhoneCardProps {
   phone: LinkedPhone | null;

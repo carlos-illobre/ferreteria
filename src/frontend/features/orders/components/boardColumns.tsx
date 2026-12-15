@@ -1,7 +1,7 @@
 // CU-12 RF-CO-06 RF-IN-07
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
 import { Button, Icon, type BoardColumn, type IconName } from "@lib/ui/index";
+import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { columnOf, totalOf, type BoardCol, type BoardItem } from "../boardItems";
 import styles from "./OrderBoardCard.module.css";
 
@@ -72,15 +72,11 @@ const Empty = ({ id, hasOrders, onFirst }: EmptyProps): JSX.Element => {
 // Each column with its total (desktop: under the title; phone: above the cards) and its empty box.
 export const boardColumns = (items: BoardItem[], onFirst: EmptyProps["onFirst"]): BoardColumn<BoardCol>[] => {
   const hasOrders = items.some(({ kind }) => kind === "order");
-  return COLUMNS.map((column) => {
-    const sum = items
-      .filter((item) => columnOf(item) === column.id)
-      .reduce((all, item) => all + totalOf(item), 0);
-    return {
-      ...column,
-      subtitle: sum ? formatMoney(sum) : "",
-      phoneSubtitle: sum ? `Total ${formatMoney(sum)}` : "",
-      empty: <Empty id={column.id} hasOrders={hasOrders} onFirst={onFirst} />,
-    };
+  return withColumnTotals({
+    columns: COLUMNS,
+    items,
+    columnOf,
+    amountOf: totalOf,
+    emptyOf: ({ id }) => <Empty id={id} hasOrders={hasOrders} onFirst={onFirst} />,
   });
 };

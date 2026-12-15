@@ -1,12 +1,11 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
-import { Button, DateField, Field, Help, Icon } from "@lib/ui/index";
-import { today } from "@domain/mocks/today";
+import { Button, DateField, Field, Help } from "@lib/ui/index";
+import { addDays } from "@shared/dates/addDays";
 import type { Paper } from "../createPaper";
-import { daysBefore } from "../daysBefore";
 import { readPhoto } from "../paperActions";
 import { useSales } from "../useSales";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./PaperDialog.module.css";
 
 const PaperHelp = (): JSX.Element => (
@@ -28,15 +27,14 @@ export const PaperTop = ({ paper }: { paper: Paper }): JSX.Element => {
             id="paper-day"
             label="Día de las ventas"
             value={paper.date.value}
-            today={today}
-            min={daysBefore(today, data.paperDays)}
-            max={today}
+            today={data.today}
+            min={addDays(data.today, -data.paperDays)}
+            max={data.today}
             onPick={(date) => (paper.date.value = date)}
           />
         </Field>
       </div>
-      <Button variant="soft" onClick={() => void readPhoto(paper, data.customers)}>
-        <Icon name="camera" size="s" />
+      <Button variant="soft" icon="camera" onClick={() => void readPhoto(paper, data.customers)}>
         Sacarle una foto al cuaderno
       </Button>
       <span class={`${text.quieter} ${styles.note}`}>

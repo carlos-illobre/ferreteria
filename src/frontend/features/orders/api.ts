@@ -1,12 +1,15 @@
-import { addDays } from "@lib/ui/index";
 import { devCase } from "@lib/dev/devCase";
+import { keptMock } from "@lib/dev/keptMock";
+import { mockDelay } from "@lib/dev/mockDelay";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { cameraSample } from "@domain/mocks/cameraSample";
+import { cameraSample, productSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";
 import { suppliers } from "@domain/mocks/suppliers";
 import { today } from "@domain/mocks/today";
+import { replaceById } from "@shared/arrays/replaceById";
+import { addDays } from "@shared/dates/addDays";
 import type { Offer, Order, SupplierSuggestions } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
 import { manyOrders } from "./mocks/manyOrders";
@@ -34,8 +37,8 @@ export const settings: OrdersSettings = {
 
 // The mock backend: what changes while the app is open stays (a cancelled order is still cancelled
 // when it is opened).
-let stored: Order[] | null = null;
-const all = (): Order[] => (stored ??= structuredClone(mockOrders));
+const stored = keptMock(() => structuredClone(mockOrders));
+const all = stored.get;
 // The suggested products already put in an order: they are no longer offered («supplier|name»).
 const taken = new Set<string>();
 const keyOf = (supplier: string, name: string): string => `${supplier}|${name}`;
@@ -45,13 +48,13 @@ const keyOf = (supplier: string, name: string): string => `${supplier}|${name}`;
 export const listOrders = async (): Promise<Order[]> => {
   if (devCase() === "empty") return [];
   if (devCase() === "many" && !all().some(({ id }) => id === manyOrders[0]?.id))
-    stored = [...all(), ...manyOrders];
+    stored.set([...all(), ...manyOrders]);
   return all();
 };
 
 // ?case=cancel and ?case=empty (development only) show any order cancelled, or just started and empty,
 // as the mockup's «Cancelado» and «Recién empezado» cases.
-const withCase = (order: Order): Order => {
+const orderOfCase = (order: Order): Order => {
   if (devCase() === "cancel") return { ...order, status: "cancelled", cancelledOn: today };
   if (devCase() === "empty") return { ...order, status: "draft", lines: [], createdOn: today };
   return order;
@@ -60,12 +63,14 @@ const withCase = (order: Order): Order => {
 // null when there is no such order.
 export const getOrder = async (id: string): Promise<Order | null> => {
   const order = all().find((each) => each.id === id);
-  return order ? withCase(order) : null;
+  return order ? orderOfCase(order) : null;
 };
 
-export const saveOrder = async (order: Order): Promise<void> => {
-  stored = all().map((each) => (each.id === order.id ? order : each));
-};
+export const saveOrder = async (order: Order): Promise<void> =>
+  stored.set(replaceById(all(), order.id, () => order));
+
+// RF-CO-01: marking it as sent is an internal record that waits for the backend a moment.
+export const saveOrderSent = async (): Promise<void> => mockDelay(700);
 
 const nextId = (): string => {
   const last = Math.max(44, ...all().map(({ id }) => Number(id.slice(2))));
@@ -88,13 +93,12 @@ export const saveNewOrder = async (supplier: string): Promise<Order> => {
     missing: null,
     sentTotal: null,
   };
-  stored = [...all(), order];
+  stored.set([...all(), order]);
   return order;
 };
 
-export const deleteOrder = async (id: string): Promise<void> => {
-  stored = all().filter((each) => each.id !== id);
-};
+export const deleteOrder = async (id: string): Promise<void> =>
+  stored.set(all().filter((each) => each.id !== id));
 
 export const listSuggestions = async (): Promise<SupplierSuggestions[]> =>
   mockSuggestions
@@ -119,6 +123,9 @@ export const listOrderProducts = (supplier: string): Product[] =>
 // The simulated camera reads the adjustable wrench of the mockup (p3).
 export const getScanSample = (): CameraSample =>
   cameraSample(products.find(({ id }) => id === "p3") as Product);
+
+// What the camera shows for a product (ProductCameraLayers asks for it; the order only scans).
+export const getProductSample = productSample;
 
 // The backend stores the product's new barcode (RF-VE-10).
 export const saveProduct = async (product: Product): Promise<Product> => product;

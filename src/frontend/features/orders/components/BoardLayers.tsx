@@ -2,12 +2,13 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { addDays, Button, CalendarPopover, Icon, Overlay } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, CalendarPopover, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { addDays } from "@shared/dates/addDays";
 import { arrivalQuick } from "../arrivalQuick";
 import { markSent } from "../boardMoves";
 import type { AskedMove } from "../createBoard";
 import { useOrders } from "../useOrders";
-import styles from "./BoardLayers.module.css";
 
 // «Borrador» → «Enviado»: when it arrives; closing without a day sends the card back.
 const Sending = ({ asked }: { asked: AskedMove }): JSX.Element => {
@@ -47,33 +48,29 @@ const Receiving = ({ asked }: { asked: AskedMove }): JSX.Element => {
     asked.answer(false);
   };
   const foot = (
-    <>
-      <Button variant="plain" onClick={close}>
-        Ahora no
-      </Button>
-      <span class={styles.spacer} />
+    <OverlayFoot back={{ label: "Ahora no", onClick: close }}>
       <Button
         variant="soft"
+        icon="camera"
         onClick={() => {
           close();
           navigate("/receive");
         }}
       >
-        <Icon name="camera" size="s" />
         Sacarle la foto al remito
       </Button>
-    </>
+    </OverlayFoot>
   );
   return (
     <Overlay title={`Recibir el pedido ${asked.order.id}`} icon="package-check" foot={foot} onClose={close}>
-      <div class={styles.stack}>
-        <p class={styles.body}>
+      <Stack>
+        <p class={text.body}>
           Se recibe con la <b>foto del remito</b>: se lee, revisás lo que llegó y se suma el stock.
         </p>
-        <p class={styles.quiet}>
+        <p class={text.quiet}>
           El pedido pasa solo a «Recibido» o a «Recibido parcial», según lo que haya llegado.
         </p>
-      </div>
+      </Stack>
     </Overlay>
   );
 };

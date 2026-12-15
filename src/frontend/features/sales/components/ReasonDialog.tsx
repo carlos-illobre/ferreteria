@@ -1,13 +1,14 @@
 // CU-10 RF-VE-08
 import type { JSX } from "preact";
-import { Button, Overlay } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { ReasonPicker } from "@domain/ReasonPicker/ReasonPicker";
 import type { DaySale } from "@shared/sales/types";
 import type { ReasonKind } from "../createSales";
 import { useReason } from "../useReason";
 import { useSales } from "../useSales";
-import { ReasonChips } from "./ReasonChips";
+import { saleReasons } from "../saleReasons";
 import { ReturnItems } from "./ReturnItems";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 export interface ReasonDialogProps {
@@ -26,28 +27,28 @@ export const ReasonDialog = ({ kind, sale }: ReasonDialogProps): JSX.Element => 
   const { layer } = useSales();
   const state = useReason(kind, sale);
   const foot = (
-    <>
-      <Button variant="plain" onClick={() => (layer.value = { kind: "sale", saleId: sale.id })}>
-        Volver
-      </Button>
-      <span class={styles.spacer} />
+    <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = { kind: "sale", saleId: sale.id }) }}>
       <Button variant="dangerStrong" isDisabled={!state.isReady} onClick={state.confirm}>
         {kind === "void" ? "Anular la venta" : "Registrar la devolución"}
       </Button>
-    </>
+    </OverlayFoot>
   );
   return (
     <Overlay {...words[kind]} foot={foot} onClose={() => (layer.value = null)}>
-      <div class={styles.stack}>
+      <Stack>
         {kind === "return" && <ReturnItems items={sale.items} back={state.back} onStep={state.step} />}
-        <ReasonChips
+        <ReasonPicker
+          reasons={saleReasons}
           reason={state.reason}
           other={state.other}
+          otherId="sale-why"
+          otherLabel="¿Cuál?"
+          otherPlaceholder="Escribí el motivo"
           onPick={state.setReason}
           onOther={state.setOther}
         />
         <p class={`${styles.note} ${text.quiet}`}>{`${words[kind].note} y queda anotado en Anomalías.`}</p>
-      </div>
+      </Stack>
     </Overlay>
   );
 };

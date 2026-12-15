@@ -1,9 +1,9 @@
 import type { JSX } from "preact";
-import { Disclosure, Help } from "@lib/ui/index";
+import { Disclosure, GroupHead, Help } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { pendingText } from "./pendingText";
 import { WhySteps } from "./WhySteps";
-import text from "./sellText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./TotalWhy.module.css";
 
 export interface TotalWhyProps {
@@ -22,7 +22,9 @@ export const TotalWhy = ({ hasTotal }: TotalWhyProps): JSX.Element | null => {
       onToggle={(isOpen) => (sell.isWhyOpen.value = isOpen)}
       summary={
         <>
-          <span class={`${text.groupHead} ${text.grow}`}>Cómo sale el total</span>
+          <GroupHead as="span" isFlush class={text.grow}>
+            Cómo sale el total
+          </GroupHead>
           {/* Its «?» opens the help without folding the list. */}
           <span class={styles.help} onClick={(event) => event.preventDefault()}>
             <Help title="Cómo sale el total" width={320}>

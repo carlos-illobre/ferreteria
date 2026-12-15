@@ -1,6 +1,6 @@
 // CU-17 RF-EM-02 RF-EM-03
 import type { JSX } from "preact";
-import { Help } from "@lib/ui/index";
+import { Columns, Help, Toolbar } from "@lib/ui/index";
 import { FeedbackList } from "./FeedbackList";
 import { KindSegmented, StateChips } from "./FeedbackFilters";
 import { FeedbackSide } from "./FeedbackSide";
@@ -25,15 +25,12 @@ const WhatHelp = (): JSX.Element => (
 
 // The computer: the reports with their filters on the left; the open one, with its captures, on the right.
 export const FeedbackDesktop = (): JSX.Element => (
-  <div class={styles.fe}>
-    <div class={styles.left}>
-      <div class={styles.tools}>
-        <StateChips />
-        <WhatHelp />
-        <KindSegmented class={styles.kinds} />
-      </div>
-      <FeedbackList />
-    </div>
-    <FeedbackSide />
-  </div>
+  <Columns side={<FeedbackSide />} sideWidth="420px" mainRows="auto minmax(0, 1fr)">
+    <Toolbar isWrapping>
+      <StateChips />
+      <WhatHelp />
+      <KindSegmented class={styles.kinds} />
+    </Toolbar>
+    <FeedbackList />
+  </Columns>
 );

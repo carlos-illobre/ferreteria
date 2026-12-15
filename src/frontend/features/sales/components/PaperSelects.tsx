@@ -1,16 +1,16 @@
 // CU-10 RF-VE-04 RF-VE-05
 import type { JSX } from "preact";
 import { Select } from "@lib/ui/index";
+import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
 import type { Paper, PaperSale } from "../createPaper";
-import { methodNames } from "../methodNames";
 import { setCustomer, setSale } from "../paperActions";
 import { useSales } from "../useSales";
 import styles from "./PaperDialog.module.css";
 
-const methods = Object.entries(methodNames).map(([value, label]) => ({
+const methods = Object.entries(paymentLook).map(([value, look]) => ({
   value: value as PaymentMethodId,
-  label,
+  label: look.name,
 }));
 const invoices: { value: InvoiceType; label: string }[] = [
   { value: "B", label: "B" },

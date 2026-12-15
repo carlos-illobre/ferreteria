@@ -1,12 +1,12 @@
 // CU-14 RF-CC-01 RF-CC-02
 import type { JSX } from "preact";
-import { Button, Empty, Icon, useViewport } from "@lib/ui/index";
+import { Button, Empty } from "@lib/ui/index";
 import { useCustomers } from "../useCustomers";
-import text from "./customersText.module.css";
-import styles from "./CustomersDesktop.module.css";
+import text from "@lib/theme/text.module.css";
 
-// Nobody yet, or nobody with that name: then it offers to add them (docs/ux/maqueta customers.html emptyHtml).
-const Content = (): JSX.Element => {
+// Nobody yet, or nobody with that name: then it offers to add them (docs/ux/maqueta customers.html
+// emptyHtml). On the computer it goes in the table's card.
+export const CustomersEmpty = (): JSX.Element => {
   const customers = useCustomers();
   const query = customers.query.value.trim();
   if (!customers.customers.value.length)
@@ -18,20 +18,10 @@ const Content = (): JSX.Element => {
   return (
     <Empty icon="search-x" title={query ? `No hay ningún «${query}»` : "No hay clientes con ese filtro"}>
       {query && (
-        <Button variant="soft" size="sm" onClick={() => (customers.isAdding.value = true)}>
-          <Icon name="user-plus" size="s" />
+        <Button variant="soft" size="sm" icon="user-plus" onClick={() => (customers.isAdding.value = true)}>
           Cargarlo como cliente
         </Button>
       )}
     </Empty>
   );
 };
-
-export const CustomersEmpty = (): JSX.Element =>
-  useViewport().isPhone.value ? (
-    <Content />
-  ) : (
-    <div class={styles.box}>
-      <Content />
-    </div>
-  );

@@ -1,7 +1,7 @@
 // CU-02 RF-RE-03
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Icon, Input, RemovableChip } from "@lib/ui/index";
+import { Button, Input, RemovableChip } from "@lib/ui/index";
 import { useAdmin } from "../useAdmin";
 import styles from "./CategoryTags.module.css";
 
@@ -23,9 +23,14 @@ const AddTag = (): JSX.Element => {
         onInput={setName}
         onEnter={add}
       />
-      <Button variant="plain" size="sm" label="Agregar la categoría" tip="Agregar la categoría" onClick={add}>
-        <Icon name="plus" size="s" />
-      </Button>
+      <Button
+        variant="plain"
+        size="sm"
+        icon="plus"
+        label="Agregar la categoría"
+        tip="Agregar la categoría"
+        onClick={add}
+      />
     </span>
   );
 };

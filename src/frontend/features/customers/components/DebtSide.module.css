@@ -1,47 +1,12 @@
-/* docs/ux/maqueta/desktop/customers «<style>» (.side, .top, .side-foot) and kit.css .card. */
+/* docs/ux/maqueta/desktop/customers «<style>» (.top .nm, .collected). */
 @layer components {
-  .side {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-1);
-    animation: pop 520ms var(--ease) both;
-  }
-  .body {
-    display: grid;
-    gap: var(--s4);
-    padding: var(--s4) var(--s5);
-  }
-  .head.head {
-    margin: 0;
-  }
-  .top {
-    display: grid;
-    gap: 10px;
-  }
-  .line {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--s2);
-  }
-  .name,
-  .amount {
-    font-size: 14px;
-    line-height: 21px;
-    font-weight: 700;
-  }
   .name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .amount {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
   }
   .collected {
     display: grid;
@@ -55,31 +20,5 @@
   .bars.bars {
     min-height: 0;
     height: 96px;
-  }
-  .foot {
-    margin-top: auto;
-    padding: var(--s3) var(--s5) var(--s5);
-    display: grid;
-    gap: var(--s2);
-  }
-  .hint {
-    text-align: center;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--text-3);
-  }
-  @keyframes pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    70% {
-      transform: scale(1.08);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
   }
 }

@@ -1,15 +1,9 @@
-/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .side, .sum4, .iva and kit.css .card-head. */
+/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .sum4, .iva and kit.css .card-head (each side brings
+   its own head, so that it comes in with the rest when the side changes). */
 @layer components {
-  .side {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-1);
-    animation: pop 520ms var(--ease) backwards;
+  /* It pops in once and leaves no transform behind (fb.css .fb-pop is backwards here). */
+  .side.side {
+    animation-fill-mode: backwards;
   }
   .swapped > * {
     animation: swap 360ms var(--ease) both;
@@ -24,11 +18,7 @@
     flex: 1;
   }
   .body {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--s4);
-    padding: var(--s4) var(--s5);
-    overflow-x: clip;
   }
   .body > * {
     min-width: 0;
@@ -91,19 +81,6 @@
     from {
       opacity: 0;
       transform: translateY(14px) scale(0.985);
-    }
-  }
-  @keyframes pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    70% {
-      transform: scale(1.08);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
     }
   }
   @keyframes swap {

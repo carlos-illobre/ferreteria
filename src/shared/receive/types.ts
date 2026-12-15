@@ -1,13 +1,14 @@
 // What Recepción exchanges with the backend (CU-13). Amounts in pesos; dates ISO (yyyy-mm-dd).
 import type { SupplierInvoice } from "../invoices/types";
+import type { OrderStatus } from "../orders/types";
 
-// RF-CO-06: the states an order can be in when its goods arrive.
-export type OrderState = "sent" | "partiallyReceived" | "received";
+// RF-CO-06: the states an order can be in when its goods arrive (and once they did).
+export type OpenOrderStatus = Extract<OrderStatus, "sent" | "partial" | "received">;
 
 // The supplier's open order the delivery note is linked to (RF-CO-07).
 export interface OpenOrder {
   id: string;
-  state: OrderState;
+  status: OpenOrderStatus;
 }
 
 // A line of the delivery note as it was read, linked to the catalog and to the open order.

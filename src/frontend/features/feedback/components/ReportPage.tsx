@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Icon, Page } from "@lib/ui/index";
+import { Card, CardBody, Icon, Page } from "@lib/ui/index";
 import { reportLooks } from "../reportLooks";
 import { useFeedback } from "../useFeedback";
 import { ReportHead } from "./ReportHead";
@@ -16,21 +16,23 @@ export const ReportPage = (): JSX.Element | null => {
   const close = (): void => {
     store.pageId.value = null;
   };
-  const foot = (
-    <div class={styles.foot}>
-      <StateButtons report={report} onDone={close} />
-    </div>
-  );
   return (
-    <Page title={reportLooks[report.kind].label} back="Sugerencias" foot={foot} onClose={close}>
-      <div class={`${styles.stack} ${styles.enter}`}>
-        <div class={styles.card}>
+    <Page
+      title={reportLooks[report.kind].label}
+      back="Sugerencias"
+      foot={<StateButtons report={report} onDone={close} />}
+      isFootStacked
+      isStaggered
+      onClose={close}
+    >
+      <Card>
+        <CardBody>
           <ReportHead report={report} />
-        </div>
-        <div class={styles.meta}>
-          <Icon name="user" size="s" />
-          {report.who}
-        </div>
+        </CardBody>
+      </Card>
+      <div class={styles.meta}>
+        <Icon name="user" size="s" />
+        {report.who}
       </div>
     </Page>
   );

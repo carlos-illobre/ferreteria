@@ -1,4 +1,4 @@
-import { useContext } from "preact/hooks";
+import { useStore } from "@lib/store/useStore";
 import { AdminContext, type AdminStore } from "./AdminContext";
 
-export const useAdmin = (): AdminStore => useContext(AdminContext) as AdminStore;
+export const useAdmin = (): AdminStore => useStore(AdminContext);

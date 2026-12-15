@@ -1,7 +1,9 @@
 // CU-16 RF-RE-02
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/router/useNavigate";
 import { formatMoney } from "@lib/format/formatMoney";
+import { formatPercent } from "@lib/format/formatPercent";
+import { useNavigate } from "@lib/router/useNavigate";
+import { MiniStat } from "@lib/ui/index";
 import { grossMargin } from "@shared/reports/grossMargin";
 import { useReports } from "../useReports";
 import styles from "./BusinessPanel.module.css";
@@ -16,23 +18,21 @@ interface BoxProps {
 
 const Box = ({ label, value, note, to }: BoxProps): JSX.Element => {
   const navigate = useNavigate();
-  const parts = (
-    <>
-      <span class={styles.quieter}>{label}</span>
-      <b class={styles.boxValue}>{value}</b>
-      <span class={styles.quieter}>{note}</span>
-    </>
-  );
-  if (!to) return <div class={styles.box}>{parts}</div>;
   return (
-    <button type="button" class={`${styles.box} ${styles.isAction}`} onClick={() => navigate(to)}>
-      {parts}
-    </button>
+    <MiniStat
+      label={label}
+      note={note}
+      isRound
+      class={styles.box}
+      onClick={to ? () => navigate(to) : undefined}
+    >
+      <b class={styles.boxValue}>{value}</b>
+    </MiniStat>
   );
 };
 
 const marginText = (margin: number | null): string =>
-  margin === null ? "—" : `${margin.toFixed(1).replace(".", ",")} %`;
+  margin === null ? "—" : formatPercent(margin, { decimals: 1 });
 
 // Purchases, payments and collections of the period; the margin; today's debts and open anomalies.
 export const BusinessBoxes = (): JSX.Element => {

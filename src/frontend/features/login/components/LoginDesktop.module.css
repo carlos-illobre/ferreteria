@@ -171,4 +171,11 @@
   .s1 {
     stop-color: var(--v-suave2);
   }
+  /* login.html «.d-modo»: the ThemeToggle at the top right of the canvas. */
+  .mode.mode {
+    position: absolute;
+    top: 12px;
+    right: 24px;
+    z-index: 5;
+  }
 }

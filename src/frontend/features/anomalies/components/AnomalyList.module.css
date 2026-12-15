@@ -1,10 +1,6 @@
-/* anomalies.html .an .list and .item.is-done. */
+/* anomalies.html .an .list. */
 @layer components {
   .list {
     overflow: auto;
-  }
-  .isDone .title {
-    text-decoration: line-through;
-    color: var(--text-3);
   }
 }

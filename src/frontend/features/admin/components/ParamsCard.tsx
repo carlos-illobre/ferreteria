@@ -1,9 +1,10 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { Button, Card, Help, Segmented } from "@lib/ui/index";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";
-import text from "./adminText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./ParamsCard.module.css";
 
 const ParamsHelp = (): JSX.Element => (
@@ -28,9 +29,9 @@ export const ParamsFoot = (): JSX.Element => {
   const canSave = count > 0 && !admin.invalid.value.length;
   return (
     <div class={styles.foot}>
-      <span class={`${text.quiet} ${styles.grow}`}>
+      <span class={`${text.quiet} ${text.grow}`}>
         {count
-          ? `${count} ${count === 1 ? "cambio sin guardar" : "cambios sin guardar"}`
+          ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" })
           : admin.idleNote.value}
       </span>
       <Button variant="plain" isDisabled={!count} onClick={admin.discard}>
@@ -49,7 +50,7 @@ export const ParamsCard = (): JSX.Element => {
   const group = admin.data.groups.find(({ id }) => id === admin.group.value) ?? admin.data.groups[0];
   const options = admin.data.groups.map(({ id, name }) => ({ value: id, label: name }));
   return (
-    <Card title="Parámetros" help={<ParamsHelp />} class={`${styles.params} ${styles.pop}`}>
+    <Card title="Parámetros" help={<ParamsHelp />} isPop class={styles.params}>
       <Segmented
         options={options}
         value={admin.group.value}

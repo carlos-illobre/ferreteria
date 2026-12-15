@@ -1,8 +1,8 @@
 // CU-12 RF-CO-01 RF-CO-02 RF-CO-06 RF-IN-07
 import type { JSX } from "preact";
-import { Amount, Board, Button, Icon, StatPill, useViewport } from "@lib/ui/index";
+import { Amount, Board, Button, StatPill, useViewport } from "@lib/ui/index";
 import { boardMove } from "../boardMoves";
-import { moveSub, moveTip, targetsOf, type BoardCol, type BoardItem } from "../boardItems";
+import { columnOf, moveSub, moveTip, targetsOf, type BoardCol, type BoardItem } from "../boardItems";
 import type { OrdersStore } from "../OrdersContext";
 import { useOrders } from "../useOrders";
 import { boardColumns } from "./boardColumns";
@@ -57,9 +57,9 @@ const Tools = (): JSX.Element => {
       <Button
         variant="primary"
         size="lg"
+        icon="clipboard-plus"
         onClick={(event) => pick(orders)(event.currentTarget as HTMLElement)}
       >
-        <Icon name="clipboard-plus" />
         Hacer un pedido
       </Button>
     </div>
@@ -90,7 +90,7 @@ export const OrdersBoard = (): JSX.Element => {
           columns={boardColumns(items, pick(orders))}
           items={items}
           idOf={(item) => item.id}
-          columnOf={(item) => (item.kind === "sug" ? "sug" : item.row.order.status)}
+          columnOf={columnOf}
           targetsOf={targetsOf}
           renderCard={(item) => <OrderBoardCard item={item} />}
           cardClass={cardClass}

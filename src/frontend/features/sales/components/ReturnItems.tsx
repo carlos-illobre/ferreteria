@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { Field, Stepper } from "@lib/ui/index";
 import type { DaySaleItem } from "@shared/sales/types";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./ReturnItems.module.css";
 
 export interface ReturnItemsProps {
@@ -21,7 +21,7 @@ export const ReturnItems = ({ items, back, onStep }: ReturnItemsProps): JSX.Elem
     <div class={styles.list}>
       {items.map((item, index) => (
         <div key={item.name} class={styles.row}>
-          <span class={styles.grow}>
+          <span class={text.grow}>
             <span class={text.row}>{item.name}</span>
             <br />
             <span class={text.quieter}>{`Llevó ${formatDecimal(item.quantity)} ${unitOf(item)}`}</span>

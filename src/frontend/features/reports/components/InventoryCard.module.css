@@ -1,17 +1,9 @@
-/* docs/ux/maqueta/desktop/reports «<style>»: .inv (kit.css .stack, .row, .t-section, .t-number). */
+/* docs/ux/maqueta/desktop/reports «<style>»: .inv (kit.css .row, .t-section, .t-number). */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
   .row {
     display: flex;
     align-items: center;
     gap: var(--s2);
-  }
-  .grow {
-    flex: 1;
-    min-width: 0;
   }
   .apart {
     justify-content: space-between;

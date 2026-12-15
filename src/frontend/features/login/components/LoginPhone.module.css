@@ -146,4 +146,11 @@
       transform: translateY(14px);
     }
   }
+  /* login.html «.pl-modo»: the ThemeToggle stays at the top right while the page scrolls. */
+  .mode.mode {
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    z-index: 5;
+  }
 }

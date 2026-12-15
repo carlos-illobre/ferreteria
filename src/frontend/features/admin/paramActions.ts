@@ -22,14 +22,10 @@ const savedValues = (store: Admin): Record<string, number> => {
   return values;
 };
 
-const restore = (store: Admin, values: Record<string, number>, count: number): void => {
+const restore = (store: Admin, values: Record<string, number>): void => {
   store.saved.value = values;
   store.typed.value = textsOf(store.cells, values);
   store.idleNote.value = "Sin cambios";
-  showToast({
-    text: count === 1 ? "Volvió el valor de antes" : "Volvieron los valores de antes",
-    icon: "undo-2",
-  });
 };
 
 export const paramActions = (store: Admin): ParamActions => ({
@@ -55,7 +51,8 @@ export const paramActions = (store: Admin): ParamActions => ({
       showToast({
         text: "Se guardaron los cambios",
         isOk: true,
-        onUndo: () => restore(store, before, count),
+        onUndo: () => restore(store, before),
+        undoneText: count === 1 ? "Volvió el valor de antes" : "Volvieron los valores de antes",
       });
     });
   },

@@ -1,4 +1,4 @@
-import { useContext } from "preact/hooks";
+import { useStore } from "@lib/store/useStore";
 import { AnomaliesContext, type AnomaliesStore } from "./AnomaliesContext";
 
-export const useAnomalies = (): AnomaliesStore => useContext(AnomaliesContext) as AnomaliesStore;
+export const useAnomalies = (): AnomaliesStore => useStore(AnomaliesContext);

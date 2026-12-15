@@ -1,4 +1,4 @@
-import { dayMonth } from "@lib/ui/index";
+import { dayMonth } from "@shared/dates/dayMonth";
 import type { Order } from "@shared/orders/types";
 import { onDay } from "./orderDates";
 

@@ -1,7 +1,9 @@
 // CU-12 RF-CO-05 RF-LP-16 RNF-06
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import { formatPercent } from "@lib/format/formatPercent";
 import { List, ListItem } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { lineListPrice, lineNet } from "@shared/orders/orderTotals";
 import type { OrderLine } from "@shared/orders/types";
 import { lineKey } from "../lineKey";
@@ -9,12 +11,11 @@ import { useOrder } from "../useOrder";
 import { EmptyOrder } from "./EmptyOrder";
 import { LineTags } from "./LineTags";
 import { LineThumb } from "./LineThumb";
-import text from "./ordersText.module.css";
 
 const Line = ({ line }: { line: OrderLine }): JSX.Element => {
   const order = useOrder();
   const { discount } = order.order.value;
-  const own = line.discount !== null ? ` · desc. ${line.discount} %` : "";
+  const own = line.discount !== null ? ` · desc. ${formatPercent(line.discount)}` : "";
   const open = order.isDraft.value ? () => (order.sheetLine.value = lineKey(line)) : undefined;
   return (
     <ListItem

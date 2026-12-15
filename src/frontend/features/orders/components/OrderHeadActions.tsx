@@ -1,36 +1,22 @@
 // CU-12 RF-CO-06
 import type { JSX } from "preact";
-import { Button, Fill, Help, Icon, useViewport } from "@lib/ui/index";
+import { HeadActions } from "@lib/ui/index";
 import { isAwaited } from "../orderLook";
 import { useOrder } from "../useOrder";
-import styles from "./OrderHeadActions.module.css";
 
-// «Cancelar el pedido» in the header, only while it is awaited (docs/ux/maqueta order.html data-dots-item;
-// no «…» menu: docs/ux/lineamientos.md): with its «?» on the computer, in the row under the title on the phone.
-const CancelButton = ({ isPhone }: { isPhone: boolean }): JSX.Element => (
-  <Button
-    variant={isPhone ? "soft" : "plain"}
-    size="sm"
-    class={isPhone ? styles.phone : styles.more}
-    onClick={useOrder().cancel}
-  >
-    <Icon name="circle-x" size="s" />
-    Cancelar el pedido
-  </Button>
-);
-
+// «Cancelar el pedido» in the header, only while it is awaited or a draft (docs/ux/maqueta order.html
+// data-dots-item; no «…» menu: docs/ux/lineamientos.md).
 export const OrderHeadActions = (): JSX.Element | null => {
-  const { status } = useOrder().order.value;
-  const isPhone = useViewport().isPhone.value;
+  const order = useOrder();
+  const { status } = order.order.value;
   if (!isAwaited(status) && status !== "draft") return null;
   return (
-    <Fill name="head-more">
-      <CancelButton isPhone={isPhone} />
-      {!isPhone && (
-        <Help title="Qué hace" label="Qué hace cancelar el pedido">
-          El pedido deja de esperarse. Se puede deshacer.
-        </Help>
-      )}
-    </Fill>
+    <HeadActions
+      actions={[{ label: "Cancelar el pedido", icon: "circle-x", onClick: order.cancel }]}
+      helpTitle="Qué hace"
+      helpLabel="Qué hace cancelar el pedido"
+      helpWidth={300}
+      help="El pedido deja de esperarse. Se puede deshacer."
+    />
   );
 };

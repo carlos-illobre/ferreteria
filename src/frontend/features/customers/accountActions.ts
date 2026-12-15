@@ -1,7 +1,7 @@
 import { formatMoney } from "@lib/format/formatMoney";
 import { showToast } from "@lib/ui/index";
 import type { CustomerAccount, CustomerFields } from "@shared/customers/types";
-import { saveAccount, savePayment, today } from "./api";
+import { saveAccount, savePayment } from "./api";
 import type { Account } from "./createAccount";
 
 export interface AccountActions {
@@ -20,9 +20,8 @@ const show = (store: Account, next: CustomerAccount): void => {
   store.openLine.value = null;
 };
 
-const restore = async (store: Account, before: CustomerAccount, text: string): Promise<void> => {
+const restore = async (store: Account, before: CustomerAccount): Promise<void> => {
   show(store, await saveAccount(before));
-  showToast({ text, icon: "undo-2" });
 };
 
 const pay = async (store: Account): Promise<void> => {
@@ -40,14 +39,19 @@ const pay = async (store: Account): Promise<void> => {
       ? `Se cobró ${formatMoney(amount)} · le queda debiendo ${formatMoney(left)}`
       : "Se cobró · está al día",
     isOk: true,
-    onUndo: () => void restore(store, before, "Se anuló el cobro: vuelve a deber lo de antes"),
+    onUndo: () => void restore(store, before),
+    undoneText: "Se anuló el cobro: vuelve a deber lo de antes",
   });
 };
 
 const setBlocked = async (store: Account, isBlocked: boolean): Promise<void> => {
   const account = store.account.value;
   const customer = { ...account.customer, isBlocked };
-  store.account.value = await saveAccount({ ...account, customer, blockedSince: isBlocked ? today : null });
+  store.account.value = await saveAccount({
+    ...account,
+    customer,
+    blockedSince: isBlocked ? store.today : null,
+  });
 };
 
 const toggleBlock = (store: Account): void => {
@@ -68,7 +72,8 @@ const saveDetails = async (store: Account, fields: CustomerFields): Promise<void
   showToast({
     text: "Se guardaron los datos",
     isOk: true,
-    onUndo: () => void restore(store, before, "Volvieron los datos de antes"),
+    onUndo: () => void restore(store, before),
+    undoneText: "Volvieron los datos de antes",
   });
 };
 

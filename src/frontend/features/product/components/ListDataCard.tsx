@@ -1,46 +1,41 @@
 // CU-07 RF-LP-13 RF-IN-11
-import type { JSX } from "preact";
-import { Help, Pill, Thumb } from "@lib/ui/index";
+import type { ComponentChildren, JSX } from "preact";
+import text from "@lib/theme/text.module.css";
+import { Card, CardBody, Facts, Help, Pill, Thumb } from "@lib/ui/index";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
-import { useProduct } from "../useProduct";
+import type { ProductFile } from "@shared/catalog/types";
+import { useProductRecord } from "../useProductRecord";
 import { BarcodeList } from "./BarcodeList";
 import { listText } from "./listText";
-import { VatFacts } from "./VatFacts";
-import { ProductCard } from "./ProductCard";
+import { vatFacts } from "./vatFacts";
 import styles from "./card.module.css";
-import data from "./ListDataCard.module.css";
 
-const Facts = (): JSX.Element => {
-  const { file } = useProduct();
-  const { product } = file.value;
-  return (
-    <dl class={data.facts}>
-      <dt>Proveedor</dt>
-      <dd>
-        <Pill tone="outline">{product.supplier}</Pill>
-      </dd>
-      <dt>Código</dt>
-      <dd class={data.num}>{product.code}</dd>
-      <dt>Lista</dt>
-      <dd>{listText(file.value, true)}</dd>
-      {product.quantityNote && (
-        <>
-          <dt>Por cantidad</dt>
-          <dd>
+const factsOf = (file: ProductFile): [string, ComponentChildren][] => {
+  const { product } = file;
+  const quantity: [string, ComponentChildren][] = product.quantityNote
+    ? [
+        [
+          "Por cantidad",
+          <>
             {`«${product.quantityNote}» `}
-            <span class={data.quieter}>(así dice la lista)</span>
-          </dd>
-        </>
-      )}
-      <VatFacts product={product} />
-    </dl>
-  );
+            <span class={text.quieter}>(así dice la lista)</span>
+          </>,
+        ],
+      ]
+    : [];
+  return [
+    ["Proveedor", <Pill tone="outline">{product.supplier}</Pill>],
+    ["Código", <span class={text.num}>{product.code}</span>],
+    ["Lista", listText(file, true)],
+    ...quantity,
+    ...vatFacts(product),
+  ];
 };
 
 // All the supplier's list says to identify the product, and the barcodes it is scanned by.
 export const ListDataCard = (): JSX.Element => {
-  const state = useProduct();
-  const { product } = state.file.value;
+  const record = useProductRecord();
+  const { product } = record.file.value;
   const help = (
     <Help title="Datos de la lista">
       Todo lo que trae la lista del proveedor para identificar el producto. Se actualiza solo cuando llega una
@@ -48,23 +43,23 @@ export const ListDataCard = (): JSX.Element => {
     </Help>
   );
   return (
-    <ProductCard title="Datos de la lista" head={help} class={data.card} delay={200}>
-      <div class={styles.body}>
+    <Card title="Datos de la lista" help={help} isHeadTight isFill isPop delay={200}>
+      <CardBody isScroll>
         <div class={styles.row}>
           <Thumb
             src={product.photoUrl}
             size="lg"
             {...photoLabels(product)}
-            onClick={() => (state.isTakingPhoto.value = true)}
+            onClick={() => (record.isTakingPhoto.value = true)}
           />
           <div>
-            <div class={data.name}>{product.name}</div>
-            <div class={data.quiet}>{`${product.brand} · ${product.presentation}`}</div>
+            <div class={text.row}>{product.name}</div>
+            <div class={text.quiet}>{`${product.brand} · ${product.presentation}`}</div>
           </div>
         </div>
-        <Facts />
+        <Facts rows={factsOf(record.file.value)} />
         <BarcodeList />
-      </div>
-    </ProductCard>
+      </CardBody>
+    </Card>
   );
 };

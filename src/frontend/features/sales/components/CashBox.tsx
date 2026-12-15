@@ -1,11 +1,11 @@
 // CU-10 RF-VE-09 RF-VE-13
 import type { JSX } from "preact";
-import { CountUp, Help, Hero } from "@lib/ui/index";
+import { Card, CardBody, CountUp, Help, Hero } from "@lib/ui/index";
 import { expectedTotal } from "@shared/sales/cashTotals";
 import { useSales } from "../useSales";
 import { useChange } from "../useChange";
 import { ByMethod } from "./ByMethod";
-import { CashBoxFoot } from "./CashBoxFoot";
+import { CashButton } from "./CashButton";
 import { CashBoxHead } from "./CashBoxHead";
 import { BoxHours } from "./BoxHours";
 import styles from "./CashBox.module.css";
@@ -30,11 +30,18 @@ const BoxHelp = (): JSX.Element => (
 // The cash register of the day: its state, what should be in it by payment method, the sales by
 // hour and the button to open or close it (sales.html renderBox).
 export const CashBox = (): JSX.Element => {
-  const { sales } = useSales().day.value;
+  const { sales, opening } = useSales().day.value;
   const change = useChange();
   return (
-    <aside class={styles.box}>
-      <div class={styles.body}>
+    <Card
+      tag="aside"
+      isScroll
+      isPop
+      isFootStacked
+      foot={<CashButton hasIcon />}
+      footHint={opening ? "Se cierra una vez por día, al terminar" : "Se abre una vez por día, al empezar"}
+    >
+      <CardBody gap="s4" class={styles.body}>
         <CashBoxHead />
         <Hero
           label="Tendría que haber"
@@ -45,8 +52,7 @@ export const CashBox = (): JSX.Element => {
         </Hero>
         <ByMethod />
         <BoxHours />
-      </div>
-      <CashBoxFoot />
-    </aside>
+      </CardBody>
+    </Card>
   );
 };

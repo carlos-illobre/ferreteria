@@ -1,14 +1,15 @@
 // CU-12 RF-CO-06 RF-IN-07
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Pill } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import type { BoardItem } from "../boardItems";
 import type { OrderRow } from "../createOrders";
 import { madeOn, onDay, whenText } from "../orderDates";
 import { statusLook } from "../orderLook";
 import { missingText, namedOf } from "../suggestionText";
 import { useOrders } from "../useOrders";
-import text from "./ordersText.module.css";
 import styles from "./OrderBoardCard.module.css";
 
 type SugItem = Extract<BoardItem, { kind: "sug" }>;
@@ -28,7 +29,7 @@ const Suggestion = ({ item }: { item: SugItem }): JSX.Element => {
         </Pill>
         <span class={styles.amt}>{formatMoney(total)}</span>
       </div>
-      <span class={text.quieter}>{`${count} productos bajo el mínimo`}</span>
+      <span class={text.quieter}>{`${countText(count, "producto")} bajo el mínimo`}</span>
       <ul class={styles.items}>
         {named.map((product) => (
           <li key={product.name}>
@@ -77,7 +78,9 @@ const Order = ({ row }: { row: OrderRow }): JSX.Element => {
         <span class={text.row}>{order.supplier}</span>
         <span class={styles.amt}>{formatMoney(row.net)}</span>
       </div>
-      <span class={text.quieter}>{`${order.id} · ${row.lines} renglones · hecho ${made}`}</span>
+      <span
+        class={text.quieter}
+      >{`${order.id} · ${countText(row.lines, "renglón", { many: "renglones" })} · hecho ${made}`}</span>
       <div class={styles.when}>
         <When row={row} />
       </div>

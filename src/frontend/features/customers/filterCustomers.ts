@@ -1,4 +1,4 @@
-import { foldText } from "@domain/ProductFinder/foldText";
+import { hasWords } from "@lib/format/hasWords";
 import type { CustomerSummary } from "@shared/customers/types";
 
 export type CustomerFilter = "all" | "debt" | "blocked";
@@ -17,10 +17,5 @@ export const filterCustomers = (
   customers: CustomerSummary[],
   filter: CustomerFilter,
   query: string,
-): CustomerSummary[] => {
-  const words = foldText(query).split(/\s+/).filter(Boolean);
-  return customers.filter(
-    (customer) =>
-      matchesFilter(customer, filter) && words.every((word) => foldText(customer.name).includes(word)),
-  );
-};
+): CustomerSummary[] =>
+  customers.filter((customer) => matchesFilter(customer, filter) && hasWords(customer.name, query));

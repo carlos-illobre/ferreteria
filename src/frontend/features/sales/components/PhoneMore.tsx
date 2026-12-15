@@ -1,14 +1,14 @@
 // CU-10 RF-VE-09 RF-VE-12
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Disclosure, GroupHead } from "@lib/ui/index";
+import { Disclosure, GroupHead, Stack } from "@lib/ui/index";
 import { expectedTotal, expectedWith } from "@shared/sales/cashTotals";
 import { countedMethods } from "@shared/sales/types";
 import { useChange } from "../useChange";
 import { useSales } from "../useSales";
 import { HourBars } from "./HourBars";
 import { MethodPill } from "./MethodPill";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./SalesPhone.module.css";
 
 const methods = [...countedMethods, "account" as const];
@@ -20,15 +20,15 @@ export const PhoneMore = (): JSX.Element => {
   const change = useChange();
   return (
     <Disclosure summary="Por medio y por hora">
-      <div class={styles.more}>
-        <div class={styles.byMethod}>
+      <Stack>
+        <Stack gap="s2">
           <div class={styles.line}>
-            <span class={`${styles.grow} ${text.quiet}`}>Tendría que haber</span>
+            <span class={`${text.grow} ${text.quiet}`}>Tendría que haber</span>
             <span class={`${text.row} ${text.num}`}>{formatMoney(expectedTotal(sales, change))}</span>
           </div>
           {methods.map((method) => (
             <div key={method} class={styles.line}>
-              <span class={styles.grow}>
+              <span class={text.grow}>
                 <MethodPill method={method} />
               </span>
               <span class={`${text.row} ${text.num}`}>
@@ -36,11 +36,11 @@ export const PhoneMore = (): JSX.Element => {
               </span>
             </div>
           ))}
-        </div>
+        </Stack>
         <span class={text.quieter}>El efectivo incluye el cambio del inicio.</span>
-        <GroupHead class={styles.hoursHead}>{`Por hora · más movimiento de ${busiest}`}</GroupHead>
+        <GroupHead isFlush>{`Por hora · más movimiento de ${busiest}`}</GroupHead>
         <HourBars />
-      </div>
+      </Stack>
     </Disclosure>
   );
 };

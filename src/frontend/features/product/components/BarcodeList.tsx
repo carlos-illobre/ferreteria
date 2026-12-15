@@ -1,36 +1,38 @@
 // CU-07 RF-VE-10
 import type { JSX } from "preact";
-import { Button, Help, Icon, useViewport } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, GroupHead, Help, Icon, useViewport } from "@lib/ui/index";
 import { barcodeGroups } from "@domain/BarcodeText/barcodeGroups";
-import { useProduct } from "../useProduct";
+import { useProductRecord } from "../useProductRecord";
 import styles from "./card.module.css";
-import data from "./ListDataCard.module.css";
+import codes from "./BarcodeList.module.css";
 
 // RF-VE-10: the codes the product is scanned by, from the list or associated; one more, scanning it.
 export const BarcodeList = (): JSX.Element => {
-  const state = useProduct();
+  const record = useProductRecord();
   const isPhone = useViewport().isPhone.value;
   return (
     <>
       {!isPhone && (
         <div class={styles.row}>
-          <span class={styles.groupHead}>Códigos de barras</span>
+          <GroupHead as="span" isFlush>
+            Códigos de barras
+          </GroupHead>
           <Help title="Códigos de barras">
             Los códigos que se escanearon para este producto. Si un código no se conoce, al escanearlo se
             elige el producto y queda asociado acá.
           </Help>
         </div>
       )}
-      <div class={data.codes}>
-        {state.file.value.barcodes.map(({ code, isFromList }) => (
-          <div key={code} class={data.code}>
+      <div class={codes.codes}>
+        {record.file.value.barcodes.map(({ code, isFromList }) => (
+          <div key={code} class={codes.code}>
             <Icon name="barcode" size="s" />
-            <span class={`${data.num} ${data.grow}`}>{barcodeGroups(code).join(" ")}</span>
-            <span class={data.quieter}>{isFromList ? "de la lista" : "asociado"}</span>
+            <span class={`${text.num} ${text.grow}`}>{barcodeGroups(code).join(" ")}</span>
+            <span class={text.quieter}>{isFromList ? "de la lista" : "asociado"}</span>
           </div>
         ))}
-        <Button variant="plain" size="sm" onClick={() => (state.isAssociating.value = true)}>
-          <Icon name="plus" size="s" />
+        <Button variant="plain" size="sm" icon="plus" onClick={() => (record.isAssociating.value = true)}>
           Asociar otro código
         </Button>
       </div>

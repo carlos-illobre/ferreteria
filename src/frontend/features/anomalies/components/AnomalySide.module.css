@@ -1,49 +1,12 @@
-/* anomalies.html .an-side, .an-foot and kit.css .card, fb.css .fb-pop. */
+/* anomalies.html .an-side (its empty state, the reviewed pill and comment). */
 @layer components {
-  .side {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-1);
-  }
-  .pop {
-    animation: pop 520ms var(--ease) both;
-  }
-  .body {
-    display: grid;
-    gap: var(--s4);
-    padding: var(--s4) var(--s5);
-  }
-  .empty {
+  .empty.empty {
     margin: auto;
-  }
-  .foot {
-    margin-top: auto;
-    padding: var(--s4) var(--s5) var(--s5);
-    display: grid;
-    gap: var(--s2);
   }
   .done {
     justify-self: center;
   }
   .comment {
     margin: 0;
-  }
-  @keyframes pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    70% {
-      transform: scale(1.08);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
   }
 }
