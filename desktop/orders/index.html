@@ -6,11 +6,11 @@
 <title>Pedidos · Ferrebress · computadora</title>
 <!-- Generado por _fuente/build.py desde _fuente/pantallas/orders.html: no editar a mano.
      La tarea, en una línea: ver qué pedidos a proveedores están en camino o atrasados, y abrir o armar uno -->
-<script src="../../kit/theme.js?v=1eb67949"></script>
-<link rel="stylesheet" href="../../kit/kit.css?v=1eb67949">
+<script src="../../kit/theme.js?v=c8974728"></script>
+<link rel="stylesheet" href="../../kit/kit.css?v=c8974728">
 <link rel="icon" href="../../marca/isotipo-chico.svg">
-<link rel="stylesheet" href="../../fb.css?v=1eb67949">
-<script src="../../fb.js?v=1eb67949"></script>
+<link rel="stylesheet" href="../../fb.css?v=c8974728">
+<script src="../../fb.js?v=c8974728"></script>
 <style>
 .od { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px); gap: var(--s5); height: 100%; min-height: 0; }
 .od > * { min-height: 0; min-width: 0; }
@@ -32,11 +32,33 @@
 .sup ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
 .sup li { display: flex; justify-content: space-between; gap: var(--s2); }
 .sug-foot { padding: var(--s3) var(--s5) var(--s4); }
+/* Tablero (vista «Tablero»): una columna por estado del pedido */
+.kbv { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); }
+.kbo-tools { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.kbo-tools .kbo-due { margin-left: auto; display: grid; justify-items: end; margin-right: var(--s2); }
+.kbo-tools .kbo-due .label { font-size: 12px; color: var(--text-2); }
+.kbo-tools .kbo-due .value { font: 600 20px/1.1 var(--font-display); color: var(--ink); }
+.kbo-board { min-height: 0; }
+.kb-card.is-late { background: var(--error-soft); }
+.kb-card.is-late:hover { background: color-mix(in srgb, var(--error-soft) 80%, var(--surface)); }
+.kb-card .kbo-r1 { display: flex; align-items: baseline; gap: 6px; }
+.kb-card .kbo-r1 .t-row { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-card .kbo-r1 .kb-amt { margin-left: auto; font-size: 15px; }
+.kb-card .kbo-when { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.kb-card .kbo-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 12.5px; color: var(--text-2); }
+.kb-card .kbo-items li { display: flex; gap: 6px; justify-content: space-between; min-width: 0; }
+.kb-card .kbo-items li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.kb-card .kbo-items li span:last-child { flex: none; }
+.kb.only-late .kb-card:not(.is-late) { opacity: .35; }
+.kb.only-late .kb-card:not(.is-late):hover { opacity: .8; }
+body.phone .kbv { height: auto; display: block; margin-top: var(--s3); }
+body.phone .kbo-tools { margin-bottom: var(--s3); }
+body.phone .kbo-tools:empty { display: none; }
 </style>
 </head>
 <body data-screen="orders" data-title="Pedidos" data-section="depot">
 <template id="header-actions">
-
+<div class="segmented fb-view" role="group" aria-label="Vista"><button data-view="list" class="is-selected" aria-pressed="true" aria-label="Lista" title="Ver como lista"><i class="icon-s" data-icon="rows-3"></i><span>Lista</span></button><button data-view="board" aria-pressed="false" aria-label="Tablero" title="Ver como tablero, una columna por estado"><i class="icon-s" data-icon="layout-grid"></i><span>Tablero</span></button></div>
 </template>
 <main id="screen">
 <div class="od">
@@ -60,12 +82,22 @@
   </aside>
 </div>
 <template id="help-states"><ul><li><b>Borrador</b>: se está armando, el proveedor todavía no lo tiene.</li><li><b>Enviado</b>: ya se le mandó al proveedor; esperamos la mercadería.</li><li><b>Recibido parcial</b>: llegó una parte.</li><li><b>Recibido</b>: llegó todo.</li><li><b>Cancelado</b>: ya no se espera; queda en el filtro «Cancelados».</li></ul><p>Un pedido está <b>atrasado</b> cuando pasaron 2 días de la fecha esperada y todavía no llegó. Esos días se cambian en Administración.</p></template>
+<div class="kbv" id="kbView" style="display:none">
+  <div class="kbo-tools">
+    <div class="stat-pills" id="kboLate"></div>
+    <button class="help-q" data-help="#help-board" data-help-title="El tablero de pedidos" data-help-width="380" aria-label="Ayuda">?</button>
+    <div class="kbo-due"><span class="label">Por recibir</span><span class="value num" id="kboDue"></span></div>
+    <button class="btn btn-primary lg fb-shine" data-new><i class="icon" data-icon="clipboard-plus"></i>Hacer un pedido</button>
+  </div>
+  <div class="kbo-board" id="kboBoard"></div>
+</div>
+<template id="help-board"><p>Cada columna es un <b>estado</b> del pedido. Para pasarlo al siguiente, <b>arrastralo</b> a otra columna o tocá <b>Pasar a</b> en su tarjeta. Tocar la tarjeta abre el pedido.</p><ul><li><b>Para pedir</b>: productos bajo su stock mínimo, por proveedor. Al pasarlos a Borrador se suman al pedido de ese proveedor.</li><li><b>Borrador</b>: se está armando, el proveedor todavía no lo tiene. Al pasarlo a Enviado elegís cuándo llega.</li><li><b>Enviado</b>: ya se le mandó al proveedor; esperamos la mercadería.</li><li><b>Recibido parcial</b> y <b>Recibido</b>: se pasa con la foto del remito, en Recepción.</li><li><b>Cancelado</b>: ya no se espera. Se puede deshacer.</li></ul><p>Un pedido está <b>atrasado</b> cuando pasaron 2 días de la fecha esperada y todavía no llegó. Esos días se cambian en Administración.</p></template>
 </main>
-<script src="../../app.js?v=1eb67949"></script>
-<script src="../../kit/icons.js?v=1eb67949"></script>
-<script src="../../kit/frame.js?v=1eb67949"></script>
+<script src="../../app.js?v=c8974728"></script>
+<script src="../../kit/icons.js?v=c8974728"></script>
+<script src="../../kit/frame.js?v=c8974728"></script>
 <script>
-Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con pedidos"], ["empty", "Ninguno todavía"]] });
+Mock.addState({ id: "case", label: "Caso", options: [["normal", "Con pedidos"], ["many", "Con muchos pedidos"], ["empty", "Ninguno todavía"]] });
 var CASE = Mock.param("case", "normal");
 var ORDERS = [
   { id: "P-0041", sup: "3GE", st: "sent", date: "05/12", exp: "Llegaba el 09/12", late: true, n: 18, total: 214300 },
@@ -144,6 +176,132 @@ Mock.ready(function () {
     var ar = e.target.closest("[data-arm]"); if (ar) openQ("?case=" + (ar.dataset.arm === "ERPA" ? "draft" : "empty") + "&sup=" + ar.dataset.arm + "&sug=1");
   });
 });
+/* ---- Vista «Tablero» (kanban): the same ORDERS and SUG, one column per state (CU-12, RF-CO-06) ---- */
+if (CASE === "many") ["Herrajes Pampa", "Pinturas Centro", "Eléctrica Norte", "Grifería Río", "Tornillería Patagonia", "Ferromax", "Sanitarios Centro", "Plásticos Andinos"].forEach(function (s, i) {
+  ORDERS.push({ id: "P-00" + (50 + i), sup: s, st: ["sent", "draft", "sent", "done", "sent", "partial", "done", "draft"][i], date: "0" + (i + 1) + "/12", exp: ["Llega el 14/12", "Sin enviar", "Llega el 16/12", "Recibido el 0" + (i + 2) + "/12", "Llegaba el 08/12", "Faltan 3 productos", "Recibido el 0" + (i + 2) + "/12", "Sin enviar"][i], late: i === 4, n: 6 + i * 3, total: 84000 + i * 41350 });
+});
+(function () {
+  SUG.forEach(function (s) { s.id = "S-" + s.sup; s.st = "sug"; });
+  var COLS = [
+    { id: "sug", name: "Para pedir", icon: "clipboard-list", tone: "action", help: "Los productos que bajaron de su stock mínimo, agrupados por proveedor. Al pasarlos a Borrador se suman al pedido de ese proveedor; tocar la tarjeta abre el pedido con esos productos ya sumados." },
+    { id: "draft", name: "Borrador", icon: "pen-line" },
+    { id: "sent", name: "Enviado", icon: "truck", help: "Lo que ya se le pidió al proveedor. Los atrasados van primero, en rojo. Se pasan a Recibido con la foto del remito, en Recepción." },
+    { id: "partial", name: "Recibido parcial", short: "Parcial", icon: "package-minus", tone: "urgent" },
+    { id: "done", name: "Recibido", icon: "package-check", tone: "success", collapsible: true, collapsed: true },
+    { id: "cancel", name: "Cancelado", icon: "circle-x", tone: "muted", collapsible: true, collapsed: true }
+  ];
+  var board = null, onlyLate = false, quiet = false;
+  function items() {
+    var sent = ORDERS.filter(function (o) { return o.st === "sent"; }).sort(function (a, b) { return (b.late ? 1 : 0) - (a.late ? 1 : 0); });
+    return SUG.concat(ORDERS.filter(function (o) { return o.st !== "sent"; }), sent);
+  }
+  function total(a) { return a.reduce(function (t, x) { return t + x.total; }, 0); }
+  function lates() { return ORDERS.filter(function (o) { return o.late && o.st === "sent"; }); }
+  function card(o) {
+    if (o.st === "sug") return '<div class="kbo-r1"><span class="pill outline">' + Mock.esc(o.sup) + '</span><span class="kb-amt num">' + Mock.money(o.total) + '</span></div><span class="quieter">' + o.n + ' productos bajo el mínimo</span><ul class="kbo-items">' +
+      o.items.slice(0, 2).map(function (it) { return "<li><span>" + Mock.esc(it[0]) + '</span><span class="num">' + it[1] + "</span></li>"; }).join("") + (o.n > 2 ? '<li><span class="quieter">y ' + (o.n - Math.min(2, o.items.length)) + " más</span></li>" : "") + "</ul>";
+    var when = o.late && o.st === "sent" ? '<span class="pill error"><i class="icon-s" data-icon="clock-alert"></i>Atrasado</span><span class="quiet">' + o.exp + "</span>"
+      : o.st === "partial" ? '<span class="pill urgent"><i class="icon-s" data-icon="package-minus"></i>' + o.exp + "</span>"
+      : o.st === "done" ? '<span class="pill success"><i class="icon-s" data-icon="package-check"></i>' + o.exp + "</span>"
+      : o.st === "cancel" ? '<span class="pill outline"><i class="icon-s" data-icon="circle-x"></i>' + o.exp + "</span>"
+      : '<span class="quiet">' + o.exp + "</span>";
+    return '<div class="kbo-r1"><span class="t-row">' + Mock.esc(o.sup) + '</span><span class="kb-amt num">' + Mock.money(o.total) + '</span></div><span class="quieter">' + o.id + " · " + o.n + " renglones · hecho " + (o.date === "Hoy" ? "hoy" : "el " + o.date) + '</span><div class="kbo-when">' + when + "</div>";
+  }
+  function top() {
+    var d = Mock.$("#kboDue"); if (d) d.innerHTML = Mock.moneyHtml(total(ORDERS.filter(function (o) { return o.st === "sent" || o.st === "partial"; })));
+    var n = lates().length; if (!n) onlyLate = false;
+    var lf = Mock.$("#kboLate");
+    lf.innerHTML = n ? '<button class="stat-pill error" data-late aria-pressed="' + onlyLate + '"><i class="icon-s" data-icon="clock-alert"></i>Atrasados <b class="n">' + n + "</b></button>" : "";
+    if (window.paintIcons) paintIcons(lf);
+    var b = Mock.$("#kboBoard .kb"); if (b) b.classList.toggle("only-late", onlyLate);
+  }
+  /* The list keeps rendering as always; the board follows every change made from either view */
+  var listRender = render;
+  render = function () { listRender(); renderSug(); if (board && !quiet && Mock.$("#kbView").style.display !== "none") { board.render(); top(); } };
+  function sync() { quiet = true; render(); quiet = false; top(); }
+  function openQ(q) { location.href = "../order/index.html" + q; }
+  function open(o) {
+    if (o.st === "sug") { openQ("?case=" + (ORDERS.some(function (x) { return x.st === "draft" && x.sup === o.sup; }) ? "draft" : "empty") + "&sup=" + encodeURIComponent(o.sup) + "&sug=1"); return; }
+    openQ("?case=" + (o.st === "draft" ? "draft" : o.st === "cancel" ? "cancel" : o.st === "done" ? "done" : o.st === "partial" ? "partial" : o.late ? "late" : "sent") + "&sup=" + encodeURIComponent(o.sup) + "&po=" + o.id);
+  }
+  function move(o, to, done, anchor) {
+    /* Para pedir → Borrador: the suggestions go into the supplier's draft (or start one); can be undone */
+    if (o.st === "sug") {
+      var si = SUG.indexOf(o), dr = ORDERS.filter(function (x) { return x.st === "draft" && x.sup === o.sup; })[0];
+      SUG.splice(si, 1);
+      if (dr) {
+        dr.n += o.n; dr.total += o.total; sync(); done(true, { into: dr.id });
+        Mock.toast("Se sumaron " + o.n + " sugeridos al borrador " + dr.id, { ok: true, undo: function () { dr.n -= o.n; dr.total -= o.total; SUG.splice(si, 0, o); render(); } });
+      } else {
+        var nw = { id: "P-00" + (45 + ORDERS.length), sup: o.sup, st: "draft", date: "Hoy", exp: "Sin enviar", n: o.n, total: o.total };
+        ORDERS.unshift(nw); sync(); done(true, { map: nw.id });
+        Mock.toast("Se armó el borrador " + nw.id + " de " + Mock.esc(o.sup), { ok: true, undo: function () { ORDERS.splice(ORDERS.indexOf(nw), 1); SUG.splice(si, 0, o); render(); } });
+      }
+      return;
+    }
+    /* Borrador → Enviado: only a record that it was ordered outside the app; it needs the expected date (RF-CO-01) */
+    if (to === "sent") {
+      var picked = false;
+      FB.calendar(anchor, { value: "2026-12-14", min: "2026-12-12", title: "¿Cuándo llega?", quick: [["Mañana", "2026-12-12"], ["En 3 días", "2026-12-14"]],
+        onClose: function () { setTimeout(function () { if (!picked) done(false); }, 220); },
+        onPick: function (iso) {
+          picked = true; var was = { st: o.st, exp: o.exp };
+          o.st = "sent"; o.exp = "Llega el " + iso.slice(8) + "/" + iso.slice(5, 7); sync(); done(true);
+          Mock.toast("Pedido " + o.id + " marcado como enviado", { ok: true, undo: function () { o.st = was.st; o.exp = was.exp; render(); } });
+        } });
+      return;
+    }
+    /* → Recibido / Recibido parcial: the goods come in with the photo of the delivery note (RF-CO-02), never by hand */
+    if (to === "done" || to === "partial") {
+      var go = false;
+      var d = (Mock.phone ? Mock.sheet : Mock.dialog)({ title: "Recibir el pedido " + o.id, icon: "package-check",
+        body: '<div class="stack"><p class="t-body" style="margin:0">Se recibe con la <b>foto del remito</b>: se lee, revisás lo que llegó y se suma el stock.</p><p class="quiet" style="margin:0">El pedido pasa solo a «Recibido» o a «Recibido parcial», según lo que haya llegado.</p></div>',
+        foot: '<button class="btn btn-plain" data-close>Ahora no</button><span class="spacer"></span><button class="btn btn-soft" data-torec><i class="icon-s" data-icon="camera"></i>Sacarle la foto al remito</button>',
+        onClose: function () { if (!go) done(false); } });
+      Mock.$("[data-torec]", d.el).addEventListener("click", function () { go = true; d.close(); done(false); location.href = "../receive/index.html?step=photo&po=" + o.id; });
+      return;
+    }
+    /* → Cancelado: it is no longer expected; undo puts it back */
+    if (to === "cancel") {
+      var w = { st: o.st, exp: o.exp, i: ORDERS.indexOf(o) };
+      ORDERS.splice(w.i, 1); ORDERS.unshift(o); o.st = "cancel"; o.exp = "Cancelado hoy"; sync(); done(true);
+      Mock.toast("Se canceló el pedido " + o.id, { undo: function () { ORDERS.splice(ORDERS.indexOf(o), 1); ORDERS.splice(w.i, 0, o); o.st = w.st; o.exp = w.exp; render(); } });
+      return;
+    }
+    done(false);
+  }
+  if (Mock.phone) Mock.addState({ id: "col", label: "Columna (tablero)", options: [["sent", "Enviado"], ["sug", "Para pedir"], ["draft", "Borrador"], ["partial", "Recibido parcial"], ["done", "Recibido"], ["cancel", "Cancelado"]] });
+  function byId(id) { return items().filter(function (x) { return x.id === id; })[0]; }
+  FB.views({
+    hide: Mock.phone ? ["#screen details.disclosure", "#filters", "#list"] : [".od"],
+    board: Mock.$("#kbView"), rows: "#list [data-po]", item: byId,
+    keys: function (o) { return o.st === "sug" ? ["\u0000"] : [o.id]; },
+    show: function () {
+      if (!board) {
+        board = FB.board(Mock.$("#kboBoard"), {
+          cols: COLS, start: Mock.param("col", "sent"), items: items, id: function (o) { return o.id; }, colOf: function (o) { return o.st; },
+          card: card, cls: function (o) { return o.late && o.st === "sent" ? "is-late" : ""; },
+          targets: function (o) { return { sug: ["draft"], draft: ["sent", "cancel"], sent: ["partial", "done", "cancel"], partial: ["done", "cancel"] }[o.st] || []; },
+          move: move, open: open,
+          moveSub: function (o, t) { return { draft: "Se suman al pedido de " + Mock.esc(o.sup), sent: "Elegís cuándo llega", partial: "Con la foto del remito", done: "Con la foto del remito", cancel: "Se puede deshacer" }[t]; },
+          moveTip: function (o, t) { return t === "draft" ? "Suma estos productos al borrador de " + o.sup : ""; },
+          sum: function (c, xs) { return xs.length ? Mock.money(total(xs)) : ""; },
+          empty: function (c) {
+            if (c.id === "sug") return Mock.icon("circle-check", "icon") + "<span>Nada bajo el mínimo</span>";
+            if (c.id === "draft" && !ORDERS.length) return Mock.icon("clipboard-list", "icon") + '<span>Todavía no hay pedidos</span><button class="btn btn-soft sm" data-new>Armar el primero</button>';
+            return Mock.icon({ draft: "pen-line", sent: "truck", partial: "package-minus", done: "package-check", cancel: "circle-x" }[c.id], "icon") + "<span>" + { draft: "Ningún borrador", sent: "Nada en camino", partial: "Nada a medias", done: "Nada recibido todavía", cancel: "Ninguno cancelado" }[c.id] + "</span>";
+          },
+          after: function () { var b = Mock.$("#kboBoard .kb"); if (b) b.classList.toggle("only-late", onlyLate); }
+        });
+        Mock.$("#kboLate").addEventListener("click", function (e) {
+          if (!e.target.closest("[data-late]")) return;
+          onlyLate = !onlyLate; top(); if (onlyLate && Mock.phone) board.go("sent");
+        });
+      } else board.render();
+      top(); return board;
+    }
+  });
+})();
 </script>
 </body>
 </html>
