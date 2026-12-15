@@ -1,0 +1,1 @@
+import{ft as e}from"./index-CijD5-JG.js";var t={pill:`_pill_5y27o_2`,cash:`_cash_5y27o_12`,transfer:`_transfer_5y27o_17`,card:`_card_5y27o_22`,account:`_account_5y27o_27`},n=({tone:n,children:r,class:i=``})=>e(`span`,{class:`${t.pill} ${t[n]} ${i}`,children:r});export{n as t};

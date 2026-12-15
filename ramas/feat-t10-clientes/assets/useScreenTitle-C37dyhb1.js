@@ -1,0 +1,1 @@
+import{Ct as e,Tt as t,bt as n,ft as r,xt as i,z as a}from"./index-CijD5-JG.js";var o=({name:a,children:o})=>{let[s,c]=i(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(r(e,{children:o}),s)},s=e=>{n(()=>(a.value=e,()=>{a.value=null}),[e])};export{o as n,s as t};
