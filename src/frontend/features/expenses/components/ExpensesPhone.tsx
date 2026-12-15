@@ -29,19 +29,22 @@ const MonthHero = (): JSX.Element => {
   );
 };
 
-// What to confirm and «Por categoría»; on the board, with nothing paid yet, it would be empty.
+const Categories = (): JSX.Element => (
+  <Disclosure summary="Por categoría">
+    <ByCategory />
+  </Disclosure>
+);
+
+// What to confirm and «Por categoría»; on the board (its own column to confirm) only the fold, bare like
+// the other phone folds, and none with nothing paid yet.
 const SideCard = ({ isBoard }: { isBoard: boolean }): JSX.Element | null => {
   const hasCosts = useExpenses().costs.value.length > 0;
-  if (isBoard && !hasCosts) return null;
+  if (isBoard) return hasCosts ? <Categories /> : null;
   return (
     <Card>
       <CardBody>
-        {!isBoard && <ToConfirm />}
-        {hasCosts && (
-          <Disclosure summary="Por categoría">
-            <ByCategory />
-          </Disclosure>
-        )}
+        <ToConfirm />
+        {hasCosts && <Categories />}
       </CardBody>
     </Card>
   );

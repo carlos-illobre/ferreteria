@@ -49,9 +49,8 @@ test.describe("states", () => {
     await shot(page, "expenses-add-read");
   });
 
-  // «Alquiler» has nothing to confirm: the board's first column is empty.
+  // «Alquiler» has nothing to confirm: the board's first column is empty, and says so of Alquiler only.
   test("filtered", async ({ page }) => {
-    test.skip(isPhone());
     await page.getByRole("radio", { name: /^Alquiler/ }).click();
     await shot(page, "expenses-filtered");
   });
