@@ -8,7 +8,10 @@ export { Board, type BoardProps } from "./Board/Board";
 export type { BoardColumn, BoardMoveResult } from "./Board/boardTypes";
 export { Button } from "./Button/Button";
 export { Calendar } from "./Calendar/Calendar";
-export { addDays, dateText, dayMonth } from "./Calendar/calendarDates";
+// The date functions live in @shared/dates; re-exported here so current imports keep working.
+export { addDays } from "@shared/dates/addDays";
+export { dateText } from "@shared/dates/dateText";
+export { dayMonth } from "@shared/dates/dayMonth";
 export { CalendarPopover } from "./Calendar/CalendarPopover";
 export { CameraView } from "./CameraView/CameraView";
 export { Card } from "./Card/Card";

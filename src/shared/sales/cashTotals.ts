@@ -1,10 +1,11 @@
 // RF-VE-09: what the cash register should hold, by payment method.
+import { sumBy } from "../arrays/sumBy";
 import type { PaymentMethodId } from "../sell/types";
 import type { DaySale } from "./types";
 
 const DIGITAL: PaymentMethodId[] = ["mp", "transfer", "debit", "credit"];
 
-const sum = (sales: DaySale[]): number => sales.reduce((total, sale) => total + sale.total, 0);
+const sum = (sales: DaySale[]): number => sumBy(sales, (sale) => sale.total);
 
 // Voided sales count for nothing.
 const live = (sales: DaySale[]): DaySale[] => sales.filter((sale) => !sale.voidNote);
