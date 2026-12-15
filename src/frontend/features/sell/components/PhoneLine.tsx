@@ -1,14 +1,14 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Stepper, Thumb, useFlash } from "@lib/ui/index";
+import { formatPercent } from "@lib/format/formatPercent";
+import { ListItem, Stepper, Thumb, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
-import text from "./sellText.module.css";
-import list from "./sellList.module.css";
+import text from "@lib/theme/text.module.css";
 
 export interface PhoneLineProps {
   line: SaleLine;
@@ -17,7 +17,9 @@ export interface PhoneLineProps {
 
 const howOf = (line: SaleLine, price: number | null): string => {
   if (line.manualPrice !== null) return " c/u · a mano";
-  return price === null ? " · tocá para elegir la ganancia o poner el precio" : ` c/u · ${line.markup} %`;
+  return price === null
+    ? " · tocá para elegir la ganancia o poner el precio"
+    : ` c/u · ${formatPercent(line.markup ?? 0)}`;
 };
 
 const PhoneLineText = ({ line }: { line: SaleLine }): JSX.Element => {
@@ -50,33 +52,30 @@ export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
   const amount = price === null ? "—" : formatMoney(price * line.quantity);
   const flash = useFlash<HTMLSpanElement>(amount, "right");
   return (
-    <div class={list.item}>
-      <Thumb
-        src={product.photoUrl}
-        size="sm"
-        class={list.thumb}
-        {...photoLabels(product)}
-        onClick={() => (sell.photoId.value = product.id)}
-      />
-      <span
-        class={list.main}
-        role="button"
-        tabIndex={0}
-        onClick={onOpen}
-        onKeyDown={(event) => event.key === "Enter" && onOpen()}
-      >
-        <PhoneLineText line={line} />
-      </span>
-      <span class={list.end}>
-        <span ref={flash} class={`${text.row} ${text.num}`} data-keep>
-          {amount}
-        </span>
-        <Stepper
-          value={formatDecimal(line.quantity)}
-          unit={unitLabel(product)}
-          onStep={(direction) => sell.step(line, direction)}
+    <ListItem
+      lead={
+        <Thumb
+          src={product.photoUrl}
+          size="sm"
+          {...photoLabels(product)}
+          onClick={() => (sell.photoId.value = product.id)}
         />
-      </span>
-    </div>
+      }
+      end={
+        <>
+          <span ref={flash} class={`${text.row} ${text.num}`} data-keep>
+            {amount}
+          </span>
+          <Stepper
+            value={formatDecimal(line.quantity)}
+            unit={unitLabel(product)}
+            onStep={(direction) => sell.step(line, direction)}
+          />
+        </>
+      }
+      onMainClick={onOpen}
+    >
+      <PhoneLineText line={line} />
+    </ListItem>
   );
 };

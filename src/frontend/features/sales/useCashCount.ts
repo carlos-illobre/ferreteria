@@ -8,11 +8,10 @@ import { countedMethods, type CashDifference } from "@shared/sales/types";
 import type { PaymentMethodId } from "@shared/sell/types";
 import { countedSample, saveClose } from "./api";
 import { parseAmount } from "./parseAmount";
-import { closeCash } from "./salesActions";
 import { useChange } from "./useChange";
 import { useSales } from "./useSales";
 
-export interface Count {
+export interface CashCount {
   expected: Record<PaymentMethodId, number>;
   counted: Record<PaymentMethodId, string>;
   differences: CashDifference[];
@@ -22,14 +21,14 @@ export interface Count {
 }
 
 // What was counted in each method, compared as it is typed with what was expected.
-export const useCount = (): Count => {
+export const useCashCount = (): CashCount => {
   const sales = useSales();
   const navigate = useNavigate();
   const change = useChange();
   const { sales: list } = sales.day.value;
   const expected = Object.fromEntries(
     countedMethods.map((method) => [method, expectedWith(list, method, change)]),
-  ) as Count["expected"];
+  ) as CashCount["expected"];
   const [counted, setAll] = useState(() =>
     Object.fromEntries(
       countedMethods.map((method) => [
@@ -49,10 +48,10 @@ export const useCount = (): Count => {
     setSaving(true);
     await saveClose();
     sales.layer.value = null;
-    closeCash(sales, differences, () => navigate("/anomalies"));
+    sales.closeCash(differences, () => navigate("/anomalies"));
   };
   return {
-    ...{ expected, counted: counted as Count["counted"], differences },
+    ...{ expected, counted: counted as CashCount["counted"], differences },
     isBusy: useAfterDelay(isSaving),
     setCounted: (method, value) => setAll({ ...counted, [method]: value }),
     confirm: () => void confirm(),

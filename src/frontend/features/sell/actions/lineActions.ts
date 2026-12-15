@@ -1,7 +1,8 @@
 import { showToast } from "@lib/ui/index";
+import { insertAt } from "@shared/arrays/insertAt";
 import { stepQuantity } from "@shared/sell/stepQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";
-import type { SellStore } from "../createSellStore";
+import type { Sell } from "../createSell";
 
 export interface LineActions {
   addProduct: (product: Product) => void;
@@ -14,13 +15,13 @@ export interface LineActions {
   select: (line: SaleLine) => void;
 }
 
-const patchLine = (store: SellStore, id: string, patch: Partial<SaleLine>): void => {
+const patchLine = (store: Sell, id: string, patch: Partial<SaleLine>): void => {
   store.lines.value = store.lines.value.map((line) => (line.productId === id ? { ...line, ...patch } : line));
 };
 
 // CU-09 steps 2–3: a product already in the sale adds one more; a new one goes on top with its
 // last markup (RF-PR-02).
-const addProduct = (store: SellStore, product: Product): void => {
+const addProduct = (store: Sell, product: Product): void => {
   const line = store.lines.value.find(({ productId }) => productId === product.id);
   if (!line) {
     const added = {
@@ -37,7 +38,7 @@ const addProduct = (store: SellStore, product: Product): void => {
   showToast({ text: `Se sumó uno más de «${product.name}»`, isOk: true });
 };
 
-const backToCalculated = (store: SellStore, line: SaleLine): void => {
+const backToCalculated = (store: Sell, line: SaleLine): void => {
   patchLine(store, line.productId, { manualPrice: null });
   showToast({
     text: "Volvió al precio calculado",
@@ -45,17 +46,17 @@ const backToCalculated = (store: SellStore, line: SaleLine): void => {
   });
 };
 
-const remove = (store: SellStore, line: SaleLine): void => {
+const remove = (store: Sell, line: SaleLine): void => {
   const index = store.lines.value.indexOf(line);
   store.lines.value = store.lines.value.filter((other) => other !== line);
   showToast({
     text: `Se sacó «${store.productOf(line).name}»`,
-    onUndo: () => (store.lines.value = store.lines.value.toSpliced(index, 0, line)),
+    onUndo: () => (store.lines.value = insertAt(store.lines.value, index, line)),
   });
 };
 
 // What the seller does with the lines of the sale (CU-09, RF-VE-07, RF-PR-02..RF-PR-10).
-export const lineActions = (store: SellStore): LineActions => ({
+export const lineActions = (store: Sell): LineActions => ({
   addProduct: (product) => addProduct(store, product),
   step: (line, direction) => {
     const unit = store.productOf(line).unit;

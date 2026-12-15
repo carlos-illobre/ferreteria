@@ -2,7 +2,7 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { showToast } from "@lib/ui/index";
 import type { Customer, InvoiceType, PaymentMethodId } from "@shared/sell/types";
 import { saveCharge } from "../api";
-import type { SellStore } from "../createSellStore";
+import type { Sell } from "../createSell";
 
 export interface ChargeActions {
   setInvoice: (invoice: InvoiceType) => void;
@@ -13,7 +13,7 @@ export interface ChargeActions {
 }
 
 // RF-VE-03: the invoice follows the customer; a customer who cannot use the account drops it.
-const setCustomer = (store: SellStore, customer: Customer | null): void => {
+const setCustomer = (store: Sell, customer: Customer | null): void => {
   store.customer.value = customer;
   store.invoice.value = customer ? customer.invoiceType : "B";
   const canUseAccount = Boolean(customer?.canUseAccount);
@@ -21,7 +21,7 @@ const setCustomer = (store: SellStore, customer: Customer | null): void => {
 };
 
 // RF-VE-04: the account needs a customer who can use it; without one, the seller picks it first.
-const choosePayment = (store: SellStore, id: PaymentMethodId): void => {
+const choosePayment = (store: Sell, id: PaymentMethodId): void => {
   const customer = store.customer.value;
   if (id !== "account" || customer?.canUseAccount) {
     store.paymentId.value = id;
@@ -32,7 +32,7 @@ const choosePayment = (store: SellStore, id: PaymentMethodId): void => {
 };
 
 // CU-09 step 5: the sale is recorded and the screen is free for the next customer; undo brings it back.
-const charge = async (store: SellStore): Promise<void> => {
+const charge = async (store: Sell): Promise<void> => {
   const total = store.total.value;
   const lines = store.lines.value;
   if (store.isCharging.value) return;
@@ -44,14 +44,12 @@ const charge = async (store: SellStore): Promise<void> => {
   showToast({
     text: `Cobrado · ${formatMoney(total)}`,
     isOk: true,
-    onUndo: () => {
-      store.lines.value = lines;
-      showToast({ text: "Se anuló el cobro: la venta volvió a la pantalla", icon: "undo-2" });
-    },
+    onUndo: () => (store.lines.value = lines),
+    undoneText: "Se anuló el cobro: la venta volvió a la pantalla",
   });
 };
 
-export const chargeActions = (store: SellStore): ChargeActions => ({
+export const chargeActions = (store: Sell): ChargeActions => ({
   setInvoice: (invoice) => (store.invoice.value = invoice),
   setCustomer: (customer) => setCustomer(store, customer),
   choosePayment: (id) => choosePayment(store, id),

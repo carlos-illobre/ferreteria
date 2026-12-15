@@ -1,42 +1,40 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Icon, Input, Overlay, useViewport } from "@lib/ui/index";
-import { foldText } from "@domain/ProductFinder/foldText";
+import { hasWords } from "@lib/format/hasWords";
+import { Button, Icon, List, ListItem, Overlay, SearchField, Stack, useViewport } from "@lib/ui/index";
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";
-import type { CustomerPick } from "../createSellStore";
-import text from "./sellText.module.css";
-import list from "./sellList.module.css";
-import styles from "./SellDialog.module.css";
+import type { CustomerPick } from "../createSell";
+import text from "@lib/theme/text.module.css";
 
 interface CustomerListProps {
   customers: Customer[];
   onPick: (customer: Customer) => void;
 }
 
+// Its small «›» stays at the end (sell.html), not the List's own chevron.
 const CustomerList = ({ customers, onPick }: CustomerListProps): JSX.Element => (
-  <div class={list.list}>
+  <List>
     {customers.map((customer) => (
-      <button key={customer.id} type="button" class={list.item} onClick={() => onPick(customer)}>
-        <span class={list.main}>
-          <span class={text.row}>{customer.name}</span>
-          <span class={text.quieter}>
-            {`Factura ${customer.invoiceType}${customer.canUseAccount ? " · puede llevar a cuenta" : " · sin cuenta"}`}
-          </span>
+      <ListItem
+        key={customer.id}
+        end={<Icon name="chevron-right" size="s" />}
+        onClick={() => onPick(customer)}
+      >
+        <span class={text.row}>{customer.name}</span>
+        <span class={text.quieter}>
+          {`Factura ${customer.invoiceType}${customer.canUseAccount ? " · puede llevar a cuenta" : " · sin cuenta"}`}
         </span>
-        <Icon name="chevron-right" size="s" />
-      </button>
+      </ListItem>
     ))}
-  </div>
+  </List>
 );
 
 // Accents and case aside, every typed word in the name.
-const matches = (pick: CustomerPick, query: string): ((customer: Customer) => boolean) => {
-  const words = foldText(query).split(/\s+/).filter(Boolean);
-  return (customer) =>
-    (pick === "sale" || customer.canUseAccount) &&
-    words.every((word) => foldText(customer.name).includes(word));
-};
+const matches =
+  (pick: CustomerPick, query: string) =>
+  (customer: Customer): boolean =>
+    (pick === "sale" || customer.canUseAccount) && hasWords(customer.name, query);
 
 const TITLES: Record<CustomerPick, { title: string; subtitle: string }> = {
   sale: { title: "Cliente de la venta", subtitle: "La factura sale según el cliente" },
@@ -68,19 +66,14 @@ const CustomerForm = ({ pick }: { pick: CustomerPick }): JSX.Element => {
       }
       onClose={close}
     >
-      <div class={styles.stack}>
-        <Input
-          affix={<Icon name="search" size="s" />}
-          placeholder="Buscar por nombre"
-          value={query}
-          onInput={setQuery}
-        />
+      <Stack>
+        <SearchField size="sm" placeholder="Buscar por nombre" value={query} onInput={setQuery} />
         {found.length ? (
           <CustomerList customers={found} onPick={choose} />
         ) : (
           <p class={text.quiet}>Ningún cliente con ese nombre.</p>
         )}
-      </div>
+      </Stack>
     </Overlay>
   );
 };

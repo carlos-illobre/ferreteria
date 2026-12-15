@@ -1,21 +1,7 @@
-/* docs/ux/maqueta/phone/sales: kit.css .stack, .card, .card-body (phone), .ph-sum .stats and .stat;
-   .strike. */
+/* docs/ux/maqueta/phone/sales: kit.css .stack; .ph-sum .stats and .stat. */
 @layer components {
   .stack {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--s3);
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-1);
-  }
-  .body {
-    display: grid;
-    gap: var(--s3);
-    padding: var(--s3) var(--s4) var(--s4);
   }
   .stats {
     grid-template-columns: 1fr 1fr;
@@ -30,24 +16,9 @@
   .wide {
     display: flex;
   }
-  .more {
-    display: grid;
-    gap: var(--s3);
-  }
-  .byMethod {
-    display: grid;
-    gap: 8px;
-  }
   .line {
     display: flex;
     align-items: center;
     gap: var(--s2);
-  }
-  .grow {
-    flex: 1;
-    min-width: 0;
-  }
-  .hoursHead.hoursHead {
-    margin: 0;
   }
 }

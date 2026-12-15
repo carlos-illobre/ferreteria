@@ -1,9 +1,10 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { Disclosure } from "@lib/ui/index";
 import type { Paper } from "../createPaper";
 import { Notebook } from "./Notebook";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./PaperDialog.module.css";
 
 // The page while it is read; then folded, saying how many sales were read (sales.html photo).
@@ -18,7 +19,10 @@ export const PaperPhoto = ({ paper }: { paper: Paper }): JSX.Element | null => {
       </div>
     );
   return (
-    <Disclosure summary="La foto" value={`Se leyeron ${page.lines.length} ventas · revisá las marcadas`}>
+    <Disclosure
+      summary="La foto"
+      value={`Se leyeron ${countText(page.lines.length, "venta")} · revisá las marcadas`}
+    >
       <Notebook page={page} />
     </Disclosure>
   );

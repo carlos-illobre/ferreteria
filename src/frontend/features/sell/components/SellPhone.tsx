@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
-import { ActionBar, useFlash } from "@lib/ui/index";
+import { ActionBar, List, Stack, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { ChargeSheet } from "./ChargeSheet";
@@ -11,8 +11,7 @@ import { FinderRow } from "./FinderRow";
 import { LineSheet } from "./LineSheet";
 import { LinesTools } from "./LinesTools";
 import { PhoneLine } from "./PhoneLine";
-import text from "./sellText.module.css";
-import list from "./sellList.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./SellPhone.module.css";
 
 const Lines = ({ onOpen }: { onOpen: (productId: string) => void }): JSX.Element => {
@@ -24,11 +23,11 @@ const Lines = ({ onOpen }: { onOpen: (productId: string) => void }): JSX.Element
       </div>
     );
   return (
-    <div class={`${list.list} ${styles.lines}`}>
+    <List>
       {lines.map((each) => (
         <PhoneLine key={each.productId} line={each} onOpen={() => onOpen(each.productId)} />
       ))}
-    </div>
+    </List>
   );
 };
 
@@ -57,7 +56,7 @@ export const SellPhone = (): JSX.Element => {
   const line = sell.lines.value.find(({ productId }) => productId === lineId);
   const isCharged = sell.isCharged.value;
   return (
-    <div class={styles.stack}>
+    <Stack>
       <FinderRow />
       {isCharged && <DoneCard />}
       <LinesTools />
@@ -65,6 +64,6 @@ export const SellPhone = (): JSX.Element => {
       {!isCharged && <TotalBar onCharge={() => setIsCharging(true)} />}
       {line && <LineSheet line={line} onClose={() => setLineId(null)} />}
       {isCharging && <ChargeSheet onClose={() => setIsCharging(false)} />}
-    </div>
+    </Stack>
   );
 };

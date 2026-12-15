@@ -1,11 +1,11 @@
 import { devCase } from "@lib/dev/devCase";
+import { mockDelay } from "@lib/dev/mockDelay";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { cameraSample } from "@domain/mocks/cameraSample";
+import { productSample, scanSample } from "@domain/mocks/cameraSample";
 import { customers } from "@domain/mocks/customers";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";
-import { unknownBarcode } from "@domain/mocks/unknownBarcode";
 import type { Customer, PaymentMethod, PricingSettings, Product, Sale } from "@shared/sell/types";
 import { chargedSale } from "./mocks/chargedSale";
 import { emptySale } from "./mocks/emptySale";
@@ -38,19 +38,17 @@ export const getSellData = async (): Promise<SellData> => ({
 
 // The simulated camera until the real one: scanning reads the disc of the mockup (p5), or, with
 // ?code=unknown (the «Escaneo» state of the mockup), a code no product has.
-export const getScanSample = (all: Product[]): CameraSample => {
-  const disc = all.find(({ id }) => id === "p5") as Product;
-  return cameraSample(disc, devCase("code") === "unknown" ? unknownBarcode : undefined);
-};
+export const getScanSample = (all: Product[]): CameraSample =>
+  scanSample(all.find(({ id }) => id === "p5") as Product);
 
 // Updating a product's barcode reads a new code; its photo, the product itself.
-export const getProductSample = (product: Product): CameraSample => cameraSample(product, unknownBarcode);
+export const getProductSample = (product: Product): CameraSample => productSample(product);
 
 // The backend stores the product's new barcode or photo.
 export const saveProduct = async (product: Product): Promise<Product> => product;
 
 // Charging takes a moment (the backend records the sale and discounts the stock, CU-09 step 5).
-export const saveCharge = async (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 900));
+export const saveCharge = async (): Promise<void> => mockDelay(900);
 
 // RF-US-07: «Agregar a la venta» from another screen opens Vender with ?add=<product id>; the product
 // goes to the sale once, and the address loses the parameter.

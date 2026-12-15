@@ -1,16 +1,17 @@
 import type { JSX } from "preact";
-import { Help, useViewport } from "@lib/ui/index";
+import { countText } from "@lib/format/countText";
+import { GroupHead, Help, Toolbar, useViewport } from "@lib/ui/index";
 import { useSell } from "../useSell";
-import text from "./sellText.module.css";
-import styles from "./LinesTools.module.css";
 
 // «Lo que lleva»: the head of the lines, with how many there are.
 export const LinesTools = (): JSX.Element => {
   const count = useSell().lines.value.length;
   const isPhone = useViewport().isPhone.value;
   return (
-    <div class={styles.tools}>
-      <span class={text.groupHead}>Lo que lleva</span>
+    <Toolbar count={count ? countText(count, "renglón", { many: "renglones" }) : ""}>
+      <GroupHead as="span" isFlush>
+        Lo que lleva
+      </GroupHead>
       {!isPhone && (
         <Help title="Los renglones" width={360}>
           <p>
@@ -29,7 +30,6 @@ export const LinesTools = (): JSX.Element => {
           </p>
         </Help>
       )}
-      <span class={`${text.quiet} ${styles.count}`}>{count ? `${count} renglones` : ""}</span>
-    </div>
+    </Toolbar>
   );
 };

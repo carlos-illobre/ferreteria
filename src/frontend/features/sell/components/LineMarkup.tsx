@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { formatPercent } from "@lib/format/formatPercent";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import styles from "./LineMarkup.module.css";
@@ -25,7 +26,7 @@ export const LineMarkup = ({ line }: LineMarkupProps): JSX.Element => {
             class={markup === line.markup ? styles.isOn : ""}
             onClick={() => sell.setMarkup(line, markup)}
           >
-            {`${markup}%`}
+            {formatPercent(markup, { isTight: true })}
           </button>
         ))}
       </span>

@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { Button, Field, Icon, Overlay, Thumb } from "@lib/ui/index";
+import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@lib/ui/index";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { PriceFormula } from "@domain/PriceFormula/PriceFormula";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
@@ -7,8 +7,7 @@ import type { SaleLine } from "@shared/sell/types";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
 import { useSell } from "../useSell";
 import { LineSheetManual } from "./LineSheetManual";
-import text from "./sellText.module.css";
-import dialog from "./SellDialog.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./LineSheet.module.css";
 
 export interface LineSheetProps {
@@ -73,33 +72,33 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
     sell.remove(line);
   };
   const foot = (
-    <>
-      <Button variant="plain" onClick={remove}>
-        <Icon name="trash-2" size="s" />
-        Sacar
-      </Button>
-      <span class={dialog.spacer} />
-      <Button variant="soft" onClick={() => (sell.manualLineId.value = line.productId)}>
-        <Icon name="pen-line" size="s" />
+    <OverlayFoot
+      start={
+        <Button variant="plain" icon="trash-2" onClick={remove}>
+          Sacar
+        </Button>
+      }
+    >
+      <Button variant="soft" icon="pen-line" onClick={() => (sell.manualLineId.value = line.productId)}>
         Poner el precio a mano
       </Button>
-    </>
+    </OverlayFoot>
   );
   return (
     <Overlay title="Renglón" foot={foot} onClose={onClose}>
-      <div class={dialog.stack}>
+      <Stack>
         <LineSheetHead line={line} />
         {line.manualPrice === null ? <LinePricing line={line} /> : <LineSheetManual line={line} />}
         <Button
           variant="soft"
           size="sm"
+          icon="barcode"
           class={styles.barcode}
           onClick={() => (sell.barcodeId.value = line.productId)}
         >
-          <Icon name="barcode" size="s" />
           Actualizar el código de barras
         </Button>
-      </div>
+      </Stack>
     </Overlay>
   );
 };

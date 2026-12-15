@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { Columns } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { DoneCard } from "./DoneCard";
 import { EmptySale } from "./EmptySale";
@@ -6,19 +7,19 @@ import { FinderRow } from "./FinderRow";
 import { LinesTable } from "./LinesTable";
 import { LinesTools } from "./LinesTools";
 import { PayCard } from "./PayCard";
-import styles from "./SellDesktop.module.css";
 
 // Lines on the left; on the right, the total and how it is charged, always in sight.
 export const SellDesktop = (): JSX.Element => {
   const sell = useSell();
   return (
-    <div class={styles.sell}>
-      <div class={styles.left}>
-        <FinderRow />
-        <LinesTools />
-        {sell.lines.value.length ? <LinesTable /> : <EmptySale />}
-      </div>
-      {sell.isCharged.value ? <DoneCard /> : <PayCard />}
-    </div>
+    <Columns
+      side={sell.isCharged.value ? <DoneCard /> : <PayCard />}
+      sideWidth="clamp(310px, 25vw, 360px)"
+      mainRows="auto auto minmax(0, 1fr)"
+    >
+      <FinderRow />
+      <LinesTools />
+      {sell.lines.value.length ? <LinesTable /> : <EmptySale />}
+    </Columns>
   );
 };

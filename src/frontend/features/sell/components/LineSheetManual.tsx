@@ -4,7 +4,7 @@ import { Notice } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
-import text from "./sellText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./LineSheet.module.css";
 
 // A line at a manual price: it says so, offers going back to the calculated one and warns if far.

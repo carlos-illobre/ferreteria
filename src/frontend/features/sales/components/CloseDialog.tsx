@@ -1,46 +1,41 @@
 // CU-10 RF-VE-09
 import type { JSX } from "preact";
-import { Button, Icon, Overlay, useViewport } from "@lib/ui/index";
-import { useCount } from "../useCount";
+import { Button, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { useCashCount } from "../useCashCount";
 import { useSales } from "../useSales";
 import { CountGrid } from "./CountGrid";
 import { CountNotice } from "./CountNotice";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 // RF-VE-09: what is expected in each payment method against what was counted; it closes even with
 // differences, which go to Anomalías (sales.html closeBox).
 export const CloseDialog = (): JSX.Element => {
   const { layer } = useSales();
-  const count = useCount();
-  const isPhone = useViewport().isPhone.value;
+  const count = useCashCount();
   const foot = (
-    <>
-      <Button variant="plain" onClick={() => (layer.value = null)}>
-        Volver
-      </Button>
-      <span class={styles.spacer} />
-      <Button variant="primary" size="lg" isBusy={count.isBusy} onClick={count.confirm}>
-        <Icon name="lock" />
+    <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = null) }}>
+      <Button variant="primary" size="lg" icon="lock" isBusy={count.isBusy} onClick={count.confirm}>
         Cerrar la caja
       </Button>
-    </>
+    </OverlayFoot>
   );
   return (
     <Overlay
       title="Cerrar la caja"
-      icon={isPhone ? undefined : "lock"}
+      icon="lock"
+      isIconDesktopOnly
       width={760}
       foot={foot}
       onClose={() => (layer.value = null)}
     >
-      <div class={styles.stack}>
+      <Stack>
         <p class={`${styles.note} ${text.quiet}`}>
           Escribí lo que contaste en cada medio. Lo esperado ya está calculado.
         </p>
         <CountGrid count={count} />
         <CountNotice differences={count.differences} />
-      </div>
+      </Stack>
     </Overlay>
   );
 };

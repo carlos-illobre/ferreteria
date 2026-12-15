@@ -1,19 +1,16 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Icon, Overlay, useViewport } from "@lib/ui/index";
-import { today } from "@domain/mocks/today";
+import { Button, Overlay, Stack, useViewport } from "@lib/ui/index";
+import { addDays } from "@shared/dates/addDays";
 import { createPaper, type Paper } from "../createPaper";
-import { daysBefore } from "../daysBefore";
 import { addSale } from "../paperActions";
 import { paperCheck } from "../paperCheck";
-import { savePaper } from "../salesActions";
 import { useSales } from "../useSales";
 import { PaperFoot } from "./PaperFoot";
 import { PaperPhoto } from "./PaperPhoto";
 import { PaperSaleBox } from "./PaperSaleBox";
 import { PaperTop } from "./PaperTop";
-import dialog from "./SalesDialog.module.css";
 import styles from "./PaperDialog.module.css";
 
 const Head = (): JSX.Element => (
@@ -41,11 +38,11 @@ const MoreSale = ({ paper }: { paper: Paper }): JSX.Element => (
   <div class={styles.more}>
     <Button
       variant="plain"
+      icon="plus"
       onClick={(event) =>
         addAndFocus(paper, (event.currentTarget as HTMLElement).closest("[role=dialog]") ?? document.body)
       }
     >
-      <Icon name="plus" size="s" />
       Sumar otra venta
     </Button>
   </div>
@@ -55,17 +52,17 @@ const MoreSale = ({ paper }: { paper: Paper }): JSX.Element => (
 // and what was not read clearly stays marked to fix (sales.html lateSale).
 export const PaperDialog = (): JSX.Element => {
   const sales = useSales();
-  const [paper] = useState(() => createPaper(daysBefore(today, 1)));
+  const [paper] = useState(() => createPaper(addDays(sales.data.today, -1)));
   const check = paperCheck(paper.sales.value, sales.data.customers);
   const close = (): void => void (sales.layer.value = null);
   const save = (): void => {
     close();
-    savePaper(check.count, paper.date.value);
+    sales.savePaper(check.count, paper.date.value);
   };
   const foot = <PaperFoot check={check} onSave={save} onClose={close} />;
   return (
     <Overlay title="Cargar ventas en papel" icon="calendar-clock" width={1180} foot={foot} onClose={close}>
-      <div class={dialog.stack}>
+      <Stack>
         <PaperTop paper={paper} />
         <PaperPhoto paper={paper} />
         {!useViewport().isPhone.value && <Head />}
@@ -80,7 +77,7 @@ export const PaperDialog = (): JSX.Element => {
           ))}
         </div>
         <MoreSale paper={paper} />
-      </div>
+      </Stack>
     </Overlay>
   );
 };

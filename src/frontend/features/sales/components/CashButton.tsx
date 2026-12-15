@@ -1,9 +1,8 @@
 // CU-10 RF-VE-09 RF-VE-13
 import type { JSX } from "preact";
-import { Button, Icon, type IconName } from "@lib/ui/index";
+import { Button, type IconName } from "@lib/ui/index";
 import type { SalesDay } from "@shared/sales/types";
-import type { Sales } from "../createSales";
-import { showClose } from "../salesActions";
+import type { SalesStore } from "../SalesContext";
 import { useSales } from "../useSales";
 
 interface Look {
@@ -14,7 +13,7 @@ interface Look {
   onClick: () => void;
 }
 
-const lookOf = (sales: Sales, { opening, close, sales: list }: SalesDay): Look => {
+const lookOf = (sales: SalesStore, { opening, close, sales: list }: SalesDay): Look => {
   if (!opening)
     return {
       label: "Abrir la caja",
@@ -22,8 +21,7 @@ const lookOf = (sales: Sales, { opening, close, sales: list }: SalesDay): Look =
       variant: "primary",
       onClick: () => (sales.layer.value = { kind: "open" }),
     };
-  if (close)
-    return { label: "Ver el cierre", icon: "rotate-ccw", variant: "soft", onClick: () => showClose(sales) };
+  if (close) return { label: "Ver el cierre", icon: "rotate-ccw", variant: "soft", onClick: sales.showClose };
   return {
     ...{ label: "Cerrar la caja", icon: "lock", variant: "primary", isDisabled: !list.length },
     onClick: () => (sales.layer.value = { kind: "close" }),
@@ -36,8 +34,7 @@ export const CashButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
   const sales = useSales();
   const { label, icon, ...look } = lookOf(sales, sales.day.value);
   return (
-    <Button size="lg" isBlock {...look}>
-      {hasIcon && <Icon name={icon} />}
+    <Button size="lg" isBlock icon={hasIcon ? icon : undefined} {...look}>
       {label}
     </Button>
   );

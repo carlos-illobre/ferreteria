@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import { formatPercent } from "@lib/format/formatPercent";
 import { StepList, StepRow } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { WhyLine } from "./WhyLine";
@@ -28,7 +29,7 @@ export const WhySteps = ({ hasTotal }: WhyStepsProps): JSX.Element => {
       <WhyStep class={styles.sum} label="Suma de los productos" amount={formatMoney(sell.subtotal.value)} />
       {payment.surcharge !== 0 && (
         <WhyStep
-          label={`+ ${payment.surcharge} % de recargo (${payment.name})`}
+          label={`+ ${formatPercent(payment.surcharge)} de recargo (${payment.name})`}
           amount={formatMoney(withSurcharge)}
         />
       )}

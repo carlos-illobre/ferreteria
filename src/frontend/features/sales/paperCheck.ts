@@ -1,4 +1,5 @@
 // CU-10 RF-VE-05
+import { sumBy } from "@shared/arrays/sumBy";
 import { paperSaleProblems } from "@shared/sales/paperSaleProblems";
 import type { Customer } from "@shared/sell/types";
 import type { PaperSale } from "./createPaper";
@@ -16,7 +17,7 @@ export interface PaperCheck {
 const written = (sale: PaperSale): PaperSale["lines"] => sale.lines.filter(({ product }) => product.trim());
 
 const saleTotal = (sale: PaperSale): number =>
-  written(sale).reduce((total, line) => total + parseAmount(line.quantity) * parseAmount(line.price), 0);
+  sumBy(written(sale), (line) => parseAmount(line.quantity) * parseAmount(line.price));
 
 // Counts the sales with a product, adds them up and marks what is missing (sales.html lateSale sync).
 export const paperCheck = (sales: PaperSale[], customers: Customer[]): PaperCheck => {
@@ -34,7 +35,7 @@ export const paperCheck = (sales: PaperSale[], customers: Customer[]): PaperChec
   const isBad = [...problems.values()].some((list) => list.length);
   return {
     count,
-    total: Math.round(sales.reduce((total, sale) => total + saleTotal(sale), 0)),
+    total: Math.round(sumBy(sales, saleTotal)),
     problems,
     canSave: count > 0 && !isBad,
   };

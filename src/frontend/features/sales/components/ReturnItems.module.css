@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .ret-list, .ret-row; kit.css .grow. */
+/* docs/ux/maqueta/desktop/sales «<style>»: .ret-list, .ret-row. */
 @layer components {
   .list {
     display: grid;
@@ -13,10 +13,6 @@
   }
   .row:last-child {
     border-bottom: 0;
-  }
-  .grow {
-    flex: 1;
-    min-width: 0;
   }
   .qty {
     flex: none;

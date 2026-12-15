@@ -1,11 +1,10 @@
 import type { CSSProperties, JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { Icon } from "@lib/ui/index";
+import { Icon, ThemeToggle } from "@lib/ui/index";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import { ComputerScanSheet } from "./ComputerScanSheet";
 import { FingerprintSheet } from "./FingerprintSheet";
 import { GoogleButton } from "./GoogleButton";
-import { ModeButton } from "./ModeButton";
 import { PhoneMore } from "./PhoneMore";
 import { RoundButton } from "./RoundButton";
 import { usePhoneSignIn, type PhoneSignIn } from "./usePhoneSignIn";
@@ -57,7 +56,7 @@ export const LoginPhone = (): JSX.Element => {
   return (
     <main ref={scene} class={styles.scene}>
       <div class={styles.photo} aria-hidden="true" />
-      <ModeButton look="glass" />
+      <ThemeToggle look="glass" label="Cambiar el modo" class={styles.mode} />
       <div class={styles.in}>
         <img class={`${styles.logo} ${styles.rise}`} src={logoDark} alt="Ferrebress" />
         <div style={delay(40)} class={`${styles.eyebrow} ${styles.rise}`}>

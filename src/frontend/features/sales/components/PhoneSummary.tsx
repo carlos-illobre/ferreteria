@@ -1,7 +1,9 @@
 // CU-10 RF-VE-09 RF-VE-12 RF-VE-13
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
 import { CountUp, Hero, Pill, Stat, Stats } from "@lib/ui/index";
+import { sumBy } from "@shared/arrays/sumBy";
 import { soldDigital, soldTotal, soldWith } from "@shared/sales/cashTotals";
 import type { CashClose, SalesDay } from "@shared/sales/types";
 import { useSales } from "../useSales";
@@ -11,7 +13,7 @@ import styles from "./SalesPhone.module.css";
 
 // «Cerrada · faltaron $ 2.000» (what the count found, in all), or «Caja cerrada».
 const ClosedPill = ({ differences }: CashClose): JSX.Element => {
-  const net = differences.reduce((total, { amount }) => total + amount, 0);
+  const net = sumBy(differences, ({ amount }) => amount);
   const text = `Cerrada · ${net < 0 ? "faltaron" : "sobraron"} ${formatMoney(Math.abs(net))}`;
   return (
     <Pill tone={differences.length ? "urgent" : "success"} class={styles.wide}>
@@ -26,7 +28,7 @@ const State = ({ day }: { day: SalesDay }): JSX.Element => {
   if (!day.opening) return <>La caja todavía no se abrió</>;
   const live = day.sales.filter((sale) => !sale.voidNote).length;
   return (
-    <>{`${live} ventas · caja abierta desde las ${day.opening.time} · cambio ${formatMoney(day.opening.change)}`}</>
+    <>{`${countText(live, "venta")} · caja abierta desde las ${day.opening.time} · cambio ${formatMoney(day.opening.change)}`}</>
   );
 };
 

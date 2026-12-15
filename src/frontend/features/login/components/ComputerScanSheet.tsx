@@ -1,8 +1,8 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { Button, Overlay, showToast } from "@lib/ui/index";
+import { Button, Empty, Overlay, showToast } from "@lib/ui/index";
 import { saveComputerSignIn } from "../api";
-import { SheetMessage } from "./SheetMessage";
+import text from "@lib/theme/text.module.css";
 
 export interface ComputerScanSheetProps {
   onClose: () => void;
@@ -44,14 +44,20 @@ export const ComputerScanSheet = ({ onClose }: ComputerScanSheetProps): JSX.Elem
       onClose={onClose}
     >
       {isRead ? (
-        <SheetMessage
+        <Empty
           key="read"
           icon="fingerprint"
+          iconSize="xl"
           title="Código leído"
-          text="Poné la huella para que la compu entre"
-        />
+          badgeMotion="pulse"
+          isEntering
+        >
+          <div class={text.quiet}>Poné la huella para que la compu entre</div>
+        </Empty>
       ) : (
-        <SheetMessage key="aim" icon="scan-line" text="El que aparece en la pantalla de la compu" />
+        <Empty key="aim" icon="scan-line" iconSize="xl" badgeMotion="pulse" isEntering>
+          <div class={text.quiet}>El que aparece en la pantalla de la compu</div>
+        </Empty>
       )}
     </Overlay>
   );

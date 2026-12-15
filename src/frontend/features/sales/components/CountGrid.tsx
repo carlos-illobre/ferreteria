@@ -3,18 +3,20 @@ import { Fragment, type JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { GroupHead, Input } from "@lib/ui/index";
 import { countedMethods } from "@shared/sales/types";
-import { methodNames } from "../methodNames";
-import type { Count } from "../useCount";
+import { paymentLook } from "@domain/PaymentPill/paymentLook";
+import type { CashCount } from "../useCashCount";
 import { MethodPill } from "./MethodPill";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./CountGrid.module.css";
 
 // Each payment method, what is expected in it and what was counted (sales.html closeBox .cnt).
-export const CountGrid = ({ count }: { count: Count }): JSX.Element => (
+export const CountGrid = ({ count }: { count: CashCount }): JSX.Element => (
   <div class={styles.cnt}>
-    <GroupHead class={styles.head}>Medio</GroupHead>
-    <GroupHead class={`${styles.head} ${styles.r}`}>Esperado</GroupHead>
-    <GroupHead class={styles.head}>Contado</GroupHead>
+    <GroupHead isFlush>Medio</GroupHead>
+    <GroupHead isFlush class={styles.r}>
+      Esperado
+    </GroupHead>
+    <GroupHead isFlush>Contado</GroupHead>
     {countedMethods.map((method) => (
       <Fragment key={method}>
         <span>
@@ -23,7 +25,7 @@ export const CountGrid = ({ count }: { count: Count }): JSX.Element => (
         <span class={`${text.num} ${text.quiet} ${styles.r}`}>{formatMoney(count.expected[method])}</span>
         <Input
           value={count.counted[method]}
-          label={`Contado en ${methodNames[method]}`}
+          label={`Contado en ${paymentLook[method].name}`}
           affix="$"
           isNumeric
           inputMode="numeric"

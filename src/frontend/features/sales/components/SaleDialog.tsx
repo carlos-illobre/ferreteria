@@ -1,45 +1,41 @@
 // CU-10 RF-VE-05 RF-VE-08
 import type { JSX } from "preact";
-import { Amount, Button, Hero, Icon, Notice, Overlay, useViewport } from "@lib/ui/index";
+import { Amount, Button, Hero, Notice, Overlay, OverlayFoot, Stack, useViewport } from "@lib/ui/index";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";
-import text from "./salesText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 const Foot = ({ sale }: { sale: DaySale }): JSX.Element => {
   const { layer } = useSales();
   const close = (): void => void (layer.value = null);
-  if (sale.voidNote)
-    return (
-      <>
-        <span class={styles.spacer} />
-        <Button variant="plain" onClick={close}>
-          Cerrar
-        </Button>
-      </>
-    );
-  return (
+  const start = !sale.voidNote && (
     <>
-      <Button variant="danger" onClick={() => (layer.value = { kind: "void", saleId: sale.id })}>
-        <Icon name="ban" size="s" />
+      <Button variant="danger" icon="ban" onClick={() => (layer.value = { kind: "void", saleId: sale.id })}>
         Anular
       </Button>
-      <Button variant="soft" onClick={() => (layer.value = { kind: "return", saleId: sale.id })}>
-        <Icon name="undo-2" size="s" />
+      <Button
+        variant="soft"
+        icon="undo-2"
+        onClick={() => (layer.value = { kind: "return", saleId: sale.id })}
+      >
         Devolver productos
       </Button>
-      <span class={styles.spacer} />
+    </>
+  );
+  return (
+    <OverlayFoot start={start}>
       <Button variant="plain" onClick={close}>
         Cerrar
       </Button>
-    </>
+    </OverlayFoot>
   );
 };
 
 // When, how much, what and how it was paid; a void says when and why.
 const SaleSummary = ({ sale }: { sale: DaySale }): JSX.Element => (
-  <div class={styles.stack}>
+  <Stack>
     <Hero label={`${sale.time ?? "En papel"} · ${sale.invoiceType}`}>
       <Amount value={sale.total} />
     </Hero>
@@ -53,7 +49,7 @@ const SaleSummary = ({ sale }: { sale: DaySale }): JSX.Element => (
         {sale.voidNote}
       </Notice>
     )}
-  </div>
+  </Stack>
 );
 
 const titleOf = (sale: DaySale): string => (sale.time ? `Venta de las ${sale.time}` : "Venta en papel");
@@ -66,7 +62,8 @@ export const SaleDialog = ({ sale }: { sale: DaySale }): JSX.Element => {
   return (
     <Overlay
       title={isPhone ? "Venta" : titleOf(sale)}
-      icon={isPhone ? undefined : "receipt-text"}
+      icon="receipt-text"
+      isIconDesktopOnly
       foot={<Foot sale={sale} />}
       onClose={() => (layer.value = null)}
     >

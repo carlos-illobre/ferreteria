@@ -3,7 +3,7 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { Icon, useFlash } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
-import text from "./sellText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./LinePrice.module.css";
 
 export interface LinePriceProps {
