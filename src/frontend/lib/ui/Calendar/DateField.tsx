@@ -1,7 +1,6 @@
-// CU-10 CU-13 CU-15
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "../useViewport/useViewport";
 import { CalendarPopover } from "./CalendarPopover";
 import { dateText } from "./calendarDates";
 import type { QuickDate } from "./CalendarQuick";

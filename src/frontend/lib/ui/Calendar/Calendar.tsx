@@ -1,7 +1,6 @@
-// CU-10 CU-12 CU-13 CU-15
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Icon } from "@lib/ui/index";
+import { Icon } from "../Icon/Icon";
 import { addMonths, isoOf, monthDays, monthOf, MONTHS, type Month } from "./calendarDates";
 import { CalendarDays } from "./CalendarDays";
 import { CalendarQuick, type QuickDate } from "./CalendarQuick";

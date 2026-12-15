@@ -1,6 +1,5 @@
-// CU-10 CU-12 CU-13 CU-15
 import type { JSX } from "preact";
-import { Chip } from "@lib/ui/index";
+import { Chip } from "../Chip/Chip";
 import type { CalendarProps } from "./Calendar";
 import { addDays, isInRange } from "./calendarDates";
 import styles from "./Calendar.module.css";

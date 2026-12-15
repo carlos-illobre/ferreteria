@@ -1,7 +1,8 @@
-// CU-10 CU-12 CU-13 CU-15
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Overlay, Popover, useViewport } from "@lib/ui/index";
+import { Overlay } from "../Overlay/Overlay";
+import { Popover } from "../Popover/Popover";
+import { useViewport } from "../useViewport/useViewport";
 import { Calendar, type CalendarProps } from "./Calendar";
 
 export interface CalendarPopoverProps extends CalendarProps {
