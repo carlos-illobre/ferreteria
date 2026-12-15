@@ -38,12 +38,12 @@ export const ProgressCard = (): JSX.Element => {
         </div>
         <Meter value={percent} size="lg" label="Avance del inventario" />
         <div class={styles.mini}>
-          <MiniStat label="Productos contados" class={styles.box}>
+          <MiniStat label="Productos contados">
             <span class={`${styles.figure} ${text.num}`}>
               <CountUp value={counted} isPlain />
             </span>
           </MiniStat>
-          <MiniStat label="Valor contado" class={styles.box}>
+          <MiniStat label="Valor contado">
             <span class={`${styles.figure} ${text.num}`}>
               <CountUp value={value} />
             </span>

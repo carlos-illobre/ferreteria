@@ -80,5 +80,9 @@
       margin: 0 -16px;
       padding: 2px 16px 0;
     }
+    /* kit.css body.phone .disclosure > summary wins over .in-card's 44 px. */
+    .inCard > .summary {
+      min-height: 40px;
+    }
   }
 }

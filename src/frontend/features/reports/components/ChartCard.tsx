@@ -72,7 +72,7 @@ export const ChartCard = (): JSX.Element => {
       {isChart ? (
         <Chart />
       ) : (
-        <CardBody class={`${styles.body} ${styles.business}`}>
+        <CardBody isScroll class={styles.body}>
           <BusinessPanel />
         </CardBody>
       )}

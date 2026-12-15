@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
+import { dataOf } from "../dataOf/dataOf";
 import styles from "./Toolbar.module.css";
 
 // Replaces the tools rows with a count at the end: catalog CatalogTools (CatalogDesktop .tools, .count),
@@ -13,6 +14,8 @@ export interface ToolbarProps {
   countTitle?: string | undefined;
   isWrapping?: boolean;
   class?: string | undefined;
+  // Passed to the element (data-view-pane…).
+  [data: `data-${string}`]: string | boolean | undefined;
 }
 
 export const Toolbar = ({
@@ -21,8 +24,9 @@ export const Toolbar = ({
   countTitle,
   isWrapping,
   class: className = "",
+  ...rest
 }: ToolbarProps): JSX.Element => (
-  <div class={`${styles.toolbar} ${isWrapping ? styles.isWrapping : ""} ${className}`}>
+  <div class={`${styles.toolbar} ${isWrapping ? styles.isWrapping : ""} ${className}`} {...dataOf(rest)}>
     {children}
     {count !== undefined && (
       <span class={styles.count} title={countTitle}>

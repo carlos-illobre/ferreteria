@@ -1,8 +1,5 @@
 /* docs/ux/maqueta/desktop/reports «<style>»: .top .rk, one under the other with a rule between them. */
 @layer components {
-  .list.list {
-    gap: 0;
-  }
   .rank {
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr) auto;

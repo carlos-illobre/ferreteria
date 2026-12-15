@@ -4,11 +4,6 @@
   .flushTop.flushTop {
     padding-top: 0;
   }
-  /* Not CardBody isScroll: the mockup's list keeps its own height and only scrolls when it
-     runs out of room (isScroll would stretch it to the card's bottom). */
-  .imps {
-    overflow-y: auto;
-  }
   .item {
     display: flex;
     align-items: center;

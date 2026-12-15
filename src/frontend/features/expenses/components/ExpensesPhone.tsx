@@ -12,7 +12,6 @@ import { CostList } from "./CostList";
 import { ExpensesBoard } from "./ExpensesBoard";
 import { NoCosts } from "./NoCosts";
 import { ToConfirm } from "./ToConfirm";
-import styles from "./ExpensesDesktop.module.css";
 
 const MonthHero = (): JSX.Element => {
   const { costs, data } = useExpenses();
@@ -63,7 +62,7 @@ const Costs = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
 // and the costs; the main action in the bar above the bottom one (docs/ux/maqueta/phone/expenses).
 export const ExpensesPhone = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
   return (
-    <Stack class={styles.oneColumn}>
+    <Stack isOneColumn>
       <MonthHero />
       <SideCard isBoard={isBoard} />
       <CostFilters />

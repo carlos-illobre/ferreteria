@@ -14,12 +14,7 @@ export interface ProductMoreProps {
 // «Más datos»: the supplier's code, the list in use, its quantity discount as written (RF-LP-13) and
 // the barcode.
 export const ProductMore = ({ product, isInCard = true }: ProductMoreProps): JSX.Element => (
-  <Disclosure
-    summary="Más datos"
-    value="Código · lista · código de barras"
-    isInCard={isInCard}
-    class={isInCard ? styles.inCard : ""}
-  >
+  <Disclosure summary="Más datos" value="Código · lista · código de barras" isInCard={isInCard}>
     <dl class={styles.facts}>
       <dt>Código</dt>
       <dd>{product.code}</dd>

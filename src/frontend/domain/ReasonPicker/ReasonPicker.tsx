@@ -18,10 +18,9 @@ export interface ReasonPickerProps {
 }
 
 // Always with a reason; «Otro» shows a field to write it, with the cursor in it (docs/ux/maqueta
-// sales.html motivesHtml; fb.js FB.baja). Replaces features/sales/components/ReasonChips.tsx (otherId
-// "sale-why", «¿Cuál?», «Escribí el motivo») and domain/WriteOff/WriteOffReasons.tsx with
-// WriteOffDialog's OtherReason ("write-off-why", «¿Por qué?», «Por ejemplo: muestra para un cliente»,
-// onEnter: save). The chips are now a radio group.
+// sales.html motivesHtml; fb.js FB.baja). Used by features/sales ReasonDialog (otherId "sale-why",
+// «¿Cuál?», «Escribí el motivo») and domain/WriteOff WriteOffDialog ("write-off-why", «¿Por qué?»,
+// «Por ejemplo: muestra para un cliente», onEnter: save). The chips are a radio group.
 export const ReasonPicker = (props: ReasonPickerProps): JSX.Element => (
   <>
     <Field label="Motivo">

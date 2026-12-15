@@ -52,7 +52,7 @@ export const SummarySide = (): JSX.Element => {
   const first = useRef(side);
   const Side = sides[side];
   return (
-    <Card tag="aside" isScroll isPop class={`${styles.side} ${side === first.current ? "" : styles.swapped}`}>
+    <Card tag="aside" isScroll isPop isPopBackwards class={side === first.current ? "" : styles.swapped}>
       <Side key={side} />
     </Card>
   );

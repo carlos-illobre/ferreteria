@@ -8,7 +8,6 @@ import { DoneView } from "./DoneView";
 import { PhoneVerify } from "./PhoneVerify";
 import { PhotoDesk } from "./PhotoDesk";
 import { ReceiveSteps } from "./ReceiveSteps";
-import styles from "./ReceivePhone.module.css";
 
 const LABELS = {
   photo: "Sacar la foto",
@@ -56,7 +55,7 @@ const Body = (): JSX.Element => {
 
 // The phone: the same steps in one column, the main action at the bottom (docs/ux/maqueta/phone/receive).
 export const ReceivePhone = (): JSX.Element => (
-  <Stack class={styles.stack}>
+  <Stack isOneColumn>
     <ReceiveSteps />
     <Body />
     <MainAction />

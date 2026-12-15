@@ -111,12 +111,3 @@
     }
   }
 }
-/* kit.css body.phone .disclosure > summary wins over .in-card in the mockup (fb.css .fb-pd): 40 px, not
-   lib Disclosure isInCard's 44. */
-@layer components {
-  @media (max-width: 899px) {
-    .inCard.inCard > summary {
-      min-height: 40px;
-    }
-  }
-}

@@ -1,9 +1,0 @@
-/* docs/ux/maqueta/phone/expenses: the empty list in a .card with its .card-body. */
-@layer components {
-  @media (max-width: 899px) {
-    .box.box {
-      overflow: visible;
-      padding: var(--s3) var(--s4) var(--s4);
-    }
-  }
-}

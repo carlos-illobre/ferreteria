@@ -1,8 +1,0 @@
-/* docs/ux/maqueta/phone/orders/index.html: the list's .stack, a [data-view-pane] (lib/ui Stack takes no
-   attributes). */
-@layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
-}

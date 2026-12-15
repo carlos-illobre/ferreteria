@@ -21,7 +21,7 @@ const TopCard = (): JSX.Element => (
     isFill
     isPop
   >
-    <CardBody gap="none" class={styles.scroll}>
+    <CardBody gap="none" isScrollFit>
       <TopSold />
     </CardBody>
   </Card>

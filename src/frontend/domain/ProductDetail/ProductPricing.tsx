@@ -2,7 +2,6 @@
 import type { JSX } from "preact";
 import { Disclosure } from "@lib/ui/index";
 import { PriceFormula, type PriceFormulaProps } from "../PriceFormula/PriceFormula";
-import styles from "./ProductDetail.module.css";
 
 export interface ProductPricingProps extends PriceFormulaProps {
   // Folded at the edge of a card (false: on its own, as on the phone's screens).
@@ -23,7 +22,6 @@ export const ProductPricing = (props: ProductPricingProps): JSX.Element => (
     summary={props.label ?? "Cómo sale el precio"}
     value={summaryOf(props)}
     isInCard={props.isInCard !== false}
-    class={props.isInCard === false ? "" : styles.inCard}
     isOpen
   >
     <PriceFormula {...props} />

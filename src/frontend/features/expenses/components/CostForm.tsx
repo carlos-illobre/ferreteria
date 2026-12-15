@@ -6,7 +6,6 @@ import { readReceipt } from "../api";
 import type { CostFormState } from "../useCostForm";
 import { useExpenses } from "../useExpenses";
 import { CategoryChips } from "./CategoryChips";
-import styles from "./CostForm.module.css";
 
 export interface CostFormProps {
   state: CostFormState;
@@ -40,7 +39,7 @@ export const CostForm = ({ state, onSave }: CostFormProps): JSX.Element => {
   const { form, patch } = state;
   const { today } = useExpenses().data;
   return (
-    <Stack class={styles.form}>
+    <Stack isOneColumn>
       <Receipt state={state} />
       <CategoryChips value={form.category} onPick={(category) => patch({ category })} />
       <FieldRow>

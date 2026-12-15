@@ -1,10 +1,6 @@
 /* docs/ux/maqueta/desktop/lists/index.html «<style>»: .sum4, .iva and kit.css .card-head (each side brings
    its own head, so that it comes in with the rest when the side changes). */
 @layer components {
-  /* It pops in once and leaves no transform behind (fb.css .fb-pop is backwards here). */
-  .side.side {
-    animation-fill-mode: backwards;
-  }
   .swapped > * {
     animation: swap 360ms var(--ease) both;
   }

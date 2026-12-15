@@ -9,7 +9,6 @@ import { OrdersBoard } from "./OrdersBoard";
 import { OrdersFilterPills } from "./OrdersFilterPills";
 import { PhoneOrderList } from "./PhoneOrderList";
 import { SuggestionGroup } from "./SuggestionGroup";
-import styles from "./OrdersPhone.module.css";
 
 const Summary = (): JSX.Element => {
   const { late, onTheWay, drafts, toReceive } = useOrders().summary.value;
@@ -49,11 +48,11 @@ export const OrdersPhone = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
       {isBoard ? (
         <OrdersBoard />
       ) : (
-        <div class={styles.stack} data-view-pane>
+        <Stack data-view-pane>
           <ToOrder />
           <OrdersFilterPills />
           <PhoneOrderList />
-        </div>
+        </Stack>
       )}
       <ActionBar>
         <Button

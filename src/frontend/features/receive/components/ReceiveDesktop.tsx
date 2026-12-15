@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02
 import type { JSX } from "preact";
-import { Button, Columns, Fill } from "@lib/ui/index";
+import { Columns, HeadActions, type HeadAction } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
 import { useReceive } from "../useReceive";
@@ -14,17 +14,13 @@ import styles from "./ReceiveDesktop.module.css";
 const OrderButton = (): JSX.Element => {
   const order = useReceive().order.value;
   const navigate = useNavigate();
-  return (
-    <Fill name="head-actions">
-      <Button
-        variant="soft"
-        icon="clipboard-list"
-        onClick={() => navigate(order ? `/order/${order.id}` : "/orders")}
-      >
-        Ver el pedido
-      </Button>
-    </Fill>
-  );
+  const open: HeadAction = {
+    label: "Ver el pedido",
+    icon: "clipboard-list",
+    isMain: true,
+    onClick: () => navigate(order ? `/order/${order.id}` : "/orders"),
+  };
+  return <HeadActions actions={[open]} />;
 };
 
 // Step 1: the photo with the linked phone; or with the computer's own camera, or a file (Constitución

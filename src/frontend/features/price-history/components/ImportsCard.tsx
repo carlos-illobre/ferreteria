@@ -6,7 +6,6 @@ import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
 import { HistorySupplier } from "./HistorySupplier";
-import card from "./importCard.module.css";
 import styles from "./ImportsCard.module.css";
 
 const Item = ({ each }: { each: PriceImport }): JSX.Element => {
@@ -41,11 +40,11 @@ export const ImportsCard = (): JSX.Element => {
     </Help>
   );
   return (
-    <Card title="Importaciones" help={help} isFill isPop class={card.card}>
+    <Card title="Importaciones" help={help} isFill isPop isPopBackwards>
       <CardBody gap="none" class={styles.flushTop}>
         <HistorySupplier />
       </CardBody>
-      <CardBody gap="none" class={`${styles.flushTop} ${styles.imps}`}>
+      <CardBody gap="none" isScrollFit class={styles.flushTop}>
         {history.shown.value.map((each) => (
           <Item key={each.id} each={each} />
         ))}
