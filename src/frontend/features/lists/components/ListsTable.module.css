@@ -1,10 +1,5 @@
-/* The VAT line is 14 px; the supplier's tile beside its name. */
+/* The VAT line is 14 px. */
 @layer components {
-  .lead {
-    display: flex;
-    align-items: center;
-    gap: var(--s3);
-  }
   .vat {
     font-size: 14px;
   }

@@ -43,7 +43,7 @@
   .table .right {
     text-align: right;
   }
-  .table .lead {
+  .lead {
     display: flex;
     align-items: center;
     gap: var(--s3);

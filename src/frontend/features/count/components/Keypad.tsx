@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04
 import type { JSX } from "preact";
-import { useViewport } from "@lib/ui/index";
+import { Icon, useViewport } from "@lib/ui/index";
 import { useCount } from "../useCount";
 import { ERASE } from "../typeKey";
 import styles from "./Pad.module.css";
@@ -28,7 +28,7 @@ export const Keypad = (): JSX.Element => {
             aria-label={key === ERASE ? "Borrar" : key}
             onClick={() => press(key)}
           >
-            {key}
+            {key === ERASE ? <Icon name="delete" class={styles.erase} /> : key}
           </button>
         ) : (
           <span key={index} />
