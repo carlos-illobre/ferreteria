@@ -1,0 +1,12 @@
+/* kit.css .avatar, with the customer's logo in it. */
+@layer components {
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 99px;
+    object-fit: contain;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--rule);
+    flex: none;
+  }
+}

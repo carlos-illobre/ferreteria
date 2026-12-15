@@ -15,6 +15,8 @@ export interface ListItemProps {
   // The one shown beside the list.
   isOpen?: boolean;
   class?: string | undefined;
+  // Its id when the same item is also a card of a Board (useStoredView animates between both).
+  viewItem?: string | undefined;
   // With it the item is a button.
   onClick?: (event: MouseEvent) => void;
 }
@@ -33,12 +35,12 @@ export const ListItem = (props: ListItemProps): JSX.Element => {
   const look = `${styles.item} ${useRowAdded()} ${props.isOpen ? styles.isOpen : ""} ${props.class ?? ""}`;
   if (!props.onClick)
     return (
-      <div class={look}>
+      <div class={look} data-view-item={props.viewItem}>
         <Parts {...props} />
       </div>
     );
   return (
-    <button type="button" class={look} onClick={props.onClick}>
+    <button type="button" class={look} data-view-item={props.viewItem} onClick={props.onClick}>
       <Parts {...props} />
     </button>
   );

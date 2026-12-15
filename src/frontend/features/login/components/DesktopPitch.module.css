@@ -1,0 +1,161 @@
+/* docs/ux/maqueta/_fuente/pantallas/login.html: the text on the dark side, the hand-written motto and its
+   arrow towards the phone. */
+@font-face {
+  font-family: "Caveat";
+  src: url("../assets/caveat-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: block;
+}
+@layer components {
+  .logo {
+    position: absolute;
+    left: 72px;
+    top: 72px;
+    height: 96px;
+  }
+  .eyebrow {
+    position: absolute;
+    left: 82px;
+    top: 180px;
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: 0.34em;
+    color: var(--v-ante);
+    font-weight: 600;
+  }
+  .title {
+    position: absolute;
+    left: 80px;
+    top: 205px;
+    margin: 0;
+    font-family: var(--font);
+    font-size: 60px;
+    line-height: 1.03;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+  .title em {
+    font-style: normal;
+    color: var(--action);
+  }
+  .lead {
+    position: absolute;
+    left: 80px;
+    top: 424px;
+    width: 470px;
+    margin: 0;
+    font-size: 17.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .points {
+    position: absolute;
+    left: 80px;
+    top: 518px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+  }
+  .points li {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 19px;
+    line-height: 1.42;
+    color: #f4f1fb;
+  }
+  .tile {
+    flex: none;
+    width: 66px;
+    height: 68px;
+    border-radius: 12px;
+    background: var(--v-tile);
+    display: grid;
+    place-items: center;
+  }
+  .tile svg {
+    width: 32px;
+    height: 32px;
+    stroke: var(--action);
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .motto {
+    position: absolute;
+    left: calc(134px + var(--x, 0px) * 0.2);
+    top: 842px;
+    margin: 0;
+    font-family: Caveat, cursive;
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 0.98;
+    color: var(--action);
+    transform: rotate(-8deg);
+    transform-origin: left top;
+  }
+  .motto span {
+    display: block;
+  }
+  .motto span:nth-child(2) {
+    padding-left: 22px;
+  }
+  .motto span:nth-child(3) {
+    padding-left: 66px;
+  }
+  /* The motto and its arrow move with the phone (what the scene moves beyond the canvas), so the tip
+     stays close to it. */
+  .arrow {
+    position: absolute;
+    left: calc(326px + var(--x, 0px) * 0.2);
+    top: 874px;
+    width: 116px;
+    height: 64px;
+    stroke: var(--action);
+  }
+  /* Entrances, one after the other (--d: the delay of each). The motto keeps its tilt while it rises. */
+  .enter {
+    animation: pitch-up 520ms var(--ease) var(--d, 0ms) both;
+  }
+  .motto.enter {
+    animation-name: motto-up;
+  }
+  /* New: the arrow draws itself towards the phone once the motto is in. */
+  .arrow path {
+    stroke-dasharray: 160;
+    animation: arrow-draw 700ms var(--ease) 700ms both;
+  }
+  @keyframes pitch-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes motto-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) rotate(-8deg) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-8deg);
+    }
+  }
+  @keyframes arrow-draw {
+    from {
+      stroke-dashoffset: 160;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

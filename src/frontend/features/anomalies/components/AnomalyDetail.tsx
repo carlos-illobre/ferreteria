@@ -1,0 +1,55 @@
+// CU-03 RF-AN-02 RF-AN-03
+import type { JSX } from "preact";
+import { useNavigate } from "@lib/router/useNavigate";
+import { Facts, GoRow, Notice } from "@lib/ui/index";
+import type { AnomalyDetail as Detail } from "@shared/anomalies/types";
+import text from "./anomalyText.module.css";
+import styles from "./AnomalyDetail.module.css";
+
+type Of<T extends Detail["type"]> = Extract<Detail, { type: T }>;
+
+// The two values side by side: what was expected and what came (the second one, highlighted).
+const Compare = ({ detail }: { detail: Of<"compare"> }): JSX.Element => (
+  <>
+    <div class={styles.cmp}>
+      {[detail.expected, detail.found].map(([label, value]) => (
+        <div key={label}>
+          <span class={text.quiet}>{label}</span>
+          <b class={text.num}>{value}</b>
+        </div>
+      ))}
+    </div>
+    {detail.note && <p class={`${text.quiet} ${styles.note}`}>{detail.note}</p>}
+  </>
+);
+
+const Parser = ({ detail }: { detail: Of<"parser"> }): JSX.Element => (
+  <>
+    <Notice tone="info" icon="bot">
+      {detail.note}
+    </Notice>
+    <Facts rows={detail.facts} />
+  </>
+);
+
+// The product the provisional one looks like; choosing another goes to Productos.
+const Match = ({ detail }: { detail: Of<"match"> }): JSX.Element => {
+  const navigate = useNavigate();
+  return (
+    <>
+      <p class={`${text.quiet} ${styles.note}`}>{detail.note}</p>
+      <GoRow icon="package" detail={detail.detail} onClick={() => navigate("/catalog")}>
+        <span class={text.row}>{detail.name}</span>
+      </GoRow>
+    </>
+  );
+};
+
+const views = { compare: Compare, parser: Parser, match: Match } as const;
+
+// What the anomaly shows to decide, by its kind of detail (anomalies.html «body»).
+export const AnomalyDetail = ({ detail }: { detail: Detail | null }): JSX.Element | null => {
+  if (!detail) return null;
+  const View = views[detail.type] as (props: { detail: Detail }) => JSX.Element;
+  return <View detail={detail} />;
+};

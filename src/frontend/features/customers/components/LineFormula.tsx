@@ -1,0 +1,50 @@
+// CU-14 RF-CC-04 RF-PR-04
+import type { JSX } from "preact";
+import { formatMoney } from "@lib/format/formatMoney";
+import { StepList, StepRow } from "@lib/ui/index";
+import { accountLinePrice } from "@shared/customers/accountLinePrice";
+import type { AccountLine } from "@shared/customers/types";
+import { priceFromCost } from "@shared/sell/priceFromCost";
+import type { Product } from "@shared/sell/types";
+import { quantityText } from "../accountText";
+
+export interface LineFormulaProps {
+  line: AccountLine;
+  product: Product;
+  class?: string | undefined;
+}
+
+// Sold at today's list: the list, the markup of the sale and the VAT (the same steps as in Vender).
+const ListSteps = ({ line, product }: LineFormulaProps): JSX.Element => {
+  const price = priceFromCost(product, line.markup, null);
+  return (
+    <>
+      <StepRow label={`Lista ${product.supplier} de hoy`} amount={formatMoney(product.listPrice)} />
+      <StepRow label={`+ ${line.markup} % (el de la venta)`} amount={formatMoney(price.withMarkup ?? 0)} />
+      <StepRow label={`+ IVA ${product.vatRate} %`} amount={formatMoney(price.unitPrice ?? 0)} />
+    </>
+  );
+};
+
+// Sold at a manual price: that price, plus what the cost rose since.
+const ManualSteps = ({ line, product }: LineFormulaProps): JSX.Element => (
+  <>
+    <StepRow label={`Precio a mano el ${line.date}`} amount={formatMoney(line.manualPrice ?? 0)} />
+    <StepRow
+      label={`+ ${line.costRise} % que subió el costo de ${product.supplier} desde entonces`}
+      amount={formatMoney(accountLinePrice(line, product))}
+    />
+  </>
+);
+
+// RF-CC-04: how a line's debt comes out at today's price, shown to whoever charges it.
+export const LineFormula = (props: LineFormulaProps): JSX.Element => (
+  <StepList class={props.class}>
+    {props.line.manualPrice === null ? <ListSteps {...props} /> : <ManualSteps {...props} />}
+    <StepRow
+      label={`× ${quantityText(props.line, props.product)}`}
+      amount={formatMoney(accountLinePrice(props.line, props.product) * props.line.quantity)}
+      isTotal
+    />
+  </StepList>
+);

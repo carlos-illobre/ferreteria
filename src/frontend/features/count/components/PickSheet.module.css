@@ -1,0 +1,18 @@
+/* docs/ux/maqueta count.html «@style» .pick-list. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .list {
+    max-height: 52vh;
+    overflow: auto;
+  }
+  .name {
+    font-size: 15px;
+  }
+  .none {
+    padding: var(--s6);
+    text-align: center;
+  }
+}

@@ -1,0 +1,79 @@
+/* docs/ux/maqueta count.html «@style»: .pad, .counted, .pad-foot and fb.css .fb-keypad. */
+@layer components {
+  .pad {
+    gap: var(--s3);
+    animation-delay: 80ms;
+  }
+  .pad .body {
+    flex: 1;
+    align-content: start;
+  }
+  .counted {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: var(--s3) 0 var(--s2);
+    border-radius: var(--radius);
+    background: var(--sunken);
+  }
+  .n {
+    font-family: var(--font-display);
+    font-size: 56px;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .u {
+    font-size: 22px;
+    color: var(--text-2);
+    margin-left: 4px;
+  }
+  .step {
+    min-height: 18px;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  /* fb.css .fb-keypad button: «⌫» is not in Kanit, so it comes from the system's sans-serif. */
+  .key {
+    font-family: Kanit, sans-serif;
+    font-size: 24px;
+    padding: 14px 0;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-press);
+    cursor: pointer;
+    transition:
+      transform var(--time-micro) var(--ease),
+      background var(--time-micro) var(--ease);
+  }
+  /* A key gives in under the finger (T6: added to the mockup's motion). */
+  .key:active {
+    transform: scale(0.94);
+    background: var(--sunken);
+    box-shadow: none;
+  }
+  .foot {
+    padding: 0 var(--s5) var(--s5);
+  }
+  /* kit.css .btn .grow: the label keeps its width, centred with its icon. */
+  .label {
+    flex: none;
+    text-align: center;
+  }
+  @media (max-width: 899px) {
+    .n {
+      font-size: 48px;
+    }
+    .key {
+      padding: 10px 0;
+      font-size: 22px;
+    }
+  }
+}

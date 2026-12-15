@@ -1,0 +1,8 @@
+/* kit.css .chips. */
+@layer components {
+  .chips {
+    display: flex;
+    gap: var(--s2);
+    flex-wrap: wrap;
+  }
+}

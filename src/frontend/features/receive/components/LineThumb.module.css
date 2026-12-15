@@ -1,0 +1,14 @@
+/* docs/ux/maqueta/kit/kit.css .thumb.sm, with the icon fb.js FB.thumb puts when there is no product. */
+@layer components {
+  .provisional {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--sunken);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex: none;
+    color: var(--text-2);
+  }
+}

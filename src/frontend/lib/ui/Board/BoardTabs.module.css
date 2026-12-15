@@ -1,0 +1,97 @@
+/* docs/ux/maqueta/fb.css .kb-tabs: the phone's pill of columns (kit.css .segmented), with counts; it
+   scrolls with faded edges and its selection slides (the ink). */
+@layer components {
+  .tabs {
+    position: relative;
+    overflow: hidden;
+    contain: inline-size;
+    margin: 0 calc(-1 * var(--pad)) var(--s3);
+    padding: 0 var(--pad);
+  }
+  .tabs::before,
+  .tabs::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--time) var(--ease);
+  }
+  .tabs::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--background), transparent);
+  }
+  .tabs::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--background), transparent);
+  }
+  .fadeL::before,
+  .fadeR::after {
+    opacity: 1;
+  }
+  .strip {
+    position: relative;
+    display: inline-flex;
+    min-width: 100%;
+    padding: 3px;
+    gap: 2px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 1px solid var(--border-strong);
+    transition: transform var(--time-nav) var(--ease);
+  }
+  .strip > button {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--brand);
+    transition: color var(--time) var(--ease);
+  }
+  .strip > .isSelected {
+    color: var(--on-selected);
+  }
+  .n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-round);
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .isSelected .n {
+    background: color-mix(in srgb, var(--on-selected) 22%, transparent);
+    color: var(--on-selected);
+  }
+  .ink {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    top: 3px;
+    bottom: 3px;
+    width: 0;
+    border-radius: var(--radius-sm);
+    background: var(--selected);
+    box-shadow: var(--shadow-press);
+    transition:
+      transform var(--time-nav) var(--ease),
+      width var(--time-nav) var(--ease);
+  }
+}

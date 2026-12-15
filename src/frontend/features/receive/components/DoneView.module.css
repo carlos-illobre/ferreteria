@@ -1,0 +1,41 @@
+/* docs/ux/maqueta/kit/kit.css .empty (fb.css .fb-pop on its badge). */
+@layer components {
+  .done {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    text-align: center;
+    gap: var(--s3);
+    padding: var(--s10) var(--s6);
+    color: var(--text-2);
+  }
+  .badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-1);
+    display: grid;
+    place-items: center;
+    color: var(--brand);
+    animation: pop 520ms var(--ease) both;
+  }
+  .title {
+    color: var(--ink);
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

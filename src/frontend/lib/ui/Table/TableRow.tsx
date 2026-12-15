@@ -9,6 +9,8 @@ export interface TableRowProps {
   // A row that needs attention: late, doubtful, or a detail under its row.
   tone?: "error" | "urgent" | "sunken";
   class?: string | undefined;
+  // Its id when the same item is also a card of a Board (useStoredView animates between both).
+  viewItem?: string | undefined;
   onClick?: (event: MouseEvent) => void;
 }
 
@@ -18,7 +20,7 @@ const classOf = ({ isOpen, tone, onClick, class: className = "" }: TableRowProps
   );
 
 export const TableRow = (props: TableRowProps): JSX.Element => (
-  <tr class={`${useRowAdded()} ${classOf(props)}`} onClick={props.onClick}>
+  <tr class={`${useRowAdded()} ${classOf(props)}`} data-view-item={props.viewItem} onClick={props.onClick}>
     {props.children}
   </tr>
 );
