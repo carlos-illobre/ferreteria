@@ -5,7 +5,8 @@ import type { ProductData } from "./api";
 // The months the price history shows.
 export type HistorySpan = 6 | 12;
 
-export interface ProductStore {
+// The product's own screen (its «ficha»).
+export interface ProductRecord {
   data: ProductData;
   file: Signal<ProductFile>;
   // RF-PR-02: the markup of its last sale, until another is chosen.
@@ -17,7 +18,7 @@ export interface ProductStore {
   isTakingPhoto: Signal<boolean>;
 }
 
-export const createProduct = (data: ProductData): ProductStore => ({
+export const createProductRecord = (data: ProductData): ProductRecord => ({
   data,
   file: signal(data.file),
   markup: signal(data.file.product.lastMarkup),

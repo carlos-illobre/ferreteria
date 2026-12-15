@@ -1,6 +1,6 @@
 // CU-06 CU-07 CU-08 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-14 RF-IN-11 RF-PR-01 RF-PR-02 RF-PR-03 RF-PR-04 RF-LP-08 RF-LP-13 RF-LP-15 RF-LP-17
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { getCatalogData } from "./api";
 import { catalogActions } from "./catalogActions";
@@ -10,16 +10,15 @@ import { CatalogLayers } from "./components/CatalogLayers";
 import { CatalogPhone } from "./components/CatalogPhone";
 import { createCatalog } from "./createCatalog";
 
+const loadCatalog = async (): Promise<CatalogStore> => {
+  const store = createCatalog(await getCatalogData());
+  return { ...store, ...catalogActions(store) };
+};
+
 // Productos: find a product, see its price explained and add it to the sale.
 export const CatalogScreen = (): JSX.Element | null => {
-  const [catalog, setCatalog] = useState<CatalogStore | null>(null);
+  const catalog = useLoaded(loadCatalog);
   const isPhone = useViewport().isPhone.value;
-  useEffect(() => {
-    void getCatalogData().then((data) => {
-      const store = createCatalog(data);
-      setCatalog({ ...store, ...catalogActions(store) });
-    });
-  }, []);
   if (!catalog) return null;
   return (
     <CatalogContext.Provider value={catalog}>

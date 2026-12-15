@@ -1,12 +1,12 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
-import { formatThousands } from "@lib/format/formatThousands";
+import { countText } from "@lib/format/countText";
 import { useNavigate } from "@lib/router/useNavigate";
+import text from "@lib/theme/text.module.css";
 import { Card, Help, Tile } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useLists } from "../useLists";
-import text from "./listsText.module.css";
 import styles from "./PastImports.module.css";
 
 // Opens it in Historial de precios, chosen there.
@@ -25,7 +25,7 @@ const Item = ({ past }: { past: PriceImport }): JSX.Element => {
         <span class={text.quieter}>{past.file}</span>
       </span>
       <span class={`${text.quiet} ${text.num}`}>
-        {`${formatThousands(past.productCount)} productos · ${changeText(past.averageChange ?? 0)}`}
+        {`${countText(past.productCount, "producto", { hasThousands: true })} · ${changeText(past.averageChange ?? 0)}`}
       </span>
     </button>
   );
@@ -38,7 +38,7 @@ export const PastImports = (): JSX.Element => {
   const shown = isFirst ? [] : past;
   return (
     <Card
-      class={styles.hist}
+      isFill
       title="Importaciones anteriores"
       help={
         <Help title="El historial">

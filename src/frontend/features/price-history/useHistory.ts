@@ -1,4 +1,4 @@
-import { useContext } from "preact/hooks";
+import { useStore } from "@lib/store/useStore";
 import { HistoryContext, type HistoryStore } from "./HistoryContext";
 
-export const useHistory = (): HistoryStore => useContext(HistoryContext) as HistoryStore;
+export const useHistory = (): HistoryStore => useStore(HistoryContext);

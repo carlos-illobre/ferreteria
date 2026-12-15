@@ -1,10 +1,10 @@
 // CU-04 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-10
 import type { HTMLAttributes, JSX } from "preact";
 import { useState } from "preact/hooks";
+import text from "@lib/theme/text.module.css";
 import { Button, Help, Icon } from "@lib/ui/index";
 import { useLists } from "../useLists";
-import { useFilePicker } from "./useFilePicker";
-import text from "./listsText.module.css";
+import { useListFile } from "./useListFile";
 import styles from "./DropZone.module.css";
 
 const HowTo = (): JSX.Element => (
@@ -49,7 +49,7 @@ const useDrag = (onDrop: () => void): [boolean, HTMLAttributes<HTMLDivElement>] 
 // reader recognises the supplier by itself (RF-LP-02, RF-LP-03).
 export const DropZone = (): JSX.Element => {
   const lists = useLists();
-  const picker = useFilePicker(lists.startImport);
+  const picker = useListFile();
   const [isOver, drag] = useDrag(lists.startImport);
   return (
     <div
@@ -66,8 +66,7 @@ export const DropZone = (): JSX.Element => {
           O tocá para elegirla. Excel (.xlsx, .xls) o .csv: reconoce solo de qué proveedor es.
         </span>
       </span>
-      <Button variant="primary" class={styles.pick} onClick={picker.open}>
-        <Icon name="folder-open" size="s" />
+      <Button variant="primary" icon="folder-open" class={styles.pick} onClick={picker.open}>
         Elegir archivo
       </Button>
       <HowTo />

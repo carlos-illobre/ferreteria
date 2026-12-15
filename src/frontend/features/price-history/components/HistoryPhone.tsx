@@ -1,17 +1,17 @@
 // CU-04 RF-LP-07 RF-LP-08
 import type { JSX } from "preact";
-import { formatThousands } from "@lib/format/formatThousands";
-import { Card, Pill, SearchField, Select } from "@lib/ui/index";
-import { SupplierButton } from "@domain/SupplierPicker/SupplierButton";
+import { countText } from "@lib/format/countText";
+import text from "@lib/theme/text.module.css";
+import { Card, CardBody, Pill, SearchField, Select, Stack } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
 import { ChangeFilter } from "./ChangeFilter";
 import { DetailCounts } from "./DetailCounts";
 import { HistoryEmpty } from "./HistoryEmpty";
+import { HistorySupplier } from "./HistorySupplier";
 import { MoreNote } from "./MoreNote";
 import { PhoneChanges } from "./PhoneChanges";
-import text from "./historyText.module.css";
 import styles from "./HistoryPhone.module.css";
 
 const labelOf = (each: PriceImport): string =>
@@ -34,17 +34,17 @@ const ImportSelect = (): JSX.Element | null => {
 // The file with its products (on the computer they are a count) and the average change.
 const Summary = ({ open }: { open: PriceImport }): JSX.Element => (
   <Card>
-    <div class={`${styles.body} ${styles.stack}`}>
+    <CardBody>
       <div class={styles.row}>
-        <span class={`${text.quieter} ${styles.grow}`}>
-          {`${open.file} · ${formatThousands(open.productCount)} productos`}
+        <span class={`${text.quieter} ${text.grow}`}>
+          {`${open.file} · ${countText(open.productCount, "producto", { hasThousands: true })}`}
         </span>
         <Pill tone="urgent" class={text.num}>
           {changeText(open.averageChange ?? 0)}
         </Pill>
       </div>
       <DetailCounts open={open} isPhone />
-    </div>
+    </CardBody>
   </Card>
 );
 
@@ -66,27 +66,19 @@ const Detail = (): JSX.Element => {
         placeholder="Buscá un producto"
         onInput={(query) => (history.query.value = query)}
       />
-      <div class={styles.stack}>
+      <Stack>
         <PhoneChanges />
         <MoreNote />
-      </div>
+      </Stack>
     </>
   );
 };
 
 // The phone: the supplier and the import on top, what changed under them (docs/ux/maqueta/phone/price-history).
-export const HistoryPhone = (): JSX.Element => {
-  const history = useHistory();
-  return (
-    <div class={styles.stack}>
-      <SupplierButton
-        supplier={history.supplier.value}
-        allLabel="Todos los proveedores"
-        class={styles.supplier}
-        onOpen={(anchor) => (history.supplierAnchor.value = anchor)}
-      />
-      <ImportSelect />
-      <Detail />
-    </div>
-  );
-};
+export const HistoryPhone = (): JSX.Element => (
+  <Stack>
+    <HistorySupplier class={styles.supplier} />
+    <ImportSelect />
+    <Detail />
+  </Stack>
+);

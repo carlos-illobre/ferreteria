@@ -1,12 +1,12 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
+import text from "@lib/theme/text.module.css";
 import { formatMoney } from "@lib/format/formatMoney";
 import { List, ListItem } from "@lib/ui/index";
 import type { PriceChange } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
 import { ChangeCell } from "./ChangeCell";
 import { useOpenProduct } from "./useOpenProduct";
-import text from "./historyText.module.css";
 
 // «$ 8.990 → $ 9.420», only the new one, or only the old one.
 const Prices = ({ change: { before, now } }: { change: PriceChange }): JSX.Element => {

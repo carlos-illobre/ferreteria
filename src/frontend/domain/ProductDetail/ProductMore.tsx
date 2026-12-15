@@ -15,12 +15,10 @@ export interface ProductMoreProps {
 // the barcode.
 export const ProductMore = ({ product, isInCard = true }: ProductMoreProps): JSX.Element => (
   <Disclosure
+    summary="Más datos"
+    value="Código · lista · código de barras"
+    isInCard={isInCard}
     class={isInCard ? styles.inCard : ""}
-    summary={
-      <>
-        Más datos<span class={styles.sumVal}>Código · lista · código de barras</span>
-      </>
-    }
   >
     <dl class={styles.facts}>
       <dt>Código</dt>

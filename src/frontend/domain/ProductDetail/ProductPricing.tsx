@@ -20,14 +20,11 @@ const summaryOf = ({ product, markup, isGeneric }: ProductPricingProps): string 
 // «Cómo sale el precio», open: the same formula as in Vender and Productos (RF-PR-04).
 export const ProductPricing = (props: ProductPricingProps): JSX.Element => (
   <Disclosure
+    summary={props.label ?? "Cómo sale el precio"}
+    value={summaryOf(props)}
+    isInCard={props.isInCard !== false}
     class={props.isInCard === false ? "" : styles.inCard}
     isOpen
-    summary={
-      <>
-        {props.label ?? "Cómo sale el precio"}
-        <span class={styles.sumVal}>{summaryOf(props)}</span>
-      </>
-    }
   >
     <PriceFormula {...props} />
   </Disclosure>

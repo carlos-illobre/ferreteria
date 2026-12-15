@@ -1,12 +1,5 @@
-/* docs/ux/maqueta/phone/lists: kit.css .stack and .card-body on the phone. */
+/* docs/ux/maqueta/phone/lists: the past imports' head and the ones that rose the most. */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
-  .body {
-    padding: var(--s3) var(--s4) var(--s4);
-  }
   .flush {
     margin: var(--s2) 0 0;
   }

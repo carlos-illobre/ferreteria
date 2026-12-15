@@ -1,0 +1,7 @@
+/* docs/ux/maqueta/desktop/catalog/index.html «<style>» .cat-tools: the supplier's button keeps its width. */
+@layer components {
+  .supplier {
+    flex: none;
+    white-space: nowrap;
+  }
+}

@@ -1,12 +1,10 @@
 /* docs/ux/maqueta/fb.css «Datos del producto en una ventana» (.fb-pd) and kit.css .hero, .facts,
-   .group-head, .disclosure.in-card, .link. */
+   .group-head, .link. Hero, Facts, GroupHead and the text classes stay local here: this overlay ships in the first
+   load (Vender), and the lib pieces would make it grow. */
 @layer components {
   .detail {
     display: grid;
     gap: var(--s4);
-  }
-  .spacer {
-    flex: 1;
   }
   .price {
     display: flex;
@@ -87,32 +85,6 @@
     text-transform: uppercase;
     color: var(--text-2);
   }
-  .inCard {
-    border-top: 1px solid var(--rule);
-    margin: 0 calc(-1 * var(--s5));
-    padding: 4px var(--s5) 0;
-  }
-  .inCard > summary {
-    display: flex;
-    width: 100%;
-    min-height: 44px;
-    padding: 0 6px;
-  }
-  .inCard > summary::after {
-    margin-left: 8px;
-  }
-  .sumVal {
-    margin-left: auto;
-    padding-left: 12px;
-    font-family: var(--font);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-3);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 62%;
-  }
   .facts {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -129,9 +101,6 @@
     font-weight: 650;
   }
   @media (max-width: 899px) {
-    .spacer {
-      flex: none;
-    }
     .heroN {
       font-size: 38px;
       line-height: 42px;
@@ -140,12 +109,13 @@
       font-size: 26px;
       line-height: 32px;
     }
-    .inCard {
-      margin: 0 -16px;
-      padding: 2px 16px 0;
-    }
-    /* kit.css body.phone .disclosure > summary wins over .in-card in the mockup. */
-    .inCard > summary {
+  }
+}
+/* kit.css body.phone .disclosure > summary wins over .in-card in the mockup (fb.css .fb-pd): 40 px, not
+   lib Disclosure isInCard's 44. */
+@layer components {
+  @media (max-width: 899px) {
+    .inCard.inCard > summary {
       min-height: 40px;
     }
   }

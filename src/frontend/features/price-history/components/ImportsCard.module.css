@@ -1,7 +1,13 @@
 /* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .imps, .imp-i. */
 @layer components {
+  /* The card's head already leaves room over them. */
+  .flushTop.flushTop {
+    padding-top: 0;
+  }
+  /* Not CardBody isScroll: the mockup's list keeps its own height and only scrolls when it
+     runs out of room (isScroll would stretch it to the card's bottom). */
   .imps {
-    overflow: auto;
+    overflow-y: auto;
   }
   .item {
     display: flex;

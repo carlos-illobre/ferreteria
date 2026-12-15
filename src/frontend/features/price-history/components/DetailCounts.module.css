@@ -1,10 +1,5 @@
 /* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .sum5 and .sum4p (phone). */
 @layer components {
-  .five,
-  .two {
-    display: grid;
-    gap: var(--s2);
-  }
   .five {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -17,19 +12,6 @@
     padding: var(--s3);
     border-radius: 16px;
     background: var(--sunken);
-    animation: up 460ms var(--ease) both;
-  }
-  .box:nth-child(2) {
-    animation-delay: 40ms;
-  }
-  .box:nth-child(3) {
-    animation-delay: 80ms;
-  }
-  .box:nth-child(4) {
-    animation-delay: 120ms;
-  }
-  .box:nth-child(5) {
-    animation-delay: 160ms;
   }
   .label {
     display: inline-flex;
@@ -46,11 +28,5 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  @keyframes up {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
-    }
   }
 }

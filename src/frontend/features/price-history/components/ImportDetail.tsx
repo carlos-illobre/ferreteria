@@ -1,6 +1,7 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
-import { Pill, SearchField } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Card, CardBody, Pill, SearchField } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
@@ -9,14 +10,13 @@ import { ChangesTable } from "./ChangesTable";
 import { DetailCounts } from "./DetailCounts";
 import { HistoryEmpty } from "./HistoryEmpty";
 import { MoreNote } from "./MoreNote";
-import text from "./historyText.module.css";
-import card from "./HistoryDesktop.module.css";
+import card from "./importCard.module.css";
 import styles from "./ImportDetail.module.css";
 
 const Head = ({ open }: { open: PriceImport }): JSX.Element => {
   const previous = useHistory().previous.value;
   return (
-    <div class={`${card.head} ${styles.head}`}>
+    <div class={styles.head}>
       <span class={styles.titles}>
         <h2 class={text.section}>{`${open.supplier} · ${open.importedAt}`}</h2>
         <span class={text.quieter}>
@@ -46,14 +46,13 @@ export const ImportDetail = (): JSX.Element => {
   const open = history.open.value;
   if (!open || open.averageChange === null)
     return (
-      <div class={card.card}>
+      <Card isFill isPop class={card.card}>
         <HistoryEmpty />
-      </div>
+      </Card>
     );
   return (
-    <div class={card.card}>
-      <Head open={open} />
-      <div class={`${card.body} ${styles.body}`}>
+    <Card head={<Head open={open} />} isFill isPop class={card.card}>
+      <CardBody gap="s4" isScroll class={styles.body}>
         <DetailCounts open={open} />
         <div class={styles.tools}>
           <ChangeFilter />
@@ -65,7 +64,7 @@ export const ImportDetail = (): JSX.Element => {
           />
         </div>
         <Changes />
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 };

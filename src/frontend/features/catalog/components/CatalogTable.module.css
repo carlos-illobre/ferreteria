@@ -1,79 +1,6 @@
-/* docs/ux/maqueta/kit/kit.css «Tabla y lista», fb.css .ph-col and catalog.html «<style>» (.cat .table,
-   .lp). */
+/* fb.css .ph-col and catalog.html «<style>» (.lp): the photo with its barcode button, the name and the
+   list price of a row. */
 @layer components {
-  .wrap {
-    overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
-  }
-  .table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 15px;
-  }
-  .table th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--surface);
-    text-align: left;
-    font-family: var(--font-display);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-2);
-    padding: 12px var(--s4);
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-  .table td {
-    padding: 12px var(--s4);
-    border-bottom: 1px solid var(--rule);
-    vertical-align: middle;
-  }
-  .table td:first-child {
-    display: flex;
-    align-items: center;
-    gap: var(--s3);
-  }
-  .table tr:last-child td {
-    border-bottom: 0;
-  }
-  .table tbody tr {
-    cursor: pointer;
-    animation: up 460ms var(--ease) both;
-  }
-  .table tbody tr:nth-child(2) {
-    animation-delay: 60ms;
-  }
-  .table tbody tr:nth-child(3) {
-    animation-delay: 120ms;
-  }
-  .table tbody tr:nth-child(4) {
-    animation-delay: 180ms;
-  }
-  .table tbody tr:nth-child(5) {
-    animation-delay: 240ms;
-  }
-  .table tbody tr:nth-child(6) {
-    animation-delay: 300ms;
-  }
-  .table tbody tr:nth-child(n + 7) {
-    animation-delay: 360ms;
-  }
-  .table tbody tr:hover {
-    background: var(--surface-hover);
-  }
-  .table tbody tr.isOpen {
-    background: var(--brand-soft);
-  }
-  .table .r {
-    text-align: right;
-  }
   .photoCol {
     display: flex;
     flex-direction: column;
@@ -102,19 +29,5 @@
     font-size: 12px;
     font-family: var(--font);
     font-weight: 500;
-  }
-  /* fb.css: narrower cells up to 1440 px. */
-  @media (max-width: 1440px) {
-    .table td,
-    .table th {
-      padding-left: 12px;
-      padding-right: 12px;
-    }
-  }
-  @keyframes up {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.985);
-    }
   }
 }

@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Button, Notice } from "@lib/ui/index";
 import type { ProductStatus } from "@shared/catalog/types";
 import type { IconName } from "@lib/ui/index";
-import { useProduct } from "../useProduct";
+import { useProductRecord } from "../useProductRecord";
 import styles from "./StatusNotice.module.css";
 
 interface StatusLook {
@@ -37,7 +37,7 @@ const looks: Partial<Record<ProductStatus, StatusLook>> = {
 // RF-LP-14, RF-CO-08: a product discontinued, provisional or not for sale says so on top.
 // «Vincular» (a provisional one with its line of a list) belongs to Planillas, not built yet.
 export const StatusNotice = (): JSX.Element | null => {
-  const { file } = useProduct();
+  const { file } = useProductRecord();
   const look = looks[file.value.status];
   if (!look) return null;
   const action = file.value.status === "provisional" && (
