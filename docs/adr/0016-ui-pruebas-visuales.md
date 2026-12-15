@@ -15,7 +15,11 @@ diseño aprobado.
   `tests/visual/__screenshots__/` y cada cambio se compara contra ellas. Si algo se mueve, la prueba
   falla y el informe muestra la diferencia.
 - Se prueba la **versión de producción** (`pnpm build`), en computadora (1366 × 768) y celular
-  (390 × 844), con el movimiento reducido, las animaciones congeladas y la hora fija.
+  (390 × 844), con la hora fija y las animaciones apagadas con el mismo interruptor «Animaciones»
+  de la aplicación (así nada queda capturado a mitad de camino). El navegador dibuja las letras
+  siempre igual (sin ajuste de contorno ni subpíxeles), para que las capturas coincidan en cualquier
+  máquina. Lo único que se tapa es lo que cambia solo (la cuenta regresiva del QR del ingreso) o
+  lo que cada máquina dibuja con su propia letra (la tecla «⌫» del teclado de Inventario).
 - **Qué se captura, por pantalla, y nada más:**
   1. la pantalla como abre, en computadora y celular, en modo claro y oscuro;
   2. cada otra vista (lista y tablero, pestañas, pasos) y cada ventana, hoja o menú que se abre, en
@@ -38,7 +42,9 @@ diseño aprobado.
 | Volver a `?case=` para mostrar estados | Cubre estados que vienen del servidor | Vuelve a meter código de prueba en la aplicación (ADR-0015) |
 
 ## Consecuencias
-- Las capturas ocupan lugar en el repositorio (unos pocos MB) y se regeneran con cada cambio de
-  diseño aprobado.
+- Las capturas ocupan lugar en el repositorio: 269 capturas, unos 44 MB. Cada cambio de diseño
+  aprobado suma las capturas nuevas a la historia de git.
+- La corrida completa tarda unos 3 minutos: corre sola en cada PR y no forma parte de
+  `pnpm check`. Localmente se corre solo la pantalla que se tocó (`pnpm test:visual -g <pantalla>`).
 - Los estados que solo puede mandar el servidor (por ejemplo, una lista vacía de entrada) se suman
   cuando exista el backend, simulando sus respuestas en la prueba.
