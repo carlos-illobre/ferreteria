@@ -1,0 +1,33 @@
+// CU-16 Reportes (/reports): the approved look of the screen, its views and its layers.
+import { test, type Page } from "@playwright/test";
+import { isPhone } from "./isPhone";
+import { open, type Mode } from "./open";
+import { shot } from "./shot";
+
+const openReports = (page: Page, mode: Mode = "light"): Promise<void> =>
+  open(page, "/reports", { mode, ready: "Lo más vendido" });
+
+for (const mode of ["light", "dark"] as const) {
+  test(`default, ${mode}`, async ({ page }) => {
+    await openReports(page, mode);
+    await shot(page, "reports-default");
+  });
+}
+
+test.describe("views and layers", () => {
+  test.beforeEach(({ page }) => openReports(page));
+
+  // The phone shows «El negocio» under the chart, with no switch.
+  test("business (computer)", async ({ page }) => {
+    test.skip(isPhone());
+    await page.getByRole("radio", { name: "El negocio" }).click();
+    await shot(page, "reports-business");
+  });
+
+  test("detail", async ({ page }) => {
+    // The card's button: «Ventas» on the computer, its whole text on the phone.
+    await page.getByRole("button", { name: /^Ventas(\s*\$|$)/ }).click();
+    await page.getByRole("dialog", { name: "Ventas" }).waitFor();
+    await shot(page, "reports-detail");
+  });
+});

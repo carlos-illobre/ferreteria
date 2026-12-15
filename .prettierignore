@@ -4,3 +4,5 @@ proceso-sdd/
 dist/
 pnpm-lock.yaml
 *.md
+test-results/
+playwright-report/

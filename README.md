@@ -50,6 +50,13 @@ Necesita Node 22 y pnpm 10 (`corepack enable`).
 | `pnpm dev` | Levanta la aplicación en `http://localhost:5173` |
 | `pnpm check` | Corre lo mismo que la revisión automática de cada PR: lint, tipos, formato, build y peso |
 | `pnpm format` | Deja el código con el formato del proyecto |
+| `pnpm test:visual` | Pruebas visuales: compara cada pantalla con su captura aprobada (`tests/visual/`) |
+| `pnpm test:visual:update` | Regenera las capturas que cambiaron (solo para un cambio de diseño aprobado) |
+
+**Aprobar un cambio de diseño:** si el PR cambia a propósito cómo se ve una pantalla, las pruebas visuales
+fallan y el informe del PR muestra la diferencia. Una vez aprobado, en Actions → «Frontend · pruebas
+visuales» → «Run workflow» se elige la rama del PR: regenera las capturas en la misma imagen que usa la
+revisión y las sube a la rama.
 
 Publicado en GitHub Pages: `main` en la raíz (https://carlos-illobre.github.io/ferreteria/) y cada rama en
 `ramas/<rama>/`. La dirección vieja `app/` lleva a la raíz.

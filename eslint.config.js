@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 const noImport = (groups, message) => ["error", { patterns: [{ group: groups, message }] }];
 
 export default tseslint.config(
-  { ignores: ["dist", "docs", "tools", "node_modules"] },
+  { ignores: ["dist", "docs", "tools", "node_modules", "test-results", "playwright-report"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -100,6 +100,24 @@ export default tseslint.config(
         "A feature imports only from @lib, @domain, @shared and its own folder (relative).",
       ),
     },
+  },
+  {
+    // The visual tests keep the same limits; a spec's test.describe callback only groups tests.
+    files: ["tests/**/*.ts"],
+    rules: {
+      complexity: ["error", 5],
+      "max-depth": ["error", 2],
+      "max-params": ["error", 3],
+      "max-lines": ["error", { max: 150, skipBlankLines: true, skipComments: true }],
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/consistent-type-imports": "error",
+    },
+  },
+  {
+    files: ["tests/**/*.ts"],
+    ignores: ["tests/**/*.spec.ts"],
+    rules: { "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }] },
   },
   {
     // Mocks are throwaway: no size or complexity limits.

@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - "src/**"
+      - "tests/**"
       - "tools/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -18,6 +19,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "tests/**"
       - "tools/**"
       - "package.json"
       - "pnpm-lock.yaml"
