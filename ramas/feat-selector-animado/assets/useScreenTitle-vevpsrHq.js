@@ -1,0 +1,1 @@
+import{Et as e,H as t}from"./index--bdd_F0l.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
