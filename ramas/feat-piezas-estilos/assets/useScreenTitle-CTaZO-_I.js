@@ -1,0 +1,1 @@
+import{H as e,Pt as t}from"./index-DGC2vU10.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};

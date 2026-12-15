@@ -1,0 +1,1 @@
+import{Ct as e,Ft as t,Lt as n,Pt as r,zt as i}from"./index-DGC2vU10.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return r(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&i(e(n,{children:o}),s)};export{a as t};
