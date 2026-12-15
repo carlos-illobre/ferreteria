@@ -50,6 +50,9 @@
   .more:empty {
     display: none;
   }
+  .contents {
+    display: contents;
+  }
   .actions {
     display: flex;
     gap: 6px;

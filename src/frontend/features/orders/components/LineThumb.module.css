@@ -1,0 +1,14 @@
+/* docs/ux/maqueta/kit/kit.css .thumb (without a photo: an icon on the sunken square). */
+@layer components {
+  .thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--sunken);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex: none;
+    color: var(--text-2);
+  }
+}

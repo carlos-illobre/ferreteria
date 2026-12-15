@@ -1,0 +1,17 @@
+/* docs/ux/maqueta/desktop/order/index.html phoneLine: the line's sheet. */
+@layer components {
+  /* kit.css .stack */
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .qty {
+    justify-self: start;
+  }
+  .qty > span:empty {
+    display: none;
+  }
+  .discount {
+    width: 140px;
+  }
+}

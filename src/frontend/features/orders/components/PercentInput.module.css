@@ -1,0 +1,48 @@
+/* docs/ux/maqueta/desktop/order/index.html «<style>»: .pctin, .pctin.own and .disc-big .pctin. */
+@layer components {
+  .pct {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+    transition: outline-color var(--time-micro) var(--ease);
+  }
+  .input {
+    width: 34px;
+    border: 0;
+    background: transparent;
+    text-align: right;
+    font: 600 15px var(--font-display);
+    color: var(--ink);
+  }
+  .input:disabled {
+    opacity: 1;
+  }
+  .own {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  .big {
+    height: 48px;
+    padding: 0 14px;
+  }
+  .big .input {
+    width: 48px;
+    font-size: 24px;
+  }
+  .quieter {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .quiet {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+}
