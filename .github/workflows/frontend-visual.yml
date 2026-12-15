@@ -1,0 +1,101 @@
+# Pruebas visuales (ADR-0015): capturas de la aplicación aprobada en tests/visual/__screenshots__/.
+# Si un cambio mueve algo de una pantalla, la prueba falla y el informe (artefacto «informe-visual»)
+# muestra la captura guardada, la nueva y la diferencia.
+# Corre en la imagen oficial de Playwright, la misma versión que package.json: así las capturas salen
+# igual en cada corrida.
+#
+# Aprobar un cambio de diseño: Actions → «Frontend · pruebas visuales» → «Run workflow», elegir la
+# rama del PR. Regenera las capturas que cambiaron y las sube a esa rama con un commit. Ese commit
+# no vuelve a correr las revisiones (GitHub no lo permite con su token): se ven al próximo push o
+# volviéndolas a correr desde el PR.
+name: Frontend · pruebas visuales
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "tools/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tsconfig*.json"
+      - "vite.config.ts"
+      - "eslint.config.js"
+      - ".prettier*"
+      - ".github/workflows/frontend-*.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "tools/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tsconfig*.json"
+      - "vite.config.ts"
+      - "eslint.config.js"
+      - ".prettier*"
+      - ".github/workflows/frontend-*.yml"
+  workflow_dispatch:
+
+jobs:
+  comparar:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Pruebas visuales
+        run: pnpm test:visual
+      - name: Informe con las diferencias
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-visual
+          path: playwright-report/
+          retention-days: 14
+
+  # Solo a mano: guarda como aprobado lo que se ve hoy en la rama elegida.
+  actualizar:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    permissions:
+      contents: write
+    steps:
+      - name: Nunca en main
+        if: github.ref_name == 'main'
+        run: |
+          echo "Las capturas se actualizan en la rama del PR; main las recibe al mergearlo."
+          exit 1
+      # Sin git, checkout baja los archivos sin historia y no se podría hacer el commit.
+      - name: Git
+        run: command -v git || (apt-get update && apt-get install -y git)
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Regenerar las capturas que cambiaron
+        run: pnpm test:visual:update
+      - name: Subirlas a la rama
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/visual/__screenshots__
+          if git diff --cached --quiet; then
+            echo "Las capturas ya estaban al día."
+          else
+            git commit -m "Actualizar las capturas de las pruebas visuales"
+            git push origin "HEAD:$BRANCH"
+          fi
