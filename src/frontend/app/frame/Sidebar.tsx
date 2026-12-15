@@ -1,12 +1,12 @@
 import type { JSX } from "preact";
+import isoDark from "@domain/Brand/isotipo-chico-oscuro.svg";
+import iso from "@domain/Brand/isotipo-chico.svg";
+import logoDark from "@domain/Brand/logo-oscuro.svg";
+import logo from "@domain/Brand/logo.svg";
 import { Button, Icon } from "@lib/ui/index";
 import { menu } from "../menu";
 import { sectionOf } from "../sectionOf";
 import { useGo } from "../useGo";
-import isoDark from "../brand/isotipo-chico-oscuro.svg";
-import iso from "../brand/isotipo-chico.svg";
-import logoDark from "../brand/logo-oscuro.svg";
-import logo from "../brand/logo.svg";
 import { MoreButton } from "./MoreButton";
 import { SideItem } from "./SideItem";
 import { SidebarFoot } from "./SidebarFoot";
