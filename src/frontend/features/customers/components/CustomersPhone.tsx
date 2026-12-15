@@ -1,9 +1,12 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-CC-07
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
 import {
   ActionBar,
   Button,
+  Card,
+  CardBody,
   CountUp,
   Disclosure,
   Facts,
@@ -12,6 +15,7 @@ import {
   List,
   ListItem,
   SearchField,
+  Stack,
 } from "@lib/ui/index";
 import { debtSummary } from "../debtSummary";
 import { useCustomers } from "../useCustomers";
@@ -20,7 +24,7 @@ import { CustomerDebt } from "./CustomerDebt";
 import { CustomersEmpty } from "./CustomersEmpty";
 import { useOpenCustomer } from "./CustomersTable";
 import { FilterChips } from "./FilterChips";
-import text from "./customersText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./CustomersPhone.module.css";
 
 // RNF-06: who owes the most and what came in each month, also on the phone, folded under the total.
@@ -28,23 +32,27 @@ const Total = (): JSX.Element => {
   const customers = useCustomers();
   const summary = debtSummary(customers.customers.value);
   return (
-    <div class={styles.card}>
-      <div class={styles.total}>
-        <Hero label="Te deben">
-          <CountUp value={summary.total} />
-        </Hero>
-        <span class={text.quiet}>{`${summary.debtors} clientes`}</span>
-      </div>
-      <Disclosure summary="Los que más deben y lo cobrado">
-        <div class={styles.stack}>
-          <Facts rows={summary.top.map(({ name, debt }) => [name, formatMoney(debt)] as const)} />
-          <GroupHead class={styles.head}>Cobrado por mes</GroupHead>
-          <Facts
-            rows={customers.data.collected.map(({ month, amount }) => [month, formatMoney(amount)] as const)}
-          />
+    <Card>
+      <CardBody gap="s2">
+        <div class={styles.total}>
+          <Hero label="Te deben">
+            <CountUp value={summary.total} />
+          </Hero>
+          <span class={text.quiet}>{countText(summary.debtors, "cliente")}</span>
         </div>
-      </Disclosure>
-    </div>
+        <Disclosure summary="Los que más deben y lo cobrado">
+          <Stack>
+            <Facts rows={summary.top.map(({ name, debt }) => [name, formatMoney(debt)] as const)} />
+            <GroupHead isFlush>Cobrado por mes</GroupHead>
+            <Facts
+              rows={customers.data.collected.map(
+                ({ month, amount }) => [month, formatMoney(amount)] as const,
+              )}
+            />
+          </Stack>
+        </Disclosure>
+      </CardBody>
+    </Card>
   );
 };
 
@@ -74,7 +82,7 @@ const Items = (): JSX.Element => {
 export const CustomersPhone = (): JSX.Element => {
   const customers = useCustomers();
   return (
-    <div class={styles.stack}>
+    <Stack>
       <Total />
       <FilterChips />
       {customers.shown.value.length ? <Items /> : <CustomersEmpty />}
@@ -94,6 +102,6 @@ export const CustomersPhone = (): JSX.Element => {
           Agregar un cliente
         </Button>
       </ActionBar>
-    </div>
+    </Stack>
   );
 };

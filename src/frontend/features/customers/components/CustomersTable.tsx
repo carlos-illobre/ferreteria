@@ -6,7 +6,8 @@ import type { CustomerSummary } from "@shared/customers/types";
 import { useCustomers } from "../useCustomers";
 import { CustomerAvatar } from "./CustomerAvatar";
 import { CustomerDebt } from "./CustomerDebt";
-import text from "./customersText.module.css";
+import { CustomersEmpty } from "./CustomersEmpty";
+import text from "@lib/theme/text.module.css";
 import styles from "./CustomersTable.module.css";
 
 const columns = [
@@ -53,10 +54,13 @@ const Row = ({ customer }: { customer: CustomerSummary }): JSX.Element => {
 };
 
 // RF-CC-02: each customer with the last purchase and what they owe today; the blocked ones, marked.
-export const CustomersTable = (): JSX.Element => (
-  <Table columns={columns}>
-    {useCustomers().shown.value.map((customer) => (
-      <Row key={customer.id} customer={customer} />
-    ))}
-  </Table>
-);
+export const CustomersTable = (): JSX.Element => {
+  const shown = useCustomers().shown.value;
+  return (
+    <Table columns={columns} empty={shown.length ? undefined : <CustomersEmpty />}>
+      {shown.map((customer) => (
+        <Row key={customer.id} customer={customer} />
+      ))}
+    </Table>
+  );
+};

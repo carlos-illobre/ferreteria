@@ -38,8 +38,7 @@ const AddRow = (): JSX.Element => {
         onInput={setEmail}
         onEnter={add}
       />
-      <Button variant="soft" onClick={add}>
-        <Icon name="user-plus" size="s" />
+      <Button variant="soft" icon="user-plus" onClick={add}>
         Agregar
       </Button>
     </div>
@@ -58,7 +57,7 @@ export const AllCan = (): JSX.Element => (
 
 // Who may sign in (admin.html .users).
 export const UsersCard = (): JSX.Element => (
-  <Card title="Quién puede entrar" help={<UsersHelp />} class={`${styles.users} ${styles.pop}`}>
+  <Card title="Quién puede entrar" help={<UsersHelp />} isPop delay={60} class={styles.users}>
     <AddRow />
     <UserList class={styles.list} />
     <AllCan />

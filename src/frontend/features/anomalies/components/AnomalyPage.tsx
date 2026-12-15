@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Icon, Input, LinkButton, Page } from "@lib/ui/index";
+import { Card, CardBody, Icon, Input, LinkButton, Page } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { anomalyKinds } from "../anomalyKinds";
 import { useAnomalies } from "../useAnomalies";
@@ -30,11 +30,13 @@ const Body = (props: {
   comment: string;
   onComment: (value: string) => void;
 }): JSX.Element => (
-  <div class={styles.stack}>
-    <div class={styles.card}>
-      <AnomalyHead anomaly={props.anomaly} />
-      <AnomalyDetail detail={props.anomaly.detail} />
-    </div>
+  <>
+    <Card>
+      <CardBody>
+        <AnomalyHead anomaly={props.anomaly} />
+        <AnomalyDetail detail={props.anomaly.detail} />
+      </CardBody>
+    </Card>
     <Meta anomaly={props.anomaly} />
     {props.anomaly.review ? (
       <p class={styles.comment}>{props.anomaly.review.comment}</p>
@@ -46,7 +48,7 @@ const Body = (props: {
         onInput={props.onComment}
       />
     )}
-  </div>
+  </>
 );
 
 // An anomaly on the phone: the side card of the computer in a page pushed from the side
@@ -61,12 +63,17 @@ export const AnomalyPage = (): JSX.Element | null => {
     setComment("");
   };
   const foot = anomaly.review ? undefined : (
-    <div class={styles.foot}>
-      <ResolveButtons anomaly={anomaly} comment={comment} onDone={close} />
-    </div>
+    <ResolveButtons anomaly={anomaly} comment={comment} onDone={close} />
   );
   return (
-    <Page title={anomalyKinds[anomaly.kind].label} back="Anomalías" foot={foot} onClose={close}>
+    <Page
+      title={anomalyKinds[anomaly.kind].label}
+      back="Anomalías"
+      foot={foot}
+      isFootStacked
+      isStaggered
+      onClose={close}
+    >
       <Body anomaly={anomaly} comment={comment} onComment={setComment} />
     </Page>
   );

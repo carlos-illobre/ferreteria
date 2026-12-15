@@ -1,9 +1,9 @@
 import type { JSX } from "preact";
 import type { Settings } from "@shared/settings/types";
-import { Avatar, Button, Card, CardBody, Icon, Pill, Setting, showToast } from "@lib/ui/index";
+import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@lib/ui/index";
 import { useLocation } from "preact-iso";
 import styles from "./AccountCard.module.css";
-import text from "./settingsText.module.css";
+import text from "@lib/theme/text.module.css";
 
 export interface AccountCardProps {
   settings: Settings;
@@ -20,8 +20,7 @@ const useLogout = (): (() => void) => {
 const Foot = (): JSX.Element => (
   <>
     <span class={`${text.quieter} ${text.grow}`}>Ferrebress · versión de prueba</span>
-    <Button variant="plain" size="sm" onClick={useLogout()}>
-      <Icon name="log-out" size="s" />
+    <Button variant="plain" size="sm" icon="log-out" onClick={useLogout()}>
       Salir
     </Button>
   </>

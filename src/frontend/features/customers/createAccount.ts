@@ -10,6 +10,8 @@ export type AccountView = "owe" | "paid";
 
 export interface Account {
   products: Product[];
+  // Today, as the account writes its dates (a block starts today).
+  today: string;
   account: Signal<CustomerAccount>;
   view: Signal<AccountView>;
   // The line whose price is explained: under its row on the computer, in a sheet on the phone.
@@ -29,6 +31,7 @@ export const createAccount = (data: CustomerData): Account => {
   const debt = computed(() => accountDebt(account.value, data.products));
   return {
     products: data.products,
+    today: data.today,
     account,
     view: signal<AccountView>("owe"),
     openLine: signal(null),

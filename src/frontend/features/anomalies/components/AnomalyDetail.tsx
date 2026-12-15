@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Facts, GoRow, Notice } from "@lib/ui/index";
 import type { AnomalyDetail as Detail } from "@shared/anomalies/types";
-import text from "./anomalyText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./AnomalyDetail.module.css";
 
 type Of<T extends Detail["type"]> = Extract<Detail, { type: T }>;

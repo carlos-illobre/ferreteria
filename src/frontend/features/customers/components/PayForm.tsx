@@ -1,13 +1,12 @@
 // CU-14 RF-CC-03 RF-CC-05
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { formatThousands } from "@lib/format/formatThousands";
-import { GroupHead, Help, Icon, Input, useFlash } from "@lib/ui/index";
+import { Field, GroupHead, Help, Icon, MoneyInput, useFlash } from "@lib/ui/index";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { AccountPaymentMethod } from "@shared/customers/types";
-import { methodNames } from "../accountText";
 import { useAccount } from "../useAccount";
 import { ImputeList } from "./ImputeList";
+import text from "@lib/theme/text.module.css";
 import styles from "./PayForm.module.css";
 
 const methods: AccountPaymentMethod[] = ["cash", "mp", "transfer"];
@@ -28,29 +27,18 @@ const PartialHelp = (): JSX.Element => (
 // customer.html wirePay); never more than the debt.
 const Amount = (): JSX.Element => {
   const store = useAccount();
-  const typed = (value: string): void => {
-    const digits = value.replace(/\D/g, "");
-    store.amount.value = digits ? Math.min(store.debt.value, Number(digits)) : null;
-  };
-  const amount = store.amount.value;
   return (
-    <div class={styles.field} onFocusIn={(event) => (event.target as HTMLInputElement).select?.()}>
-      <span class={styles.label}>
-        Cuánto paga
-        <PartialHelp />
-      </span>
-      <div class={styles.amount}>
-        <Input
-          value={amount === null ? "" : formatThousands(amount)}
+    <Field label="Cuánto paga" help={<PartialHelp />}>
+      <div class={styles.amount} onFocusIn={(event) => (event.target as HTMLInputElement).select?.()}>
+        <MoneyInput
+          value={store.amount.value}
           label="Cuánto paga"
-          affix="$"
-          isNumeric
-          inputMode="numeric"
-          onInput={typed}
+          max={store.debt.value}
+          onChange={(amount) => (store.amount.value = amount)}
           onEnter={() => void store.pay()}
         />
       </div>
-    </div>
+    </Field>
   );
 };
 
@@ -58,7 +46,7 @@ const Methods = (): JSX.Element => {
   const store = useAccount();
   return (
     <div class={styles.methods}>
-      <GroupHead class={styles.head}>Cómo paga</GroupHead>
+      <GroupHead isFlush>Cómo paga</GroupHead>
       <div class={styles.options} role="radiogroup" aria-label="Cómo paga">
         {methods.map((method) => (
           <button
@@ -70,7 +58,7 @@ const Methods = (): JSX.Element => {
             onClick={() => (store.method.value = method)}
           >
             <Icon name={paymentLook[method].icon} />
-            {methodNames[method]}
+            {paymentLook[method].name}
           </button>
         ))}
       </div>
@@ -83,9 +71,9 @@ const Left = (): JSX.Element => {
   const left = Math.max(0, store.debt.value - (store.amount.value ?? 0));
   const flash = useFlash<HTMLElement>(left, "right");
   return (
-    <div class={styles.left}>
+    <div class={`${styles.left} ${text.quiet}`}>
       <span>Le queda debiendo</span>
-      <b ref={flash} class={styles.num}>
+      <b ref={flash} class={text.num}>
         {formatMoney(left)}
       </b>
     </div>

@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Empty, List, useViewport } from "@lib/ui/index";
 import { useFeedback } from "../useFeedback";
 import { ReportItem } from "./ReportItem";
-import text from "./feedbackText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./FeedbackList.module.css";
 
 const Nothing = ({ hasAny }: { hasAny: boolean }): JSX.Element => (

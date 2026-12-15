@@ -1,17 +1,5 @@
-/* docs/ux/maqueta/desktop/customer «<style>» (.pay-opts, .amount, .left-after) and kit.css .field. */
+/* docs/ux/maqueta/desktop/customer «<style>» (.pay-opts, .amount, .left-after). */
 @layer components {
-  .field {
-    display: grid;
-    gap: 6px;
-  }
-  .label {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   .amount input {
     font-family: var(--font-display);
     font-size: 28px;
@@ -19,9 +7,6 @@
   .methods {
     display: grid;
     gap: 6px;
-  }
-  .head.head {
-    margin: 0;
   }
   .options {
     display: grid;
@@ -57,25 +42,9 @@
     display: flex;
     justify-content: space-between;
   }
-  .left {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    color: var(--text-2);
-  }
-  .num {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
   .impute {
     display: grid;
     gap: 8px;
-  }
-  .quiet {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    color: var(--text-2);
   }
   .pays {
     font-size: 14px;
@@ -83,11 +52,5 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  .still {
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--text-3);
   }
 }

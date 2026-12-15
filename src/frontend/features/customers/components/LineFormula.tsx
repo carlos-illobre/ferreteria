@@ -1,6 +1,7 @@
 // CU-14 RF-CC-04 RF-PR-04
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import { formatPercent } from "@lib/format/formatPercent";
 import { StepList, StepRow } from "@lib/ui/index";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import type { AccountLine } from "@shared/customers/types";
@@ -20,8 +21,11 @@ const ListSteps = ({ line, product }: LineFormulaProps): JSX.Element => {
   return (
     <>
       <StepRow label={`Lista ${product.supplier} de hoy`} amount={formatMoney(product.listPrice)} />
-      <StepRow label={`+ ${line.markup} % (el de la venta)`} amount={formatMoney(price.withMarkup ?? 0)} />
-      <StepRow label={`+ IVA ${product.vatRate} %`} amount={formatMoney(price.unitPrice ?? 0)} />
+      <StepRow
+        label={`+ ${formatPercent(line.markup)} (el de la venta)`}
+        amount={formatMoney(price.withMarkup ?? 0)}
+      />
+      <StepRow label={`+ IVA ${formatPercent(product.vatRate)}`} amount={formatMoney(price.unitPrice ?? 0)} />
     </>
   );
 };
@@ -31,7 +35,7 @@ const ManualSteps = ({ line, product }: LineFormulaProps): JSX.Element => (
   <>
     <StepRow label={`Precio a mano el ${line.date}`} amount={formatMoney(line.manualPrice ?? 0)} />
     <StepRow
-      label={`+ ${line.costRise} % que subió el costo de ${product.supplier} desde entonces`}
+      label={`+ ${formatPercent(line.costRise)} que subió el costo de ${product.supplier} desde entonces`}
       amount={formatMoney(accountLinePrice(line, product))}
     />
   </>

@@ -4,12 +4,13 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { GroupHead, Meter, Pill } from "@lib/ui/index";
 import { imputePayment, type Imputation } from "@shared/customers/imputePayment";
 import { useAccount } from "../useAccount";
+import text from "@lib/theme/text.module.css";
 import styles from "./PayForm.module.css";
 
 const State = ({ debt, paid }: Imputation): JSX.Element => {
   if (debt - paid < 0.5) return <Pill tone="success">Pagada</Pill>;
   if (paid) return <span class={styles.pays}>{`Paga ${formatMoney(paid)}`}</span>;
-  return <span class={styles.still}>Sigue debiendo</span>;
+  return <span class={text.quieter}>Sigue debiendo</span>;
 };
 
 // Which purchases the payment pays, oldest first: full ones say «Pagada», the next one how much.
@@ -18,11 +19,11 @@ export const ImputeList = (): JSX.Element => {
   const imputed = imputePayment(store.purchases.value, store.amount.value ?? 0);
   return (
     <div class={styles.impute}>
-      <GroupHead class={styles.head}>Cómo se descuenta</GroupHead>
+      <GroupHead isFlush>Cómo se descuenta</GroupHead>
       {imputed.map((purchase) => (
         <div key={purchase.date}>
           <div class={styles.purchase}>
-            <span class={styles.quiet}>{`Compra del ${purchase.date}`}</span>
+            <span class={text.quiet}>{`Compra del ${purchase.date}`}</span>
             <span class={styles.pays}>
               <State {...purchase} />
             </span>

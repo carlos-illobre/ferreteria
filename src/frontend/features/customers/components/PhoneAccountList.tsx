@@ -2,10 +2,11 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { List, ListItem, Thumb, Tile } from "@lib/ui/index";
+import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
-import { methodNames, quantityText } from "../accountText";
+import { quantityText } from "../accountText";
 import { useAccount } from "../useAccount";
-import text from "./customersText.module.css";
+import text from "@lib/theme/text.module.css";
 
 // What the customer owes, a product per item; touching one opens its calculation.
 export const PhoneLines = (): JSX.Element => {
@@ -44,7 +45,7 @@ export const PhonePayments = (): JSX.Element => (
         end={<span class={`${text.row} ${text.num}`}>{formatMoney(payment.amount)}</span>}
       >
         <span class={text.row}>{payment.date}</span>
-        <span class={text.quieter}>{`${methodNames[payment.method]} · ${payment.covered}`}</span>
+        <span class={text.quieter}>{`${paymentLook[payment.method].name} · ${payment.covered}`}</span>
       </ListItem>
     ))}
   </List>

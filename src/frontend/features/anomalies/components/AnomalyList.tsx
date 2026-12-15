@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Empty, List, useViewport } from "@lib/ui/index";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyItem } from "./AnomalyItem";
-import text from "./anomalyText.module.css";
+import text from "@lib/theme/text.module.css";
 import styles from "./AnomalyList.module.css";
 
 // The list, newest first; on the computer a row opens in the side card, on the phone in its page.

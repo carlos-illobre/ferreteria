@@ -1,4 +1,5 @@
 import type { BarsItem } from "@lib/ui/index";
+import { sumBy } from "@shared/arrays/sumBy";
 import type { CustomerSummary } from "@shared/customers/types";
 import type { MonthCollected } from "./api";
 
@@ -14,7 +15,7 @@ export interface DebtSummary {
 export const debtSummary = (customers: CustomerSummary[]): DebtSummary => {
   const owing = customers.filter(({ debt }) => debt > 0);
   return {
-    total: owing.reduce((sum, { debt }) => sum + debt, 0),
+    total: sumBy(owing, ({ debt }) => debt),
     debtors: owing.length,
     top: [...owing].sort((a, b) => b.debt - a.debt).slice(0, 4),
     overdue: owing.filter(({ isBlocked }) => isBlocked),

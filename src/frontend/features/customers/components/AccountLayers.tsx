@@ -1,13 +1,12 @@
 // CU-14 RF-CC-01 RF-CC-03 RF-CC-04 RF-CC-05
 import type { JSX } from "preact";
-import { Button, Overlay, useViewport } from "@lib/ui/index";
+import { Button, Overlay, Stack, useViewport } from "@lib/ui/index";
 import { CustomerForm } from "@domain/CustomerForm/CustomerForm";
 import { useAccount } from "../useAccount";
 import { fieldsOf } from "../accountText";
 import { LineFormula } from "./LineFormula";
 import { PayButton } from "./PaySide";
 import { PayForm } from "./PayForm";
-import styles from "./CustomerPhone.module.css";
 
 const EditForm = (): JSX.Element => {
   const store = useAccount();
@@ -54,9 +53,9 @@ const PaySheet = (): JSX.Element => {
       foot={<PayButton hasIcon={false} />}
       onClose={() => (store.isPaying.value = false)}
     >
-      <div class={styles.stack}>
+      <Stack>
         <PayForm />
-      </div>
+      </Stack>
     </Overlay>
   );
 };

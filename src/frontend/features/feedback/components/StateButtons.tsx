@@ -1,7 +1,7 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Icon } from "@lib/ui/index";
+import { Button, DecisionButtons } from "@lib/ui/index";
 import type { Report, ReportState } from "@shared/feedback/types";
 import { useFeedback } from "../useFeedback";
 import { StatePill } from "./StatePill";
@@ -13,11 +13,11 @@ export interface StateButtonsProps {
   onDone?: () => void;
 }
 
-// Pending: «Marcar hecho» (a moment of spinner on the computer) or «Descartar»; closed: back to pending.
+// Pending: «Marcar hecho» (its spinner while it is saved, on the computer) or «Descartar»; closed: back
+// to pending.
 export const StateButtons = ({ report, onDone }: StateButtonsProps): JSX.Element => {
   const store = useFeedback();
   const [isBusy, setIsBusy] = useState(false);
-  const size = onDone ? "md" : "sm";
   const go = (state: ReportState): void => {
     onDone?.();
     store.setState(report, state);
@@ -26,26 +26,32 @@ export const StateButtons = ({ report, onDone }: StateButtonsProps): JSX.Element
     return (
       <>
         <StatePill report={report} class={styles.pill} />
-        <Button variant="plain" size={size} isBlock={Boolean(onDone)} onClick={() => go("open")}>
-          <Icon name="rotate-ccw" size="s" />
+        <Button
+          variant="plain"
+          size={onDone ? "md" : "sm"}
+          isBlock={Boolean(onDone)}
+          icon="rotate-ccw"
+          onClick={() => go("open")}
+        >
           Volver a pendiente
         </Button>
       </>
     );
+  // The phone's page closes at once, so only the computer shows the wait.
   const done = (): void => {
-    if (onDone) return go("done");
-    setIsBusy(true);
-    setTimeout(() => go("done"), 600);
+    if (onDone) onDone();
+    else setIsBusy(true);
+    void store.markDone(report);
   };
   return (
-    <>
-      <Button variant="primary" size="lg" isBlock isBusy={isBusy} onClick={done}>
-        <Icon name="check" />
-        <span>Marcar hecho</span>
-      </Button>
-      <Button variant="plain" size={size} isBlock={Boolean(onDone)} onClick={() => go("gone")}>
-        Descartar
-      </Button>
-    </>
+    <DecisionButtons
+      mainLabel="Marcar hecho"
+      otherLabel="Descartar"
+      mainIcon="check"
+      isWide={Boolean(onDone)}
+      isBusy={isBusy}
+      onMain={done}
+      onOther={() => go("gone")}
+    />
   );
 };

@@ -1,14 +1,7 @@
-/* docs/ux/maqueta/desktop/admin/index.html «<style>»: .adm. */
+/* docs/ux/maqueta/desktop/admin/index.html «<style>»: .adm, one column under 1240 px. */
 @layer components {
-  .adm {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
-    gap: var(--s5);
-    height: 100%;
-    min-height: 0;
-  }
   @media (max-width: 1240px) {
-    .adm {
+    .adm.adm {
       grid-template-columns: minmax(0, 1fr);
       height: auto;
     }

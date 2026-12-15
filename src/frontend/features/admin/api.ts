@@ -1,4 +1,5 @@
 import { devCase } from "@lib/dev/devCase";
+import { mockDelay } from "@lib/dev/mockDelay";
 import type { AuthorizedUser, ParamGroup } from "@shared/admin/types";
 import { authorizedUsers } from "./mocks/authorizedUsers";
 import { expenseCategories, paramGroups } from "./mocks/params";
@@ -40,4 +41,4 @@ export const getAdminData = async (): Promise<AdminData> => ({
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).
 export const saveParams = async (values: Record<string, number>): Promise<Record<string, number>> =>
-  new Promise((resolve) => setTimeout(() => resolve(values), 700));
+  mockDelay(700, values);

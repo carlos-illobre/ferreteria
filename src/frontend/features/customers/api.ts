@@ -1,4 +1,6 @@
 import { devCase } from "@lib/dev/devCase";
+import { keptMock } from "@lib/dev/keptMock";
+import { mockDelay } from "@lib/dev/mockDelay";
 import { products } from "@domain/mocks/products";
 import { today as mockToday } from "@domain/mocks/today";
 import { accountDebt } from "@shared/customers/accountDebt";
@@ -23,24 +25,25 @@ export interface CustomersData {
 export interface CustomerData {
   account: CustomerAccount;
   products: Product[];
+  // Today, as the accounts write their dates («11/12»): a block starts today.
+  today: string;
 }
 
 // The day of the mocks, as the accounts write their dates («2026-12-11» → «11/12»): the backend dates
 // the payments and blocks.
-export const today = `${mockToday.slice(8, 10)}/${mockToday.slice(5, 7)}`;
+const today = `${mockToday.slice(8, 10)}/${mockToday.slice(5, 7)}`;
 
 // ?case= (development only) picks each case of the mockup's «Estados» panels: Clientes «empty» and
 // «search», Cliente «clear» and «blocked».
-const withCase = (account: CustomerAccount): CustomerAccount => {
+const accountOfCase = (account: CustomerAccount): CustomerAccount => {
   if (devCase() === "clear") return { ...account, lines: [], paidInPart: {} };
   if (devCase() !== "blocked") return account;
   return { ...account, customer: { ...account.customer, isBlocked: true }, blockedSince: "01/12" };
 };
 
 // Mock data until the backend exists, kept while the app is open so both screens see the changes.
-let store: CustomerAccount[] | null = null;
-const accounts = (): CustomerAccount[] =>
-  (store ??= devCase() === "empty" ? [] : customerAccounts.map(withCase));
+const store = keptMock(() => (devCase() === "empty" ? [] : customerAccounts.map(accountOfCase)));
+const accounts = (): CustomerAccount[] => store.get();
 
 const withDebt = (account: CustomerAccount): CustomerAccount => ({
   ...account,
@@ -49,7 +52,7 @@ const withDebt = (account: CustomerAccount): CustomerAccount => ({
 
 export const saveAccount = async (account: CustomerAccount): Promise<CustomerAccount> => {
   const saved = withDebt(account);
-  store = accounts().map((each) => (each.customer.id === saved.customer.id ? saved : each));
+  store.set(accounts().map((each) => (each.customer.id === saved.customer.id ? saved : each)));
   return saved;
 };
 
@@ -61,7 +64,7 @@ export const getCustomersData = async (): Promise<CustomersData> => ({
 
 export const getCustomerData = async (id: string): Promise<CustomerData | null> => {
   const account = accounts().find(({ customer }) => customer.id === id);
-  return account ? { account: withDebt(account), products } : null;
+  return account ? { account: withDebt(account), products, today } : null;
 };
 
 // Two letters for the avatar: the first of the first two words.
@@ -91,12 +94,12 @@ const newAccount = (fields: CustomerFields): CustomerAccount => ({
 // A new customer goes first in the list; returns it with its id.
 export const saveCustomer = async (fields: CustomerFields): Promise<CustomerSummary> => {
   const account = newAccount(fields);
-  store = [account, ...accounts()];
+  store.set([account, ...accounts()]);
   return account.customer;
 };
 
 export const deleteCustomer = async (id: string): Promise<void> => {
-  store = accounts().filter(({ customer }) => customer.id !== id);
+  store.set(accounts().filter(({ customer }) => customer.id !== id));
 };
 
 // The payment is recorded (the wait of a real one) and the account comes back paid (RF-CC-03).
@@ -104,6 +107,6 @@ export const savePayment = async (
   account: CustomerAccount,
   pay: Omit<AccountPay, "date">,
 ): Promise<CustomerAccount> => {
-  await new Promise((resolve) => setTimeout(resolve, 900));
+  await mockDelay(900);
   return saveAccount(payAccount(account, products, { ...pay, date: today }));
 };
