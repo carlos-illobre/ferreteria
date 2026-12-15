@@ -15,7 +15,7 @@ export interface OrderData {
 
 export interface OrderStore {
   settings: OrdersSettings;
-  products: Product[];
+  products: Signal<Product[]>;
   order: Signal<Order>;
   suggestions: Signal<SuggestedProduct[]>;
   // CU-12: only a draft is changed; once sent it is read.
@@ -34,7 +34,7 @@ export const createOrder = (data: OrderData): OrderStore => {
   const order = signal(data.order);
   return {
     settings: data.settings,
-    products: data.products,
+    products: signal(data.products),
     order,
     suggestions: signal(data.suggestions),
     isDraft: computed(() => order.value.status === "draft"),

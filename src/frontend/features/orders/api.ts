@@ -120,5 +120,8 @@ export const listOrderProducts = (supplier: string): Product[] =>
 export const getScanSample = (): CameraSample =>
   cameraSample(products.find(({ id }) => id === "p3") as Product);
 
+// The backend stores the product's new barcode (RF-VE-10).
+export const saveProduct = async (product: Product): Promise<Product> => product;
+
 // RF-LP-16: the offer of the product's list, if it has one.
 export const getOffer = (productId: string): Offer | null => offers[productId] ?? null;

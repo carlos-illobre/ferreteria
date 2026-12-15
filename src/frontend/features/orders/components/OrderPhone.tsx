@@ -26,7 +26,7 @@ const Terms = (): JSX.Element => {
   return (
     <Card>
       <div class={styles.terms}>
-        <span class={`${text.quiet} ${text.grow}`}>Descuento</span>
+        <span class={`${text.quiet} ${styles.label}`}>Descuento</span>
         <PercentInput
           value={discount}
           label="Descuento"

@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Icon, Input, Overlay, useViewport } from "@lib/ui/index";
+import { foldText } from "@domain/ProductFinder/foldText";
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import type { CustomerPick } from "../createSellStore";
@@ -29,10 +30,13 @@ const CustomerList = ({ customers, onPick }: CustomerListProps): JSX.Element => 
   </div>
 );
 
-const matches =
-  (pick: CustomerPick, query: string) =>
-  (customer: Customer): boolean =>
-    (pick === "sale" || customer.canUseAccount) && customer.name.toLowerCase().includes(query.toLowerCase());
+// Accents and case aside, every typed word in the name.
+const matches = (pick: CustomerPick, query: string): ((customer: Customer) => boolean) => {
+  const words = foldText(query).split(/\s+/).filter(Boolean);
+  return (customer) =>
+    (pick === "sale" || customer.canUseAccount) &&
+    words.every((word) => foldText(customer.name).includes(word));
+};
 
 const TITLES: Record<CustomerPick, { title: string; subtitle: string }> = {
   sale: { title: "Cliente de la venta", subtitle: "La factura sale según el cliente" },

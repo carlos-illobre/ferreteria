@@ -39,7 +39,7 @@ export const ImportDialog = (): JSX.Element => {
       icon="upload"
       foot={
         <>
-          <span class={styles.grow} />
+          <span class={styles.spacer} />
           <Button variant="plain" onClick={close}>
             Seguir en segundo plano
           </Button>

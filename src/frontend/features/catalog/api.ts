@@ -49,3 +49,6 @@ export const getScanSample = (all: Product[]): CameraSample => {
 
 // Updating a product's barcode reads a new code; its photo, the product itself.
 export const getProductSample = (product: Product): CameraSample => cameraSample(product, unknownBarcode);
+
+// The backend stores the product's new barcode or photo.
+export const saveProduct = async (product: Product): Promise<Product> => product;
