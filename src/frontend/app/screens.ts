@@ -16,6 +16,7 @@ export interface ScreenRoute {
 // Loaded apart, so the first load stays small (ADR-0006); fetched once the first screen is up.
 const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then((m) => m.CatalogScreen));
 const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
+const ReportsScreen = lazy(() => import("@features/reports/ReportsScreen").then((m) => m.ReportsScreen));
 const ListsScreen = lazy(() => import("@features/lists/ListsScreen").then((m) => m.ListsScreen));
 const PriceHistoryScreen = lazy(() =>
   import("@features/price-history/PriceHistoryScreen").then((m) => m.PriceHistoryScreen),
@@ -23,6 +24,7 @@ const PriceHistoryScreen = lazy(() =>
 export const preloadScreens = (): void => {
   void CatalogScreen.preload();
   void ProductScreen.preload();
+  void ReportsScreen.preload();
   void ListsScreen.preload();
   void PriceHistoryScreen.preload();
 };
@@ -45,7 +47,7 @@ export const screens: ScreenRoute[] = [
   { id: "customers", path: "/customers", title: "Clientes", Screen: NotReadyScreen },
   { id: "customer", path: "/customer/:id", title: "Cliente", Screen: NotReadyScreen },
   { id: "expenses", path: "/expenses", title: "Costos fijos", Screen: NotReadyScreen },
-  { id: "reports", path: "/reports", title: "Reportes", Screen: NotReadyScreen },
+  { id: "reports", path: "/reports", title: "Reportes", Screen: ReportsScreen },
   { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: NotReadyScreen },
   { id: "admin", path: "/admin", title: "Administración", Screen: NotReadyScreen },
   { id: "settings", path: "/settings", title: "Configuración", Screen: SettingsScreen },
