@@ -1,1 +1,0 @@
-var e=(e,t)=>e.reduce((e,n)=>e+t(n),0);export{e as t};

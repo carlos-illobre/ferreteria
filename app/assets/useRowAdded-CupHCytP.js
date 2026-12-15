@@ -1,1 +1,0 @@
-import{Mt as e,Ot as t,Pt as n,jt as r,kt as i}from"./index-C3JO1wQF.js";var a=n({current:!1}),o=()=>{let t=i(!1);return e(()=>{t.current=!0},[]),t},s={row:`_row_xwve1_3`,"row-up":`_row-up_xwve1_39`,added:`_added_xwve1_24`,"row-added":`_row-added_xwve1_39`},c=()=>{let e=t(a),[n]=r(e.current);return n?s.added??``:s.row??``};export{o as n,a as r,c as t};

@@ -1,1 +1,0 @@
-import{Et as e,H as t}from"./index-DQ-os_1s.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};

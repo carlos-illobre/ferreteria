@@ -1,1 +1,0 @@
-import{U as e,kt as t}from"./index-Cqs-QNMh.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};

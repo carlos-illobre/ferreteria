@@ -1,1 +1,0 @@
-import{Ct as e}from"./index-Kpr2DdxM.js";var t={head:`_head_17584_3`,isFlush:`_isFlush_17584_13`},n=({children:n,as:r=`h3`,isFlush:i,class:a=``})=>e(r,{class:`${t.head} ${i?t.isFlush:``} ${a}`,children:n});export{n as t};

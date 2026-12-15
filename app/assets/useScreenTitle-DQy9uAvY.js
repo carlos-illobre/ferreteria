@@ -1,1 +1,0 @@
-import{Dt as e,H as t}from"./index-k_45kpAH.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};

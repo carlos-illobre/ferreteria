@@ -1,1 +1,0 @@
-import{U as e,kt as t}from"./index-D6_B3V78.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};

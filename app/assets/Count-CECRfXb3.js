@@ -1,1 +1,0 @@
-import{qt as e}from"./index-Dh_aPxgW.js";var t={count:`_count_1desv_1`,strong:`_strong_1desv_17`},n=({value:n,isStrong:r,class:i=``})=>e(`span`,{class:`${t.count} ${r?t.strong:``} ${i}`,children:n});export{n as t};

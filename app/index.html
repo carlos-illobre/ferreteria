@@ -2,13 +2,13 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ferrebress</title>
-    <script type="module" crossorigin src="/ferreteria/app/assets/index-Dh_aPxgW.js"></script>
-    <link rel="stylesheet" crossorigin href="/ferreteria/app/assets/index-DmNo5LIL.css">
+    <script>
+      // ADR-0011: main's app moved from /<repo>/app/ to the root (/<repo>/); old links land here.
+      location.replace("../" + location.search + location.hash);
+    </script>
   </head>
   <body>
-    <!-- display: contents: the mount point adds no box, so the frame lays out like the mockup body. -->
-    <div id="app" style="display: contents"></div>
+    <p>La aplicación se mudó: <a href="../">abrirla</a>.</p>
   </body>
 </html>

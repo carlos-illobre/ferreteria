@@ -1,1 +1,0 @@
-import{At as e,Et as t,Ot as n,Tt as r,gt as i}from"./index-DMkKP2NH.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return r(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(i(n,{children:o}),s)};export{a as t};
