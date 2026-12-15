@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
-import { Icon } from "@lib/ui/index";
+import { SearchField } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import { Suggestion } from "./Suggestion";
 import { useFinder, type Finder } from "./useFinder";
@@ -56,19 +56,19 @@ export const ProductFinder = ({
   const finder = useFinder(products, onPick);
   return (
     <div ref={finder.wrap} class={`${styles.find} ${isInline ? styles.isInline : ""}`}>
-      <label class={`${styles.search} ${isLarge ? styles.lg : ""}`}>
-        <Icon name="search" class={styles.icon} />
-        <input
-          value={finder.query}
-          placeholder={placeholder}
-          autocomplete="off"
-          role="combobox"
-          aria-expanded={finder.isShown}
-          onInput={(event) => finder.onInput(event.currentTarget.value)}
-          onFocus={finder.onFocus}
-          onKeyDown={finder.onKey}
-        />
-      </label>
+      <SearchField
+        size={isLarge ? "lg" : "md"}
+        class={styles.search}
+        value={finder.query}
+        placeholder={placeholder}
+        inputProps={{
+          isCombobox: true,
+          isExpanded: finder.isShown,
+          onFocus: finder.onFocus,
+          onKeyDown: finder.onKey,
+        }}
+        onInput={finder.onInput}
+      />
       {finder.isShown && <Results finder={finder} meta={meta} isInline={isInline} />}
     </div>
   );

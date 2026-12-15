@@ -9,6 +9,8 @@ export interface StatPillProps {
   // The colour of the number, for what needs attention.
   tone?: "neutral" | "urgent" | "error" | "success";
   isSelected?: boolean;
+  // One option of a ChipGroup: a radio (role and aria-checked) instead of a pressed button.
+  isRadio?: boolean;
   class?: string | undefined;
   onClick: () => void;
 }
@@ -21,13 +23,16 @@ export const StatPill = ({
   icon,
   tone = "neutral",
   isSelected,
+  isRadio,
   class: className = "",
   onClick,
 }: StatPillProps): JSX.Element => (
   <button
     type="button"
     class={`${styles.pill} ${styles[tone]} ${className}`}
-    aria-pressed={Boolean(isSelected)}
+    {...(isRadio
+      ? { role: "radio", "aria-checked": Boolean(isSelected) }
+      : { "aria-pressed": Boolean(isSelected) })}
     onClick={onClick}
   >
     {icon && <Icon name={icon} size="s" />}

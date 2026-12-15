@@ -1,0 +1,17 @@
+/* docs/ux/maqueta/_fuente/pantallas/sell.html .row / .ph-find; order.html the row with #q. */
+@layer components {
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  @media (max-width: 899px) {
+    .roomy {
+      gap: 10px;
+    }
+  }
+}

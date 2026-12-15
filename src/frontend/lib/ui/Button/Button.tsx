@@ -1,10 +1,16 @@
 import type { ComponentChildren, JSX } from "preact";
+import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Button.module.css";
 
 export interface ButtonProps {
   children?: ComponentChildren;
   variant?: "default" | "primary" | "soft" | "plain" | "danger" | "dangerStrong";
   size?: "sm" | "md" | "lg";
+  // Drawn before the children, at the size of the kit for the button's size (lg: "m"; sm, md: "s").
+  // It replaces the <Icon> written by hand inside ~60 buttons (features/**, domain/**).
+  icon?: IconName | undefined;
+  // Only for the rare one that differs (an icon-only md button: "m").
+  iconSize?: "s" | "m";
   isIcon?: boolean;
   isBlock?: boolean;
   isBusy?: boolean;
@@ -31,6 +37,8 @@ const classes = (props: ButtonProps): string =>
     ...flags(props).map(([isOn, name]) => (isOn ? name : "")),
   ].join(" ");
 
+const iconSizeOf = ({ iconSize, size }: ButtonProps): "s" | "m" => iconSize ?? (size === "lg" ? "m" : "s");
+
 export const Button = (props: ButtonProps): JSX.Element => (
   <button
     type="button"
@@ -41,6 +49,7 @@ export const Button = (props: ButtonProps): JSX.Element => (
     aria-busy={props.isBusy}
     onClick={props.onClick}
   >
+    {props.icon && <Icon name={props.icon} size={iconSizeOf(props)} />}
     {props.children}
     {props.isBusy && <span class={styles.spinner} />}
   </button>

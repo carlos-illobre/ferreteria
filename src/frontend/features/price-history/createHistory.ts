@@ -1,4 +1,5 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { foldText } from "@domain/ProductFinder/foldText";
 import { priceChangeKind, type PriceChangeKind } from "@shared/lists/priceChangeKind";
 import type { PriceChange, PriceImport } from "@shared/lists/types";
 import type { HistoryData } from "./api";
@@ -19,8 +20,9 @@ export interface History {
   rows: ReadonlySignal<PriceChange[]>;
 }
 
-const matches = (change: PriceChange, query: string): boolean =>
-  `${change.name} ${change.code}`.toLowerCase().includes(query);
+// Accents and case aside, every typed word in the name or code.
+const matches = (change: PriceChange, words: string[]): boolean =>
+  words.every((word) => foldText(`${change.name} ${change.code}`).includes(word));
 
 // Opened from Planillas (?imp=e11), that import; otherwise the newest one.
 const firstOpen = (data: HistoryData, wanted: string | null): string | null =>
@@ -39,10 +41,11 @@ export const createHistory = (data: HistoryData, wanted: string | null): History
     const index = data.imports.findIndex(({ id }) => id === openId.value);
     return data.imports.slice(index + 1).find((each) => each.supplier === open.value?.supplier);
   });
-  const rows = computed(() =>
-    (data.changes[openId.value ?? ""] ?? []).filter(
-      (change) => priceChangeKind(change) === kind.value && matches(change, query.value.trim().toLowerCase()),
-    ),
-  );
+  const rows = computed(() => {
+    const words = foldText(query.value).split(/\s+/).filter(Boolean);
+    return (data.changes[openId.value ?? ""] ?? []).filter(
+      (change) => priceChangeKind(change) === kind.value && matches(change, words),
+    );
+  });
   return { data, supplier, openId, kind, query, supplierAnchor: signal(null), shown, open, previous, rows };
 };

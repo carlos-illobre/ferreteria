@@ -1,7 +1,7 @@
 // CU-06 CU-04 CU-12 CU-15 RF-LP-08
 import type { JSX, RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Icon, Overlay, Popover, useViewport } from "@lib/ui/index";
+import { Overlay, Popover, SearchField, useViewport } from "@lib/ui/index";
 import { foldText } from "@lib/format/foldText";
 import { SupplierRow } from "./SupplierRow";
 import styles from "./SupplierPicker.module.css";
@@ -21,22 +21,13 @@ export interface SupplierPickerProps {
 
 type PickListProps = SupplierPickerProps & { isFocusing: boolean };
 
-// The chosen one in sight and, on the computer, the cursor in the search (on the phone the keyboard
-// would cover the list: there it waits for a tap).
-const useOpening = (
-  isFocusing: boolean,
-): {
-  list: RefObject<HTMLDivElement | null>;
-  input: RefObject<HTMLInputElement | null>;
-} => {
+// The chosen one in sight.
+const useOpening = (): RefObject<HTMLDivElement | null> => {
   const list = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     list.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" });
-    const timer = setTimeout(() => isFocusing && input.current?.focus(), 60);
-    return () => clearTimeout(timer);
   }, []);
-  return { list, input };
+  return list;
 };
 
 const Rows = ({
@@ -70,7 +61,7 @@ const Rows = ({
 // (docs/ux/lineamientos.md «Proveedores: unos 20»; docs/ux/maqueta/fb.js FB.supPick).
 const PickList = (props: PickListProps): JSX.Element => {
   const [query, setQuery] = useState("");
-  const { list, input } = useOpening(props.isFocusing);
+  const list = useOpening();
   const typed = foldText(query.trim());
   const shown = props.suppliers.filter((each) => foldText(each).includes(typed));
   const pick = (supplier: string | null): void => {
@@ -82,15 +73,18 @@ const PickList = (props: PickListProps): JSX.Element => {
   return (
     <div class={styles.picker}>
       <div class={styles.find}>
-        <Icon name="search" size="s" class={styles.findIcon} />
-        <input
-          ref={input}
-          class={styles.input}
+        {/* On the computer the cursor goes in the search; on the phone the keyboard would cover the
+            list: there it waits for a tap. */}
+        <SearchField
+          size="sm"
+          class={styles.search}
           value={query}
           placeholder={`Buscar entre ${props.suppliers.length} proveedores`}
-          aria-label="Buscar proveedor"
-          onInput={(event) => setQuery(event.currentTarget.value)}
-          onKeyDown={(event) => event.key === "Enter" && first !== undefined && pick(first)}
+          hasFocus={props.isFocusing}
+          focusDelay={60}
+          inputProps={{ label: "Buscar proveedor" }}
+          onInput={setQuery}
+          onEnter={() => first !== undefined && pick(first)}
         />
       </div>
       <div ref={list} class={styles.list} role="listbox">

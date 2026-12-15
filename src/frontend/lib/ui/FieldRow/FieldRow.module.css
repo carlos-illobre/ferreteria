@@ -1,0 +1,15 @@
+/* docs/ux/maqueta/kit/kit.css .g2 */
+@layer components {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s5);
+    align-items: start;
+  }
+  @media (max-width: 899px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s3);
+    }
+  }
+}

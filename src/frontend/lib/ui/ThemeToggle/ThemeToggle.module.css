@@ -21,3 +21,34 @@
     transform: rotate(90deg) scale(0.5);
   }
 }
+/* docs/ux/maqueta/_fuente/pantallas/login.html «.d-modo» (computer) and «.pl-modo» (phone). */
+@layer components {
+  .mode {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 120ms var(--ease);
+  }
+  .mode:active {
+    transform: scale(0.9);
+  }
+  .mode:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .solid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--brand);
+    box-shadow: var(--shadow-press);
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+}
