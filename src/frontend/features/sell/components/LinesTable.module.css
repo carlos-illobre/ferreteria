@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html «@style»: .sell .table, narrower cells on smaller screens. */
+/* The sale's lines, narrower cells on smaller screens. */
 @layer components {
   /* The amount flashes when it changes: its own cell, aligned as TableCell isRight. */
   .amount {

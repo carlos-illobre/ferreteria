@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/login.html «.tarjeta»: «Entrá con tu celular» (code, 2 steps, «o»,
-   Google, notice and foot). */
+/* «Entrá con tu celular»: code, 2 steps, «o», Google, notice and foot. */
 @layer components {
   .card {
     position: absolute;

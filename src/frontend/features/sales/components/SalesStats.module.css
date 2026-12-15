@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .sl .stats (four columns), .sl .stat (12 px, 20 px number). */
+/* The day's numbers: four columns, 12 px label, 20 px number. */
 @layer components {
   .stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));

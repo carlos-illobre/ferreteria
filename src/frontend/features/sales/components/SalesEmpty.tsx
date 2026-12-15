@@ -5,7 +5,7 @@ import { Button, Empty } from "@lib/ui/index";
 import { useSales } from "../useSales";
 import text from "@lib/theme/text.module.css";
 
-// No sales yet: the cash register is still closed, or nothing was charged today (sales.html emptyHtml).
+// No sales yet: the cash register is still closed, or nothing was charged today.
 export const SalesEmpty = (): JSX.Element => {
   const navigate = useNavigate();
   if (!useSales().day.value.opening)

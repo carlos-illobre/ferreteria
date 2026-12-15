@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .box .card-body (the card is lib/ui Card). */
+/* The body of the cash register card (the card is lib/ui Card). */
 @layer components {
   .body {
     grid-template-columns: minmax(0, 1fr);

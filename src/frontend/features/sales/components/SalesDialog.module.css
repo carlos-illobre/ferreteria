@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .row and «<p class="quiet" style="margin:0">»: the bodies of the screen's
-   windows. */
+/* The bodies of the screen's windows: rows and quiet paragraphs. */
 @layer components {
   .row {
     display: flex;

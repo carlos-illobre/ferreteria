@@ -9,7 +9,7 @@ import { MethodPill } from "./MethodPill";
 import text from "@lib/theme/text.module.css";
 import styles from "./CountGrid.module.css";
 
-// Each payment method, what is expected in it and what was counted (sales.html closeBox .cnt).
+// Each payment method, what is expected in it and what was counted.
 export const CountGrid = ({ count }: { count: CashCount }): JSX.Element => (
   <div class={styles.cnt}>
     <GroupHead isFlush>Medio</GroupHead>

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .nb (the notebook page), .nb .scanline (nbScan). */
+/* The notebook page, and the line that sweeps it while it is read. */
 @layer components {
   .nb {
     position: relative;

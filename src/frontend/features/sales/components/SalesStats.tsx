@@ -11,7 +11,7 @@ interface Card {
   value: number;
 }
 
-// What was sold, and how much of it in cash, digital and on account (sales.html statsHtml).
+// What was sold, and how much of it in cash, digital and on account.
 export const SalesStats = (): JSX.Element => {
   const { sales, pastLabel } = useSales().day.value;
   const cards: Card[] = [

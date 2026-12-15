@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css .ph-col, .fb-pname and sell.html .nm, .pct-hint. */
+/* A line's product: its photo, name and markup hint. */
 @layer components {
   .photoCol {
     display: flex;
@@ -20,7 +20,7 @@
     min-width: 0;
     justify-items: start;
   }
-  /* «font: inherit» wins over .t-row in the mockup: the name has the cell's font. */
+  /* The name has the cell's font. */
   .name {
     font: inherit;
     color: inherit;

@@ -1,4 +1,4 @@
-/* The price of each suggestion (docs/ux/maqueta/fb.css «Buscador de productos con sugerencias»). */
+/* The price of each suggestion of the product finder. */
 @layer components {
   .price {
     font-family: var(--font-display);

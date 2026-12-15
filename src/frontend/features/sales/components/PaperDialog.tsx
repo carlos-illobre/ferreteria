@@ -49,7 +49,7 @@ const MoreSale = ({ paper }: { paper: Paper }): JSX.Element => (
 );
 
 // RF-VE-05: every sale noted on paper on one day, in one sheet; the photo of the notebook page fills it
-// and what was not read clearly stays marked to fix (sales.html lateSale).
+// and what was not read clearly stays marked to fix.
 export const PaperDialog = (): JSX.Element => {
   const sales = useSales();
   const [paper] = useState(() => createPaper(addDays(sales.data.today, -1)));

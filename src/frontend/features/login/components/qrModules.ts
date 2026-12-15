@@ -1,4 +1,4 @@
-// The sign-in code of the mockup (29 × 29 modules): the three finder squares stay; the rest changes each
+// A sample sign-in code (29 × 29 modules): the three finder squares stay; the rest changes each
 // time the code is renewed. The backend will send the real one-time code (CU-01, RF-US-02).
 const FINDERS =
   "M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2z";
@@ -13,7 +13,7 @@ const isEdge = (n: number): boolean => n < 8 || n > 20;
 const isFinder = (x: number, y: number): boolean => isEdge(x) && isEdge(y) && (x < 8 || y < 8);
 const isAlignment = (x: number, y: number): boolean => x > 20 && x < 28 && y > 20 && y < 28;
 
-// A new code, in the mockup: random modules around the fixed squares.
+// A new sample code: random modules around the fixed squares.
 const renew = (): string => {
   let path = "";
   for (let index = 0; index < 29 * 29; index += 1) {

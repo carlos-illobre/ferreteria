@@ -6,7 +6,7 @@ import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 
 // The product of a line, as in Productos: a markup chosen there goes to the line, unless it is at a
-// manual price (docs/ux/lineamientos.md; docs/ux/maqueta/_fuente/pantallas/sell.html openDetail).
+// manual price (docs/ux/lineamientos.md).
 const Detail = ({ line }: { line: SaleLine }): JSX.Element => {
   const sell = useSell();
   const { route } = useLocation();

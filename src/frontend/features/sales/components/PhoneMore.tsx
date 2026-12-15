@@ -13,7 +13,7 @@ import styles from "./SalesPhone.module.css";
 
 const methods = [...countedMethods, "account" as const];
 
-// What should be in each payment method and the sales by hour, folded (sales.html phoneMore); and,
+// What should be in each payment method and the sales by hour, folded; and,
 // as on the computer, what the cash register should hold in all.
 export const PhoneMore = (): JSX.Element => {
   const { sales, busiest } = useSales().day.value;

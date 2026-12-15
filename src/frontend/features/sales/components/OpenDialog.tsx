@@ -19,7 +19,7 @@ const OpenFoot = ({ onOpen, onClose }: { onOpen: () => void; onClose: () => void
 const numeric = { isNumeric: true, inputMode: "numeric" } as const;
 
 // RF-VE-13: opening the cash register records the time and the change in the drawer; both come
-// proposed (sales.html openBox).
+// proposed.
 export const OpenDialog = (): JSX.Element => {
   const sales = useSales();
   const sample = sales.data.openingSample;

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/sales: .ph-sum .stats and .stat. */
+/* The phone's summary numbers, two by two. */
 @layer components {
   .stats {
     grid-template-columns: 1fr 1fr;

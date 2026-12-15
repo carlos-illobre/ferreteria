@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .by-method. */
+/* What should be in each payment method. */
 @layer components {
   .byMethod {
     display: grid;

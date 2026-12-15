@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: .sl .table tr.is-void. */
+/* The sales table, voided rows included. */
 @layer components {
   .what {
     display: block;

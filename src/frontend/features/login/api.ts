@@ -1,24 +1,19 @@
-import { devCase } from "@lib/dev/devCase";
 import { mockDelay } from "@lib/dev/mockDelay";
 
 // What the sign-in answers: in, in on a phone with no fingerprint yet (CU-01 «la primera vez»), or an
 // account nobody authorized (CU-01 step 2).
 export type SignInResult = "in" | "firstTime" | "denied";
 
-// ?case= (development only) picks the answer of each case of the mockup's «Estados» panel.
-const cases: Record<string, SignInResult> = { first: "firstTime", denied: "denied" };
-const resultOf = (): SignInResult => cases[devCase() ?? ""] ?? "in";
-
 // Mock until the backend exists: Google says who it is and the backend checks the address is authorized.
 export const getGoogleSignIn = async (): Promise<SignInResult> => {
   await mockDelay(900);
-  return resultOf();
+  return "in";
 };
 
 // RF-US-02: on the computer, the signed-in phone read its code and its owner put the fingerprint.
 export const getPhoneScan = async (): Promise<SignInResult> => {
   await mockDelay(1600);
-  return resultOf();
+  return "in";
 };
 
 // CU-01: the fingerprint of this phone, registered the first time.

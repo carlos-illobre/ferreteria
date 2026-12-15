@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/login.html «.round»: the fingerprint (the strong action) and the
-   computer's code. */
+/* The round buttons: the fingerprint (the strong action) and the computer's code. */
 @layer components {
   .round {
     display: grid;
