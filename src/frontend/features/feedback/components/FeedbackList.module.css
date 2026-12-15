@@ -1,0 +1,18 @@
+/* feedback.html .fe .list, .item .quiet and .item.is-closed. */
+@layer components {
+  .list {
+    overflow: auto;
+  }
+  .isClosed .title {
+    color: var(--text-2);
+  }
+  /* The detail in one line on the computer; on the phone it wraps. */
+  @media (min-width: 900px) {
+    .detail {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+}

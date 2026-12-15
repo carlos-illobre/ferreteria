@@ -19,12 +19,20 @@ const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then(
 const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
 const ReportsScreen = lazy(() => import("@features/reports/ReportsScreen").then((m) => m.ReportsScreen));
 const LoginScreen = lazy(() => import("@features/login/LoginScreen").then((m) => m.LoginScreen));
+const AnomaliesScreen = lazy(() =>
+  import("@features/anomalies/AnomaliesScreen").then((m) => m.AnomaliesScreen),
+);
+const AdminScreen = lazy(() => import("@features/admin/AdminScreen").then((m) => m.AdminScreen));
+const FeedbackScreen = lazy(() => import("@features/feedback/FeedbackScreen").then((m) => m.FeedbackScreen));
 const CountScreen = lazy(() => import("@features/count/CountScreen").then((m) => m.CountScreen));
 export const preloadScreens = (): void => {
   void CatalogScreen.preload();
   void ProductScreen.preload();
   void ReportsScreen.preload();
   void LoginScreen.preload();
+  void AnomaliesScreen.preload();
+  void AdminScreen.preload();
+  void FeedbackScreen.preload();
   void CountScreen.preload();
 };
 
@@ -47,8 +55,8 @@ export const screens: ScreenRoute[] = [
   { id: "customer", path: "/customer/:id", title: "Cliente", Screen: NotReadyScreen },
   { id: "expenses", path: "/expenses", title: "Costos fijos", Screen: NotReadyScreen },
   { id: "reports", path: "/reports", title: "Reportes", Screen: ReportsScreen },
-  { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: NotReadyScreen },
-  { id: "admin", path: "/admin", title: "Administración", Screen: NotReadyScreen },
+  { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: AnomaliesScreen },
+  { id: "admin", path: "/admin", title: "Administración", Screen: AdminScreen },
   { id: "settings", path: "/settings", title: "Configuración", Screen: SettingsScreen },
-  { id: "feedback", path: "/feedback", title: "Sugerencias", Screen: NotReadyScreen },
+  { id: "feedback", path: "/feedback", title: "Sugerencias", Screen: FeedbackScreen },
 ];
