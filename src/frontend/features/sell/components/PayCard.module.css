@@ -13,26 +13,6 @@
     box-shadow: var(--shadow-1);
     animation: pop 520ms var(--ease) both;
   }
-  .isMorphed {
-    animation: none;
-  }
-  /* «Empezar otra venta» (type «charge»): «Venta cobrada» turns into the pay card; on the phone, into the
-     total bar (SellPhone.module.css). */
-  :root:active-view-transition-type(charge) .card {
-    view-transition-name: pay-card;
-  }
-  /* Above the phone's bars, where it lands (lib/theme/motion.css). */
-  ::view-transition-group(pay-card) {
-    z-index: 2;
-    overflow: clip;
-  }
-  /* Each card keeps its size and is cut by the box that grows or shrinks between them. */
-  ::view-transition-old(pay-card),
-  ::view-transition-new(pay-card) {
-    height: 100%;
-    object-fit: none;
-    object-position: top;
-  }
   .body {
     display: grid;
     gap: var(--s3);

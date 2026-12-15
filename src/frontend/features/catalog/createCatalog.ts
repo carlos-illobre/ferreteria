@@ -1,5 +1,4 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { viewTransition } from "@lib/motion/viewTransition";
 import type { Product } from "@shared/sell/types";
 import type { CatalogData } from "./api";
 import { filterProducts, type StockFilter } from "./filterProducts";
@@ -21,6 +20,9 @@ export interface Catalog {
   // The supplier button whose list is open.
   supplierAnchor: Signal<HTMLElement | null>;
   shown: ReadonlySignal<Product[]>;
+  // Changes with the stock and supplier filters: the list is drawn anew and its rows replay their entrance
+  // (catalog.html). Not with the search: while typing, rows that stay stay and new ones play their own.
+  filterKey: ReadonlySignal<string>;
 }
 
 // The screen remembers its search while the app is open: back from a product, it is as it was left.
@@ -55,8 +57,6 @@ export const createCatalog = (data: CatalogData): Catalog => {
     photoId: signal(null),
     supplierAnchor: signal(null),
     shown,
+    filterKey: computed(() => `${state.stock.value}|${state.supplier.value ?? ""}`),
   };
 };
-
-// Filtering, the rows that stay slide to their place and the others fade (T4: added to the mockup's motion).
-export const refilter = (update: () => void): void => viewTransition(update, { types: ["rows"] });

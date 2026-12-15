@@ -1,9 +1,8 @@
 // CU-06 CU-07 RF-VE-10 RF-IN-11 RF-LP-15 RF-US-07
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { Button, Icon } from "@lib/ui/index";
 import { addToOrder } from "@domain/OrderAdd/addToOrder";
-import { photoMorph } from "@domain/ProductPhoto/photoMorph";
 import { ProductHead } from "@domain/ProductHead/ProductHead";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import type { Product } from "@shared/sell/types";
@@ -15,14 +14,10 @@ export interface SideProductProps {
   product: Product;
 }
 
-// «Ver la ficha completa»: the name flies to the title of the product's screen.
+// «Ver la ficha completa»: the product's screen.
 const useOpenFile = (product: Product): (() => void) => {
   const navigate = useNavigate();
-  return () =>
-    navigate(`/product/${product.id}`, {
-      from: () => document.querySelector("[data-product-name]"),
-      to: () => document.querySelector("[data-screen-title]"),
-    });
+  return () => navigate(`/product/${product.id}`);
 };
 
 const SideFoot = ({ product }: SideProductProps): JSX.Element => (
@@ -52,7 +47,7 @@ export const SideProduct = ({ product }: SideProductProps): JSX.Element => {
           <ProductHead
             product={product}
             sub={`${product.brand} · ${product.presentation}`}
-            onPhoto={(thumb) => photoMorph.open(thumb, () => (catalog.photoId.value = product.id))}
+            onPhoto={() => (catalog.photoId.value = product.id)}
             onBarcode={() => (catalog.barcodeId.value = product.id)}
           />
         </div>

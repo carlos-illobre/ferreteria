@@ -1,6 +1,6 @@
 // CU-07 CU-08 RF-IN-02 RF-IN-07 RF-IN-08
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { Button, Help, Icon, Notice, Pill } from "@lib/ui/index";
 import { isBelowMinStock } from "@shared/catalog/isBelowMinStock";
 import { useProduct } from "../useProduct";

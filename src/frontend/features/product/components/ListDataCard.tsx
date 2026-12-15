@@ -2,7 +2,6 @@
 import type { JSX } from "preact";
 import { Help, Pill, Thumb } from "@lib/ui/index";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
-import { photoMorph } from "@domain/ProductPhoto/photoMorph";
 import { useProduct } from "../useProduct";
 import { BarcodeList } from "./BarcodeList";
 import { listText } from "./listText";
@@ -56,7 +55,7 @@ export const ListDataCard = (): JSX.Element => {
             src={product.photoUrl}
             size="lg"
             {...photoLabels(product)}
-            onClick={(thumb) => photoMorph.open(thumb, () => (state.isTakingPhoto.value = true))}
+            onClick={() => (state.isTakingPhoto.value = true)}
           />
           <div>
             <div class={data.name}>{product.name}</div>

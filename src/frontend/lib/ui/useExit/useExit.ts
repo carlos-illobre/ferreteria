@@ -1,7 +1,6 @@
 import type { RefObject } from "preact";
 import { useLayoutEffect } from "preact/hooks";
 import { isMotionReduced } from "../../motion/isMotionReduced";
-import { isViewTransitionUpdating } from "../../motion/isViewTransitionUpdating";
 
 export interface Exit {
   // The class that holds the layer in place: the copy loses it to play the way out.
@@ -35,12 +34,11 @@ const playOut = (layer: HTMLElement, exit: Exit): void => {
 };
 
 // A layer that closes leaves at once for the app; a still copy of it plays the way out and goes away.
-// Closed inside a View Transition, the transition already fades it out.
 export const useExit = <T extends HTMLElement>(ref: RefObject<T | null>, exit: Exit): void => {
   useLayoutEffect(() => {
     const layer = ref.current;
     return () => {
-      if (layer?.isConnected && !isMotionReduced() && !isViewTransitionUpdating()) playOut(layer, exit);
+      if (layer?.isConnected && !isMotionReduced()) playOut(layer, exit);
     };
   }, []);
 };

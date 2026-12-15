@@ -1,0 +1,105 @@
+/* docs/ux/maqueta/_fuente/pantallas/login.html «.qr»: the one-time code, with the logo in its center. */
+@layer components {
+  .qr {
+    position: absolute;
+    left: 51px;
+    top: 152px;
+    width: 234px;
+    height: 236px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow:
+      0 4px 16px rgb(0 0 0 / 0.08),
+      0 0 0 1px var(--border);
+    padding: 18px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .qr:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .code {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition:
+      opacity 260ms var(--ease),
+      filter 260ms var(--ease);
+  }
+  .isRenewing .code {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  .iso {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    padding: 6px;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .iso img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* Read: the code is covered while the phone asks for the fingerprint. */
+  .read {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: rgb(255 255 255 / 0.95);
+    color: #280d5f;
+    font-size: 18px;
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+      opacity 240ms var(--ease),
+      transform 240ms var(--ease);
+    pointer-events: none;
+  }
+  .read small {
+    font-size: 15px;
+    color: #4a3f63;
+  }
+  .ok {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+  }
+  .ok svg {
+    width: 26px;
+    height: 26px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* New: the check draws itself when the code is read. */
+  .ok path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 360ms var(--ease) 160ms;
+  }
+  .isRead .read {
+    opacity: 1;
+    transform: none;
+  }
+  .isRead .ok path {
+    stroke-dashoffset: 0;
+  }
+}

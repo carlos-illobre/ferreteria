@@ -16,26 +16,10 @@
       scroll-behavior: auto;
     }
   }
-  /* View Transitions (lib/motion/viewTransition): the page cross-fades (modes, palettes) and the named
-     parts move to their new place. */
+  /* The fade between modes and palettes (View Transitions): opacity only. */
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 260ms;
     animation-timing-function: var(--ease);
-  }
-  ::view-transition-group(*) {
-    animation-duration: var(--time-nav);
-    animation-timing-function: var(--ease);
-  }
-  /* Stacking of the groups: what moves (0) under the frame's bars (1), a card that lands on a bar (2), the
-     open layers (3), and the shared element, which flies above everything (4). */
-  ::view-transition-group(*.frame) {
-    z-index: 1;
-  }
-  ::view-transition-group(*.layer) {
-    z-index: 3;
-  }
-  ::view-transition-group(morph) {
-    z-index: 4;
   }
 }

@@ -9,21 +9,14 @@ export interface BackLinkProps {
   screenId: string;
 }
 
-// Going back, the title flies into what the list marks with data-back-target (the product's name).
-const backMorph = {
-  from: () => document.querySelector("[data-screen-title]"),
-  to: () => document.querySelector("[data-back-target]"),
-};
-
 // «← Lista» above the title of a screen opened from a list (docs/ux/lineamientos.md «Volver»):
 // a soft pill on the computer (fb.css .crumb-back), the brand's «‹ Lista» on the phone (kit.css .ph-back).
-
 export const BackLink = ({ label, screenId }: BackLinkProps): JSX.Element => {
   const go = useGo();
   const isPhone = useViewport().isPhone.value;
   const back = (event: MouseEvent): void => {
     event.preventDefault();
-    go(screenId, backMorph);
+    go(screenId);
   };
   return (
     <div class={isPhone ? styles.phone : styles.crumb}>
