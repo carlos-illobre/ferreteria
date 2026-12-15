@@ -1,0 +1,38 @@
+/* docs/ux/maqueta/desktop/receive «<style>» .photo-card, .photo-foot (kit.css .card-head; fb.css .fb-pop). */
+@layer components {
+  .card {
+    min-height: 0;
+    overflow: hidden;
+    animation: pop 520ms var(--ease) both;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s4) var(--s5) 0;
+  }
+  .title {
+    margin-right: auto;
+  }
+  .foot {
+    padding: 0 var(--s4) var(--s4);
+    display: flex;
+    gap: var(--s2);
+  }
+  .foot > * {
+    flex: 1;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
