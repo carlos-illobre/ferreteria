@@ -27,10 +27,13 @@
     margin-top: var(--s2);
     box-shadow: none;
   }
+  /* When the right side (an offer, a price) does not fit next to the name, it wraps below it,
+     to the right, instead of squeezing the name. */
   .sug {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--s3);
+    gap: 6px var(--s3);
     width: 100%;
     padding: 8px 10px;
     border-radius: 14px;
@@ -42,9 +45,12 @@
     background: var(--brand-soft);
   }
   .nm {
-    flex: 1;
+    flex: 1 1 120px;
     min-width: 0;
     display: grid;
+  }
+  .nm ~ * {
+    margin-left: auto;
   }
   .name {
     font-size: 15px;

@@ -32,18 +32,21 @@ const Terms = (): JSX.Element => {
           value={discount}
           label="Descuento"
           isLive
-          isDisabled={!isDraft}
+          isReadOnly={!isDraft}
           onChange={order.setDiscount}
         />
-        <Button
-          variant="plain"
-          size="sm"
-          icon="calendar"
-          isDisabled={!isDraft}
-          onClick={(event) => (order.calendarAnchor.value = event.currentTarget as HTMLElement)}
-        >
-          {when}
-        </Button>
+        {isDraft ? (
+          <Button
+            variant="plain"
+            size="sm"
+            icon="calendar"
+            onClick={(event) => (order.calendarAnchor.value = event.currentTarget as HTMLElement)}
+          >
+            {when}
+          </Button>
+        ) : (
+          <span class={text.quiet}>{when}</span>
+        )}
       </div>
     </Card>
   );

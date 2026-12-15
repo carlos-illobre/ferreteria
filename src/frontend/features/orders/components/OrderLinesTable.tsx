@@ -13,15 +13,17 @@ const columns = [
   { label: "Lista", isRight: true },
   { label: "Desc.", isRight: true },
   { label: "Neto", isRight: true },
-  { label: "" },
 ];
+// A draft's lines can be taken out.
+const draftColumns = [...columns, { label: "" }];
 
 // The lines with their quantity, list price, discount and net.
 export const OrderLinesTable = (): JSX.Element => {
-  const { lines } = useOrder().order.value;
+  const order = useOrder();
+  const { lines } = order.order.value;
   if (!lines.length) return <EmptyOrder />;
   return (
-    <Table columns={columns} class={styles.table}>
+    <Table columns={order.isDraft.value ? draftColumns : columns} class={styles.table}>
       {lines.map((line) => (
         <OrderLineRow key={lineKey(line)} line={line} />
       ))}
