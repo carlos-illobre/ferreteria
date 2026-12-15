@@ -1,0 +1,1 @@
+var e=[`ERPA`,`3GE`,`IXNOVA`,`Abrasivos Cuyo`,`Adhesivos del Plata`,`Bulonera Sur`,`Cerrajería Austral`,`Distribuidora Oeste`,`Eléctrica Norte`,`Ferromax`,`Grifería Río`,`Herrajes Pampa`,`Iluminación Litoral`,`Maderas del Delta`,`Mangueras Sierra`,`Pinturas Centro`,`Plásticos Andinos`,`Químicos Mesopotamia`,`Sanitarios Centro`,`Tornillería Patagonia`];export{e as t};
