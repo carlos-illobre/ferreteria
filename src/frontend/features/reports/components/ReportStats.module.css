@@ -12,14 +12,6 @@
   .stat > :last-child > span:nth-of-type(2) {
     font-size: 24px;
   }
-  .help {
-    display: inline;
-  }
-  .opens {
-    display: grid;
-    cursor: pointer;
-    border-radius: 20px;
-  }
   @media (max-width: 899px) {
     .stats {
       grid-template-columns: 1fr 1fr;

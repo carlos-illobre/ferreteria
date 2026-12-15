@@ -1,7 +1,7 @@
 // CU-16 RF-RE-02 RF-RE-03 RF-RE-05
-import type { ComponentChildren, JSX } from "preact";
+import type { JSX } from "preact";
 import { useNavigate } from "@lib/motion/useNavigate";
-import { CountUp, Help, Stat, Stats, useViewport, type IconName } from "@lib/ui/index";
+import { CountUp, Stat, Stats, useViewport, type IconName } from "@lib/ui/index";
 import { periodResult } from "@shared/reports/periodResult";
 import type { StatDetail } from "../createReports";
 import { useReports } from "../useReports";
@@ -14,7 +14,6 @@ interface Card {
   help: string;
 }
 
-// lib/ui/Icon has no «piggy-bank» (the mockup's for the result) yet: «hand-coins» stands in.
 const cards: Card[] = [
   {
     id: "sales",
@@ -36,35 +35,11 @@ const cards: Card[] = [
   },
   {
     id: "result",
-    icon: "hand-coins",
+    icon: "piggy-bank",
     label: "Resultado",
     help: "La ganancia estimada menos los costos fijos. Es una estimación, no un balance contable.",
   },
 ];
-
-// The «?» inside a card that opens its detail: its tap does not open the detail.
-const InnerHelp = ({ title, children }: { title: string; children: ComponentChildren }): JSX.Element => (
-  <span class={styles.help} onClick={(event) => event.stopPropagation()}>
-    <Help title={title}>{children}</Help>
-  </span>
-);
-
-// The card works as a button around the Stat, as the mockup's (a <button> can not hold the «?» button).
-const Opens = ({ onOpen, children }: { onOpen: () => void; children: ComponentChildren }): JSX.Element => (
-  <div
-    role="button"
-    tabIndex={0}
-    class={styles.opens}
-    onClick={onOpen}
-    onKeyDown={(event) => {
-      if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
-      event.preventDefault();
-      onOpen();
-    }}
-  >
-    {children}
-  </div>
-);
 
 const useValues = (): Record<Card["id"], number> => {
   const report = useReports().report.value;
@@ -87,24 +62,16 @@ export const ReportStats = (): JSX.Element => {
   return (
     <Stats class={styles.stats}>
       {cards.map((card) => (
-        <Opens key={card.id} onOpen={() => open(card.id)}>
-          <Stat
-            {...(isPhone ? {} : { icon: card.icon })}
-            class={styles.stat}
-            label={
-              <>
-                {card.label}
-                {!isPhone && " "}
-                {!isPhone && <InnerHelp title={card.label}>{card.help}</InnerHelp>}
-              </>
-            }
-            note={report.value.changes[card.id]}
-          >
-            <span class={styles.value}>
-              <CountUp value={values[card.id]} />
-            </span>
-          </Stat>
-        </Opens>
+        <Stat
+          key={card.id}
+          {...(isPhone ? {} : { icon: card.icon, help: { title: card.label, body: card.help } })}
+          class={styles.stat}
+          label={card.label}
+          note={report.value.changes[card.id]}
+          onClick={() => open(card.id)}
+        >
+          <CountUp value={values[card.id]} />
+        </Stat>
       ))}
     </Stats>
   );

@@ -19,7 +19,7 @@ const InventoryHelp = (): JSX.Element => (
 
 const Share = ({ value }: { value: number }): JSX.Element => (
   <b class={styles.number}>
-    <CountUp value={value} isPlain />%
+    <CountUp value={value} isPlain suffix="%" />
   </b>
 );
 
