@@ -1,0 +1,14 @@
+/* anomalies.html .an-side .head and .ph-an .head. */
+@layer components {
+  .head {
+    display: flex;
+    gap: var(--s3);
+    align-items: center;
+  }
+  @media (max-width: 899px) {
+    .title {
+      font-size: 17px;
+      line-height: 1.25;
+    }
+  }
+}
