@@ -1,4 +1,4 @@
-// CU-13 CU-15 RF-RE-03 RF-CO-04 (Constitución 6: the data comes from the receipt, not typed)
+// CU-13 CU-15 RF-CO-02 RF-CO-04 RF-RE-03 (Constitución 6: the data comes from the receipt, not typed)
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Icon, Tile, useViewport } from "@lib/ui/index";
@@ -14,6 +14,9 @@ export interface ReceiptUploadProps {
   keptNote: string;
   title?: string;
   hint?: string;
+  // While it is read, and once read («la factura» in Facturas).
+  readingText?: string;
+  readText?: string;
 }
 
 type Step = { kind: "idle" } | { kind: "reading" | "read"; name: string };
@@ -60,26 +63,28 @@ interface StepViewProps extends ReceiptUploadProps {
   onClear: () => void;
 }
 
-const StepView = ({ step, onFile, onClear, ...props }: StepViewProps): JSX.Element => {
-  if (step.kind === "idle")
-    return (
-      <Idle
-        title={props.title ?? "Factura o comprobante"}
-        hint={props.hint ?? "Se leen los datos y se completan solos"}
-        onFile={onFile}
-      />
-    );
+// The texts of a receipt; a screen may name it otherwise («la factura»).
+const DEFAULTS = {
+  title: "Factura o comprobante",
+  hint: "Se leen los datos y se completan solos",
+  readingText: "Leyendo el comprobante…",
+  readText: "Se leyó el comprobante. Revisá que esté bien.",
+};
+
+const StepView = ({ step, onFile, onClear, ...given }: StepViewProps): JSX.Element => {
+  const props = { ...DEFAULTS, ...given };
+  if (step.kind === "idle") return <Idle title={props.title} hint={props.hint} onFile={onFile} />;
   if (step.kind === "reading")
     return (
       <>
         <Tile icon="scan-text" tone="action" class={styles.pulse} />
-        <Text title="Leyendo el comprobante…" note={step.name} />
+        <Text title={props.readingText} note={step.name} />
       </>
     );
   return (
     <>
       <Tile icon="check" tone="success" class={styles.pop} />
-      <Text title="Se leyó el comprobante. Revisá que esté bien." note={`${step.name} · ${props.keptNote}`} />
+      <Text title={props.readText} note={`${step.name} · ${props.keptNote}`} />
       <Button
         variant="plain"
         size="sm"

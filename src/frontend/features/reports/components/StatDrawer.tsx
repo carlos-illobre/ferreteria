@@ -26,12 +26,7 @@ export const StatDrawer = (): JSX.Element | null => {
   if (!detail.value) return null;
   const { range, payments } = report.value;
   return (
-    <Drawer
-      title={titles[detail.value]}
-      subtitle={range}
-      back="Reportes"
-      onClose={() => (detail.value = null)}
-    >
+    <Drawer title={titles[detail.value]} subtitle={range} back="Atrás" onClose={() => (detail.value = null)}>
       <Table columns={columns}>
         {payments.map(({ method, name, amount, count }) => (
           <TableRow key={method}>
