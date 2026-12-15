@@ -2,7 +2,6 @@ import { showToast } from "@lib/ui/index";
 import { stepQuantity } from "@shared/sell/stepQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";
 import type { SellStore } from "../createSellStore";
-import { moveLines } from "./moveLines";
 
 export interface LineActions {
   addProduct: (product: Product) => void;
@@ -48,18 +47,16 @@ const backToCalculated = (store: SellStore, line: SaleLine): void => {
 
 const remove = (store: SellStore, line: SaleLine): void => {
   const index = store.lines.value.indexOf(line);
-  moveLines(() => {
-    store.lines.value = store.lines.value.filter((other) => other !== line);
-    showToast({
-      text: `Se sacó «${store.productOf(line).name}»`,
-      onUndo: () => moveLines(() => (store.lines.value = store.lines.value.toSpliced(index, 0, line))),
-    });
+  store.lines.value = store.lines.value.filter((other) => other !== line);
+  showToast({
+    text: `Se sacó «${store.productOf(line).name}»`,
+    onUndo: () => (store.lines.value = store.lines.value.toSpliced(index, 0, line)),
   });
 };
 
 // What the seller does with the lines of the sale (CU-09, RF-VE-07, RF-PR-02..RF-PR-10).
 export const lineActions = (store: SellStore): LineActions => ({
-  addProduct: (product) => moveLines(() => addProduct(store, product)),
+  addProduct: (product) => addProduct(store, product),
   step: (line, direction) => {
     const unit = store.productOf(line).unit;
     patchLine(store, line.productId, {

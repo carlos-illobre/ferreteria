@@ -52,7 +52,9 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - Desktop and phone share the component (ADR-0009). Layout differences: CSS media query at the
   token breakpoint. Interaction differences (dialog vs sheet, sidebar vs bottom bar): `useViewport()`.
 - Motion: abundant; any property may be animated when it improves the experience (docs/ux/lineamientos.md
-  «Movimiento»); everything turns off with the motion setting and reduced motion.
+  «Movimiento»); everything turns off with the motion setting and reduced motion. CSS keyframes,
+  transitions or WAAPI only: no View Transitions and no element-to-element morphs; the one exception is
+  the mode/palette fade of the mockup kit (`lib/theme/fade.ts`).
 
 ## Comments
 English, only the why, one line when possible. First line of each screen: requirement ids

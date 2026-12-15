@@ -10,7 +10,7 @@ export interface ProductHeadProps {
   product: Product;
   // Brand, presentation and supplier, or what the screen needs under the name.
   sub: string;
-  onPhoto: (thumb: HTMLElement) => void;
+  onPhoto: () => void;
   onBarcode: () => void;
 }
 
@@ -23,9 +23,7 @@ export const ProductHead = ({ product, sub, onPhoto, onBarcode }: ProductHeadPro
     <div class={styles.head}>
       <Thumb src={product.photoUrl} class={styles.photo} {...photoLabels(product)} onClick={onPhoto} />
       <div class={styles.text}>
-        <div class={styles.name} data-product-name>
-          {product.name}
-        </div>
+        <div class={styles.name}>{product.name}</div>
         <div class={styles.sub}>{sub}</div>
       </div>
       <Button
