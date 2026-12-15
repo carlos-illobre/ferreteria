@@ -1,0 +1,1 @@
+var e={chip:`_chip_1g7gc_1`,n:`_n_1g7gc_28`,removable:`_removable_1g7gc_42`,remove:`_remove_1g7gc_46`};export{e as t};
