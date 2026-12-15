@@ -1,0 +1,6 @@
+/* docs/ux/maqueta/desktop/expenses «<style>»: .ex .stats. */
+@layer components {
+  .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,26 @@
+/* docs/ux/maqueta/desktop/expenses «<style>»: .ex, .ex-left. */
+@layer components {
+  .ex {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--s5);
+    height: 100%;
+    min-height: 0;
+  }
+  .ex > * {
+    min-height: 0;
+    min-width: 0;
+  }
+  .left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--s3);
+    min-height: 0;
+  }
+  @media (max-width: 1320px) {
+    .ex {
+      grid-template-columns: minmax(0, 1fr) 320px;
+    }
+  }
+}
