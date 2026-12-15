@@ -1,4 +1,3 @@
-import { viewTransition, type Morph } from "@lib/motion/viewTransition";
 import type { StockPlace, WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import type { CountStore } from "./createCount";
@@ -7,9 +6,8 @@ import { saveCounted } from "./saveCounted";
 import { typeKey } from "./typeKey";
 
 export interface CountActions {
-  // A product found, scanned or suggested: it is counted from zero. With `from`, that name flies into
-  // the found card's (T6: added to the mockup's motion).
-  open: (product: Product, from?: Element | null) => void;
+  // A product found, scanned or suggested: it is counted from zero.
+  open: (product: Product) => void;
   press: (key: string) => void;
   save: () => Promise<void>;
   savePlace: (productId: string, place: StockPlace) => void;
@@ -18,9 +16,6 @@ export interface CountActions {
   saveBarcode: (productId: string, code: string | null) => void;
   savePhoto: (productId: string, photoUrl: string | null) => void;
 }
-
-const morphFrom = (from: Element | null | undefined): { morph?: Morph } =>
-  from ? { morph: { from: () => from, to: () => document.querySelector("[data-found-name]") } } : {};
 
 const press = (store: CountStore, key: string): void => {
   store.typed.value = typeKey(store.typed.value, key, store.step.value !== null);
@@ -32,12 +27,9 @@ const writeOff = (store: CountStore, { productId, quantity }: WriteOff, isUndo: 
 };
 
 export const countActions = (store: CountStore): CountActions => ({
-  open: (product, from) => {
-    const update = (): void => {
-      store.productId.value = product.id;
-      store.typed.value = "";
-    };
-    viewTransition(update, { types: ["found"], ...morphFrom(from) });
+  open: (product) => {
+    store.productId.value = product.id;
+    store.typed.value = "";
   },
   press: (key) => press(store, key),
   save: () => saveCounted(store),

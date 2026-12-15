@@ -3,7 +3,6 @@ import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { List, ListItem, Thumb } from "@lib/ui/index";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
-import { photoMorph } from "@domain/ProductPhoto/photoMorph";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { useCount } from "../useCount";
 import text from "./countText.module.css";
@@ -28,7 +27,7 @@ export const TodayList = (): JSX.Element => {
                 src={product.photoUrl}
                 size="sm"
                 {...photoLabels(product)}
-                onClick={(thumb) => photoMorph.open(thumb, () => (count.photoId.value = productId))}
+                onClick={() => (count.photoId.value = productId)}
               />
             }
             end={
@@ -37,9 +36,7 @@ export const TodayList = (): JSX.Element => {
               >{`${formatDecimal(quantity)} ${unitLabel(product)}`}</span>
             }
           >
-            <span class={`${text.row} ${styles.name}`} data-today-name={index === 0 || undefined}>
-              {product.name}
-            </span>
+            <span class={`${text.row} ${styles.name}`}>{product.name}</span>
             <span class={text.quieter}>{time}</span>
           </ListItem>
         );

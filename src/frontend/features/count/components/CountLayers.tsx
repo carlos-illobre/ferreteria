@@ -40,7 +40,7 @@ const Photo = (): JSX.Element | null => {
   );
 };
 
-// The windows on the product being counted: where it is and its minimum, and a write-off.
+// The window on the product being counted: where it is and its minimum.
 const ProductLayers = ({ product }: { product: Product }): JSX.Element => {
   const count = useCount();
   const place = count.places.value[product.id] ?? { location: null, minStock: null };
@@ -54,15 +54,21 @@ const ProductLayers = ({ product }: { product: Product }): JSX.Element => {
           onClose={() => (count.isPlacing.value = false)}
         />
       )}
-      {count.isWritingOff.value && (
-        <WriteOffDialog
-          product={product}
-          onSave={(writeOff) => count.writeOff(writeOff, false)}
-          onUndo={(writeOff) => count.writeOff(writeOff, true)}
-          onClose={() => (count.isWritingOff.value = false)}
-        />
-      )}
     </>
+  );
+};
+
+// A write-off of the product on screen; with none, the window searches it first (FB.baja(null)).
+const WriteOff = (): JSX.Element => {
+  const count = useCount();
+  return (
+    <WriteOffDialog
+      product={count.product.value ?? undefined}
+      products={count.products.value}
+      onSave={(writeOff) => count.writeOff(writeOff, false)}
+      onUndo={(writeOff) => count.writeOff(writeOff, true)}
+      onClose={() => (count.isWritingOff.value = false)}
+    />
   );
 };
 
@@ -74,6 +80,7 @@ export const CountLayers = (): JSX.Element => {
     <>
       {count.isScanning.value && <Scan />}
       {product && <ProductLayers product={product} />}
+      {count.isWritingOff.value && <WriteOff />}
       <Photo />
       {count.isPicking.value && <PickSheet />}
     </>

@@ -29,7 +29,7 @@ export const ProgressCard = (): JSX.Element => {
       <div class={`${card.body} ${styles.body}`}>
         <div class={styles.big}>
           <span class={`${styles.total} ${text.num}`} data-keep>
-            <CountUp value={percent} isPlain />%
+            <CountUp value={percent} isPlain suffix="%" />
           </span>
           <span class={text.quiet}>{`de lo vendido en ${days} días ya está contado`}</span>
         </div>

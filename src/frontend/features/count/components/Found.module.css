@@ -1,5 +1,15 @@
 /* docs/ux/maqueta count.html «@style»: .found .head, .was, .loc, .next and the empty card's badge. */
 @layer components {
+  /* Another product takes the card's place: its parts fade and rise in (T6: added to the mockup's motion). */
+  .found > * {
+    animation: swap-in 280ms var(--ease) both;
+  }
+  @keyframes swap-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
   .head {
     display: flex;
     gap: var(--s3);

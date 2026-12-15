@@ -47,6 +47,5 @@ export const countSuggestions: CountSuggestion[] = [
   { productId: "p8", area: "Pasillo 4", sales: 31 },
 ];
 
-// The mockup draws each suggestion with its product's icon (fb.js FB.products icon); «circle-dot» and
-// «hash» are not in lib/ui/Icon yet, so «circle» stands in for them.
-export const productIcons: Record<string, IconName> = { p2: "circle", p5: "circle", p8: "circle" };
+// The mockup draws each suggestion with its product's icon (fb.js FB.products icon).
+export const productIcons: Record<string, IconName> = { p2: "circle-dot", p5: "circle", p8: "hash" };

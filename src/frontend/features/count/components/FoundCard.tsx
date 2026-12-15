@@ -43,10 +43,13 @@ const Found = ({ product }: { product: Product }): JSX.Element => (
   </>
 );
 
-// The product being counted, with all that helps to count it, and what to count next.
+// The product being counted, with all that helps to count it, and what to count next. Another product
+// (or none) fades in in its place: keyed, so its parts mount again with their entrance.
 export const FoundCard = (): JSX.Element => {
   const product = useCount().product.value;
   return (
-    <div class={`${card.card} ${styles.found}`}>{product ? <Found product={product} /> : <NoProduct />}</div>
+    <div class={`${card.card} ${styles.found}`}>
+      {product ? <Found key={product.id} product={product} /> : <NoProduct key="none" />}
+    </div>
   );
 };

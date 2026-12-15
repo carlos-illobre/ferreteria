@@ -4,8 +4,7 @@ import { GoRow } from "@lib/ui/index";
 import { useCount } from "../useCount";
 import styles from "./Found.module.css";
 
-// RF-IN-13: the best sellers not counted yet; tapping one opens it to count it, its name flying into
-// the card's.
+// RF-IN-13: the best sellers not counted yet; tapping one opens it to count it.
 export const Suggested = (): JSX.Element => {
   const count = useCount();
   const products = count.products.value;
@@ -21,9 +20,9 @@ export const Suggested = (): JSX.Element => {
             icon={count.data.icons[productId] ?? "package"}
             class={styles.goRow}
             detail={`${area} · ${sales} ventas`}
-            onClick={() => count.open(product, document.querySelector(`[data-go-name="${productId}"]`))}
+            onClick={() => count.open(product)}
           >
-            <span data-go-name={productId}>{product.name}</span>
+            {product.name}
           </GoRow>
         );
       })}

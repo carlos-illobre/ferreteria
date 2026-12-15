@@ -11,6 +11,7 @@ import { minText } from "./minText";
 import { NoProduct } from "./NoProduct";
 import { Suggested } from "./Suggested";
 import card from "./countCard.module.css";
+import found from "./Found.module.css";
 import text from "./countText.module.css";
 import styles from "./CountPhone.module.css";
 
@@ -77,8 +78,8 @@ const Found = ({ product }: { product: Product }): JSX.Element => {
 export const PhoneFound = (): JSX.Element => {
   const product = useCount().product.value;
   return (
-    <div class={card.card}>
-      {product ? <Found product={product} /> : <NoProduct />}
+    <div class={`${card.card} ${found.found}`}>
+      {product ? <Found key={product.id} product={product} /> : <NoProduct key="none" />}
       {product && (
         <Disclosure summary="Sugeridos para contar">
           <div class={styles.stack}>
