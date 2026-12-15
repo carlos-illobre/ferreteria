@@ -13,11 +13,11 @@ const Scan = (): JSX.Element => {
   const order = useOrder();
   return (
     <ScanToFind
-      products={order.products}
+      products={order.products.value}
       sample={getScanSample()}
       phoneOwner={order.settings.phoneOwner}
       onFound={order.add}
-      onSaveBarcode={() => undefined}
+      onSaveBarcode={(product, code) => order.saveBarcode(product.id, code)}
       onClose={() => (order.isScanning.value = false)}
     />
   );

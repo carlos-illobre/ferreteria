@@ -30,7 +30,7 @@ const Foot = ({ line, onClose }: LineSheetProps): JSX.Element => {
         <Icon name="trash-2" size="s" />
         Sacar
       </Button>
-      <span class={text.grow} />
+      <span class={styles.spacer} />
       <Button variant="soft" onClick={onClose}>
         Cerrar
       </Button>

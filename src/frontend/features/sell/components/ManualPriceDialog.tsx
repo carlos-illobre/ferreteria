@@ -17,6 +17,19 @@ interface PriceFormProps {
 const suggestionOf = (suggested: number | null): string =>
   suggested === null ? "" : `Sugerido: ${formatMoney(suggested)}. `;
 
+interface PriceFieldProps {
+  value: string;
+  onInput: (value: string) => void;
+  onEnter: () => void;
+}
+
+// The phone opens its number keyboard, as in the other money inputs.
+const PriceField = (props: PriceFieldProps): JSX.Element => (
+  <Field label="Precio por unidad" for="manual-price">
+    <Input id="manual-price" affix="$" isNumeric inputMode="numeric" {...props} />
+  </Field>
+);
+
 const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
   const sell = useSell();
   const product = sell.productOf(line);
@@ -40,9 +53,7 @@ const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
   return (
     <Overlay title="Precio a mano" icon="pen-line" subtitle={product.name} foot={foot} onClose={onClose}>
       <div class={styles.stack}>
-        <Field label="Precio por unidad" for="manual-price">
-          <Input id="manual-price" affix="$" isNumeric value={value} onInput={setValue} onEnter={use} />
-        </Field>
+        <PriceField value={value} onInput={setValue} onEnter={use} />
         <p class={`${text.quiet} ${styles.note}`}>
           {`${suggestionOf(suggested)}Queda recordado para este producto. Si se aleja mucho, se anota en Anomalías.`}
         </p>
