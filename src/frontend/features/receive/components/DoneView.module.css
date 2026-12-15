@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/receive «3 · Confirmado»: the empty message fills the card. */
+/* Step 3 («Confirmado»): the empty message fills the card. */
 @layer components {
   .done.done {
     flex: 1;

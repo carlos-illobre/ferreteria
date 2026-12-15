@@ -38,8 +38,7 @@ const ToOrder = (): JSX.Element => {
   );
 };
 
-// The phone: the same as the computer in one column (the list is the pane «Lista | Tablero» fades in); «Para pedir» folded, the button in the bar
-// (docs/ux/maqueta/phone/orders).
+// The phone: the same as the computer in one column (the list is the pane «Lista | Tablero» fades in); «Para pedir» folded, the button in the bar.
 export const OrdersPhone = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
   const orders = useOrders();
   return (

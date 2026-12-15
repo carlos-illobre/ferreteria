@@ -1,4 +1,4 @@
-/* docs/ux/maqueta count.html «@style»: .pad, .counted, .pad-foot and fb.css .fb-keypad. */
+/* The keypad card: the number counted, the keys and Guardar at its foot. */
 @layer components {
   .pad {
     gap: var(--s3);
@@ -33,7 +33,7 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
-  /* fb.css .fb-keypad button: «⌫» is not in Kanit, so it comes from the system's sans-serif. */
+  /* «⌫» is not in Kanit, so it comes from the system's sans-serif. */
   .key {
     font-family: Kanit, sans-serif;
     font-size: 24px;
@@ -48,7 +48,7 @@
       transform var(--time-micro) var(--ease),
       background var(--time-micro) var(--ease);
   }
-  /* A key gives in under the finger (T6: added to the mockup's motion). */
+  /* A key gives in under the finger (T6). */
   .key:active {
     transform: scale(0.94);
     background: var(--sunken);
@@ -57,7 +57,7 @@
   .foot {
     padding: 0 var(--s5) var(--s5);
   }
-  /* kit.css .btn .grow: the label keeps its width, centred with its icon. */
+  /* The label keeps its width, centred with its icon. */
   .label {
     flex: none;
     text-align: center;

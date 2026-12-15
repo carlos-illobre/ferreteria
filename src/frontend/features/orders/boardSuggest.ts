@@ -57,7 +57,7 @@ const newDraft = async (orders: Orders, group: SupplierSuggestions): Promise<Boa
 };
 
 // «Para pedir» → «Borrador»: the products go into the supplier's draft, or start one (CU-12: one draft
-// per supplier); with «Deshacer» (docs/ux/maqueta orders.html move()).
+// per supplier); with «Deshacer».
 export const moveSuggested = (
   orders: Orders,
   group: SupplierSuggestions,

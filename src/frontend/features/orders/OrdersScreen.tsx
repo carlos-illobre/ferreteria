@@ -23,7 +23,7 @@ const useOrdersStore = (): OrdersStore | undefined => {
 };
 
 // Pedidos: what is on its way or late, what to order, and open or start an order; as a list or as a
-// board with a column per state (docs/ux/maqueta orders.html «Lista | Tablero»).
+// board with a column per state («Lista | Tablero»).
 const Views = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const view = useStoredView("orders");

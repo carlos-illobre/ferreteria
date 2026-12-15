@@ -17,7 +17,7 @@ const classOf = (number: number, current: number): string => {
   return `${styles.step} ${number === current ? styles.isOn : ""}`;
 };
 
-// The three steps of CU-13, the current one marked (docs/ux/maqueta/desktop/receive stepsHtml).
+// The three steps of CU-13, the current one marked.
 export const ReceiveSteps = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const current = CURRENT[useReceive().step.value];

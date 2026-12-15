@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/receive: .ph-rc (kit.css .row, .grow). */
+/* The phone's Recepción: a row whose middle grows. */
 @layer components {
   .row {
     display: flex;

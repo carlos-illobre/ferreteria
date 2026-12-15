@@ -5,7 +5,7 @@ import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { columnOf, totalOf, type BoardCol, type BoardItem } from "../boardItems";
 import styles from "./OrderBoardCard.module.css";
 
-// docs/ux/maqueta orders.html COLS.
+// The board's columns, in order.
 const COLUMNS: BoardColumn<BoardCol>[] = [
   {
     id: "sug",

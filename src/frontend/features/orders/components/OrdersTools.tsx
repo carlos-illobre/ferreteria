@@ -5,7 +5,7 @@ import { useOrders } from "../useOrders";
 import { OrdersFilterPills } from "./OrdersFilterPills";
 import styles from "./OrdersDesktop.module.css";
 
-// The filters, and a «?» that says what each state means (docs/ux/maqueta orders.html #help-states).
+// The filters, and a «?» that says what each state means.
 export const OrdersTools = (): JSX.Element => (
   <div class={styles.tools}>
     <OrdersFilterPills />

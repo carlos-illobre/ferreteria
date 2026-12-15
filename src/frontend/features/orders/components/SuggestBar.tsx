@@ -22,8 +22,8 @@ const Chips = (): JSX.Element => {
   );
 };
 
-// RF-IN-07: the supplier's products under their minimum, one tap each or all at once (docs/ux/maqueta
-// order.html #sugbar); the phone says how many and adds them all.
+// RF-IN-07: the supplier's products under their minimum, one tap each or all at once; the phone says
+// how many and adds them all.
 const PhoneBar = (): JSX.Element => {
   const order = useOrder();
   return (

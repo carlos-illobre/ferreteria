@@ -1,4 +1,4 @@
-/* docs/ux/maqueta count.html «@style» .pick-list. */
+/* The list of products to pick from. */
 @layer components {
   .list {
     max-height: 52vh;

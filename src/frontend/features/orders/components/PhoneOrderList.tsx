@@ -30,7 +30,7 @@ const Item = ({ row }: { row: OrderRow }): JSX.Element => {
   );
 };
 
-// One item per order: tapping it opens it (docs/ux/maqueta phone/orders #list).
+// One item per order: tapping it opens it.
 export const PhoneOrderList = (): JSX.Element => {
   const shown = useOrders().shown.value;
   if (!shown.length) return <NoOrders />;

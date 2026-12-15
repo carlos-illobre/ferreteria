@@ -16,8 +16,7 @@ export interface SuggestionGroupProps {
 
 const SHOWN = 3;
 
-// A supplier's products under their minimum, with «Armar» to start its order with them (docs/ux/maqueta
-// orders.html renderSug).
+// A supplier's products under their minimum, with «Armar» to start its order with them.
 export const SuggestionGroup = ({ group }: SuggestionGroupProps): JSX.Element => {
   const orders = useOrders();
   const named = namedOf(group, SHOWN);

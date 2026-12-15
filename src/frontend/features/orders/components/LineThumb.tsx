@@ -10,7 +10,7 @@ export interface LineThumbProps {
 }
 
 // A product of the catalog shows its photo (or the camera that asks for one); one only the supplier's
-// list has, the drawing of its kind (docs/ux/maqueta/fb.js FB.thumb with an icon).
+// list has, the icon of its kind.
 export const LineThumb = ({ line, class: className = "" }: LineThumbProps): JSX.Element => {
   if (line.productId) return <Thumb src={line.photoUrl} class={className} />;
   return (

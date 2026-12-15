@@ -4,8 +4,7 @@ import { ChipGroup } from "@lib/ui/index";
 import { ordersFilters, type OrdersFilter } from "../ordersFilters";
 import { useOrders } from "../useOrders";
 
-// Abiertos, Atrasados, Recibidos, Cancelados with how many there are; the empty ones are left out
-// (docs/ux/maqueta orders.html FIL).
+// Abiertos, Atrasados, Recibidos, Cancelados with how many there are; the empty ones are left out.
 export const OrdersFilterPills = (): JSX.Element => {
   const orders = useOrders();
   const rows = orders.rows.value;

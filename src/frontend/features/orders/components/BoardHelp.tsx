@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Help } from "@lib/ui/index";
 import { useOrders } from "../useOrders";
 
-// What the board is and how a card moves (docs/ux/maqueta orders.html #help-board).
+// What the board is and how a card moves.
 export const BoardHelp = (): JSX.Element => (
   <Help title="El tablero de pedidos" width={380}>
     <p>

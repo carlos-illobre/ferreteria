@@ -7,8 +7,7 @@ const MAX = 6;
 const typeComma = (typed: string, hasDecimals: boolean): string =>
   hasDecimals && !typed.includes(",") ? `${typed || "0"},` : typed;
 
-// What is typed after a key of the keypad (or of the keyboard): up to six characters
-// (docs/ux/maqueta count.html).
+// What is typed after a key of the keypad (or of the keyboard): up to six characters.
 export const typeKey = (typed: string, key: string, hasDecimals: boolean): string => {
   if (key === ERASE) return typed.slice(0, -1);
   if (key === ",") return typeComma(typed, hasDecimals);

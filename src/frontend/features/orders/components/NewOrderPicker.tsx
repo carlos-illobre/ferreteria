@@ -4,7 +4,7 @@ import { SupplierPicker } from "@domain/SupplierPicker/SupplierPicker";
 import { useOrders } from "../useOrders";
 
 // A new order: only its supplier is chosen; the ones with a draft come first (it goes on with it), then
-// the ones with suggested products (docs/ux/maqueta orders.html newOrder).
+// the ones with suggested products.
 export const NewOrderPicker = (): JSX.Element | null => {
   const orders = useOrders();
   const anchor = orders.pickerAnchor.value;

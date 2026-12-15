@@ -62,7 +62,7 @@ const Row = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Elemen
   );
 };
 
-// The lines read, linked to the catalog and the open order (docs/ux/maqueta/desktop/receive linesHtml).
+// The lines read, linked to the catalog and the open order.
 export const ReceivedTable = (): JSX.Element => (
   <Table columns={COLUMNS} class={styles.lines}>
     {useReceive().lines.value.map((line, index) => (

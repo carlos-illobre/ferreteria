@@ -43,7 +43,7 @@ const Tools = (): JSX.Element => {
     return <div class={styles.tools}>{orders.summary.value.late > 0 && <LatePill />}</div>;
   return (
     <div class={styles.tools}>
-      {/* Its place stays without late ones, as the mockup's #kboLate. */}
+      {/* Its place stays without late ones. */}
       <div class={pills.pills}>
         <LatePill />
       </div>
@@ -69,7 +69,7 @@ const Tools = (): JSX.Element => {
 const isLate = (item: BoardItem): boolean =>
   item.kind === "order" && item.row.isLate && item.row.order.status === "sent";
 
-// The orders by state, one column each, with «Para pedir» first (docs/ux/maqueta orders.html «Tablero»).
+// The orders by state, one column each, with «Para pedir» first.
 export const OrdersBoard = (): JSX.Element => {
   const orders = useOrders();
   const { board } = orders;

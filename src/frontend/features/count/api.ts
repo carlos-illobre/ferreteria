@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { IconName } from "@lib/ui/index";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
@@ -35,16 +34,6 @@ export interface CountData {
   typed: string;
 }
 
-// ?case= (development only) picks each case of the mockup's «Estados» panel.
-type Opening = Pick<CountData, "productId" | "typed">;
-const first: Opening = { productId: "p2", typed: "" };
-const cases: Record<string, Opening> = {
-  first,
-  diff: { productId: "p6", typed: "9" },
-  decimal: { productId: "p7", typed: "84,5" },
-  empty: { productId: null, typed: "" },
-};
-
 // Mock data until the backend exists: the products, how the inventory goes and what was counted today.
 export const getCountData = async (): Promise<CountData> => ({
   products,
@@ -56,14 +45,14 @@ export const getCountData = async (): Promise<CountData> => ({
   progress: countProgress,
   unitSteps: pricingSettings.unitSteps,
   phoneOwner: linkedPhoneOwner,
-  ...(cases[devCase() ?? ""] ?? first),
+  productId: "p2",
+  typed: "",
 });
 
-// Saving a count waits for the backend, as Guardar would (docs/ux/maqueta count.html Mock.busy 500).
+// Saving a count waits for the backend a moment, as Guardar would.
 export const saveCount = async (): Promise<void> => mockDelay(500);
 
-// The simulated camera reads the next product not counted yet (the mockup's scan), or, with
-// ?code=unknown (the «Escaneo» state), a code no product has.
+// The simulated camera reads the next product not counted yet.
 export const getScanSample = (all: Product[], currentId: string | null): CameraSample => {
   const next = all.find(({ id, isCounted, barcode }) => !isCounted && barcode && id !== currentId) ?? all[0];
   return scanSample(next as Product);

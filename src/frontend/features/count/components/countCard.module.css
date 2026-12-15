@@ -1,4 +1,4 @@
-/* docs/ux/maqueta count.html «@style» .ct .card-body on the phone: the cards' content in plain flow. */
+/* On the phone, the cards' content in plain flow. */
 @layer components {
   @media (max-width: 899px) {
     .body {

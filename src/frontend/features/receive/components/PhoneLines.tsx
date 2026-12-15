@@ -34,7 +34,7 @@ const Line = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Eleme
   );
 };
 
-// RNF-06: on the phone too the quantity is corrected and the price is seen (docs/ux/maqueta phLines).
+// RNF-06: on the phone too the quantity is corrected and the price is seen.
 export const PhoneLines = (): JSX.Element => (
   <List>
     {useReceive().lines.value.map((line, index) => (

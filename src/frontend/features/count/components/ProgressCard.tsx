@@ -18,7 +18,7 @@ const ProgressHelp = ({ days }: { days: number }): JSX.Element => (
 );
 
 // RF-IN-10: how much of what sold is counted, how many products and what their stock is worth; the
-// numbers count up as they appear (fb.js data-count).
+// numbers count up as they appear.
 export const ProgressCard = (): JSX.Element => {
   const { days, percent, counted, value } = useCount().data.progress;
   const head = (

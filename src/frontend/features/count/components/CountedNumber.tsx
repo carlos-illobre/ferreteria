@@ -18,7 +18,7 @@ export const CountedNumber = (): JSX.Element => {
   const count = useCount();
   const product = count.product.value;
   const typed = count.typed.value || "0";
-  // Each key flashes the number (T6: added to the mockup's motion).
+  // Each key flashes the number (T6).
   const flash = useFlash<HTMLSpanElement>(typed, "center");
   return (
     <div class={styles.counted}>

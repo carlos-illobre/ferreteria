@@ -42,7 +42,7 @@ const lookOf = (order: Order, isLate: boolean): Look | null => {
   return looks[order.status]?.() ?? null;
 };
 
-// Where the order is, once sent (docs/ux/maqueta order.html renderFoot); nothing while it is a draft.
+// Where the order is, once sent; nothing while it is a draft.
 export const OrderNotice = ({ class: className }: { class?: string | undefined }): JSX.Element | null => {
   const order = useOrder();
   const look = lookOf(order.order.value, order.isLate.value);

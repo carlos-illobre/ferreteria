@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
@@ -12,7 +11,6 @@ import { replaceById } from "@shared/arrays/replaceById";
 import { addDays } from "@shared/dates/addDays";
 import type { Offer, Order, SupplierSuggestions } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
-import { manyOrders } from "./mocks/manyOrders";
 import { offers } from "./mocks/offers";
 import { orders as mockOrders } from "./mocks/orders";
 import { suggestions as mockSuggestions } from "./mocks/suggestions";
@@ -43,28 +41,11 @@ const all = stored.get;
 const taken = new Set<string>();
 const keyOf = (supplier: string, name: string): string => `${supplier}|${name}`;
 
-// ?case=empty (development only) is the mockup's «Ninguno todavía».
-// ?case=many is its «Con muchos pedidos».
-export const listOrders = async (): Promise<Order[]> => {
-  if (devCase() === "empty") return [];
-  if (devCase() === "many" && !all().some(({ id }) => id === manyOrders[0]?.id))
-    stored.set([...all(), ...manyOrders]);
-  return all();
-};
-
-// ?case=cancel and ?case=empty (development only) show any order cancelled, or just started and empty,
-// as the mockup's «Cancelado» and «Recién empezado» cases.
-const orderOfCase = (order: Order): Order => {
-  if (devCase() === "cancel") return { ...order, status: "cancelled", cancelledOn: today };
-  if (devCase() === "empty") return { ...order, status: "draft", lines: [], createdOn: today };
-  return order;
-};
+export const listOrders = async (): Promise<Order[]> => all();
 
 // null when there is no such order.
-export const getOrder = async (id: string): Promise<Order | null> => {
-  const order = all().find((each) => each.id === id);
-  return order ? orderOfCase(order) : null;
-};
+export const getOrder = async (id: string): Promise<Order | null> =>
+  all().find((each) => each.id === id) ?? null;
 
 export const saveOrder = async (order: Order): Promise<void> =>
   stored.set(replaceById(all(), order.id, () => order));
@@ -120,7 +101,7 @@ export const listOrderProducts = (supplier: string): Product[] =>
     .filter((product) => product.supplier === supplier && !product.isDiscontinued)
     .sort((a, b) => Number(b.id in offers) - Number(a.id in offers));
 
-// The simulated camera reads the adjustable wrench of the mockup (p3).
+// The simulated camera reads the adjustable wrench (p3).
 export const getScanSample = (): CameraSample =>
   cameraSample(products.find(({ id }) => id === "p3") as Product);
 

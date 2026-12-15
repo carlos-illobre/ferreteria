@@ -27,19 +27,15 @@ export interface Receive {
   supplierAnchor: Signal<HTMLElement | null>;
 }
 
-const stepOf = (data: ReceiveData): ReceiveStep => {
-  if (data.firstCase === "noorder") return "verify";
-  return data.firstCase;
-};
-
 export const createReceive = (data: ReceiveData): Receive => {
-  const supplier = signal(data.note?.supplier ?? "");
+  // Nothing read yet: the screen opens on the photo.
+  const supplier = signal("");
   const order = computed(() => data.openOrders[supplier.value] ?? null);
-  const lines = signal(data.note?.lines ?? []);
+  const lines = signal<ReceivedLine[]>([]);
   return {
     data,
-    step: signal(stepOf(data)),
-    note: signal(data.note),
+    step: signal<ReceiveStep>("photo"),
+    note: signal<DeliveryNote | null>(null),
     lines,
     supplier,
     order,

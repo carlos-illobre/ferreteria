@@ -3,7 +3,7 @@ import type { DeliveryNote } from "@shared/receive/types";
 const base = { provisionalName: null, unitsPerPack: 1 };
 
 // The delivery note of ERPA for order P-0042: only ERPA products; one came short, one at another
-// price, one by the box and one that is in no list (docs/ux/maqueta/desktop/receive LINES).
+// price, one by the box and one that is in no list.
 export const erpaDeliveryNote: DeliveryNote = {
   supplier: "ERPA",
   number: "0003-00012457",

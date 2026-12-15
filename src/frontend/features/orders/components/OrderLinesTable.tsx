@@ -16,7 +16,7 @@ const columns = [
   { label: "" },
 ];
 
-// The lines with their quantity, list price, discount and net (docs/ux/maqueta order.html #lines).
+// The lines with their quantity, list price, discount and net.
 export const OrderLinesTable = (): JSX.Element => {
   const { lines } = useOrder().order.value;
   if (!lines.length) return <EmptyOrder />;

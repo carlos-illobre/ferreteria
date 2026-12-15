@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/order/index.html «<style>»: .tot. */
+/* The order's totals. */
 @layer components {
   .totals {
     display: grid;

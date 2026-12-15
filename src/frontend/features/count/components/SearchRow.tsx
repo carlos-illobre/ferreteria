@@ -24,7 +24,7 @@ const ScanHelp = (): JSX.Element => (
   </Help>
 );
 
-// Each suggestion says whether it was never counted (docs/ux/maqueta count.html FB.finder meta).
+// Each suggestion says whether it was never counted.
 const uncounted = (product: Product): JSX.Element | null =>
   product.isCounted ? null : <Pill>Sin contar</Pill>;
 

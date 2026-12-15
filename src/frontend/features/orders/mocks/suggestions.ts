@@ -8,8 +8,8 @@ const product = (name: string, [missing, listPrice]: [number, number], isOut = f
   isOut,
 });
 
-// RF-IN-07: the products under their minimum stock, by supplier (docs/ux/maqueta orders.html SUG and
-// order.html SUGS). The ones already out of stock come first.
+// RF-IN-07: the products under their minimum stock, by supplier. The ones already out of stock come
+// first.
 export const suggestions: SupplierSuggestions[] = [
   {
     supplier: "ERPA",

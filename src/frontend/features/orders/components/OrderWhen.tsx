@@ -11,7 +11,7 @@ import styles from "./OrderSide.module.css";
 
 const PICK = "pick";
 
-// The shortcuts, and «Elegir…» opens the calendar next to it (docs/ux/maqueta order.html #when).
+// The shortcuts, and «Elegir…» opens the calendar next to it.
 const WhenPicker = (): JSX.Element => {
   const order = useOrder();
   const box = useRef<HTMLDivElement>(null);

@@ -16,7 +16,7 @@ import { SendButton } from "./SendButton";
 import { SuggestBar } from "./SuggestBar";
 import styles from "./OrderPhone.module.css";
 
-// The discount and, in a tap, the calendar with the shortcuts (docs/ux/maqueta phone/order #whenP).
+// The discount and, in a tap, the calendar with the shortcuts.
 const Terms = (): JSX.Element => {
   const order = useOrder();
   const { discount, expectedOn } = order.order.value;
@@ -65,12 +65,12 @@ const Bar = (): JSX.Element => {
 export const OrderPhone = (): JSX.Element => {
   const order = useOrder();
   const isDraft = order.isDraft.value;
-  // One column as wide as the screen: the mockup's grows to the widest card and clips 15 px of it.
+  // One column as wide as the screen, so the widest card does not push it wider and get clipped.
   return (
     <Stack isOneColumn>
       {isDraft && <OrderFind />}
       <Terms />
-      {/* Always in its place, empty while a draft (the mockup's #phNote). */}
+      {/* Always in its place, empty while a draft. */}
       <div>{isAwaited(order.order.value.status) && <OrderNotice />}</div>
       {isDraft && <SuggestBar />}
       <PhoneLines />

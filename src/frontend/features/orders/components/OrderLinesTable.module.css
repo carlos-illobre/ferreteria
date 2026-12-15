@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/order/index.html «<style>»: .or .table. */
+/* The order's lines table. */
 @layer components {
   .table {
     min-height: 0;
