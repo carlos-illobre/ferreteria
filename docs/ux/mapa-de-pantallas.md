@@ -1,7 +1,8 @@
 # Mapa de pantallas
 
 > Primer artefacto de la etapa UI/UX: qué pantallas hay, qué muestran, qué se puede hacer en cada
-> una y en qué estados pueden estar. Las maquetas se construyen a partir de este documento.
+> una y en qué estados pueden estar. Las maquetas, y después la aplicación, se construyeron a partir
+> de este documento.
 > Todas las pantallas existen en celular y laptop (RNF-06); cambia la disposición, no la función.
 
 ## Principios de diseño (derivados de la Constitución y los requisitos)
@@ -185,7 +186,7 @@ CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-1
 P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
-Dónde se ve cada requisito en la maqueta. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
+Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
 
 | Requisito | Pantalla | Dónde o cómo |
 |---|---|---|

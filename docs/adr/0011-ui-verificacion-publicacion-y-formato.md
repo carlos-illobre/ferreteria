@@ -1,7 +1,8 @@
 # ADR-0011 — Revisión automática, publicación del frontend y formato del código
 
 - **Estado:** Aceptado (diseño de UI). Aprobado por el responsable (SI); se implementa en la primera
-  tarea de la construcción.
+  tarea de la construcción. El punto 2 lo reemplaza ADR-0015 (2026-12-15): sin maqueta, `main` se
+  publica en la raíz y cada rama en `ramas/<rama>/`.
 - **Fecha:** 2026-12-13
 - **Requerimientos relacionados:** Constitución 2.1.2 y art. 12; ADR-0008, ADR-0010
 

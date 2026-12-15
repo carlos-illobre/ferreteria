@@ -20,17 +20,18 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 | `docs/analisis/preguntas-pendientes.md` | Preguntas abiertas (documento vivo) |
 | `docs/analisis/muestras/` | Listas de precios reales y análisis de sus formatos |
 | `docs/adr/` | Decisiones técnicas (preliminares hasta el diseño arquitectónico) |
-| `docs/ux/` | Referencias y maquetas de UI/UX |
+| `docs/ux/` | Mapa de pantallas, lineamientos visuales y referencias de UI/UX |
 | `docs/plan/` | Plan de construcción: tareas, orden y dependencias |
 | `proceso-sdd/` | Registro genérico del proceso de desarrollo (experimento SDD) |
 
 ## Etapas
 
 1. **Análisis**: requerimientos → casos de uso.
-2. **UI/UX**: mapa de pantallas → maquetas (terminada; la de computadora es la fuente de verdad visual).
+2. **UI/UX** (terminada): mapa de pantallas → maquetas. La maqueta se retiró al aprobar los componentes.
 3. **Diseño arquitectónico de UI** (terminada): tecnologías y organización de la biblioteca de componentes, sin backend.
 4. **Planificación** (terminada): tareas de la construcción, su orden y sus dependencias (`docs/plan/`).
-5. **Construcción del frontend** (actual): componentes y pantallas idénticos a la maqueta, con datos de prueba.
+5. **Construcción del frontend** (actual): componentes y pantallas con datos de prueba. Los componentes ya están
+   aprobados: la aplicación es la fuente de verdad visual (la vista de computadora).
 6. Las etapas siguientes se definen al terminar estas.
 
 ## Ambientes
@@ -49,9 +50,9 @@ Necesita Node 22 y pnpm 10 (`corepack enable`).
 | `pnpm dev` | Levanta la aplicación en `http://localhost:5173` |
 | `pnpm check` | Corre lo mismo que la revisión automática de cada PR: lint, tipos, formato, build y peso |
 | `pnpm format` | Deja el código con el formato del proyecto |
-| `pnpm mockup-diff --screen sell --case normal` | Compara una pantalla con la maqueta de computadora (con `pnpm dev` corriendo; necesita Playwright) |
 
-Publicado en GitHub Pages, al lado de la maqueta: `main` en `app/` y cada rama en `ramas/<rama>/`.
+Publicado en GitHub Pages: `main` en la raíz (https://carlos-illobre.github.io/ferreteria/) y cada rama en
+`ramas/<rama>/`. La dirección vieja `app/` lleva a la raíz.
 
 ## Licencia
 

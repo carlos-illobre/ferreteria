@@ -1,6 +1,7 @@
 # ADR-0012 — Piezas del negocio compartidas entre funcionalidades
 
-- **Estado:** Aceptado (planificación)
+- **Estado:** Aceptado (planificación).
+  Lo que dice de la maqueta como referencia vigente vale para la aplicación aprobada (ADR-0015).
 - **Fecha:** 2026-12-13
 - **Requerimientos relacionados:** ADR-0008; Constitución art. 12
 

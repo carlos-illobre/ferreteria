@@ -1,6 +1,7 @@
 # ADR-0010 — Comparación visual provisoria contra la maqueta
 
-- **Estado:** Aceptado (diseño arquitectónico de UI)
+- **Estado:** Reemplazado por ADR-0015 (2026-12-15): el responsable aprobó los componentes y se
+  borraron la maqueta, `tools/mockup-diff/` y `?case=`, como preveía este ADR.
 - **Fecha:** 2026-12-13
 - **Requerimientos relacionados:** Constitución 2.1.2
 
