@@ -40,7 +40,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 4px var(--s1);
-    min-width: 0;
+    /* The title wraps before its actions shrink (a long product name). */
+    flex-shrink: 0;
     margin-left: var(--s2);
     padding-top: 4px;
   }
@@ -51,6 +52,7 @@
     display: contents;
   }
   .actions {
+    flex-shrink: 0;
     margin-left: auto;
     display: flex;
     gap: var(--s2);
