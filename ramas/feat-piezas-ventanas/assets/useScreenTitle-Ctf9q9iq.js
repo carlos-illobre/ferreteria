@@ -1,0 +1,1 @@
+import{H as e,Nt as t}from"./index-C0OyahMD.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};

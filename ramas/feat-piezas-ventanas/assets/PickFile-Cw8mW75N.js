@@ -1,0 +1,1 @@
+import{St as e,Y as t}from"./index-C0OyahMD.js";var n={box:`_box_ntekd_3`,grow:`_grow_ntekd_1`,title:`_title_ntekd_17`,quieter:`_quieter_ntekd_1`,pulse:`_pulse_ntekd_28`,pop:`_pop_ntekd_32`,pick:`_pick_ntekd_36`},r=r=>e(t,{...r,class:n.pick});export{n,r as t};
