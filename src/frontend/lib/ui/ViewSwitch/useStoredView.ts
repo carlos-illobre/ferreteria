@@ -10,7 +10,8 @@ export interface StoredView {
   setView: (view: ViewChoice) => void;
 }
 
-const read = (key: string): ViewChoice => (localValue.read(key) === "board" ? "board" : "list");
+// The board is the default (the owner's choice); the list, only once chosen.
+const read = (key: string): ViewChoice => (localValue.read(key) === "list" ? "list" : "board");
 
 // «Lista | Tablero» remembered per screen (key). `initial` wins over what was remembered (e.g. a
 // ?view= of the mockup's «Estados»). Changing it animates the items marked data-view-item in both
