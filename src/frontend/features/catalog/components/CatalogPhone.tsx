@@ -3,7 +3,6 @@ import type { JSX } from "preact";
 import { ActionBar, SearchField, Segmented } from "@lib/ui/index";
 import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
 import { SupplierButton } from "@domain/SupplierPicker/SupplierButton";
-import { refilter } from "../createCatalog";
 import { stockFilters } from "../stockFilters";
 import { useCatalog } from "../useCatalog";
 import { NoResults } from "./NoResults";
@@ -21,17 +20,18 @@ const SearchBar = (): JSX.Element => {
         class={styles.grow}
         value={catalog.query.value}
         placeholder="Buscá un producto"
-        onInput={(query) => refilter(() => (catalog.query.value = query))}
+        onInput={(query) => (catalog.query.value = query)}
       />
     </ActionBar>
   );
 };
 
 const List = (): JSX.Element => {
-  const shown = useCatalog().shown.value;
+  const catalog = useCatalog();
+  const shown = catalog.shown.value;
   if (!shown.length) return <NoResults />;
   return (
-    <div class={styles.list}>
+    <div key={catalog.filterKey.value} class={styles.list}>
       {shown.map((product) => (
         <PhoneItem key={product.id} product={product} />
       ))}

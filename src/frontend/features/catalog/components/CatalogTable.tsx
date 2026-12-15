@@ -19,7 +19,7 @@ export const CatalogTable = (): JSX.Element => {
             <th class={styles.r}>Precio de lista</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody key={catalog.filterKey.value}>
           {catalog.shown.value.map((product) => (
             <CatalogRow key={product.id} product={product} isOpen={product.id === catalog.openId.value} />
           ))}

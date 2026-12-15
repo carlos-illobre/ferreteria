@@ -1,0 +1,64 @@
+/* docs/ux/maqueta/kit/kit.css «.empty» with a pulsing badge (fb.css .fb-pulse), as the entry's sheets. */
+@layer components {
+  .message {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    text-align: center;
+    gap: var(--s3);
+    padding: var(--s10) var(--s6);
+    color: var(--text-2);
+  }
+  .badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-1);
+    display: grid;
+    place-items: center;
+    color: var(--brand);
+    animation: badge-pulse 2s ease-in-out infinite;
+  }
+  /* New: a new message (the code read) pops in instead of replacing the old one at once. */
+  .message > * {
+    animation: message-in 320ms var(--ease) both;
+  }
+  .message > .badge {
+    animation:
+      message-in 320ms var(--ease) both,
+      badge-pulse 2s ease-in-out 320ms infinite;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--ink);
+  }
+  .quiet {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  @keyframes badge-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.85;
+    }
+  }
+  @keyframes message-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

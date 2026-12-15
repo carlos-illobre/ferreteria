@@ -6,7 +6,6 @@ import { DesktopFrame } from "./frame/DesktopFrame";
 import type { FrameProps } from "./frame/frameProps";
 import { PhoneFrame } from "./frame/PhoneFrame";
 import { screens, type ScreenRoute } from "./screens";
-import "./frame/screenTransition.css";
 
 export interface AppFrameProps {
   children: ComponentChildren;
@@ -33,12 +32,15 @@ const frameOf = (path: string, children: ComponentChildren): FrameProps => {
   };
 };
 
-// Every route renders inside the frame: side menu on the desktop, bottom bar on the phone (ADR-0009).
+// Every route renders inside the frame: side menu on the desktop, bottom bar on the phone (ADR-0009);
+// the entry (CU-01) goes without it.
 export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
-  const props = frameOf(useLocation().path, children);
+  const path = useLocation().path;
+  const props = frameOf(path, children);
+  const frame = useViewport().isPhone.value ? <PhoneFrame {...props} /> : <DesktopFrame {...props} />;
   return (
     <>
-      {useViewport().isPhone.value ? <PhoneFrame {...props} /> : <DesktopFrame {...props} />}
+      {findScreen(path)?.isFrameless ? children : frame}
       <ToastStack />
       <Tooltips />
     </>
