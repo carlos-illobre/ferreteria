@@ -1,34 +1,11 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .docs, .doc. */
+/* RF-VE-03: «Factura B | Factura A» (kit.css .segmented), with the customer's choice noted below. */
 @layer components {
-  .docs {
+  .picker {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s2);
+    gap: 4px;
   }
-  .doc {
-    display: grid;
-    gap: 1px;
-    padding: 9px 12px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    text-align: left;
-    color: var(--ink);
-    box-shadow: var(--shadow-press);
-  }
-  .doc b {
-    font: 600 15px/1.2 var(--font-display);
-  }
-  .doc span {
+  .note {
     font-size: 12px;
     color: var(--text-2);
-  }
-  .doc[aria-checked="true"] {
-    background: var(--selected);
-    border-color: transparent;
-  }
-  .doc[aria-checked="true"] b,
-  .doc[aria-checked="true"] span {
-    color: var(--on-selected);
   }
 }
