@@ -3,12 +3,37 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import { useExit } from "../useExit/useExit";
-import { toastList, type ToastItem } from "./toastList";
+import { toastList, type ToastAction, type ToastItem } from "./toastList";
 import styles from "./Toast.module.css";
 
 export interface ToastStackProps {
   undoLabel?: string;
 }
+
+// The toast's button: it runs, then the toast goes away.
+const ToastButton = ({ action, onDone }: { action: ToastAction; onDone: () => void }): JSX.Element => (
+  <Button
+    size="sm"
+    class={styles.undo}
+    onClick={() => {
+      action.onClick();
+      onDone();
+    }}
+  >
+    {action.icon && <Icon name={action.icon} size="s" />}
+    {action.label}
+  </Button>
+);
+
+const ToastLead = ({ toast }: { toast: ToastItem }): JSX.Element | null => {
+  if (toast.isOk)
+    return (
+      <span class={styles.ok}>
+        <Icon name="check" size="s" />
+      </span>
+    );
+  return toast.icon ? <Icon name={toast.icon} /> : null;
+};
 
 const Toast = ({ toast, undoLabel }: { toast: ToastItem; undoLabel: string }): JSX.Element => {
   const [isIn, setIsIn] = useState(false);
@@ -17,26 +42,17 @@ const Toast = ({ toast, undoLabel }: { toast: ToastItem; undoLabel: string }): J
   useEffect(() => {
     requestAnimationFrame(() => setIsIn(true));
   }, []);
-  const undo = (): void => {
-    toast.onUndo?.();
+  const hide = (): void => {
     toastList.value = toastList.value.filter(({ id }) => id !== toast.id);
   };
   return (
     <div ref={ref} class={`${styles.toast} ${isIn ? styles.isIn : ""}`} role="status">
-      {toast.isOk ? (
-        <span class={styles.ok}>
-          <Icon name="check" size="s" />
-        </span>
-      ) : (
-        toast.icon && <Icon name={toast.icon} />
-      )}
+      <ToastLead toast={toast} />
       <span class={styles.text}>{toast.text}</span>
       {toast.onUndo && (
-        <Button size="sm" class={styles.undo} onClick={undo}>
-          <Icon name="undo-2" size="s" />
-          {undoLabel}
-        </Button>
+        <ToastButton action={{ label: undoLabel, icon: "undo-2", onClick: toast.onUndo }} onDone={hide} />
       )}
+      {toast.action && <ToastButton action={toast.action} onDone={hide} />}
     </div>
   );
 };

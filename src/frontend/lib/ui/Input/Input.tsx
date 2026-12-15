@@ -8,6 +8,8 @@ export interface InputProps {
   label?: string;
   // More than one row makes it a multi-line text area.
   rows?: number;
+  // A roomier text area (taller, lighter text), for a free message like a report.
+  isRoomy?: boolean;
   // Shown inside the field, before the text («$», a search icon).
   affix?: ComponentChildren;
   // Shown inside the field, after the text («%», a unit).
@@ -18,6 +20,8 @@ export interface InputProps {
   // The phone's keyboard for it (decimals for quantities).
   inputMode?: "decimal" | "numeric" | undefined;
   maxLength?: number | undefined;
+  // A class on the border that holds the affix or suffix.
+  groupClass?: string | undefined;
   onInput: (value: string) => void;
   onEnter?: () => void;
 }
@@ -51,23 +55,25 @@ const Line = (props: InputProps): JSX.Element => (
 
 // The field with its affix or suffix inside one border, which carries the invalid look.
 const Group = (props: InputProps): JSX.Element => (
-  <div class={`${styles.group} ${props.isInvalid ? styles.invalid : ""}`}>
+  <div class={`${styles.group} ${props.isInvalid ? styles.invalid : ""} ${props.groupClass ?? ""}`}>
     {props.affix !== undefined && <span class={styles.affix}>{props.affix}</span>}
     <Line {...props} isInvalid={false} />
     {props.suffix !== undefined && <span class={`${styles.affix} ${styles.end}`}>{props.suffix}</span>}
   </div>
 );
 
+const Area = (props: InputProps): JSX.Element => {
+  const { id, placeholder, rows, value } = props;
+  return (
+    <textarea
+      class={`${styles.input} ${styles.area} ${props.isRoomy ? styles.roomy : ""}`}
+      {...{ id, placeholder, rows, value }}
+      onInput={typed(props.onInput)}
+    />
+  );
+};
+
 export const Input = (props: InputProps): JSX.Element => {
-  if ((props.rows ?? 1) > 1) {
-    const { id, placeholder, rows, value } = props;
-    return (
-      <textarea
-        class={`${styles.input} ${styles.area}`}
-        {...{ id, placeholder, rows, value }}
-        onInput={typed(props.onInput)}
-      />
-    );
-  }
+  if ((props.rows ?? 1) > 1) return <Area {...props} />;
   return props.affix === undefined && props.suffix === undefined ? <Line {...props} /> : <Group {...props} />;
 };

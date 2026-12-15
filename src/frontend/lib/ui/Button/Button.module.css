@@ -56,6 +56,10 @@
   .icon.sm {
     width: 34px;
   }
+  /* kit.css .btn.lg keeps its side padding on .btn-icon: 24 + 24 + the border. */
+  .icon.lg {
+    width: 50px;
+  }
   .primary {
     background: var(--action);
     border-color: transparent;
