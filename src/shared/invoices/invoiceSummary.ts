@@ -1,3 +1,4 @@
+import { sumBy } from "../arrays/sumBy";
 import { invoiceState } from "./invoiceState";
 import type { SupplierInvoice } from "./types";
 
@@ -17,7 +18,7 @@ export interface InvoiceSummary {
   owed: SupplierOwed[];
 }
 
-const sum = (invoices: SupplierInvoice[]): number => invoices.reduce((total, each) => total + each.total, 0);
+const sum = (invoices: SupplierInvoice[]): number => sumBy(invoices, (each) => each.total);
 
 const owedBySupplier = (unpaid: SupplierInvoice[]): SupplierOwed[] => {
   const owed = new Map<string, SupplierOwed>();

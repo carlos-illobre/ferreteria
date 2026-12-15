@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { foldText } from "./foldText";
+import { foldText } from "@lib/format/foldText";
 
 export interface MarkedNameProps {
   name: string;

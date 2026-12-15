@@ -1,7 +1,7 @@
 // RF-IN-11 RNF-08
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { showToast } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { PhotoCamera } from "./PhotoCamera";
@@ -20,10 +20,9 @@ export interface PhotoFlowProps {
 export const PhotoFlow = ({ product, sample, onSave, onClose }: PhotoFlowProps): JSX.Element => {
   const [isCamera, setIsCamera] = useState(product.photoUrl === null);
   const use = (photoUrl: string): void => {
-    const before = product.photoUrl;
-    onSave(photoUrl);
+    const text = `Se guardó la foto de «${product.name}»`;
+    saveWithUndo({ save: onSave, before: product.photoUrl, after: photoUrl, text, isOk: true });
     onClose();
-    showToast({ text: `Se guardó la foto de «${product.name}»`, isOk: true, onUndo: () => onSave(before) });
   };
   if (isCamera || product.photoUrl === null)
     return <PhotoCamera product={product} sample={sample} onUse={use} onClose={onClose} />;

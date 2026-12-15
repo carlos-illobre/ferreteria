@@ -7,6 +7,10 @@ export interface OverlayProps {
   icon?: IconName | undefined;
   children: ComponentChildren;
   foot?: ComponentChildren;
+  // The foot's buttons one under the other, full width (the entry's sheets).
+  isFootStacked?: boolean;
+  // The icon only on the computer: the phone's sheet goes without it.
+  isIconDesktopOnly?: boolean;
   closeLabel?: string;
   // Desktop width in px, when the dialog is not the usual 520.
   width?: number | undefined;

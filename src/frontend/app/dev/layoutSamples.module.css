@@ -1,0 +1,25 @@
+/* Dev-only: the looks of the copies that stay in the screens (the caller's styles), to compare the new
+   layout pieces with them. */
+@layer components {
+  .fill {
+    display: grid;
+  }
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .figure {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 34px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .shrink {
+    min-width: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { sumBy } from "../arrays/sumBy";
 import type { Order, OrderLine } from "./types";
 
 export interface OrderTotals {
@@ -22,7 +23,7 @@ export const lineNet = (line: OrderLine, orderDiscount: number): number =>
   lineListPrice(line) * (1 - lineDiscount(line, orderDiscount) / 100) * line.quantity;
 
 export const orderTotals = (order: Pick<Order, "lines" | "discount">): OrderTotals => {
-  const list = order.lines.reduce((sum, line) => sum + lineListPrice(line) * line.quantity, 0);
-  const net = order.lines.reduce((sum, line) => sum + lineNet(line, order.discount), 0);
+  const list = sumBy(order.lines, (line) => lineListPrice(line) * line.quantity);
+  const net = sumBy(order.lines, (line) => lineNet(line, order.discount));
   return { list, discounts: list - net, net, withVat: net * (1 + VAT), lines: order.lines.length };
 };

@@ -28,6 +28,13 @@ import {
   TileSample,
   TilesSample,
 } from "./formSamples";
+import {
+  LayoutSample,
+  MeterRowsSample,
+  MiniStatSample,
+  SideCardSample,
+  TableEmptySample,
+} from "./layoutSamples";
 import { ListSample } from "./listSamples";
 import {
   BarsSample,
@@ -69,6 +76,11 @@ export const gallerySamples: Record<string, ComponentType> = {
   skeleton: SkeletonSample,
   board: BoardSample,
   "board-views": BoardViewsSample,
+  "side-card": SideCardSample,
+  "meter-rows": MeterRowsSample,
+  "mini-stat": MiniStatSample,
+  "table-empty": TableEmptySample,
+  layout: LayoutSample,
   "head-actions": HeadActionsSample,
   "chip-group": ChipGroupSample,
   "stat-group": StatGroupSample,

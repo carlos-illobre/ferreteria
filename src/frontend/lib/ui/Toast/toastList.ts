@@ -7,6 +7,8 @@ export interface ToastItem {
   icon?: IconName;
   isOk?: boolean;
   onUndo?: () => void;
+  // Once undone, a second toast says so with the undo icon («Volvió el valor de antes»).
+  undoneText?: string;
   // Any other button, drawn like «Deshacer» (e.g. «Ver»); the toast closes after it.
   action?: ToastAction;
 }

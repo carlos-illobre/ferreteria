@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Product } from "@shared/sell/types";
-import { foldText } from "./foldText";
+import { foldText } from "@lib/format/foldText";
 import { searchProducts } from "./searchProducts";
 
 export interface Finder {

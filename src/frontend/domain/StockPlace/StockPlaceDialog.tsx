@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatDecimal } from "@lib/format/formatDecimal";
-import { Button, Field, Input, Overlay, showToast, useViewport } from "@lib/ui/index";
+import { Button, Field, Input, Overlay, OverlayFoot, saveWithUndo, useViewport } from "@lib/ui/index";
 import type { StockPlace } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import styles from "./StockPlaceDialog.module.css";
@@ -57,25 +57,22 @@ const PlaceFields = (props: PlaceFieldsProps): JSX.Element => (
 );
 
 const PlaceFoot = ({ onSave, onClose }: { onSave: () => void; onClose: () => void }): JSX.Element => (
-  <>
-    <Button variant="plain" onClick={onClose}>
-      Cancelar
-    </Button>
-    <span class={styles.spacer} />
+  <OverlayFoot back={{ onClick: onClose }}>
     <Button variant="soft" onClick={onSave}>
       Guardar
     </Button>
-  </>
+  </OverlayFoot>
 );
 
-const saveWithUndo = ({ place, onSave }: StockPlaceDialogProps, next: StockPlace): void => {
-  onSave(next);
-  const undo = (): void => {
-    onSave(place);
-    showToast({ text: "Volvieron la ubicación y el mínimo de antes", icon: "undo-2" });
-  };
-  showToast({ text: "Se guardó la ubicación y el mínimo", isOk: true, onUndo: undo });
-};
+const savePlace = ({ place, onSave }: StockPlaceDialogProps, next: StockPlace): void =>
+  void saveWithUndo({
+    save: onSave,
+    before: place,
+    after: next,
+    text: "Se guardó la ubicación y el mínimo",
+    isOk: true,
+    undoneText: "Volvieron la ubicación y el mínimo de antes",
+  });
 
 const initialMin = ({ minStock }: StockPlace): string => (minStock === null ? "" : formatDecimal(minStock));
 
@@ -88,12 +85,13 @@ export const StockPlaceDialog = (props: StockPlaceDialogProps): JSX.Element => {
   const [min, setMin] = useState(initialMin(place));
   const save = (): void => {
     onClose();
-    saveWithUndo(props, { location: location.trim() || null, minStock: minOf(min) });
+    savePlace(props, { location: location.trim() || null, minStock: minOf(min) });
   };
   return (
     <Overlay
       title="Ubicación y mínimo"
-      icon={isPhone ? undefined : "map-pin"}
+      icon="map-pin"
+      isIconDesktopOnly
       {...(isPhone ? {} : { subtitle: product.name })}
       foot={<PlaceFoot onSave={save} onClose={onClose} />}
       onClose={onClose}

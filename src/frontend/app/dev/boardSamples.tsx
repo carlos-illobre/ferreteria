@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Board, Icon, List, ListItem, useStoredView, ViewSwitch } from "@lib/ui/index";
+import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { OrderCard } from "./boardSampleCards";
 import {
   sampleColumns,
@@ -24,20 +25,17 @@ const empties: Record<SampleCol, string> = {
 };
 
 const columnsOf = (orders: SampleOrder[]): typeof sampleColumns =>
-  sampleColumns.map((c) => {
-    const sum = orders.filter((o) => o.col === c.id).reduce((t, o) => t + o.total, 0);
-    const empty = (
+  withColumnTotals({
+    columns: sampleColumns,
+    items: orders,
+    columnOf: (o) => o.col,
+    amountOf: (o) => o.total,
+    emptyOf: (c) => (
       <>
         <Icon name={c.icon} class={s.emptyIcon} />
         <span>{empties[c.id]}</span>
       </>
-    );
-    return {
-      ...c,
-      subtitle: sum ? formatMoney(sum) : "",
-      phoneSubtitle: sum ? `Total ${formatMoney(sum)}` : "",
-      empty,
-    };
+    ),
   });
 
 const SampleBoard = ({
