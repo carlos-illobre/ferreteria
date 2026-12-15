@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { Empty, Facts, LinkButton } from "@lib/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { useFeedback } from "../useFeedback";

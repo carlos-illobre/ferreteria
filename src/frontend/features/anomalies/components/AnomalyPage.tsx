@@ -1,7 +1,7 @@
 // CU-03 RF-AN-01 RF-AN-02
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { Icon, Input, LinkButton, Page } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { anomalyKinds } from "../anomalyKinds";
