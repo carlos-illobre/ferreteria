@@ -1,0 +1,42 @@
+/* docs/ux/maqueta/desktop/reports «<style>»: .rep .fb-bars, .fb-bars .col; phone: .rep-ph .fb-bars
+   (150 px, a label every five). */
+@layer components {
+  .bars {
+    justify-content: center;
+    gap: 6px;
+  }
+  .bars > * {
+    max-width: 120px;
+  }
+  /* The empty case sits where the bars go (fb.css .fb-bars), in the middle. */
+  .none {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    min-height: 160px;
+    padding-top: 8px;
+  }
+  .empty {
+    margin: auto;
+  }
+  @media (max-width: 899px) {
+    .bars {
+      min-height: 150px;
+      height: 150px;
+      gap: 2px;
+    }
+    .bars > * {
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bars > * > :last-child {
+      font-size: 10px;
+      visibility: hidden;
+      overflow: visible;
+      white-space: nowrap;
+    }
+    .bars > :nth-child(5n + 1) > :last-child {
+      visibility: visible;
+    }
+  }
+}

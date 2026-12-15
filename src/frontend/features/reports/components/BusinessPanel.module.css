@@ -1,0 +1,89 @@
+/* docs/ux/maqueta/desktop/reports «<style>»: .bz-grid, .bz-col, .bz-row, .bz-boxes (fb.css .fb-anim);
+   phone: one column. */
+@layer components {
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s5);
+    animation: up 460ms var(--ease) both;
+  }
+  .col {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .flush {
+    margin: 0;
+  }
+  .second {
+    margin: var(--s3) 0 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) auto;
+    gap: var(--s3);
+    align-items: center;
+    font-size: 14px;
+  }
+  .row > :first-child {
+    justify-self: start;
+  }
+  .meter.meter {
+    height: 8px;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .boxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+    align-content: start;
+  }
+  .box {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 0;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .isAction {
+    cursor: pointer;
+  }
+  .isAction:hover {
+    background: var(--sunken-2);
+  }
+  .boxValue {
+    font: 500 18px/1.2 var(--font-display);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .quieter {
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  @media (max-width: 899px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s4);
+    }
+    .row {
+      grid-template-columns: 116px minmax(0, 1fr) auto;
+      gap: var(--s2);
+    }
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+}
