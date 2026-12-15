@@ -13,6 +13,13 @@
   .s5 {
     gap: var(--s5);
   }
+  .none {
+    gap: 0;
+  }
+  .isOneColumn {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
   .isStaggered > * {
     animation: stack-up 460ms var(--ease) both;
   }

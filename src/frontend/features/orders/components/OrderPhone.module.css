@@ -1,9 +1,5 @@
-/* docs/ux/maqueta/phone/order/index.html: .stack, the discount card and the totals card. */
+/* docs/ux/maqueta/phone/order/index.html: the discount card and the totals card. */
 @layer components {
-  /* One column as wide as the screen: the mockup's grows to the widest card and clips 15 px of it. */
-  .stack {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .terms {
     display: flex;
     align-items: center;

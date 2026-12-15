@@ -12,7 +12,7 @@ export const TopSold = (): JSX.Element => {
   const shown = top.slice(0, useViewport().isPhone.value ? 4 : 6);
   if (!shown.length) return <div class={text.quiet}>Sin ventas en el período</div>;
   return (
-    <Stack isStaggered class={styles.list}>
+    <Stack gap="none" isStaggered>
       {shown.map(({ name, amount }, index) => (
         <div key={name} class={styles.rank}>
           <span class={styles.n}>{index + 1}</span>

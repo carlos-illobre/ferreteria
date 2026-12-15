@@ -37,18 +37,18 @@ export const FoundFacts = ({ product }: { product: Product }): JSX.Element => {
   const days = count.data.progress.days;
   return (
     <div class={styles.was}>
-      <MiniStat label="Según el sistema" class={styles.box}>
+      <MiniStat label="Según el sistema">
         <span class={look.number}>
           <StockLabel product={product} />
         </span>
       </MiniStat>
       <PlaceBox product={product} />
-      <MiniStat label={`Vendidos en ${days} días`} class={styles.box}>
+      <MiniStat label={`Vendidos en ${days} días`}>
         <span class={`${text.row} ${text.num} ${styles.row}`}>
           {`${formatDecimal(facts?.sold ?? 0)} ${unitLabel(product)}`}
         </span>
       </MiniStat>
-      <MiniStat label="Último conteo" class={styles.box}>
+      <MiniStat label="Último conteo">
         <span class={`${text.row} ${styles.row}`}>{facts?.countedAt ?? "Nunca"}</span>
       </MiniStat>
     </div>

@@ -1,9 +1,5 @@
 /* docs/ux/maqueta/phone/receive: .ph-rc (kit.css .row, .grow). */
 @layer components {
-  /* lib/ui Stack: one column that never grows past the screen. */
-  .stack {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .row {
     display: flex;
     align-items: center;

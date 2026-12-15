@@ -44,9 +44,9 @@ export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
       <TableCell isRight class={text.num}>
         <LinePrice line={line} />
       </TableCell>
-      <td ref={flash} class={`${styles.amount} ${text.row} ${text.num}`} data-keep>
+      <TableCell ref={flash} class={`${styles.amount} ${text.row} ${text.num}`} data-keep>
         {amount}
-      </td>
+      </TableCell>
       <TableCell>
         <span class={styles.acts}>
           <Button

@@ -10,7 +10,6 @@ import { ChangesTable } from "./ChangesTable";
 import { DetailCounts } from "./DetailCounts";
 import { HistoryEmpty } from "./HistoryEmpty";
 import { MoreNote } from "./MoreNote";
-import card from "./importCard.module.css";
 import styles from "./ImportDetail.module.css";
 
 const Head = ({ open }: { open: PriceImport }): JSX.Element => {
@@ -46,12 +45,12 @@ export const ImportDetail = (): JSX.Element => {
   const open = history.open.value;
   if (!open || open.averageChange === null)
     return (
-      <Card isFill isPop class={card.card}>
+      <Card isFill isPop isPopBackwards>
         <HistoryEmpty />
       </Card>
     );
   return (
-    <Card head={<Head open={open} />} isFill isPop class={card.card}>
+    <Card head={<Head open={open} />} isFill isPop isPopBackwards>
       <CardBody gap="s4" isScroll class={styles.body}>
         <DetailCounts open={open} />
         <div class={styles.tools}>

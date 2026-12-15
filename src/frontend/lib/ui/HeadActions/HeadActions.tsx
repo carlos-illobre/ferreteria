@@ -25,7 +25,7 @@ export interface HeadActionsProps {
   helpTitle?: string;
   helpLabel?: string;
   helpWidth?: number | undefined;
-  // The «?»'s whole text, instead of one paragraph per action.
+  // The «?»'s whole text, instead of one paragraph per action. No help and no action's help: no «?».
   help?: ComponentChildren;
 }
 
@@ -83,6 +83,9 @@ const MoreHelp = (props: HeadActionsProps): JSX.Element => (
   </Help>
 );
 
+const hasHelp = ({ help, actions }: HeadActionsProps): boolean =>
+  help !== undefined || actions.some((action) => action.help !== undefined);
+
 // The main ones after «Lista | Tablero», among the header's buttons.
 const MainActions = ({ actions, view }: HeadActionsProps): JSX.Element | null => {
   const main = actions.filter((action) => action.isMain);
@@ -105,7 +108,7 @@ const DesktopActions = (props: HeadActionsProps): JSX.Element => (
         .map((action, index) => (
           <ActionButton key={index} action={action} look="plain" />
         ))}
-      <MoreHelp {...props} />
+      {hasHelp(props) && <MoreHelp {...props} />}
     </Fill>
     <MainActions {...props} />
   </>
@@ -118,8 +121,8 @@ const DesktopActions = (props: HeadActionsProps): JSX.Element => (
 // features/sales/components/SalesHeadActions.tsx and features/product/components/HeadActions.tsx (the
 // first action isMain), features/customers/components/AccountHeadActions.tsx,
 // features/count/components/CountHead.tsx and features/orders/components/OrderHeadActions.tsx
-// (helpTitle «Qué hace», helpLabel, helpWidth 300 and its own help); with no actions, the «Lista |
-// Tablero» of features/invoices/components/InvoicesViewSwitch.tsx and features/orders/OrdersScreen.tsx.
+// (helpTitle «Qué hace», helpLabel, helpWidth 300 and its own help), receive ReceiveDesktop's «Ver el
+// pedido» (one main action, no «?»); with no actions, the «Lista | Tablero» of features/invoices/components/InvoicesViewSwitch.tsx and features/orders/OrdersScreen.tsx.
 export const HeadActions = (props: HeadActionsProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   if (props.view && !props.actions.length) return <ViewsAlone view={props.view} />;

@@ -24,10 +24,6 @@
     grid-template-columns: 1fr 1fr;
     gap: var(--s2);
   }
-  /* lib/ui MiniStat in a column of two. */
-  .box {
-    min-width: 0;
-  }
   .was .row {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -39,7 +35,6 @@
     color: inherit;
     text-align: left;
     cursor: pointer;
-    min-width: 0;
     transition: background var(--time-micro) var(--ease);
   }
   .loc.loc:hover {

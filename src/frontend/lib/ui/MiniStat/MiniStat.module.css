@@ -8,6 +8,8 @@
     border-radius: var(--radius-sm);
     background: var(--sunken);
     text-align: left;
+    /* In a grid cell it never grows past it: a long value ellipsizes. */
+    min-width: 0;
   }
   .sm {
     padding: 8px 12px;

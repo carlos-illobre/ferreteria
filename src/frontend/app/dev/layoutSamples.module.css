@@ -19,7 +19,4 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .shrink {
-    min-width: 0;
-  }
 }

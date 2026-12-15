@@ -5,7 +5,7 @@
       --columns-side: 320px;
     }
   }
-  /* The left column, the side card's body and the phone's stack: one column that never grows past them. */
+  /* The side card's body: one column that never grows past it. */
   .oneColumn {
     grid-template-columns: minmax(0, 1fr);
   }

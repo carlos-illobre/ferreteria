@@ -27,6 +27,10 @@
   .isPop {
     animation: card-pop 520ms var(--ease) both;
   }
+  /* Once in, no transform is left behind (the text is drawn without it). */
+  .isPopBackwards {
+    animation-fill-mode: backwards;
+  }
   .head {
     display: flex;
     align-items: center;

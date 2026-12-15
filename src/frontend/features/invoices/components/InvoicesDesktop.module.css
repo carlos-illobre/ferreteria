@@ -1,8 +1,5 @@
-/* docs/ux/maqueta/desktop/invoices «<style>»: .iv-left, .iv .stats, .kbv. */
+/* docs/ux/maqueta/desktop/invoices «<style>»: .iv .stats, .kbv. */
 @layer components {
-  .main {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .stats.stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

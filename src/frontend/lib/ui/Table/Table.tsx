@@ -20,6 +20,8 @@ export interface TableProps {
   bodyKey?: string | number | undefined;
   // Shown in the table's card instead of the table (an Empty), when it is given.
   empty?: ComponentChildren;
+  // On the phone the empty state sits in a card inside the list (kit.css body.phone .card-body).
+  isEmptyCard?: boolean;
   class?: string | undefined;
 }
 
@@ -29,6 +31,8 @@ const Body = ({ children }: { children?: ComponentChildren }): JSX.Element => (
   </RowsSettled.Provider>
 );
 
+const isShown = (node: ComponentChildren): boolean => node !== undefined && node !== null && node !== false;
+
 // Rows in a rounded card with a header that stays on top while it scrolls
 // (docs/ux/maqueta/kit/kit.css «Tabla»). The rows come up one after the other.
 export const Table = ({
@@ -36,10 +40,11 @@ export const Table = ({
   children,
   bodyKey,
   empty,
+  isEmptyCard,
   class: className = "",
 }: TableProps): JSX.Element => {
-  if (empty !== undefined && empty !== null && empty !== false)
-    return <div class={`${styles.wrap} ${className}`}>{empty}</div>;
+  if (isShown(empty))
+    return <div class={`${styles.wrap} ${isEmptyCard ? styles.isEmptyCard : ""} ${className}`}>{empty}</div>;
   return (
     <div class={`${styles.wrap} ${className}`}>
       <table class={styles.table}>

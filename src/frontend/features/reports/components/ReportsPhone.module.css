@@ -1,9 +1,5 @@
-/* docs/ux/maqueta/phone/reports: .rep-ph (kit.css .stack, .row, .t-section). */
+/* docs/ux/maqueta/phone/reports: kit.css .row and .t-section. */
 @layer components {
-  .stack {
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-  }
   .row {
     display: flex;
     align-items: center;

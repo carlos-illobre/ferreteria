@@ -34,7 +34,6 @@ export const ExpensesDesktop = ({ isBoard }: { isBoard: boolean }): JSX.Element 
     gap="s5"
     mainRows="auto auto minmax(0, 1fr)"
     class={styles.ex}
-    mainClass={styles.oneColumn}
   >
     <CostStats />
     <CostFilters />

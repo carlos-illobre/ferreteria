@@ -2,7 +2,6 @@
 import type { JSX } from "preact";
 import text from "@lib/theme/text.module.css";
 import { Empty, Table } from "@lib/ui/index";
-import styles from "./NoCosts.module.css";
 
 // The month just started: only the recurring ones, waiting to be confirmed (in the table's card).
 export const NoCosts = (): JSX.Element => (
@@ -13,6 +12,6 @@ export const NoCosts = (): JSX.Element => (
         <div class={text.quiet}>Los que se repiten esperan para confirmarlos.</div>
       </Empty>
     }
-    class={styles.box}
+    isEmptyCard
   />
 );

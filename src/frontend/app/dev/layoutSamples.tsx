@@ -85,7 +85,7 @@ export const MeterRowsSample = (): JSX.Element => (
 
 // docs/ux/maqueta/desktop/count .mini .box (features/count ProgressCard).
 export const MiniStatSample = (): JSX.Element => (
-  <MiniStat label="Productos contados" class={styles.shrink}>
+  <MiniStat label="Productos contados">
     <span class={`${styles.figure} ${text.num}`}>318</span>
   </MiniStat>
 );

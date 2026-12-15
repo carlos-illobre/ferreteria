@@ -37,6 +37,14 @@ import {
 } from "./layoutSamples";
 import { ListSample } from "./listSamples";
 import {
+  EmptyCardSample,
+  HeadMainSample,
+  PopBackwardsSample,
+  ScrollFitSample,
+  StackOptionsSample,
+  TableCellRefSample,
+} from "./optionSamples";
+import {
   BarsSample,
   CountSample,
   DisclosureSample,
@@ -93,4 +101,10 @@ export const gallerySamples: Record<string, ComponentType> = {
   "money-input": MoneyInputSample,
   decision: DecisionSample,
   "field-row": FieldRowSample,
+  "stack-options": StackOptionsSample,
+  "pop-backwards": PopBackwardsSample,
+  "scroll-fit": ScrollFitSample,
+  "empty-card": EmptyCardSample,
+  "table-cell-ref": TableCellRefSample,
+  "head-main": HeadMainSample,
 };

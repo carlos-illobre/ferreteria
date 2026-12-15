@@ -23,7 +23,7 @@ const PhoneCard = ({ title, children }: { title?: string; children: ComponentChi
 // The phone: the same in one column; the chart and «El negocio» one under the other
 // (docs/ux/maqueta/phone/reports).
 export const ReportsPhone = (): JSX.Element => (
-  <Stack class={styles.stack}>
+  <Stack isOneColumn>
     <PeriodPicker isBlock />
     <ReportStats />
     <PhoneCard>

@@ -1,4 +1,5 @@
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, JSX, Ref } from "preact";
+import { dataOf } from "../dataOf/dataOf";
 import styles from "./Table.module.css";
 
 export interface TableCellProps {
@@ -8,16 +9,19 @@ export interface TableCellProps {
   isLead?: boolean;
   colSpan?: number;
   class?: string | undefined;
+  // The cell itself (useFlash on an amount).
+  ref?: Ref<HTMLTableCellElement> | undefined;
+  // Passed to the cell (data-keep…).
+  [data: `data-${string}`]: string | boolean | undefined;
 }
 
-export const TableCell = ({
-  children,
-  isRight,
-  isLead,
-  colSpan,
-  class: className = "",
-}: TableCellProps): JSX.Element => (
-  <td class={`${isRight ? styles.right : ""} ${isLead ? styles.lead : ""} ${className}`} colSpan={colSpan}>
-    {children}
+export const TableCell = (props: TableCellProps): JSX.Element => (
+  <td
+    ref={props.ref ?? null}
+    class={`${props.isRight ? styles.right : ""} ${props.isLead ? styles.lead : ""} ${props.class ?? ""}`}
+    colSpan={props.colSpan}
+    {...dataOf(props)}
+  >
+    {props.children}
   </td>
 );

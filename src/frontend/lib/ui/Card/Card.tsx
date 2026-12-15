@@ -25,8 +25,10 @@ export interface CardProps {
   // the whole card.
   isFill?: boolean;
   isScroll?: boolean;
-  // It pops in (fb.css .fb-pop), after delay ms when several come one after the other.
+  // It pops in (fb.css .fb-pop), after delay ms when several come one after the other; isPopBackwards
+  // leaves no transform behind once in.
   isPop?: boolean;
+  isPopBackwards?: boolean;
   delay?: number;
   tag?: "div" | "aside" | "section";
   class?: string | undefined;
@@ -35,11 +37,14 @@ export interface CardProps {
 const classOf = (props: CardProps): string =>
   [
     styles.card,
-    props.isFill ? styles.isFill : "",
-    props.isScroll ? styles.isScroll : "",
-    props.isPop ? styles.isPop : "",
-    props.class ?? "",
-  ].join(" ");
+    props.isFill && styles.isFill,
+    props.isScroll && styles.isScroll,
+    props.isPop && styles.isPop,
+    props.isPopBackwards && styles.isPopBackwards,
+    props.class,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 const Head = (props: CardProps): JSX.Element | null => {
   const content =

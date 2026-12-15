@@ -36,12 +36,10 @@ const ListPane = (): JSX.Element => {
   const shown = useShown();
   return (
     <>
-      <div data-view-pane>
-        <Toolbar>
-          <InvoiceFilters />
-          <InvoicesHelp />
-        </Toolbar>
-      </div>
+      <Toolbar data-view-pane>
+        <InvoiceFilters />
+        <InvoicesHelp />
+      </Toolbar>
       <div class={styles.list} data-view-pane>
         {shown.length ? <InvoicesTable shown={shown} /> : <InvoicesEmpty />}
       </div>
@@ -57,7 +55,6 @@ export const InvoicesDesktop = ({ view }: { view: ViewChoice }): JSX.Element => 
     sideWidth="clamp(300px, 24vw, 340px)"
     gap="s5"
     mainRows="auto auto minmax(0, 1fr)"
-    mainClass={styles.main}
   >
     <InvoiceStats />
     {view === "board" ? (

@@ -24,9 +24,6 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .box {
-    min-width: 0;
-  }
   .recent {
     flex: 1;
   }

@@ -1,8 +1,5 @@
-/* docs/ux/maqueta/phone/sales: kit.css .stack; .ph-sum .stats and .stat. */
+/* docs/ux/maqueta/phone/sales: .ph-sum .stats and .stat. */
 @layer components {
-  .stack {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .stats {
     grid-template-columns: 1fr 1fr;
   }

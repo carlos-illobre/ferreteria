@@ -1,6 +1,0 @@
-/* docs/ux/maqueta/desktop/order/index.html «<style>»: .or-left (.or: lib/ui Columns). */
-@layer components {
-  .main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

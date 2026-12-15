@@ -65,8 +65,9 @@ const Bar = (): JSX.Element => {
 export const OrderPhone = (): JSX.Element => {
   const order = useOrder();
   const isDraft = order.isDraft.value;
+  // One column as wide as the screen: the mockup's grows to the widest card and clips 15 px of it.
   return (
-    <Stack class={styles.stack}>
+    <Stack isOneColumn>
       {isDraft && <OrderFind />}
       <Terms />
       {/* Always in its place, empty while a draft (the mockup's #phNote). */}
