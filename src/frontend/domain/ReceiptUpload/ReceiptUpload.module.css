@@ -1,0 +1,55 @@
+/* docs/ux/maqueta/desktop/expenses «<style>» .ex-doc (kit.css .grow, .t-row, .quieter; fb.css .fb-pulse). */
+@layer components {
+  .box {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 1.5px dashed var(--border-strong);
+    background: var(--sunken);
+  }
+  .grow {
+    flex: 1;
+    min-width: 160px;
+  }
+  .title {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .quieter {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+  /* T11: the tick pops in once the receipt is read (not in the mockup). */
+  .pop {
+    animation: pop 420ms var(--ease) both;
+  }
+  @media (max-width: 899px) {
+    .pick {
+      width: 100%;
+    }
+  }
+  @keyframes pulse {
+    50% {
+      transform: scale(1.06);
+      opacity: 0.85;
+    }
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.12);
+    }
+  }
+}

@@ -1,0 +1,30 @@
+/* docs/ux/maqueta/desktop/reports «<style>»: .rep .stats, .rep .stat (.value 24 px, .delta); phone:
+   .rep-ph .stats (two columns, no icon, 20 px). */
+@layer components {
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  /* As the mockup's cards, the number follows the label and wraps under it only when it does not fit. */
+  .stat > :last-child > br {
+    display: none;
+  }
+  /* The Stat's number (label, <br>, number, note). */
+  .stat > :last-child > span:nth-of-type(2) {
+    font-size: 24px;
+  }
+  @media (max-width: 899px) {
+    .stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stat.stat {
+      padding: 10px 12px;
+    }
+    .stat > span:last-child {
+      display: grid;
+      min-width: 0;
+    }
+    .stat > :last-child > span:nth-of-type(2) {
+      font-size: 20px;
+    }
+  }
+}

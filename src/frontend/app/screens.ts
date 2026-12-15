@@ -11,17 +11,18 @@ export interface ScreenRoute {
   Screen: ComponentType;
   // A screen opened from a list (a product, an order): it goes back to it, under its tab.
   parent?: string;
-  // Shown without the frame: the entry (CU-01), before anyone is in.
   isFrameless?: boolean;
 }
 
 // Loaded apart, so the first load stays small (ADR-0006); fetched once the first screen is up.
 const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then((m) => m.CatalogScreen));
 const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
+const ReportsScreen = lazy(() => import("@features/reports/ReportsScreen").then((m) => m.ReportsScreen));
 const LoginScreen = lazy(() => import("@features/login/LoginScreen").then((m) => m.LoginScreen));
 export const preloadScreens = (): void => {
   void CatalogScreen.preload();
   void ProductScreen.preload();
+  void ReportsScreen.preload();
   void LoginScreen.preload();
 };
 
@@ -43,7 +44,7 @@ export const screens: ScreenRoute[] = [
   { id: "customers", path: "/customers", title: "Clientes", Screen: NotReadyScreen },
   { id: "customer", path: "/customer/:id", title: "Cliente", Screen: NotReadyScreen },
   { id: "expenses", path: "/expenses", title: "Costos fijos", Screen: NotReadyScreen },
-  { id: "reports", path: "/reports", title: "Reportes", Screen: NotReadyScreen },
+  { id: "reports", path: "/reports", title: "Reportes", Screen: ReportsScreen },
   { id: "anomalies", path: "/anomalies", title: "Anomalías", Screen: NotReadyScreen },
   { id: "admin", path: "/admin", title: "Administración", Screen: NotReadyScreen },
   { id: "settings", path: "/settings", title: "Configuración", Screen: SettingsScreen },
