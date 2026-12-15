@@ -1,0 +1,80 @@
+// CU-04 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-10
+import type { HTMLAttributes, JSX } from "preact";
+import { useState } from "preact/hooks";
+import { Button, Help, Icon } from "@lib/ui/index";
+import { useLists } from "../useLists";
+import { useFilePicker } from "./useFilePicker";
+import text from "./listsText.module.css";
+import styles from "./DropZone.module.css";
+
+const HowTo = (): JSX.Element => (
+  <Help title="Cómo se importa" width={360}>
+    <p>Cuando un proveedor te manda su lista nueva (más o menos una vez por mes):</p>
+    <ol>
+      <li>
+        Tocá <b>Elegir archivo</b> o arrastrá la planilla a la zona de arriba.
+      </li>
+      <li>Ferrebress reconoce de qué proveedor es y lee todos los productos.</li>
+      <li>
+        Al terminar te muestra qué cambió: productos nuevos, precios que subieron y los que ya no están.
+      </li>
+    </ol>
+    <p>La lista nueva reemplaza a la anterior. Los precios viejos quedan guardados en el historial.</p>
+  </Help>
+);
+
+// Dragging a file over it lights it up; dropping it imports it (docs/ux/maqueta lists.html «drop»).
+const useDrag = (onDrop: () => void): [boolean, HTMLAttributes<HTMLDivElement>] => {
+  const [isOver, setIsOver] = useState(false);
+  const over = (event: DragEvent): void => {
+    event.preventDefault();
+    setIsOver(true);
+  };
+  const leave = (event: DragEvent): void => {
+    const into = event.relatedTarget as Node | null;
+    if (!(event.currentTarget as Element).contains(into)) setIsOver(false);
+  };
+  const drop = (event: DragEvent): void => {
+    event.preventDefault();
+    setIsOver(false);
+    onDrop();
+  };
+  return [
+    isOver,
+    { onDragEnter: over, onDragOver: over, onDragLeave: leave, onDragEnd: leave, onDrop: drop },
+  ];
+};
+
+// The only way in on the computer: drag the file here or choose it (lineamientos «Planillas»). The
+// reader recognises the supplier by itself (RF-LP-02, RF-LP-03).
+export const DropZone = (): JSX.Element => {
+  const lists = useLists();
+  const picker = useFilePicker(lists.startImport);
+  const [isOver, drag] = useDrag(lists.startImport);
+  return (
+    <div
+      class={`${styles.drop} ${isOver ? styles.isOver : ""}`}
+      {...drag}
+      onClick={(event) => (event.target as Element).closest("button") || picker.open()}
+    >
+      <span class={styles.tile}>
+        <Icon name="upload" size="l" class={styles.bob} />
+      </span>
+      <span class={styles.grow}>
+        <span class={text.section}>Arrastrá la planilla acá</span>
+        <span class={text.quiet}>
+          O tocá para elegirla. Excel (.xlsx, .xls) o .csv: reconoce solo de qué proveedor es.
+        </span>
+      </span>
+      <Button variant="primary" class={styles.pick} onClick={picker.open}>
+        <Icon name="folder-open" size="s" />
+        Elegir archivo
+      </Button>
+      <HowTo />
+      {picker.input}
+      <svg class={styles.line} aria-hidden="true">
+        <rect />
+      </svg>
+    </div>
+  );
+};

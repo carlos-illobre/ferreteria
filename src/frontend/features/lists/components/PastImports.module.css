@@ -1,0 +1,64 @@
+/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .hist, .hist-body and kit.css .item. */
+@layer components {
+  .hist {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .body {
+    overflow: auto;
+    padding: 0 var(--s5) var(--s4);
+  }
+  .item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    width: 100%;
+    padding: 8px 0;
+    text-align: left;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    animation: up 460ms var(--ease) both;
+  }
+  .item:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .item:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .item:nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+  .item + .item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--s4);
+    height: 1px;
+    background: var(--rule);
+  }
+  .item:hover {
+    background: var(--surface-hover);
+  }
+  .item:hover .name {
+    color: var(--brand);
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .name {
+    font-size: 14px;
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+}

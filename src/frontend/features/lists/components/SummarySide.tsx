@@ -1,0 +1,56 @@
+// CU-04 RF-LP-05 RF-LP-06 RF-LP-07
+import type { JSX } from "preact";
+import { Empty, Pill } from "@lib/ui/index";
+import { useLists } from "../useLists";
+import { LastImport } from "./LastImport";
+import { SumBox } from "./SumBox";
+import { VatAsk } from "./VatAsk";
+import { CountThousands } from "./CountThousands";
+import text from "./listsText.module.css";
+import styles from "./SummarySide.module.css";
+
+// The first list: nothing to compare with yet (lineamientos «Planillas»).
+const FirstImport = (): JSX.Element => {
+  const { list, unreadCount } = useLists().data.sample;
+  return (
+    <>
+      <div class={styles.head}>
+        <h2 class={`${text.section} ${styles.title}`}>Primera importación</h2>
+        <Pill tone="outline">{`${list.supplier ?? ""} · hoy`}</Pill>
+      </div>
+      <div class={styles.body}>
+        <div class={styles.sum}>
+          <SumBox label="Productos nuevos">
+            <CountThousands value={list.productCount} />
+          </SumBox>
+          <SumBox label="Renglones no leídos">
+            <CountThousands value={unreadCount} />
+          </SumBox>
+        </div>
+        <span class={text.quiet}>
+          {`Ya se pueden buscar en Productos. La próxima lista de ${list.supplier ?? ""} se va a comparar con esta.`}
+        </span>
+      </div>
+    </>
+  );
+};
+
+const NoLists = (): JSX.Element => (
+  <div class={styles.empty}>
+    <Empty icon="file-spreadsheet" title="Todavía no hay listas">
+      <div class={text.quiet}>Arrastrá arriba la planilla de un proveedor o tocá «Elegir archivo».</div>
+    </Empty>
+  </div>
+);
+
+const sides = { summary: LastImport, vat: VatAsk, first: FirstImport, empty: NoLists };
+
+// What the last import changed, or the question it is waiting for (P-12).
+export const SummarySide = (): JSX.Element => {
+  const Side = sides[useLists().side.value];
+  return (
+    <aside class={styles.side}>
+      <Side />
+    </aside>
+  );
+};

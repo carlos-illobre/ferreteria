@@ -1,0 +1,12 @@
+/* docs/ux/maqueta/desktop/lists/index.html: the VAT line is 14 px. */
+@layer components {
+  .vat {
+    font-size: 14px;
+  }
+}
+/* kit.css .table tbody tr.is-open paints the row too: under a cell that is shorter than its row. */
+@layer components {
+  .open {
+    background: var(--brand-soft);
+  }
+}

@@ -1,0 +1,54 @@
+/* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .ph and kit.css .card, .card-head. */
+@layer components {
+  .ph {
+    display: grid;
+    grid-template-columns: clamp(300px, 26vw, 360px) minmax(0, 1fr);
+    gap: var(--s5);
+    height: 100%;
+    min-height: 0;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    animation: pop 520ms var(--ease) backwards;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s4) var(--s5) 0;
+  }
+  .title {
+    flex: 1;
+  }
+  .body {
+    min-height: 0;
+    padding: var(--s4) var(--s5);
+    overflow-x: clip;
+  }
+  .flushTop {
+    padding-top: 0;
+  }
+  .middle {
+    margin: auto;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

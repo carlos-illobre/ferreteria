@@ -1,0 +1,13 @@
+/* kit.css .tile.danger, with an icon lib/ui/Icon does not have yet. */
+@layer components {
+  .unread {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--error-soft);
+    color: var(--error-text);
+  }
+}

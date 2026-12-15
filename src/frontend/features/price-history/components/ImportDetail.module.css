@@ -1,0 +1,32 @@
+/* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .det-head, .tools, .chg. */
+@layer components {
+  .head {
+    flex-wrap: wrap;
+  }
+  .titles {
+    display: grid;
+    gap: 2px;
+    margin-right: auto;
+  }
+  .body {
+    display: grid;
+    gap: var(--s4);
+    flex: 1;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    flex-wrap: wrap;
+  }
+  .search {
+    flex: 1;
+    min-width: 200px;
+  }
+  .chg {
+    overflow: auto;
+    min-height: 0;
+    flex: 1;
+  }
+}

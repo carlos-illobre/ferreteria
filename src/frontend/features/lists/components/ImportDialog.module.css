@@ -1,0 +1,40 @@
+/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .imp .step and kit.css .tile. */
+@layer components {
+  .imp {
+    display: grid;
+    gap: var(--s3);
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    transition: opacity var(--time) var(--ease);
+  }
+  .isOff {
+    opacity: 0.45;
+  }
+  .tile {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--brand-soft);
+    color: var(--brand);
+    transition: transform 220ms var(--ease);
+  }
+  /* A step just done pops its icon (T5: added to the mockup's motion). */
+  .step:not(.isOff) .tile {
+    animation: done 420ms var(--spring) both;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  @keyframes done {
+    50% {
+      transform: scale(1.18);
+    }
+  }
+}
