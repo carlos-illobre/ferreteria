@@ -37,6 +37,20 @@ const addAndFocus = (paper: Paper, box: HTMLElement): void => {
   );
 };
 
+const MoreSale = ({ paper }: { paper: Paper }): JSX.Element => (
+  <div class={styles.more}>
+    <Button
+      variant="plain"
+      onClick={(event) =>
+        addAndFocus(paper, (event.currentTarget as HTMLElement).closest("[role=dialog]") ?? document.body)
+      }
+    >
+      <Icon name="plus" size="s" />
+      Sumar otra venta
+    </Button>
+  </div>
+);
+
 // RF-VE-05: every sale noted on paper on one day, in one sheet; the photo of the notebook page fills it
 // and what was not read clearly stays marked to fix (sales.html lateSale).
 export const PaperDialog = (): JSX.Element => {
@@ -65,20 +79,7 @@ export const PaperDialog = (): JSX.Element => {
             />
           ))}
         </div>
-        <div class={styles.more}>
-          <Button
-            variant="plain"
-            onClick={(event) =>
-              addAndFocus(
-                paper,
-                (event.currentTarget as HTMLElement).closest("[role=dialog]") ?? document.body,
-              )
-            }
-          >
-            <Icon name="plus" size="s" />
-            Sumar otra venta
-          </Button>
-        </div>
+        <MoreSale paper={paper} />
       </div>
     </Overlay>
   );
