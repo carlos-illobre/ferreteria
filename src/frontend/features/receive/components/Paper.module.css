@@ -1,0 +1,137 @@
+/* docs/ux/maqueta/desktop/receive «<style>» .desk, .paper, .scanline (and .ph-rc on the phone). */
+@layer components {
+  .desk {
+    flex: 1;
+    min-height: 0;
+    margin: 0 var(--s4) var(--s4);
+    border-radius: var(--radius);
+    background: var(--sunken-2);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .paper {
+    position: relative;
+    width: 282px;
+    padding: 16px 16px 20px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 6px;
+    box-shadow: var(--shadow-1);
+    --tilt: -2.5deg;
+    transform: rotate(var(--tilt));
+    font-size: 10.5px;
+    line-height: 1.45;
+    animation: pop 520ms var(--ease) both;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+  .company {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .letter {
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid var(--ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .right {
+    text-align: right;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+    margin-bottom: 6px;
+    color: var(--text-2);
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .table th {
+    text-align: left;
+    font-weight: 700;
+    border-bottom: 1px solid var(--rule);
+    padding: 2px 0;
+  }
+  .table td {
+    padding: 3px 0;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .table .right {
+    text-align: right;
+  }
+  .sign {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-3);
+  }
+  .scribble {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--brand);
+    transform: rotate(-6deg);
+    display: inline-block;
+  }
+  .scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--action);
+    opacity: 0.7;
+    animation: scan 2.2s ease-in-out infinite alternate;
+  }
+  .isZoomable {
+    cursor: zoom-in;
+  }
+  @media (max-width: 899px) {
+    .desk {
+      flex: none;
+      margin: 0;
+      padding: var(--s4);
+    }
+    .paper {
+      width: 100%;
+      --tilt: -1.5deg;
+      font-size: 9.5px;
+    }
+  }
+  @keyframes scan {
+    to {
+      top: calc(100% - 3px);
+    }
+  }
+  /* fb.css fbPop, keeping the paper's tilt (the mockup's loses it once the animation ends). */
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--tilt)) scale(0.6);
+    }
+    70% {
+      transform: rotate(var(--tilt)) scale(1.08);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(var(--tilt));
+    }
+  }
+}

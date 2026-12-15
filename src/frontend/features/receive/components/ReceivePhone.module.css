@@ -1,0 +1,26 @@
+/* docs/ux/maqueta/phone/receive: .ph-rc (kit.css .stack, .row, .grow), .ph-qty. */
+@layer components {
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  /* T8: what the computer has under its photo, here under the folded one. */
+  .photoTools {
+    display: flex;
+    gap: var(--s2);
+    margin-top: var(--s2);
+  }
+  .photoTools > * {
+    flex: 1;
+  }
+}

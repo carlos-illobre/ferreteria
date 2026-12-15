@@ -17,10 +17,12 @@ export interface ScreenRoute {
 const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then((m) => m.CatalogScreen));
 const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
 const ReportsScreen = lazy(() => import("@features/reports/ReportsScreen").then((m) => m.ReportsScreen));
+const ReceiveScreen = lazy(() => import("@features/receive/ReceiveScreen").then((m) => m.ReceiveScreen));
 export const preloadScreens = (): void => {
   void CatalogScreen.preload();
   void ProductScreen.preload();
   void ReportsScreen.preload();
+  void ReceiveScreen.preload();
 };
 
 // One line per screen of the mockup (docs/ux/maqueta). Each construction task swaps only its own
@@ -33,7 +35,7 @@ export const screens: ScreenRoute[] = [
   { id: "product", path: "/product/:id", title: "Producto", Screen: ProductScreen, parent: "catalog" },
   { id: "price-history", path: "/price-history", title: "Historial de precios", Screen: NotReadyScreen },
   { id: "count", path: "/count", title: "Inventario", Screen: NotReadyScreen },
-  { id: "receive", path: "/receive", title: "Recepción", Screen: NotReadyScreen },
+  { id: "receive", path: "/receive", title: "Recepción", Screen: ReceiveScreen },
   { id: "orders", path: "/orders", title: "Pedidos", Screen: NotReadyScreen },
   { id: "order", path: "/order/:id", title: "Pedido", Screen: NotReadyScreen },
   { id: "invoices", path: "/invoices", title: "Facturas", Screen: NotReadyScreen },
