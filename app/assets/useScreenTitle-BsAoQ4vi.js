@@ -1,0 +1,1 @@
+import{H as e,Ot as t}from"./index-93LuutXD.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
