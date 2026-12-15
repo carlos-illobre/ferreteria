@@ -1,0 +1,46 @@
+// CU-13
+import type { JSX } from "preact";
+import { Fragment } from "preact";
+import { Help, useViewport } from "@lib/ui/index";
+import { useReceive } from "../useReceive";
+import styles from "./ReceiveSteps.module.css";
+
+const NAMES = {
+  desktop: ["Sacar la foto", "Revisar lo leído", "Sumar al stock"],
+  phone: ["Foto", "Revisar", "Listo"],
+};
+
+const CURRENT = { photo: 1, reading: 1, verify: 2, done: 3 };
+
+const classOf = (number: number, current: number): string => {
+  if (number < current) return `${styles.step} ${styles.isDone}`;
+  return `${styles.step} ${number === current ? styles.isOn : ""}`;
+};
+
+// The three steps of CU-13, the current one marked (docs/ux/maqueta/desktop/receive stepsHtml).
+export const ReceiveSteps = (): JSX.Element => {
+  const isPhone = useViewport().isPhone.value;
+  const current = CURRENT[useReceive().step.value];
+  return (
+    <div class={styles.steps}>
+      {NAMES[isPhone ? "phone" : "desktop"].map((name, index) => (
+        <Fragment key={name}>
+          {index > 0 && <span class={styles.line} />}
+          <span class={classOf(index + 1, current)}>
+            <b class={styles.mark}>{index + 1 < current ? "✓" : index + 1}</b>
+            {name}
+          </span>
+        </Fragment>
+      ))}
+      {!isPhone && (
+        <>
+          <span class={styles.grow} />
+          <Help title="Recibir con una foto">
+            <p>Sacale una foto al remito o a la factura con el celular, de frente y con buena luz.</p>
+            <p>Lo que no se lea claro queda resaltado para revisarlo.</p>
+          </Help>
+        </>
+      )}
+    </div>
+  );
+};

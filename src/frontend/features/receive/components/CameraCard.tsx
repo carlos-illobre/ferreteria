@@ -1,0 +1,45 @@
+// CU-13 RF-CO-02 RF-US-06
+import type { JSX } from "preact";
+import { Button, Icon, Pill, useViewport } from "@lib/ui/index";
+import { useReceive } from "../useReceive";
+import text from "./receiveText.module.css";
+import styles from "./CameraCard.module.css";
+
+// The computer takes the photo with the linked phone: what it shoots shows up here by itself.
+const DesktopText = (): JSX.Element => {
+  const receive = useReceive();
+  return (
+    <div class={styles.text}>
+      <div class={styles.badge}>
+        <Icon name="camera" size="xl" />
+      </div>
+      <h2 class={text.section}>Sacale una foto al remito con el celular</h2>
+      <div class={text.quiet}>Lo que fotografíes aparece acá solo.</div>
+      {receive.data.phoneOwner !== null && (
+        <Pill tone="success" icon="smartphone">
+          Celular conectado
+        </Pill>
+      )}
+      <Button variant="primary" size="lg" isBusy={receive.isShooting.value} onClick={receive.shoot}>
+        <Icon name="camera" />
+        Sacar la foto
+      </Button>
+    </div>
+  );
+};
+
+// The phone's own camera, the delivery note framed (its button is in the bar at the bottom).
+const PhoneText = (): JSX.Element => (
+  <div class={styles.text}>
+    <Icon name="camera" size="xl" />
+    <div class={text.quiet}>Encuadrá el remito</div>
+  </div>
+);
+
+// Step 1: the camera, with the frame to fit the delivery note in (docs/ux/maqueta/desktop/receive .cam).
+export const CameraCard = (): JSX.Element => (
+  <div class={styles.cam}>
+    <span class={styles.frame} />
+    {useViewport().isPhone.value ? <PhoneText /> : <DesktopText />}
+  </div>
+);
