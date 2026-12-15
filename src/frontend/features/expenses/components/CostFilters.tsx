@@ -1,8 +1,7 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { Help, StatPill, useViewport } from "@lib/ui/index";
+import { ChipGroup, Help, Toolbar, useViewport } from "@lib/ui/index";
 import { useExpenses } from "../useExpenses";
-import styles from "./CostFilters.module.css";
 
 const ExpensesHelp = (): JSX.Element => (
   <Help title="Costos fijos" width={360}>
@@ -21,30 +20,23 @@ const ExpensesHelp = (): JSX.Element => (
 export const CostFilters = (): JSX.Element => {
   const expenses = useExpenses();
   const costs = expenses.costs.value;
-  const used = expenses.data.categories.filter((category) =>
-    costs.some((cost) => cost.category === category),
-  );
-  const isPhone = useViewport().isPhone.value;
+  const countOf = (category: string): number => costs.filter((cost) => cost.category === category).length;
+  const used = expenses.data.categories.filter((category) => countOf(category) > 0);
+  const options = [
+    { value: null, label: "Todos", count: costs.length },
+    ...used.map((category) => ({ value: category, label: category, count: countOf(category) })),
+  ];
   return (
-    <div class={styles.tools}>
-      <div class={styles.pills}>
-        <StatPill
-          label="Todos"
-          count={costs.length}
-          isSelected={!expenses.category.value}
-          onClick={() => expenses.pickCategory(null)}
-        />
-        {used.map((category) => (
-          <StatPill
-            key={category}
-            label={category}
-            count={costs.filter((cost) => cost.category === category).length}
-            isSelected={expenses.category.value === category}
-            onClick={() => expenses.pickCategory(category)}
-          />
-        ))}
-      </div>
-      {!isPhone && <ExpensesHelp />}
-    </div>
+    <Toolbar>
+      <ChipGroup<string | null>
+        options={options}
+        value={expenses.category.value}
+        label="Categoría"
+        look="stat"
+        isNowrap
+        onChange={expenses.pickCategory}
+      />
+      {!useViewport().isPhone.value && <ExpensesHelp />}
+    </Toolbar>
   );
 };

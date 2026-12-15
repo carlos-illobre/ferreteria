@@ -1,11 +1,11 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { Pill, Table, TableCell, TableRow, Tile } from "@lib/ui/index";
+import { dayMonth } from "@shared/dates/dayMonth";
 import type { CostRow } from "../api";
-import { dayMonth } from "../dayMonth";
 import { useExpenses } from "../useExpenses";
-import text from "./expensesText.module.css";
 
 const columns = [
   { label: "Costo" },

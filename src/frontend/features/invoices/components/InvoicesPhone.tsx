@@ -1,8 +1,18 @@
 // CU-15 RF-CO-04 RF-RE-03 RNF-06
 import type { JSX } from "preact";
-import { ActionBar, Button, CountUp, Disclosure, Hero, Icon, type ViewChoice } from "@lib/ui/index";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
-import { today } from "@domain/mocks/today";
+import {
+  ActionBar,
+  Button,
+  Card,
+  CardBody,
+  CountUp,
+  Disclosure,
+  Hero,
+  Stack,
+  type ViewChoice,
+} from "@lib/ui/index";
 import { invoiceSummary } from "@shared/invoices/invoiceSummary";
 import { useInvoices } from "../useInvoices";
 import { useShown } from "../useShown";
@@ -11,21 +21,23 @@ import { InvoicesBoard } from "./InvoicesBoard";
 import { InvoicesEmpty } from "./InvoicesEmpty";
 import { InvoicesPhoneList } from "./InvoicesPhoneList";
 import { OwedList } from "./OwedList";
-import styles from "./InvoicesPhone.module.css";
 
 // The total to pay, how many are overdue and what was paid this month (docs/ux/maqueta invoices.html #psum).
 const Total = (): JSX.Element => {
-  const summary = invoiceSummary(useInvoices().all.value, today);
-  const late = summary.lateCount ? `${summary.lateCount} vencida${summary.lateCount > 1 ? "s" : ""} · ` : "";
+  const invoices = useInvoices();
+  const summary = invoiceSummary(invoices.all.value, invoices.data.today);
+  const late = summary.lateCount ? `${countText(summary.lateCount, "vencida")} · ` : "";
   return (
-    <div class={styles.card}>
-      <Hero
-        label="A pagar a proveedores"
-        note={`${late}Pagado este mes ${formatMoney(summary.paidThisMonth)}`}
-      >
-        <CountUp value={summary.toPay} />
-      </Hero>
-    </div>
+    <Card>
+      <CardBody gap="none">
+        <Hero
+          label="A pagar a proveedores"
+          note={`${late}Pagado este mes ${formatMoney(summary.paidThisMonth)}`}
+        >
+          <CountUp value={summary.toPay} />
+        </Hero>
+      </CardBody>
+    </Card>
   );
 };
 
@@ -46,10 +58,10 @@ const ListPane = (): JSX.Element => {
 export const InvoicesPhone = ({ view }: { view: ViewChoice }): JSX.Element => {
   const invoices = useInvoices();
   return (
-    <div class={styles.stack}>
+    <Stack>
       <Total />
       <Disclosure summary="Se debe a cada proveedor">
-        <OwedList owed={invoiceSummary(invoices.all.value, today).owed} />
+        <OwedList owed={invoiceSummary(invoices.all.value, invoices.data.today).owed} />
       </Disclosure>
       {view === "board" ? (
         <div data-view-pane>
@@ -59,11 +71,16 @@ export const InvoicesPhone = ({ view }: { view: ViewChoice }): JSX.Element => {
         <ListPane />
       )}
       <ActionBar>
-        <Button variant="primary" size="lg" isBlock onClick={() => (invoices.isAdding.value = true)}>
-          <Icon name="camera" />
+        <Button
+          variant="primary"
+          size="lg"
+          icon="camera"
+          isBlock
+          onClick={() => (invoices.isAdding.value = true)}
+        >
           Fotografiar una factura
         </Button>
       </ActionBar>
-    </div>
+    </Stack>
   );
 };

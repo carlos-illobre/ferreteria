@@ -1,7 +1,7 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { ActionBar, Card, CardBody, CountUp, Disclosure, Hero } from "@lib/ui/index";
 import { formatMoney } from "@lib/format/formatMoney";
+import { ActionBar, Card, CardBody, CountUp, Disclosure, Hero, Stack } from "@lib/ui/index";
 import { isTax } from "@shared/expenses/isTax";
 import { sumAmounts } from "@shared/expenses/sumAmounts";
 import { useExpenses } from "../useExpenses";
@@ -12,7 +12,7 @@ import { CostList } from "./CostList";
 import { ExpensesBoard } from "./ExpensesBoard";
 import { NoCosts } from "./NoCosts";
 import { ToConfirm } from "./ToConfirm";
-import styles from "./ExpensesPhone.module.css";
+import styles from "./ExpensesDesktop.module.css";
 
 const MonthHero = (): JSX.Element => {
   const { costs, data } = useExpenses();
@@ -63,7 +63,7 @@ const Costs = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
 // and the costs; the main action in the bar above the bottom one (docs/ux/maqueta/phone/expenses).
 export const ExpensesPhone = ({ isBoard }: { isBoard: boolean }): JSX.Element => {
   return (
-    <div class={styles.stack}>
+    <Stack class={styles.oneColumn}>
       <MonthHero />
       <SideCard isBoard={isBoard} />
       <CostFilters />
@@ -71,6 +71,6 @@ export const ExpensesPhone = ({ isBoard }: { isBoard: boolean }): JSX.Element =>
       <ActionBar>
         <AddCostButton />
       </ActionBar>
-    </div>
+    </Stack>
   );
 };

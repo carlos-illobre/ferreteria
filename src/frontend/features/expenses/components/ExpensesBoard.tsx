@@ -1,9 +1,8 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { devCase } from "@lib/dev/devCase";
-import { formatMoney } from "@lib/format/formatMoney";
+import { devChoice } from "@lib/dev/devChoice";
 import { Board, type BoardColumn } from "@lib/ui/index";
-import { sumAmounts } from "@shared/expenses/sumAmounts";
+import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { isPaid, type BoardCost, type CostColumn } from "../boardCost";
 import { useExpenses } from "../useExpenses";
 import { BoardEmpty } from "./BoardEmpty";
@@ -22,20 +21,9 @@ const COLUMNS: BoardColumn<CostColumn>[] = [
 
 const columnOf = (cost: BoardCost): CostColumn => (isPaid(cost) ? "paid" : "rec");
 
-const withSums = (items: BoardCost[], hasRecurring: boolean): BoardColumn<CostColumn>[] =>
-  COLUMNS.map((column) => {
-    const sum = sumAmounts(items.filter((cost) => columnOf(cost) === column.id));
-    return {
-      ...column,
-      subtitle: sum ? formatMoney(sum) : "",
-      phoneSubtitle: sum ? `Total ${formatMoney(sum)}` : "",
-      empty: <BoardEmpty column={column.id} hasRecurring={hasRecurring} />,
-    };
-  });
-
 // ?col= (development only) is the phone mockup's «Columna (tablero)».
-const firstColumn = (hasRecurring: boolean): CostColumn =>
-  (devCase("col") as CostColumn | null) ?? (hasRecurring ? "rec" : "paid");
+const firstCostColumn = (hasRecurring: boolean): CostColumn =>
+  devChoice<CostColumn>("col", ["rec", "paid"]) ?? (hasRecurring ? "rec" : "paid");
 
 // «Tablero»: the recurring costs to confirm and the ones paid this month, newest first; a recurring one
 // goes to Pagados with one tap or by dragging it (the same confirmation as the list's, with Deshacer).
@@ -45,10 +33,17 @@ export const ExpensesBoard = (): JSX.Element => {
   const all: BoardCost[] = [...expenses.recurring.value, ...[...expenses.costs.value].reverse()];
   const items = all.filter((cost) => !category || cost.category === category);
   const hasRecurring = expenses.recurring.value.length > 0;
+  const columns = withColumnTotals({
+    columns: COLUMNS,
+    items,
+    columnOf,
+    amountOf: (cost) => cost.amount,
+    emptyOf: (column) => <BoardEmpty column={column.id} hasRecurring={hasRecurring} />,
+  });
   return (
     <Board<CostColumn, BoardCost>
       label="Costos fijos por estado"
-      columns={withSums(items, hasRecurring)}
+      columns={columns}
       items={items}
       idOf={(cost) => cost.id}
       columnOf={columnOf}
@@ -59,7 +54,7 @@ export const ExpensesBoard = (): JSX.Element => {
         const as = expenses.confirm(id);
         return as ? { as } : false;
       }}
-      column={firstColumn(hasRecurring)}
+      column={firstCostColumn(hasRecurring)}
     />
   );
 };

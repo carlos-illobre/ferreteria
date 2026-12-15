@@ -1,13 +1,12 @@
 // CU-15 RF-CO-04 RNF-08 (Constitución 6: the invoice is photographed and read, not typed)
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { Button, Icon, Overlay } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import { readInvoice } from "../api";
 import { useInvoices } from "../useInvoices";
 import { draftOf, readOf, type InvoiceDraft } from "./invoiceDraft";
 import { InvoiceCamera } from "./InvoiceCamera";
 import { InvoiceReview } from "./InvoiceReview";
-import styles from "./InvoiceDetail.module.css";
 
 type Step = { kind: "camera" | "reading" } | { kind: "review"; draft: InvoiceDraft };
 
@@ -21,24 +20,23 @@ interface FootProps {
 const Foot = ({ step, onAgain, onSave, onClose }: FootProps): JSX.Element => {
   if (step.kind !== "review")
     return (
-      <>
-        <span class={styles.spacer} />
+      <OverlayFoot>
         <Button variant="plain" onClick={onClose}>
           Cancelar
         </Button>
-      </>
+      </OverlayFoot>
     );
+  const again = (
+    <Button variant="plain" icon="camera" onClick={onAgain}>
+      Sacarla de nuevo
+    </Button>
+  );
   return (
-    <>
-      <Button variant="plain" onClick={onAgain}>
-        <Icon name="camera" size="s" />
-        Sacarla de nuevo
-      </Button>
-      <span class={styles.spacer} />
+    <OverlayFoot start={again}>
       <Button variant="soft" onClick={() => onSave(step.draft)}>
         Guardar
       </Button>
-    </>
+    </OverlayFoot>
   );
 };
 
@@ -59,7 +57,8 @@ export const AddInvoice = (): JSX.Element | null => {
     const shot = visit.current;
     setStep({ kind: "reading" });
     void readInvoice().then(
-      (read) => shot === visit.current && setStep({ kind: "review", draft: draftOf(read) }),
+      (read) =>
+        shot === visit.current && setStep({ kind: "review", draft: draftOf(read, invoices.data.today) }),
     );
   };
   const save = (draft: InvoiceDraft): void => {

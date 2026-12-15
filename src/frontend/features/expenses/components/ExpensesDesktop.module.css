@@ -1,22 +1,13 @@
-/* docs/ux/maqueta/desktop/expenses «<style>»: .ex, .ex-left. */
+/* docs/ux/maqueta/desktop/expenses «<style>»: .ex (a narrower side under 1320 px), .ex-left. */
 @layer components {
-  .ex {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: var(--s5);
-    height: 100%;
-    min-height: 0;
+  @media (max-width: 1320px) {
+    .ex {
+      --columns-side: 320px;
+    }
   }
-  .ex > * {
-    min-height: 0;
-    min-width: 0;
-  }
-  .left {
-    display: grid;
+  /* The left column, the side card's body and the phone's stack: one column that never grows past them. */
+  .oneColumn {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    gap: var(--s3);
-    min-height: 0;
   }
   /* The list or the board fills the rest of the height. */
   .pane {
@@ -24,10 +15,5 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     min-height: 0;
-  }
-  @media (max-width: 1320px) {
-    .ex {
-      grid-template-columns: minmax(0, 1fr) 320px;
-    }
   }
 }

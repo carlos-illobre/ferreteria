@@ -1,10 +1,7 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
-import { DateField, Field, Input, Notice, Segmented } from "@lib/ui/index";
-import { SupplierButton } from "@domain/SupplierPicker/SupplierButton";
-import { SupplierPicker } from "@domain/SupplierPicker/SupplierPicker";
-import { today } from "@domain/mocks/today";
+import { DateField, Field, FieldRow, Input, MoneyInput, Notice, Segmented, Stack } from "@lib/ui/index";
+import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { useInvoices } from "../useInvoices";
 import type { InvoiceDraft } from "./invoiceDraft";
 import styles from "./InvoiceReview.module.css";
@@ -14,27 +11,21 @@ export interface InvoiceReviewProps {
   onChange: (draft: InvoiceDraft) => void;
 }
 
-const Supplier = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  return (
-    <Field label="Proveedor">
-      <SupplierButton supplier={draft.supplier} allLabel="" class={styles.supplier} onOpen={setAnchor} />
-      {anchor && (
-        <SupplierPicker
-          anchor={anchor}
-          suppliers={useInvoices().data.suppliers}
-          selected={draft.supplier}
-          title="Proveedor"
-          onPick={(supplier) => supplier && onChange({ ...draft, supplier })}
-          onClose={() => setAnchor(null)}
-        />
-      )}
-    </Field>
-  );
-};
+const Supplier = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => (
+  <Field label="Proveedor">
+    <SupplierSelect
+      supplier={draft.supplier}
+      suppliers={useInvoices().data.suppliers}
+      title="Proveedor"
+      isField
+      onPick={(supplier) => supplier && onChange({ ...draft, supplier })}
+    />
+  </Field>
+);
 
 // «Todavía no» keeps it to be paid with its due day; «Ya está pagada» asks the day it was paid.
 const Paid = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => {
+  const { today } = useInvoices().data;
   const date = draft.isPaid
     ? { label: "Se pagó el", value: draft.paidDate, max: today, key: "paidDate" as const }
     : { label: "Vence", value: draft.dueDate, max: undefined, key: "dueDate" as const };
@@ -70,13 +61,13 @@ const Paid = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => {
 export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
   const { draft, onChange } = props;
   return (
-    <div class={styles.stack}>
+    <Stack>
       <Notice tone="info" icon="scan-text" isInline>
         Se leyó la factura. Revisá que esté bien.
       </Notice>
       <div class={styles.fields}>
         <Supplier {...props} />
-        <div class={styles.g2}>
+        <FieldRow>
           <Field label="Número">
             <Input
               value={draft.number}
@@ -86,18 +77,15 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
             />
           </Field>
           <Field label="Total">
-            <Input
+            <MoneyInput
               value={draft.total}
               label="Total"
-              affix="$"
-              isNumeric
-              inputMode="numeric"
-              onInput={(total) => onChange({ ...draft, total })}
+              onChange={(total) => onChange({ ...draft, total })}
             />
           </Field>
-        </div>
+        </FieldRow>
       </div>
       <Paid {...props} />
-    </div>
+    </Stack>
   );
 };

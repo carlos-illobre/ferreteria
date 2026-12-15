@@ -1,5 +1,7 @@
 // CU-16 RF-RE-01 RF-RE-02
 import type { ComponentChildren, JSX } from "preact";
+import text from "@lib/theme/text.module.css";
+import { Card, CardBody, Stack } from "@lib/ui/index";
 import { useReports } from "../useReports";
 import { BusinessPanel } from "./BusinessPanel";
 import { InventoryCard } from "./InventoryCard";
@@ -7,32 +9,31 @@ import { PeriodPicker } from "./PeriodPicker";
 import { ReportStats } from "./ReportStats";
 import { SalesBars } from "./SalesBars";
 import { TopSold } from "./TopSold";
-import text from "./reportsText.module.css";
 import styles from "./ReportsPhone.module.css";
 
 const PhoneCard = ({ title, children }: { title?: string; children: ComponentChildren }): JSX.Element => (
-  <div class={styles.card}>
-    <div class={styles.body}>
+  <Card isPop>
+    <CardBody gap="none">
       {title && <div class={styles.title}>{title}</div>}
       {children}
-    </div>
-  </div>
+    </CardBody>
+  </Card>
 );
 
 // The phone: the same in one column; the chart and «El negocio» one under the other
 // (docs/ux/maqueta/phone/reports).
 export const ReportsPhone = (): JSX.Element => (
-  <div class={styles.stack}>
+  <Stack class={styles.stack}>
     <PeriodPicker isBlock />
     <ReportStats />
     <PhoneCard>
-      <div class={styles.stackBody}>
+      <Stack>
         <div class={styles.row}>
           <span class={styles.section}>Ventas</span>
           <span class={text.quiet}>{useReports().report.value.range}</span>
         </div>
         <SalesBars />
-      </div>
+      </Stack>
     </PhoneCard>
     <PhoneCard>
       <InventoryCard />
@@ -43,5 +44,5 @@ export const ReportsPhone = (): JSX.Element => (
     <PhoneCard title="Lo más vendido">
       <TopSold />
     </PhoneCard>
-  </div>
+  </Stack>
 );

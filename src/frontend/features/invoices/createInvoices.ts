@@ -1,6 +1,5 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
-import { today } from "@domain/mocks/today";
 import { invoiceState } from "@shared/invoices/invoiceState";
 import type { InvoiceState, SupplierInvoice } from "@shared/invoices/types";
 import { withReceived, type InvoicesData } from "./api";
@@ -27,6 +26,6 @@ export const createInvoices = (data: InvoicesData): Invoices => {
     filter: signal<InvoiceFilter>("open"),
     isAdding: signal(false),
     opened: signal(null),
-    stateOf: (invoice) => invoiceState(invoice, today),
+    stateOf: (invoice) => invoiceState(invoice, data.today),
   };
 };
