@@ -1,0 +1,17 @@
+/* docs/ux/maqueta/desktop/invoices «<style>»: .owe, .owe .line. */
+@layer components {
+  .owe {
+    display: grid;
+    gap: 10px;
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s2);
+    font-size: 14px;
+  }
+  .amount.amount {
+    font-size: 14px;
+  }
+}

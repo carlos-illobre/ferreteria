@@ -1,0 +1,14 @@
+/* docs/ux/maqueta/phone/invoices: kit.css .stack, .card, .card-body. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+}

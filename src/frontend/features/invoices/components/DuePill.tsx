@@ -1,0 +1,39 @@
+// CU-15 RF-CO-04
+import type { JSX } from "preact";
+import { Pill } from "@lib/ui/index";
+import { today } from "@domain/mocks/today";
+import { daysBetween } from "@shared/invoices/daysBetween";
+import type { SupplierInvoice } from "@shared/invoices/types";
+import { dueText } from "../dueText";
+import text from "./invoicesText.module.css";
+
+export interface DuePillProps {
+  invoice: SupplierInvoice;
+  class?: string | undefined;
+}
+
+// Paid in green, overdue in red, due within 3 days in amber; later, quiet text
+// (docs/ux/maqueta invoices.html duePill).
+export const DuePill = ({ invoice, class: className }: DuePillProps): JSX.Element => {
+  const label = dueText(invoice, today);
+  if (invoice.paidDate !== null)
+    return (
+      <Pill tone="success" icon="circle-check" class={className}>
+        {label}
+      </Pill>
+    );
+  const days = daysBetween(today, invoice.dueDate);
+  if (days < 0)
+    return (
+      <Pill tone="error" icon="clock-alert" class={className}>
+        {label}
+      </Pill>
+    );
+  if (days <= 3)
+    return (
+      <Pill tone="urgent" icon="clock" class={className}>
+        {label}
+      </Pill>
+    );
+  return <span class={text.quiet}>{label}</span>;
+};
