@@ -53,8 +53,7 @@ const chargeOf = (owes: boolean, isBlocked: boolean): Partial<CardProps> => {
   return { title: "Cobrar", foot: <PayButton hasIcon />, footHint: "Se descuenta de lo más viejo primero" };
 };
 
-// Charging, always in sight: all or part of the debt; blocked, the customer can still pay
-// (docs/ux/maqueta customer.html renderSide). Not blocked and owing nothing: sell them something.
+// Charging, always in sight: all or part of the debt; blocked, the customer can still pay. Not blocked and owing nothing: sell them something.
 export const PaySide = (): JSX.Element => {
   const store = useAccount();
   const isBlocked = store.account.value.customer.isBlocked;

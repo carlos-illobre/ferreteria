@@ -1,4 +1,4 @@
-/* anomalies.html .cmp. */
+/* The comparison of what was expected and what came. */
 @layer components {
   .cmp {
     display: grid;
@@ -19,7 +19,7 @@
     font-family: var(--font-display);
     font-size: 22px;
   }
-  /* A paragraph of the mockup keeps the browser's margins (1em), which the app's base resets. */
+  /* The note keeps a paragraph's usual margins (1em), which the app's base resets. */
   .note {
     margin: 1em 0;
   }

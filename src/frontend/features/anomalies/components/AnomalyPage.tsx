@@ -51,8 +51,8 @@ const Body = (props: {
   </>
 );
 
-// An anomaly on the phone: the side card of the computer in a page pushed from the side
-// (anomalies.html Mock.page); resolving closes it and the row leaves the list.
+// An anomaly on the phone: the side card of the computer in a page pushed from the side; resolving
+// closes it and the row leaves the list.
 export const AnomalyPage = (): JSX.Element | null => {
   const store = useAnomalies();
   const [comment, setComment] = useState("");

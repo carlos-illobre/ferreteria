@@ -47,7 +47,7 @@ const Match = ({ detail }: { detail: Of<"match"> }): JSX.Element => {
 
 const views = { compare: Compare, parser: Parser, match: Match } as const;
 
-// What the anomaly shows to decide, by its kind of detail (anomalies.html «body»).
+// What the anomaly shows to decide, by its kind of detail.
 export const AnomalyDetail = ({ detail }: { detail: Detail | null }): JSX.Element | null => {
   if (!detail) return null;
   const View = views[detail.type] as (props: { detail: Detail }) => JSX.Element;

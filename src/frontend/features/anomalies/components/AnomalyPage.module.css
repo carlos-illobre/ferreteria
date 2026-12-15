@@ -1,4 +1,4 @@
-/* anomalies.html .ph-an (.meta) inside phone-frame.js Mock.page. */
+/* The phone's anomaly page: the line under its head, the link and the comment. */
 @layer components {
   .meta {
     display: flex;

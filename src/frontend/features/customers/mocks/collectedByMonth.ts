@@ -1,6 +1,6 @@
 import type { MonthCollected } from "../api";
 
-// What the account customers paid each month (docs/ux/maqueta customers.html «Cobrado por mes»).
+// What the account customers paid each month.
 export const collectedByMonth: MonthCollected[] = [
   { month: "Jul", amount: 520000 },
   { month: "Ago", amount: 610000 },

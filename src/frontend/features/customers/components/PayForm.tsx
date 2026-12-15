@@ -23,8 +23,8 @@ const PartialHelp = (): JSX.Element => (
   </Help>
 );
 
-// The customer pays what they want: the whole debt comes typed, selected when touched (docs/ux/maqueta
-// customer.html wirePay); never more than the debt.
+// The customer pays what they want: the whole debt comes typed, selected when touched; never more than
+// the debt.
 const Amount = (): JSX.Element => {
   const store = useAccount();
   return (

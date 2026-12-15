@@ -65,8 +65,8 @@ const DebtHelp = (): JSX.Element => (
   </Help>
 );
 
-// How much the customers owe in all, who owes the most, what came in each month, and who to chase
-// (docs/ux/maqueta customers.html renderDesk); «Agregar un cliente» at the foot.
+// How much the customers owe in all, who owes the most, what came in each month, and who to chase;
+// «Agregar un cliente» at the foot.
 export const DebtSide = (): JSX.Element => {
   const customers = useCustomers();
   const summary = debtSummary(customers.customers.value);

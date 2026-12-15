@@ -1,6 +1,6 @@
 import type { Report } from "@shared/feedback/types";
 
-// docs/ux/maqueta/desktop/feedback: four pending, one done, one discarded. People are invented.
+// Four pending, one done, one discarded. People are invented.
 export const reports: Report[] = [
   {
     id: "r1",

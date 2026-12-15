@@ -1,4 +1,4 @@
-/* anomalies.html .an-side .head and .ph-an .head. */
+/* The head of an open anomaly, on the side card and on the phone's page. */
 @layer components {
   .head {
     display: flex;

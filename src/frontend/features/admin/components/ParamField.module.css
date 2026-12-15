@@ -1,4 +1,4 @@
-/* admin.html «Fichas»: .cell and its parts. */
+/* One parameter's field and its parts. */
 @layer components {
   .cell {
     display: flex;
@@ -28,7 +28,7 @@
     display: grid;
     gap: 4px;
   }
-  /* The field of lib/ui Input, as admin.html .cell .input-group sets it. */
+  /* The field of lib/ui Input, as wide as the cell. */
   .group {
     width: 100%;
     height: 42px;

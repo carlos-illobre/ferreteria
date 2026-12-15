@@ -1,7 +1,6 @@
 import type { AccountLine, CustomerAccount, CustomerSummary } from "@shared/customers/types";
 
-// Invented customers (docs/ux/maqueta/_fuente/pantallas/customers.html and customer.html). What each
-// owes is not stored: api.ts works it out from the lines, at today's prices (RF-CC-04).
+// Invented customers. What each owes is not stored: api.ts works it out from the lines, at today's prices (RF-CC-04).
 type Customer = Omit<CustomerSummary, "debt">;
 
 const base = { logoUrl: null, invoiceType: "B" as const, cuit: null, canUseAccount: true, isBlocked: false };
@@ -25,7 +24,7 @@ const account = (customer: Customer, lines: AccountLine[] = []): CustomerAccount
   blockedSince: null,
 });
 
-// Los Álamos: the account of the mockup's «Cliente» screen, with a sale at a manual price.
+// Los Álamos: the fullest account, with a sale at a manual price.
 const losAlamos: CustomerAccount = {
   ...account(
     {

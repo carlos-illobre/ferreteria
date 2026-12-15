@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/customer «<style>» (.pay-side). */
+/* The charging card on the side. */
 @layer components {
   .body.body {
     grid-template-columns: minmax(0, 1fr);

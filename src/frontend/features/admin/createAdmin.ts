@@ -40,9 +40,9 @@ export const createAdmin = (data: AdminData): Admin => {
   const store = {
     data,
     cells,
-    group: signal(data.group),
+    group: signal("prices"),
     saved: signal(data.values),
-    typed: signal({ ...textsOf(cells, data.values), ...data.draft }),
+    typed: signal(textsOf(cells, data.values)),
     isSaving: signal(false),
     idleNote: signal("Sin cambios"),
     categories: signal(data.categories),

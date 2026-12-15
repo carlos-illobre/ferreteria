@@ -14,7 +14,7 @@ export interface ReportItemProps {
   onOpen: () => void;
 }
 
-// What the message says up to its first pause (feedback.html itemHtml).
+// What the message says up to its first pause.
 const headline = (message: string): string => message.split(/[.:,]/)[0] ?? message;
 
 const detailOf = ({ from, who, shots }: Report): string =>

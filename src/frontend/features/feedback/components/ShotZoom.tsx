@@ -5,7 +5,7 @@ import { ReportShot } from "@domain/ReportShot/ReportShot";
 import { useFeedback } from "../useFeedback";
 import styles from "./ShotGrid.module.css";
 
-// A capture big, in a dialog (a sheet on the phone): feedback.html zoom.
+// A capture big, in a dialog (a sheet on the phone).
 export const ShotZoom = (): JSX.Element | null => {
   const store = useFeedback();
   const zoom = store.zoom.value;

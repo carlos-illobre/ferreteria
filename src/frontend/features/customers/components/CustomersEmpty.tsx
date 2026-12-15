@@ -4,8 +4,7 @@ import { Button, Empty } from "@lib/ui/index";
 import { useCustomers } from "../useCustomers";
 import text from "@lib/theme/text.module.css";
 
-// Nobody yet, or nobody with that name: then it offers to add them (docs/ux/maqueta customers.html
-// emptyHtml). On the computer it goes in the table's card.
+// Nobody yet, or nobody with that name: then it offers to add them. On the computer it goes in the table's card.
 export const CustomersEmpty = (): JSX.Element => {
   const customers = useCustomers();
   const query = customers.query.value.trim();

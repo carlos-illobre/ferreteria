@@ -1,6 +1,6 @@
 import type { ParamBlock, ParamCell, ParamGroup } from "@shared/admin/types";
 
-// docs/ux/maqueta/desktop/admin MODS: every number the app works with, by module (RF-CF-04).
+// Every number the app works with, by module (RF-CF-04).
 const value = (cell: ParamCell): ParamBlock => ({ type: "value", cell: { min: 0, ...cell } });
 
 const rows = (
