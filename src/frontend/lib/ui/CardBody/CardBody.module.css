@@ -11,7 +11,7 @@
   .s4 {
     gap: var(--s4);
   }
-  /* kit.css .card-body as it is: plain flow, no grid. */
+  /* Plain flow, no grid. */
   .none {
     display: block;
   }

@@ -6,7 +6,7 @@ export interface AmountProps {
   value: number;
 }
 
-// A big amount with a small raised «$» (docs/ux/maqueta/kit/kit.css .peso).
+// A big amount with a small raised «$».
 export const Amount = ({ value }: AmountProps): JSX.Element => (
   <>
     <span class={styles.peso} data-currency>

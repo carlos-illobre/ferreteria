@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css «Selector de proveedor» (.fb-sp, .fb-sup-btn) and kit.css .menu-item. */
+/* The supplier picker: its button and the searchable list. */
 @layer components {
   .button {
     flex: none;
@@ -9,7 +9,7 @@
     text-overflow: ellipsis;
     min-width: 0;
   }
-  /* SupplierSelect isField (invoices.html review «Proveedor»). */
+  /* SupplierSelect isField. */
   .field.field {
     justify-content: flex-start;
     width: 100%;
@@ -28,7 +28,7 @@
     position: relative;
     padding: 4px 4px 2px;
   }
-  /* fb.css .fb-sp-q on lib/ui SearchField sm: the icon 12 px in, in text-3 and a bit low
+  /* The search on lib/ui SearchField sm: the icon 12 px in, in text-3 and a bit low
      (translateY(-40%) from the middle); the text 36 px in (the input keeps its 2 px), 48 px high on the phone. */
   .search.search {
     padding-left: 11px;

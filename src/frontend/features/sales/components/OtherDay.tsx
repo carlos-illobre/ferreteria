@@ -5,7 +5,7 @@ import { addDays } from "@shared/dates/addDays";
 import { useSales } from "../useSales";
 
 // «Ver otro día»: the calendar up to today, on the day shown (yesterday, from today); today goes back
-// to today (sales.html otherDay).
+// to today.
 export const OtherDay = ({ anchor }: { anchor: HTMLElement }): JSX.Element => {
   const sales = useSales();
   const { date, pastLabel } = sales.day.value;

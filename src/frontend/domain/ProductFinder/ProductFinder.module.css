@@ -1,4 +1,4 @@
-/* The field is lib/ui SearchField (kit.css .search); fb.css «Buscador de productos con sugerencias». */
+/* The product search with suggestions; the field is lib/ui SearchField. */
 @layer components {
   .find {
     position: relative;
@@ -22,7 +22,6 @@
     box-shadow: var(--shadow-up);
     animation: pop-in 200ms var(--ease) both;
   }
-  /* docs/ux/maqueta/fb.css .fb-assoc .sug-pop */
   .inline {
     position: static;
     margin-top: var(--s2);
@@ -77,7 +76,7 @@
     }
   }
   @media (max-width: 899px) {
-    /* Next to the scan button it is 56 px (sell.html .ph-find); inline in a window, the kit's 52
+    /* Next to the scan button it is 56 px; inline in a window, the usual 52
        (lib/ui SearchField). */
     .search.search {
       height: 56px;

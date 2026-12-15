@@ -36,7 +36,7 @@ const Foot = ({ canSave, onSave, onClose }: FootProps): JSX.Element => (
 );
 
 // «Nuevo cliente» and «Editar el cliente»: the same form, a dialog on the computer and a sheet on the
-// phone (docs/ux/maqueta/fb.js FB.clientForm). Only the name is needed to save.
+// phone. Only the name is needed to save.
 export const CustomerForm = ({ title, subtitle, value, onSave, onClose }: CustomerFormProps): JSX.Element => {
   const [fields, setFields] = useState(value);
   const canSave = fields.name.trim() !== "";

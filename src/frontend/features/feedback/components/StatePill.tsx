@@ -4,7 +4,7 @@ import { Pill } from "@lib/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { reportLooks } from "../reportLooks";
 
-// A pending report shows its kind; a closed one, how it was closed (feedback.html pill).
+// A pending report shows its kind; a closed one, how it was closed.
 export const StatePill = ({
   report,
   class: className,

@@ -7,7 +7,7 @@ import { sumBy } from "@shared/arrays/sumBy";
 import type { AccountLine, CustomerAccount, CustomerFields, CustomerSummary } from "@shared/customers/types";
 import type { Product } from "@shared/sell/types";
 
-// «25 m», «4 un.» (docs/ux/maqueta customer.html qty).
+// «25 m», «4 un.».
 export const quantityText = (line: AccountLine, product: Product): string =>
   `${formatDecimal(line.quantity)} ${unitLabel(product)}`;
 

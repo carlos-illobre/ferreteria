@@ -55,7 +55,7 @@ export const AllCan = (): JSX.Element => (
   </div>
 );
 
-// Who may sign in (admin.html .users).
+// Who may sign in.
 export const UsersCard = (): JSX.Element => (
   <Card title="Quién puede entrar" help={<UsersHelp />} isPop delay={60} class={styles.users}>
     <AddRow />

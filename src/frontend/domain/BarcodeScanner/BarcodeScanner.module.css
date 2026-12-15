@@ -1,5 +1,5 @@
-/* docs/ux/maqueta/fb.css «Escanear con el celular desde la computadora» (.fb-wait) and «En Escanear,
-   el celular es la opción más elegida» (.fb-via-phone); kit.css .stack, .t-section, .quiet. */
+/* Scanning with the linked phone from the computer (the wait) and the phone offered first among the
+   ways to scan. */
 @layer components {
   .stack {
     display: grid;

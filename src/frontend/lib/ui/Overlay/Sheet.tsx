@@ -5,7 +5,7 @@ import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
 import styles from "./Sheet.module.css";
 
-// The phone form of Overlay: a sheet that rises from the bottom (docs/ux/maqueta/kit/kit.css .sheet).
+// The phone form of Overlay: a sheet that rises from the bottom.
 export const Sheet = ({
   title,
   subtitle,

@@ -88,6 +88,6 @@ const Order = ({ row }: { row: OrderRow }): JSX.Element => {
   );
 };
 
-// What a card of the board says (docs/ux/maqueta orders.html card()).
+// What a card of the board says.
 export const OrderBoardCard = ({ item }: { item: BoardItem }): JSX.Element =>
   item.kind === "sug" ? <Suggestion item={item} /> : <Order row={item.row} />;

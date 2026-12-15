@@ -18,7 +18,7 @@ import text from "./UiGallery.module.css";
 
 const noop = (): void => undefined;
 
-// docs/ux/maqueta/desktop/orders: the summary cards (with the screen's 10 px padding) and the filters.
+// Orders: the summary cards (with the screen's 10 px padding) and the filters.
 export const StatsSample = (): JSX.Element => (
   <Stats class={text.four}>
     <Stat icon="clock-alert" tone="error" class={text.tight} label="Atrasados">
@@ -50,7 +50,7 @@ export const CountSample = (): JSX.Element => (
   </div>
 );
 
-// docs/ux/maqueta/desktop/customers: the side card.
+// Customers: the side card.
 export const HeroSample = (): JSX.Element => (
   <Hero
     label="Te deben en total"
@@ -81,7 +81,7 @@ export const BarsSample = (): JSX.Element => (
   />
 );
 
-// docs/ux/maqueta/desktop/lists: the tools over the table and the side card.
+// Lists: the tools over the table and the side card.
 export const GroupHeadSample = (): JSX.Element => <GroupHead class={text.flush}>Listas vigentes</GroupHead>;
 
 const changes = [
@@ -109,7 +109,7 @@ export const DisclosureSample = (): JSX.Element => (
   </div>
 );
 
-// docs/ux/maqueta/desktop/anomalies: «Origen», open.
+// Anomalies: «Origen», open.
 const origin = [
   ["Cuándo", "Ayer, 11:27"],
   ["Quién", "Usuario de prueba"],

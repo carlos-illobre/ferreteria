@@ -17,8 +17,7 @@ const Total = ({ note }: { note: string }): JSX.Element => {
   );
 };
 
-// The facts of the last import; the ones that rose the most too, as on the computer (T5: added to the
-// phone mockup).
+// The facts of the last import; the ones that rose the most too, as on the computer.
 const Last = (): JSX.Element => {
   const last = useLists().data.lastImport;
   const facts = [
@@ -44,7 +43,7 @@ const Last = (): JSX.Element => {
   );
 };
 
-// The VAT question, with the file's sample as on the computer (T5: added to the phone mockup).
+// The VAT question, with the file's sample as on the computer.
 const Vat = (): JSX.Element => {
   const lists = useLists();
   const question = lists.data.vatQuestion;

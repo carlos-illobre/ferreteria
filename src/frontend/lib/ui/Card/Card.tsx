@@ -25,7 +25,7 @@ export interface CardProps {
   // the whole card.
   isFill?: boolean;
   isScroll?: boolean;
-  // It pops in (fb.css .fb-pop), after delay ms when several come one after the other; isPopBackwards
+  // It pops in, after delay ms when several come one after the other; isPopBackwards
   // leaves no transform behind once in.
   isPop?: boolean;
   isPopBackwards?: boolean;

@@ -23,7 +23,7 @@ const PriceOf = ({ product }: { product: Product }): JSX.Element => {
   );
 };
 
-// Scan or search only in the supplier's list; the ones on offer first (docs/ux/maqueta order.html #q).
+// Scan or search only in the supplier's list; the ones on offer first.
 export const OrderFind = (): JSX.Element => {
   const order = useOrder();
   const { supplier } = order.order.value;

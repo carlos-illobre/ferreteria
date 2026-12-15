@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .skeleton (shimmer). */
+/* A placeholder with a running shimmer. */
 @layer components {
   .skeleton {
     position: relative;
@@ -24,7 +24,7 @@
       transform: translateX(100%);
     }
   }
-  /* Without motion the light does not run (kit.css «reduced motion»). */
+  /* Without motion the light does not run. */
   @media (prefers-reduced-motion: reduce) {
     .skeleton::after {
       display: none;

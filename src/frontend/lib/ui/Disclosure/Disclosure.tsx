@@ -14,7 +14,7 @@ export interface DisclosureProps {
   onToggle?: (isOpen: boolean) => void;
 }
 
-// Opened by a tap, it scrolls so that what opened is seen (docs/ux/lineamientos.md; fb.js «details»).
+// Opened by a tap, it scrolls so that what opened is seen (docs/ux/lineamientos.md).
 const showOpened = (event: MouseEvent): void => {
   const details = (event.currentTarget as HTMLElement).parentElement as HTMLDetailsElement;
   setTimeout(() => {
@@ -23,7 +23,7 @@ const showOpened = (event: MouseEvent): void => {
   }, 60);
 };
 
-// What complements the task stays folded under its summary (docs/ux/maqueta/kit/kit.css .disclosure).
+// What complements the task stays folded under its summary.
 export const Disclosure = ({
   summary,
   children,

@@ -5,7 +5,7 @@ import { invoiceSummary } from "@shared/invoices/invoiceSummary";
 import { useInvoices } from "../useInvoices";
 import styles from "./InvoicesDesktop.module.css";
 
-// To pay, overdue (red when there is any) and paid this month (docs/ux/maqueta invoices.html renderStats).
+// To pay, overdue (red when there is any) and paid this month.
 export const InvoiceStats = (): JSX.Element => {
   const invoices = useInvoices();
   const summary = invoiceSummary(invoices.all.value, invoices.data.today);

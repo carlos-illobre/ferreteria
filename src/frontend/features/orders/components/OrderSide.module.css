@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/order/index.html «<style>»: .side .who, .disc-big (the card: lib/ui Card). */
+/* The order's side card: who it is for and the big discount (the card: lib/ui Card). */
 @layer components {
   .who {
     margin-right: auto;

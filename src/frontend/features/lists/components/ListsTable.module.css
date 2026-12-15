@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/lists/index.html: the VAT line is 14 px. */
+/* The VAT line is 14 px. */
 @layer components {
   .vat {
     font-size: 14px;

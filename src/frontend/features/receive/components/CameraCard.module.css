@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/receive «<style>» .cam (and its phone form); fb.css .fb-pop, .fb-pulse. */
+/* The camera with the frame to fit the delivery note in (and its phone form), how it pops in and pulses. */
 @layer components {
   .cam {
     position: relative;

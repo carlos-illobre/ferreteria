@@ -57,7 +57,7 @@ const Paid = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => {
   );
 };
 
-// What was read from the photo, to check (docs/ux/maqueta invoices.html review()).
+// What was read from the photo,, to check.
 export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
   const { draft, onChange } = props;
   return (

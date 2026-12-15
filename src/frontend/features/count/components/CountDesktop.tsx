@@ -7,8 +7,7 @@ import { SearchRow } from "./SearchRow";
 import { TodayCard } from "./TodayCard";
 import styles from "./CountDesktop.module.css";
 
-// The product found on the left, the keypad in the middle, and how the inventory goes on the right
-// (docs/ux/maqueta/desktop/count).
+// The product found on the left, the keypad in the middle, and how the inventory goes on the right.
 export const CountDesktop = (): JSX.Element => (
   <div class={styles.ct}>
     <div class={styles.left}>

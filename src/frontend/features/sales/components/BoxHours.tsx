@@ -5,7 +5,7 @@ import { useSales } from "../useSales";
 import { HourBars } from "./HourBars";
 import styles from "./HourBars.module.css";
 
-// Folded at the bottom of the cash register card, open (sales.html renderBox «Ventas por hora»).
+// Folded at the bottom of the cash register card, open.
 export const BoxHours = (): JSX.Element => (
   <Disclosure
     summary="Ventas por hora"

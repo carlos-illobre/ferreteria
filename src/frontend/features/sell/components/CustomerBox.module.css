@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .cli, .cli-pick. */
+/* The sale's customer, and the button to pick one. */
 @layer components {
   .cli {
     display: flex;

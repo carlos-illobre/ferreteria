@@ -58,7 +58,7 @@ const Rows = ({
 );
 
 // Searching by name with a list of fixed height: the screen does not change with 3 or 30 suppliers
-// (docs/ux/lineamientos.md «Proveedores: unos 20»; docs/ux/maqueta/fb.js FB.supPick).
+// (docs/ux/lineamientos.md «Proveedores: unos 20»).
 const PickList = (props: PickListProps): JSX.Element => {
   const [query, setQuery] = useState("");
   const list = useOpening();

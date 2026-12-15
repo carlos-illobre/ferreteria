@@ -11,7 +11,7 @@ import { minText } from "./minText";
 import look from "./countLook.module.css";
 import styles from "./Found.module.css";
 
-// Where it is and its minimum: tapping the box changes them (FB.locMin).
+// Where it is and its minimum: tapping the box changes them.
 const PlaceBox = ({ product }: { product: Product }): JSX.Element => {
   const count = useCount();
   const place = count.places.value[product.id];

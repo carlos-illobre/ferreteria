@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/settings.html «@style». */
+/* The settings screen: its cards in columns. */
 @layer components {
   .cfg {
     display: grid;

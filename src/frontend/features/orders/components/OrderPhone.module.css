@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/order/index.html: the discount card and the totals card. */
+/* The phone's order: the discount card and the totals card. */
 @layer components {
   .terms {
     display: flex;
@@ -6,7 +6,7 @@
     gap: 12px;
     /* Discount and «Cambiar llegada» do not fit one line at 390 px: the button goes under them. */
     flex-wrap: wrap;
-    /* kit.css body.phone .card-body */
+    /* A card's body on the phone. */
     padding: var(--s3) var(--s4) var(--s4);
   }
   /* It pushes the rest to the right and never shrinks: the button wraps first. */

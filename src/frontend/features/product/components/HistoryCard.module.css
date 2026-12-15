@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/product .hist and fb.css .fb-bars (fbBarUp). */
+/* The price history and its bars, growing one after the other. */
 @layer components {
   .hist {
     flex: 1;

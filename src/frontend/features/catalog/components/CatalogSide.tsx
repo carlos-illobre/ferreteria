@@ -7,7 +7,7 @@ import { SideFoot, SideProduct } from "./SideProduct";
 import styles from "./CatalogSide.module.css";
 
 // The side card: the product chosen, or what to do while there is none (docs/ux/lineamientos.md). A new
-// product pops in, as the mockup's card does when a row is chosen (catalog.html renderSide).
+// product pops in when a row is chosen.
 export const CatalogSide = (): JSX.Element => {
   const catalog = useCatalog();
   const product = catalog.products.value.find(({ id }) => id === catalog.openId.value);

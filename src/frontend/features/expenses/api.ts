@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { today } from "@domain/mocks/today";
 import type { IconName } from "@lib/ui/index";
@@ -27,18 +26,9 @@ export interface ReceiptData {
   receiptName: string;
 }
 
-const byCase = (): Pick<ExpensesData, "costs" | "recurring"> => {
-  const { costs, recurring, rentToConfirm, moreCosts, moreRecurring } = fixedCosts;
-  if (devCase() === "empty") return { costs: [], recurring: [...recurring, rentToConfirm] };
-  if (devCase() === "many")
-    return { costs: [...costs, ...moreCosts], recurring: [...recurring, ...moreRecurring] };
-  return { costs, recurring };
-};
-
-// ?case= (development only) picks the mockup's «Caso»: «Mes recién empezado» (empty: no costs yet, the
-// rent to confirm too) or «Con muchos costos» (many).
 export const getExpensesData = async (): Promise<ExpensesData> => ({
-  ...byCase(),
+  costs: fixedCosts.costs,
+  recurring: fixedCosts.recurring,
   categories: fixedCosts.categories,
   today,
   monthName: "diciembre",

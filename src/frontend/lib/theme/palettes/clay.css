@@ -1,4 +1,4 @@
-/* Palette «clay», light and dark (docs/ux/maqueta/kit/palettes/clay.css). */
+/* Palette «clay», light and dark. */
 @layer tokens {
   html[data-palette="clay"] {
     /* Fondo, tarjetas y campos */

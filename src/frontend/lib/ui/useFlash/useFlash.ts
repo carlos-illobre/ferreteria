@@ -19,7 +19,7 @@ const framesOf = (origin: FlashOrigin): Keyframe[] => {
 };
 
 // A shown value that changed flashes once, without rebuilding the screen or replaying its entrances
-// (docs/ux/lineamientos.md «Movimiento»; docs/ux/maqueta/fb.css .fb-changed). Not on the first paint;
+// (docs/ux/lineamientos.md «Movimiento»). Not on the first paint;
 // only plain values (text, numbers) count, not markup.
 export const useFlash = <T extends Element>(
   value: unknown,

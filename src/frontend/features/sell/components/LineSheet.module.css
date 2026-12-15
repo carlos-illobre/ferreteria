@@ -1,11 +1,11 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html phoneLine(); kit.css .link; fb.css .fb-pname. */
+/* A line on the phone: its sheet, links and product name. */
 @layer components {
   .head {
     display: flex;
     align-items: center;
     gap: var(--s3);
   }
-  /* «font: inherit» wins over .t-row in the mockup: the name has the body's font. */
+  /* The name has the body's font. */
   .name {
     font: inherit;
     color: inherit;

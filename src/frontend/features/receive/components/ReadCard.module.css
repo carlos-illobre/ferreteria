@@ -1,6 +1,6 @@
-/* docs/ux/maqueta/desktop/receive «<style>» .ver, .ver-top, .ver-notes, .ver-foot. */
+/* What was read: its top boxes, the notes and the foot. */
 @layer components {
-  /* lib/ui Stack: the boxes come up one after the other (fb.css .fb-anim). */
+  /* lib/ui Stack: the boxes come up one after the other. */
   .top {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 0 var(--s5);
@@ -22,7 +22,7 @@
   .grow {
     flex: 1;
   }
-  /* kit.css .help-body ul (lib/ui Help does not style lists yet). */
+  /* A list inside a help (lib/ui Help does not style lists yet). */
   .helpList {
     margin: 4px 0 0;
     padding-left: 18px;

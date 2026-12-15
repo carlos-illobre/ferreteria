@@ -73,7 +73,7 @@ const Read = ({ note }: { note: DeliveryNote }): JSX.Element => (
   </>
 );
 
-// What was read from the photo, to check it against the order and confirm it (docs/ux/maqueta .ver).
+// What was read from the photo, to check it against the order and confirm it.
 export const ReadCard = (): JSX.Element => {
   const receive = useReceive();
   const note = receive.note.value;

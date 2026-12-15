@@ -3,7 +3,7 @@ import type { ScreenRoute } from "./routes/ScreenRoute";
 
 export type { ScreenRoute };
 
-// One file per screen of the mockup (docs/ux/maqueta) in ./routes, gathered here at build time:
+// One file per screen in ./routes, gathered here at build time:
 // each construction task edits only its own file, so tasks merged one after another never collide
 // (plan, «Trabajo en paralelo»). A file exports `route`; a screen not built yet uses NotReadyScreen.
 const files = import.meta.glob<{ route: ScreenRoute }>("./routes/*.ts", { eager: true });

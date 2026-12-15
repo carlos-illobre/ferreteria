@@ -23,7 +23,7 @@ const TEXTS = {
   boardTip: "Ver como tablero, una columna por estado",
 };
 
-// «Lista | Tablero»: the same data as a list or as a board (docs/ux/maqueta/fb.js FB.views); only
+// «Lista | Tablero»: the same data as a list or as a board; only
 // the icons on the phone. Pair it with useStoredView, which remembers the choice per screen.
 export const ViewSwitch = (props: ViewSwitchProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;

@@ -56,7 +56,7 @@ export const readSale = (line: NotebookLine, invoiceType: InvoiceType): PaperSal
     ...{ paymentMethod: line.paymentMethod, customerId: line.customerId, invoiceType, isRead: true },
   });
 
-// The paper sales of one day, one empty to start (sales.html lateSale).
+// The paper sales of one day, one empty to start.
 export const createPaper = (date: string): Paper => ({
   date: signal(date),
   sales: signal([paperSale()]),

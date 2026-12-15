@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css .kb-tabs: the phone's pill of columns (kit.css .segmented), with counts; it
+/* The phone's pill of columns, with counts; it
    scrolls with faded edges and its selection slides (the ink). */
 @layer components {
   .tabs {

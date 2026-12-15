@@ -11,12 +11,8 @@ import { receiveActions } from "./receiveActions";
 import { ReceiveContext, type ReceiveStore } from "./ReceiveContext";
 
 const loadReceive = async (): Promise<ReceiveStore> => {
-  const data = await getReceiveData();
-  const store = createReceive(data);
-  const receive = { ...store, ...receiveActions(store) };
-  // The mockup's «Leyendo la foto» case goes on to what was read by itself.
-  if (data.firstCase === "reading") void receive.read();
-  return receive;
+  const store = createReceive(await getReceiveData());
+  return { ...store, ...receiveActions(store) };
 };
 
 // Recepción: a photo of the delivery note, what was read checked against the open order, and the

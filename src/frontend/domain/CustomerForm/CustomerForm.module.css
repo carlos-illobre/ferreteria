@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/fb.js FB.clientForm and fb.css .cf-logo* (kit.css .row). */
 @layer components {
   .row {
     display: flex;
@@ -10,7 +9,7 @@
     line-height: 21px;
     font-weight: 700;
   }
-  /* The CUIT comes in under the invoice when A is chosen (T10: added to the mockup's motion). */
+  /* The CUIT comes in under the invoice when A is chosen (T10). */
   .reveal {
     animation: reveal 260ms var(--ease) both;
   }
@@ -65,7 +64,7 @@
     place-items: center;
     background: var(--surface);
     color: var(--text-2);
-    /* fb.css .cf-logo-x: a ring and a soft shadow (the closest tokens). */
+    /* The logo's remove cross: a ring and a soft shadow (the closest tokens). */
     box-shadow:
       0 0 0 1px var(--rule),
       var(--shadow-2);

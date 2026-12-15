@@ -8,7 +8,7 @@ export interface BarcodeTextProps {
 }
 
 // The barcode as plain text, not a button: tabular digits, spaced groups and the first and last
-// digits softer, as on the package (docs/ux/lineamientos.md; docs/ux/maqueta/fb.js FB.codeTxt).
+// digits softer, as on the package (docs/ux/lineamientos.md).
 export const BarcodeText = ({ code }: BarcodeTextProps): JSX.Element => {
   if (!code) return <span class={styles.none}>Sin código de barras</span>;
   const groups = barcodeGroups(code);

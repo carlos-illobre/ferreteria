@@ -35,7 +35,7 @@ const AddTag = (): JSX.Element => {
   );
 };
 
-// The fixed cost categories: each one with its cross, and a field to add another (admin.html .ptags).
+// The fixed cost categories: each one with its cross, and a field to add another.
 export const CategoryTags = (): JSX.Element => {
   const admin = useAdmin();
   return (

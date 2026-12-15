@@ -11,7 +11,7 @@ export interface OrdersFilterOption {
 
 const isClosed = ({ status }: Order): boolean => status === "received" || status === "cancelled";
 
-// The filters of the list (docs/ux/maqueta orders.html FIL); late ones are in red.
+// The filters of the list; late ones are in red.
 export const ordersFilters: OrdersFilterOption[] = [
   { value: "open", label: "Abiertos", tone: "neutral", matches: (order) => !isClosed(order) },
   { value: "late", label: "Atrasados", tone: "error", matches: (_, isLate) => isLate },

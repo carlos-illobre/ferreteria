@@ -1,4 +1,4 @@
-/* admin.html «Fichas»: .pgroup, .pblock, .pb-head, .cells. */
+/* A group of parameters: its blocks, each with its head and its cells. */
 @layer components {
   .group {
     display: grid;

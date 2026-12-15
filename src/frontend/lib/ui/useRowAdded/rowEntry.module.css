@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css .fb-anim-rows (fbUp, 60 ms apart) and kit.css .enter-row. */
+/* Rows come up one after the other, 60 ms apart; a row just added comes in. */
 @layer components {
   .row {
     animation: row-up 460ms var(--ease) both;

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .pay: the payment method with its fixed color (sales, customer, reports, admin). */
+/* The payment method with its fixed color (sales, customer, reports, admin). */
 .pill {
   display: inline-flex;
   align-items: center;

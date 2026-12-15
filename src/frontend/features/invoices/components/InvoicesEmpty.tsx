@@ -4,7 +4,7 @@ import text from "@lib/theme/text.module.css";
 import { Empty, Table } from "@lib/ui/index";
 import { useInvoices } from "../useInvoices";
 
-// Nothing paid yet, or nothing to pay (docs/ux/maqueta invoices.html emptyHtml), in the table's card.
+// Nothing paid yet, or nothing to pay, in the table's card.
 export const InvoicesEmpty = (): JSX.Element => {
   const empty =
     useInvoices().filter.value === "paid" ? (

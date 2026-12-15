@@ -8,7 +8,7 @@ export interface ScanButtonProps {
 }
 
 // Next to the finder, only its icon: a common button with the brand's icon and a soft shine
-// (docs/ux/lineamientos.md «Acciones y campos»; docs/ux/maqueta/fb.css «Escanear»).
+// (docs/ux/lineamientos.md «Acciones y campos»).
 export const ScanButton = ({ onScan }: ScanButtonProps): JSX.Element => (
   <button
     type="button"

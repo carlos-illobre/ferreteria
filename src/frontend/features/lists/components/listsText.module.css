@@ -1,4 +1,4 @@
-/* Text styles of Planillas beyond lib/theme/text.module.css (docs/ux/maqueta lists.html). */
+/* Text styles of Planillas beyond lib/theme/text.module.css. */
 @layer components {
   /* A price that rose. */
   .up {

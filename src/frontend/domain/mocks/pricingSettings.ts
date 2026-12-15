@@ -1,6 +1,6 @@
 import type { PricingSettings } from "@shared/sell/types";
 
-// The initial values of Administración (docs/ux/maqueta/fb.js and sell.html).
+// The initial values of Administración.
 export const pricingSettings: PricingSettings = {
   markups: [300, 200, 100, 50, 25],
   roundMultiple: 1000,

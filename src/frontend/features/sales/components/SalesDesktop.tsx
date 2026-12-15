@@ -6,8 +6,7 @@ import { SalesStats } from "./SalesStats";
 import { SalesTable } from "./SalesTable";
 import { SalesTools } from "./SalesTools";
 
-// The day's numbers, its sales with their filters and, at the side, the cash register
-// (docs/ux/maqueta/desktop/sales).
+// The day's numbers, its sales with their filters and, at the side, the cash register.
 export const SalesDesktop = (): JSX.Element => (
   <Columns side={<CashBox />} sideWidth="360px" mainRows="auto auto minmax(0, 1fr)">
     <SalesStats />

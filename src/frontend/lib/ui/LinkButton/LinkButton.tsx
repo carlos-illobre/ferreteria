@@ -7,7 +7,7 @@ export interface LinkButtonProps {
   onClick: () => void;
 }
 
-// A button that reads as a link inside a sentence (docs/ux/maqueta/kit/kit.css .link).
+// A button that reads as a link inside a sentence.
 export const LinkButton = ({ children, class: className = "", onClick }: LinkButtonProps): JSX.Element => (
   <button type="button" class={`${styles.link} ${className}`} onClick={onClick}>
     {children}

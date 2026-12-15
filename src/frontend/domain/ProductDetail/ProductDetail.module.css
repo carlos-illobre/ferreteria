@@ -1,6 +1,5 @@
-/* docs/ux/maqueta/fb.css «Datos del producto en una ventana» (.fb-pd) and kit.css .hero, .facts,
-   .group-head, .link. Hero, Facts, GroupHead and the text classes stay local here: this overlay ships in the first
-   load (Vender), and the lib pieces would make it grow. */
+/* The product's data in a window. Hero, Facts, GroupHead and the text classes stay local here: this overlay
+   ships in the first load (Vender), and the lib pieces would make it grow. */
 @layer components {
   .detail {
     display: grid;
@@ -42,7 +41,7 @@
     line-height: 34px;
     font-weight: 600;
   }
-  /* Inside the big price it keeps its font (kit.css .quiet does not change it). */
+  /* Inside the big price it keeps its font. */
   .quiet {
     font-size: 13px;
     line-height: 18px;

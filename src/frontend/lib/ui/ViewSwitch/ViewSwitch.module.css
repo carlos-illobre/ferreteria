@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css .fb-view: «Lista | Tablero» in the head of a screen. */
+/* «Lista | Tablero» in the head of a screen. */
 @layer components {
   .switch {
     flex: none;

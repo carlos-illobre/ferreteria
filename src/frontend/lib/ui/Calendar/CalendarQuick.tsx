@@ -10,14 +10,14 @@ export interface QuickDate {
   date: string;
 }
 
-// «Hoy» and «Ayer» unless the screen gives its own (an empty list shows none), as in the mockup.
+// «Hoy» and «Ayer» unless the screen gives its own (an empty list shows none).
 const quickOf = ({ quick, today }: CalendarProps): QuickDate[] =>
   quick ?? [
     { label: "Hoy", date: today },
     { label: "Ayer", date: addDays(today, -1) },
   ];
 
-// The usual days in one tap; only the ones that can be chosen (docs/ux/maqueta/fb.js .fb-cal-foot).
+// The usual days in one tap; only the ones that can be chosen.
 export const CalendarQuick = (props: CalendarProps): JSX.Element | null => {
   const shown = quickOf(props).filter(({ date }) => isInRange(date, props));
   if (!shown.length) return null;

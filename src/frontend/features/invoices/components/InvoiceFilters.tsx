@@ -5,7 +5,7 @@ import { invoiceFilters, isInFilter, type InvoiceFilter } from "../invoiceFilter
 import { useInvoices } from "../useInvoices";
 
 // «Para pagar», «Vencidas» (only when there is any, or it is the one chosen) and «Pagadas», each with
-// how many (docs/ux/maqueta invoices.html renderFilters).
+// how many.
 export const InvoiceFilters = (): JSX.Element => {
   const invoices = useInvoices();
   const states = invoices.all.value.map(invoices.stateOf);

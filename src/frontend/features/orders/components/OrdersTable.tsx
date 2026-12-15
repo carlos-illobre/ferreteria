@@ -13,7 +13,7 @@ const columns = [
   { label: "" },
 ];
 
-// The orders of the filter; a late one in red (docs/ux/maqueta orders.html #list).
+// The orders of the filter; a late one in red.
 export const OrdersTable = (): JSX.Element => (
   <Table columns={columns} class={styles.table}>
     {useOrders().shown.value.map((row) => (

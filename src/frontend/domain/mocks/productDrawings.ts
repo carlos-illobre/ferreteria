@@ -1,4 +1,4 @@
-// What each mock product looks like (docs/ux/maqueta/fb.js ART): its photo, and what the simulated
+// What each mock product looks like: its photo, and what the simulated
 // camera sees in front of it. p2 and p8 have no photo yet, but the camera sees them.
 export const drawings = {
   p1: '<rect x="14" y="12" width="20" height="28" rx="3" fill="#E2A900"/><ellipse cx="24" cy="12" rx="10" ry="3" fill="#B9BEC5"/><rect x="14" y="20" width="20" height="11" fill="#C62828"/><rect x="17" y="23" width="14" height="2" rx="1" fill="#fff"/><rect x="17" y="27" width="9" height="1.6" rx=".8" fill="#fff" opacity=".8"/><rect x="15.5" y="14" width="2.5" height="24" rx="1.2" fill="#fff" opacity=".25"/>',

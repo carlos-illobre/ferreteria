@@ -10,7 +10,7 @@ export interface ReportShotProps {
   isBig?: boolean;
 }
 
-// A report's capture, drawn as a fake screen (docs/ux/maqueta/fb.js shotHtml, fb.css .fb-shot).
+// A report's capture, drawn as a fake screen.
 export const ReportShot = ({ name, index, isBig }: ReportShotProps): JSX.Element => (
   <figure class={`${styles.shot} ${styles[`v${index % 3}`] ?? ""} ${isBig ? styles.big : ""}`}>
     <span class={styles.side} />

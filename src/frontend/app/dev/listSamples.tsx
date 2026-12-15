@@ -2,7 +2,7 @@ import type { JSX } from "preact";
 import { List, ListItem, Pill, Tile, type IconName } from "@lib/ui/index";
 import text from "./UiGallery.module.css";
 
-// docs/ux/maqueta/desktop/anomalies: the list (the first two kinds use icons lib/ui does not have yet,
+// Anomalies: the list (the first two kinds use icons lib/ui does not have yet,
 // so the sample draws them with others).
 type Tone = "urgent" | "danger" | "muted";
 type Item = readonly [

@@ -7,7 +7,7 @@ import { ShotGrid } from "./ShotGrid";
 import text from "@lib/theme/text.module.css";
 import styles from "./ReportHead.module.css";
 
-// The kind, when and from where; then the whole message and the captures (feedback.html headHtml).
+// The kind, when and from where; then the whole message and the captures.
 export const ReportHead = ({ report }: { report: Report }): JSX.Element => {
   const look = reportLooks[report.kind];
   return (

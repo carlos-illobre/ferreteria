@@ -1,4 +1,4 @@
-/* Tokens of the approved mockup (docs/ux/maqueta/kit/tokens.css): the Lavender palette, light mode. */
+/* Design tokens: the Lavender palette, light mode. */
 @layer tokens {
   :root {
     /* Fondo, tarjetas y campos */
@@ -114,7 +114,7 @@
     --home-bar: 14px;
     --pad: 16px;
 
-    /* Lo que muestra la cámara: el mundo real, igual en todos los temas (docs/ux/maqueta/fb.css) */
+    /* Lo que muestra la cámara: el mundo real, igual en todos los temas */
     --camera-scene: linear-gradient(180deg, #57514a 0%, #3b3631 58%, #8a7a66 58.5%, #a8967f 100%);
     --camera-text: #ffffff;
     --camera-scan: #ff5a5a;

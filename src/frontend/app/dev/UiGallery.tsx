@@ -5,28 +5,17 @@ import { DrawerSample } from "./DrawerSample";
 import { gallerySamples } from "./gallerySamples";
 import styles from "./UiGallery.module.css";
 
-// Dev only (app/App.tsx mounts it with import.meta.env.DEV): every lib/ui piece added for the screens
-// still to build, in the states of the mockup. ?g=<name>&x=&y=&w=&bg=surface puts one sample where its
-// mockup element is, to compare both captures pixel by pixel.
-const param = (name: string): string | null => new URLSearchParams(window.location.search).get(name);
+// Dev only (app/App.tsx mounts it with import.meta.env.DEV): a catalog of the lib/ui and domain pieces
+// in their states. ?g=<name> shows just that sample; ?g=drawer, the drawer open.
+const sampleName = (): string | null => new URLSearchParams(window.location.search).get("g");
 
-const Placed = ({ name }: { name: string }): JSX.Element | null => {
+const One = ({ name }: { name: string }): JSX.Element | null => {
   const Sample = gallerySamples[name];
   if (!Sample) return null;
-  const bg = param("bg");
-  // ty: a vertical translate, for a mockup element inside a layer centred with a fractional translate.
-  const ty = Number(param("ty") ?? 0);
-  const top = Number(param("y")) - ty;
-  const style = {
-    left: `${param("x")}px`,
-    top: `${top}px`,
-    width: `${param("w")}px`,
-    transform: `translateY(${ty}px)`,
-  };
   return (
-    <div data-g={name} class={`${styles.placed} ${bg ? styles[bg] : ""}`} style={style}>
+    <section class={styles.sample} data-g={name}>
       <Sample />
-    </div>
+    </section>
   );
 };
 
@@ -47,7 +36,7 @@ const Index = (): JSX.Element => {
 };
 
 export const UiGallery = (): JSX.Element => {
-  const name = param("g");
+  const name = sampleName();
   if (name === "drawer") return <DrawerSample onClose={() => undefined} />;
-  return name ? <Placed name={name} /> : <Index />;
+  return name ? <One name={name} /> : <Index />;
 };

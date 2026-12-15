@@ -53,7 +53,7 @@ const Body = (): JSX.Element => {
   return <PhoneVerify note={note} />;
 };
 
-// The phone: the same steps in one column, the main action at the bottom (docs/ux/maqueta/phone/receive).
+// The phone: the same steps in one column, the main action at the bottom.
 export const ReceivePhone = (): JSX.Element => (
   <Stack isOneColumn>
     <ReceiveSteps />

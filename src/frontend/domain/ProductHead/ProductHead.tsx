@@ -15,9 +15,9 @@ export interface ProductHeadProps {
 }
 
 // The head of a product: its photo with the barcode button under it and, next to the button, the
-// current barcode (docs/ux/lineamientos.md; docs/ux/maqueta/fb.js FB.codeHead).
+// current barcode (docs/ux/lineamientos.md).
 export const ProductHead = ({ product, sub, onPhoto, onBarcode }: ProductHeadProps): JSX.Element => {
-  // A barcode just read flashes in place (T3: added to the mockup's motion).
+  // A barcode just read flashes in place (T3).
   const flash = useFlash<HTMLSpanElement>(product.barcode);
   return (
     <div class={styles.head}>

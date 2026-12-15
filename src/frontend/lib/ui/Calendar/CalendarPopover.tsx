@@ -11,11 +11,11 @@ export interface CalendarPopoverProps extends CalendarProps {
   onClose: () => void;
 }
 
-// The chosen day is seen marked for a moment before it closes (docs/ux/maqueta/fb.js FB.calendar).
+// The chosen day is seen marked for a moment before it closes.
 const SEEN_MS = 140;
 
 // The calendar next to what opened it on the computer; on the phone, in a sheet from the bottom with
-// its title (docs/ux/maqueta/kit/phone-frame.js: a popover is a sheet there).
+// its title.
 export const CalendarPopover = ({ anchor, onClose, ...props }: CalendarPopoverProps): JSX.Element => {
   const [value, setValue] = useState(props.value);
   const pick = (date: string): void => {

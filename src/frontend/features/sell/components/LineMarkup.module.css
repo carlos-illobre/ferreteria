@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .pct-row, .mini-pct, .pct-lbl. */
+/* A line's markup: the percentage choices and their label. */
 @layer components {
   .row {
     display: inline-flex;

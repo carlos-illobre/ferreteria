@@ -4,7 +4,7 @@ import { Button, Pill } from "@lib/ui/index";
 import { useSales } from "../useSales";
 import styles from "./CashBox.module.css";
 
-// The past day shown, and the way back to today (sales.html dayBar).
+// The past day shown, and the way back to today.
 export const DayBar = (): JSX.Element | null => {
   const sales = useSales();
   const label = sales.day.value.pastLabel;

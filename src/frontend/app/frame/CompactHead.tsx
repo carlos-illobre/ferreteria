@@ -8,7 +8,7 @@ export interface CompactHeadProps {
   scroller: RefObject<HTMLDivElement | null>;
 }
 
-// Once the big title scrolls away, a slim bar with the title fades in (docs/ux/maqueta/kit/kit.css .ph-compact).
+// Once the big title scrolls away, a slim bar with the title fades in.
 export const CompactHead = ({ title, scroller }: CompactHeadProps): JSX.Element => {
   const [isIn, setIsIn] = useState(false);
   useEffect(() => {
@@ -16,7 +16,7 @@ export const CompactHead = ({ title, scroller }: CompactHeadProps): JSX.Element 
     const onScroll = (): void => {
       const isPast = (scroll?.scrollTop ?? 0) > 44;
       setIsIn(isPast);
-      // The sticky tabs go down under it (docs/ux/maqueta/kit/kit.css .ph-scroll.has-compact).
+      // The sticky tabs go down under it.
       scroll?.toggleAttribute("data-compact", isPast);
     };
     scroll?.addEventListener("scroll", onScroll, { passive: true });

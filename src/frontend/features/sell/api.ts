@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
 import { productSample, scanSample } from "@domain/mocks/cameraSample";
@@ -7,11 +6,8 @@ import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";
 import type { Customer, PaymentMethod, PricingSettings, Product, Sale } from "@shared/sell/types";
-import { chargedSale } from "./mocks/chargedSale";
-import { emptySale } from "./mocks/emptySale";
 import { paymentMethods } from "./mocks/paymentMethods";
 import { saleWithFourLines } from "./mocks/saleWithFourLines";
-import { saleWithManualPrice } from "./mocks/saleWithManualPrice";
 
 export interface SellData {
   sale: Sale;
@@ -23,12 +19,9 @@ export interface SellData {
   phoneOwner: string | null;
 }
 
-// ?case= (development only) picks the sale of each case of the mockup's «Estados» panel.
-const cases: Record<string, Sale> = { manual: saleWithManualPrice, empty: emptySale, done: chargedSale };
-
 // Mock data until the backend exists: the sale in progress and what it needs to price and charge it.
 export const getSellData = async (): Promise<SellData> => ({
-  sale: cases[devCase() ?? ""] ?? saleWithFourLines,
+  sale: saleWithFourLines,
   products,
   customers,
   paymentMethods,
@@ -36,8 +29,7 @@ export const getSellData = async (): Promise<SellData> => ({
   phoneOwner: linkedPhoneOwner,
 });
 
-// The simulated camera until the real one: scanning reads the disc of the mockup (p5), or, with
-// ?code=unknown (the «Escaneo» state of the mockup), a code no product has.
+// The simulated camera until the real one: scanning reads the code of the disc (p5).
 export const getScanSample = (all: Product[]): CameraSample =>
   scanSample(all.find(({ id }) => id === "p5") as Product);
 

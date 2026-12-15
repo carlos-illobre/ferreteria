@@ -2,8 +2,8 @@ import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import styles from "./ActionBar.module.css";
 
-// Where a phone screen puts its main action, fixed above the bottom bar (docs/ux/maqueta/kit/kit.css
-// .ph-actionbar). Empty, it takes no room. Its height lifts the toasts above it.
+// Where a phone screen puts its main action, fixed above the bottom bar. Empty, it takes no room. Its height
+// lifts the toasts above it.
 export const ActionBarSlot = (): JSX.Element => {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

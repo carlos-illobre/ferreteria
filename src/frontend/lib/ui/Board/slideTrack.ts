@@ -6,7 +6,7 @@ export interface PhoneParts {
   strip: HTMLElement | null;
 }
 
-// The board's height eases to fit the column shown (docs/ux/maqueta/fb.js fit).
+// The board's height eases to fit the column shown.
 export const fitHeight = (parts: PhoneParts, index: number): void => {
   const column = parts.track?.children[index] as HTMLElement | undefined;
   if (parts.view && column) parts.view.style.height = `${column.offsetHeight}px`;

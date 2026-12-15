@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css «La cámara» and «Escanear con la cámara del aparato». The scene is a
+/* The camera's viewfinder, also for scanning. The scene is a
    photo of the real world, so its colours do not follow the theme. */
 @layer components {
   .cam {

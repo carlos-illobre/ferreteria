@@ -3,7 +3,7 @@ import { sentReports, type SentReport } from "@domain/ReportShot/sentReports";
 import type { Report } from "@shared/feedback/types";
 import type { Feedback } from "./createFeedback";
 
-// The screens a report can come from, by title (feedback.html SCREENS).
+// The screens a report can come from, by title.
 const paths: Record<string, string> = {
   Vender: "/sell",
   Inventario: "/count",
@@ -26,7 +26,7 @@ const toReport = (sent: SentReport): Report => ({
 });
 
 // RF-EM-02: what was reported in this visit goes on top, newest first; one sent while Sugerencias is
-// open (from the header's button) shows at once, opened (feedback.html newReport). Returns the stop.
+// open (from the header's button) shows at once, opened. Returns the stop.
 export const followSent = (store: Feedback): (() => void) => {
   let isLive = false;
   return effect(() => {

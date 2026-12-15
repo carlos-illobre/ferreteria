@@ -11,7 +11,7 @@ export interface TileProps {
   class?: string | undefined;
 }
 
-// An icon in a rounded square (docs/ux/maqueta/kit/kit.css .tile).
+// An icon in a rounded square.
 export const Tile = ({
   icon,
   tone = "brand",

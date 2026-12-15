@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css «Campos»: in light mode an editable field is white with a marked border. */
+/* Fields: in light mode an editable field is white with a marked border. */
 @layer components {
   .input {
     width: 100%;
@@ -24,7 +24,6 @@
     box-shadow: var(--ring);
     outline: none;
   }
-  /* kit.css .textarea */
   .area {
     height: auto;
     min-height: 96px;
@@ -32,7 +31,7 @@
     line-height: 22px;
     resize: vertical;
   }
-  /* fb.css «Errores y mejoras»: the report's message. */
+  /* The report's message («Errores y mejoras»). */
   .roomy {
     min-height: 104px;
     padding: var(--s3);
@@ -46,13 +45,12 @@
     }
   }
 }
-/* docs/ux/maqueta/kit/kit.css .input-group and .input.num */
 @layer components {
   .numeric {
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  /* Also 40 px on the phone, where a bare field is 48 (as in the mockup). */
+  /* Also 40 px on the phone, where a bare field is 48. */
   .group {
     display: flex;
     align-items: center;

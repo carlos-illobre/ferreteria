@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css «Tabla» and fb.css (narrower cells up to 1440 px). */
+/* A table; narrower cells up to 1440 px. */
 @layer components {
   .wrap {
     overflow: auto;

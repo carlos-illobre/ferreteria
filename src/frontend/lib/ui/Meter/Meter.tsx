@@ -10,8 +10,8 @@ export interface MeterProps {
   class?: string | undefined;
 }
 
-// A thin bar filled up to its value (docs/ux/maqueta/kit/kit.css .meter). It grows from the left when
-// it appears (fb.css fbGrow) and slides to a new value (the import progress, lists).
+// A thin bar filled up to its value. It grows from the left when
+// it appears and slides to a new value (the import progress, lists).
 export const Meter = ({
   value,
   tone = "action",

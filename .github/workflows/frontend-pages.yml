@@ -1,5 +1,6 @@
-# Publica el frontend navegable en GitHub Pages, al lado de la maqueta (ADR-0011):
-# main en app/ y cada rama en ramas/<rama>/. Lo último publicado es lo que se ve.
+# Publica el frontend navegable en GitHub Pages (ADR-0011), rama gh-pages:
+# main en la raíz (https://<dueño>.github.io/<repo>/) y cada rama en ramas/<rama>/.
+# Lo último publicado es lo que se ve.
 name: Frontend en GitHub Pages
 
 on:
@@ -16,7 +17,7 @@ on:
 permissions:
   contents: write
 
-# El mismo grupo que la maqueta: las publicaciones van de a una y ninguna pisa a otra.
+# Las publicaciones van de a una y ninguna pisa a otra: main lee ramas/ y la vuelve a publicar.
 concurrency:
   group: gh-pages
   cancel-in-progress: false
@@ -37,20 +38,40 @@ jobs:
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
-          if [ "$BRANCH" = "main" ]; then dir="app"; else dir="ramas/$(echo "$BRANCH" | tr '/' '-')"; fi
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          if [ "$BRANCH" = "main" ]; then
+            echo "dir=" >> "$GITHUB_OUTPUT"
+            echo "base=/${{ github.event.repository.name }}/" >> "$GITHUB_OUTPUT"
+          else
+            dir="ramas/$(echo "$BRANCH" | tr '/' '-')"
+            echo "dir=$dir" >> "$GITHUB_OUTPUT"
+            echo "base=/${{ github.event.repository.name }}/$dir/" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build
         env:
-          APP_BASE: /${{ github.event.repository.name }}/${{ steps.dest.outputs.dir }}/
+          APP_BASE: ${{ steps.dest.outputs.base }}
         run: pnpm build
       - name: Armar lo que se publica
+        env:
+          DIR: ${{ steps.dest.outputs.dir }}
         run: |
-          mkdir -p "site/${{ steps.dest.outputs.dir }}"
-          cp -r dist/frontend/. "site/${{ steps.dest.outputs.dir }}/"
+          mkdir -p "site/$DIR"
+          cp -r dist/frontend/. "site/$DIR/"
           cp tools/pages/404.html site/404.html
+      # main reemplaza todo gh-pages (keep_files: false) salvo ramas/, que copia de lo publicado.
+      - name: Conservar ramas/ y el aviso de app/ (solo main)
+        if: github.ref_name == 'main'
+        run: |
+          mkdir -p site/app
+          cp tools/pages/app/index.html site/app/index.html
+          if git fetch --depth 1 origin gh-pages:refs/remotes/origin/gh-pages; then
+            if [ -n "$(git ls-tree -d origin/gh-pages ramas)" ]; then
+              git archive origin/gh-pages ramas | tar -x -C site
+            fi
+          fi
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: ./site
-          keep_files: true
+          keep_files: ${{ github.ref_name != 'main' }}
+          commit_message: "Frontend desde ${{ github.ref_name }}"

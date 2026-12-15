@@ -13,7 +13,7 @@ export interface ColumnTotals<C extends string, T> {
 }
 
 // Each board column with its total: «$ 12.500» under the title on the computer, «Total $ 12.500» above
-// the cards on the phone, nothing when it adds up to 0 (docs/ux/maqueta/fb.js FB.board, sum).
+// the cards on the phone, nothing when it adds up to 0.
 // Replaces features/invoices/components/InvoicesBoard.tsx (columnsOf), features/orders/components/
 // boardColumns.tsx, features/expenses/components/ExpensesBoard.tsx (withSums) and app/dev/boardSamples.tsx.
 export const withColumnTotals = <C extends string, T>(totals: ColumnTotals<C, T>): BoardColumn<C>[] =>

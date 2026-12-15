@@ -13,7 +13,7 @@ export const Keypad = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const keys = [...DIGITS, count.step.value === null ? "" : ",", "0", ERASE];
   const press = (key: string): void => {
-    // A short buzz under the finger, as the mockup (Mock.vibrate).
+    // A short buzz under the finger.
     if (isPhone) navigator.vibrate?.(8);
     count.press(key);
   };

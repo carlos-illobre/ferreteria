@@ -3,7 +3,7 @@ import styles from "./CardBody.module.css";
 
 export interface CardBodyProps {
   children: ComponentChildren;
-  // Space between its children: 12 px by default; "none" is plain flow (kit.css .card-body).
+  // Space between its children: 12 px by default; "none" is plain flow.
   gap?: "none" | "s2" | "s3" | "s4";
   // Inside a Card isFill: takes the rest of the height and scrolls. isScrollFit keeps its content's height
   // instead, and scrolls only when the card runs out of room.

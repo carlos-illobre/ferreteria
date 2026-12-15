@@ -7,7 +7,7 @@ import { Notebook } from "./Notebook";
 import text from "@lib/theme/text.module.css";
 import styles from "./PaperDialog.module.css";
 
-// The page while it is read; then folded, saying how many sales were read (sales.html photo).
+// The page while it is read; then folded, saying how many sales were read.
 export const PaperPhoto = ({ paper }: { paper: Paper }): JSX.Element | null => {
   const page = paper.page.value;
   if (!page) return null;

@@ -10,7 +10,7 @@ export interface KindLook {
 
 const urgent = { tile: "urgent", pill: "urgent" } as const;
 
-// How each kind shows: its name in the chip and the pill, its icon and its color (anomalies.html KINDS).
+// How each kind shows: its name in the chip and the pill, its icon and its color.
 export const anomalyKinds: Record<AnomalyKind, KindLook> = {
   price: { label: "Precio", icon: "receipt-text", ...urgent },
   parser: { label: "Planilla", icon: "file-spreadsheet", tile: "danger", pill: "error" },

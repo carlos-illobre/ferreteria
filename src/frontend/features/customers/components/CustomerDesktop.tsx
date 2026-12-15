@@ -48,8 +48,7 @@ const List = (): JSX.Element => {
   return <Table columns={[]} empty={allPaid} />;
 };
 
-// What the customer owes and what they paid on the left; charging, always in sight on the right
-// (docs/ux/maqueta/desktop/customer).
+// What the customer owes and what they paid on the left; charging, always in sight on the right.
 export const CustomerDesktop = (): JSX.Element => (
   <Columns side={<PaySide />} mainRows="auto auto minmax(0, 1fr)">
     <DebtCards />

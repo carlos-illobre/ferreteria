@@ -1,11 +1,11 @@
-/* docs/ux/maqueta/phone/receive phLines: .item, .ph-qty .v. */
+/* The phone's lines read: each item and its quantity. */
 @layer components {
   .read {
     font-family: var(--font-display);
     font-size: 12px;
     color: var(--text-3);
   }
-  /* The mockup's quantity is the number alone, 36 px wide at least. */
+  /* The quantity is the number alone, 36 px wide at least. */
   .qty > span[aria-live] {
     min-width: 36px;
   }

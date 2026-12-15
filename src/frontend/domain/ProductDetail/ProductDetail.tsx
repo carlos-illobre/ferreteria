@@ -44,7 +44,7 @@ const DetailFoot = ({ onOpenCard, onClose }: ProductDetailProps): JSX.Element =>
 );
 
 // All the data of a product, the same as in Productos: sale price, stock, markup, how the price comes
-// out and «Más datos» (docs/ux/lineamientos.md; docs/ux/maqueta/fb.js FB.productDetail). A markup
+// out and «Más datos» (docs/ux/lineamientos.md). A markup
 // chosen here also goes to whoever opened it (the line of the sale).
 export const ProductDetail = (props: ProductDetailProps): JSX.Element => {
   const { product } = props;

@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .imps, .imp-i. */
+/* The list of imports and each import in it. */
 @layer components {
   /* The card's head already leaves room over them. */
   .flushTop.flushTop {

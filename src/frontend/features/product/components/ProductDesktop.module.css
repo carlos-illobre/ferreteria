@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/product «<style>»: .pd, .pd-col, .pd .card, .pd .card-body. */
+/* The computer's three columns and the cards in them. */
 @layer components {
   .pd {
     display: grid;

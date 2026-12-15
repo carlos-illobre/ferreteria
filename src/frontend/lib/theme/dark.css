@@ -1,4 +1,4 @@
-/* Lavender, dark mode (docs/ux/maqueta/kit/theme-dark.css). */
+/* Lavender, dark mode. */
 @layer tokens {
   html[data-theme="dark"] {
     color-scheme: dark;

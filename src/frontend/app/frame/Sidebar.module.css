@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css «El marco de la computadora» and fb.css (logo, «Celular conectado»). */
+/* The desktop side menu: logo, sections and «Celular conectado». */
 @layer components {
   .sidebar {
     position: sticky;

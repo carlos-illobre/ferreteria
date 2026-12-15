@@ -1,4 +1,4 @@
-/* feedback.html .fe-side (its empty state and the state pill). */
+/* The side card: its empty state and the state pill. */
 @layer components {
   .empty.empty {
     margin: auto;

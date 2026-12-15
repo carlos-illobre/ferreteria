@@ -20,8 +20,8 @@ export interface SearchInputProps {
 export interface SearchFieldProps {
   value: string;
   placeholder: string;
-  // sm: 40 px, as a field with a search affix (kit.css .input-group: sell.html customer search);
-  // md: kit.css .search; lg: the big one at the top of a screen (kit.css .search.lg).
+  // sm: 40 px, as a field with a search affix;
+  // md: the usual search; lg: the big one at the top of a screen.
   size?: "sm" | "md" | "lg";
   // The same as size="lg" (kept for the screens that use it).
   isLarge?: boolean;
@@ -38,10 +38,10 @@ export interface SearchFieldProps {
 
 const sizeOf = ({ size, isLarge }: SearchFieldProps): "sm" | "md" | "lg" => size ?? (isLarge ? "lg" : "md");
 
-// A field with a magnifying glass that filters as it is typed (docs/ux/maqueta/kit/kit.css .search).
+// A field with a magnifying glass that filters as it is typed.
 // Replaces the hand-made ones of domain/ProductFinder/ProductFinder.tsx (inputProps isCombobox;
 // its phone height of 56 stays in its CSS), domain/SupplierPicker/SupplierPicker.tsx (size sm and the
-// fb.css .fb-sp-q touches in its CSS) and features/sell/components/CustomerDialog.tsx (size sm).
+// search touches in its CSS) and features/sell/components/CustomerDialog.tsx (size sm).
 const Typed = ({
   props,
   field,

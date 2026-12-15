@@ -7,8 +7,7 @@ import { useOrders } from "../useOrders";
 import { SuggestionGroup } from "./SuggestionGroup";
 import styles from "./ToOrderCard.module.css";
 
-// «Para pedir»: the products under their minimum by supplier, and the button to start an order
-// (docs/ux/maqueta orders.html aside.sug).
+// «Para pedir»: the products under their minimum by supplier, and the button to start an order.
 export const ToOrderCard = (): JSX.Element => {
   const orders = useOrders();
   const groups = orders.suggestions.value;

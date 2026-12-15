@@ -1,6 +1,6 @@
 import type { ImportSummary } from "@shared/lists/types";
 
-// docs/ux/maqueta lists.html summaryHtml: what ERPA's list of today changed.
+// What ERPA's list of today changed.
 export const lastImport: ImportSummary = {
   supplier: "ERPA",
   when: "hoy",

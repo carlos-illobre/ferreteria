@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css «Globo de ayuda»: Kanit, rounded, with a small arrow. */
+/* The help bubble: Kanit, rounded, with a small arrow. */
 @layer components {
   .tip {
     position: fixed;

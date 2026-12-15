@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css .fb-bars (fbBarUp) and reports.html (.is-future, the 4 px floor). */
+/* A column chart: the bars grow up when it appears; future bars are faint; every bar is at least 4 px. */
 @layer components {
   .bars {
     display: flex;

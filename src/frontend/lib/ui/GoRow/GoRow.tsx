@@ -11,7 +11,7 @@ export interface GoRowProps {
   onClick: () => void;
 }
 
-// The row that leads to another screen or item (docs/ux/maqueta/kit/kit.css .go-row).
+// The row that leads to another screen or item.
 export const GoRow = ({
   icon,
   children,

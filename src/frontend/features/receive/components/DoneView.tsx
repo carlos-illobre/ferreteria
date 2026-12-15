@@ -23,8 +23,7 @@ const InvoiceLine = (): JSX.Element | null => {
   );
 };
 
-// Step 3: the goods are in the stock; what became of the order and the invoice
-// (docs/ux/maqueta/desktop/receive, «3 · Confirmado»).
+// Step 3 («Confirmado»): the goods are in the stock; what became of the order and the invoice.
 export const DoneView = (): JSX.Element => {
   const receive = useReceive();
   const isPhone = useViewport().isPhone.value;

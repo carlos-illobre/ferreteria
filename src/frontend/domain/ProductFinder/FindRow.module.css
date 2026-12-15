@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/sell.html .row / .ph-find; order.html the row with #q. */
+/* The row with scan, search and «?» (sell, order, count, catalog). */
 @layer components {
   .row {
     display: flex;

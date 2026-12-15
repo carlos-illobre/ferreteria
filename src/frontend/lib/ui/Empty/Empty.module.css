@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css «vacío»; fb.css .fb-pop and .fb-pulse on its badge (receive DoneView, login
-   SheetMessage). */
+/* An empty state; its badge pops in and pulses (receive DoneView, login SheetMessage). */
 @layer components {
   .empty {
     display: grid;

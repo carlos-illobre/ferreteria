@@ -11,7 +11,7 @@ const base = {
   sentTotal: null,
 };
 
-// The orders of the mockup (docs/ux/maqueta orders.html ORDERS and order.html ORD), as of the mocks'
+// The mock orders, as of the mocks'
 // today (11/12): one late, one partly received, one on its way, a draft, two received, one cancelled.
 export const orders: Order[] = [
   {

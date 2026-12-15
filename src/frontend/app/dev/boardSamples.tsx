@@ -62,7 +62,7 @@ const SampleBoard = ({
   />
 );
 
-// docs/ux/maqueta/desktop/orders ?view=board: the board alone, at the size of the mockup's.
+// The orders board alone, at the size it has on its screen.
 export const BoardSample = (): JSX.Element => {
   const [orders, setOrders] = useState(sampleOrders);
   return (

@@ -1,4 +1,4 @@
-/* Ranked lines with a bar against the largest (customers.html .top, expenses .cats, invoices .owe). */
+/* Ranked lines with a bar against the largest. */
 @layer components {
   .rows {
     display: grid;

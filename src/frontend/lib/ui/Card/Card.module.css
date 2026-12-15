@@ -1,6 +1,5 @@
-/* docs/ux/maqueta/kit/kit.css «Tarjetas»; the side cards of the desktop screens (.side, .side-foot of
-   catalog, anomalies, feedback, customers, customer, expenses, invoices, order, orders…) and fb.css
-   .fb-pop. */
+/* Cards; also the side cards of the desktop screens (catalog, anomalies, feedback, customers,
+   customer, expenses, invoices, order, orders…) and their pop-in. */
 @layer components {
   .card {
     background: var(--surface);

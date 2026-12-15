@@ -1,4 +1,4 @@
-/* The empty sale sits in the same card as the lines would (docs/ux/maqueta sell.html #list). */
+/* The empty sale sits in the same card as the lines would. */
 @layer components {
   .wrap {
     overflow: auto;

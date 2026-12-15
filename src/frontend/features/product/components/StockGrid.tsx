@@ -17,7 +17,7 @@ const Big = ({ children }: { children: ComponentChildren }): JSX.Element => (
   <span class={`${styles.number} ${text.num}`}>{children}</span>
 );
 
-// How many there are, counting up as it appears (docs/ux/maqueta product.html data-count).
+// How many there are, counting up as it appears.
 const Have = ({ product }: { product: Product }): JSX.Element => {
   if (!product.isCounted || product.stock === null) return <Big>Sin contar</Big>;
   return (

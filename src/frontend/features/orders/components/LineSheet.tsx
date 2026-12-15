@@ -15,8 +15,7 @@ export interface LineSheetProps {
   onClose: () => void;
 }
 
-// RNF-06: on the phone a line is tapped to change its quantity and discount, or take it out
-// (docs/ux/maqueta order.html phoneLine).
+// RNF-06: on the phone a line is tapped to change its quantity and discount, or take it out.
 const Foot = ({ line, onClose }: LineSheetProps): JSX.Element => {
   const order = useOrder();
   const remove = (): void => {

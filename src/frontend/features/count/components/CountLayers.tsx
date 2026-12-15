@@ -45,7 +45,7 @@ const Place = ({ product }: { product: Product }): JSX.Element => {
   );
 };
 
-// A write-off of the product on screen; with none, the window searches it first (FB.baja(null)).
+// A write-off of the product on screen; with none, the window searches it first.
 const WriteOff = (): JSX.Element => {
   const count = useCount();
   return (

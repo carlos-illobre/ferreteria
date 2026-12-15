@@ -32,8 +32,7 @@ const Tools = (): JSX.Element => {
   );
 };
 
-// The customers on the left; on the right, how much they owe in all and who owes the most
-// (docs/ux/maqueta/desktop/customers).
+// The customers on the left; on the right, how much they owe in all and who owes the most.
 export const CustomersDesktop = (): JSX.Element => {
   const customers = useCustomers();
   return (

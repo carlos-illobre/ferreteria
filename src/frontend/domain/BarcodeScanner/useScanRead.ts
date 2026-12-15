@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ScanVia } from "./scanVia";
 
-// How long the simulated camera takes to read (docs/ux/maqueta/fb.js FB.scan).
+// How long the simulated camera takes to read.
 const READ_MS: Record<ScanVia, number> = { own: 1500, computer: 2600, phone: 2400 };
 // The read code stays in sight a moment before the window moves on.
 const SHOWN_MS = 450;

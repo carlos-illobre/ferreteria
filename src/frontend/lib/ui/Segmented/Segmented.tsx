@@ -8,7 +8,7 @@ export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
   icon?: IconName;
-  // How many there are with this option, after its label (price-history.html .segmented .n).
+  // How many there are with this option, after its label.
   count?: number;
   tip?: string;
 }
@@ -24,7 +24,7 @@ export interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-// Choose one option inside a screen; same shape as the tabs (docs/ux/maqueta/kit/kit.css .segmented).
+// Choose one option inside a screen; same shape as the tabs.
 // The filled pill slides to the chosen option, like the tabs' ink.
 export const Segmented = <T extends string>(props: SegmentedProps<T>): JSX.Element => {
   const { box } = useSlidingInk<HTMLDivElement>(props.value, "[aria-checked=true]");

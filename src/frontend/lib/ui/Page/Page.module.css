@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .page, .page-head, .page-body, .page-foot and .ph-back; fb.css .fb-anim. */
+/* A phone page pushed from the side: head with «‹», body whose children come in one by one, foot. */
 @layer components {
   .page {
     position: fixed;

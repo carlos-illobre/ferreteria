@@ -4,7 +4,7 @@ import { Bars } from "@lib/ui/index";
 import { useSales } from "../useSales";
 import styles from "./HourBars.module.css";
 
-// The day's sales by hour; quiet hours keep a sliver so they read as hours (sales.html hourBars).
+// The day's sales by hour; quiet hours keep a sliver so they read as hours.
 export const HourBars = ({ class: className = "" }: { class?: string | undefined }): JSX.Element => {
   const { hours } = useSales().day.value;
   const most = Math.max(...hours.map(({ amount }) => amount), 1);

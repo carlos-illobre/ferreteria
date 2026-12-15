@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/anomalies/index.html: the row of the date and the reviewed ones. */
+/* The phone: the row of the date and the reviewed ones. */
 @layer components {
   .row {
     display: flex;

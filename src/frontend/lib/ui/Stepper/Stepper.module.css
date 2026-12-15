@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .qty; the phone form is sell.html .ph-qty. */
+/* «− 4 un. +»; on the phone, the big form of sell. */
 @layer components {
   .qty {
     display: inline-flex;
@@ -61,10 +61,10 @@
     .step {
       width: 38px;
     }
-    .kit {
+    .computerForm {
       height: 44px;
     }
-    .kit .step {
+    .computerForm .step {
       width: 44px;
     }
   }

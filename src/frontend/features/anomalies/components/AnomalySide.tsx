@@ -47,7 +47,7 @@ const Comment = (props: {
   </Field>
 );
 
-// The open anomaly; a new one pops in (anomalies.html renderSide, .fb-pop).
+// The open anomaly; a new one pops in.
 const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
   const [comment, setComment] = useState("");
   return (

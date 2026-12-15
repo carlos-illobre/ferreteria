@@ -25,7 +25,7 @@ export interface WriteOffDialogProps {
 const REASONS = ["Rota", "Vencida", "Uso interno", OTHER_REASON];
 
 // «Dar de baja»: the product, how many and why; «Otro» asks to write it and, without it, the button
-// stays off (docs/ux/lineamientos.md; docs/ux/maqueta/fb.js FB.baja). The same from Inventario.
+// stays off (docs/ux/lineamientos.md). The same from Inventario.
 export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
   const { onClose } = props;
   const state = useWriteOff(props);

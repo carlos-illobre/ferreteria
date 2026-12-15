@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/desktop/reports «<style>»: .inv (kit.css .row, .t-section, .t-number). */
 @layer components {
   .row {
     display: flex;

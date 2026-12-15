@@ -1,4 +1,4 @@
-/* feedback.html .fe-head, .fe-msg and .ph-fe .fe-head. */
+/* The head of a report and its message, on the side card and on the phone's page. */
 @layer components {
   .head {
     display: flex;

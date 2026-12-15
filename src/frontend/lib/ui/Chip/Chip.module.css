@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/kit/kit.css .chip */
 @layer components {
   .chip {
     display: inline-flex;
@@ -38,7 +37,7 @@
     color: inherit;
     opacity: 0.75;
   }
-  /* admin.html .ptags .chip and its .x */
+  /* A removable chip and its cross (admin). */
   .removable {
     gap: 4px;
     padding-right: 4px;

@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/login.html «.google» (computer) and «.gsi» (phone): Google's own
-   colors, never the palette. */
+/* Google's sign-in button on the computer and on the phone: Google's own colors, never the palette. */
 @layer components {
   .blue {
     position: absolute;

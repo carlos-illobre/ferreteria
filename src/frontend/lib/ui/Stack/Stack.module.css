@@ -1,4 +1,4 @@
-/* kit.css .stack and fb.css .fb-anim (fbUp, one child after the other). */
+/* A column with a gap; its children may come up one after the other. */
 @layer components {
   .stack {
     display: grid;

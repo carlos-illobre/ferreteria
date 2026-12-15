@@ -6,7 +6,7 @@ export interface ButtonProps {
   children?: ComponentChildren;
   variant?: "default" | "primary" | "soft" | "plain" | "danger" | "dangerStrong";
   size?: "sm" | "md" | "lg";
-  // Drawn before the children, at the size of the kit for the button's size (lg: "m"; sm, md: "s").
+  // Drawn before the children, at the usual icon size for the button's size (lg: "m"; sm, md: "s").
   // It replaces the <Icon> written by hand inside ~60 buttons (features/**, domain/**).
   icon?: IconName | undefined;
   // Only for the rare one that differs (an icon-only md button: "m").
@@ -16,7 +16,7 @@ export interface ButtonProps {
   isBusy?: boolean;
   isDisabled?: boolean;
   label?: string;
-  // Shown as a tooltip (the mockup never shows the browser one).
+  // Shown as a tooltip.
   tip?: string | undefined;
   class?: string | undefined;
   onClick?: (event: MouseEvent) => void;

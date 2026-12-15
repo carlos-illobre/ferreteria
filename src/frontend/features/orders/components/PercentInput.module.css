@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/order/index.html «<style>»: .pctin, .pctin.own and .disc-big .pctin. */
+/* A percentage in a sunken box: its own (a line's discount) and the big one of the side card. */
 @layer components {
   .pct {
     display: inline-flex;

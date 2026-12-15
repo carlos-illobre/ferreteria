@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { AuthorizedUser, ParamGroup } from "@shared/admin/types";
 import { authorizedUsers } from "./mocks/authorizedUsers";
@@ -10,9 +9,6 @@ export interface AdminData {
   values: Record<string, number>;
   categories: string[];
   users: AuthorizedUser[];
-  // The group in sight and the values typed but not saved: the mockup's «Estados» (development only).
-  group: string;
-  draft: Record<string, string>;
 }
 
 const initialValues = (): Record<string, number> =>
@@ -23,20 +19,12 @@ const initialValues = (): Record<string, number> =>
       .map((cell) => [cell.id, cell.initial]),
   );
 
-// ?case=changed: the rounding typed at 500 and not saved; ?case=invalid: a negative number of days.
-const drafts: Record<string, Record<string, string>> = {
-  changed: { round: "500" },
-  invalid: { paperDays: "-5" },
-};
-
 // Mock data until the backend exists.
 export const getAdminData = async (): Promise<AdminData> => ({
   groups: paramGroups,
   values: initialValues(),
   categories: [...expenseCategories],
   users: [...authorizedUsers],
-  group: devCase("mod") ?? (devCase() === "invalid" ? "sales" : "prices"),
-  draft: drafts[devCase() ?? ""] ?? {},
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).

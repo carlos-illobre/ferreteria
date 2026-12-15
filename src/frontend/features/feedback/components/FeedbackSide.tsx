@@ -25,7 +25,7 @@ const ReportFacts = ({ report }: { report: Report }): JSX.Element => {
   );
 };
 
-// The open report; a new one pops in (feedback.html renderSide, .fb-pop).
+// The open report; a new one pops in.
 const SideCard = ({ report }: { report: Report }): JSX.Element => (
   <Card tag="aside" isScroll isPop isFootStacked isFootLoose foot={<StateButtons report={report} />}>
     <CardBody gap="s4">

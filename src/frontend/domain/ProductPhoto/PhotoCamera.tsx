@@ -35,7 +35,7 @@ const CameraFoot = ({
 );
 
 // The camera to photograph a product: shoot, check it, and use it or shoot again; on the computer a
-// saved image also works (docs/ux/maqueta/fb.js FB.takePhoto; docs/ux/lineamientos.md, photo rule).
+// saved image also works (docs/ux/lineamientos.md, photo rule).
 export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const [shots, setShots] = useState(0);

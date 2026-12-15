@@ -2,8 +2,8 @@ import type { MonthPrice } from "@shared/catalog/types";
 
 const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
-// The last twelve months of the llave ajustable's list price (docs/ux/maqueta product.html HIST, from
-// July); before July, invented to rise at the same pace.
+// The last twelve months of the llave ajustable's list price; before July, invented to rise at the same
+// pace.
 const LLAVE = [5180, 5390, 5640, 5900, 6210, 6480, 6830, 7120, 7550, 8100, 8990, 9420];
 
 const monthsOf = (prices: number[]): MonthPrice[] =>

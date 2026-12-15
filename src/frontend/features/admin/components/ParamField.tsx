@@ -20,7 +20,7 @@ const errorOf = (cell: ParamCell, text: string): string => {
     : `Tiene que ser ${cell.min} o más`;
 };
 
-// Under the field: its initial value, or, once changed, the way back to it (admin.html cell).
+// Under the field: its initial value, or, once changed, the way back to it.
 const Foot = ({ cell, isChanged }: { cell: ParamCell; isChanged: boolean }): JSX.Element => {
   const admin = useAdmin();
   const isInitial = admin.typed.value[cell.id] === paramText(cell, cell.initial);

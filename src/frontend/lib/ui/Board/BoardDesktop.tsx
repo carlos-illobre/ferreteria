@@ -43,7 +43,7 @@ const useDrag = <C extends string, T>(
 const classOf = (isEntering: boolean, drag: DragState | null, extra: string | undefined): string =>
   [styles.board, isEntering ? styles.enter : "", drag ? styles.isDragging : "", extra ?? ""].join(" ");
 
-// All the columns side by side; cards are dragged from one to another (docs/ux/maqueta/fb.js FB.board).
+// All the columns side by side; cards are dragged from one to another.
 export const BoardDesktop = <C extends string, T>(props: BoardProps<C, T>): JSX.Element => {
   const root = useRef<HTMLDivElement>(null);
   const mover = useBoardMoves(root, props.items, props.onMove);

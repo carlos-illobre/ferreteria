@@ -14,7 +14,7 @@ export interface ResolveButtonsProps {
 }
 
 // The suggested way and the other; both wait for the comment (RF-AN-02). The suggested one shows its
-// spinner while the backend applies it (anomalies.html Mock.busy).
+// spinner while the backend applies it.
 export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps): JSX.Element => {
   const store = useAnomalies();
   const [isBusy, setIsBusy] = useState(false);

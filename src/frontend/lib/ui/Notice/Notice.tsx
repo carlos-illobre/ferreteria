@@ -18,12 +18,12 @@ export interface NoticeProps {
 const classOf = ({ tone = "neutral", isInline, class: className = "" }: NoticeProps): string =>
   `${styles.notice} ${styles[tone] ?? ""} ${isInline ? styles.inline : ""} ${className}`;
 
-// kit.css: a small icon (.icon-s) takes the text's color; the normal one (.icon), the tone's.
+// A small icon takes the text's color; the normal one, the tone's.
 const NoticeIcon = ({ name, size }: Required<Pick<IconProps, "name" | "size">>): JSX.Element => (
   <Icon name={name} size={size} class={`${styles.icon} ${size === "s" ? styles.small : ""}`} />
 );
 
-// One line with the fact; the why goes behind a «?» (docs/ux/maqueta/kit/kit.css «Avisos»).
+// One line with the fact; the why goes behind a «?».
 export const Notice = (props: NoticeProps): JSX.Element => (
   <div class={classOf(props)}>
     {props.icon && <NoticeIcon name={props.icon} size={props.iconSize ?? (props.isInline ? "s" : "m")} />}

@@ -10,7 +10,7 @@ export interface BackLinkProps {
 }
 
 // «← Lista» above the title of a screen opened from a list (docs/ux/lineamientos.md «Volver»):
-// a soft pill on the computer (fb.css .crumb-back), the brand's «‹ Lista» on the phone (kit.css .ph-back).
+// a soft pill on the computer, the brand's «‹ Lista» on the phone.
 export const BackLink = ({ label, screenId }: BackLinkProps): JSX.Element => {
   const go = useGo();
   const isPhone = useViewport().isPhone.value;

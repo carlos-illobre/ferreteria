@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .thumb and fb.css «Fotos de los productos». */
+/* A product's small photo. */
 @layer components {
   .thumb {
     display: grid;

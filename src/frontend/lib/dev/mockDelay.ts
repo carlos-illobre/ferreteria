@@ -1,4 +1,4 @@
-// A mock api.ts answer that takes a moment, as the backend will (the mockup's waits: reading a photo,
+// A mock api.ts answer that takes a moment, as the backend will (reading a photo,
 // saving). Replaces the `new Promise((resolve) => setTimeout(...))` in features/sales, admin, invoices,
 // count, customers, expenses, receive, sell and login api.ts.
 export function mockDelay(ms: number): Promise<void>;

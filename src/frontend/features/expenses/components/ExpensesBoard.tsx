@@ -1,6 +1,5 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { devChoice } from "@lib/dev/devChoice";
 import { Board, type BoardColumn } from "@lib/ui/index";
 import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { isPaid, type BoardCost, type CostColumn } from "../boardCost";
@@ -20,10 +19,6 @@ const COLUMNS: BoardColumn<CostColumn>[] = [
 ];
 
 const columnOf = (cost: BoardCost): CostColumn => (isPaid(cost) ? "paid" : "rec");
-
-// ?col= (development only) is the phone mockup's «Columna (tablero)».
-const firstCostColumn = (hasRecurring: boolean): CostColumn =>
-  devChoice<CostColumn>("col", ["rec", "paid"]) ?? (hasRecurring ? "rec" : "paid");
 
 // «Tablero»: the recurring costs to confirm and the ones paid this month, newest first; a recurring one
 // goes to Pagados with one tap or by dragging it (the same confirmation as the list's, with Deshacer).
@@ -54,7 +49,7 @@ export const ExpensesBoard = (): JSX.Element => {
         const as = expenses.confirm(id);
         return as ? { as } : false;
       }}
-      column={firstCostColumn(hasRecurring)}
+      column={hasRecurring ? "rec" : "paid"}
     />
   );
 };

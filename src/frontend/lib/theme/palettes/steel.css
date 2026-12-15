@@ -1,4 +1,4 @@
-/* Palette «steel», light and dark (docs/ux/maqueta/kit/palettes/steel.css). */
+/* Palette «steel», light and dark. */
 @layer tokens {
   html[data-palette="steel"] {
     /* Fondo, tarjetas y campos */

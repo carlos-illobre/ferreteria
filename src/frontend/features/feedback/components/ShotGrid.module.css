@@ -1,4 +1,4 @@
-/* feedback.html .fe-shots and .fe-noshot. */
+/* The captures of a report, or the note that it has none. */
 @layer components {
   .shots {
     display: grid;
@@ -28,7 +28,7 @@
   }
 }
 @layer components {
-  /* feedback.html .fe-big: the capture as wide as the dialog, with its small name. */
+  /* The capture as wide as the dialog, with its small name. */
   .zoom {
     display: grid;
   }

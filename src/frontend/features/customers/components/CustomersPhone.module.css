@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/customers «<style>» .ph-total and the bar's search. */
+/* The phone: the total and the bar's search. */
 @layer components {
   /* The total and how many owe on one line; what complements it folds under them. */
   .total {

@@ -1,6 +1,6 @@
-/* docs/ux/maqueta count.html «@style»: .found .head, .was, .loc, .next and the empty card. */
+/* The product found: its head, what the system says, where it is, what is next, and the empty card. */
 @layer components {
-  /* Another product takes the card's place: its parts fade and rise in (T6: added to the mockup's motion). */
+  /* Another product takes the card's place: its parts fade and rise in (T6). */
   .found > * {
     animation: swap-in 280ms var(--ease) both;
   }

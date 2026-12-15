@@ -2,7 +2,7 @@ import type { DaySale } from "@shared/sales/types";
 
 const one = (name: string, quantity = 1): DaySale["items"] => [{ name, quantity, unit: null }];
 
-// The sales of the mockup's day (docs/ux/maqueta/_fuente/pantallas/sales.html), newest first.
+// The sales of the sample day, newest first.
 export const todaySales: DaySale[] = [
   {
     ...{ id: "v9", time: "18:42", summary: "Silicona acética Fixnova A300 · 2 un." },

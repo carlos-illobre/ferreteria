@@ -1,5 +1,4 @@
-/* A label and a value on the sunken ground (count.html .was .box, .mini .box; product.html .compare .box,
-   .stock-grid .box; receive .ver-top .box; reports .bz-boxes .bx). */
+/* A label and a value on the sunken ground (count, product, receive, reports). */
 @layer components {
   .box {
     display: grid;
@@ -23,14 +22,14 @@
     font-weight: 600;
     color: var(--text-3);
   }
-  /* product.html .compare .box > .quieter: the «?» at the right end of the label. */
+  /* The «?» at the right end of the label. */
   .hasHelp {
     display: flex;
     align-items: center;
     gap: 4px;
     justify-content: space-between;
   }
-  /* T8: a box read wrong is corrected by tapping it (not in the mockup). */
+  /* T8: a box read wrong is corrected by tapping it. */
   .isAction {
     cursor: pointer;
     transition: background var(--time-micro);

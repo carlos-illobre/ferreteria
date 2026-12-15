@@ -41,7 +41,7 @@ const PhoneText = (): JSX.Element => (
   </div>
 );
 
-// Step 1: the camera, with the frame to fit the delivery note in (docs/ux/maqueta/desktop/receive .cam).
+// Step 1: the camera, with the frame to fit the delivery note in.
 export const CameraCard = (): JSX.Element => (
   <div class={styles.cam}>
     <span class={styles.frame} />

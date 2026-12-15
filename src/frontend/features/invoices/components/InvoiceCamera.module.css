@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/desktop/invoices «<style>» (.iv-cam, .iv-paper). The paper is a real-world object: its
-   colours do not follow the theme. */
+/* The paper is a real-world object: its colours do not follow the theme. */
 @layer components {
   .cam > div {
     background: linear-gradient(180deg, #5a554f, #8d8273);

@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/login.html «.pl»: a dark scene over the blurred photo of the shelves,
-   dark in both modes; the veil takes the deep tone of each palette (lineamientos «Ingreso en el celular»). */
+/* A dark scene over the blurred photo of the shelves, dark in both modes; the veil takes the deep tone of each palette (lineamientos «Ingreso en el celular»). */
 @layer components {
   .scene {
     --scene-a: #2b1170;
@@ -146,7 +145,7 @@
       transform: translateY(14px);
     }
   }
-  /* login.html «.pl-modo»: the ThemeToggle stays at the top right while the page scrolls. */
+  /* The ThemeToggle stays at the top right while the page scrolls. */
   .mode.mode {
     position: fixed;
     top: 12px;

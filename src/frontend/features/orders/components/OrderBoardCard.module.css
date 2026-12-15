@@ -1,4 +1,5 @@
-/* docs/ux/maqueta orders.html «Tablero»: .kb-card .kbo-r1, .kb-amt, .kbo-when, .kbo-items, .is-late, .only-late. */
+/* An order's card on the board: its first row, amount, when, items, and how a late one shows (or dims
+   the others with «Atrasados»). */
 @layer components {
   .r1 {
     display: flex;

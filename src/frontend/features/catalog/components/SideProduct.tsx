@@ -40,7 +40,7 @@ export const SideFoot = ({ product }: SideProductProps): JSX.Element => (
 );
 
 // The product chosen: photo and barcode, sale price with its markup and formula, and its data
-// (docs/ux/maqueta catalog.html sideHtml; the same pieces as «Producto» in Vender).
+// (the same pieces as «Producto» in Vender).
 export const SideProduct = ({ product }: SideProductProps): JSX.Element => {
   const catalog = useCatalog();
   return (

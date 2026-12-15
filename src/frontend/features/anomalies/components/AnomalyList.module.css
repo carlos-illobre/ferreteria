@@ -1,4 +1,4 @@
-/* anomalies.html .an .list. */
+/* The list of anomalies. */
 @layer components {
   .list {
     overflow: auto;

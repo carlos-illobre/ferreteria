@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .sum5 and .sum4p (phone). */
+/* The counts of an import: five across on the computer, two per row on the phone. */
 @layer components {
   .five {
     grid-template-columns: repeat(5, minmax(0, 1fr));

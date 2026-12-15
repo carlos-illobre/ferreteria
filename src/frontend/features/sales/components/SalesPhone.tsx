@@ -9,7 +9,7 @@ import { SaleChips } from "./SaleChips";
 import { SalesEmpty } from "./SalesEmpty";
 
 // The phone: the day's summary (with the cash register by method and the sales by hour folded under
-// it), the filters and the sales; the cash register's button in the bar (docs/ux/maqueta/phone/sales).
+// it), the filters and the sales; the cash register's button in the bar.
 export const SalesPhone = (): JSX.Element => (
   <Stack isOneColumn>
     <Card>

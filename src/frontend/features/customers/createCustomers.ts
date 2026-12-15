@@ -16,7 +16,7 @@ export interface Customers {
 let kept: Pick<Customers, "query" | "filter"> | null = null;
 
 export const createCustomers = (data: CustomersData): Customers => {
-  kept ??= { query: signal(data.query), filter: signal<CustomerFilter>("all") };
+  kept ??= { query: signal(""), filter: signal<CustomerFilter>("all") };
   const customers = signal(data.customers);
   const { query, filter } = kept;
   return {

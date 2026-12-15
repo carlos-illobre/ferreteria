@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/desktop/sales «<style>»: «Cargar ventas en papel» (.pv-*), and its phone rules
-   (body.phone .pv-*). */
+/* «Cargar ventas en papel», and its phone rules. */
 @layer components {
   .top {
     display: flex;

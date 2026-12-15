@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/kit/kit.css «El marco de la computadora». */
 @layer components {
   .app {
     display: grid;
@@ -36,7 +35,6 @@
     line-height: 34px;
     font-weight: 600;
   }
-  /* docs/ux/maqueta/kit/kit.css .more-acts */
   .more {
     display: flex;
     flex-wrap: wrap;

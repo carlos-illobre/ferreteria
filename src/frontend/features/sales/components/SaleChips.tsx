@@ -4,8 +4,7 @@ import { ChipGroup } from "@lib/ui/index";
 import { filterSales, saleFilters } from "../saleFilters";
 import { useSales } from "../useSales";
 
-// The filters by payment method with how many sales each has; one without sales is not offered
-// (sales.html renderChips).
+// The filters by payment method with how many sales each has; one without sales is not offered.
 export const SaleChips = (): JSX.Element => {
   const { day, filter } = useSales();
   const options = saleFilters.map(({ id, label }) => ({

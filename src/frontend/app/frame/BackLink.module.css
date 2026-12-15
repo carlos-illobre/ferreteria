@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .header .crumb, .ph-back and fb.css .crumb-back. */
+/* The way back: a soft pill in the desktop header, the brand's «‹» on the phone. */
 @layer components {
   .crumb {
     display: flex;

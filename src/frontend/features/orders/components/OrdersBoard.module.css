@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/orders/index.html «<style>»: .kbv, .kbo-tools, .kbo-due, .kbo-board */
+/* The board view: its tools, what is due, and the board */
 @layer components {
   .view {
     height: 100%;

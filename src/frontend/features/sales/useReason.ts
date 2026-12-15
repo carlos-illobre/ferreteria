@@ -18,7 +18,7 @@ export interface Reason {
   confirm: () => void;
 }
 
-// One product is offered whole; of several, the first one unit (sales.html reason «back»).
+// One product is offered whole; of several, the first one unit.
 const firstBack = ({ items }: DaySale): number[] =>
   items.map((item, index) => (items.length === 1 ? item.quantity : Number(!index)));
 

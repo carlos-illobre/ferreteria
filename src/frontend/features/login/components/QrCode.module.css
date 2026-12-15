@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/login.html «.qr»: the one-time code, with the logo in its center. */
+/* The one-time code, with the logo in its center. */
 @layer components {
   .qr {
     position: absolute;

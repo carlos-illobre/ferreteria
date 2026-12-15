@@ -12,7 +12,7 @@
     gap: 8px;
   }
 }
-/* kit.css .quieter (the «· opcional») and the expenses category's «?» (6 px). */
+/* The quieter «· opcional» and the expenses category's «?» (6 px). */
 @layer components {
   .optional {
     font-size: 12px;

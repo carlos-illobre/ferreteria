@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/fb.css «Calendario» (.fb-cal). */
 @layer components {
   .calendar {
     display: grid;
@@ -53,7 +52,7 @@
     grid-template-columns: repeat(7, 1fr);
     gap: 2px;
   }
-  /* Moving to another month, its days slide in from that side (T7: added to the mockup's motion). */
+  /* Moving to another month, its days slide in from that side (T7). */
   .fromNext {
     animation: from-next var(--time) var(--ease) both;
   }
@@ -101,7 +100,7 @@
     color: var(--on-brand);
     box-shadow: 0 2px 0 var(--brand);
   }
-  /* The day just chosen pops before the calendar closes (T7: added to the mockup's motion). */
+  /* The day just chosen pops before the calendar closes (T7). */
   .isPicked {
     animation: picked 220ms var(--ease);
   }
@@ -123,7 +122,7 @@
     .day {
       font-size: 16px;
     }
-    /* kit.css body.phone .btn-icon: wider to tap. */
+    /* On the phone the icon buttons are wider to tap. */
     .nav {
       width: 44px;
     }

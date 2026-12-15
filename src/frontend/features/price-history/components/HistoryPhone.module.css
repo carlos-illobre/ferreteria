@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/price-history: kit.css .row and the supplier's button at its width. */
+/* The phone: the import's row and the supplier's button at its width. */
 @layer components {
   .row {
     display: flex;

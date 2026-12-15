@@ -1,4 +1,4 @@
-/* admin.html .users, .users .add, .all-can. */
+/* Who may sign in: the list, the add button and the closing note. */
 @layer components {
   .users {
     min-height: 0;

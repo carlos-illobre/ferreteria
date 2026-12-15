@@ -72,8 +72,7 @@ const List = (): JSX.Element => {
   return store.account.value.lines.length ? <PhoneLines /> : <AllPaid />;
 };
 
-// The phone: the same as the computer in one column; charging opens in a sheet from the bar
-// (docs/ux/maqueta/phone/customer).
+// The phone: the same as the computer in one column; charging opens in a sheet from the bar.
 export const CustomerPhone = (): JSX.Element => {
   const store = useAccount();
   return (

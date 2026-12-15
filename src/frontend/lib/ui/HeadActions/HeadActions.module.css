@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/kit/kit.css .more-acts .btn and .ph-more-acts .btn. */
 @layer components {
   .more.more {
     color: var(--text-2);
@@ -6,12 +5,12 @@
   .more.more:hover {
     color: var(--ink);
   }
-  /* kit.css .ph-more-acts .btn, with the size of body.phone .btn.sm (which wins there). */
+  /* The phone's buttons under the title, with the size of a small phone button. */
   .phone.phone {
     padding: 0 12px;
   }
 }
-/* fb.css body.phone .fb-view.in-more: at the end of the row under the title. */
+/* «Lista | Tablero» on the phone: at the end of the row under the title. */
 @layer components {
   .inMore.inMore {
     margin-left: auto;

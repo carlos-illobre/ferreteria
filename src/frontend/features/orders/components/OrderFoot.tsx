@@ -6,7 +6,7 @@ import { OrderNotice } from "./OrderNotice";
 import { ReceiveButton } from "./ReceiveButton";
 import { SendButton } from "./SendButton";
 
-// What comes next: send it, receive it, or just where it is (docs/ux/maqueta order.html #foot); a
+// What comes next: send it, receive it, or just where it is; a
 // draft's hint under it is the card's.
 export const OrderFoot = (): JSX.Element => {
   const { status } = useOrder().order.value;

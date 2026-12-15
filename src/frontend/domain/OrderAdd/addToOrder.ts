@@ -9,7 +9,7 @@ export interface AddToOrder {
 }
 
 // RF-LP-15: the product goes to the draft order of its supplier (CU-12: one draft per supplier), with
-// «Deshacer» (docs/ux/maqueta/fb.js FB.toOrder). Until the backend exists, only the toasts say it.
+// «Deshacer». Until the backend exists, only the toasts say it.
 export const addToOrder = ({ product, isNamed }: AddToOrder): void => {
   const { supplier } = product;
   const text = isNamed

@@ -1,5 +1,5 @@
-/* docs/ux/maqueta/_fuente/pantallas/login.html «.v1»: the original screen (a 1536 × 1024 canvas scaled to
-   the window), with the mockup's colors. The spare width goes to the text, the scene and the card. */
+/* The desktop entry: a 1536 × 1024 canvas scaled to the window, with its own colors. The spare width goes
+   to the text, the scene and the card. */
 @layer components {
   .desk {
     --v-deep: var(--ink);
@@ -171,7 +171,7 @@
   .s1 {
     stop-color: var(--v-suave2);
   }
-  /* login.html «.d-modo»: the ThemeToggle at the top right of the canvas. */
+  /* The ThemeToggle at the top right of the canvas. */
   .mode.mode {
     position: absolute;
     top: 12px;

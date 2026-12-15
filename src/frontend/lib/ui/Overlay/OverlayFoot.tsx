@@ -11,7 +11,7 @@ export interface OverlayFootProps {
   children?: ComponentChildren;
 }
 
-// The usual foot of a dialog: «Cancelar · spacer · action» (kit.css .dialog-foot). Replaces the hand-made
+// The usual foot of a dialog: «Cancelar · spacer · action». Replaces the hand-made
 // feet «<Button variant="plain">… <span class={styles.spacer} /> …» of the dialogs.
 export const OverlayFoot = ({ back, start, children }: OverlayFootProps): JSX.Element => (
   <>

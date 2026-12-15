@@ -1,5 +1,4 @@
-/* fb.css .ph-col and catalog.html «<style>» (.lp): the photo with its barcode button, the name and the
-   list price of a row. */
+/* The photo with its barcode button, the name and the list price of a row. */
 @layer components {
   .photoCol {
     display: flex;

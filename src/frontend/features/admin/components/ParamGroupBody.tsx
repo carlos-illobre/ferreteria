@@ -51,7 +51,7 @@ const RunView = ({ run }: { run: Run }): JSX.Element => {
   );
 };
 
-// The parameters of one group (admin.html groupHtml); a group shown anew comes up.
+// The parameters of one group; a group shown anew comes up.
 export const ParamGroupBody = ({ group }: { group: ParamGroup }): JSX.Element => (
   <div class={styles.group}>
     {runsOf(group.blocks).map((run, index) => (

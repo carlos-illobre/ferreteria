@@ -26,7 +26,7 @@ const Tools = (): JSX.Element => {
 };
 
 // The file goes in at the top; the lists in force and the past imports under it; what the last one
-// changed on the right (docs/ux/maqueta/desktop/lists).
+// changed on the right.
 export const ListsDesktop = (): JSX.Element => (
   <Columns
     side={<SummarySide />}

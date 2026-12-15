@@ -44,7 +44,7 @@ export const ParamsFoot = (): JSX.Element => {
   );
 };
 
-// The parameters by module, one module at a time (admin.html .params).
+// The parameters by module, one module at a time.
 export const ParamsCard = (): JSX.Element => {
   const admin = useAdmin();
   const group = admin.data.groups.find(({ id }) => id === admin.group.value) ?? admin.data.groups[0];

@@ -21,7 +21,7 @@
     color: var(--action-text);
   }
 }
-/* kit.css .tile.lg and .tile.danger; anomalies.html and expenses.html (.tile.urgent, .tile.success). */
+/* Large and danger tiles; urgent and success (anomalies, expenses). */
 @layer components {
   .lg {
     width: 44px;

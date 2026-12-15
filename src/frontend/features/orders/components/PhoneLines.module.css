@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/order/index.html phoneLine: the line's sheet. */
+/* The phone's lines and a line's sheet. */
 @layer components {
   .qty {
     justify-self: start;

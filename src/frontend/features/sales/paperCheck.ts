@@ -19,7 +19,7 @@ const written = (sale: PaperSale): PaperSale["lines"] => sale.lines.filter(({ pr
 const saleTotal = (sale: PaperSale): number =>
   sumBy(written(sale), (line) => parseAmount(line.quantity) * parseAmount(line.price));
 
-// Counts the sales with a product, adds them up and marks what is missing (sales.html lateSale sync).
+// Counts the sales with a product, adds them up and marks what is missing.
 export const paperCheck = (sales: PaperSale[], customers: Customer[]): PaperCheck => {
   const problems = new Map(
     sales.map((sale) => [

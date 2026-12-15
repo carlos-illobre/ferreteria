@@ -23,23 +23,16 @@ const hours: HourSales[] = [
 
 const closedFine: CashClose = { time: "19:05", by: "Usuario de prueba", differences: [] };
 
-// Mockup's «Estados»: «Día con ventas», «Caja sin abrir», «Sin ventas todavía», «Caja cerrada»,
-// «Cerrada con diferencia».
+// Today: the cash register open since 08:30, with sales.
 export const todayNormal: SalesDay = {
   ...{ date: today, pastLabel: null, sales: todaySales, opening, close: null },
   ...{ hours, busiest: "16 a 19 h" },
 };
-export const todayUnopened: SalesDay = { ...todayNormal, sales: [], opening: null };
-export const todayEmpty: SalesDay = { ...todayNormal, sales: [] };
-export const todayClosed: SalesDay = { ...todayNormal, close: closedFine };
-export const todayWithDifference: SalesDay = {
-  ...todayNormal,
-  close: { ...closedFine, differences: [{ paymentMethod: "cash", amount: -2000 }] },
-};
 
 // «Un día anterior»: the same day without the last two sales, none voided, closed.
 export const pastDay = (date: string, pastLabel: string): SalesDay => ({
-  ...todayClosed,
+  ...todayNormal,
+  close: closedFine,
   ...{ date, pastLabel },
   sales: todaySales.slice(2).map((sale) => ({ ...sale, voidNote: null })),
 });

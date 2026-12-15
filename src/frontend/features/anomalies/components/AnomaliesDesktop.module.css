@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/anomalies/index.html «<style>»: .an-tools, .an-when. */
+/* The row of chips and the date above the list. */
 @layer components {
   .tools {
     display: flex;

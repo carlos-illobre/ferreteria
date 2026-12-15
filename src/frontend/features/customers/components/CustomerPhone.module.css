@@ -1,6 +1,6 @@
-/* docs/ux/maqueta/phone/customer: the invoice pill. */
+/* The phone: the invoice pill. */
 @layer components {
-  /* As on the computer, the card ends 20 px under the pill (the mockup's .pill.brand margin). */
+  /* As on the computer, the card ends 20 px under the pill. */
   .invoice.invoice {
     margin-bottom: 20px;
     justify-self: start;

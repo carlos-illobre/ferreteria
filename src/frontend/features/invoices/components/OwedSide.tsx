@@ -5,8 +5,7 @@ import { invoiceSummary } from "@shared/invoices/invoiceSummary";
 import { useInvoices } from "../useInvoices";
 import { OwedList } from "./OwedList";
 
-// What is owed to each supplier and, at the foot, photographing a new invoice
-// (docs/ux/maqueta/desktop/invoices aside.side).
+// What is owed to each supplier and, at the foot, photographing a new invoice.
 export const OwedSide = (): JSX.Element => {
   const invoices = useInvoices();
   const add = (

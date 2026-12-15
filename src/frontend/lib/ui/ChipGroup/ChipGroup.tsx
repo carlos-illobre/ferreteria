@@ -19,7 +19,7 @@ export interface ChipGroupProps<T extends string | null> {
   value: T;
   // Read aloud for the group.
   label: string;
-  // Round chips (kit.css .chips) or stat pills (kit.css .stat-pills).
+  // Round chips or stat pills.
   look?: "chip" | "stat";
   // The options that count zero are left out, except the chosen one and the kept ones.
   hidesEmpty?: boolean;
@@ -59,14 +59,13 @@ const Option = <T extends string | null>({
   );
 };
 
-// Choose one of a few options shown at once, each with how many it has (docs/ux/maqueta/kit/kit.css
-// .chips and .stat-pills). A radio group: the chosen one is checked, not pressed.
-// Replaces the hand-made rows of: features/catalog/components/CatalogTools.tsx (isNowrap),
-// features/sales/components/SaleChips.tsx (hidesEmpty, «all» isKept), features/feedback/components/
-// FeedbackFilters.tsx StateChips, features/customers/components/FilterChips.tsx,
-// features/anomalies/components/KindChips.tsx, features/expenses/components/CategoryChips.tsx,
-// features/invoices/components/InvoiceFilters.tsx (stat, hidesEmpty, all but «late» isKept),
-// features/orders/components/OrdersFilterPills.tsx (stat, hidesEmpty),
+// Choose one of a few options shown at once, each with how many it has. A radio group: the chosen one is
+// checked, not pressed. Replaces the hand-made rows of: features/catalog/components/CatalogTools.tsx
+// (isNowrap), features/sales/components/SaleChips.tsx (hidesEmpty, «all» isKept),
+// features/feedback/components/ FeedbackFilters.tsx StateChips,
+// features/customers/components/FilterChips.tsx, features/anomalies/components/KindChips.tsx,
+// features/expenses/components/CategoryChips.tsx, features/invoices/components/InvoiceFilters.tsx (stat,
+// hidesEmpty, all but «late» isKept), features/orders/components/OrdersFilterPills.tsx (stat, hidesEmpty),
 // features/expenses/components/CostFilters.tsx (stat, isNowrap); domain/ReasonPicker uses it.
 export const ChipGroup = <T extends string | null>(props: ChipGroupProps<T>): JSX.Element => (
   <div

@@ -1,4 +1,4 @@
-/* Text styles of Historial de precios beyond lib/theme/text.module.css (docs/ux/maqueta price-history.html). */
+/* Text styles of Historial de precios beyond lib/theme/text.module.css. */
 @layer components {
   /* A price that rose; one that went down. */
   .up {
@@ -13,7 +13,7 @@
     display: grid;
     gap: 2px;
   }
-  /* kit.css .empty, with only its title. */
+  /* An empty state with only its title. */
   .none {
     display: grid;
     justify-items: center;

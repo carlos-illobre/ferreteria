@@ -11,7 +11,7 @@ export interface PhotoViewerProps {
 }
 
 // The photo, enlarged, with the button to update it with a new one (docs/ux/lineamientos.md, photo
-// rule [SI]). The mockup does not draw this window: it follows the kit's dialog and sheet.
+// rule [SI]), as a dialog on the computer and a sheet on the phone.
 export const PhotoViewer = ({ product, onRetake, onClose }: PhotoViewerProps): JSX.Element => {
   const foot = (
     <OverlayFoot back={{ label: "Cerrar", onClick: onClose }}>
