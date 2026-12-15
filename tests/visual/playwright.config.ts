@@ -1,7 +1,8 @@
 // Visual regression tests: screenshots of the approved app (ADR-0015), against the production build.
 import { defineConfig } from "@playwright/test";
 
-const PORT = 4321;
+// VISUAL_PORT: to run several suites at once on one machine.
+const PORT = Number(process.env["VISUAL_PORT"] ?? 4321);
 
 export default defineConfig({
   testDir: ".",
