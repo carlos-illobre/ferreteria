@@ -861,3 +861,395 @@
     return d;
   };
 })();
+/* Ferrebress: el tablero (kanban) de Pedidos, Facturas y Costos fijos.
+   Columns are the lifecycle states; a card moves by dragging it (computer) or with its «Pasar a…» button.
+   The screen owns the data and the rules: o.targets(x) says which columns a card may go to and o.move(x, to, done)
+   applies the change and calls done(true[, newId]) or done(false). Every re-render animates what changed (FLIP). */
+(function () {
+  function still() { return document.documentElement.classList.contains("fb-still") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  var EASE = "cubic-bezier(.2, .8, .2, 1)";
+  FB.board = function (root, o) {
+    var cols = o.cols, phone = Mock.phone, first = true, active = 0, start = null, drag = null, swipe = null, noClick = false;
+    var pend = null, collapsed = {};
+    cols.forEach(function (c, i) { if (c.collapsed && !Mock.phone) collapsed[c.id] = true; if (c.id === o.start) active = i; });
+    function idOf(x) { return String(o.id(x)); }
+    function byId(id) { return o.items().filter(function (x) { return idOf(x) === id; })[0]; }
+    function colIx(id) { for (var i = 0; i < cols.length; i++) if (cols[i].id === id) return i; return -1; }
+    function inCol(c) { return o.items().filter(function (x) { return o.colOf(x) === c.id; }); }
+
+    /* ---- Structure: built once; render() only changes the cards, counts and sums ---- */
+    var colsHtml = cols.map(function (c, i) {
+      return '<section class="kb-col' + (collapsed[c.id] ? " is-collapsed" : "") + '" data-col="' + c.id + '" data-tone="' + (c.tone || "") + '" style="--i:' + i + '" aria-label="' + Mock.esc(c.name) + '">' +
+        '<header class="kb-head">' + (c.collapsible && !phone ? '<button class="kb-fold" data-fold="' + c.id + '" aria-expanded="' + !collapsed[c.id] + '" title="' + (collapsed[c.id] ? "Mostrar" : "Achicar") + '">' : "<div class=\"kb-fold\">") +
+        '<span class="kb-ic"><i class="icon-s" data-icon="' + c.icon + '"></i></span><span class="kb-tt"><span class="kb-name">' + Mock.esc(c.name) + '</span><span class="kb-sum num"></span></span><span class="count kb-n">0</span>' + (c.collapsible && !phone ? "</button>" : "</div>") +
+        (c.help && !phone ? '<button class="help-q" data-help="' + Mock.esc(c.help) + '" data-help-title="' + Mock.esc(c.name) + '" aria-label="Ayuda">?</button>' : "") + "</header>" +
+        '<div class="kb-list" data-col="' + c.id + '"></div></section>';
+    }).join("");
+    if (phone) {
+      root.innerHTML = '<div class="kb-tabs"><div class="segmented kb-strip" role="tablist"><span class="kb-ink"></span>' +
+        cols.map(function (c, i) { return '<button role="tab" data-tab="' + i + '">' + Mock.esc(c.short || c.name) + ' <b class="n kb-n">0</b></button>'; }).join("") +
+        '</div></div><div class="kb-view"><div class="kb kb-track kb-enter">' + colsHtml + "</div></div>";
+    } else root.innerHTML = '<div class="kb kb-enter">' + colsHtml + "</div>";
+    var board = Mock.$(".kb", root), view = Mock.$(".kb-view", root), strip = Mock.$(".kb-strip", root);
+    function colEl(id) { return Mock.$('.kb-col[data-col="' + id + '"]', root); }
+    function gridCols() { if (!phone) board.style.gridTemplateColumns = cols.map(function (c) { return collapsed[c.id] ? "64px" : "minmax(0, 1fr)"; }).join(" "); }
+    gridCols();
+
+    function cardHtml(x, ci, j) {
+      var tg = o.targets(x), mv = "";
+      if (tg.length === 1) mv = '<button class="btn btn-soft sm kb-move" data-to="' + tg[0] + '" title="' + Mock.esc(o.moveTip ? o.moveTip(x, tg[0]) : "") + '"><i class="icon-s" data-icon="arrow-right"></i>Pasar a ' + Mock.esc(cols[colIx(tg[0])].short || cols[colIx(tg[0])].name) + "</button>";
+      else if (tg.length > 1) mv = '<button class="btn btn-soft sm kb-move" data-menu="1" aria-haspopup="menu"><i class="icon-s" data-icon="arrow-right"></i>Pasar a…</button>';
+      var foot = (o.foot ? o.foot(x) : "") + mv;
+      return '<article class="card kb-card' + (o.cls ? " " + o.cls(x) : "") + '" data-id="' + idOf(x) + '" tabindex="0" style="--j:' + Math.min(j, 6) + '"' + ">" + o.card(x) +
+        (foot ? '<div class="kb-foot">' + foot + "</div>" : "") + "</article>";
+    }
+    function snapshot() {
+      var s = {};
+      Mock.$$(".kb-card", root).forEach(function (el) { s[el.dataset.id] = { el: el, r: el.getBoundingClientRect(), col: el.closest(".kb-col").dataset.col }; });
+      return s;
+    }
+    function counts() { var n = {}; cols.forEach(function (c) { n[c.id] = inCol(c).length; }); return n; }
+    var lastN = null;
+    function bump(el) { if (!el || still()) return; el.classList.remove("kb-bump"); void el.offsetWidth; el.classList.add("kb-bump"); }
+    function visible(colId) { return !phone || colIx(colId) === active; }
+    function tabBtn(colId) { return strip && Mock.$('[data-tab="' + colIx(colId) + '"]', strip); }
+
+    /* A card that changes column flies on top of everything, from where it was to where it lands */
+    function fly(node, from, toEl, o2) {
+      o2 = o2 || {};
+      var to = toEl ? toEl.getBoundingClientRect() : null, gone = !toEl || o2.into, bumpEl = null;
+      if (toEl && !visible(toEl.closest(".kb-col").dataset.col)) { var tb = tabBtn(toEl.closest(".kb-col").dataset.col); to = tb.getBoundingClientRect(); gone = true; }
+      /* Landing in a folded column: the card goes into its count */
+      else if (toEl && !to.width) { bumpEl = Mock.$(".kb-n", toEl.closest(".kb-col")); to = bumpEl.getBoundingClientRect(); gone = true; }
+      if (!to || !to.width) { if (toEl) toEl.style.visibility = ""; node.remove(); return; }
+      park(node); node.classList.add("kb-fly"); node.classList.remove("is-lifted", "kb-ghost", "is-source", "kb-new");
+      node.removeAttribute("style");
+      Object.assign(node.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" });
+      document.body.appendChild(node);
+      if (toEl && !gone) toEl.style.visibility = "hidden";
+      var end = gone ? { left: to.left + to.width / 2 - from.width * .15 + "px", top: to.top + to.height / 2 - from.height * .15 + "px", width: from.width * .3 + "px", height: from.height * .3 + "px", opacity: 0 }
+        : { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px", opacity: 1 };
+      if (o2.into) end = { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px", opacity: 0 };
+      var a = node.animate([
+        { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", opacity: 1, transform: o2.lifted ? "scale(1.04) rotate(-2deg)" : "none" },
+        { offset: .45, transform: "scale(1.05) rotate(" + (to.left > from.left ? 2.5 : -2.5) + "deg)" },
+        Object.assign({ transform: gone ? "scale(.6)" : "none" }, end)
+      ], { duration: gone ? 460 : 560, easing: EASE, fill: "forwards" });
+      a.onfinish = a.oncancel = function () {
+        node.remove(); if (toEl) { toEl.style.visibility = ""; if (gone || o2.into) bump(o2.into ? toEl : bumpEl || tabBtn(toEl.closest(".kb-col").dataset.col)); else toEl.classList.add("kb-landed"); setTimeout(function () { toEl.classList.remove("kb-landed"); }, 600); }
+      };
+    }
+    /* Stop whatever a floating card was doing, so a new animation starts from where it is seen */
+    function park(node) { if (node.getAnimations) node.getAnimations().forEach(function (a) { a.cancel(); }); }
+    function render() {
+      var snap = first ? {} : snapshot(), anim = !first && !still();
+      if (pend) { snap[pend.id] = { el: pend.el, r: pend.r, col: pend.col, lifted: true }; if (pend.map) { snap[pend.map] = snap[pend.id]; snap[pend.map].mapped = true; delete snap[pend.id]; } }
+      var n = counts();
+      cols.forEach(function (c, ci) {
+        var list = Mock.$('.kb-list[data-col="' + c.id + '"]', root), xs = inCol(c);
+        list.innerHTML = xs.length ? xs.map(function (x, j) { return cardHtml(x, ci, j); }).join("") : '<div class="kb-empty">' + (o.empty ? o.empty(c) : "") + "</div>";
+        var col = colEl(c.id);
+        Mock.$(".kb-n", col).textContent = n[c.id];
+        var sm = Mock.$(".kb-sum", col), sv = o.sum ? o.sum(c, xs) : ""; sm.innerHTML = sv && phone ? "Total " + sv : sv;
+        var tb = tabBtn(c.id); if (tb) Mock.$(".kb-n", tb).textContent = n[c.id];
+        if (lastN && lastN[c.id] !== n[c.id]) { bump(Mock.$(".kb-n", col)); if (tb) bump(Mock.$(".kb-n", tb)); }
+      });
+      lastN = n;
+      if (window.paintIcons) paintIcons(root);
+      if (o.after) o.after();
+      if (anim) {
+        Mock.$$(".kb-card", root).forEach(function (el) {
+          var id = el.dataset.id, s = snap[id], col = el.closest(".kb-col").dataset.col;
+          if (!s) { el.classList.add("kb-new"); return; }
+          delete snap[id];
+          if (s.col !== col || s.lifted) { if (!visible(s.col) && !visible(col)) return; fly(s.el, visible(s.col) ? s.r : tabBtn(s.col).getBoundingClientRect(), el, { lifted: s.lifted }); return; }
+          var r = el.getBoundingClientRect(), dx = s.r.left - r.left, dy = s.r.top - r.top;
+          if (Math.abs(dx) + Math.abs(dy) > .5) el.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 340, easing: EASE });
+        });
+        /* Cards that left the board: merged into another one (fly into it) or gone (shrink in place) */
+        Object.keys(snap).forEach(function (id) {
+          var s = snap[id]; if (!s || s.mapped) return;
+          var into = pend && pend.into && id === pend.id ? Mock.$('.kb-card[data-id="' + pend.into + '"]', root) : null;
+          if (into) { fly(s.el, s.r, into, { into: true, lifted: s.lifted }); return; }
+          if (s.lifted) { s.el.remove(); return; }
+          if (!visible(s.col)) return;
+          var ghost = s.el; park(ghost); ghost.classList.add("kb-fly"); ghost.removeAttribute("style");
+          Object.assign(ghost.style, { left: s.r.left + "px", top: s.r.top + "px", width: s.r.width + "px", height: s.r.height + "px" });
+          document.body.appendChild(ghost);
+          var a = ghost.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.85)" }], { duration: 260, easing: EASE, fill: "forwards" });
+          a.onfinish = function () { ghost.remove(); };
+        });
+      } else if (pend && pend.el) pend.el.remove();
+      pend = null;
+      if (first) { first = false; setTimeout(function () { board.classList.remove("kb-enter"); }, 1400); }
+      if (phone) fit();
+    }
+
+    /* ---- Moving: the same path for the button, the menu and the drop ---- */
+    function doMove(x, to, ghost, anchor) {
+      var id = idOf(x);
+      anchor = ghost ? ghost.el : anchor || Mock.$('.kb-card[data-id="' + id + '"]', root);
+      o.move(x, to, function (ok, extra) {
+        extra = extra || {};
+        if (ghost) clearDrag();
+        if (ok) { pend = ghost ? { id: id, el: ghost.el, r: ghost.el.getBoundingClientRect(), col: ghost.col } : (extra.into || extra.map ? { id: id, el: null, r: null, col: null } : null);
+          if (pend && !pend.el) { var s = Mock.$('.kb-card[data-id="' + id + '"]', root); if (s) { pend.el = s; pend.r = s.getBoundingClientRect(); pend.col = o.colOf(x); pend.lifted = false; } }
+          if (pend) { pend.map = extra.map; pend.into = extra.into; }
+          render();
+        } else if (ghost) flyBack(ghost);
+      }, anchor);
+    }
+    function moveMenu(btn, x) {
+      Mock.menu(btn, o.targets(x).map(function (t) {
+        var c = cols[colIx(t)];
+        return { icon: c.icon, label: c.name, sub: o.moveSub ? o.moveSub(x, t) : "", danger: !!c.danger, onClick: function () { doMove(x, t, null, btn); } };
+      }), { title: "Pasar a" });
+    }
+    root.addEventListener("click", function (e) {
+      if (noClick) { noClick = false; e.stopPropagation(); e.preventDefault(); return; }
+      var f = e.target.closest("[data-fold]"); if (f) { toggleFold(f.dataset.fold); return; }
+      var t = e.target.closest("[data-tab]"); if (t) { go(+t.dataset.tab); return; }
+      var card = e.target.closest(".kb-card"); if (!card) return;
+      var x = byId(card.dataset.id); if (!x) return;
+      var mv = e.target.closest(".kb-move");
+      if (mv) { if (mv.dataset.to) doMove(x, mv.dataset.to, null, mv); else moveMenu(mv, x); return; }
+      if (e.target.closest("button, a, label, input")) return;
+      if (o.open) o.open(x, card);
+    }, true);
+    root.addEventListener("keydown", function (e) {
+      var card = e.target.classList && e.target.classList.contains("kb-card") ? e.target : null;
+      if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var x = byId(card.dataset.id); if (x && o.open) o.open(x, card); }
+    });
+    function toggleFold(id, force) {
+      collapsed[id] = force != null ? !force : !collapsed[id];
+      var c = colEl(id); c.classList.toggle("is-collapsed", !!collapsed[id]);
+      var b = Mock.$("[data-fold]", c); b.setAttribute("aria-expanded", !collapsed[id]); b.title = collapsed[id] ? "Mostrar" : "Achicar";
+      gridCols();
+    }
+
+    /* ---- Drag and drop (computer): the card lifts, the target column opens a gap, the card lands there ---- */
+    function clearDrag() {
+      if (!drag) return;
+      board.classList.remove("is-dragging"); document.body.classList.remove("kb-grabbing");
+      Mock.$$(".kb-col", root).forEach(function (c) { c.classList.remove("kb-ok", "kb-no", "kb-over"); });
+      Mock.$$(".kb-gap", root).forEach(function (g) { g.remove(); });
+      if (drag.card) drag.card.classList.remove("is-source");
+      drag = null;
+    }
+    function flyBack(ghost) {
+      var card = Mock.$('.kb-card[data-id="' + ghost.id + '"]', root);
+      if (!card || still()) { ghost.el.remove(); return; }
+      var r = card.getBoundingClientRect(), g = ghost.el.getBoundingClientRect(), el = ghost.el;
+      card.style.visibility = "hidden"; el.classList.remove("is-lifted"); park(el);
+      Object.assign(el.style, { left: g.left + "px", top: g.top + "px", width: r.width + "px", height: r.height + "px", translate: "none" });
+      var a = el.animate([{ translate: "0 0" }, { translate: (r.left - g.left) + "px " + (r.top - g.top) + "px" }], { duration: 320, easing: EASE, fill: "forwards" });
+      a.onfinish = function () { ghost.el.remove(); card.style.visibility = ""; };
+    }
+    function openGap(list) {
+      if (Mock.$(".kb-gap", list)) return;
+      var g = Mock.h('<div class="kb-gap" aria-hidden="true"></div>');
+      var emp = Mock.$(".kb-empty", list); if (emp) emp.classList.add("is-hidden");
+      list.insertBefore(g, list.firstChild); list.scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" });
+      if (still()) { g.style.height = drag.h + "px"; g.classList.add("is-open"); return; }
+      void g.offsetWidth; g.style.height = drag.h + "px"; g.classList.add("is-open");
+    }
+    function closeGap(list) {
+      var g = Mock.$(".kb-gap", list); if (!g) return;
+      var emp = Mock.$(".kb-empty", list); if (emp) emp.classList.remove("is-hidden");
+      if (still()) { g.remove(); return; }
+      g.classList.add("is-closing"); g.style.height = "0px"; g.classList.remove("is-open");
+      setTimeout(function () { g.remove(); }, 260);
+    }
+    root.addEventListener("pointerdown", function (e) {
+      if (phone || e.button !== 0) return;
+      var card = e.target.closest(".kb-card"); if (!card || e.target.closest("button, a, input, label")) return;
+      start = { x: e.clientX, y: e.clientY, card: card };
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!start) return;
+      if (!drag) {
+        if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) < 6) return;
+        var card = start.card, x = byId(card.dataset.id), r = card.getBoundingClientRect(), src = card.closest(".kb-col").dataset.col, tg = o.targets(x);
+        var gh = card.cloneNode(true); gh.classList.add("kb-ghost"); gh.removeAttribute("tabindex");
+        Object.assign(gh.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+        document.body.appendChild(gh); void gh.offsetWidth; gh.classList.add("is-lifted");
+        card.classList.add("is-source"); board.classList.add("is-dragging"); document.body.classList.add("kb-grabbing");
+        cols.forEach(function (c) { if (c.id !== src) colEl(c.id).classList.add(tg.indexOf(c.id) >= 0 ? "kb-ok" : "kb-no"); });
+        drag = { card: card, x: x, id: card.dataset.id, src: src, tg: tg, el: gh, h: r.height, over: null };
+        noClick = true;
+        if (window.getSelection) getSelection().removeAllRanges();
+      }
+      drag.el.style.translate = (e.clientX - start.x) + "px " + (e.clientY - start.y) + "px";
+      var over = null;
+      cols.forEach(function (c) { var r = colEl(c.id).getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40) over = c.id; });
+      if (over && drag.tg.indexOf(over) < 0) over = null;
+      if (over !== drag.over) {
+        if (drag.over) { colEl(drag.over).classList.remove("kb-over"); closeGap(Mock.$(".kb-list", colEl(drag.over))); }
+        if (over) { colEl(over).classList.add("kb-over"); if (!collapsed[over]) openGap(Mock.$(".kb-list", colEl(over))); }
+        drag.over = over;
+      }
+    });
+    document.addEventListener("pointerup", function () {
+      var was = start; start = null;
+      if (!drag) { if (was) noClick = false; return; }
+      setTimeout(function () { noClick = false; }, 0);
+      var d = drag, ghost = { id: d.id, el: d.el, col: d.src };
+      if (!d.over) { clearDrag(); flyBack(ghost); return; }
+      var g = Mock.$(".kb-gap", colEl(d.over));
+      d.el.classList.remove("is-lifted");
+      if (g && !still()) {
+        var gr = g.getBoundingClientRect(), er = d.el.getBoundingClientRect(), cur = (d.el.style.translate || "0px 0px").split(" ").map(parseFloat);
+        d.el.animate([{ translate: cur[0] + "px " + cur[1] + "px" }, { translate: (cur[0] + gr.left - er.left) + "px " + (cur[1] + gr.top - er.top) + "px" }], { duration: 200, easing: EASE, fill: "forwards" })
+          .onfinish = function () { doMove(d.x, d.over, ghost); };
+      } else doMove(d.x, d.over, ghost);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drag) { var gh = { id: drag.id, el: drag.el, col: drag.src }; start = null; clearDrag(); flyBack(gh); } });
+
+    /* ---- Phone: one column at a time; the pill and a sideways swipe switch it ---- */
+    function placeInk(p, instant) {
+      if (!strip) return;
+      var bs = Mock.$$("[data-tab]", strip), a = Math.max(0, Math.min(bs.length - 1, Math.floor(p))), b = Math.min(bs.length - 1, a + 1), k = p - a;
+      var l = bs[a].offsetLeft + (bs[b].offsetLeft - bs[a].offsetLeft) * k, w = bs[a].offsetWidth + (bs[b].offsetWidth - bs[a].offsetWidth) * k;
+      var ink = Mock.$(".kb-ink", strip); ink.style.transition = instant || still() ? "none" : "";
+      ink.style.width = w + "px"; ink.style.transform = "translateX(" + l + "px)";
+      var W = strip.parentNode.clientWidth, S = strip.scrollWidth, off = Math.max(0, Math.min(S - W, l + w / 2 - W / 2));
+      strip.style.transition = ink.style.transition; strip.style.transform = "translateX(" + (-off) + "px)";
+      strip.parentNode.classList.toggle("fade-l", off > 2); strip.parentNode.classList.toggle("fade-r", off < S - W - 2);
+    }
+    function fit() {
+      if (!view) return;
+      var c = Mock.$$(".kb-col", root)[active]; view.style.height = c.offsetHeight + "px";
+    }
+    function go(i, instant) {
+      i = Math.max(0, Math.min(cols.length - 1, i));
+      var changed = i !== active; active = i;
+      board.style.transition = instant || still() ? "none" : "transform var(--time-nav) var(--ease)";
+      board.style.transform = "translateX(" + (-100 * i) + "%)";
+      Mock.$$("[data-tab]", strip).forEach(function (b, j) { b.classList.toggle("is-selected", j === i); b.setAttribute("aria-selected", j === i); });
+      placeInk(i, instant); fit();
+      if (changed && o.onCol) o.onCol(cols[i].id);
+    }
+    if (phone) {
+      view.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        swipe = { x: e.clientX, y: e.clientY, t: Date.now(), axis: null, w: view.clientWidth, pid: e.pointerId };
+      });
+      view.addEventListener("pointermove", function (e) {
+        if (!swipe) return;
+        var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+        if (!swipe.axis) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { swipe.axis = "x"; try { view.setPointerCapture(swipe.pid); } catch (er) {} board.classList.add("is-swiping"); } else if (Math.abs(dy) > 10) { swipe = null; return; } else return; }
+        var edge = (active === 0 && dx > 0) || (active === cols.length - 1 && dx < 0); if (edge) dx /= 3;
+        board.style.transition = "none"; board.style.transform = "translateX(calc(" + (-100 * active) + "% + " + dx + "px))";
+        placeInk(Math.max(0, Math.min(cols.length - 1, active - dx / swipe.w)), true);
+        swipe.dx = dx;
+      });
+      function endSwipe() {
+        if (!swipe) return; var s = swipe; swipe = null;
+        if (s.axis !== "x") return;
+        board.classList.remove("is-swiping"); noClick = true; setTimeout(function () { noClick = false; }, 0);
+        var v = (s.dx || 0) / Math.max(1, Date.now() - s.t);
+        go(active + ((s.dx < -s.w * .22 || v < -.5) ? 1 : (s.dx > s.w * .22 || v > .5) ? -1 : 0));
+      }
+      view.addEventListener("pointerup", endSwipe); view.addEventListener("pointercancel", endSwipe);
+      window.addEventListener("resize", function () { placeInk(active, true); fit(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeInk(active, true); fit(); });
+      if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(board);
+    }
+    render();
+    if (phone) go(active, true);
+    function enter() { board.classList.add("kb-enter"); setTimeout(function () { board.classList.remove("kb-enter"); }, 1400); if (phone) setTimeout(function () { go(active, true); }, 0); }
+    return { render: render, enter: enter, go: function (id) { go(colIx(id)); }, active: function () { return cols[active].id; }, fold: toggleFold };
+  };
+})();
+/* Ferrebress: «Lista | Tablero». The list stays as it was; the board is a second view of the same data.
+   FB.views({ hide: [selectors of the list view], board: el, show: fn (builds or refreshes the board, returns its api),
+              rows: selector of the list rows, item: fn(cardId) -> item, keys: fn(item) -> [texts a row must contain] })
+   The choice is remembered per screen; ?view=board|list (the «Vista» case of «Estados») opens one directly. */
+(function () {
+  function still() { return document.documentElement.classList.contains("fb-still") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  var EASE = "cubic-bezier(.2, .8, .2, 1)";
+  FB.views = function (o) {
+    var KEY = "fb-view:" + (document.body.dataset.screen || ""), stored = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    var q = Mock.param("view", ""), view = q === "board" || q === "list" ? q : stored === "board" ? "board" : "list", kb = null;
+    Mock.addState({ id: "view", label: "Vista", options: [["list", "Lista"], ["board", "Tablero"]], value: view });
+    function visibleRect(el, clipSel) {
+      var r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
+      var c = clipSel && el.closest(clipSel); if (c) { var cr = c.getBoundingClientRect(); if (r.bottom < cr.top || r.top > cr.bottom || r.right < cr.left + 2 || r.left > cr.right - 2) return null; }
+      if (r.bottom < 0 || r.top > innerHeight) return null;
+      return r;
+    }
+    function rows() { return Mock.$$(o.rows).filter(function (r) { return r.offsetParent; }); }
+    function cards() { return Mock.$$(".kb-card", o.board).filter(function (c) { return o.item(c.dataset.id); }); }
+    function rowOf(card, rs) {
+      var ks = o.keys(o.item(card.dataset.id));
+      return rs.filter(function (r) { var t = r.textContent; return ks.every(function (k) { return t.indexOf(k) >= 0; }); })[0];
+    }
+    function paint() {
+      Mock.$$(".fb-view [data-view]").forEach(function (b) { var on = b.dataset.view === view; b.classList.toggle("is-selected", on); b.setAttribute("aria-pressed", on); });
+    }
+    function apply(v, animate) {
+      var anim = animate && !still(), before = [];
+      if (anim) {
+        if (v === "board") rows().forEach(function (r) { var rr = visibleRect(r, ".table-wrap, .ph-scroll"); if (rr) before.push({ el: r, r: rr }); });
+        else cards().forEach(function (c) { var cr = visibleRect(c, ".kb-list"); if (cr && visibleRect(c, ".kb-view")) before.push({ el: c, r: cr }); });
+      }
+      view = v; paint();
+      document.body.classList.toggle("fbv-board", v === "board");
+      o.hide.forEach(function (s) { Mock.$$(s).forEach(function (el) { el.style.display = v === "board" ? "none" : ""; }); });
+      o.board.style.display = v === "board" ? "" : "none";
+      if (v === "board") { kb = o.show(); if (anim && kb && kb.enter) kb.enter(); }
+      if (!anim) return;
+      /* A short crossfade of what comes in (no View Transitions: plain Web Animations) */
+      (v === "board" ? [o.board] : o.hide.reduce(function (a, sel) { return a.concat(Mock.$$(sel)); }, [])).forEach(function (el) {
+        el.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: EASE });
+      });
+      if (v === "board") {
+        /* Each row that is also a card flies from its place in the list to its column */
+        var rs = before.map(function (b) { return b.el; });
+        cards().forEach(function (c, i) {
+          var row = rowOf(c, rs), to = visibleRect(c, ".kb-list"); if (!row || !to || !visibleRect(c, ".kb-view")) return;
+          var from = before[rs.indexOf(row)].r, cl = c.cloneNode(true);
+          cl.classList.add("kb-fly"); cl.classList.remove("kb-new");
+          Object.assign(cl.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", animation: "none" });
+          document.body.appendChild(cl); c.style.visibility = "hidden"; c.style.animation = "none";
+          var a = cl.animate([{ left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", opacity: .4, borderRadius: "6px" },
+            { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px", opacity: 1, borderRadius: getComputedStyle(c).borderRadius }],
+            { duration: 520, delay: Math.min(i, 8) * 30, easing: EASE, fill: "backwards" });
+          a.onfinish = a.oncancel = function () { cl.remove(); c.style.visibility = ""; c.style.animation = ""; };
+        });
+      } else {
+        /* Back to the list: each row grows from the card it was */
+        var cs = before.map(function (b) { return b.el; });
+        rows().forEach(function (r) {
+          var hit = null; cs.forEach(function (c, j) { if (!hit && rowOf(c, [r])) hit = before[j].r; });
+          var to = r.getBoundingClientRect(); if (!hit || !to.width) return;
+          r.animate([{ transform: "translate(" + (hit.left - to.left) + "px," + (hit.top - to.top) + "px) scale(" + (hit.width / to.width) + "," + (hit.height / to.height) + ")", transformOrigin: "0 0", opacity: .5 },
+            { transform: "none", transformOrigin: "0 0", opacity: 1 }], { duration: 460, easing: EASE });
+        });
+      }
+    }
+    Mock.ready(function () {
+      /* The switch goes first among the header buttons, so the ones that were already there do not move */
+      function place() {
+        Mock.$$(".fb-view").forEach(function (sw) {
+          /* Phone: next to the title, unless the screen already has a row of actions under it (a long title would wrap) */
+          var more = Mock.phone && Mock.$(".ph-more-acts");
+          if (more) { if (sw.parentNode !== more) { more.appendChild(sw); sw.classList.add("in-more"); } return; }
+          var row = Mock.$(".ph-title-row"), at = Mock.phone && row ? row.querySelector(".theme-btn") : sw.parentNode.firstElementChild;
+          if (at && at !== sw && sw.nextElementSibling !== at) at.parentNode.insertBefore(sw, at);
+        });
+      }
+      place();
+      var tr = Mock.$(".ph-head");
+      if (tr && window.MutationObserver) { var mo = new MutationObserver(place); mo.observe(tr, { childList: true, subtree: true }); setTimeout(function () { mo.disconnect(); }, 2000); }
+      paint(); apply(view, false);
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest(".fb-view [data-view]"); if (!b) return;
+        var v = b.dataset.view; try { localStorage.setItem(KEY, v); } catch (er) {}
+        if (v !== view) apply(v, true); else paint();
+      });
+    });
+    return { view: function () { return view; } };
+  };
+})();
