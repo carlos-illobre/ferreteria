@@ -15,8 +15,6 @@ export const addToOrder = ({ product, isNamed }: AddToOrder): void => {
   const text = isNamed
     ? `Se sumó «${product.name}» al pedido en borrador de ${supplier}`
     : `Se agregó al pedido de ${supplier} (borrador)`;
-  const undo = (): void => {
-    showToast({ text: `Se sacó del pedido de ${supplier}`, icon: "undo-2" });
-  };
-  showToast({ text, isOk: true, onUndo: undo });
+  const undoneText = `Se sacó del pedido de ${supplier}`;
+  showToast({ text, isOk: true, onUndo: () => undefined, undoneText });
 };
