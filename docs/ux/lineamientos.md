@@ -1,12 +1,12 @@
-# Lineamientos visuales de las maquetas
+# Lineamientos visuales
 
 > Cómo se ven y se comportan las pantallas. Complementa `mapa-de-pantallas.md` (qué hay en cada una).
-> La maqueta navegable está en `maqueta/` y se publica en GitHub Pages.
+> La referencia visual es la aplicación aprobada (`src/frontend`), publicada en GitHub Pages.
 
 ## Estilo
-- **[SI]** Estilo del kit de la maqueta: tarjetas muy redondeadas, Kanit en títulos y números,
+- **[SI]** Estilo de la aplicación aprobada: tarjetas muy redondeadas, Kanit en títulos y números,
   Manrope en el texto, una sola acción fuerte (turquesa) por pantalla. Modo claro y oscuro.
-- **[OK]** El logo es uno solo: la F del ícono es la F de «Ferrebress» (`maqueta/marca/logo.svg` y `logo-oscuro.svg`).
+- **[OK]** El logo es uno solo: la F del ícono es la F de «Ferrebress» (`src/frontend/domain/Brand/logo.svg` y `logo-oscuro.svg`).
   Nunca el ícono al lado de la palabra entera. Donde solo entra el ícono (menú minimizado), va el ícono solo.
 - **[OK]** Paleta por defecto Lavanda; se elige en Configuración, aparte del modo claro/oscuro.
 - **[OK]** El sol y la luna van en la cabecera de cada pantalla, en la punta derecha, a la derecha del botón de
@@ -26,7 +26,6 @@
   - **las ayudas «?»**, que en el celular no van;
   - **la cámara**: el celular usa la suya directo; la computadora usa la suya y tiene un botón para
     usar la del celular conectado.
-  Donde la maqueta del celular muestra menos que la de la computadora, vale esta regla.
 
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
@@ -37,14 +36,14 @@
   dependen de ese valor.
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
-- **[OK]** Los globos de ayuda al pasar el mouse tienen el estilo de la maqueta: letra Kanit, fondo oscuro redondeado, sombra
+- **[OK]** Los globos de ayuda al pasar el mouse tienen este estilo: letra Kanit, fondo oscuro redondeado, sombra
   y una puntita hacia el botón. Nunca el tooltip del navegador.
 - **[SI]** Se apagan desde Configuración (ahorro de batería, RF-CF-01) y con `prefers-reduced-motion`.
 
 ## Ingreso en la computadora
 - **[SI]** Es la pantalla original que eligió el usuario, copiada tal cual (lienzo de 1536 × 1024 que se
-  escala a la ventana) y con los colores de la maqueta: escena oscura a la izquierda con la curva, la foto
-  del local (`maqueta/recursos/local.jpg`) entre lo oscuro y lo claro, celular apoyado en la mesa y
+  escala a la ventana) y con los colores de la paleta: escena oscura a la izquierda con la curva, la foto
+  del local (`src/frontend/features/login/assets/local.jpg`) entre lo oscuro y lo claro, celular apoyado en la mesa y
   tarjeta «Entrá con tu celular» (QR, 2 pasos, «o», Google, aviso, pie). No se le agregan piezas.
 - **[SI]** Los dos fondos llevan degradado en ángulo: lo oscuro va de abajo a la izquierda (más oscuro) a arriba a la
   derecha (más claro); lo claro, al revés: claro arriba a la izquierda y con más tinta abajo a la derecha.
@@ -55,33 +54,33 @@
   están protegidos»), velocidad («en segundos») ni lo que el MVP no tiene (facturación electrónica,
   trabajo sin conexión).
 - **[SI]** Sin «Ver el manual» ni «Ver tutorial» mientras no exista el manual (RF-US-08).
-- **[SI]** El celular muestra la pantalla Vender real del celular (`phone/sell/?demo=1`), vendiendo y
+- **[SI]** El celular muestra la pantalla Vender real del celular (con `?demo=1`), vendiendo y
   cobrando sola en bucle; entra animado, flota y sigue el modo y la paleta del ingreso.
 - **[SI]** El botón de Google usa los colores de Google, no la paleta (azul, blanco o negro, con la G de
   colores): azul en la computadora; blanco o negro en el celular.
-- **[OK]** El QR lleva el isotipo en el centro. En la maqueta, tocarlo simula la lectura («Leído · Esperando
+- **[OK]** El QR lleva el isotipo en el centro. Con datos de prueba, tocarlo simula la lectura («Leído · Esperando
   la huella») y entra. El sol y la luna van arriba a la derecha. El lema y su flecha corta se acercan al celular: la punta queda a un centímetro. «Cuenta no autorizada» se muestra en rojo en el lugar del aviso, no como un aviso pasajero.
 - **[OK]** Debajo del código QR, una cuenta regresiva muestra cuándo cambia: un anillo que se vacía y «El código
   cambia en 0:44 y sirve una sola vez». Al llegar a cero el código se renueva con un fundido y la cuenta vuelve a
-  empezar (cada 60 segundos en la maqueta). Mientras el celular lo está leyendo, la cuenta se detiene.
+  empezar (cada 60 segundos con datos de prueba). Mientras el celular lo está leyendo, la cuenta se detiene.
 
 ## Ingreso en el celular
 - **[SI]** Escena oscura sobre la foto borrosa de góndolas: logo, «Iniciá sesión», Google, huella
   (la acción fuerte) y escanear QR para entrar en la compu; «Conocer más» abajo.
 - **[SI]** La escena es oscura en los dos modos (la versión clara no se eligió). La foto real del local
-  desenfocada (`maqueta/recursos/tienda.webp`) lleva un velo del tono hondo de cada paleta. El sol y la luna
+  desenfocada (`src/frontend/features/login/assets/tienda.webp`) lleva un velo del tono hondo de cada paleta. El sol y la luna
   van arriba a la derecha, y las piezas entran de a una.
 - **[OK]** «Conocer más» baja a tarjetas de vidrio sobre la foto: «Para el día a día» (vender, precios, stock) y
   «El celular y la compu» (lector de códigos, fotos de remitos, huella). Sin «?» y solo con lo que el MVP hace.
 
-## Datos de la maqueta
+## Datos de prueba
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».
 
 ## Logo
-- **[SI]** El logo de Ferrebress está en `maqueta/marca/` (logo completo, isotipo, versiones para fondo
-  oscuro y una tinta). Se usa tal cual, con sus colores: en el ingreso, el menú lateral, la galería
+- **[SI]** El logo de Ferrebress está en `src/frontend/domain/Brand/` (logo completo e isotipo, con
+  versiones para fondo oscuro). Se usa tal cual, con sus colores: en el ingreso, el menú lateral, la galería
   y como ícono de la pestaña.
-- **[SI]** Los colores de las maquetas no se adaptan al logo, ni los del logo a las maquetas.
+- **[SI]** Los colores de la aplicación no se adaptan al logo, ni los del logo a la aplicación.
 
 ## Coherencia entre pantallas
 - **[SI]** La misma pieza va en el mismo lugar en todas las pantallas. En la barra de abajo del celular,
@@ -164,8 +163,8 @@
 
 ## Scroll
 - **[SI]** Nunca scroll horizontal: el contenido se ajusta al ancho (columnas que se achican, filtros que
-  pasan a otra línea, pestañas que se reparten el ancho). `maqueta/_fuente/scroll_check.py` lo verifica
-  en todas las pantallas, en anchos de 1280 a 1920 (computadora) y de 360 a 430 (celular).
+  pasan a otra línea, pestañas que se reparten el ancho). Se revisa en todas
+  las pantallas, en anchos de 1280 a 1920 (computadora) y de 360 a 430 (celular).
 - **[SI]** El scroll vertical está permitido, con barra fina y redondeada.
 
 ## Cobrar
@@ -347,7 +346,7 @@
 - **[OK]** Toda fecha que se elige (el día de una venta en papel, «Ver otro día», la fecha de un gasto, el
   vencimiento de una factura) abre un calendario. En la venta en papel solo deja elegir hasta 7 días atrás.
 - **[OK]** «Historial de precios» tiene pantalla propia, dentro de Listas: muestra cada importación comparada
-  con la anterior del mismo proveedor (RF-LP-07). Queda en la maqueta; falta decidir si entra en el MVP.
+  con la anterior del mismo proveedor (RF-LP-07). Está en la aplicación; falta decidir si entra en el MVP.
 - **[OK]** El brillo del botón de escanear es suave: una franja ancha y difusa en el tono de la marca.
 - **[OK]** La pantalla de reportes de los usuarios se llama **«Sugerencias»** (antes «Errores y mejoras»).
   Adentro se sigue eligiendo «Un error» o «Una mejora».

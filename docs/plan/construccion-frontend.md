@@ -1,9 +1,11 @@
 # Plan de construcción del frontend
 
-- **Estado:** aprobado por el responsable (Constitución 2.1.4).
+- **Estado:** aprobado por el responsable (Constitución 2.1.4). Los componentes están aprobados
+  (2026-12-15): la maqueta, el comparador y `?case=` se borraron (ADR-0015). Desde ahí, donde este plan
+  dice «la maqueta», vale la aplicación aprobada.
 - **Objetivo:** las 20 pantallas de la maqueta, hechas con componentes de Preact, idénticas a la
   maqueta de computadora y navegables con datos de prueba (Constitución 2.1.2).
-- **Marco:** ADR-0006 a ADR-0012 y `src/CONVENTIONS.md`.
+- **Marco:** ADR-0006 a ADR-0015 y `src/CONVENTIONS.md`.
 
 ## Cómo se divide el trabajo
 
@@ -30,7 +32,7 @@
 
 | # | Tarea | Depende de | Qué entra |
 |---|---|---|---|
-| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 100 KB gzip de JS, ADR-0006); comparador con la maqueta (`tools/mockup-diff`, ADR-0010) y `?case=`; esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
+| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 100 KB gzip de JS, ADR-0006); comparador con la maqueta y `?case=` (ADR-0010, ya retirados); esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
 | T1 | Tema, marco y **Configuración** (CU-02) | T0 | Ver el detalle abajo. |
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
 | T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras; la foto agrandada con el botón para actualizarla. |
@@ -126,7 +128,7 @@ Reglas de la etapa en paralelo:
 - **Cada pieza de `domain/` tiene una sola tarea dueña** (la tabla de tareas dice cuál). Una tarea que
   la necesita espera a que se mergee la de su dueña.
 - **Cada tarea toca solo su carpeta** y la línea de su pantalla en las rutas, que ya existen desde T0.
-- **El coordinador corre la comparación con la maqueta** en cada PR antes de pasarlo a revisión.
+- **El coordinador revisa cada PR** contra la aplicación aprobada antes de pasarlo a revisión.
   Cuando se mergea un PR de la ola, actualiza los otros branches.
 - **Lo compartido lo cambia solo el coordinador.** Si una tarea necesita un cambio en `lib/`, en el
   marco, en una pieza de `domain/` que no es suya o en el glosario, no lo hace: lo propone en su
@@ -137,23 +139,20 @@ Reglas de la etapa en paralelo:
 Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 
 1. **Revisión automática en verde:** lint, tipos, formato, build y peso de la primera carga (ADR-0011, ADR-0006).
-2. **Igual a la maqueta de computadora (ADR-0010):**
-   - se compara cada caso del panel «Estados» de las pantallas de la tarea;
-   - en claro y en oscuro, a 1366 × 768, píxel por píxel;
-   - con las animaciones congeladas y las fuentes ya cargadas.
-
-   El objetivo es 0 píxeles distintos fuera de la tolerancia. Lo que no llegue a 0 se corrige o se
-   explica en el PR con la captura de la diferencia.
+2. **Igual a lo aprobado (ADR-0015):** capturas en claro y en oscuro, a 1366 × 768. Todo cambio
+   visual que se aparte de lo aprobado se muestra antes al responsable con capturas de «actual»
+   contra «con cambios». (Hasta la aprobación de los componentes se comparaba píxel por píxel con la
+   maqueta, ADR-0010.)
 3. **El celular:**
-   - capturas en claro y en oscuro, a 390 × 844, puestas al lado de la maqueta del celular;
+   - capturas en claro y en oscuro, a 390 × 844;
    - se revisa que tenga todo lo de la computadora (salvo las ayudas «?» y la cámara);
    - las diferencias que queden se listan en el PR;
-   - todo cambio en el celular que se aparte de la maqueta se consulta antes con capturas de
-     «actual» contra «con cambios».
-4. **Las animaciones** (son muy importantes): cada animación de la maqueta está en la app, en
-   computadora y celular (entradas, números que cuentan, titileos, capas que abren y cierran, realces).
-   Se revisa con cuadros o videos de la maqueta al lado de la app, y se suman las que mejoren la
-   experiencia (ADR-0014), sin View Transitions (ver «Lo aprendido en T2 y T3»).
+   - todo cambio en el celular que se aparte de lo aprobado o de la computadora se consulta antes con
+     capturas de «actual» contra «con cambios».
+4. **Las animaciones** (son muy importantes): las de la aplicación aprobada se mantienen, en
+   computadora y celular (entradas, números que cuentan, titileos, capas que abren y cierran, realces),
+   y se suman las que mejoren la experiencia (ADR-0014), sin View Transitions (ver «Lo aprendido en
+   T2 y T3»).
 5. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
    cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
    [SI]). Es
@@ -167,36 +166,33 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 ## Lo aprendido en T2 y T3 (vale para todas las tareas que siguen)
 
 - **El celular tiene todo lo de la computadora**, adaptado al celular, salvo las ayudas «?» y la
-  cámara (Constitución 2.1.3). Lo que se aparte de la maqueta del celular se muestra al responsable
+  cámara (Constitución 2.1.3). Lo que se aparte de lo aprobado en el celular se muestra al responsable
   con capturas de «actual» contra «con cambios» y se sube al PR solo cuando lo aprueba.
-- **Las animaciones son muy importantes.** Están todas las de la maqueta: entradas escalonadas,
-  números que cuentan, titileo del número que cambia (se agranda y toma el color de la marca),
+- **Las animaciones son muy importantes.** La aplicación aprobada tiene todas las de la maqueta:
+  entradas escalonadas, números que cuentan, titileo del número que cambia (se agranda y toma el color de la marca),
   apertura y cierre de ventanas, hojas, globos y avisos, realces y brillos. Se suman las que mejoren
   la experiencia; las nuevas se muestran en video y se suben cuando el responsable las aprueba.
 - **Sin View Transitions.** Se probaron en T3 y T4 (un elemento que se convierte en otro, listas que
   se reacomodan, el cambio de pantalla) y el responsable decidió sacarlas: no quedaban bien. Se usan
   animaciones comunes de CSS o de JavaScript (entradas, salidas, fundidos, desplazamientos). La única
-  excepción es el fundido al cambiar el modo o la paleta, que es el de la maqueta.
+  excepción es el fundido al cambiar el modo o la paleta.
 - **Todo se apaga** con el interruptor de Animaciones y con «reducir movimiento».
-- **Las ventanas se comparan abiertas**, una por una, contra la maqueta (0 píxeles), además de los
-  estados quietos; el comparador usa los nombres de caso de la maqueta.
 - **Las piezas del negocio** se reusan de `domain/` (escanear, ficha, código de barras, foto); una
   pieza nueva que van a usar otras pantallas va ahí.
-- **Licencias:** se revisan solo si la tarea agrega una librería nueva (Constitución 8.7).
+- **Licencias:** se revisan solo si la tarea agrega una librería nueva (Constitución 8.6).
 
 ## Fuera de este plan
 
-- Las pruebas unitarias: se escriben después de aprobar los componentes (ADR-0010).
+- Las pruebas unitarias: se escriben después de aprobar los componentes (ADR-0010); ya se pueden
+  escribir (ADR-0015).
 - El backend, la instalación como aplicación en el celular (PWA) y el modo sin conexión.
 - Los anchos intermedios y los navegadores que no sean Chrome.
-- Borrar la maqueta, el comparador y `?case=`: se hace cuando el responsable apruebe los
-  componentes.
+- **Hecho (2026-12-15):** borrar la maqueta, el comparador y `?case=`, al aprobar el responsable los
+  componentes (ADR-0015).
 
 ## Riesgos
 
 | Riesgo | Qué se hace |
 |---|---|
-| El suavizado de las letras o una animación impide llegar a 0 píxeles | Se congelan las animaciones, se espera a las fuentes y la tolerancia acepta 2 de diferencia por canal. Si igual queda algo, se explica en el PR. |
-| El CSS de la maqueta es grande (más de 1.000 líneas) | Se porta pieza por pieza, cada una a su componente, y nunca entero: así no queda CSS sin usar. |
-| Una pieza de la maqueta se comporta distinto en dos pantallas | Manda la maqueta de computadora. Si hay que elegir, se pregunta antes de unificarla. |
+| Una pieza se comporta distinto en dos pantallas | Manda la vista de computadora. Si hay que elegir, se pregunta antes de unificarla. |
 | Un PR queda demasiado grande para revisar | Se divide antes de abrirlo, como Vender en T2 y T3. |

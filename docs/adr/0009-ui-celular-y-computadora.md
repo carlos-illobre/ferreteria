@@ -1,6 +1,7 @@
 # ADR-0009 — Un componente para celular y computadora
 
-- **Estado:** Aceptado (diseño arquitectónico de UI)
+- **Estado:** Aceptado (diseño arquitectónico de UI).
+  Lo que dice de la maqueta como referencia vigente vale para la aplicación aprobada (ADR-0015).
 - **Fecha:** 2026-12-13
 - **Requerimientos relacionados:** ADR-0002; Constitución 2.1.3
 

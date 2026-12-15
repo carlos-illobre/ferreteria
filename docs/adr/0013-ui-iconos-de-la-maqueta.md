@@ -1,6 +1,7 @@
 # ADR-0013 — Íconos: los SVG de la maqueta
 
 - **Estado:** Aceptado (construcción). Reemplaza la parte de íconos de ADR-0006.
+  Lo que dice de la maqueta como referencia vigente vale para la aplicación aprobada (ADR-0015).
 - **Fecha:** 2026-12-14
 - **Requerimientos relacionados:** ADR-0006; Constitución 2.1.2
 

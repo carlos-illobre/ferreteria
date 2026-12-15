@@ -1,6 +1,7 @@
 # ADR-0007 — CSS: tokens, capas y CSS Modules
 
-- **Estado:** Aceptado (diseño arquitectónico de UI)
+- **Estado:** Aceptado (diseño arquitectónico de UI).
+  Lo que dice de la maqueta como referencia vigente vale para la aplicación aprobada (ADR-0015).
 - **Fecha:** 2026-12-13
 - **Requerimientos relacionados:** lineamientos de UX (paletas, modo oscuro, animaciones)
 

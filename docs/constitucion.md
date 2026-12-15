@@ -23,15 +23,16 @@ Las fases siguientes (arquitectura general, backend) se definen al terminar esta
 Decide tecnologías, estructura de carpetas, organización del código y buenas prácticas para
 construir una **biblioteca de componentes** que reproduzca la maqueta de computadora al 100 %.
 2.1.2. La **construcción del frontend** solo hace componentes y pantallas con datos de prueba.
-Ningún componente se da por terminado si no es idéntico a la maqueta de computadora.
-2.1.3. Desde el cierre de las maquetas, la **maqueta de computadora es la fuente de verdad visual**:
-ante una contradicción con la del celular, manda la de computadora. La del celular puede rehacerse
-para usar los mismos componentes. **El celular tiene todo lo que tiene la computadora**, adaptado a
-su pantalla con las buenas prácticas de diseño para celular; solo cambia lo que usa la cámara (el
-celular usa la suya directo; la computadora, la suya o la del celular conectado) y las ayudas «?»,
-que en el celular no van. **Ante la duda sobre un comportamiento, el celular hace lo mismo que la
-computadora.** Todo cambio en el celular que se aparte de su maqueta se consulta antes con el
-responsable, con capturas de cómo está y cómo quedaría.
+Desde que el responsable aprobó los componentes, la maqueta ya no existe y la **aplicación aprobada
+es la referencia visual**: un cambio visual que se aparte de lo aprobado se muestra antes al
+responsable.
+2.1.3. La **vista de computadora de la aplicación es la fuente de verdad visual**: ante una
+contradicción con la del celular, manda la de computadora. **El celular tiene todo lo que tiene la
+computadora**, adaptado a su pantalla con las buenas prácticas de diseño para celular; solo cambia
+lo que usa la cámara (el celular usa la suya directo; la computadora, la suya o la del celular
+conectado) y las ayudas «?», que en el celular no van. **Ante la duda sobre un comportamiento, el
+celular hace lo mismo que la computadora.** Todo cambio en el celular que se aparte de lo aprobado o
+de la computadora se consulta antes con el responsable, con capturas de cómo está y cómo quedaría.
 2.1.4. La **planificación** divide la construcción en tareas: por dónde se empieza, qué entra en
 cada una, de cuáles depende y cómo se verifica. La construcción empieza solo cuando el responsable
 aprueba el plan. Cada etapa termina cuando el responsable lo dice.
@@ -98,11 +99,7 @@ revisa el estado final del branch en el PR. El agente avisa cada PR creado.
 trabajando en un branch con PR abierto o mergeado: el trabajo nuevo va en un branch nuevo desde `main`.
 8.5. Excepción: los cambios en `proceso-sdd/` no necesitan revisión; se suben **directo a `main`**,
 sin branch ni PR.
-8.6. Excepción: los cambios **gráficos** de la maqueta (`docs/ux/maqueta/`) también van **directo a
-`main`**, sin branch ni PR: el responsable revisa la maqueta publicada, no el código. Si el cambio
-toca requisitos o lineamientos, esa parte sigue el flujo de 8.2–8.4.
-
-8.7. Cuando una tarea agrega una **librería nueva**, el agente revisa su **licencia**. Si pone
+8.6. Cuando una tarea agrega una **librería nueva**, el agente revisa su **licencia**. Si pone
 condiciones para usar o vender el producto, no se descarta por eso: se le informan al responsable
 las condiciones para cumplirla, incluida la opción de comprar una licencia, y el responsable decide.
 Si la tarea no agrega librerías, no hace falta la revisión. Lo de terceros queda listado en
