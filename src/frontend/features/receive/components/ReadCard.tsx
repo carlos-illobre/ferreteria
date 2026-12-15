@@ -1,7 +1,8 @@
 // CU-13 RF-CO-02 RF-CO-07
 import type { JSX } from "preact";
-import { Button, Card, CardBody, Help, Icon, Skeleton } from "@lib/ui/index";
+import { Button, Card, CardBody, Help, Skeleton } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
+import text from "@lib/theme/text.module.css";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { totalText } from "../receiveTexts";
@@ -9,7 +10,6 @@ import { DoneView } from "./DoneView";
 import { ReadBoxes } from "./ReadBoxes";
 import { ReadNotices } from "./ReadNotices";
 import { ReceivedTable } from "./ReceivedTable";
-import text from "./receiveText.module.css";
 import styles from "./ReadCard.module.css";
 
 const TITLES = { photo: "", reading: "Leyendo la foto…", verify: "Lo que se leyó", done: "Recibido" };
@@ -55,10 +55,10 @@ const Verify = (): JSX.Element => {
         <Button
           variant="primary"
           size="lg"
+          icon="package-check"
           isBusy={receive.isConfirming.value}
           onClick={() => receive.confirm(navigate)}
         >
-          <Icon name="package-check" />
           Confirmar y sumar al stock
         </Button>
       </div>
@@ -77,12 +77,14 @@ const Read = ({ note }: { note: DeliveryNote }): JSX.Element => (
 export const ReadCard = (): JSX.Element => {
   const receive = useReceive();
   const note = receive.note.value;
+  const head = (
+    <>
+      <h2 class={`${text.section} ${styles.title}`}>{TITLES[receive.step.value]}</h2>
+      <ReadHelp />
+    </>
+  );
   return (
-    <Card class={styles.card}>
-      <div class={styles.head}>
-        <h2 class={`${text.section} ${styles.title}`}>{TITLES[receive.step.value]}</h2>
-        <ReadHelp />
-      </div>
+    <Card head={head} isHeadTight isFill isPop delay={100}>
       {note && receive.step.value !== "reading" ? <Read note={note} /> : <Reading />}
     </Card>
   );

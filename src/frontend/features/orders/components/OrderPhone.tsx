@@ -1,6 +1,8 @@
 // CU-12 RF-CO-01 RF-CO-05 RF-IN-07 RF-LP-16
 import type { JSX } from "preact";
-import { ActionBar, Button, Card, dayMonth, Icon } from "@lib/ui/index";
+import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { dayMonth } from "@shared/dates/dayMonth";
 import { isAwaited } from "../orderLook";
 import { arrivalText } from "../orderStatusText";
 import { useOrder } from "../useOrder";
@@ -12,7 +14,6 @@ import { PhoneLines } from "./PhoneLines";
 import { ReceiveButton } from "./ReceiveButton";
 import { SendButton } from "./SendButton";
 import { SuggestBar } from "./SuggestBar";
-import text from "./ordersText.module.css";
 import styles from "./OrderPhone.module.css";
 
 // The discount and, in a tap, the calendar with the shortcuts (docs/ux/maqueta phone/order #whenP).
@@ -37,10 +38,10 @@ const Terms = (): JSX.Element => {
         <Button
           variant="plain"
           size="sm"
+          icon="calendar"
           isDisabled={!isDraft}
           onClick={(event) => (order.calendarAnchor.value = event.currentTarget as HTMLElement)}
         >
-          <Icon name="calendar" size="s" />
           {when}
         </Button>
       </div>
@@ -65,7 +66,7 @@ export const OrderPhone = (): JSX.Element => {
   const order = useOrder();
   const isDraft = order.isDraft.value;
   return (
-    <div class={styles.stack}>
+    <Stack class={styles.stack}>
       {isDraft && <OrderFind />}
       <Terms />
       {/* Always in its place, empty while a draft (the mockup's #phNote). */}
@@ -76,6 +77,6 @@ export const OrderPhone = (): JSX.Element => {
         <OrderTotals class={styles.totals} />
       </Card>
       <Bar />
-    </div>
+    </Stack>
   );
 };

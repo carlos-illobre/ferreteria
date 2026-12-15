@@ -1,4 +1,5 @@
-import { showToast } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/index";
+import { replaceById } from "@shared/arrays/replaceById";
 import type { Order } from "@shared/orders/types";
 import { saveNewOrder, saveOrder } from "./api";
 import type { Orders } from "./createOrders";
@@ -18,17 +19,20 @@ type Navigate = (path: string) => void;
 
 export const replaceOrder = (orders: Orders, order: Order): void => {
   void saveOrder(order);
-  orders.orders.value = orders.orders.value.map((each) => (each.id === order.id ? order : each));
+  orders.orders.value = replaceById(orders.orders.value, order.id, () => order);
 };
 
 export const ordersActions = (orders: Orders, navigate: Navigate): OrdersActions => {
   const open: OrdersActions["open"] = (order) => navigate(`/order/${order.id}`);
   return {
     pickFilter: (filter) => (orders.filter.value = filter),
-    cancel: (order) => {
-      replaceOrder(orders, { ...order, status: "cancelled", cancelledOn: orders.settings.today });
-      showToast({ text: `Se canceló el pedido ${order.id}`, onUndo: () => replaceOrder(orders, order) });
-    },
+    cancel: (order) =>
+      void saveWithUndo({
+        save: (each: Order) => replaceOrder(orders, each),
+        before: order,
+        after: { ...order, status: "cancelled", cancelledOn: orders.settings.today },
+        text: `Se canceló el pedido ${order.id}`,
+      }),
     open,
     openFor: (supplier, withSuggested) => {
       const draft = orders.orders.value.find((each) => each.supplier === supplier && each.status === "draft");

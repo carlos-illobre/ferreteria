@@ -4,9 +4,8 @@ import { formatDecimal } from "@lib/format/formatDecimal";
 import { showToast } from "@lib/ui/index";
 import type { WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
+import { reasonText } from "../ReasonPicker/reasonText";
 import { unitLabel } from "../StockLabel/unitLabel";
-
-const OTHER_REASON = "Otro";
 
 interface WriteOffProps {
   product?: Product | undefined;
@@ -17,22 +16,22 @@ interface WriteOffProps {
 
 const toastOf = (writeOff: WriteOff, unit: string, onUndo: () => void): void => {
   const amount = `${formatDecimal(writeOff.quantity)} ${unit}`;
-  const undo = (): void => {
-    onUndo();
-    showToast({ text: `Volvieron ${amount} al stock`, icon: "undo-2" });
-  };
-  showToast({ text: `Se dio de baja ${amount} · ${writeOff.reason}`, isOk: true, onUndo: undo });
+  showToast({
+    text: `Se dio de baja ${amount} · ${writeOff.reason}`,
+    isOk: true,
+    onUndo,
+    undoneText: `Volvieron ${amount} al stock`,
+  });
 };
 
-export interface WriteOffState {
+export interface WriteOffForm {
   product: Product | undefined;
   setProduct: (product: Product) => void;
   quantity: number;
   setQuantity: (quantity: number) => void;
   reason: string;
   setReason: (reason: string) => void;
-  // «Otro»: the reason is written.
-  isOther: boolean;
+  // What is written for «Otro».
   other: string;
   setOther: (other: string) => void;
   unit: string;
@@ -40,14 +39,13 @@ export interface WriteOffState {
   save: () => void;
 }
 
-// The dialog's state: which product, how many and why; save closes it and offers «Deshacer».
-export const useWriteOff = ({ onSave, onUndo, onClose, ...props }: WriteOffProps): WriteOffState => {
+// The dialog's form: which product, how many and why; save closes it and offers «Deshacer».
+export const useWriteOff = ({ onSave, onUndo, onClose, ...props }: WriteOffProps): WriteOffForm => {
   const [product, setProduct] = useState(props.product);
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState("Rota");
   const [other, setOther] = useState("");
-  const isOther = reason === OTHER_REASON;
-  const why = isOther ? other.trim() : reason;
+  const why = reasonText(reason, other);
   const unit = product ? unitLabel(product) : "un.";
   const save = (): void => {
     if (!product || !why) return;
@@ -59,6 +57,6 @@ export const useWriteOff = ({ onSave, onUndo, onClose, ...props }: WriteOffProps
   const canSave = Boolean(product && why);
   return {
     ...{ product, setProduct, quantity, setQuantity, reason, setReason },
-    ...{ isOther, other, setOther, unit, canSave, save },
+    ...{ other, setOther, unit, canSave, save },
   };
 };

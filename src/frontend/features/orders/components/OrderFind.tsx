@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Help, Pill, useViewport } from "@lib/ui/index";
-import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
+import { FindRow } from "@domain/ProductFinder/FindRow";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
 import type { Product } from "@shared/sell/types";
 import { getOffer } from "../api";
@@ -28,25 +28,21 @@ export const OrderFind = (): JSX.Element => {
   const order = useOrder();
   const { supplier } = order.order.value;
   const isPhone = useViewport().isPhone.value;
+  const help = (
+    <Help title="Sumar productos">
+      Buscás solo en la lista de {supplier}, por nombre o escaneando el código. Los que están <b>en oferta</b>{" "}
+      aparecen primero, con el precio de la oferta y hasta cuándo vale; en el pedido se usa ese precio.
+    </Help>
+  );
   return (
-    <div class={styles.row}>
-      <ScanButton onScan={() => (order.isScanning.value = true)} />
-      <div class={styles.grow}>
-        <ProductFinder
-          products={order.products.value}
-          placeholder={`Sumá un producto de ${supplier}`}
-          isLarge={!isPhone}
-          meta={(product) => <PriceOf product={product} />}
-          onPick={order.add}
-        />
-      </div>
-      {!isPhone && (
-        <Help title="Sumar productos">
-          Buscás solo en la lista de {supplier}, por nombre o escaneando el código. Los que están{" "}
-          <b>en oferta</b> aparecen primero, con el precio de la oferta y hasta cuándo vale; en el pedido se
-          usa ese precio.
-        </Help>
-      )}
-    </div>
+    <FindRow help={help} onScan={() => (order.isScanning.value = true)}>
+      <ProductFinder
+        products={order.products.value}
+        placeholder={`Sumá un producto de ${supplier}`}
+        isLarge={!isPhone}
+        meta={(product) => <PriceOf product={product} />}
+        onPick={order.add}
+      />
+    </FindRow>
   );
 };

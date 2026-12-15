@@ -1,12 +1,13 @@
 // CU-12 RF-CO-01 RF-CO-06
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Button, Icon, Pill, TableCell, TableRow, Tile } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import type { OrderRow } from "../createOrders";
 import { madeOn, onDay, whenText } from "../orderDates";
 import { statusLook } from "../orderLook";
 import { useOrders } from "../useOrders";
-import text from "./ordersText.module.css";
 import styles from "./OrdersTable.module.css";
 
 export interface OrderRowItemProps {
@@ -86,7 +87,7 @@ export const OrderRowItem = ({ row }: OrderRowItemProps): JSX.Element => {
       </TableCell>
       <TableCell isRight>
         <div class={`${text.row} ${text.num}`}>{formatMoney(row.net)}</div>
-        <div class={text.quieter}>{`${row.lines} renglones`}</div>
+        <div class={text.quieter}>{countText(row.lines, "renglón", { many: "renglones" })}</div>
       </TableCell>
       <TableCell>{!isClosed(row) && <CancelButton row={row} />}</TableCell>
     </TableRow>

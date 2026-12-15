@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-IN-13
 import type { JSX } from "preact";
-import { GroupHead, Help, Pill } from "@lib/ui/index";
+import { Card, CardBody, GroupHead, Help, Pill } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
 import { CountNotice } from "./CountNotice";
@@ -13,7 +13,7 @@ import styles from "./Found.module.css";
 
 const Next = (): JSX.Element => (
   <div class={styles.next}>
-    <GroupHead class={styles.groupHead}>
+    <GroupHead isFlush>
       {"Sugeridos para contar "}
       <Help title="Sugeridos">
         <p>Los que más se venden y todavía no se contaron, cerca de donde estás.</p>
@@ -25,7 +25,7 @@ const Next = (): JSX.Element => (
 
 const Found = ({ product }: { product: Product }): JSX.Element => (
   <>
-    <div class={card.body}>
+    <CardBody isScroll class={card.body}>
       <FoundHead
         product={product}
         end={
@@ -38,7 +38,7 @@ const Found = ({ product }: { product: Product }): JSX.Element => (
       />
       <FoundFacts product={product} />
       <CountNotice />
-    </div>
+    </CardBody>
     <Next />
   </>
 );
@@ -48,8 +48,8 @@ const Found = ({ product }: { product: Product }): JSX.Element => (
 export const FoundCard = (): JSX.Element => {
   const product = useCount().product.value;
   return (
-    <div class={`${card.card} ${styles.found}`}>
+    <Card isFill isPop class={styles.found}>
       {product ? <Found key={product.id} product={product} /> : <NoProduct key="none" />}
-    </div>
+    </Card>
   );
 };

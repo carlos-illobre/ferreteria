@@ -1,9 +1,5 @@
 /* docs/ux/maqueta count.html «@style» .pick-list. */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
   .list {
     max-height: 52vh;
     overflow: auto;

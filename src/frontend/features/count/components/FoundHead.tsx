@@ -1,10 +1,10 @@
 // CU-11 RF-IN-11
 import type { ComponentChildren, JSX } from "preact";
 import { Thumb } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
-import text from "./countText.module.css";
 import styles from "./Found.module.css";
 
 export interface FoundHeadProps {

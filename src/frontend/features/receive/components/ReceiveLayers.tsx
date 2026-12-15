@@ -1,28 +1,22 @@
 // CU-13 RF-CO-02 RF-IN-11 RF-LP-08
 import type { JSX } from "preact";
 import { Overlay } from "@lib/ui/index";
+import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import { SupplierPicker } from "@domain/SupplierPicker/SupplierPicker";
-import { PhotoFlow } from "@domain/ProductPhoto/PhotoFlow";
 import { getProductSample } from "../api";
 import { useReceive } from "../useReceive";
 import { PhotoDesk } from "./PhotoDesk";
 
-const LinePhoto = (): JSX.Element | null => {
+// A product's photo, from its line: seen enlarged or taken.
+const LinePhoto = (): JSX.Element => {
   const receive = useReceive();
   const product = receive.products.value.find(({ id }) => id === receive.photoId.value);
-  if (!product) return null;
-  const save = (photoUrl: string | null): void => {
-    receive.products.value = receive.products.value.map((each) =>
-      each.id === product.id ? { ...each, photoUrl } : each,
-    );
-  };
   return (
-    <PhotoFlow
-      key={product.id}
-      product={product}
-      sample={getProductSample(product)}
-      onSave={save}
-      onClose={() => (receive.photoId.value = null)}
+    <ProductCameraLayers
+      phoneOwner={receive.data.phoneOwner}
+      sampleOf={getProductSample}
+      photo={product ? { product, onClose: () => (receive.photoId.value = null) } : null}
+      onSavePhoto={(each, photoUrl) => receive.savePhoto(each.id, photoUrl)}
     />
   );
 };

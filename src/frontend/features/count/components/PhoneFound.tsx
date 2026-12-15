@@ -1,7 +1,8 @@
 // CU-11 RF-IN-04 RF-IN-06 RF-IN-07 RF-IN-10 RF-IN-13
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
-import { Button, Disclosure, Icon } from "@lib/ui/index";
+import { Button, Card, CardBody, Disclosure, Icon, Stack } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
@@ -12,7 +13,6 @@ import { NoProduct } from "./NoProduct";
 import { Suggested } from "./Suggested";
 import card from "./countCard.module.css";
 import found from "./Found.module.css";
-import text from "./countText.module.css";
 import styles from "./CountPhone.module.css";
 
 // Where it is and its minimum in one line, with «Cambiar».
@@ -25,8 +25,7 @@ const Place = ({ product }: { product: Product }): JSX.Element => {
         <Icon name="map-pin" size="s" />
         {` ${place?.location ?? "Sin ubicación"} · ${minText(product, place)}`}
       </span>
-      <Button variant="plain" size="sm" onClick={() => (count.isPlacing.value = true)}>
-        <Icon name="pencil" size="s" />
+      <Button variant="plain" size="sm" icon="pencil" onClick={() => (count.isPlacing.value = true)}>
         Cambiar
       </Button>
     </>
@@ -51,16 +50,16 @@ const Found = ({ product }: { product: Product }): JSX.Element => {
   const search = (
     <Button
       variant="plain"
+      icon="search"
+      iconSize="m"
       isIcon
       label="Buscar otro producto"
       class={styles.search}
       onClick={() => (count.isPicking.value = true)}
-    >
-      <Icon name="search" />
-    </Button>
+    />
   );
   return (
-    <div class={card.body}>
+    <CardBody isScroll class={card.body}>
       <FoundHead product={product} end={search} />
       <CountNotice />
       {product.isCounted && (
@@ -70,7 +69,7 @@ const Found = ({ product }: { product: Product }): JSX.Element => {
       )}
       <Place product={product} />
       <Facts product={product} />
-    </div>
+    </CardBody>
   );
 };
 
@@ -78,15 +77,15 @@ const Found = ({ product }: { product: Product }): JSX.Element => {
 export const PhoneFound = (): JSX.Element => {
   const product = useCount().product.value;
   return (
-    <div class={`${card.card} ${found.found}`}>
+    <Card isFill isPop class={found.found}>
       {product ? <Found key={product.id} product={product} /> : <NoProduct key="none" />}
       {product && (
         <Disclosure summary="Sugeridos para contar">
-          <div class={styles.stack}>
+          <Stack>
             <Suggested />
-          </div>
+          </Stack>
         </Disclosure>
       )}
-    </div>
+    </Card>
   );
 };

@@ -2,12 +2,12 @@
 import type { JSX } from "preact";
 import { Pill, Stepper, Table, TableCell, TableRow } from "@lib/ui/index";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";
 import type { ReceivedLine } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { CHECK_LOOK, lineNote, orderedNote } from "../lineTexts";
 import { LineThumb } from "./LineThumb";
-import text from "./receiveText.module.css";
 import styles from "./ReceivedTable.module.css";
 
 const COLUMNS = [
@@ -43,7 +43,6 @@ const Row = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Elemen
       <TableCell isRight>
         <Stepper
           value={String(line.quantity)}
-          unit=""
           hasPhoneForm={false}
           class={styles.qty}
           onStep={(direction) => receive.stepLine(index, direction)}

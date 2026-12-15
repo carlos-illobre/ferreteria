@@ -1,12 +1,13 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Button, Pill } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import type { SupplierSuggestions } from "@shared/orders/types";
 import { suggestionsTotal } from "../boardItems";
 import { missingText, namedOf } from "../suggestionText";
 import { useOrders } from "../useOrders";
-import text from "./ordersText.module.css";
 import styles from "./ToOrderCard.module.css";
 
 export interface SuggestionGroupProps {
@@ -28,7 +29,7 @@ export const SuggestionGroup = ({ group }: SuggestionGroupProps): JSX.Element =>
         <span class={styles.grow}>
           <span
             class={text.quieter}
-          >{`${group.products.length} productos · ${formatMoney(suggestionsTotal(group))}`}</span>
+          >{`${countText(group.products.length, "producto")} · ${formatMoney(suggestionsTotal(group))}`}</span>
         </span>
         <Button variant="soft" size="sm" onClick={() => orders.openFor(group.supplier, true)}>
           Armar

@@ -2,12 +2,12 @@
 import type { JSX } from "preact";
 import { List, ListItem, Stepper } from "@lib/ui/index";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";
 import type { ReceivedLine } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { CHECK_LOOK, lineNote } from "../lineTexts";
 import { LineThumb } from "./LineThumb";
-import text from "./receiveText.module.css";
 import styles from "./PhoneLines.module.css";
 
 const Line = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Element => {
@@ -18,7 +18,6 @@ const Line = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Eleme
   const stepper = (
     <Stepper
       value={String(line.quantity)}
-      unit=""
       class={styles.qty}
       onStep={(direction) => receive.stepLine(index, direction)}
     />

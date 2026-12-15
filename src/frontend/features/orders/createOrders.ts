@@ -1,9 +1,11 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { sumBy } from "@shared/arrays/sumBy";
 import { isOrderLate } from "@shared/orders/isOrderLate";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order, SupplierSuggestions } from "@shared/orders/types";
 import type { OrdersSettings } from "./api";
-import { createBoard, type BoardState } from "./createBoard";
+import { createBoard, type OrderBoard } from "./createBoard";
+import { isAwaited } from "./orderLook";
 import { ordersFilters, type OrdersFilter } from "./ordersFilters";
 
 export interface OrderRow {
@@ -31,7 +33,7 @@ export interface Orders {
   rows: ReadonlySignal<OrderRow[]>;
   shown: ReadonlySignal<OrderRow[]>;
   summary: ReadonlySignal<OrdersSummary>;
-  board: BoardState;
+  board: OrderBoard;
 }
 
 // A sent order keeps the total it was sent with; a draft adds its lines.
@@ -42,12 +44,14 @@ const rowOf = (order: Order, settings: OrdersSettings): OrderRow => {
 
 const summaryOf = (rows: OrderRow[]): OrdersSummary => {
   const count = (matches: (row: OrderRow) => boolean): number => rows.filter(matches).length;
-  const isAwaited = ({ order }: OrderRow): boolean => order.status === "sent" || order.status === "partial";
   return {
     late: count(({ isLate }) => isLate),
     onTheWay: count(({ order }) => order.status === "sent"),
     drafts: count(({ order }) => order.status === "draft"),
-    toReceive: rows.filter(isAwaited).reduce((sum, { net }) => sum + net, 0),
+    toReceive: sumBy(
+      rows.filter(({ order }) => isAwaited(order.status)),
+      ({ net }) => net,
+    ),
   };
 };
 

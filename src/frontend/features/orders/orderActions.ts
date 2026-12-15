@@ -1,8 +1,9 @@
-import { showToast } from "@lib/ui/index";
+import { saveWithUndo, showToast } from "@lib/ui/index";
+import { productEdits } from "@domain/ProductEdits/productEdits";
 import type { OrderLine } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
 import { getOffer, saveProduct } from "./api";
-import type { OrderStore } from "./createOrder";
+import type { ShownOrder } from "./createOrder";
 import { keepLines, keepOrder } from "./keepOrder";
 import { lineKey } from "./lineKey";
 import { productLine } from "./productLine";
@@ -20,14 +21,14 @@ export interface OrderActions extends SuggestionActions {
   saveBarcode: (productId: string, barcode: string | null) => void;
 }
 
-const mapLine = (store: OrderStore, key: string, change: (line: OrderLine) => OrderLine): void =>
+const mapLine = (store: ShownOrder, key: string, change: (line: OrderLine) => OrderLine): void =>
   keepOrder(store, {
     ...store.order.value,
     lines: store.order.value.lines.map((line) => (lineKey(line) === key ? change(line) : line)),
   });
 
 // RF-LP-16: from the finder or the camera, at the offer's price if there is one; again, one more.
-const add = (store: OrderStore, product: Product): void => {
+const add = (store: ShownOrder, product: Product): void => {
   const { lines } = store.order.value;
   const there = lines.find((line) => line.productId === product.id);
   if (there) mapLine(store, product.id, (line) => ({ ...line, quantity: line.quantity + 1 }));
@@ -35,16 +36,7 @@ const add = (store: OrderStore, product: Product): void => {
   showToast({ text: `Se sumó «${product.name}»`, isOk: true });
 };
 
-const saveBarcode = (store: OrderStore, id: string, barcode: string | null): void => {
-  store.products.value = store.products.value.map((product) => {
-    if (product.id !== id) return product;
-    const changed = { ...product, barcode };
-    void saveProduct(changed);
-    return changed;
-  });
-};
-
-export const orderActions = (store: OrderStore): OrderActions => ({
+export const orderActions = (store: ShownOrder): OrderActions => ({
   step: (key, direction) =>
     mapLine(store, key, (line) => ({ ...line, quantity: Math.max(1, line.quantity + direction) })),
   setLineDiscount: (key, discount) =>
@@ -55,14 +47,15 @@ export const orderActions = (store: OrderStore): OrderActions => ({
   setDiscount: (discount) => keepOrder(store, { ...store.order.value, discount }),
   remove: (key) => {
     const before = store.order.value.lines;
-    keepLines(
-      store,
-      before.filter((line) => lineKey(line) !== key),
-    );
-    showToast({ text: "Se sacó del pedido", onUndo: () => keepLines(store, before) });
+    saveWithUndo({
+      save: (lines: OrderLine[]) => keepLines(store, lines),
+      before,
+      after: before.filter((line) => lineKey(line) !== key),
+      text: "Se sacó del pedido",
+    });
   },
   add: (product) => add(store, product),
   setExpected: (day) => keepOrder(store, { ...store.order.value, expectedOn: day }),
-  saveBarcode: (productId, barcode) => saveBarcode(store, productId, barcode),
+  saveBarcode: productEdits(store.products, saveProduct).saveBarcode,
   ...suggestionActions(store),
 });

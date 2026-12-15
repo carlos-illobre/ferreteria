@@ -1,11 +1,12 @@
 // CU-12 RF-CO-01
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { dateText, GroupHead, Help, Segmented } from "@lib/ui/index";
+import { GroupHead, Help, Segmented } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { dateText } from "@shared/dates/dateText";
 import { arrivalQuick } from "../arrivalQuick";
 import { arrivalText } from "../orderStatusText";
 import { useOrder } from "../useOrder";
-import text from "./ordersText.module.css";
 import styles from "./OrderSide.module.css";
 
 const PICK = "pick";

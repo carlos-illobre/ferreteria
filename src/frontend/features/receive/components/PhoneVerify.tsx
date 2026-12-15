@@ -1,15 +1,16 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07
 import type { JSX } from "preact";
-import { Button, Disclosure, Icon, Notice, Pill } from "@lib/ui/index";
+import { Button, Disclosure, Notice, Pill } from "@lib/ui/index";
+import { countText } from "@lib/format/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
+import { dayMonth } from "@shared/dates/dayMonth";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
-import { ORDER_STATE, totalText } from "../receiveTexts";
-import { shortDate } from "../shortDate";
+import { ORDER_STATUS, totalText } from "../receiveTexts";
 import { PhoneLines } from "./PhoneLines";
 import { PhotoDesk } from "./PhotoDesk";
-import text from "./receiveText.module.css";
 import styles from "./ReceivePhone.module.css";
 
 // The photo folded; open, it can be enlarged or taken again, as on the computer.
@@ -19,12 +20,10 @@ const PhotoFold = ({ note }: { note: DeliveryNote }): JSX.Element => {
     <Disclosure summary="La foto" value={`${receive.supplier.value} · ${note.number}`}>
       <PhotoDesk isZoomable />
       <div class={styles.photoTools}>
-        <Button variant="plain" size="sm" onClick={() => (receive.isZoomed.value = true)}>
-          <Icon name="zoom-in" size="s" />
+        <Button variant="plain" size="sm" icon="zoom-in" onClick={() => (receive.isZoomed.value = true)}>
           Ver grande
         </Button>
-        <Button variant="plain" size="sm" onClick={receive.retake}>
-          <Icon name="camera" size="s" />
+        <Button variant="plain" size="sm" icon="camera" onClick={receive.retake}>
           Sacar otra
         </Button>
       </div>
@@ -44,7 +43,7 @@ const OrderRow = (): JSX.Element => {
   return (
     <div class={styles.row}>
       <span class={`${text.quiet} ${styles.grow}`}>
-        Pedido {order.id} <Pill tone="outline">{ORDER_STATE[order.state]}</Pill>
+        Pedido {order.id} <Pill tone="outline">{ORDER_STATUS[order.status]}</Pill>
       </span>
       <Button variant="plain" size="sm" onClick={() => navigate(`/order/${order.id}`)}>
         Ver el pedido
@@ -79,13 +78,13 @@ export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
         <div class={styles.row}>
           <span class={`${text.quiet} ${styles.grow}`}>
             Factura <span class={text.num}>{invoice.number}</span>
-            {` · ${formatMoney(invoice.total)} · vence ${shortDate(invoice.dueDate, false)}`}
+            {` · ${formatMoney(invoice.total)} · vence ${dayMonth(invoice.dueDate)}`}
           </span>
         </div>
       )}
       {receive.warnings.value > 0 && (
         <Notice tone="urgent" icon="triangle-alert" isInline>
-          {`${receive.warnings.value} diferencias · van a Anomalías`}
+          {`${countText(receive.warnings.value, "diferencia")} · van a Anomalías`}
         </Notice>
       )}
       <PhoneLines />

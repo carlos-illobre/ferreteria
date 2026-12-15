@@ -4,12 +4,11 @@ import { Help } from "@lib/ui/index";
 import { useOrders } from "../useOrders";
 import { OrdersFilterPills } from "./OrdersFilterPills";
 import styles from "./OrdersDesktop.module.css";
-import pills from "./ordersPills.module.css";
 
 // The filters, and a «?» that says what each state means (docs/ux/maqueta orders.html #help-states).
 export const OrdersTools = (): JSX.Element => (
   <div class={styles.tools}>
-    <OrdersFilterPills class={pills.pills} />
+    <OrdersFilterPills />
     <Help title="Los estados de un pedido" width={360}>
       <ul>
         <li>

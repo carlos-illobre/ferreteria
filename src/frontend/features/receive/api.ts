@@ -1,11 +1,11 @@
 import { devCase } from "@lib/dev/devCase";
-import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { cameraSample } from "@domain/mocks/cameraSample";
+import { mockDelay } from "@lib/dev/mockDelay";
+import { productSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { products } from "@domain/mocks/products";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { suppliers } from "@domain/mocks/suppliers";
-import { unknownBarcode } from "@domain/mocks/unknownBarcode";
+import { today } from "@domain/mocks/today";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import type { DeliveryNote, OpenOrder } from "@shared/receive/types";
 import type { Product } from "@shared/sell/types";
@@ -22,6 +22,8 @@ export interface ReceiveData {
   openOrders: Record<string, OpenOrder>;
   // Who the phone linked to this computer belongs to (RF-US-06); null without one.
   phoneOwner: string | null;
+  // The day the goods are received (the invoice that came with them is received that day).
+  today: string;
   firstCase: ReceiveCase;
   // The photo taken (simulated) and, in the cases past the reading, what was read from it.
   photo: DeliveryPhoto;
@@ -41,22 +43,23 @@ export const getReceiveData = async (): Promise<ReceiveData> => {
   return {
     products,
     suppliers,
-    openOrders: first === "noorder" ? {} : { ERPA: { id: "P-0042", state: "sent" } },
+    openOrders: first === "noorder" ? {} : { ERPA: { id: "P-0042", status: "sent" } },
     phoneOwner: linkedPhoneOwner,
+    today,
     firstCase: first,
     photo: deliveryPhoto,
     note: first === "photo" || first === "reading" ? null : erpaDeliveryNote,
   };
 };
 
-const READING_MS = 2600;
+// The linked phone takes the photo (docs/ux/maqueta: «Sacar la foto»): it shows up a moment later.
+export const takeDeliveryPhoto = async (): Promise<void> => mockDelay(700);
 
 // Reading the photo takes a moment (ADR-0004); the mock always reads ERPA's delivery note.
-export const readDeliveryNote = async (): Promise<DeliveryNote> =>
-  new Promise((resolve) => setTimeout(() => resolve(erpaDeliveryNote), READING_MS));
+export const readDeliveryNote = async (): Promise<DeliveryNote> => mockDelay(2600, erpaDeliveryNote);
 
 // The backend adds the stock, moves the order on and records the anomalies (CU-13 step 4).
-export const saveReceiving = async (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 900));
+export const saveReceiving = async (): Promise<void> => mockDelay(900);
 
 // The invoice that came with the goods goes to Facturas, to be paid (RF-CO-04); «Deshacer» takes it back.
 export const handInvoice = (invoice: SupplierInvoice): (() => void) => {
@@ -64,4 +67,5 @@ export const handInvoice = (invoice: SupplierInvoice): (() => void) => {
   return () => (receivedInvoices.value = receivedInvoices.value.filter(({ id }) => id !== invoice.id));
 };
 
-export const getProductSample = (product: Product): CameraSample => cameraSample(product, unknownBarcode);
+// A photo of the product reads the product itself.
+export const getProductSample = productSample;

@@ -1,3 +1,4 @@
+import { sumBy } from "@shared/arrays/sumBy";
 import type { OrderStatus, SupplierSuggestions } from "@shared/orders/types";
 import type { OrderRow } from "./createOrders";
 
@@ -9,7 +10,7 @@ export type BoardItem =
   | { kind: "order"; id: string; row: OrderRow };
 
 export const suggestionsTotal = ({ products }: SupplierSuggestions): number =>
-  products.reduce((sum, { listPrice, missing }) => sum + listPrice * missing, 0);
+  sumBy(products, ({ listPrice, missing }) => listPrice * missing);
 
 export const suggestionId = (supplier: string): string => `S-${supplier}`;
 

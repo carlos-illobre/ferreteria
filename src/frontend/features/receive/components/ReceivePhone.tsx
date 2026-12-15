@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02
 import type { JSX } from "preact";
-import { ActionBar, Button } from "@lib/ui/index";
+import { ActionBar, Button, Stack } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { useReceive } from "../useReceive";
 import { CameraCard } from "./CameraCard";
@@ -56,9 +56,9 @@ const Body = (): JSX.Element => {
 
 // The phone: the same steps in one column, the main action at the bottom (docs/ux/maqueta/phone/receive).
 export const ReceivePhone = (): JSX.Element => (
-  <div class={styles.stack}>
+  <Stack class={styles.stack}>
     <ReceiveSteps />
     <Body />
     <MainAction />
-  </div>
+  </Stack>
 );

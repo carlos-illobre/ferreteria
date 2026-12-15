@@ -1,10 +1,11 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { parseDecimal } from "@lib/format/parseDecimal";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday } from "@shared/count/types";
 import type { Product } from "@shared/sell/types";
 import type { CountData } from "./api";
 
-export interface CountStore {
+export interface Count {
   data: CountData;
   products: Signal<Product[]>;
   places: Signal<Record<string, StockPlace>>;
@@ -26,13 +27,10 @@ export interface CountStore {
   step: ReadonlySignal<number | null>;
 }
 
-const quantityOf = (typed: string): number | null =>
-  typed === "" ? null : Number.parseFloat(typed.replace(",", "."));
-
 const stepOf = (product: Product | null, data: CountData): number | null =>
   product?.unit ? data.unitSteps[product.unit] : null;
 
-export const createCount = (data: CountData): CountStore => {
+export const createCount = (data: CountData): Count => {
   const products = signal(data.products);
   const productId = signal(data.productId);
   const typed = signal(data.typed);
@@ -51,7 +49,7 @@ export const createCount = (data: CountData): CountStore => {
     isPicking: signal(false),
     photoId: signal(null),
     product,
-    quantity: computed(() => quantityOf(typed.value)),
+    quantity: computed(() => parseDecimal(typed.value)),
     step: computed(() => stepOf(product.value, data)),
   };
 };

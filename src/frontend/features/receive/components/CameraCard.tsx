@@ -1,8 +1,8 @@
 // CU-13 RF-CO-02 RF-US-06
 import type { JSX } from "preact";
 import { Button, Icon, Pill, useViewport } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { useReceive } from "../useReceive";
-import text from "./receiveText.module.css";
 import styles from "./CameraCard.module.css";
 
 // The computer takes the photo with the linked phone: what it shoots shows up here by itself.
@@ -20,8 +20,13 @@ const DesktopText = (): JSX.Element => {
           Celular conectado
         </Pill>
       )}
-      <Button variant="primary" size="lg" isBusy={receive.isShooting.value} onClick={receive.shoot}>
-        <Icon name="camera" />
+      <Button
+        variant="primary"
+        size="lg"
+        icon="camera"
+        isBusy={receive.isShooting.value}
+        onClick={receive.shoot}
+      >
         Sacar la foto
       </Button>
     </div>

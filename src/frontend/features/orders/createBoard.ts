@@ -1,5 +1,5 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { devCase } from "@lib/dev/devCase";
+import { devChoice } from "@lib/dev/devChoice";
 import type { BoardMoveResult } from "@lib/ui/index";
 import type { Order, SupplierSuggestions } from "@shared/orders/types";
 import { boardItems, type BoardCol, type BoardItem } from "./boardItems";
@@ -12,7 +12,7 @@ export interface AskedMove {
   answer: (result: BoardMoveResult) => void;
 }
 
-export interface BoardState {
+export interface OrderBoard {
   items: ReadonlySignal<BoardItem[]>;
   // «Atrasados»: the others dim.
   isOnlyLate: Signal<boolean>;
@@ -24,20 +24,14 @@ export interface BoardState {
 
 const COLUMNS: BoardCol[] = ["sug", "draft", "sent", "partial", "received", "cancelled"];
 
-// ?col= (development only) is the mockup's «Columna (tablero)» on the phone; it starts on «Enviado».
-const firstColumn = (): BoardCol => {
-  const asked = devCase("col");
-  const named = { done: "received", cancel: "cancelled" }[asked ?? ""] ?? asked;
-  return COLUMNS.find((each) => each === named) ?? "sent";
-};
-
 export const createBoard = (
   suggestions: Signal<SupplierSuggestions[]>,
   rows: ReadonlySignal<OrderRow[]>,
-): BoardState => ({
+): OrderBoard => ({
   items: computed(() => boardItems(suggestions.value, rows.value)),
   isOnlyLate: signal(false),
-  column: signal(firstColumn()),
+  // ?col= (development only) is the mockup's «Columna (tablero)» on the phone; it starts on «Enviado».
+  column: signal(devChoice("col", COLUMNS, { done: "received", cancel: "cancelled" }) ?? "sent"),
   sending: signal(null),
   receiving: signal(null),
 });

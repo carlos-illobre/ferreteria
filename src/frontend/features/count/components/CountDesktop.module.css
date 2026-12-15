@@ -1,4 +1,4 @@
-/* docs/ux/maqueta count.html «@style»: .ct, .ct-left, .ct-right and the search row. */
+/* docs/ux/maqueta count.html «@style»: .ct, .ct-left and .ct-right. */
 @layer components {
   .ct {
     display: grid;
@@ -23,10 +23,5 @@
     grid-template-rows: auto minmax(0, 1fr);
     gap: var(--s4);
     min-height: 0;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
   }
 }

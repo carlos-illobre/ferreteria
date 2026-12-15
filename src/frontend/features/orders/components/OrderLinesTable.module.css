@@ -12,11 +12,6 @@
     background: var(--surface);
     box-shadow: var(--shadow-1);
   }
-  .product {
-    display: flex;
-    align-items: center;
-    gap: var(--s3);
-  }
   .thumb.thumb {
     width: 36px;
     height: 36px;

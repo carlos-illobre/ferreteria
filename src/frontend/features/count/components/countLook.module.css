@@ -1,0 +1,18 @@
+/* docs/ux/maqueta count.html: the card titles push what follows to the right (kit.css .t-section with
+   margin 0 auto 0 0) and the stock in «Según el sistema» (.t-number). The rest of the type is
+   lib/theme/text.module.css. */
+@layer components {
+  .section {
+    margin: 0 auto 0 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .number {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 34px;
+    font-weight: 600;
+  }
+}

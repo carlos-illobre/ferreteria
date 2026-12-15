@@ -1,6 +1,7 @@
 // CU-12 RF-CO-01 RF-CO-05 RF-CO-06
 import type { JSX } from "preact";
-import { GroupHead, Help, Pill, Tile } from "@lib/ui/index";
+import { Card, CardBody, GroupHead, Help, Pill, Tile } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
 import { lateLook, statusLook } from "../orderLook";
 import { madeText } from "../orderStatusText";
 import { useOrder } from "../useOrder";
@@ -8,14 +9,13 @@ import { OrderFoot } from "./OrderFoot";
 import { OrderTotals } from "./OrderTotals";
 import { OrderWhen } from "./OrderWhen";
 import { PercentInput } from "./PercentInput";
-import text from "./ordersText.module.css";
 import styles from "./OrderSide.module.css";
 
 const Head = (): JSX.Element => {
   const order = useOrder();
   const look = order.isLate.value ? lateLook : statusLook(order.order.value.status);
   return (
-    <div class={styles.head}>
+    <>
       <Tile icon="truck" />
       <div class={styles.who}>
         <h2 class={text.section}>{order.order.value.supplier}</h2>
@@ -27,7 +27,7 @@ const Head = (): JSX.Element => {
           {look.label}
         </Pill>
       </span>
-    </div>
+    </>
   );
 };
 
@@ -63,14 +63,25 @@ const Discount = (): JSX.Element => {
 };
 
 // The order's card: who and its state, the discount, the day it arrives, the totals and what comes next.
-export const OrderSide = (): JSX.Element => (
-  <aside class={styles.side}>
-    <Head />
-    <div class={styles.body}>
-      <Discount />
-      <OrderWhen />
-      <OrderTotals />
-    </div>
-    <OrderFoot />
-  </aside>
-);
+export const OrderSide = (): JSX.Element => {
+  const { status, supplier } = useOrder().order.value;
+  const hint = status === "draft" ? `Mandáselo a ${supplier} como siempre y después marcalo acá` : undefined;
+  return (
+    <Card
+      tag="aside"
+      head={<Head />}
+      isHeadTight
+      isFill
+      isPop
+      isFootStacked
+      foot={<OrderFoot />}
+      footHint={hint}
+    >
+      <CardBody gap="s4" isScroll>
+        <Discount />
+        <OrderWhen />
+        <OrderTotals />
+      </CardBody>
+    </Card>
+  );
+};

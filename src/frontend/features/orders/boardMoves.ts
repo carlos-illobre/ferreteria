@@ -1,4 +1,4 @@
-import { showToast, type BoardMoveResult } from "@lib/ui/index";
+import { saveWithUndo, showToast, type BoardMoveResult } from "@lib/ui/index";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order } from "@shared/orders/types";
 import { saveOrder } from "./api";
@@ -20,11 +20,12 @@ const ask = (
 export const markSent = (orders: Orders, draft: Order, expectedOn: string): void => {
   const { net, lines } = orderTotals(draft);
   const sentOn = orders.settings.today;
-  replaceOrder(orders, { ...draft, status: "sent", sentOn, expectedOn, sentTotal: { net, lines } });
-  showToast({
+  saveWithUndo({
+    save: (order: Order) => replaceOrder(orders, order),
+    before: draft,
+    after: { ...draft, status: "sent", sentOn, expectedOn, sentTotal: { net, lines } },
     text: `Pedido ${draft.id} marcado como enviado`,
     isOk: true,
-    onUndo: () => replaceOrder(orders, draft),
   });
 };
 
