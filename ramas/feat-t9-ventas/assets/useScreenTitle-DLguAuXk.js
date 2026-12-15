@@ -1,0 +1,1 @@
+import{Dt as e,U as t}from"./index-Cm3SQXpc.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
