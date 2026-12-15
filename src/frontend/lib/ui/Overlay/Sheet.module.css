@@ -63,7 +63,7 @@
     padding: 12px var(--pad) calc(12px + var(--home-bar));
     background: var(--surface);
   }
-  /* kit.css asks 52 px, but its phone .btn rule (44 px, more specific) wins: the mockup shows 44. */
+  /* 44 px, as every phone button. */
   .foot > button {
     flex: 1;
   }

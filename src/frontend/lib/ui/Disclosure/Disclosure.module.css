@@ -44,7 +44,6 @@
       transform: translateY(-6px);
     }
   }
-  /* kit.css .disclosure .sum-val and .disclosure.in-card */
   .value {
     margin-left: auto;
     padding-left: 12px;
@@ -80,7 +79,7 @@
       margin: 0 -16px;
       padding: 2px 16px 0;
     }
-    /* kit.css body.phone .disclosure > summary wins over .in-card's 44 px. */
+    /* On the phone the summary's own height wins over the in-card 44 px. */
     .inCard > .summary {
       min-height: 40px;
     }

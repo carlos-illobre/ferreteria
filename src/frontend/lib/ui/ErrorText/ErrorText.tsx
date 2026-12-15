@@ -7,7 +7,7 @@ export interface ErrorTextProps {
   class?: string | undefined;
 }
 
-// What is wrong with a value, under its field (docs/ux/maqueta/kit/kit.css .error-text).
+// What is wrong with a value, under its field.
 export const ErrorText = ({ children, class: className = "" }: ErrorTextProps): JSX.Element => (
   <span class={`${styles.error} ${className}`} role="alert">
     <Icon name="circle-alert" size="s" />

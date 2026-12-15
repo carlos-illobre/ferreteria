@@ -100,7 +100,7 @@ const StepView = ({ step, onFile, onClear, ...given }: StepViewProps): JSX.Eleme
 };
 
 // A receipt that is uploaded and read (a photo or a file): its data fills the form by itself, and the
-// user only checks it (docs/ux/maqueta/desktop/expenses «Comprobante»). Optional: without it, by hand.
+// user only checks it. Optional: without it, by hand.
 export const ReceiptUpload = (props: ReceiptUploadProps): JSX.Element => {
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const read = (file: File): void => {

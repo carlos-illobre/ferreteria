@@ -10,7 +10,7 @@ export interface RemovableChipProps {
   onRemove: () => void;
 }
 
-// A chosen value that can be taken out with its cross (docs/ux/maqueta/desktop/admin .ptags .chip).
+// A chosen value that can be taken out with its cross.
 export const RemovableChip = ({
   children,
   removeLabel,

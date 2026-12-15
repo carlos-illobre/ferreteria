@@ -2,10 +2,10 @@ import type { ComponentChildren, JSX } from "preact";
 import { dataOf } from "../dataOf/dataOf";
 import styles from "./Stack.module.css";
 
-// Replaces the .stack grids (kit.css .stack, ~30 copies: catalog CatalogPhone and ProductPage, sales
+// Replaces the .stack grids (~30 copies: catalog CatalogPhone and ProductPage, sales
 // SalesDialog and SalesPhone, admin AdminPhone, invoices InvoiceReview, InvoicesPhone and InvoiceCamera,
 // count PickSheet and CountPhone, orders OrdersPhone, BoardLayers and OrderPhone…) and the children that
-// come in one after the other (fb.css .fb-anim: catalog ProductPage, feedback ReportPage .enter, anomalies
+// come in one after the other (catalog ProductPage, feedback ReportPage .enter, anomalies
 // AnomalyPage, customers CustomerDesktop .head, receive ReadCard .top, settings SettingsScreen, lists
 // PastImports and SummarySide, sell SellPhone .lines, product ListDataCard and ProductPhone, reports
 // TopSold, price-history ImportsCard; DetailCounts with step 40).

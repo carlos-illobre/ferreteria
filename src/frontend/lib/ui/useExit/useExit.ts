@@ -5,9 +5,9 @@ import { isMotionReduced } from "../../motion/isMotionReduced";
 export interface Exit {
   // The class that holds the layer in place: the copy loses it to play the way out.
   isIn: string | undefined;
-  // The way out, when it differs from the way in (docs/ux/maqueta/kit/kit.css .is-out).
+  // The way out, when it differs from the way in.
   isOut?: string | undefined;
-  // When the copy goes away (docs/ux/maqueta/kit/frame.js removes the layer after this).
+  // When the copy goes away (the layer is removed after this).
   ms: number;
 }
 

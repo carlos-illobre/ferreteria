@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import type { IconName } from "../Icon/Icon";
 
-// One column of a Board: a state the cards go through (docs/ux/maqueta/fb.js FB.board, cols).
+// One column of a Board: a state the cards go through.
 export interface BoardColumn<C extends string = string> {
   id: C;
   title: string;

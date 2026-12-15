@@ -1,6 +1,6 @@
 import type { BoardColumn, BoardMoveResult } from "@lib/ui/index";
 
-// docs/ux/maqueta/desktop/orders ?view=board: its columns and cards (case «Con pedidos»).
+// The orders board: its columns and cards.
 export type SampleCol = "sug" | "draft" | "sent" | "partial" | "done" | "cancel";
 
 export interface SampleOrder {

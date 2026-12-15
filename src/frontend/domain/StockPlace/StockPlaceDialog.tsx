@@ -77,7 +77,7 @@ const savePlace = ({ place, onSave }: StockPlaceDialogProps, next: StockPlace): 
 const initialMin = ({ minStock }: StockPlace): string => (minStock === null ? "" : formatDecimal(minStock));
 
 // «Ubicación y mínimo»: one form, the same from the product and from Inventario; both optional
-// (docs/ux/lineamientos.md; docs/ux/maqueta/fb.js FB.locMin). Saving offers «Deshacer» (RNF-08).
+// (docs/ux/lineamientos.md). Saving offers «Deshacer» (RNF-08).
 export const StockPlaceDialog = (props: StockPlaceDialogProps): JSX.Element => {
   const { product, place, onClose } = props;
   const isPhone = useViewport().isPhone.value;

@@ -13,7 +13,7 @@ export interface SupplierSelectProps {
   allLabel?: string;
   title?: string;
   subOf?: (supplier: string) => string;
-  // As a form's field: full width, its text on the left (invoices.html review «Proveedor»).
+  // As a form's field: full width, its text on the left.
   isField?: boolean;
   class?: string | undefined;
   onPick: (supplier: string | null) => void;

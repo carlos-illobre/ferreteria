@@ -16,7 +16,7 @@ export interface SelectProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-// A dropdown whose list has the mockup style instead of the browser's (docs/ux/maqueta/fb.js).
+// A dropdown whose list has the app's style instead of the browser's.
 export const Select = <T extends string>({
   options,
   value,

@@ -3,7 +3,7 @@ import { formatDecimal } from "./formatDecimal";
 export interface FormatPercentOptions {
   // Fixed decimals («39,6 %», «+ 4,8 %»); by default as many as the number has («12,5 %», «21 %»).
   decimals?: number;
-  // «62%» with no space: the mockup's progress figures and markup buttons (count «62%», MarkupPicker
+  // «62%» with no space: progress figures and markup buttons (count «62%», MarkupPicker
   // «30%»); everywhere else it says «21 %».
   isTight?: boolean;
 }

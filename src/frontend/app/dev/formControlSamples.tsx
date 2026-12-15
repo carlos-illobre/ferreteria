@@ -22,17 +22,17 @@ const ReasonSample = ({ first }: { first: string }): JSX.Element => {
   );
 };
 
-// docs/ux/maqueta fb.js FB.baja: the reason, chosen and «Otro» (compare with /count «Dar de baja»).
+// Write-off: the reason, chosen and «Otro» (as in /count «Dar de baja»).
 export const ReasonPickerSample = (): JSX.Element => <ReasonSample first="Rota" />;
 export const ReasonOtherSample = (): JSX.Element => <ReasonSample first="Otro" />;
 
-// docs/ux/maqueta/desktop/customer: how much is paid (compare with /customer/la).
+// Customer: how much is paid (as in /customer/la).
 export const MoneyInputSample = (): JSX.Element => {
   const [value, setValue] = useState<number | null>(464779);
   return <MoneyInput value={value} label="Cuánto paga" max={464779} onChange={setValue} />;
 };
 
-// docs/ux/maqueta/desktop/feedback: a pending report (compare with /feedback).
+// Feedback: a pending report (as in /feedback).
 export const DecisionSample = (): JSX.Element => (
   <DecisionButtons
     mainLabel="Marcar hecho"
@@ -43,7 +43,7 @@ export const DecisionSample = (): JSX.Element => (
   />
 );
 
-// docs/ux/maqueta/desktop/expenses addCost: two fields in a row, one optional.
+// Expenses, new cost: two fields in a row, one optional.
 export const FieldRowSample = (): JSX.Element => {
   const [name, setName] = useState("");
   return (

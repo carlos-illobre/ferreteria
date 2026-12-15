@@ -9,7 +9,7 @@ export interface ListProps {
   class?: string | undefined;
 }
 
-// Items in a rounded card, a thin rule between them (docs/ux/maqueta/kit/kit.css .list). The items
+// Items in a rounded card, a thin rule between them. The items
 // come up one after the other.
 export const List = ({ children, class: className = "" }: ListProps): JSX.Element => (
   <div class={`${styles.list} ${className}`}>

@@ -6,7 +6,7 @@ import text from "./UiGallery.module.css";
 
 const noop = (): void => undefined;
 
-// docs/ux/maqueta/desktop/expenses: the new fixed cost.
+// Expenses: the new fixed cost.
 export const CheckSample = (): JSX.Element => {
   const [isChecked, setIsChecked] = useState(false);
   return (
@@ -16,7 +16,7 @@ export const CheckSample = (): JSX.Element => {
   );
 };
 
-// docs/ux/maqueta/desktop/admin: an invalid value, the categories and a value with its unit after it.
+// Admin: an invalid value, the categories and a value with its unit after it.
 export const ErrorSample = (): JSX.Element => <ErrorText>Tiene que ser 0 o más</ErrorText>;
 
 export const ChipSample = (): JSX.Element => (
@@ -30,7 +30,7 @@ export const InputSample = (): JSX.Element => {
   return <Input value={value} isNumeric suffix="días" isInvalid label="Días" onInput={setValue} />;
 };
 
-// docs/ux/maqueta/desktop/customer: the invoice of the customer.
+// Customer: the invoice of the customer.
 export const PillSample = (): JSX.Element => (
   <Pill tone="brand" size="lg" class={text.pillLg}>
     <RawIcon name="receipt" size={14} />
@@ -38,13 +38,13 @@ export const PillSample = (): JSX.Element => (
   </Pill>
 );
 
-// docs/ux/maqueta/desktop/sales: the confirmation of a void.
+// Sales: the confirmation of a void.
 export const DangerSample = (): JSX.Element => <Button variant="dangerStrong">Anular la venta</Button>;
 
-// docs/ux/maqueta/desktop/receive: reading the photo.
+// Receive: reading the photo.
 export const SkeletonSample = (): JSX.Element => <Skeleton />;
 
-// docs/ux/maqueta/desktop/anomalies: a provisional product.
+// Anomalies: a provisional product.
 export const GoRowSample = (): JSX.Element => (
   <GoRow icon="package" detail="IXNOVA · 00TN8T · parecido al 92 %" onClick={noop}>
     <span class={text.row}>Tarugo nylon 8 mm con tope x 100</span>

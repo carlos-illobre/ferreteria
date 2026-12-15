@@ -1,4 +1,4 @@
-/* A foot with its buttons one under the other (kit .stack, gap 6px). */
+/* A foot with its buttons one under the other (gap 6px). */
 @layer components {
   .stack {
     display: grid;

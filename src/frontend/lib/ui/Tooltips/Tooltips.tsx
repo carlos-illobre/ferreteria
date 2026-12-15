@@ -11,7 +11,7 @@ const hide = (): void => {
   anchor.value = null;
 };
 
-// The mockup never shows the browser tooltip: any element with data-tip gets this bubble, unless
+// The app never shows the browser tooltip: any element with data-tip gets this bubble, unless
 // it is inside data-tips="off" (the expanded side menu already shows its names).
 document.addEventListener("mouseover", (event) => {
   const tipped = (event.target as Element).closest<HTMLElement>("[data-tip]");

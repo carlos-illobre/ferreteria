@@ -17,7 +17,7 @@ export interface StatProps {
   tone?: "brand" | "error";
   // A line under the number (the change against the last period).
   note?: ComponentChildren;
-  // A «?» after the label (reports.html .stat .help-q); the caller leaves it out on the phone.
+  // A «?» after the label; the caller leaves it out on the phone.
   help?: StatHelp | undefined;
   class?: string | undefined;
   // With it the card is a button (it opens the detail).
@@ -59,7 +59,7 @@ const withHelp = (props: StatProps, help: StatHelp): StatProps => ({
   ),
 });
 
-// A summary card where the number is the task (docs/ux/maqueta/kit/kit.css .stat).
+// A summary card where the number is the task.
 export const Stat = (props: StatProps): JSX.Element => {
   const look = `${styles.stat} ${props.class ?? ""}`;
   if (props.help)

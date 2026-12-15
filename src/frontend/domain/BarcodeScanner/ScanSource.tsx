@@ -11,7 +11,7 @@ export interface ScanSourceProps {
   isRead: boolean;
 }
 
-// With the linked phone the computer waits for what it reads (docs/ux/maqueta/fb.css .fb-wait).
+// With the linked phone the computer waits for what it reads.
 const PhoneWait = ({ isRead }: { isRead: boolean }): JSX.Element => (
   <div class={`${styles.wait} ${isRead ? styles.isRead : ""}`}>
     <Tile icon="smartphone" tone="action" iconSize="l" class={styles.tile} />

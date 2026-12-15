@@ -1,2 +1,2 @@
-// A barcode no product has yet (RF-VE-10; docs/ux/maqueta/fb.js CODE).
+// A barcode no product has yet (RF-VE-10).
 export const unknownBarcode = "7791234500998";

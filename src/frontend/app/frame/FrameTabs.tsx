@@ -12,9 +12,9 @@ export interface FrameTabsProps {
   tabId: string;
 }
 
-// The tabs of a section, as a segmented switch: the active one is a filled pill that slides
-// (docs/ux/maqueta/kit/kit.css .tabs, .ph-tabs). The active tab also goes back to its list from a
-// screen opened from it (docs/ux/lineamientos.md «Volver»). Without tabs, nothing.
+// The tabs of a section, as a segmented switch: the active one is a filled pill that slides. The active tab
+// also goes back to its list from a screen opened from it (docs/ux/lineamientos.md «Volver»). Without tabs,
+// nothing.
 export const FrameTabs = ({ screenId, tabId }: FrameTabsProps): JSX.Element | null => {
   const tabs = sectionOf(tabId)?.tabs ?? [];
   const go = useGo();

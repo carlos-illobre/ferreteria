@@ -1,5 +1,4 @@
-/* The desktop screens' main column and side column (docs/ux/maqueta/desktop/*: .cat, .cu, .an, .fe, .ls,
-   .ex, .iv, .od, .or, .sl, .sell, .adm, .rc-body, .ph, .rep-main) with the main column's rows (.cat-left…). */
+/* The desktop screens' main column and side column, with the main column's rows. */
 @layer components {
   .columns {
     display: grid;

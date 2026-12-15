@@ -1,5 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .chips and .stat-pills; expenses «<style>» .ex-tools (one row, wrapping on
-   the phone). */
+/* Round chips or stat pills in a row; expenses' tools keep one row, wrapping on the phone. */
 @layer components {
   .chips {
     display: flex;

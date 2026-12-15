@@ -49,8 +49,7 @@ const LogoBox = ({ logoUrl, onChange, onPick }: LogoBoxProps): JSX.Element => {
   );
 };
 
-// The optional logo: only to recognise the customer in the lists (docs/ux/maqueta/fb.js
-// FB.clientForm). A new one pops in place (T10: added to the mockup's motion).
+// The optional logo: only to recognise the customer in the lists. A new one pops in place (T10).
 export const CustomerLogo = (props: CustomerLogoProps): JSX.Element => {
   const { open, input } = useFilePick({
     accept: "image/*",

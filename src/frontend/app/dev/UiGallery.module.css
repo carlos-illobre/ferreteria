@@ -1,5 +1,5 @@
-/* Dev-only gallery of lib/ui (app/dev/UiGallery): the text styles of the mockup (kit.css «Letra»)
-   and the little screen-only looks its samples need. */
+/* Dev-only gallery of lib/ui (app/dev/UiGallery): the text styles and the little screen-only looks
+   its samples need. */
 @layer components {
   .index {
     display: grid;
@@ -17,10 +17,6 @@
     font: 600 12px/16px var(--font-display);
     color: var(--text-3);
   }
-  .placed {
-    position: fixed;
-    z-index: 30;
-  }
   .four {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -31,12 +27,6 @@
   }
   .tight {
     padding: 10px var(--s4);
-  }
-  .surface {
-    background: var(--surface);
-  }
-  .sunken {
-    background: var(--sunken);
   }
   .row {
     font-size: 15px;
@@ -101,7 +91,7 @@
     min-height: 0;
     height: 96px;
   }
-  /* In the mockup the frame's .brand rule leaks into .pill.brand (gap 8 px); the kit's pill keeps 6 px. */
+  /* A large brand pill: 8 px between icon and text instead of the pill's 6 px. */
   .pillLg {
     width: fit-content;
     gap: var(--s2);

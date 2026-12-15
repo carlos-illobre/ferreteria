@@ -21,11 +21,11 @@ export interface MoneyInputProps {
 
 const textOf = (value: number | null): string => (value === null ? "" : formatThousands(value));
 
-// An amount in pesos that keeps its thousands dots while it is typed, with the phone's number keyboard
-// (docs/ux/maqueta/kit/kit.css .input-group with «$»). Replaces the hand-made amounts of
-// features/customers/components/PayForm.tsx (max: the debt), features/expenses/components/CostForm.tsx
-// (placeholder "0"), features/invoices/components/InvoiceReview.tsx (label «Total») and
-// features/sell/components/ManualPriceDialog.tsx (which lacked inputMode and the live dots).
+// An amount in pesos that keeps its thousands dots while it is typed, with the phone's number keyboard.
+// Replaces the hand-made amounts of features/customers/components/PayForm.tsx (max: the debt),
+// features/expenses/components/CostForm.tsx (placeholder "0"), features/invoices/components/InvoiceReview.tsx
+// (label «Total») and features/sell/components/ManualPriceDialog.tsx (which lacked inputMode and the live
+// dots).
 export const MoneyInput = ({ value, max, affix = "$", onChange, ...props }: MoneyInputProps): JSX.Element => {
   const field = useRef<HTMLInputElement>(null);
   const typed = (text: string): void => {

@@ -15,7 +15,7 @@ export interface StatPillProps {
   onClick: () => void;
 }
 
-// A filter that says how many there are (docs/ux/maqueta/kit/kit.css .stat-pill): small, because the
+// A filter that says how many there are: small, because the
 // number is not the task. The screen leaves out the ones that count zero.
 export const StatPill = ({
   label,

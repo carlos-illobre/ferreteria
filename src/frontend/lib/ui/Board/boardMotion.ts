@@ -1,6 +1,6 @@
 import { isMotionReduced } from "../../motion/isMotionReduced";
 
-// The board's curves and its small effects (docs/ux/maqueta/fb.css kbBump, kbIn, kbLand).
+// The board's curves and its small effects.
 export const BOARD_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const SPRING = "cubic-bezier(0.34, 1.4, 0.64, 1)";
 

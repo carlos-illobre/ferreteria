@@ -1,4 +1,4 @@
-/* Palette «forest», light and dark (docs/ux/maqueta/kit/palettes/forest.css). */
+/* Palette «forest», light and dark. */
 @layer tokens {
   html[data-palette="forest"] {
     /* Fondo, tarjetas y campos */

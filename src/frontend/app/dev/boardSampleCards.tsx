@@ -5,7 +5,7 @@ import type { SampleOrder } from "./boardSampleData";
 import s from "./BoardSample.module.css";
 import text from "./UiGallery.module.css";
 
-// The cards of docs/ux/maqueta/_fuente/pantallas/orders.html «Tablero» (card()).
+// The cards of the orders board.
 const When = ({ o }: { o: SampleOrder }): JSX.Element => {
   if (o.isLate)
     return (

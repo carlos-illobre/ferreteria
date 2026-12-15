@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css input.fb-date, .fb-date-wrap, .fb-date-ic, on kit.css .input[readonly]. */
+/* A read-only field with the day and a calendar icon. */
 @layer components {
   .wrap {
     position: relative;

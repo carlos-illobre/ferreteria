@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .stats, .stat and fb.css .fb-anim (the cards come in one by one). */
+/* Summary cards; they come in one by one. */
 @layer components {
   .stats {
     display: grid;

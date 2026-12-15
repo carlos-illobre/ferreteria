@@ -7,7 +7,7 @@ export interface FactsProps {
   class?: string | undefined;
 }
 
-// Name and value in two columns (docs/ux/maqueta/kit/kit.css .facts).
+// Name and value in two columns.
 export const Facts = ({ rows, class: className = "" }: FactsProps): JSX.Element => (
   <dl class={`${styles.facts} ${className}`}>
     {rows.map(([name, value]) => (

@@ -14,7 +14,7 @@ import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 
 const noop = (): void => undefined;
 
-// docs/ux/maqueta/desktop/expenses: the header (compare with /expenses).
+// Expenses: the header (as in /expenses).
 export const HeadActionsSample = (): JSX.Element => {
   const [view, setView] = useState<ViewChoice>("board");
   useScreenTitle("Costos fijos");
@@ -33,7 +33,7 @@ export const HeadActionsSample = (): JSX.Element => {
   );
 };
 
-// docs/ux/maqueta/desktop/customers: the filters (compare with /customers).
+// Customers: the filters (as in /customers).
 export const ChipGroupSample = (): JSX.Element => {
   const [value, setValue] = useState("all");
   return (
@@ -58,7 +58,7 @@ const costs: [string, number][] = [
   ["Otros", 1],
 ];
 
-// docs/ux/maqueta/desktop/expenses: the categories (compare with /expenses).
+// Expenses: the categories (as in /expenses).
 export const StatGroupSample = (): JSX.Element => {
   const [value, setValue] = useState<string | null>(null);
   return (
@@ -77,13 +77,13 @@ export const StatGroupSample = (): JSX.Element => {
   );
 };
 
-// docs/ux/maqueta/desktop/sell: the customer search (compare with /sell «Cliente de la venta»).
+// Sell: the customer search (as in /sell «Cliente de la venta»).
 export const SearchSmSample = (): JSX.Element => {
   const [query, setQuery] = useState("");
   return <SearchField size="sm" value={query} placeholder="Buscar por nombre" onInput={setQuery} />;
 };
 
-// docs/ux/maqueta/desktop/catalog: scan, search and «?» (compare with /catalog).
+// Catalog: scan, search and «?» (as in /catalog).
 export const FindRowSample = (): JSX.Element => {
   const [query, setQuery] = useState("");
   return (
@@ -93,7 +93,7 @@ export const FindRowSample = (): JSX.Element => {
   );
 };
 
-// docs/ux/maqueta/desktop/catalog: the supplier filter (compare with /catalog).
+// Catalog: the supplier filter (as in /catalog).
 export const SupplierSelectSample = (): JSX.Element => {
   const [supplier, setSupplier] = useState<string | null>(null);
   return (
@@ -106,5 +106,5 @@ export const SupplierSelectSample = (): JSX.Element => {
   );
 };
 
-// docs/ux/maqueta/desktop/login: the mode button (compare with /login).
+// Login: the mode button (as in /login).
 export const ThemeSolidSample = (): JSX.Element => <ThemeToggle look="solid" label="Cambiar el modo" />;

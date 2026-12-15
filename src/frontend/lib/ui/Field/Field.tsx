@@ -7,7 +7,7 @@ export interface FieldProps {
   children: ComponentChildren;
   // Pass it when the child is a single control with that id: clicking the label focuses it.
   for?: string;
-  // «· opcional» after the label, quieter (kit.css .quieter): domain/CustomerForm/CustomerFormFields.tsx
+  // «· opcional» after the label, quieter: domain/CustomerForm/CustomerFormFields.tsx
   // and features/expenses/components/CostForm.tsx (Receipt).
   isOptional?: boolean;
   optionalText?: string;

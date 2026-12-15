@@ -2,7 +2,7 @@ import type { Product } from "@shared/sell/types";
 import { drawings } from "./productDrawings";
 import { productPhoto } from "./productPhoto";
 
-// Invented, believable products (docs/ux/maqueta/fb.js FB.products), with the fields the screens use.
+// Invented, believable products, with the fields the screens use.
 const base = {
   listIncludesVat: false,
   vatRate: 21,

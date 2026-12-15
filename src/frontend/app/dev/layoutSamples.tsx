@@ -24,7 +24,7 @@ const owed = [
   ["3GE", 1, 918750],
 ] as const;
 
-// docs/ux/maqueta/desktop/invoices aside.side (features/invoices OwedSide + OwedList), 606 px tall.
+// Invoices: the side column (features/invoices OwedSide + OwedList), 606 px tall.
 export const SideCardSample = (): JSX.Element => (
   <div class={styles.fill} style={{ height: "606px" }}>
     <Card
@@ -69,7 +69,7 @@ const debtors = [
   ["Club Social Villa Norte", 64000],
 ] as const;
 
-// docs/ux/maqueta/desktop/customers .top (features/customers DebtSide TopDebtors).
+// Customers: the top debtors (features/customers DebtSide TopDebtors).
 export const MeterRowsSample = (): JSX.Element => (
   <MeterRows
     head={<GroupHead isFlush>Los que más deben</GroupHead>}
@@ -83,19 +83,19 @@ export const MeterRowsSample = (): JSX.Element => (
   />
 );
 
-// docs/ux/maqueta/desktop/count .mini .box (features/count ProgressCard).
+// Count: the progress boxes (features/count ProgressCard).
 export const MiniStatSample = (): JSX.Element => (
   <MiniStat label="Productos contados">
     <span class={`${styles.figure} ${text.num}`}>318</span>
   </MiniStat>
 );
 
-// docs/ux/maqueta/desktop/lists ?case=empty (features/lists ListsDesktop NoLists).
+// Lists with no list yet (features/lists ListsDesktop NoLists).
 export const TableEmptySample = (): JSX.Element => (
   <Table columns={[]} empty={<Empty icon="inbox" title="Ninguna lista vigente" />} />
 );
 
-// docs/ux/maqueta/desktop/anomalies .an (features/anomalies AnomaliesDesktop): the main column's tools row
+// Anomalies (features/anomalies AnomaliesDesktop): the main column's tools row
 // and list, the side card; 666 px tall.
 export const LayoutSample = (): JSX.Element => (
   <div style={{ height: "666px" }}>

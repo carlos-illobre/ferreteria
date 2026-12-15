@@ -1,5 +1,5 @@
 export interface KeptMock<T> {
-  // Made on first use (so a ?case= read then still counts), the same one afterwards.
+  // Made on first use, the same one afterwards.
   get: () => T;
   set: (value: T) => void;
 }

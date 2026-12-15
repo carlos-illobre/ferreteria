@@ -37,8 +37,8 @@ const endDrag = (drag: DragHandOff | null, result: BoardMoveResult): void => {
   if (result === false) drag.onRefuse();
 };
 
-// Every move goes the same way, from a drop, a «Pasar a» button or the menu (docs/ux/maqueta/fb.js
-// doMove); every render with new items animates what changed (FLIP).
+// Every move goes the same way, from a drop, a «Pasar a» button or the menu;
+// every render with new items animates what changed (FLIP).
 export const useBoardMoves = <C extends string>(
   rootRef: RefObject<HTMLElement | null>,
   items: unknown,

@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/kit/kit.css .search, .search.lg. */
 @layer components {
   .search {
     position: relative;
@@ -52,7 +51,7 @@
   .lg input {
     font-size: 18px;
   }
-  /* kit.css .input-group with a search .affix: 40 px on the phone too, the text where an input's starts
+  /* As a field with a search affix: 40 px on the phone too, the text where an input's starts
      after the affix (12 + 16 + 12; the input keeps its own 2 px). */
   .sm {
     height: 40px;

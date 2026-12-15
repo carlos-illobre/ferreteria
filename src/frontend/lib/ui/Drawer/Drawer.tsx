@@ -45,8 +45,8 @@ const Side = ({
   );
 };
 
-// The detail at the side, without covering the list (docs/ux/maqueta/kit/frame.js Mock.drawer);
-// on the phone, a page pushed from the side (phone-frame.js). Esc, or its cross, closes it.
+// The detail at the side, without covering the list;
+// on the phone, a page pushed from the side. Esc, or its cross, closes it.
 export const Drawer = (props: DrawerProps): JSX.Element =>
   useViewport().isPhone.value ? (
     <Page title={props.title} back={props.back} foot={props.foot} onClose={props.onClose}>

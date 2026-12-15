@@ -3,8 +3,8 @@ import { PaymentPill, type PaymentPillProps } from "@domain/PaymentPill/PaymentP
 import { Drawer, Table, TableCell, TableRow } from "@lib/ui/index";
 import text from "./UiGallery.module.css";
 
-// docs/ux/maqueta/desktop/reports: a summary card opens its detail at the side. The payment colours are
-// a domain piece: drawn here only to match the mockup.
+// Reports: a summary card opens its detail at the side. The payment colours are a domain piece: drawn
+// here only for the sample.
 const rows: [PaymentPillProps["tone"], string, string, string][] = [
   ["cash", "Efectivo", "94", "$ 3.105.740"],
   ["transfer", "Mercado Pago", "54", "$ 1.798.060"],

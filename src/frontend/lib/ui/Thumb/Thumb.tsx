@@ -25,14 +25,13 @@ const actionOf = ({ label, tip, onClick }: ThumbProps) =>
       }
     : { class: "" };
 
-// A photo in a rounded square; without one, a camera on a dashed square that invites to take it
-// (docs/ux/maqueta/fb.js FB.thumb).
+// A photo in a rounded square; without one, a camera on a dashed square that invites to take it.
 const Photo = ({ src }: { src: string }): JSX.Element => <img src={src} alt="" class={styles.photo} />;
 
 export const Thumb = (props: ThumbProps): JSX.Element => {
   const { src, size = "md", class: className = "" } = props;
   const action = actionOf(props);
-  // A new photo pops in place (T3: added to the mockup's motion).
+  // A new photo pops in place (T3).
   const flash = useFlash<HTMLSpanElement>(src, "center");
   // The photo also paints the background: the rounded edge blends with it, not with the grey.
   const look = src

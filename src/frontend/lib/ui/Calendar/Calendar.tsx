@@ -77,7 +77,7 @@ const useFocusDay = (): { current: HTMLDivElement | null } => {
   return ref;
 };
 
-// A month to choose a day from, with the shortcuts under it (docs/ux/maqueta/fb.js FB.calendar).
+// A month to choose a day from, with the shortcuts under it.
 export const Calendar = (props: CalendarProps): JSX.Element => {
   const [month, setMonth] = useState<Month>(monthOf(props.value ?? props.today));
   // Which way the month moved, so the days slide in from that side.

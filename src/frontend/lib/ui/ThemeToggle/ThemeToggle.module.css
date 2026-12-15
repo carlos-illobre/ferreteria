@@ -21,7 +21,7 @@
     transform: rotate(90deg) scale(0.5);
   }
 }
-/* docs/ux/maqueta/_fuente/pantallas/login.html «.d-modo» (computer) and «.pl-modo» (phone). */
+/* The login's mode button: on the computer and on the phone. */
 @layer components {
   .mode {
     position: relative;

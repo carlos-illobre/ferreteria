@@ -32,7 +32,7 @@ const NumberOf = ({ children, size = "lg", numberRef, isKept }: HeroProps): JSX.
   </span>
 );
 
-// The big number of a summary (docs/ux/maqueta/kit/kit.css .hero).
+// The big number of a summary.
 export const Hero = (props: HeroProps): JSX.Element => {
   const { label, help, note } = props;
   return (

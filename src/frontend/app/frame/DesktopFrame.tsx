@@ -27,7 +27,7 @@ const Header = ({ title, back }: Pick<FrameProps, "title" | "back">): JSX.Elemen
   </header>
 );
 
-// The desktop frame (docs/ux/maqueta/kit/frame.js): side menu, header with the title and the
+// The desktop frame: side menu, header with the title and the
 // always-visible buttons, the section's tabs and the screen.
 export const DesktopFrame = ({ screenId, tabId, title, back, children }: FrameProps): JSX.Element => {
   const [isCollapsed, setIsCollapsed] = useState(sessionStorage.getItem(KEY) === "1");

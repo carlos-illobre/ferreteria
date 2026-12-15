@@ -1,4 +1,3 @@
-/* docs/ux/maqueta/kit/kit.css «El celular». */
 @layer components {
   .device {
     position: relative;
@@ -12,7 +11,7 @@
     overflow: hidden;
     transition: transform var(--time-nav) var(--ease);
   }
-  /* A page pushed over the screen (lib/ui Page) moves it a little to the left (kit.css .ph-app.is-behind). */
+  /* A page pushed over the screen (lib/ui Page) moves it a little to the left. */
   :global(html[data-page-open]) .device {
     transform: translateX(-22%);
   }
@@ -41,7 +40,6 @@
     min-width: 0;
     max-width: 100%;
   }
-  /* docs/ux/maqueta/kit/kit.css .ph-more-acts */
   .more {
     display: flex;
     flex-wrap: wrap;

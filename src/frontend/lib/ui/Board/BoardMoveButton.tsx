@@ -33,8 +33,7 @@ const textOf = (label: string, only: BoardColumn | null): string =>
 const tipOf = (props: BoardMoveButtonProps, only: BoardColumn | null): string | undefined =>
   (only && props.tipOf?.(only.id)) || undefined;
 
-// «Pasar a X» when the card can go to one column only; «Pasar a…» opens the choice otherwise
-// (docs/ux/maqueta/fb.js cardHtml, moveMenu).
+// «Pasar a X» when the card can go to one column only; «Pasar a…» opens the choice otherwise.
 export const BoardMoveButton = (props: BoardMoveButtonProps): JSX.Element | null => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const only = onlyOf(props.targets);

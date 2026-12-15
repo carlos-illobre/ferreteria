@@ -1,5 +1,4 @@
-// The business works with about 20 suppliers; the first three have products in the mocks
-// (docs/ux/maqueta/fb.js FB.SUPS).
+// The business works with about 20 suppliers; the first three have products in the mocks.
 export const suppliers: string[] = [
   "ERPA",
   "3GE",

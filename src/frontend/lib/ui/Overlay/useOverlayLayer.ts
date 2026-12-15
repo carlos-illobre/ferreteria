@@ -11,8 +11,8 @@ export interface OverlayLayer {
   onClose: () => void;
 }
 
-// Esc closes the overlay; when it closes, the backdrop fades out and the box plays its way out
-// (docs/ux/maqueta/kit/kit.css .is-out). Returns the ref for the backdrop.
+// Esc closes the overlay; when it closes, the backdrop fades out and the box plays its way out. Returns the
+// ref for the backdrop.
 export const useOverlayLayer = <T extends HTMLElement>(
   box: RefObject<T | null>,
   { look, ms, onClose }: OverlayLayer,

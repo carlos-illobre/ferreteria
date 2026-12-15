@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Ferrebress</title>
+    <script>
+      // ADR-0011: main's app moved from /<repo>/app/ to the root (/<repo>/); old links land here.
+      location.replace("../" + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <p>La aplicación se mudó: <a href="../">abrirla</a>.</p>
+  </body>
+</html>

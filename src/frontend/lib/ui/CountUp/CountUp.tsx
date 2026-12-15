@@ -9,7 +9,7 @@ export interface CountUpProps {
   value: number;
   // A count of units (whole numbers on the way), not an amount of money.
   isPlain?: boolean;
-  // Text right after a plain count ("%"), in the same text node so it lays out like the mockup.
+  // Text right after a plain count ("%"), in the same text node so it lays out as one word.
   suffix?: string;
 }
 

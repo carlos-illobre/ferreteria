@@ -16,12 +16,12 @@ export interface PageProps {
   foot?: ComponentChildren;
   // The foot's buttons one under the other, full width (catalog ProductPage, AnomalyPage, ReportPage).
   isFootStacked?: boolean | undefined;
-  // The body's children come in one after the other (fb.css .fb-anim), in a column with gap s3.
+  // The body's children come in one after the other, in a column with gap s3.
   isStaggered?: boolean | undefined;
   onClose: () => void;
 }
 
-// While a page is open the screen under it slides a little to the left (kit.css .ph-app.is-behind).
+// While a page is open the screen under it slides a little to the left.
 const useBehind = (): void =>
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -39,8 +39,7 @@ const Foot = ({ isFootStacked, foot }: Pick<PageProps, "isFootStacked" | "foot">
   <div class={styles.foot}>{isFootStacked ? <FootStack>{foot}</FootStack> : foot}</div>
 );
 
-// A phone screen pushed from the side over the current one, with «‹ Back» on top
-// (docs/ux/maqueta/kit/phone-frame.js Mock.page). Esc, or «‹», closes it.
+// A phone screen pushed from the side over the current one, with «‹ Back» on top. Esc, or «‹», closes it.
 export const Page = ({
   title,
   back,

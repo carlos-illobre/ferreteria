@@ -12,7 +12,7 @@ export interface SupplierButtonProps {
 }
 
 // One button, whatever the number of suppliers: «Todos los proveedores ▾» or the one chosen
-// (docs/ux/lineamientos.md «Proveedores: unos 20»; docs/ux/maqueta/fb.js FB.supBtn).
+// (docs/ux/lineamientos.md «Proveedores: unos 20»).
 export const SupplierButton = ({
   supplier,
   allLabel,

@@ -17,7 +17,7 @@ export interface MenuSection {
   isMore?: boolean;
 }
 
-// The menu of the mockup (docs/ux/maqueta/app.js). Section ids without tabs are screen ids.
+// The app menu. Section ids without tabs are screen ids.
 export const menu: MenuSection[] = [
   { id: "sell", name: "Vender", icon: "shopping-cart", key: "V" },
   {

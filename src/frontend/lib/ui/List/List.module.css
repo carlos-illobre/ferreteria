@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .list, .item and fb.css (a hovered item tilts its photo). */
+/* A list of items; a hovered item tilts its photo. */
 @layer components {
   .list {
     background: var(--surface);

@@ -18,7 +18,7 @@ export interface CameraViewProps {
 
 const FLASH: Keyframe[] = [{ opacity: 0.9 }, { opacity: 0 }];
 
-// The camera's viewfinder (docs/ux/maqueta/fb.css «La cámara» and «Escanear»).
+// The camera's viewfinder.
 export const CameraView = ({ scene, hint, look, isDone, shot = 0 }: CameraViewProps): JSX.Element => {
   const flash = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {

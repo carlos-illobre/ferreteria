@@ -8,7 +8,7 @@ export interface CountProps {
   class?: string | undefined;
 }
 
-// A small round number beside a title (docs/ux/maqueta/kit/kit.css .count).
+// A small round number beside a title.
 export const Count = ({ value, isStrong, class: className = "" }: CountProps): JSX.Element => (
   <span class={`${styles.count} ${isStrong ? styles.strong : ""} ${className}`}>{value}</span>
 );

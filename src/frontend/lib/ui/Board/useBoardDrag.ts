@@ -52,7 +52,7 @@ const listen = (s: Session): (() => void) => {
     on.forEach(([at, type, fn, capture]) => at.removeEventListener(type, fn as EventListener, capture));
 };
 
-// Desktop drag and drop with the pointer (docs/ux/maqueta/fb.js «Drag and drop»): Esc cancels; the
+// Desktop drag and drop with the pointer: Esc cancels; the
 // click that ends a drag does not open the card.
 export const useBoardDrag = (
   rootRef: RefObject<HTMLElement | null>,

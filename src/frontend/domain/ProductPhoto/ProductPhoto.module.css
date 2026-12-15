@@ -1,4 +1,4 @@
-/* kit.css .stack and the enlarged photo (lib/ui ShutterRow draws fb.css .fb-cam-row and .fb-shutter). */
+/* The stacked content and the enlarged photo. */
 @layer components {
   .stack {
     display: grid;

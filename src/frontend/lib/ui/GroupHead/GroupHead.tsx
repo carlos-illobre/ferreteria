@@ -11,7 +11,7 @@ export interface GroupHeadProps {
   class?: string | undefined;
 }
 
-// The small capitals over a group (docs/ux/maqueta/kit/kit.css .group-head).
+// The small capitals over a group.
 export const GroupHead = ({
   children,
   as: Tag = "h3",

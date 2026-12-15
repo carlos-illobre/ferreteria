@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/expenses «<style>» .ex-doc (kit.css .grow, .t-row, .quieter; fb.css .fb-pulse). */
+/* The receipt of an expense: upload, reading and the result. */
 @layer components {
   .box {
     display: flex;
@@ -28,7 +28,7 @@
   .pulse {
     animation: pulse 2s ease-in-out infinite;
   }
-  /* T11: the tick pops in once the receipt is read (not in the mockup). */
+  /* T11: the tick pops in once the receipt is read. */
   .pop {
     animation: pop 420ms var(--ease) both;
   }

@@ -20,7 +20,7 @@ export interface DateFieldProps {
   onPick: (date: string) => void;
 }
 
-// The mockup's "calendar" icon (Lucide 0.460, ISC), missing from lib/ui Icon.
+// The "calendar" icon (Lucide 0.460, ISC), missing from lib/ui Icon.
 const CalendarIcon = (): JSX.Element => (
   <svg
     class={styles.icon}
@@ -41,8 +41,7 @@ const CalendarIcon = (): JSX.Element => (
 
 const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown"]);
 
-// A field that says the day («Jue 10/12/2026») and opens the calendar to change it
-// (docs/ux/maqueta/fb.js: what <input type="date"> becomes).
+// A field that says the day («Jue 10/12/2026») and opens the calendar to change it.
 export const DateField = ({ label, id, ...props }: DateFieldProps): JSX.Element => {
   const ref = useRef<HTMLInputElement>(null);
   const [isOpen, setOpen] = useState(false);

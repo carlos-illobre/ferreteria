@@ -89,7 +89,7 @@ const listen = (s: Session): (() => void) => {
     on.forEach(([type, fn, capture]) => s.view.removeEventListener(type, fn as EventListener, capture));
 };
 
-// Phone: a sideways swipe changes the column (docs/ux/maqueta/fb.js «Phone»); the tap that ends it
+// Phone: a sideways swipe changes the column; the tap that ends it
 // does not open a card.
 export const useSwipe = (viewRef: RefObject<HTMLElement | null>, options: SwipeOptions): void => {
   const latest = useRef(options);

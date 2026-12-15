@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/fb.css «La cámara» (.fb-cam-row, .fb-shutter). */
+/* The row under the camera, with the shutter. */
 @layer components {
   .row {
     display: grid;

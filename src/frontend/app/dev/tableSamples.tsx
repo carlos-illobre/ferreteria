@@ -3,7 +3,7 @@ import { Avatar, Icon, Pill, Table, TableCell, TableRow } from "@lib/ui/index";
 import { RawIcon } from "./RawIcon";
 import text from "./UiGallery.module.css";
 
-// docs/ux/maqueta/desktop/customers: the table of customers (fictional businesses of the mockup).
+// Customers: the table of customers.
 const rows = [
   ["LA", "Constructora Los Álamos", "Obras en el barrio; paga a fin de mes", "Hoy", "$ 464.779"],
   ["PR", "Plomería Ruiz", "Plomero del barrio", "Hace 3 días", "$ 132.500"],

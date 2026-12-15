@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css .meter and fb.css (fbGrow); the width transition comes from lists.html. */
+/* A thin bar that grows when it appears and slides to a new width (the lists import). */
 @layer components {
   .meter {
     height: 6px;

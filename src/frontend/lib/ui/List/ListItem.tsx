@@ -47,7 +47,7 @@ const Parts = (props: ListItemProps): JSX.Element => (
   </>
 );
 
-// One item of a List (docs/ux/maqueta/kit/kit.css .item): a button when it does something. Also replaces
+// One item of a List: a button when it does something. Also replaces
 // the phone lists by hand: catalog PhoneItem (CatalogPhone .list/.item), sell PhoneLine and CustomerDialog
 // (sellList); the Thumb tilts on hover through its data-thumb.
 export const ListItem = (props: ListItemProps): JSX.Element => {

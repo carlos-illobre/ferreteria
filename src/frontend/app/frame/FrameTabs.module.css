@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/kit/kit.css «Las pestañas» (.tabs, .tab-ink, .ph-tabs) and fb.css body.phone .ph-tab. */
+/* The tabs of a section: a pill whose filled ink slides to the active one. */
 @layer components {
   .desktop {
     align-self: flex-start;

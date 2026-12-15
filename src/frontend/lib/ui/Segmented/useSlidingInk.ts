@@ -11,7 +11,7 @@ const placeInk = (box: HTMLElement, chosen: string, isPlaced: boolean): boolean 
   return true;
 };
 
-// The filled pill under the chosen tab or option slides to it (docs/ux/maqueta/kit/frame.js placeInk):
+// The filled pill under the chosen tab or option slides to it:
 // placed at once the first time, then it moves with its transition. It follows the items' size (fonts,
 // width, a box shown later). `chosen` selects the item, e.g. "[aria-selected=true]".
 export const useSlidingInk = <T extends HTMLElement>(

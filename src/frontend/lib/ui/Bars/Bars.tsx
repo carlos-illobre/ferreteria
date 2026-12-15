@@ -40,7 +40,7 @@ const Column = ({ item, delay, onPick }: ColumnProps): JSX.Element => {
   );
 };
 
-// A column chart: the bars grow from the bottom when it appears (docs/ux/maqueta/fb.css .fb-bars).
+// A column chart: the bars grow from the bottom when it appears.
 export const Bars = ({ items, stagger = 0, class: className = "", onPick }: BarsProps): JSX.Element => (
   <div class={`${styles.bars} ${className}`}>
     {items.map((item, index) => (

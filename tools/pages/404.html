@@ -4,9 +4,12 @@
     <meta charset="UTF-8" />
     <title>Ferrebress</title>
     <script>
-      // ADR-0011: a reloaded inner page of the app (app/ or ramas/<branch>/) comes back to its
-      // index.html as ?p=<path>; the app puts the path back before routing.
-      var match = location.pathname.match(/^(\/[^/]+\/(?:app|ramas\/[^/]+)\/)(.+)$/);
+      // ADR-0011: a reloaded inner page comes back to its app's index.html as ?p=<path>; the app puts
+      // the path back before routing. main's app is at the root (/<repo>/), each branch's at
+      // /<repo>/ramas/<branch>/. Old links to /<repo>/app/<path> go to the root app.
+      var match =
+        location.pathname.match(/^(\/[^/]+\/ramas\/[^/]+\/)(.+)$/) ||
+        location.pathname.match(/^(\/[^/]+\/)(?:app\/)?(.+)$/);
       if (match) {
         var rest = location.search.replace(/^\?/, "&");
         location.replace(match[1] + "?p=" + encodeURIComponent("/" + match[2]) + rest + location.hash);

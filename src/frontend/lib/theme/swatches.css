@@ -1,5 +1,4 @@
-/* The palette picker shows every palette in the current mode, so it needs their colors as tokens
-   (docs/ux/maqueta/kit/kit.css, .pal-sw[data-v]). */
+/* The palette picker shows every palette in the current mode, so it needs their colors as tokens. */
 @layer tokens {
   :root {
     --swatch-act-relief: inset 0 -2px 0 rgba(0, 0, 0, 0.14);

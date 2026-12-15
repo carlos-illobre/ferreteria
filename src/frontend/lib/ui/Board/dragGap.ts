@@ -8,7 +8,7 @@ const showEmpty = (list: Element, isShown: boolean): void => {
   list.querySelector<HTMLElement>("[data-empty]")?.toggleAttribute("hidden", !isShown);
 };
 
-// The column under a dragged card opens a dashed gap at its top (docs/ux/maqueta/fb.js openGap).
+// The column under a dragged card opens a dashed gap at its top.
 export const openGap = (list: HTMLElement, height: number): void => {
   if (gapOf(list)) return;
   const gap = document.createElement("div");

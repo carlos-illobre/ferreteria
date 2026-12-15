@@ -4,7 +4,9 @@ Read before touching `src/`. Decisions: ADR-0006..0014 in `docs/adr/`; build ord
 `pnpm check` must pass (the same checks every PR runs: ADR-0011).
 
 ## Principles
-- KISS, YAGNI. Build only what a screen of the mockup needs today.
+- KISS, YAGNI. Build only what a screen needs today.
+- The app itself is the visual reference: a screen's look changes only on purpose, never as a side effect.
+  `/dev/ui` (development only, `app/dev/`) shows the pieces in their states; `?g=<name>` shows one.
 - One responsibility per module. Organize by feature (use case), never by technical layer.
 - No abstraction (interface, base component, generic layer) without two real users today.
 - One place per business rule; do not merge code that only looks alike.
@@ -17,7 +19,7 @@ src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
 src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (money, percent, plurals, search words)
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
-src/frontend/lib/dev/                                  development-only plumbing: ?case= readers, mock delay, kept mock
+src/frontend/lib/dev/                                  development-only plumbing: mock delay, kept mock
 src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)
 src/frontend/domain/mocks/                             test data shared by several features
 src/frontend/app/                                      shell: routes, menu, session, preferences
@@ -62,7 +64,7 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - Motion: abundant; any property may be animated when it improves the experience (docs/ux/lineamientos.md
   «Movimiento»); everything turns off with the motion setting and reduced motion. CSS keyframes,
   transitions or WAAPI only: no View Transitions and no element-to-element morphs; the one exception is
-  the mode/palette fade of the mockup kit (`lib/theme/fade.ts`).
+  the mode/palette fade (`lib/theme/fade.ts`).
 
 ## Comments
 English, only the why, one line when possible. First line of each screen: requirement ids

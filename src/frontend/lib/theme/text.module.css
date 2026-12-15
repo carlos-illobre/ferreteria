@@ -1,7 +1,7 @@
-/* docs/ux/maqueta/kit/kit.css «Letra»: .t-row, .t-body, .t-section, .quiet, .quieter, .num, .strike, .grow
-   and body.phone .t-row. Replaces the shared core of the 16
+/* The shared text styles: row, body, section, quiet, quieter, number, strike, grow (and the phone's
+   row). Replaces the shared core of the 16
    features' components/<x>Text.module.css.
-   Kept local on purpose (they differ per mockup screen): count .section (margin 0 auto 0 0), sell .section
+   Kept local on purpose (they differ per screen): count .section (margin 0 auto 0 0), sell .section
    (color ink), .number (22 px count/product, 24 px customers/invoices), lists/history .up .nm .down .none,
    sell .groupHead (lib/ui GroupHead isFlush). */
 @layer components {

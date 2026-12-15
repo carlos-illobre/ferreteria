@@ -8,7 +8,7 @@ import styles from "./Dialog.module.css";
 const sizeOf = (width: number | undefined): { width: string } | undefined =>
   width ? { width: `${width}px` } : undefined;
 
-// The desktop form of Overlay: a centered window over a backdrop (docs/ux/maqueta/kit/kit.css .dialog).
+// The desktop form of Overlay: a centered window over a backdrop.
 export const Dialog = ({
   title = "",
   subtitle,

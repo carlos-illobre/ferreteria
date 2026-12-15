@@ -9,7 +9,7 @@ export interface TableColumn {
 }
 
 // Also replaces catalog CatalogTable and sell LinesTable (their own copy of this CSS; sell keeps its
-// narrower cells at 1440 and 1320 px in its class) and the kit.css .table-wrap boxes around an empty
+// narrower cells at 1440 and 1320 px in its class) and the boxes around an empty
 // state (customers CustomersEmpty and CustomerDesktop .box, lists ListsDesktop .noLists, expenses NoCosts,
 // invoices InvoicesDesktop .box, sales SalesTable .empty) through empty.
 export interface TableProps {
@@ -20,7 +20,7 @@ export interface TableProps {
   bodyKey?: string | number | undefined;
   // Shown in the table's card instead of the table (an Empty), when it is given.
   empty?: ComponentChildren;
-  // On the phone the empty state sits in a card inside the list (kit.css body.phone .card-body).
+  // On the phone the empty state sits in a card inside the list.
   isEmptyCard?: boolean;
   class?: string | undefined;
 }
@@ -33,8 +33,8 @@ const Body = ({ children }: { children?: ComponentChildren }): JSX.Element => (
 
 const isShown = (node: ComponentChildren): boolean => node !== undefined && node !== null && node !== false;
 
-// Rows in a rounded card with a header that stays on top while it scrolls
-// (docs/ux/maqueta/kit/kit.css «Tabla»). The rows come up one after the other.
+// Rows in a rounded card with a header that stays on top while it scrolls. The rows come up one after the
+// other.
 export const Table = ({
   columns,
   children,

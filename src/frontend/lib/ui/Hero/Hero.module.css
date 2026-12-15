@@ -1,6 +1,5 @@
-/* docs/ux/maqueta/kit/kit.css .hero, .hero-label, .hero-n and .quiet; the sizes of sell.html .pay-card
-   .total (md), product.html .ph-pd .hero-n and catalog.html .ph-detail .hero-n (xl) and fb.css .fb-pd's
-   stock (sm, .t-number). */
+/* The big number of a summary, its label and its quiet note; sizes: sell's total to charge (md), the
+   product's price on the phone (xl) and the stock in the product window (sm). */
 @layer components {
   .hero {
     display: grid;
