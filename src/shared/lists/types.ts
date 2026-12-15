@@ -1,0 +1,71 @@
+// What Planillas and Historial de precios exchange with the backend (CU-04, CU-05, RF-LP-07).
+
+// new: the one just imported; current: in force; pending: no reader knows its format yet (RF-LP-04);
+// rejected: two readers recognise it, so it is not imported.
+export type SupplierListState = "new" | "current" | "pending" | "rejected";
+
+// The list in force of a supplier, or a file that is waiting (P-12).
+export interface SupplierList {
+  // null while no reader has said whose it is.
+  supplier: string | null;
+  file: string;
+  importedAt: string;
+  productCount: number;
+  offerCount: number;
+  // «Sin IVA» and where that comes from (RF-LP-05, RF-LP-06); null for a file not read.
+  vat: { label: string; source: string } | null;
+  state: SupplierListState;
+}
+
+// A product whose list price changed between two imports of its supplier (RF-LP-07).
+export interface PriceChange {
+  name: string;
+  code: string;
+  // null: it is new in this list.
+  before: number | null;
+  // null: it is no longer in the list (discontinued).
+  now: number | null;
+  // The product in the catalog, when it is one of the mocks.
+  productId?: string;
+}
+
+// One import of a supplier's list, compared with the previous one of the same supplier.
+export interface PriceImport {
+  id: string;
+  supplier: string;
+  file: string;
+  importedAt: string;
+  productCount: number;
+  newCount: number;
+  upCount: number;
+  downCount: number;
+  goneCount: number;
+  // Average change of the prices, in percent; null on the supplier's first list (nothing to compare).
+  averageChange: number | null;
+}
+
+// What the summary of an import tells (CU-04 step 5).
+export interface ImportSummary {
+  supplier: string;
+  when: string;
+  newCount: number;
+  changedCount: number;
+  upCount: number;
+  goneCount: number;
+  unreadCount: number;
+  averageChange: number;
+  // The ones that rose the most.
+  topRises: PriceChange[];
+}
+
+// The question when a file does not say whether its prices include VAT (CU-04 step 3).
+export interface VatQuestion {
+  supplier: string;
+  file: string;
+  readCount: number;
+  // The answer given for the previous list of this format, marked from the start.
+  previousHasVat: boolean;
+  previousNote: string;
+  // A few rows of the file: code and what was read.
+  sample: [string, string][];
+}

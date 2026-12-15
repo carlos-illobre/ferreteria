@@ -1,0 +1,18 @@
+/* docs/ux/maqueta/phone/lists: kit.css .stack and .card-body on the phone. */
+@layer components {
+  .stack {
+    display: grid;
+    gap: var(--s3);
+  }
+  .body {
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+  .flush {
+    margin: var(--s2) 0 0;
+  }
+  .rises {
+    display: grid;
+    gap: var(--s2);
+    margin-top: var(--s3);
+  }
+}
