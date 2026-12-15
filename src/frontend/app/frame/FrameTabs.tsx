@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useViewport } from "@lib/ui/index";
 import { sectionOf } from "../sectionOf";
 import { useGo } from "../useGo";
-import { useTabInk } from "./useTabInk";
+import { useSlidingInk } from "@lib/ui/Segmented/useSlidingInk";
 import styles from "./FrameTabs.module.css";
 
 export interface FrameTabsProps {
@@ -18,7 +18,7 @@ export interface FrameTabsProps {
 export const FrameTabs = ({ screenId, tabId }: FrameTabsProps): JSX.Element | null => {
   const tabs = sectionOf(tabId)?.tabs ?? [];
   const go = useGo();
-  const { strip } = useTabInk<HTMLDivElement>(tabId);
+  const { box: strip } = useSlidingInk<HTMLDivElement>(tabId, "[aria-selected=true]");
   const look = useViewport().isPhone.value ? styles.phone : styles.desktop;
   if (tabs.length < 2) return null;
   return (
