@@ -40,8 +40,7 @@ const Views = (): JSX.Element => {
   const isBoard = view === "board";
   return (
     <>
-      {/* The phone frame has no place beside the title for a screen's own buttons yet: the row under it. */}
-      <Fill name={isPhone ? "head-more" : "head-actions"}>
+      <Fill name="head-actions">
         <ViewSwitch value={view} onChange={setView} />
       </Fill>
       {isPhone && <OrdersPhone isBoard={isBoard} />}

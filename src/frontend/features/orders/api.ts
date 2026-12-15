@@ -1,5 +1,5 @@
+import { addDays } from "@lib/ui/index";
 import { devCase } from "@lib/dev/devCase";
-import { addDays } from "@lib/ui/Calendar/calendarDates";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
 import { cameraSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";

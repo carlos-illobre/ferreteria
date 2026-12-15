@@ -1,4 +1,4 @@
-import { dayMonth } from "@lib/ui/Calendar/calendarDates";
+import { dayMonth } from "@lib/ui/index";
 import type { Order } from "@shared/orders/types";
 
 // «hoy» or «el 05/12».

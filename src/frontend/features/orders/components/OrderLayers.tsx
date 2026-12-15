@@ -1,7 +1,6 @@
 // CU-06 CU-12 RF-CO-01 RF-US-06 RF-VE-10
 import type { JSX } from "preact";
-import { addDays } from "@lib/ui/Calendar/calendarDates";
-import { CalendarPopover } from "@lib/ui/index";
+import { addDays, CalendarPopover } from "@lib/ui/index";
 import { ScanToFind } from "@domain/BarcodeScanner/ScanToFind";
 import { getScanSample } from "../api";
 import { arrivalQuick } from "../arrivalQuick";

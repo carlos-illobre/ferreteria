@@ -1,6 +1,6 @@
 // CU-12 RF-CO-01 RF-CO-02 RF-CO-06 RF-IN-07
 import type { JSX } from "preact";
-import { Amount, Board, Button, Icon, useViewport } from "@lib/ui/index";
+import { Amount, Board, Button, Icon, StatPill, useViewport } from "@lib/ui/index";
 import { boardMove } from "../boardMoves";
 import { moveSub, moveTip, targetsOf, type BoardCol, type BoardItem } from "../boardItems";
 import type { OrdersStore } from "../OrdersContext";
@@ -24,10 +24,14 @@ const LatePill = (): JSX.Element | null => {
     if (isOnlyLate.value && isPhone) column.value = "sent";
   };
   return (
-    <button type="button" class={styles.late} aria-pressed={isOnlyLate.value} onClick={toggle}>
-      <Icon name="clock-alert" size="s" />
-      Atrasados <b class={styles.n}>{count}</b>
-    </button>
+    <StatPill
+      label="Atrasados"
+      count={count}
+      tone="error"
+      icon="clock-alert"
+      isSelected={isOnlyLate.value}
+      onClick={toggle}
+    />
   );
 };
 

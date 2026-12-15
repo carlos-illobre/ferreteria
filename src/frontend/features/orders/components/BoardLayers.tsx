@@ -2,8 +2,7 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, CalendarPopover, Icon, Overlay } from "@lib/ui/index";
-import { addDays } from "@lib/ui/Calendar/calendarDates";
+import { addDays, Button, CalendarPopover, Icon, Overlay } from "@lib/ui/index";
 import { arrivalQuick } from "../arrivalQuick";
 import { markSent } from "../boardMoves";
 import type { AskedMove } from "../createBoard";

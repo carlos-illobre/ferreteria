@@ -1,7 +1,6 @@
 // CU-12 RF-CO-01 RF-CO-05 RF-IN-07 RF-LP-16
 import type { JSX } from "preact";
-import { ActionBar, Button, Card, Icon } from "@lib/ui/index";
-import { dayMonth } from "@lib/ui/Calendar/calendarDates";
+import { ActionBar, Button, Card, dayMonth, Icon } from "@lib/ui/index";
 import { isAwaited } from "../orderLook";
 import { arrivalText } from "../orderStatusText";
 import { useOrder } from "../useOrder";

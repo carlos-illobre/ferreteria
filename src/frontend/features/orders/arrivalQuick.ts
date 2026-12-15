@@ -1,4 +1,4 @@
-import { addDays } from "@lib/ui/Calendar/calendarDates";
+import { addDays } from "@lib/ui/index";
 import type { QuickDate } from "@lib/ui/Calendar/Calendar";
 
 // The usual days for the goods to arrive (docs/ux/maqueta order.html QUICK); none before tomorrow.
