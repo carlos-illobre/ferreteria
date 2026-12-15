@@ -46,7 +46,9 @@ Partiendo de la UI aprobada, analiza lo que falta del frontend, diseña el backe
 aspecto técnico de la aplicación: lenguajes, frameworks, librerías, base de datos, despliegue,
 respaldos, seguridad y demás. Prioriza el **rendimiento**: poco consumo de batería, respuestas
 rápidas y datos por la red optimizados, para no gastar datos móviles fuera del wifi. Aplica los
-mismos principios del frontend: reutilización de código, KISS y YAGNI.
+mismos principios del frontend: reutilización de código, KISS y YAGNI. La arquitectura se optimiza
+para que la **mantengan y la lean agentes de IA**, no personas, con las mismas reglas que la
+construcción de las pantallas (artículos 10 y 12).
 2.1.7. En la arquitectura general se definen por completo los **requisitos no funcionales**: los
 actuales son provisorios, porque el análisis se enfocó en los funcionales. El arquitecto le pregunta
 al responsable lo que haga falta para definirlos.
