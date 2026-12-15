@@ -1,6 +1,13 @@
 import type { ComponentChildren, JSX } from "preact";
+import { Help } from "../Help/Help";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Stat.module.css";
+
+export interface StatHelp {
+  title: string;
+  body: ComponentChildren;
+  width?: number;
+}
 
 export interface StatProps {
   label: ComponentChildren;
@@ -10,6 +17,8 @@ export interface StatProps {
   tone?: "brand" | "error";
   // A line under the number (the change against the last period).
   note?: ComponentChildren;
+  // A «?» after the label (reports.html .stat .help-q); the caller leaves it out on the phone.
+  help?: StatHelp | undefined;
   class?: string | undefined;
   // With it the card is a button (it opens the detail).
   onClick?: () => void;
@@ -31,9 +40,34 @@ const Parts = ({ label, children, icon, tone = "brand", note }: StatProps): JSX.
   </>
 );
 
+// A button can't hold the «?» button: the label is the button and stretches over the card.
+const withHelp = (props: StatProps, help: StatHelp): StatProps => ({
+  ...props,
+  label: (
+    <>
+      {props.onClick ? (
+        <button type="button" class={styles.hit} onClick={props.onClick}>
+          {props.label}
+        </button>
+      ) : (
+        props.label
+      )}{" "}
+      <Help title={help.title} width={help.width}>
+        {help.body}
+      </Help>
+    </>
+  ),
+});
+
 // A summary card where the number is the task (docs/ux/maqueta/kit/kit.css .stat).
 export const Stat = (props: StatProps): JSX.Element => {
   const look = `${styles.stat} ${props.class ?? ""}`;
+  if (props.help)
+    return (
+      <div class={`${look} ${props.onClick ? `${styles.isAction} ${styles.hasHit}` : ""}`}>
+        <Parts {...withHelp(props, props.help)} />
+      </div>
+    );
   if (!props.onClick)
     return (
       <div class={look}>

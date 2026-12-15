@@ -21,101 +21,6 @@
   .shotWrap {
     position: relative;
   }
-  .shot {
-    position: relative;
-    margin: 0;
-    width: 132px;
-    height: 84px;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    background: var(--background);
-    border: 1px solid var(--border-strong);
-  }
-  .shot span {
-    position: absolute;
-    border-radius: 3px;
-    background: var(--surface);
-  }
-  .shot .side {
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 22%;
-    border-radius: 0;
-    background: var(--sunken);
-  }
-  .shot .head {
-    left: 27%;
-    top: 8%;
-    width: 30%;
-    height: 9%;
-    background: var(--brand);
-    opacity: 0.55;
-  }
-  .shot .a {
-    left: 27%;
-    top: 26%;
-    width: 40%;
-    height: 56%;
-  }
-  .shot .b {
-    left: 71%;
-    top: 26%;
-    width: 24%;
-    height: 26%;
-  }
-  .shot .c {
-    left: 71%;
-    top: 56%;
-    width: 24%;
-    height: 26%;
-    background: var(--action);
-    opacity: 0.7;
-  }
-  .v1 .a {
-    width: 66%;
-    height: 22%;
-  }
-  .v1 .b {
-    left: 27%;
-    top: 52%;
-    width: 66%;
-    height: 30%;
-  }
-  .v1 .c,
-  .v2 .side,
-  .v2 .c {
-    display: none;
-  }
-  .v2 .head {
-    left: 8%;
-  }
-  .v2 .a {
-    left: 8%;
-    width: 84%;
-    height: 30%;
-  }
-  .v2 .b {
-    left: 8%;
-    top: 60%;
-    width: 84%;
-    height: 22%;
-  }
-  .shot figcaption {
-    position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: 4px;
-    padding: 1px 6px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .remove {
     position: absolute;
     top: -8px;
@@ -151,10 +56,6 @@
     background: var(--surface-hover);
   }
   @media (max-width: 899px) {
-    .shot {
-      width: 104px;
-      height: 72px;
-    }
     .add {
       width: 72px;
       height: 72px;
