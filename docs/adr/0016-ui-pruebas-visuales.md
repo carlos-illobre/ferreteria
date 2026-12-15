@@ -1,6 +1,6 @@
 # ADR-0016 — Pruebas visuales: capturas de la aplicación aprobada
 
-- **Estado:** Propuesto (construcción)
+- **Estado:** Aceptado (construcción)
 - **Fecha:** 2026-12-15
 - **Requerimientos relacionados:** Constitución 2.1.2 y 2.1.3; ADR-0011, ADR-0015
 
