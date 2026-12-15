@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/_fuente/pantallas/settings.html: .opt-box, .anim-demo, .colors */
+/* The look card: the option boxes, the motion demo and the palette colors. */
 @layer components {
   .box {
     margin: 0 var(--s4) var(--s3);

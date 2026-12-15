@@ -7,8 +7,8 @@ import { ReportHead } from "./ReportHead";
 import { StateButtons } from "./StateButtons";
 import styles from "./ReportPage.module.css";
 
-// A report on the phone: the side card of the computer in a page pushed from the side
-// (feedback.html Mock.page); changing its state closes it.
+// A report on the phone: the side card of the computer in a page pushed from the side; changing its
+// state closes it.
 export const ReportPage = (): JSX.Element | null => {
   const store = useFeedback();
   const report = store.items.value.find(({ id }) => id === store.pageId.value);

@@ -10,7 +10,7 @@ export const isUnitBefore = (unit: string | undefined): boolean => before.has(un
 export const paramText = (cell: ParamCell, value: number): string =>
   cell.unit === "$" ? formatThousands(value) : String(value).replace(".", ",");
 
-// With its unit, as «Inicial $ 1.000» and «Volver a 300 %» say it (admin.html show).
+// With its unit, as «Inicial $ 1.000» and «Volver a 300 %» say it.
 export const paramWithUnit = (cell: ParamCell, value: number): string => {
   const text = paramText(cell, value);
   if (!cell.unit) return text;

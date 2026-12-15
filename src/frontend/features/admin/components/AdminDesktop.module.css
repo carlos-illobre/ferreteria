@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/admin/index.html «<style>»: .adm, one column under 1240 px. */
+/* The admin layout: one column under 1240 px. */
 @layer components {
   @media (max-width: 1240px) {
     .adm.adm {

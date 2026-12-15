@@ -1,6 +1,6 @@
 import type { Anomaly } from "@shared/anomalies/types";
 
-// docs/ux/maqueta/desktop/anomalies: four open, three reviewed. People are invented.
+// Four open, three reviewed. People are invented.
 const who = "Usuario de prueba";
 
 export const anomalies: Anomaly[] = [

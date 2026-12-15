@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/customers «<style>» (.top .nm, .collected). */
+/* The side card: the names of who owes the most and what came in each month. */
 @layer components {
   .name {
     overflow: hidden;

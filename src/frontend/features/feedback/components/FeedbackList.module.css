@@ -1,4 +1,4 @@
-/* feedback.html .fe .list, .item .quiet and .item.is-closed. */
+/* The list of reports: its detail and the closed ones. */
 @layer components {
   .list {
     overflow: auto;

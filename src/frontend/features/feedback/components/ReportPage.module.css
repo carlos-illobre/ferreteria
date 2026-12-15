@@ -1,4 +1,4 @@
-/* feedback.html .ph-fe .meta inside phone-frame.js Mock.page. */
+/* The phone's report page: the line under its head. */
 @layer components {
   .meta {
     display: flex;

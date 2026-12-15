@@ -1,4 +1,4 @@
-/* kit.css .avatar, with the customer's logo in it. */
+/* The avatar, with the customer's logo in it. */
 @layer components {
   .logo {
     width: 34px;

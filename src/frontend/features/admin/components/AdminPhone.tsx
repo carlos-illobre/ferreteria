@@ -42,7 +42,7 @@ const Bar = ({ onAdd }: { onAdd: () => void }): JSX.Element => {
   );
 };
 
-// The phone: no group tabs; each group is a card with its title, one under the other (admin.html).
+// The phone: no group tabs; each group is a card with its title, one under the other.
 export const AdminPhone = (): JSX.Element => {
   const admin = useAdmin();
   const [isAdding, setIsAdding] = useState(false);

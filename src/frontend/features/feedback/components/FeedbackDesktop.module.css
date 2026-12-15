@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/feedback/index.html «<style>»: the kind at the end of .fe-tools. */
+/* The kind filter at the end of the tools row. */
 @layer components {
   .kinds {
     margin-left: auto;

@@ -1,4 +1,4 @@
-/* admin.html .ptags and .addtag (an input-group with the field and its button). */
+/* The category tags and the add row (an input group with the field and its button). */
 @layer components {
   .tags {
     display: flex;

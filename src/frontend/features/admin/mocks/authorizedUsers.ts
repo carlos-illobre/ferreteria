@@ -1,6 +1,6 @@
 import type { AuthorizedUser } from "@shared/admin/types";
 
-// Invented accounts (docs/ux/maqueta/desktop/admin USERS).
+// Invented accounts.
 export const authorizedUsers: AuthorizedUser[] = [
   { email: "usuario1@ejemplo.com", lastSeen: "Hoy, 09:02" },
   { email: "usuario2@ejemplo.com", lastSeen: "Ayer, 19:40" },

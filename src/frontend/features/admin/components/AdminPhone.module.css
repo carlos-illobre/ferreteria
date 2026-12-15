@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/phone/admin/index.html: .ph-grp, .pcard. */
+/* The phone: each group's title and its card. */
 @layer components {
   .groupTitle {
     margin: var(--s3) 0 var(--s2);

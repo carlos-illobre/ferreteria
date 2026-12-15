@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/customers «<style>» (.cu .table td .nm). */
+/* The customer's name in the table. */
 @layer components {
   .name {
     display: grid;

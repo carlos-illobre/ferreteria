@@ -23,7 +23,7 @@ export const debtSummary = (customers: CustomerSummary[]): DebtSummary => {
 };
 
 // The bars reach up to the next power of ten of the best month ($ 740.000 → $ 1.000.000), this month
-// in the action colour (docs/ux/maqueta customers.html «Cobrado por mes»).
+// in the action colour.
 export const collectedBars = (months: MonthCollected[]): BarsItem[] => {
   const top = 10 ** Math.ceil(Math.log10(Math.max(1, ...months.map(({ amount }) => amount))));
   return months.map(({ month, amount }, index) => ({

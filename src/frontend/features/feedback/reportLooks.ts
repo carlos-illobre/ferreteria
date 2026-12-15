@@ -10,7 +10,7 @@ export interface ReportLook {
   pill: "error" | "urgent";
 }
 
-// feedback.html KIND: an error in red with its bug, an improvement in yellow with its bulb.
+// An error in red with its bug, an improvement in yellow with its bulb.
 export const reportLooks: Record<ReportKind, ReportLook> = {
   error: { label: "Error", title: "Un error", icon: "bug", tile: "danger", pill: "error" },
   idea: { label: "Mejora", title: "Una mejora", icon: "lightbulb", tile: "urgent", pill: "urgent" },

@@ -1,4 +1,3 @@
-import { devCase } from "@lib/dev/devCase";
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { products } from "@domain/mocks/products";
@@ -18,8 +17,6 @@ export interface MonthCollected {
 export interface CustomersData {
   customers: CustomerSummary[];
   collected: MonthCollected[];
-  // What the search opens with.
-  query: string;
 }
 
 export interface CustomerData {
@@ -33,16 +30,8 @@ export interface CustomerData {
 // the payments and blocks.
 const today = `${mockToday.slice(8, 10)}/${mockToday.slice(5, 7)}`;
 
-// ?case= (development only) picks each case of the mockup's «Estados» panels: Clientes «empty» and
-// «search», Cliente «clear» and «blocked».
-const accountOfCase = (account: CustomerAccount): CustomerAccount => {
-  if (devCase() === "clear") return { ...account, lines: [], paidInPart: {} };
-  if (devCase() !== "blocked") return account;
-  return { ...account, customer: { ...account.customer, isBlocked: true }, blockedSince: "01/12" };
-};
-
 // Mock data until the backend exists, kept while the app is open so both screens see the changes.
-const store = keptMock(() => (devCase() === "empty" ? [] : customerAccounts.map(accountOfCase)));
+const store = keptMock(() => [...customerAccounts]);
 const accounts = (): CustomerAccount[] => store.get();
 
 const withDebt = (account: CustomerAccount): CustomerAccount => ({
@@ -59,7 +48,6 @@ export const saveAccount = async (account: CustomerAccount): Promise<CustomerAcc
 export const getCustomersData = async (): Promise<CustomersData> => ({
   customers: accounts().map((account) => withDebt(account).customer),
   collected: collectedByMonth,
-  query: devCase() === "search" ? "Martínez" : "",
 });
 
 export const getCustomerData = async (id: string): Promise<CustomerData | null> => {

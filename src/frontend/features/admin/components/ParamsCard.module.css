@@ -1,4 +1,4 @@
-/* admin.html .params, .mods, .params-foot. */
+/* The parameters card: the module tabs and the foot. */
 @layer components {
   .params {
     min-height: 0;

@@ -11,8 +11,7 @@ export interface AnomalyItemProps {
   onOpen: () => void;
 }
 
-// One anomaly: its kind, what happened and when; a reviewed one is struck through (anomalies.html
-// .item.is-done).
+// One anomaly: its kind, what happened and when; a reviewed one is struck through.
 export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.Element => {
   const look = anomalyKinds[anomaly.kind];
   const end = (

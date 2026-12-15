@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/customer «<style>» (.pay-opts, .amount, .left-after). */
+/* The payment form: the amount, the ways to pay and what is left owing. */
 @layer components {
   .amount input {
     font-family: var(--font-display);

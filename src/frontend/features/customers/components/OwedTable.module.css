@@ -1,4 +1,4 @@
-/* docs/ux/maqueta/desktop/customer «<style>» (.cs .table tr.formula .fb-formula). */
+/* The table of what is owed and the calculation under a row. */
 @layer components {
   .name {
     display: block;
@@ -7,7 +7,7 @@
     max-width: 420px;
     margin-left: auto;
   }
-  /* The calculation unfolds under its row (T10: added to the mockup's motion). */
+  /* The calculation unfolds under its row. */
   .formulaRow td > * {
     animation: unfold 300ms var(--ease) both;
   }

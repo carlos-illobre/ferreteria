@@ -1,4 +1,4 @@
-/* anomalies.html .an-side (its empty state, the reviewed pill and comment). */
+/* The side card: its empty state, the reviewed pill and comment. */
 @layer components {
   .empty.empty {
     margin: auto;
