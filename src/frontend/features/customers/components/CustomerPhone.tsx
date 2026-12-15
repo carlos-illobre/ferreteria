@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-03 RF-CC-04 RF-CC-06
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { ActionBar, Button, CountUp, Empty, Hero, Icon, Pill, Segmented } from "@lib/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, takenTotal } from "../accountText";
 import type { AccountView } from "../createAccount";

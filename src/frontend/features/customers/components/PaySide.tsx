@@ -1,6 +1,6 @@
 // CU-14 RF-CC-03 RF-CC-05 RF-CC-06
 import type { JSX } from "preact";
-import { useNavigate } from "@lib/motion/useNavigate";
+import { useNavigate } from "@lib/router/useNavigate";
 import { Button, Empty, Icon, Notice, useAfterDelay } from "@lib/ui/index";
 import { useAccount } from "../useAccount";
 import { PayForm } from "./PayForm";
