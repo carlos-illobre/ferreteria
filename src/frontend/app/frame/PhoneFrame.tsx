@@ -26,10 +26,12 @@ export const PhoneFrame = ({ screenId, tabId, title, back, children }: FrameProp
           {back && <BackLink {...back} />}
           <div class={styles.titleRow}>
             <h1 class={styles.title}>{title}</h1>
+            {/* The screen's own buttons, before the eye (fb.js place(): «Lista | Tablero»), filled with
+                Fill name="head-actions" like the desktop header. */}
+            <Slot name="head-actions" class={styles.contents} />
             <HeaderButtons title={title} />
-            {/* The screen's own actions go here (kit .ph-actions), filled with Fill name="head-actions" like
-                the desktop header; empty, it still takes its gap. */}
-            <Slot name="head-actions" class={styles.actions} />
+            {/* Kit .ph-actions: empty, it still takes its gap. */}
+            <div class={styles.actions} />
           </div>
           <Slot name="head-more" class={styles.more} />
         </header>
