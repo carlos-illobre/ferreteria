@@ -28,20 +28,20 @@ const BoxHelp = (): JSX.Element => (
 );
 
 // The cash register of the day: its state, what should be in it by payment method, the sales by
-// hour and the button to open or close it.
+// hour and the button to open or close it, which stays in sight while the rest scrolls.
 export const CashBox = (): JSX.Element => {
   const { sales, opening } = useSales().day.value;
   const change = useChange();
   return (
     <Card
       tag="aside"
-      isScroll
+      isFill
       isPop
       isFootStacked
       foot={<CashButton hasIcon />}
       footHint={opening ? "Se cierra una vez por día, al terminar" : "Se abre una vez por día, al empezar"}
     >
-      <CardBody gap="s4" class={styles.body}>
+      <CardBody gap="s4" isScroll class={styles.body}>
         <CashBoxHead />
         <Hero
           label="Tendría que haber"

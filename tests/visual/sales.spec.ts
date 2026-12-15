@@ -92,14 +92,10 @@ test.describe("states", () => {
     await shot(page, "sales-past-day");
   });
 
-  // Closing leaves the computer's cash register card scrolled down to its button: back to its top.
+  // The computer's cash register card keeps its button in its foot, so its top (the closing note) stays in sight.
   test("closed with a difference", async ({ page }) => {
     await closeCash(page);
-    if (!isPhone()) {
-      await page.getByRole("complementary").hover();
-      await page.mouse.wheel(0, -2000);
-      await expect(page.getByText(/^Cerrada a las 19:05/)).toBeInViewport({ ratio: 1 });
-    }
+    if (!isPhone()) await expect(page.getByText(/^Cerrada a las 19:05/)).toBeInViewport({ ratio: 1 });
     await shot(page, "sales-closed");
   });
 
