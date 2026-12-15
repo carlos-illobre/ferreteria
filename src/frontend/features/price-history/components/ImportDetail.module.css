@@ -1,7 +1,12 @@
 /* docs/ux/maqueta/desktop/price-history/index.html «<style>»: .det-head, .tools, .chg. */
 @layer components {
+  /* The head's parts wrap when the window is narrow. */
   .head {
+    flex: 1;
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
+    gap: var(--s3);
   }
   .titles {
     display: grid;
@@ -9,9 +14,6 @@
     margin-right: auto;
   }
   .body {
-    display: grid;
-    gap: var(--s4);
-    flex: 1;
     grid-template-rows: auto auto minmax(0, 1fr);
   }
   .tools {

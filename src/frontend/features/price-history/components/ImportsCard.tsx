@@ -1,12 +1,12 @@
 // CU-04 RF-LP-07 RF-LP-08
 import type { JSX } from "preact";
-import { Help, Tile } from "@lib/ui/index";
-import { SupplierButton } from "@domain/SupplierPicker/SupplierButton";
+import text from "@lib/theme/text.module.css";
+import { Card, CardBody, Help, Tile } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
-import text from "./historyText.module.css";
-import card from "./HistoryDesktop.module.css";
+import { HistorySupplier } from "./HistorySupplier";
+import card from "./importCard.module.css";
 import styles from "./ImportsCard.module.css";
 
 const Item = ({ each }: { each: PriceImport }): JSX.Element => {
@@ -34,27 +34,22 @@ const Item = ({ each }: { each: PriceImport }): JSX.Element => {
 // Each import of the supplier chosen, newest first (P-12b).
 export const ImportsCard = (): JSX.Element => {
   const history = useHistory();
+  const help = (
+    <Help title="El historial">
+      Cada lista nueva reemplaza a la anterior, pero los precios viejos quedan guardados. Elegí una
+      importación para ver qué cambió respecto de la anterior del mismo proveedor.
+    </Help>
+  );
   return (
-    <div class={card.card}>
-      <div class={card.head}>
-        <h2 class={`${text.section} ${card.title}`}>Importaciones</h2>
-        <Help title="El historial">
-          Cada lista nueva reemplaza a la anterior, pero los precios viejos quedan guardados. Elegí una
-          importación para ver qué cambió respecto de la anterior del mismo proveedor.
-        </Help>
-      </div>
-      <div class={`${card.body} ${card.flushTop}`}>
-        <SupplierButton
-          supplier={history.supplier.value}
-          allLabel="Todos los proveedores"
-          onOpen={(anchor) => (history.supplierAnchor.value = anchor)}
-        />
-      </div>
-      <div class={`${card.body} ${card.flushTop} ${styles.imps}`}>
+    <Card title="Importaciones" help={help} isFill isPop class={card.card}>
+      <CardBody gap="none" class={styles.flushTop}>
+        <HistorySupplier />
+      </CardBody>
+      <CardBody gap="none" class={`${styles.flushTop} ${styles.imps}`}>
         {history.shown.value.map((each) => (
           <Item key={each.id} each={each} />
         ))}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 };

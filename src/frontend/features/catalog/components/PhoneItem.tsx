@@ -1,13 +1,12 @@
 // CU-06 RF-VE-01 RF-VE-02 RF-IN-11 RF-LP-17
 import type { JSX } from "preact";
-import { Pill, Thumb } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { ListItem, Pill, Thumb } from "@lib/ui/index";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
 import { ListPrice } from "./ListPrice";
-import text from "./catalogText.module.css";
-import styles from "./CatalogPhone.module.css";
 
 export interface PhoneItemProps {
   product: Product;
@@ -23,32 +22,33 @@ export const PhoneItem = ({ product }: PhoneItemProps): JSX.Element => {
     catalog.pageId.value = product.id;
   };
   return (
-    <button type="button" class={styles.item} onClick={open}>
-      <Thumb
-        src={product.photoUrl}
-        class={styles.thumb}
-        {...photoLabels(product)}
-        onClick={() => (catalog.photoId.value = product.id)}
-      />
-      <span class={styles.main}>
-        <span class={text.row}>{product.name}</span>
-        <span class={text.quieter}>{`${product.brand} · ${product.presentation}`}</span>
-        <span class={text.quieter}>
-          {`${product.supplier} · `}
-          <StockLabel product={product} />
-          {product.isDiscontinued && (
-            <>
-              {" "}
-              <Pill tone="urgent">Discontinuado</Pill>
-            </>
-          )}
-        </span>
-      </span>
-      <span class={styles.end}>
+    <ListItem
+      lead={
+        <Thumb
+          src={product.photoUrl}
+          {...photoLabels(product)}
+          onClick={() => (catalog.photoId.value = product.id)}
+        />
+      }
+      end={
         <span class={text.row}>
           <ListPrice product={product} />
         </span>
+      }
+      onClick={open}
+    >
+      <span class={text.row}>{product.name}</span>
+      <span class={text.quieter}>{`${product.brand} · ${product.presentation}`}</span>
+      <span class={text.quieter}>
+        {`${product.supplier} · `}
+        <StockLabel product={product} />
+        {product.isDiscontinued && (
+          <>
+            {" "}
+            <Pill tone="urgent">Discontinuado</Pill>
+          </>
+        )}
       </span>
-    </button>
+    </ListItem>
   );
 };

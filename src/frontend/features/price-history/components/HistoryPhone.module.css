@@ -1,20 +1,9 @@
-/* docs/ux/maqueta/phone/price-history: kit.css .stack, .row and .card-body on the phone. */
+/* docs/ux/maqueta/phone/price-history: kit.css .row and the supplier's button at its width. */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
-  .body {
-    padding: var(--s3) var(--s4) var(--s4);
-  }
   .row {
     display: flex;
     align-items: center;
     gap: var(--s2);
-  }
-  .grow {
-    flex: 1;
-    min-width: 0;
   }
   .supplier {
     justify-self: start;

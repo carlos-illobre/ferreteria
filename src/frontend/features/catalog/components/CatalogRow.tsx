@@ -1,12 +1,12 @@
 // CU-06 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-11 RF-LP-17
 import type { JSX } from "preact";
-import { Button, Icon, Pill, Thumb } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, Pill, TableCell, TableRow, Thumb } from "@lib/ui/index";
 import { photoLabels } from "@domain/ProductPhoto/photoLabels";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
 import { ListPrice } from "./ListPrice";
-import text from "./catalogText.module.css";
 import styles from "./CatalogTable.module.css";
 
 export interface CatalogRowProps {
@@ -31,13 +31,12 @@ const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
         variant="plain"
         size="sm"
         isIcon
+        icon="barcode"
         class={styles.barcode}
         label="Actualizar el código de barras"
         tip="Actualizar el código de barras"
         onClick={() => (catalog.barcodeId.value = product.id)}
-      >
-        <Icon name="barcode" size="s" />
-      </Button>
+      />
     </span>
   );
 };
@@ -62,23 +61,20 @@ const Name = ({ product }: { product: Product }): JSX.Element => (
 export const CatalogRow = ({ product, isOpen }: CatalogRowProps): JSX.Element => {
   const catalog = useCatalog();
   return (
-    <tr
-      class={isOpen ? styles.isOpen : ""}
-      onClick={(event) => isOnControl(event) || catalog.open(product.id)}
-    >
-      <td>
+    <TableRow isOpen={isOpen} onClick={(event) => isOnControl(event) || catalog.open(product.id)}>
+      <TableCell isLead>
         <PhotoCol product={product} />
         <Name product={product} />
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <Pill tone="outline">{product.supplier}</Pill>
-      </td>
-      <td class={styles.r}>
+      </TableCell>
+      <TableCell isRight>
         <StockLabel product={product} />
-      </td>
-      <td class={`${styles.r} ${text.row}`}>
+      </TableCell>
+      <TableCell isRight class={text.row}>
         <ListPrice product={product} />
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 };

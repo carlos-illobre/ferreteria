@@ -1,62 +1,46 @@
 // CU-07 CU-08 RF-VE-10 RF-IN-06 RF-IN-07 RF-IN-08 RF-IN-11
 import type { JSX } from "preact";
-import { ScanToAssociate } from "@domain/BarcodeScanner/ScanToAssociate";
-import { PhotoFlow } from "@domain/ProductPhoto/PhotoFlow";
+import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import { StockPlaceDialog } from "@domain/StockPlace/StockPlaceDialog";
 import { WriteOffDialog } from "@domain/WriteOff/WriteOffDialog";
 import { getProductSample } from "../api";
-import { useProduct } from "../useProduct";
+import { useProductRecord } from "../useProductRecord";
 
-// The camera's windows: one more barcode, and the photo.
-const CameraLayers = (): JSX.Element => {
-  const state = useProduct();
-  const { product } = state.file.value;
-  return (
-    <>
-      {state.isAssociating.value && (
-        <ScanToAssociate
-          product={product}
-          sample={getProductSample(product)}
-          phoneOwner={state.data.phoneOwner}
-          onSave={state.saveBarcode}
-          onClose={() => (state.isAssociating.value = false)}
-        />
-      )}
-      {state.isTakingPhoto.value && (
-        <PhotoFlow
-          product={product}
-          sample={getProductSample(product)}
-          onSave={state.savePhoto}
-          onClose={() => (state.isTakingPhoto.value = false)}
-        />
-      )}
-    </>
-  );
-};
-
-// The windows the product's screen opens: where it is and its minimum, a write-off, the camera's.
+// The windows the product's screen opens: where it is and its minimum, a write-off, and the camera's (one
+// more barcode, and the photo).
 export const ProductLayers = (): JSX.Element => {
-  const state = useProduct();
-  const { product, location, minStock } = state.file.value;
+  const record = useProductRecord();
+  const { product, location, minStock } = record.file.value;
   return (
     <>
-      {state.isPlacing.value && (
+      {record.isPlacing.value && (
         <StockPlaceDialog
           product={product}
           place={{ location, minStock }}
-          onSave={state.savePlace}
-          onClose={() => (state.isPlacing.value = false)}
+          onSave={record.savePlace}
+          onClose={() => (record.isPlacing.value = false)}
         />
       )}
-      {state.isWritingOff.value && (
+      {record.isWritingOff.value && (
         <WriteOffDialog
           product={product}
-          onSave={(writeOff) => state.writeOff(writeOff, false)}
-          onUndo={(writeOff) => state.writeOff(writeOff, true)}
-          onClose={() => (state.isWritingOff.value = false)}
+          onSave={(writeOff) => record.writeOff(writeOff, false)}
+          onUndo={(writeOff) => record.writeOff(writeOff, true)}
+          onClose={() => (record.isWritingOff.value = false)}
         />
       )}
-      <CameraLayers />
+      <ProductCameraLayers
+        phoneOwner={record.data.phoneOwner}
+        sampleOf={getProductSample}
+        barcode={
+          record.isAssociating.value ? { product, onClose: () => (record.isAssociating.value = false) } : null
+        }
+        photo={
+          record.isTakingPhoto.value ? { product, onClose: () => (record.isTakingPhoto.value = false) } : null
+        }
+        onSaveBarcode={(_, code) => record.saveBarcode(code)}
+        onSavePhoto={(_, photoUrl) => record.savePhoto(photoUrl)}
+      />
     </>
   );
 };

@@ -1,15 +1,16 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
+import text from "@lib/theme/text.module.css";
 import { formatThousands } from "@lib/format/formatThousands";
 import type { PriceChangeKind } from "@shared/lists/priceChangeKind";
 import { useHistory } from "../useHistory";
-import text from "./historyText.module.css";
+import local from "./historyText.module.css";
 
 const totals = { up: "upCount", down: "downCount", new: "newCount", gone: "goneCount" } as const;
 
 // price-history.html: an «empty» with only its title.
 const None = ({ title }: { title: string }): JSX.Element => (
-  <div class={text.none}>
+  <div class={local.none}>
     <span class={text.section}>{title}</span>
   </div>
 );

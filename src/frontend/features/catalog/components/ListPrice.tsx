@@ -1,8 +1,8 @@
 // CU-06 RF-LP-17
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
+import text from "@lib/theme/text.module.css";
 import type { Product } from "@shared/sell/types";
-import text from "./catalogText.module.css";
 import styles from "./CatalogTable.module.css";
 
 export interface ListPriceProps {

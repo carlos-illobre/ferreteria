@@ -1,10 +1,10 @@
 // CU-07 CU-08 RF-IN-02 RF-IN-07 RF-IN-08
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Help, Icon, Notice, Pill } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { Button, Card, CardBody, Help, Notice, Pill } from "@lib/ui/index";
 import { isBelowMinStock } from "@shared/catalog/isBelowMinStock";
-import { useProduct } from "../useProduct";
-import { ProductCard } from "./ProductCard";
+import { useProductRecord } from "../useProductRecord";
 import { StockGrid } from "./StockGrid";
 import styles from "./card.module.css";
 
@@ -21,7 +21,7 @@ const StockHelp = (): JSX.Element => (
 );
 
 const StateLabel = (): JSX.Element => {
-  const { countedAt } = useProduct().file.value;
+  const { countedAt } = useProductRecord().file.value;
   if (countedAt === null) return <Pill>Sin contar</Pill>;
   return (
     <Pill tone="success" icon="circle-check">
@@ -32,7 +32,7 @@ const StateLabel = (): JSX.Element => {
 
 // RF-IN-07: under its minimum, it is suggested in the next order.
 export const BelowMin = (): JSX.Element | null => {
-  const { product, ...place } = useProduct().file.value;
+  const { product, ...place } = useProductRecord().file.value;
   if (!isBelowMinStock(product.isCounted ? product.stock : null, place)) return null;
   return (
     <Notice tone="urgent" icon="triangle-alert" isInline>
@@ -43,29 +43,40 @@ export const BelowMin = (): JSX.Element | null => {
 
 // How many there are, the minimum, where it is and when it was counted; count it or write units off.
 export const StockCard = (): JSX.Element => {
-  const state = useProduct();
+  const record = useProductRecord();
   const navigate = useNavigate();
+  const help = (
+    <>
+      <StateLabel />
+      <StockHelp />
+    </>
+  );
   return (
-    <ProductCard title="Stock" head={[<StateLabel key="s" />, <StockHelp key="h" />]}>
-      <div class={styles.body}>
+    <Card title="Stock" help={help} isHeadTight isFill isPop>
+      <CardBody isScroll>
         <StockGrid isFull />
         <BelowMin />
         <div class={styles.row}>
-          <Button variant="soft" size="sm" class={styles.grow} onClick={() => navigate("/count")}>
-            <Icon name="clipboard-check" size="s" />
+          <Button
+            variant="soft"
+            size="sm"
+            icon="clipboard-check"
+            class={text.grow}
+            onClick={() => navigate("/count")}
+          >
             Contar
           </Button>
           <Button
             variant="plain"
             size="sm"
-            class={styles.grow}
-            onClick={() => (state.isWritingOff.value = true)}
+            icon="package-minus"
+            class={text.grow}
+            onClick={() => (record.isWritingOff.value = true)}
           >
-            <Icon name="package-minus" size="s" />
             Dar de baja
           </Button>
         </div>
-      </div>
-    </ProductCard>
+      </CardBody>
+    </Card>
   );
 };

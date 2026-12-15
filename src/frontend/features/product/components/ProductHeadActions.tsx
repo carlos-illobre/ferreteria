@@ -1,0 +1,30 @@
+// CU-07 CU-08 RF-IN-06 RF-IN-07 RF-LP-15
+import type { JSX } from "preact";
+import { HeadActions } from "@lib/ui/index";
+import { addToOrder } from "@domain/OrderAdd/addToOrder";
+import { useProductRecord } from "../useProductRecord";
+
+// The screen's actions in the header: «Agregar a un pedido» among the header's buttons, the other next to
+// the title with a «?» that says what each does; on the phone, both in a row under the title.
+export const ProductHeadActions = (): JSX.Element => {
+  const record = useProductRecord();
+  return (
+    <HeadActions
+      actions={[
+        {
+          label: "Agregar a un pedido",
+          icon: "clipboard-plus",
+          help: "Lo suma al pedido en borrador de su proveedor.",
+          isMain: true,
+          onClick: () => addToOrder({ product: record.file.value.product, isNamed: false }),
+        },
+        {
+          label: "Editar ubicación y mínimo",
+          icon: "map-pin",
+          help: "Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo.",
+          onClick: () => (record.isPlacing.value = true),
+        },
+      ]}
+    />
+  );
+};

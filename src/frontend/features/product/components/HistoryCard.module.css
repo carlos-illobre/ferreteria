@@ -59,12 +59,6 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .quieter {
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--text-3);
-  }
   @keyframes bar-up {
     from {
       transform: scaleY(0);

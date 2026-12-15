@@ -1,9 +1,9 @@
 // CU-04 RF-LP-05 RF-LP-06
 import type { JSX } from "preact";
-import { Button, Disclosure, Facts, Help, Icon, Notice, Segmented } from "@lib/ui/index";
-import { formatThousands } from "@lib/format/formatThousands";
+import { countText } from "@lib/format/countText";
+import text from "@lib/theme/text.module.css";
+import { Button, CardBody, Disclosure, Facts, Help, Notice, Segmented } from "@lib/ui/index";
 import { useLists } from "../useLists";
-import text from "./listsText.module.css";
 import styles from "./SummarySide.module.css";
 
 const answers = [
@@ -51,27 +51,26 @@ export const VatAsk = (): JSX.Element => {
       <div class={styles.head}>
         <h2 class={`${text.section} ${styles.title}`}>Una pregunta</h2>
       </div>
-      <div class={styles.body}>
+      <CardBody gap="s4" class={styles.body}>
         <Notice tone="info" icon="file-spreadsheet" isInline iconSize="m">
           <b>{question.file}</b>
-          {` · ${formatThousands(question.readCount)} productos leídos`}
+          {` · ${countText(question.readCount, "producto", { hasThousands: true })} leídos`}
         </Notice>
         <Question />
         <Disclosure
           summary="Ejemplo de la planilla"
-          value={`${question.sample.length} renglones`}
+          value={countText(question.sample.length, "renglón", { many: "renglones" })}
           isInCard
           isOpen
         >
           <Facts rows={question.sample} />
         </Disclosure>
-      </div>
-      <div class={`${styles.body} ${styles.foot}`}>
-        <Button variant="primary" size="lg" isBlock onClick={lists.confirmVat}>
-          <Icon name="check" />
+      </CardBody>
+      <CardBody gap="s4" class={`${styles.body} ${styles.foot}`}>
+        <Button variant="primary" size="lg" icon="check" isBlock onClick={lists.confirmVat}>
           Confirmar e importar
         </Button>
-      </div>
+      </CardBody>
     </>
   );
 };

@@ -1,46 +1,8 @@
-/* docs/ux/maqueta/desktop/product «<style>» .pd .card, .card-head, .card-body and kit.css .card; the
-   cards pop in one after the other (fb.css .fb-pop, delays 0, 120 and 200 ms). */
+/* docs/ux/maqueta/desktop/product «<style>»: .stock-grid, .compare, the stock's .t-number (22 px here) and
+   kit.css .row. */
 @layer components {
-  .card {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-1);
-    animation: pop 520ms var(--ease) both;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-    padding: var(--s4) var(--s5) 0;
-  }
-  .title {
-    margin-right: auto;
-    font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 600;
-  }
-  .body {
-    display: grid;
-    gap: var(--s3);
-    padding: var(--s4) var(--s5);
-    overflow-y: auto;
-    overflow-x: clip;
-    min-height: 0;
-  }
-  .box {
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--sunken);
-    display: grid;
-    gap: 2px;
-  }
-  .grid {
+  .grid,
+  .compare {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--s2);
@@ -51,36 +13,10 @@
     line-height: 34px;
     font-weight: 600;
   }
-  .groupHead {
-    font-family: var(--font-display);
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-2);
-  }
   .row {
     display: flex;
     align-items: center;
     gap: var(--s2);
-  }
-  .grow {
-    flex: 1;
-    min-width: 0;
-  }
-  @keyframes pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-    70% {
-      transform: scale(1.08);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
   }
   @media (max-width: 899px) {
     .number {

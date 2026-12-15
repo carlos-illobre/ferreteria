@@ -1,5 +1,5 @@
 import { batch } from "@preact/signals";
-import { formatThousands } from "@lib/format/formatThousands";
+import { countText } from "@lib/format/countText";
 import { showToast } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import type { Lists } from "./createLists";
@@ -19,7 +19,7 @@ const DONE_MS = 700;
 const finish = (lists: Lists): void => {
   const { list, changedCount } = lists.data.sample;
   const isFirst = lists.side.value === "empty";
-  const count = formatThousands(list.productCount);
+  const count = countText(list.productCount, "producto", { hasThousands: true });
   batch(() => {
     lists.importStep.value = null;
     lists.isImportShown.value = false;
@@ -30,8 +30,8 @@ const finish = (lists: Lists): void => {
   showToast({
     isOk: true,
     text: isFirst
-      ? `Se importó ${list.supplier} · ${count} productos nuevos`
-      : `Se importó ${list.supplier} · ${count} productos, ${formatThousands(changedCount)} cambios de precio`,
+      ? `Se importó ${list.supplier} · ${count} nuevos`
+      : `Se importó ${list.supplier} · ${count}, ${countText(changedCount, "cambio", { hasThousands: true })} de precio`,
   });
 };
 

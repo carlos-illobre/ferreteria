@@ -1,7 +1,8 @@
 // CU-07 RF-LP-07
 import type { JSX } from "preact";
+import text from "@lib/theme/text.module.css";
 import { Disclosure } from "@lib/ui/index";
-import { useProduct } from "../useProduct";
+import { useProductRecord } from "../useProductRecord";
 import { HistoryBars } from "./HistoryBars";
 import { HistorySpanSwitch, riseOf } from "./HistoryCard";
 import hist from "./HistoryCard.module.css";
@@ -9,22 +10,16 @@ import styles from "./ProductPhone.module.css";
 
 // RF-LP-07 on the phone: folded, its summary says how much it rose.
 export const PhoneHistory = (): JSX.Element => {
-  const state = useProduct();
-  const span = state.span.value;
-  const months = state.file.value.priceHistory.slice(-span);
+  const record = useProductRecord();
+  const span = record.span.value;
+  const months = record.file.value.priceHistory.slice(-span);
   const rise = riseOf(months, span);
   return (
-    <Disclosure
-      summary={
-        <>
-          Historial<span class={styles.sumVal}>{`${rise.verb} ${rise.percent} en ${rise.span}`}</span>
-        </>
-      }
-    >
+    <Disclosure summary="Historial" value={`${rise.verb} ${rise.percent} en ${rise.span}`}>
       <div class={`${hist.hist} ${styles.hist}`}>
         <HistorySpanSwitch />
         <HistoryBars months={months} />
-        <span class={hist.quieter}>Precio de lista sin IVA</span>
+        <span class={text.quieter}>Precio de lista sin IVA</span>
       </div>
     </Disclosure>
   );

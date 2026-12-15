@@ -1,12 +1,15 @@
 // CU-04 RF-LP-04 RF-LP-05 RF-LP-06 RF-LP-16
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { formatThousands } from "@lib/format/formatThousands";
+import text from "@lib/theme/text.module.css";
+import { Empty } from "@lib/ui/index";
 import { Help, Pill, Table, TableCell, TableRow } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { ListTile } from "./ListTile";
 import { ListStatePill } from "./ListStatePill";
-import text from "./listsText.module.css";
+import local from "./listsText.module.css";
 import styles from "./ListsTable.module.css";
 
 const columns = [
@@ -47,7 +50,7 @@ const Products = ({ list }: { list: SupplierList }): JSX.Element => (
     {list.offerCount > 0 && (
       <>
         <br />
-        <Pill tone="action">{`${list.offerCount} ofertas`}</Pill>
+        <Pill tone="action">{countText(list.offerCount, "oferta")}</Pill>
       </>
     )}
   </TableCell>
@@ -56,7 +59,7 @@ const Products = ({ list }: { list: SupplierList }): JSX.Element => (
 const Name = ({ list }: { list: SupplierList }): JSX.Element => (
   <TableCell isLead>
     <ListTile list={list} />
-    <span class={text.nm}>
+    <span class={local.nm}>
       <span class={text.row}>{list.supplier ?? "¿?"}</span>
       <span class={text.quieter}>{list.file}</span>
     </span>
@@ -81,11 +84,7 @@ const isOnControl = (event: MouseEvent): boolean => (event.target as Element).cl
 const Row = ({ list }: { list: SupplierList }): JSX.Element => {
   const lists = useLists();
   return (
-    <TableRow
-      isOpen={list.state === "new"}
-
-      onClick={(event) => isOnControl(event) || lists.tellState(list)}
-    >
+    <TableRow isOpen={list.state === "new"} onClick={(event) => isOnControl(event) || lists.tellState(list)}>
       <Name list={list} />
       <TableCell class={text.quiet}>{list.importedAt}</TableCell>
       <Products list={list} />
@@ -98,10 +97,13 @@ const Row = ({ list }: { list: SupplierList }): JSX.Element => {
 };
 
 // One list per supplier, the last one imported, and the files waiting for a reader (P-12).
-export const ListsTable = (): JSX.Element => (
-  <Table columns={columns}>
-    {useLists().lists.value.map((list) => (
-      <Row key={list.file} list={list} />
-    ))}
-  </Table>
-);
+export const ListsTable = (): JSX.Element => {
+  const lists = useLists().lists.value;
+  return (
+    <Table columns={columns} empty={!lists.length && <Empty icon="inbox" title="Ninguna lista vigente" />}>
+      {lists.map((list) => (
+        <Row key={list.file} list={list} />
+      ))}
+    </Table>
+  );
+};

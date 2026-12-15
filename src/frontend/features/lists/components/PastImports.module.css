@@ -1,9 +1,5 @@
-/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .hist, .hist-body and kit.css .item. */
+/* docs/ux/maqueta/desktop/lists/index.html «<style>»: .hist-body and kit.css .item. */
 @layer components {
-  .hist {
-    min-height: 0;
-    overflow: hidden;
-  }
   .body {
     overflow: auto;
     padding: 0 var(--s5) var(--s4);

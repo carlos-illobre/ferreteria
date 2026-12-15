@@ -1,36 +1,20 @@
 // CU-07 RF-PR-05 RF-PR-09
-import type { ComponentChildren, JSX } from "preact";
+import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
-import { Help } from "@lib/ui/index";
-import { useProduct } from "../useProduct";
+import text from "@lib/theme/text.module.css";
+import { Help, MiniStat } from "@lib/ui/index";
+import { useProductRecord } from "../useProductRecord";
 import styles from "./card.module.css";
-import price from "./PriceCard.module.css";
-
-interface BoxProps {
-  label: string;
-  help: ComponentChildren;
-  children: ComponentChildren;
-}
-
-const Box = ({ label, help, children }: BoxProps): JSX.Element => (
-  <div class={styles.box}>
-    <span class={`${price.compareHead} ${price.quieter}`}>
-      {label}
-      {help}
-    </span>
-    <span class={price.value}>{children}</span>
-  </div>
-);
 
 // RF-PR-09, RF-PR-05: the price the supplier suggests and the last one put by hand, to compare.
 export const PriceCompare = (): JSX.Element | null => {
-  const { product } = useProduct().file.value;
+  const { product } = useProductRecord().file.value;
   const { supplierSuggestedPrice: suggested, lastManualPrice: manual, supplier } = product;
   if (suggested === null && !manual) return null;
   return (
-    <div class={price.compare}>
+    <div class={styles.compare}>
       {suggested !== null && (
-        <Box
+        <MiniStat
           label={`Sugerido por ${supplier}`}
           help={
             <Help title="Precio del proveedor">
@@ -39,11 +23,11 @@ export const PriceCompare = (): JSX.Element | null => {
             </Help>
           }
         >
-          {formatMoney(suggested)}
-        </Box>
+          <span class={`${text.row} ${text.num}`}>{formatMoney(suggested)}</span>
+        </MiniStat>
       )}
       {manual && (
-        <Box
+        <MiniStat
           label="Último a mano"
           help={
             <Help title="Precio a mano">
@@ -51,9 +35,11 @@ export const PriceCompare = (): JSX.Element | null => {
             </Help>
           }
         >
-          {`${formatMoney(manual.price)} `}
-          <span class={price.quieter}>{`· ${manual.date} · ${manual.by}`}</span>
-        </Box>
+          <span class={`${text.row} ${text.num}`}>
+            {`${formatMoney(manual.price)} `}
+            <span class={text.quieter}>{`· ${manual.date} · ${manual.by}`}</span>
+          </span>
+        </MiniStat>
       )}
     </div>
   );

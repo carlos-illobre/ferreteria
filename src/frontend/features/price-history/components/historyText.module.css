@@ -1,60 +1,19 @@
-/* Text styles of the mockup (docs/ux/maqueta/kit/kit.css «Letra») used by Historial de precios. */
+/* Text styles of Historial de precios beyond lib/theme/text.module.css (docs/ux/maqueta price-history.html). */
 @layer components {
-  .section {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 600;
-  }
-  .row {
-    font-size: 15px;
-    line-height: 21px;
-    font-weight: 700;
-  }
-  .quiet {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    color: var(--text-2);
-  }
-  .quieter {
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--text-3);
-  }
-  .num {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .strike {
-    text-decoration: line-through;
-    color: var(--text-3);
-  }
+  /* A price that rose; one that went down. */
   .up {
     color: var(--error-text);
+    font-weight: 700;
+  }
+  .down {
+    color: var(--success-text);
     font-weight: 700;
   }
   .nm {
     display: grid;
     gap: 2px;
   }
-  @media (max-width: 899px) {
-    .row {
-      font-size: 16px;
-    }
-  }
-}
-/* price-history.html: a price that went down. */
-@layer components {
-  .down {
-    color: var(--success-text);
-    font-weight: 700;
-  }
-}
-/* kit.css .empty, with only its title. */
-@layer components {
+  /* kit.css .empty, with only its title. */
   .none {
     display: grid;
     justify-items: center;

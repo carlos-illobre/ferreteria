@@ -1,11 +1,11 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
-import { CountUp, Disclosure, Help, Pill } from "@lib/ui/index";
+import text from "@lib/theme/text.module.css";
+import { CardBody, CountUp, Disclosure, Help, Pill } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
 import { SumBox } from "./SumBox";
-import text from "./listsText.module.css";
 import styles from "./SummarySide.module.css";
 
 const Counts = (): JSX.Element => {
@@ -52,7 +52,7 @@ export const LastImport = (): JSX.Element => {
         <h2 class={`${text.section} ${styles.title}`}>Última importación</h2>
         <Pill tone="outline">{`${last.supplier} · ${last.when}`}</Pill>
       </div>
-      <div class={styles.body}>
+      <CardBody gap="s4" class={styles.body}>
         <Counts />
         <div class={styles.row}>
           <span class={text.row}>Subieron en promedio</span>
@@ -68,7 +68,7 @@ export const LastImport = (): JSX.Element => {
         >
           <RiseLines rises={last.topRises} />
         </Disclosure>
-      </div>
+      </CardBody>
     </>
   );
 };
