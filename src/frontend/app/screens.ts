@@ -11,20 +11,24 @@ export interface ScreenRoute {
   Screen: ComponentType;
   // A screen opened from a list (a product, an order): it goes back to it, under its tab.
   parent?: string;
+  // Shown without the frame: the entry (CU-01), before anyone is in.
+  isFrameless?: boolean;
 }
 
 // Loaded apart, so the first load stays small (ADR-0006); fetched once the first screen is up.
 const CatalogScreen = lazy(() => import("@features/catalog/CatalogScreen").then((m) => m.CatalogScreen));
 const ProductScreen = lazy(() => import("@features/product/ProductScreen").then((m) => m.ProductScreen));
+const LoginScreen = lazy(() => import("@features/login/LoginScreen").then((m) => m.LoginScreen));
 export const preloadScreens = (): void => {
   void CatalogScreen.preload();
   void ProductScreen.preload();
+  void LoginScreen.preload();
 };
 
 // One line per screen of the mockup (docs/ux/maqueta). Each construction task swaps only its own
 // line, so tasks running in parallel do not collide here (plan, «Trabajo en paralelo»).
 export const screens: ScreenRoute[] = [
-  { id: "login", path: "/login", title: "Ingreso", Screen: NotReadyScreen },
+  { id: "login", path: "/login", title: "Ingreso", Screen: LoginScreen, isFrameless: true },
   { id: "sell", path: "/sell", title: "Vender", Screen: SellScreen },
   { id: "lists", path: "/lists", title: "Planillas", Screen: NotReadyScreen },
   { id: "catalog", path: "/catalog", title: "Productos", Screen: CatalogScreen },
