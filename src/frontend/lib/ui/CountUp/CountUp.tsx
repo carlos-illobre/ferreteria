@@ -8,6 +8,8 @@ export interface CountUpProps {
   value: number;
   // A count of units (whole numbers on the way), not an amount of money.
   isPlain?: boolean;
+  // Text right after a plain count ("%"), in the same text node so it lays out like the mockup.
+  suffix?: string;
 }
 
 const DURATION = 900;
@@ -16,7 +18,7 @@ const plain = (shown: number, value: number): string =>
   formatDecimal(shown === value ? value : Math.round(shown));
 
 // An amount that counts up from zero when it appears (docs/ux/lineamientos.md «Movimiento»).
-export const CountUp = ({ value, isPlain }: CountUpProps): JSX.Element => {
+export const CountUp = ({ value, isPlain, suffix = "" }: CountUpProps): JSX.Element => {
   const [shown, setShown] = useState(isMotionReduced() ? value : 0);
   useEffect(() => {
     if (isMotionReduced()) return setShown(value);
@@ -29,5 +31,5 @@ export const CountUp = ({ value, isPlain }: CountUpProps): JSX.Element => {
     });
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return isPlain ? <>{plain(shown, value)}</> : <Amount value={shown} />;
+  return isPlain ? <>{`${plain(shown, value)}${suffix}`}</> : <Amount value={shown} />;
 };
