@@ -67,6 +67,12 @@
       bottom: calc(var(--nav-h) + var(--home-bar) + var(--action-bar-h, 0px) + 12px);
       justify-items: stretch;
     }
+    /* Over an open sheet ([data-sheet] on its grabber), at the top: on the dimmed screen, never on
+       the sheet's head (a sheet starts 48 px or more from the top; the toast covers at most its grabber). */
+    :root:has([data-sheet]) .stack {
+      top: 8px;
+      bottom: auto;
+    }
     .toast {
       min-height: 52px;
     }

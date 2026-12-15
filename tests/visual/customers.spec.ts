@@ -8,7 +8,7 @@ const openCustomers = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/customers", { mode, ready: "Herrería Hermanos Gómez" });
 
 const search = (page: Page): Promise<void> =>
-  page.getByPlaceholder(isPhone() ? "Buscá un cliente" : "Buscá un cliente por nombre").fill("zzzz");
+  page.getByLabel(isPhone() ? "Buscá un cliente" : "Buscá un cliente por nombre").fill("zzzz");
 
 for (const mode of ["light", "dark"] as const) {
   test(`default, ${mode}`, async ({ page }) => {

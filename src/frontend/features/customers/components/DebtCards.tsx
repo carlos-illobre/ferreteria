@@ -34,7 +34,12 @@ const DebtCard = (): JSX.Element => {
         </Hero>
         <span class={text.quiet}>{debtNote(account, store.purchases.value)}</span>
         <Pill tone="brand" size="lg" icon="receipt" class={styles.invoice}>
-          {invoiceText(account)}
+          {/* Each part whole on its line: a narrow card puts the CUIT under «Factura A». */}
+          {invoiceText(account)
+            .split(" · ")
+            .map((part, index, parts) => (
+              <span key={part}>{index < parts.length - 1 ? `${part} ·` : part}</span>
+            ))}
         </Pill>
       </CardBody>
     </Card>

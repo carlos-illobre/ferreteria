@@ -28,13 +28,8 @@
   }
 }
 @layer components {
-  /* The capture as wide as the dialog, with its small name. */
+  /* The capture as wide as the dialog (or the sheet), with its name. */
   .zoom {
     display: grid;
-  }
-  .zoom figure {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
   }
 }
