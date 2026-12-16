@@ -17,8 +17,9 @@ para poder trazarlo del requerimiento al código y a la prueba.
 ## Artículo 2 — Fases y roles
 
 2.1. Orden de las fases: **análisis** (rol Business Analyst) → **casos de uso** → **UI/UX**
-(maquetas) → **diseño arquitectónico de UI** → **planificación** → **construcción del frontend**.
-Las fases siguientes (arquitectura general, backend) se definen al terminar estas.
+(maquetas) → **diseño arquitectónico de UI** → **planificación** → **construcción del frontend** →
+**arquitectura general** → **planificación** → **construcción**. El responsable explica las dos
+últimas al llegar a ellas.
 2.1.1. El **diseño arquitectónico de UI** asume que no hay backend y que todos los datos son mocks.
 Decide tecnologías, estructura de carpetas, organización del código y buenas prácticas para
 construir una **biblioteca de componentes** que reproduzca la maqueta de computadora al 100 %.
@@ -40,6 +41,23 @@ aprueba el plan. Cada etapa termina cuando el responsable lo dice.
 Solo se paraleliza donde ahorra tiempo de desarrollo, contando el retrabajo y las
 incompatibilidades que genera (por ejemplo, sobre una base que todavía cambia) y el ritmo de
 revisión del responsable.
+2.1.6. La **arquitectura general** la hace un agente con rol de **arquitecto de aplicaciones**.
+Partiendo de la UI aprobada, analiza lo que falta del frontend, diseña el backend y todo otro
+aspecto técnico de la aplicación: lenguajes, frameworks, librerías, base de datos, despliegue,
+respaldos, seguridad y demás. Prioriza el **rendimiento**: poco consumo de batería, respuestas
+rápidas y datos por la red optimizados, para no gastar datos móviles fuera del wifi. Aplica los
+mismos principios del frontend: reutilización de código, KISS y YAGNI. La arquitectura se optimiza
+para que la **mantengan y la lean agentes de IA**, no personas, con las mismas reglas que la
+construcción de las pantallas (artículos 10 y 12). Su **única restricción son los requerimientos
+funcionales**: todo lo demás (lenguajes, frameworks, librerías, base de datos, alojamiento, e incluso
+lo ya elegido para el frontend y las ADR preliminares) lo decide él, con una justificación técnica
+para cada decisión. Los objetivos de este punto son criterios para evaluar sus decisiones, no
+soluciones impuestas.
+2.1.7. En la arquitectura general se definen por completo los **requisitos no funcionales**: los
+actuales son provisorios, porque el análisis se enfocó en los funcionales. El arquitecto le pregunta
+al responsable lo que haga falta para definirlos.
+2.1.8. **Cada decisión técnica** de la arquitectura general se registra en un **ADR** que el
+responsable aprueba. Los ADR preliminares (2.3) se revisan en esta fase.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
 2.3. Antes del diseño de la arquitectura general, las decisiones técnicas que surjan se registran
 como **ADR preliminares de tipo OK**. Esa fase los revisa y produce los ADR formales a
