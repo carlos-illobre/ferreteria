@@ -1,5 +1,6 @@
 // `pnpm dev:full` (plan B1): the real backend, with its database file in .data/, and Vite serving the app with
-// /api sent to it. The backend restarts when a file of src/backend or src/shared changes.
+// /api sent to it, filled with the invented data of db/seed the first time. The backend restarts when a file of
+// src/backend or src/shared changes.
 import { createServer } from "vite";
 
 const backendUrl = "http://127.0.0.1:3001";
@@ -10,6 +11,11 @@ const backend = await createServer({
   // Only the server code runs here: nothing to pre-bundle for a browser.
   optimizeDeps: { noDiscovery: true, entries: [] },
 });
+// The invented data (plan B2), only into a database that has no users yet.
+const { readConfig } = await backend.ssrLoadModule("/src/backend/app/readConfig.ts");
+const { seedFile } = await backend.ssrLoadModule("/src/backend/db/seed/seedFile.ts");
+await seedFile(readConfig(process.env).dbFile, new Date());
+
 const start = async () => (await backend.ssrLoadModule("/src/backend/app/main.ts")).mainServer;
 let running = await start();
 
