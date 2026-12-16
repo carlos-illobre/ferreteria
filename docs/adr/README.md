@@ -30,9 +30,9 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 |---|---|---|
 | [0000](0000-plantilla.md) | Plantilla | — |
 | [0001](0001-especificacion-como-fuente-de-verdad.md) | Especificación en Markdown dentro del repo como fuente de verdad (SDD) | Reemplazado por ADR-0017 |
-| [0002](0002-aplicacion-web-progresiva.md) | Aplicación web progresiva (PWA) única para laptop y celular | Preliminar (OK) |
-| [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Preliminar (OK) |
-| [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Preliminar (OK) |
+| [0002](0002-aplicacion-web-progresiva.md) | Aplicación web progresiva (PWA) única para laptop y celular | Preliminar (OK); lo reemplaza ADR-0036 si se aprueba |
+| [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Preliminar (OK); lo reemplaza ADR-0031 si se aprueba |
+| [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Preliminar (OK); lo reemplaza ADR-0034 si se aprueba |
 | [0005](0005-parsers-como-codigo-generado-por-ia.md) | Parsers de listas de precios como código generado por IA | Reemplazado por ADR-0025 |
 | [0006](0006-ui-preact-signals-typescript.md) | UI con Preact, Signals y TypeScript | Aceptado (diseño de UI) |
 | [0007](0007-ui-css-tokens-y-temas.md) | CSS: tokens, capas y CSS Modules | Aceptado (diseño de UI) |
@@ -56,26 +56,26 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0025](0025-planillas-y-parsers.md) | Planillas: parsers en código, pedidos por issue y solo la última planilla | Aceptado (arquitectura) |
 | [0026](0026-archivos-y-fotos.md) | Archivos y fotos | Aceptado (arquitectura) |
 | [0027](0027-deshacer-sin-codigo-en-el-servidor.md) | Deshacer sin código de reversa en el servidor | Aceptado (arquitectura) |
+| [0028](0028-api-por-caso-de-uso.md) | API: Hono, un pedido por pantalla y uno por acción, validada con Valibot | Propuesto |
+| [0029](0029-catalogo-en-el-dispositivo.md) | Catálogo en el dispositivo con cambios incrementales | Propuesto |
+| [0030](0030-tiempo-real-con-sse.md) | Tiempo real con SSE, solo con la pantalla visible | Propuesto |
+| [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Propuesto |
+| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: VPS de Oracle reconstruible, Caddy, dos instancias y un vigía externo | Propuesto |
+| [0033](0033-respaldos.md) | Respaldos: bucket protegido en Oracle y copia en otro proveedor antes de producción | Propuesto |
+| [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: proveedor elegido por una prueba con fotos reales | Propuesto |
+| [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Propuesto |
+| [0036](0036-pwa-y-service-worker.md) | PWA con un service worker propio que solo guarda la aplicación | Propuesto |
 
 ## Decisiones de arquitectura pendientes
 
-Se escriben después de que el responsable apruebe el primer bloque, en este orden:
+Tercer bloque, después de que el responsable apruebe el segundo:
 
 | Decisión | Qué decide | Revisa |
 |---|---|---|
-| API | Framework HTTP, forma de los pedidos (uno por pantalla, uno por acción), compresión, idempotencia, validación de entradas, estados de error del cliente | — |
-| Catálogo en el dispositivo | Copia del catálogo con cambios incrementales o búsqueda en el servidor | — |
-| Tiempo real | Celular lector de la laptop, foto desde el celular, QR del ingreso; solo con la pantalla visible | — |
-| Autenticación y sesiones | Google, passkeys, QR, duración de sesiones (RNF-19), dominio DuckDNS para Google y passkeys | ADR-0003 |
-| Lectura con IA | Proveedor (prueba con fotos reales), esquema, tope de gasto (RNF-23) | ADR-0004 |
-| Lectura de códigos | Nativa en Android; librería cargada al usarla en Windows | — |
 | Captura de Sugerencias | Cómo se saca la captura de la pantalla | — |
-| PWA | *Service worker*, instalación, actualización al abrir (RNF-17) | ADR-0002 |
 | Tareas programadas | Recurrentes, atrasados, reintentos de planillas, limpiezas | — |
 | Reportes | Consultas al momento o resúmenes | — |
 | Pruebas con backend | Datos inventados, pruebas visuales y vistas previas sin mocks | ADR-0016 |
-| Servidor y despliegue | Oracle, DuckDNS con HTTPS, proxy, las dos instancias alternadas (ADR-0021), quién detecta una máquina perdida y crea otra (RNF-16), primer usuario | — |
 | CI/CD y versiones | Despliegue de `main`, migraciones, cliente viejo con servidor nuevo | ADR-0011 |
-| Respaldos fuera de Oracle | Si la réplica y las instantáneas de ADR-0021 suman una copia en otro proveedor antes de producción (RNF-01, RNF-24) | — |
 | Observabilidad y alertas | Registros, errores del navegador, avisos por correo (RNF-24) | — |
 | Seguridad | Servidor, cabeceras, cookies, límites, secretos, dependencias | — |

@@ -1,0 +1,62 @@
+# ADR-0028 — API: Hono, un pedido por pantalla y uno por acción, validada con Valibot
+
+- **Estado:** Propuesto
+- **Fecha:** 2026-12-16
+- **Requerimientos relacionados:** RNF-11, RNF-13, RNF-14, RNF-17; ADR-0008, ADR-0019, ADR-0020, ADR-0027
+
+## Contexto
+Los 18 `api.ts` del frontend ya tienen la forma del contrato: una función que trae lo que la pantalla
+necesita (`getSellData`) y una por cada acción (`saveCharge`). Falta decidir el servidor HTTP, el
+formato, la validación, la compresión, cómo no repetir un cobro con una red inestable y cómo se ven los
+errores. Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1 s,
+`data.cellularPerMonth` < 100 MB, `sales.linesPerSale` = 7.
+
+## Alternativas consideradas
+| Tema | Alternativa | A favor | En contra |
+|---|---|---|---|
+| Servidor HTTP | **Hono** | Chico, tipado, estándar web (`Request`/`Response`); una ruta se entiende en un archivo | Ecosistema menor que Express |
+| | Fastify | Rápido, validación por esquema | Plugins y decoradores: más convenciones implícitas |
+| | Express | El más conocido | Sin tipos propios; API vieja |
+| | `node:http` | Cero dependencias | Ruteo, cookies y errores a mano |
+| Forma | **Un pedido por pantalla + uno por acción** | Igual que los `api.ts` aprobados; un viaje por pantalla | Los pedidos quedan atados a las pantallas |
+| | REST por recurso | Genérico | Varias idas y vueltas por pantalla en 4G |
+| | GraphQL / tRPC | Flexible / tipado de punta a punta | Librerías en los dos lados, más magia, más peso en el cliente |
+| Formato | **JSON comprimido** | Sin herramientas; legible en las pruebas | Algo más grande que binario |
+| | MessagePack / Protobuf | Más chico | Librería y esquemas extra; la compresión ya acerca el tamaño |
+| Validación | **Valibot** | El esquema da el tipo y la validación en un lugar; muy liviano; puede generar JSON Schema (lo usa ADR-0034) | Menos conocido que Zod |
+| | Zod | El más conocido | Más pesado si se usa en el cliente |
+
+## Decisión
+1. **Hono** en Node. Rutas en `src/backend/<feature>/routes.ts`.
+2. **Pedidos:**
+   - lectura de pantalla: `GET /api/<feature>/<pantalla>` → el tipo `XData` de `src/shared/<feature>/types.ts`;
+   - acción: `POST /api/<feature>/<acción>` con la **intención** del usuario («cobrar esta venta con este
+     medio»), no el estado calculado. El servidor recalcula con las reglas de `src/shared` y devuelve el
+     resultado.
+3. **Validación:** cada cuerpo y parámetro se valida con un esquema **Valibot** que vive en
+   `src/shared/<feature>/schemas.ts`; el tipo de TypeScript se deduce del esquema (un solo lugar). El
+   cliente no valida contra el esquema salvo en formularios donde ya hace falta.
+4. **Compresión:** el proxy comprime las respuestas con **zstd** (Chrome lo acepta) o gzip; los archivos
+   estáticos van ya comprimidos con brotli desde el build.
+5. **Caché:** las lecturas devuelven `ETag`; si nada cambió, `304` sin cuerpo.
+6. **Idempotencia:** toda acción lleva la cabecera `Idempotency-Key` (la genera `api.ts`). El servidor
+   guarda la respuesta 24 h; un reintento con la misma clave recibe la misma respuesta sin repetir la
+   operación (un cobro no se registra dos veces).
+7. **Errores:** un solo formato `{ code, message }` con el estado HTTP. Cuatro estados en el cliente,
+   con diseño propio que se muestra antes al responsable (RNF-02): no se pudo cargar (con
+   «Reintentar»), no se pudo guardar (aviso que no pierde lo cargado), sesión vencida (al ingreso) y
+   sin conexión. `useLoaded` suma el error.
+8. **Cliente HTTP:** una función en `src/frontend/lib/http/` que agrega la clave de idempotencia, la
+   versión de la aplicación y las métricas de ADR-0024; los `api.ts` cambian solo su cuerpo.
+
+## Justificación
+- **Rendimiento y datos:** un viaje por pantalla; JSON comprimido y `304`; ninguna librería nueva en el
+  cliente.
+- **Agentes:** un caso de uso = su `routes.ts`, sus esquemas y sus tipos, con los mismos nombres que la
+  pantalla; nada generado.
+- **KISS:** los `api.ts` aprobados ya son el contrato.
+
+## Lo que se pierde
+- Una pantalla nueva necesita su pedido nuevo (no hay consultas genéricas).
+- **Se revisa si** `time.screenOpen` o `time.save` pasan su umbral por el tamaño de las respuestas, o
+  `data.cellularPerMonth` > 100 MB.
