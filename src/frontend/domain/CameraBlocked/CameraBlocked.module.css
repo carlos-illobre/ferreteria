@@ -1,0 +1,132 @@
+/* RF-GE-06: the camera's window when Chrome blocks it. As big as the viewfinder it replaces, so the
+   window does not jump; the slash draws itself over the camera and each retry shakes it. */
+@layer components {
+  .blocked {
+    /* Its width comes from the window, never from the text (aspect-ratio would widen it). */
+    contain: inline-size;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--s2);
+    padding: var(--s5) var(--s5);
+    border-radius: 20px;
+    background: var(--sunken);
+    text-align: center;
+    animation: blocked-in 320ms var(--ease) both;
+  }
+  .cam {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 4px;
+    display: grid;
+    place-items: center;
+    border-radius: 20px;
+    background: var(--error-soft);
+    color: var(--error-text);
+  }
+  .slash {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: calc(50% - 1.5px);
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    box-shadow: 0 0 0 2px var(--error-soft);
+    transform: rotate(-45deg);
+    transform-origin: center;
+    animation: slash 420ms var(--ease) 240ms both;
+  }
+  .isAgain {
+    animation: shake 420ms var(--ease);
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .lead {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .steps {
+    display: grid;
+    gap: 6px;
+    margin: 2px 0 var(--s2);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    text-align: left;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: var(--s2);
+    align-items: start;
+    counter-increment: step;
+    animation: blocked-in 320ms var(--ease) both;
+  }
+  .steps li:nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .steps li:nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .steps li::before {
+    content: counter(step);
+    flex: none;
+    width: 22px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--brand-text);
+    margin-top: -1px;
+    font: 600 12px/1 var(--font-display);
+  }
+  /* Chrome's site button, drawn small as it looks next to the address. */
+  .site {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  @keyframes blocked-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes slash {
+    from {
+      transform: rotate(-45deg) scaleX(0);
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+}

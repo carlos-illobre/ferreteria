@@ -1,0 +1,13 @@
+/* Dev only: Vender needs the room of a screen, wider than a gallery sample. */
+@layer components {
+  .screen {
+    width: min(1240px, calc(100vw - 340px));
+    height: 640px;
+  }
+  @media (max-width: 899px) {
+    .screen {
+      width: 100%;
+      height: auto;
+    }
+  }
+}

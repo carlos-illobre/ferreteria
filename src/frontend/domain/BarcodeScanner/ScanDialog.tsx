@@ -52,7 +52,7 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   const { sample, onRead, onClose, after } = props;
   const isPhone = useViewport().isPhone.value;
   const [via, setVia] = useState<ScanVia>(isPhone ? "own" : "computer");
-  const isRead = useScanRead(via, () => onRead(sample.code));
+  const isRead = useScanRead(via, () => onRead(sample.code), via !== "phone" && Boolean(sample.isBlocked));
   const foot = (
     <ScanFoot
       via={via}

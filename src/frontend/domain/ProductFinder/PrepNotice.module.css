@@ -1,0 +1,106 @@
+/* RF-LP-19: the first download of the products, in the finder: in the results' place and as a thin
+   bar at the foot of the field. The bar's shine runs while it advances and stops with the download. */
+@layer components {
+  .prep {
+    display: flex;
+    gap: var(--s3);
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+  .tile {
+    flex: none;
+    animation: breathe 1.8s var(--ease) infinite;
+  }
+  .isStopped .tile {
+    animation: none;
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .title {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s2);
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .percent {
+    font-weight: 600;
+    color: var(--brand-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .note {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .isStopped .note {
+    color: var(--urgent-text);
+  }
+  .meter > b,
+  .bar > b {
+    position: relative;
+    overflow: hidden;
+  }
+  .meter > b::after,
+  .bar > b::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--on-soft), transparent);
+    transform: translateX(-100%);
+    animation: shine 1.4s var(--ease) infinite;
+  }
+  .isStopped .meter > b::after,
+  .isStopped.bar > b::after {
+    animation: none;
+    opacity: 0;
+  }
+  .isStopped .meter > b,
+  .isStopped.bar > b {
+    background: var(--urgent);
+  }
+  /* The thin bar inside the field, under the text. */
+  .bar {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 5px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--sunken-2);
+    overflow: hidden;
+    pointer-events: none;
+    animation: bar-in 300ms var(--ease) both;
+  }
+  .bar > b {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--brand);
+    transition: width 400ms var(--ease);
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.07) translateY(-1px);
+    }
+  }
+  @keyframes shine {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes bar-in {
+    from {
+      opacity: 0;
+      transform: scaleX(0.6);
+    }
+  }
+}

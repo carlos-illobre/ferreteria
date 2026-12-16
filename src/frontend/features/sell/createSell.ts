@@ -28,6 +28,9 @@ export interface Sell extends LineMath {
   isWhyOpen: Signal<boolean>;
   isCharged: Signal<boolean>;
   isCharging: Signal<boolean>;
+  // RF-PR-13: what the device showed before the server's new prices (by product id), until «Cobrar» again.
+  oldPrices: Signal<Record<string, number>>;
+  oldTotal: Signal<number | null>;
   // The open layers that more than one place opens.
   manualLineId: Signal<string | null>;
   customerPick: Signal<CustomerPick | null>;
@@ -82,6 +85,8 @@ export const createSell = (data: SellData): Sell => {
     isWhyOpen: signal(true),
     isCharged: signal(data.sale.isCharged),
     isCharging: signal(false),
+    oldPrices: signal<Record<string, number>>({}),
+    oldTotal: signal<number | null>(null),
     ...layers(),
     subtotal,
     payment,

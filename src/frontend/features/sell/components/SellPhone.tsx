@@ -10,6 +10,8 @@ import { EmptySale } from "./EmptySale";
 import { FinderRow } from "./FinderRow";
 import { LineSheet } from "./LineSheet";
 import { LinesTools } from "./LinesTools";
+import { NewPricesNotice } from "./NewPricesNotice";
+import { OldPrice } from "./OldPrice";
 import { PhoneLine } from "./PhoneLine";
 import text from "@lib/theme/text.module.css";
 import styles from "./SellPhone.module.css";
@@ -33,12 +35,16 @@ const Lines = ({ onOpen }: { onOpen: (productId: string) => void }): JSX.Element
 
 // The total and «Cobrar» always at hand; once charged, the done card takes their place.
 const TotalBar = ({ onCharge }: { onCharge: () => void }): JSX.Element => {
-  const total = formatMoney(useSell().total.value);
+  const sell = useSell();
+  const total = formatMoney(sell.total.value);
   const flash = useFlash<HTMLSpanElement>(total);
   return (
     <ActionBar>
       <span class={`${styles.total} ${text.grow}`}>
-        <span class={text.quieter}>Total</span>
+        <span class={text.quieter}>
+          {"Total "}
+          <OldPrice value={sell.oldTotal.value} />
+        </span>
         <span ref={flash} class={styles.number} data-keep>
           {total}
         </span>
@@ -59,6 +65,7 @@ export const SellPhone = (): JSX.Element => {
     <Stack>
       <FinderRow />
       {isCharged && <DoneCard />}
+      <NewPricesNotice />
       <LinesTools />
       <Lines onOpen={setLineId} />
       {!isCharged && <TotalBar onCharge={() => setIsCharging(true)} />}

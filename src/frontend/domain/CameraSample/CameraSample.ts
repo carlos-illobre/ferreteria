@@ -5,4 +5,6 @@ export interface CameraSample {
   scene: string;
   photo: string;
   code: string;
+  // RF-GE-06: Chrome has the camera blocked (the real camera says so when getUserMedia is denied).
+  isBlocked?: boolean;
 }
