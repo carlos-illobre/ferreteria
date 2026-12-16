@@ -119,7 +119,7 @@ siguiente (sin pedidos extra).
 | Indicador (nombre en el código) | Supuesto | Cómo se mide | Revisar si | Decisión afectada |
 |---|---|---|---|---|
 | `devices.concurrent` | 2 (1 laptop + 1 celular) | Servidor: máximo de sesiones con actividad en una misma ventana de 5 min | > 10 | ADR-0021 |
-| `sales.perDay` | 50 | Derivada | Promedio del mes > 500 | ADR-0021; ADR de reportes |
+| `sales.perDay` | 50 | Derivada | Promedio del mes > 500 | ADR-0021; ADR-0039 |
 | `sales.linesPerSale` | 7 | Derivada | Promedio del mes > 30 | ADR-0028 |
 | `suppliers.withList` | 20 | Derivada | > 40 | ADR-0029; ADR-0025 |
 | `products.total` | ≤ 50.000 | Derivada | > 100.000 | ADR-0021; ADR-0029 |
@@ -138,8 +138,7 @@ siguiente (sin pedidos extra).
 | `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR-0032; ADR-0021 |
 | `downtime.restore` | Referencia: 2 h por caída (restauración a mano) | Duración de cada caída, medida como `uptime.window` | Una caída > 2 h, o la mediana > 15 min | ADR-0032; ADR-0021 |
 | `db.nonPortablePoints` | ≤ 10 | CI: funciones del único módulo no portable (ADR-0022) | > 10 | ADR-0021; ADR-0022 |
-| `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026 |
+| `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026; ADR-0037; ADR-0042 |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR-0034 |
 | `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR-0034 |
 
-«ADR de …» = ADR todavía no escrito de [la lista de decisiones](../adr/README.md#decisiones-de-arquitectura-pendientes).

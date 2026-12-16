@@ -65,18 +65,16 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Propuesto |
 | [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |
 | [0036](0036-pwa-y-service-worker.md) | PWA con un service worker propio que solo guarda la aplicación | Aceptado (arquitectura) |
+| [0037](0037-tareas-del-negocio-sin-temporizadores.md) | Tareas del negocio sin temporizadores: en el primer pedido del día | Propuesto |
+| [0038](0038-captura-de-sugerencias.md) | Captura de Sugerencias: la pantalla dibujada en el navegador | Propuesto |
+| [0039](0039-reportes-al-momento.md) | Reportes: consultas al momento, sin resúmenes guardados | Propuesto |
+| [0040](0040-pruebas-con-backend.md) | Pruebas con backend: Vitest, base inventada en memoria y vistas previas en la VPS | Propuesto |
+| [0041](0041-ci-cd-y-versiones.md) | CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API | Propuesto |
+| [0042](0042-observabilidad-y-alertas.md) | Observabilidad y alertas: registros en journald, errores del navegador y correo por Gmail | Propuesto |
+| [0043](0043-seguridad.md) | Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias | Propuesto |
 
 ## Decisiones de arquitectura pendientes
 
-Tercer bloque, después de que el responsable apruebe el segundo:
-
 | Decisión | Qué decide | Revisa |
 |---|---|---|
-| Captura de Sugerencias | Cómo se saca la captura de la pantalla | — |
-| Tareas del negocio sin temporizadores | Costos fijos recurrentes del mes y pedidos atrasados, calculados al abrir sus pantallas o en el primer pedido del día; reintentos de planillas al arrancar | — |
-| Reportes | Consultas al momento o resúmenes | — |
-| Pruebas con backend | Datos inventados, pruebas visuales y vistas previas sin mocks | ADR-0016 |
-| CI/CD y versiones | Despliegue de `main`, migraciones, cliente viejo con servidor nuevo | ADR-0011 |
 | Respaldos (al terminar el MVP) | Pérdida máxima, retención, dónde y copia fuera de Oracle, antes de pasar a producción (RNF-01) | — |
-| Observabilidad y alertas | Registros, errores del navegador, avisos por correo (RNF-24) | — |
-| Seguridad | Servidor, cabeceras, cookies, límites, secretos, dependencias | — |
