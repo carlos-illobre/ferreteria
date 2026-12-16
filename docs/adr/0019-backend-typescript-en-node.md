@@ -1,6 +1,6 @@
 # ADR-0019 — Backend en TypeScript sobre Node.js
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-PR-01 a RF-PR-11, RF-CC-04, RF-VE-09; RNF-10, RNF-11, RNF-24
 

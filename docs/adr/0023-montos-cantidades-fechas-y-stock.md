@@ -1,6 +1,6 @@
 # ADR-0023 — Montos, cantidades, fechas, stock y lugar para la auditoría futura
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-IN-01, RF-LP-12, RF-RE-04; RNF-25
 

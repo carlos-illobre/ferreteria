@@ -33,8 +33,9 @@
 - **RF-LP-17** `[SI]` Los precios del catálogo son los de las **listas de los proveedores**: sirven para
   armar los pedidos y para que el vendedor compruebe a mano que el precio de venta está bien calculado.
   Son información **interna**: los clientes no deben verlos (RF-PR-12).
-- **RF-LP-18** `[SI?]` Se guarda **solo la última planilla importada de cada proveedor**: la nueva
-  reemplaza a la anterior. Esa planilla se puede **descargar** desde Planillas. (Q-90)
+- **RF-LP-18** `[OK]` Se guarda **solo la última planilla importada de cada proveedor**: la nueva
+  reemplaza a la anterior. Esa planilla se puede **descargar** desde Planillas. El botón nuevo se
+  muestra al responsable con capturas antes de construirlo (RNF-02).
 
 ## Formatos conocidos
 Muestras y particularidades: [`../analisis/muestras/README.md`](../analisis/muestras/README.md).

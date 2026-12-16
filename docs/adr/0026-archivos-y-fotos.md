@@ -1,6 +1,6 @@
 # ADR-0026 — Archivos y fotos: achicadas en el dispositivo, en WebP, y las de documentos se borran al procesarlas
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-IN-11, RF-CO-02, RF-CO-04, RF-VE-05, RF-RE-03, RF-EM-01, RF-LP-18;
   RNF-01, RNF-13, RNF-14

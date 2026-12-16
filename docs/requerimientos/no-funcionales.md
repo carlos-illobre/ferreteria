@@ -1,7 +1,6 @@
 # RNF — Requisitos no funcionales
 
-Definidos en la fase de arquitectura general. Marcas de tipo: ver [README](README.md); los tipos con
-`?` esperan confirmación (Q-88).
+Definidos en la fase de arquitectura general. Marcas de tipo: ver [README](README.md).
 Cada número es un **supuesto medido** (RNF-20): si la medición se aparta, se revisa la decisión que
 depende de él.
 
@@ -28,7 +27,7 @@ depende de él.
   reducir movimiento).
 
 ## Uso y volumen
-- **RNF-10** `[OK?]` Uso a la vez: **1 laptop + 1 celular**. Local abierto de **lunes a viernes, de 9 a
+- **RNF-10** `[OK]` Uso a la vez: **1 laptop + 1 celular**. Local abierto de **lunes a viernes, de 9 a
   17**. Una venta cada 10 minutos (unas **50 por día**), **7 renglones** por venta. **20 proveedores**
   con lista; productos sin límite conocido (supuesto: hasta **50.000**, 20 listas del tamaño promedio de
   las muestras). **10 fotos** de documentos por día.
@@ -43,10 +42,10 @@ depende de él.
   | Abrir la aplicación ya instalada | < 1,5 s |
   | Leer la foto de un documento | < 15 s |
 - **RNF-12** `[SI]` Primera carga (marco + pantalla de entrada): **< 100 KB gzip de JS** (ADR-0006).
-- **RNF-13** `[OK?]` Datos móviles: el plan es **del empleado**. El celular usa el wifi del local
+- **RNF-13** `[OK]` Datos móviles: el plan es **del empleado**. El celular usa el wifi del local
   (estable; el 4G también anda bien adentro). Objetivo: **< 100 MB por mes** de la aplicación fuera
   del wifi.
-- **RNF-14** `[OK?]` Batería: el celular se carga en el local y su uso depende del empleado. La
+- **RNF-14** `[OK]` Batería: el celular se carga en el local y su uso depende del empleado. La
   aplicación **no trabaja en segundo plano**: sin conexiones abiertas ni consultas periódicas cuando no
   está en pantalla, y apaga la cámara apenas deja de usarla. *Por qué:* cuesta poco cumplirlo y evita
   que la batería dependa del diseño.
@@ -64,7 +63,9 @@ depende de él.
   corte**. Los cambios grandes de base de datos, fuera de la ventana. En los dispositivos, la versión nueva se toma **al abrir la
   aplicación**, nunca a mitad de una venta.
 - **RNF-18** `[SI]` Por ahora hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
-  (Constitución 8.1).
+  (Constitución 8.1). `[OK]` Cuando el local lo use, sus datos reales viven en el servidor de `main`,
+  con sus respaldos. Las pruebas automáticas usan siempre **datos inventados en una base aparte** y
+  nunca tocan la del servidor.
 
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
@@ -77,12 +78,12 @@ depende de él.
   - Planillas: **solo la última de cada proveedor** (la nueva reemplaza a la anterior) y las pendientes
     (RF-LP-18, ADR-0025).
   - Fotos de productos: guardadas para ocupar poco (ADR-0026).
-  - `[OK?]` En el MVP todo vive en **Oracle Cloud**, sin otro proveedor y sin copia en manos del
-    responsable. *Riesgo aceptado:* si Oracle cierra o reclama la cuenta, se pierden el servidor y los
-    respaldos a la vez (se detalla en el ADR de respaldos) → Q-89.
+  - `[OK]` En el MVP todo vive en **Oracle Cloud**, sin otro proveedor y sin copia en manos del
+    responsable. *Riesgo aceptado para el MVP:* si Oracle cierra o reclama la cuenta, se pierden el
+    servidor y los respaldos a la vez. **Se revisa antes de pasar a producción** (ADR de respaldos).
 
 ## Acceso, privacidad y costos
-- **RNF-19** `[OK?]` Sesiones: en el celular, la huella **una vez por día**; en la laptop, la sesión
+- **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día**; en la laptop, la sesión
   queda abierta **hasta que se apaga la computadora** (RF-US-05).
 - **RNF-21** `[OK]` Las preferencias de Configuración quedan **en cada dispositivo**.
 - **RNF-22** `[OK]` Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se pueden mandar
@@ -90,7 +91,7 @@ depende de él.
   guardados en el servidor propio.
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
   avisa; al 100 % la foto no se lee y se carga a mano.
-- **RNF-24** `[OK?]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
+- **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
   de DuckDNS del responsable. Las alertas van **por correo al responsable**. Si una decisión necesita un
   servicio pago o de otro proveedor (por ejemplo, para cumplir RNF-16 o RNF-01), **no hay tope de
   costo**, siempre que el ADR lo justifique.
@@ -99,9 +100,17 @@ depende de él.
   funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
   apertura y cierre de caja) guardan el usuario como **dato del negocio**, no como auditoría. `SI`
 
+## Portabilidad de la base
+- **RNF-26** `[SI]` Todo lo que toca SQLite se escribe para que **pasar a PostgreSQL sea rápido y sin
+  riesgos**. Se verifica con herramientas, no con cuidado (reglas en ADR-0021 y ADR-0022):
+  - **sin riesgos:** cada PR que toca el backend corre **todas** las pruebas del backend también contra
+    PostgreSQL, y la herramienta que copia los datos de SQLite a PostgreSQL se prueba en cada uno;
+  - **rápido:** la copia de una base del tamaño de 3 años de uso termina en menos de 30 minutos
+    (`db.copyToPostgres`), y lo que no es portable está contado (`db.nonPortablePoints`).
+
 ## RNF-20 — Supuestos medidos
 
-`[SI?]` Cada número de arriba es un **supuesto**: la aplicación lo **mide desde el MVP** (cómo, en
+`[SI]` Cada número de arriba es un **supuesto**: la aplicación lo **mide desde el MVP** (cómo, en
 ADR-0024) para volver a ajustar la arquitectura cuando cambie. La **pantalla de indicadores** que los
 muestra está fuera del MVP; el MVP solo los guarda.
 
@@ -132,6 +141,8 @@ siguiente (sin pedidos extra).
 | `downtime.restore` | ≤ 2 h por caída | Servidor: duración de cada hueco, de la primera marca perdida a la primera recuperada | Una caída > 2 h, o la mediana > 15 min | ADR de servidor y despliegue; ADR de respaldos; ADR-0021 |
 | `backup.lag` | ≤ 1 min | Servidor: atraso de la copia continua | p95 de una hora > 1 min | ADR-0021; ADR de respaldos |
 | `backup.restoreTest` | Pasa todos los días; tarda < 15 min | Servidor: la prueba diaria de restauración (ADR-0021) | Falla una vez, o tarda > 30 min | ADR-0021; ADR de respaldos |
+| `db.nonPortablePoints` | ≤ 10 | CI: funciones del único módulo no portable (ADR-0022) | > 10 | ADR-0021; ADR-0022 |
+| `db.copyToPostgres` | < 30 min para 3 años de datos (RNF-10) | CI, una vez por semana: copia una base generada de ese tamaño | > 30 min, o falla | ADR-0022 |
 | `storage.used` | Dentro de lo gratuito de Oracle | Servidor, una vez por día (disco y almacenamiento de respaldos) | > 70 % | ADR-0026; ADR de respaldos |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR de lectura con IA |
 | `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR de lectura con IA |

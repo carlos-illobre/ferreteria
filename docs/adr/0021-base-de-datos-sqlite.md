@@ -1,8 +1,8 @@
 # ADR-0021 — Base de datos SQLite con replicación continua y restauración automática
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-01, RNF-10, RNF-11, RNF-16, RNF-17, RNF-24
+- **Requerimientos relacionados:** RNF-01, RNF-10, RNF-11, RNF-16, RNF-17, RNF-24, RNF-26
 
 ## Contexto
 Hay que elegir dónde se guardan los datos. Lo que pide la especificación:
@@ -32,7 +32,7 @@ cuesta **replicar, restaurar y desplegar** sin cortes.
 
 ## Decisión
 1. **Motor:** SQLite en modo WAL, un archivo en el disco de la VPS, abierto solo por el backend.
-   Configuración fija en un solo lugar (`src/backend/db/`):
+   Configuración fija en el único módulo no portable (`src/backend/db/dialect.ts`, ADR-0022):
    - `synchronous=FULL`: cada transacción confirmada queda escrita en disco antes de responder; un
      corte de luz no pierde ventas confirmadas;
    - `foreign_keys=ON`, `busy_timeout` de unos segundos;
@@ -58,8 +58,13 @@ cuesta **replicar, restaurar y desplegar** sin cortes.
    - Por eso, **dentro de la ventana solo entran migraciones que agregan** (tablas, columnas con valor
      por defecto, índices) y que la versión vieja tolera. Las que borran, renombran o reescriben datos
      van fuera de la ventana. La regla va a `src/CONVENTIONS.md` y la verifica una prueba que rechaza
-     `DROP`/`RENAME` en las migraciones nuevas salvo marca explícita.
-7. **Seguridad del archivo:** dueño y permisos solo del usuario del servicio (600); los discos y Object
+     `dropTable`, `dropColumn`, `renameTo` y `renameColumn` en las migraciones nuevas salvo marca
+     explícita.
+7. **Portabilidad a PostgreSQL** (RNF-26): nada de lo anterior se filtra al código de los casos de
+   uso. Los PRAGMA, `BEGIN IMMEDIATE` y la conversión de tipos viven en `dialect.ts`; Litestream y las
+   instantáneas son operación del servidor, no código. Las reglas de consultas, tipos, migraciones y
+   concurrencia están en ADR-0022 y se prueban en los dos motores en cada PR.
+8. **Seguridad del archivo:** dueño y permisos solo del usuario del servicio (600); los discos y Object
    Storage de Oracle están cifrados por defecto; Litestream entra al bucket con una credencial que solo
    puede escribir en ese bucket.
 
@@ -69,6 +74,8 @@ cuesta **replicar, restaurar y desplegar** sin cortes.
 - **Disponibilidad:** el motor no es el límite (lo es la máquina). SQLite hace que restaurar sea bajar un
   archivo: entra de sobra en las 2 horas, sin servicios extra.
 - **Rendimiento:** consultas sin red; con 50 ventas por día la base está ociosa.
+- **Migración futura:** si algún umbral pide PostgreSQL, el cambio es de configuración y de
+  operación: las consultas y las migraciones ya corren en los dos motores (ADR-0022).
 - **Agentes y KISS:** nada que configurar fuera del repo; pruebas con base en memoria; un solo
   dialecto; la regla de migraciones la verifica una prueba.
 - **Costo:** Object Storage de Oracle; sin base administrada paga.
@@ -80,7 +87,7 @@ cuesta **replicar, restaurar y desplegar** sin cortes.
 - Las migraciones que borran o renombran esperan a la noche.
 - **Riesgo que sigue abierto:** réplica e instantáneas viven en la misma cuenta de Oracle; si la cuenta
   se cierra, se pierde todo junto. RNF-24 ya permite otro proveedor: **se revisa antes de pasar a
-  producción** en el ADR de respaldos (Q-89).
+  producción** en el ADR de respaldos (RNF-01).
 - **Se revisa si:** `devices.concurrent` > 10, `sales.perDay` > 500 de promedio mensual,
   `products.total` > 100.000, `time.server` p95 > 0,2 s por causa de la base, `uptime.window` cae dos meses
   seguidos o `downtime.restore` > 2 h por causa de la restauración, o `backup.restoreTest` falla o tarda más de

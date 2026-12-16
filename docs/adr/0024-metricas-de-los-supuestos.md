@@ -1,6 +1,6 @@
 # ADR-0024 — Métricas de los supuestos: tabla horaria propia y muestras dentro de los pedidos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-20 (todos sus indicadores), RNF-13, RNF-14
 

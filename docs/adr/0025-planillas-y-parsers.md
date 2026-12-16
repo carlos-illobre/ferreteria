@@ -1,6 +1,6 @@
 # ADR-0025 — Planillas de precios: parsers en código, pedidos por issue y solo la última planilla
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-LP-01 a RF-LP-07, RF-LP-10, RF-LP-11, RF-LP-17, RF-LP-18; RNF-01
 - **Reemplaza:** ADR-0005 (preliminar)

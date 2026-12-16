@@ -1,6 +1,6 @@
 # ADR-0027 — Deshacer se mantiene, sin código de reversa en el servidor
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-08; RF-VE-08, RF-VE-09, RF-IN-04, RF-IN-08, RF-CC-03, RF-CC-06, RF-CO-06
 

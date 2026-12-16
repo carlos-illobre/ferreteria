@@ -1,6 +1,6 @@
 # ADR-0005 — Parsers de listas de precios como código generado por IA
 
-- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
+- **Estado:** Reemplazado por ADR-0025
 - **Fecha:** 2026-12-11
 - **Requisitos relacionados:** RF-LP-02 a RF-LP-04
 

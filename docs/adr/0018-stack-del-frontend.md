@@ -1,6 +1,6 @@
 # ADR-0018 — Se mantiene el stack del frontend
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-11, RNF-12, RNF-14; ADR-0006 a ADR-0016
 

@@ -1,6 +1,6 @@
 # ADR-0020 — Estructura del repositorio con backend
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** Constitución art. 12; ADR-0008, ADR-0019
 - **Completa:** ADR-0008 (que dejó `src/backend/` reservado)
@@ -22,7 +22,8 @@ adentro, cómo importa `src/shared` y cómo se compila y corre.
 ```
 src/backend/
   app/            arranque, servidor HTTP, sesión, rutas registradas, tareas programadas
-  db/             conexión, migraciones (ADR-0022), tipos de la base
+  db/             conexión, migraciones, tipos de la base y el único módulo no portable
+                  (dialect.ts, ADR-0022)
   <feature>/      una carpeta por caso de uso, con los MISMOS nombres que src/frontend/features
     routes.ts       los pedidos del CU (un archivo por CU mientras entre en los límites)
     <action>.ts     cada operación que escribe (chargeSale.ts, receiveGoods.ts…)

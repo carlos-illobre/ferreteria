@@ -1,6 +1,6 @@
 # ADR-0017 — Especificación en Markdown dentro del repo como fuente de verdad
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** Constitución art. 1, 10 y 12
 - **Reemplaza:** ADR-0001 (preliminar)
