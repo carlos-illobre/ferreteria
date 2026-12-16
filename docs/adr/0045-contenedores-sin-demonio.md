@@ -33,8 +33,14 @@ Ferrebress (60–70 MB, ADR-0044) y **se repetiría con cada aplicación** que s
    - la misma imagen de GHCR fijada por digest; `Restart=on-failure`; `linger` para arrancar con la
      máquina;
    - las mismas protecciones y topes de ADR-0032: puerto solo en `127.0.0.1`, `NoNewPrivileges`,
-     `DropCapability=ALL`, usuario `node`, 1 CPU y 768 MB; registros a journald (con el tope de la
-     máquina);
+     `DropCapability=ALL`, usuario `node`, 1 CPU y 768 MB;
+   - **registros con tope propio** (aprobado: unos 30 MB en total), sin usar el journald de la máquina:
+     de otro modo Ferrebress compartiría su presupuesto (hasta el 10 % del disco, 4 GB como mucho) y
+     podría desplazar los registros de otras aplicaciones. En el archivo Quadlet: `LogDriver=k8s-file` y
+     `PodmanArgs=--log-opt max-size=30mb` (Podman achica el archivo al llegar al tope). **Sin
+     verificar** en Podman 4.9 de Ubuntu 24.04: la clave `PodmanArgs` y el comportamiento exacto del
+     tope; se comprueban al instalar y, si no anda, se usa la opción equivalente de esa versión. Se leen
+     con `podman logs ferrebress`;
    - **sin** la actualización automática de Podman (sería un temporizador): despliega `switch.sh`, que
      cambia el digest del archivo y reinicia el servicio.
 3. El webhook firmado, `switch.sh`, la instalación y la restauración siguen como en ADR-0032, con

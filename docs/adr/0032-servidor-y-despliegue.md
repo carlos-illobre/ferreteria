@@ -71,7 +71,8 @@ de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore`
    - 1 CPU y 768 MB de memoria (la base y Node usan unos 150 MB; la máquina no tiene swap);
    - `NoNewPrivileges`, `DropCapability=ALL`; dentro de la imagen corre como usuario sin privilegios
      (`USER node`, ADR-0041);
-   - registros a journald, con el tope de tamaño de journald (ADR-0045);
+   - registros con **tope propio de unos 30 MB** en un archivo del contenedor, sin tocar el journald de
+     la máquina ni competir con las otras aplicaciones (ADR-0045);
    - sin la actualización automática de Podman (sería un temporizador).
    Las **dos instancias alternadas llegan con producción**, después del MVP (ADR-0021 punto 3).
 4. **Disparo: webhook firmado.**
@@ -112,7 +113,7 @@ de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore`
 8. **Instrucciones de operación** en `deploy/oracle/README.md`: los comandos exactos, en términos de
    SQLite, para lo que la aplicación todavía no tiene pantalla (por ejemplo, cerrar las sesiones de un
    celular perdido o desactivar un usuario), además de instalar, restaurar, volver atrás, ver los
-   registros (`journalctl --user`) y medir `host.engineOverhead` (Podman).
+   registros (`podman logs ferrebress`) y medir `host.engineOverhead` (Podman).
 9. **Restauración** (RNF-16):
    | Falla | Quién la resuelve |
    |---|---|

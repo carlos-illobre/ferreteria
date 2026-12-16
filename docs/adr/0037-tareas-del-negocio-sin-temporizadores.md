@@ -31,7 +31,7 @@ métricas al cambiar la hora (ADR-0024).
      misma, no aquí).
    - `storage.used` (ADR-0024).
 3. Las tareas corren **después** de responder el pedido que las disparó; si fallan, se escriben en el
-   registro del servicio (journald) y se reintentan en el próximo pedido.
+   registro del servicio (con tope, ADR-0045) y se reintentan en el próximo pedido.
 
 ## Justificación
 - **KISS y agentes:** una carpeta con una lista; cada tarea es una función idempotente que se prueba
