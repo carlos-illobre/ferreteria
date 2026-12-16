@@ -7,5 +7,5 @@ import type { AccountLine } from "./types";
 // with a manual price, that price plus what the cost rose since the sale.
 export const accountLinePrice = (line: AccountLine, product: Product): number =>
   line.manualPrice === null
-    ? (priceFromCost(product, line.markup, null).unitPrice ?? 0)
+    ? priceFromCost(product, line.markup, null).unitPrice
     : line.manualPrice * (1 + line.costRise / 100);

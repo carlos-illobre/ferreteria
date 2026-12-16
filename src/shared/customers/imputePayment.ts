@@ -12,7 +12,7 @@ export interface Imputation extends PurchaseDebt {
 export const imputePayment = (purchases: PurchaseDebt[], amount: number): Imputation[] => {
   let left = amount;
   return purchases.map((purchase) => {
-    const paid = Math.max(0, Math.min(purchase.debt, left));
+    const paid = Math.min(purchase.debt, left);
     left -= paid;
     return { ...purchase, paid };
   });

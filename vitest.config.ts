@@ -21,6 +21,7 @@ export default defineConfig({
       provider: "v8",
       include: [
         "src/backend/**/*.ts",
+        "src/shared/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
         ...connected.map((feature) => `${features}/${feature}/**/*.ts`),
       ],
