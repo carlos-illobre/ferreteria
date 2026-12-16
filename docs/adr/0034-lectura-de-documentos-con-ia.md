@@ -1,6 +1,6 @@
 # ADR-0034 — Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-RE-03; RNF-11, RNF-22, RNF-23
 - **Reemplaza:** ADR-0004 (preliminar)

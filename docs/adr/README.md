@@ -6,7 +6,7 @@ si cambia la decisión, se crea uno nuevo que lo **reemplaza**.
 Estados: `Preliminar (OK)` | `Propuesto` → `Aceptado` | `Rechazado` | `Retirado` | `Reemplazado por ADR-XXXX`.
 
 Los ADR 0001–0005 fueron **preliminares** (tipo OK, Constitución art. 2.3): la arquitectura general
-reemplazó el 0001, el 0002, el 0003 y el 0005, y propone un reemplazo para el 0004. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
+reemplazó el 0001, el 0002, el 0003, el 0004 y el 0005. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
 **planificación** (art. 2.1.4). Desde el 0017, de la **arquitectura general**: cada uno se propone con
 sus alternativas, su justificación y lo que se pierde, y el responsable lo aprueba o lo rechaza.
 
@@ -32,7 +32,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0001](0001-especificacion-como-fuente-de-verdad.md) | Especificación en Markdown dentro del repo como fuente de verdad (SDD) | Reemplazado por ADR-0017 |
 | [0002](0002-aplicacion-web-progresiva.md) | Aplicación web progresiva (PWA) única para laptop y celular | Reemplazado por ADR-0036 |
 | [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Reemplazado por ADR-0031 |
-| [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Preliminar (OK); lo reemplaza ADR-0034 si se aprueba |
+| [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Reemplazado por ADR-0034 |
 | [0005](0005-parsers-como-codigo-generado-por-ia.md) | Parsers de listas de precios como código generado por IA | Reemplazado por ADR-0025 |
 | [0006](0006-ui-preact-signals-typescript.md) | UI con Preact, Signals y TypeScript | Aceptado (diseño de UI) |
 | [0007](0007-ui-css-tokens-y-temas.md) | CSS: tokens, capas y CSS Modules | Aceptado (diseño de UI) |
@@ -62,7 +62,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Aceptado (arquitectura) |
 | [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: la VPS de Oracle existente, Caddy, dos instancias y restauración a mano | Propuesto |
 | 0033 | Respaldos | Retirado: los respaldos se deciden al terminar el MVP (ver pendientes) |
-| [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Propuesto |
+| [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Aceptado (arquitectura) |
 | [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |
 | [0036](0036-pwa-y-service-worker.md) | PWA con un service worker propio que solo guarda la aplicación | Aceptado (arquitectura) |
 | [0037](0037-tareas-del-negocio-sin-temporizadores.md) | Tareas del negocio sin temporizadores: en el primer pedido del día | Aceptado (arquitectura) |
