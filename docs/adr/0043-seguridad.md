@@ -26,7 +26,9 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 ## Decisión
 1. **Máquina** (compartida con otra aplicación, ADR-0032):
    - SSH **ya** está como se pide: sin `root` ni contraseñas, clave y segundo factor, un solo usuario
-     administrador, sin excepciones: el despliegue llega por un webhook firmado, no por SSH (ADR-0032).
+     administrador. Es una **preferencia** del responsable (OK), no una regla fija: se puede sumar otro
+     usuario si un ADR lo justifica técnicamente. Hoy no hace falta: el despliegue llega por un webhook
+     firmado, no por SSH (ADR-0032).
    - Firewall (Oracle y el de la máquina): hacia internet, solo 22, 80 y 443, más lo que ya usa el acceso
      privado de administración. Las reglas **se agregan sin reemplazar** las existentes, para que la otra
      aplicación y el acceso privado sigan andando; se prueban las dos aplicaciones después de cada cambio.

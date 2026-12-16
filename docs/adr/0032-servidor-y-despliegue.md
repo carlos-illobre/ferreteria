@@ -114,7 +114,7 @@ de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore`
     gratuita que considere ociosa; no se genera carga artificial para evitarlo (sería un temporizador).
 
 ## Justificación
-- **Seguridad:** un solo usuario por SSH; el webhook no elige qué se despliega; el contenedor no tiene
+- **Seguridad:** un solo usuario por SSH (preferencia OK del responsable, no regla fija); el webhook no elige qué se despliega; el contenedor no tiene
   privilegios ni capacidades.
 - **Agentes y KISS:** un solo patrón en la máquina; la instalación y la restauración son el mismo
   script; nada corre por reloj ni queda residente; lo del proveedor está separado y a la vista.
