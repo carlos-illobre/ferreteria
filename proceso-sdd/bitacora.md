@@ -559,3 +559,13 @@ Las entradas no hablan del producto, solo del proceso.
   - Los datos crudos del proceso contaminan el contexto de los agentes que trabajan en el
     producto. Conviene separarlos desde el principio y procesarlos una sola vez, al final.
   - Antes de crear una regla nueva, buscar si ya existe.
+
+## Entrada 32 — Detalles de implementación que al usuario le dan igual
+
+- **Qué pasó:** el agente preguntó si el modo claro u oscuro se guardaba por usuario o por
+  aparato. El usuario contestó que le daba igual, que se hiciera lo más fácil, y solo fijó que el
+  modo se guarde.
+- **Le gustó:** que el agente decida los detalles sin impacto para él, con el criterio de lo más
+  simple.
+- **Aprendizaje:** antes de preguntar, ver si la decisión cambia algo que el usuario note. Si no
+  lo cambia, decidir por lo más simple y avisar en una línea.
