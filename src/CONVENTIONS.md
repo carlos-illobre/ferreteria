@@ -1,6 +1,6 @@
 # Code conventions
 
-Read before touching `src/`. Decisions: ADR-0006..0014 in `docs/adr/`; build order: `docs/plan/`. ESLint enforces the limits;
+Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs: ADR-0011).
 
 ## Principles

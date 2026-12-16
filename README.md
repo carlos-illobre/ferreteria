@@ -19,7 +19,7 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 | `docs/casos-de-uso/` | Casos de uso: unidades de trabajo para agentes, dependencias y olas de trabajo en paralelo |
 | `docs/analisis/preguntas-pendientes.md` | Preguntas abiertas (documento vivo) |
 | `docs/analisis/muestras/` | Listas de precios reales y análisis de sus formatos |
-| `docs/adr/` | Decisiones técnicas (preliminares hasta el diseño arquitectónico) |
+| `docs/adr/` | Decisiones técnicas vigentes (ADR) |
 | `docs/ux/` | Mapa de pantallas, lineamientos visuales y referencias de UI/UX |
 | `docs/plan/` | Plan de construcción: tareas, orden y dependencias |
 | `proceso-sdd/` | Registro genérico del proceso de desarrollo (experimento SDD) |

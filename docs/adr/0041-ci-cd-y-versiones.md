@@ -2,19 +2,14 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Nota (2026-12-16, aprobado por el responsable, SI):** el despliegue se dispara con un webhook
-  firmado (ADR-0032) y se fijan la imagen y el workflow (puntos 1 y 6). Ideas tomadas del proyecto
-  anterior cancelado (las ideas, no su texto ni sus datos).
-- **Nota (2026-12-16, ADR-0044 y ADR-0045 aprobados):** la imagen base es **la más chica que sirva**
-  para Node LTS (se compara al escribir el `Dockerfile`; `image.bytes` ≤ 250 MB, medido en CI). La
-  imagen se construye en GitHub y en la VPS la baja **Podman** (`deploy/switch.sh`, ADR-0032).
-- **Requerimientos relacionados:** RNF-17, RNF-18; ADR-0011, ADR-0015, ADR-0021, ADR-0032, ADR-0036
+- **Requerimientos relacionados:** RNF-17, RNF-18, RNF-27; ADR-0011, ADR-0015, ADR-0016, ADR-0021,
+  ADR-0032, ADR-0036
 
 ## Contexto
-ADR-0011 corre la revisión en cada PR y ADR-0015 publica cada rama en GitHub Pages. Con backend: hay que
-desplegar `main` en la VPS (ADR-0032; hoy una sola instancia, con un corte corto: es un ambiente de
-pruebas, RNF-17), correr las migraciones y convivir con
-dispositivos que todavía tienen la versión anterior abierta (se actualizan al abrir, ADR-0036).
+Cada PR pasa la revisión automática (ADR-0011) y cada rama se publica en GitHub Pages (ADR-0015). `main`
+se despliega en la VPS (ADR-0032): hoy una sola instancia, con un corte corto (ambiente de pruebas,
+RNF-17). Hay que correr las migraciones y convivir con dispositivos que todavía tienen abierta la versión
+anterior (se actualizan al abrir, ADR-0036).
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
@@ -27,41 +22,44 @@ dispositivos que todavía tienen la versión anterior abierta (se actualizan al 
 | | Versiones semánticas con *releases* | Conocido | Trabajo sin usuarios externos que lo pidan |
 
 ## Decisión
-1. **Workflows:** los que ya existen siguen igual (revisión, pruebas visuales y publicación de cada
-   rama en GitHub Pages con los datos inventados del frontend, ADR-0011, ADR-0015, ADR-0016); la
-   revisión suma el backend. Se agrega `deploy.yml` (punto 6), que no sabe de proveedores. GitHub avisa
-   por correo si uno falla. Las pruebas del backend se definen en la etapa de construcción.
+1. **Workflows:** revisión, pruebas visuales y publicación de cada rama en GitHub Pages con los datos
+   inventados del frontend (ADR-0011, ADR-0015, ADR-0016); la revisión incluye el backend. `deploy.yml`
+   (punto 6) despliega y no sabe de proveedores. GitHub avisa por correo si uno falla.
 2. **Migraciones:** las corre la instancia nueva al arrancar, en una transacción, antes de pasar el
    chequeo de salud. Si fallan, `deploy/switch.sh` vuelve a arrancar la versión anterior y el despliegue
-   queda en rojo. En producción, las destructivas, fuera de la ventana (ADR-0021).
+   queda en rojo. En producción, las destructivas van fuera de la ventana (ADR-0021).
 3. **Compatibilidad:** `src/shared/api-version.ts` tiene un número. El cliente lo manda en cada pedido
    (`X-Api-Version`); el servidor acepta el actual y el anterior. Con uno más viejo responde 426 y el
    cliente recarga **al terminar la venta en curso** (ADR-0036). Regla de PR: un cambio que rompe el
    contrato sube el número; se prefiere agregar campos opcionales.
-4. **Volver atrás:** el administrador corre `deploy/switch.sh <commit>` por SSH (el webhook nunca elige
-   la versión, ADR-0032). En producción, como las
-   migraciones de la ventana son aditivas, el código viejo corre sobre el esquema nuevo; en pruebas,
-   después de una migración destructiva puede no correr (se acepta: los datos son de prueba).
-5. **Publicación:** el frontend de `main` lo sirve la instancia en la VPS, detrás de Caddy (ADR-0032);
-   las vistas previas de cada rama siguen en GitHub Pages (ADR-0015).
+4. **Volver atrás:** el administrador corre `deploy/switch.sh <commit>` por SSH (el webhook nunca elige la
+   versión, ADR-0032). En producción el código viejo corre sobre el esquema nuevo (migraciones aditivas
+   en la ventana); en pruebas, después de una migración destructiva puede no correr (se acepta: los datos
+   son de prueba).
+5. **Publicación:** en la VPS, el frontend de `main` lo sirve la instancia, detrás de Caddy (ADR-0032).
 6. **Imagen y workflow de despliegue:**
-   - `deploy/Dockerfile`: imagen base **fijada por digest**; corre como `USER node` (sin privilegios);
-     recibe `VERSION=<commit>` al construir y `/api/health` la informa; `HEALTHCHECK` propio; incluye el
-     build de Vite (frontend ya comprimido y backend en un archivo, ADR-0020).
-   - `deploy.yml` corre con `workflow_run` **solo cuando la revisión de `main` terminó bien**; en un
+   - `deploy/Dockerfile`: imagen base **la más chica que sirva** para Node LTS (se comparan al escribirlo;
+     `image.bytes` ≤ 250 MB, medido en CI), **fijada por digest**; corre como `USER node`; recibe
+     `VERSION=<commit>` al construir y `/api/health` la informa; `HEALTHCHECK` propio; incluye el build de
+     Vite (frontend ya comprimido y backend en un archivo, ADR-0020).
+   - `deploy.yml` corre con `workflow_run` **solo cuando la revisión de `main` terminó bien**, en un
      runner **ARM nativo** de GitHub; acciones de terceros **fijadas por el SHA de su commit**; permisos
-     del `GITHUB_TOKEN` limitados a `contents: read` y `packages: write`; caché de build de GitHub
-     Actions (`type=gha`). Construye y publica la imagen en GHCR, etiquetada con el commit, y después
-     manda el webhook firmado (ADR-0032).
+     del `GITHUB_TOKEN` limitados a `contents: read` y `packages: write`; caché de build de GitHub Actions
+     (`type=gha`). Construye y publica la imagen en GHCR, etiquetada con el commit, y manda el webhook
+     firmado (ADR-0032). En la VPS la baja Podman (ADR-0045).
+   - Las pruebas del backend se definen en la etapa de construcción (decisión pendiente, ver README).
 
 ## Justificación
+- **Seguridad:** el workflow tiene los permisos justos y no ejecuta acciones que puedan cambiar sin aviso;
+  la imagen no corre como root.
+- **Disponibilidad (RNF-17):** sin recargas a mitad de una venta; sin corte desde producción.
 - **Agentes:** un workflow nuevo con un solo propósito; una regla de versión en un archivo.
-- **Seguridad:** el workflow tiene los permisos justos y no ejecuta acciones que puedan cambiar sin
-  aviso; la imagen no corre como root.
-- **RNF-17:** sin recargas a mitad de una venta; sin corte desde producción.
+- **Disco (RNF-27):** la imagen base más chica que sirva.
 
 ## Lo que se pierde
-- El proceso de actualización es complejo: **se revisa a fondo al terminar el MVP** (pedido del
-  responsable).
+- El proceso de actualización es complejo.
 - Un cambio que rompe el contrato y no sube el número se descubre en uso; lo cubre la revisión del PR.
-- **Se revisa si** un despliegue falla por una migración dos veces en un mes.
+
+## Se revisa si
+Se termina el MVP (revisión a fondo del proceso de actualización, pedida por el responsable), o un
+despliegue falla por una migración dos veces en un mes.

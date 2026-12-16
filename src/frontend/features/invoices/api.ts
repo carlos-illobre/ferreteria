@@ -31,7 +31,7 @@ export const withReceived = (own: SupplierInvoice[], received: SupplierInvoice[]
 
 const READING_MS = 1100;
 
-// Reading the photo takes a moment (ADR-0004); the mock always reads the same IXNOVA invoice.
+// Reading the photo takes a moment (ADR-0034); the mock always reads the same IXNOVA invoice.
 export const readInvoice = async (): Promise<ReadInvoice> => mockDelay(READING_MS, photographedInvoice);
 
 export const saveInvoices = async (invoices: SupplierInvoice[]): Promise<void> => {
