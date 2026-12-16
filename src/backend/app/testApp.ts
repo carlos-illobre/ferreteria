@@ -1,0 +1,91 @@
+// The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
+// clock and request() signed in as a made-up user, with the headers the client always sends.
+import { tmpdir } from "node:os";
+import type { Hono } from "hono";
+import type { Kysely } from "kysely";
+import { openDatabase } from "@backend/db/dialect";
+import { migrate } from "@backend/db/migrate";
+import { migrationFiles } from "@backend/db/migrationFiles";
+import type { Database } from "@backend/db/schema";
+import { apiVersion } from "@shared/api-version";
+import type { AppEnv } from "./appEnv";
+import { featureModules, type FeatureModules } from "./featureModules";
+import { hashToken } from "./hashToken";
+import { newId } from "./newId";
+import { createServer } from "./server";
+import { sessionCookie } from "./sessionCookie";
+
+export interface TestApp {
+  app: Hono<AppEnv>;
+  db: Kysely<Database>;
+  userId: string;
+  // Moves the fixed clock (an ISO instant).
+  setNow: (instant: string) => void;
+  // Signed in, same Origin, current API version and a new Idempotency-Key; init overrides them, and an empty
+  // header value leaves that header out.
+  request: (path: string, init?: RequestInit) => Promise<Response>;
+}
+
+export interface TestAppOptions extends Partial<FeatureModules> {
+  staticDir?: string;
+}
+
+// Wednesday 16 Dec 2026, 12:00 in Argentina.
+const testNow = "2026-12-16T15:00:00.000Z";
+const testToken = "made-up-session-token";
+
+const signIn = async (db: Kysely<Database>, now: string): Promise<string> => {
+  const userId = newId(new Date(now));
+  await db
+    .insertInto("authorized_user")
+    .values({ id: userId, email: "user@example.com", created_at: now })
+    .execute();
+  const until = "2026-12-23T15:00:00.000Z";
+  await db
+    .insertInto("session")
+    .values({
+      token_hash: hashToken(testToken),
+      user_id: userId,
+      device: "computer",
+      expires_at: until,
+      unlocked_until: until,
+      created_at: now,
+    })
+    .execute();
+  return userId;
+};
+
+const defaultHeaders = (init: RequestInit): Headers => {
+  const headers = new Headers(init.headers);
+  const defaults: [string, string][] = [
+    ["Cookie", `${sessionCookie}=${testToken}`],
+    ["Origin", "http://localhost"],
+    ["X-Api-Version", String(apiVersion)],
+    ["Idempotency-Key", crypto.randomUUID()],
+  ];
+  for (const [name, value] of defaults) if (!headers.has(name)) headers.set(name, value);
+  const removed = [...headers].filter(([, value]) => value === "").map(([name]) => name);
+  for (const name of removed) headers.delete(name);
+  return headers;
+};
+
+export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> => {
+  const db = openDatabase(":memory:");
+  await migrate(db, migrationFiles);
+  let now = testNow;
+  const userId = await signIn(db, now);
+  const modules: FeatureModules = {
+    routes: { ...featureModules.routes, ...options.routes },
+    publicRoutes: { ...featureModules.publicRoutes, ...options.publicRoutes },
+    onStart: featureModules.onStart,
+  };
+  const staticDir = options.staticDir ?? tmpdir();
+  const app = createServer({ db, clock: () => new Date(now), version: "test", staticDir, modules });
+  return {
+    app,
+    db,
+    userId,
+    setNow: (instant) => (now = instant),
+    request: async (path, init = {}) => app.request(path, { ...init, headers: defaultHeaders(init) }),
+  };
+};
