@@ -1,8 +1,9 @@
-// CU-06 RF-VE-01 RF-VE-10 RF-US-06
+// CU-06 RF-VE-01 RF-VE-10 RF-US-06 ADR-0035
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Overlay, OverlayFoot, useViewport } from "@lib/ui/index";
 import type { CameraSample } from "../CameraSample/CameraSample";
+import { useCamera } from "../CameraSample/useCamera";
 import { ScanSource } from "./ScanSource";
 import type { ScanVia } from "./scanVia";
 import { ScanViaButton } from "./ScanViaButton";
@@ -10,7 +11,8 @@ import { useScanRead } from "./useScanRead";
 import styles from "./BarcodeScanner.module.css";
 
 export interface ScanDialogProps {
-  sample: CameraSample;
+  // The simulated camera (mocks mode); null: the device's camera.
+  sample: CameraSample | null;
   // Who the linked phone belongs to; null when there is none.
   phoneOwner: string | null;
   onRead: (code: string) => void;
@@ -47,12 +49,14 @@ const switchOwner = (props: ScanDialogProps, isPhone: boolean, isRead: boolean):
   isPhone || isRead ? null : props.phoneOwner;
 
 // Escanear (RF-VE-01): the computer opens its own camera, and the same window switches to the linked
-// phone; the phone uses its own. The code is read and the window moves on by itself.
+// phone; the phone uses its own. The code is read and the window moves on by itself. The camera is on only
+// while it is in sight (ADR-0035 §2).
 export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   const { sample, onRead, onClose, after } = props;
   const isPhone = useViewport().isPhone.value;
   const [via, setVia] = useState<ScanVia>(isPhone ? "own" : "computer");
-  const isRead = useScanRead(via, () => onRead(sample.code), via !== "phone" && Boolean(sample.isBlocked));
+  const camera = useCamera(sample, via !== "phone" && !after);
+  const isRead = useScanRead({ via, sample, video: camera.video, isBlocked: camera.isBlocked, onRead });
   const foot = (
     <ScanFoot
       via={via}
@@ -63,7 +67,7 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   );
   return (
     <Overlay title="Escanear" icon="scan-barcode" isIconDesktopOnly foot={foot} onClose={onClose}>
-      <div class={styles.stack}>{after ?? <ScanSource via={via} sample={sample} isRead={isRead} />}</div>
+      <div class={styles.stack}>{after ?? <ScanSource via={via} camera={camera} isRead={isRead} />}</div>
     </Overlay>
   );
 };

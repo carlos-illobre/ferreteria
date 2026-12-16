@@ -1,9 +1,9 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-IN-11 RF-LP-08
 import type { JSX } from "preact";
 import { useViewport } from "@lib/ui/index";
+import { scanSample } from "@domain/CameraSample/scanSample";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import type { Product } from "@shared/sell/types";
-import { getProductSample, getScanSample } from "../api";
 import { useCatalog } from "../useCatalog";
 
 const useProductOf = (id: string | null): Product | undefined =>
@@ -20,12 +20,11 @@ export const CatalogLayers = (): JSX.Element => {
   return (
     <ProductCameraLayers
       phoneOwner={catalog.data.phoneOwner}
-      sampleOf={getProductSample}
       scan={
         catalog.isScanning.value
           ? {
               products,
-              sample: getScanSample(products),
+              sample: scanSample({ screen: "catalog", products }),
               onFound: (product) => catalog.showFound(product, isPhone),
               onClose: () => (catalog.isScanning.value = false),
             }

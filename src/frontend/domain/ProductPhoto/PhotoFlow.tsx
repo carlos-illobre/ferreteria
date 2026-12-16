@@ -9,7 +9,7 @@ import { PhotoViewer } from "./PhotoViewer";
 
 export interface PhotoFlowProps {
   product: Product;
-  sample: CameraSample;
+  sample: CameraSample | null;
   // Saves the photo (null: back to none).
   onSave: (photoUrl: string | null) => void;
   onClose: () => void;

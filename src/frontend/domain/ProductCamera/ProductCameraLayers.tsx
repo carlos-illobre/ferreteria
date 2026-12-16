@@ -1,15 +1,17 @@
-// CU-06 RF-VE-01 RF-VE-10 RF-IN-11
+// CU-06 RF-VE-01 RF-VE-10 RF-IN-11 ADR-0035
 import type { JSX } from "preact";
 import type { Product } from "@shared/sell/types";
 import { ScanToAssociate } from "../BarcodeScanner/ScanToAssociate";
 import { ScanToFind } from "../BarcodeScanner/ScanToFind";
 import type { CameraSample } from "../CameraSample/CameraSample";
+import { productSample } from "../CameraSample/productSample";
 import { PhotoFlow } from "../ProductPhoto/PhotoFlow";
 
 // Scan to find a product: what is read gives its product; an unknown code is associated first.
 export interface ProductCameraScan {
   products: Product[];
-  sample: CameraSample;
+  // The simulated camera (mocks mode, CameraSample/scanSample); null: the device's camera.
+  sample: CameraSample | null;
   onFound: (product: Product) => void;
   onClose: () => void;
 }
@@ -22,8 +24,6 @@ export interface ProductCameraTarget {
 
 export interface ProductCameraLayersProps {
   phoneOwner: string | null;
-  // What the camera shows for a product's barcode or photo (api.ts: productSample).
-  sampleOf: (product: Product) => CameraSample;
   // Each window, while open.
   scan?: ProductCameraScan | null | undefined;
   barcode?: ProductCameraTarget | null | undefined;
@@ -37,26 +37,25 @@ const noop = (): void => undefined;
 
 const Barcode = ({
   phoneOwner,
-  sampleOf,
   barcode,
   onSaveBarcode = noop,
 }: ProductCameraLayersProps): JSX.Element | null =>
   barcode ? (
     <ScanToAssociate
       product={barcode.product}
-      sample={sampleOf(barcode.product)}
+      sample={productSample(barcode.product)}
       phoneOwner={phoneOwner}
       onSave={(code) => onSaveBarcode(barcode.product, code)}
       onClose={barcode.onClose}
     />
   ) : null;
 
-const Photo = ({ sampleOf, photo, onSavePhoto = noop }: ProductCameraLayersProps): JSX.Element | null =>
+const Photo = ({ photo, onSavePhoto = noop }: ProductCameraLayersProps): JSX.Element | null =>
   photo ? (
     <PhotoFlow
       key={photo.product.id}
       product={photo.product}
-      sample={sampleOf(photo.product)}
+      sample={productSample(photo.product)}
       onSave={(photoUrl) => onSavePhoto(photo.product, photoUrl)}
       onClose={photo.onClose}
     />

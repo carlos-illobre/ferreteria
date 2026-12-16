@@ -1,8 +1,8 @@
 // CU-09 CU-06 RF-VE-01 RF-VE-10 RF-IN-11
 import type { JSX } from "preact";
+import { scanSample } from "@domain/CameraSample/scanSample";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import type { Product } from "@shared/sell/types";
-import { getProductSample, getScanSample } from "../api";
 import { isSellable } from "../isSellable";
 import { useSell } from "../useSell";
 import { LineDetail } from "./LineDetail";
@@ -19,7 +19,7 @@ export const SellLayers = (): JSX.Element => {
   const photoOf = useProduct(sell.photoId.value);
   const scan = {
     products: sell.products.value.filter(isSellable),
-    sample: getScanSample(sell.products.value),
+    sample: scanSample({ screen: "sell", products: sell.products.value }),
     onFound: sell.addProduct,
     onClose: () => (sell.isScanning.value = false),
   };
@@ -28,7 +28,6 @@ export const SellLayers = (): JSX.Element => {
       <LineDetail />
       <ProductCameraLayers
         phoneOwner={sell.data.phoneOwner}
-        sampleOf={getProductSample}
         scan={sell.isScanning.value ? scan : null}
         barcode={barcodeOf ? { product: barcodeOf, onClose: () => (sell.barcodeId.value = null) } : null}
         photo={photoOf ? { product: photoOf, onClose: () => (sell.photoId.value = null) } : null}

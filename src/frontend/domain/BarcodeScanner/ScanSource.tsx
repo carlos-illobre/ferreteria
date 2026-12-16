@@ -1,14 +1,14 @@
-// CU-06 RF-VE-01 RF-VE-10 RF-US-06
+// CU-06 RF-VE-01 RF-VE-10 RF-US-06 RF-GE-06 ADR-0035
 import type { JSX } from "preact";
 import { CameraView, Tile } from "@lib/ui/index";
 import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
-import type { CameraSample } from "../CameraSample/CameraSample";
+import type { Camera } from "../CameraSample/useCamera";
 import type { ScanVia } from "./scanVia";
 import styles from "./BarcodeScanner.module.css";
 
 export interface ScanSourceProps {
   via: ScanVia;
-  sample: CameraSample;
+  camera: Camera;
   isRead: boolean;
 }
 
@@ -25,12 +25,13 @@ const PhoneWait = ({ isRead }: { isRead: boolean }): JSX.Element => (
 
 // What reads the code: the viewfinder of this device's camera (or why it cannot, RF-GE-06), or the wait
 // for the linked phone.
-export const ScanSource = ({ via, sample, isRead }: ScanSourceProps): JSX.Element => {
+export const ScanSource = ({ via, camera, isRead }: ScanSourceProps): JSX.Element => {
   if (via === "phone") return <PhoneWait isRead={isRead} />;
-  if (sample.isBlocked) return <CameraBlocked />;
+  if (camera.isBlocked) return <CameraBlocked onRetry={camera.retry} />;
   return (
     <CameraView
-      scene={sample.scene}
+      scene={camera.scene}
+      live={camera.isLive ? camera : undefined}
       look="barcode"
       hint={isRead ? "Leído" : "Acercá el código de barras a la cámara"}
       isDone={isRead}

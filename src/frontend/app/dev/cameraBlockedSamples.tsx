@@ -6,7 +6,7 @@ import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { ScanDialog } from "@domain/BarcodeScanner/ScanDialog";
 import { PhotoCamera } from "@domain/ProductPhoto/PhotoCamera";
 import { products } from "@domain/mocks/products";
-import { productSample, scanSample } from "@domain/mocks/cameraSample";
+import { simulatedCamera } from "@domain/CameraSample/mocks/simulatedCamera";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import type { Product } from "@shared/sell/types";
 
@@ -38,7 +38,7 @@ export const ScanBlockedSample = (): JSX.Element => (
   <Opener label="Escanear">
     {(onClose) => (
       <ScanDialog
-        sample={{ ...scanSample(product("p5")), isBlocked: true }}
+        sample={{ ...simulatedCamera(product("p5")), isBlocked: true }}
         phoneOwner={linkedPhoneOwner}
         onRead={noop}
         onClose={onClose}
@@ -53,7 +53,7 @@ export const PhotoBlockedSample = (): JSX.Element => (
     {(onClose) => (
       <PhotoCamera
         product={product("p2")}
-        sample={{ ...productSample(product("p2")), isBlocked: true }}
+        sample={{ ...simulatedCamera(product("p2")), isBlocked: true }}
         onUse={noop}
         onClose={onClose}
       />

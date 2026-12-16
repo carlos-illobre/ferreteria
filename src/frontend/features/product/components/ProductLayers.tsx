@@ -3,7 +3,6 @@ import type { JSX } from "preact";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import { StockPlaceDialog } from "@domain/StockPlace/StockPlaceDialog";
 import { WriteOffDialog } from "@domain/WriteOff/WriteOffDialog";
-import { getProductSample } from "../api";
 import { useProductRecord } from "../useProductRecord";
 
 // The windows the product's screen opens: where it is and its minimum, a write-off, and the camera's (one
@@ -31,7 +30,6 @@ export const ProductLayers = (): JSX.Element => {
       )}
       <ProductCameraLayers
         phoneOwner={record.data.phoneOwner}
-        sampleOf={getProductSample}
         barcode={
           record.isAssociating.value ? { product, onClose: () => (record.isAssociating.value = false) } : null
         }

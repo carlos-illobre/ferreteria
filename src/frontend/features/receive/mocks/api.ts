@@ -1,6 +1,5 @@
 // The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
 import { mockDelay } from "@lib/dev/mockDelay";
-import { productSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { products } from "@domain/mocks/products";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
@@ -48,6 +47,3 @@ export const handInvoice = (invoice: SupplierInvoice): (() => void) => {
   receivedInvoices.value = [invoice, ...receivedInvoices.value];
   return () => (receivedInvoices.value = receivedInvoices.value.filter(({ id }) => id !== invoice.id));
 };
-
-// A photo of the product reads the product itself.
-export const getProductSample = productSample;
