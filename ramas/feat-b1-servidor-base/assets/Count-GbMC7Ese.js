@@ -1,0 +1,1 @@
+import{Jt as e}from"./index-D5hav3I7.js";var t={count:`_count_1rvs3_2`,strong:`_strong_1rvs3_16`},n=({value:n,isStrong:r,class:i=``})=>e(`span`,{class:`${t.count} ${r?t.strong:``} ${i}`,children:n});export{n as t};
