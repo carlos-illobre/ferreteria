@@ -16,7 +16,7 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Parches del sistema | **`unattended-upgrades` solo de seguridad, sin reinicio automático** | Parches sin intervención | Es un temporizador del sistema operativo (aprobado por el responsable) |
+| Parches del sistema | **`unattended-upgrades` solo de seguridad, sin reinicio automático** | Parches sin intervención | Es un temporizador del sistema operativo. Justificado (RNF-28): las alternativas por eventos (parches en cada despliegue, que exige dar permisos de administrador al usuario de la aplicación, o al correr el script a mano, que deja vulnerabilidades abiertas semanas) empeoran la seguridad, criterio 1. Aprobado por el responsable (2026-12-16) |
 | | Actualizar a mano al correr `deploy/oracle/install.sh` | Sin temporizadores | Los parches esperan a que alguien se acuerde |
 | Dependencias | **Dependabot solo de seguridad** + versiones exactas y `pnpm-lock.yaml` | Avisa con un PR solo cuando hay un problema | — |
 | | Dependabot de todas las versiones | Todo al día | Muchos PRs sin valor |
