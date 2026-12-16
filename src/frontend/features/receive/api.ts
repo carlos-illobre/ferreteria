@@ -36,7 +36,7 @@ export const getReceiveData = async (): Promise<ReceiveData> => ({
 // The linked phone takes the photo («Sacar la foto»): it shows up a moment later.
 export const takeDeliveryPhoto = async (): Promise<void> => mockDelay(700);
 
-// Reading the photo takes a moment (ADR-0004); the mock always reads ERPA's delivery note.
+// Reading the photo takes a moment (ADR-0034); the mock always reads ERPA's delivery note.
 export const readDeliveryNote = async (): Promise<DeliveryNote> => mockDelay(2600, erpaDeliveryNote);
 
 // The backend adds the stock, moves the order on and records the anomalies (CU-13 step 4).

@@ -1,34 +1,34 @@
 # ADR-0007 — CSS: tokens, capas y CSS Modules
 
-- **Estado:** Aceptado (diseño arquitectónico de UI).
-  Lo que dice de la maqueta como referencia vigente vale para la aplicación aprobada (ADR-0015).
+- **Estado:** Aceptado (diseño de UI)
 - **Fecha:** 2026-12-13
-- **Requerimientos relacionados:** lineamientos de UX (paletas, modo oscuro, animaciones)
+- **Requerimientos relacionados:** lineamientos de UX (paletas, modo oscuro)
 
 ## Contexto
-La maqueta ya define su diseño con variables CSS (colores, espacios, radios, sombras, 4 paletas y modo
-oscuro). Hay que portarla sin perder fidelidad, sin repeticiones y sin costo en tiempo de ejecución.
-
-## Decisión
-- **Tokens:** las variables CSS de la maqueta son la única fuente de colores, espacios, radios,
-  sombras, letras y duraciones. Ningún componente escribe un color o una medida fija.
-- **Temas:** paleta y modo se eligen con atributos en `<html>` (`data-palette`, `data-theme`); cambiar de
-  tema no vuelve a dibujar componentes. El fundido usa View Transitions.
-- **Capas:** `@layer reset, tokens, base, components, utilities` fija el orden de prioridad: nada de
-  peleas de especificidad ni `!important`.
-- **CSS Modules** por componente (`Button.module.css` al lado de `Button.tsx`): clases aisladas, sin
-  choques de nombres, y el CSS de una pantalla se carga con su pantalla.
-- **Fuentes:** los mismos woff2 de la maqueta (Kanit, Manrope), locales y precargados.
-- **Movimiento:** solo `transform` y `opacity`, apagado con `prefers-reduced-motion` y con la
-  preferencia de Configuración.
+El diseño aprobado usa variables CSS para colores, espacios, radios, sombras, 4 paletas y modo oscuro.
+Hay que mantenerlo fiel, sin repeticiones y sin costo en tiempo de ejecución.
 
 ## Alternativas consideradas
-| Alternativa | Pros | Contras |
+| Alternativa | A favor | En contra |
 |---|---|---|
-| CSS-in-JS en tiempo de ejecución | Estilos junto al componente | Cuesta memoria y CPU en cada dibujo |
-| Tailwind | Rápido para prototipar | Igualar la maqueta al píxel con clases sueltas es difícil de mantener |
-| vanilla-extract | Tipado y sin runtime | Otra herramienta más para lo mismo que dan tokens + CSS Modules |
+| **Tokens + capas + CSS Modules** | Sin runtime; un solo lugar por valor | — |
+| CSS-in-JS en tiempo de ejecución | Estilos junto al componente | Memoria y CPU en cada dibujo |
+| Tailwind | Rápido para prototipar | Igualar el diseño al píxel con clases sueltas es difícil de mantener |
+| vanilla-extract | Tipado y sin runtime | Otra herramienta para lo mismo que dan tokens + CSS Modules |
 
-## Consecuencias
-- Cambiar una paleta o una medida se hace en un solo archivo de tokens.
-- Los componentes de `src/frontend/lib/ui` quedan listos para otro proyecto con solo cambiar los tokens.
+## Decisión
+- **Tokens** (`src/frontend/lib/theme/`): única fuente de colores, espacios, radios, sombras, letras y
+  duraciones. Ningún componente escribe un color o una medida fija.
+- **Temas:** paleta y modo con atributos en `<html>` (`data-palette`, `data-theme`); cambiar de tema no
+  vuelve a dibujar componentes. El fundido usa View Transitions.
+- **Capas:** `@layer reset, tokens, base, components, utilities`: sin peleas de especificidad ni
+  `!important`.
+- **CSS Modules** por componente (`Button.module.css` al lado de `Button.tsx`): clases aisladas; el CSS de
+  una pantalla se carga con ella.
+- **Fuentes:** Kanit y Manrope en woff2, locales y precargadas.
+- Movimiento: ADR-0014.
+
+## Justificación
+- **Velocidad y CPU:** nada se calcula en tiempo de ejecución.
+- **Agentes:** cambiar una paleta o una medida es tocar un archivo de tokens; los componentes de
+  `lib/ui` sirven en otro proyecto cambiando solo los tokens.

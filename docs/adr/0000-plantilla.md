@@ -3,10 +3,9 @@
 - **Estado:** Propuesto
 - **Fecha:** AAAA-MM-DD
 - **Requerimientos relacionados:** RF-…, RNF-…
-- **Reemplaza:** ADR-… (si corresponde)
 
 ## Contexto
-¿Qué problema o fuerza obliga a decidir? Qué números de RNF-20 usa, si alguno.
+Solo los hechos vigentes que obligan a decidir; qué números de RNF-20 usa, si alguno.
 
 ## Alternativas consideradas
 Comparadas con los criterios de [README](README.md#criterios-de-las-decisiones-de-arquitectura).
@@ -14,10 +13,13 @@ Comparadas con los criterios de [README](README.md#criterios-de-las-decisiones-d
 |---|---|---|
 
 ## Decisión
-¿Qué se decide?
+Qué se decide.
 
 ## Justificación
-Por qué esta alternativa gana, criterio por criterio.
+Por qué gana, criterio por criterio.
 
 ## Lo que se pierde
-Desventajas aceptadas y **cuándo se revisa** (umbral de RNF-20, si depende de un supuesto).
+Desventajas aceptadas.
+
+## Se revisa si
+Umbral de RNF-20 u otra condición concreta.

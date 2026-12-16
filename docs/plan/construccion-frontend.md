@@ -34,7 +34,7 @@
 
 | # | Tarea | Depende de | Qué entra |
 |---|---|---|---|
-| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 100 KB gzip de JS, ADR-0006); comparador con la maqueta y `?case=` (ADR-0010, ya retirados); esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
+| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 100 KB gzip de JS, ADR-0006); esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
 | T1 | Tema, marco y **Configuración** (CU-02) | T0 | Ver el detalle abajo. |
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
 | T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras; la foto agrandada con el botón para actualizarla. |
@@ -143,8 +143,7 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 1. **Revisión automática en verde:** lint, tipos, formato, build y peso de la primera carga (ADR-0011, ADR-0006).
 2. **Igual a lo aprobado (ADR-0015):** capturas en claro y en oscuro, a 1366 × 768. Todo cambio
    visual que se aparte de lo aprobado se muestra antes al responsable con capturas de «actual»
-   contra «con cambios». (Hasta la aprobación de los componentes se comparaba píxel por píxel con la
-   maqueta, ADR-0010.)
+   contra «con cambios».
 3. **El celular:**
    - capturas en claro y en oscuro, a 390 × 844;
    - se revisa que tenga todo lo de la computadora (salvo las ayudas «?» y la cámara);
@@ -158,7 +157,7 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 5. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
    cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
    [SI]). Es
-   provisorio, como la comparación: no queda como prueba permanente.
+   provisorio: no queda como prueba permanente.
 6. **Sin errores en la consola ni scroll horizontal**, en computadora y celular.
 7. **Publicada:** el PR trae el link a la versión navegable de su rama.
 8. **Trazable:**
@@ -185,8 +184,7 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 
 ## Fuera de este plan
 
-- Las pruebas unitarias: se escriben después de aprobar los componentes (ADR-0010); ya se pueden
-  escribir (ADR-0015).
+- Las pruebas unitarias: se definen con la decisión pendiente de pruebas (`docs/adr/README.md`).
 - El backend, la instalación como aplicación en el celular (PWA) y el modo sin conexión.
 - Los anchos intermedios y los navegadores que no sean Chrome.
 - **Hecho (2026-12-15):** borrar la maqueta, el comparador y `?case=`, al aprobar el responsable los

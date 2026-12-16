@@ -135,6 +135,8 @@ registran en `proceso-sdd/`, de forma genérica e independiente del producto.
 10.2. No se documenta la historia de cómo se llegó a cada requisito (rondas de preguntas, versiones
 anteriores): esa historia queda en git y, a nivel proceso, en `proceso-sdd/`.
 10.3. Las preguntas abiertas viven en un único documento que se achica a medida que se responden.
+10.4. Un ADR describe siempre la **decisión vigente**: si la decisión cambia, el ADR se reescribe en
+el lugar (o se agrega uno nuevo y se borra el viejo). La historia queda en git.
 
 ## Artículo 11 — Cuidado de la información
 

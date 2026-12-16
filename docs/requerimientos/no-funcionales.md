@@ -56,7 +56,7 @@ depende de él.
 - **RNF-16** `[OK]` Disponibilidad del **servidor** en la **ventana de servicio**, el horario del local
   con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor. Si se
   cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigía
-  que la recupere sola. Si se cae solo el proceso, el sistema operativo lo vuelve a arrancar (ADR-0021).
+  que la recupere sola. Si se cae solo el proceso, el sistema operativo lo vuelve a arrancar (ADR-0032).
   **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
   disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
   valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
@@ -147,13 +147,13 @@ siguiente (sin pedidos extra).
 | `catalog.bytes` | ≤ 3 MB comprimido | Servidor, en cada importación | > 5 MB | ADR-0029 |
 | `photos.perDay` | 10 | Derivada (registro de cada lectura, ADR-0024) | Promedio del mes > 50 | ADR-0026; ADR-0034 |
 | `activity.byHour` | Lunes a viernes, 9 a 17 | Derivada (ventas) y servidor (pedidos por hora) | > 5 % de la actividad fuera de horario | ADR-0032 |
-| `time.search` | < 0,1 s | Dispositivo | p95 por encima 3 días hábiles seguidos | ADR-0018; ADR-0029 |
-| `time.screenOpen` | < 1 s wifi; < 2 s 4G | Dispositivo, con el tipo de conexión | Igual | ADR-0018; ADR-0028 |
+| `time.search` | < 0,1 s | Dispositivo | p95 por encima 3 días hábiles seguidos | ADR-0006; ADR-0029 |
+| `time.screenOpen` | < 1 s wifi; < 2 s 4G | Dispositivo, con el tipo de conexión | Igual | ADR-0006; ADR-0028 |
 | `time.save` | < 1 s | Dispositivo | Igual | ADR-0028; ADR-0021 |
-| `time.appStart` | < 1,5 s | Dispositivo | Igual | ADR-0018; ADR-0036 |
+| `time.appStart` | < 1,5 s | Dispositivo | Igual | ADR-0006; ADR-0036 |
 | `time.photoRead` | < 15 s | Servidor | Igual | ADR-0034 |
 | `time.server` | p95 < 0,2 s por ruta | Servidor | Igual | ADR-0019; ADR-0021; ADR-0022 |
-| `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0018 |
+| `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0006 |
 | `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR-0028; ADR-0029; ADR-0026 |
 | `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR-0030; ADR-0035 |
 | `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR-0032; ADR-0021 |
@@ -162,10 +162,10 @@ siguiente (sin pedidos extra).
 | `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026; ADR-0037; ADR-0045 |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR-0034 |
 | `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR-0034 |
-| `server.rssIdle` | ≤ 80 MB | Servidor: memoria del proceso al vaciar las métricas de una hora sin pedidos (ADR-0024) | > 100 MB | ADR-0044; ADR-0045 |
-| `server.rssBusy` | ≤ 120 MB | Servidor: máximo de memoria del proceso en cada hora con pedidos | > 150 MB | ADR-0044; ADR-0045 |
-| `server.cpuPerRequest` | < 2 ms | Servidor: CPU del proceso en la hora ÷ pedidos de la hora | > 5 ms | ADR-0044 |
-| `server.cpuIdle` | 0 | Servidor: CPU del proceso en las horas sin pedidos | > 1 s por hora | ADR-0044 |
+| `server.rssIdle` | ≤ 80 MB | Servidor: memoria del proceso al vaciar las métricas de una hora sin pedidos (ADR-0024) | > 100 MB | ADR-0019; ADR-0045 |
+| `server.rssBusy` | ≤ 120 MB | Servidor: máximo de memoria del proceso en cada hora con pedidos | > 150 MB | ADR-0019; ADR-0045 |
+| `server.cpuPerRequest` | < 2 ms | Servidor: CPU del proceso en la hora ÷ pedidos de la hora | > 5 ms | ADR-0019 |
+| `server.cpuIdle` | 0 | Servidor: CPU del proceso en las horas sin pedidos | > 1 s por hora | ADR-0019 |
 | `host.engineOverhead` | ≤ 20 MB | A mano, con el comando de `deploy/<proveedor>/README.md`, al instalar y al cambiar el motor de contenedores | > 50 MB | ADR-0045 |
-| `image.bytes` | ≤ 250 MB | CI, al construir la imagen | > 300 MB | ADR-0041; ADR-0044; ADR-0045 |
+| `image.bytes` | ≤ 250 MB | CI, al construir la imagen | > 300 MB | ADR-0041; ADR-0019; ADR-0045 |
 | `db.growthPerMonth` | ≤ 10 MB | Servidor: tamaño de la base en el primer pedido de cada día | > 30 MB | ADR-0021; ADR-0026 |
