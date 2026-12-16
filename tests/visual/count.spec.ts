@@ -28,11 +28,6 @@ const toTop = async (page: Page): Promise<void> => {
   await page.waitForFunction(() => window.scrollY === 0);
 };
 
-// The keypad's «⌫» is not in the app's fonts: each machine draws it with its own symbol font, so its
-// key is masked (the rest of the keypad is compared).
-const countShot = (page: Page, name: string): Promise<void> =>
-  shot(page, name, { mask: [page.getByRole("button", { name: "Borrar", exact: true })] });
-
 const save = async (page: Page): Promise<void> => {
   await press(page, "7");
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
@@ -42,7 +37,7 @@ const save = async (page: Page): Promise<void> => {
 for (const mode of ["light", "dark"] as const) {
   test(`default, ${mode}`, async ({ page }) => {
     await openCount(page, mode);
-    await countShot(page, "count-default");
+    await shot(page, "count-default");
   });
 }
 
@@ -51,19 +46,19 @@ test.describe("layers", () => {
 
   test("finder", async ({ page }) => {
     await find(page, "llave");
-    await countShot(page, "count-finder");
+    await shot(page, "count-finder");
   });
 
   test("place and minimum", async ({ page }) => {
     await page
       .getByRole("button", { name: isPhone() ? "Cambiar" : "Cambiar la ubicación y el mínimo" })
       .click();
-    await countShot(page, "count-place");
+    await shot(page, "count-place");
   });
 
   test("write-off", async ({ page }) => {
     await page.getByRole("button", { name: "Dar de baja unidades" }).click();
-    await countShot(page, "count-write-off");
+    await shot(page, "count-write-off");
   });
 });
 
@@ -72,7 +67,7 @@ test.describe("states", () => {
 
   test("finder with no results", async ({ page }) => {
     await find(page, "zzzz");
-    await countShot(page, "count-finder-none");
+    await shot(page, "count-finder-none");
   });
 
   // A counted product counted again with another quantity: the difference goes to Anomalías (RF-IN-05).
@@ -81,13 +76,13 @@ test.describe("states", () => {
     await page.getByRole(isPhone() ? "button" : "option", { name: new RegExp(`^${KEY}`) }).click();
     await press(page, "7");
     await toTop(page);
-    await countShot(page, "count-different");
+    await shot(page, "count-different");
   });
 
   test("saved: ready for the next one", async ({ page }) => {
     await save(page);
     await toTop(page);
-    await countShot(page, "count-saved");
+    await shot(page, "count-saved");
   });
 
   // With no product on screen the write-off window searches it first.
@@ -95,6 +90,6 @@ test.describe("states", () => {
     test.skip(isPhone());
     await save(page);
     await page.getByRole("button", { name: "Dar de baja unidades" }).click();
-    await countShot(page, "count-write-off-pick");
+    await shot(page, "count-write-off-pick");
   });
 });

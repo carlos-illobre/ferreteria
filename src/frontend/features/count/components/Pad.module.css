@@ -48,6 +48,11 @@
       transform var(--time-micro) var(--ease),
       background var(--time-micro) var(--ease);
   }
+  /* The erase icon as tall as the digits beside it. */
+  .key .erase {
+    width: 1em;
+    height: 1em;
+  }
   /* A key gives in under the finger (T6). */
   .key:active {
     transform: scale(0.94);

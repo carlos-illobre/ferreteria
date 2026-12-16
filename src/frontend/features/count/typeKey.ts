@@ -1,4 +1,4 @@
-// The keypad's key «⌫» erases the last character.
+// The keypad's erase key (drawn as an icon) erases the last character.
 export const ERASE = "⌫";
 
 const MAX = 6;
