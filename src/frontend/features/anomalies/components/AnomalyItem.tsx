@@ -1,7 +1,8 @@
-// CU-03 RF-AN-01
+// CU-03 RF-AN-01 RF-LP-02
 import type { JSX } from "preact";
-import { ListItem, Pill, Tile } from "@lib/ui/index";
+import { ListItem, Pill, Tile, type IconName } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
+import type { ParserRequest } from "@shared/lists/types";
 import { anomalyKinds } from "../anomalyKinds";
 import text from "@lib/theme/text.module.css";
 
@@ -10,6 +11,31 @@ export interface AnomalyItemProps {
   isOpen: boolean;
   onOpen: () => void;
 }
+
+type PillLook = [tone: "urgent" | "error" | "outline", icon: IconName | undefined, label: string];
+
+const requestLooks: Partial<Record<ParserRequest["state"] | "none", PillLook>> = {
+  waiting: ["urgent", "hourglass", "Lector pedido"],
+  notRecognized: ["error", "circle-x", "No la reconoce"],
+};
+
+const requestOf = ({ detail }: Anomaly): ParserRequest["state"] | "none" =>
+  detail?.type === "parser" ? (detail.request?.state ?? "none") : "none";
+
+// A file whose parser was asked for says how it goes instead of its kind (RF-LP-02, RF-LP-04).
+const pillLookOf = (anomaly: Anomaly): PillLook => {
+  const look = anomalyKinds[anomaly.kind];
+  return requestLooks[requestOf(anomaly)] ?? [look.pill, undefined, look.label];
+};
+
+const KindPill = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
+  const [tone, icon, label] = pillLookOf(anomaly);
+  return (
+    <Pill tone={tone} {...(icon ? { icon } : {})}>
+      {label}
+    </Pill>
+  );
+};
 
 // One anomaly: its kind, what happened and when; a reviewed one is struck through.
 export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.Element => {
@@ -21,7 +47,7 @@ export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.
           Revisada
         </Pill>
       ) : (
-        <Pill tone={look.pill}>{look.label}</Pill>
+        <KindPill anomaly={anomaly} />
       )}
       <span class={text.quieter}>{anomaly.when}</span>
     </>

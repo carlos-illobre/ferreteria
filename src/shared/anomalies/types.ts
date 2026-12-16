@@ -1,10 +1,12 @@
+import type { ParserRequest } from "../lists/types";
+
 // An anomaly as the backend registers it (CU-03, RF-AN-01..03).
 export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash";
 
 // What the anomaly shows to decide: two values side by side, an unread sheet, or a suggested product.
 export type AnomalyDetail =
   | { type: "compare"; expected: [string, string]; found: [string, string]; note?: string }
-  | { type: "parser"; note: string; facts: [string, string][] }
+  | { type: "parser"; note: string; facts: [string, string][]; request?: ParserRequest }
   | { type: "match"; note: string; name: string; detail: string };
 
 export interface AnomalyReview {

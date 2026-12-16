@@ -8,7 +8,7 @@ import { anomalyKinds } from "../anomalyKinds";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyDetail } from "./AnomalyDetail";
 import { AnomalyHead } from "./AnomalyHead";
-import { ResolveButtons } from "./ResolveButtons";
+import { ResolveButtons, needsComment } from "./ResolveButtons";
 import styles from "./AnomalyPage.module.css";
 
 // When, who and the way to the operation, in one line under the card.
@@ -44,7 +44,9 @@ const Body = (props: {
       <Input
         rows={3}
         value={props.comment}
-        placeholder="Comentario para marcarla revisada"
+        placeholder={
+          needsComment(props.anomaly) ? "Comentario para marcarla revisada" : "Comentario (opcional)"
+        }
         onInput={props.onComment}
       />
     )}

@@ -1,6 +1,7 @@
 import type { SupplierList } from "@shared/lists/types";
 
-// The three suppliers of the samples, ERPA just imported.
+// The three suppliers of the samples, ERPA just imported and IXNOVA by a parser asked for its new
+// format (RF-LP-04); two files wait for a parser: one asked today, one the new parser did not recognise.
 export const supplierLists: SupplierList[] = [
   {
     supplier: "ERPA",
@@ -28,6 +29,27 @@ export const supplierLists: SupplierList[] = [
     offerCount: 2,
     vat: { label: "Sin IVA", source: "respondido al importar" },
     state: "current",
+    parserRequest: { on: "24/11", state: "imported" },
+  },
+  {
+    supplier: null,
+    file: "lista-precios-dic.xlsx",
+    importedAt: "Hoy, 09:15",
+    productCount: 0,
+    offerCount: 0,
+    vat: null,
+    state: "pending",
+    parserRequest: { on: "11/12", state: "waiting" },
+  },
+  {
+    supplier: null,
+    file: "Precios Bulonera Oeste.xls",
+    importedAt: "07/12",
+    productCount: 0,
+    offerCount: 0,
+    vat: null,
+    state: "pending",
+    parserRequest: { on: "07/12", state: "notRecognized" },
   },
 ];
 

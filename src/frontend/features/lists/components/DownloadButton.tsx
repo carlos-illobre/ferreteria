@@ -1,0 +1,42 @@
+// CU-04 RF-LP-18
+import type { JSX } from "preact";
+import { isMotionReduced } from "@lib/motion/isMotionReduced";
+import { Button } from "@lib/ui/index";
+import type { SupplierList } from "@shared/lists/types";
+import { useLists } from "../useLists";
+
+// RF-LP-18: the list in force and the file waiting for a parser are kept as they were uploaded.
+export const canDownload = ({ state }: SupplierList): boolean => state !== "rejected";
+
+const drop: Keyframe[] = [
+  { transform: "translateY(0)" },
+  { transform: "translateY(5px) scaleY(0.86)", color: "var(--brand)", offset: 0.35 },
+  { transform: "translateY(-2px)", color: "var(--brand)", offset: 0.65 },
+  { transform: "translateY(0)" },
+];
+
+// The arrow drops into the tray once on every tap.
+const dropArrow = (event: MouseEvent): void => {
+  if (isMotionReduced()) return;
+  const icon = (event.currentTarget as Element).querySelector("svg");
+  icon?.animate(drop, { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+};
+
+// «Descargar»: the file as it was uploaded.
+export const DownloadButton = ({ list }: { list: SupplierList }): JSX.Element => {
+  const lists = useLists();
+  return (
+    <Button
+      variant="plain"
+      size="sm"
+      isIcon
+      label={`Descargar ${list.file}`}
+      tip="Descargar"
+      icon="download"
+      onClick={(event) => {
+        dropArrow(event);
+        lists.download(list);
+      }}
+    />
+  );
+};
