@@ -1,3 +1,4 @@
+// What Anomalías exchanges with the backend (CU-03, RF-AN-01..03).
 import type { ParserRequest } from "../lists/types";
 
 // An anomaly as the backend registers it (CU-03, RF-AN-01..03).
