@@ -1,4 +1,4 @@
-# ADR-0046 — Pruebas: qué se prueba, con qué cobertura y dónde corre
+# ADR-0046 — Pruebas: el código que no se puede probar se elimina
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
@@ -15,16 +15,19 @@ agentes antes que recursos.
 | **Pocos tipos: reglas, casos de uso, seguridad, parsers, base, stores, visuales y pocos recorridos completos** | Cubre lo que maneja plata y datos; rápidas; un agente sabe dónde va cada prueba | Los componentes no tienen pruebas propias (las cubren las visuales) |
 | Pruebas unitarias de cada componente visual | Cubren detalles de la pantalla | Se rompen con cada cambio sin encontrar errores; duplican las visuales |
 | Muchos datos simulados (mocks) en cada prueba | Aíslan cada pieza | Prueban la simulación, no el código; muchos archivos |
-| Cobertura parcial (80–90 %) en las reglas | Menos casos | Deja lugar a código defensivo sin probar |
+| Un porcentaje mínimo de cobertura con exclusiones | Menos pruebas | Deja código sin probar que nadie necesita |
 | Pruebas de carga y en otros navegadores | — | Con 2 dispositivos y solo Chrome (RNF-04) no aportan |
 | Pruebas contra un PostgreSQL real | Verifican la portabilidad | Frenan el desarrollo; la portabilidad la verifica la revisión de código (RNF-26) |
 
 ## Decisión
 1. **Herramientas:** Vitest para todo lo que no es navegador; Playwright para pruebas visuales y
    recorridos completos (ADR-0016).
-2. **Tipos de prueba y piso de cobertura de caminos (branches):**
+2. **Regla: el código que no se puede probar se elimina.** Si un camino no lo alcanza ninguna prueba,
+   se escribe la prueba o se borra el código; no hay exclusiones de cobertura. El 100 % de caminos
+   (branches) es la consecuencia, y la herramienta lo verifica para avisar dónde hay código sin probar.
+   **Tipos de prueba:**
 
-   | Tipo | Qué cubre | Cómo | Piso |
+   | Tipo | Qué cubre | Cómo | Cobertura medida |
    |---|---|---|---|
    | Reglas del negocio (`src/shared`, reglas del backend) | Precio del renglón, redondeo del total, deuda, imputación, caja, pedidos, recepción, reportes | Tablas de casos: entrada → resultado | 100 % |
    | Casos de uso del backend | Cada GET y POST (ADR-0028): camino normal, datos inválidos, guardado repetido (`Idempotency-Key`), sin sesión | `app.request()` de Hono contra SQLite en memoria con datos inventados, sin red | 100 % |
@@ -35,25 +38,24 @@ agentes antes que recursos.
    | Pruebas visuales | Diseño aprobado de cada pantalla (ADR-0016) | Playwright contra la aplicación con los `mocks/` | — |
    | Recorridos completos (E2E), entre 5 y 8 | Vender y cobrar, recibir un pedido, contar stock, cobrar a un cliente, entrar con QR | Playwright contra el backend real con datos inventados y reloj fijo | — |
 
-   Sin piso: las piezas finas de `src/frontend/lib/` que tocan funciones del navegador (IndexedDB, SSE,
-   cámara, visibilidad), que cubren los recorridos completos, y los componentes visuales, que cubren las
-   pruebas visuales.
+   Las piezas finas de `src/frontend/lib/` que tocan funciones del navegador (IndexedDB, SSE, cámara,
+   visibilidad) las prueban los recorridos completos, y los componentes visuales, las pruebas visuales;
+   ahí la cobertura no se mide con Vitest, pero la regla es la misma: lo que ninguna prueba ejercita se
+   elimina.
 3. **Sin código para caminos imposibles:** los datos se validan una sola vez, en la entrada (esquemas
    Valibot, ADR-0028); los tipos hacen imposibles los estados inválidos; las reglas confían en lo que
    reciben. Las fallas de infraestructura (disco lleno, base bloqueada) se manejan en **un solo lugar
    central** del backend, probado una vez.
-4. **Exclusiones** de la cobertura: solo a mano, con un comentario que diga por qué; se ven en la
-   revisión del PR.
-5. **Trazabilidad:** cada regla de los requerimientos funcionales tiene al menos un caso cuyo nombre
+4. **Trazabilidad:** cada regla de los requerimientos funcionales tiene al menos un caso cuyo nombre
    cita su ID (por ejemplo, `RF-PR-06: redondea el total hacia arriba al final`).
-6. **Ubicación:** cada prueba va al lado de su archivo (`x.ts` → `x.test.ts`), con nombres que dicen qué
+5. **Ubicación:** cada prueba va al lado de su archivo (`x.ts` → `x.test.ts`), con nombres que dicen qué
    regla verifica. Los recorridos completos van en `tests/e2e/`; las visuales siguen en `tests/visual/`.
-7. **Dónde corre:**
+6. **Dónde corre:**
 
    | Dónde | Qué | Tiempo |
    |---|---|---|
    | El agente, mientras trabaja | Las pruebas del archivo que tocó; las visuales solo de la pantalla que cambió (`-g <pantalla>`) | Instantáneo |
-   | `pnpm check` (`pnpm test` con los pisos de cobertura por carpeta) | Reglas, casos de uso, stores, seguridad, parsers y base | Segundos |
+   | `pnpm check` (`pnpm test`, que falla si queda código sin probar) | Reglas, casos de uso, stores, seguridad, parsers y base | Segundos |
    | GitHub Actions en cada PR, trabajos en paralelo | Pruebas visuales y recorridos completos | Minutos, mientras se revisa el PR |
 
 ## Justificación
@@ -61,8 +63,8 @@ agentes antes que recursos.
   prueban sesión, validación y guardado repetido.
 - **Batería, datos y velocidad:** no cambian; las pruebas no corren en los dispositivos.
 - **Agentes:** cada prueba al lado de su archivo, en tablas y con el ID de la regla; un solo reemplazo
-  del servidor por pantalla (sus `mocks/`, los mismos de las vistas previas y las visuales); los pisos
-  de 100 % los verifica la herramienta, no la memoria de nadie.
+  del servidor por pantalla (sus `mocks/`, los mismos de las vistas previas y las visuales); el código sin
+  probar lo señala la herramienta, no la memoria de nadie, y se borra o se prueba.
 - **Recursos:** nada corre en la VPS; `pnpm check` sigue en segundos.
 
 ## Lo que se pierde
