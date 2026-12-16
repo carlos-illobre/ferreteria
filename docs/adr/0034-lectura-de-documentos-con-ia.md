@@ -1,4 +1,4 @@
-# ADR-0034 — Lectura de documentos con IA: proveedor elegido por una prueba con fotos reales
+# ADR-0034 — Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales
 
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-16
@@ -7,33 +7,41 @@
 
 ## Contexto
 ADR-0004 decidió leer remitos con un modelo con visión. Hoy son **cuatro documentos**: remito, factura
-de proveedor, hoja del cuaderno (manuscrita) y comprobante de costo fijo. El responsable se inclina por
-**Gemini** y acepta mandar esas fotos al proveedor (RNF-22). Tope de USD 10 por mes (RNF-23).
-Supuestos (RNF-20): `photos.perDay` = 10, `time.photoRead` < 15 s, `ai.spendMonth` ≤ USD 10,
-`ai.correctedShare` < 30 %.
+de proveedor, hoja del cuaderno (manuscrita) y comprobante de costo fijo. Las fotos se pueden mandar a
+un proveedor (RNF-22). Tope de USD 10 por mes (RNF-23). Ningún proveedor es preferido: se elige el que
+resuelva el problema al **menor costo**. Supuestos (RNF-20): `photos.perDay` = 10 (unas 250 por mes),
+`time.photoRead` < 15 s, `ai.spendMonth` ≤ USD 10, `ai.correctedShare` < 30 %.
 
 ## Alternativas consideradas
 | Alternativa | A favor | En contra |
 |---|---|---|
-| **Modelo con visión vía API, elegido por prueba** (candidatos: Gemini Flash y Flash-Lite, Claude Haiku, GPT mini, en sus versiones vigentes) | Lee fotos torcidas y letra a mano; respuesta con esquema fijo | Costo por foto; depende de internet y de un tercero |
-| Servicios de documentos (Document AI, Textract) | Buenos en facturas impresas | Malos con el cuaderno manuscrito; más integración |
+| **Modelo chico con visión por API** (las versiones más baratas de cada proveedor: Google, OpenAI, Anthropic, Mistral; y modelos abiertos con visión servidos por terceros, p. ej. Qwen-VL) | Un solo pedido devuelve el esquema; lee fotos torcidas y letra a mano; a 250 fotos por mes cuesta centavos o pocos dólares | Depende de internet y de un tercero; la precisión varía mucho entre modelos |
+| **OCR por API + modelo de texto barato** (Mistral OCR, Google Vision, Azure Read; después un modelo chico solo de texto arma el esquema) | El OCR suele ser más barato por página y bueno en impresos | Dos pedidos y dos proveedores: más código y más tiempo; el manuscrito depende del OCR |
+| Servicios de documentos (Document AI, Textract, Azure Document Intelligence) | Buenos en facturas impresas | Más caros por página; malos con el cuaderno; integración más larga |
+| API por lotes (batch, alrededor de la mitad de precio) | Más barato por foto | Responde en minutos u horas: el empleado espera la lectura en pantalla; a este volumen el ahorro es de centavos |
+| Modelo abierto en la propia VPS | Sin costo por foto; nada sale del servidor | En CPU tarda minutos por foto (no cumple `time.photoRead`); compite con la base por memoria |
 | OCR local (Tesseract) + reglas | Sin costo por foto | Poca precisión con fotos de celular y manuscritos; reglas por proveedor |
-| Elegir Gemini sin probar | Rápido | No se sabe si lee bien el cuaderno ni cuánto cuesta de verdad |
+| Sin IA (carga a mano) | Sin costo | Es justo el trabajo que se quiere ahorrar; queda como respaldo (RNF-23) |
 
 ## Decisión
-1. **Prueba antes de elegir** (`tools/ai-benchmark/`, se corre una vez y cuando salga un modelo nuevo):
+1. **Prueba antes de elegir** (`tools/ai-benchmark/`, se corre una vez y cuando salga una opción más
+   barata):
    - 20 fotos reales: 6 remitos, 6 facturas, 4 hojas del cuaderno, 4 comprobantes, sacadas con el
-     celular del local y achicadas como en producción (ADR-0026). No se suben al repositorio (tienen
+     celular del local y achicadas como en producción (ADR-0026). **No se suben al repositorio** (tienen
      datos comerciales): quedan en la máquina de quien corre la prueba;
    - lo correcto de cada foto lo carga el responsable una vez (planilla de respuestas);
-   - cada candidato recibe el mismo pedido y el mismo esquema;
+   - candidatos: el modelo más barato con visión de cada proveedor, uno o dos modelos abiertos servidos
+     por terceros y una combinación OCR + modelo de texto; todos con el mismo pedido y el mismo esquema;
    - se mide: aciertos por campo (proveedor, número, fecha, total, vencimiento) y por renglón (código,
-     cantidad, precio), por separado en impresos y manuscritos; costo por foto; p95 de tiempo.
-   - **Gana** el más barato que logre ≥ 95 % de campos y ≥ 90 % de renglones en impresos, ≥ 85 % de
-     renglones en el cuaderno y p95 < 15 s. Con empate, **Gemini** (preferencia del responsable).
+     cantidad, precio), por separado en impresos y manuscritos; costo real por foto; p95 de tiempo.
+   - **Gana la más barata** que logre ≥ 95 % de campos y ≥ 90 % de renglones en impresos, ≥ 85 % de
+     renglones en el cuaderno y p95 < 15 s. Con empate de costo, la de **un solo pedido** (menos
+     piezas) y después la de menor p95.
+   - Si ninguna pasa en el cuaderno, se puede elegir una para los impresos y dejar el cuaderno a mano;
+     lo decide el responsable con los números.
 2. **Integración:** un módulo `src/backend/reading/` con una función `readDocument(kind, image)` que
-   llama al proveedor elegido por su API REST con `fetch` (sin SDK). Cambiar de proveedor es cambiar ese
-   archivo; los adaptadores de varios proveedores viven solo en la herramienta de prueba.
+   llama a la opción elegida por su API REST con `fetch` (sin SDK). Cambiar de opción es cambiar ese
+   archivo; los adaptadores de las demás viven solo en la herramienta de prueba.
 3. **Esquema:** uno por tipo de documento, en Valibot (ADR-0028), en `src/shared/<feature>/`. De ahí
    sale el JSON Schema que se le pasa al modelo y la validación de la respuesta: un solo lugar.
 4. **Vinculación con el catálogo** (en el servidor, sin IA): por código del proveedor, después por código
@@ -45,15 +53,17 @@ Supuestos (RNF-20): `photos.perDay` = 10, `time.photoRead` < 15 s, `ai.spendMont
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024); antes de leer se compara el
    gasto del mes con el tope de Administración; al 80 % se avisa por correo; al 100 % la pantalla ofrece
    la carga a mano.
-7. **Privacidad:** solo el **nivel pago** de la API del proveedor (en el gratuito de Gemini, Google puede
-   usar los datos para mejorar sus productos).
+7. **Privacidad:** solo planes en los que el proveedor **no use los datos para entrenar** (en varios
+   planes gratuitos sí los usa); se verifica en las condiciones de la opción elegida.
 
 ## Justificación
-- **Calidad y costo:** la elección sale de números con fotos del local, no de preferencias.
-- **Agentes y KISS:** un módulo, un esquema por documento, sin SDK.
+- **Costo y calidad:** la elección sale de números con fotos del local; entre las que leen bien, la
+  más barata.
+- **Agentes y KISS:** un módulo, un esquema por documento, sin SDK; dos pedidos solo si ahorran.
 - **Batería y datos:** la foto ya viaja achicada; una sola subida por lectura.
 
 ## Lo que se pierde
 - La prueba requiere que el responsable cargue lo correcto de 20 fotos (una vez).
 - Depende de internet y del proveedor; sin conexión, la carga es a mano.
+- El precio por lotes no se usa: la lectura tiene que volver mientras el empleado espera.
 - **Se revisa si** `ai.spendMonth` > 80 %, `ai.correctedShare` > 30 % o `time.photoRead` pasa su umbral.

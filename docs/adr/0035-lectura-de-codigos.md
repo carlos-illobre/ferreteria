@@ -1,6 +1,6 @@
 # ADR-0035 — Lectura de códigos: nativa en Android, librería cargada al usarla en la laptop con Windows
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-VE-01, RF-VE-10, RF-US-02, RF-US-04, RF-US-06; RNF-04, RNF-12, RNF-14
 

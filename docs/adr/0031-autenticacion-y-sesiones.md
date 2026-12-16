@@ -1,6 +1,6 @@
 # ADR-0031 — Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, CU-01; RNF-16, RNF-19, RNF-24
 - **Reemplaza:** ADR-0003 (preliminar)

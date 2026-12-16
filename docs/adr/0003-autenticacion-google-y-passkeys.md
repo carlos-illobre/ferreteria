@@ -1,6 +1,6 @@
 # ADR-0003 — Login con Google + passkeys (huella) y login en laptop por QR
 
-- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
+- **Estado:** Reemplazado por ADR-0031
 - **Fecha:** 2026-12-11
 - **Requisitos relacionados:** RF-US-01, RF-US-02
 

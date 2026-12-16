@@ -1,6 +1,6 @@
 # ADR-0030 — Tiempo real con SSE, solo con la pantalla visible
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-US-02, RF-US-06, RF-US-04, CU-06, CU-13; RNF-14
 

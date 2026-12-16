@@ -1,6 +1,6 @@
 # ADR-0029 — Catálogo en el dispositivo con cambios incrementales
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-VE-01, RF-LP-08, CU-06; RNF-10, RNF-11, RNF-13, RNF-14
 

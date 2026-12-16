@@ -3,10 +3,10 @@
 Cada decisión técnica relevante se registra como un ADR numerado. Un ADR aceptado no se edita:
 si cambia la decisión, se crea uno nuevo que lo **reemplaza**.
 
-Estados: `Preliminar (OK)` | `Propuesto` → `Aceptado` | `Rechazado` | `Reemplazado por ADR-XXXX`.
+Estados: `Preliminar (OK)` | `Propuesto` → `Aceptado` | `Rechazado` | `Retirado` | `Reemplazado por ADR-XXXX`.
 
 Los ADR 0001–0005 fueron **preliminares** (tipo OK, Constitución art. 2.3): la arquitectura general
-reemplazó el 0001 y el 0005 y revisa el resto en el segundo bloque. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
+reemplazó el 0001, el 0003 y el 0005, y propone reemplazos para el 0002 y el 0004. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
 **planificación** (art. 2.1.4). Desde el 0017, de la **arquitectura general**: cada uno se propone con
 sus alternativas, su justificación y lo que se pierde, y el responsable lo aprueba o lo rechaza.
 
@@ -31,7 +31,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0000](0000-plantilla.md) | Plantilla | — |
 | [0001](0001-especificacion-como-fuente-de-verdad.md) | Especificación en Markdown dentro del repo como fuente de verdad (SDD) | Reemplazado por ADR-0017 |
 | [0002](0002-aplicacion-web-progresiva.md) | Aplicación web progresiva (PWA) única para laptop y celular | Preliminar (OK); lo reemplaza ADR-0036 si se aprueba |
-| [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Preliminar (OK); lo reemplaza ADR-0031 si se aprueba |
+| [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Reemplazado por ADR-0031 |
 | [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Preliminar (OK); lo reemplaza ADR-0034 si se aprueba |
 | [0005](0005-parsers-como-codigo-generado-por-ia.md) | Parsers de listas de precios como código generado por IA | Reemplazado por ADR-0025 |
 | [0006](0006-ui-preact-signals-typescript.md) | UI con Preact, Signals y TypeScript | Aceptado (diseño de UI) |
@@ -57,13 +57,13 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0026](0026-archivos-y-fotos.md) | Archivos y fotos | Aceptado (arquitectura) |
 | [0027](0027-deshacer-sin-codigo-en-el-servidor.md) | Deshacer sin código de reversa en el servidor | Aceptado (arquitectura) |
 | [0028](0028-api-por-caso-de-uso.md) | API: Hono, un pedido por pantalla y uno por acción, validada con Valibot | Propuesto |
-| [0029](0029-catalogo-en-el-dispositivo.md) | Catálogo en el dispositivo con cambios incrementales | Propuesto |
-| [0030](0030-tiempo-real-con-sse.md) | Tiempo real con SSE, solo con la pantalla visible | Propuesto |
-| [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Propuesto |
-| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: VPS de Oracle reconstruible, Caddy, dos instancias y un vigía externo | Propuesto |
-| [0033](0033-respaldos.md) | Respaldos: bucket protegido en Oracle y copia en otro proveedor antes de producción | Propuesto |
-| [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: proveedor elegido por una prueba con fotos reales | Propuesto |
-| [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Propuesto |
+| [0029](0029-catalogo-en-el-dispositivo.md) | Catálogo en el dispositivo con cambios incrementales | Aceptado (arquitectura) |
+| [0030](0030-tiempo-real-con-sse.md) | Tiempo real con SSE, solo con la pantalla visible | Aceptado (arquitectura) |
+| [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Aceptado (arquitectura) |
+| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: la VPS de Oracle existente, Caddy, dos instancias y restauración a mano | Propuesto |
+| 0033 | Respaldos | Retirado: los respaldos se deciden al terminar el MVP (ver pendientes) |
+| [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Propuesto |
+| [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |
 | [0036](0036-pwa-y-service-worker.md) | PWA con un service worker propio que solo guarda la aplicación | Propuesto |
 
 ## Decisiones de arquitectura pendientes
