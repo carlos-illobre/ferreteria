@@ -30,7 +30,7 @@ const PhoneLineText = ({ line }: { line: SaleLine }): JSX.Element => {
     <>
       <span class={text.row}>{sell.productOf(line).name}</span>
       <span class={text.quieter}>
-        <OldPrice value={sell.oldPrices.value[line.productId]} />{" "}
+        <OldPrice value={sell.oldPrices.value[line.productId]} />
         <span class={text.num} data-keep>
           {price === null ? "Sin precio" : formatMoney(price)}
         </span>

@@ -1,5 +1,4 @@
 import type { ComponentChildren, JSX } from "preact";
-import { formatPercent } from "@lib/format/formatPercent";
 import { SearchField } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import type { CatalogPrep } from "./catalogPrep";
@@ -65,8 +64,9 @@ const PrepBar = ({ prep }: { prep: CatalogPrep }): JSX.Element => (
   </span>
 );
 
+// The bar under it says how much: the phone's field has no room for the figure.
 const placeholderOf = (placeholder: string, prep: CatalogPrep | null | undefined): string =>
-  prep ? `Preparando los productos… ${formatPercent(Math.floor(prep.percent))}` : placeholder;
+  prep ? "Preparando los productos…" : placeholder;
 
 interface FieldProps {
   finder: Finder;

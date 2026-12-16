@@ -3,7 +3,7 @@
   /* RF-PR-13: the old amount, struck through, over the new one. */
   .oldAmount {
     display: table;
-    margin-left: auto;
+    margin: 0 0 0 auto;
     font-size: 13px;
     line-height: 18px;
   }
