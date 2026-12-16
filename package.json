@@ -12,13 +12,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src tests",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.backend.json && tsc --noEmit -p tsconfig.node.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "size": "node tools/bundle-size/check.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm build && pnpm size",
     "test:visual": "playwright test -c tests/visual",
-    "test:visual:update": "playwright test -c tests/visual --update-snapshots=changed"
+    "test:visual:update": "playwright test -c tests/visual --update-snapshots=changed",
+    "test": "vitest run --coverage"
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",

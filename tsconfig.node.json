@@ -8,7 +8,8 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "tests"]
+  "include": ["vite.config.ts", "vitest.config.ts", "tools/**/*.ts", "tests"]
 }
