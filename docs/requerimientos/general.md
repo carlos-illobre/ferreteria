@@ -17,8 +17,12 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
   aplicación esté abierta. Cerrar la pestaña manda lo pendiente sin mostrar nada.
 
 ## Cámara
-- **RF-GE-06** `[OK]` Si Chrome tiene la cámara bloqueada, la ventana de la cámara dice «La cámara está
-  bloqueada» con los pasos para habilitarla en Chrome; en la laptop ofrece además «Usar el celular».
+- **RF-GE-06** `[OK]` Si la cámara no se puede usar, la ventana de la cámara lo dice en lugar de la imagen,
+  siempre con «Reintentar»; en la laptop ofrece además «Usar el celular»:
+  - Chrome la tiene bloqueada: «La cámara está bloqueada», con los pasos para habilitarla en Chrome.
+  - No hay cámara: «No encontramos una cámara», con «Conectá una cámara y tocá «Reintentar»».
+  - Otra aplicación la está usando: «La cámara la está usando otra aplicación», con «Cerrá esa aplicación
+    y tocá «Reintentar»».
 
 ## Lectura de fotos con IA
 Vale para remitos y facturas (RF-CO-02, RF-CO-04), hojas del cuaderno (RF-VE-05) y comprobantes de

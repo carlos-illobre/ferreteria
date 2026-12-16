@@ -12,5 +12,5 @@ export interface Camera extends CameraStream {
 export const useCamera = (sample: CameraSample | null, isOn: boolean): Camera => {
   const device = useCameraStream(sample === null && isOn);
   if (!sample) return { ...device, scene: "", isLive: true };
-  return { ...device, scene: sample.scene, isLive: false, isBlocked: Boolean(sample.isBlocked) };
+  return { ...device, scene: sample.scene, isLive: false, problem: sample.problem ?? null };
 };

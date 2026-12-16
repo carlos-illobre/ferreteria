@@ -1,4 +1,4 @@
-/* RF-GE-06: the camera's window when Chrome blocks it. As big as the viewfinder it replaces, so the
+/* RF-GE-06: the camera's window when the camera does not open (blocked, missing or busy). As big as the viewfinder it replaces, so the
    window does not jump; the slash draws itself over the camera and each retry shakes it. */
 @layer components {
   .blocked {
@@ -55,6 +55,10 @@
     line-height: 20px;
     font-weight: 600;
     color: var(--text-2);
+  }
+  /* Without steps, the same room before «Reintentar» as after them. */
+  .isAlone {
+    margin-bottom: var(--s2);
   }
   .steps {
     display: grid;

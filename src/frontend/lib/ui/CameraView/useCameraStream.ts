@@ -8,10 +8,12 @@ export interface CameraLive {
   video: RefObject<HTMLVideoElement | null>;
 }
 
+// Why the camera does not open (RF-GE-06): the browser denies it, there is none, or another app holds it.
+export type CameraProblem = "blocked" | "missing" | "busy";
+
 export interface CameraStream extends CameraLive {
-  // The browser denied the camera (RF-GE-06).
-  isBlocked: boolean;
-  // Asks for the camera again, once the user allowed it in Chrome.
+  problem: CameraProblem | null;
+  // Asks for the camera again, once the user fixed the problem.
   retry: () => void;
 }
 
@@ -21,8 +23,18 @@ const CONSTRAINTS: MediaStreamConstraints = {
   video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
 };
 
-const isDenied = (error: unknown): boolean =>
-  error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError");
+// getUserMedia's errors by name; any other failure leaves the viewfinder dark.
+const PROBLEMS: Record<string, CameraProblem> = {
+  NotAllowedError: "blocked",
+  SecurityError: "blocked",
+  NotFoundError: "missing",
+  OverconstrainedError: "missing",
+  NotReadableError: "busy",
+  AbortError: "busy",
+};
+
+const problemOf = (error: unknown): CameraProblem | null =>
+  PROBLEMS[(error as { name?: string } | null)?.name ?? ""] ?? null;
 
 const stop = (stream: MediaStream): void => stream.getTracks().forEach((track) => track.stop());
 
@@ -39,7 +51,7 @@ const usePageVisible = (): boolean => {
 // Opens the camera; the returned function turns it off (also when it opens after it was no longer wanted).
 const open = (
   onOpen: (stream: MediaStream | null) => void,
-  onBlocked: (isBlocked: boolean) => void,
+  onProblem: (problem: CameraProblem | null) => void,
 ): (() => void) => {
   let opened: MediaStream | null = null;
   let isOver = false;
@@ -50,10 +62,10 @@ const open = (
       (stream) => {
         if (isOver) return stop(stream);
         opened = stream;
-        onBlocked(false);
+        onProblem(null);
         onOpen(stream);
       },
-      (error: unknown) => onBlocked(isDenied(error)),
+      (error: unknown) => onProblem(problemOf(error)),
     );
   return (): void => {
     isOver = true;
@@ -66,9 +78,9 @@ const open = (
 export const useCameraStream = (isOn: boolean): CameraStream => {
   const video = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [isBlocked, setIsBlocked] = useState(false);
+  const [problem, setProblem] = useState<CameraProblem | null>(null);
   const [tries, setTries] = useState(0);
   const isVisible = usePageVisible();
-  useEffect(() => (isOn && isVisible ? open(setStream, setIsBlocked) : undefined), [isOn, isVisible, tries]);
-  return { stream, video, isBlocked, retry: () => setTries(tries + 1) };
+  useEffect(() => (isOn && isVisible ? open(setStream, setProblem) : undefined), [isOn, isVisible, tries]);
+  return { stream, video, problem, retry: () => setTries(tries + 1) };
 };

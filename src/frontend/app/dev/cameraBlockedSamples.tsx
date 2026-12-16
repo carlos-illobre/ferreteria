@@ -1,7 +1,7 @@
-// RF-GE-06: the camera's window when Chrome has the camera blocked.
+// RF-GE-06: the camera's window when the camera does not open: blocked by Chrome, missing or busy.
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button } from "@lib/ui/index";
+import { Button, type CameraProblem } from "@lib/ui/index";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { ScanDialog } from "@domain/BarcodeScanner/ScanDialog";
 import { PhotoCamera } from "@domain/ProductPhoto/PhotoCamera";
@@ -15,6 +15,8 @@ const product = (id: string): Product => products.find((each) => each.id === id)
 
 // The panel alone, as in any camera window.
 export const CameraBlockedSample = (): JSX.Element => <CameraBlocked />;
+export const CameraMissingSample = (): JSX.Element => <CameraBlocked problem="missing" />;
+export const CameraBusySample = (): JSX.Element => <CameraBlocked problem="busy" />;
 
 // A window opens with its button, so the gallery's index is not covered.
 const Opener = ({
@@ -34,11 +36,11 @@ const Opener = ({
 };
 
 // Escanear: on the computer, the linked phone stays as the window's strong button.
-export const ScanBlockedSample = (): JSX.Element => (
+const Scan = ({ problem }: { problem: CameraProblem }): JSX.Element => (
   <Opener label="Escanear">
     {(onClose) => (
       <ScanDialog
-        sample={{ ...simulatedCamera(product("p5")), isBlocked: true }}
+        sample={{ ...simulatedCamera(product("p5")), problem }}
         phoneOwner={linkedPhoneOwner}
         onRead={noop}
         onClose={onClose}
@@ -47,16 +49,24 @@ export const ScanBlockedSample = (): JSX.Element => (
   </Opener>
 );
 
+export const ScanBlockedSample = (): JSX.Element => <Scan problem="blocked" />;
+export const ScanMissingSample = (): JSX.Element => <Scan problem="missing" />;
+export const ScanBusySample = (): JSX.Element => <Scan problem="busy" />;
+
 // A product's photo: the shutter is off; on the computer a saved image still works.
-export const PhotoBlockedSample = (): JSX.Element => (
+const Photo = ({ problem }: { problem: CameraProblem }): JSX.Element => (
   <Opener label="Sacarle una foto">
     {(onClose) => (
       <PhotoCamera
         product={product("p2")}
-        sample={{ ...simulatedCamera(product("p2")), isBlocked: true }}
+        sample={{ ...simulatedCamera(product("p2")), problem }}
         onUse={noop}
         onClose={onClose}
       />
     )}
   </Opener>
 );
+
+export const PhotoBlockedSample = (): JSX.Element => <Photo problem="blocked" />;
+export const PhotoMissingSample = (): JSX.Element => <Photo problem="missing" />;
+export const PhotoBusySample = (): JSX.Element => <Photo problem="busy" />;
