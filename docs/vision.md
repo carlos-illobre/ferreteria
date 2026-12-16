@@ -48,8 +48,11 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 - Lectura automática de listas desde el correo.
 - Unificar un mismo producto ofrecido por varios proveedores; listas en dólares.
 - Voz; pago con más de un medio en una venta; presupuestos; etiquetas de góndola.
-- Límite de crédito y resumen de deuda para clientes; exportar reportes; auditoría de operaciones;
+- Límite de crédito y resumen de deuda para clientes; exportar reportes;
   consultar fotos de remitos (se borran al procesarlas); notificaciones push.
+- **Roles y permisos** y **auditoría total**: módulos reutilizables en otras aplicaciones, separados del
+  código de Ferrebress, que se activan y desactivan con configuración. La auditoría se engancha a un
+  único punto declarado por donde pasan todas las escrituras, sin código mezclado en cada operación.
 - Pantalla de **indicadores** (KPI) que muestra los supuestos medidos de la arquitectura (RNF-20): en el
   MVP solo se miden y se guardan.
 

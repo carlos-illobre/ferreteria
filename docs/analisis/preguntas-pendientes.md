@@ -5,19 +5,6 @@
 > propuesta del analista. Nada se da por aceptado sin respuesta (Constitución, art. 4).
 > Los IDs no se reutilizan (último usado: Q-91).
 
-- **Q-87 — Auditoría fuera del MVP contra requisitos que piden «quién».** Sin auditoría (RNF-25), estos
-  requisitos y pantallas aprobadas quedan en conflicto:
-  - RF-PR-10 y CU-09 (precio a mano: «se registra quién lo hizo»); glosario «Precio a mano»; la fórmula
-    muestra «fecha · usuario» del último precio a mano;
-  - RF-EM-01 y CU-17 (Sugerencias guarda y muestra quién mandó cada reporte);
-  - CU-03 (cada anomalía registra el usuario; la pantalla muestra quién);
-  - CU-08 (cada movimiento de stock guarda el usuario);
-  - RF-VE-13 y RF-VE-09 (la caja muestra quién la abrió y quién la cerró).
-
-  (Sacar el «quién» de esos requisitos y de esas pantallas, y conservar el «cuándo» que es dato del
-  negocio: hora de la venta, fecha del precio a mano, fecha de la anomalía y del reporte, hora de
-  apertura y cierre de caja. Sacar el «quién» cambia pantallas aprobadas: se muestran antes con
-  capturas.) La otra opción es guardar solo el usuario en esos cinco casos, sin auditoría general.
 - **Q-88 — Tipo de las respuestas sin tipo.** Confirmar SI u OK de: RNF-10 (volúmenes), RNF-13 (el
   objetivo de **100 MB por mes** de datos móviles lo propuso el arquitecto: ¿sirve?), RNF-14 (batería:
   nada en segundo plano), RNF-16 (caída de hasta una semana), RNF-19 (sesiones), RNF-20 (medir los

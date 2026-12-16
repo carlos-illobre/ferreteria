@@ -33,10 +33,13 @@ venden en pasos (100 g, 0,5 m): sumar 0,1 + 0,2 da 0,30000000000000004. Además,
    diferidas, reportes) se calcula en la zona `America/Argentina/Buenos_Aires` y lo da el servidor.
    Las fechas que pide la funcionalidad (hora de la venta, fecha del conteo, del pago) son **datos del
    negocio**, no auditoría.
-6. **Auditoría (fuera del MVP):** ninguna tabla guarda quién hizo la operación. Para sumarla después
-   sin rehacer: toda escritura pasa por la transacción del pedido, que ya conoce la sesión; la
-   auditoría futura será **una tabla aparte** (`audit_log`) escrita desde ese único punto, sin tocar
-   las tablas del negocio. Los requisitos que hoy piden «quién» quedan en Q-87.
+6. **Quién, como dato del negocio:** solo los cinco casos que pide la funcionalidad guardan el usuario
+   (`user_id`) en su propia tabla: precio a mano, reporte de Sugerencias, anomalía, movimiento de stock,
+   apertura y cierre de caja. Es dato del negocio, no auditoría: no depende de que la auditoría exista.
+7. **Auditoría (fuera del MVP):** nada más guarda quién hizo la operación. Para sumarla después sin
+   rehacer: toda escritura pasa por la transacción del pedido, que ya conoce la sesión; la auditoría
+   futura será **un módulo aparte** que se engancha a ese único punto declarado (`audit_log` en su
+   propia tabla), sin tocar las tablas del negocio.
 
 ## Justificación
 - **Agentes:** la regla de redondeo y la conversión viven en un solo archivo; las unidades de

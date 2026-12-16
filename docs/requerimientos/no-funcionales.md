@@ -89,8 +89,9 @@ depende de él.
 - **RNF-24** `[OK?]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
   de DuckDNS del responsable. Las alertas van **por correo al responsable**.
 - **RNF-25** Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
-  auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). `[EN REVISIÓN]` Hay requisitos
-  y pantallas aprobadas que muestran quién hizo algo → Q-87.
+  auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
+  funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
+  apertura y cierre de caja) guardan el usuario como **dato del negocio**, no como auditoría. `SI`
 
 ## RNF-20 — Supuestos medidos
 
