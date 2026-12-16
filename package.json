@@ -8,8 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode mocks",
     "build": "vite build && vite build -c vite.backend.config.ts && node tools/build/compress.mjs",
+    "build:mocks": "vite build --mode mocks",
     "dev:full": "node tools/dev/full.mjs",
     "start": "node dist/backend/main.js",
     "preview": "vite preview",

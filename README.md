@@ -50,7 +50,8 @@ Necesita Node 22 y pnpm 10 (`corepack enable`).
 | Comando | Qué hace |
 |---|---|
 | `pnpm install` | Instala las dependencias |
-| `pnpm dev` | Levanta la aplicación en `http://localhost:5173` |
+| `pnpm dev` | Levanta la aplicación en `http://localhost:5173`, con los datos de prueba |
+| `pnpm build:mocks` | Arma la aplicación con los datos de prueba, sin servidor (GitHub Pages y pruebas visuales) |
 | `pnpm check` | Corre lo mismo que la revisión automática de cada PR: lint, tipos, formato, build y peso |
 | `pnpm format` | Deja el código con el formato del proyecto |
 | `pnpm test:visual` | Pruebas visuales: compara cada pantalla con su captura aprobada (`tests/visual/`) |

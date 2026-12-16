@@ -1,18 +1,26 @@
-// CU-13 RF-CO-02 RF-CO-07
+// CU-13 CU-18 RF-CO-02 RF-CO-07 RF-GE-09
 import type { JSX } from "preact";
 import { Button, Card, CardBody, Help, Skeleton } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
+import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import text from "@lib/theme/text.module.css";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { totalText } from "../receiveTexts";
 import { DoneView } from "./DoneView";
+import { ManualFind } from "./ManualFind";
 import { ReadBoxes } from "./ReadBoxes";
 import { ReadNotices } from "./ReadNotices";
 import { ReceivedTable } from "./ReceivedTable";
 import styles from "./ReadCard.module.css";
 
-const TITLES = { photo: "", reading: "Leyendo la foto…", verify: "Lo que se leyó", done: "Recibido" };
+const TITLES = {
+  photo: "",
+  reading: "Leyendo la foto…",
+  failed: "Lo que se leyó",
+  verify: "Lo que se leyó",
+  done: "Recibido",
+};
 
 const ReadHelp = (): JSX.Element => (
   <Help title="Revisar lo leído" width={360}>
@@ -48,6 +56,7 @@ const Verify = (): JSX.Element => {
   const navigate = useNavigate();
   return (
     <>
+      <ManualFind />
       <ReadNotices />
       <ReceivedTable />
       <div class={styles.foot}>
@@ -57,6 +66,7 @@ const Verify = (): JSX.Element => {
           size="lg"
           icon="package-check"
           isBusy={receive.isConfirming.value}
+          isDisabled={!receive.canConfirm.value}
           onClick={() => receive.confirm(navigate)}
         >
           Confirmar y sumar al stock
@@ -73,19 +83,36 @@ const Read = ({ note }: { note: DeliveryNote }): JSX.Element => (
   </>
 );
 
-// What was read from the photo, to check it against the order and confirm it.
-export const ReadCard = (): JSX.Element => {
+// RF-GE-09: the reading failed; the photo stays beside it, to read it again or take another.
+const Failed = (): JSX.Element => {
+  const receive = useReceive();
+  return (
+    <CardBody>
+      <ReadProblem kind="failed" isPanel onRetry={() => void receive.read()} onManual={receive.manual} />
+    </CardBody>
+  );
+};
+
+const Body = (): JSX.Element => {
   const receive = useReceive();
   const note = receive.note.value;
+  if (receive.step.value === "failed") return <Failed />;
+  return note && receive.step.value !== "reading" ? <Read note={note} /> : <Reading />;
+};
+
+// What was read from the photo (or loaded by hand), to check it against the order and confirm it.
+export const ReadCard = (): JSX.Element => {
+  const receive = useReceive();
+  const title = receive.isManual.value && receive.step.value === "verify" ? "Cargar a mano" : null;
   const head = (
     <>
-      <h2 class={`${text.section} ${styles.title}`}>{TITLES[receive.step.value]}</h2>
+      <h2 class={`${text.section} ${styles.title}`}>{title ?? TITLES[receive.step.value]}</h2>
       <ReadHelp />
     </>
   );
   return (
     <Card head={head} isHeadTight isFill isPop delay={100}>
-      {note && receive.step.value !== "reading" ? <Read note={note} /> : <Reading />}
+      <Body />
     </Card>
   );
 };

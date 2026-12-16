@@ -1,19 +1,27 @@
-// CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RNF-08
+// CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-07 RF-GE-09 RNF-08
 import { countText } from "@lib/format/countText";
 import { showToast } from "@lib/ui/index";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import type { DeliveryNote } from "@shared/receive/types";
+import type { Product } from "@shared/sell/types";
 import { handInvoice, readDeliveryNote, saveReceiving, takeDeliveryPhoto } from "./api";
 import type { Receive } from "./createReceive";
 import { invoiceOf } from "./invoiceOf";
+import { addManualLine, setManualNumber, startManual } from "./manualReceive";
 
 export interface ReceiveActions {
   // The linked phone takes the photo («Sacar la foto»), or a file is uploaded.
   shoot: () => void;
+  // A reading that fails or does not answer leaves «No se pudo leer la foto» (RF-GE-09).
   read: () => Promise<void>;
   retake: () => void;
+  // «Cargar a mano» (RF-GE-08, RF-GE-09), and a product found to add as a line.
+  manual: () => void;
+  addLine: (product: Product) => void;
+  // The delivery note's number, typed by hand (optional).
+  setNumber: (number: string) => void;
   stepLine: (index: number, direction: 1 | -1) => void;
   // Opens the supplier list next to what was tapped, to correct a supplier read wrong.
   pickSupplier: (event: MouseEvent) => void;
@@ -27,6 +35,7 @@ const applyNote = (receive: Receive, note: DeliveryNote): void => {
   receive.note.value = note;
   receive.lines.value = note.lines;
   receive.supplier.value = note.supplier;
+  receive.isManual.value = false;
   receive.step.value = "verify";
 };
 
@@ -55,7 +64,10 @@ const confirmed = (receive: Receive, go: (path: string) => void): void => {
 export const receiveActions = (receive: Receive): ReceiveActions => {
   const read = async (): Promise<void> => {
     receive.step.value = "reading";
-    applyNote(receive, await readDeliveryNote());
+    await readDeliveryNote().then(
+      (note) => applyNote(receive, note),
+      () => (receive.step.value = "failed"),
+    );
   };
   return {
     shoot: () => {
@@ -66,7 +78,13 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
       });
     },
     read,
-    retake: () => (receive.step.value = "photo"),
+    retake: () => {
+      receive.isManual.value = false;
+      receive.step.value = "photo";
+    },
+    manual: () => startManual(receive),
+    addLine: (product) => addManualLine(receive, product),
+    setNumber: (number) => setManualNumber(receive, number),
     stepLine: (index, direction) => {
       receive.lines.value = receive.lines.value.map((line, at) =>
         at === index ? { ...line, quantity: Math.max(0, line.quantity + direction) } : line,

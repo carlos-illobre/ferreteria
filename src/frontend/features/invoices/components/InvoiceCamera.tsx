@@ -1,6 +1,7 @@
-// CU-15 RF-CO-04 (Constitución 6: the invoice is photographed, not typed)
+// CU-15 RF-CO-04 RF-GE-08 (Constitución 6: the invoice is photographed, not typed)
 import type { JSX } from "preact";
 import { CameraView, ShutterRow, Stack } from "@lib/ui/index";
+import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import { photographedInvoice } from "../mocks/supplierInvoices";
 import { invoicePaper } from "./invoicePaper";
 import styles from "./InvoiceCamera.module.css";
@@ -25,6 +26,7 @@ export const InvoiceCamera = ({ isTaken, onShoot }: InvoiceCameraProps): JSX.Ele
         shot={isTaken ? 1 : 0}
       />
     </div>
+    {!isTaken && <SpendNear />}
     <ShutterRow name="Factura de un proveedor" isDisabled={isTaken} onShoot={onShoot} onFile={onShoot} />
   </Stack>
 );

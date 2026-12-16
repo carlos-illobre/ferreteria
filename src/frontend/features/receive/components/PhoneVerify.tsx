@@ -1,6 +1,6 @@
-// CU-13 RF-CO-02 RF-CO-04 RF-CO-07
+// CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09
 import type { JSX } from "preact";
-import { Button, Disclosure, Notice, Pill } from "@lib/ui/index";
+import { Button, Disclosure, Field, Input, Notice, Pill } from "@lib/ui/index";
 import { countText } from "@lib/format/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import { formatMoney } from "@lib/format/formatMoney";
@@ -9,6 +9,7 @@ import { dayMonth } from "@shared/dates/dayMonth";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { ORDER_STATUS, totalText } from "../receiveTexts";
+import { ManualFind } from "./ManualFind";
 import { PhoneLines } from "./PhoneLines";
 import { PhotoDesk } from "./PhotoDesk";
 import styles from "./ReceivePhone.module.css";
@@ -57,9 +58,11 @@ const SupplierRow = (): JSX.Element => {
   const receive = useReceive();
   return (
     <div class={styles.row}>
-      <span class={`${text.quiet} ${styles.grow}`}>{`Proveedor ${receive.supplier.value}`}</span>
+      <span
+        class={`${text.quiet} ${styles.grow}`}
+      >{`Proveedor ${receive.supplier.value || "sin elegir"}`}</span>
       <Button variant="plain" size="sm" onClick={receive.pickSupplier}>
-        Cambiar
+        {receive.supplier.value ? "Cambiar" : "Elegir"}
       </Button>
     </div>
   );
@@ -71,8 +74,19 @@ export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const { invoice } = note;
   return (
     <>
-      <PhotoFold note={note} />
+      {!receive.isManual.value && <PhotoFold note={note} />}
       <SupplierRow />
+      {receive.isManual.value && (
+        <Field label="Remito" isOptional>
+          <Input
+            value={note.number}
+            label="Número del remito"
+            placeholder="Sin número"
+            isNumeric
+            onInput={receive.setNumber}
+          />
+        </Field>
+      )}
       <OrderRow />
       {invoice && (
         <div class={styles.row}>
@@ -87,6 +101,7 @@ export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
           {`${countText(receive.warnings.value, "diferencia")} · van a Anomalías`}
         </Notice>
       )}
+      <ManualFind />
       <PhoneLines />
       <span class={text.quiet}>{totalText(receive.lines.value)}</span>
     </>

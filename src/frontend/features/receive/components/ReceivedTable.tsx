@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-07 RF-CO-08 RF-CO-09 RF-IN-09
 import type { JSX } from "preact";
-import { Pill, Stepper, Table, TableCell, TableRow } from "@lib/ui/index";
+import { Empty, Pill, Stepper, Table, TableCell, TableRow } from "@lib/ui/index";
 import { formatMoney } from "@lib/format/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";
@@ -24,7 +24,7 @@ const ProductCell = ({ line }: { line: ReceivedLine }): JSX.Element => {
       <LineThumb product={product} />
       <span class={styles.name}>
         <span class={styles.product}>{product?.name ?? `${line.provisionalName ?? ""} (provisorio)`}</span>
-        <span class={styles.read}>{`Leído: «${line.readText}»`}</span>
+        {line.readText && <span class={styles.read}>{`Leído: «${line.readText}»`}</span>}
       </span>
     </TableCell>
   );
@@ -62,11 +62,21 @@ const Row = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Elemen
   );
 };
 
-// The lines read, linked to the catalog and the open order.
-export const ReceivedTable = (): JSX.Element => (
-  <Table columns={COLUMNS} class={styles.lines}>
-    {useReceive().lines.value.map((line, index) => (
-      <Row key={line.readText} line={line} index={index} />
-    ))}
-  </Table>
+// Loaded by hand, before the first product is found.
+const NoLines = (): JSX.Element => (
+  <Empty icon="package-search" title="Todavía no hay productos" isEntering>
+    Buscá cada producto que llegó: se suma con 1 y la cantidad se corrige acá.
+  </Empty>
 );
+
+// The lines read (or found by hand), linked to the catalog and the open order.
+export const ReceivedTable = (): JSX.Element => {
+  const lines = useReceive().lines.value;
+  return (
+    <Table columns={COLUMNS} class={styles.lines} empty={lines.length ? undefined : <NoLines />}>
+      {lines.map((line, index) => (
+        <Row key={`${line.productId ?? ""}${line.readText}`} line={line} index={index} />
+      ))}
+    </Table>
+  );
+};

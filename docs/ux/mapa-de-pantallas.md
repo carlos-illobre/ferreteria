@@ -255,19 +255,4 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 Requisitos que cambian pantallas aprobadas. Cada uno se diseña y se muestra al responsable con capturas
 de cómo está y cómo quedaría antes de construirlo (RNF-02).
 
-| Requisito | Pantallas | Cambio |
-|---|---|---|
-| RF-GE-01 a RF-GE-03 | Todas | Estados «no se pudo cargar», «no se pudo guardar» y «sin conexión» |
-| RF-US-10 | Todas | Ingreso encima de la pantalla cuando vence la sesión |
-| RF-PR-13 | P-04 | Precio cambiado al cobrar: anterior tachado, nuevo y total nuevo |
-| RF-LP-19 | Buscadores (P-02, P-04, P-06, P-09) | «Preparando los productos…» con avance |
-| RF-GE-04 | Todas | Aviso «Hay una versión nueva» con «Actualizar» |
-| RF-GE-05 | Todas | Aviso que no se cierra solo cuando falla una acción con Deshacer |
-| RF-LP-02, RF-LP-04, RF-AN-02 | P-15, P-12 | «Pedido» con la fecha; «El parser nuevo no la reconoce» |
-| RF-GE-07 | P-07, P-13 | Quitar «queda guardado con la recepción / con el costo» |
-| RF-GE-08 | P-05, P-07, P-13, P-13b | Aviso del 80 % y del 100 % del tope de gasto en IA |
-| RF-GE-09 | P-05, P-07, P-13, P-13b | «No se pudo leer la foto» con «Reintentar» y «Cargar a mano» |
-| RF-GE-06 | Ventana de la cámara | «La cámara está bloqueada» con los pasos y, en la laptop, «Usar el celular» |
-| RF-LP-18 | P-12 | «Descargar» en cada proveedor y en cada planilla pendiente |
-| RF-US-11 | P-16 | «Quitar el acceso» deshabilitado en el propio usuario |
-| RF-CF-04 | P-16 | Parámetro «Tope de gasto mensual en IA» |
+No hay cambios pendientes.

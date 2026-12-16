@@ -1,7 +1,9 @@
-// CU-10 RF-VE-05
+// CU-10 RF-VE-05 RF-GE-08
 import type { JSX } from "preact";
 import { Button, DateField, Field, Help } from "@lib/ui/index";
 import { addDays } from "@shared/dates/addDays";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
+import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import type { Paper } from "../createPaper";
 import { readPhoto } from "../paperActions";
 import { useSales } from "../useSales";
@@ -34,9 +36,12 @@ export const PaperTop = ({ paper }: { paper: Paper }): JSX.Element => {
           />
         </Field>
       </div>
-      <Button variant="soft" icon="camera" onClick={() => void readPhoto(paper, data.customers)}>
-        Sacarle una foto al cuaderno
-      </Button>
+      {aiSpend.value !== "over" && (
+        <Button variant="soft" icon="camera" onClick={() => void readPhoto(paper, data.customers)}>
+          Sacarle una foto al cuaderno
+        </Button>
+      )}
+      <SpendNear class={styles.near} />
       <span class={`${text.quieter} ${styles.note}`}>
         {`Hasta ${data.paperDays} días atrás · se respeta el precio anotado`}
         <PaperHelp />

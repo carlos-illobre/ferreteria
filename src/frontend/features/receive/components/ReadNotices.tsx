@@ -11,6 +11,7 @@ import styles from "./ReadCard.module.css";
 export const ReadNotices = (): JSX.Element => {
   const receive = useReceive();
   const order = receive.order.value;
+  if (!receive.supplier.value) return <></>;
   if (order === null)
     return (
       <div class={styles.notes}>

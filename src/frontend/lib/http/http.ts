@@ -1,0 +1,61 @@
+// The one HTTP client of the app (ADR-0028 §6–8): JSON in and out, the contract version on every request,
+// an Idempotency-Key on every action, and failures as a typed HttpError. A feature's api.ts changes only its
+// body to use it.
+import { HttpError, type HttpErrorKind, type HttpErrorProps } from "./HttpError";
+import { httpSettings } from "./httpSettings";
+
+interface Sent {
+  method: "GET" | "POST";
+  headers?: Record<string, string>;
+  body?: BodyInit | null;
+}
+
+const kindOf = (status: number, method: Sent["method"]): HttpErrorKind => {
+  if (status === 401) return "sessionExpired";
+  if (status === 426) return "oldVersion";
+  return method === "GET" ? "loadFailed" : "saveFailed";
+};
+
+// The server answers `{ code, message }`; a proxy in between (a 502 page) may not.
+const failure = async (response: Response, method: Sent["method"]): Promise<HttpError> => {
+  const sent: unknown = await response.json().catch(() => null);
+  const { code = null, message = response.statusText } = (sent ?? {}) as Partial<
+    Pick<HttpErrorProps, "code" | "message">
+  >;
+  return new HttpError({ kind: kindOf(response.status, method), status: response.status, code, message });
+};
+
+const request = async <T>(path: string, { method, headers, body = null }: Sent): Promise<T> => {
+  const response = await fetch(path, {
+    method,
+    body,
+    // GET asks again every time: an unchanged answer comes back as 304 and the browser reuses its copy.
+    cache: "no-cache",
+    headers: { "X-Api-Version": String(httpSettings.apiVersion), ...headers },
+  }).catch((error: unknown) => {
+    throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error) });
+  });
+  if (!response.ok) throw await failure(response, method);
+  return (response.status === 204 ? undefined : await response.json()) as T;
+};
+
+// An action carries an Idempotency-Key: the same key on a retry makes the server do it once (ADR-0028 §6), so
+// a caller that retries passes the key it used the first time.
+export const http = {
+  // What a screen shows: GET /api/<feature>/<screen>.
+  get: <T>(path: string): Promise<T> => request<T>(path, { method: "GET" }),
+  // What the user does: POST /api/<feature>/<action> with the intention, as JSON.
+  post: <T>(path: string, body: unknown, key: string = crypto.randomUUID()): Promise<T> =>
+    request<T>(path, {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    }),
+  // A file (an image already shrunk by lib/image, a sheet), as the raw body with its own type (ADR-0026).
+  upload: <T>(path: string, file: Blob, key: string = crypto.randomUUID()): Promise<T> =>
+    request<T>(path, {
+      method: "POST",
+      body: file,
+      headers: { "Content-Type": file.type, "Idempotency-Key": key },
+    }),
+};

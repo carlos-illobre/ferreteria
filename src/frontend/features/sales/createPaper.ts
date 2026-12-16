@@ -26,7 +26,8 @@ export interface PaperSale {
 export interface Paper {
   date: Signal<string>;
   sales: Signal<PaperSale[]>;
-  photo: Signal<"none" | "reading" | "read">;
+  // failed: the reading broke or did not answer (RF-GE-09).
+  photo: Signal<"none" | "reading" | "read" | "failed">;
   // The photo of the notebook page, once taken.
   page: Signal<NotebookPage | null>;
 }

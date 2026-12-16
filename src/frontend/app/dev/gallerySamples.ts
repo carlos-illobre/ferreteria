@@ -47,6 +47,7 @@ import {
   StackOptionsSample,
   TableCellRefSample,
 } from "./optionSamples";
+import { ReadProblemSample, ReceiptUploadSample } from "./readSamples";
 import { BannerSample, FailureToastSample, FrameStatesSample, LoadFailedSample } from "./stateSamples";
 import {
   BarsSample,
@@ -122,4 +123,6 @@ export const gallerySamples: Record<string, ComponentType> = {
   "empty-card": EmptyCardSample,
   "table-cell-ref": TableCellRefSample,
   "head-main": HeadMainSample,
+  "read-problem": ReadProblemSample,
+  "receipt-upload": ReceiptUploadSample,
 };

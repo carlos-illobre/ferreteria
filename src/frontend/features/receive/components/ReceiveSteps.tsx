@@ -10,7 +10,13 @@ const NAMES = {
   phone: ["Foto", "Revisar", "Listo"],
 };
 
-const CURRENT = { photo: 1, reading: 1, verify: 2, done: 3 };
+// Loaded by hand (RF-GE-08, RF-GE-09): nothing was photographed or read.
+const MANUAL_NAMES = {
+  desktop: ["Cargar a mano", "Revisar", "Sumar al stock"],
+  phone: ["A mano", "Revisar", "Listo"],
+};
+
+const CURRENT = { photo: 1, reading: 1, failed: 1, verify: 2, done: 3 };
 
 const classOf = (number: number, current: number): string => {
   if (number < current) return `${styles.step} ${styles.isDone}`;
@@ -20,10 +26,12 @@ const classOf = (number: number, current: number): string => {
 // The three steps of CU-13, the current one marked.
 export const ReceiveSteps = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  const current = CURRENT[useReceive().step.value];
+  const receive = useReceive();
+  const current = CURRENT[receive.step.value];
+  const names = (receive.isManual.value ? MANUAL_NAMES : NAMES)[isPhone ? "phone" : "desktop"];
   return (
     <div class={styles.steps}>
-      {NAMES[isPhone ? "phone" : "desktop"].map((name, index) => (
+      {names.map((name, index) => (
         <Fragment key={name}>
           {index > 0 && <span class={styles.line} />}
           <span class={classOf(index + 1, current)}>
