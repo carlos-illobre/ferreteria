@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09
 import type { JSX } from "preact";
-import { Button, Disclosure, Notice, Pill } from "@lib/ui/index";
+import { Button, Disclosure, Field, Input, Notice, Pill } from "@lib/ui/index";
 import { countText } from "@lib/format/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import { formatMoney } from "@lib/format/formatMoney";
@@ -76,6 +76,17 @@ export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
     <>
       {!receive.isManual.value && <PhotoFold note={note} />}
       <SupplierRow />
+      {receive.isManual.value && (
+        <Field label="Remito" isOptional>
+          <Input
+            value={note.number}
+            label="Número del remito"
+            placeholder="Sin número"
+            isNumeric
+            onInput={receive.setNumber}
+          />
+        </Field>
+      )}
       <OrderRow />
       {invoice && (
         <div class={styles.row}>

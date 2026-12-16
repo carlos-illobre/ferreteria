@@ -40,3 +40,8 @@ export const addManualLine = (receive: Receive, product: Product): void => {
     ? lines.map((line) => (line.productId === product.id ? { ...line, quantity: line.quantity + 1 } : line))
     : [...lines, lineOf(product)];
 };
+
+export const setManualNumber = (receive: Receive, number: string): void => {
+  const note = receive.note.value;
+  if (note) receive.note.value = { ...note, number };
+};

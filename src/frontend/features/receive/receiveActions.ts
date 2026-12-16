@@ -9,7 +9,7 @@ import type { Product } from "@shared/sell/types";
 import { handInvoice, readDeliveryNote, saveReceiving, takeDeliveryPhoto } from "./api";
 import type { Receive } from "./createReceive";
 import { invoiceOf } from "./invoiceOf";
-import { addManualLine, startManual } from "./manualReceive";
+import { addManualLine, setManualNumber, startManual } from "./manualReceive";
 
 export interface ReceiveActions {
   // The linked phone takes the photo («Sacar la foto»), or a file is uploaded.
@@ -20,6 +20,8 @@ export interface ReceiveActions {
   // «Cargar a mano» (RF-GE-08, RF-GE-09), and a product found to add as a line.
   manual: () => void;
   addLine: (product: Product) => void;
+  // The delivery note's number, typed by hand (optional).
+  setNumber: (number: string) => void;
   stepLine: (index: number, direction: 1 | -1) => void;
   // Opens the supplier list next to what was tapped, to correct a supplier read wrong.
   pickSupplier: (event: MouseEvent) => void;
@@ -82,6 +84,7 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
     },
     manual: () => startManual(receive),
     addLine: (product) => addManualLine(receive, product),
+    setNumber: (number) => setManualNumber(receive, number),
     stepLine: (index, direction) => {
       receive.lines.value = receive.lines.value.map((line, at) =>
         at === index ? { ...line, quantity: Math.max(0, line.quantity + direction) } : line,
