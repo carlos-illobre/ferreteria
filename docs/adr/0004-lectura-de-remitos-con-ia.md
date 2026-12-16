@@ -1,6 +1,6 @@
 # ADR-0004 — Lectura de remitos y facturas con un modelo de IA con visión
 
-- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
+- **Estado:** Reemplazado por ADR-0034
 - **Requisitos relacionados:** RF-CO-02, RF-CO-03
 - **Fecha:** 2026-12-11
 

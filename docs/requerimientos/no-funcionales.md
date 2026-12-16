@@ -55,17 +55,26 @@ depende de él.
   después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**.
 - **RNF-16** `[OK]` Disponibilidad del **servidor** en la **ventana de servicio**, el horario del local
   con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor. Si se
-  cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigías
-  ni temporizadores. Si se cae solo el proceso, el sistema operativo lo vuelve a arrancar (ADR-0021).
+  cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigía
+  que la recupere sola. Si se cae solo el proceso, el sistema operativo lo vuelve a arrancar (ADR-0021).
   **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
   disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
   valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
-- **RNF-17** `[OK]` Se despliega al aprobar un PR; dentro de la ventana de servicio (RNF-16), **sin
-  corte**. Los cambios grandes de base de datos, fuera de la ventana. En los dispositivos, la versión nueva se toma **al abrir la
-  aplicación**, nunca a mitad de una venta.
+- **RNF-28** `[SI]` **Primero, eventos; temporizadores solo si no hay alternativa:** una tarea se
+  dispara siempre por un evento (un pedido, un arranque, un aviso, una acción del usuario). Un
+  temporizador (cron, systemd timers, `setInterval`, bucles con espera) se usa **solo si no existe**
+  una alternativa orientada a eventos, y su ADR lo justifica mostrando por qué no existe.
+- **RNF-17** `[OK]` Se despliega al aprobar un PR. En los dispositivos, la versión nueva se toma **al
+  abrir la aplicación**, nunca a mitad de una venta. En el ambiente de pruebas actual, un despliegue
+  corta el servicio unos segundos. **En producción (después del MVP):** dentro de la ventana de
+  servicio (RNF-16), **sin corte**, y los cambios grandes de base de datos, fuera de la ventana
+  (ADR-0021).
 - **RNF-18** `[SI]` Por ahora hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
-  (Constitución 8.1). `[OK]` Cuando el local lo use, sus datos reales viven en el servidor de `main`. Las pruebas automáticas usan siempre **datos inventados en una base aparte** y
-  nunca tocan la del servidor.
+  (Constitución 8.1). `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
+  empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos: antes hay que sumar las
+  reglas de producción (dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana,
+  respaldos). Las pruebas automáticas usan siempre **datos inventados en una base aparte** y nunca
+  tocan la del servidor.
 
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
@@ -91,9 +100,14 @@ depende de él.
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
   avisa; al 100 % la foto no se lee y se carga a mano.
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
-  de DuckDNS del responsable. Las alertas van **por correo al responsable**. Si una decisión necesita un
+  de DuckDNS del responsable. **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
+  al responsable) quedan para después del MVP. Si una decisión necesita un
   servicio pago o de otro proveedor (por ejemplo, para cumplir RNF-16 o RNF-01), **no hay tope de
   costo**, siempre que el ADR lo justifique.
+  `[OK]` La VPS **ya existe** y se mantiene en la **capa gratuita**: Oracle Ampere A1 (ARM64), 2 OCPU,
+  12 GB de memoria sin swap, unos 190 GB de disco, Ubuntu 24.04 LTS, región de Brasil, IP pública
+  reservada. Es **compartida** con otra aplicación: cada una con su usuario, su motor de contenedores sin root (Ferrebress: Podman, ADR-0045) y un
+  bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
 - **RNF-25** Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
   auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
   funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
@@ -105,6 +119,13 @@ depende de él.
   (ESLint y un chequeo de migraciones). **No hay pruebas contra un PostgreSQL real**, ni en CI ni en
   otro lado: no deben frenar el desarrollo. Lo no portable vive en un solo módulo y está contado
   (`db.nonPortablePoints`).
+
+## Recursos del servidor
+- **RNF-27** `[SI]` El servidor usa **CPU, memoria y disco de forma óptima**: en la misma VPS ya corre
+  otra aplicación y van a correr más. Metas (supuestos medidos, RNF-20): en reposo, el proceso de
+  Ferrebress no consume CPU (nada corre sin pedidos) y ocupa ≤ 80 MB de memoria; con la carga normal,
+  ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
+  aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
 
 ## RNF-20 — Supuestos medidos
 
@@ -119,7 +140,7 @@ siguiente (sin pedidos extra).
 | Indicador (nombre en el código) | Supuesto | Cómo se mide | Revisar si | Decisión afectada |
 |---|---|---|---|---|
 | `devices.concurrent` | 2 (1 laptop + 1 celular) | Servidor: máximo de sesiones con actividad en una misma ventana de 5 min | > 10 | ADR-0021 |
-| `sales.perDay` | 50 | Derivada | Promedio del mes > 500 | ADR-0021; ADR de reportes |
+| `sales.perDay` | 50 | Derivada | Promedio del mes > 500 | ADR-0021; ADR-0039 |
 | `sales.linesPerSale` | 7 | Derivada | Promedio del mes > 30 | ADR-0028 |
 | `suppliers.withList` | 20 | Derivada | > 40 | ADR-0029; ADR-0025 |
 | `products.total` | ≤ 50.000 | Derivada | > 100.000 | ADR-0021; ADR-0029 |
@@ -138,8 +159,13 @@ siguiente (sin pedidos extra).
 | `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR-0032; ADR-0021 |
 | `downtime.restore` | Referencia: 2 h por caída (restauración a mano) | Duración de cada caída, medida como `uptime.window` | Una caída > 2 h, o la mediana > 15 min | ADR-0032; ADR-0021 |
 | `db.nonPortablePoints` | ≤ 10 | CI: funciones del único módulo no portable (ADR-0022) | > 10 | ADR-0021; ADR-0022 |
-| `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026 |
+| `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026; ADR-0037; ADR-0045 |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR-0034 |
 | `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR-0034 |
-
-«ADR de …» = ADR todavía no escrito de [la lista de decisiones](../adr/README.md#decisiones-de-arquitectura-pendientes).
+| `server.rssIdle` | ≤ 80 MB | Servidor: memoria del proceso al vaciar las métricas de una hora sin pedidos (ADR-0024) | > 100 MB | ADR-0044; ADR-0045 |
+| `server.rssBusy` | ≤ 120 MB | Servidor: máximo de memoria del proceso en cada hora con pedidos | > 150 MB | ADR-0044; ADR-0045 |
+| `server.cpuPerRequest` | < 2 ms | Servidor: CPU del proceso en la hora ÷ pedidos de la hora | > 5 ms | ADR-0044 |
+| `server.cpuIdle` | 0 | Servidor: CPU del proceso en las horas sin pedidos | > 1 s por hora | ADR-0044 |
+| `host.engineOverhead` | ≤ 20 MB | A mano, con el comando de `deploy/<proveedor>/README.md`, al instalar y al cambiar el motor de contenedores | > 50 MB | ADR-0045 |
+| `image.bytes` | ≤ 250 MB | CI, al construir la imagen | > 300 MB | ADR-0041; ADR-0044; ADR-0045 |
+| `db.growthPerMonth` | ≤ 10 MB | Servidor: tamaño de la base en el primer pedido de cada día | > 30 MB | ADR-0021; ADR-0026 |

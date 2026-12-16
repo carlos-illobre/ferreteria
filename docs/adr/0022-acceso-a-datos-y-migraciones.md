@@ -1,6 +1,8 @@
 # ADR-0022 — Acceso a datos con Kysely, portable a PostgreSQL
 
 - **Estado:** Aceptado (arquitectura)
+- **Nota (2026-12-16, decisión del responsable):** la regla de migraciones que agregan (punto 3 de
+  ADR-0021) y su parte del chequeo rigen desde producción, después del MVP.
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-26; ADR-0019, ADR-0021, ADR-0023; Constitución art. 12
 

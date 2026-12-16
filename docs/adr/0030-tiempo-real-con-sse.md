@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
+- **Nota (2026-12-16):** Caddy pasa `/api/events` con `flush_interval -1` (ADR-0043).
 - **Requerimientos relacionados:** RF-US-02, RF-US-06, RF-US-04, CU-06, CU-13; RNF-14
 
 ## Contexto

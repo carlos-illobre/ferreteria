@@ -2,6 +2,11 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
+- **Nota (2026-12-16, ADR-0044 aprobado):** se suman los indicadores de RNF-27. Al vaciar las métricas
+  de cada hora (sin temporizadores), el servidor guarda la memoria del proceso (`server.rssIdle` en las
+  horas sin pedidos, `server.rssBusy` en las demás) y su CPU (`server.cpuPerRequest`,
+  `server.cpuIdle`); en el primer pedido del día, el tamaño de la base (`db.growthPerMonth`).
+  `image.bytes` lo mide CI y `host.engineOverhead`, el administrador (ADR-0045).
 - **Requerimientos relacionados:** RNF-20 (todos sus indicadores), RNF-13, RNF-14
 
 ## Contexto

@@ -1,6 +1,10 @@
 # ADR-0021 — Base de datos SQLite
 
 - **Estado:** Aceptado (arquitectura)
+- **Nota (2026-12-16, decisión del responsable):** el ambiente actual es de pruebas. El punto 3 (dos
+  instancias alternadas, despliegue sin corte y migraciones solo aditivas en la ventana, con su
+  chequeo) rige **desde producción, después del MVP**. Hasta entonces hay una sola instancia y un
+  despliegue corta unos segundos (ADR-0032).
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-01, RNF-10, RNF-11, RNF-16, RNF-17, RNF-24, RNF-26
 
