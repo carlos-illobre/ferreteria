@@ -53,11 +53,16 @@ depende de él.
 
 ## Disponibilidad y actualizaciones
 - **RNF-15** `[SI]` Sin modo offline: si el servidor o internet se caen, se vende en papel y se carga
-  después (RF-VE-05).
-- **RNF-16** `[OK?]` Un solo servidor, sin repuesto encendido. Se tolera una caída de **hasta una
-  semana**.
-- **RNF-17** `[OK]` Se despliega al aprobar un PR, con un corte de pocos segundos; los cambios grandes de
-  base de datos, fuera del horario. En los dispositivos, la versión nueva se toma **al abrir la
+  después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**.
+- **RNF-16** `[OK]` Disponibilidad del **servidor**: **99,9 %** en la **ventana de servicio**, el horario
+  del local con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina; unos 13 minutos
+  caído por mes). Un solo servidor con **restauración automática**: si se cae, vuelve solo, en otra
+  máquina si hace falta. Cada caída dura como máximo **2 horas** (`downtime.restore`). Una sola caída
+  de 2 horas ya pasa el 99,9 % del mes: el 99,9 % es el objetivo y las 2 horas, el peor caso
+  tolerado. Los dos valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace
+  el mantenimiento.
+- **RNF-17** `[OK]` Se despliega al aprobar un PR; dentro de la ventana de servicio (RNF-16), **sin
+  corte**. Los cambios grandes de base de datos, fuera de la ventana. En los dispositivos, la versión nueva se toma **al abrir la
   aplicación**, nunca a mitad de una venta.
 - **RNF-18** `[SI]` Por ahora hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
   (Constitución 8.1).
@@ -87,7 +92,9 @@ depende de él.
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
   avisa; al 100 % la foto no se lee y se carga a mano.
 - **RNF-24** `[OK?]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
-  de DuckDNS del responsable. Las alertas van **por correo al responsable**.
+  de DuckDNS del responsable. Las alertas van **por correo al responsable**. Si una decisión necesita un
+  servicio pago o de otro proveedor (por ejemplo, para cumplir RNF-16 o RNF-01), **no hay tope de
+  costo**, siempre que el ADR lo justifique.
 - **RNF-25** Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
   auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
   funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
@@ -122,7 +129,8 @@ siguiente (sin pedidos extra).
 | `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0018 |
 | `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR de la API; ADR del catálogo en el dispositivo; ADR-0026 |
 | `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR de tiempo real; ADR de lectura de códigos |
-| `downtime` | Hasta 1 semana por caída | Servidor: una marca por minuto (los huecos en horario son caídas); dispositivo: pedidos fallidos | Una caída > 1 día, o > 2 caídas por mes | ADR de despliegue; ADR de respaldos |
+| `uptime.window` | 99,9 % en la ventana de servicio | Servidor: una marca por minuto (los huecos dentro de la ventana son caídas); dispositivo: pedidos fallidos | < 99,9 % en un mes | ADR de servidor y despliegue; ADR-0021 |
+| `downtime.restore` | ≤ 2 h por caída | Servidor: duración de cada hueco, de la primera marca perdida a la primera recuperada | Una caída > 2 h, o la mediana > 15 min | ADR de servidor y despliegue; ADR de respaldos; ADR-0021 |
 | `backup.lag` | ≤ 1 min | Servidor: atraso de la copia continua | p95 de una hora > 1 min | ADR de respaldos |
 | `storage.used` | Dentro de lo gratuito de Oracle | Servidor, una vez por día (disco y almacenamiento de respaldos) | > 70 % | ADR-0026; ADR de respaldos |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR de lectura con IA |
