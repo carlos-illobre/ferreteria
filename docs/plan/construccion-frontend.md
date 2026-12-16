@@ -184,7 +184,7 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
 
 ## Fuera de este plan
 
-- Las pruebas unitarias: se definen con la decisión pendiente de pruebas (`docs/adr/README.md`).
+- Las pruebas unitarias: ADR-0046.
 - El backend, la instalación como aplicación en el celular (PWA) y el modo sin conexión.
 - Los anchos intermedios y los navegadores que no sean Chrome.
 - **Hecho (2026-12-15):** borrar la maqueta, el comparador y `?case=`, al aprobar el responsable los

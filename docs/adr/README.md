@@ -70,11 +70,11 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0041](0041-ci-cd-y-versiones.md) | CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API | Aceptado (arquitectura) |
 | [0043](0043-seguridad.md) | Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias | Aceptado (arquitectura) |
 | [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet | Aceptado (arquitectura) |
+| [0046](0046-pruebas.md) | Pruebas: nacen de los requerimientos; el código que no ejercitan se elimina | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 
 | Decisión | Cuándo | Qué decide | ADR que toca |
 |---|---|---|---|
-| Pruebas | Etapa de construcción | Cómo se prueba todo: herramientas, datos inventados, backend en las pruebas visuales y vistas previas | ADR-0016 |
 | Respaldos y producción | Al terminar el MVP | Pérdida máxima, retención, dónde y copia fuera de Oracle (RNF-01); dos instancias, despliegue sin corte y migraciones solo aditivas en la ventana (RNF-17) | ADR-0021, ADR-0032, ADR-0041 |
 | Observabilidad y alertas | Después del MVP | Registros consultables, errores del navegador, avisos por correo (RNF-24) | — |
