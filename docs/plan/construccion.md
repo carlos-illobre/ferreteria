@@ -145,7 +145,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 - **Lee:** ADR-0011, 0019, 0020, 0021 §3, 0022 §7, 0043 §6–8, 0046; `package.json`, `eslint.config.js`,
   `.github/workflows/revision.yml`, `tools/`.
 - **Dueña de:** `package.json` y lockfile (instala Hono, `@hono/node-server`, Kysely, better-sqlite3,
-  Valibot, arctic, SimpleWebAuthn de servidor y de navegador, `uqr`, SheetJS desde su sitio,
+  Valibot, openid-client, SimpleWebAuthn de servidor y de navegador, `uqr`, SheetJS desde su sitio,
   `barcode-detector`, `modern-screenshot`, Vitest con cobertura, secretlint; licencias revisadas en
   `TERCEROS.md`); `vitest.config.ts` (modo `mocks` para el frontend, regla de cobertura de arriba);
   `eslint.config.js` (reglas de `src/backend`: dependencias entre carpetas, `sql`/drivers solo en `db/`,
