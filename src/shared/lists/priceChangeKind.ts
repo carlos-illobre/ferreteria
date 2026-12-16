@@ -10,6 +10,9 @@ export const priceChangeKind = ({ before, now }: PriceChange): PriceChangeKind =
   return now > before ? "up" : "down";
 };
 
-// The change of a product that is in both lists, in percent.
-export const priceChangePercent = ({ before, now }: PriceChange): number =>
-  before && now !== null ? ((now - before) / before) * 100 : 0;
+// The change of a product that is in both lists, in percent: only for kinds «up» and «down», where
+// neither price is null.
+export const priceChangePercent = (change: PriceChange): number => {
+  const { before, now } = change as { before: number; now: number };
+  return ((now - before) / before) * 100;
+};
