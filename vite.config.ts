@@ -1,6 +1,7 @@
 import preact from "@preact/preset-vite";
 import { defineConfig } from "vite";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
+import { serviceWorker } from "./tools/vite/serviceWorker.ts";
 
 const dir = (path: string): string => new URL(path, import.meta.url).pathname;
 
@@ -11,7 +12,11 @@ const dir = (path: string): string => new URL(path, import.meta.url).pathname;
 export default defineConfig({
   root: dir("./src/frontend"),
   base: process.env["APP_BASE"] ?? "/",
-  plugins: [preact(), { ...mocksMode(), apply: (_, { mode }) => mode === "mocks" }],
+  plugins: [
+    preact(),
+    { ...mocksMode(), apply: (_, { mode }) => mode === "mocks" },
+    serviceWorker(dir("./src/frontend/sw.ts")),
+  ],
   resolve: {
     alias: {
       "@lib": dir("./src/frontend/lib"),
