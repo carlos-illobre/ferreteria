@@ -2,11 +2,11 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-LP-01 a RF-LP-07, RF-LP-10, RF-LP-11, RF-LP-17, RF-LP-18; RNF-01
+- **Requerimientos relacionados:** RF-AN-02, RF-LP-01 a RF-LP-07, RF-LP-10, RF-LP-11, RF-LP-17, RF-LP-18; RNF-01
 
 ## Contexto
 Cada proveedor manda su planilla en su formato (.xlsx, .xls o .csv, RF-LP-10). Para un formato nuevo, el
-sistema abre solo un *issue* en GitHub para que un agente genere el parser, y se guarda **solo la última
+usuario toca «Pedir el parser nuevo» en la anomalía y el sistema abre un *issue* en GitHub para que un agente genere el parser, y se guarda **solo la última
 planilla de cada proveedor**, descargable (RF-LP-18) (decisiones del responsable). El repositorio es
 **público** y los precios de lista son internos (RF-LP-17): una planilla real no puede quedar publicada.
 Supuesto (RNF-20): `suppliers.withList` = 20.
@@ -21,7 +21,7 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 | | ExcelJS | MIT, en npm | No lee .xls |
 | Dónde corre | **Servidor** | Ninguna librería en el celular; el archivo se sube una vez | La planilla viaja por la red (cientos de KB) |
 | | Navegador | Sin subir el archivo | Cientos de KB de librería en el cliente |
-| Pedir un parser | **Issue automático con muestra anonimizada** | El administrador solo aprueba el PR | Un permiso del servidor hacia GitHub |
+| Pedir un parser | **Issue con muestra anonimizada, abierto desde la anomalía** | El administrador solo aprueba el PR; no se pide para una planilla que se descarta | Un permiso del servidor hacia GitHub |
 | | Issue con la planilla real | El agente ve el archivo exacto | Publica precios internos en un repositorio público |
 | | Pedido a mano | Sin permisos | El administrador baja la planilla y arma el pedido |
 
@@ -31,13 +31,15 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
    `parse(sheet, fileName)` al modelo común. Cada uno con su muestra y su prueba (tabla de control).
 2. **SheetJS** lee los tres formatos, **en el servidor**. Su instalación desde el sitio de SheetJS se
    anota en `TERCEROS.md` (Constitución 8.6).
-3. **Planilla sin parser:** queda **pendiente** + anomalía (RF-LP-02) y el servidor abre un *issue* con:
+3. **Planilla sin parser:** queda **pendiente** + anomalía (RF-LP-02). Al tocar «Pedir el parser nuevo»
+   en la anomalía (RF-AN-02), el servidor abre un *issue* con:
    - una **muestra anonimizada**: misma estructura, encabezados y textos; números cambiados por otros del
      mismo formato; como mucho 50 filas por hoja;
    - el nombre del archivo y el contrato a cumplir.
    El agente genera el parser con esa muestra como prueba y abre el PR; el administrador lo aprueba. Al
    desplegar, el servidor reintenta las pendientes con la planilla real (RF-LP-04): si el parser no la
-   reconoce, la anomalía sigue abierta y se comenta en el *issue*.
+   reconoce, la anomalía sigue abierta con «El parser nuevo no la reconoce» (RF-LP-04) y se comenta en
+   el *issue*.
 4. **Permiso:** token *fine-grained* de GitHub limitado a **este repositorio** y a **Issues (lectura y
    escritura)**, guardado como secreto en el servidor, nunca en el repo.
 5. **Qué se guarda:** solo la **última planilla importada de cada proveedor** (la nueva borra la

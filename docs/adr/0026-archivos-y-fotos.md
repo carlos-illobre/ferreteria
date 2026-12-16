@@ -2,11 +2,12 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-IN-11, RF-CO-02, RF-CO-04, RF-VE-05, RF-RE-03, RF-EM-01, RF-LP-18;
+- **Requerimientos relacionados:** RF-IN-11, RF-CC-01, RF-CO-02, RF-CO-04, RF-VE-05, RF-RE-03, RF-EM-01,
+  RF-LP-18, RF-GE-07;
   RNF-01, RNF-13, RNF-14, RNF-27
 
 ## Contexto
-El sistema recibe fotos de productos, de documentos que lee la IA (remitos, facturas, hojas del cuaderno,
+El sistema recibe fotos de productos, logos de clientes (opcionales, lineamientos de UX), de documentos que lee la IA (remitos, facturas, hojas del cuaderno,
 comprobantes de costos fijos), capturas de Sugerencias y planillas. El disco de la VPS es limitado. Las
 fotos de remitos y facturas se guardan **solo hasta procesarlas** (RNF-01). Supuestos (RNF-20):
 `photos.perDay` = 10, `products.total` ≤ 50.000, `data.cellularPerMonth` < 100 MB, `storage.used` < 70 %.
@@ -30,13 +31,16 @@ fotos de remitos y facturas se guardan **solo hasta procesarlas** (RNF-01). Supu
    |---|---|---|---|
    | Producto, grande | 800 px | 0,75 | 40–70 KB |
    | Producto, miniatura | 160 px | 0,70 | 3–6 KB |
+   | Logo de cliente | 320 px | 0,75 | 10–20 KB |
    | Documento para la IA | 1600 px | 0,80 | 150–300 KB |
    | Captura de Sugerencias | ancho de la pantalla, hasta 1366 px | 0,70 | 50–120 KB |
 2. **Fotos de documentos** (remitos, facturas, cuaderno, comprobantes): se borran cuando el usuario
-   confirma o descarta la lectura. Las que quedan sin confirmar más de 7 días se borran **al arrancar el
+   confirma o descarta la lectura; salir de la pantalla sin confirmar la descarta (RF-GE-07). Ninguna
+   pantalla dice que la foto queda guardada. Las que quedan sin confirmar más de 7 días se borran **al arrancar el
    servidor y cada vez que se sube una foto de documento** (sin temporizador). Queda solo el registro
    chico de la lectura (ADR-0024). No van a los respaldos.
-3. **Foto de producto:** una nueva reemplaza y borra la anterior (RF-IN-11).
+3. **Foto de producto y logo de cliente:** uno nuevo reemplaza y borra el anterior (RF-IN-11); el logo
+   se borra al sacarlo.
 4. **Planillas:** solo la última por proveedor y las pendientes (ADR-0025).
 5. **Capturas de Sugerencias:** se guardan mientras exista el reporte.
 6. Archivos en el disco de la VPS, con **nombre = hash del contenido** y caché permanente en el navegador.
@@ -46,7 +50,8 @@ fotos de remitos y facturas se guardan **solo hasta procesarlas** (RNF-01). Supu
   miniaturas de 5 KB; una foto que no cambió no se vuelve a bajar.
 - **Agentes y KISS:** una función de achicado en el cliente con una tabla de tamaños; sin librerías de
   imágenes en el servidor.
-- **Disco:** solo crecen las fotos de productos: unos 60 KB por producto con foto (5.000 ≈ 300 MB).
+- **Disco:** solo crecen las fotos de productos (unos 60 KB por producto con foto: 5.000 ≈ 300 MB) y
+  los logos de clientes (unos 15 KB cada uno).
 
 ## Lo que se pierde
 - Después de confirmar un remito no hay foto para volver a mirar; si la lectura quedó mal, se corrige a

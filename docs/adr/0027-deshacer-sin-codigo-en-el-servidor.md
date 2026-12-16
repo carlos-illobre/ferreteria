@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-02, RNF-08; RF-VE-08, RF-VE-09, RF-IN-04, RF-IN-08, RF-CC-03,
+- **Requerimientos relacionados:** RNF-02, RNF-08; RF-GE-05; RF-VE-08, RF-VE-09, RF-IN-04, RF-IN-08, RF-CC-03,
   RF-CC-06, RF-CO-06
 
 ## Contexto
@@ -28,8 +28,9 @@ obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con 
    **5 segundos** (lo que dura el aviso) y recién entonces lo manda; Deshacer lo descarta sin mandarlo.
    Si la pestaña se oculta o se cierra, lo pendiente se manda en ese momento (`fetch` con `keepalive`).
    Una sola función en el cliente, al lado de `saveWithUndo`.
-4. Si el envío diferido falla, se avisa y se ofrece reintentar (mismo estado de error que cualquier
-   guardado).
+4. Si el envío diferido falla, aparece un aviso que no se cierra solo, con «Reintentar», aunque el
+   usuario ya esté en otra tarea; lo pendiente queda en memoria mientras la aplicación esté abierta
+   (RF-GE-05).
 
 ## Justificación
 - **Velocidad:** la pantalla responde al instante (`time.save`); el pedido sale una sola vez.

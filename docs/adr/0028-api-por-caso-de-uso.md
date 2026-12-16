@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-11, RNF-13, RNF-14, RNF-17, RNF-27; ADR-0008, ADR-0019, ADR-0020,
+- **Requerimientos relacionados:** RF-GE-01 a RF-GE-05, RF-US-10; RNF-11, RNF-13, RNF-14, RNF-17, RNF-27; ADR-0008, ADR-0019, ADR-0020,
   ADR-0027
 
 ## Contexto
@@ -45,7 +45,8 @@ Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1
    respuesta 24 h; un reintento con la misma clave recibe la misma respuesta sin repetir la operación.
 7. **Errores:** un solo formato `{ code, message }` con el estado HTTP. Cuatro estados en el cliente, con
    diseño propio que se muestra antes al responsable (RNF-02): no se pudo cargar (con «Reintentar»), no
-   se pudo guardar (aviso que no pierde lo cargado), sesión vencida (al ingreso) y sin conexión.
+   se pudo guardar (aviso que no pierde lo cargado), sesión vencida (ingreso encima de la pantalla) y sin
+   conexión (RF-GE-01 a RF-GE-03, RF-US-10).
    `useLoaded` suma el error.
 8. **Cliente HTTP:** una función en `src/frontend/lib/http/` que agrega la clave de idempotencia, la
    versión de la aplicación y las métricas de ADR-0024; los `api.ts` cambian solo su cuerpo.

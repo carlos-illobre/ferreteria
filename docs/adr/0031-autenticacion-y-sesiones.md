@@ -1,13 +1,13 @@
-# ADR-0031 — Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS
+# ADR-0031 — Ingreso con Google, passkeys y QR; sesiones y preferencias en la base; dominio DuckDNS
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, CU-01; RNF-16, RNF-19, RNF-24
+- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-09 a RF-US-12, CU-01; RNF-16, RNF-19, RNF-24
 
 ## Contexto
 Identidad de Google, huella con passkeys y QR para entrar en la laptop (RF-US-01, RF-US-02). En el
-celular la huella se pide **una vez por día**; en la laptop la sesión queda abierta **hasta que se apaga
-la computadora** (RNF-19); quitar un correo cierra sus sesiones (CU-01). El responsable tiene un
+celular la huella se pide **una vez por día**; en la laptop la sesión queda abierta **hasta que se cierra
+Chrome**, como mucho 7 días (RF-US-05, RNF-19); quitar un correo cierra sus sesiones (CU-01). El responsable tiene un
 subdominio gratuito de **DuckDNS** (RNF-24).
 
 ## Alternativas consideradas
@@ -52,9 +52,15 @@ subdominio gratuito de **DuckDNS** (RNF-24).
       pide la huella;
    3. el servidor liga el código al usuario y avisa a la laptop por su canal (ADR-0030);
    4. la laptop canjea el id + su secreto por la sesión. El código no se puede usar dos veces.
-5. **Quitar un correo** borra sus sesiones y sus passkeys.
-6. Límite de intentos en las rutas de ingreso.
-7. **Dominio:** subdominio **DuckDNS** en el MVP. Se pasa a un dominio propio si Google no lo acepta, si
+5. **Quitar un correo** borra sus sesiones y sus passkeys. El servidor rechaza quitar el propio correo
+   (RF-US-11).
+6. **Sesión vencida** (401): la pantalla queda como está y el ingreso se abre encima (huella en el
+   celular, QR en la laptop); al entrar, se repite el pedido que falló (RF-US-10).
+7. **Preferencias** (Configuración: animaciones y paleta) se guardan por usuario en la base y llegan
+   con la sesión; el dispositivo guarda una copia en `localStorage` para dibujar el primer cuadro sin
+   esperar la red (RF-CF-01, RNF-21).
+8. Límite de intentos en las rutas de ingreso.
+9. **Dominio:** subdominio **DuckDNS** en el MVP. Se pasa a un dominio propio si Google no lo acepta, si
    DuckDNS se cae una vez dentro de la ventana de servicio, o antes de pasar a producción.
 
 ## Justificación

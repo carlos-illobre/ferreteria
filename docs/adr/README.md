@@ -59,7 +59,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0028](0028-api-por-caso-de-uso.md) | API: Hono, un pedido por pantalla y uno por acción, validada con Valibot | Aceptado (arquitectura) |
 | [0029](0029-catalogo-en-el-dispositivo.md) | Catálogo en el dispositivo con cambios incrementales | Aceptado (arquitectura) |
 | [0030](0030-tiempo-real-con-sse.md) | Tiempo real con SSE, solo con la pantalla visible | Aceptado (arquitectura) |
-| [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Aceptado (arquitectura) |
+| [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones y preferencias en la base; dominio DuckDNS | Aceptado (arquitectura) |
 | [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: un usuario propio con contenedor sin root en la VPS compartida | Aceptado (arquitectura) |
 | [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Aceptado (arquitectura) |
 | [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |

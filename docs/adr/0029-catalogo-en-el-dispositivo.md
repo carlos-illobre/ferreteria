@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-VE-01, RF-LP-08, CU-06; RNF-10, RNF-11, RNF-13, RNF-14, RNF-26
+- **Requerimientos relacionados:** RF-VE-01, RF-LP-08, RF-LP-19, RF-PR-13, CU-06; RNF-10, RNF-11, RNF-13, RNF-14, RNF-26
 
 ## Contexto
 El buscador aprobado (`domain/ProductFinder`) busca en el cliente mientras se escribe, y Vender calcula el
@@ -28,10 +28,13 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
 3. **Cuándo sincroniza:** al abrir la aplicación, al volver a una pantalla con buscador y cuando el
    servidor avisa «el catálogo cambió» por el canal en tiempo real (ADR-0030), solo con la pantalla
    visible. Nunca en segundo plano (RNF-14).
-4. La primera vez (o si la versión guardada es muy vieja) baja el catálogo entero comprimido.
+4. La primera vez (o si la versión guardada es muy vieja) baja el catálogo entero comprimido; los
+   buscadores muestran el avance y, si se corta, la descarga sigue al volver la conexión o al reabrir
+   (RF-LP-19).
 5. La búsqueda recorre en memoria el arreglo ya normalizado (5–10 ms con 50.000 productos).
 6. **El servidor es la autoridad:** al cobrar recalcula el precio; si el del dispositivo quedó viejo,
-   responde «el precio cambió» con el nuevo y la pantalla lo muestra antes de confirmar.
+   responde «el precio cambió» con el nuevo, no cobra, y la pantalla lo muestra para volver a confirmar
+   (RF-PR-13).
 7. El servidor mide `catalog.bytes` en cada importación.
 
 ## Justificación

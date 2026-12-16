@@ -2,23 +2,38 @@
 
 **Objetivo:** que solo las personas autorizadas entren al sistema, rápido y sin contraseñas.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05.
+**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12.
 **Dependencias:** ninguna.
 
 ## Flujo principal — entrar en el celular
 1. El usuario abre el sistema y elige "Continuar con Google".
 2. El sistema verifica que el correo esté autorizado; si no, rechaza el acceso.
-3. La primera vez, ofrece registrar la huella; las siguientes, la pide para entrar.
+3. La primera vez, ofrece registrar la huella; después la pide la primera vez de cada día. A los 30
+   días se entra otra vez con Google.
 
 ## Flujo principal — entrar en la laptop
-1. La pantalla de login muestra un QR de un solo uso que se renueva periódicamente.
+1. La pantalla de login muestra un QR de un solo uso que vale 60 s y se renueva solo.
 2. El usuario lo escanea con el celular (ya logueado) y pone la huella.
-3. La laptop queda logueada con ese usuario durante toda la jornada, sin bloqueo por inactividad.
+3. La laptop queda logueada con ese usuario hasta que se cierra Chrome (como mucho 7 días), sin
+   bloqueo por inactividad.
 - Alternativa: "Continuar con Google" también en la laptop.
 
 ## Flujo — autorizar usuarios
 1. El correo del primer usuario se carga al instalar.
-2. Cualquier usuario agrega o quita correos autorizados. Quitar un correo cierra sus sesiones.
+2. Cualquier usuario agrega o quita correos autorizados. Quitar un correo cierra sus sesiones y borra
+   sus huellas. Nadie puede quitar su propio correo.
+
+## Flujo — primer día
+1. El responsable instala el sistema con el correo del primer usuario.
+2. En cada dispositivo se instala la aplicación desde el menú de Chrome (la aplicación no lo ofrece).
+3. El primer usuario entra en el celular con Google y registra la huella; después entra en la laptop
+   con el QR.
+4. Autoriza los correos de los demás, que entran igual.
+
+## Flujo alternativo — sesión vencida a mitad de una tarea
+La pantalla queda como está y se pide entrar encima (huella en el celular, QR en la laptop); lo cargado
+no se pierde.
 
 ## Reglas
 - MVP: todos los usuarios pueden ver y hacer todo (sin roles).
+- El ingreso no ofrece manual de usuario.

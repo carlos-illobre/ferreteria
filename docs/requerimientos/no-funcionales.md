@@ -91,14 +91,15 @@ depende de él.
     o la cuenta, se pierden los datos.
 
 ## Acceso, privacidad y costos
-- **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día**; en la laptop, la sesión
-  queda abierta **hasta que se apaga la computadora** (RF-US-05). → Q-95
-- **RNF-21** `[OK]` Las preferencias de Configuración quedan **en cada dispositivo**. → Q-110
+- **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día** y la sesión dura 30 días
+  (RF-US-09); en la laptop, la sesión queda abierta **hasta que se cierra Chrome**, como mucho 7 días
+  (RF-US-05).
+- **RNF-21** `[OK]` Las preferencias de Configuración se guardan **por usuario**, en el servidor (RF-CF-01).
 - **RNF-22** `[OK]` Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se pueden mandar
   al proveedor de IA. Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
   guardados en el servidor propio.
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
-  avisa; al 100 % la foto no se lee y se carga a mano.
+  avisa; al 100 % la foto no se lee y se carga a mano (RF-GE-08).
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
   de DuckDNS del responsable. **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
   al responsable) quedan para después del MVP. Si una decisión necesita un

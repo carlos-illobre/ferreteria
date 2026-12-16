@@ -21,4 +21,4 @@
 Diferencia pedido/recepción · producto provisorio · precio facturado distinto del pedido · lectura corregida por el empleado.
 
 ## Reglas
-- Lectura de costo mínimo (ADR-0034).
+- Lectura de costo mínimo (ADR-0034). Tope de gasto, fallas y lecturas sin confirmar: CU-18.

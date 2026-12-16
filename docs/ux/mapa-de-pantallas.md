@@ -1,8 +1,7 @@
 # Mapa de pantallas
 
-> Primer artefacto de la etapa UI/UX: qué pantallas hay, qué muestran, qué se puede hacer en cada
-> una y en qué estados pueden estar. Las maquetas, y después la aplicación, se construyeron a partir
-> de este documento.
+> Qué pantallas hay, qué muestran, qué se puede hacer en cada una y en qué estados pueden estar. La
+> aplicación aprobada (`src/frontend`) es la referencia visual (Constitución 2.1.2).
 > Todas las pantallas existen en celular y laptop (RNF-06); cambia la disposición, no la función.
 
 ## Principios de diseño (derivados de la Constitución y los requisitos)
@@ -18,7 +17,7 @@
 | **Vender** · **Listas** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
 
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
-- **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; «Inventario» pasa a llamarse «Mercadería» [OK]]
+- **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
   Anomalías · Administración · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
@@ -194,7 +193,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-02 | P-01 | Celular: huella; compu: QR que se renueva; al escanearlo, el celular pide la huella; primera vez: «Registrar la huella» |
 | RF-US-03 | P-16 | «Quién puede entrar»: todos pueden todo |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
-| RF-US-05 | Sin pantalla | Sesión de la compu por toda la jornada |
+| RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
 | RF-US-08 | P-01 | El ingreso no ofrece manual |
 | RF-LP-01, RF-LP-08 | P-12, P-02 | Subir una lista; buscar en el catálogo |
@@ -251,3 +250,24 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |
 | RNF-08 | Varias | «Deshacer» en el aviso de las acciones que no se revierten con el mismo control |
+
+## Cambios pendientes de diseño
+Requisitos que cambian pantallas aprobadas. Cada uno se diseña y se muestra al responsable con capturas
+de cómo está y cómo quedaría antes de construirlo (RNF-02).
+
+| Requisito | Pantallas | Cambio |
+|---|---|---|
+| RF-GE-01 a RF-GE-03 | Todas | Estados «no se pudo cargar», «no se pudo guardar» y «sin conexión» |
+| RF-US-10 | Todas | Ingreso encima de la pantalla cuando vence la sesión |
+| RF-PR-13 | P-04 | Precio cambiado al cobrar: anterior tachado, nuevo y total nuevo |
+| RF-LP-19 | Buscadores (P-02, P-04, P-06, P-09) | «Preparando los productos…» con avance |
+| RF-GE-04 | Todas | Aviso «Hay una versión nueva» con «Actualizar» |
+| RF-GE-05 | Todas | Aviso que no se cierra solo cuando falla una acción con Deshacer |
+| RF-LP-02, RF-LP-04, RF-AN-02 | P-15, P-12 | «Pedido» con la fecha; «El parser nuevo no la reconoce» |
+| RF-GE-07 | P-07, P-13 | Quitar «queda guardado con la recepción / con el costo» |
+| RF-GE-08 | P-05, P-07, P-13, P-13b | Aviso del 80 % y del 100 % del tope de gasto en IA |
+| RF-GE-09 | P-05, P-07, P-13, P-13b | «No se pudo leer la foto» con «Reintentar» y «Cargar a mano» |
+| RF-GE-06 | Ventana de la cámara | «La cámara está bloqueada» con los pasos y, en la laptop, «Usar el celular» |
+| RF-LP-18 | P-12 | «Descargar» en cada proveedor y en cada planilla pendiente |
+| RF-US-11 | P-16 | «Quitar el acceso» deshabilitado en el propio usuario |
+| RF-CF-04 | P-16 | Parámetro «Tope de gasto mensual en IA» |

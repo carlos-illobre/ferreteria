@@ -9,7 +9,8 @@
   ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
-- **RF-US-05** `[SI]` En la laptop la sesión dura toda la jornada y en el MVP **no se bloquea** por inactividad. → Q-95
+- **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
+  7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
 - **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
   barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
 - **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante.
@@ -17,3 +18,10 @@
   venta con ese producto.
 - **RF-US-08** `[SI]` El MVP **no incluye manual de usuario** ni un botón para abrirlo desde el ingreso. Se
   retoma cuando exista el manual.
+- **RF-US-09** `[SI]` En el celular la huella se pide **la primera vez de cada día**; la sesión dura 30
+  días y después se entra otra vez con Google. El QR de la laptop vale 60 s y se renueva solo.
+- **RF-US-10** `[OK]` Si la sesión vence a mitad de una tarea, la pantalla queda como está y se pide
+  entrar encima (huella en el celular, QR en la laptop): lo cargado no se pierde.
+- **RF-US-11** `[OK]` Nadie puede quitar su propio correo: siempre queda al menos un usuario autorizado.
+- **RF-US-12** `[OK]` La aplicación se instala en cada dispositivo desde el menú de Chrome; la
+  aplicación no muestra un aviso propio para instalarla.

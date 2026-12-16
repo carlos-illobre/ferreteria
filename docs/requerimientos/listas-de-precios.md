@@ -3,11 +3,14 @@
 - **RF-LP-01** `[SI]` Importar listas de precios de proveedores. Cada formato se lee con su parser.
 - **RF-LP-02** `[SI]` Nadie configura formatos a mano. Al importar, el sistema prueba los parsers
   existentes; si ninguno reconoce la planilla, la guarda como **pendiente** y genera una anomalía.
-  El administrador pide a una IA que genere el parser nuevo y lo integra a `main`. → Q-100
+  Desde la anomalía, «Pedir el parser nuevo» abre el pedido para que una IA genere el parser
+  (ADR-0025); la anomalía muestra «Pedido» con la fecha. El administrador aprueba el parser y lo integra
+  a `main`.
 - **RF-LP-03** `[OK]` Cada parser reconoce su formato y declara el proveedor: quien importa solo sube
   el archivo (si es técnicamente viable).
 - **RF-LP-04** `[OK]` Al desplegarse un parser nuevo, las planillas pendientes que reconoce se importan
-  solas y su anomalía se cierra.
+  solas, su anomalía se cierra y Planillas las muestra importadas. Si el parser pedido no reconoce la
+  planilla, la anomalía sigue abierta con «El parser nuevo no la reconoce».
 - **RF-LP-05** `[SI]` El parser informa si los precios incluyen IVA y la alícuota de cada producto.
 - **RF-LP-06** `[OK]` Si la planilla no indica el IVA, el parser lo fija como dato conocido del
   proveedor. Solo si el parser no lo sabe, se muestra un selector "con IVA / sin IVA" precargado con
@@ -34,8 +37,12 @@
   armar los pedidos y para que el vendedor compruebe a mano que el precio de venta está bien calculado.
   Son información **interna**: los clientes no deben verlos (RF-PR-12).
 - **RF-LP-18** `[OK]` Se guarda **solo la última planilla importada de cada proveedor**: la nueva
-  reemplaza a la anterior. Esa planilla se puede **descargar** desde Planillas. El botón no está en la
-  aplicación aprobada: se muestra al responsable con capturas antes de construirlo (RNF-02). → Q-108
+  reemplaza a la anterior. En Planillas, cada proveedor con lista vigente y cada planilla pendiente
+  tiene **«Descargar»**, que baja el archivo tal como se subió.
+- **RF-LP-19** `[OK]` La primera vez que un dispositivo baja el catálogo (o si pasó mucho sin abrir la
+  aplicación), los buscadores muestran «Preparando los productos…» con el avance y buscan al terminar.
+  Si la descarga se corta, sigue sola al volver la conexión o al reabrir. Las actualizaciones de
+  después no muestran nada.
 
 ## Formatos conocidos
 Muestras y particularidades: [`../analisis/muestras/README.md`](../analisis/muestras/README.md).

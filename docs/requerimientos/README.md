@@ -25,4 +25,5 @@ Un requisito que depende de una pregunta abierta la cita como `→ Q-NN`.
 | US — Usuarios y acceso | [usuarios.md](usuarios.md) |
 | CF — Configuración y Administración | [configuracion.md](configuracion.md) |
 | EM — Sugerencias (errores y mejoras) | [errores-y-mejoras.md](errores-y-mejoras.md) |
+| GE — Comportamiento común (errores, conexión, versiones, cámara, lectura con IA) | [general.md](general.md) |
 | RNF — No funcionales | [no-funcionales.md](no-funcionales.md) |

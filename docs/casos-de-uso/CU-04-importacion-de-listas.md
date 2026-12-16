@@ -2,7 +2,7 @@
 
 **Objetivo:** cargar las listas de los proveedores sin configurar nada a mano y mantener el catálogo al día.
 **Actores:** cualquier usuario; administrador (parsers nuevos).
-**Requisitos:** RF-LP-01, RF-LP-02, RF-LP-03, RF-LP-04, RF-LP-05, RF-LP-06, RF-LP-07, RF-LP-09, RF-LP-10, RF-LP-12, RF-LP-14.
+**Requisitos:** RF-LP-01, RF-LP-02, RF-LP-03, RF-LP-04, RF-LP-05, RF-LP-06, RF-LP-07, RF-LP-09, RF-LP-10, RF-LP-12, RF-LP-14, RF-LP-18.
 **Dependencias:** CU-03 (dura: anomalías).
 **Entrega para otros CU:** el **contrato de parser** (lo necesita CU-05) y el catálogo (lo usan CU-06 a CU-13).
 
@@ -16,12 +16,18 @@
 5. Muestra un resumen: productos nuevos, con cambio de precio, discontinuados y filas no leídas.
 
 ## Flujos alternativos
-- **Ningún parser reconoce el archivo:** queda pendiente + anomalía. Cuando se despliega un parser
-  que lo reconoce, se importa solo y la anomalía se cierra.
-- **Dos parsers lo reconocen:** no se importa + anomalía.
+- **Ningún parser reconoce el archivo:** queda pendiente + anomalía. Desde la anomalía, «Pedir el parser
+  nuevo» abre el pedido (ADR-0025) y la anomalía muestra «Pedido» con la fecha. Cuando se despliega un
+  parser que lo reconoce, se importa solo, la anomalía se cierra y Planillas lo muestra importado; si
+  no lo reconoce, la anomalía sigue abierta con «El parser nuevo no la reconoce».
+- **Dos parsers lo reconocen:** no se importa + anomalía (se marca revisada con comentario).
+
+## Flujo — descargar una planilla
+En Planillas, cada proveedor con lista vigente y cada planilla pendiente tiene «Descargar», que baja el
+archivo tal como se subió. Se guarda solo la última planilla de cada proveedor.
 
 ## Anomalías que genera
-Planilla sin parser · cambio en el selector de IVA · aumento de costo de un proveedor mayor al umbral · lista con muchas filas no leídas.
+Planilla sin parser · planilla que reconocen dos parsers · cambio en el selector de IVA · aumento de costo de un proveedor mayor al umbral · lista con muchas filas no leídas.
 
 ## Parámetros
 Umbral de aumento de costo · umbral de filas no leídas · precio considerado simbólico.
