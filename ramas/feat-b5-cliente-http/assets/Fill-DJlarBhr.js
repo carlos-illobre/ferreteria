@@ -1,0 +1,1 @@
+import{Jt as e,cn as t,in as n,on as r,rn as i}from"./index-Bv_Cp_ch.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return i(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(e(r,{children:o}),s)};export{a as t};
