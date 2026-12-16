@@ -1,6 +1,6 @@
-// The HTTP server (ADR-0028), in order: health, the built frontend, body size, API version, Origin, the common
-// services (events, files), ETag, public routes, session, idempotency, the feature routes. Each feature's
-// routes mount at /api/<feature>.
+// The HTTP server (ADR-0028), in order: health, the built frontend, body size (100 KB, but files with session),
+// API version, Origin, the common services (events, files), ETag, public routes, session, idempotency, the
+// feature routes. Each feature's routes mount at /api/<feature>.
 import { Hono } from "hono";
 import { etag } from "hono/etag";
 import type { Kysely } from "kysely";
@@ -8,12 +8,12 @@ import type { Database } from "@backend/db/schema";
 import { answerError } from "./answerError";
 import type { AppEnv } from "./appEnv";
 import { apiVersionCheck } from "./apiVersionCheck";
-import { bodyLimitByType } from "./bodyLimitByType";
 import type { Clock } from "./clock";
 import { commonRoutes } from "./commonRoutes";
 import type { FeatureModules } from "./featureModules";
 import { idempotency } from "./idempotency";
 import { originCheck } from "./originCheck";
+import { requestBodyLimit } from "./requestBodyLimit";
 import { sessionCheck } from "./sessionCheck";
 import { staticFrontend } from "./staticFrontend";
 
@@ -41,7 +41,7 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   });
   app.get("/api/health", (c) => c.json({ version: deps.version }));
   app.get("*", staticFrontend(deps.staticDir));
-  app.use("/api/*", bodyLimitByType, apiVersionCheck, originCheck);
+  app.use("/api/*", requestBodyLimit, apiVersionCheck, originCheck);
   app.route("/api", commonRoutes);
   app.get("/api/*", etag());
   for (const [path, module] of Object.entries(deps.modules.publicRoutes))

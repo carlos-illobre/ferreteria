@@ -1,6 +1,7 @@
-// Saving an uploaded file (ADR-0026 §6, ADR-0043 §5): the request body is the file; its content must be one
-// of the kinds the route accepts (415 otherwise) and its name is the hash of the content, so the same file is
-// stored once and the browser can keep it for good. Returns the name, which the feature records.
+// Saving an uploaded file (ADR-0026 §6, ADR-0043 §5): the request body is the file, up to the largest limit of
+// the kinds the route accepts (413); its content must be one of those kinds (415 otherwise) and its name is the
+// hash of the content, so the same file is stored once and the browser can keep it for good. Returns the
+// name, which the feature records.
 import { createHash, randomUUID } from "node:crypto";
 import { rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -10,6 +11,7 @@ import { ApiError } from "./apiError";
 import { fileKinds, type FileKind } from "./fileKinds";
 
 export const saveFile = async (c: Context<AppEnv>, kinds: readonly FileKind[]): Promise<string> => {
+  c.set("maxBodyBytes", Math.max(...kinds.map((accepted) => fileKinds[accepted].maxBytes)));
   const bytes = new Uint8Array(await c.req.arrayBuffer());
   const kind = kinds.find((accepted) => fileKinds[accepted].matches(bytes));
   if (!kind) throw new ApiError(415, "file_type_not_accepted", "This kind of file is not accepted here.");

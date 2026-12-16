@@ -15,7 +15,8 @@ const probe = new Hono<AppEnv>()
   .post("/forget", async (c) => {
     await deleteFile(c.var.filesDir, await c.req.text());
     return c.json({});
-  });
+  })
+  .post("/note", async (c) => c.json({ size: (await c.req.text()).length }));
 const withProbe = { routes: { "../probe/routes.ts": { routes: probe } } };
 
 const bytes = (...parts: (string | number[])[]): Uint8Array =>
@@ -31,7 +32,7 @@ const xls = bytes([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]);
 const csv = bytes("code;description;price\n101;Martillo;12500\n");
 const sha256 = (file: Uint8Array): string => createHash("sha256").update(file).digest("hex");
 
-const upload = (file: Uint8Array, type: string): RequestInit => ({
+const upload = (file: Uint8Array | null, type: string): RequestInit => ({
   method: "POST",
   body: file,
   headers: { "Content-Type": type },
@@ -50,7 +51,7 @@ describe("files", () => {
 
   it.each([
     ["a PNG declared as WebP", png, "image/webp"],
-    ["an empty body", new Uint8Array(), "image/webp"],
+    ["an empty body", null, "image/webp"],
     ["a sheet sent as a photo", xlsx, "image/webp"],
   ])("ADR-0043 §5: %s is rejected with 415 and nothing is stored", async (_, file, type) => {
     const { request, filesDir } = await testApp(withProbe);
@@ -82,6 +83,30 @@ describe("files", () => {
   ])("ADR-0043 §5: %s answers %s", async (...[, file, type, status]) => {
     const { request } = await testApp(withProbe);
     expect((await request("/api/probe/photo", upload(file, type))).status).toBe(status);
+  });
+
+  it("ADR-0043 §5: without session a body declared as a photo is still capped at 100 KB", async () => {
+    const { request } = await testApp(withProbe);
+    const response = await request("/api/probe/photo", {
+      ...upload(webp(200 * 1024), "image/webp"),
+      headers: { "Content-Type": "image/webp", Cookie: "" },
+    });
+    expect(response.status).toBe(413);
+  });
+
+  it("ADR-0043 §5: a body over 100 KB that declares no type is rejected", async () => {
+    const { request } = await testApp(withProbe);
+    expect((await request("/api/probe/photo", { method: "POST", body: webp(100 * 1024 + 1) })).status).toBe(
+      413,
+    );
+  });
+
+  it("ADR-0043 §5: a route that takes no files keeps 100 KB even for a body declared as a file", async () => {
+    const { request } = await testApp(withProbe);
+    expect((await request("/api/probe/note", upload(webp(200 * 1024), "image/webp"))).status).toBe(413);
+    expect(await (await request("/api/probe/note", upload(webp(1024), "image/webp"))).json()).toEqual({
+      size: 1024,
+    });
   });
 
   it.each([

@@ -9,6 +9,8 @@ export interface AppEnv {
     db: Kysely<Database>;
     clock: Clock;
     filesDir: string;
+    // The body this request may still send (ADR-0043 §5): 100 KB unless saveFile raises it.
+    maxBodyBytes: number;
     session: { userId: string; email: string; device: Database["session"]["device"] };
   };
 }
