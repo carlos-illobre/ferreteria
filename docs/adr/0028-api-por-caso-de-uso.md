@@ -1,6 +1,6 @@
 # ADR-0028 — API: Hono, un pedido por pantalla y uno por acción, validada con Valibot
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-11, RNF-13, RNF-14, RNF-17; ADR-0008, ADR-0019, ADR-0020, ADR-0027
 

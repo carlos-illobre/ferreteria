@@ -20,7 +20,8 @@ laptop). Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
 
 ## Decisión
 1. Un canal `GET /api/events` por sesión, abierto **solo mientras la pantalla está visible**
-   (`visibilitychange` lo cierra y lo abre). Un comentario cada 50 s lo mantiene vivo.
+   (`visibilitychange` lo cierra y lo abre). Un comentario cada 50 s lo mantiene vivo, solo con la pantalla visible: sin él, la red móvil o el
+   proxy cortan la conexión inactiva (aprobado por el responsable).
 2. Para mandar (escaneo, foto), el celular hace un `POST` común; el servidor lo reenvía a las laptops del
    **mismo usuario** con el canal abierto; la pantalla abierta decide si lo usa.
 3. **Presencia:** «celular conectado» = el celular del usuario tiene el canal abierto.

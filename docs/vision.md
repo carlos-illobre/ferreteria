@@ -44,7 +44,8 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 ## Fuera del alcance del MVP
 - Integraciones con terceros del negocio: ARCA (no se emiten facturas), proveedores, Mercado Pago,
   bancos, clientes (WhatsApp, comprobantes, notificaciones).
-- Funcionamiento sin internet (si se corta, se vende en papel y se carga después).
+- Funcionamiento sin internet (si se corta, se vende en papel y se carga después). Es un desarrollo
+  aparte, después del MVP, que puede reemplazar el *service worker* del MVP (ADR-0036).
 - Lectura automática de listas desde el correo.
 - Unificar un mismo producto ofrecido por varios proveedores; listas en dólares.
 - Voz; pago con más de un medio en una venta; presupuestos; etiquetas de góndola.
