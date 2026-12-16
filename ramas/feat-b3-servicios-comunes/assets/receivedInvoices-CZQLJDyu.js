@@ -1,0 +1,1 @@
+import{$t as e}from"./index-BI8jH0FB.js";var t=e([]);export{t};
