@@ -50,19 +50,17 @@ mismos principios del frontend: reutilización de código, KISS y YAGNI. La arqu
 para que la **mantengan y la lean agentes de IA**, no personas, con las mismas reglas que la
 construcción de las pantallas (artículos 10 y 12). Su **única restricción son los requerimientos
 funcionales**: todo lo demás (lenguajes, frameworks, librerías, base de datos, alojamiento, e incluso
-lo ya elegido para el frontend y las ADR preliminares) lo decide él, con una justificación técnica
+lo ya elegido para el frontend) lo decide él, con una justificación técnica
 para cada decisión. Los objetivos de este punto son criterios para evaluar sus decisiones, no
 soluciones impuestas.
 2.1.7. En la arquitectura general se definen por completo los **requisitos no funcionales**: los
 actuales son provisorios, porque el análisis se enfocó en los funcionales. El arquitecto le pregunta
 al responsable lo que haga falta para definirlos.
 2.1.8. **Cada decisión técnica** de la arquitectura general se registra en un **ADR** que el
-responsable aprueba. Los ADR preliminares (2.3) se revisan en esta fase.
+responsable aprueba.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
-2.3. Antes del diseño de la arquitectura general, las decisiones técnicas que surjan se registran
-como **ADR preliminares de tipo OK**. Esa fase los revisa y produce los ADR formales a
-partir de toda la especificación, considerando rendimiento, simplicidad del código, ahorro de
-batería, reutilización y costo.
+2.3. Las decisiones técnicas que surjan antes de la arquitectura general se registran como ADR de
+tipo OK; esa fase las revisa.
 
 ## Artículo 3 — Tipos de respuesta: SI, OK y NO
 
