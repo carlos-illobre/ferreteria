@@ -1,0 +1,1 @@
+var e=e=>`${e.slice(8,10)}/${e.slice(5,7)}`,t=t=>`${e(t)}/${t.slice(0,4)}`;export{e as n,t};
