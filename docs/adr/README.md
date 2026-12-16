@@ -70,7 +70,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0041](0041-ci-cd-y-versiones.md) | CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API | Aceptado (arquitectura) |
 | [0043](0043-seguridad.md) | Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias | Aceptado (arquitectura) |
 | [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet | Aceptado (arquitectura) |
-| [0046](0046-pruebas.md) | Pruebas: el código que no se puede probar se elimina | Aceptado (arquitectura) |
+| [0046](0046-pruebas.md) | Pruebas: nacen de los requerimientos; el código que no ejercitan se elimina | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 

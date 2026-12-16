@@ -1,4 +1,4 @@
-# ADR-0046 — Pruebas: el código que no se puede probar se elimina
+# ADR-0046 — Pruebas: nacen de los requerimientos; el código que no ejercitan se elimina
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
@@ -22,9 +22,13 @@ agentes antes que recursos.
 ## Decisión
 1. **Herramientas:** Vitest para todo lo que no es navegador; Playwright para pruebas visuales y
    recorridos completos (ADR-0016).
-2. **Regla: el código que no se puede probar se elimina.** Si un camino no lo alcanza ninguna prueba,
-   se escribe la prueba o se borra el código; no hay exclusiones de cobertura. El 100 % de caminos
-   (branches) es la consecuencia, y la herramienta lo verifica para avisar dónde hay código sin probar.
+2. **Regla: las pruebas marcan el código que no aporta valor, y ese código se elimina.**
+   - Cada prueba nace de un requerimiento (RF, RNF, caso de uso) o de un escenario real, y cita su ID.
+     **No se escriben pruebas para cubrir código.**
+   - La cobertura de caminos (branches) muestra qué código no ejercita ninguna de esas pruebas: ese
+     código no aporta valor y **se borra**. Si en realidad cumple un requerimiento que todavía no tenía
+     prueba, se agrega la prueba de ese requerimiento, no una hecha para tapar la línea.
+   - No hay exclusiones de cobertura. `pnpm check` falla mientras quede código sin ejercitar.
    **Tipos de prueba:**
 
    | Tipo | Qué cubre | Cómo | Cobertura medida |
@@ -46,8 +50,9 @@ agentes antes que recursos.
    Valibot, ADR-0028); los tipos hacen imposibles los estados inválidos; las reglas confían en lo que
    reciben. Las fallas de infraestructura (disco lleno, base bloqueada) se manejan en **un solo lugar
    central** del backend, probado una vez.
-4. **Trazabilidad:** cada regla de los requerimientos funcionales tiene al menos un caso cuyo nombre
-   cita su ID (por ejemplo, `RF-PR-06: redondea el total hacia arriba al final`).
+4. **Trazabilidad:** el nombre de cada caso cita el ID que lo justifica (por ejemplo,
+   `RF-PR-06: redondea el total hacia arriba al final`), y cada regla de los requerimientos funcionales
+   tiene al menos un caso.
 5. **Ubicación:** cada prueba va al lado de su archivo (`x.ts` → `x.test.ts`), con nombres que dicen qué
    regla verifica. Los recorridos completos van en `tests/e2e/`; las visuales siguen en `tests/visual/`.
 6. **Dónde corre:**
