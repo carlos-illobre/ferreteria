@@ -1,3 +1,4 @@
+// How a received line compares with its order (CU-13, RF-CO-07..09).
 import type { OpenOrder, ReceivedLine } from "./types";
 
 // How a line compares with the open order (RF-CO-07, RF-CO-08, RF-CO-09): every state but «ok» is an

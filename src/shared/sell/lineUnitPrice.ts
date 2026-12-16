@@ -1,3 +1,4 @@
+// A sale line's unit price (CU-09, RF-PR-05, RF-PR-06).
 import { priceFromCost } from "./priceFromCost";
 import type { Product, SaleLine } from "./types";
 

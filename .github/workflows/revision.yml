@@ -1,0 +1,47 @@
+# Revisión automática de todo el proyecto (ADR-0011, ADR-0020, ADR-0043, ADR-0046): lo mismo que
+# `pnpm check`, un paso por chequeo para ver cuál falló. Corre en cada PR y en main, sin filtro de
+# carpetas: también revisa los enlaces de los documentos.
+name: Revisión
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Un push nuevo al mismo PR corta la corrida anterior: solo importa la última.
+concurrency:
+  group: revision-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Tipos
+        run: pnpm typecheck
+      - name: Formato
+        run: pnpm format:check
+      - name: Chequeos propios (cabeceras, enlaces, migraciones, cobertura sin exclusiones)
+        run: pnpm checks
+      - name: Secretos
+        run: pnpm secrets
+      - name: Dependencias con vulnerabilidades
+        run: pnpm audit:prod
+      - name: Pruebas y cobertura
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Peso de la primera carga
+        run: pnpm size

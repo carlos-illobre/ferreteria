@@ -1,3 +1,4 @@
+// Today's unit price of a line on a customer's account (CU-14, RF-CC-04).
 import { priceFromCost } from "../sell/priceFromCost";
 import type { Product } from "../sell/types";
 import type { AccountLine } from "./types";

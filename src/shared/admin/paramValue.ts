@@ -1,3 +1,4 @@
+// Reading and checking a parameter typed in Administración (CU-02, RF-CF-02).
 import type { ParamCell } from "./types";
 
 // RF-CF-02: the value typed for a parameter, read in Spanish: «1.000» for pesos, «0,5» for decimals.

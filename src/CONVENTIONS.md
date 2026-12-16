@@ -1,7 +1,9 @@
 # Code conventions
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
-`pnpm check` must pass (the same checks every PR runs: ADR-0011).
+`pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
+format, own checks (headers, links, migrations), secrets, `pnpm audit --prod`, tests with coverage,
+build and first-load size.
 
 ## Principles
 - KISS, YAGNI. Build only what a screen needs today.
@@ -31,8 +33,11 @@ src/shared/<feature>/<rule>.ts                         business rules (pricing.t
 src/shared/dates/  src/shared/arrays/                  plain helpers both sides use: ISO days; replaceById, insertAt, sumBy
 src/backend/                                           empty until the backend stage
 ```
-Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`.
-Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `lib` → nothing above it, except
+Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
+`src/backend/`).
+Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
+a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
+`daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
 `@shared/dates` (generic ISO-day functions that `shared` rules also need; ESLint allows only that folder).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
@@ -79,6 +84,15 @@ only when a change is meant to touch how something looks, run the screens it tou
 ## Comments
 English, only the why, one line when possible. First line of each screen: requirement ids
 (`// CU-09 RF-VE-02`). No comments that restate types or names.
+Every code file in `src/backend`, `src/shared`, `tests`, `tools` and `deploy` starts with a header comment:
+what it is and its RF/CU/ADR ids, if any (`pnpm checks`).
+
+## Tests (ADR-0046)
+Vitest, `x.test.ts` next to `x.ts`; each case names the RF or CU it comes from. `pnpm test` runs in mocks
+mode (`<folder>/<name>` resolves to `<folder>/mocks/<name>.ts` when it exists) and demands 100 % coverage
+of `src/backend`, `src/frontend/lib/http` and each feature whose `api.ts` calls `@lib/http` (its `.ts`
+files but `api.ts` and `mocks/`). No coverage ignore comments: untested code is deleted or gets the test
+of its requirement.
 
 ## Domain glossary (Spanish spec → code)
 | Spec | Code |

@@ -1,3 +1,4 @@
+// Visual tests (ADR-0016): compares the screen with its approved screenshot.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 export interface ShotOptions {
