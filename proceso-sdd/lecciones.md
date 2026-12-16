@@ -43,7 +43,7 @@
 | B-36 | ADR en **estado vigente**, sin historia; la historia queda en git. | E25 |
 | B-37 | Pruebas que nacen de los requerimientos; el código que ninguna prueba ejercita **se elimina**, no se cubre. | E26 |
 | B-38 | Al cerrar la arquitectura, **cruzar ADR ↔ casos de uso** para encontrar los estados visibles que la arquitectura introdujo. | E27 |
-| B-39 | Registrar en la bitácora, sin que se pida, lo que le gusta al usuario, sus correcciones y sus arrepentimientos, con etiquetas fijas para que otro agente las analice. | E28, E29 |
+| B-39 | Registrar en la bitácora, sin que se pida, lo que le gusta al usuario, sus correcciones y sus arrepentimientos, con etiquetas fijas para que otro agente las analice, y subirlo directo a la rama principal. | E28, E29 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 
@@ -69,7 +69,7 @@
 | A-16 | Registrar una preferencia del usuario como regla absoluta («sin excepciones», «prohibido»): anotar la fuerza exacta que le dio. | E23 |
 | A-17 | Interpretar una frase ambigua sobre caídas o disponibilidad sin preguntar a qué parte se refiere. | E23 |
 | A-18 | Proponer porcentajes de cobertura sin justificación; llevan a pruebas que solo cubren líneas. | E26 |
-| A-19 | Dejar la bitácora sin actualizar durante varias etapas; la entrada va con el PR que cierra cada paso. | E28 |
+| A-19 | Dejar la bitácora sin actualizar durante varias etapas; la entrada se escribe y se sube en cuanto pasa. | E28 |
 
 ## Preguntas abiertas sobre el proceso
 

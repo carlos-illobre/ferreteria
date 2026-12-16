@@ -516,8 +516,8 @@ Las entradas no hablan del producto, solo del proceso.
   desde la entrada 20: habían pasado la construcción del frontend y toda la arquitectura. Las
   entradas 21 a 27 se escribieron después, a partir del historial de PR y de la conversación.
 - **Aprendizaje:** la regla de «una entrada al cerrar cada paso» se pierde cuando el trabajo va
-  rápido y en paralelo. Conviene que el cierre de cada PR de etapa incluya la entrada de la
-  bitácora, como parte de la definición de terminado.
+  rápido y en paralelo. Conviene escribir la entrada en cuanto pasa y subirla directo a la rama
+  principal (entrada 29).
 
 ## Entrada 29 — La bitácora se actualiza sola
 
@@ -526,7 +526,7 @@ Las entradas no hablan del producto, solo del proceso.
 - **Decisión de proceso:**
   - Registrar sin que se pida lo que al usuario le gusta, sus correcciones y sus
     arrepentimientos, con etiquetas fijas.
-  - La entrada va en el PR del trabajo en curso.
+  - La bitácora y las lecciones se suben directo a `main`, sin PR ni aprobación.
   - Objetivo: que al final un agente analice el archivo y mejore el proceso del próximo proyecto.
   - La regla quedó en `proceso-sdd/README.md` y en el punto de entrada de los agentes.
 - **Aprendizaje:** una regla de proceso que solo vive en una carpeta secundaria no la ve el agente
