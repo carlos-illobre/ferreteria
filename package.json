@@ -16,10 +16,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "size": "node tools/bundle-size/check.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm build && pnpm size",
+    "checks": "node tools/checks/headers.mjs && node tools/checks/links.mjs && node tools/checks/migrations.mjs && node tools/checks/coverageIgnores.mjs",
+    "secrets": "secretlint \"**/*\"",
+    "audit:prod": "pnpm audit --prod",
+    "test": "vitest run --coverage",
+    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm checks && pnpm secrets && pnpm audit:prod && pnpm test && pnpm build && pnpm size",
     "test:visual": "playwright test -c tests/visual",
-    "test:visual:update": "playwright test -c tests/visual --update-snapshots=changed",
-    "test": "vitest run --coverage"
+    "test:visual:update": "playwright test -c tests/visual --update-snapshots=changed"
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",
