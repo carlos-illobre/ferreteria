@@ -3,7 +3,7 @@
 Cada decisión técnica relevante se registra como un ADR numerado. Un ADR aceptado no se edita:
 si cambia la decisión, se crea uno nuevo que lo **reemplaza**.
 
-Estados: `Preliminar (OK)` | `Propuesto` → `Aceptado` | `Rechazado` | `Retirado` | `Reemplazado por ADR-XXXX`.
+Estados: `Preliminar (OK)` | `Propuesto` → `Aceptado` | `Rechazado` | `Retirado` | `Reemplazado por ADR-XXXX` | `Confirmado por ADR-XXXX` (una revisión lo mantuvo).
 
 Los ADR 0001–0005 fueron **preliminares** (tipo OK, Constitución art. 2.3): la arquitectura general
 reemplazó el 0001, el 0002, el 0003, el 0004 y el 0005. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
@@ -55,7 +55,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0016](0016-ui-pruebas-visuales.md) | Pruebas visuales: capturas de la aplicación aprobada | Aceptado (construcción) |
 | [0017](0017-especificacion-como-fuente-de-verdad.md) | Especificación en Markdown dentro del repo como fuente de verdad | Aceptado (arquitectura) |
 | [0018](0018-stack-del-frontend.md) | Se mantiene el stack del frontend | Aceptado (arquitectura) |
-| [0019](0019-backend-typescript-en-node.md) | Backend en TypeScript sobre Node.js | Aceptado (arquitectura); en revisión por ADR-0044 |
+| [0019](0019-backend-typescript-en-node.md) | Backend en TypeScript sobre Node.js | Aceptado (arquitectura); confirmado por ADR-0044 |
 | [0020](0020-estructura-con-backend.md) | Estructura del repositorio con backend | Aceptado (arquitectura) |
 | [0021](0021-base-de-datos-sqlite.md) | Base de datos SQLite | Aceptado (arquitectura) |
 | [0022](0022-acceso-a-datos-y-migraciones.md) | Acceso a datos con Kysely, portable a PostgreSQL | Aceptado (arquitectura) |
@@ -68,7 +68,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0029](0029-catalogo-en-el-dispositivo.md) | Catálogo en el dispositivo con cambios incrementales | Aceptado (arquitectura) |
 | [0030](0030-tiempo-real-con-sse.md) | Tiempo real con SSE, solo con la pantalla visible | Aceptado (arquitectura) |
 | [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Aceptado (arquitectura) |
-| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: un usuario propio con Docker sin root en la VPS compartida | Aceptado (arquitectura) |
+| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: un usuario propio con contenedor sin root en la VPS compartida (motor: ADR-0045) | Aceptado (arquitectura) |
 | 0033 | Respaldos | Retirado: los respaldos se deciden al terminar el MVP (ver pendientes) |
 | [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Aceptado (arquitectura) |
 | [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |
@@ -80,8 +80,8 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0041](0041-ci-cd-y-versiones.md) | CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API | Aceptado (arquitectura) |
 | 0042 | Observabilidad y alertas | Retirado: después del MVP (ver pendientes) |
 | [0043](0043-seguridad.md) | Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias | Aceptado (arquitectura) |
-| [0044](0044-lenguaje-del-backend-con-recursos-del-servidor.md) | Lenguaje del backend, revisado por el uso de recursos del servidor: se mantiene TypeScript en Node | Propuesto |
-| [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet en lugar de Docker sin root | Propuesto |
+| [0044](0044-lenguaje-del-backend-con-recursos-del-servidor.md) | Lenguaje del backend, revisado por el uso de recursos del servidor: se mantiene TypeScript en Node | Aceptado (arquitectura) |
+| [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet en lugar de Docker sin root | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 

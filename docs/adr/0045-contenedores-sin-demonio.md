@@ -1,6 +1,6 @@
 # ADR-0045 — Contenedores sin demonio: Podman sin root con Quadlet en lugar de Docker sin root
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-27, RNF-16, RNF-20; ADR-0032, ADR-0041, ADR-0043, ADR-0044
 - **Revisa:** ADR-0032 puntos 2, 3 y 5 (cómo corre el contenedor; el resto no cambia)
@@ -39,8 +39,8 @@ Ferrebress (60–70 MB, ADR-0044) y **se repetiría con cada aplicación** que s
      cambia el digest del archivo y reinicia el servicio.
 3. El webhook firmado, `switch.sh`, la instalación y la restauración siguen como en ADR-0032, con
    `podman` en lugar de `docker`.
-4. **Sugerencia al responsable** (no se decide acá): pasar también la otra aplicación a Podman, para
-   volver a tener un solo motor en la máquina y ahorrar su demonio.
+4. **La otra aplicación** sigue con Docker. Pasarla a Podman (un solo motor en la máquina y su demonio
+   menos) es una **decisión posterior del responsable, fuera de este proyecto**.
 
 ## Justificación
 - **Seguridad:** sin demonio ni socket por usuario; systemd hace lo que hacía el demonio.

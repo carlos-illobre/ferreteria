@@ -1,6 +1,6 @@
 # ADR-0044 — Lenguaje del backend, revisado por el uso de recursos del servidor: se mantiene TypeScript en Node
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-27 (nuevo), RNF-11, RNF-13, RNF-14, RNF-20, RNF-26; Constitución art. 12
 - **Revisa:** ADR-0019 (no lo analizó con Rust ni con RNF-27); el resultado no cambia la decisión

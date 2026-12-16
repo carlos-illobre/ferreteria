@@ -102,7 +102,7 @@ depende de él.
   costo**, siempre que el ADR lo justifique.
   `[OK]` La VPS **ya existe** y se mantiene en la **capa gratuita**: Oracle Ampere A1 (ARM64), 2 OCPU,
   12 GB de memoria sin swap, unos 190 GB de disco, Ubuntu 24.04 LTS, región de Brasil, IP pública
-  reservada. Es **compartida** con otra aplicación: cada una con su usuario, su Docker sin root y un
+  reservada. Es **compartida** con otra aplicación: cada una con su usuario, su motor de contenedores sin root (Ferrebress: Podman, ADR-0045) y un
   bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
 - **RNF-25** Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
   auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la

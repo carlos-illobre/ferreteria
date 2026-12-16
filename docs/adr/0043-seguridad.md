@@ -66,7 +66,7 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
    `pnpm check`, además del *push protection* de GitHub.
 
 ## Justificación
-- **KISS:** casi todo es configuración de piezas ya elegidas (Caddy, Docker sin root, GitHub).
+- **KISS:** casi todo es configuración de piezas ya elegidas (Caddy, Podman sin root, GitHub).
 - **Agentes:** las reglas viven en `deploy/ferrebress.caddy`, un middleware y los scripts de `deploy/`
   (lo del firewall, en `deploy/oracle/`).
 

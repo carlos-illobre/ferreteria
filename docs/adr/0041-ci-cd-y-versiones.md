@@ -5,6 +5,9 @@
 - **Nota (2026-12-16, aprobado por el responsable, SI):** el despliegue se dispara con un webhook
   firmado (ADR-0032) y se fijan la imagen y el workflow (puntos 1 y 6). Ideas tomadas del proyecto
   anterior cancelado (las ideas, no su texto ni sus datos).
+- **Nota (2026-12-16, ADR-0044 y ADR-0045 aprobados):** la imagen base es **la más chica que sirva**
+  para Node LTS (se compara al escribir el `Dockerfile`; `image.bytes` ≤ 250 MB, medido en CI). La
+  imagen se construye en GitHub y en la VPS la baja **Podman** (`deploy/switch.sh`, ADR-0032).
 - **Requerimientos relacionados:** RNF-17, RNF-18; ADR-0011, ADR-0015, ADR-0021, ADR-0032, ADR-0036
 
 ## Contexto
