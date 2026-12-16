@@ -125,6 +125,10 @@ Si la tarea no agrega librerías, no hace falta la revisión. Lo de terceros que
 
 9.1. Los pasos relevantes del proceso y de la interacción con el responsable del proyecto se
 registran en `proceso-sdd/`, de forma genérica e independiente del producto.
+9.2. `proceso-sdd/` guarda datos en bruto que se procesan al terminar el proyecto. Los agentes no lo
+leen, no lo buscan ni lo citan salvo pedido del responsable. Solo el agente que habla con el
+responsable escribe ahí, sin que se lo pidan: lo que le gusta, sus correcciones y sus
+arrepentimientos sobre el proceso.
 
 ## Artículo 10 — Documentación orientada a agentes
 
