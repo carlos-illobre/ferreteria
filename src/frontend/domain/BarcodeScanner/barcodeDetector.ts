@@ -9,7 +9,7 @@ const FORMATS: BarcodeFormat[] = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128
 const loadLibrary = async (): Promise<typeof BarcodeDetector> => {
   const [library, wasm] = await Promise.all([
     import("barcode-detector/ponyfill"),
-    import("../../../../node_modules/.pnpm/zxing-wasm@3.1.9_@types+emscripten@1.41.6/node_modules/zxing-wasm/dist/reader/zxing_reader.wasm?url"),
+    import("zxing-wasm/reader/zxing_reader.wasm?url"),
   ]);
   library.setZXingModuleOverrides({ locateFile: () => wasm.default });
   return library.BarcodeDetector;
