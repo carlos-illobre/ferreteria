@@ -1,4 +1,5 @@
-// Visual regression tests: screenshots of the approved app (ADR-0015), against the production build.
+// Visual regression tests: screenshots of the approved app (ADR-0015), against the production build in mocks
+// mode (ADR-0046).
 import { defineConfig } from "@playwright/test";
 
 // VISUAL_PORT: to run several suites at once on one machine.
@@ -40,7 +41,7 @@ export default defineConfig({
     { name: "phone", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: `pnpm build && pnpm exec vite preview --port ${PORT} --strictPort`,
+    command: `pnpm build:mocks && pnpm exec vite preview --port ${PORT} --strictPort`,
     cwd: "../..",
     url: `http://localhost:${PORT}`,
     // Always a fresh build: a server left running could serve an old one.
