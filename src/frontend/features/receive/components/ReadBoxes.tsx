@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07
 import type { ComponentChildren, JSX } from "preact";
-import { Help, MiniStat, Pill, Stack } from "@lib/ui/index";
+import { Help, Input, MiniStat, Pill, Stack } from "@lib/ui/index";
 import { formatMoney } from "@lib/format/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { dayMonth } from "@shared/dates/dayMonth";
@@ -56,6 +56,28 @@ const InvoiceBox = ({ invoice }: { invoice: NonNullable<DeliveryNote["invoice"]>
   </MiniStat>
 );
 
+// The delivery note's number; loaded by hand it is typed, and optional.
+const NumberBox = ({ number }: { number: string }): JSX.Element => {
+  const receive = useReceive();
+  return (
+    <MiniStat label="Remito" size="sm">
+      {receive.isManual.value && receive.step.value === "verify" ? (
+        <Input
+          value={number}
+          label="Número del remito"
+          placeholder="Sin número"
+          isNumeric
+          onInput={receive.setNumber}
+        />
+      ) : (
+        <Value>
+          <span class={text.num}>{number}</span>
+        </Value>
+      )}
+    </MiniStat>
+  );
+};
+
 // What was read on top: supplier (tap to correct it), number, date, the open order and the invoice.
 export const ReadBoxes = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
@@ -67,13 +89,9 @@ export const ReadBoxes = ({ note }: { note: DeliveryNote }): JSX.Element => {
         tip="Corregir el proveedor"
         onClick={receive.step.value === "verify" ? receive.pickSupplier : undefined}
       >
-        <Value>{receive.supplier.value}</Value>
+        <Value>{receive.supplier.value || "Elegí el proveedor"}</Value>
       </MiniStat>
-      <MiniStat label="Remito" size="sm">
-        <Value>
-          <span class={text.num}>{note.number}</span>
-        </Value>
-      </MiniStat>
+      <NumberBox number={note.number} />
       <MiniStat label="Fecha" size="sm">
         <Value>{dayMonthYear(note.date)}</Value>
       </MiniStat>

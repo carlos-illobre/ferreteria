@@ -494,7 +494,7 @@
 ## Costos fijos
 - **[OK]** Al anotar un costo fijo se puede subir, de forma **opcional**, su factura o comprobante (foto o archivo).
   Se leen los datos (categoría, qué fue, fecha y monto) y se completan solos, con el aviso «Revisá que esté bien»;
-  el comprobante queda guardado con el costo. Sin comprobante, todo se carga a mano.
+  la foto no se guarda (RF-GE-07). Sin comprobante, todo se carga a mano.
 
 ## Comentarios
 - **[OK]** Todo campo de comentario es un cuadro de varias líneas (3 a la vista), nunca un campo de una sola línea.

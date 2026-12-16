@@ -1,7 +1,8 @@
-// CU-13 RF-CO-02
+// CU-13 CU-18 RF-CO-02 RF-GE-07 RF-GE-09
 import type { JSX } from "preact";
 import { Columns, HeadActions, type HeadAction } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
 import { useReceive } from "../useReceive";
 import { CameraCard } from "./CameraCard";
@@ -33,8 +34,10 @@ const Shoot = (): JSX.Element => {
       <ReceiptUpload
         title="También con la computadora"
         hint="Con su cámara, o un archivo (foto o PDF): se lee igual"
-        keptNote="queda guardado con la recepción"
         readingText="Leyendo el remito…"
+        onManual={receive.manual}
+        // The camera above already says the 80 % (RF-GE-08): said once.
+        spend={aiSpend.value === "near" ? "ok" : aiSpend.value}
         onRead={async () => {
           await receive.read();
         }}
@@ -43,20 +46,23 @@ const Shoot = (): JSX.Element => {
   );
 };
 
-// The steps on top; the photo and, beside it, what was read.
-export const ReceiveDesktop = (): JSX.Element => {
-  const isPhoto = useReceive().step.value === "photo";
+// The photo and, beside it, what was read; loaded by hand, only the check.
+const Body = (): JSX.Element => {
+  const receive = useReceive();
+  if (receive.step.value === "photo") return <Shoot />;
+  if (receive.isManual.value) return <ReadCard />;
   return (
-    <div class={styles.rc}>
-      <OrderButton />
-      <ReceiveSteps />
-      {isPhoto ? (
-        <Shoot />
-      ) : (
-        <Columns side={<PhotoCard />} sideWidth="330px" gap="s5" isSideFirst>
-          <ReadCard />
-        </Columns>
-      )}
-    </div>
+    <Columns side={<PhotoCard />} sideWidth="330px" gap="s5" isSideFirst>
+      <ReadCard />
+    </Columns>
   );
 };
+
+// The steps on top, and the step's body.
+export const ReceiveDesktop = (): JSX.Element => (
+  <div class={styles.rc}>
+    <OrderButton />
+    <ReceiveSteps />
+    <Body />
+  </div>
+);

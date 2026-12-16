@@ -1,4 +1,4 @@
-// CU-15 RF-RE-03 RNF-08
+// CU-15 RF-RE-03 RNF-08 RF-GE-07 RF-GE-08 RF-GE-09
 import type { JSX } from "preact";
 import { Check, DateField, Field, FieldRow, Input, MoneyInput, Stack } from "@lib/ui/index";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
@@ -15,9 +15,9 @@ export interface CostFormProps {
 const Receipt = ({ state }: { state: CostFormState }): JSX.Element => (
   <Field label="Comprobante" isOptional>
     <ReceiptUpload
-      keptNote="queda guardado con el costo"
       onRead={(file) => readReceipt(file).then(state.fill)}
       onRemove={() => state.patch({ receiptName: null })}
+      onManual={() => document.getElementById("cost-name")?.focus()}
     />
   </Field>
 );
