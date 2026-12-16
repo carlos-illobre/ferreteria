@@ -1,6 +1,6 @@
 # ADR-0037 — Tareas del negocio sin temporizadores: en el primer pedido del día
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-RE-03, RF-CO-06, RF-LP-02, RF-LP-04; RNF-14, RNF-16; ADR-0024, ADR-0025, ADR-0026
 
@@ -30,12 +30,12 @@ métricas al cambiar la hora (ADR-0024).
      (clave única: pedido), y la cierra si el pedido se recibe o se cancela (eso ocurre en la acción
      misma, no aquí).
    - `storage.used` (ADR-0024).
-3. Las tareas corren **después** de responder el pedido que las disparó; si fallan, se registran
-   (ADR-0042) y se reintentan en el próximo pedido.
+3. Las tareas corren **después** de responder el pedido que las disparó; si fallan, se escriben en el
+   registro del servicio (journald) y se reintentan en el próximo pedido.
 
 ## Justificación
 - **KISS y agentes:** una carpeta con una lista; cada tarea es una función idempotente que se prueba
-  sola (ADR-0040).
+  sola.
 - **RNF-14 y RNF-16:** nada corre por reloj ni con el sistema sin uso.
 
 ## Lo que se pierde

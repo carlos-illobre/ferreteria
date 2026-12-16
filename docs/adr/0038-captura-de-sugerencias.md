@@ -1,6 +1,6 @@
 # ADR-0038 — Captura de Sugerencias: la pantalla dibujada en el navegador
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-EM-01, RF-EM-02, RF-EM-03; RNF-13, RNF-14; ADR-0026, ADR-0018
 

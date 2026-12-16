@@ -54,6 +54,8 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 - **Roles y permisos** y **auditoría total**: módulos reutilizables en otras aplicaciones, separados del
   código de Ferrebress, que se activan y desactivan con configuración. La auditoría se engancha a un
   único punto declarado por donde pasan todas las escrituras, sin código mezclado en cada operación.
+- **Observabilidad y alertas:** registros consultables, errores del navegador y avisos por correo al
+  responsable. En el MVP solo se escribe el registro del servicio y se miden los supuestos (RNF-20).
 - Pantalla de **indicadores** (KPI) que muestra los supuestos medidos de la arquitectura (RNF-20): en el
   MVP solo se miden y se guardan.
 

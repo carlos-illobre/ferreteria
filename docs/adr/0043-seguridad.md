@@ -1,6 +1,6 @@
 # ADR-0043 — Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24; ADR-0021, ADR-0025, ADR-0028, ADR-0031, ADR-0032
 
@@ -13,7 +13,7 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Parches del sistema | **`unattended-upgrades` solo de seguridad, sin reinicio automático** | Parches sin intervención | Es un temporizador del sistema operativo: **pide el OK del responsable** |
+| Parches del sistema | **`unattended-upgrades` solo de seguridad, sin reinicio automático** | Parches sin intervención | Es un temporizador del sistema operativo (aprobado por el responsable) |
 | | Actualizar a mano al correr `deploy/install.sh` | Sin temporizadores | Los parches esperan a que alguien se acuerde |
 | Dependencias | **Dependabot solo de seguridad** + versiones exactas y `pnpm-lock.yaml` | Avisa con un PR solo cuando hay un problema | — |
 | | Dependabot de todas las versiones | Todo al día | Muchos PRs sin valor |
@@ -24,7 +24,7 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 1. **Máquina:** firewall de Oracle y `nftables` con solo 22, 80 y 443; SSH solo con clave, sin `root` ni
    contraseña; usuarios separados para el servicio y para el despliegue (ADR-0032).
 2. **Parches:** `unattended-upgrades` solo de seguridad, sin reiniciar; los reinicios por kernel, a mano
-   fuera de la ventana. Si el responsable no lo aprueba, se actualiza al correr `deploy/install.sh`.
+   fuera de la ventana (aprobado por el responsable).
 3. **Cabeceras (Caddy):** HSTS; CSP `default-src 'self'` (con `wasm-unsafe-eval` para el lector de
    códigos en Windows, ADR-0035; `img-src 'self' blob: data:`), `frame-ancestors 'none'`,
    `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`,
@@ -44,6 +44,6 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 - **Agentes:** las reglas viven en el Caddyfile, un middleware y `deploy/install.sh`.
 
 ## Lo que se pierde
-- `unattended-upgrades` agrega un temporizador del sistema (si se aprueba).
+- `unattended-upgrades` agrega un temporizador del sistema operativo.
 - El límite de intentos se reinicia al desplegar.
 - **Se revisa si** aparece un aviso de seguridad de Dependabot sin resolver por más de una semana.

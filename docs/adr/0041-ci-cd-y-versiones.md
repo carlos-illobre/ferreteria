@@ -1,12 +1,11 @@
 # ADR-0041 — CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-17, RNF-18; ADR-0011, ADR-0015, ADR-0021, ADR-0032, ADR-0036, ADR-0040
-- **Revisa:** ADR-0011 (punto 2, publicación en GitHub Pages)
+- **Requerimientos relacionados:** RNF-17, RNF-18; ADR-0011, ADR-0015, ADR-0021, ADR-0032, ADR-0036
 
 ## Contexto
-ADR-0011 corre la revisión en cada PR y publica el frontend en GitHub Pages. Con backend: hay que
+ADR-0011 corre la revisión en cada PR y ADR-0015 publica cada rama en GitHub Pages. Con backend: hay que
 desplegar `main` en la VPS sin corte (RNF-17, ADR-0032), correr las migraciones y convivir con
 dispositivos que todavía tienen la versión anterior abierta (se actualizan al abrir, ADR-0036).
 
@@ -21,9 +20,10 @@ dispositivos que todavía tienen la versión anterior abierta (se actualizan al 
 | | Versiones semánticas con *releases* | Conocido | Trabajo sin usuarios externos que lo pidan |
 
 ## Decisión
-1. **Workflows:** `ci.yml` (lint, tipos, formato, `pnpm test`, build y tamaño) en cada PR;
-   `visual.yml` (ADR-0016); `preview.yml` (ADR-0040); `deploy.yml` al entrar un PR en `main`
-   (ADR-0032). GitHub avisa por correo si uno falla.
+1. **Workflows:** los que ya existen siguen igual (revisión, pruebas visuales y publicación de cada
+   rama en GitHub Pages con los datos inventados del frontend, ADR-0011, ADR-0015, ADR-0016); la
+   revisión suma el backend. Se agrega `deploy.yml` al entrar un PR en `main` (ADR-0032). GitHub avisa
+   por correo si uno falla. Las pruebas del backend se definen en la etapa de construcción.
 2. **Migraciones:** las corre la instancia nueva al arrancar, en una transacción, antes de pasar el
    chequeo de salud. Si fallan, no arranca y la vieja sigue (el despliegue queda en rojo). Las
    destructivas, fuera de la ventana (ADR-0021).
@@ -33,12 +33,15 @@ dispositivos que todavía tienen la versión anterior abierta (se actualizan al 
    contrato sube el número; se prefiere agregar campos opcionales.
 4. **Volver atrás:** `deploy.yml` se puede correr a mano con un commit anterior; como las migraciones de
    la ventana son aditivas, el código viejo corre sobre el esquema nuevo.
-5. **Publicación:** el frontend de `main` lo sirve Caddy (ADR-0032); GitHub Pages deja de usarse.
+5. **Publicación:** el frontend de `main` con datos reales lo sirve Caddy en la VPS (ADR-0032); las
+   vistas previas de cada rama siguen en GitHub Pages (ADR-0015).
 
 ## Justificación
-- **Agentes:** cuatro workflows con un propósito cada uno; una regla de versión en un archivo.
+- **Agentes:** un workflow nuevo con un solo propósito; una regla de versión en un archivo.
 - **RNF-17:** sin corte y sin recargas a mitad de una venta.
 
 ## Lo que se pierde
+- El proceso de actualización es complejo: **se revisa a fondo al terminar el MVP** (pedido del
+  responsable).
 - Un cambio que rompe el contrato y no sube el número se descubre en uso; lo cubre la revisión del PR.
 - **Se revisa si** un despliegue falla por una migración dos veces en un mes.

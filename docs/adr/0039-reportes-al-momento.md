@@ -1,6 +1,6 @@
 # ADR-0039 — Reportes: consultas al momento, sin resúmenes guardados
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RF-RE-01, RF-RE-02, RF-RE-04, RF-RE-05; RNF-10; ADR-0021, ADR-0023, ADR-0028
 

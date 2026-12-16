@@ -51,7 +51,7 @@ resuelva el problema al **menor costo**. Supuestos (RNF-20): `photos.perDay` = 1
 5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: si la red se corta, el
    reintento recibe la misma lectura sin pagarla dos veces.
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024); antes de leer se compara el
-   gasto del mes con el tope de Administración; al 80 % se avisa por correo; al 100 % la pantalla ofrece
+   gasto del mes con el tope de Administración; al 80 % la pantalla de lectura lo avisa; al 100 % la pantalla ofrece
    la carga a mano.
 7. **Privacidad:** solo planes en los que el proveedor **no use los datos para entrenar** (en varios
    planes gratuitos sí los usa); se verifica en las condiciones de la opción elegida.

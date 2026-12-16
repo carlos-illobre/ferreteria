@@ -65,16 +65,18 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Propuesto |
 | [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |
 | [0036](0036-pwa-y-service-worker.md) | PWA con un service worker propio que solo guarda la aplicación | Aceptado (arquitectura) |
-| [0037](0037-tareas-del-negocio-sin-temporizadores.md) | Tareas del negocio sin temporizadores: en el primer pedido del día | Propuesto |
-| [0038](0038-captura-de-sugerencias.md) | Captura de Sugerencias: la pantalla dibujada en el navegador | Propuesto |
-| [0039](0039-reportes-al-momento.md) | Reportes: consultas al momento, sin resúmenes guardados | Propuesto |
-| [0040](0040-pruebas-con-backend.md) | Pruebas con backend: Vitest, base inventada en memoria y vistas previas en la VPS | Propuesto |
-| [0041](0041-ci-cd-y-versiones.md) | CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API | Propuesto |
-| [0042](0042-observabilidad-y-alertas.md) | Observabilidad y alertas: registros en journald, errores del navegador y correo por Gmail | Propuesto |
-| [0043](0043-seguridad.md) | Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias | Propuesto |
+| [0037](0037-tareas-del-negocio-sin-temporizadores.md) | Tareas del negocio sin temporizadores: en el primer pedido del día | Aceptado (arquitectura) |
+| [0038](0038-captura-de-sugerencias.md) | Captura de Sugerencias: la pantalla dibujada en el navegador | Aceptado (arquitectura) |
+| [0039](0039-reportes-al-momento.md) | Reportes: consultas al momento, sin resúmenes guardados | Aceptado (arquitectura) |
+| 0040 | Pruebas con backend | Retirado: las pruebas se definen en la etapa de construcción (ver pendientes) |
+| [0041](0041-ci-cd-y-versiones.md) | CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API | Aceptado (arquitectura) |
+| 0042 | Observabilidad y alertas | Retirado: después del MVP (ver pendientes) |
+| [0043](0043-seguridad.md) | Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 
 | Decisión | Qué decide | Revisa |
 |---|---|---|
+| Pruebas (en la etapa de construcción) | Cómo se prueba todo: herramientas, datos inventados, backend en las pruebas visuales y vistas previas | ADR-0016 |
+| Observabilidad y alertas (después del MVP) | Registros consultables, errores del navegador, avisos por correo (RNF-24) | — |
 | Respaldos (al terminar el MVP) | Pérdida máxima, retención, dónde y copia fuera de Oracle, antes de pasar a producción (RNF-01) | — |
