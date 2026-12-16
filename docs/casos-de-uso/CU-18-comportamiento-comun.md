@@ -4,8 +4,8 @@
 **Actores:** cualquier usuario.
 **Requisitos:** RF-GE-01 a RF-GE-09.
 **Dependencias:** ninguna dura; CU-01 (blanda: sesión).
-**Entrega para otros CU:** los estados de error, el aviso de versión nueva, el aviso de la cámara
-bloqueada y las reglas de lectura de fotos que usan CU-10, CU-13 y CU-15.
+**Entrega para otros CU:** los estados de error, el aviso de versión nueva, el aviso de la cámara que no se
+puede usar y las reglas de lectura de fotos que usan CU-10, CU-13 y CU-15.
 
 ## Errores y conexión
 - **No se pudo cargar:** la pantalla lo dice y ofrece «Reintentar»; no hay reintentos solos.
@@ -19,9 +19,10 @@ bloqueada y las reglas de lectura de fotos que usan CU-10, CU-13 y CU-15.
 El servidor no acepta la versión del dispositivo: aviso «Hay una versión nueva» con «Actualizar». La
 venta armada se conserva al recargar.
 
-## Cámara bloqueada
-La ventana de la cámara dice «La cámara está bloqueada» con los pasos para habilitarla en Chrome; en la
-laptop ofrece además «Usar el celular».
+## Cámara bloqueada, sin cámara o en uso
+La ventana de la cámara dice por qué no se puede usar, con «Reintentar» (RF-GE-06): «La cámara está
+bloqueada» con los pasos para habilitarla en Chrome, «No encontramos una cámara» o «La cámara la está
+usando otra aplicación»; en la laptop ofrece además «Usar el celular».
 
 ## Lectura de fotos con IA
 1. Al 80 % del tope de gasto del mes, el recuadro de la foto lo avisa; al 100 %, dice que este mes las

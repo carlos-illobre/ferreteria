@@ -54,8 +54,8 @@ export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProp
       onClose={onClose}
     >
       <div class={styles.stack}>
-        {camera.isBlocked ? (
-          <CameraBlocked onRetry={camera.retry} />
+        {camera.problem ? (
+          <CameraBlocked problem={camera.problem} onRetry={camera.retry} />
         ) : (
           <CameraView
             scene={camera.scene}
@@ -70,7 +70,7 @@ export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProp
           name={product.name}
           shutterLabel={isTaken ? "Sacarla de nuevo" : "Sacar la foto"}
           isAgain={isTaken}
-          isDisabled={camera.isBlocked}
+          isDisabled={camera.problem !== null}
           onShoot={shoot}
           onFile={pick}
         />

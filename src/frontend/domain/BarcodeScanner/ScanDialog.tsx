@@ -56,7 +56,13 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const [via, setVia] = useState<ScanVia>(isPhone ? "own" : "computer");
   const camera = useCamera(sample, via !== "phone" && !after);
-  const isRead = useScanRead({ via, sample, video: camera.video, isBlocked: camera.isBlocked, onRead });
+  const isRead = useScanRead({
+    via,
+    sample,
+    video: camera.video,
+    isBlocked: camera.problem !== null,
+    onRead,
+  });
   const foot = (
     <ScanFoot
       via={via}

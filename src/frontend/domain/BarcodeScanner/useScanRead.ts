@@ -15,7 +15,7 @@ export interface ScanReadOf {
   // The simulated camera (mocks mode); null: the device's camera reads (ADR-0035).
   sample: CameraSample | null;
   video: RefObject<HTMLVideoElement | null>;
-  // This device's camera is blocked: it reads nothing (RF-GE-06); the linked phone still does.
+  // This device's camera does not open: it reads nothing (RF-GE-06); the linked phone still does.
   isBlocked: boolean;
   onRead: (code: string) => void;
 }

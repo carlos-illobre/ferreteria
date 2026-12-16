@@ -27,7 +27,7 @@ const PhoneWait = ({ isRead }: { isRead: boolean }): JSX.Element => (
 // for the linked phone.
 export const ScanSource = ({ via, camera, isRead }: ScanSourceProps): JSX.Element => {
   if (via === "phone") return <PhoneWait isRead={isRead} />;
-  if (camera.isBlocked) return <CameraBlocked onRetry={camera.retry} />;
+  if (camera.problem) return <CameraBlocked problem={camera.problem} onRetry={camera.retry} />;
   return (
     <CameraView
       scene={camera.scene}

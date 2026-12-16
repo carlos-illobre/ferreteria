@@ -1,6 +1,16 @@
 import type { ComponentType } from "preact";
 import { BoardSample, BoardViewsSample } from "./boardSamples";
-import { CameraBlockedSample, PhotoBlockedSample, ScanBlockedSample } from "./cameraBlockedSamples";
+import {
+  CameraBlockedSample,
+  CameraBusySample,
+  CameraMissingSample,
+  PhotoBlockedSample,
+  PhotoBusySample,
+  PhotoMissingSample,
+  ScanBlockedSample,
+  ScanBusySample,
+  ScanMissingSample,
+} from "./cameraBlockedSamples";
 import {
   ChipGroupSample,
   FindRowSample,
@@ -71,6 +81,12 @@ export const gallerySamples: Record<string, ComponentType> = {
   "camera-blocked": CameraBlockedSample,
   "scan-blocked": ScanBlockedSample,
   "photo-blocked": PhotoBlockedSample,
+  "camera-missing": CameraMissingSample,
+  "scan-missing": ScanMissingSample,
+  "photo-missing": PhotoMissingSample,
+  "camera-busy": CameraBusySample,
+  "scan-busy": ScanBusySample,
+  "photo-busy": PhotoBusySample,
   hero: HeroSample,
   meter: MeterSample,
   banner: BannerSample,
