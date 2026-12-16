@@ -8,14 +8,14 @@
 Hay que elegir dónde se guardan los datos. Lo que pide la especificación:
 - **Durabilidad** (RNF-01): pérdida máxima de 1 minuto; respaldos diarios (30 días), mensuales (12
   meses) y anuales (para siempre).
-- **Disponibilidad** (RNF-16): 99,9 % en la ventana de servicio (lunes a viernes, 8 a 18), un solo
+- **Disponibilidad** (RNF-16): en la ventana de servicio (lunes a viernes, 8 a 18), un solo
   servidor con **restauración automática**, como mucho 2 horas por caída.
 - **Despliegues sin corte** dentro de la ventana (RNF-17).
 - **Costo** (RNF-24): Oracle por defecto; un servicio pago o de otro proveedor se acepta si un ADR lo
   justifica.
 
 Supuestos (RNF-20): `devices.concurrent` = 2, `sales.perDay` = 50 con 7 renglones,
-`products.total` ≤ 50.000, `time.server` p95 < 0,2 s, `uptime.window` ≥ 99,9 %,
+`products.total` ≤ 50.000, `time.server` p95 < 0,2 s, `uptime.window` medido (sin objetivo fijo),
 `downtime.restore` ≤ 2 h, `backup.lag` ≤ 1 min.
 
 La disponibilidad depende sobre todo de la **máquina**, no del motor de base: con un solo servidor,
@@ -82,6 +82,6 @@ cuesta **replicar, restaurar y desplegar** sin cortes.
   se cierra, se pierde todo junto. RNF-24 ya permite otro proveedor: **se revisa antes de pasar a
   producción** en el ADR de respaldos (Q-89).
 - **Se revisa si:** `devices.concurrent` > 10, `sales.perDay` > 500 de promedio mensual,
-  `products.total` > 100.000, `time.server` p95 > 0,2 s por causa de la base, `uptime.window` < 99,9 %
-  o `downtime.restore` > 2 h por causa de la restauración, o `backup.restoreTest` falla o tarda más de
+  `products.total` > 100.000, `time.server` p95 > 0,2 s por causa de la base, `uptime.window` cae dos meses
+  seguidos o `downtime.restore` > 2 h por causa de la restauración, o `backup.restoreTest` falla o tarda más de
   30 minutos.

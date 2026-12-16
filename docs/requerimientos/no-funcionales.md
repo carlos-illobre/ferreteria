@@ -54,13 +54,12 @@ depende de él.
 ## Disponibilidad y actualizaciones
 - **RNF-15** `[SI]` Sin modo offline: si el servidor o internet se caen, se vende en papel y se carga
   después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**.
-- **RNF-16** `[OK]` Disponibilidad del **servidor**: **99,9 %** en la **ventana de servicio**, el horario
-  del local con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina; unos 13 minutos
-  caído por mes). Un solo servidor con **restauración automática**: si se cae, vuelve solo, en otra
-  máquina si hace falta. Cada caída dura como máximo **2 horas** (`downtime.restore`). Una sola caída
-  de 2 horas ya pasa el 99,9 % del mes: el 99,9 % es el objetivo y las 2 horas, el peor caso
-  tolerado. Los dos valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace
-  el mantenimiento.
+- **RNF-16** `[OK]` Disponibilidad del **servidor** en la **ventana de servicio**, el horario del local
+  con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor con
+  **restauración automática**: si se cae, vuelve solo, en otra máquina si hace falta. Cada caída dura
+  como máximo **2 horas** (`downtime.restore`). La disponibilidad del mes (`uptime.window`) se mide,
+  **sin un porcentaje fijo como objetivo**. Los dos valores se miden (RNF-20) y se ajustan con el uso.
+  Fuera de la ventana se hace el mantenimiento.
 - **RNF-17** `[OK]` Se despliega al aprobar un PR; dentro de la ventana de servicio (RNF-16), **sin
   corte**. Los cambios grandes de base de datos, fuera de la ventana. En los dispositivos, la versión nueva se toma **al abrir la
   aplicación**, nunca a mitad de una venta.
@@ -129,7 +128,7 @@ siguiente (sin pedidos extra).
 | `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0018 |
 | `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR de la API; ADR del catálogo en el dispositivo; ADR-0026 |
 | `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR de tiempo real; ADR de lectura de códigos |
-| `uptime.window` | 99,9 % en la ventana de servicio | Servidor: una marca por minuto (los huecos dentro de la ventana son caídas); dispositivo: pedidos fallidos | < 99,9 % en un mes | ADR de servidor y despliegue; ADR-0021 |
+| `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Servidor: una marca por minuto (los huecos dentro de la ventana son caídas); dispositivo: pedidos fallidos | Cae dos meses seguidos | ADR de servidor y despliegue; ADR-0021 |
 | `downtime.restore` | ≤ 2 h por caída | Servidor: duración de cada hueco, de la primera marca perdida a la primera recuperada | Una caída > 2 h, o la mediana > 15 min | ADR de servidor y despliegue; ADR de respaldos; ADR-0021 |
 | `backup.lag` | ≤ 1 min | Servidor: atraso de la copia continua | p95 de una hora > 1 min | ADR-0021; ADR de respaldos |
 | `backup.restoreTest` | Pasa todos los días; tarda < 15 min | Servidor: la prueba diaria de restauración (ADR-0021) | Falla una vez, o tarda > 30 min | ADR-0021; ADR de respaldos |
