@@ -1,4 +1,5 @@
 // The parameters of Administración and who may sign in (CU-02, RF-CF-02..04, RF-US-01).
+import type { paramCatalog } from "./paramCatalog";
 
 // One value with its unit; its initial value is the one the app comes with.
 export interface ParamCell {
@@ -32,3 +33,6 @@ export interface AuthorizedUser {
   // The one signed in: nobody can take their own access away (RF-US-11).
   isYou?: boolean;
 }
+
+// The id of a parameter of the catalogue (RF-CF-04).
+export type ParamId = keyof typeof paramCatalog;
