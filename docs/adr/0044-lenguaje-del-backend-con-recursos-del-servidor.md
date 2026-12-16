@@ -59,7 +59,7 @@ de antemano, unos 20–30 MB.
 ## Alternativas consideradas
 | Criterio (en orden) | **TypeScript en Node** | TypeScript en Bun | Go | Rust |
 |---|---|---|---|---|
-| 1. Seguridad y disponibilidad | El más probado; muchas dependencias de npm (se controlan: ADR-0043) | Más joven: menos años de uso en servidores; `better-sqlite3` no corre, hay que usar `bun:sqlite` | Biblioteca estándar fuerte (HTTP, cripto); pocas dependencias | Seguridad de memoria en compilación; dependencias de crates |
+| 1. Seguridad y disponibilidad | Muy probado, pero con **muchas dependencias de npm**: la cadena de suministro es un riesgo real (se acota: ADR-0043) | Más joven: menos años de uso en servidores; `better-sqlite3` no corre, hay que usar `bun:sqlite`; mismas dependencias de npm | Biblioteca estándar fuerte (HTTP, cripto); pocas dependencias | **Al menos igual que Node:** seguridad de memoria verificada al compilar y muchas menos dependencias |
 | 2. Batería y datos | Igual en todas: (a) queda en TypeScript en el cliente. Preguntarle al servidor en cada tecla gastaría batería y datos: descartado | Igual | Igual | Igual. Compilar (a) a WASM para el navegador suma un segundo lenguaje al build del frontend y un archivo que bajar e iniciar antes de calcular (sin medir: pocos KB si solo hay números; decenas de KB con objetos y textos, contra el límite de 100 KB) |
 | 3. Velocidad | Todas responden en menos de 1 ms con esta carga; ninguna cambia `time.server` (0,2 s) | Igual | Igual | Igual |
 | 4. Agentes | **Un lenguaje**: (a) y (d) una sola vez; mismo ESLint, formato y límites; lo que mejor escriben | Igual que Node; menos ejemplos y documentación | (a) **dos veces** (189 líneas en TS y en Go), (d) generado desde Go; dos juegos de convenciones y de herramientas; Go lo escriben muy bien | (a) dos veces o en WASM; (d) generado; el compilador atrapa mucho, pero el *borrow checker* hace que un cambio lleve más vueltas; compilar tarda |
@@ -73,14 +73,16 @@ los dos lados (una regla, dos implementaciones verificadas contra los mismos cas
 servidor, (d) generado. Es posible, pero rompe «una regla en un solo lugar» (art. 12) para 12 archivos.
 
 ## Decisión
-1. **Se mantiene TypeScript en Node LTS** (ADR-0019). Gana en los criterios 1 y 4, que van antes que
-   disco, memoria y CPU; en 2 y 3 todas empatan.
+1. **Se mantiene TypeScript en Node LTS** (ADR-0019). En seguridad (1) Rust y Go están al menos a la
+   par; en 2 y 3 todas empatan. **La decisión se apoya en el criterio 4 (agentes):** un solo lenguaje,
+   reglas y tipos escritos una vez, builds rápidos. Lo que Rust ahorra en esta máquina es poco en
+   términos absolutos: unos 55 MB de 12 GB de memoria y unos 200 MB de los 178 GB libres de disco.
 2. **Las reglas se reparten** según la tabla de grupos: (a) en `src/shared/`; (b) pasan a
    `src/backend/<feature>/` al conectar cada pantalla (el cliente baja menos código); (c) formatos en el
    frontend y utilidades comunes en `src/shared/`; (d) en `src/shared/`. Lo verifica la revisión de cada
    PR de construcción.
-3. **El ahorro de memoria grande no está en el lenguaje sino en el motor de contenedores** (unos
-   100 MB por aplicación, sin verificar, contra 60 MB del proceso): lo revisa ADR-0045.
+3. **El ahorro de memoria grande no está en el lenguaje sino en el motor de contenedores** (247 MB
+   medidos en la VPS para la otra aplicación, contra 60 MB del proceso): lo revisa ADR-0045.
 4. Los indicadores de RNF-27 (`server.rssIdle`, `server.rssBusy`, `server.cpuPerRequest`,
    `server.cpuIdle`, `image.bytes`) se miden desde el MVP con las métricas de ADR-0024 (sin
    temporizadores: al vaciar las métricas de cada hora).
@@ -98,8 +100,9 @@ servidor, (d) generado. Es posible, pero rompe «una regla en un solo lugar» (a
    | 0043 | Registros con tope | A favor; nada que cambiar |
 
 ## Justificación
-- **Seguridad y agentes** van antes que memoria y CPU en el orden del responsable; Node es lo más
-  probado y un solo lenguaje mantiene cada regla en un lugar.
+- **Agentes** (4) va antes que disco, memoria y CPU en el orden del responsable: un solo lenguaje
+  mantiene cada regla y cada tipo en un lugar. En seguridad (1) Node no gana: Rust está al menos a la
+  par; el riesgo de npm se acota con ADR-0043.
 - **Memoria y CPU:** 60–70 MB y CPU despreciable dejan lugar de sobra en 12 GB; lo que más pesa es el
   motor de contenedores (ADR-0045).
 - **Batería y datos:** pasar (b) al servidor achica el JavaScript del cliente.

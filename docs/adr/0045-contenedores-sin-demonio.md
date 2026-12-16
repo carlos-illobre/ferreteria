@@ -7,9 +7,12 @@
 
 ## Contexto
 ADR-0032 eligió **Docker sin root por aplicación**, la convención de la máquina. Cada usuario con Docker
-sin root tiene **sus propios procesos residentes** (el demonio, containerd y la red sin root): unos
-100 MB por aplicación (**sin verificar**; se mide con `host.engineOverhead`). Es más que el propio proceso
-de Ferrebress (60–70 MB medidos, ADR-0044), y se repite con cada aplicación nueva en la VPS (RNF-27).
+sin root tiene **sus propios procesos residentes** (el demonio, containerd y la red sin root).
+**Medido por el responsable en la VPS** (2026-12-16), el Docker sin root de la otra aplicación ocupa
+**247 MB** de memoria residente: el demonio 108 MB, containerd 57, rootlesskit 26, cuatro procesos
+*shim* unos 52, la red sin root 3 y el proxy de puertos 6. La memoria residente cuenta dos veces las
+páginas compartidas, así que lo real es algo menos. Es casi cuatro veces el propio proceso de
+Ferrebress (60–70 MB, ADR-0044) y **se repetiría con cada aplicación** que se sume a la VPS (RNF-27).
 
 ## Alternativas consideradas
 | Criterio (en orden) | Docker sin root por usuario (hoy) | **Podman sin root + Quadlet** | Node directo como servicio de systemd del usuario | Un Docker con root compartido |
@@ -18,14 +21,13 @@ de Ferrebress (60–70 MB medidos, ADR-0044), y se repite con cada aplicación n
 | 2–3. Batería, datos, velocidad | Igual | Igual | Igual | Igual |
 | 4. Agentes | Un solo motor en la máquina; opciones de `docker run` en un script | Un archivo declarativo (`ferrebress.container`) que se lee entero; los mismos comandos que Docker; la misma imagen. **Dos motores en la máquina** mientras la otra aplicación siga con Docker | Una unidad de systemd; sin imagen: volver atrás es guardar dos versiones del build | Un motor; configuración compartida entre aplicaciones |
 | 5. Disco | Imagen + almacenamiento de Docker del usuario | Igual (la misma imagen) | Sin imagen: el build y Node por usuario | Imágenes compartidas |
-| 6. Memoria | ~100 MB por aplicación (sin verificar) | Solo un proceso chico por contenedor (`conmon`, ~1–2 MB, sin verificar) | Nada extra | Un demonio para todas |
+| 6. Memoria | **247 MB medidos** por aplicación | Sin demonio: por contenedor, `conmon` (~1–2 MB) más la red sin root (`slirp4netns` o `pasta`, ~3 MB, como la medida en Docker) y el reenvío del puerto publicado (`rootlessport`, ~10 MB); unos 15 MB en total (**sin verificar**) | Nada extra | Un demonio para todas |
 | 7. CPU | El demonio despierta poco | Nada residente | Nada extra | Igual |
 
 ## Decisión
-1. **Paso previo (lo hace el responsable):** medir `host.engineOverhead` con el comando de
-   `deploy/oracle/README.md` sobre el usuario de la otra aplicación (la memoria de sus procesos de
-   Docker). Si da ≤ 20 MB, se queda Docker y este ADR se retira.
-2. Si da más: Ferrebress corre con **Podman sin root** (paquete de Ubuntu 24.04, sin verificar la
+1. **Condición cumplida:** `host.engineOverhead` medido en la VPS = 247 MB (más de 20 MB). Al instalar
+   se mide también el de Podman y se anota.
+2. Ferrebress corre con **Podman sin root** (paquete de Ubuntu 24.04, sin verificar la
    versión; Quadlet necesita 4.4 o más) y un archivo **Quadlet** en
    `deploy/ferrebress.container`, que systemd convierte en un servicio del usuario `ferrebress`:
    - la misma imagen de GHCR fijada por digest; `Restart=on-failure`; `linger` para arrancar con la
@@ -42,8 +44,8 @@ de Ferrebress (60–70 MB medidos, ADR-0044), y se repite con cada aplicación n
 
 ## Justificación
 - **Seguridad:** sin demonio ni socket por usuario; systemd hace lo que hacía el demonio.
-- **Memoria:** lo que el motor agrega por aplicación baja de ~100 MB a casi nada, y el ahorro crece con
-  cada aplicación nueva.
+- **Memoria:** lo que el motor agrega por aplicación baja de 247 MB medidos a unos 15 MB (sin
+  verificar); el ahorro, unos 230 MB, **se repite por cada aplicación** que pase a Podman.
 - **Agentes:** el contenedor se describe en un archivo declarativo; los comandos y la imagen no cambian.
 
 ## Lo que se pierde
