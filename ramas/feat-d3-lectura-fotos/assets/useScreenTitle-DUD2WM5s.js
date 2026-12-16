@@ -1,0 +1,1 @@
+import{at as e,nn as t}from"./index-41dhLK41.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
