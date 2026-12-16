@@ -21,7 +21,7 @@ adentro, cómo importa `src/shared` y cómo se compila y corre.
 ## Decisión
 ```
 src/backend/
-  app/            arranque, servidor HTTP, sesión, rutas registradas, tareas programadas
+  app/            arranque, servidor HTTP, sesión, rutas registradas, tareas al arrancar
   db/             conexión, migraciones, tipos de la base y el único módulo no portable
                   (dialect.ts, ADR-0022)
   <feature>/      una carpeta por caso de uso, con los MISMOS nombres que src/frontend/features

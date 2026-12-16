@@ -54,33 +54,32 @@ depende de él.
 - **RNF-15** `[SI]` Sin modo offline: si el servidor o internet se caen, se vende en papel y se carga
   después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**.
 - **RNF-16** `[OK]` Disponibilidad del **servidor** en la **ventana de servicio**, el horario del local
-  con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor con
-  **restauración automática**: si se cae, vuelve solo, en otra máquina si hace falta. Cada caída dura
-  como máximo **2 horas** (`downtime.restore`). La disponibilidad del mes (`uptime.window`) se mide,
-  **sin un porcentaje fijo como objetivo**. Los dos valores se miden (RNF-20) y se ajustan con el uso.
-  Fuera de la ventana se hace el mantenimiento.
+  con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor. Si se
+  cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigías
+  ni temporizadores. Si se cae solo el proceso, el sistema operativo lo vuelve a arrancar (ADR-0021).
+  **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
+  disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
+  valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
 - **RNF-17** `[OK]` Se despliega al aprobar un PR; dentro de la ventana de servicio (RNF-16), **sin
   corte**. Los cambios grandes de base de datos, fuera de la ventana. En los dispositivos, la versión nueva se toma **al abrir la
   aplicación**, nunca a mitad de una venta.
 - **RNF-18** `[SI]` Por ahora hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
-  (Constitución 8.1). `[OK]` Cuando el local lo use, sus datos reales viven en el servidor de `main`,
-  con sus respaldos. Las pruebas automáticas usan siempre **datos inventados en una base aparte** y
+  (Constitución 8.1). `[OK]` Cuando el local lo use, sus datos reales viven en el servidor de `main`. Las pruebas automáticas usan siempre **datos inventados en una base aparte** y
   nunca tocan la del servidor.
 
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
-  - `[OK]` Pérdida máxima ante una rotura: **1 minuto** de datos.
-  - `[OK]` Respaldos: uno por día los últimos 30 días, uno por mes los últimos 12 meses, uno por año
-    para siempre.
+  - `[OK]` Una operación confirmada queda escrita en disco antes de responder (ADR-0021).
+  - **Respaldos: no hay mientras no haya producción.** Cómo se hacen (pérdida máxima, retención, dónde,
+    copia fuera de Oracle) se define **al terminar el MVP**, antes de pasar a producción.
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
     procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026).
   - Planillas: **solo la última de cada proveedor** (la nueva reemplaza a la anterior) y las pendientes
     (RF-LP-18, ADR-0025).
   - Fotos de productos: guardadas para ocupar poco (ADR-0026).
-  - `[OK]` En el MVP todo vive en **Oracle Cloud**, sin otro proveedor y sin copia en manos del
-    responsable. *Riesgo aceptado para el MVP:* si Oracle cierra o reclama la cuenta, se pierden el
-    servidor y los respaldos a la vez. **Se revisa antes de pasar a producción** (ADR de respaldos).
+  - `[OK]` En el MVP todo vive en la VPS de **Oracle Cloud**. *Riesgo aceptado:* si se pierde su disco
+    o la cuenta, se pierden los datos.
 
 ## Acceso, privacidad y costos
 - **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día**; en la laptop, la sesión
@@ -102,11 +101,10 @@ depende de él.
 
 ## Portabilidad de la base
 - **RNF-26** `[SI]` Todo lo que toca SQLite se escribe para que **pasar a PostgreSQL sea rápido y sin
-  riesgos**. Se verifica con herramientas, no con cuidado (reglas en ADR-0021 y ADR-0022):
-  - **sin riesgos:** cada PR que toca el backend corre **todas** las pruebas del backend también contra
-    PostgreSQL, y la herramienta que copia los datos de SQLite a PostgreSQL se prueba en cada uno;
-  - **rápido:** la copia de una base del tamaño de 3 años de uso termina en menos de 30 minutos
-    (`db.copyToPostgres`), y lo que no es portable está contado (`db.nonPortablePoints`).
+  riesgos**. Las reglas (ADR-0022) se verifican con **chequeos estáticos** dentro de `pnpm check`
+  (ESLint y un chequeo de migraciones). **No hay pruebas contra un PostgreSQL real**, ni en CI ni en
+  otro lado: no deben frenar el desarrollo. Lo no portable vive en un solo módulo y está contado
+  (`db.nonPortablePoints`).
 
 ## RNF-20 — Supuestos medidos
 
@@ -137,13 +135,10 @@ siguiente (sin pedidos extra).
 | `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0018 |
 | `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR de la API; ADR del catálogo en el dispositivo; ADR-0026 |
 | `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR de tiempo real; ADR de lectura de códigos |
-| `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Servidor: una marca por minuto (los huecos dentro de la ventana son caídas); dispositivo: pedidos fallidos | Cae dos meses seguidos | ADR de servidor y despliegue; ADR-0021 |
-| `downtime.restore` | ≤ 2 h por caída | Servidor: duración de cada hueco, de la primera marca perdida a la primera recuperada | Una caída > 2 h, o la mediana > 15 min | ADR de servidor y despliegue; ADR de respaldos; ADR-0021 |
-| `backup.lag` | ≤ 1 min | Servidor: atraso de la copia continua | p95 de una hora > 1 min | ADR-0021; ADR de respaldos |
-| `backup.restoreTest` | Pasa todos los días; tarda < 15 min | Servidor: la prueba diaria de restauración (ADR-0021) | Falla una vez, o tarda > 30 min | ADR-0021; ADR de respaldos |
+| `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR de servidor y despliegue; ADR-0021 |
+| `downtime.restore` | Referencia: 2 h por caída (restauración a mano) | Duración de cada caída, medida como `uptime.window` | Una caída > 2 h, o la mediana > 15 min | ADR de servidor y despliegue; ADR-0021 |
 | `db.nonPortablePoints` | ≤ 10 | CI: funciones del único módulo no portable (ADR-0022) | > 10 | ADR-0021; ADR-0022 |
-| `db.copyToPostgres` | < 30 min para 3 años de datos (RNF-10) | CI, una vez por semana: copia una base generada de ese tamaño | > 30 min, o falla | ADR-0022 |
-| `storage.used` | Dentro de lo gratuito de Oracle | Servidor, una vez por día (disco y almacenamiento de respaldos) | > 70 % | ADR-0026; ADR de respaldos |
+| `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026 |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR de lectura con IA |
 | `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR de lectura con IA |
 

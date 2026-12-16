@@ -34,8 +34,9 @@ facturas se guardan **solo hasta procesarlas**. Supuestos (RNF-20): `photos.perD
    | Documento para la IA | 1600 px | 0,80 | 150–300 KB |
    | Captura de Sugerencias | ancho de la pantalla, hasta 1366 px | 0,70 | 50–120 KB |
 2. **Fotos de documentos (remitos, facturas, cuaderno, comprobantes): se borran al procesarlas**, es
-   decir cuando el usuario confirma o descarta la lectura. Una limpieza diaria borra las que quedaron sin
-   confirmar más de 7 días. Queda solo el registro chico de la lectura (ADR-0024). No van al respaldo.
+   decir cuando el usuario confirma o descarta la lectura. Las que quedaron sin confirmar más de 7 días
+   se borran **al arrancar el servidor y cada vez que se sube una foto de documento** (sin
+   temporizador). Queda solo el registro chico de la lectura (ADR-0024). No van al respaldo.
 3. **Foto de producto:** una nueva reemplaza y borra la anterior (RF-IN-11).
 4. **Planillas:** solo la última por proveedor y las pendientes (ADR-0025).
 5. **Capturas de Sugerencias:** se guardan mientras exista el reporte.
