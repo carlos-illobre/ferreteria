@@ -258,8 +258,8 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 
 ### Diseño
 
-Los cambios pendientes de diseño se **construyen en la aplicación con datos de prueba** (no hay maqueta:
-la aplicación es la referencia visual). Antes del PR, el agente muestra capturas de «actual» contra «con
+Los cambios pendientes de diseño se **construyen en la aplicación con datos de prueba** (la
+aplicación es la referencia visual). Antes del PR, el agente muestra capturas de «actual» contra «con
 cambios», en claro y oscuro, en computadora y celular, y video de las animaciones nuevas; el PR se abre con
 la aprobación. Cada pieza nueva va a `/dev/ui` en todos sus estados; los estados que se alcanzan con los
 mocks suman su captura en `tests/visual/`, y los que dependen de la red los suma la tarea que los conecta.
