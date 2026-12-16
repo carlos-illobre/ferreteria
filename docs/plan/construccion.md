@@ -22,8 +22,10 @@
   estén aprobados cuando llegue su rebanada.
 - **Repaso al cerrar cada ola:** los agentes en paralelo duplican código; un repaso corto lo junta antes de
   la ola siguiente.
-- **El límite es el ritmo de revisión del responsable:** se recomiendan **4 PRs grandes abiertos a la vez**
-  como máximo (las tareas S no cuentan).
+- **Sin límite de PRs abiertos:** el responsable revisa todos los que haya. Corren en paralelo todas las
+  tareas cuyas dependencias ya están mergeadas; el único límite son las dependencias.
+- **El servidor se instala apenas están I1 a I3**, en paralelo con la base y la ola 1: desde ahí cada merge
+  se ve en la VPS.
 - **Tamaños:** S hasta ~300 líneas cambiadas sin contar pruebas; M hasta ~800; L más.
 
 ## Cómo no chocan las tareas en paralelo
@@ -469,7 +471,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Listo cuando:** un merge a `main` termina desplegado sin intervención (A5) y `switch.sh <commit>`
   vuelve atrás.
 
-Desde I3, la VPS muestra `main`: lo conectado usa el servidor y lo que falta conectar, sus datos de prueba.
+Desde I3, la VPS muestra `main`: lo conectado usa el servidor y lo que falta conectar, sus datos de prueba (aceptado: es el ambiente de pruebas).
 
 ## Acciones del responsable
 
