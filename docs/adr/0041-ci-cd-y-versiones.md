@@ -47,7 +47,7 @@ anterior (se actualizan al abrir, ADR-0036).
      del `GITHUB_TOKEN` limitados a `contents: read` y `packages: write`; caché de build de GitHub Actions
      (`type=gha`). Construye y publica la imagen en GHCR, etiquetada con el commit, y manda el webhook
      firmado (ADR-0032). En la VPS la baja Podman (ADR-0045).
-   - Las pruebas del backend se definen en la etapa de construcción (decisión pendiente, ver README).
+   - Las pruebas y dónde corre cada una: ADR-0046.
 
 ## Justificación
 - **Seguridad:** el workflow tiene los permisos justos y no ejecuta acciones que puedan cambiar sin aviso;
