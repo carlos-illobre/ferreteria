@@ -1,4 +1,4 @@
-// CU-04 Planillas (/lists): the approved look of the screen, its layers and its states.
+// CU-04 RF-LP-02 RF-LP-04 RF-LP-18 Planillas (/lists): the approved look of the screen, its layers and its states.
 import { test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
@@ -13,6 +13,14 @@ for (const mode of ["light", "dark"] as const) {
     await shot(page, "lists-default");
   });
 }
+
+// RF-LP-02, RF-LP-04, RF-LP-18: the files waiting for a parser, at the end of the lists (they scroll).
+test("files waiting for a parser", async ({ page }) => {
+  await openLists(page);
+  const last = isPhone() ? "Precios Bulonera Oeste.xls" : "El parser nuevo no la reconoce";
+  await page.getByText(last).first().scrollIntoViewIfNeeded();
+  await shot(page, "lists-waiting");
+});
 
 test.describe("layers", () => {
   // The import moves a step every 650 ms (listsActions): the page's clock is paused here and moved by

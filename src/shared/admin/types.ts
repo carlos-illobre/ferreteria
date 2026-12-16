@@ -29,4 +29,6 @@ export interface AuthorizedUser {
   email: string;
   // «Hoy, 09:02», «Nunca entró».
   lastSeen: string;
+  // The one signed in: nobody can take their own access away (RF-US-11).
+  isYou?: boolean;
 }

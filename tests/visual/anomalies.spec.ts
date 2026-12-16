@@ -1,4 +1,4 @@
-// CU-03 Anomalías (/anomalies): the approved look of the screen, its layers and its states.
+// CU-03 RF-AN-02 RF-LP-02 RF-LP-04 Anomalías (/anomalies): the approved look of the screen, its layers and its states.
 import { test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
@@ -51,6 +51,25 @@ test.describe("states", () => {
   test("sheet that could not be read", async ({ page }) => {
     await openRow(page, "Llegó una planilla que no sabemos leer");
     await shot(page, "anomalies-parser");
+  });
+
+  // RF-LP-02: the parser asked for (the anomaly stays open), and the one the new parser did not recognise.
+  test("sheet: parser asked", async ({ page }) => {
+    await openRow(page, "Llegó una planilla que no sabemos leer");
+    await page.getByRole("button", { name: "Pedir el parser nuevo" }).click();
+    await page.getByText("Parser pedido el 11/12").last().waitFor();
+    await shot(page, "anomalies-parser-asked");
+  });
+
+  test("sheet: not recognised", async ({ page }) => {
+    await openRow(page, "Precios Bulonera Oeste.xls");
+    await shot(page, "anomalies-parser-not-recognized");
+  });
+
+  // RF-LP-04: closed by itself when the new parser imported the sheet.
+  test("sheet: closed by itself", async ({ page }) => {
+    await openRow(page, "IXNOVA lista 48.xlsx");
+    await shot(page, "anomalies-parser-imported");
   });
 
   test("provisional product", async ({ page }) => {

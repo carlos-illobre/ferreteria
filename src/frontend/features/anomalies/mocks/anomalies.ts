@@ -1,6 +1,6 @@
 import type { Anomaly } from "@shared/anomalies/types";
 
-// Four open, three reviewed. People are invented.
+// Five open, four reviewed (one closed by itself when its parser arrived, RF-LP-04). People are invented.
 const who = "Usuario de prueba";
 
 export const anomalies: Anomaly[] = [
@@ -33,14 +33,14 @@ export const anomalies: Anomaly[] = [
     who,
     detail: {
       type: "parser",
-      note: "Desde acá se le pide a la IA el lector para este formato y lo suma a Ferrebress. Con el lector listo, la planilla se importa.",
+      note: "Ferrebress todavía no sabe leer este formato. Pedí el parser nuevo: lo arma una IA y, cuando esté listo, la planilla se importa sola y esta anomalía se cierra.",
       facts: [
         ["Hojas", "2"],
         ["Filas", "1.318"],
         ["Columnas", "Código · Descripción · Precio s/IVA"],
       ],
     },
-    fix: "Pedir el lector nuevo",
+    fix: "Pedir el parser nuevo",
     alt: "Descartar la planilla",
     origin: "/lists",
     review: null,
@@ -84,6 +84,29 @@ export const anomalies: Anomaly[] = [
     review: null,
   },
   {
+    id: "a8",
+    kind: "parser",
+    title: "Llegó una planilla que no sabemos leer",
+    what: "Precios Bulonera Oeste.xls · proveedor nuevo",
+    when: "Lunes, 08:40",
+    daysAgo: 4,
+    who,
+    detail: {
+      type: "parser",
+      note: "",
+      facts: [
+        ["Hojas", "1"],
+        ["Filas", "642"],
+        ["Columnas", "Artículo · Medida · Precio c/IVA"],
+      ],
+      request: { on: "07/12", state: "notRecognized" },
+    },
+    fix: "Pedir el parser otra vez",
+    alt: "Descartar la planilla",
+    origin: "/lists",
+    review: null,
+  },
+  {
     id: "a5",
     kind: "cash",
     title: "Diferencia en el cierre de caja",
@@ -124,5 +147,27 @@ export const anomalies: Anomaly[] = [
     alt: "Volver a contar",
     origin: "/count",
     review: { label: "Revisada el martes", comment: "Se había guardado en otro estante." },
+  },
+  {
+    id: "a9",
+    kind: "parser",
+    title: "Llegó una planilla que no sabemos leer",
+    what: "IXNOVA lista 48.xlsx · IXNOVA cambió el formato",
+    when: "24/11, 15:02",
+    daysAgo: 17,
+    who,
+    detail: {
+      type: "parser",
+      note: "",
+      facts: [
+        ["Hojas", "3"],
+        ["Filas", "4.122"],
+      ],
+      request: { on: "25/11", state: "imported" },
+    },
+    fix: "Pedir el parser nuevo",
+    alt: "Descartar la planilla",
+    origin: "/lists",
+    review: { label: "Se cerró sola", comment: "El parser nuevo importó la planilla el 25/11." },
   },
 ];

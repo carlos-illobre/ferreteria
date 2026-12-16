@@ -7,7 +7,7 @@ import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyDetail } from "./AnomalyDetail";
 import { AnomalyHead } from "./AnomalyHead";
-import { ResolveButtons } from "./ResolveButtons";
+import { ResolveButtons, needsComment } from "./ResolveButtons";
 import text from "@lib/theme/text.module.css";
 import styles from "./AnomalySide.module.css";
 
@@ -26,13 +26,17 @@ const Origin = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
   );
 };
 
-// A reviewed one shows the comment it was closed with; an open one asks for it.
+// A reviewed one shows the comment it was closed with; an open one asks for it, optional when it is
+// resolved in one tap (RF-AN-02).
 const Comment = (props: {
   anomaly: Anomaly;
   value: string;
   onInput: (value: string) => void;
 }): JSX.Element => (
-  <Field label="Comentario" for="anomaly-comment">
+  <Field
+    label={props.anomaly.review || needsComment(props.anomaly) ? "Comentario" : "Comentario (opcional)"}
+    for="anomaly-comment"
+  >
     {props.anomaly.review ? (
       <p class={`${text.quiet} ${styles.comment}`}>{props.anomaly.review.comment}</p>
     ) : (

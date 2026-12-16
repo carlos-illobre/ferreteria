@@ -15,6 +15,16 @@ export interface SupplierList {
   // «Sin IVA» and where that comes from (RF-LP-05, RF-LP-06); null for a file not read.
   vat: { label: string; source: string } | null;
   state: SupplierListState;
+  // The new reader asked for this format (RF-LP-02, RF-LP-04); absent when none was asked.
+  parserRequest?: ParserRequest;
+}
+
+// A new reader asked for an unknown format: waiting for it, it arrived and does not recognise the
+// file, or it arrived and imported it (RF-LP-02, RF-LP-04).
+export interface ParserRequest {
+  // «11/12».
+  on: string;
+  state: "waiting" | "notRecognized" | "imported";
 }
 
 // A product whose list price changed between two imports of its supplier (RF-LP-07).

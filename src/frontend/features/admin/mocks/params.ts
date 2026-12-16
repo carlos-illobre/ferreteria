@@ -139,10 +139,10 @@ export const paramGroups: ParamGroup[] = [
       }),
       value({
         id: "aiMax",
-        name: "Gasto máximo de IA por mes",
-        desc: "Para armar lectores de planillas",
+        name: "Tope de gasto mensual en IA",
+        desc: "Leer fotos y armar parsers. Al 80 % avisa; al 100 % se carga a mano",
         unit: "US$",
-        initial: 5,
+        initial: 10,
       }),
     ],
   },

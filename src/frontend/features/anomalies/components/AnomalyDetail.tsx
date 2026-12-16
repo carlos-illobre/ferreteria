@@ -1,8 +1,9 @@
-// CU-03 RF-AN-02 RF-AN-03
+// CU-03 RF-AN-02 RF-AN-03 RF-LP-02 RF-LP-04
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Facts, GoRow, Notice } from "@lib/ui/index";
+import { Facts, GoRow } from "@lib/ui/index";
 import type { AnomalyDetail as Detail } from "@shared/anomalies/types";
+import { ParserRequestNotice } from "./ParserRequestNotice";
 import text from "@lib/theme/text.module.css";
 import styles from "./AnomalyDetail.module.css";
 
@@ -23,11 +24,10 @@ const Compare = ({ detail }: { detail: Of<"compare"> }): JSX.Element => (
   </>
 );
 
+// A file no parser reads: what it has and how the new parser goes (RF-LP-02, RF-LP-04).
 const Parser = ({ detail }: { detail: Of<"parser"> }): JSX.Element => (
   <>
-    <Notice tone="info" icon="bot">
-      {detail.note}
-    </Notice>
+    <ParserRequestNotice note={detail.note} {...(detail.request ? { request: detail.request } : {})} />
     <Facts rows={detail.facts} />
   </>
 );

@@ -8,4 +8,10 @@
     gap: var(--s2);
     margin-top: var(--s3);
   }
+  /* The state and «Descargar», side by side at the item's end. */
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+  }
 }

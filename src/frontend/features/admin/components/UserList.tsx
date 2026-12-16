@@ -1,9 +1,34 @@
-// CU-01 RF-US-01
+// CU-01 RF-US-01 RF-US-11
 import type { JSX } from "preact";
 import { Avatar, Button, List, ListItem } from "@lib/ui/index";
+import type { AuthorizedUser } from "@shared/admin/types";
 import { useAdmin } from "../useAdmin";
 import text from "@lib/theme/text.module.css";
 import styles from "./UsersCard.module.css";
+
+// RF-US-11: nobody takes their own access away; the tip says why (on the wrapper: a disabled
+// button gets no mouse).
+const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
+  const admin = useAdmin();
+  const button = (
+    <Button
+      variant="plain"
+      size="sm"
+      isIcon
+      label={user.isYou ? "No podés quitar tu propio acceso" : "Quitar el acceso"}
+      tip={user.isYou ? undefined : "Quitar el acceso"}
+      icon="user-minus"
+      isDisabled={Boolean(user.isYou)}
+      onClick={() => admin.removeUser(user.email)}
+    />
+  );
+  if (!user.isYou) return button;
+  return (
+    <span class={styles.self} data-tip="No podés quitar tu propio acceso">
+      {button}
+    </span>
+  );
+};
 
 // The accounts that may sign in, each with the way to take its access away (it closes its sessions).
 export const UserList = ({ class: className }: { class?: string | undefined }): JSX.Element => {
@@ -14,20 +39,10 @@ export const UserList = ({ class: className }: { class?: string | undefined }): 
         <ListItem
           key={user.email}
           lead={<Avatar initials={`U${index + 1}`} />}
-          end={
-            <Button
-              variant="plain"
-              size="sm"
-              isIcon
-              label="Quitar el acceso"
-              tip="Quitar el acceso"
-              icon="user-minus"
-              onClick={() => admin.removeUser(user.email)}
-            />
-          }
+          end={<RemoveButton user={user} />}
         >
           <span class={`${text.row} ${styles.email}`}>{user.email}</span>
-          <span class={text.quieter}>{user.lastSeen}</span>
+          <span class={text.quieter}>{user.isYou ? `Vos · ${user.lastSeen}` : user.lastSeen}</span>
         </ListItem>
       ))}
     </List>

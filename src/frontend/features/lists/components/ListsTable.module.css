@@ -1,6 +1,30 @@
-/* The VAT line is 14 px. */
+/* The VAT line is 14 px; the state with «?» and «Descargar» at the end of the row. */
 @layer components {
   .vat {
     font-size: 14px;
+  }
+  .state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  /* One line where there is room; from 1300 px down the button may go under the state. */
+  @media (min-width: 1300px) {
+    .state,
+    .pill {
+      flex-wrap: nowrap;
+    }
+  }
+  .note {
+    display: block;
+    margin-top: 2px;
   }
 }

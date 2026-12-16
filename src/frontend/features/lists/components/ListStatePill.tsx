@@ -1,21 +1,26 @@
-// CU-04 RF-LP-04
+// CU-04 RF-LP-02 RF-LP-04
 import type { JSX } from "preact";
 import { Pill, type IconName } from "@lib/ui/index";
-import type { SupplierListState } from "@shared/lists/types";
+import type { SupplierList } from "@shared/lists/types";
+import { listStageOf, type ListStage } from "../listStage";
 
-type Look = [tone: "success" | "outline" | "urgent" | "error", icon: IconName, label: string];
+// «Sin parser» goes without an icon, to keep the column as narrow as the approved one.
+type Look = [tone: "success" | "outline" | "urgent" | "error", icon: IconName | undefined, label: string];
 
-const looks: Record<SupplierListState, Look> = {
+// A file waiting for a parser says whether the new one was asked for and how it went (RF-LP-02).
+const looks: Record<ListStage, Look> = {
   new: ["success", "circle-check", "Nueva"],
   current: ["outline", "check", "Vigente"],
-  pending: ["urgent", "hourglass", "Esperando lector"],
   rejected: ["error", "circle-x", "Rechazada"],
+  unasked: ["urgent", undefined, "Sin parser"],
+  waiting: ["urgent", "hourglass", "Pedido"],
+  notRecognized: ["error", undefined, "Sin parser"],
 };
 
-export const ListStatePill = ({ state }: { state: SupplierListState }): JSX.Element => {
-  const [tone, icon, label] = looks[state];
+export const ListStatePill = ({ list }: { list: SupplierList }): JSX.Element => {
+  const [tone, icon, label] = looks[listStageOf(list)];
   return (
-    <Pill tone={tone} icon={icon}>
+    <Pill tone={tone} {...(icon ? { icon } : {})}>
       {label}
     </Pill>
   );

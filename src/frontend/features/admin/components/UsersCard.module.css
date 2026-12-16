@@ -21,6 +21,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Holds the tip of the own account's button, which is disabled (RF-US-11). */
+  .self {
+    display: inline-flex;
+    cursor: not-allowed;
+  }
   .allCan {
     margin-top: auto;
     display: grid;

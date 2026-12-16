@@ -1,4 +1,4 @@
-/* The side card: its empty state, the reviewed pill and comment. */
+/* The side card: its empty state, the reviewed pill and comment, and «Parser pedido». */
 @layer components {
   .empty.empty {
     margin: auto;
@@ -8,5 +8,38 @@
   }
   .comment {
     margin: 0;
+  }
+  /* «Parser pedido» takes the main button's place, as tall, and pops in when it is asked. */
+  .asked.asked {
+    justify-self: stretch;
+    justify-content: center;
+    min-height: 56px;
+    border-radius: 18px;
+    font-size: 17px;
+    gap: var(--s2);
+    animation: asked-in 480ms var(--ease) backwards;
+  }
+  .asked svg {
+    width: 20px;
+    height: 20px;
+    animation: turn 1600ms var(--ease) 480ms 2;
+  }
+  @keyframes asked-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+      background: var(--action);
+    }
+  }
+  /* The hourglass turns over twice, then rests. */
+  @keyframes turn {
+    0%,
+    40% {
+      transform: rotate(0);
+    }
+    70%,
+    100% {
+      transform: rotate(180deg);
+    }
   }
 }

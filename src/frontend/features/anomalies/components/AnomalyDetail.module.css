@@ -23,4 +23,14 @@
   .note {
     margin: 1em 0;
   }
+  /* The parser's notice swaps in when its state changes. */
+  .swap {
+    animation: swap-in 420ms var(--ease) backwards;
+  }
+  @keyframes swap-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
 }

@@ -1,4 +1,4 @@
-// CU-01 RF-US-01
+// CU-01 RF-US-01 RF-US-11
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Card, Help, Icon, Input } from "@lib/ui/index";
@@ -15,6 +15,7 @@ const UsersHelp = (): JSX.Element => (
     <p>
       Para quitar a alguien, tocá <b>Quitar el acceso</b> en su renglón: se le cierran las sesiones.
     </p>
+    <p>Tu propio correo no se puede quitar: así siempre queda alguien que puede entrar.</p>
   </Help>
 );
 

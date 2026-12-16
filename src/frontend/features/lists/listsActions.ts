@@ -3,11 +3,14 @@ import { countText } from "@lib/format/countText";
 import { showToast } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import type { Lists } from "./createLists";
+import { listStageOf, type ListStage } from "./listStage";
 
 export interface ListsActions {
   startImport: () => void;
   confirmVat: () => void;
   tellState: (list: SupplierList) => void;
+  // RF-LP-18: the file as it was uploaded (the slice gets it from the backend).
+  download: (list: SupplierList) => void;
 }
 
 // The simulated import: a step every 650 ms, then the window closes.
@@ -42,10 +45,14 @@ const tick = (lists: Lists): void => {
   else setTimeout(() => finish(lists), DONE_MS);
 };
 
-// A file no reader knows, or one two readers recognise, stays in Anomalías (CU-04 alternative flows).
-const stateNote: Partial<Record<SupplierList["state"], string>> = {
-  pending: "Avisado en Anomalías: «se pide un lector nuevo»",
-  rejected: "Quedó en Anomalías: dos lectores la reconocen",
+// A file no parser knows, or one two parsers recognise, stays in Anomalías (CU-04 alternative flows,
+// RF-LP-02, RF-LP-04).
+const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
+  rejected: () => "Quedó en Anomalías: dos parsers la reconocen",
+  unasked: () => "Avisado en Anomalías: desde ahí se pide el parser nuevo",
+  waiting: (list) =>
+    `Parser pedido el ${list.parserRequest?.on ?? ""}: cuando esté, la planilla se importa sola`,
+  notRecognized: () => "El parser nuevo no la reconoce: sigue en Anomalías",
 };
 
 // openAnomalies: the toast of a file no reader takes offers to see it in Anomalías.
@@ -74,7 +81,8 @@ export const listsActions = (lists: Lists, openAnomalies: () => void): ListsActi
     });
   },
   tellState: (list) => {
-    const text = stateNote[list.state];
+    const text = stateNotes[listStageOf(list)]?.(list);
     if (text) showToast({ text, icon: "triangle-alert", action: { label: "Ver", onClick: openAnomalies } });
   },
+  download: (list) => showToast({ text: `Se descargó «${list.file}»`, icon: "download" }),
 });
