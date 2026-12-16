@@ -46,12 +46,12 @@ const resolve = (
 const todayText = (now = new Date()): string =>
   dayMonth(isoOf(now.getFullYear(), now.getMonth(), now.getDate()));
 
-// RF-LP-02: the parser is asked for; the anomaly stays open with «Parser pedido» and the day.
+// RF-LP-02: the parser is asked for; the anomaly stays open with «Lector pedido» and the day.
 const askParser = (store: Anomalies, anomaly: Anomaly): void => {
   if (anomaly.detail?.type !== "parser") return;
   const detail = { ...anomaly.detail, request: { on: todayText(), state: "waiting" as const } };
   store.items.value = replaceById(store.items.value, anomaly.id, { detail });
-  showToast({ text: "Se pidió el parser nuevo: la planilla se importa sola cuando esté", isOk: true });
+  showToast({ text: "Se pidió el lector nuevo: la planilla se importa sola cuando esté", isOk: true });
 };
 
 export const anomaliesActions = (store: Anomalies): AnomaliesActions => ({

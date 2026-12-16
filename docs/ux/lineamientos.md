@@ -213,7 +213,8 @@
 
 ## Lo que no se ofrece
 - **[OK]** No se ofrece imprimir en ninguna pantalla: la ferretería no tiene impresora (RNF-07).
-- **[OK]** No se ofrece bajar planillas ni resúmenes: lo que hay se ve en la propia pantalla. Tampoco «Dejar en
+- **[OK]** No se ofrece bajar resúmenes: lo que hay se ve en la propia pantalla. Las planillas sí se bajan: en Planillas, cada
+  lista vigente y cada planilla pendiente tiene «Descargar» (RF-LP-18). Tampoco «Dejar en
   espera» una venta.
 - **[OK]** El catálogo no tiene alta manual de productos provisorios: los crea la lectura del remito o la
   factura (RF-CO-08). Tampoco se baja el catálogo.
@@ -235,7 +236,11 @@
 - **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Productos muestran el precio de la fórmula.
 - **[OK]** «No vendible» es un ítem con precio simbólico en la lista (exhibidor, muestrario): no aparece al
   vender (RF-LP-14). «Provisorio» es un renglón de remito que no está en ninguna lista (RF-CO-08).
-- **[OK]** Una anomalía se marca revisada con un comentario: los botones se habilitan al escribirlo (RF-AN-02).
+- **[OK]** Una anomalía se resuelve con un toque (RF-AN-02): sus dos caminos se habilitan sin comentario, que es
+  opcional («Comentario (opcional)»); sin comentario, queda anotado el camino elegido. Solo «Marcar revisada», cuando
+  no hay un camino de un toque, pide el comentario. En pantalla el parser se llama **«lector»**: «Pedir el lector
+  nuevo» deja la anomalía abierta con «Lector pedido el 11/12» (RF-LP-02), «El lector nuevo no la reconoce» ofrece
+  «Pedir el lector otra vez», y la que se cierra sola dice «Se cerró sola» (RF-LP-04).
 - **[OK]** Las acciones de un renglón van como botón directo con su ícono y su nombre al pasar el mouse
   («Cancelar el pedido», «Quitar el acceso»), sin menú «…».
 - **[OK]** La configuración (colores, movimiento) se guarda por usuario (RF-CF-01): la misma en la computadora

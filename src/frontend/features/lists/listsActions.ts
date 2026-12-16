@@ -48,11 +48,11 @@ const tick = (lists: Lists): void => {
 // A file no parser knows, or one two parsers recognise, stays in Anomalías (CU-04 alternative flows,
 // RF-LP-02, RF-LP-04).
 const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
-  rejected: () => "Quedó en Anomalías: dos parsers la reconocen",
-  unasked: () => "Avisado en Anomalías: desde ahí se pide el parser nuevo",
+  rejected: () => "Quedó en Anomalías: dos lectores la reconocen",
+  unasked: () => "Avisado en Anomalías: desde ahí se pide el lector nuevo",
   waiting: (list) =>
-    `Parser pedido el ${list.parserRequest?.on ?? ""}: cuando esté, la planilla se importa sola`,
-  notRecognized: () => "El parser nuevo no la reconoce: sigue en Anomalías",
+    `Lector pedido el ${list.parserRequest?.on ?? ""}: cuando esté, la planilla se importa sola`,
+  notRecognized: () => "El lector nuevo no la reconoce: sigue en Anomalías",
 };
 
 // openAnomalies: the toast of a file no reader takes offers to see it in Anomalías.

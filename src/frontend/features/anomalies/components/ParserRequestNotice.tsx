@@ -21,20 +21,20 @@ export const ParserRequestNotice = ({
   if (request.state === "waiting")
     return (
       <Notice key="waiting" tone="urgent" icon="hourglass" class={styles.swap}>
-        <b>Parser pedido el {request.on}.</b> Cuando esté listo, la planilla se importa sola y esta anomalía
+        <b>Lector pedido el {request.on}.</b> Cuando esté listo, la planilla se importa sola y esta anomalía
         se cierra.
       </Notice>
     );
   if (request.state === "notRecognized")
     return (
       <Notice key="notRecognized" tone="error" icon="circle-x" class={styles.swap}>
-        <b>El parser nuevo no la reconoce.</b> Se pidió el {request.on}. Podés pedirlo otra vez o descartar la
+        <b>El lector nuevo no la reconoce.</b> Se pidió el {request.on}. Podés pedirlo otra vez o descartar la
         planilla.
       </Notice>
     );
   return (
     <Notice key="imported" tone="success" icon="circle-check">
-      <b>El parser nuevo la importó</b> el {request.on}: la lista está en Planillas.
+      <b>El lector nuevo la importó</b> el {request.on}: la lista está en Planillas.
     </Notice>
   );
 };

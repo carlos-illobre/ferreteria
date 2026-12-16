@@ -15,8 +15,8 @@ export const listStageNote = ({ parserRequest }: SupplierList): string | null =>
   if (!parserRequest) return null;
   const notes = {
     waiting: `el ${parserRequest.on}`,
-    notRecognized: "El parser nuevo no la reconoce",
-    imported: "Con el parser nuevo",
+    notRecognized: "El lector nuevo no la reconoce",
+    imported: "Con el lector nuevo",
   };
   return notes[parserRequest.state];
 };

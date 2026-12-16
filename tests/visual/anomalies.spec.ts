@@ -56,8 +56,8 @@ test.describe("states", () => {
   // RF-LP-02: the parser asked for (the anomaly stays open), and the one the new parser did not recognise.
   test("sheet: parser asked", async ({ page }) => {
     await openRow(page, "Llegó una planilla que no sabemos leer");
-    await page.getByRole("button", { name: "Pedir el parser nuevo" }).click();
-    await page.getByText("Parser pedido el 11/12").last().waitFor();
+    await page.getByRole("button", { name: "Pedir el lector nuevo" }).click();
+    await page.getByText("Lector pedido el 11/12").last().waitFor();
     await shot(page, "anomalies-parser-asked");
   });
 

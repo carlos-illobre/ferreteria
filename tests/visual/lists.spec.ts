@@ -17,7 +17,7 @@ for (const mode of ["light", "dark"] as const) {
 // RF-LP-02, RF-LP-04, RF-LP-18: the files waiting for a parser, at the end of the lists (they scroll).
 test("files waiting for a parser", async ({ page }) => {
   await openLists(page);
-  const last = isPhone() ? "Precios Bulonera Oeste.xls" : "El parser nuevo no la reconoce";
+  const last = isPhone() ? "Precios Bulonera Oeste.xls" : "El lector nuevo no la reconoce";
   await page.getByText(last).first().scrollIntoViewIfNeeded();
   await shot(page, "lists-waiting");
 });

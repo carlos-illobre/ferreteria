@@ -15,7 +15,7 @@ export interface AnomalyItemProps {
 type PillLook = [tone: "urgent" | "error" | "outline", icon: IconName | undefined, label: string];
 
 const requestLooks: Partial<Record<ParserRequest["state"] | "none", PillLook>> = {
-  waiting: ["urgent", "hourglass", "Parser pedido"],
+  waiting: ["urgent", "hourglass", "Lector pedido"],
   notRecognized: ["error", "circle-x", "No la reconoce"],
 };
 

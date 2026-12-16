@@ -1,4 +1,4 @@
-/* The side card: its empty state, the reviewed pill and comment, and «Parser pedido». */
+/* The side card: its empty state, the reviewed pill and comment, and «Lector pedido». */
 @layer components {
   .empty.empty {
     margin: auto;
@@ -9,7 +9,7 @@
   .comment {
     margin: 0;
   }
-  /* «Parser pedido» takes the main button's place, as tall, and pops in when it is asked. */
+  /* «Lector pedido» takes the main button's place, as tall, and pops in when it is asked. */
   .asked.asked {
     justify-self: stretch;
     justify-content: center;

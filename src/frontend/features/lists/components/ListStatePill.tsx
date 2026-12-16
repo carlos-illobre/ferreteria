@@ -4,7 +4,7 @@ import { Pill, type IconName } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { listStageOf, type ListStage } from "../listStage";
 
-// «Sin parser» goes without an icon, to keep the column as narrow as the approved one.
+// «Sin lector» goes without an icon, to keep the column as narrow as the approved one.
 type Look = [tone: "success" | "outline" | "urgent" | "error", icon: IconName | undefined, label: string];
 
 // A file waiting for a parser says whether the new one was asked for and how it went (RF-LP-02).
@@ -12,9 +12,9 @@ const looks: Record<ListStage, Look> = {
   new: ["success", "circle-check", "Nueva"],
   current: ["outline", "check", "Vigente"],
   rejected: ["error", "circle-x", "Rechazada"],
-  unasked: ["urgent", undefined, "Sin parser"],
+  unasked: ["urgent", undefined, "Sin lector"],
   waiting: ["urgent", "hourglass", "Pedido"],
-  notRecognized: ["error", undefined, "Sin parser"],
+  notRecognized: ["error", undefined, "Sin lector"],
 };
 
 export const ListStatePill = ({ list }: { list: SupplierList }): JSX.Element => {

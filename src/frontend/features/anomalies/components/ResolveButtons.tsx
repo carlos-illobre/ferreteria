@@ -25,7 +25,7 @@ const parserWaitingOn = ({ detail }: Anomaly): string | null =>
 const Asked = (props: { on: string; isWide: boolean; onOther: () => void }): JSX.Element => (
   <>
     <Pill tone="urgent" icon="hourglass" size="lg" class={`${styles.done} ${styles.asked}`}>
-      Parser pedido el {props.on}
+      Lector pedido el {props.on}
     </Pill>
     <Button variant="plain" size={props.isWide ? "md" : "sm"} isBlock={props.isWide} onClick={props.onOther}>
       Descartar la planilla

@@ -6,14 +6,14 @@ import { listStageOf } from "../listStage";
 
 const Rejected = (): JSX.Element => (
   <Help title="Rechazada">
-    Dos parsers dicen que pueden leerla, y no se sabe cuál es el bueno. Quedó en Anomalías para que se
+    Dos lectores dicen que pueden leerla, y no se sabe cuál es el bueno. Quedó en Anomalías para que se
     resuelva ahí.
   </Help>
 );
 
 const NotRecognized = (): JSX.Element => (
   <Help title="No la reconoce">
-    <p>El parser nuevo que se pidió no reconoce esta planilla.</p>
+    <p>El lector nuevo que se pidió no reconoce esta planilla.</p>
     <p>
       Sigue en Anomalías: desde ahí se <b>vuelve a pedir</b> o se descarta.
     </p>
@@ -22,12 +22,12 @@ const NotRecognized = (): JSX.Element => (
 
 // RF-LP-02, RF-LP-04: asked from Anomalías; when the parser is ready, the file is imported by itself.
 const Pending = ({ isAsked }: { isAsked: boolean }): JSX.Element => (
-  <Help title={isAsked ? "Parser pedido" : "Sin parser"}>
+  <Help title={isAsked ? "Lector pedido" : "Sin lector"}>
     <p>
       Esta planilla tiene un formato que Ferrebress <b>todavía no sabe leer</b>. Quedó guardada.
     </p>
     <p>
-      {isAsked ? "Ya se pidió el parser nuevo" : "Desde Anomalías se pide el parser nuevo"} y, cuando esté, la
+      {isAsked ? "Ya se pidió el lector nuevo" : "Desde Anomalías se pide el lector nuevo"} y, cuando esté, la
       planilla <b>se importa sola</b>.
     </p>
   </Help>
