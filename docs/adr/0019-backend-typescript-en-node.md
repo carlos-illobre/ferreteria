@@ -58,7 +58,7 @@ antemano, 20–30 MB.
 | 5. Disco | Imagen de unos 200 MB | Parecido | Unos 12 MB | Unos 5 MB |
 | 6. Memoria | 60–70 MB | 25–47 MB | 9–18 MB | 4–7 MB |
 | 7. CPU | Despreciable (0,02 % de un núcleo); 0 en reposo | Despreciable | Despreciable | Despreciable |
-| Ecosistema | Hono, Kysely (SQLite y PostgreSQL), arctic, SimpleWebAuthn, SheetJS (`.xls` y `.xlsx`), SSE | Lo mismo, con `bun:sqlite` y un dialecto de Kysely de la comunidad | `.xls` viejo: librerías poco mantenidas | axum, sqlx/rusqlite, OIDC, webauthn-rs, calamine |
+| Ecosistema | Hono, Kysely (SQLite y PostgreSQL), openid-client, SimpleWebAuthn, SheetJS (`.xls` y `.xlsx`), SSE | Lo mismo, con `bun:sqlite` y un dialecto de Kysely de la comunidad | `.xls` viejo: librerías poco mantenidas | axum, sqlx/rusqlite, OIDC, webauthn-rs, calamine |
 
 Deno: como Bun, menos estable y con compatibilidad con SQLite nativo menos probada. Python, Kotlin/Java y
 C#: los mismos problemas que Go, con más consumo. Con Go o Rust, lo más barato sería (a) duplicado con

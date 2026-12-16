@@ -13,7 +13,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Google | **Flujo OIDC con código, en el servidor** (`arctic`, MIT) | Ningún script de Google en el cliente; el servidor valida todo | Una redirección a Google y vuelta |
+| Google | **Flujo OIDC con código, en el servidor** (`openid-client`, MIT, certificada por la OpenID Foundation) | Ningún script de Google en el cliente; el servidor valida todo | Una redirección a Google y vuelta |
 | | Botón de Google (Google Identity Services) | Sin salir de la página | Script de terceros en la entrada; depende de FedCM y cookies de terceros |
 | | Servicio de identidad (Auth0, Firebase) | Menos código | Otro proveedor y otra cuenta; costo según uso |
 | Sesión | **Token al azar en cookie, guardado (con hash) en la base** | Se revoca al instante (CU-01) | Una consulta por pedido (microsegundos en SQLite) |
