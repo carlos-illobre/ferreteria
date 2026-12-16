@@ -11,7 +11,7 @@
 
 ## Flujo — Configuración
 1. El usuario abre Configuración, activa o desactiva las animaciones (ahorro de batería) y elige la
-   paleta de colores. El modo claro u oscuro se cambia con el sol y la luna de la cabecera.
+   paleta de colores. El modo claro u oscuro se cambia con el sol y la luna de la cabecera, y se guarda igual que las demás preferencias.
 2. La preferencia afecta solo a ese usuario y se guarda en el servidor: es la misma en la laptop y en
    el celular.
 

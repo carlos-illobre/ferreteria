@@ -3,7 +3,7 @@
 - **RF-CF-01** `[SI]` **Configuración**: preferencias que afectan solo al usuario logueado.
   `[SI]` Activar o desactivar las **animaciones** (modo de ahorro de batería en el celular).
   `[OK]` Elegir la **paleta de colores**. El modo claro u oscuro se cambia con el sol y la luna de la
-  cabecera. `[OK]` Las preferencias se guardan **por usuario**, en el servidor: son las mismas en la
+  cabecera y también es una preferencia. `[OK]` Las preferencias (animaciones, paleta y modo) se guardan **por usuario**, en el servidor: son las mismas en la
   laptop y en el celular.
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
 - **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número con significado (precios,

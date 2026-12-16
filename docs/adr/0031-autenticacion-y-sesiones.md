@@ -56,7 +56,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
    (RF-US-11).
 6. **Sesión vencida** (401): la pantalla queda como está y el ingreso se abre encima (huella en el
    celular, QR en la laptop); al entrar, se repite el pedido que falló (RF-US-10).
-7. **Preferencias** (Configuración: animaciones y paleta) se guardan por usuario en la base y llegan
+7. **Preferencias** (animaciones, paleta y modo claro u oscuro) se guardan por usuario en la base y llegan
    con la sesión; el dispositivo guarda una copia en `localStorage` para dibujar el primer cuadro sin
    esperar la red (RF-CF-01, RNF-21).
 8. Límite de intentos en las rutas de ingreso.
