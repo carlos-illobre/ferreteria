@@ -1,6 +1,8 @@
 # Bitácora del proceso
 
-Formato de cada entrada: **qué pasó** · **reacción del usuario** · **aprendizaje**.
+Formato de cada entrada: **qué pasó** · **reacción del usuario** · **aprendizaje**. Desde la
+entrada 29, la reacción se etiqueta como **Le gustó**, **Corrección**, **Arrepentimiento** o
+**Decisión de proceso** (ver `README.md`).
 Las entradas no hablan del producto, solo del proceso.
 
 ---
@@ -375,3 +377,157 @@ Las entradas no hablan del producto, solo del proceso.
   - Antes de paralelizar hay que cerrar lo compartido: piezas genéricas completas, una sola tarea
     dueña de cada pieza compartida, y archivos comunes (rutas, menú) ya armados.
   - El límite real suele ser el ritmo de revisión de la persona, no la cantidad de agentes.
+
+## Entrada 21 — Construcción del frontend en olas paralelas
+
+- **Qué pasó:**
+  - Después de la base, hecha de a una tarea por vez, las pantallas se construyeron en olas de
+    agentes en paralelo, una rama por pantalla.
+  - Las ramas chocaban en archivos comunes. Se resolvió con **un archivo por pantalla**, así cada
+    rama toca solo lo suyo.
+  - Al terminar las olas, había mucho código repetido entre pantallas. Se hizo una revisión en
+    pasos:
+    1. listar lo repetido;
+    2. sacar piezas compartidas, cada grupo de piezas con un solo dueño;
+    3. hacer que las pantallas usen esas piezas;
+    4. cerrar las opciones que faltaban, sin parches locales.
+  - Se fijó un presupuesto de tamaño para la primera carga y una verificación que falla si se
+    pasa.
+- **Reacción del usuario:**
+  - Pidió el máximo de agentes en paralelo **sin superposición**.
+  - Pidió paridad completa entre computadora y celular, y aprobar los cambios del celular antes
+    del PR.
+  - Sacó las transiciones de página que no había pedido; solo dejó el fundido al cambiar el modo
+    o la paleta.
+- **Aprendizaje:**
+  - El paralelismo funciona si la estructura de archivos lo permite: un archivo por unidad de
+    trabajo y un solo dueño por archivo compartido.
+  - Los agentes en paralelo **repiten código** aunque haya piezas comunes. Hay que planear una
+    pasada de reutilización al final de cada ola, no confiar en que no pase.
+  - Los límites que importan, como el tamaño o la complejidad, tienen que ser una verificación
+    automática desde el principio.
+
+## Entrada 22 — La aplicación aprobada reemplaza a la maqueta
+
+- **Qué pasó:** con todas las pantallas aprobadas, se borró la maqueta. La aplicación pasó a ser la
+  referencia visual. Las comparaciones provisorias contra la maqueta se reemplazaron por **pruebas
+  visuales de la propia aplicación**, en las que cada pantalla y estado tiene su captura en modo
+  claro y oscuro. Al armar esas pruebas aparecieron errores de diseño que nadie había visto, y se
+  corrigieron antes de seguir.
+- **Aprendizaje:**
+  - Una referencia visual duplicada, maqueta y aplicación, termina divergiendo. Cuando la
+    aplicación ya iguala a la maqueta, conviene quedarse con una sola.
+  - Escribir pruebas visuales caso por caso obliga a mirar cada estado, y eso encuentra errores
+    que la revisión general no ve.
+
+## Entrada 23 — Arquitectura general: criterios del usuario y datos medidos
+
+- **Qué pasó:**
+  - El usuario fijó que la **única restricción** del arquitecto son los requerimientos
+    funcionales. Todo lo demás, incluso usar el mismo lenguaje en el frontend y el backend, lo
+    decide el arquitecto con una justificación técnica, y el usuario aprueba cada ADR.
+  - Antes de las ADR, el agente hizo unas 30 preguntas no funcionales con números: volumen,
+    horarios, aparatos, conectividad, tiempo de restauración.
+  - El usuario pidió que esos números se midan en la aplicación, para ajustar la arquitectura con
+    datos reales y mostrarlos más adelante en una pantalla de indicadores.
+  - El usuario dio un **ranking de criterios** (seguridad y disponibilidad; batería y datos
+    móviles; velocidad de respuesta; código pensado para agentes; disco; RAM; CPU), y cada
+    decisión se justificó contra ese ranking.
+  - Para elegir el lenguaje y el motor de contenedores, el agente **midió en el servidor real**.
+    La medición mostró que el motor de contenedores consumía más memoria que la diferencia
+    entre lenguajes, y eso cambió la decisión.
+- **Correcciones del usuario:**
+  - **Malinterpretación:** «puede estar caído una semana» se refería a la conexión del local,
+    no al servidor.
+  - **Exageración de la fuerza de una regla:**
+    - el agente escribió «un solo usuario, sin excepciones», y era una preferencia;
+    - el agente escribió «temporizadores prohibidos», y la regla real era usar primero lo
+      orientado a eventos y el temporizador solo como último recurso.
+  - Cuando el agente evaluó lenguajes, el usuario pidió sumar uno que faltaba y preguntó por qué
+    no se elegía el que ganaba en la tabla. La respuesta tuvo que explicar el peso del criterio
+    de agentes de IA frente al de recursos.
+- **Aprendizaje:**
+  - Pedir el ranking de criterios **antes** de las ADR evita discutir cada decisión desde cero.
+  - Medir en el entorno real vale más que las cifras de referencia, y puede invertir una decisión.
+  - Registrar cada regla con la fuerza exacta que le dio el usuario.
+  - Ante una frase ambigua sobre disponibilidad, preguntar **de qué parte** se habla.
+
+## Entrada 24 — Análisis de un proyecto anterior que se descontroló
+
+- **Qué pasó:** el usuario pidió analizar la arquitectura de un proyecto suyo anterior para el
+  mismo negocio. El agente identificó por qué se descontroló:
+  - demasiadas ADR y documentación, sin las funciones centrales construidas;
+  - abstracciones prematuras.
+
+  Algunas ideas valían, como los scripts de despliegue y el endurecimiento del servidor. Se
+  sumaron a las ADR **reescritas**, no copiadas. El agente también encontró datos sensibles
+  publicados en ese repositorio y se lo avisó al usuario.
+- **Aprendizaje:**
+  - Un proyecto anterior sirve más como lista de errores que como fuente de código.
+  - Al revisar material ajeno, buscar datos sensibles es parte del análisis.
+
+## Entrada 25 — ADR en estado vigente
+
+- **Qué pasó:** el usuario notó que las ADR estaban escritas como una evolución («se cambió»,
+  «reemplaza a»), con decisiones que dependían de otras anteriores. Se reescribieron para que
+  cada una diga solo la decisión vigente, de forma concisa, para que un agente la lea sin
+  reconstruir la historia. Se fusionaron y borraron las que habían quedado superadas, y la regla
+  se agregó a la constitución.
+- **Aprendizaje:** la regla de «especificación en estado actual» (B-15) también aplica a las ADR.
+  La historia queda en git, y una ADR que habla de su pasado le cuesta más contexto al agente.
+
+## Entrada 26 — Las pruebas pasan a la arquitectura
+
+- **Qué pasó:**
+  - El usuario adelantó la estrategia de pruebas a la etapa de arquitectura.
+  - El agente propuso porcentajes de cobertura distintos por capa. El usuario los cuestionó: si
+    un camino de código no ocurre en la práctica, ¿para qué existe?
+  - Quedó esta regla: las pruebas nacen de los requerimientos y los casos de uso, citan sus ID, y
+    **el código que ninguna prueba ejercita se elimina**. La cobertura no es una meta, es un
+    detector de código que no aporta valor.
+- **Aprendizaje:**
+  - Un porcentaje de cobertura sin razón lleva a pruebas que solo cubren líneas.
+  - La pregunta útil no es cómo cubrir un camino, sino por qué existe.
+
+## Entrada 27 — Refuerzo del análisis después de la arquitectura
+
+- **Qué pasó:**
+  - Antes de planificar, el agente cruzó las ADR con los requerimientos y los casos de uso.
+  - Aparecieron 18 huecos: casi todos eran estados que el usuario va a ver y que la arquitectura
+    introdujo. Por ejemplo:
+    - errores de conexión;
+    - sesión vencida;
+    - versión nueva;
+    - topes de gasto;
+    - permisos de cámara.
+  - También aparecieron contradicciones entre requerimientos, ADR y la aplicación aprobada, y
+    requerimientos que no estaban en ningún caso de uso, aunque el índice decía que había
+    cobertura completa.
+  - El usuario aceptó todas las recomendaciones y pidió aplicar la misma limpieza de redacción
+    evolutiva a los casos de uso, los requerimientos, la constitución y las guías de UX.
+- **Aprendizaje:**
+  - La arquitectura crea comportamiento visible para el usuario. Un cruce ADR ↔ casos de uso al
+    cerrarla encuentra lo que el análisis no podía prever.
+  - Una afirmación de cobertura en un índice hay que verificarla con un script, no creerla.
+
+## Entrada 28 — La bitácora se atrasó
+
+- **Qué pasó:** el usuario preguntó si la bitácora se estaba actualizando. No se actualizaba
+  desde la entrada 20: habían pasado la construcción del frontend y toda la arquitectura. Las
+  entradas 21 a 27 se escribieron después, a partir del historial de PR y de la conversación.
+- **Aprendizaje:** la regla de «una entrada al cerrar cada paso» se pierde cuando el trabajo va
+  rápido y en paralelo. Conviene escribir la entrada en cuanto pasa y subirla directo a la rama
+  principal (entrada 29).
+
+## Entrada 29 — La bitácora se actualiza sola
+
+- **Qué pasó:** después de ponerla al día, el usuario pidió que la bitácora se actualice
+  automáticamente con lo que el agente aprende del proceso.
+- **Decisión de proceso:**
+  - Registrar sin que se pida lo que al usuario le gusta, sus correcciones y sus
+    arrepentimientos, con etiquetas fijas.
+  - La bitácora y las lecciones se suben directo a `main`, sin PR ni aprobación.
+  - Objetivo: que al final un agente analice el archivo y mejore el proceso del próximo proyecto.
+  - La regla quedó en `proceso-sdd/README.md` y en el punto de entrada de los agentes.
+- **Aprendizaje:** una regla de proceso que solo vive en una carpeta secundaria no la ve el agente
+  que llega al repositorio. Tiene que estar en su punto de entrada.
