@@ -1,5 +1,31 @@
 // Types of every table, written by hand (ADR-0022 §6): one file per owner in tables/; a test checks they
 // match the database the migrations leave.
 import type { AppTables } from "./tables/app";
+import type { CommonTables } from "./tables/common";
+import type { CustomersTables } from "./tables/customers";
+import type { ExpensesTables } from "./tables/expenses";
+import type { FeedbackTables } from "./tables/feedback";
+import type { InvoicesTables } from "./tables/invoices";
+import type { ListsTables } from "./tables/lists";
+import type { LoginTables } from "./tables/login";
+import type { OrdersTables } from "./tables/orders";
+import type { ReadingTables } from "./tables/reading";
+import type { ReceiveTables } from "./tables/receive";
+import type { SalesTables } from "./tables/sales";
+import type { SellTables } from "./tables/sell";
+import type { SettingsTables } from "./tables/settings";
 
-export type Database = AppTables;
+export type Database = AppTables &
+  CommonTables &
+  CustomersTables &
+  ExpensesTables &
+  FeedbackTables &
+  InvoicesTables &
+  ListsTables &
+  LoginTables &
+  OrdersTables &
+  ReadingTables &
+  ReceiveTables &
+  SalesTables &
+  SellTables &
+  SettingsTables;

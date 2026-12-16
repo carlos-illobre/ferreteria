@@ -1,0 +1,29 @@
+// The tables of Ventas del día y caja against the database the migrations leave (ADR-0022 §6).
+import { expect, it } from "vitest";
+import { columnKinds, type ColumnKinds } from "../columnKinds";
+import type { SalesTables } from "./sales";
+
+const expected: ColumnKinds<SalesTables> = {
+  sale_return: {
+    id: "text",
+    sale_id: "text",
+    reason: "text",
+    amount_cents: "integer",
+    created_at: "text",
+    day: "text",
+  },
+  sale_return_line: { return_id: "text", sale_line_id: "text", quantity_milli: "integer" },
+  cash_register: {
+    day: "text",
+    opened_at: "text",
+    opened_by: "text",
+    change_cents: "integer",
+    closed_at: "text null",
+    closed_by: "text null",
+  },
+  cash_count: { day: "text", payment_method: "text", expected_cents: "integer", counted_cents: "integer" },
+};
+
+it("ADR-0022 §6: the tables of Ventas del día y caja match the database the migrations leave", async () => {
+  expect(await columnKinds(Object.keys(expected))).toEqual(expected);
+});
