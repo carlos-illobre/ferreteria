@@ -10,7 +10,7 @@
   Nunca el ícono al lado de la palabra entera. Donde solo entra el ícono (menú minimizado), va el ícono solo.
 - **[OK]** Paleta por defecto Lavanda; se elige en Configuración, aparte del modo claro/oscuro.
 - **[OK]** El sol y la luna van en la cabecera de cada pantalla, en la punta derecha, a la derecha del botón de
-  reportar (en la computadora ya no van en el menú lateral).
+  reportar (en la computadora no van en el menú lateral).
 - **[SI]** Sin atajos de teclado en el MVP (nada de Alt + letra ni letras sobre los botones). Esc cierra la ventana
   o la hoja abierta y Enter confirma dentro de un campo, como en cualquier página.
 - **[SI]** Cada pantalla destaca sus botones, campos y grillas principales; lo complementario va más chico,
@@ -198,7 +198,7 @@
 ## Pedidos
 - **[OK]** El pedido es de uso interno (CU-12): la aplicación no lo comparte ni lo manda al proveedor.
   «Marcar como enviado» solo registra que ya se le pidió por fuera.
-- **[OK]** «Hacer un pedido» (antes «Nuevo pedido») no abre una ventana intermedia: muestra los proveedores en un menú y con un toque se abre
+- **[OK]** «Hacer un pedido» no abre una ventana intermedia: muestra los proveedores en un menú y con un toque se abre
   el pedido. Si ese proveedor ya tiene un borrador, se sigue ese (CU-12: se agrega al borrador de su proveedor).
   Los sugeridos por stock mínimo se suman adentro del pedido, con un toque o «Sumar todos», no con una casilla antes.
 - **[OK]** «Armar» en «Para pedir» abre el pedido de ese proveedor con esos sugeridos ya sumados.
@@ -226,7 +226,7 @@
   «Volver a» su valor inicial.
 - **[OK]** En el celular no hay pestañas de grupos: cada grupo es una tarjeta con su título, una debajo de la otra.
 
-## Precio, ofertas y revisión (revisión contra los requisitos)
+## Precio, ofertas y revisión
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
   «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo (RF-PR-08), + porcentaje, + IVA al final si
   la lista no lo trae, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
@@ -240,10 +240,10 @@
   («Cancelar el pedido», «Quitar el acceso»), sin menú «…».
 - **[OK]** La configuración (colores, movimiento) se guarda por usuario (RF-CF-01): la misma en la computadora
   y en el celular.
-- **[OK]** Reportes: «Costos fijos» (antes «Gastos») son los del negocio (alquiler, sueldos, servicios, impuestos, otros); el costo
+- **[OK]** Reportes: «Costos fijos» son los del negocio (alquiler, sueldos, servicios, impuestos, otros); el costo
   de la mercadería ya está en la ganancia. El avance del inventario usa los mismos números que la pantalla Inventario.
 
-## Requisitos que se completan (tanda A)
+## Requisitos en las pantallas (I)
 - **[OK]** Código desconocido (RF-VE-10): al leer un código que no se conoce, el mismo visor de escanear dice
   «No conocemos el código …» y ofrece el buscador; al elegir el producto, el código le queda asociado y se
   sigue (se suma a la venta, se abre en el catálogo o se cuenta). En el panel «Estados»: «Escaneo».
@@ -259,7 +259,7 @@
 - **[OK]** «Ubicación y mínimo» es un solo formulario, igual en la ficha y en Inventario (computadora y celular):
   los dos datos son opcionales (RF-IN-06, RF-IN-07).
 
-## Requisitos que se completan (tanda B)
+## Requisitos en las pantallas (II)
 - **[OK]** «Devolver productos» lista los renglones de la venta con cuánto llevó y un contador de cuánto devuelve
   (de entrada, uno del primero); pide el motivo, y «Otro» pide escribirlo (RF-VE-08, CU-10). «Anular» pide el
   mismo motivo. Sin nada para devolver o sin el texto de «Otro», no se puede registrar.
@@ -281,7 +281,7 @@
   (CU-01). Al escanear el código de la compu, el celular dice «Código leído» y pide la huella antes de que la
   compu entre (RF-US-02).
 
-## Requisitos que se completan (tanda C)
+## Requisitos en las pantallas (III)
 - **[OK]** Administración tiene todos los parámetros de RF-CF-04, en siete grupos de nombre corto (Precios,
   Ventas, Stock, Compras, Avisos, Costos fijos, Ingreso): recargo o descuento de cada medio de pago (con signo menos
   es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
@@ -302,8 +302,8 @@
 - **[OK]** En Recibir, lo que se compra por caja y se vende por unidad lo dice en el renglón («2 cajas = 20 un.
   al stock») y el total suma unidades (RF-IN-09).
 
-## Revisión 2: lo que se saca y lo que se corrige
-- **[OK]** Se sacan, porque no hacen falta en el MVP: «Volver a como viene» (Configuración), «Volver todo a los
+## Requisitos en las pantallas (IV)
+- **[OK]** No están, porque no hacen falta en el MVP: «Volver a como viene» (Configuración), «Volver todo a los
   valores iniciales» (Administración), «Subir una foto guardada» (Recibir), la nota de estado de los reportes
   (Sugerencias) y «Vaciar la venta» (Vender).
 - **[OK]** Las facturas de proveedores no se tipean: en Mercadería › Facturas se les saca una **foto**, la aplicación
@@ -348,7 +348,7 @@
 - **[OK]** «Historial de precios» tiene pantalla propia, dentro de Listas: muestra cada importación comparada
   con la anterior del mismo proveedor (RF-LP-07). Está en la aplicación; falta decidir si entra en el MVP.
 - **[OK]** El brillo del botón de escanear es suave: una franja ancha y difusa en el tono de la marca.
-- **[OK]** La pantalla de reportes de los usuarios se llama **«Sugerencias»** (antes «Errores y mejoras»).
+- **[OK]** La pantalla de reportes de los usuarios se llama **«Sugerencias»**.
   Adentro se sigue eligiendo «Un error» o «Una mejora».
 - **[OK]** En Configuración, Animaciones y Colores van cada una en su propia caja, para que se lean como dos
   elecciones distintas.
@@ -359,7 +359,7 @@
   en este orden: **«Planillas»** (la pantalla de subir planillas) y **«Productos»**.
 - **[OK]** Al abrir un desplegable (por ejemplo «Más datos»), la pantalla se desplaza sola para que se vea lo que
   se abrió.
-- **[OK]** La pantalla y la pestaña de contar el stock se llaman **«Inventario»** (antes «Contar»), dentro de
+- **[OK]** La pantalla y la pestaña de contar el stock se llaman **«Inventario»**, dentro de
   Mercadería.
 - **[OK]** «Ver otro día» abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
 - **[OK]** Las fechas se eligen con un calendario propio, con el estilo de la aplicación: mes con flechas, hoy
@@ -396,7 +396,7 @@
   y pagadas, lo que se debe a cada proveedor y «Marcar pagada» en cada renglón (al pagarla pasa a «Pagadas» con la fecha de hoy).
 - **[OK]** Al revisar la factura leída se elige «¿Ya está pagada?»: «Todavía no» pide el vencimiento; «Ya está pagada»
   pide el día en que se pagó y la deja en «Pagadas».
-- **[OK]** «Facturas y gastos» pasa a llamarse **«Costos fijos»**: alquiler, sueldos, servicios, impuestos
+- **[OK]** **«Costos fijos»**: alquiler, sueldos, servicios, impuestos
   pagados y otros, con los que se repiten para confirmar, el total por categoría y «Anotar un costo fijo» como
   acción principal. Arriba: este mes, impuestos pagados y lo que falta confirmar.
 - **[OK]** En Reportes, «Pagado a proveedores» y «Se debe a proveedores» abren Mercadería › Facturas; «Costos
@@ -418,8 +418,7 @@
 
 ## Nombres de las pestañas
 - **[OK]** Las pestañas nombran un **contexto**, no una acción: van con sustantivo y nunca con verbo en infinitivo,
-  para no confundirse con los botones. Por eso «Recibir mercadería» pasa a **«Recepción»**, «Importar lista» a
-  **«Planillas»** y «Buscar en lista» a **«Productos»**. Los botones siguen con verbo (en Pedido, «Recibir mercadería»).
+  para no confundirse con los botones. Por eso se llaman **«Recepción»**, **«Planillas»** y **«Productos»**. Los botones siguen con verbo (en Pedido, «Recibir mercadería»).
 
 ## Administración
 - **[OK]** Los parámetros usan el renglón de ajuste del kit: nombre y explicación a la izquierda y, a la derecha, siempre
@@ -429,18 +428,18 @@
 
 ## Planillas
 - **[OK]** En la computadora hay una sola entrada para importar: la zona de arriba (arrastrar o «Elegir archivo», que
-  es la acción fuerte). Se quitó el «Importar archivo» del costado porque hacía lo mismo. En el celular, que no tiene
+  es la acción fuerte). No hay otro «Importar archivo» al costado. En el celular, que no tiene
   zona para arrastrar, la barra de abajo dice «Importar archivo» y abre el selector de archivos.
 - **[OK]** Con la primera planilla, la pantalla deja de estar vacía: aparece la lista y el costado dice «Primera
   importación» (productos nuevos, renglones no leídos), sin comparación porque no hay lista anterior.
 
-## Correcciones de la revisión 3
+## Requisitos en las pantallas (V)
 - **[OK]** Los números inventados coinciden entre pantallas: Reportes toma los costos fijos de Costos fijos
   (2.090.800 en el mes, 320.800 en la semana), lo pagado a proveedores de Facturas (1.286.600) y el día de Ventas
   del día. «Vendido hoy» incluye lo vendido a cuenta corriente (299.000); la caja cuenta solo lo cobrado.
 - **[OK]** Pedido: cada pedido abre con sus datos (proveedor, fechas, renglones). Estados: Borrador, Enviado,
-  Atrasado, **Recibido parcial** (dice qué falta y ofrece «Recibir lo que falta») y Recibido. Enviado, ya no se
-  busca ni se cambia la fecha: se ve la fecha esperada. «Cancelar el pedido» solo mientras se espera.
+  Atrasado, **Recibido parcial** (dice qué falta y ofrece «Recibir lo que falta») y Recibido. Una vez enviado,
+  no se busca ni se cambia la fecha: se ve la fecha esperada. «Cancelar el pedido» solo mientras se espera.
 - **[OK]** Sin acciones repetidas: Producto deja Contar y Dar de baja solo en la tarjeta de stock; Cliente tiene un
   solo Bloquear/Desbloquear arriba; Pedido no repite Recibir en la cabecera; Productos no repite «Asociar uno».
 - **[OK]** **Recepción** lee también la factura que vino con la mercadería (número, total y vencimiento) y al

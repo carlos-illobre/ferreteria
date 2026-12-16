@@ -1,40 +1,25 @@
 # Plan de construcción del frontend
 
-- **Estado:** **terminado** (2026-12-15): las 20 pantallas están aprobadas y las cuidan las pruebas
-  visuales (ADR-0016). Lo que sigue es la arquitectura general (Constitución 2.1.6).
-  Fue aprobado por el responsable (Constitución 2.1.4). Los componentes están aprobados
-  (2026-12-15): la maqueta, el comparador y `?case=` se borraron (ADR-0015). Desde ahí, donde este plan
-  dice «la maqueta», vale la aplicación aprobada.
-- **Objetivo:** las 20 pantallas de la maqueta, hechas con componentes de Preact, idénticas a la
-  maqueta de computadora y navegables con datos de prueba (Constitución 2.1.2).
-- **Marco:** ADR-0006 a ADR-0015 y `src/CONVENTIONS.md`.
+- **Estado:** terminado y aprobado. Las 20 pantallas están hechas con componentes de Preact, con datos
+  de prueba, y las cuidan las pruebas visuales (ADR-0016). La aplicación aprobada (`src/frontend`) es la
+  referencia visual (Constitución 2.1.2, ADR-0015).
+- **Marco:** ADR-0006 a ADR-0016 y `src/CONVENTIONS.md`.
+- Los cambios de pantalla pendientes de diseño están en
+  [`../ux/mapa-de-pantallas.md`](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño).
 
-## Cómo se divide el trabajo
+## Cómo se organizó
 
-- **Una tarea es un PR** de una o dos pantallas que van juntas, con las piezas que esas pantallas
-  usan por primera vez. Así cada PR se revisa mirando pantallas, no componentes sueltos.
-- **Una pieza se construye con la primera pantalla que la necesita**, ya en su lugar definitivo:
-  - `lib/ui` si es genérica;
-  - `domain/` si es del negocio y la usan varias pantallas (ADR-0012);
-  - la carpeta de la pantalla si es solo suya.
-
-  Nada se construye antes de que una pantalla lo use (YAGNI).
-- **Cada tarea incluye el celular** de sus pantallas, con los mismos componentes. El celular tiene
-  todo lo que tiene la computadora, adaptado al celular, salvo las ayudas «?» y la cámara
-  (lineamientos, «Computadora y celular»). Las diferencias con la maqueta del celular que salgan de
-  esa regla o de compartir componentes se aceptan (ADR-0009).
-- **El orden va de lo que usa todo a lo que usa poco.** Primero el tema y el marco, porque los usan
-  las 20 pantallas. Después Vender, que es lo más importante y estrena la mayoría de las piezas del
-  negocio. Después, cada pantalla reutiliza lo anterior y suma poco.
-- **Primero de a una tarea, después en paralelo.** De T0 a T4 trabaja un solo agente, de a una tarea
-  por vez. Desde T5, todos los agentes que puedan trabajar a la vez sin pisarse (ver «Trabajo en
-  paralelo»).
+- **Una tarea, un PR** de una o dos pantallas que van juntas, con las piezas que esas pantallas usan por
+  primera vez, cada una en su lugar definitivo: `lib/ui` si es genérica; `domain/` si es del negocio y
+  la usan varias pantallas (ADR-0012); la carpeta de la pantalla si es solo suya.
+- **Cada tarea incluye el celular** de sus pantallas, con los mismos componentes (ADR-0009).
+- **De lo que usa todo a lo que usa poco:** tema y marco, después Vender, después el resto.
 
 ## Las tareas
 
 | # | Tarea | Depende de | Qué entra |
 |---|---|---|---|
-| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 100 KB gzip de JS, ADR-0006); esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con «todavía no está»); regla de ESLint de `domain/`. Sin pantallas. |
+| T0 | Infraestructura | — | Revisión automática, publicación y formato (ADR-0011), con el control de peso de la primera carga (menos de 100 KB gzip de JS, ADR-0006); esqueleto de la aplicación (arranque, y las 20 rutas y el menú ya registrados, cada pantalla con un aviso provisorio); regla de ESLint de `domain/`. Sin pantallas. |
 | T1 | Tema, marco y **Configuración** (CU-02) | T0 | Ver el detalle abajo. |
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
 | T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras; la foto agrandada con el botón para actualizarla. |
@@ -57,88 +42,10 @@ graph LR
   A --> B["Ola B: T8 · T9 (después de T7)"]
 ```
 
-Todas las tareas desde T5 esperan a T4b, además de las dependencias de la tabla. Dentro de la
-etapa en paralelo, las tareas pueden cambiar de ola si el responsable prefiere ver antes otra
-pantalla, siempre que respeten esas dependencias.
 
-### Detalle de T1 — Tema, marco y Configuración
+## Cómo se verifica un cambio del frontend
 
-Empieza por **Configuración** porque es la pantalla más chica: valida el marco sin otras piezas.
-Además, ahí se elige la paleta, el modo y el movimiento, que es justo lo que usan todas las demás.
-
-- **Tema:**
-  - los tokens de la maqueta;
-  - las cuatro paletas y el modo claro y oscuro, con el fundido;
-  - las fuentes locales;
-  - apagar las animaciones (por preferencia del sistema o desde Configuración).
-- **Piezas básicas de `lib/ui`:**
-  - Icon, Button, Pill, Segmented, Field, Input y Select;
-  - Card, Notice, Empty y Disclosure;
-  - la ayuda «?» con su globo;
-  - la tostada con Deshacer;
-  - Overlay (ventana en la computadora, hoja en el celular), Menu y Popover.
-- **AppFrame:**
-  - en la computadora: menú lateral con «Más» y cabecera (título, volver y acciones; sin menú «…»,
-    lineamientos [SI]);
-  - siempre a la vista: el sol y la luna, el ojito que tapa los números internos, el botón de
-    reportar con su ventana, y el aviso de celular conectado;
-  - en el celular: barra de abajo.
-
-### Detalle de T2 — Vender: armar la venta y cobrarla
-
-- **La lista:**
-  - el buscador de productos;
-  - los renglones, con la ganancia, la cantidad, el precio a mano y el costo;
-  - sacar un renglón, con Deshacer.
-- **El panel de cobro:**
-  - el total y «Cómo sale el total»;
-  - la factura A o B y el cliente;
-  - el medio de pago y Cobrar;
-  - la venta cobrada, con Deshacer.
-- **Las reglas, en `shared/`:** el precio (costo, IVA, ganancia y descuento), el recargo del medio
-  de pago y el redondeo.
-- **Los datos de prueba:** productos y clientes.
-
-Vender es la pantalla más grande de la maqueta. Por eso se reparte en dos tareas: T2 tiene lo que
-se ve en la pantalla y T3 las ventanas que se abren desde ella. Así cada PR se revisa en un tamaño
-razonable.
-
-## Trabajo en paralelo
-
-**De T0 a T4, un solo agente, de a una tarea por vez.** Esas tareas arman la base que usa todo lo
-demás (tema, piezas genéricas, marco, Vender y Productos), y es donde más se corrige: al construir
-una pantalla y en cada revisión se ajustan piezas de la base. Si otros agentes trabajaran sobre esa
-base mientras cambia, habría que rehacer su trabajo. Mientras el responsable revisa un PR, el agente
-arranca la tarea siguiente en un branch nuevo, si no depende de lo que se está revisando.
-
-**Antes de pasar a paralelo, un PR chico (T4b)** completa `lib/ui` con las piezas genéricas que usan
-las pantallas que faltan y todavía no existen. Desde ahí, las tareas en paralelo solo usan `lib`, no
-le agregan nada. Si aparece una pieza que faltó, va en un PR chico propio antes de seguir.
-
-**Desde T5, la mayor cantidad de agentes que puedan trabajar a la vez** sin repetir trabajo ni
-rehacer el de otro: arranca toda tarea cuyas dependencias ya están mergeadas. El ritmo de revisión
-del responsable no limita cuántos agentes trabajan.
-
-| Ola | Tareas en paralelo | Por qué |
-|---|---|---|
-| A | T5 · T6 · T7 · T10 · T11 · T12 · T13 | Solo dependen de lo que ya está (T1 a T4b). |
-| B | T8 · T9 | Usan el calendario, cuya dueña es T7: arrancan cuando se mergea T7. |
-
-Reglas de la etapa en paralelo:
-- **Una tarea por agente**, cada una en su branch y en su propia copia del repositorio. El agente
-  coordinador le pasa al resto un brief: qué tarea hace, qué piezas puede usar y qué no puede tocar.
-- **Cada pieza de `domain/` tiene una sola tarea dueña** (la tabla de tareas dice cuál). Una tarea que
-  la necesita espera a que se mergee la de su dueña.
-- **Cada tarea toca solo su carpeta** y la línea de su pantalla en las rutas, que ya existen desde T0.
-- **El coordinador revisa cada PR** contra la aplicación aprobada antes de pasarlo a revisión.
-  Cuando se mergea un PR de la ola, actualiza los otros branches.
-- **Lo compartido lo cambia solo el coordinador.** Si una tarea necesita un cambio en `lib/`, en el
-  marco, en una pieza de `domain/` que no es suya o en el glosario, no lo hace: lo propone en su
-  informe y el coordinador lo resuelve en un PR chico propio.
-
-## Cómo se verifica cada tarea
-
-Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
+Ningún cambio de pantallas se da por terminado sin todo esto, y el resultado va en el PR:
 
 1. **Revisión automática en verde:** lint, tipos, formato, build y peso de la primera carga (ADR-0011, ADR-0006).
 2. **Igual a lo aprobado (ADR-0015):** capturas en claro y en oscuro, a 1366 × 768. Todo cambio
@@ -152,47 +59,33 @@ Ninguna tarea se da por terminada sin todo esto, y el resultado va en el PR:
      capturas de «actual» contra «con cambios».
 4. **Las animaciones** (son muy importantes): las de la aplicación aprobada se mantienen, en
    computadora y celular (entradas, números que cuentan, titileos, capas que abren y cierran, realces),
-   y se suman las que mejoren la experiencia (ADR-0014), sin View Transitions (ver «Lo aprendido en
-   T2 y T3»).
-5. **Funciona como la aplicación:** un script de Playwright recorre los clics de la tarea: abrir y
+   y se suman las que mejoren la experiencia (ADR-0014), sin View Transitions (ver «Reglas que siguen vigentes»).
+5. **Funciona como la aplicación:** un script de Playwright recorre los clics del cambio: abrir y
    cerrar cada capa, Esc, Enter y Deshacer donde corresponde (RNF-08) (sin atajos con Alt: lineamientos
-   [SI]). Es
-   provisorio: no queda como prueba permanente.
+   [SI]). No queda como prueba permanente.
 6. **Sin errores en la consola ni scroll horizontal**, en computadora y celular.
 7. **Publicada:** el PR trae el link a la versión navegable de su rama.
 8. **Trazable:**
    - el PR lista los requisitos y los casos de uso que cubre;
    - cada pantalla los cita en su primera línea (Constitución 1.3).
 
-## Lo aprendido en T2 y T3 (vale para todas las tareas que siguen)
+## Reglas que siguen vigentes
 
 - **El celular tiene todo lo de la computadora**, adaptado al celular, salvo las ayudas «?» y la
   cámara (Constitución 2.1.3). Lo que se aparte de lo aprobado en el celular se muestra al responsable
   con capturas de «actual» contra «con cambios» y se sube al PR solo cuando lo aprueba.
-- **Las animaciones son muy importantes.** La aplicación aprobada tiene todas las de la maqueta:
-  entradas escalonadas, números que cuentan, titileo del número que cambia (se agranda y toma el color de la marca),
-  apertura y cierre de ventanas, hojas, globos y avisos, realces y brillos. Se suman las que mejoren
-  la experiencia; las nuevas se muestran en video y se suben cuando el responsable las aprueba.
-- **Sin View Transitions.** Se probaron en T3 y T4 (un elemento que se convierte en otro, listas que
-  se reacomodan, el cambio de pantalla) y el responsable decidió sacarlas: no quedaban bien. Se usan
-  animaciones comunes de CSS o de JavaScript (entradas, salidas, fundidos, desplazamientos). La única
+- **Las animaciones son muy importantes:** entradas escalonadas, números que cuentan, titileo del número
+  que cambia (se agranda y toma el color de la marca), apertura y cierre de ventanas, hojas, globos y
+  avisos, realces y brillos. Se suman las que mejoren la experiencia; las nuevas se muestran en video y
+  se suben cuando el responsable las aprueba.
+- **Sin View Transitions:** no quedan bien. Se usan animaciones comunes de CSS o de JavaScript. La única
   excepción es el fundido al cambiar el modo o la paleta.
 - **Todo se apaga** con el interruptor de Animaciones y con «reducir movimiento».
-- **Las piezas del negocio** se reusan de `domain/` (escanear, ficha, código de barras, foto); una
-  pieza nueva que van a usar otras pantallas va ahí.
-- **Licencias:** se revisan solo si la tarea agrega una librería nueva (Constitución 8.6).
-
-## Fuera de este plan
-
-- Las pruebas unitarias: ADR-0046.
-- El backend, la instalación como aplicación en el celular (PWA) y el modo sin conexión.
-- Los anchos intermedios y los navegadores que no sean Chrome.
-- **Hecho (2026-12-15):** borrar la maqueta, el comparador y `?case=`, al aprobar el responsable los
-  componentes (ADR-0015).
-
-## Riesgos
-
-| Riesgo | Qué se hace |
-|---|---|
-| Una pieza se comporta distinto en dos pantallas | Manda la vista de computadora. Si hay que elegir, se pregunta antes de unificarla. |
-| Un PR queda demasiado grande para revisar | Se divide antes de abrirlo, como Vender en T2 y T3. |
+- **Las piezas del negocio** se reusan de `domain/` (escanear, ficha, código de barras, foto); una pieza
+  nueva que van a usar otras pantallas va ahí.
+- **Lo compartido** (`lib/`, el marco, `domain/`, el glosario) se cambia en un PR chico propio, no dentro
+  del PR de una pantalla.
+- **Una pieza se comporta distinto en dos pantallas:** manda la vista de computadora; si hay que elegir,
+  se pregunta antes de unificarla.
+- **Licencias:** se revisan solo si el cambio agrega una librería nueva (Constitución 8.6).
+- **Fuera de este plan:** las pruebas unitarias (ADR-0046) y el backend.
