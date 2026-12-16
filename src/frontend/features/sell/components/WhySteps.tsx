@@ -3,6 +3,7 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { formatPercent } from "@lib/format/formatPercent";
 import { StepList, StepRow } from "@lib/ui/index";
 import { useSell } from "../useSell";
+import { OldPrice } from "./OldPrice";
 import { WhyLine } from "./WhyLine";
 import styles from "./TotalWhy.module.css";
 
@@ -13,6 +14,14 @@ export interface WhyStepsProps {
 
 const WhyStep = (props: { label: string; amount: string; class?: string | undefined }): JSX.Element => (
   <StepRow label={props.label} amount={props.amount} class={`${styles.step} ${props.class ?? ""}`} isPublic />
+);
+
+// RF-PR-13: the total before the new prices, struck through, next to the new one.
+const TotalAmount = ({ total }: { total: number }): JSX.Element => (
+  <>
+    <OldPrice value={useSell().oldTotal.value} class={styles.oldTotal} />
+    {formatMoney(total)}
+  </>
 );
 
 // RF-PR-06: the lines are added, the payment surcharge applied and only then the total rounded up.
@@ -38,7 +47,7 @@ export const WhySteps = ({ hasTotal }: WhyStepsProps): JSX.Element => {
         <StepRow
           class={`${styles.step} ${styles.total}`}
           label="Total"
-          amount={sell.pendingCount.value ? "—" : formatMoney(total)}
+          amount={sell.pendingCount.value ? "—" : <TotalAmount total={total} />}
           isTotal
           isPublic
         />

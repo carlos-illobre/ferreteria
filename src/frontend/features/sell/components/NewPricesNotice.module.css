@@ -1,0 +1,24 @@
+/* RF-PR-13: the notice drops in and its icon swings once, so it is seen. */
+@layer components {
+  .notice {
+    animation: notice-in 380ms var(--ease) both;
+  }
+  .notice > svg {
+    animation: swing 700ms var(--ease) 300ms both;
+    transform-origin: 50% 20%;
+  }
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+    }
+  }
+  @keyframes swing {
+    30% {
+      transform: rotate(-14deg);
+    }
+    60% {
+      transform: rotate(9deg);
+    }
+  }
+}

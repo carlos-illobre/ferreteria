@@ -12,13 +12,27 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     align-content: start;
     padding: var(--s3) var(--s5) var(--s2);
   }
-  /* More content below: the edge fades instead of cutting. */
+  /* More content below: the edge fades instead of cutting. Only the alpha of the mask counts: any opaque
+     token will do. */
   .isMore {
-    /* Only the alpha of the mask counts: any opaque token will do. */
     mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 40px), transparent);
+  }
+  /* Scrolled down: the top edge fades too, so what went up is seen to continue. */
+  .isScrolled {
+    mask-image: linear-gradient(to bottom, transparent, var(--ink) 28px);
+  }
+  .isScrolled.isMore {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--ink) 28px,
+      var(--ink) calc(100% - 40px),
+      transparent
+    );
   }
   .group {
     display: grid;

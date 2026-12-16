@@ -1,5 +1,6 @@
 import type { ComponentType } from "preact";
 import { BoardSample, BoardViewsSample } from "./boardSamples";
+import { CameraBlockedSample, PhotoBlockedSample, ScanBlockedSample } from "./cameraBlockedSamples";
 import {
   ChipGroupSample,
   FindRowSample,
@@ -9,6 +10,7 @@ import {
   SupplierSelectSample,
   ThemeSolidSample,
 } from "./controlSamples";
+import { FinderPrepLiveSample, FinderPrepSample, FinderPrepStoppedSample } from "./finderPrepSamples";
 import {
   DecisionSample,
   FieldRowSample,
@@ -36,6 +38,7 @@ import {
   TableEmptySample,
 } from "./layoutSamples";
 import { ListSample } from "./listSamples";
+import { NewPricesSample } from "./newPricesSample";
 import {
   EmptyCardSample,
   HeadMainSample,
@@ -64,6 +67,9 @@ export const gallerySamples: Record<string, ComponentType> = {
   stats: StatsSample,
   "stat-pills": StatPillsSample,
   count: CountSample,
+  "camera-blocked": CameraBlockedSample,
+  "scan-blocked": ScanBlockedSample,
+  "photo-blocked": PhotoBlockedSample,
   hero: HeroSample,
   meter: MeterSample,
   banner: BannerSample,
@@ -99,11 +105,15 @@ export const gallerySamples: Record<string, ComponentType> = {
   "stat-group": StatGroupSample,
   "search-sm": SearchSmSample,
   "find-row": FindRowSample,
+  "finder-prep": FinderPrepSample,
+  "finder-prep-stopped": FinderPrepStoppedSample,
+  "finder-prep-live": FinderPrepLiveSample,
   "supplier-select": SupplierSelectSample,
   "theme-solid": ThemeSolidSample,
   "reason-picker": ReasonPickerSample,
   "reason-other": ReasonOtherSample,
   "money-input": MoneyInputSample,
+  "new-prices": NewPricesSample,
   decision: DecisionSample,
   "field-row": FieldRowSample,
   "stack-options": StackOptionsSample,

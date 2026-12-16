@@ -4,6 +4,7 @@ import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { CustomerBox } from "./CustomerBox";
 import { InvoicePicker } from "./InvoicePicker";
+import { NewPricesNotice } from "./NewPricesNotice";
 import { PaymentList } from "./PaymentList";
 import { TotalWhy } from "./TotalWhy";
 
@@ -16,7 +17,8 @@ export const ChargeSheet = ({ onClose }: ChargeSheetProps): JSX.Element => {
   const sell = useSell();
   const charge = async (): Promise<void> => {
     await sell.charge();
-    onClose();
+    // RF-PR-13: with new prices it was not charged; the sheet stays open to check them.
+    if (sell.oldTotal.value === null) onClose();
   };
   return (
     <Overlay
@@ -26,6 +28,7 @@ export const ChargeSheet = ({ onClose }: ChargeSheetProps): JSX.Element => {
       onClose={onClose}
     >
       <Stack>
+        <NewPricesNotice />
         <TotalWhy hasTotal />
         <InvoicePicker />
         <CustomerBox />

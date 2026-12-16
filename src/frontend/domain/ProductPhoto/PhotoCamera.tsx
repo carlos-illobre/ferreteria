@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, CameraView, Overlay, OverlayFoot, ShutterRow, useViewport } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
+import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import styles from "./ProductPhoto.module.css";
 
@@ -51,17 +52,22 @@ export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProp
       onClose={onClose}
     >
       <div class={styles.stack}>
-        <CameraView
-          scene={sample.scene}
-          look="photo"
-          hint={isTaken ? "¿Se ve bien? Si no, sacala de nuevo" : "Centrá el producto en el recuadro"}
-          isDone={isTaken}
-          shot={shots}
-        />
+        {sample.isBlocked ? (
+          <CameraBlocked />
+        ) : (
+          <CameraView
+            scene={sample.scene}
+            look="photo"
+            hint={isTaken ? "¿Se ve bien? Si no, sacala de nuevo" : "Centrá el producto en el recuadro"}
+            isDone={isTaken}
+            shot={shots}
+          />
+        )}
         <ShutterRow
           name={product.name}
           shutterLabel={isTaken ? "Sacarla de nuevo" : "Sacar la foto"}
           isAgain={isTaken}
+          isDisabled={Boolean(sample.isBlocked)}
           onShoot={shoot}
           onFile={shoot}
         />

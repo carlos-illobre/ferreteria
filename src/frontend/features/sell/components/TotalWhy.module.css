@@ -1,5 +1,13 @@
 /* «Cómo sale el total». */
 @layer components {
+  /* RF-PR-13: the old unit price, before the new one. */
+  .oldTotal {
+    margin-right: 6px;
+    font-size: 13px;
+  }
+  .oldEach {
+    margin: 0 4px 0 2px;
+  }
   .why {
     display: grid;
     gap: 6px;

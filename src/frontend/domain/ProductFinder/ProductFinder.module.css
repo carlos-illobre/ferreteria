@@ -5,6 +5,9 @@
     min-width: 0;
     flex: 1;
   }
+  .field {
+    position: relative;
+  }
   .pop {
     position: absolute;
     left: 0;

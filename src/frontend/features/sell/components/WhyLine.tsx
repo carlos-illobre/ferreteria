@@ -5,6 +5,7 @@ import { StepRow, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
+import { OldPrice } from "./OldPrice";
 import styles from "./TotalWhy.module.css";
 
 export interface WhyLineProps {
@@ -18,7 +19,8 @@ export const WhyLine = ({ line }: WhyLineProps): JSX.Element => {
   const price = sell.unitPrice(line);
   const each =
     price === null ? "sin precio" : `${formatMoney(price)}${line.manualPrice === null ? "" : " (a mano)"}`;
-  const quantity = `${formatDecimal(line.quantity)} ${unitLabel(product)} × ${each}`;
+  const times = `${formatDecimal(line.quantity)} ${unitLabel(product)} × `;
+  const quantity = times + each;
   const flash = useFlash<HTMLSpanElement>(quantity, "right");
   return (
     <StepRow
@@ -27,7 +29,9 @@ export const WhyLine = ({ line }: WhyLineProps): JSX.Element => {
         <>
           <span class={styles.name}>{product.name}</span>
           <span ref={flash} class={styles.quantity}>
-            {quantity}
+            {times}
+            <OldPrice value={sell.oldPrices.value[line.productId]} class={styles.oldEach} />
+            {each}
           </span>
         </>
       }

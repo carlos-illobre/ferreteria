@@ -7,6 +7,7 @@ import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { LinePrice } from "./LinePrice";
 import { LineProduct } from "./LineProduct";
+import { OldPrice } from "./OldPrice";
 import text from "@lib/theme/text.module.css";
 import styles from "./LinesTable.module.css";
 
@@ -14,6 +15,12 @@ export interface LineRowProps {
   line: SaleLine;
   isSelected: boolean;
 }
+
+// RF-PR-13: the amount the device showed, when the server's price changed.
+const useOldAmount = (line: SaleLine): number | undefined => {
+  const old = useSell().oldPrices.value[line.productId];
+  return old === undefined ? undefined : old * line.quantity;
+};
 
 // A click on the row (not on its buttons, fields or photo) selects it.
 const useAmount = (line: SaleLine): string => {
@@ -45,6 +52,7 @@ export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
         <LinePrice line={line} />
       </TableCell>
       <TableCell ref={flash} class={`${styles.amount} ${text.row} ${text.num}`} data-keep>
+        <OldPrice value={useOldAmount(line)} class={styles.oldAmount} />
         {amount}
       </TableCell>
       <TableCell>

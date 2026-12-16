@@ -1,5 +1,12 @@
 /* The sale's lines, narrower cells on smaller screens. */
 @layer components {
+  /* RF-PR-13: the old amount, struck through, over the new one. */
+  .oldAmount {
+    display: table;
+    margin: 0 0 0 auto;
+    font-size: 13px;
+    line-height: 18px;
+  }
   /* The amount flashes when it changes: its own cell, aligned as TableCell isRight. */
   .amount {
     text-align: right;

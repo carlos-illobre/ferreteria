@@ -33,9 +33,19 @@
   .manual {
     color: var(--brand);
   }
+  /* RF-PR-13: the server's new price, under the struck one. */
+  .isNew {
+    color: var(--brand-text);
+    font-weight: 700;
+  }
   .edit.missing {
     color: var(--urgent-text);
     font-weight: 700;
+  }
+  .old {
+    display: table;
+    margin: 0 2px -2px auto;
+    font-size: 13px;
   }
   .cost {
     display: block;
