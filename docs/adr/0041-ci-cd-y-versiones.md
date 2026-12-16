@@ -23,10 +23,11 @@ dispositivos que todavía tienen la versión anterior abierta (se actualizan al 
 ## Decisión
 1. **Workflows:** los que ya existen siguen igual (revisión, pruebas visuales y publicación de cada
    rama en GitHub Pages con los datos inventados del frontend, ADR-0011, ADR-0015, ADR-0016); la
-   revisión suma el backend. Se agrega `deploy.yml` al entrar un PR en `main` (ADR-0032). GitHub avisa
+   revisión suma el backend. Se agrega `deploy.yml` al entrar un PR en `main` (ADR-0032): construye `deploy/Dockerfile` y corre
+   `deploy/switch.sh`; no sabe de proveedores. GitHub avisa
    por correo si uno falla. Las pruebas del backend se definen en la etapa de construcción.
 2. **Migraciones:** las corre la instancia nueva al arrancar, en una transacción, antes de pasar el
-   chequeo de salud. Si fallan, `switch.sh` vuelve a arrancar la versión anterior y el despliegue
+   chequeo de salud. Si fallan, `deploy/switch.sh` vuelve a arrancar la versión anterior y el despliegue
    queda en rojo. En producción, las destructivas, fuera de la ventana (ADR-0021).
 3. **Compatibilidad:** `src/shared/api-version.ts` tiene un número. El cliente lo manda en cada pedido
    (`X-Api-Version`); el servidor acepta el actual y el anterior. Con uno más viejo responde 426 y el

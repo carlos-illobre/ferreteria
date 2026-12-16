@@ -33,6 +33,24 @@ de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore`
 | | Runner propio de GitHub en la VPS | Sin SSH | En un repositorio público, código de PRs ajenos podría correr en la máquina |
 
 ## Decisión
+0. **Carpeta `deploy/`** (regla del responsable, SI): todo lo del despliegue vive en `deploy/`, y todo lo
+   propio de un proveedor, en `deploy/<proveedor>/`. Cambiar de proveedor es **agregar** una carpeta,
+   sin tocar el resto. Ningún secreto ni dato que identifique la máquina (IP, nombres de host, usuarios
+   de administración, puertos de otras aplicaciones): esos valores se pasan al instalar.
+   ```
+   deploy/
+     README.md            qué es común, cómo se suma un proveedor (para agentes)
+     Dockerfile           la imagen (ARM64 y AMD64)
+     ferrebress.caddy     el bloque del sitio; dominio y puerto por variable
+     env.example          nombres de las variables, sin valores
+     install-common.sh    pasos comunes e idempotentes (usuario, Docker sin root, carpeta de datos,
+                          env, bloque de Caddy, imagen, arranque)
+     switch.sh            despliegue de una etiqueta
+     oracle/
+       README.md          cómo preparar y restaurar este ambiente, paso a paso (para agentes)
+       install.sh         lo propio de Oracle (reglas de red de la nube, firewall de la imagen de
+                          Ubuntu de Oracle) y después llama a install-common.sh
+   ```
 1. **Usuario `ferrebress`** sin contraseña ni SSH, con su Docker sin root (como la otra aplicación) y
    `linger` activado para que sus contenedores arranquen con la máquina. Todo lo suyo vive en su carpeta:
    `data/` (base, fotos y planillas, permisos 700 y la base 600, ADR-0021) y `env` (secretos, 600).
@@ -46,13 +64,14 @@ de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore`
    (`caddy validate`) antes de recargar (`caddy reload`, sin corte para nadie).
 4. **DuckDNS:** un subdominio nuevo para Ferrebress, apuntado una vez a la IP reservada. Como la IP no
    cambia, no hace falta actualizarlo (ningún temporizador).
-5. **Instalación y restauración:** un único script idempotente `deploy/install.sh` que corre el
-   administrador con `sudo`: crea el usuario y su Docker sin root, escribe el bloque de Caddy, crea
+5. **Instalación y restauración:** `deploy/oracle/install.sh`, idempotente, que corre el administrador
+   con `sudo`: abre lo necesario en el firewall de la máquina (sin quitar reglas existentes) y llama a
+   `deploy/install-common.sh`, que crea el usuario y su Docker sin root, escribe el bloque de Caddy, crea
    `env` con los secretos que se le pasan, baja la imagen de `main`, crea la base vacía con las
    migraciones si no existe y arranca. El primer correo autorizado se le pasa la primera vez. Correrlo de
    nuevo no cambia nada que ya esté bien.
 6. **Despliegue** (RNF-17, ADR-0041): al entrar un PR en `main`, GitHub construye la imagen ARM64 y la
-   publica en GHCR. `switch.sh <etiqueta>` baja la imagen, apaga el contenedor, arranca el nuevo y espera
+   publica en GHCR. `deploy/switch.sh <etiqueta>` baja la imagen, apaga el contenedor, arranca el nuevo y espera
    su salud; si no la pasa, vuelve a arrancar la etiqueta anterior. Corte: unos segundos. Volver atrás:
    el mismo comando con una etiqueta anterior. **Quién lo corre (pendiente de decisión del
    responsable):** se propone que GitHub entre por SSH como `ferrebress-deploy` (solo clave, comando
@@ -64,14 +83,14 @@ de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore`
    | Se cae el proceso | Docker lo vuelve a arrancar (`on-failure`) |
    | Se reinicia la máquina | Los contenedores arrancan con ella (`linger` + política de reinicio) |
    | Se cuelga la máquina | El responsable la reinicia desde la consola de Oracle |
-   | Se pierde la máquina | El responsable crea otra, le asigna la IP reservada y corre `deploy/install.sh`; **la base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
+   | Se pierde la máquina | El responsable crea otra, le asigna la IP reservada y sigue `deploy/oracle/README.md`; **la base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
    El responsable se entera porque los dispositivos muestran el estado «sin conexión» (ADR-0028).
 8. **Capa gratuita:** el responsable la mantiene. Riesgo aceptado: Oracle puede reclamar una máquina
    gratuita que considere ociosa; no se genera carga artificial para evitarlo (sería un temporizador).
 
 ## Justificación
 - **Agentes y KISS:** un solo patrón en la máquina; la instalación y la restauración son el mismo
-  script; nada corre por reloj.
+  script; nada corre por reloj; lo del proveedor está separado y a la vista.
 - **Convivencia:** usuario, Docker, puertos, archivos y bloque de Caddy propios; topes de CPU y memoria.
 - **Costo:** cero; la máquina ya existe.
 

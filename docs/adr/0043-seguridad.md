@@ -14,7 +14,7 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
 | Parches del sistema | **`unattended-upgrades` solo de seguridad, sin reinicio automático** | Parches sin intervención | Es un temporizador del sistema operativo (aprobado por el responsable) |
-| | Actualizar a mano al correr `deploy/install.sh` | Sin temporizadores | Los parches esperan a que alguien se acuerde |
+| | Actualizar a mano al correr `deploy/oracle/install.sh` | Sin temporizadores | Los parches esperan a que alguien se acuerde |
 | Dependencias | **Dependabot solo de seguridad** + versiones exactas y `pnpm-lock.yaml` | Avisa con un PR solo cuando hay un problema | — |
 | | Dependabot de todas las versiones | Todo al día | Muchos PRs sin valor |
 | CSRF | **Cookie `SameSite=Lax` + chequeo de `Origin` en cada `POST`** | Dos líneas; sin tokens | — |
@@ -52,7 +52,8 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 
 ## Justificación
 - **KISS:** casi todo es configuración de piezas ya elegidas (Caddy, Docker sin root, GitHub).
-- **Agentes:** las reglas viven en el Caddyfile, un middleware y `deploy/install.sh`.
+- **Agentes:** las reglas viven en `deploy/ferrebress.caddy`, un middleware y los scripts de `deploy/`
+  (lo del firewall, en `deploy/oracle/`).
 
 ## Lo que se pierde
 - `unattended-upgrades` agrega un temporizador del sistema operativo.

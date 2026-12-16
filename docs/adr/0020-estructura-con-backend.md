@@ -1,6 +1,9 @@
 # ADR-0020 — Estructura del repositorio con backend
 
 - **Estado:** Aceptado (arquitectura)
+- **Nota (2026-12-16, regla del responsable, SI):** todo lo del despliegue vive en `deploy/` (raíz del
+  repositorio) y lo propio de cada proveedor en `deploy/<proveedor>/` (hoy `deploy/oracle/`); detalle
+  en ADR-0032. La regla entra en `src/CONVENTIONS.md` con la sección del backend.
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** Constitución art. 12; ADR-0008, ADR-0019
 - **Completa:** ADR-0008 (que dejó `src/backend/` reservado)
@@ -35,7 +38,9 @@ src/backend/
 - Mismos límites de `src/CONVENTIONS.md` (complejidad, largo, parámetros) para el backend.
 - Build: Vite compila `src/backend/app/main.ts` a `dist/backend/main.js`; las dependencias nativas
   quedan externas.
-- `src/CONVENTIONS.md` suma la sección del backend al construirlo.
+- `src/CONVENTIONS.md` suma la sección del backend al construirlo, con la regla de `deploy/`: lo común
+  del despliegue en `deploy/`, lo de un proveedor en `deploy/<proveedor>/` con su `README.md`; cambiar
+  de proveedor es agregar una carpeta.
 
 ## Justificación
 - **Agentes:** un caso de uso = `features/x`, `shared/x`, `backend/x`. Nada de capas genéricas
