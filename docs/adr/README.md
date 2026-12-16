@@ -44,7 +44,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0013](0013-ui-iconos-de-la-maqueta.md) | Íconos: los SVG de la maqueta | Aceptado (construcción) |
 | [0014](0014-ui-animaciones-sin-limite-de-propiedades.md) | Animaciones: cualquier propiedad que mejore la experiencia | Aceptado (construcción) |
 | [0015](0015-ui-sin-maqueta.md) | Sin maqueta: la aplicación aprobada es la referencia visual | Aceptado (construcción) |
-| [0016](0016-ui-pruebas-visuales.md) | Pruebas visuales: capturas de la aplicación aprobada | Propuesto (construcción) |
+| [0016](0016-ui-pruebas-visuales.md) | Pruebas visuales: capturas de la aplicación aprobada | Aceptado (construcción) |
 | [0017](0017-especificacion-como-fuente-de-verdad.md) | Especificación en Markdown dentro del repo como fuente de verdad | Aceptado (arquitectura) |
 | [0018](0018-stack-del-frontend.md) | Se mantiene el stack del frontend | Aceptado (arquitectura) |
 | [0019](0019-backend-typescript-en-node.md) | Backend en TypeScript sobre Node.js | Aceptado (arquitectura) |
