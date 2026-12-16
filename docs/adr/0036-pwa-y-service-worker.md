@@ -21,7 +21,8 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
 ## Decisión
 1. **Manifiesto** con nombre, íconos y `display: standalone`; instalable en el celular y en la laptop.
 2. **Service worker propio** (`src/frontend/sw.ts`):
-   - guarda en caché los archivos del build (todos con hash en el nombre), con la lista que genera Vite;
+   - guarda en caché los archivos del build (todos con hash en el nombre), con la lista que genera Vite
+     (`tools/vite/serviceWorker.ts` la escribe en `sw.js`);
    - **nunca** guarda respuestas de `/api`;
    - las fotos (nombre = hash, ADR-0026) las guarda la caché del navegador con caché permanente; el
      service worker no se mete.
@@ -32,6 +33,8 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
    versión del cliente no es compatible (426, ADR-0041), la aplicación muestra «Hay una versión nueva»
    con «Actualizar»; al tocarlo, guarda la venta en curso en `sessionStorage`, recarga y la recupera
    (RF-GE-04).
+   Abrir la aplicación toma el marco de la caché; **recargarla** lo pide primero a la red (y a la caché si
+   no hay), así «Actualizar» trae la versión nueva aunque el service worker nuevo todavía espere.
 5. **Reemplazable:** hace solo lo que pide el MVP (caché del build e instalación), aislado en
    `src/frontend/sw.ts`, sin que otro código dependa de él. No se invierte en él más allá de eso.
 
