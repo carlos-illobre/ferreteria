@@ -1,3 +1,4 @@
+// Visual tests (ADR-0016): opens a screen ready for a screenshot.
 import type { Page } from "@playwright/test";
 
 export type Mode = "light" | "dark";

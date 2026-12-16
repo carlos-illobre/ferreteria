@@ -1,3 +1,4 @@
+// The quantity being returned of a sold line (CU-10, RF-VE-08).
 import type { SaleUnit } from "../sell/types";
 
 export interface ReturnStep {

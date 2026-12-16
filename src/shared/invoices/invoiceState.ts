@@ -1,3 +1,4 @@
+// Whether a supplier invoice is paid, open or overdue (CU-15, RF-CO-04).
 import { daysBetween } from "../dates/daysBetween";
 import type { InvoiceState, SupplierInvoice } from "./types";
 

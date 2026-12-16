@@ -1,3 +1,4 @@
+// What a customer owes in total today (CU-14, RF-CC-04).
 import type { Product } from "../sell/types";
 import { accountPurchases } from "./accountPurchases";
 import type { CustomerAccount } from "./types";

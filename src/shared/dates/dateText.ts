@@ -1,3 +1,4 @@
+// An ISO day as the date field shows it.
 import { dayMonthYear } from "./dayMonthYear";
 import { weekdayName } from "./weekdayName";
 

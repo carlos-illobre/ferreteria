@@ -1,3 +1,4 @@
+// Fixed costs added up by category (CU-15).
 import type { FixedCost } from "./types";
 
 // What each category adds up to, in the order the costs first show each one.

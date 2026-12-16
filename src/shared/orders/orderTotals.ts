@@ -1,3 +1,4 @@
+// An order's line prices, discounts and totals (CU-12, RF-CO-05, RF-LP-16).
 import { sumBy } from "../arrays/sumBy";
 import type { Order, OrderLine } from "./types";
 

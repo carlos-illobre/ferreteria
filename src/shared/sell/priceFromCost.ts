@@ -1,3 +1,4 @@
+// A product's price from its list cost, discount, markup and VAT (RF-PR-01, RF-PR-03, RF-PR-08).
 import type { Product } from "./types";
 
 export interface PriceBreakdown {

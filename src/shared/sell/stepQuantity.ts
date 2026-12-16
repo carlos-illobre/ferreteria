@@ -1,3 +1,4 @@
+// A sale line's quantity moved by one step of its unit (CU-09, RF-VE-07).
 import type { SaleUnit } from "./types";
 
 export interface QuantityStep {

@@ -1,3 +1,4 @@
+// An ISO day moved some days forward or back.
 import { dateOf } from "./dateOf";
 import { isoOf } from "./isoOf";
 

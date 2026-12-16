@@ -1,3 +1,4 @@
+// Whether a sent order is late (CU-12, RF-CO-06).
 import { daysBetween } from "../dates/daysBetween";
 import type { Order } from "./types";
 

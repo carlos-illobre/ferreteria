@@ -1,3 +1,4 @@
+// How a product's price changed between two price lists (CU-04, RF-LP-07).
 import type { PriceChange } from "./types";
 
 export type PriceChangeKind = "up" | "down" | "new" | "gone";

@@ -1,3 +1,4 @@
+// What each purchase on a customer's account owes today (CU-14, RF-CC-02, RF-CC-04, RF-CC-05).
 import type { Product } from "../sell/types";
 import { accountLinePrice } from "./accountLinePrice";
 import type { PurchaseDebt } from "./imputePayment";

@@ -1,3 +1,4 @@
+// How much a product's list price changed over the months shown (CU-07).
 import type { MonthPrice } from "./types";
 
 // How much the list price rose over the months shown, in whole percent (negative: it went down).

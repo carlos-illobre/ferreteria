@@ -1,3 +1,4 @@
+// The total to charge for a sale (CU-09, RF-PR-06, RF-PR-11).
 export interface ChargeTotal {
   withSurcharge: number;
   total: number;

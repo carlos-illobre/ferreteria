@@ -1,3 +1,4 @@
+// A payment to a customer's account and what it pays (CU-14, RF-CC-05).
 import type { Product } from "../sell/types";
 import { accountPurchases } from "./accountPurchases";
 import { imputePayment, type Imputation } from "./imputePayment";

@@ -1,3 +1,4 @@
+// The totals Facturas shows: to pay, overdue, paid this month, by supplier (CU-15).
 import { sumBy } from "../arrays/sumBy";
 import { invoiceState } from "./invoiceState";
 import type { SupplierInvoice } from "./types";

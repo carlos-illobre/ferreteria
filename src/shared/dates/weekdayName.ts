@@ -1,3 +1,4 @@
+// The Spanish weekday name of an ISO day.
 import { dateOf } from "./dateOf";
 
 const NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
