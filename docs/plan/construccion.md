@@ -143,7 +143,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 - **Objetivo:** que `pnpm check` verifique todo el proyecto, también el backend.
 - **Depende de:** —
 - **Lee:** ADR-0011, 0019, 0020, 0021 §3, 0022 §7, 0043 §6–8, 0046; `package.json`, `eslint.config.js`,
-  `.github/workflows/frontend-ci.yml`, `tools/`.
+  `.github/workflows/revision.yml`, `tools/`.
 - **Dueña de:** `package.json` y lockfile (instala Hono, `@hono/node-server`, Kysely, better-sqlite3,
   Valibot, arctic, SimpleWebAuthn de servidor y de navegador, `uqr`, SheetJS desde su sitio,
   `barcode-detector`, `modern-screenshot`, Vitest con cobertura, secretlint; licencias revisadas en
