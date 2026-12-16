@@ -2,6 +2,9 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
+- **Nota (2026-12-16, aprobado por el responsable, SI):** el despliegue se dispara con un webhook
+  firmado (ADR-0032) y se fijan la imagen y el workflow (puntos 1 y 6). Ideas tomadas del proyecto
+  anterior cancelado (las ideas, no su texto ni sus datos).
 - **Requerimientos relacionados:** RNF-17, RNF-18; ADR-0011, ADR-0015, ADR-0021, ADR-0032, ADR-0036
 
 ## Contexto
@@ -23,8 +26,7 @@ dispositivos que todavía tienen la versión anterior abierta (se actualizan al 
 ## Decisión
 1. **Workflows:** los que ya existen siguen igual (revisión, pruebas visuales y publicación de cada
    rama en GitHub Pages con los datos inventados del frontend, ADR-0011, ADR-0015, ADR-0016); la
-   revisión suma el backend. Se agrega `deploy.yml` al entrar un PR en `main` (ADR-0032): construye `deploy/Dockerfile` y corre
-   `deploy/switch.sh`; no sabe de proveedores. GitHub avisa
+   revisión suma el backend. Se agrega `deploy.yml` (punto 6), que no sabe de proveedores. GitHub avisa
    por correo si uno falla. Las pruebas del backend se definen en la etapa de construcción.
 2. **Migraciones:** las corre la instancia nueva al arrancar, en una transacción, antes de pasar el
    chequeo de salud. Si fallan, `deploy/switch.sh` vuelve a arrancar la versión anterior y el despliegue
@@ -33,14 +35,26 @@ dispositivos que todavía tienen la versión anterior abierta (se actualizan al 
    (`X-Api-Version`); el servidor acepta el actual y el anterior. Con uno más viejo responde 426 y el
    cliente recarga **al terminar la venta en curso** (ADR-0036). Regla de PR: un cambio que rompe el
    contrato sube el número; se prefiere agregar campos opcionales.
-4. **Volver atrás:** `deploy.yml` se puede correr a mano con un commit anterior. En producción, como las
+4. **Volver atrás:** el administrador corre `deploy/switch.sh <commit>` por SSH (el webhook nunca elige
+   la versión, ADR-0032). En producción, como las
    migraciones de la ventana son aditivas, el código viejo corre sobre el esquema nuevo; en pruebas,
    después de una migración destructiva puede no correr (se acepta: los datos son de prueba).
-5. **Publicación:** el frontend de `main` con datos reales lo sirve Caddy en la VPS (ADR-0032); las
-   vistas previas de cada rama siguen en GitHub Pages (ADR-0015).
+5. **Publicación:** el frontend de `main` lo sirve la instancia en la VPS, detrás de Caddy (ADR-0032);
+   las vistas previas de cada rama siguen en GitHub Pages (ADR-0015).
+6. **Imagen y workflow de despliegue:**
+   - `deploy/Dockerfile`: imagen base **fijada por digest**; corre como `USER node` (sin privilegios);
+     recibe `VERSION=<commit>` al construir y `/api/health` la informa; `HEALTHCHECK` propio; incluye el
+     build de Vite (frontend ya comprimido y backend en un archivo, ADR-0020).
+   - `deploy.yml` corre con `workflow_run` **solo cuando la revisión de `main` terminó bien**; en un
+     runner **ARM nativo** de GitHub; acciones de terceros **fijadas por el SHA de su commit**; permisos
+     del `GITHUB_TOKEN` limitados a `contents: read` y `packages: write`; caché de build de GitHub
+     Actions (`type=gha`). Construye y publica la imagen en GHCR, etiquetada con el commit, y después
+     manda el webhook firmado (ADR-0032).
 
 ## Justificación
 - **Agentes:** un workflow nuevo con un solo propósito; una regla de versión en un archivo.
+- **Seguridad:** el workflow tiene los permisos justos y no ejecuta acciones que puedan cambiar sin
+  aviso; la imagen no corre como root.
 - **RNF-17:** sin recargas a mitad de una venta; sin corte desde producción.
 
 ## Lo que se pierde

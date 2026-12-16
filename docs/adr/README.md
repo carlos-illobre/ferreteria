@@ -80,5 +80,4 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | Pruebas (en la etapa de construcción) | Cómo se prueba todo: herramientas, datos inventados, backend en las pruebas visuales y vistas previas | ADR-0016 |
 | Observabilidad y alertas (después del MVP) | Registros consultables, errores del navegador, avisos por correo (RNF-24) | — |
 | Producción (después del MVP) | Dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana (RNF-17, ADR-0021) | ADR-0032 |
-| Usuario de despliegue (al terminar el diseño) | Revisar el usuario SSH de GitHub para desplegar, excepción a «un solo usuario por SSH» | ADR-0032 |
 | Respaldos (al terminar el MVP) | Pérdida máxima, retención, dónde y copia fuera de Oracle, antes de pasar a producción (RNF-01) | — |

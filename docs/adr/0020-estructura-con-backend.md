@@ -4,6 +4,11 @@
 - **Nota (2026-12-16, regla del responsable, SI):** todo lo del despliegue vive en `deploy/` (raíz del
   repositorio) y lo propio de cada proveedor en `deploy/<proveedor>/` (hoy `deploy/oracle/`); detalle
   en ADR-0032. La regla entra en `src/CONVENTIONS.md` con la sección del backend.
+- **Nota (2026-12-16, aprobado por el responsable, SI):** `pnpm check` suma `secretlint` y
+  `pnpm audit --prod` (ADR-0043) y dos chequeos propios en `tools/checks/`, de unas 20 líneas cada uno:
+  que cada archivo de código empiece con su comentario de cabecera, y que los enlaces de los documentos
+  apunten a archivos que existen. Ideas tomadas del proyecto anterior cancelado (las ideas, no su texto
+  ni sus datos).
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** Constitución art. 12; ADR-0008, ADR-0019
 - **Completa:** ADR-0008 (que dejó `src/backend/` reservado)
