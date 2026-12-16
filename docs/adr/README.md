@@ -17,7 +17,8 @@ Todo lo técnico se elige comparando alternativas con estos criterios, **en este
 (decisión del responsable, 2026-12-16); cada comparación de un ADR los pesa en este orden:
 
 1. **Seguridad y alta disponibilidad**, incluido el resguardo de los datos (RNF-01). Convive con lo ya
-   elegido: restauración a mano, sin vigías ni temporizadores (RNF-16).
+   elegido: restauración a mano, sin vigía (RNF-16); temporizadores solo como último recurso,
+   justificados (RNF-28).
 2. **Batería y datos móviles** de los dispositivos.
 3. **Velocidad de respuesta** de la aplicación.
 4. **Código optimizado para que lo analicen y mantengan agentes de IA** (Constitución art. 10 y 12):

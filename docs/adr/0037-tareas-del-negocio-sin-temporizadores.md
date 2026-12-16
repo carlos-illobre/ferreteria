@@ -7,7 +7,7 @@
 ## Contexto
 Algunas reglas dependen del paso del tiempo: los **costos fijos recurrentes** se generan solos cada mes
 (RF-RE-03) y un **pedido atrasado** (enviado, sin recibir, con la fecha esperada vencida) abre una
-anomalía (RF-CO-06). El responsable no quiere temporizadores (RNF-16). Las demás tareas ya tienen su
+anomalía (RF-CO-06). Los temporizadores son el último recurso (RNF-28). Las demás tareas ya tienen su
 evento: planillas pendientes al desplegar (ADR-0025), fotos viejas al arrancar y al subir (ADR-0026),
 métricas al cambiar la hora (ADR-0024).
 
@@ -17,7 +17,7 @@ métricas al cambiar la hora (ADR-0024).
 | **Al primer pedido de cada día** | Sin reloj; un solo lugar; si nadie usa el sistema, no hay nada que mostrar | El primer pedido del día tarda unos milisegundos más |
 | Al abrir cada pantalla que las muestra | Sin reloj | La misma regla llamada desde varias pantallas (Costos fijos, Reportes, Anomalías, Inicio) |
 | Calcular sin guardar (consultas) | Nada que generar | Las anomalías y los costos por confirmar tienen estado propio: hay que guardarlos |
-| Temporizador (systemd timer, cron, `setInterval`) | Corre a hora fija | Descartado por el responsable (RNF-16) |
+| Temporizador (systemd timer, cron, `setInterval`) | Corre a hora fija | Descartado: hay una alternativa sin temporizador que cumple (RNF-28) |
 
 ## Decisión
 1. **`src/backend/daily/`**: una lista de tareas diarias, idempotentes. Un middleware las corre en el

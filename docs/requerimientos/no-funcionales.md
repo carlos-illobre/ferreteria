@@ -55,11 +55,15 @@ depende de él.
   después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**.
 - **RNF-16** `[OK]` Disponibilidad del **servidor** en la **ventana de servicio**, el horario del local
   con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor. Si se
-  cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigías
-  ni temporizadores. Si se cae solo el proceso, el sistema operativo lo vuelve a arrancar (ADR-0021).
+  cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigía
+  que la recupere sola. Si se cae solo el proceso, el sistema operativo lo vuelve a arrancar (ADR-0021).
   **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
   disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
   valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
+- **RNF-28** `[SI]` **Temporizadores como último recurso:** tareas que corren a hora fija o cada cierto
+  tiempo (cron, systemd timers, `setInterval`, bucles con espera) se evitan; primero se busca hacerlas
+  cuando ocurre algo (un pedido, un arranque, un aviso). Si una tarea de verdad lo requiere, se agrega
+  un temporizador **justificado en su ADR**, con la alternativa sin temporizador descartada y por qué.
 - **RNF-17** `[OK]` Se despliega al aprobar un PR. En los dispositivos, la versión nueva se toma **al
   abrir la aplicación**, nunca a mitad de una venta. En el ambiente de pruebas actual, un despliegue
   corta el servicio unos segundos. **En producción (después del MVP):** dentro de la ventana de
@@ -165,4 +169,3 @@ siguiente (sin pedidos extra).
 | `host.engineOverhead` | ≤ 20 MB | A mano, con el comando de `deploy/<proveedor>/README.md`, al instalar y al cambiar el motor de contenedores | > 50 MB | ADR-0045 |
 | `image.bytes` | ≤ 250 MB | CI, al construir la imagen | > 300 MB | ADR-0041; ADR-0044; ADR-0045 |
 | `db.growthPerMonth` | ≤ 10 MB | Servidor: tamaño de la base en el primer pedido de cada día | > 30 MB | ADR-0021; ADR-0026 |
-

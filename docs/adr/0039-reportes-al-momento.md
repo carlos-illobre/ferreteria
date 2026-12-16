@@ -15,7 +15,7 @@ cada producto **cuando se vendió**. Supuestos (RNF-20): `sales.perDay` = 50, `s
 |---|---|---|
 | **Consultas al momento** sobre las tablas, con índices por fecha | Un solo lugar por indicador; siempre al día; sin código de mantenimiento | Cada apertura recorre el período (a este volumen, milisegundos) |
 | Resúmenes por día guardados al cobrar | Consultas constantes | Dos lugares por regla (la venta y su resumen); hay que corregir el resumen en anulaciones |
-| Resúmenes recalculados por la noche | Simple de consultar | Temporizador (RNF-16); datos de ayer |
+| Resúmenes recalculados por la noche | Simple de consultar | Temporizador sin necesidad (RNF-28); datos de ayer |
 | Base aparte para análisis | Escala mucho | Sobra para este volumen |
 
 ## Decisión
