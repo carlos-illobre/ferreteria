@@ -29,7 +29,7 @@ src/backend/
     <feature>.test.ts
 ```
 - Un solo paquete. Alias `@shared` y `@backend`. `backend` importa de `shared`, nunca de `frontend`. Una
-  funcionalidad del backend no importa de otra: lo común sube a `app/` o `db/`. ESLint lo verifica.
+  funcionalidad del backend no importa de otra: lo común sube a `app/` o `db/`, o a un módulo común declarado en `src/CONVENTIONS.md` (`reading/`, ADR-0034; `daily/`, ADR-0037). ESLint lo verifica.
 - Los límites de `src/CONVENTIONS.md` (complejidad, largo, parámetros) rigen también en el backend.
 - Build: Vite compila `src/backend/app/main.ts` a `dist/backend/main.js`; las dependencias nativas quedan
   externas.

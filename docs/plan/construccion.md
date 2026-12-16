@@ -1,0 +1,508 @@
+# Plan de construcción
+
+- **Estado:** propuesto. La construcción empieza cuando el responsable lo aprueba (Constitución 2.1.4).
+- **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
+  pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
+  el despliegue en el único ambiente (pruebas, RNF-18).
+- **Marco:** ADR-0019 a ADR-0046, `src/CONVENTIONS.md`. El frontend ya está hecho con datos de prueba
+  ([plan del frontend](construccion-frontend.md)); sus «Reglas que siguen vigentes» rigen también acá.
+- **Fuera del MVP:** producción con dos instancias y despliegue sin corte, respaldos, observabilidad y
+  alertas, roles y permisos, auditoría, trabajo sin conexión, pantalla de indicadores, notificaciones push.
+
+## Cómo está armado
+
+- **Una tarea, un PR, un agente.** Cada tarjeta dice qué leer, de qué archivos es dueña y cuándo está lista;
+  el agente arranca desde la tarjeta sin explorar el repositorio.
+- **Primero la base, en orden; después olas en paralelo.** Paralelizar sobre una base que todavía cambia
+  multiplica el retrabajo: todo lo que comparten las rebanadas (herramientas, servidor, modelo de datos,
+  servicios comunes, cliente HTTP, cámara) y una **rebanada modelo** se terminan antes de la primera ola.
+- **Rebanadas verticales por caso de uso:** backend + contrato + `api.ts` real + pruebas, en la carpeta de
+  la funcionalidad. Los nombres son los de `src/frontend/features/` (ADR-0020).
+- **Diseño en paralelo a la base:** los 14 cambios de pantalla se diseñan desde el primer día, para que
+  estén aprobados cuando llegue su rebanada.
+- **Repaso al cerrar cada ola:** los agentes en paralelo duplican código; un repaso corto lo junta antes de
+  la ola siguiente.
+- **Sin límite de PRs abiertos:** el responsable revisa todos los que haya. Corren en paralelo todas las
+  tareas cuyas dependencias ya están mergeadas; el único límite son las dependencias.
+- **El servidor se instala apenas están I1 a I3**, en paralelo con la base y la ola 1: desde ahí cada merge
+  se ve en la VPS.
+- **Tamaños:** S hasta ~300 líneas cambiadas sin contar pruebas; M hasta ~800; L más.
+
+## Cómo no chocan las tareas en paralelo
+
+Cada artefacto compartido tiene **una sola tarea dueña**, que lo deja terminado antes de que lo usen las
+demás. Las rebanadas agregan archivos nuevos en su carpeta y no tocan archivos compartidos; si hace falta
+cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
+
+| Artefacto compartido | Dueña | Cómo lo usan las demás |
+|---|---|---|
+| `package.json`, `pnpm-lock.yaml`, `TERCEROS.md` | B0 instala **todas** las librerías que nombran los ADR | No los tocan. Una librería no prevista: PR propio (Constitución 8.6) |
+| `eslint.config.js`, `vitest.config.ts`, `tsconfig*.json`, `vite.config.ts`, `vite.backend.config.ts` | B0, B1, B5 (en orden) | No los tocan |
+| `src/CONVENTIONS.md` (reglas y glosario) | B0, B1, B2 y los repasos (K) | La rebanada lista en su PR los términos nuevos; el repaso los suma |
+| Servidor (`src/backend/app/server.ts`, `main.ts`) | B1 | Las rutas se registran solas: B1 monta por glob cada `src/backend/<f>/routes.ts` (con sesión) y `publicRoutes.ts` (sin sesión) en `/api/<f>` |
+| Tareas al arrancar | B1 | Archivo propio `src/backend/<f>/onStart.ts`, encontrado por glob |
+| Tareas diarias (ADR-0037) | B3 (el que las corre) | Un archivo por tarea en `src/backend/daily/`, encontrado por glob |
+| Migraciones | B1 (cómo), B2 (el modelo entero) | Nombre `AAAAMMDDhhmm_<f>_<qué>.ts`: dos tareas nunca eligen el mismo. El orden entre funcionalidades no importa (`allowUnorderedMigrations`). Una migración ya mergeada no se cambia nunca |
+| Tipos de las tablas (`src/backend/db/schema.ts`) | B1 crea, B2 completa | Un archivo por dueño: `db/tables/<f>.ts` y `db/tables/common.ts`. La rebanada cambia solo el suyo; `common.ts`, por PR propio |
+| Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04) | Solo los usan |
+| Servicios comunes del backend (anomalías, parámetros, stock, versión del catálogo, numeradores, archivos, tiempo real, lectura de fotos) | B3, B4, R1 | Solo los llaman |
+| Datos inventados | B2: `db/seed/common.ts` | La rebanada: `db/seed/<f>.ts`, que crea todo lo que necesita además de lo común (nunca depende del de otra) |
+| Contrato (`src/shared/<f>/`) | La rebanada de `<f>` | Los tipos que importan otras funcionalidades (`shared/sell/types.ts`: `Product`, `Customer`, `PaymentMethod`, `PricingSettings`; `shared/catalog`, `shared/customers`, `shared/invoices`) solo cambian agregando campos |
+| `src/frontend/features/<f>/` | Su rebanada | Las tareas de diseño tocan componentes y datos de `mocks/`, **nunca `api.ts`**; una acción nueva sale como evento (`onX`) que conecta la rebanada |
+| `lib/http`, `lib/image`, modo de datos de prueba | B5 | Solo los usan |
+| Cámara (`domain/BarcodeScanner`, `ProductCamera`, `CameraSample`) | B7 | Solo la usan |
+| Catálogo en el dispositivo y `domain/ProductFinder` | V6 | Solo los usan |
+| Estados comunes (marco, `useLoaded`, avisos) | E1 | Solo los usan |
+| `app/session.ts` | V1 | Solo lo leen |
+| Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `lib/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
+| Workflows de GitHub | Uno por propósito: revisión (B0), visuales y publicación (B5), recorridos completos (B8), despliegue (I1, I3) | No tocan los de otro |
+| `deploy/` | I1 → I2 → I3, en orden | — |
+
+**Modo de datos de prueba** (lo arma B5): en modo `mocks`, un import de `<carpeta>/<nombre>` se resuelve a
+`<carpeta>/mocks/<nombre>.ts` si existe. Lo usan `pnpm dev`, la publicación de cada rama, las pruebas
+visuales y las de los stores; `pnpm dev:full` y el build de la VPS usan el servidor real. Hasta su rebanada,
+el `api.ts` de cada funcionalidad es una sola línea, `export * from "./mocks/api";`; la rebanada lo
+reemplaza por los pedidos reales y deja `mocks/api.ts` con las mismas exportaciones (ADR-0046).
+
+**Cobertura sin exclusiones sueltas (ADR-0046):** `pnpm test` exige 100 % en `src/backend`, `src/shared`
+(desde B6), `src/frontend/lib/http` y, de cada funcionalidad **conectada** (su `api.ts` ya no reexporta los
+mocks), sus `.ts` salvo `api.ts` y `mocks/` (los cubren los recorridos completos). Una funcionalidad entra
+sola a la cobertura al conectarse: nadie edita la configuración.
+
+## Las tareas
+
+### Resumen
+
+| Etapa | Tareas (las de una misma fila, en paralelo cuando se cumplen sus dependencias) |
+|---|---|
+| Base | B0 → B1 → B2 → B3 · B4 · B5 · B6 · B7 · B8 (rebanada modelo) |
+| Diseño (desde el día 1) | D1 · D2 · D3 · D4 |
+| Comunes (al terminar su base) | E1 · E2 · E3 · R1 · R2 · V5a · V5b · V5c |
+| Despliegue (desde B1) | I1 → I2 → I3 |
+| Ola 1 | V1 · V3 · V4 · V6, después V2 · repaso K1 |
+| Ola 2 | V8 · V9 · V10 · V11 · V15 · repaso K2 |
+| Ola 3 | V7 · V12 · V13 · V14 · repaso K3 |
+| Ola 4 | V16 · cierre K4 |
+
+```mermaid
+graph LR
+  B0 --> B1 --> B2 --> B3
+  B1 --> B4
+  B0 --> B5
+  B0 --> B6
+  B5 --> B7
+  D2 --> B7
+  B2 --> B8
+  B4 --> B8
+  B5 --> B8
+  B1 --> I1 --> I2 --> I3
+  B3 --> O1
+  B8 --> O1["Ola 1: V1 · V3 · V4 · V6 → V2"]
+  O1 --> K1 --> O2["Ola 2: V8 · V9 · V10 · V11 · V15"]
+  O2 --> K2 --> O3["Ola 3: V7 · V12 · V13 · V14"]
+  O3 --> K3 --> V16 --> K4
+```
+
+Las tareas comunes (E, R, V5) y las de diseño no esperan una ola: empiezan apenas se cumplen sus
+dependencias.
+
+### Lectura común
+
+Toda tarea lee: `CLAUDE.md`, `docs/constitucion.md`, `src/CONVENTIONS.md` y, de este plan, su tarjeta y
+«Cómo no chocan las tareas en paralelo». Las de pantalla, además, las «Reglas que siguen vigentes» del
+[plan del frontend](construccion-frontend.md#reglas-que-siguen-vigentes).
+**No lee:** `proceso-sdd/`, carpetas de otras funcionalidades, ADR que su tarjeta no cita,
+`tests/visual/__screenshots__/`, `docs/analisis/` (salvo los parsers).
+
+### Receta de una rebanada
+
+Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
+1. **Modelo:** usa las tablas de B2. Una columna o tabla que falte va en su `db/tables/<f>.ts` y en una
+   migración nueva; si es de `common.ts`, PR propio antes.
+2. **Contrato:** esquemas Valibot en `src/shared/<f>/schemas.ts`; los tipos de `types.ts` salen de ellos.
+   Las reglas del grupo (b) de ADR-0019 que usa la funcionalidad pasan a `src/backend/<f>/` con su prueba
+   (`git mv`); `mocks/` guarda entonces los valores ya calculados.
+3. **Backend:** `src/backend/<f>/routes.ts`: un `GET` por pantalla y un `POST` por acción, con la intención
+   del usuario (ADR-0028); una operación que escribe por archivo (`<acción>.ts`). Recalcula con las reglas de
+   `src/shared`; escribe con los patrones de ADR-0022 §5 y en una transacción; registra sus anomalías con el
+   servicio común.
+4. **Pruebas del backend** (`app.request()` con el arnés de B1): cada `GET` y `POST` con camino normal,
+   datos inválidos y guardado repetido con la misma `Idempotency-Key`; «sin sesión» lo cubre sola la prueba
+   de seguridad. Reglas en tablas de casos. Cada caso cita su RF o CU.
+5. **Frontend:** `api.ts` con `lib/http`; `mocks/api.ts` con las mismas exportaciones. El store maneja
+   «no se pudo guardar» sin perder lo cargado. Pruebas del store: agregar, sacar, guardar, error al
+   guardar, sesión vencida, sin conexión.
+6. **Datos inventados** en `db/seed/<f>.ts` (para `pnpm dev:full` y los recorridos completos).
+7. **Pantalla:** no cambia salvo lo que trae un diseño aprobado; las pruebas visuales siguen iguales.
+8. **PR:** RF y CU que cubre, migraciones, términos nuevos del glosario y escrituras que leen antes de
+   escribir (ADR-0022 §5).
+
+### Base
+
+**B0 · Herramientas y revisión** — M
+- **Objetivo:** que `pnpm check` verifique todo el proyecto, también el backend.
+- **Depende de:** —
+- **Lee:** ADR-0011, 0019, 0020, 0021 §3, 0022 §7, 0043 §6–8, 0046; `package.json`, `eslint.config.js`,
+  `.github/workflows/frontend-ci.yml`, `tools/`.
+- **Dueña de:** `package.json` y lockfile (instala Hono, `@hono/node-server`, Kysely, better-sqlite3,
+  Valibot, arctic, SimpleWebAuthn de servidor y de navegador, `uqr`, SheetJS desde su sitio,
+  `barcode-detector`, `modern-screenshot`, Vitest con cobertura, secretlint; licencias revisadas en
+  `TERCEROS.md`); `vitest.config.ts` (modo `mocks` para el frontend, regla de cobertura de arriba);
+  `eslint.config.js` (reglas de `src/backend`: dependencias entre carpetas, `sql`/drivers solo en `db/`,
+  límites); `tools/checks/` (cabecera de cada archivo de código en `src/backend`, `src/shared`, `tests`,
+  `tools` y `deploy`; enlaces de los documentos; migraciones: tipos permitidos, sin `REAL`, autoincremento
+  ni SQL crudo); `pnpm test` y `pnpm check` con secretlint y `pnpm audit --prod`; workflow de revisión
+  para todo `src/`; `.github/dependabot.yml` solo de seguridad. Agrega la cabecera que falte en
+  `src/shared` y `tests`.
+- **Listo cuando:** `pnpm check` en verde en menos de 60 s y el workflow de revisión corre en el PR.
+
+**B1 · Servidor base** — L
+- **Objetivo:** un servidor que arranca, migra, atiende con sesión y se prueba en memoria.
+- **Depende de:** B0.
+- **Lee:** ADR-0020, 0021, 0022, 0023 §5, 0028, 0031 §2 y §6, 0041 §2–3, 0043 §4–5, 0046.
+- **Dueña de:** `src/backend/app/` (`main.ts`; `server.ts` con, en orden: salud `/api/health` con la
+  versión, archivos del frontend ya comprimidos con su caché, tamaño máximo por ruta (100 KB por defecto),
+  `X-Api-Version` (426), `Origin` en cada `POST`, sesión por cookie `__Host-session` (401), idempotencia
+  de 24 h, `ETag`/304, un único manejo de errores `{ code, message }`; registro por glob de `routes.ts`,
+  `publicRoutes.ts` y `onStart.ts`; reloj con el día del negocio en hora de Argentina; ids UUID v7);
+  `src/backend/db/` (`dialect.ts`, conexión, migrador con la regla de nombres, tablas de usuarios
+  autorizados, sesiones, idempotencia y `daily_run`; `schema.ts`); `src/shared/api-version.ts`; el arnés de
+  pruebas (`testApp()`: SQLite en memoria con migraciones, reloj fijo, `request()` con sesión de un usuario
+  inventado); la prueba de seguridad que recorre todas las rutas de `routes.ts` (401 sin sesión, `Origin`
+  ajeno, cuerpo de más); `vite.backend.config.ts` y `pnpm build` de los dos lados; `pnpm dev:full`
+  (backend con base de archivo en `.data/` + Vite con proxy); la sección del backend de
+  `src/CONVENTIONS.md` (estructura, nombres, migraciones, módulos comunes `app/`, `db/`, `daily/`,
+  `reading/`, unidades en el nombre de la columna, un ejemplo por patrón de ADR-0022 §5).
+- **Pruebas:** base (migraciones sobre base vacía, tipos = esquema), seguridad, idempotencia, 426, `ETag`.
+- **Listo cuando:** `pnpm dev:full` levanta la aplicación (todavía con datos de prueba) servida por el backend.
+
+**B2 · Modelo de datos común** — L
+- **Objetivo:** todas las tablas del MVP, para que las rebanadas no choquen (condición previa al
+  paralelismo de [casos de uso](../casos-de-uso/README.md)).
+- **Depende de:** B1.
+- **Lee:** `docs/casos-de-uso/` (todos; solo flujos, «Anomalías que genera» y «Parámetros»); RF-CF-04;
+  ADR-0022 §3–5, 0023, 0024 §1–2, 0025 §5, 0026, 0029 §1–2, 0031, 0037, 0039 §2–3; todos los
+  `src/shared/*/types.ts`; `features/admin/mocks/params.ts` (ids de los parámetros; el tope de IA es `aiMax`).
+- **No lee:** componentes ni pantallas.
+- **Dueña de:** migraciones del modelo; `db/tables/*.ts` (uno por funcionalidad y `common.ts`: producto,
+  proveedor, movimiento de stock, anomalía, parámetro, archivo, contador de versión del catálogo,
+  numeradores); índices por fecha (ADR-0039); costo unitario en cada renglón de venta; `db/seed/common.ts`
+  y el que corre todos los seeds; tipos de anomalía completos (`src/shared/anomalies/types.ts`) y catálogo
+  de parámetros con sus valores iniciales (`src/shared/admin/`); unidades y columnas en el glosario.
+- **Pruebas:** base (los tipos de cada tabla coinciden con el esquema).
+- **Listo cuando:** el PR trae el diagrama de tablas (mermaid) y la tabla «tabla → funcionalidad dueña».
+
+**B3 · Servicios comunes del backend** — M
+- **Objetivo:** lo que varios casos de uso escriben, en un solo lugar.
+- **Depende de:** B2.
+- **Lee:** CU-02 (mecanismo), CU-03 (mecanismo), CU-08; RF-IN-01, RF-IN-02, RF-AN-03; ADR-0022 §5,
+  0025 §1, 0029 §2, 0037.
+- **Dueña de:** `src/backend/app/`: abrir y cerrar anomalías (idempotente por clave), leer parámetros, mover
+  stock (libro + saldo + anomalía de negativo en inventariados), subir la versión del catálogo, próximo
+  número correlativo; `src/backend/daily/` (el que corre las tareas en el primer pedido del día);
+  `src/backend/lists/parserContract.ts` y el modelo común de una planilla leída.
+- **Pruebas:** reglas al 100 % con tablas de casos (RF-IN-01, RF-IN-02, CU-08 «Anomalías que genera»).
+
+**B4 · Archivos y tiempo real** — M
+- **Objetivo:** subir y servir archivos, y avisar del servidor a los dispositivos.
+- **Depende de:** B1.
+- **Lee:** ADR-0026 §6, 0030, 0043 §5.
+- **Dueña de:** `src/backend/app/` (guardar con nombre = hash del contenido, verificar el tipo por el
+  contenido, servir con caché permanente, borrar; canal `GET /api/events` por sesión, enviar a los
+  dispositivos de un usuario, presencia del celular); `src/frontend/lib/events/` (abre y cierra el canal con
+  la visibilidad de la pantalla). Agrega su línea a `server.ts`.
+- **Pruebas:** archivos (tipo rechazado, hash), eventos (solo al mismo usuario).
+
+**B5 · Cliente HTTP y modo de datos de prueba** — M
+- **Objetivo:** que cada rebanada conecte su `api.ts` cambiando solo su cuerpo.
+- **Depende de:** B0.
+- **Lee:** ADR-0024 §4 (solo la cabecera), 0026 §1, 0027, 0028 §6–8, 0041 §3; `lib/store/useLoaded.ts`,
+  `lib/dev/`, un `api.ts` de ejemplo (`features/sell/api.ts`).
+- **Dueña de:** `src/frontend/lib/http/` (JSON, `Idempotency-Key`, `X-Api-Version`, errores con tipo:
+  no se pudo cargar, no se pudo guardar, sesión vencida, sin conexión, versión vieja; subida de archivos);
+  `src/frontend/lib/image/` (achicar a WebP, ADR-0026); `useLoaded` con error; el modo `mocks`
+  (`vite.config.ts`, `pnpm dev`, `pnpm build:mocks`, publicación de ramas y pruebas visuales); mueve el
+  cuerpo de los 18 `api.ts` a `mocks/api.ts` sin cambiar nada más, y un chequeo de tipos de que los dos
+  exportan lo mismo.
+- **Pruebas:** `lib/http` al 100 % con un `fetch` inventado.
+- **Listo cuando:** las pruebas visuales pasan sin cambios.
+
+**B6 · Pruebas de las reglas de `src/shared`** — M
+- **Objetivo:** las reglas aprobadas con sus casos, y lo que nadie usa, borrado.
+- **Depende de:** B0.
+- **Lee:** cada archivo de `src/shared/` y el RF que cita.
+- **Dueña de:** `src/shared/**/*.test.ts`; suma `src/shared` a la cobertura en `vitest.config.ts`.
+- **Listo cuando:** 100 % de `src/shared`; el PR lista lo borrado por no estar en ningún requisito.
+
+**B7 · Cámara real** — M
+- **Objetivo:** leer códigos y sacar fotos con la cámara del dispositivo (ADR-0035), con la cámara
+  inventada solo en modo `mocks`.
+- **Depende de:** B5, D2 (cámara bloqueada aprobada).
+- **Lee:** ADR-0035, 0026 §1; RF-GE-06, RF-US-04; `domain/BarcodeScanner`, `domain/ProductCamera`,
+  `domain/CameraSample`, `lib/ui/CameraView`, los `*Layers.tsx` y las funciones `get*Sample` de los
+  `mocks/api.ts` de sell, catalog, count, orders, receive y product.
+- **Dueña de:** esas piezas de `domain/` y `lib/ui/CameraView`; saca las muestras de cámara de los
+  `mocks/api.ts` (pasan a `domain/CameraSample/mocks/`); los `*Layers.tsx` citados (solo la cámara).
+- **Pruebas:** visuales sin cambios; la cámara real la prueba el responsable en el celular y en la laptop.
+
+**B8 · Rebanada modelo: Sugerencias y Configuración** (CU-17, RF-CF-01) — L
+- **Objetivo:** la primera rebanada completa, que copian las demás; trae el arnés de recorridos completos.
+- **Depende de:** B2, B4, B5.
+- **Lee:** CU-17, CU-02 (solo RF-CF-01); ADR-0031 §7, 0038, 0046; `features/feedback/`, `features/settings/`,
+  `app/frame/ReportDialog.tsx`, `ReportShots.tsx`, `lib/storage/`.
+- **Dueña de:** `src/backend/feedback/`, `src/backend/settings/`, sus carpetas en `src/shared/` y
+  `src/frontend/features/`, `app/frame/Report*.tsx`; `tests/e2e/` (configuración: backend real con
+  `db/seed`, reloj fijo, sesión puesta como cookie desde el seed, sin rutas de prueba en el servidor) y su
+  workflow.
+- **Pruebas:** receta; recorrido completo «reportar un error desde Vender, con la captura» (RF-EM-01).
+- **Listo cuando:** las preferencias viajan con la sesión y se guardan por usuario, con la copia local para
+  el primer cuadro (ADR-0031 §7).
+
+### Diseño
+
+Los cambios pendientes de diseño se **construyen en la aplicación con datos de prueba** (la
+aplicación es la referencia visual). Antes del PR, el agente muestra capturas de «actual» contra «con
+cambios», en claro y oscuro, en computadora y celular, y video de las animaciones nuevas; el PR se abre con
+la aprobación. Cada pieza nueva va a `/dev/ui` en todos sus estados; los estados que se alcanzan con los
+mocks suman su captura en `tests/visual/`, y los que dependen de la red los suma la tarea que los conecta.
+No tocan `api.ts` ni `src/backend`.
+
+| # | Cambios | Pantallas | Dueña de | Tamaño |
+|---|---|---|---|---|
+| D1 | RF-GE-01 a RF-GE-03, RF-GE-04, RF-GE-05, RF-US-10 | Todas | Piezas nuevas en `lib/ui` y `app/frame` | M |
+| D2 | RF-PR-13, RF-LP-19, RF-GE-06 | P-04 y buscadores; ventana de la cámara | Componentes de `features/sell`, el aviso de avance de `domain/ProductFinder`, pieza nueva de cámara bloqueada en `domain/` | M |
+| D3 | RF-GE-07, RF-GE-08, RF-GE-09 | P-05, P-07, P-13, P-13b | `domain/ReceiptUpload` y los componentes de esas pantallas | M |
+| D4 | RF-LP-02, RF-LP-04, RF-AN-02, RF-LP-18, RF-US-11, RF-CF-04 | P-12, P-15, P-16 | Componentes y `mocks/` de lists, anomalies y admin (el tope de IA reusa `aiMax`) | M |
+
+Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa de pantallas,
+`docs/ux/lineamientos.md`, los RF citados y los componentes de sus pantallas.
+
+### Comunes
+
+**E1 · Estados comunes conectados** (RF-GE-01 a RF-GE-05) — M
+- **Depende de:** D1, B5, B8.
+- **Lee:** CU-18 «Errores y conexión» y «Versión nueva»; ADR-0027, 0028 §7, 0041 §3; lo que hizo D1.
+- **Dueña de:** el marco y `lib/store`: «no se pudo cargar» con «Reintentar» para toda pantalla (en un solo
+  lugar), «no se pudo guardar», aviso de sin conexión, «Hay una versión nueva», envío diferido de las
+  acciones con Deshacer (5 s, `keepalive` al ocultarse) y su aviso que no se cierra solo.
+- **Pruebas:** stores; en `tests/e2e/`, capturas de cada estado cortando la red con Playwright.
+
+**E2 · Aplicación instalable** (RF-US-12, ADR-0036) — S
+- **Depende de:** B5.
+- **Dueña de:** manifiesto, íconos, `src/frontend/sw.ts`.
+- **Listo cuando:** se instala desde Chrome y el marco abre sin red; `pnpm size` sigue en verde.
+
+**E3 · Métricas de los supuestos** (ADR-0024) — M
+- **Depende de:** B3, B5.
+- **Lee:** ADR-0024; RNF-20 (solo los nombres de los indicadores).
+- **Dueña de:** el acumulador del servidor y su volcado (una línea en `server.ts`), arranques y caídas,
+  `X-Metrics` en `lib/http`, las vistas `kpi_*`, `daily/storageMetrics.ts`.
+- **Pruebas:** volcado con el primer pedido de una hora nueva; caída detectada al arrancar.
+
+**R1 · Lectura de fotos: módulo, tope y ciclo de vida** (CU-18 «Lectura de fotos», RF-GE-07 a RF-GE-09) — M
+- **Depende de:** B3, B4, D3.
+- **Lee:** ADR-0034 §2–6, 0026 §2; CU-18.
+- **Dueña de:** `src/backend/reading/` (`readDocument(kind, image)` con un lector inventado para pruebas y
+  desarrollo, tope de gasto, registro de cada lectura, borrado de la foto al confirmar o descartar y de las
+  abandonadas al arrancar y al subir otra); los cuatro esquemas de documento en `src/shared/<f>/`
+  (receive, invoices, expenses, sales); los estados de `domain/ReceiptUpload` conectados.
+- **Pruebas:** tope al 80 % y al 100 %, reintento sin pagar dos veces, falla a los 30 s, borrados.
+
+**R2 · Prueba de proveedores de IA y lector elegido** (ADR-0034 §1) — M
+- **Depende de:** R1 y la acción del responsable A8.
+- **Dueña de:** `tools/ai-benchmark/` y el lector real en `src/backend/reading/`.
+- **Listo cuando:** el PR trae la tabla de resultados; el responsable eligió con esos números.
+
+**V5a · V5b · V5c · Parsers 3GE, ERPA e IXNOVA** (CU-05) — S cada uno
+- **Depende de:** B3 (contrato).
+- **Lee:** CU-05; su sección de `docs/analisis/muestras/README.md` y su planilla; `parserContract.ts`.
+- **Dueña de:** `src/backend/lists/parsers/<proveedor>.ts` y su prueba con la tabla de control.
+
+### Ola 1
+
+**V1 · Ingreso con Google y huella** (CU-01: RF-US-01, 03, 05, 08, 09) — L
+- **Depende de:** B8.
+- **Lee:** CU-01; `usuarios.md`; ADR-0031, 0043 §4–5; `features/login/`, `app/session.ts`.
+- **Dueña de:** `src/backend/login/` (Google por OIDC con código, passkeys, sesiones de celular y laptop,
+  límite de intentos), `features/login/`, `app/session.ts`.
+- **Pruebas:** receta (Google y WebAuthn reemplazados por respuestas inventadas); correo no autorizado;
+  huella una vez por día; límite de intentos.
+
+**V2 · Ingreso con QR y sesión vencida** (RF-US-02, RF-US-10) — M
+- **Depende de:** V1, D1, B4.
+- **Lee:** CU-01 «entrar en la laptop» y «sesión vencida»; ADR-0031 §4 y §6, 0030 §4.
+- **Dueña de:** el QR en `login/` (canal propio sin sesión, código de 60 s de un solo uso); el ingreso
+  encima de la pantalla que repite el pedido que falló.
+- **Pruebas:** receta; código vencido o usado; recorrido completo «entrar con QR».
+
+**V3 · Administración** (CU-02: RF-CF-02 a RF-CF-04; CU-01: RF-US-11) — M
+- **Depende de:** B8, D4.
+- **Lee:** CU-02; `configuracion.md`; RF-US-11; `features/admin/`.
+- **Dueña de:** `backend/admin/`, `shared/admin/`, `features/admin/`. Quitar un correo borra sus sesiones y
+  passkeys; nadie quita el propio.
+
+**V4 · Planillas e Historial de precios** (CU-04) — L
+- **Depende de:** B8, D4.
+- **Lee:** CU-04; `listas-de-precios.md`; ADR-0025 §1–3 y §5, 0029 §7; `features/lists/`,
+  `features/price-history/`.
+- **Dueña de:** `backend/lists/` (menos `parsers/`), `backend/price-history/`, sus carpetas de `shared` y
+  `features`; `lists/onStart.ts` (reintenta las pendientes al desplegar, RF-LP-04).
+- **Pruebas:** receta, con un parser de prueba; planilla sin parser o reconocida por dos; aumentos sobre el
+  umbral; solo la última planilla por proveedor (RF-LP-18).
+
+**V6 · Catálogo en el dispositivo y Productos** (CU-06; CU-07 base y fórmula) — L
+- **Depende de:** B8, B7, D2.
+- **Lee:** CU-06, CU-07; RF-LP-08, RF-LP-19, RF-VE-01, RF-VE-10, RF-US-06, RF-US-07, RF-IN-11, RF-IN-14;
+  ADR-0029, 0030 §2; `features/catalog/`, `domain/ProductFinder/`.
+- **Dueña de:** `backend/catalog/` (filas compactas, `GET /api/catalog/changes?since=`, catálogo entero
+  comprimido, asociar código de barras, foto del producto, reenvío del escaneo del celular); el catálogo en
+  el dispositivo (IndexedDB, en `domain/`) con su versión en modo `mocks`; `domain/ProductFinder` leyendo
+  de ahí, con el avance de D2; `features/catalog/`.
+- **Pruebas:** receta; cambios desde una versión; borrados; recorridos completos: no.
+
+**K1 · Repaso de la ola 1** — S
+- **Depende de:** toda la ola 1.
+- **Lee:** los diffs de la ola (`git log`), `src/CONVENTIONS.md`.
+- **Dueña de:** juntar lo duplicado en `app/`, `db/`, `domain/`, `lib/` o `shared/`; sumar al glosario los
+  términos listados en los PR; ajustar la receta de este plan si la ola mostró algo mejor.
+
+### Ola 2
+
+**V8 · Ficha de producto** (CU-06 ficha, CU-07 explicación, CU-08 bajas) — M
+- **Depende de:** K1.
+- **Lee:** RF-IN-11, RF-PR-02 a RF-PR-04; CU-08; `features/product/`.
+- **Dueña de:** `backend/product/` (ficha, ubicación y mínimo, dar de baja, discontinuar), `features/product/`.
+  Código de barras y foto: los pedidos de V6.
+
+**V9 · Vender** (CU-09; CU-07 recálculo) — L
+- **Depende de:** K1, D2.
+- **Lee:** CU-09; `ventas.md`, `precio-de-venta.md`; ADR-0023, 0027, 0029 §6, 0041 §3; `features/sell/`.
+- **Dueña de:** `backend/sell/` (cobrar: venta + stock + anomalías + costo unitario en una transacción;
+  «el precio cambió» sin cobrar, RF-PR-13; último % por producto), `features/sell/` (la venta en curso se
+  guarda al actualizar la versión, RF-GE-04).
+- **Pruebas:** receta; redondeo del total; recargos por medio de pago; precio a mano fuera del umbral;
+  recorrido completo «vender y cobrar».
+
+**V10 · Inventario** (CU-11) — M
+- **Depende de:** K1.
+- **Lee:** CU-11; RF-IN-04 a RF-IN-08, 10, 12, 13; `features/count/`.
+- **Dueña de:** `backend/count/`, `features/count/`.
+- **Pruebas:** receta; diferencia en un inventariado; recorrido completo «contar stock».
+
+**V11 · Pedidos** (CU-12) — L
+- **Depende de:** K1.
+- **Lee:** CU-12; `compras.md` (CO-01, 05, 06), RF-LP-15, RF-LP-16; `features/orders/`.
+- **Dueña de:** `backend/orders/`, `features/orders/`, `daily/lateOrders.ts`.
+- **Pruebas:** receta; numeración correlativa; atrasado abre su anomalía una vez.
+
+**V15 · Facturas de proveedores y Costos fijos** (CU-15) — M
+- **Depende de:** K1, R1, D3.
+- **Lee:** CU-15; RF-CO-04, RF-RE-03; ADR-0034 §4; `features/invoices/`, `features/expenses/`.
+- **Dueña de:** `backend/invoices/`, `backend/expenses/`, sus `features/`, `daily/fixedCosts.ts`.
+
+**K2 · Repaso de la ola 2** — S. Igual que K1.
+
+### Ola 3
+
+**V7 · Anomalías** (CU-03) — M
+- **Depende de:** K2, D4; para el issue real, la acción del responsable A7.
+- **Lee:** CU-03; `anomalias.md`; ADR-0025 §3–4; `features/anomalies/`.
+- **Dueña de:** `backend/anomalies/` (lista, revisada con comentario, las resoluciones de un toque, «Pedir el
+  parser nuevo» con la muestra anonimizada y el issue), `features/anomalies/`.
+- **Pruebas:** receta; anonimización (estructura igual, números cambiados, 50 filas); el issue con un
+  `fetch` inventado.
+
+**V12 · Ventas del día y caja** (CU-10) — L
+- **Depende de:** K2, R1, D3.
+- **Lee:** CU-10; RF-VE-05, 08, 09, 12, 13; `features/sales/`.
+- **Dueña de:** `backend/sales/` (anular, devolver, ventas diferidas leídas del cuaderno, apertura y cierre
+  de caja), `features/sales/`.
+
+**V13 · Recepción** (CU-13) — L
+- **Depende de:** K2, R1, D3.
+- **Lee:** CU-13; RF-CO-02, 03, 07 a 09, RF-IN-09; ADR-0034 §4, 0030 §2; `features/receive/`.
+- **Dueña de:** `backend/receive/` (lectura del remito vinculada al catálogo, producto provisorio, stock,
+  cierre del pedido y de su anomalía de atraso, foto desde el celular), `features/receive/`.
+- **Pruebas:** receta; recorrido completo «recibir un pedido».
+
+**V14 · Clientes y cuenta corriente** (CU-14) — M
+- **Depende de:** K2.
+- **Lee:** CU-14; `cuenta-corriente.md`, RF-VE-04; `features/customers/`.
+- **Dueña de:** `backend/customers/`, `features/customers/` (incluye el logo, ADR-0026).
+- **Pruebas:** receta; imputación del pago; recorrido completo «cobrar a un cliente».
+
+**K3 · Repaso de la ola 3** — S. Igual que K1.
+
+### Ola 4 y cierre
+
+**V16 · Reportes** (CU-16) — M
+- **Depende de:** K3.
+- **Lee:** CU-16; `reportes.md`; ADR-0039; `features/reports/`.
+- **Dueña de:** `backend/reports/` (una consulta por indicador en `reports/db/`), `features/reports/`.
+- **Pruebas:** cada indicador con datos inventados, cortes de día en hora de Argentina.
+
+**K4 · Cierre de la construcción** — M
+- **Depende de:** V16, I3.
+- **Dueña de:** la cabecera en los archivos del frontend que no la tienen y el chequeo extendido a todo
+  `src/`; lo que ninguna prueba ejercita, borrado; `src/CONVENTIONS.md` y la documentación con el estado
+  final; las funcionalidades conectadas son todas (ningún `api.ts` reexporta mocks).
+
+### Despliegue
+
+**I1 · Imagen y publicación** — M
+- **Depende de:** B1.
+- **Lee:** ADR-0032 §1, 0041 §6, 0043 §7.
+- **Dueña de:** `deploy/Dockerfile`, `.dockerignore`, `.github/workflows/deploy.yml` (después de la revisión
+  verde de `main`, runner ARM, acciones fijadas por SHA, imagen en GHCR con el commit, `image.bytes` ≤ 250 MB).
+
+**I2 · Instalación en la VPS** — L
+- **Depende de:** I1.
+- **Lee:** ADR-0032, 0043 §1–3, 0045.
+- **Dueña de:** `deploy/README.md`, `ferrebress.container`, `ferrebress.caddy`, `env.example`,
+  `install-common.sh`, `deploy/oracle/` (instalación, firewall que agrega sin reemplazar, operación,
+  restauración); la regla de `deploy/` en `src/CONVENTIONS.md`.
+- **Listo cuando:** el responsable lo corrió (A3) y `/api/health` y las cabeceras responden desde afuera.
+
+**I3 · Despliegue automático** — M
+- **Depende de:** I2.
+- **Lee:** ADR-0032 §4–5, 0041 §2 y §4.
+- **Dueña de:** `deploy/webhook/` (verificador HMAC y unidades de systemd del usuario), `deploy/switch.sh`,
+  el paso del webhook en `deploy.yml`.
+- **Listo cuando:** un merge a `main` termina desplegado sin intervención (A5) y `switch.sh <commit>`
+  vuelve atrás.
+
+Desde I3, la VPS muestra `main`: lo conectado usa el servidor y lo que falta conectar, sus datos de prueba (aceptado: es el ambiente de pruebas).
+
+## Acciones del responsable
+
+| # | Acción | La espera |
+|---|---|---|
+| A1 | Aprobar el plan; revisar y mergear los PR | Todo |
+| A2 | Aprobar cada diseño con sus capturas y videos | D1 a D4 |
+| A3 | Crear el subdominio de DuckDNS apuntado a la IP reservada; correr `deploy/oracle/install.sh` con `sudo` (dominio, puertos, primer correo); aplicar las acciones recomendadas de ADR-0043 §1 | I2 |
+| A4 | Dejar pública la imagen en GHCR después de la primera publicación | I2 |
+| A5 | Copiar el secreto del webhook (lo genera la instalación) a los secretos de GitHub Actions | I3 |
+| A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
+| A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio) y cargarlo en `env` | V7 (solo para el issue real) |
+| A8 | Juntar las 20 fotos y la planilla de respuestas (quedan en su máquina), abrir las cuentas de los candidatos; después, la clave del elegido en `env` | R2 |
+| A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
+
+## Cómo se verifica un cambio
+
+Ningún cambio se da por terminado sin todo esto, y el resultado va en el PR:
+
+1. **`pnpm check` en verde:** lint con los límites, tipos, formato, build de los dos lados, peso de la
+   primera carga, secretos, `pnpm audit --prod`, chequeos propios (cabeceras, enlaces, migraciones) y
+   `pnpm test` con la cobertura exigida.
+2. **Pruebas que nacen de los requisitos** (ADR-0046): cada caso cita su RF o CU; lo que ninguna ejercita
+   se borra, no se tapa con una prueba hecha para la línea.
+3. **Recorridos completos y visuales en CI**, en verde. Una captura que cambia es un cambio de diseño:
+   se aprueba antes (plan del frontend, «Cómo se verifica»).
+4. **Funciona de punta a punta:** con `pnpm dev:full`, un script de Playwright recorre los clics del cambio
+   contra el servidor real (no queda como prueba permanente); sin errores en la consola ni scroll horizontal,
+   en computadora y celular.
+5. **Portable y correcto con varios escritores** (ADR-0022): SQL crudo solo en `dialect.ts`; el PR lista
+   cada escritura que lee antes de escribir y el patrón que usa.
+6. **Contrato:** un cambio que rompe sube `src/shared/api-version.ts`; se prefieren campos opcionales.
+7. **Trazable:** el PR lista RF y CU, migraciones y términos nuevos; cada archivo cita su ID en la cabecera.
+8. **Después del merge** (desde I3): `/api/health` informa el commit nuevo.

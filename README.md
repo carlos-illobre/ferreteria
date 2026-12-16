@@ -35,7 +35,7 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
    computadora).
 6. **Arquitectura general** (terminada): lo que falta del frontend, el backend y todo aspecto técnico, con los
    requisitos no funcionales completos; cada decisión, un ADR aprobado por el responsable.
-7. **Planificación** y **construcción**: se definen al llegar a ellas.
+7. **Planificación** (`docs/plan/construccion.md`, a aprobar) y **construcción**.
 
 ## Ambientes
 

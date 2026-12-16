@@ -67,7 +67,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 - **Seguridad:** sesiones revocables; la huella no sale del celular; el QR no sirve sin el secreto de la
   laptop.
 - **Datos y velocidad:** sin scripts de terceros; las librerías del ingreso se bajan solo en el ingreso.
-- **Agentes y KISS:** tres librerías chicas y conocidas; todo en `src/backend/access/` y
+- **Agentes y KISS:** tres librerías chicas y conocidas; todo en `src/backend/login/` y
   `features/login`.
 - **Costo:** DuckDNS es gratis.
 
