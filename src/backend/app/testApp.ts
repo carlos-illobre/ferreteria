@@ -1,6 +1,8 @@
 // The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
 // clock and request() signed in as a made-up user, with the headers the client always sends.
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Hono } from "hono";
 import type { Kysely } from "kysely";
 import { openDatabase } from "@backend/db/dialect";
@@ -19,6 +21,8 @@ export interface TestApp {
   app: Hono<AppEnv>;
   db: Kysely<Database>;
   userId: string;
+  // A new empty folder for the stored files.
+  filesDir: string;
   // Moves the fixed clock (an ISO instant).
   setNow: (instant: string) => void;
   // Signed in, same Origin, current API version and a new Idempotency-Key; init overrides them, and an empty
@@ -80,11 +84,13 @@ export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> =>
     onStart: featureModules.onStart,
   };
   const staticDir = options.staticDir ?? tmpdir();
-  const app = createServer({ db, clock: () => new Date(now), version: "test", staticDir, modules });
+  const filesDir = mkdtempSync(join(tmpdir(), "ferrebress-files-"));
+  const app = createServer({ db, clock: () => new Date(now), version: "test", staticDir, filesDir, modules });
   return {
     app,
     db,
     userId,
+    filesDir,
     setNow: (instant) => (now = instant),
     request: async (path, init = {}) => app.request(path, { ...init, headers: defaultHeaders(init) }),
   };
