@@ -1,16 +1,25 @@
 import { useEffect, useRef } from "preact/hooks";
 
-const toggle = (el: HTMLElement, className: string): void => {
-  el.classList.toggle(className, el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+export interface MoreFadeClasses {
+  // More content below.
+  below: string;
+  // Scrolled down: more content above.
+  above: string;
+}
+
+const toggle = (el: HTMLElement, classes: MoreFadeClasses): void => {
+  el.classList.toggle(classes.below, el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+  el.classList.toggle(classes.above, el.scrollTop > 2);
 };
 
-// While there is more content below, the scrolling box fades out at the bottom instead of cutting it.
-export const useMoreFade = <T extends HTMLElement>(className: string): { current: T | null } => {
+// While there is more content below (or above, once scrolled), the scrolling box fades out at that edge
+// instead of cutting it.
+export const useMoreFade = <T extends HTMLElement>(classes: MoreFadeClasses): { current: T | null } => {
   const ref = useRef<T | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = (): void => toggle(el, className);
+    const update = (): void => toggle(el, classes);
     const observer = new MutationObserver(update);
     observer.observe(el, { childList: true, subtree: true, attributes: true });
     el.addEventListener("scroll", update);

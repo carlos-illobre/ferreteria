@@ -23,7 +23,7 @@ const oldTotalOf = (old: number | null): JSX.Element | undefined =>
 // The total, how it comes out, the invoice and the customer scroll; how to pay and «Cobrar» stay in sight.
 export const PayCard = (): JSX.Element => {
   const sell = useSell();
-  const body = useMoreFade<HTMLDivElement>(styles.isMore ?? "");
+  const body = useMoreFade<HTMLDivElement>({ below: styles.isMore ?? "", above: styles.isScrolled ?? "" });
   const total = useFlash<HTMLSpanElement>(sell.total.value);
   return (
     <Card tag="aside" isPop class={styles.card}>
