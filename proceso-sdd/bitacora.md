@@ -569,3 +569,16 @@ Las entradas no hablan del producto, solo del proceso.
   simple.
 - **Aprendizaje:** antes de preguntar, ver si la decisión cambia algo que el usuario note. Si no
   lo cambia, decidir por lo más simple y avisar en una línea.
+
+## Entrada 33 — Plan de construcción de toda la aplicación
+
+- **Qué pasó:** un agente planificador armó el plan de toda la aplicación: 43 tareas, cada una con
+  una ficha (qué leer, de qué archivos es dueña, cuándo está lista), dueños únicos para cada cosa
+  compartida, olas paralelas con un repaso al final de cada una, y las acciones del usuario como
+  tareas explícitas. El agente recomendó limitar los PR abiertos a 4 por el ritmo de revisión.
+- **Corrección:** el usuario dijo que no hay límite de revisión («puedo más de un millón»). El límite
+  de paralelismo son solo las dependencias.
+- **Decisión de proceso:** el servidor de pruebas se instala apenas estén las tareas de instalación;
+  se acepta que convivan pantallas conectadas y con datos de prueba.
+- **Aprendizaje:** no suponer que el usuario es el cuello de botella; preguntarle su capacidad real
+  antes de recortar el paralelismo.
