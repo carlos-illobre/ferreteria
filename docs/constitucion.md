@@ -17,16 +17,15 @@ para poder trazarlo del requerimiento al código y a la prueba.
 ## Artículo 2 — Fases y roles
 
 2.1. Orden de las fases: **análisis** (rol Business Analyst) → **casos de uso** → **UI/UX**
-(maquetas) → **diseño arquitectónico de UI** → **planificación** → **construcción del frontend** →
+(diseño de las pantallas) → **diseño arquitectónico de UI** → **planificación** → **construcción del frontend** →
 **arquitectura general** → **planificación** → **construcción**. El responsable explica las dos
 últimas al llegar a ellas.
 2.1.1. El **diseño arquitectónico de UI** asume que no hay backend y que todos los datos son mocks.
 Decide tecnologías, estructura de carpetas, organización del código y buenas prácticas para
-construir una **biblioteca de componentes** que reproduzca la maqueta de computadora al 100 %.
+construir una **biblioteca de componentes** que reproduzca al 100 % el diseño aprobado de computadora.
 2.1.2. La **construcción del frontend** solo hace componentes y pantallas con datos de prueba.
-Desde que el responsable aprobó los componentes, la maqueta ya no existe y la **aplicación aprobada
-es la referencia visual**: un cambio visual que se aparte de lo aprobado se muestra antes al
-responsable.
+La **aplicación aprobada** (`src/frontend`) **es la referencia visual**: un cambio visual que se
+aparte de lo aprobado se muestra antes al responsable.
 2.1.3. La **vista de computadora de la aplicación es la fuente de verdad visual**: ante una
 contradicción con la del celular, manda la de computadora. **El celular tiene todo lo que tiene la
 computadora**, adaptado a su pantalla con las buenas prácticas de diseño para celular; solo cambia
@@ -53,9 +52,8 @@ funcionales**: todo lo demás (lenguajes, frameworks, librerías, base de datos,
 lo ya elegido para el frontend) lo decide él, con una justificación técnica
 para cada decisión. Los objetivos de este punto son criterios para evaluar sus decisiones, no
 soluciones impuestas.
-2.1.7. En la arquitectura general se definen por completo los **requisitos no funcionales**: los
-actuales son provisorios, porque el análisis se enfocó en los funcionales. El arquitecto le pregunta
-al responsable lo que haga falta para definirlos.
+2.1.7. En la arquitectura general se definen por completo los **requisitos no funcionales**. El
+arquitecto le pregunta al responsable lo que haga falta para definirlos.
 2.1.8. **Cada decisión técnica** de la arquitectura general se registra en un **ADR** que el
 responsable aprueba.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
