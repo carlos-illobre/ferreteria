@@ -582,3 +582,18 @@ Las entradas no hablan del producto, solo del proceso.
   se acepta que convivan pantallas conectadas y con datos de prueba.
 - **Aprendizaje:** no suponer que el usuario es el cuello de botella; preguntarle su capacidad real
   antes de recortar el paralelismo.
+
+## Entrada 34 — Arranque de la construcción: diseños en paralelo con la base
+
+- **Qué pasó:**
+  - Con el plan mergeado, arrancaron en paralelo la primera tarea de la base y las cuatro de diseño.
+  - Cada diseño se entregó como capturas de «actual» contra «con cambios» y videos, sin PR. El PR se abrió recién con la aprobación.
+  - Al mirar las capturas, el agente principal encontró un problema que los diseñadores no marcaron: en una pantalla ya aprobada, una sección se aplastaba, y los avisos nuevos la escondían del todo.
+  - Una librería elegida en una ADR resultó dada de baja en npm. El agente que instalaba las librerías la dejó afuera y lo consultó.
+- **Le gustó:** aprobar cada diseño con capturas y recomendaciones numeradas, respondiendo con un botón.
+- **Decisión de proceso:** en pantalla se usan palabras que entiende alguien sin formación técnica, aunque la especificación use el término técnico.
+- **Corrección:** el usuario pidió que se le diga de forma explícita qué tiene que hacer él en GitHub: qué PR mergear y en qué orden, qué ramas borrar y qué opciones activar.
+- **Aprendizaje:**
+  - El agente que coordina tiene que mirar las capturas él mismo: los agentes de diseño revisan su cambio, no el contexto de la pantalla.
+  - Antes de instalar una librería, verificar en el registro que siga mantenida, aunque una ADR ya la haya elegido.
+  - Las acciones del usuario se listan juntas, ordenadas y con el lugar exacto donde se hacen.
