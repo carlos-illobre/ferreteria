@@ -60,7 +60,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0029](0029-catalogo-en-el-dispositivo.md) | Catálogo en el dispositivo con cambios incrementales | Aceptado (arquitectura) |
 | [0030](0030-tiempo-real-con-sse.md) | Tiempo real con SSE, solo con la pantalla visible | Aceptado (arquitectura) |
 | [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Aceptado (arquitectura) |
-| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: un usuario propio con Docker sin root en la VPS compartida | Propuesto |
+| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: un usuario propio con Docker sin root en la VPS compartida | Aceptado (arquitectura) |
 | 0033 | Respaldos | Retirado: los respaldos se deciden al terminar el MVP (ver pendientes) |
 | [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Aceptado (arquitectura) |
 | [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |
@@ -80,4 +80,5 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | Pruebas (en la etapa de construcción) | Cómo se prueba todo: herramientas, datos inventados, backend en las pruebas visuales y vistas previas | ADR-0016 |
 | Observabilidad y alertas (después del MVP) | Registros consultables, errores del navegador, avisos por correo (RNF-24) | — |
 | Producción (después del MVP) | Dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana (RNF-17, ADR-0021) | ADR-0032 |
+| Usuario de despliegue (al terminar el diseño) | Revisar el usuario SSH de GitHub para desplegar, excepción a «un solo usuario por SSH» | ADR-0032 |
 | Respaldos (al terminar el MVP) | Pérdida máxima, retención, dónde y copia fuera de Oracle, antes de pasar a producción (RNF-01) | — |

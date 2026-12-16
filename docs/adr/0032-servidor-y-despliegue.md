@@ -1,6 +1,6 @@
 # ADR-0032 — Servidor y despliegue: un usuario propio con Docker sin root en la VPS compartida
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-16, RNF-17, RNF-18, RNF-24, RNF-01; ADR-0021, ADR-0031, ADR-0041, ADR-0043
 - **Revisa:** ADR-0021 punto 2 (el medio: un contenedor en lugar de una unidad de systemd; la regla no
@@ -73,10 +73,10 @@ de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore`
 6. **Despliegue** (RNF-17, ADR-0041): al entrar un PR en `main`, GitHub construye la imagen ARM64 y la
    publica en GHCR. `deploy/switch.sh <etiqueta>` baja la imagen, apaga el contenedor, arranca el nuevo y espera
    su salud; si no la pasa, vuelve a arrancar la etiqueta anterior. Corte: unos segundos. Volver atrás:
-   el mismo comando con una etiqueta anterior. **Quién lo corre (pendiente de decisión del
-   responsable):** se propone que GitHub entre por SSH como `ferrebress-deploy` (solo clave, comando
-   forzado a `switch.sh`, sin terminal ni reenvíos), porque el usuario administrador pide segundo factor;
-   la alternativa es que el responsable lo corra a mano después de cada PR aprobado.
+   el mismo comando con una etiqueta anterior. **Quién lo corre:** GitHub entra por SSH como `ferrebress-deploy` (solo clave, comando forzado a
+   `switch.sh`, sin terminal ni reenvíos), porque el usuario administrador pide segundo factor. Desplegar
+   a mano queda descartado (responsable, 2026-12-16). **A revisar** al terminar el diseño de la
+   arquitectura: el usuario de despliegue es una excepción a «un solo usuario por SSH».
 7. **Restauración** (RNF-16):
    | Falla | Quién la resuelve |
    |---|---|
