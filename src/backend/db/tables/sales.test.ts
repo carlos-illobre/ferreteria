@@ -24,6 +24,6 @@ const expected: ColumnKinds<SalesTables> = {
   cash_count: { day: "text", payment_method: "text", expected_cents: "integer", counted_cents: "integer" },
 };
 
-it("ADR-0022 §6: tables of Ventas del día y caja match the database the migrations leave", async () => {
+it("ADR-0022 §6: the tables of Ventas del día y caja match the database the migrations leave", async () => {
   expect(await columnKinds(Object.keys(expected))).toEqual(expected);
 });

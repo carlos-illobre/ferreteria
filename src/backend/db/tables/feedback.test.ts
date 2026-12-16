@@ -17,6 +17,6 @@ const expected: ColumnKinds<FeedbackTables> = {
   feedback_shot: { report_id: "text", position: "integer", file_hash: "text" },
 };
 
-it("ADR-0022 §6: tables of Sugerencias match the database the migrations leave", async () => {
+it("ADR-0022 §6: the tables of Sugerencias match the database the migrations leave", async () => {
   expect(await columnKinds(Object.keys(expected))).toEqual(expected);
 });

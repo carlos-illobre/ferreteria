@@ -13,6 +13,6 @@ const expected: ColumnKinds<SettingsTables> = {
   },
 };
 
-it("ADR-0022 §6: tables of Configuración match the database the migrations leave", async () => {
+it("ADR-0022 §6: the tables of Configuración match the database the migrations leave", async () => {
   expect(await columnKinds(Object.keys(expected))).toEqual(expected);
 });

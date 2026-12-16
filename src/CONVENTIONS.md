@@ -132,10 +132,21 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   types only `"text"` and `"integer"`; every table `.modifyEnd(strictTable())`; no `REAL`, autoincrement, rowid nor
   raw SQL (`pnpm checks`). They run at start, all pending ones in one transaction. A merged migration never
   changes: a new one fixes it. From production on, only migrations that add (tables, columns with a default,
-  indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts`; `migrate.test.ts` checks them.
-- Column names carry their unit (ADR-0023): `amount_cents`, `list_price_e4` (ten-thousandths of a peso),
-  `markup_e2` (hundredths of a percent), `quantity_milli`; instants `*_at` (ISO UTC text), business days `day`/`*_day`
-  (`YYYY-MM-DD`); booleans `is_x` as 0/1.
+  indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts` (`common.ts` for
+  what every feature uses); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
+  No database defaults: every insert writes every column.
+- Column names carry their unit (ADR-0023): `amount_cents` (totals, payments, cash), `list_price_e4` (ten-thousandths
+  of a peso: list, unit and offer prices, costs), `markup_e2` (hundredths of a percent: markups, VAT, discounts,
+  surcharges), `quantity_milli` (thousandths of the unit: quantities, stock), `cost_usd_e6`, `duration_ms`; instants
+  `*_at` (ISO UTC text), business days `day`/`*_day` (`YYYY-MM-DD`), months `month` (`YYYY-MM`); booleans `is_x` as
+  0/1; JSON in a text column only for data nobody queries (`anomaly.data`).
+- Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
+  keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
+  (`@shared/anomalies/types`), opened once per `key`. Users are never deleted (`removed_at`): what they did keeps
+  saying who (ADR-0023 §6).
+- Invented data: `db/seed/common.ts` (ids in `commonIds.ts`) runs first, then each `db/seed/<feature>.ts`
+  (`export const seed = async (db, clock)`), which adds what it needs and never relies on another feature's seed.
+  `seedFile()` fills a database without users (`pnpm dev:full`, end-to-end tests).
 - Writes with several writers (ADR-0022 §5), always in `db.transaction().execute(async (trx) => …)` (SQLite opens it
   with BEGIN IMMEDIATE):
   ```ts
@@ -159,11 +170,12 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Spec | Code |
 |---|---|
 | Venta / Vender | sale / sell |
+| Venta diferida (en papel) | paper sale (`sale.is_paper`) |
 | Renglón (de venta/pedido) | line |
 | Cobrar / Cobro | charge |
 | Medio de pago | paymentMethod |
 | Factura A / B | invoiceType `"A"`/`"B"` |
-| Lista de precios / Planilla | priceList / sheet |
+| Lista de precios / Planilla | priceList / sheet (`supplier_sheet`) |
 | Proveedor | supplier |
 | Producto provisorio | provisionalProduct |
 | Costo / Base del precio | cost / priceBase |
@@ -176,7 +188,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Ficha (de un producto) | productFile |
 | Inventariado / Sin contar | counted / uncounted |
 | Conteo | stockCount |
-| Pedido | order (purchase order to a supplier) |
+| Pedido | order (purchase order to a supplier; table `purchase_order`) |
 | Recepción / Remito | receiving / deliveryNote |
 | Factura de proveedor | supplierInvoice |
 | Caja / Cierre de caja | cashRegister / cashClose |
@@ -187,6 +199,6 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Administración / Configuración | admin / settings |
 | Deshacer | undo |
 | Sugerencias | feedback |
-| Reporte (error o mejora) | report |
+| Reporte (error o mejora) | report (`feedback_report`) |
 | Parámetro | param |
 | Usuario autorizado | authorizedUser |

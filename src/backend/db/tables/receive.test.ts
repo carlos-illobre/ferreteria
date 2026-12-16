@@ -25,6 +25,6 @@ const expected: ColumnKinds<ReceiveTables> = {
   },
 };
 
-it("ADR-0022 §6: tables of Recepción match the database the migrations leave", async () => {
+it("ADR-0022 §6: the tables of Recepción match the database the migrations leave", async () => {
   expect(await columnKinds(Object.keys(expected))).toEqual(expected);
 });

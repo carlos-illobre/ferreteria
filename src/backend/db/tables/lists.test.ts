@@ -41,6 +41,6 @@ const expected: ColumnKinds<ListsTables> = {
   parser_vat: { parser_id: "text", is_with_vat: "integer", answered_at: "text" },
 };
 
-it("ADR-0022 §6: tables of Planillas match the database the migrations leave", async () => {
+it("ADR-0022 §6: the tables of Planillas match the database the migrations leave", async () => {
   expect(await columnKinds(Object.keys(expected))).toEqual(expected);
 });

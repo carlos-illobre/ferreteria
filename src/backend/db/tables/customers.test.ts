@@ -26,6 +26,6 @@ const expected: ColumnKinds<CustomersTables> = {
   account_imputation: { payment_id: "text", sale_id: "text", amount_cents: "integer", is_settled: "integer" },
 };
 
-it("ADR-0022 §6: tables of Clientes match the database the migrations leave", async () => {
+it("ADR-0022 §6: the tables of Clientes match the database the migrations leave", async () => {
   expect(await columnKinds(Object.keys(expected))).toEqual(expected);
 });
