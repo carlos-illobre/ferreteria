@@ -31,7 +31,7 @@ src/frontend/features/<feature>/{api.ts,mocks/}        data access (mocks today,
 src/shared/<feature>/types.ts                          data exchanged with the backend (contract)
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/shared/dates/  src/shared/arrays/                  plain helpers both sides use: ISO days; replaceById, insertAt, sumBy
-src/backend/                                           empty until the backend stage
+src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 ```
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
 `src/backend/`).
@@ -93,6 +93,67 @@ mode (`<folder>/<name>` resolves to `<folder>/mocks/<name>.ts` when it exists) a
 of `src/backend`, `src/frontend/lib/http` and each feature whose `api.ts` calls `@lib/http` (its `.ts`
 files but `api.ts` and `mocks/`). No coverage ignore comments: untested code is deleted or gets the test
 of its requirement.
+
+## Backend (ADR-0020, ADR-0021, ADR-0022, ADR-0028)
+```
+src/backend/app/            server: main.ts, startServer.ts, server.ts (the common checks, in order), testApp.ts
+src/backend/db/             dialect.ts (the only non-portable code), migrate.ts, schema.ts, tables/<owner>.ts,
+                            migrations/<yyyymmddhhmm>_<feature>_<what>.ts
+src/backend/daily/          one file per daily task (ADR-0037)       src/backend/reading/   reading documents (ADR-0034)
+src/backend/<feature>/      same name as src/frontend/features/<feature>
+  routes.ts                 `export const routes = new Hono<AppEnv>()…`: mounted at /api/<feature>, with session
+  publicRoutes.ts           `publicRoutes`, the same without session (sign-in only)
+  onStart.ts                `onStart({ db, clock })`, run once after migrating, before serving
+  <action>.ts               one operation that writes per file (chargeSale.ts)
+```
+- Routes, start tasks and migrations are found by glob: a feature adds files, never edits `server.ts`.
+- Requests: `GET /api/<feature>/<screen>` returns the screen's `XData`; `POST /api/<feature>/<action>` takes the
+  user's intent (ADR-0028). Bodies and params are validated with the Valibot schemas of `src/shared/<feature>/`.
+- Every request goes through, in order: health (`/api/health`), frontend files, body ≤ 100 KB, `X-Api-Version`
+  (426), `Origin` = own host on anything but GET (403), public routes, `__Host-session` (401),
+  `Idempotency-Key` on actions (400 without it, saved answer for 24 h, 409 while the first try runs), `ETag`/304
+  on GET, feature routes. Errors: `throw new ApiError(status, code, message)` → `{ code, message }`; anything
+  else is a 500 answered in `answerError.ts` (no try/catch in the features).
+- Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
+  (`userId`, `email`, `device`). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5).
+  Ids: `newId(c.var.clock())`, UUID v7.
+- Contract change that breaks old clients: raise `src/shared/api-version.ts` (ADR-0041 §3).
+- Tests: `const { request } = await testApp()`; `request(path, init)` is signed in with the right Origin, API
+  version and a new Idempotency-Key (an empty header value leaves it out). `testApp({ routes })` adds made-up
+  routes. The security test walks every `routes.ts` route by itself.
+- `deploy/` holds everything about deploying; a provider's own in `deploy/<provider>/` with its README. No
+  secret nor anything that identifies the machine (IP, host names, domain, admin users): passed at install.
+
+### Database
+- All queries through Kysely, written in the operation that needs them (no repositories). `sql`,
+  `better-sqlite3` and `pg` only in `db/`; SQLite specifics only in `dialect.ts`, each marked
+  `// non-portable: <PostgreSQL equivalent>` (ESLint).
+- Migrations: Kysely's schema builder; name `<yyyymmddhhmm>_<feature>_<what>.ts`; they export `up` only; column
+  types only `"text"` and `"integer"`; every table `.modifyEnd(strictTable())`; no `REAL`, autoincrement, rowid nor
+  raw SQL (`pnpm checks`). They run at start, all pending ones in one transaction. A merged migration never
+  changes: a new one fixes it. From production on, only migrations that add (tables, columns with a default,
+  indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts`; `migrate.test.ts` checks them.
+- Column names carry their unit (ADR-0023): `amount_cents`, `list_price_e4` (ten-thousandths of a peso),
+  `markup_e2` (hundredths of a percent), `quantity_milli`; instants `*_at` (ISO UTC text), business days `day`/`*_day`
+  (`YYYY-MM-DD`); booleans `is_x` as 0/1.
+- Writes with several writers (ADR-0022 §5), always in `db.transaction().execute(async (trx) => …)` (SQLite opens it
+  with BEGIN IMMEDIATE):
+  ```ts
+  // Add or subtract: in SQL, never read-compute-write in JS.
+  await trx.updateTable("product").set((eb) => ({ stock_milli: eb("stock_milli", "-", quantityMilli) }))
+    .where("id", "=", productId).execute();
+  // Change of state: conditioned on the state it comes from; 0 rows touched = someone else got there first.
+  const { numUpdatedRows } = await trx.updateTable("purchase_order").set({ status: "received" })
+    .where("id", "=", orderId).where("status", "=", "sent").executeTakeFirstOrThrow();
+  if (numUpdatedRows === 0n) throw new ApiError(409, "order_not_sent", "…");
+  // Correlative number: increment and read in one statement.
+  const { value } = await trx.updateTable("counter").set((eb) => ({ value: eb("value", "+", 1) }))
+    .where("name", "=", "order").returning("value").executeTakeFirstOrThrow();
+  // Read, then write (debt, cash): read with forUpdate() from dialect.ts inside the same transaction.
+  const account = await forUpdate(trx.selectFrom("account").select("debt_cents").where("id", "=", id))
+    .executeTakeFirstOrThrow();
+  ```
+  The PR lists every write that reads before writing and the pattern it uses.
 
 ## Domain glossary (Spanish spec → code)
 | Spec | Code |
