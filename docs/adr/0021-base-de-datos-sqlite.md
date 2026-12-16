@@ -35,7 +35,7 @@ esa máquina se caen juntos con ella.
    - toda operación que toca varias tablas (cobrar: venta + stock + anomalías) va en **una transacción**.
 2. **Si el proceso se cae**, `systemd` lo vuelve a arrancar (`Restart=on-failure`). No es un
    temporizador: actúa solo cuando el proceso termina con error, y evita que una excepción no prevista
-   deje el local sin sistema hasta que el responsable se entere. **Si se cae la máquina**, el responsable
+   deje el local sin sistema hasta que el responsable se entere (aprobado por el responsable). **Si se cae la máquina**, el responsable
    la restaura a mano con el script de instalación (ADR-0032).
 3. **Despliegue sin corte** (RNF-17): dos instancias del backend alternan (`ferrebress@a`,
    `ferrebress@b`) detrás del proxy. Se arranca la nueva, se espera su chequeo de salud, el proxy le

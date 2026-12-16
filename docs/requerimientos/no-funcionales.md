@@ -120,26 +120,26 @@ siguiente (sin pedidos extra).
 |---|---|---|---|---|
 | `devices.concurrent` | 2 (1 laptop + 1 celular) | Servidor: máximo de sesiones con actividad en una misma ventana de 5 min | > 10 | ADR-0021 |
 | `sales.perDay` | 50 | Derivada | Promedio del mes > 500 | ADR-0021; ADR de reportes |
-| `sales.linesPerSale` | 7 | Derivada | Promedio del mes > 30 | ADR de la API |
-| `suppliers.withList` | 20 | Derivada | > 40 | ADR del catálogo en el dispositivo; ADR-0025 |
-| `products.total` | ≤ 50.000 | Derivada | > 100.000 | ADR-0021; ADR del catálogo en el dispositivo |
-| `catalog.bytes` | ≤ 3 MB comprimido | Servidor, en cada importación | > 5 MB | ADR del catálogo en el dispositivo |
-| `photos.perDay` | 10 | Derivada (registro de cada lectura, ADR-0024) | Promedio del mes > 50 | ADR-0026; ADR de lectura con IA |
-| `activity.byHour` | Lunes a viernes, 9 a 17 | Derivada (ventas) y servidor (pedidos por hora) | > 5 % de la actividad fuera de horario | ADR de despliegue |
-| `time.search` | < 0,1 s | Dispositivo | p95 por encima 3 días hábiles seguidos | ADR-0018; ADR del catálogo en el dispositivo |
-| `time.screenOpen` | < 1 s wifi; < 2 s 4G | Dispositivo, con el tipo de conexión | Igual | ADR-0018; ADR de la API |
-| `time.save` | < 1 s | Dispositivo | Igual | ADR de la API; ADR-0021 |
-| `time.appStart` | < 1,5 s | Dispositivo | Igual | ADR-0018; ADR de PWA |
-| `time.photoRead` | < 15 s | Servidor | Igual | ADR de lectura con IA |
+| `sales.linesPerSale` | 7 | Derivada | Promedio del mes > 30 | ADR-0028 |
+| `suppliers.withList` | 20 | Derivada | > 40 | ADR-0029; ADR-0025 |
+| `products.total` | ≤ 50.000 | Derivada | > 100.000 | ADR-0021; ADR-0029 |
+| `catalog.bytes` | ≤ 3 MB comprimido | Servidor, en cada importación | > 5 MB | ADR-0029 |
+| `photos.perDay` | 10 | Derivada (registro de cada lectura, ADR-0024) | Promedio del mes > 50 | ADR-0026; ADR-0034 |
+| `activity.byHour` | Lunes a viernes, 9 a 17 | Derivada (ventas) y servidor (pedidos por hora) | > 5 % de la actividad fuera de horario | ADR-0032 |
+| `time.search` | < 0,1 s | Dispositivo | p95 por encima 3 días hábiles seguidos | ADR-0018; ADR-0029 |
+| `time.screenOpen` | < 1 s wifi; < 2 s 4G | Dispositivo, con el tipo de conexión | Igual | ADR-0018; ADR-0028 |
+| `time.save` | < 1 s | Dispositivo | Igual | ADR-0028; ADR-0021 |
+| `time.appStart` | < 1,5 s | Dispositivo | Igual | ADR-0018; ADR-0036 |
+| `time.photoRead` | < 15 s | Servidor | Igual | ADR-0034 |
 | `time.server` | p95 < 0,2 s por ruta | Servidor | Igual | ADR-0019; ADR-0021; ADR-0022 |
 | `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0018 |
-| `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR de la API; ADR del catálogo en el dispositivo; ADR-0026 |
-| `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR de tiempo real; ADR de lectura de códigos |
-| `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR de servidor y despliegue; ADR-0021 |
-| `downtime.restore` | Referencia: 2 h por caída (restauración a mano) | Duración de cada caída, medida como `uptime.window` | Una caída > 2 h, o la mediana > 15 min | ADR de servidor y despliegue; ADR-0021 |
+| `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR-0028; ADR-0029; ADR-0026 |
+| `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR-0030; ADR-0035 |
+| `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR-0032; ADR-0021 |
+| `downtime.restore` | Referencia: 2 h por caída (restauración a mano) | Duración de cada caída, medida como `uptime.window` | Una caída > 2 h, o la mediana > 15 min | ADR-0032; ADR-0021 |
 | `db.nonPortablePoints` | ≤ 10 | CI: funciones del único módulo no portable (ADR-0022) | > 10 | ADR-0021; ADR-0022 |
 | `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026 |
-| `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR de lectura con IA |
-| `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR de lectura con IA |
+| `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR-0034 |
+| `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR-0034 |
 
 «ADR de …» = ADR todavía no escrito de [la lista de decisiones](../adr/README.md#decisiones-de-arquitectura-pendientes).

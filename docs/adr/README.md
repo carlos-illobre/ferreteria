@@ -3,10 +3,10 @@
 Cada decisión técnica relevante se registra como un ADR numerado. Un ADR aceptado no se edita:
 si cambia la decisión, se crea uno nuevo que lo **reemplaza**.
 
-Estados: `Preliminar (OK)` | `Propuesto` → `Aceptado` | `Rechazado` | `Reemplazado por ADR-XXXX`.
+Estados: `Preliminar (OK)` | `Propuesto` → `Aceptado` | `Rechazado` | `Retirado` | `Reemplazado por ADR-XXXX`.
 
 Los ADR 0001–0005 fueron **preliminares** (tipo OK, Constitución art. 2.3): la arquitectura general
-reemplazó el 0001 y el 0005 y revisa el resto en el segundo bloque. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
+reemplazó el 0001, el 0002, el 0003 y el 0005, y propone un reemplazo para el 0004. Los ADR 0006–0011 salen del **diseño arquitectónico de UI** (art. 2.1.1); el 0012, de la
 **planificación** (art. 2.1.4). Desde el 0017, de la **arquitectura general**: cada uno se propone con
 sus alternativas, su justificación y lo que se pierde, y el responsable lo aprueba o lo rechaza.
 
@@ -30,9 +30,9 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 |---|---|---|
 | [0000](0000-plantilla.md) | Plantilla | — |
 | [0001](0001-especificacion-como-fuente-de-verdad.md) | Especificación en Markdown dentro del repo como fuente de verdad (SDD) | Reemplazado por ADR-0017 |
-| [0002](0002-aplicacion-web-progresiva.md) | Aplicación web progresiva (PWA) única para laptop y celular | Preliminar (OK) |
-| [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Preliminar (OK) |
-| [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Preliminar (OK) |
+| [0002](0002-aplicacion-web-progresiva.md) | Aplicación web progresiva (PWA) única para laptop y celular | Reemplazado por ADR-0036 |
+| [0003](0003-autenticacion-google-y-passkeys.md) | Login con Google + passkeys (huella) y login en laptop por QR | Reemplazado por ADR-0031 |
+| [0004](0004-lectura-de-remitos-con-ia.md) | Lectura de remitos y facturas con un modelo de IA con visión | Preliminar (OK); lo reemplaza ADR-0034 si se aprueba |
 | [0005](0005-parsers-como-codigo-generado-por-ia.md) | Parsers de listas de precios como código generado por IA | Reemplazado por ADR-0025 |
 | [0006](0006-ui-preact-signals-typescript.md) | UI con Preact, Signals y TypeScript | Aceptado (diseño de UI) |
 | [0007](0007-ui-css-tokens-y-temas.md) | CSS: tokens, capas y CSS Modules | Aceptado (diseño de UI) |
@@ -56,25 +56,26 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0025](0025-planillas-y-parsers.md) | Planillas: parsers en código, pedidos por issue y solo la última planilla | Aceptado (arquitectura) |
 | [0026](0026-archivos-y-fotos.md) | Archivos y fotos | Aceptado (arquitectura) |
 | [0027](0027-deshacer-sin-codigo-en-el-servidor.md) | Deshacer sin código de reversa en el servidor | Aceptado (arquitectura) |
+| [0028](0028-api-por-caso-de-uso.md) | API: Hono, un pedido por pantalla y uno por acción, validada con Valibot | Aceptado (arquitectura) |
+| [0029](0029-catalogo-en-el-dispositivo.md) | Catálogo en el dispositivo con cambios incrementales | Aceptado (arquitectura) |
+| [0030](0030-tiempo-real-con-sse.md) | Tiempo real con SSE, solo con la pantalla visible | Aceptado (arquitectura) |
+| [0031](0031-autenticacion-y-sesiones.md) | Ingreso con Google, passkeys y QR; sesiones en la base; dominio DuckDNS | Aceptado (arquitectura) |
+| [0032](0032-servidor-y-despliegue.md) | Servidor y despliegue: la VPS de Oracle existente, Caddy, dos instancias y restauración a mano | Propuesto |
+| 0033 | Respaldos | Retirado: los respaldos se deciden al terminar el MVP (ver pendientes) |
+| [0034](0034-lectura-de-documentos-con-ia.md) | Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales | Propuesto |
+| [0035](0035-lectura-de-codigos.md) | Lectura de códigos: nativa en Android, librería cargada al usarla en Windows | Aceptado (arquitectura) |
+| [0036](0036-pwa-y-service-worker.md) | PWA con un service worker propio que solo guarda la aplicación | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 
-Se escriben después de que el responsable apruebe el primer bloque, en este orden:
+Tercer bloque, después de que el responsable apruebe el segundo:
 
 | Decisión | Qué decide | Revisa |
 |---|---|---|
-| API | Framework HTTP, forma de los pedidos (uno por pantalla, uno por acción), compresión, idempotencia, validación de entradas, estados de error del cliente | — |
-| Catálogo en el dispositivo | Copia del catálogo con cambios incrementales o búsqueda en el servidor | — |
-| Tiempo real | Celular lector de la laptop, foto desde el celular, QR del ingreso; solo con la pantalla visible | — |
-| Autenticación y sesiones | Google, passkeys, QR, duración de sesiones (RNF-19), dominio DuckDNS para Google y passkeys | ADR-0003 |
-| Lectura con IA | Proveedor (prueba con fotos reales), esquema, tope de gasto (RNF-23) | ADR-0004 |
-| Lectura de códigos | Nativa en Android; librería cargada al usarla en Windows | — |
 | Captura de Sugerencias | Cómo se saca la captura de la pantalla | — |
-| PWA | *Service worker*, instalación, actualización al abrir (RNF-17) | ADR-0002 |
 | Tareas del negocio sin temporizadores | Costos fijos recurrentes del mes y pedidos atrasados, calculados al abrir sus pantallas o en el primer pedido del día; reintentos de planillas al arrancar | — |
 | Reportes | Consultas al momento o resúmenes | — |
 | Pruebas con backend | Datos inventados, pruebas visuales y vistas previas sin mocks | ADR-0016 |
-| Servidor y despliegue | VPS de Oracle ya creada, DuckDNS con HTTPS, proxy, las dos instancias alternadas (ADR-0021), restauración a mano con un script (RNF-16), primer usuario | — |
 | CI/CD y versiones | Despliegue de `main`, migraciones, cliente viejo con servidor nuevo | ADR-0011 |
 | Respaldos (al terminar el MVP) | Pérdida máxima, retención, dónde y copia fuera de Oracle, antes de pasar a producción (RNF-01) | — |
 | Observabilidad y alertas | Registros, errores del navegador, avisos por correo (RNF-24) | — |

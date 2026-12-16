@@ -1,6 +1,6 @@
 # ADR-0002 — Aplicación web progresiva (PWA) única para laptop y celular
 
-- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
+- **Estado:** Reemplazado por ADR-0036
 - **Fecha:** 2026-12-11
 - **Requisitos relacionados:** RF-VE-05, RF-US-02, RF-US-04
 
