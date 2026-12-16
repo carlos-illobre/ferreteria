@@ -82,9 +82,11 @@ Según las dependencias duras. Dentro de una ola, los CU se pueden hacer en para
 | 5 | CU-10, CU-13, CU-14 |
 | 6 | CU-16 |
 
-**Condición previa al paralelismo:** el diseño arquitectónico define el **modelo de datos común**
-(producto, lista, movimiento de stock, venta, pedido, anomalía, parámetro), para que los agentes
-trabajen en paralelo sin chocar.
+**Condición previa al paralelismo:** el **modelo de datos común** (producto, lista, movimiento de stock,
+venta, pedido, anomalía, parámetro) lo deja completo la tarea B2 del
+[plan de construcción](../plan/construccion.md), con los servicios comunes de B3, antes de las rebanadas
+en paralelo. Con el modelo y los datos inventados ya hechos, las olas del plan reemplazan a las de esta
+tabla.
 
 ## Responsabilidades compartidas
 - **Anomalías:** CU-03 da el mecanismo; cada CU registra las suyas (sección "Anomalías que genera").

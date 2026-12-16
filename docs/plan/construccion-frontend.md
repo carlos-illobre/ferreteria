@@ -88,4 +88,5 @@ Ningún cambio de pantallas se da por terminado sin todo esto, y el resultado va
 - **Una pieza se comporta distinto en dos pantallas:** manda la vista de computadora; si hay que elegir,
   se pregunta antes de unificarla.
 - **Licencias:** se revisan solo si el cambio agrega una librería nueva (Constitución 8.6).
-- **Fuera de este plan:** las pruebas unitarias (ADR-0046) y el backend.
+- **Fuera de este plan:** las pruebas unitarias (ADR-0046) y el backend: están en el
+  [plan de construcción](construccion.md).
