@@ -8,8 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode mocks",
     "build": "vite build",
+    "build:mocks": "vite build --mode mocks",
     "preview": "vite preview",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.backend.json && tsc --noEmit -p tsconfig.node.json",

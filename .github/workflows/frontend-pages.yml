@@ -1,6 +1,6 @@
 # Publica el frontend navegable en GitHub Pages (ADR-0011), rama gh-pages:
 # main en la raíz (https://<dueño>.github.io/<repo>/) y cada rama en ramas/<rama>/.
-# Lo último publicado es lo que se ve.
+# Lo último publicado es lo que se ve. Sin servidor: cada api.ts responde con sus mocks/ (ADR-0046).
 name: Frontend en GitHub Pages
 
 on:
@@ -46,10 +46,10 @@ jobs:
             echo "dir=$dir" >> "$GITHUB_OUTPUT"
             echo "base=/${{ github.event.repository.name }}/$dir/" >> "$GITHUB_OUTPUT"
           fi
-      - name: Build
+      - name: Build con los datos de prueba
         env:
           APP_BASE: ${{ steps.dest.outputs.base }}
-        run: pnpm build
+        run: pnpm build:mocks
       - name: Armar lo que se publica
         env:
           DIR: ${{ steps.dest.outputs.dir }}
