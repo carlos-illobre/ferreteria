@@ -1,0 +1,63 @@
+// The only non-portable module (ADR-0021 §1, ADR-0022 §2): everything SQLite-specific lives here, each piece
+// marked with its PostgreSQL equivalent, so moving engines means rewriting this file only (RNF-26).
+import Sqlite from "better-sqlite3";
+import {
+  CompiledQuery,
+  Kysely,
+  SqliteAdapter,
+  SqliteDialect,
+  SqliteDriver,
+  sql,
+  type DatabaseConnection,
+  type DialectAdapter,
+  type Driver,
+  type RawBuilder,
+} from "kysely";
+import type { Database } from "./schema";
+
+// non-portable: PostgreSQL runs DDL inside transactions natively; Kysely assumes SQLite cannot, but it can,
+// so a failed migration leaves nothing behind (ADR-0041 §2).
+class TransactionalDdlAdapter extends SqliteAdapter {
+  override get supportsTransactionalDdl(): boolean {
+    return true;
+  }
+}
+
+// non-portable: PostgreSQL locks the rows it reads with forUpdate(); SQLite takes the write lock up front with
+// BEGIN IMMEDIATE, so a read-then-write never races another writer (ADR-0022 §5).
+class ImmediateDriver extends SqliteDriver {
+  override async beginTransaction(connection: DatabaseConnection): Promise<void> {
+    await connection.executeQuery(CompiledQuery.raw("begin immediate"));
+  }
+}
+
+class FerrebressDialect extends SqliteDialect {
+  constructor(private readonly database: Sqlite.Database) {
+    super({ database });
+  }
+  override createDriver(): Driver {
+    return new ImmediateDriver({ database: this.database });
+  }
+  override createAdapter(): DialectAdapter {
+    return new TransactionalDdlAdapter();
+  }
+}
+
+// non-portable: PostgreSQL takes these settings in the server config. WAL lets readers run while one writes;
+// synchronous=FULL keeps every confirmed transaction on disk before answering (RNF-01, ADR-0021 §1).
+export const openDatabase = (file: string): Kysely<Database> => {
+  const database = new Sqlite(file);
+  database.pragma("journal_mode = WAL");
+  database.pragma("synchronous = FULL");
+  database.pragma("foreign_keys = ON");
+  database.pragma("busy_timeout = 5000");
+  return new Kysely<Database>({ dialect: new FerrebressDialect(database) });
+};
+
+// non-portable: PostgreSQL columns are always strictly typed; there this is an empty modifier. A STRICT
+// SQLite table rejects a value of the wrong type, as PostgreSQL does (ADR-0022 §3).
+export const strictTable = (): RawBuilder<unknown> => sql`strict`;
+
+// non-portable: PostgreSQL returns query.forUpdate(). In SQLite the BEGIN IMMEDIATE of every transaction
+// already holds the write lock, so the read stays as it is (ADR-0022 §5).
+export const forUpdate = <Query>(query: Query): Query => query;

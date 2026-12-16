@@ -11,5 +11,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "tools/**/*.ts", "tests"]
+  "include": ["vite.config.ts", "vite.backend.config.ts", "vitest.config.ts", "tools/**/*.ts", "tests"]
 }

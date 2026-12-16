@@ -1,0 +1,32 @@
+// The instance's settings come from its environment (ADR-0032), with the defaults of `pnpm dev:full`.
+import { describe, expect, it } from "vitest";
+import { readConfig } from "./readConfig";
+
+describe("readConfig", () => {
+  it("ADR-0021 §1: in development it listens only on this machine, with the database in .data/", () => {
+    expect(readConfig({})).toEqual({
+      host: "127.0.0.1",
+      port: 3001,
+      dbFile: ".data/ferrebress.db",
+      staticDir: "dist/frontend",
+      version: "dev",
+    });
+  });
+
+  it("ADR-0041 §6: the container sets where it listens, its files and the deployed commit", () => {
+    const env = {
+      HOST: "0.0.0.0",
+      PORT: "8080",
+      DB_FILE: "/data/f.db",
+      STATIC_DIR: "/app/web",
+      VERSION: "abc123",
+    };
+    expect(readConfig(env)).toEqual({
+      host: "0.0.0.0",
+      port: 8080,
+      dbFile: "/data/f.db",
+      staticDir: "/app/web",
+      version: "abc123",
+    });
+  });
+});

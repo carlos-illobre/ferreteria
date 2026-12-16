@@ -1,0 +1,61 @@
+// Idempotency-Key (ADR-0028 §6): an action retried with the same key gets the first answer, without
+// running again, for 24 h. The key is reserved before running, so a retry that arrives while the first try
+// still runs gets 409 instead of a second sale. A server failure frees the key for the next retry.
+import type { Context } from "hono";
+import { createMiddleware } from "hono/factory";
+import type { AppEnv } from "./appEnv";
+import { ApiError } from "./apiError";
+import { isRead } from "./isRead";
+
+const keptMs = 24 * 60 * 60 * 1000;
+
+// Reserves the key; false when it was already used in the last 24 h.
+const reserve = async (c: Context<AppEnv>, key: string): Promise<boolean> => {
+  const { db, clock, session } = c.var;
+  const now = clock();
+  await db
+    .deleteFrom("idempotency")
+    .where("created_at", "<", new Date(now.getTime() - keptMs).toISOString())
+    .execute();
+  const { numInsertedOrUpdatedRows } = await db
+    .insertInto("idempotency")
+    .values({ user_id: session.userId, key, status: null, body: null, created_at: now.toISOString() })
+    .onConflict((conflict) => conflict.doNothing())
+    .executeTakeFirstOrThrow();
+  return numInsertedOrUpdatedRows === 1n;
+};
+
+const replay = async (c: Context<AppEnv>, key: string): Promise<Response> => {
+  const saved = await c.var.db
+    .selectFrom("idempotency")
+    .select(["status", "body"])
+    .where("user_id", "=", c.var.session.userId)
+    .where("key", "=", key)
+    .executeTakeFirstOrThrow();
+  if (saved.status === null)
+    throw new ApiError(409, "idempotency_in_progress", "The first try is still running.");
+  return new Response(saved.body, { status: saved.status, headers: { "Content-Type": "application/json" } });
+};
+
+const settle = async (c: Context<AppEnv>, key: string): Promise<void> => {
+  const { db, session } = c.var;
+  if (c.res.status >= 500) {
+    await db.deleteFrom("idempotency").where("user_id", "=", session.userId).where("key", "=", key).execute();
+    return;
+  }
+  await db
+    .updateTable("idempotency")
+    .set({ status: c.res.status, body: await c.res.clone().text() })
+    .where("user_id", "=", session.userId)
+    .where("key", "=", key)
+    .execute();
+};
+
+export const idempotency = createMiddleware<AppEnv>(async (c, next) => {
+  if (isRead(c.req.method)) return next();
+  const key = c.req.header("Idempotency-Key");
+  if (!key) throw new ApiError(400, "idempotency_key_missing", "An action needs its Idempotency-Key.");
+  if (!(await reserve(c, key))) return replay(c, key);
+  await next();
+  await settle(c, key);
+});
