@@ -1,13 +1,13 @@
 # CF — Configuración y Administración
 
 - **RF-CF-01** `[SI]` **Configuración**: preferencias que afectan solo al usuario logueado.
-  MVP: `[SI]` activar o desactivar las **animaciones** (modo de ahorro de batería en el celular).
-  Se sumarán más en la etapa de UI/UX (tema claro/oscuro, paleta de colores…).
+  `[SI]` Activar o desactivar las **animaciones** (modo de ahorro de batería en el celular). Las demás
+  preferencias visuales (paleta, modo claro u oscuro) están en los lineamientos de UX. → Q-110
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
 - **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número con significado (precios,
   porcentajes, umbrales, límites de rendimiento, memoria, disco, uso de IA…) se modifica desde
   Administración. Solo se exponen los que sean útiles.
-- **RF-CF-04** Parámetros definidos hasta ahora:
+- **RF-CF-04** Parámetros:
   | Parámetro | Pantalla | Origen |
   |---|---|---|
   | Animaciones activadas | Configuración | RF-CF-01 |

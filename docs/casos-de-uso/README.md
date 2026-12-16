@@ -4,8 +4,9 @@ Cada caso de uso (CU) es una **unidad de trabajo para un agente**: agrupa requis
 relacionados y es lo bastante chico para que varios agentes trabajen en paralelo. Un agente lee solo
 su archivo de CU, los requisitos que cita y la [Constitución](../constitucion.md).
 
-**Cobertura:** cada RF está en exactamente un CU, salvo RF-VE-04 (medios de pago), repartido
-entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funciona en celular y laptop).
+**Cobertura:** cada RF está en un solo CU, salvo RF-VE-04 (medios de pago), repartido entre CU-09 y
+CU-14 (cuenta corriente). Sin CU: RF-US-08, RF-VE-12, RF-VE-13, RF-IN-13, RF-IN-14, RF-CC-07, RF-RE-05 y
+RF-LP-18 (→ Q-108, Q-109). Los RNF aplican a todos los CU (RNF-06: todo CU funciona en celular y laptop).
 
 ## Casos de uso
 
@@ -16,12 +17,12 @@ entre CU-09 y CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: 
 | [CU-03](CU-03-anomalias.md) | Anomalías | AN-01 a 03 | — | CU-01, CU-02 |
 | [CU-04](CU-04-importacion-de-listas.md) | Importación de listas (core) | LP-01 a 07, 09, 10, 12, 14 | CU-03 | CU-02 |
 | [CU-05](CU-05-parsers-iniciales.md) | Parsers de las muestras | LP-11, 13 | CU-04 (contrato) | — |
-| [CU-06](CU-06-busqueda-de-productos.md) | Búsqueda y códigos de barras | LP-08, VE-01, VE-10, US-04, 06, 07 | CU-04 | CU-01 |
-| [CU-07](CU-07-calculo-de-precio.md) | Cálculo del precio | PR-01 a 04, 07 a 09, 11 | CU-04 | CU-02, CU-12 |
+| [CU-06](CU-06-busqueda-de-productos.md) | Búsqueda y códigos de barras | LP-08, VE-01, VE-10, US-04, 06, 07, IN-11 | CU-04 | CU-01 |
+| [CU-07](CU-07-calculo-de-precio.md) | Cálculo del precio | PR-01 a 04, 07 a 09, 11, 12, LP-17 | CU-04 | CU-02, CU-12 |
 | [CU-08](CU-08-stock.md) | Stock y valorización | IN-01 a 03, 09 | CU-04 | — |
 | [CU-09](CU-09-venta.md) | Venta en mostrador | VE-02 a 04, 06, 07, PR-05, 06, 10 | CU-03, CU-06, CU-07, CU-08 | — |
 | [CU-10](CU-10-postventa-y-caja.md) | Postventa y caja | VE-05, 08, 09 | CU-09 | — |
-| [CU-11](CU-11-conteo-y-ajustes.md) | Conteo y ajustes | IN-04 a 08, 10 | CU-03, CU-06, CU-08 | — |
+| [CU-11](CU-11-conteo-y-ajustes.md) | Conteo y ajustes | IN-04 a 08, 10, 12 | CU-03, CU-06, CU-08 | — |
 | [CU-12](CU-12-pedidos.md) | Pedidos a proveedores | CO-01, 05, 06, LP-15, 16 | CU-04, CU-06 | — |
 | [CU-13](CU-13-recepcion.md) | Recepción de mercadería | CO-02, 03, 07 a 09 | CU-03, CU-08, CU-12 | — |
 | [CU-14](CU-14-cuenta-corriente.md) | Cuenta corriente | CC-01 a 06, VE-04 (parcial) | CU-07, CU-09 | — |

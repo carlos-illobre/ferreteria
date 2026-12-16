@@ -3,7 +3,7 @@
 - **RF-LP-01** `[SI]` Importar listas de precios de proveedores. Cada formato se lee con su parser.
 - **RF-LP-02** `[SI]` Nadie configura formatos a mano. Al importar, el sistema prueba los parsers
   existentes; si ninguno reconoce la planilla, la guarda como **pendiente** y genera una anomalía.
-  El administrador pide a una IA que genere el parser nuevo y lo integra a `main`.
+  El administrador pide a una IA que genere el parser nuevo y lo integra a `main`. → Q-100
 - **RF-LP-03** `[OK]` Cada parser reconoce su formato y declara el proveedor: quien importa solo sube
   el archivo (si es técnicamente viable).
 - **RF-LP-04** `[OK]` Al desplegarse un parser nuevo, las planillas pendientes que reconoce se importan
@@ -34,8 +34,8 @@
   armar los pedidos y para que el vendedor compruebe a mano que el precio de venta está bien calculado.
   Son información **interna**: los clientes no deben verlos (RF-PR-12).
 - **RF-LP-18** `[OK]` Se guarda **solo la última planilla importada de cada proveedor**: la nueva
-  reemplaza a la anterior. Esa planilla se puede **descargar** desde Planillas. El botón nuevo se
-  muestra al responsable con capturas antes de construirlo (RNF-02).
+  reemplaza a la anterior. Esa planilla se puede **descargar** desde Planillas. El botón no está en la
+  aplicación aprobada: se muestra al responsable con capturas antes de construirlo (RNF-02). → Q-108
 
 ## Formatos conocidos
 Muestras y particularidades: [`../analisis/muestras/README.md`](../analisis/muestras/README.md).
