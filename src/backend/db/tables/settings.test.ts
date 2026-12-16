@@ -1,0 +1,18 @@
+// The tables of Configuración against the database the migrations leave (ADR-0022 §6).
+import { expect, it } from "vitest";
+import { columnKinds, type ColumnKinds } from "../columnKinds";
+import type { SettingsTables } from "./settings";
+
+const expected: ColumnKinds<SettingsTables> = {
+  user_preference: {
+    user_id: "text",
+    is_motion_on: "integer",
+    palette: "text",
+    color_mode: "text",
+    updated_at: "text",
+  },
+};
+
+it("ADR-0022 §6: tables of Configuración match the database the migrations leave", async () => {
+  expect(await columnKinds(Object.keys(expected))).toEqual(expected);
+});

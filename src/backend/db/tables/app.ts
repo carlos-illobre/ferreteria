@@ -1,10 +1,15 @@
 // Tables of the common backend: who may enter and their sessions (ADR-0031 §1–2), saved answers of the
-// actions (ADR-0028 §6) and the record of the daily tasks (ADR-0037). Units in the column names (ADR-0023).
+// actions (ADR-0028 §6), the record of the daily tasks (ADR-0037) and the hourly metrics (ADR-0024 §2). Units in
+// the column names (ADR-0023).
 export interface AppTables {
+  // A removed user keeps its row, so what it did still says who (ADR-0023 §6); it can no longer sign in.
   authorized_user: {
     id: string;
     email: string;
     created_at: string;
+    // «Hoy, 09:02» in Administración; null: never signed in.
+    last_seen_at: string | null;
+    removed_at: string | null;
   };
   // The cookie token is never stored, only its hash. A computer's session is never locked: there
   // unlocked_until equals expires_at (RF-US-05, RF-US-09).
@@ -27,5 +32,17 @@ export interface AppTables {
   daily_run: {
     day: string;
     started_at: string;
+  };
+  // One row per indicator and hour, written with the first request of the next one (ADR-0024 §2). Units by
+  // indicator (RNF-20): milliseconds, bytes or a count.
+  metric_hour: {
+    name: string;
+    // The hour in UTC, «2026-12-16T15».
+    hour: string;
+    count: number;
+    sum: number;
+    max: number;
+    // The fixed buckets of the histogram, as a JSON array of counts.
+    buckets: string;
   };
 }

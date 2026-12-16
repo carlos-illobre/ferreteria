@@ -1,0 +1,36 @@
+// Tables of Ventas del día y caja (CU-10): returns, and the cash register's opening, close and counts.
+import type { PaymentMethodId } from "@shared/sell/types";
+
+export interface SalesTables {
+  // RF-VE-08: some products of a sale come back, with a reason; the stock goes back with them.
+  sale_return: {
+    id: string;
+    sale_id: string;
+    reason: string;
+    // What was given back to the customer.
+    amount_cents: number;
+    created_at: string;
+    day: string;
+  };
+  sale_return_line: {
+    return_id: string;
+    sale_line_id: string;
+    quantity_milli: number;
+  };
+  // RF-VE-13, RF-VE-09: one per business day, with who opened and who closed it (ADR-0023 §6).
+  cash_register: {
+    day: string;
+    opened_at: string;
+    opened_by: string;
+    change_cents: number;
+    closed_at: string | null;
+    closed_by: string | null;
+  };
+  // RF-VE-09: what the close expected and what was counted, by payment method.
+  cash_count: {
+    day: string;
+    payment_method: PaymentMethodId;
+    expected_cents: number;
+    counted_cents: number;
+  };
+}

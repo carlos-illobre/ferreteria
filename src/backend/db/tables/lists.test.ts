@@ -1,0 +1,46 @@
+// The tables of Planillas against the database the migrations leave (ADR-0022 §6).
+import { expect, it } from "vitest";
+import { columnKinds, type ColumnKinds } from "../columnKinds";
+import type { ListsTables } from "./lists";
+
+const expected: ColumnKinds<ListsTables> = {
+  supplier_sheet: {
+    id: "text",
+    supplier_id: "text null",
+    file_hash: "text",
+    file_name: "text",
+    state: "text",
+    parser_id: "text null",
+    uploaded_at: "text",
+    imported_at: "text null",
+    product_count: "integer",
+    offer_count: "integer",
+    parser_requested_at: "text null",
+    parser_request_state: "text null",
+  },
+  list_import: {
+    id: "text",
+    supplier_id: "text",
+    file_name: "text",
+    imported_at: "text",
+    day: "text",
+    product_count: "integer",
+    new_count: "integer",
+    up_count: "integer",
+    down_count: "integer",
+    gone_count: "integer",
+    unread_count: "integer",
+    average_change_e2: "integer null",
+  },
+  list_price_change: {
+    import_id: "text",
+    product_id: "text",
+    before_e4: "integer null",
+    now_e4: "integer null",
+  },
+  parser_vat: { parser_id: "text", is_with_vat: "integer", answered_at: "text" },
+};
+
+it("ADR-0022 §6: tables of Planillas match the database the migrations leave", async () => {
+  expect(await columnKinds(Object.keys(expected))).toEqual(expected);
+});

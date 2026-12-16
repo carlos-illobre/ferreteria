@@ -1,0 +1,42 @@
+// The common backend tables against the database the migrations leave (ADR-0022 §6).
+import { expect, it } from "vitest";
+import { columnKinds, type ColumnKinds } from "../columnKinds";
+import type { AppTables } from "./app";
+
+const expected: ColumnKinds<AppTables> = {
+  authorized_user: {
+    id: "text",
+    email: "text",
+    created_at: "text",
+    last_seen_at: "text null",
+    removed_at: "text null",
+  },
+  session: {
+    token_hash: "text",
+    user_id: "text",
+    device: "text",
+    expires_at: "text",
+    unlocked_until: "text",
+    created_at: "text",
+  },
+  idempotency: {
+    user_id: "text",
+    key: "text",
+    status: "integer null",
+    body: "text null",
+    created_at: "text",
+  },
+  daily_run: { day: "text", started_at: "text" },
+  metric_hour: {
+    name: "text",
+    hour: "text",
+    count: "integer",
+    sum: "integer",
+    max: "integer",
+    buckets: "text",
+  },
+};
+
+it("ADR-0022 §6: the app tables match the database the migrations leave", async () => {
+  expect(await columnKinds(Object.keys(expected))).toEqual(expected);
+});

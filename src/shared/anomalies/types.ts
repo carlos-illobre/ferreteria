@@ -3,6 +3,43 @@ import type { ParserRequest } from "../lists/types";
 
 export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash";
 
+// Every anomaly the MVP registers (RF-AN-03), with the use case that detects it.
+export type AnomalyType =
+  // CU-08, RF-IN-02: a movement leaves a counted product below zero.
+  | "negativeStock"
+  // CU-04, RF-LP-02: no parser recognises the sheet (closes by itself once imported, RF-LP-04).
+  | "sheetWithoutParser"
+  // CU-04, RF-LP-02: two parsers recognise it; it is not imported.
+  | "sheetTwoParsers"
+  // CU-04, RF-LP-06: the VAT answer for a format changed.
+  | "vatAnswerChanged"
+  // CU-04: a supplier's cost rose more than the threshold.
+  | "costRise"
+  // CU-04: many rows of the list could not be read.
+  | "unreadRows"
+  // CU-09, RF-PR-10: a manual price far from the suggested one.
+  | "manualPrice"
+  // CU-09: sold below cost.
+  | "belowCost"
+  // CU-10, RF-VE-08: a sale voided or returned.
+  | "saleVoided"
+  // CU-10, RF-VE-05: a sale loaded from paper (informative).
+  | "paperSale"
+  // CU-10, RF-VE-09: the cash close found a difference.
+  | "cashDifference"
+  // CU-11, RF-IN-05: a counted product counted again with another quantity.
+  | "countDifference"
+  // CU-12, RF-CO-06: a sent order past its expected day.
+  | "lateOrder"
+  // CU-13, RF-CO-07: what arrived differs from the order.
+  | "receivingDifference"
+  // CU-13, RF-CO-08: a delivery note line in no list.
+  | "provisionalProduct"
+  // CU-13, RF-CO-09: the invoice brings other prices than the order.
+  | "invoicePrice"
+  // CU-13: the employee corrected what was read from a photo.
+  | "readingCorrected";
+
 // What the anomaly shows to decide: two values side by side, an unread sheet, or a suggested product.
 export type AnomalyDetail =
   | { type: "compare"; expected: [string, string]; found: [string, string]; note?: string }

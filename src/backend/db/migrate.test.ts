@@ -7,35 +7,48 @@ import { migrate } from "./migrate";
 import { migrationFiles } from "./migrationFiles";
 import type { Database } from "./schema";
 
-// What each column must be, derived from the types: a column whose type changes and whose migration does not
-// (or the other way around) fails here.
-type ColumnKind<Value> = Value extends number | null ? "integer" : "text";
-type Columns = {
-  [Table in keyof Database]: {
-    [Column in keyof Database[Table]]-?: null extends Database[Table][Column]
-      ? `${ColumnKind<Database[Table][Column]>} null`
-      : ColumnKind<Database[Table][Column]>;
-  };
-};
-
-const expected: Columns = {
-  authorized_user: { id: "text", email: "text", created_at: "text" },
-  session: {
-    token_hash: "text",
-    user_id: "text",
-    device: "text",
-    expires_at: "text",
-    unlocked_until: "text",
-    created_at: "text",
-  },
-  idempotency: {
-    user_id: "text",
-    key: "text",
-    status: "integer null",
-    body: "text null",
-    created_at: "text",
-  },
-  daily_run: { day: "text", started_at: "text" },
+// Every table the types declare, and only those: the columns of each are checked in tables/<owner>.test.ts.
+const tables: Record<keyof Database, true> = {
+  account_imputation: true,
+  account_payment: true,
+  ai_reading: true,
+  anomaly: true,
+  authorized_user: true,
+  cash_count: true,
+  cash_register: true,
+  counter: true,
+  customer: true,
+  daily_run: true,
+  feedback_report: true,
+  feedback_shot: true,
+  file: true,
+  fixed_cost: true,
+  fixed_cost_category: true,
+  idempotency: true,
+  list_import: true,
+  list_price_change: true,
+  login_code: true,
+  manual_price: true,
+  metric_hour: true,
+  param: true,
+  parser_vat: true,
+  passkey: true,
+  product: true,
+  product_barcode: true,
+  purchase_order: true,
+  purchase_order_line: true,
+  receiving: true,
+  receiving_line: true,
+  sale: true,
+  sale_line: true,
+  sale_return: true,
+  sale_return_line: true,
+  session: true,
+  stock_movement: true,
+  supplier: true,
+  supplier_invoice: true,
+  supplier_sheet: true,
+  user_preference: true,
 };
 
 const migrated = async (): Promise<Kysely<Database>> => {
@@ -45,21 +58,10 @@ const migrated = async (): Promise<Kysely<Database>> => {
 };
 
 describe("migrations", () => {
-  it("ADR-0022 §6: the table types match the database the migrations leave", async () => {
+  it("ADR-0022 §6: the migrations leave exactly the tables the types declare", async () => {
     const db = await migrated();
-    const tables = await db.introspection.getTables();
-    const actual = Object.fromEntries(
-      tables.map((table) => [
-        table.name,
-        Object.fromEntries(
-          table.columns.map((column) => [
-            column.name,
-            `${column.dataType.toLowerCase()}${column.isNullable ? " null" : ""}`,
-          ]),
-        ),
-      ]),
-    );
-    expect(actual).toEqual(expected);
+    const names = (await db.introspection.getTables()).map(({ name }) => name);
+    expect(names.sort()).toEqual(Object.keys(tables).sort());
   });
 
   it("ADR-0041 §2: running them again on a migrated database changes nothing", async () => {

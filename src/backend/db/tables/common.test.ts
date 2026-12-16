@@ -1,0 +1,76 @@
+// The common tables against the database the migrations leave (ADR-0022 §6).
+import { expect, it } from "vitest";
+import { columnKinds, type ColumnKinds } from "../columnKinds";
+import type { CommonTables } from "./common";
+
+const expected: ColumnKinds<CommonTables> = {
+  supplier: { id: "text", name: "text", created_at: "text" },
+  product: {
+    id: "text",
+    supplier_id: "text",
+    code: "text null",
+    name: "text",
+    brand: "text null",
+    presentation: "text null",
+    search_text: "text",
+    units_per_pack: "integer null",
+    list_price_e4: "integer null",
+    is_list_with_vat: "integer",
+    vat_rate_e2: "integer",
+    supplier_price_e4: "integer null",
+    quantity_note: "text null",
+    offer_price_e4: "integer null",
+    offer_until_day: "text null",
+    unit: "text null",
+    sale_step_milli: "integer null",
+    status: "text",
+    stock_milli: "integer",
+    is_counted: "integer",
+    location: "text null",
+    min_stock_milli: "integer null",
+    last_markup_e2: "integer null",
+    photo_hash: "text null",
+    thumb_hash: "text null",
+    list_sheet: "text null",
+    linked_product_id: "text null",
+    catalog_version: "integer",
+    created_at: "text",
+  },
+  product_barcode: { code: "text", product_id: "text", is_from_list: "integer", created_at: "text" },
+  stock_movement: {
+    id: "text",
+    product_id: "text",
+    kind: "text",
+    quantity_milli: "integer",
+    stock_after_milli: "integer",
+    origin_id: "text null",
+    write_off_reason: "text null",
+    reason_text: "text null",
+    user_id: "text",
+    created_at: "text",
+    day: "text",
+  },
+  anomaly: {
+    id: "text",
+    type: "text",
+    key: "text",
+    subject: "text",
+    data: "text null",
+    origin_id: "text null",
+    user_id: "text null",
+    created_at: "text",
+    day: "text",
+    closed_at: "text null",
+    reviewed_at: "text null",
+    reviewed_by: "text null",
+    review_comment: "text null",
+  },
+  param: { id: "text", value_e4: "integer", updated_at: "text" },
+  fixed_cost_category: { name: "text", position: "integer" },
+  file: { hash: "text", kind: "text", content_type: "text", bytes: "integer", created_at: "text" },
+  counter: { name: "text", value: "integer" },
+};
+
+it("ADR-0022 §6: common tables (suppliers, products, stock, anomalies, parameters, files, counters) match the database the migrations leave", async () => {
+  expect(await columnKinds(Object.keys(expected))).toEqual(expected);
+});
