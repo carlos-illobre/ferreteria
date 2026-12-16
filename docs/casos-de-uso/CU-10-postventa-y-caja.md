@@ -2,7 +2,7 @@
 
 **Objetivo:** corregir ventas, cargar las hechas en papel y cerrar la caja del día.
 **Actores:** vendedor.
-**Requisitos:** RF-VE-05, RF-VE-08, RF-VE-09.
+**Requisitos:** RF-VE-05, RF-VE-08, RF-VE-09, RF-VE-12, RF-VE-13.
 **Dependencias:** CU-09 (dura).
 
 ## Flujos
@@ -12,7 +12,10 @@
   leen sus ventas; el vendedor revisa y corrige lo leído (también puede cargarlas a mano). Cada venta
   del papel se carga con su fecha real
   (sin hora: no se registra a mano), cada producto con su cantidad y el precio anotado (hasta N días
-  atrás); queda marcada como diferida.
+  atrás); queda marcada como diferida. La lectura de la foto sigue CU-18.
+- **Ventas del día:** se filtran por medio de pago (efectivo, digitales, a cuenta) y se ven las
+  anuladas; se pueden ver las ventas y la caja de otro día eligiendo la fecha.
+- **Apertura de caja:** se registra la hora y el fondo de cambio; el cierre lo tiene en cuenta.
 - **Cierre de caja:** al final del día el sistema muestra lo esperado por medio de pago; el vendedor
   informa lo contado y el sistema registra las diferencias.
 

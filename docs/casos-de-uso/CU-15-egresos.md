@@ -12,5 +12,8 @@
 - **Costo fijo (incluidos los impuestos pagados):** se registra con categoría, fecha y monto. Los recurrentes
   se generan solos cada mes y se confirman con un toque.
 
+## Reglas
+- La lectura de fotos sigue CU-18 (tope de gasto, fallas, lecturas sin confirmar).
+
 ## Parámetros
 Categorías de costos fijos.

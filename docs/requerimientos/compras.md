@@ -5,8 +5,7 @@
   cuándo, y para fijar la base del precio de venta (RF-PR-08).
 - **RF-CO-02** `[SI]` Registrar la llegada de mercadería con una **foto** del remito o la factura:
   el sistema lee los datos y el empleado verifica la lectura antes de sumar stock.
-- **RF-CO-03** `[OK]` La lectura de fotos debe tener un **costo mínimo**. La tecnología se decide en
-  el diseño arquitectónico.
+- **RF-CO-03** `[OK]` La lectura de fotos debe tener un **costo mínimo** (ADR-0034).
 - **RF-CO-04** `[OK]` Facturas de proveedores con vencimiento, que se marcan como pagadas; sin conciliación bancaria.
   La factura se registra con una **foto**: el sistema lee proveedor, número, total y vencimiento, y el usuario
   verifica la lectura (como en RF-CO-02). También se registra una factura que ya está pagada, con la fecha del

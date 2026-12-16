@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-04, RNF-06, RNF-11, RNF-14, RNF-15, RNF-17
+- **Requerimientos relacionados:** RF-GE-03, RF-GE-04; RNF-04, RNF-06, RNF-11, RNF-14, RNF-15, RNF-17
 
 ## Contexto
 Una sola aplicación web instalable para laptop y celular (RNF-06). La versión nueva se toma **al abrir**,
@@ -29,8 +29,9 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
    muestra el estado «sin conexión» de ADR-0028 en lugar de la página de error de Chrome.
 4. **Actualización** (RNF-17): el service worker nuevo se instala en segundo plano solo mientras la
    aplicación está abierta y **se activa la próxima vez que se abre**. Si el servidor responde que la
-   versión del cliente ya no es compatible (ADR-0041), la aplicación lo dice y se recarga **al terminar
-   la venta en curso**.
+   versión del cliente no es compatible (426, ADR-0041), la aplicación muestra «Hay una versión nueva»
+   con «Actualizar»; al tocarlo, guarda la venta en curso en `sessionStorage`, recarga y la recupera
+   (RF-GE-04).
 5. **Reemplazable:** hace solo lo que pide el MVP (caché del build e instalación), aislado en
    `src/frontend/sw.ts`, sin que otro código dependa de él. No se invierte en él más allá de eso.
 
@@ -38,7 +39,7 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
 - **Datos y velocidad:** abrir la aplicación no baja nada que no haya cambiado; `time.appStart` depende
   solo del dispositivo.
 - **Agentes y KISS:** un archivo que se lee entero; ninguna configuración implícita.
-- **RNF-02:** la aplicación nunca cambia en medio de una tarea.
+- **RNF-02:** la aplicación cambia en medio de una tarea solo si la versión es incompatible, y sin perder la venta en curso.
 
 ## Lo que se pierde
 - Un dispositivo usa la versión vieja hasta que se vuelve a abrir la aplicación.

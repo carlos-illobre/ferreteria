@@ -2,11 +2,13 @@
 
 **Objetivo:** vender a crédito a clientes de confianza y cobrarles a precio actual.
 **Actores:** vendedor.
-**Requisitos:** RF-CC-01, RF-CC-02, RF-CC-03, RF-CC-04, RF-CC-05, RF-CC-06, RF-VE-04 (medio cuenta corriente).
+**Requisitos:** RF-CC-01, RF-CC-02, RF-CC-03, RF-CC-04, RF-CC-05, RF-CC-06, RF-CC-07, RF-VE-04 (medio cuenta corriente).
 **Dependencias:** CU-09 (dura: agrega el medio de pago), CU-07 (dura: precio actual).
 
 ## Flujos
-- **Alta de cliente:** nombre y descripción libre.
+- **Alta de cliente:** nombre, descripción libre, factura (B por defecto, o A con su CUIT) y la marca
+  «puede llevar a cuenta». Solo con esa marca se le vende en cuenta corriente.
+- **Lista de clientes:** se filtra por los que deben y los bloqueados.
 - **Vender en cuenta corriente:** en CU-09 se elige el medio "cuenta corriente" y se busca el
   cliente por nombre (los bloqueados no aparecen). La deuda se guarda como productos y cantidades.
 - **Consultar deuda:** el sistema muestra fechas, productos y el monto **a precio actual**, con el

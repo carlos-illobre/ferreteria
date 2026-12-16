@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-17, RNF-18, RNF-27; ADR-0011, ADR-0015, ADR-0016, ADR-0021,
+- **Requerimientos relacionados:** RF-GE-04; RNF-17, RNF-18, RNF-27; ADR-0011, ADR-0015, ADR-0016, ADR-0021,
   ADR-0032, ADR-0036
 
 ## Contexto
@@ -29,8 +29,9 @@ anterior (se actualizan al abrir, ADR-0036).
    chequeo de salud. Si fallan, `deploy/switch.sh` vuelve a arrancar la versión anterior y el despliegue
    queda en rojo. En producción, las destructivas van fuera de la ventana (ADR-0021).
 3. **Compatibilidad:** `src/shared/api-version.ts` tiene un número. El cliente lo manda en cada pedido
-   (`X-Api-Version`); el servidor acepta el actual y el anterior. Con uno más viejo responde 426 y el
-   cliente recarga **al terminar la venta en curso** (ADR-0036). Regla de PR: un cambio que rompe el
+   (`X-Api-Version`); el servidor acepta el actual y el anterior. Con uno más viejo responde 426: el
+   cliente muestra «Hay una versión nueva» con «Actualizar», guarda la venta en curso en
+   `sessionStorage`, recarga y la recupera (RF-GE-04, ADR-0036). Regla de PR: un cambio que rompe el
    contrato sube el número; se prefiere agregar campos opcionales.
 4. **Volver atrás:** el administrador corre `deploy/switch.sh <commit>` por SSH (el webhook nunca elige la
    versión, ADR-0032). En producción el código viejo corre sobre el esquema nuevo (migraciones aditivas
@@ -52,7 +53,7 @@ anterior (se actualizan al abrir, ADR-0036).
 ## Justificación
 - **Seguridad:** el workflow tiene los permisos justos y no ejecuta acciones que puedan cambiar sin aviso;
   la imagen no corre como root.
-- **Disponibilidad (RNF-17):** sin recargas a mitad de una venta; sin corte desde producción.
+- **Disponibilidad (RNF-17):** una recarga obligada no pierde la venta en curso; sin corte desde producción.
 - **Agentes:** un workflow nuevo con un solo propósito; una regla de versión en un archivo.
 - **Disco (RNF-27):** la imagen base más chica que sirva.
 

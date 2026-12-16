@@ -27,19 +27,19 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 ## Etapas
 
 1. **Análisis**: requerimientos → casos de uso.
-2. **UI/UX** (terminada): mapa de pantallas → maquetas. La maqueta se retiró al aprobar los componentes.
+2. **UI/UX** (terminada): mapa de pantallas y lineamientos visuales (`docs/ux/`).
 3. **Diseño arquitectónico de UI** (terminada): tecnologías y organización de la biblioteca de componentes, sin backend.
 4. **Planificación** (terminada): tareas de la construcción, su orden y sus dependencias (`docs/plan/`).
 5. **Construcción del frontend** (terminada): componentes y pantallas con datos de prueba, aprobados y
    cuidados por las pruebas visuales (ADR-0016). La aplicación es la fuente de verdad visual (la vista de
    computadora).
-6. **Arquitectura general** (actual): lo que falta del frontend, el backend y todo aspecto técnico, con los
+6. **Arquitectura general** (terminada): lo que falta del frontend, el backend y todo aspecto técnico, con los
    requisitos no funcionales completos; cada decisión, un ADR aprobado por el responsable.
 7. **Planificación** y **construcción**: se definen al llegar a ellas.
 
 ## Ambientes
 
-- `main`: ambiente de pruebas (único ambiente por ahora).
+- `main`: ambiente de pruebas, el único (RNF-18).
 - Cada tarea se trabaja en un branch descriptivo con commits chicos y llega a `main` por un PR
   que se abre al terminar la tarea (Constitución, art. 8).
 

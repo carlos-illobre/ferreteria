@@ -1,16 +1,19 @@
 # CF — Configuración y Administración
 
 - **RF-CF-01** `[SI]` **Configuración**: preferencias que afectan solo al usuario logueado.
-  MVP: `[SI]` activar o desactivar las **animaciones** (modo de ahorro de batería en el celular).
-  Se sumarán más en la etapa de UI/UX (tema claro/oscuro, paleta de colores…).
+  `[SI]` Activar o desactivar las **animaciones** (modo de ahorro de batería en el celular).
+  `[OK]` Elegir la **paleta de colores**. El modo claro u oscuro se cambia con el sol y la luna de la
+  cabecera y también es una preferencia. `[OK]` Las preferencias (animaciones, paleta y modo) se guardan **por usuario**, en el servidor: son las mismas en la
+  laptop y en el celular.
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
 - **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número con significado (precios,
   porcentajes, umbrales, límites de rendimiento, memoria, disco, uso de IA…) se modifica desde
   Administración. Solo se exponen los que sean útiles.
-- **RF-CF-04** Parámetros definidos hasta ahora:
+- **RF-CF-04** Parámetros:
   | Parámetro | Pantalla | Origen |
   |---|---|---|
   | Animaciones activadas | Configuración | RF-CF-01 |
+  | Paleta de colores | Configuración | RF-CF-01 |
   | Múltiplo de redondeo | Administración | RF-PR-07 |
   | Opciones de % de ganancia | Administración | RF-PR-02 |
   | Umbral de diferencia del precio manual | Administración | RF-PR-10 |
@@ -21,3 +24,4 @@
   | Umbrales de anomalías | Administración | RF-AN-03 |
   | Categorías de costos fijos | Administración | RF-RE-03 |
   | Usuarios autorizados | Administración | RF-US-01 |
+  | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |

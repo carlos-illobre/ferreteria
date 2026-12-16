@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-RE-03; RNF-11, RNF-22, RNF-23
+- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-RE-03, RF-GE-07 a RF-GE-09; RNF-11, RNF-22, RNF-23
 
 ## Contexto
 La IA lee **cuatro documentos**: remito, factura de proveedor, hoja del cuaderno (manuscrita) y
@@ -47,10 +47,10 @@ comprobante de costo fijo. Las fotos se pueden mandar a un proveedor (RNF-22). T
    renglón vuelve con su confianza; la pantalla marca lo dudoso. **Nunca entra stock sin la confirmación
    del usuario.**
 5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: el reintento recibe la misma
-   lectura sin pagarla dos veces.
+   lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024); antes de leer se compara el gasto
    del mes con el tope de Administración; al 80 % la pantalla de lectura lo avisa; al 100 % ofrece la
-   carga a mano.
+   carga a mano (RF-GE-08). El tope está en RF-CF-04.
 7. **Privacidad:** solo planes en los que el proveedor **no use los datos para entrenar**; se verifica en
    las condiciones de la opción elegida.
 

@@ -1,6 +1,6 @@
 # RNF — Requisitos no funcionales
 
-Definidos en la fase de arquitectura general. Marcas de tipo: ver [README](README.md).
+Marcas de tipo: ver [README](README.md).
 Cada número es un **supuesto medido** (RNF-20): si la medición se aparta, se revisa la decisión que
 depende de él.
 
@@ -22,7 +22,7 @@ depende de él.
   baja, guardar un conteo) se pueden **deshacer** durante unos segundos, desde el aviso que confirma la
   acción. Los cambios que se revierten con el mismo control (una cantidad, un porcentaje, un precio, una
   preferencia) no llevan Deshacer: llenarían la pantalla de avisos. `[OK]` No es obligatorio en el MVP;
-  se mantiene porque no cuesta código en el servidor (ADR-0027).
+  va porque no cuesta código en el servidor (ADR-0027).
 - **RNF-09** `[OK]` Accesibilidad: alcanza con lo que tiene la interfaz aprobada (contraste, tamaños,
   reducir movimiento).
 
@@ -69,7 +69,7 @@ depende de él.
   corta el servicio unos segundos. **En producción (después del MVP):** dentro de la ventana de
   servicio (RNF-16), **sin corte**, y los cambios grandes de base de datos, fuera de la ventana
   (ADR-0021).
-- **RNF-18** `[SI]` Por ahora hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
+- **RNF-18** `[SI]` Hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
   (Constitución 8.1). `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
   empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos: antes hay que sumar las
   reglas de producción (dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana,
@@ -91,14 +91,15 @@ depende de él.
     o la cuenta, se pierden los datos.
 
 ## Acceso, privacidad y costos
-- **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día**; en la laptop, la sesión
-  queda abierta **hasta que se apaga la computadora** (RF-US-05).
-- **RNF-21** `[OK]` Las preferencias de Configuración quedan **en cada dispositivo**.
+- **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día** y la sesión dura 30 días
+  (RF-US-09); en la laptop, la sesión queda abierta **hasta que se cierra Chrome**, como mucho 7 días
+  (RF-US-05).
+- **RNF-21** `[OK]` Las preferencias de Configuración se guardan **por usuario**, en el servidor (RF-CF-01).
 - **RNF-22** `[OK]` Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se pueden mandar
   al proveedor de IA. Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
   guardados en el servidor propio.
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
-  avisa; al 100 % la foto no se lee y se carga a mano.
+  avisa; al 100 % la foto no se lee y se carga a mano (RF-GE-08).
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
   de DuckDNS del responsable. **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
   al responsable) quedan para después del MVP. Si una decisión necesita un
@@ -108,10 +109,10 @@ depende de él.
   12 GB de memoria sin swap, unos 190 GB de disco, Ubuntu 24.04 LTS, región de Brasil, IP pública
   reservada. Es **compartida** con otra aplicación: cada una con su usuario, su motor de contenedores sin root (Ferrebress: Podman, ADR-0045) y un
   bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
-- **RNF-25** Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
+- **RNF-25** `[SI]` Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
   auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
   funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
-  apertura y cierre de caja) guardan el usuario como **dato del negocio**, no como auditoría. `SI`
+  apertura y cierre de caja) guardan el usuario como **dato del negocio**, no como auditoría.
 
 ## Portabilidad de la base
 - **RNF-26** `[SI]` Todo lo que toca SQLite se escribe para que **pasar a PostgreSQL sea rápido y sin

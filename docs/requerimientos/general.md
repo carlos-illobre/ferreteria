@@ -1,0 +1,33 @@
+# GE — Comportamiento común
+
+Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara y lectura de fotos con IA.
+
+## Errores y conexión
+- **RF-GE-01** `[OK]` **No se pudo cargar:** la pantalla lo dice y ofrece «Reintentar». No hay
+  reintentos solos.
+- **RF-GE-02** `[OK]` **No se pudo guardar:** lo cargado queda en pantalla, con el aviso y «Reintentar».
+- **RF-GE-03** `[OK]` **Sin conexión:** un aviso fijo arriba. La venta que se estaba armando queda en
+  pantalla y se cobra cuando vuelve la conexión; si no vuelve, se vende en papel (RF-VE-05).
+- **RF-GE-04** `[OK]` **Versión nueva que obliga a recargar** (el servidor no acepta la versión del
+  dispositivo): aviso «Hay una versión nueva» con «Actualizar». La venta que se estaba armando se
+  conserva al recargar.
+- **RF-GE-05** `[OK]` Si falla el guardado de una acción con Deshacer (RNF-08), que sale unos segundos
+  después, aparece un aviso que no se cierra solo («No se pudo guardar el cobro de $ X») con
+  «Reintentar», aunque el usuario ya esté en otra tarea. Lo pendiente queda en memoria mientras la
+  aplicación esté abierta. Cerrar la pestaña manda lo pendiente sin mostrar nada.
+
+## Cámara
+- **RF-GE-06** `[OK]` Si Chrome tiene la cámara bloqueada, la ventana de la cámara dice «La cámara está
+  bloqueada» con los pasos para habilitarla en Chrome; en la laptop ofrece además «Usar el celular».
+
+## Lectura de fotos con IA
+Vale para remitos y facturas (RF-CO-02, RF-CO-04), hojas del cuaderno (RF-VE-05) y comprobantes de
+costos fijos (RF-RE-03).
+- **RF-GE-07** `[OK]` Salir de la pantalla sin confirmar la lectura la descarta: no queda una lectura a
+  medio verificar para retomar. La foto se borra al confirmar o descartar la lectura (RNF-01); las
+  abandonadas se borran a los 7 días, sin aviso. La pantalla no dice que la foto queda guardada.
+- **RF-GE-08** `[OK]` **Tope de gasto** (RNF-23): al 80 % del tope del mes, el recuadro de la foto avisa
+  «Se usó el 80 % del gasto en IA del mes»; al 100 %, dice que este mes las fotos no se leen y abre el
+  formulario para cargar a mano.
+- **RF-GE-09** `[OK]` Si la lectura no responde en 30 s o falla, se muestra «No se pudo leer la foto» con
+  «Reintentar» (no se paga dos veces) y «Cargar a mano».

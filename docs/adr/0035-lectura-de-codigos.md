@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-VE-01, RF-VE-10, RF-US-02, RF-US-04, RF-US-06; RNF-04, RNF-12, RNF-14
+- **Requerimientos relacionados:** RF-GE-06, RF-VE-01, RF-VE-10, RF-US-02, RF-US-04, RF-US-06; RNF-04, RNF-12, RNF-14
 
 ## Contexto
 Se leen códigos de barras (EAN-13, EAN-8, UPC, Code 128) y el QR del ingreso con la cámara del celular
@@ -27,7 +27,9 @@ cámara).
    oculta la pantalla.
 3. Formatos: EAN-13, EAN-8, UPC-A, UPC-E, Code 128 y QR.
 4. La foto de productos y documentos usa la misma cámara y el achicado de ADR-0026.
-5. La lectura no usa la red: el código se busca en el catálogo del dispositivo (ADR-0029).
+5. **Permiso negado:** si `getUserMedia` falla por permiso, la ventana de la cámara lo dice con los
+   pasos para habilitarla en Chrome y, en la laptop, ofrece el celular (RF-GE-06).
+6. La lectura no usa la red: el código se busca en el catálogo del dispositivo (ADR-0029).
 
 ## Justificación
 - **Batería:** lo nativo en el celular; pocas lecturas por segundo; cámara apagada al terminar.

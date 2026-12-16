@@ -35,3 +35,6 @@
   **precio de venta** sigue a la vista: el de cada producto y todos los importes de la venta en curso (precio
   y importe de cada renglón, total y lo que se cobra con cada medio de pago, con su recargo). La elección se
   recuerda.
+- **RF-PR-13** `[OK]` Si al cobrar el servidor tiene un precio distinto del que mostró el dispositivo,
+  la venta no se cobra: los renglones que cambiaron muestran el precio anterior tachado y el nuevo, con
+  el total nuevo, y el vendedor vuelve a tocar Cobrar. Los renglones con precio a mano no cambian.
