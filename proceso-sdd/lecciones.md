@@ -35,6 +35,14 @@
 | B-28 | Verificar la cobertura requisito → caso de uso con un script. | E14 |
 | B-29 | Al cerrar una etapa, verificar que su artefacto alcance para **el agente de la etapa siguiente**; separar los huecos en "decide el usuario" y "propone el agente". | E15 |
 | B-30 | Entre casos de uso y maquetas, un **mapa de pantallas** (aparato, CU, datos, acciones, estados). | E15 |
+| B-31 | Paralelizar con **un archivo por unidad de trabajo** y un solo dueño por archivo compartido; al cerrar cada ola, una pasada de **reutilización** para sacar lo repetido. | E21 |
+| B-32 | Cuando el código ya iguala a la maqueta, quedarse con **una sola referencia visual** y proteger cada estado con pruebas visuales. | E22 |
+| B-33 | Antes de la arquitectura, pedir al usuario un **ranking de criterios** y justificar cada ADR contra él. | E23 |
+| B-34 | Decidir sobre recursos con **mediciones en el entorno real**, no con cifras de referencia. | E23 |
+| B-35 | Los números no funcionales que da el usuario se convierten en **indicadores medidos** para ajustar la arquitectura. | E23 |
+| B-36 | ADR en **estado vigente**, sin historia; la historia queda en git. | E25 |
+| B-37 | Pruebas que nacen de los requerimientos; el código que ninguna prueba ejercita **se elimina**, no se cubre. | E26 |
+| B-38 | Al cerrar la arquitectura, **cruzar ADR ↔ casos de uso** para encontrar los estados visibles que la arquitectura introdujo. | E27 |
 | B-17 | Decisiones técnicas tempranas como **ADR preliminares**; los formales, en una fase de arquitectura posterior a UX. | E9 |
 | B-13 | Facilitar las respuestas (agrupar preguntas en bloques que se respondan con una palabra) **sin reemplazarlas** por supuestos. | E7 |
 
@@ -57,6 +65,10 @@
 | A-7 | Aplicar una regla nueva de forma retroactiva sin confirmar (ej. clasificar decisiones viejas sin preguntar). | E7 |
 | A-14 | En una pantalla de presentación, usar cifras o promesas que el producto no puede respaldar (estadísticas inventadas, funciones fuera del alcance). | E17 |
 | A-15 | Ampliar un pedido por iniciativa propia (ej. al recibir un logo, cambiar también la paleta para que combine) sin preguntar: hacer solo lo pedido y ofrecer lo demás. | E17 |
+| A-16 | Registrar una preferencia del usuario como regla absoluta («sin excepciones», «prohibido»): anotar la fuerza exacta que le dio. | E23 |
+| A-17 | Interpretar una frase ambigua sobre caídas o disponibilidad sin preguntar a qué parte se refiere. | E23 |
+| A-18 | Proponer porcentajes de cobertura sin justificación; llevan a pruebas que solo cubren líneas. | E26 |
+| A-19 | Dejar la bitácora sin actualizar durante varias etapas; la entrada va con el PR que cierra cada paso. | E28 |
 
 ## Preguntas abiertas sobre el proceso
 
