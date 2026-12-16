@@ -49,7 +49,9 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 - Unificar un mismo producto ofrecido por varios proveedores; listas en dólares.
 - Voz; pago con más de un medio en una venta; presupuestos; etiquetas de góndola.
 - Límite de crédito y resumen de deuda para clientes; exportar reportes; auditoría de operaciones;
-  consultar fotos de remitos; notificaciones push.
+  consultar fotos de remitos (se borran al procesarlas); notificaciones push.
+- Pantalla de **indicadores** (KPI) que muestra los supuestos medidos de la arquitectura (RNF-20): en el
+  MVP solo se miden y se guardan.
 
 ## Glosario
 | Término | Definición |
