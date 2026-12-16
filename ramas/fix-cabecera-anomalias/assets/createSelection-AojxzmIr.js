@@ -1,0 +1,1 @@
+import{$t as e,tn as t}from"./index-CpzSFoz8.js";var n=(n,r=null)=>{let i=typeof r==`object`&&r?r:t(r);return{openId:i,pageId:t(null),opened:e(()=>n.value.find(({id:e})=>e===i.value)??n.value[0]??null)}};export{n as t};

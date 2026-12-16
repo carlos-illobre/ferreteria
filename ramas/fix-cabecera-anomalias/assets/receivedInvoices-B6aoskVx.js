@@ -1,0 +1,1 @@
+import{tn as e}from"./index-CpzSFoz8.js";var t=e([]);export{t};
