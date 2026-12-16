@@ -4,8 +4,9 @@ Esta carpeta documenta **el proceso de desarrollo**, no el producto. Es genéric
 no describe funcionalidades del sistema que se está construyendo, sino cómo se trabajó entre la
 persona responsable del proyecto y el agente de IA, qué funcionó, qué no y qué conviene repetir.
 
-Objetivo: que al final del proyecto se pueda decidir si este proceso se puede reutilizar en
-otros proyectos, y que otros agentes aprendan de esta experiencia.
+Objetivo: que al final del proyecto se procesen estos datos en bruto para obtener un proceso de
+desarrollo optimizado para el próximo proyecto. Hasta entonces, **ningún agente los lee** salvo
+que el responsable lo pida: solo se escriben.
 
 | Archivo | Contenido |
 |---|---|

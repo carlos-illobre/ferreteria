@@ -531,3 +531,31 @@ Las entradas no hablan del producto, solo del proceso.
   - La regla quedó en `proceso-sdd/README.md` y en el punto de entrada de los agentes.
 - **Aprendizaje:** una regla de proceso que solo vive en una carpeta secundaria no la ve el agente
   que llega al repositorio. Tiene que estar en su punto de entrada.
+
+## Entrada 30 — Preguntas con recomendación, aceptadas en bloque
+
+- **Qué pasó:** el agente presentó las 18 preguntas del cruce ADR ↔ casos de uso en el chat, cada
+  una con su recomendación y una marca que indicaba si cambiaba una pantalla aprobada. El usuario
+  respondió «Aceptar todas» con un botón.
+- **Le gustó:** las preguntas cortas, agrupadas por tema y con la recomendación ya escrita.
+- **Corrección:** la bitácora no necesita PR: se sube directo a la rama principal.
+- **Aprendizaje:** cuando cada pregunta trae una recomendación justificada y su impacto visible,
+  el usuario puede decidir 18 puntos en una sola respuesta. Las preguntas que cambian pantallas
+  quedan anotadas como diseños pendientes, sin bloquear la especificación.
+
+## Entrada 31 — La bitácora es solo de escritura para los agentes
+
+- **Qué pasó:** el usuario pidió que ningún agente lea la bitácora salvo que él lo pida. Es un
+  dato en bruto que se va a procesar al terminar el proyecto para sacar un proceso optimizado.
+- **Decisión de proceso:**
+  - Los agentes no leen, buscan ni citan `proceso-sdd/`.
+  - Solo el agente que habla con el usuario escribe ahí, agregando entradas al final.
+  - Los subagentes no la tocan.
+  - La regla está en el punto de entrada de los agentes y en un archivo de exclusión para que
+    las búsquedas no la encuentren.
+- **Corrección:** el agente había abierto un PR para la bitácora sin ver que la constitución ya
+  decía que `proceso-sdd/` va directo a la rama principal.
+- **Aprendizaje:**
+  - Los datos crudos del proceso contaminan el contexto de los agentes que trabajan en el
+    producto. Conviene separarlos desde el principio y procesarlos una sola vez, al final.
+  - Antes de crear una regla nueva, buscar si ya existe.
