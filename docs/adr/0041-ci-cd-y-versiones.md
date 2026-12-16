@@ -6,13 +6,14 @@
 
 ## Contexto
 ADR-0011 corre la revisión en cada PR y ADR-0015 publica cada rama en GitHub Pages. Con backend: hay que
-desplegar `main` en la VPS sin corte (RNF-17, ADR-0032), correr las migraciones y convivir con
+desplegar `main` en la VPS (ADR-0032; hoy una sola instancia, con un corte corto: es un ambiente de
+pruebas, RNF-17), correr las migraciones y convivir con
 dispositivos que todavía tienen la versión anterior abierta (se actualizan al abrir, ADR-0036).
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Migraciones | **Al arrancar la instancia nueva**, antes de atender | Un solo paso; la instancia vieja sigue sirviendo mientras tanto | La instancia vieja corre sobre el esquema nuevo (por eso solo aditivas en la ventana, ADR-0021) |
+| Migraciones | **Al arrancar la instancia nueva**, antes de atender | Un solo paso; en producción, la vieja sigue sirviendo mientras tanto | En producción, la vieja corre sobre el esquema nuevo (por eso solo aditivas en la ventana, ADR-0021) |
 | | Paso aparte del workflow | Visible en el registro | Un paso más que puede quedar a medias |
 | Cliente viejo | **Número de API compatible hacia atrás una versión** | Los cambios aditivos no molestan; solo un cambio que rompe obliga a recargar | Hay que acordarse de subir el número |
 | | Recargar siempre que cambie el build | Simple | Recargas sin necesidad, a veces en medio de una venta |
@@ -25,20 +26,21 @@ dispositivos que todavía tienen la versión anterior abierta (se actualizan al 
    revisión suma el backend. Se agrega `deploy.yml` al entrar un PR en `main` (ADR-0032). GitHub avisa
    por correo si uno falla. Las pruebas del backend se definen en la etapa de construcción.
 2. **Migraciones:** las corre la instancia nueva al arrancar, en una transacción, antes de pasar el
-   chequeo de salud. Si fallan, no arranca y la vieja sigue (el despliegue queda en rojo). Las
-   destructivas, fuera de la ventana (ADR-0021).
+   chequeo de salud. Si fallan, `switch.sh` vuelve a arrancar la versión anterior y el despliegue
+   queda en rojo. En producción, las destructivas, fuera de la ventana (ADR-0021).
 3. **Compatibilidad:** `src/shared/api-version.ts` tiene un número. El cliente lo manda en cada pedido
    (`X-Api-Version`); el servidor acepta el actual y el anterior. Con uno más viejo responde 426 y el
    cliente recarga **al terminar la venta en curso** (ADR-0036). Regla de PR: un cambio que rompe el
    contrato sube el número; se prefiere agregar campos opcionales.
-4. **Volver atrás:** `deploy.yml` se puede correr a mano con un commit anterior; como las migraciones de
-   la ventana son aditivas, el código viejo corre sobre el esquema nuevo.
+4. **Volver atrás:** `deploy.yml` se puede correr a mano con un commit anterior. En producción, como las
+   migraciones de la ventana son aditivas, el código viejo corre sobre el esquema nuevo; en pruebas,
+   después de una migración destructiva puede no correr (se acepta: los datos son de prueba).
 5. **Publicación:** el frontend de `main` con datos reales lo sirve Caddy en la VPS (ADR-0032); las
    vistas previas de cada rama siguen en GitHub Pages (ADR-0015).
 
 ## Justificación
 - **Agentes:** un workflow nuevo con un solo propósito; una regla de versión en un archivo.
-- **RNF-17:** sin corte y sin recargas a mitad de una venta.
+- **RNF-17:** sin recargas a mitad de una venta; sin corte desde producción.
 
 ## Lo que se pierde
 - El proceso de actualización es complejo: **se revisa a fondo al terminar el MVP** (pedido del

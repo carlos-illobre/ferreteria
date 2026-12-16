@@ -60,12 +60,17 @@ depende de él.
   **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
   disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
   valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
-- **RNF-17** `[OK]` Se despliega al aprobar un PR; dentro de la ventana de servicio (RNF-16), **sin
-  corte**. Los cambios grandes de base de datos, fuera de la ventana. En los dispositivos, la versión nueva se toma **al abrir la
-  aplicación**, nunca a mitad de una venta.
+- **RNF-17** `[OK]` Se despliega al aprobar un PR. En los dispositivos, la versión nueva se toma **al
+  abrir la aplicación**, nunca a mitad de una venta. En el ambiente de pruebas actual, un despliegue
+  corta el servicio unos segundos. **En producción (después del MVP):** dentro de la ventana de
+  servicio (RNF-16), **sin corte**, y los cambios grandes de base de datos, fuera de la ventana
+  (ADR-0021).
 - **RNF-18** `[SI]` Por ahora hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
-  (Constitución 8.1). `[OK]` Cuando el local lo use, sus datos reales viven en el servidor de `main`. Las pruebas automáticas usan siempre **datos inventados en una base aparte** y
-  nunca tocan la del servidor.
+  (Constitución 8.1). `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
+  empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos: antes hay que sumar las
+  reglas de producción (dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana,
+  respaldos). Las pruebas automáticas usan siempre **datos inventados en una base aparte** y nunca
+  tocan la del servidor.
 
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.

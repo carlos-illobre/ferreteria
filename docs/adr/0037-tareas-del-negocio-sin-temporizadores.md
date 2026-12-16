@@ -22,7 +22,7 @@ métricas al cambiar la hora (ADR-0024).
 ## Decisión
 1. **`src/backend/daily/`**: una lista de tareas diarias, idempotentes. Un middleware las corre en el
    **primer pedido de cada día** (hora de Argentina): un `INSERT` condicional en `daily_run(day)` decide
-   qué instancia las corre, así corren una sola vez aunque haya dos instancias (ADR-0021).
+   qué instancia las corre, así corren una sola vez también cuando haya dos instancias (producción, ADR-0021).
 2. **Tareas:**
    - **Costos fijos recurrentes:** crea los del mes en curso que falten, como «por confirmar»
      (clave única: costo recurrente + mes). Si el sistema no se usó un mes, se crean igual al volver.

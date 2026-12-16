@@ -3,8 +3,8 @@
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-16
 - **Requerimientos relacionados:** RNF-16, RNF-17, RNF-18, RNF-24, RNF-01; ADR-0021, ADR-0031, ADR-0041, ADR-0043
-- **Revisa:** ADR-0021 puntos 2 y 3 (el medio: contenedores en lugar de unidades de systemd; las reglas
-  no cambian)
+- **Revisa:** ADR-0021 punto 2 (el medio: un contenedor en lugar de una unidad de systemd; la regla no
+  cambia). El punto 3 (dos instancias) rige desde producción.
 
 ## Contexto
 La VPS **ya existe** (RNF-24): Oracle Ampere A1 (ARM64), 2 OCPU, 12 GB de memoria sin swap, unos 190 GB
@@ -12,8 +12,9 @@ de disco, Ubuntu 24.04 LTS, **capa gratuita**, IP pública reservada. Es **compa
 aplicación y tiene su **convención**: cada aplicación corre con **su propio usuario de Linux y su propio
 Docker sin root**, en un puerto local, detrás de un **Caddy compartido** que da HTTPS a todas. El acceso de
 administración es privado; SSH, con un solo usuario administrador, clave y segundo factor.
-RNF-16: restauración a mano con el script de instalación, sin vigías ni temporizadores. RNF-17:
-despliegue sin corte. Supuestos (RNF-20): `uptime.window`, `downtime.restore` (referencia 2 h),
+RNF-16: restauración a mano con el script de instalación, sin vigías ni temporizadores. El ambiente
+actual es **de pruebas** (RNF-18): un despliegue puede cortar unos segundos; el despliegue sin corte es
+de producción (RNF-17). Supuestos (RNF-20): `uptime.window`, `downtime.restore` (referencia 2 h),
 `activity.byHour`, `storage.used`.
 
 ## Alternativas consideradas
@@ -25,7 +26,9 @@ despliegue sin corte. Supuestos (RNF-20): `uptime.window`, `downtime.restore` (r
 | | Se construye en la VPS | Sin registro | Compila en la máquina compartida en horario de uso |
 | Archivos del frontend | **Los sirve la propia instancia** (dentro de la imagen, ya comprimidos) | Caddy solo hace de proxy, como para la otra aplicación; cada versión trae sus archivos | Node sirve archivos estáticos (pocos y cacheados por el *service worker*) |
 | | Caddy desde una carpeta del usuario | Un poco más eficiente | Caddy lee archivos de otro usuario; los archivos y la instancia se pueden desfasar |
-| Despliegue desde GitHub | **Usuario de despliegue con clave y comando forzado** (solo puede correr `switch.sh`) | El despliegue al aprobar un PR sigue automático (RNF-17) | Excepción a «un solo usuario por SSH»: **la decide el responsable** |
+| Instancias | **Una, mientras sea ambiente de pruebas** | Un contenedor, un puerto, un `upstream`; la mitad de memoria | Cada despliegue corta unos segundos |
+| | Dos alternadas (ADR-0021 punto 3) | Sin corte | Hace falta recién en producción |
+| Despliegue desde GitHub | **Usuario de despliegue con clave y comando forzado** (solo puede correr `switch.sh`) | El despliegue al aprobar un PR sigue automático (RNF-17) | Excepción a «un solo usuario por SSH»: **pendiente de decisión del responsable** |
 | | El responsable despliega a mano por SSH | Sin excepción | Cada PR aprobado espera a que el responsable entre |
 | | Runner propio de GitHub en la VPS | Sin SSH | En un repositorio público, código de PRs ajenos podría correr en la máquina |
 
@@ -33,13 +36,13 @@ despliegue sin corte. Supuestos (RNF-20): `uptime.window`, `downtime.restore` (r
 1. **Usuario `ferrebress`** sin contraseña ni SSH, con su Docker sin root (como la otra aplicación) y
    `linger` activado para que sus contenedores arranquen con la máquina. Todo lo suyo vive en su carpeta:
    `data/` (base, fotos y planillas, permisos 700 y la base 600, ADR-0021) y `env` (secretos, 600).
-2. **Dos contenedores alternados** `ferrebress-a` y `ferrebress-b` (ADR-0021), en dos puertos locales
-   libres, solo en `127.0.0.1`; `--restart on-failure` (lo mismo que `Restart=on-failure`, aprobado);
-   `data/` montada; `--env-file env`. **Tope de recursos** para no molestar a la otra aplicación: cada
-   contenedor, 1 CPU y 768 MB de memoria (la base y Node usan unos 150 MB; la máquina no tiene swap).
+2. **Un contenedor** `ferrebress` en un puerto local libre, solo en `127.0.0.1`; `--restart on-failure`
+   (lo mismo que `Restart=on-failure`, aprobado); `data/` montada; `--env-file env`. **Tope de
+   recursos** para no molestar a la otra aplicación: 1 CPU y 768 MB de memoria (la base y Node usan unos
+   150 MB; la máquina no tiene swap). Las **dos instancias alternadas llegan con producción**, después
+   del MVP (ADR-0021 punto 3).
 3. **Caddy compartido:** un bloque propio para el subdominio de Ferrebress, en un archivo aparte que el
-   Caddyfile importa; nunca se edita el bloque de la otra aplicación. Proxy a los dos puertos con chequeo
-   de salud en `/api/health` y reintento de hasta 5 s durante el cambio. Se valida
+   Caddyfile importa; nunca se edita el bloque de la otra aplicación. Proxy al puerto del contenedor. Se valida
    (`caddy validate`) antes de recargar (`caddy reload`, sin corte para nadie).
 4. **DuckDNS:** un subdominio nuevo para Ferrebress, apuntado una vez a la IP reservada. Como la IP no
    cambia, no hace falta actualizarlo (ningún temporizador).
@@ -48,10 +51,13 @@ despliegue sin corte. Supuestos (RNF-20): `uptime.window`, `downtime.restore` (r
    `env` con los secretos que se le pasan, baja la imagen de `main`, crea la base vacía con las
    migraciones si no existe y arranca. El primer correo autorizado se le pasa la primera vez. Correrlo de
    nuevo no cambia nada que ya esté bien.
-6. **Despliegue** (RNF-17, ADR-0041): al entrar un PR en `main`, GitHub construye la imagen ARM64, la
-   publica en GHCR y entra por SSH como `ferrebress-deploy` (solo clave, comando forzado a `switch.sh
-   <etiqueta>`, sin terminal ni reenvíos). `switch.sh` arranca el contenedor apagado con la etiqueta
-   nueva, espera su salud y apaga el viejo. Volver atrás: el mismo comando con una etiqueta anterior.
+6. **Despliegue** (RNF-17, ADR-0041): al entrar un PR en `main`, GitHub construye la imagen ARM64 y la
+   publica en GHCR. `switch.sh <etiqueta>` baja la imagen, apaga el contenedor, arranca el nuevo y espera
+   su salud; si no la pasa, vuelve a arrancar la etiqueta anterior. Corte: unos segundos. Volver atrás:
+   el mismo comando con una etiqueta anterior. **Quién lo corre (pendiente de decisión del
+   responsable):** se propone que GitHub entre por SSH como `ferrebress-deploy` (solo clave, comando
+   forzado a `switch.sh`, sin terminal ni reenvíos), porque el usuario administrador pide segundo factor;
+   la alternativa es que el responsable lo corra a mano después de cada PR aprobado.
 7. **Restauración** (RNF-16):
    | Falla | Quién la resuelve |
    |---|---|
@@ -71,6 +77,7 @@ despliegue sin corte. Supuestos (RNF-20): `uptime.window`, `downtime.restore` (r
 
 ## Lo que se pierde
 - Docker suma una capa y algo de memoria frente a correr Node directo.
+- Mientras sea ambiente de pruebas, cada despliegue corta unos segundos.
 - Una caída de la máquina dura hasta que el responsable se entera y actúa.
 - Perder la máquina, hasta que haya respaldos, es perder los datos (RNF-01).
 - **Se revisa si** `downtime.restore` supera la referencia de 2 h, si `uptime.window` cae por fallas de
