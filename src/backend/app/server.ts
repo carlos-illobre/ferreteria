@@ -1,9 +1,12 @@
 // The HTTP server (ADR-0028), in order: health, the built frontend, body size (100 KB, but files with session),
 // API version, Origin, the common services (events, files), ETag, public routes, session, idempotency, the
-// feature routes. Each feature's routes mount at /api/<feature>.
+// feature routes. The daily tasks run after the first signed-in request of the day (ADR-0037). Each feature's
+// routes mount at /api/<feature>.
 import { Hono } from "hono";
 import { etag } from "hono/etag";
 import type { Kysely } from "kysely";
+import { dailyTasks } from "@backend/daily/dailyTasks";
+import { runDailyTasks } from "@backend/daily/runDailyTasks";
 import type { Database } from "@backend/db/schema";
 import { answerError } from "./answerError";
 import type { AppEnv } from "./appEnv";
@@ -46,7 +49,7 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   app.get("/api/*", etag());
   for (const [path, module] of Object.entries(deps.modules.publicRoutes))
     app.route(prefixOf(path), module.publicRoutes);
-  app.use("/api/*", sessionCheck, idempotency);
+  app.use("/api/*", sessionCheck, runDailyTasks(dailyTasks), idempotency);
   for (const [path, module] of Object.entries(deps.modules.routes)) app.route(prefixOf(path), module.routes);
   return app;
 };
