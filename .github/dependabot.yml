@@ -1,0 +1,9 @@
+# Dependabot solo de seguridad (ADR-0043 §7): sin PRs de versiones nuevas (límite 0); los de seguridad
+# los abre igual cuando hay una alerta («Dependabot security updates», activado en GitHub).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
