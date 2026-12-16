@@ -60,10 +60,10 @@ depende de él.
   **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
   disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
   valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
-- **RNF-28** `[SI]` **Temporizadores como último recurso:** tareas que corren a hora fija o cada cierto
-  tiempo (cron, systemd timers, `setInterval`, bucles con espera) se evitan; primero se busca hacerlas
-  cuando ocurre algo (un pedido, un arranque, un aviso). Si una tarea de verdad lo requiere, se agrega
-  un temporizador **justificado en su ADR**, con la alternativa sin temporizador descartada y por qué.
+- **RNF-28** `[SI]` **Primero, eventos; temporizadores solo si no hay alternativa:** una tarea se
+  dispara siempre por un evento (un pedido, un arranque, un aviso, una acción del usuario). Un
+  temporizador (cron, systemd timers, `setInterval`, bucles con espera) se usa **solo si no existe**
+  una alternativa orientada a eventos, y su ADR lo justifica mostrando por qué no existe.
 - **RNF-17** `[OK]` Se despliega al aprobar un PR. En los dispositivos, la versión nueva se toma **al
   abrir la aplicación**, nunca a mitad de una venta. En el ambiente de pruebas actual, un despliegue
   corta el servicio unos segundos. **En producción (después del MVP):** dentro de la ventana de
