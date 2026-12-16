@@ -1,0 +1,43 @@
+// Server to device (ADR-0030): GET /api/events opens one channel per session while the screen is visible;
+// send() reaches every open channel of the same user and nobody else's. The channels live in this process's
+// memory (§5): one sent during a deploy may be lost. Presence (§3): each open or close tells the user's
+// channels whether a phone is connected.
+import type { Context } from "hono";
+import { streamSSE } from "hono/streaming";
+import type { ServerEvents } from "@shared/events/types";
+import type { AppEnv } from "./appEnv";
+
+interface Channel {
+  device: AppEnv["Variables"]["session"]["device"];
+  write: (text: string) => void;
+}
+
+// Without traffic the mobile network or a proxy drops an idle connection (§1).
+const keepAliveMs = 50_000;
+const channels = new Map<string, Set<Channel>>();
+
+const send = <K extends keyof ServerEvents>(userId: string, name: K, data: ServerEvents[K]): void => {
+  for (const channel of channels.get(userId) ?? [])
+    channel.write(`data: ${JSON.stringify({ name, data })}\n\n`);
+};
+
+const tellPresence = (userId: string, own: Set<Channel>): void => {
+  send(userId, "presence", { isPhoneConnected: [...own].some((channel) => channel.device === "phone") });
+};
+
+const stream = (c: Context<AppEnv>): Response =>
+  streamSSE(c, async (sse) => {
+    const { userId, device } = c.var.session;
+    const own = channels.get(userId) ?? new Set<Channel>();
+    const channel: Channel = { device, write: (text) => void sse.write(text) };
+    channels.set(userId, own.add(channel));
+    tellPresence(userId, own);
+    const keepAlive = setInterval(() => channel.write(": keep-alive\n\n"), keepAliveMs);
+    await new Promise<void>((closed) => sse.onAbort(closed));
+    clearInterval(keepAlive);
+    own.delete(channel);
+    tellPresence(userId, own);
+    if (own.size === 0) channels.delete(userId);
+  });
+
+export const events = { stream, send };
