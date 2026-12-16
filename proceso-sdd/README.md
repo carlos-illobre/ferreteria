@@ -12,6 +12,17 @@ otros proyectos, y que otros agentes aprendan de esta experiencia.
 | [`bitacora.md`](bitacora.md) | Registro cronológico de los pasos importantes del proceso y de la interacción |
 | [`lecciones.md`](lecciones.md) | Conclusiones consolidadas: mejores prácticas y cosas a evitar (se actualiza a medida que avanza) |
 
-**Regla para agentes:** al cerrar cada paso significativo (una etapa, una ronda de preguntas, una
-corrección del usuario, una decisión sobre el proceso), agregar una entrada en `bitacora.md` y, si
-deja una enseñanza, actualizar `lecciones.md`. No incluir detalles del dominio del producto.
+**Regla para agentes (automática, sin que el usuario lo pida):**
+
+1. Registrar en `bitacora.md` todo lo que enseñe algo sobre el proceso, en cuanto pase:
+   - **Le gustó:** lo que el usuario aprueba o elogia de cómo se trabajó;
+   - **Corrección:** lo que el usuario corrige, con lo que hizo el agente y lo que esperaba;
+   - **Arrepentimiento:** lo que el usuario lamenta haber decidido o pedido, en este proyecto o
+     en uno anterior, y qué haría distinto;
+   - **Decisión de proceso:** cambios en cómo se trabaja (etapas, reglas, herramientas).
+2. Cada entrada nombra esas etiquetas tal cual, para que otro agente las pueda filtrar.
+3. Si deja una enseñanza, actualizar `lecciones.md` (práctica que funcionó o cosa a evitar).
+4. La entrada va en el PR del trabajo en curso. Si no hay ninguno, va en un PR propio al terminar
+   el turno.
+5. Sin detalles del dominio del producto ni datos sensibles: el archivo lo va a analizar un
+   agente para mejorar el proceso del próximo proyecto.

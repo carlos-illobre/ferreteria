@@ -1,6 +1,8 @@
 # Bitácora del proceso
 
-Formato de cada entrada: **qué pasó** · **reacción del usuario** · **aprendizaje**.
+Formato de cada entrada: **qué pasó** · **reacción del usuario** · **aprendizaje**. Desde la
+entrada 29, la reacción se etiqueta como **Le gustó**, **Corrección**, **Arrepentimiento** o
+**Decisión de proceso** (ver `README.md`).
 Las entradas no hablan del producto, solo del proceso.
 
 ---
@@ -516,3 +518,16 @@ Las entradas no hablan del producto, solo del proceso.
 - **Aprendizaje:** la regla de «una entrada al cerrar cada paso» se pierde cuando el trabajo va
   rápido y en paralelo. Conviene que el cierre de cada PR de etapa incluya la entrada de la
   bitácora, como parte de la definición de terminado.
+
+## Entrada 29 — La bitácora se actualiza sola
+
+- **Qué pasó:** después de ponerla al día, el usuario pidió que la bitácora se actualice
+  automáticamente con lo que el agente aprende del proceso.
+- **Decisión de proceso:**
+  - Registrar sin que se pida lo que al usuario le gusta, sus correcciones y sus
+    arrepentimientos, con etiquetas fijas.
+  - La entrada va en el PR del trabajo en curso.
+  - Objetivo: que al final un agente analice el archivo y mejore el proceso del próximo proyecto.
+  - La regla quedó en `proceso-sdd/README.md` y en el punto de entrada de los agentes.
+- **Aprendizaje:** una regla de proceso que solo vive en una carpeta secundaria no la ve el agente
+  que llega al repositorio. Tiene que estar en su punto de entrada.
