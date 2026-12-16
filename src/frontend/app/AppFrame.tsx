@@ -5,6 +5,7 @@ import { findScreen } from "./findScreen";
 import { DesktopFrame } from "./frame/DesktopFrame";
 import type { FrameProps } from "./frame/frameProps";
 import { PhoneFrame } from "./frame/PhoneFrame";
+import { LazySessionLayer } from "./frame/LazySessionLayer";
 import { screens, type ScreenRoute } from "./screens";
 
 export interface AppFrameProps {
@@ -32,15 +33,25 @@ const frameOf = (path: string, children: ComponentChildren): FrameProps => {
   };
 };
 
+// Development only: ?estado= shows the common states (RF-GE-01 to RF-GE-05, RF-US-10) on any screen.
+if (import.meta.env.DEV) void import("./frame/devStates").then((m) => m.applyDevStates());
+
 // Every route renders inside the frame: side menu on the desktop, bottom bar on the phone (ADR-0009);
 // the entry (CU-01) goes without it.
 export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   const path = useLocation().path;
   const props = frameOf(path, children);
   const frame = useViewport().isPhone.value ? <PhoneFrame {...props} /> : <DesktopFrame {...props} />;
+  // RF-US-10: the sign-in goes over a framed screen; the entry is already one.
+  const framed = (
+    <>
+      {frame}
+      <LazySessionLayer />
+    </>
+  );
   return (
     <>
-      {findScreen(path)?.isFrameless ? children : frame}
+      {findScreen(path)?.isFrameless ? children : framed}
       <ToastStack />
       <Tooltips />
     </>

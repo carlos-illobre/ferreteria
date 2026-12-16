@@ -1,0 +1,23 @@
+import type { ComponentChildren, JSX } from "preact";
+import { useState } from "preact/hooks";
+import { LoadFailed } from "@lib/ui/index";
+import { frameAlerts } from "./frameAlerts";
+
+export interface ScreenLoadFailedProps {
+  children: ComponentChildren;
+}
+
+// RF-GE-01: in one place for every screen, «No se pudo cargar» with «Reintentar» instead of the screen;
+// once it loads, the screen comes back (and enters as usual).
+export const ScreenLoadFailed = ({ children }: ScreenLoadFailedProps): JSX.Element => {
+  const [isRetrying, setIsRetrying] = useState(false);
+  const retry = frameAlerts.loadRetry.value;
+  if (!retry) return <>{children}</>;
+  const onRetry = async (): Promise<void> => {
+    setIsRetrying(true);
+    const isLoaded = await retry();
+    setIsRetrying(false);
+    if (isLoaded) frameAlerts.loadRetry.value = null;
+  };
+  return <LoadFailed isRetrying={isRetrying} onRetry={() => void onRetry()} />;
+};

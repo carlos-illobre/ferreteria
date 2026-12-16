@@ -1,0 +1,73 @@
+/* The screen that could not load: centered in the screen's space, its parts come up one after another. */
+@layer components {
+  .failed {
+    display: grid;
+    align-content: center;
+    min-height: 100%;
+  }
+  .failed :is(h2, p, button) {
+    animation: failed-in 420ms var(--ease) both;
+  }
+  .failed h2 {
+    animation-delay: 80ms;
+  }
+  .failed p {
+    animation-delay: 140ms;
+  }
+  .failed button {
+    animation-delay: 200ms;
+  }
+  .text {
+    max-width: 360px;
+    margin: 0 0 var(--s3);
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .failed button svg {
+    transition: transform var(--time-nav) var(--ease);
+  }
+  .failed button:hover svg {
+    transform: rotate(90deg);
+  }
+  /* Retrying: the arrows turn, the label stays. */
+  .isRetrying {
+    pointer-events: none;
+  }
+  .failed .isRetrying svg {
+    animation: failed-turn 0.8s linear infinite;
+  }
+  @keyframes failed-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* Failed again: no new entry, the badge shakes. */
+  .isAgain :is(h2, p, button) {
+    animation: none;
+  }
+  .isAgain > div > div:first-child {
+    animation: failed-shake 480ms var(--ease) both;
+    color: var(--error-text);
+  }
+  @keyframes failed-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes failed-shake {
+    20%,
+    60% {
+      transform: translateX(-6px) rotate(-4deg);
+    }
+    40%,
+    80% {
+      transform: translateX(6px) rotate(4deg);
+    }
+  }
+  @media (max-width: 899px) {
+    .failed {
+      min-height: 62dvh;
+    }
+  }
+}

@@ -1,0 +1,70 @@
+/* The gate: the screen dims and blurs a little (it is still recognizable) and the card rises over it. */
+@layer components {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: var(--backdrop);
+    backdrop-filter: blur(0);
+    opacity: 0;
+    transition:
+      opacity var(--time-nav) var(--ease),
+      backdrop-filter var(--time-nav) var(--ease);
+  }
+  .backdrop.isIn {
+    opacity: 1;
+    backdrop-filter: blur(3px);
+  }
+  .box {
+    position: fixed;
+    z-index: 90;
+    left: 50%;
+    top: 50%;
+    width: 460px;
+    max-width: calc(100vw - 48px);
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--shadow-3);
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 28px)) scale(0.96);
+    transition:
+      transform 420ms var(--spring),
+      opacity var(--time) var(--ease);
+  }
+  .box.isIn {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  .box.isOut {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 12px)) scale(1.02);
+    transition-duration: 280ms;
+    transition-timing-function: var(--ease-out);
+  }
+  @media (max-width: 899px) {
+    .box {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 0;
+      width: auto;
+      max-width: none;
+      max-height: calc(100% - 48px);
+      border-width: 1px 0 0;
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      opacity: 1;
+      transform: translateY(100%);
+      transition: transform var(--time-nav) var(--ease);
+    }
+    .box.isIn {
+      transform: none;
+    }
+    .box.isOut {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+}

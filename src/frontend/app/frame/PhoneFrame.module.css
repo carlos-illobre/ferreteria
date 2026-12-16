@@ -15,6 +15,14 @@
   :global(html[data-page-open]) .device {
     transform: translateX(-22%);
   }
+  /* Under the bands: the compact head sits at its top, not over them. */
+  .below {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
   .scroll {
     position: relative;
     flex: 1;
