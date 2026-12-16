@@ -1,0 +1,124 @@
+/* A photo that cannot be read (RF-GE-09) or the month's AI cap (RF-GE-08): the photo box, or a panel in the
+   camera's place. */
+@layer components {
+  .problem {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 1.5px dashed var(--border-strong);
+    background: var(--sunken);
+    animation: rise 360ms var(--ease) both;
+  }
+  .failed {
+    border-color: var(--error);
+    background: var(--error-soft);
+  }
+  .text {
+    flex: 1;
+    min-width: 180px;
+    display: grid;
+  }
+  .title {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+  .note {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .actions {
+    display: flex;
+    gap: var(--s2);
+    flex-wrap: wrap;
+  }
+  /* The tile pops in; a failure also shakes its head once. */
+  .tile {
+    animation: pop 420ms var(--ease) both;
+  }
+  .failed .tile {
+    background: var(--surface);
+    animation:
+      pop 420ms var(--ease) both,
+      shake 480ms var(--ease) 420ms;
+  }
+  /* «Reintentar» turns its arrow once when hovered. */
+  .retry:hover svg {
+    animation: turn 600ms var(--ease);
+  }
+  .isPanel {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: var(--s4);
+    padding: var(--s8) var(--s6);
+    border-radius: var(--radius-card);
+    height: 100%;
+    min-height: 260px;
+  }
+  .isPanel .text {
+    flex: none;
+    gap: var(--s1);
+  }
+  .isPanel .title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .isPanel .note {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .isPanel .actions {
+    justify-content: center;
+  }
+  .near {
+    animation: rise 360ms var(--ease) both;
+  }
+  @media (max-width: 899px) {
+    .actions {
+      width: 100%;
+    }
+    .actions > * {
+      flex: 1;
+    }
+    .isPanel {
+      min-height: 0;
+    }
+  }
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.12);
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes turn {
+    100% {
+      transform: rotate(-360deg);
+    }
+  }
+}

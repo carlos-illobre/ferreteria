@@ -67,11 +67,11 @@ export const ReadBoxes = ({ note }: { note: DeliveryNote }): JSX.Element => {
         tip="Corregir el proveedor"
         onClick={receive.step.value === "verify" ? receive.pickSupplier : undefined}
       >
-        <Value>{receive.supplier.value}</Value>
+        <Value>{receive.supplier.value || "Elegí el proveedor"}</Value>
       </MiniStat>
       <MiniStat label="Remito" size="sm">
         <Value>
-          <span class={text.num}>{note.number}</span>
+          <span class={text.num}>{note.number || "Sin número"}</span>
         </Value>
       </MiniStat>
       <MiniStat label="Fecha" size="sm">

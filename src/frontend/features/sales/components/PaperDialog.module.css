@@ -16,6 +16,10 @@
     align-items: center;
     gap: 6px;
   }
+  /* RF-GE-08: the 80 % notice next to the photo button. */
+  .near {
+    align-self: center;
+  }
   .photoRow {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

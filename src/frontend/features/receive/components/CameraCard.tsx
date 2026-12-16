@@ -1,7 +1,8 @@
-// CU-13 RF-CO-02 RF-US-06
+// CU-13 RF-CO-02 RF-US-06 RF-GE-08
 import type { JSX } from "preact";
 import { Button, Icon, Pill, useViewport } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
+import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import { useReceive } from "../useReceive";
 import styles from "./CameraCard.module.css";
 
@@ -20,6 +21,7 @@ const DesktopText = (): JSX.Element => {
           Celular conectado
         </Pill>
       )}
+      <SpendNear />
       <Button
         variant="primary"
         size="lg"
@@ -38,6 +40,7 @@ const PhoneText = (): JSX.Element => (
   <div class={styles.text}>
     <Icon name="camera" size="xl" />
     <div class={text.quiet}>Encuadrá el remito</div>
+    <SpendNear />
   </div>
 );
 

@@ -10,7 +10,7 @@ const NAMES = {
   phone: ["Foto", "Revisar", "Listo"],
 };
 
-const CURRENT = { photo: 1, reading: 1, verify: 2, done: 3 };
+const CURRENT = { photo: 1, reading: 1, failed: 1, verify: 2, done: 3 };
 
 const classOf = (number: number, current: number): string => {
   if (number < current) return `${styles.step} ${styles.isDone}`;

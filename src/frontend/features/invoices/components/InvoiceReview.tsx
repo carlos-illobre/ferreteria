@@ -1,6 +1,8 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
 import { DateField, Field, FieldRow, Input, MoneyInput, Notice, Segmented, Stack } from "@lib/ui/index";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
+import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { useInvoices } from "../useInvoices";
 import type { InvoiceDraft } from "./invoiceDraft";
@@ -8,13 +10,15 @@ import styles from "./InvoiceReview.module.css";
 
 export interface InvoiceReviewProps {
   draft: InvoiceDraft;
+  // Filled by hand (RF-GE-08, RF-GE-09): nothing was read.
+  isManual?: boolean;
   onChange: (draft: InvoiceDraft) => void;
 }
 
 const Supplier = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => (
   <Field label="Proveedor">
     <SupplierSelect
-      supplier={draft.supplier}
+      supplier={draft.supplier || "Elegí el proveedor"}
       suppliers={useInvoices().data.suppliers}
       title="Proveedor"
       isField
@@ -57,14 +61,22 @@ const Paid = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => {
   );
 };
 
-// What was read from the photo,, to check.
+// On top: what was read, to check; or, by hand, why (the month's AI cap) or what to do.
+const Top = ({ isManual }: { isManual: boolean | undefined }): JSX.Element => {
+  if (isManual && aiSpend.value === "over") return <ReadProblem kind="over" />;
+  return (
+    <Notice tone="info" icon={isManual ? "pencil" : "scan-text"} isInline>
+      {isManual ? "Cargá los datos de la factura." : "Se leyó la factura. Revisá que esté bien."}
+    </Notice>
+  );
+};
+
+// What was read from the photo (or typed), to check.
 export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
   const { draft, onChange } = props;
   return (
     <Stack>
-      <Notice tone="info" icon="scan-text" isInline>
-        Se leyó la factura. Revisá que esté bien.
-      </Notice>
+      <Top isManual={props.isManual} />
       <div class={styles.fields}>
         <Supplier {...props} />
         <FieldRow>

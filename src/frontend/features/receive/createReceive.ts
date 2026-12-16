@@ -5,7 +5,8 @@ import type { Product } from "@shared/sell/types";
 import type { ReceiveData } from "./api";
 
 // CU-13: take the photo, it is read, the user checks it and confirms (the steps on top of the screen).
-export type ReceiveStep = "photo" | "reading" | "verify" | "done";
+// failed: the reading broke or did not answer (RF-GE-09).
+export type ReceiveStep = "photo" | "reading" | "failed" | "verify" | "done";
 
 export interface Receive {
   data: ReceiveData;
@@ -18,6 +19,10 @@ export interface Receive {
   order: ReadonlySignal<OpenOrder | null>;
   // Lines that are not «Coincide»: each one is an anomaly (CU-13 «Anomalías que genera»).
   warnings: ReadonlySignal<number>;
+  // Loaded by hand (RF-GE-08, RF-GE-09): no photo, the lines picked with the finder.
+  isManual: Signal<boolean>;
+  // Confirmed with a supplier and at least one line.
+  canConfirm: ReadonlySignal<boolean>;
   products: Signal<Product[]>;
   isShooting: Signal<boolean>;
   isConfirming: Signal<boolean>;
@@ -40,6 +45,8 @@ export const createReceive = (data: ReceiveData): Receive => {
     supplier,
     order,
     warnings: computed(() => lines.value.filter((line) => lineCheck(line, order.value) !== "ok").length),
+    isManual: signal(false),
+    canConfirm: computed(() => Boolean(supplier.value) && lines.value.length > 0),
     products: signal(data.products),
     isShooting: signal(false),
     isConfirming: signal(false),

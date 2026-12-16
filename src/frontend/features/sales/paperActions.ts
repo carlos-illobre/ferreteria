@@ -1,4 +1,4 @@
-// CU-10 RF-VE-05
+// CU-10 RF-VE-05 RF-GE-09
 import type { Customer } from "@shared/sell/types";
 import { readNotebookPage, takeNotebookPhoto } from "./api";
 import { paperLine, paperSale, readSale, type Paper, type PaperLine, type PaperSale } from "./createPaper";
@@ -39,11 +39,16 @@ export const removeSale = (paper: Paper, saleId: number): void => {
 
 const isEmpty = (sale: PaperSale): boolean => sale.lines.every(({ product }) => !product.trim());
 
-// The photo of the notebook page fills the sheet: the empty sales give way to the ones read.
+// The photo of the notebook page fills the sheet: the empty sales give way to the ones read. A reading
+// that fails leaves «No se pudo leer la foto» and the sheet as it was (RF-GE-09).
 export const readPhoto = async (paper: Paper, customers: Customer[]): Promise<void> => {
   paper.page.value = takeNotebookPhoto();
   paper.photo.value = "reading";
-  const page = await readNotebookPage(paper.page.value);
+  const page = await readNotebookPage(paper.page.value).catch(() => null);
+  if (!page) {
+    paper.photo.value = "failed";
+    return;
+  }
   const invoiceOf = (id: string | null): "A" | "B" => customers.find((c) => c.id === id)?.invoiceType ?? "B";
   paper.sales.value = [
     ...paper.sales.value.filter((sale) => !isEmpty(sale)),

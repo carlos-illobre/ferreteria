@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-07 RF-CO-08 RNF-06
 import type { JSX } from "preact";
-import { List, ListItem, Stepper } from "@lib/ui/index";
+import { Empty, List, ListItem, Stepper } from "@lib/ui/index";
 import { formatMoney } from "@lib/format/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";
@@ -29,16 +29,26 @@ const Line = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Eleme
       <span
         class={text.quieter}
       >{`${CHECK_LOOK[lineCheck(line, order)].label}${note ? ` · ${note}` : ""}`}</span>
-      <span class={styles.read}>{`Leído: «${line.readText}»`}</span>
+      {line.readText && <span class={styles.read}>{`Leído: «${line.readText}»`}</span>}
     </ListItem>
   );
 };
 
-// RNF-06: on the phone too the quantity is corrected and the price is seen.
-export const PhoneLines = (): JSX.Element => (
-  <List>
-    {useReceive().lines.value.map((line, index) => (
-      <Line key={line.readText} line={line} index={index} />
-    ))}
-  </List>
-);
+// RNF-06: on the phone too the quantity is corrected and the price is seen. Loaded by hand, before the
+// first product is found, it says what to do.
+export const PhoneLines = (): JSX.Element => {
+  const lines = useReceive().lines.value;
+  if (!lines.length)
+    return (
+      <Empty icon="package-search" title="Todavía no hay productos" isEntering>
+        Buscá cada producto que llegó: se suma con 1 y la cantidad se corrige acá.
+      </Empty>
+    );
+  return (
+    <List>
+      {lines.map((line, index) => (
+        <Line key={`${line.productId ?? ""}${line.readText}`} line={line} index={index} />
+      ))}
+    </List>
+  );
+};

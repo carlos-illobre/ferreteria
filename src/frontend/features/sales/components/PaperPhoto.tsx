@@ -1,16 +1,40 @@
-// CU-10 RF-VE-05
+// CU-10 RF-VE-05 RF-GE-08 RF-GE-09
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Disclosure } from "@lib/ui/index";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
+import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
+import { readPhoto } from "../paperActions";
+import { useSales } from "../useSales";
 import type { Paper } from "../createPaper";
 import { Notebook } from "./Notebook";
 import text from "@lib/theme/text.module.css";
 import styles from "./PaperDialog.module.css";
 
+// «Cargar a mano»: the sheet stays as it is and its first product takes the cursor.
+const toSheet = (paper: Paper): void => {
+  paper.photo.value = "none";
+  requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`.${styles.rows} input`)?.focus());
+};
+
+// RF-GE-08 and RF-GE-09: why the page is not read, and the way out.
+const Problem = ({ paper }: { paper: Paper }): JSX.Element | null => {
+  const { customers } = useSales().data;
+  if (paper.photo.value === "failed")
+    return (
+      <ReadProblem
+        kind="failed"
+        onRetry={() => void readPhoto(paper, customers)}
+        onManual={() => toSheet(paper)}
+      />
+    );
+  return aiSpend.value === "over" && paper.photo.value === "none" ? <ReadProblem kind="over" /> : null;
+};
+
 // The page while it is read; then folded, saying how many sales were read.
 export const PaperPhoto = ({ paper }: { paper: Paper }): JSX.Element | null => {
   const page = paper.page.value;
-  if (!page) return null;
+  if (paper.photo.value === "failed" || !page) return <Problem paper={paper} />;
   if (paper.photo.value === "reading")
     return (
       <div class={styles.photoRow}>

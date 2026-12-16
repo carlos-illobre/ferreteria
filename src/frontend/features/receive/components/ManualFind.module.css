@@ -1,0 +1,13 @@
+/* Loaded by hand: the finder (and the AI cap notice) between the boxes and the lines. */
+@layer components {
+  .manual {
+    display: grid;
+    gap: var(--s3);
+    padding: var(--s3) var(--s5) 0;
+  }
+  @media (max-width: 899px) {
+    .manual {
+      padding: 0;
+    }
+  }
+}

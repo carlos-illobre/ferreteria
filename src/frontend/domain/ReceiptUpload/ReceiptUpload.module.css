@@ -25,6 +25,12 @@
     font-weight: 600;
     color: var(--text-3);
   }
+  /* RF-GE-08: the 80 % notice under the hint. */
+  .near {
+    display: flex;
+    width: fit-content;
+    margin-top: var(--s1);
+  }
   .pulse {
     animation: pulse 2s ease-in-out infinite;
   }
