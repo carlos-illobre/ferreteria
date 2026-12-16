@@ -3,13 +3,18 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import { useExit } from "../useExit/useExit";
+import { FailureBody } from "./FailureBody";
 import { showToast } from "./showToast";
 import { toastList, type ToastAction, type ToastItem } from "./toastList";
 import styles from "./Toast.module.css";
 
 export interface ToastStackProps {
   undoLabel?: string;
+  retryLabel?: string;
+  closeLabel?: string;
 }
+
+type Labels = Required<ToastStackProps>;
 
 // The toast's button: it runs, then the toast goes away.
 const ToastButton = ({ action, onDone }: { action: ToastAction; onDone: () => void }): JSX.Element => (
@@ -46,7 +51,38 @@ const undoOf = ({ onUndo, undoneText }: ToastItem, label: string): ToastAction |
   return { label, icon: "undo-2", onClick };
 };
 
-const Toast = ({ toast, undoLabel }: { toast: ToastItem; undoLabel: string }): JSX.Element => {
+// What a usual toast says: its lead, the text and its buttons.
+const ToastBody = ({
+  toast,
+  labels,
+  hide,
+}: {
+  toast: ToastItem;
+  labels: Labels;
+  hide: () => void;
+}): JSX.Element => {
+  if (toast.failure)
+    return (
+      <FailureBody
+        text={toast.text}
+        failure={toast.failure}
+        retryLabel={labels.retryLabel}
+        closeLabel={labels.closeLabel}
+        onDone={hide}
+      />
+    );
+  const undo = undoOf(toast, labels.undoLabel);
+  return (
+    <>
+      <ToastLead toast={toast} />
+      <span class={styles.text}>{toast.text}</span>
+      {undo && <ToastButton action={undo} onDone={hide} />}
+      {toast.action && <ToastButton action={toast.action} onDone={hide} />}
+    </>
+  );
+};
+
+const Toast = ({ toast, labels }: { toast: ToastItem; labels: Labels }): JSX.Element => {
   const [isIn, setIsIn] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useExit(ref, { isIn: styles.isIn, isOut: styles.isOut, ms: 260 });
@@ -56,21 +92,26 @@ const Toast = ({ toast, undoLabel }: { toast: ToastItem; undoLabel: string }): J
   const hide = (): void => {
     toastList.value = toastList.value.filter(({ id }) => id !== toast.id);
   };
-  const undo = undoOf(toast, undoLabel);
+  const look = toast.failure ? styles.failure : "";
   return (
-    <div ref={ref} class={`${styles.toast} ${isIn ? styles.isIn : ""}`} role="status">
-      <ToastLead toast={toast} />
-      <span class={styles.text}>{toast.text}</span>
-      {undo && <ToastButton action={undo} onDone={hide} />}
-      {toast.action && <ToastButton action={toast.action} onDone={hide} />}
+    <div
+      ref={ref}
+      class={`${styles.toast} ${look} ${isIn ? styles.isIn : ""}`}
+      role={toast.failure ? "alert" : "status"}
+    >
+      <ToastBody toast={toast} labels={labels} hide={hide} />
     </div>
   );
 };
 
-export const ToastStack = ({ undoLabel = "Deshacer" }: ToastStackProps): JSX.Element => (
+export const ToastStack = ({
+  undoLabel = "Deshacer",
+  retryLabel = "Reintentar",
+  closeLabel = "Cerrar",
+}: ToastStackProps): JSX.Element => (
   <div class={styles.stack}>
     {toastList.value.map((toast) => (
-      <Toast key={toast.id} toast={toast} undoLabel={undoLabel} />
+      <Toast key={toast.id} toast={toast} labels={{ undoLabel, retryLabel, closeLabel }} />
     ))}
   </div>
 );

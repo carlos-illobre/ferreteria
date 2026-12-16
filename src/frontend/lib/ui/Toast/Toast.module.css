@@ -52,6 +52,78 @@
     place-items: center;
     flex: none;
   }
+  /* A failed save (showFailure): a red edge, the badge pops and shakes (again on each failed retry). */
+  .failure {
+    box-shadow:
+      var(--shadow-3),
+      inset 3px 0 0 var(--error);
+  }
+  .failure.isIn {
+    animation: toast-nudge 520ms var(--ease) 180ms both;
+  }
+  .failBadge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--error);
+    color: var(--on-signal);
+    display: grid;
+    place-items: center;
+    flex: none;
+    animation:
+      toast-pop 360ms var(--spring) both,
+      toast-shake 420ms var(--ease) 360ms both;
+  }
+  .failure .ok {
+    animation: toast-pop 360ms var(--spring) both;
+  }
+  .swap {
+    animation: toast-swap 320ms var(--ease) both;
+  }
+  .toast .undo:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--on-float) 20%, transparent);
+  }
+  /* Retrying: the arrows turn, the label stays. */
+  .isRetrying {
+    pointer-events: none;
+  }
+  .isRetrying svg {
+    animation: toast-turn 0.8s linear infinite;
+  }
+  @keyframes toast-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes toast-pop {
+    from {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+  }
+  @keyframes toast-shake {
+    25%,
+    75% {
+      transform: rotate(-14deg);
+    }
+    50% {
+      transform: rotate(14deg);
+    }
+  }
+  @keyframes toast-nudge {
+    30% {
+      transform: translateX(-4px);
+    }
+    60% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes toast-swap {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
   .toast .undo {
     min-height: 36px;
     background: color-mix(in srgb, var(--on-float) 12%, transparent);

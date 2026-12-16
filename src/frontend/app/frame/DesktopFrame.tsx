@@ -3,8 +3,10 @@ import { useState } from "preact/hooks";
 import { Slot } from "@lib/ui/index";
 import { BackLink } from "./BackLink";
 import type { FrameProps } from "./frameProps";
+import { FrameBanners } from "./FrameBanners";
 import { FrameTabs } from "./FrameTabs";
 import { HeaderButtons } from "./HeaderButtons";
+import { ScreenLoadFailed } from "./ScreenLoadFailed";
 import { Sidebar } from "./Sidebar";
 import { useScreenEnter } from "./useScreenEnter";
 import styles from "./DesktopFrame.module.css";
@@ -27,7 +29,7 @@ const Header = ({ title, back }: Pick<FrameProps, "title" | "back">): JSX.Elemen
   </header>
 );
 
-// The desktop frame: side menu, header with the title and the
+// The desktop frame: side menu, the app's bands (FrameBanners), header with the title and the
 // always-visible buttons, the section's tabs and the screen.
 export const DesktopFrame = ({ screenId, tabId, title, back, children }: FrameProps): JSX.Element => {
   const [isCollapsed, setIsCollapsed] = useState(sessionStorage.getItem(KEY) === "1");
@@ -40,10 +42,11 @@ export const DesktopFrame = ({ screenId, tabId, title, back, children }: FramePr
     <div class={`${styles.app} ${isCollapsed ? styles.isCollapsed : ""}`}>
       <Sidebar screenId={tabId} isCollapsed={isCollapsed} onToggle={toggle} />
       <div class={styles.main}>
+        <FrameBanners />
         <Header title={title} back={back} />
         <FrameTabs screenId={screenId} tabId={tabId} />
         <section key={screenId} class={`${styles.screen} ${enter}`}>
-          {children}
+          <ScreenLoadFailed>{children}</ScreenLoadFailed>
         </section>
       </div>
     </div>

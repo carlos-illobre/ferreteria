@@ -44,6 +44,7 @@ import {
   StackOptionsSample,
   TableCellRefSample,
 } from "./optionSamples";
+import { BannerSample, FailureToastSample, FrameStatesSample, LoadFailedSample } from "./stateSamples";
 import {
   BarsSample,
   CountSample,
@@ -65,13 +66,17 @@ export const gallerySamples: Record<string, ComponentType> = {
   count: CountSample,
   hero: HeroSample,
   meter: MeterSample,
+  banner: BannerSample,
   bars: BarsSample,
   "group-head": GroupHeadSample,
   disclosure: DisclosureSample,
   facts: FactsSample,
+  "failure-toast": FailureToastSample,
+  "frame-states": FrameStatesSample,
   origin: OriginSample,
   table: TableSample,
   list: ListSample,
+  "load-failed": LoadFailedSample,
   "go-row": GoRowSample,
   tile: TileSample,
   tiles: TilesSample,

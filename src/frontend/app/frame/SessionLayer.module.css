@@ -1,0 +1,135 @@
+/* RF-US-10: the sign-in over the screen. Computer: lock, title, code with its steps; phone: fingerprint. */
+@layer components {
+  .card {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: var(--s3);
+    padding: var(--s8) var(--s8) var(--s6);
+  }
+  .card > * {
+    animation: session-in 420ms var(--ease) both;
+  }
+  .card > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .card > :nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .card > :nth-child(4) {
+    animation-delay: 170ms;
+  }
+  .card > :nth-child(5) {
+    animation-delay: 230ms;
+  }
+  .badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 22px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    display: grid;
+    place-items: center;
+  }
+  /* The lock's shackle lifts, then closes again: it is locked. */
+  .badge path {
+    animation: session-lock 900ms var(--spring) 380ms both;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sub {
+    margin: 0;
+    max-width: 360px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .scan {
+    display: flex;
+    align-items: center;
+    gap: var(--s5);
+    margin-top: var(--s2);
+    text-align: left;
+  }
+  .qrBox {
+    position: relative;
+    flex: none;
+    width: 172px;
+    height: 172px;
+  }
+  .qrBox > div {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+  }
+  .steps {
+    display: grid;
+    gap: var(--s4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--ink);
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: var(--s3);
+    counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-family: var(--font-display);
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+  .renew {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .renew b {
+    font-family: var(--font-display);
+    color: var(--brand-text);
+  }
+  .sheet {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s2) var(--pad) calc(var(--s5) + var(--home-bar));
+  }
+  .sheet > div {
+    padding-bottom: var(--s4);
+  }
+  @keyframes session-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes session-lock {
+    0% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-3px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+}
