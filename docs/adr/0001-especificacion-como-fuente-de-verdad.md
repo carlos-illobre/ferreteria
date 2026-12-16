@@ -1,6 +1,6 @@
 # ADR-0001 — Especificación en Markdown dentro del repo como fuente de verdad (SDD)
 
-- **Estado:** Preliminar (OK): se revisa en el diseño arquitectónico
+- **Estado:** Reemplazado por ADR-0017
 - **Fecha:** 2026-12-11
 
 ## Contexto
