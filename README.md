@@ -30,9 +30,12 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 2. **UI/UX** (terminada): mapa de pantallas → maquetas. La maqueta se retiró al aprobar los componentes.
 3. **Diseño arquitectónico de UI** (terminada): tecnologías y organización de la biblioteca de componentes, sin backend.
 4. **Planificación** (terminada): tareas de la construcción, su orden y sus dependencias (`docs/plan/`).
-5. **Construcción del frontend** (actual): componentes y pantallas con datos de prueba. Los componentes ya están
-   aprobados: la aplicación es la fuente de verdad visual (la vista de computadora).
-6. Las etapas siguientes se definen al terminar estas.
+5. **Construcción del frontend** (terminada): componentes y pantallas con datos de prueba, aprobados y
+   cuidados por las pruebas visuales (ADR-0016). La aplicación es la fuente de verdad visual (la vista de
+   computadora).
+6. **Arquitectura general** (actual): lo que falta del frontend, el backend y todo aspecto técnico, con los
+   requisitos no funcionales completos; cada decisión, un ADR aprobado por el responsable.
+7. **Planificación** y **construcción**: se definen al llegar a ellas.
 
 ## Ambientes
 

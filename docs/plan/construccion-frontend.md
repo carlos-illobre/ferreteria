@@ -1,6 +1,8 @@
 # Plan de construcción del frontend
 
-- **Estado:** aprobado por el responsable (Constitución 2.1.4). Los componentes están aprobados
+- **Estado:** **terminado** (2026-12-15): las 20 pantallas están aprobadas y las cuidan las pruebas
+  visuales (ADR-0016). Lo que sigue es la arquitectura general (Constitución 2.1.6).
+  Fue aprobado por el responsable (Constitución 2.1.4). Los componentes están aprobados
   (2026-12-15): la maqueta, el comparador y `?case=` se borraron (ADR-0015). Desde ahí, donde este plan
   dice «la maqueta», vale la aplicación aprobada.
 - **Objetivo:** las 20 pantallas de la maqueta, hechas con componentes de Preact, idénticas a la
