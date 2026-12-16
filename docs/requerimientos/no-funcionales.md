@@ -131,7 +131,8 @@ siguiente (sin pedidos extra).
 | `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR de tiempo real; ADR de lectura de códigos |
 | `uptime.window` | 99,9 % en la ventana de servicio | Servidor: una marca por minuto (los huecos dentro de la ventana son caídas); dispositivo: pedidos fallidos | < 99,9 % en un mes | ADR de servidor y despliegue; ADR-0021 |
 | `downtime.restore` | ≤ 2 h por caída | Servidor: duración de cada hueco, de la primera marca perdida a la primera recuperada | Una caída > 2 h, o la mediana > 15 min | ADR de servidor y despliegue; ADR de respaldos; ADR-0021 |
-| `backup.lag` | ≤ 1 min | Servidor: atraso de la copia continua | p95 de una hora > 1 min | ADR de respaldos |
+| `backup.lag` | ≤ 1 min | Servidor: atraso de la copia continua | p95 de una hora > 1 min | ADR-0021; ADR de respaldos |
+| `backup.restoreTest` | Pasa todos los días; tarda < 15 min | Servidor: la prueba diaria de restauración (ADR-0021) | Falla una vez, o tarda > 30 min | ADR-0021; ADR de respaldos |
 | `storage.used` | Dentro de lo gratuito de Oracle | Servidor, una vez por día (disco y almacenamiento de respaldos) | > 70 % | ADR-0026; ADR de respaldos |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR de lectura con IA |
 | `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR de lectura con IA |

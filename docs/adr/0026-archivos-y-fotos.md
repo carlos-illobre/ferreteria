@@ -8,7 +8,7 @@
 ## Contexto
 El sistema recibe fotos de productos, de documentos que lee la IA (remitos, facturas, hojas del
 cuaderno, comprobantes de costos fijos), capturas de Sugerencias y planillas. El espacio en disco es
-**crítico** (solo la VPS de Oracle, RNF-24). El responsable decidió que las fotos de remitos y
+**crítico** (una VPS de Oracle, RNF-24). El responsable decidió que las fotos de remitos y
 facturas se guardan **solo hasta procesarlas**. Supuestos (RNF-20): `photos.perDay` = 10,
 `products.total` ≤ 50.000, `data.cellularPerMonth` < 100 MB, `storage.used` < 70 %.
 

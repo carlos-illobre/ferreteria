@@ -27,8 +27,10 @@ guarda. Medir no puede gastar batería, datos ni mucho código.
    histograma de cubetas fijas para el p95) que se vuelca **una vez por hora** (y al apagar) a la
    tabla `metric_hour (name, hour, count, sum, max, buckets)`. Lo usan: `devices.concurrent`,
    `time.server`, `time.photoRead`, `data.cellularPerMonth` (bytes de cada pedido según el tipo de
-   conexión informado), `activity.byHour`, `downtime` (un contador `uptime.minutes` que suma 1 por
-   minuto: una hora con menos de 60 es una caída), `backup.lag`, `storage.used`, `catalog.bytes`.
+   conexión informado), `activity.byHour`, `uptime.window` y `downtime.restore` (un contador `uptime.minutes` que suma 1
+   por minuto: un hueco dentro de la ventana de servicio es una caída, y su largo es el tiempo de
+   restauración), `backup.lag`, `backup.restoreTest` (resultado y duración de la prueba diaria,
+   ADR-0021), `storage.used`, `catalog.bytes`.
 3. **Dispositivo:** el navegador mide con la API `performance` (`time.search`, `time.screenOpen`,
    `time.save`, `time.appStart`) y suma minutos en pantalla, con cámara y con conexión en tiempo real
    (`battery.proxies`), junto con el tipo de conexión (`navigator.connection`). Guarda las muestras en
@@ -50,5 +52,7 @@ guarda. Medir no puede gastar batería, datos ni mucho código.
 - Percentiles aproximados (por cubetas) y muestras perdidas si se cierra la pestaña: alcanzan para
   decidir si se pasó un umbral.
 - `battery.proxies` no mide la batería: mide lo que la gasta.
+- Si la máquina se pierde, los minutos sin marca se ven igual: la base restaurada conserva las marcas
+  anteriores y el hueco queda a la vista.
 - Un corte de internet del local no se ve como caída del servidor: se ve como pedidos fallidos que el
   dispositivo informa al volver.

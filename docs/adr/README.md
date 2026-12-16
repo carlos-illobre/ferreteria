@@ -49,7 +49,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0018](0018-stack-del-frontend.md) | Se mantiene el stack del frontend | Propuesto |
 | [0019](0019-backend-typescript-en-node.md) | Backend en TypeScript sobre Node.js | Propuesto |
 | [0020](0020-estructura-con-backend.md) | Estructura del repositorio con backend | Propuesto |
-| [0021](0021-base-de-datos-sqlite.md) | Base de datos SQLite | Propuesto |
+| [0021](0021-base-de-datos-sqlite.md) | Base de datos SQLite con replicación continua y restauración automática | Propuesto |
 | [0022](0022-acceso-a-datos-y-migraciones.md) | Acceso a datos con Kysely y migraciones en SQL | Propuesto |
 | [0023](0023-montos-cantidades-fechas-y-stock.md) | Montos, cantidades, fechas, stock y lugar para la auditoría futura | Propuesto |
 | [0024](0024-metricas-de-los-supuestos.md) | Métricas de los supuestos | Propuesto |
@@ -74,8 +74,8 @@ Se escriben después de que el responsable apruebe el primer bloque, en este ord
 | Tareas programadas | Recurrentes, atrasados, reintentos de planillas, limpiezas | — |
 | Reportes | Consultas al momento o resúmenes | — |
 | Pruebas con backend | Datos inventados, pruebas visuales y vistas previas sin mocks | ADR-0016 |
-| Servidor y despliegue | Oracle, DuckDNS con HTTPS, proxy, servicio, primer usuario | — |
+| Servidor y despliegue | Oracle, DuckDNS con HTTPS, proxy, las dos instancias alternadas (ADR-0021), quién detecta una máquina perdida y crea otra (RNF-16), primer usuario | — |
 | CI/CD y versiones | Despliegue de `main`, migraciones, cliente viejo con servidor nuevo | ADR-0011 |
-| Respaldos | Copia continua y retención **dentro de Oracle** (RNF-01), riesgo de cuenta | — |
+| Respaldos fuera de Oracle | Si la réplica y las instantáneas de ADR-0021 suman una copia en otro proveedor antes de producción (RNF-24, Q-89) | — |
 | Observabilidad y alertas | Registros, errores del navegador, avisos por correo (RNF-24) | — |
 | Seguridad | Servidor, cabeceras, cookies, límites, secretos, dependencias | — |
