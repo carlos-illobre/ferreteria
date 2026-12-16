@@ -1,5 +1,6 @@
 // An anomaly as the backend registers it (CU-03, RF-AN-01..03).
 import type { ParserRequest } from "../lists/types";
+
 export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash";
 
 // What the anomaly shows to decide: two values side by side, an unread sheet, or a suggested product.
