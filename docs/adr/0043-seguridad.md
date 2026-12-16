@@ -21,10 +21,21 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
 | | Tokens CSRF | Clásico | Código en cada formulario |
 
 ## Decisión
-1. **Máquina:** firewall de Oracle y `nftables` con solo 22, 80 y 443; SSH solo con clave, sin `root` ni
-   contraseña; usuarios separados para el servicio y para el despliegue (ADR-0032).
+1. **Máquina** (compartida con otra aplicación, ADR-0032):
+   - SSH **ya** está como se pide: sin `root` ni contraseñas, clave y segundo factor, un solo usuario
+     administrador. La única excepción es el usuario de despliegue con comando forzado (ADR-0032), si el
+     responsable la aprueba.
+   - Firewall (Oracle y el de la máquina): hacia internet, solo 22, 80 y 443, más lo que ya usa el acceso
+     privado de administración. Las reglas **se agregan sin reemplazar** las existentes, para que la otra
+     aplicación y el acceso privado sigan andando; se prueban las dos aplicaciones después de cada cambio.
+   - Ferrebress no abre puertos hacia afuera: sus contenedores escuchan solo en `127.0.0.1`.
+   - **Acciones recomendadas al responsable** (no las hace el script): que el servicio de impresión
+     (`cupsd`) deje de escuchar en todas las interfaces o se desactive, y desactivar los servicios que no
+     se usan (`ModemManager`; `iscsid` si no hay volúmenes iSCSI conectados).
 2. **Parches:** `unattended-upgrades` solo de seguridad, sin reiniciar; los reinicios por kernel, a mano
-   fuera de la ventana (aprobado por el responsable).
+   fuera de la ventana (aprobado por el responsable). Ubuntu lo trae: se verifica que esté activo solo
+   para seguridad y sin reinicio automático. Las imágenes de Ferrebress toman los parches de Node y de su
+   base en cada despliegue.
 3. **Cabeceras (Caddy):** HSTS; CSP `default-src 'self'` (con `wasm-unsafe-eval` para el lector de
    códigos en Windows, ADR-0035; `img-src 'self' blob: data:`), `frame-ancestors 'none'`,
    `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`,
@@ -40,7 +51,7 @@ hash en la base (ADR-0031), secretos fuera del repositorio (ADR-0032), muestras 
    se justifica en su ADR.
 
 ## Justificación
-- **KISS:** casi todo es configuración de piezas ya elegidas (Caddy, systemd, GitHub).
+- **KISS:** casi todo es configuración de piezas ya elegidas (Caddy, Docker sin root, GitHub).
 - **Agentes:** las reglas viven en el Caddyfile, un middleware y `deploy/install.sh`.
 
 ## Lo que se pierde

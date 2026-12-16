@@ -95,6 +95,10 @@ depende de él.
   al responsable) quedan para después del MVP. Si una decisión necesita un
   servicio pago o de otro proveedor (por ejemplo, para cumplir RNF-16 o RNF-01), **no hay tope de
   costo**, siempre que el ADR lo justifique.
+  `[OK]` La VPS **ya existe** y se mantiene en la **capa gratuita**: Oracle Ampere A1 (ARM64), 2 OCPU,
+  12 GB de memoria sin swap, unos 190 GB de disco, Ubuntu 24.04 LTS, región de Brasil, IP pública
+  reservada. Es **compartida** con otra aplicación: cada una con su usuario, su Docker sin root y un
+  bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
 - **RNF-25** Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
   auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
   funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
