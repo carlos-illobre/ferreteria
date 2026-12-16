@@ -1,8 +1,6 @@
 // The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { IconName } from "@lib/ui/index";
-import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { productSample, scanSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";
@@ -52,12 +50,3 @@ export const getCountData = async (): Promise<CountData> => ({
 
 // Saving a count waits for the backend a moment, as Guardar would.
 export const saveCount = async (): Promise<void> => mockDelay(500);
-
-// The simulated camera reads the next product not counted yet.
-export const getScanSample = (all: Product[], currentId: string | null): CameraSample => {
-  const next = all.find(({ id, isCounted, barcode }) => !isCounted && barcode && id !== currentId) ?? all[0];
-  return scanSample(next as Product);
-};
-
-// A photo of the product reads the product itself.
-export const getProductSample = productSample;

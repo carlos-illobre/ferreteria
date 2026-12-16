@@ -1,15 +1,17 @@
-// RF-IN-11 RNF-08
+// RF-IN-11 RNF-08 RF-GE-06 ADR-0035
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
 import { Button, CameraView, Overlay, OverlayFoot, ShutterRow, useViewport } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
 import type { CameraSample } from "../CameraSample/CameraSample";
+import { useCamera } from "../CameraSample/useCamera";
+import { usePhotoShot } from "./usePhotoShot";
 import styles from "./ProductPhoto.module.css";
 
 export interface PhotoCameraProps {
   product: Product;
-  sample: CameraSample;
+  // The simulated camera (mocks mode); null: the device's camera.
+  sample: CameraSample | null;
   onUse: (photoUrl: string) => void;
   onClose: () => void;
 }
@@ -20,16 +22,16 @@ const titleOf = (hasPhoto: boolean, isPhone: boolean): string => {
 };
 
 const CameraFoot = ({
-  isTaken,
+  isReady,
   onUse,
   onClose,
 }: {
-  isTaken: boolean;
+  isReady: boolean;
   onUse: () => void;
   onClose: () => void;
 }): JSX.Element => (
   <OverlayFoot back={{ onClick: onClose }}>
-    <Button variant="primary" isDisabled={!isTaken} onClick={onUse}>
+    <Button variant="primary" isDisabled={!isReady} onClick={onUse}>
       Usar esta foto
     </Button>
   </OverlayFoot>
@@ -39,10 +41,10 @@ const CameraFoot = ({
 // saved image also works (docs/ux/lineamientos.md, photo rule).
 export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  const [shots, setShots] = useState(0);
+  const camera = useCamera(sample, true);
+  const { shots, photo, shoot, pick } = usePhotoShot(sample, camera.video, onUse);
   const isTaken = shots > 0;
-  const foot = <CameraFoot isTaken={isTaken} onUse={() => onUse(sample.photo)} onClose={onClose} />;
-  const shoot = (): void => setShots(shots + 1);
+  const foot = <CameraFoot isReady={photo !== null} onUse={() => photo && onUse(photo)} onClose={onClose} />;
   return (
     <Overlay
       title={titleOf(product.photoUrl !== null, isPhone)}
@@ -52,11 +54,12 @@ export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProp
       onClose={onClose}
     >
       <div class={styles.stack}>
-        {sample.isBlocked ? (
-          <CameraBlocked />
+        {camera.isBlocked ? (
+          <CameraBlocked onRetry={camera.retry} />
         ) : (
           <CameraView
-            scene={sample.scene}
+            scene={camera.scene}
+            live={camera.isLive ? camera : undefined}
             look="photo"
             hint={isTaken ? "¿Se ve bien? Si no, sacala de nuevo" : "Centrá el producto en el recuadro"}
             isDone={isTaken}
@@ -67,9 +70,9 @@ export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProp
           name={product.name}
           shutterLabel={isTaken ? "Sacarla de nuevo" : "Sacar la foto"}
           isAgain={isTaken}
-          isDisabled={Boolean(sample.isBlocked)}
+          isDisabled={camera.isBlocked}
           onShoot={shoot}
-          onFile={shoot}
+          onFile={pick}
         />
       </div>
     </Overlay>

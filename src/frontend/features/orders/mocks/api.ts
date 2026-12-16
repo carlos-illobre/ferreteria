@@ -1,8 +1,6 @@
 // The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
-import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { cameraSample, productSample } from "@domain/mocks/cameraSample";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";
@@ -101,13 +99,6 @@ export const listOrderProducts = (supplier: string): Product[] =>
   products
     .filter((product) => product.supplier === supplier && !product.isDiscontinued)
     .sort((a, b) => Number(b.id in offers) - Number(a.id in offers));
-
-// The simulated camera reads the adjustable wrench (p3).
-export const getScanSample = (): CameraSample =>
-  cameraSample(products.find(({ id }) => id === "p3") as Product);
-
-// What the camera shows for a product (ProductCameraLayers asks for it; the order only scans).
-export const getProductSample = productSample;
 
 // The backend stores the product's new barcode (RF-VE-10).
 export const saveProduct = async (product: Product): Promise<Product> => product;

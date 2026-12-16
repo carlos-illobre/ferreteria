@@ -3,7 +3,6 @@ import type { JSX } from "preact";
 import { Overlay } from "@lib/ui/index";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import { SupplierPicker } from "@domain/SupplierPicker/SupplierPicker";
-import { getProductSample } from "../api";
 import { useReceive } from "../useReceive";
 import { PhotoDesk } from "./PhotoDesk";
 
@@ -14,7 +13,6 @@ const LinePhoto = (): JSX.Element => {
   return (
     <ProductCameraLayers
       phoneOwner={receive.data.phoneOwner}
-      sampleOf={getProductSample}
       photo={product ? { product, onClose: () => (receive.photoId.value = null) } : null}
       onSavePhoto={(each, photoUrl) => receive.savePhoto(each.id, photoUrl)}
     />

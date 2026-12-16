@@ -1,25 +1,46 @@
+// CU-06 RF-VE-01 RF-US-06 RF-GE-06 ADR-0035
+import type { RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import type { CameraSample } from "../CameraSample/CameraSample";
 import type { ScanVia } from "./scanVia";
+import { useBarcodeReader } from "./useBarcodeReader";
 
 // How long the simulated camera takes to read.
 const READ_MS: Record<ScanVia, number> = { own: 1500, computer: 2600, phone: 2400 };
 // The read code stays in sight a moment before the window moves on.
 const SHOWN_MS = 450;
 
-// Reads a code with the chosen camera; switching cameras starts over. Returns whether it was read. A
-// blocked camera reads nothing (RF-GE-06).
-export const useScanRead = (via: ScanVia, onRead: () => void, isBlocked = false): boolean => {
-  const [isRead, setIsRead] = useState(false);
-  const latest = useRef(onRead);
-  latest.current = onRead;
+export interface ScanReadOf {
+  via: ScanVia;
+  // The simulated camera (mocks mode); null: the device's camera reads (ADR-0035).
+  sample: CameraSample | null;
+  video: RefObject<HTMLVideoElement | null>;
+  // This device's camera is blocked: it reads nothing (RF-GE-06); the linked phone still does.
+  isBlocked: boolean;
+  onRead: (code: string) => void;
+}
+
+// The simulated camera (and, until it is connected, the linked phone) reads the sample's code after a while.
+const useSimulatedRead = ({ via, sample, isBlocked }: ScanReadOf, onCode: (code: string) => void): void => {
+  const code = sample && !(isBlocked && via !== "phone") ? sample.code : null;
   useEffect(() => {
-    if (isBlocked) return undefined;
-    const read = setTimeout(() => setIsRead(true), READ_MS[via]);
-    const done = setTimeout(() => latest.current(), READ_MS[via] + SHOWN_MS);
-    return () => {
-      clearTimeout(read);
-      clearTimeout(done);
-    };
-  }, [via, isBlocked]);
-  return isRead;
+    if (code === null) return undefined;
+    const read = setTimeout(() => onCode(code), READ_MS[via]);
+    return () => clearTimeout(read);
+  }, [via, code]);
+};
+
+// Reads a code with the chosen camera; switching cameras starts over. Returns whether it was read.
+export const useScanRead = (of: ScanReadOf): boolean => {
+  const [code, setCode] = useState<string | null>(null);
+  const latest = useRef(of.onRead);
+  latest.current = of.onRead;
+  useSimulatedRead(of, setCode);
+  useBarcodeReader(of.video, !of.sample && of.via !== "phone" && !of.isBlocked && code === null, setCode);
+  useEffect(() => {
+    if (code === null) return undefined;
+    const done = setTimeout(() => latest.current(code), SHOWN_MS);
+    return () => clearTimeout(done);
+  }, [code]);
+  return code !== null;
 };

@@ -1,7 +1,5 @@
 // The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
 import { mockDelay } from "@lib/dev/mockDelay";
-import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { productSample, scanSample } from "@domain/mocks/cameraSample";
 import { customers } from "@domain/mocks/customers";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
@@ -29,13 +27,6 @@ export const getSellData = async (): Promise<SellData> => ({
   settings: pricingSettings,
   phoneOwner: linkedPhoneOwner,
 });
-
-// The simulated camera until the real one: scanning reads the code of the disc (p5).
-export const getScanSample = (all: Product[]): CameraSample =>
-  scanSample(all.find(({ id }) => id === "p5") as Product);
-
-// Updating a product's barcode reads a new code; its photo, the product itself.
-export const getProductSample = (product: Product): CameraSample => productSample(product);
 
 // The backend stores the product's new barcode or photo.
 export const saveProduct = async (product: Product): Promise<Product> => product;
