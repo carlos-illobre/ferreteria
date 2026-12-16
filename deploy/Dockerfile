@@ -1,0 +1,48 @@
+# The Ferrebress image (ADR-0032, ADR-0041 §6, ADR-0045): built in GitHub on a native ARM64 runner, run by
+# rootless Podman. Node 22 LTS (ADR-0019) on Alpine, the smallest base that serves: better-sqlite3 ships
+# a prebuilt linuxmusl-arm64 binary (ADR-0021), so nothing compiles. Build from the repository root:
+#   docker build -f deploy/Dockerfile --build-arg VERSION=<commit> .
+# Base pinned by the digest of its multi-arch index; update the tag and digest together.
+ARG NODE_IMAGE=node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+
+FROM ${NODE_IMAGE} AS build
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+# Only what runs: production dependencies, without what nothing loads at run time: better-sqlite3's
+# sources and its non-musl binaries, and TypeScript (an optional peer of Valibot, only for types).
+FROM ${NODE_IMAGE} AS deps
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --prod --frozen-lockfile \
+  && cd node_modules/.pnpm \
+  && rm -rf better-sqlite3@*/node_modules/better-sqlite3/deps better-sqlite3@*/node_modules/better-sqlite3/src \
+    typescript@* \
+  && find . -path "*/better-sqlite3/prebuilds/*" ! -name "linuxmusl-*" -delete
+
+FROM ${NODE_IMAGE}
+# tini as PID 1 forwards SIGTERM, so `podman stop` ends Node at once instead of waiting for SIGKILL.
+RUN apk add --no-cache tini && mkdir /data && chown node:node /data
+WORKDIR /app
+# Root-owned and read-only for the process; only /data (the mounted volume: base, photos) is writable.
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./
+COPY --from=build /app/dist ./dist
+ARG VERSION=dev
+ENV NODE_ENV=production \
+  HOST=0.0.0.0 \
+  PORT=3000 \
+  DB_FILE=/data/ferrebress.db \
+  STATIC_DIR=/app/dist/frontend \
+  VERSION=${VERSION}
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/api/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["node", "dist/backend/main.js"]

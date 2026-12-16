@@ -1,0 +1,67 @@
+# Despliegue (ADR-0032, ADR-0041 §6, ADR-0043): cuando la revisión de `main` termina bien, construye la
+# imagen en un runner ARM64 de GitHub y la publica en GHCR etiquetada con el commit. Acciones de terceros
+# fijadas por el SHA de su commit (el comentario dice la versión). No sabe de proveedores ni de la VPS.
+name: Despliegue
+
+on:
+  workflow_run:
+    workflows: [Revisión]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+# Un despliegue a la vez; si llegan varios merges, solo espera el último.
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  imagen:
+    # Solo un push a main de este repositorio: un PR desde un fork con una rama llamada «main» también
+    # dispara workflow_run, y no debe publicar nada.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha }}
+      MAX_IMAGE_BYTES: 250000000 # image.bytes ≤ 250 MB (requisitos no funcionales)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Nombre de la imagen
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Construir
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/arm64
+          build-args: VERSION=${{ env.COMMIT }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: ${{ env.IMAGE }}
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      # image.bytes: lo que ocupa desplegada (su sistema de archivos), igual con cualquier motor.
+      - name: Peso de la imagen
+        run: |
+          kb=$(docker run --rm --network none --user 0 --entrypoint du "$IMAGE" -skx /)
+          bytes=$(( ${kb%%[[:space:]]*} * 1024 ))
+          echo "image.bytes = $bytes (tope $MAX_IMAGE_BYTES)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$bytes" -le "$MAX_IMAGE_BYTES"
+      - name: Publicar en GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker logout ghcr.io

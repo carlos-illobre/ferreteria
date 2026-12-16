@@ -1,0 +1,13 @@
+# Only what the image build needs (deploy/Dockerfile): anything else, secrets included, never reaches it.
+*
+!package.json
+!pnpm-lock.yaml
+!tsconfig*.json
+!vite.config.ts
+!vite.backend.config.ts
+!tools/build/
+!tools/checks/files.mjs
+!tools/vite/
+!src/
+**/*.test.ts
+**/*.test.tsx
