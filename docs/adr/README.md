@@ -13,16 +13,24 @@ sus alternativas, su justificación y lo que se pierde, y el responsable lo apru
 ## Criterios de las decisiones de arquitectura
 
 Lo único fijo es lo funcional (requerimientos, casos de uso y comportamiento de la aplicación aprobada).
-Todo lo técnico se elige comparando alternativas con estos criterios:
+Todo lo técnico se elige comparando alternativas con estos criterios, **en este orden de prioridad**
+(decisión del responsable, 2026-12-16); cada comparación de un ADR los pesa en este orden:
 
-1. **Para agentes de IA** (Constitución art. 10 y 12): archivos y tokens que hay que leer para entender o
-   cambiar un caso de uso; organización por caso de uso; cada regla en un solo lugar; poca «magia»
-   (código generado, convenciones implícitas); límites verificados por herramientas; herramientas
-   conocidas y estables; convenciones que entran en pocas líneas de `src/CONVENTIONS.md`.
-2. **Rendimiento:** batería, respuesta rápida, pocos datos móviles.
-3. **KISS / YAGNI y reutilización** (lo ya hecho cuenta como costo de cambiarlo, no como obligación).
-4. **Costo:** dinero y trabajo de una sola persona.
-5. **Resguardo de los datos** (RNF-01).
+1. **Seguridad y alta disponibilidad**, incluido el resguardo de los datos (RNF-01). Convive con lo ya
+   elegido: restauración a mano, sin vigías ni temporizadores (RNF-16).
+2. **Batería y datos móviles** de los dispositivos.
+3. **Velocidad de respuesta** de la aplicación.
+4. **Código optimizado para que lo analicen y mantengan agentes de IA** (Constitución art. 10 y 12):
+   archivos y tokens que hay que leer para entender o cambiar un caso de uso; organización por caso de
+   uso; cada regla en un solo lugar; poca «magia» (código generado, convenciones implícitas); límites
+   verificados por herramientas; herramientas conocidas y estables; convenciones que entran en pocas
+   líneas de `src/CONVENTIONS.md`.
+5. **Uso eficiente del disco** del servidor, para no pasar nunca su capacidad (RNF-27).
+6. **Memoria optimizada**, para que entren más aplicaciones en la VPS (RNF-27).
+7. **Uso eficiente de la CPU** (RNF-27).
+
+Con empate: KISS / YAGNI y reutilización (lo ya hecho cuenta como costo de cambiarlo, no como
+obligación) y el costo en dinero y en trabajo de una sola persona.
 
 Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revisión.
 
@@ -47,7 +55,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0016](0016-ui-pruebas-visuales.md) | Pruebas visuales: capturas de la aplicación aprobada | Aceptado (construcción) |
 | [0017](0017-especificacion-como-fuente-de-verdad.md) | Especificación en Markdown dentro del repo como fuente de verdad | Aceptado (arquitectura) |
 | [0018](0018-stack-del-frontend.md) | Se mantiene el stack del frontend | Aceptado (arquitectura) |
-| [0019](0019-backend-typescript-en-node.md) | Backend en TypeScript sobre Node.js | Aceptado (arquitectura) |
+| [0019](0019-backend-typescript-en-node.md) | Backend en TypeScript sobre Node.js | Aceptado (arquitectura); en revisión por ADR-0044 |
 | [0020](0020-estructura-con-backend.md) | Estructura del repositorio con backend | Aceptado (arquitectura) |
 | [0021](0021-base-de-datos-sqlite.md) | Base de datos SQLite | Aceptado (arquitectura) |
 | [0022](0022-acceso-a-datos-y-migraciones.md) | Acceso a datos con Kysely, portable a PostgreSQL | Aceptado (arquitectura) |
@@ -72,6 +80,8 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0041](0041-ci-cd-y-versiones.md) | CI/CD y versiones: despliegue de `main`, migraciones al arrancar y número de API | Aceptado (arquitectura) |
 | 0042 | Observabilidad y alertas | Retirado: después del MVP (ver pendientes) |
 | [0043](0043-seguridad.md) | Seguridad: servidor cerrado, cabeceras estrictas, cookies `__Host-` y pocas dependencias | Aceptado (arquitectura) |
+| [0044](0044-lenguaje-del-backend-con-recursos-del-servidor.md) | Lenguaje del backend, revisado por el uso de recursos del servidor: se mantiene TypeScript en Node | Propuesto |
+| [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet en lugar de Docker sin root | Propuesto |
 
 ## Decisiones de arquitectura pendientes
 

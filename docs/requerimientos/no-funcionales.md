@@ -116,6 +116,13 @@ depende de él.
   otro lado: no deben frenar el desarrollo. Lo no portable vive en un solo módulo y está contado
   (`db.nonPortablePoints`).
 
+## Recursos del servidor
+- **RNF-27** `[SI]` El servidor usa **CPU, memoria y disco de forma óptima**: en la misma VPS ya corre
+  otra aplicación y van a correr más. Metas (supuestos medidos, RNF-20): en reposo, el proceso de
+  Ferrebress no consume CPU (nada corre sin pedidos) y ocupa ≤ 80 MB de memoria; con la carga normal,
+  ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
+  aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
+
 ## RNF-20 — Supuestos medidos
 
 `[SI]` Cada número de arriba es un **supuesto**: la aplicación lo **mide desde el MVP** (cómo, en
@@ -148,7 +155,14 @@ siguiente (sin pedidos extra).
 | `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR-0032; ADR-0021 |
 | `downtime.restore` | Referencia: 2 h por caída (restauración a mano) | Duración de cada caída, medida como `uptime.window` | Una caída > 2 h, o la mediana > 15 min | ADR-0032; ADR-0021 |
 | `db.nonPortablePoints` | ≤ 10 | CI: funciones del único módulo no portable (ADR-0022) | > 10 | ADR-0021; ADR-0022 |
-| `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026; ADR-0037 |
+| `storage.used` | Dentro del disco de la VPS | Servidor, en el primer pedido de cada día | > 70 % | ADR-0026; ADR-0037; ADR-0045 |
 | `ai.spendMonth` | ≤ USD 10 | Derivada (costo de cada lectura) | > 80 % | ADR-0034 |
 | `ai.correctedShare` | Sin supuesto | Derivada (lecturas corregidas por el empleado) | > 30 % | ADR-0034 |
+| `server.rssIdle` | ≤ 80 MB | Servidor: memoria del proceso al vaciar las métricas de una hora sin pedidos (ADR-0024) | > 100 MB | ADR-0044; ADR-0045 |
+| `server.rssBusy` | ≤ 120 MB | Servidor: máximo de memoria del proceso en cada hora con pedidos | > 150 MB | ADR-0044; ADR-0045 |
+| `server.cpuPerRequest` | < 2 ms | Servidor: CPU del proceso en la hora ÷ pedidos de la hora | > 5 ms | ADR-0044 |
+| `server.cpuIdle` | 0 | Servidor: CPU del proceso en las horas sin pedidos | > 1 s por hora | ADR-0044 |
+| `host.engineOverhead` | ≤ 20 MB | A mano, con el comando de `deploy/<proveedor>/README.md`, al instalar y al cambiar el motor de contenedores | > 50 MB | ADR-0045 |
+| `image.bytes` | ≤ 250 MB | CI, al construir la imagen | > 300 MB | ADR-0041; ADR-0044; ADR-0045 |
+| `db.growthPerMonth` | ≤ 10 MB | Servidor: tamaño de la base en el primer pedido de cada día | > 30 MB | ADR-0021; ADR-0026 |
 
