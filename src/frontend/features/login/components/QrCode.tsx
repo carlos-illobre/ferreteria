@@ -1,3 +1,5 @@
+// CU-01
+// RF-US-02: the computer's one-time code.
 import type { HTMLAttributes, JSX } from "preact";
 import isotype from "../assets/isotipo.svg";
 import styles from "./QrCode.module.css";
@@ -30,7 +32,6 @@ const roleOf = (onRead: (() => void) | null): HTMLAttributes<HTMLDivElement> & {
       }
     : { role: "img", style: { cursor: "default" } };
 
-// RF-US-02: the computer's one-time code.
 export const QrCode = ({ modules, isRenewing, isRead, onRead }: QrCodeProps): JSX.Element => (
   <div
     class={`${styles.qr} ${isRenewing ? styles.isRenewing : ""} ${isRead ? styles.isRead : ""}`}

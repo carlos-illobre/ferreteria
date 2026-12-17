@@ -1,3 +1,7 @@
+// How each payment method is named (shared/sell/paymentMethodNames, as the backend says it) and drawn, the same
+// everywhere (docs/ux/lineamientos.md, colors with meaning); the mocks (sell/mocks/paymentMethods.ts,
+// reports/mocks/periodReports.ts, shared/admin/paramGroups.ts) say the same. The short «A cuenta» of Ventas' filters and stats is another text
+// on purpose.
 import type { IconName } from "@lib/ui/index";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { PaymentMethodId } from "@shared/sell/types";
@@ -11,10 +15,6 @@ export interface PaymentLook {
   note?: string;
 }
 
-// How each payment method is named (shared/sell/paymentMethodNames, as the backend says it) and drawn, the same
-// everywhere (docs/ux/lineamientos.md, colors with meaning); the mocks (sell/mocks/paymentMethods.ts,
-// reports/mocks/periodReports.ts, shared/admin/paramGroups.ts) say the same. The short «A cuenta» of Ventas' filters and stats is another text
-// on purpose.
 export const paymentLook: Record<PaymentMethodId, PaymentLook> = {
   cash: { name: paymentMethodNames.cash, icon: "banknote", tone: "cash" },
   mp: { name: paymentMethodNames.mp, icon: "smartphone", tone: "transfer" },

@@ -1,3 +1,4 @@
+// The weekdays and the days of the month; the ones out of range cannot be chosen.
 import type { JSX } from "preact";
 import { dateText } from "@shared/dates/dateText";
 import { isInRange, monthDays, type Month } from "./calendarDates";
@@ -30,7 +31,6 @@ const Day = ({ day, props }: { day: string; props: CalendarDaysProps }): JSX.Ele
   </button>
 );
 
-// The weekdays and the days of the month; the ones out of range cannot be chosen.
 export const CalendarDays = (props: CalendarDaysProps): JSX.Element => {
   const { lead, days } = monthDays(props.month);
   return (

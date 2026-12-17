@@ -1,3 +1,4 @@
+// Closed, it shows the sum of the counts inside (open anomalies), so they stay in sight.
 import type { JSX } from "preact";
 import { Icon } from "@lib/ui/index";
 import type { MenuSection } from "../menu";
@@ -10,7 +11,6 @@ export interface MoreButtonProps {
   onToggle: () => void;
 }
 
-// Closed, it shows the sum of the counts inside (open anomalies), so they stay in sight.
 export const MoreButton = ({ sections, isOpen, hasActive, onToggle }: MoreButtonProps): JSX.Element => {
   const count = isOpen ? 0 : sections.reduce((sum, section) => sum + (section.count ?? 0), 0);
   const highlight = !isOpen && hasActive ? styles.hasActive : "";

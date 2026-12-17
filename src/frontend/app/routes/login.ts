@@ -1,3 +1,4 @@
+// CU-01: the route of Ingreso.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

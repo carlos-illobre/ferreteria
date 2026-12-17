@@ -1,3 +1,4 @@
+// CU-04 mocks: the past imports of Planillas.
 import type { PriceImport } from "@shared/lists/types";
 
 // «Importaciones anteriores»: the same imports Historial de precios shows.

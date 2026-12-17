@@ -1,3 +1,4 @@
+// CU-06 CU-07 CU-08: the store of a product's own screen.
 import { signal, type Signal } from "@preact/signals";
 import type { ProductFile } from "@shared/catalog/types";
 import type { ProductData } from "./productData";

@@ -1,3 +1,5 @@
+// CU-09
+// Lines on the left; on the right, the total and how it is charged, always in sight.
 import type { JSX } from "preact";
 import { Columns } from "@lib/ui/index";
 import { useSell } from "../useSell";
@@ -8,7 +10,6 @@ import { LinesTable } from "./LinesTable";
 import { LinesTools } from "./LinesTools";
 import { PayCard } from "./PayCard";
 
-// Lines on the left; on the right, the total and how it is charged, always in sight.
 export const SellDesktop = (): JSX.Element => {
   const sell = useSell();
   return (

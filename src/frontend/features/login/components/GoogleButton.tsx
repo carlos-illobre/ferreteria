@@ -1,3 +1,4 @@
+// «Continuar con Google» (CU-01); busy while Google answers (the spinner only after a moment).
 import type { JSX } from "preact";
 import { useAfterDelay } from "@lib/ui/index";
 import styles from "./GoogleButton.module.css";
@@ -30,7 +31,6 @@ const GoogleMark = (): JSX.Element => (
   </svg>
 );
 
-// «Continuar con Google» (CU-01); busy while Google answers (the spinner only after a moment).
 export const GoogleButton = ({ look, isBusy, onClick }: GoogleButtonProps): JSX.Element => {
   const hasSpinner = useAfterDelay(isBusy);
   return (

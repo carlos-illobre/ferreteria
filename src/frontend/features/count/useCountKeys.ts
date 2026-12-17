@@ -1,3 +1,4 @@
+// The computer's keys type the count, as the keypad does; Enter saves it (RNF-08).
 import { useEffect } from "preact/hooks";
 import type { CountStore } from "./CountContext";
 import { ERASE } from "./typeKey";
@@ -27,7 +28,6 @@ const onKeyOf =
     else if (key) count.press(key);
   };
 
-// The computer's keys type the count, as the keypad does; Enter saves it (RNF-08).
 export const useCountKeys = (count: CountStore | null, isPhone: boolean): void => {
   useEffect(() => {
     if (!count || isPhone) return;

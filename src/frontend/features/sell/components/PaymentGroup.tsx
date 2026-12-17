@@ -1,10 +1,11 @@
+// CU-09
+// RF-VE-04: «Cómo paga», with its help.
 import type { JSX } from "preact";
 import { GroupHead, Help } from "@lib/ui/index";
 import { PaymentPick } from "./PaymentPick";
 import text from "@lib/theme/text.module.css";
 import styles from "./PayCard.module.css";
 
-// RF-VE-04: «Cómo paga», with its help.
 export const PaymentGroup = (): JSX.Element => (
   <div class={styles.group}>
     <div class={styles.head}>

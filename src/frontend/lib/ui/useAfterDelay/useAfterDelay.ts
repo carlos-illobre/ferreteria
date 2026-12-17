@@ -1,7 +1,7 @@
-import { useEffect, useState } from "preact/hooks";
-
 // True only once the flag has stayed on for the delay: nothing shows for a quick wait
 // (docs/ux/lineamientos.md, «nada antes de 300 ms; después, la ruedita»).
+import { useEffect, useState } from "preact/hooks";
+
 export const useAfterDelay = (isOn: boolean, delay = 300): boolean => {
   const [isLate, setIsLate] = useState(false);
   useEffect(() => {

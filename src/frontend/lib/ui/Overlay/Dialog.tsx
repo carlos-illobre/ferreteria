@@ -1,3 +1,4 @@
+// The desktop form of Overlay: a centered window over a backdrop.
 import { createPortal, type JSX } from "preact";
 import type { OverlayProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
@@ -8,7 +9,6 @@ import styles from "./Dialog.module.css";
 const sizeOf = (width: number | undefined): { width: string } | undefined =>
   width ? { width: `${width}px` } : undefined;
 
-// The desktop form of Overlay: a centered window over a backdrop.
 export const Dialog = ({
   title = "",
   subtitle,

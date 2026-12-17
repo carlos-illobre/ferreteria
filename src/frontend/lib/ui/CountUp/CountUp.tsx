@@ -1,3 +1,4 @@
+// An amount that counts up from zero when it appears (docs/ux/lineamientos.md «Movimiento»).
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { formatDecimal } from "../../format/formatDecimal";
@@ -22,7 +23,6 @@ const plain = (shown: number, value: number): string => {
   return `${n < 0 ? "-" : ""}${formatThousands(n)}`;
 };
 
-// An amount that counts up from zero when it appears (docs/ux/lineamientos.md «Movimiento»).
 export const CountUp = ({ value, isPlain, suffix = "" }: CountUpProps): JSX.Element => {
   const [shown, setShown] = useState(isMotionReduced() ? value : 0);
   useEffect(() => {

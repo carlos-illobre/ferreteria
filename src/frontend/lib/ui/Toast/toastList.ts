@@ -1,3 +1,4 @@
+// The toasts on screen, oldest first; showToast adds, ToastStack renders.
 import { signal } from "@preact/signals";
 import type { IconName } from "../Icon/Icon";
 
@@ -29,5 +30,4 @@ export interface ToastAction {
   onClick: () => void;
 }
 
-// The toasts on screen, oldest first; showToast adds, ToastStack renders.
 export const toastList = signal<ToastItem[]>([]);

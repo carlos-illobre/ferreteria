@@ -1,3 +1,4 @@
+// CU-15 RF-CO-04: the filters of Facturas.
 import type { InvoiceState } from "@shared/invoices/types";
 
 // «Para pagar» holds the overdue ones too; «Vencidas» and «Pagadas» are their own state.

@@ -1,3 +1,4 @@
+// Scan or search to add a product to the sale (CU-09 step 2).
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Help, useViewport } from "@lib/ui/index";
@@ -32,7 +33,6 @@ const FinderHelp = (): JSX.Element => (
   </Help>
 );
 
-// Scan or search to add a product to the sale (CU-09 step 2).
 export const FinderRow = (): JSX.Element => {
   const sell = useSell();
   const isPhone = useViewport().isPhone.value;

@@ -1,3 +1,5 @@
+// A thin bar filled up to its value. It grows from the left when
+// it appears and slides to a new value (the import progress, lists).
 import type { JSX } from "preact";
 import styles from "./Meter.module.css";
 
@@ -10,8 +12,6 @@ export interface MeterProps {
   class?: string | undefined;
 }
 
-// A thin bar filled up to its value. It grows from the left when
-// it appears and slides to a new value (the import progress, lists).
 export const Meter = ({
   value,
   tone = "action",

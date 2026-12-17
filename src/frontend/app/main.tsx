@@ -1,3 +1,4 @@
+// The app's start: the HTTP client's settings, the session, the preferences, the frame's alerts and the first render.
 import { theme } from "@lib/theme/theme";
 import { httpSettings } from "@lib/http/httpSettings";
 import { syncPreferences } from "@features/settings/syncPreferences";

@@ -1,3 +1,5 @@
+// CU-09
+// «1 un. × $ 15.388»: quantity by unit price; the amount is the exact product, shown to the peso.
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
@@ -12,7 +14,6 @@ export interface WhyLineProps {
   line: SaleLine;
 }
 
-// «1 un. × $ 15.388»: quantity by unit price; the amount is the exact product, shown to the peso.
 export const WhyLine = ({ line }: WhyLineProps): JSX.Element => {
   const sell = useSell();
   const product = sell.productOf(line);

@@ -1,6 +1,7 @@
+// CU-17
+// Four pending, one done, one discarded. People are invented; the captures are drawn (no image).
 import type { Report } from "@shared/feedback/types";
 
-// Four pending, one done, one discarded. People are invented; the captures are drawn (no image).
 export const reports: Report[] = [
   {
     id: "r1",

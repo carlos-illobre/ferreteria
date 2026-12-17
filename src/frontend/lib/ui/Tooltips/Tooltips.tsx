@@ -1,3 +1,4 @@
+// The tooltip of whatever has a data-tip, one for the whole app.
 import { signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";

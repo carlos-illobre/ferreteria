@@ -1,3 +1,4 @@
+// Dev gallery: the cards of the board sample, as Pedidos draws them.
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Pill } from "@lib/ui/index";

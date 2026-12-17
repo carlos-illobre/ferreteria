@@ -1,3 +1,4 @@
+// CU-16: the store of Reportes: the period shown and the open detail.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
 import type { ReportsData } from "./api";

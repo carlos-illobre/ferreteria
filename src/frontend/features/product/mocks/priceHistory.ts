@@ -1,3 +1,4 @@
+// CU-06 mocks: the list prices of the last twelve months.
 import type { MonthPrice } from "@shared/catalog/types";
 
 const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];

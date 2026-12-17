@@ -1,3 +1,4 @@
+// CU-09 RF-PR-11 RF-PR-13: the invoice, the customer, the payment method and «Cobrar».
 import { formatMoney } from "@lib/format/formatMoney";
 import { HttpError } from "@lib/http/HttpError";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";

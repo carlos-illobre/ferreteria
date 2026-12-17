@@ -1,3 +1,5 @@
+// A band fixed at the top of the frame for what concerns the whole app (no connection, a new version).
+// A change of tone or text while shown fades its colors and lets the new line come up.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Banner.module.css";
@@ -12,8 +14,6 @@ export interface BannerProps {
   action?: ComponentChildren;
 }
 
-// A band fixed at the top of the frame for what concerns the whole app (no connection, a new version).
-// A change of tone or text while shown fades its colors and lets the new line come up.
 export const Banner = ({ isShown, tone, icon, children, action }: BannerProps): JSX.Element => (
   <div
     class={`${styles.banner} ${styles[tone] ?? ""} ${isShown ? styles.isShown : ""}`}

@@ -1,3 +1,4 @@
+// CU-15: the costs as the screen draws them, each with its category's icon.
 import type { IconName } from "@lib/ui/index";
 import { isTax } from "@shared/expenses/isTax";
 import type { ExpensesData, FixedCost, RecurringCost } from "@shared/expenses/types";

@@ -1,3 +1,4 @@
+// The small capitals over a group.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./GroupHead.module.css";
 
@@ -11,7 +12,6 @@ export interface GroupHeadProps {
   class?: string | undefined;
 }
 
-// The small capitals over a group.
 export const GroupHead = ({
   children,
   as: Tag = "h3",

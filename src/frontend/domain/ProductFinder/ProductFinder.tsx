@@ -1,3 +1,4 @@
+// CU-06 RF-VE-01 ADR-0029: the product finder: by name, code or barcode, over the device's catalog.
 import type { ComponentChildren, JSX } from "preact";
 import { SearchField } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";

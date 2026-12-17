@@ -1,3 +1,4 @@
+// Lines with a bar that measures each one against the largest.
 import type { ComponentChildren, JSX } from "preact";
 import { Meter } from "../Meter/Meter";
 import styles from "./MeterRows.module.css";

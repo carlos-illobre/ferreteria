@@ -1,3 +1,4 @@
+// Dev gallery: the columns and cards of the board sample.
 import type { BoardColumn, BoardMoveResult } from "@lib/ui/index";
 
 // The orders board: its columns and cards.

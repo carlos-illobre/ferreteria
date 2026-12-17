@@ -1,9 +1,7 @@
+// A sunken box with a quiet label over its value.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./MiniStat.module.css";
 
-// Replaces the sunken label + value boxes: count countCard .box (FoundFacts, ProgressCard), product
-// card .box (PriceCompare with help, StockGrid), receive ReadCard .box (ReadBoxes, size "sm", onClick + tip)
-// and reports BusinessPanel .box (BusinessBoxes, isRound, note, onClick).
 export interface MiniStatProps {
   // The small quiet line on top.
   label: ComponentChildren;

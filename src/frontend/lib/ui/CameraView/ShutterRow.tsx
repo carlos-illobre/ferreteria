@@ -1,3 +1,5 @@
+// Under the viewfinder: the name, the shutter in the middle and, on the computer, a saved file. Replaces
+// domain ProductPhoto PhotoCamera ShotRow and invoices InvoiceCamera's row.
 import type { JSX } from "preact";
 import { FilePick } from "../FilePick/FilePick";
 import { Icon } from "../Icon/Icon";
@@ -35,8 +37,6 @@ const FileSide = ({
   );
 };
 
-// Under the viewfinder: the name, the shutter in the middle and, on the computer, a saved file. Replaces
-// domain ProductPhoto PhotoCamera ShotRow and invoices InvoiceCamera's row.
 export const ShutterRow = (props: ShutterRowProps): JSX.Element => (
   <div class={styles.row}>
     <span class={styles.name}>{props.name}</span>

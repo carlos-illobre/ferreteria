@@ -1,3 +1,5 @@
+// A button that opens the camera or the file chooser; its hidden field goes right after it. Replaces
+// domain ReceiptUpload PickFile (kept as a re-export) and PhotoCamera FileButton.
 import type { ComponentChildren, JSX } from "preact";
 import { Button, type ButtonProps } from "../Button/Button";
 import { useFilePick, type UseFilePick } from "./useFilePick";
@@ -9,8 +11,6 @@ export interface FilePickProps extends UseFilePick {
   children: ComponentChildren;
 }
 
-// A button that opens the camera or the file chooser; its hidden field goes right after it. Replaces
-// domain ReceiptUpload PickFile (kept as a re-export) and PhotoCamera FileButton.
 export const FilePick = ({
   variant = "default",
   size = "sm",

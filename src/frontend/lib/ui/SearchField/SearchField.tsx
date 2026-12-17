@@ -1,3 +1,4 @@
+// A search field with its icon and its clear button.
 import type { JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { Icon } from "../Icon/Icon";

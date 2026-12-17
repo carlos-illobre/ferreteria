@@ -1,3 +1,4 @@
+// The phone's pill: one button per column with its count; the ink under the current one slides.
 import type { JSX, RefObject } from "preact";
 import type { BoardColumn } from "./boardTypes";
 import { useBump } from "./useBump";
@@ -18,7 +19,6 @@ const TabCount = ({ value }: { value: number }): JSX.Element => (
   </b>
 );
 
-// The phone's pill: one button per column with its count; the ink under the current one slides.
 export const BoardTabs = (props: BoardTabsProps): JSX.Element => (
   <div class={styles.tabs}>
     <div ref={props.stripRef} class={styles.strip} role="tablist" aria-label={props.label}>

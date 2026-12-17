@@ -1,3 +1,4 @@
+// CU-02 mocks: Configuración with a linked phone.
 import type { LinkedPhone, Settings } from "@shared/settings/types";
 
 export const settingsWithPhone: Settings & { phone: LinkedPhone } = {

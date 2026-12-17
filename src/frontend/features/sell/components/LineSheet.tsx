@@ -1,3 +1,5 @@
+// RNF-06: tapping a line on the phone opens the same as on the computer: the markup, the formula, the
+// manual price, «Sacar», the product's data (its name) and «Actualizar el código de barras».
 import type { JSX } from "preact";
 import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@lib/ui/index";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
@@ -63,8 +65,6 @@ const LineSheetHead = ({ line }: { line: SaleLine }): JSX.Element => {
   );
 };
 
-// RNF-06: tapping a line on the phone opens the same as on the computer: the markup, the formula, the
-// manual price, «Sacar», the product's data (its name) and «Actualizar el código de barras».
 export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
   const sell = useSell();
   const remove = (): void => {

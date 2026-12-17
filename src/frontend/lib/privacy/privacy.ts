@@ -1,3 +1,6 @@
+// The eye hides the internal numbers (costs, list prices, margins) behind asterisks, like banking apps,
+// on every screen and in everything that appears later; what is marked data-keep (what the customer
+// pays) stays visible. Remembered.
 import { signal } from "@preact/signals";
 import { localValue } from "../storage/localValue";
 import { hiddenText } from "./hiddenText";
@@ -33,9 +36,6 @@ const paint = (isOn: boolean): void => {
 };
 paint(isPrivate.value);
 
-// The eye hides the internal numbers (costs, list prices, margins) behind asterisks, like banking apps,
-// on every screen and in everything that appears later; what is marked data-keep (what the customer
-// pays) stays visible. Remembered.
 export const privacy = {
   isPrivate,
   toggle: (): void => {

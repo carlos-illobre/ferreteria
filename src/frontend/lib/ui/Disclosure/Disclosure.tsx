@@ -1,3 +1,4 @@
+// What complements the task stays folded under its summary.
 import type { ComponentChildren, JSX } from "preact";
 import { isMotionReduced } from "../../motion/isMotionReduced";
 import styles from "./Disclosure.module.css";
@@ -23,7 +24,6 @@ const showOpened = (event: MouseEvent): void => {
   }, 60);
 };
 
-// What complements the task stays folded under its summary.
 export const Disclosure = ({
   summary,
   children,

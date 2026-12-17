@@ -1,9 +1,8 @@
+// What a place says when it has nothing, or when something is done: its icon, title and text.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Empty.module.css";
 
-// Also replaces receive DoneView (badgeMotion "pop", class with flex: 1) and login SheetMessage
-// (badgeMotion "pulse", iconSize "xl", isEntering).
 export interface EmptyProps {
   icon: IconName;
   iconSize?: "l" | "xl";

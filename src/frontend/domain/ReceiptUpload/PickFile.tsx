@@ -1,3 +1,4 @@
+// lib/ui FilePick, full width on the phone (the receipt's two ways in).
 import type { ComponentChildren, JSX } from "preact";
 import { FilePick } from "@lib/ui/index";
 import styles from "./ReceiptUpload.module.css";
@@ -11,5 +12,4 @@ export interface PickFileProps {
   onFile: (file: File) => void;
 }
 
-// lib/ui FilePick, full width on the phone (the receipt's two ways in).
 export const PickFile = (props: PickFileProps): JSX.Element => <FilePick {...props} class={styles.pick} />;

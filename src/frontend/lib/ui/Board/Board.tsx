@@ -1,3 +1,5 @@
+// A kanban board: one column per state, cards drawn by the screen.
+// Desktop: all the columns, drag and drop; phone: one column at a time, a pill and a sideways swipe.
 import type { ComponentChildren, JSX } from "preact";
 import { useViewport } from "../useViewport/useViewport";
 import { BoardDesktop } from "./BoardDesktop";
@@ -32,7 +34,5 @@ export interface BoardProps<C extends string, T> {
   class?: string | undefined;
 }
 
-// A kanban board: one column per state, cards drawn by the screen.
-// Desktop: all the columns, drag and drop; phone: one column at a time, a pill and a sideways swipe.
 export const Board = <C extends string, T>(props: BoardProps<C, T>): JSX.Element =>
   useViewport().isPhone.value ? <BoardPhone {...props} /> : <BoardDesktop {...props} />;

@@ -1,3 +1,5 @@
+// Every move goes the same way, from a drop, a «Pasar a» button or the menu;
+// every render with new items animates what changed (FLIP).
 import type { RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { animateChanges, land, type PendingMove } from "./boardFlip";
@@ -37,8 +39,6 @@ const endDrag = (drag: DragHandOff | null, result: BoardMoveResult): void => {
   if (result === false) drag.onRefuse();
 };
 
-// Every move goes the same way, from a drop, a «Pasar a» button or the menu;
-// every render with new items animates what changed (FLIP).
 export const useBoardMoves = <C extends string>(
   rootRef: RefObject<HTMLElement | null>,
   items: unknown,

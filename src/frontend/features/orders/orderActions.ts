@@ -1,3 +1,4 @@
+// CU-12 RF-CO-05: what is done on an order: its lines, discounts, dates and sending it.
 import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { productEdits } from "@domain/ProductEdits/productEdits";

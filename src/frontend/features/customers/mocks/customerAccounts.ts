@@ -1,3 +1,4 @@
+// CU-14 mocks: the invented customers and their accounts.
 import type { AccountLine, CustomerAccount, CustomerSummary } from "@shared/customers/types";
 
 // Invented customers. What each owes is not stored: api.ts works it out from the lines, at today's prices (RF-CC-04).

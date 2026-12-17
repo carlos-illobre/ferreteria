@@ -1,3 +1,4 @@
+// The grey shape of what is still loading, with a light that runs across it.
 import type { JSX } from "preact";
 import styles from "./Skeleton.module.css";
 
@@ -8,7 +9,6 @@ export interface SkeletonProps {
   class?: string | undefined;
 }
 
-// The grey shape of what is still loading, with a light that runs across it.
 export const Skeleton = ({ width, height = "16px", class: className = "" }: SkeletonProps): JSX.Element => (
   <div class={`${styles.skeleton} ${className}`} style={{ width, height }} aria-hidden="true" />
 );

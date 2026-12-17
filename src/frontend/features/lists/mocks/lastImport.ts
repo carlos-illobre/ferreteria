@@ -1,6 +1,7 @@
+// CU-04
+// What ERPA's list of today changed.
 import type { ImportSummary } from "@shared/lists/types";
 
-// What ERPA's list of today changed.
 export const lastImport: ImportSummary = {
   supplier: "ERPA",
   when: "hoy",

@@ -1,3 +1,5 @@
+// CU-12
+// The server suggests no product already in an order: taking one is saving the order with it.
 import { showToast } from "@lib/ui/Toast/showToast";
 import type { SuggestedProduct } from "@shared/orders/types";
 import { addedSuggested } from "./addedSuggested";
@@ -12,7 +14,6 @@ export interface SuggestionActions {
   addAllSuggested: () => void;
 }
 
-// The server suggests no product already in an order: taking one is saving the order with it.
 export const suggestionActions = (store: ShownOrder): SuggestionActions => ({
   addSuggested: (product) => {
     store.suggestions.value = store.suggestions.value.filter((each) => each !== product);

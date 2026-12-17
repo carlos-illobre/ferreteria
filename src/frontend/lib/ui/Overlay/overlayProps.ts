@@ -1,3 +1,4 @@
+// What every window takes (Dialog, Sheet, Drawer).
 import type { ComponentChildren } from "preact";
 import type { IconName } from "../Icon/Icon";
 

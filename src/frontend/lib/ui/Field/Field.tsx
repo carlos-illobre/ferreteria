@@ -1,3 +1,4 @@
+// A form field: its label (with a «?» when it helps), the control and its note.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./Field.module.css";
 

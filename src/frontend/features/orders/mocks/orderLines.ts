@@ -1,3 +1,4 @@
+// CU-12 mocks: the lines of the invented orders.
 import { products } from "@domain/mocks/products";
 import type { OrderLine } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";

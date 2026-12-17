@@ -1,3 +1,4 @@
+// The captures of a report, each with its «Quitar», and «Sumar» to add another.
 import type { JSX } from "preact";
 import { ReportShot } from "@domain/ReportShot/ReportShot";
 import { Icon, useFilePick } from "@lib/ui/index";
@@ -18,7 +19,6 @@ export interface ReportShotsProps {
   onRemove: (shot: DraftShot) => void;
 }
 
-// The captures of a report, each with its «Quitar», and «Sumar» to add another.
 export const ReportShots = ({ shots, onAdd, onRemove }: ReportShotsProps): JSX.Element => {
   const pick = useFilePick({ accept: "image/*", onFile: onAdd });
   return (

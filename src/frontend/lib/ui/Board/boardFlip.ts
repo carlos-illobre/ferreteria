@@ -1,3 +1,4 @@
+// The board's cards glide to their new place once a move is answered.
 import type { RefObject } from "preact";
 import { pop, shift } from "./boardMotion";
 import { cardEl, columnOf, fromRect, isShown, targetFor, type CardSpot } from "./boardPlaces";

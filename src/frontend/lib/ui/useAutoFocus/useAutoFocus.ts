@@ -1,8 +1,8 @@
+// The one way to put the cursor in a field when it shows up (or when isOn turns true); `delay` waits
+// for a layer to settle (a sheet sliding in). Input and SearchField use it through hasFocus and focusDelay.
 import type { RefObject } from "preact";
 import { useEffect } from "preact/hooks";
 
-// The one way to put the cursor in a field when it shows up (or when isOn turns true); `delay` waits
-// for a layer to settle (a sheet sliding in). Input and SearchField use it through hasFocus and focusDelay.
 export const useAutoFocus = (ref: RefObject<HTMLElement | null>, isOn: boolean, delay = 0): void => {
   useEffect(() => {
     if (!isOn) return undefined;

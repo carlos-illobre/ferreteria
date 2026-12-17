@@ -1,3 +1,6 @@
+// CU-02
+// «Cómo se ve»: animations and palette, each in its own box so they read as two choices.
+// The phone has the same, without the «?» help (lineamientos).
 import type { JSX } from "preact";
 import { palettes } from "@lib/theme/palettes";
 import { theme } from "@lib/theme/theme";
@@ -61,8 +64,6 @@ const help = (
   </Help>
 );
 
-// «Cómo se ve»: animations and palette, each in its own box so they read as two choices.
-// The phone has the same, without the «?» help (lineamientos).
 export const LookCard = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   return (

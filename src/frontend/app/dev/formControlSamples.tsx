@@ -1,3 +1,4 @@
+// Dev gallery: the form pieces that choose (reason, supplier, markup, place and minimum).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { DecisionButtons, Field, FieldRow, Input, MoneyInput } from "@lib/ui/index";

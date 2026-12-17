@@ -1,3 +1,7 @@
+// Each board column with its total: «$ 12.500» under the title on the computer, «Total $ 12.500» above
+// the cards on the phone, nothing when it adds up to 0.
+// Replaces features/invoices/components/InvoicesBoard.tsx (columnsOf), features/orders/components/
+// boardColumns.tsx, features/expenses/components/ExpensesBoard.tsx (withSums) and app/dev/boardSamples.tsx.
 import type { ComponentChildren } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import type { BoardColumn } from "@lib/ui/index";
@@ -12,10 +16,6 @@ export interface ColumnTotals<C extends string, T> {
   emptyOf?: (column: BoardColumn<C>) => ComponentChildren;
 }
 
-// Each board column with its total: «$ 12.500» under the title on the computer, «Total $ 12.500» above
-// the cards on the phone, nothing when it adds up to 0.
-// Replaces features/invoices/components/InvoicesBoard.tsx (columnsOf), features/orders/components/
-// boardColumns.tsx, features/expenses/components/ExpensesBoard.tsx (withSums) and app/dev/boardSamples.tsx.
 export const withColumnTotals = <C extends string, T>(totals: ColumnTotals<C, T>): BoardColumn<C>[] =>
   totals.columns.map((column) => {
     const sum = totals.items

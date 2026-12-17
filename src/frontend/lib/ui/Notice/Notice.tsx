@@ -1,3 +1,4 @@
+// One line with the fact; the why goes behind a «?».
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName, type IconProps } from "../Icon/Icon";
 import styles from "./Notice.module.css";
@@ -23,7 +24,6 @@ const NoticeIcon = ({ name, size }: Required<Pick<IconProps, "name" | "size">>):
   <Icon name={name} size={size} class={`${styles.icon} ${size === "s" ? styles.small : ""}`} />
 );
 
-// One line with the fact; the why goes behind a «?».
 export const Notice = (props: NoticeProps): JSX.Element => (
   <div class={classOf(props)}>
     {props.icon && <NoticeIcon name={props.icon} size={props.iconSize ?? (props.isInline ? "s" : "m")} />}

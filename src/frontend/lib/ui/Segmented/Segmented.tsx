@@ -1,3 +1,5 @@
+// Choose one option inside a screen; same shape as the tabs.
+// The filled pill slides to the chosen option, like the tabs' ink.
 import type { JSX } from "preact";
 import { formatThousands } from "../../format/formatThousands";
 import { Icon, type IconName } from "../Icon/Icon";
@@ -24,8 +26,6 @@ export interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-// Choose one option inside a screen; same shape as the tabs.
-// The filled pill slides to the chosen option, like the tabs' ink.
 export const Segmented = <T extends string>(props: SegmentedProps<T>): JSX.Element => {
   const { box } = useSlidingInk<HTMLDivElement>(props.value, "[aria-checked=true]");
   return (

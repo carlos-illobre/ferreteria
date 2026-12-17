@@ -1,3 +1,6 @@
+// CU-01
+// The phone's entry (lineamientos «Ingreso en el celular» [SI]): logo, «Iniciá sesión», Google, the
+// fingerprint (the strong action) and the computer's code; «Conocer más» below.
 import type { CSSProperties, JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { Icon, ThemeToggle } from "@lib/ui/index";
@@ -47,8 +50,6 @@ const PhoneWays = ({ way }: { way: PhoneSignIn }): JSX.Element => (
   </>
 );
 
-// The phone's entry (lineamientos «Ingreso en el celular» [SI]): logo, «Iniciá sesión», Google, the
-// fingerprint (the strong action) and the computer's code; «Conocer más» below.
 export const LoginPhone = (): JSX.Element => {
   const way = usePhoneSignIn();
   const scene = useRef<HTMLElement>(null);

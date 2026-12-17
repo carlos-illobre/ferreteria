@@ -1,3 +1,4 @@
+// The big number of a summary.
 import type { ComponentChildren, JSX, Ref } from "preact";
 import styles from "./Hero.module.css";
 
@@ -32,7 +33,6 @@ const NumberOf = ({ children, size = "lg", numberRef, isKept }: HeroProps): JSX.
   </span>
 );
 
-// The big number of a summary.
 export const Hero = (props: HeroProps): JSX.Element => {
   const { label, help, note } = props;
   return (

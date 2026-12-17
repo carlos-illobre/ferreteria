@@ -1,8 +1,9 @@
+// CU-01
+// The soft curve at the bottom right and the faint arcs at the top left.
 import type { JSX } from "preact";
 import { loginCurves } from "./loginCurves";
 import styles from "./LoginDesktop.module.css";
 
-// The soft curve at the bottom right and the faint arcs at the top left.
 export const DesktopEdges = (): JSX.Element => (
   <>
     <svg

@@ -1,3 +1,4 @@
+// The cards of one column, or what the column says when it has none.
 import type { JSX } from "preact";
 import type { BoardProps } from "./Board";
 import { BoardCard } from "./BoardCard";
@@ -39,7 +40,6 @@ const Foot = <C extends string, T>({
 const hasFoot = <C extends string, T>(board: BoardProps<C, T>, item: T): boolean =>
   board.renderFoot !== undefined || board.targetsOf(item).length > 0;
 
-// The cards of one column, or what the column says when it has none.
 export const BoardCards = <C extends string, T>(props: BoardCardsProps<C, T>): JSX.Element => {
   const { board, column } = props;
   const items = board.items.filter((item) => board.columnOf(item) === column.id);

@@ -1,3 +1,5 @@
+// CU-09
+// RF-VE-03, RF-VE-04: the customer is optional in any sale; the invoice follows it.
 import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
@@ -39,7 +41,6 @@ const Counter = (): JSX.Element => (
   </>
 );
 
-// RF-VE-03, RF-VE-04: the customer is optional in any sale; the invoice follows it.
 export const CustomerBox = (): JSX.Element => {
   const sell = useSell();
   const customer = sell.customer.value;

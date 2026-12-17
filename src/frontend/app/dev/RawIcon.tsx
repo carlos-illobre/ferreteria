@@ -1,3 +1,4 @@
+// Dev gallery: an icon at an exact pixel size.
 import type { JSX } from "preact";
 import { iconPaths } from "@lib/ui/Icon/iconPaths";
 

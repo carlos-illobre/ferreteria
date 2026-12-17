@@ -1,3 +1,4 @@
+// CU-13: the route of Recepción.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

@@ -1,7 +1,8 @@
+// CU-01
+// Who can come in; after a denied account, the same place says so in red and stays (lineamientos [OK]).
 import type { JSX } from "preact";
 import styles from "./SignInCard.module.css";
 
-// Who can come in; after a denied account, the same place says so in red and stays (lineamientos [OK]).
 export const SignInNotice = ({ denials }: { denials: number }): JSX.Element => (
   <div key={denials} class={`${styles.notice} ${denials ? styles.isDenied : ""}`} role="status">
     <svg viewBox="0 0 24 24" aria-hidden="true">

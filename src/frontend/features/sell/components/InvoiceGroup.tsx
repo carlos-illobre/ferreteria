@@ -1,10 +1,11 @@
+// CU-09
+// RF-VE-03: «Factura», with its help.
 import type { JSX } from "preact";
 import { GroupHead, Help } from "@lib/ui/index";
 import { InvoicePicker } from "./InvoicePicker";
 import text from "@lib/theme/text.module.css";
 import styles from "./PayCard.module.css";
 
-// RF-VE-03: «Factura», with its help.
 export const InvoiceGroup = (): JSX.Element => (
   <div class={styles.group}>
     <div class={styles.head}>

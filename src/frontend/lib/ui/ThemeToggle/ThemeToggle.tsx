@@ -1,3 +1,4 @@
+// The sun and the moon: switches light and dark mode with a fade.
 import type { JSX } from "preact";
 import { theme } from "../../theme/theme";
 import { CircleButton } from "../CircleButton/CircleButton";
@@ -31,7 +32,6 @@ const Icons = (): JSX.Element => (
 const labelOf = ({ label, darkLabel = "Modo oscuro", lightLabel = "Modo claro" }: ThemeToggleProps): string =>
   label ?? (theme.mode.value === "dark" ? lightLabel : darkLabel);
 
-// The sun and the moon: switches light and dark mode with a fade.
 export const ThemeToggle = (props: ThemeToggleProps): JSX.Element => {
   const look = props.look ?? "circle";
   if (look === "circle")

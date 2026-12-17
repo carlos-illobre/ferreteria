@@ -1,3 +1,4 @@
+// A chosen value that can be taken out with its cross (one that must stay has none).
 import type { ComponentChildren, JSX } from "preact";
 import { Icon } from "../Icon/Icon";
 import styles from "./Chip.module.css";
@@ -11,7 +12,6 @@ export interface RemovableChipProps {
   onRemove?: (() => void) | undefined;
 }
 
-// A chosen value that can be taken out with its cross (one that must stay has none).
 export const RemovableChip = ({
   children,
   removeLabel,

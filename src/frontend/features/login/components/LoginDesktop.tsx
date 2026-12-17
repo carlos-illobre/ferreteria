@@ -1,3 +1,5 @@
+// CU-01
+// The computer's entry: the original screen the owner chose, copied as is (lineamientos [SI]).
 import type { JSX } from "preact";
 import { ThemeToggle } from "@lib/ui/index";
 import { DesktopPitch } from "./DesktopPitch";
@@ -7,7 +9,6 @@ import { SignInCard } from "./SignInCard";
 import { useCanvasScale } from "./useCanvasScale";
 import styles from "./LoginDesktop.module.css";
 
-// The computer's entry: the original screen the owner chose, copied as is (lineamientos [SI]).
 export const LoginDesktop = (): JSX.Element => {
   const canvas = useCanvasScale();
   return (

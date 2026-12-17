@@ -1,6 +1,7 @@
+// CU-14
+// What the account customers paid each month.
 import type { MonthCollected } from "@shared/customers/types";
 
-// What the account customers paid each month.
 export const collectedByMonth: MonthCollected[] = [
   { month: "Jul", amount: 520000 },
   { month: "Ago", amount: 610000 },

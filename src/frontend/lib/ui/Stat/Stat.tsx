@@ -1,3 +1,4 @@
+// A summary card where the number is the task.
 import type { ComponentChildren, JSX } from "preact";
 import { Help } from "../Help/Help";
 import { Icon, type IconName } from "../Icon/Icon";
@@ -59,7 +60,6 @@ const withHelp = (props: StatProps, help: StatHelp): StatProps => ({
   ),
 });
 
-// A summary card where the number is the task.
 export const Stat = (props: StatProps): JSX.Element => {
   const look = `${styles.stat} ${props.class ?? ""}`;
   if (props.help)

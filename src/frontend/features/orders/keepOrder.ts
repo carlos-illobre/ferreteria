@@ -1,8 +1,9 @@
+// CU-12
+// Each change shows at once and is saved.
 import type { Order, OrderLine } from "@shared/orders/types";
 import type { ShownOrder } from "./createOrder";
 import { saveChange } from "./saveChange";
 
-// Each change shows at once and is saved.
 export const keepOrder = (store: ShownOrder, order: Order): void => {
   void saveChange(store.order.value, order);
   store.order.value = order;

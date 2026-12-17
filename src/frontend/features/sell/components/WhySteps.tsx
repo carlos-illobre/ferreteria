@@ -1,3 +1,5 @@
+// CU-09
+// RF-PR-06: the lines are added, the payment surcharge applied and only then the total rounded up.
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { formatPercent } from "@lib/format/formatPercent";
@@ -24,7 +26,6 @@ const TotalAmount = ({ total }: { total: number }): JSX.Element => (
   </>
 );
 
-// RF-PR-06: the lines are added, the payment surcharge applied and only then the total rounded up.
 export const WhySteps = ({ hasTotal }: WhyStepsProps): JSX.Element => {
   const sell = useSell();
   const payment = sell.payment.value;

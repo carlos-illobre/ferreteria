@@ -1,3 +1,4 @@
+// A month to choose a day from, with the shortcuts under it.
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
@@ -77,7 +78,6 @@ const useFocusDay = (): { current: HTMLDivElement | null } => {
   return ref;
 };
 
-// A month to choose a day from, with the shortcuts under it.
 export const Calendar = (props: CalendarProps): JSX.Element => {
   const [month, setMonth] = useState<Month>(monthOf(props.value ?? props.today));
   // Which way the month moved, so the days slide in from that side.

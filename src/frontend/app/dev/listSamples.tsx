@@ -1,3 +1,4 @@
+// Dev gallery: the lists and their items, as Anomalías and the phone screens use them.
 import type { JSX } from "preact";
 import { List, ListItem, Pill, Tile, type IconName } from "@lib/ui/index";
 import text from "./UiGallery.module.css";

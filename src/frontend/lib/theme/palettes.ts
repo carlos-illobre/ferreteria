@@ -1,3 +1,4 @@
+// Lavender is the base palette (tokens.css and dark.css); the others override only colors.
 export type PaletteId = "lavender" | "clay" | "steel" | "forest";
 
 export interface Palette {
@@ -5,7 +6,6 @@ export interface Palette {
   name: string;
 }
 
-// Lavender is the base palette (tokens.css and dark.css); the others override only colors.
 export const palettes: Palette[] = [
   { id: "lavender", name: "Lavanda" },
   { id: "clay", name: "Arcilla" },

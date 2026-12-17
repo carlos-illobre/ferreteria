@@ -1,7 +1,8 @@
+// CU-04
+// A product of the catalog opens its screen.
 import { useNavigate } from "@lib/router/useNavigate";
 import type { PriceChange } from "@shared/lists/types";
 
-// A product of the catalog opens its screen.
 export const useOpenProduct = (): ((change: PriceChange) => void) => {
   const navigate = useNavigate();
   return (change) => {

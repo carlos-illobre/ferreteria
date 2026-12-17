@@ -1,3 +1,4 @@
+// Where the cards, columns, pills and counts of a mounted board are.
 import type { FlyTarget } from "./flyCard";
 
 // Where things are on a mounted board: cards by data-card, columns by data-col (data-shown when on

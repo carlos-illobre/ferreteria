@@ -1,3 +1,6 @@
+// CU-01
+// lineamientos «Ingreso en la computadora» [SI]: the phone shows the real phone Vender (the app itself,
+// in a frame as wide as a phone), selling and charging by itself in a loop. Inert: it is only a sample.
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { isMotionReduced } from "@lib/motion/isMotionReduced";
@@ -39,8 +42,6 @@ const useSellDemo = (frame: HTMLIFrameElement | null): void =>
     return () => stop.abort();
   }, [frame]);
 
-// lineamientos «Ingreso en la computadora» [SI]: the phone shows the real phone Vender (the app itself,
-// in a frame as wide as a phone), selling and charging by itself in a loop. Inert: it is only a sample.
 export const DemoPhone = (): JSX.Element => {
   const ref = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState<HTMLIFrameElement | null>(null);

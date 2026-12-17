@@ -1,3 +1,4 @@
+// A big amount with a small raised «$»; below zero, a minus sign and the error color («−$ 219.164»).
 import type { JSX } from "preact";
 import { formatThousands } from "../../format/formatThousands";
 import { isNegativeMoney } from "../../format/isNegativeMoney";
@@ -16,7 +17,6 @@ const Digits = ({ value }: AmountProps): JSX.Element => (
   </>
 );
 
-// A big amount with a small raised «$»; below zero, a minus sign and the error color («−$ 219.164»).
 export const Amount = ({ value }: AmountProps): JSX.Element =>
   isNegativeMoney(value) ? (
     <span class={styles.isNegative}>

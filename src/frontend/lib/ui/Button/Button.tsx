@@ -1,3 +1,4 @@
+// A button: its variants, sizes, icon and busy state.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Button.module.css";

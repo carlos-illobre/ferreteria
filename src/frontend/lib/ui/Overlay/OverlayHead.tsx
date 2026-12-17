@@ -1,3 +1,4 @@
+// Icon, title (with an optional subtitle) and the close cross of a dialog or a sheet.
 import type { JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./OverlayHead.module.css";
@@ -11,7 +12,6 @@ export interface OverlayHeadProps {
   onClose: () => void;
 }
 
-// Icon, title (with an optional subtitle) and the close cross of a dialog or a sheet.
 export const OverlayHead = ({
   title,
   subtitle,

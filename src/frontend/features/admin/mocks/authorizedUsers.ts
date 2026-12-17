@@ -1,6 +1,7 @@
+// CU-02
+// Invented accounts; the first one is the session's (app/session.ts).
 import type { AuthorizedUser } from "@shared/admin/types";
 
-// Invented accounts; the first one is the session's (app/session.ts).
 export const authorizedUsers: AuthorizedUser[] = [
   { email: "usuario1@ejemplo.com", lastSeen: "Hoy, 09:02", isYou: true },
   { email: "usuario2@ejemplo.com", lastSeen: "Ayer, 19:40" },

@@ -1,3 +1,4 @@
+// A button that reads as a link inside a sentence.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./LinkButton.module.css";
 
@@ -7,7 +8,6 @@ export interface LinkButtonProps {
   onClick: () => void;
 }
 
-// A button that reads as a link inside a sentence.
 export const LinkButton = ({ children, class: className = "", onClick }: LinkButtonProps): JSX.Element => (
   <button type="button" class={`${styles.link} ${className}`} onClick={onClick}>
     {children}

@@ -1,3 +1,4 @@
+// Dev gallery: the drawer, as Reportes opens a summary's detail at the side.
 import type { JSX } from "preact";
 import { PaymentPill, type PaymentPillProps } from "@domain/PaymentPill/PaymentPill";
 import { Drawer, Table, TableCell, TableRow } from "@lib/ui/index";

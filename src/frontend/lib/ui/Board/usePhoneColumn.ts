@@ -1,3 +1,4 @@
+// The column shown on the phone: the screen may set it (column) and hears when the user changes it.
 import type { RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { BoardColumn } from "./boardTypes";
@@ -14,7 +15,6 @@ const indexOf = (columns: BoardColumn[], id: string | undefined): number =>
     columns.findIndex((c) => c.id === id),
   );
 
-// The column shown on the phone: the screen may set it (column) and hears when the user changes it.
 export const usePhoneColumn = <C extends string>(
   columns: BoardColumn<C>[],
   column: C | undefined,

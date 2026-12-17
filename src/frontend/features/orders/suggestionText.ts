@@ -1,3 +1,4 @@
+// CU-12 RF-IN-07: how «Para pedir» names the products under their minimum.
 import type { SuggestedProduct, SupplierSuggestions } from "@shared/orders/types";
 
 // The ones already out of stock are named (up to `shown`); the rest, counted.

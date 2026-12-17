@@ -1,3 +1,4 @@
+// The dashed gap a column opens under a dragged card.
 import { isMotionReduced } from "../../motion/isMotionReduced";
 import { BOARD_EASE, park } from "./boardMotion";
 import { boardClass } from "./boardClass";

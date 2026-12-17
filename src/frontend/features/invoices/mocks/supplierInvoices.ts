@@ -1,3 +1,5 @@
+// CU-15
+// The supplier invoices so far (today is 2026-12-11): four to pay, one of them overdue, and two paid.
 import type { SupplierInvoice } from "@shared/invoices/types";
 
 const invoice = (
@@ -14,7 +16,6 @@ const invoice = (
   receivedDate: null,
 });
 
-// The supplier invoices so far (today is 2026-12-11): four to pay, one of them overdue, and two paid.
 export const supplierInvoices: SupplierInvoice[] = [
   invoice(["ERPA", "A 0004-00018342", 1284500], { due: "2026-12-09" }),
   invoice(["IXNOVA", "A 0012-00093117", 642300], { due: "2026-12-12" }),

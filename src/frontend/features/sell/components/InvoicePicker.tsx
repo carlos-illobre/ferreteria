@@ -1,3 +1,6 @@
+// CU-09
+// RF-VE-03: every sale has an invoice; the customer's type is chosen for it, and can be changed.
+// A selector, so the choice slides from one to the other.
 import type { JSX } from "preact";
 import { Segmented, type SegmentedOption } from "@lib/ui/index";
 import type { InvoiceType } from "@shared/sell/types";
@@ -9,8 +12,6 @@ const INVOICES: SegmentedOption<InvoiceType>[] = [
   { value: "A", label: "Factura A", tip: "Empresa con CUIT" },
 ];
 
-// RF-VE-03: every sale has an invoice; the customer's type is chosen for it, and can be changed.
-// A selector, so the choice slides from one to the other.
 export const InvoicePicker = (): JSX.Element => {
   const sell = useSell();
   const chosen = sell.invoice.value;

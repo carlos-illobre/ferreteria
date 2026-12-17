@@ -1,3 +1,5 @@
+// CU-10
+// None has returns yet.
 import type { DaySale } from "@shared/sales/types";
 
 type MockSale = Omit<DaySale, "returned">;
@@ -62,5 +64,4 @@ const sales: MockSale[] = [
   },
 ];
 
-// None has returns yet.
 export const todaySales: DaySale[] = sales.map((sale) => ({ ...sale, returned: 0 }));

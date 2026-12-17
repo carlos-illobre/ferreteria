@@ -1,3 +1,4 @@
+// Below the anchor, flipped up when it does not fit.
 export interface PopoverPlacement {
   side?: "bottom" | "top" | "right";
   isAlignedRight?: boolean;
@@ -24,7 +25,6 @@ const spotFor = (
   return fitsBelow ? { x, y: r.bottom + 6, isUp: false } : { x, y: r.top - size.height - 6, isUp: true };
 };
 
-// Below the anchor, flipped up when it does not fit.
 export const placePopover = (anchor: Element, popover: HTMLElement, placement: PopoverPlacement): boolean => {
   const r = anchor.getBoundingClientRect();
   const size = { width: popover.offsetWidth, height: popover.offsetHeight };

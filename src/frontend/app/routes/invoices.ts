@@ -1,3 +1,4 @@
+// CU-15: the route of Facturas.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

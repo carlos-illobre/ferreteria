@@ -1,3 +1,4 @@
+// The usual days in one tap; only the ones that can be chosen.
 import type { JSX } from "preact";
 import { Chip } from "../Chip/Chip";
 import type { CalendarProps } from "./Calendar";
@@ -17,7 +18,6 @@ const quickOf = ({ quick, today }: CalendarProps): QuickDate[] =>
     { label: "Ayer", date: addDays(today, -1) },
   ];
 
-// The usual days in one tap; only the ones that can be chosen.
 export const CalendarQuick = (props: CalendarProps): JSX.Element | null => {
   const shown = quickOf(props).filter(({ date }) => isInRange(date, props));
   if (!shown.length) return null;

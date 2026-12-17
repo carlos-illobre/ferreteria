@@ -1,3 +1,4 @@
+// A card that changes column flies from where it was to where it lands.
 import { isMotionReduced } from "../../motion/isMotionReduced";
 import { BOARD_EASE, bump, glow, park } from "./boardMotion";
 import { boardClass } from "./boardClass";
@@ -66,7 +67,6 @@ const framesOf = ({ from, isLifted }: FlySource, to: FlyTarget): Keyframe[] => {
   return [start, { offset: 0.45, transform: `scale(1.05) rotate(${tilt}deg)` }, endOf(from, to)];
 };
 
-// A card that changes column flies from where it was to where it lands.
 export const flyCard = (source: FlySource, to: FlyTarget): void => {
   const { node } = source;
   if (isMotionReduced() || !to.rect.width) return arrive(node, { ...to, mode: "gone", bumpEl: null });

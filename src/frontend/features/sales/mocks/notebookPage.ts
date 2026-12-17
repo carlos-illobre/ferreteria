@@ -1,6 +1,7 @@
+// CU-10
+// The sample notebook page: three paper sales of 10/12, one price unreadable; its products are linked.
 import type { NotebookPage } from "@shared/sales/types";
 
-// The sample notebook page: three paper sales of 10/12, one price unreadable; its products are linked.
 export const notebookPage: NotebookPage = {
   head: "10/12   (sin internet)",
   day: "2026-12-10",

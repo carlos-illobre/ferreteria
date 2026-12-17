@@ -1,3 +1,4 @@
+// The board's curves and its small effects.
 import { isMotionReduced } from "../../motion/isMotionReduced";
 
 // The board's curves and its small effects.

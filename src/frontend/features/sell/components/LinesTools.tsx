@@ -1,9 +1,10 @@
+// CU-09
+// «Lo que lleva»: the head of the lines, with how many there are.
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { GroupHead, Help, Toolbar, useViewport } from "@lib/ui/index";
 import { useSell } from "../useSell";
 
-// «Lo que lleva»: the head of the lines, with how many there are.
 export const LinesTools = (): JSX.Element => {
   const count = useSell().lines.value.length;
   const isPhone = useViewport().isPhone.value;

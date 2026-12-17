@@ -1,3 +1,4 @@
+// An icon in a rounded square.
 import type { JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Tile.module.css";
@@ -11,7 +12,6 @@ export interface TileProps {
   class?: string | undefined;
 }
 
-// An icon in a rounded square.
 export const Tile = ({
   icon,
   tone = "brand",

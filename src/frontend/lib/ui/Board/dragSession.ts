@@ -1,3 +1,4 @@
+// A card being dragged across the board's columns.
 import { boardClass } from "./boardClass";
 import { columnOf } from "./boardPlaces";
 import { closeGap, dropInto, flyBack, gapIn, openGap } from "./dragGap";

@@ -1,3 +1,4 @@
+// Phone: one column at a time; the pill and a sideways swipe change it; moves go by «Pasar a…».
 import type { JSX, RefObject } from "preact";
 import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import type { BoardProps } from "./Board";
@@ -63,7 +64,6 @@ const PhoneHead = ({ column }: { column: BoardColumn }): JSX.Element | null =>
     </div>
   );
 
-// Phone: one column at a time; the pill and a sideways swipe change it; moves go by «Pasar a…».
 export const BoardPhone = <C extends string, T>(props: BoardProps<C, T>): JSX.Element => {
   const { columns } = props;
   const root = useRef<HTMLDivElement>(null);

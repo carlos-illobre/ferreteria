@@ -1,3 +1,4 @@
+// CU-14 RF-CC-04: what the customers owe in all, and who owes the most.
 import type { BarsItem } from "@lib/ui/index";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { CustomerSummary, MonthCollected } from "@shared/customers/types";

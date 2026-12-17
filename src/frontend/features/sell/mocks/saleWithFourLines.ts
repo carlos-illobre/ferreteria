@@ -1,6 +1,7 @@
+// CU-09
+// The sale in progress: four lines, one of them sold by the meter.
 import type { Sale } from "@shared/sell/types";
 
-// The sale in progress: four lines, one of them sold by the meter.
 export const saleWithFourLines: Sale = {
   isCharged: false,
   lines: [

@@ -1,3 +1,5 @@
+// CU-12
+// The suggestions first, then the orders as they are; the sent ones last with the late ones on top.
 import { sumBy } from "@shared/arrays/sumBy";
 import type { OrderStatus, SupplierSuggestions } from "@shared/orders/types";
 import type { OrderRow } from "./createOrders";
@@ -18,7 +20,6 @@ export const columnOf = (item: BoardItem): BoardCol => (item.kind === "sug" ? "s
 
 export const totalOf = (item: BoardItem): number => (item.kind === "sug" ? item.total : item.row.net);
 
-// The suggestions first, then the orders as they are; the sent ones last with the late ones on top.
 export const boardItems = (groups: SupplierSuggestions[], rows: OrderRow[]): BoardItem[] => {
   const isSent = ({ order }: OrderRow): boolean => order.status === "sent";
   const sent = rows.filter(isSent).sort((a, b) => Number(b.isLate) - Number(a.isLate));

@@ -1,3 +1,4 @@
+// ADR-0013: an icon of the app's set.
 import type { JSX } from "preact";
 import { iconPaths } from "./iconPaths";
 import styles from "./Icon.module.css";

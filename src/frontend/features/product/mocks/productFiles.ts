@@ -1,3 +1,4 @@
+// CU-06 mocks: all that is known of each invented product.
 import type { ProductFile } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import { priceHistoryOf } from "./priceHistory";

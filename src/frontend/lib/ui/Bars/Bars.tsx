@@ -1,3 +1,4 @@
+// A column chart: the bars grow from the bottom when it appears.
 import type { JSX } from "preact";
 import styles from "./Bars.module.css";
 
@@ -40,7 +41,6 @@ const Column = ({ item, delay, onPick }: ColumnProps): JSX.Element => {
   );
 };
 
-// A column chart: the bars grow from the bottom when it appears.
 export const Bars = ({ items, stagger = 0, class: className = "", onPick }: BarsProps): JSX.Element => (
   <div class={`${styles.bars} ${className}`}>
     {items.map((item, index) => (

@@ -1,3 +1,4 @@
+// Dev gallery: the header controls (view switch, actions) as the screens use them.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import {

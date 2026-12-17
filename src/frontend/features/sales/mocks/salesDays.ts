@@ -1,3 +1,4 @@
+// CU-10 mocks: the invented days of sales and their cash register.
 import type { CashClose, CashOpening, HourSales, SalesDay } from "@shared/sales/types";
 import { today } from "@domain/mocks/today";
 import { todaySales } from "./todaySales";

@@ -1,3 +1,4 @@
+// The rows of a menu: its options and separators.
 import type { JSX } from "preact";
 import { Icon } from "../Icon/Icon";
 import type { MenuItem } from "./Menu";

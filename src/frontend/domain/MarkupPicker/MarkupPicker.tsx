@@ -1,3 +1,4 @@
+// The markup options in a row of equal buttons (RF-PR-02).
 import type { JSX } from "preact";
 import styles from "./MarkupPicker.module.css";
 
@@ -7,7 +8,6 @@ export interface MarkupPickerProps {
   onChange: (markup: number) => void;
 }
 
-// The markup options in a row of equal buttons (RF-PR-02).
 export const MarkupPicker = ({ markups, value, onChange }: MarkupPickerProps): JSX.Element => (
   <div class={styles.grid} role="radiogroup" aria-label="Porcentaje">
     {markups.map((markup) => (

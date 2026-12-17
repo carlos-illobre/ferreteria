@@ -1,3 +1,4 @@
+// A filter option in a round pill; the chosen one is filled.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./Chip.module.css";
 
@@ -24,7 +25,6 @@ const ariaOf = ({ hasPopup, isRadio, isAction, isSelected }: ChipProps): Record<
   return isAction ? {} : { "aria-pressed": Boolean(isSelected) };
 };
 
-// A filter option in a round pill; the chosen one is filled.
 export const Chip = (props: ChipProps): JSX.Element => (
   <button
     type="button"

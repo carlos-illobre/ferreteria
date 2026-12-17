@@ -1,3 +1,4 @@
+// Mocks mode: the invented products of the device's catalog, with the fields the screens use.
 import type { Product } from "@shared/sell/types";
 import { drawings } from "./productDrawings";
 import { productPhoto } from "./productPhoto";

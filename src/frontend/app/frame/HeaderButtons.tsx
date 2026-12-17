@@ -1,3 +1,4 @@
+// Always in the header: the eye, the report button and the sun and moon (docs/ux/lineamientos.md).
 import type { JSX } from "preact";
 import { useMemo } from "preact/hooks";
 import { captureScreen } from "@lib/image/captureScreen";
@@ -18,7 +19,6 @@ const drawScreen = async (): Promise<Blob> => {
   return captureScreen(imageSizes.screenshot);
 };
 
-// Always in the header: the eye, the report button and the sun and moon (docs/ux/lineamientos.md).
 export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
   // RF-EM-01, RF-EM-02, ADR-0038: the screen is drawn before the dialog opens over it.
   const opening = useMemo(() => createReportOpening(drawScreen), []);

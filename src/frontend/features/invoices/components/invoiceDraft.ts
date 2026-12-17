@@ -1,3 +1,4 @@
+// CU-15 RF-CO-04: the invoice being reviewed after its photo is read.
 import type { AddInvoice } from "@shared/invoices/types";
 import type { ReadInvoice } from "../api";
 

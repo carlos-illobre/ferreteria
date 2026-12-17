@@ -1,3 +1,5 @@
+// CU-09
+// The markup of the line, right under its name (RF-PR-02); it is remembered for the product.
 import type { JSX } from "preact";
 import { formatPercent } from "@lib/format/formatPercent";
 import type { SaleLine } from "@shared/sell/types";
@@ -8,7 +10,6 @@ export interface LineMarkupProps {
   line: SaleLine;
 }
 
-// The markup of the line, right under its name (RF-PR-02); it is remembered for the product.
 export const LineMarkup = ({ line }: LineMarkupProps): JSX.Element => {
   const sell = useSell();
   return (

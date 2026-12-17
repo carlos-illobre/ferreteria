@@ -1,3 +1,4 @@
+// CU-15 RF-CO-04: the store of Facturas: the invoices, the filter and the open detail.
 import { signal, type Signal } from "@preact/signals";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { invoiceState } from "@shared/invoices/invoiceState";

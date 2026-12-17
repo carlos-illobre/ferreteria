@@ -1,3 +1,4 @@
+// Each sample of the dev gallery, by the name used in ?g=.
 import type { ComponentType } from "preact";
 import { BoardSample, BoardViewsSample } from "./boardSamples";
 import {
@@ -74,7 +75,6 @@ import {
 } from "./summarySamples";
 import { TableSample } from "./tableSamples";
 
-// Each sample of the dev gallery, by the name used in ?g=.
 export const gallerySamples: Record<string, ComponentType> = {
   stats: StatsSample,
   "stat-pills": StatPillsSample,

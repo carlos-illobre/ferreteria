@@ -1,3 +1,4 @@
+// The summary cards of a screen, side by side; they come in one after the other.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./Stat.module.css";
 
@@ -9,7 +10,6 @@ export interface StatsProps {
   class?: string | undefined;
 }
 
-// The summary cards of a screen, side by side; they come in one after the other.
 export const Stats = ({ children, class: className = "" }: StatsProps): JSX.Element => (
   <div class={`${styles.stats} ${className}`}>{children}</div>
 );

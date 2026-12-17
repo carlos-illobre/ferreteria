@@ -1,3 +1,4 @@
+// A line on the phone: tapping it opens the same as on the computer (RNF-06) in a sheet.
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";
@@ -46,7 +47,6 @@ const PhoneLineText = ({ line }: { line: SaleLine }): JSX.Element => {
   );
 };
 
-// A line on the phone: tapping it opens the same as on the computer (RNF-06) in a sheet.
 export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
   const sell = useSell();
   const product = sell.productOf(line);

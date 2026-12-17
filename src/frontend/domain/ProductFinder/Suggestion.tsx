@@ -1,3 +1,4 @@
+// One result: photo, name, brand, presentation, supplier, stock and whether it was discontinued (RF-VE-01).
 import type { ComponentChildren, JSX } from "preact";
 import { Pill, Thumb } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
@@ -14,7 +15,6 @@ export interface SuggestionProps {
   onPick: () => void;
 }
 
-// One result: photo, name, brand, presentation, supplier, stock and whether it was discontinued (RF-VE-01).
 export const Suggestion = ({ product, words, isActive, meta, onPick }: SuggestionProps): JSX.Element => (
   <button
     type="button"

@@ -1,3 +1,4 @@
+// A report's capture: its image, or a fake screen drawn in its place.
 import type { JSX } from "preact";
 import styles from "./ReportShot.module.css";
 
@@ -22,7 +23,6 @@ const FakeScreen = (): JSX.Element => (
   </>
 );
 
-// A report's capture: its image, or a fake screen drawn in its place.
 export const ReportShot = ({ name, url, index, isBig }: ReportShotProps): JSX.Element => (
   <figure class={`${styles.shot} ${styles[`v${index % 3}`] ?? ""} ${isBig ? styles.big : ""}`}>
     {url ? <img class={styles.image} src={url} alt="" /> : <FakeScreen />}

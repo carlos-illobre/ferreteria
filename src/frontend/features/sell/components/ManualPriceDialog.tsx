@@ -1,3 +1,5 @@
+// CU-09
+// RF-PR-05: any price can be typed by hand; far from the suggested one it goes to Anomalías (RF-PR-10).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
@@ -47,7 +49,6 @@ const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
   );
 };
 
-// RF-PR-05: any price can be typed by hand; far from the suggested one it goes to Anomalías (RF-PR-10).
 export const ManualPriceDialog = (): JSX.Element | null => {
   const sell = useSell();
   const line = sell.lines.value.find(({ productId }) => productId === sell.manualLineId.value);

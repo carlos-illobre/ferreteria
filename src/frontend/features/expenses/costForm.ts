@@ -1,3 +1,4 @@
+// CU-15 CU-18: the form of a fixed cost, filled by hand or from the receipt's photo.
 import type { ReceiptReading } from "@shared/expenses/receiptReadingSchema";
 import type { AddCost } from "@shared/expenses/types";
 

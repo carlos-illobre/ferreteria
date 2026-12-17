@@ -1,3 +1,4 @@
+// CU-12 RF-CO-06: what moving a card on the board of Pedidos does to the order.
 import type { BoardMoveResult } from "@lib/ui/index";
 import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
 import { showToast } from "@lib/ui/Toast/showToast";

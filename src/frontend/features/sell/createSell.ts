@@ -1,3 +1,6 @@
+// CU-09
+// The sale in progress: its signals and what is computed from them. It opens with the one kept on the device,
+// if any (RF-GE-04).
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { chargeTotal, type ChargeTotal } from "@shared/sell/chargeTotal";
 import type {
@@ -75,8 +78,6 @@ const newSale = (data: SellData): KeptSale => ({
   paymentId: "cash",
 });
 
-// The sale in progress: its signals and what is computed from them. It opens with the one kept on the device,
-// if any (RF-GE-04).
 export const createSell = (
   data: SellData,
   products: Signal<Product[]>,

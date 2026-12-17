@@ -1,3 +1,5 @@
+// The window keeps its own markup and discount (they also go to whoever opened it) and the price
+// that comes out of them (RF-PR-01).
 import { useState } from "preact/hooks";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { ProductDetailProps } from "./ProductDetail";
@@ -10,8 +12,6 @@ export interface DetailPrice {
   applyDiscount: (isOn: boolean) => void;
 }
 
-// The window keeps its own markup and discount (they also go to whoever opened it) and the price
-// that comes out of them (RF-PR-01).
 export const useDetailPrice = (props: ProductDetailProps): DetailPrice => {
   const { product } = props;
   const [markup, setMarkup] = useState(props.markup);

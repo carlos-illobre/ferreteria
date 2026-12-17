@@ -1,6 +1,7 @@
+// CU-13
+// What the photo of ERPA's delivery note shows: the simulated photo until the real camera exists. Its lines are the paper's, not the corrected ones.
 import { erpaDeliveryNote } from "./erpaDeliveryNote";
 
-// What the photo of ERPA's delivery note shows: the simulated photo until the real camera exists. Its lines are the paper's, not the corrected ones.
 export const deliveryPhoto = {
   company: "ERPA S.A.",
   tagline: "Distribuidora de ferretería",

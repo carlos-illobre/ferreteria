@@ -1,3 +1,4 @@
+// Name and value in two columns.
 import { Fragment, type ComponentChildren, type JSX } from "preact";
 import styles from "./Facts.module.css";
 
@@ -7,7 +8,6 @@ export interface FactsProps {
   class?: string | undefined;
 }
 
-// Name and value in two columns.
 export const Facts = ({ rows, class: className = "" }: FactsProps): JSX.Element => (
   <dl class={`${styles.facts} ${className}`}>
     {rows.map(([name, value]) => (

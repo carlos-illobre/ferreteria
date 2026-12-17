@@ -1,3 +1,4 @@
+// RF-GE-02 RF-GE-05 RNF-08: the toasts on screen, with «Deshacer» and «Reintentar».
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../Button/Button";

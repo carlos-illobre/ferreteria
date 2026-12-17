@@ -1,3 +1,5 @@
+// The usual foot of a dialog: «Cancelar · spacer · action». Replaces the hand-made
+// feet «<Button variant="plain">… <span class={styles.spacer} /> …» of the dialogs.
 import type { ComponentChildren, JSX } from "preact";
 import { Button } from "../Button/Button";
 import { FootSpacer } from "./FootSpacer";
@@ -11,8 +13,6 @@ export interface OverlayFootProps {
   children?: ComponentChildren;
 }
 
-// The usual foot of a dialog: «Cancelar · spacer · action». Replaces the hand-made
-// feet «<Button variant="plain">… <span class={styles.spacer} /> …» of the dialogs.
 export const OverlayFoot = ({ back, start, children }: OverlayFootProps): JSX.Element => (
   <>
     {back && (

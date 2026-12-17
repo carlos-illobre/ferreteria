@@ -1,3 +1,4 @@
+// The name with the words typed in bold, so the eye finds why it matched.
 import type { JSX } from "preact";
 import { foldText } from "@lib/format/foldText";
 
@@ -17,7 +18,6 @@ const markedAt = (name: string, words: string[]): boolean[] => {
   return marks;
 };
 
-// The name with the words typed in bold, so the eye finds why it matched.
 export const MarkedName = ({ name, words }: MarkedNameProps): JSX.Element => {
   const marks = markedAt(name, words);
   const parts: { text: string; isMarked: boolean }[] = [];

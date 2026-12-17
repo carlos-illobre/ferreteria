@@ -1,3 +1,4 @@
+// CU-03: the route of Anomalías.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

@@ -1,3 +1,5 @@
+// The calendar next to what opened it on the computer; on the phone, in a sheet from the bottom with
+// its title.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Overlay } from "../Overlay/Overlay";
@@ -14,8 +16,6 @@ export interface CalendarPopoverProps extends CalendarProps {
 // The chosen day is seen marked for a moment before it closes.
 const SEEN_MS = 140;
 
-// The calendar next to what opened it on the computer; on the phone, in a sheet from the bottom with
-// its title.
 export const CalendarPopover = ({ anchor, onClose, ...props }: CalendarPopoverProps): JSX.Element => {
   const [value, setValue] = useState(props.value);
   const pick = (date: string): void => {

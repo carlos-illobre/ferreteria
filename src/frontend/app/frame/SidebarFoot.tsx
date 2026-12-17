@@ -1,3 +1,4 @@
+// ADR-0009 RF-US-06: the foot of the side menu: the linked phone and the user's button.
 import type { JSX } from "preact";
 import { showToast } from "@lib/ui/index";
 import { useLinkedPhone } from "@domain/LinkedPhone/useLinkedPhone";

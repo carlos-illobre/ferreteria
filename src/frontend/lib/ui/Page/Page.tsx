@@ -1,3 +1,4 @@
+// A phone screen pushed from the side over the current one, with «‹ Back» on top. Esc, or «‹», closes it.
 import { createPortal, type ComponentChildren, type JSX } from "preact";
 import { useLayoutEffect } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
@@ -39,7 +40,6 @@ const Foot = ({ isFootStacked, foot }: Pick<PageProps, "isFootStacked" | "foot">
   <div class={styles.foot}>{isFootStacked ? <FootStack>{foot}</FootStack> : foot}</div>
 );
 
-// A phone screen pushed from the side over the current one, with «‹ Back» on top. Esc, or «‹», closes it.
 export const Page = ({
   title,
   back,
