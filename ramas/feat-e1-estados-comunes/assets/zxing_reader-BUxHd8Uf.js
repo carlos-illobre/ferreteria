@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-e1-estados-comunes/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

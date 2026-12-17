@@ -1,0 +1,1 @@
+import{_n as e,yt as t}from"./index-CndDg4m7.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
