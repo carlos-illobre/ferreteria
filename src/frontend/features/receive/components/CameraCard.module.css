@@ -25,6 +25,14 @@
     gap: var(--s3);
     text-align: center;
   }
+  /* The phone's live camera (outside mocks mode), filling the card. */
+  .live {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: var(--s3);
+  }
   .badge {
     width: 80px;
     height: 80px;

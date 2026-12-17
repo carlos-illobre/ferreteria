@@ -30,7 +30,7 @@ const MainAction = (): JSX.Element => {
   const navigate = useNavigate();
   const step = receive.step.value;
   const actions = {
-    photo: receive.shoot,
+    photo: () => receive.shoot(true),
     reading: () => undefined,
     failed: () => void receive.read(),
     verify: () => receive.confirm(navigate),
@@ -43,7 +43,7 @@ const MainAction = (): JSX.Element => {
         size="lg"
         isBlock
         isDisabled={isOff(receive)}
-        isBusy={receive.isShooting.value || receive.isConfirming.value}
+        isBusy={receive.isShooting.value}
         onClick={actions[step]}
       >
         {LABELS[step]}

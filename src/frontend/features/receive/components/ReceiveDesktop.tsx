@@ -38,8 +38,8 @@ const Shoot = (): JSX.Element => {
         onManual={receive.manual}
         // The camera above already says the 80 % (RF-GE-08): said once.
         spend={aiSpend.value === "near" ? "ok" : aiSpend.value}
-        onRead={async () => {
-          await receive.read();
+        onRead={async (file) => {
+          await receive.read(file);
         }}
       />
     </div>

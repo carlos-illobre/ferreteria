@@ -12,7 +12,7 @@ export const PhotoCard = (): JSX.Element => {
   const head = (
     <>
       <h2 class={`${text.section} ${styles.title}`}>La foto</h2>
-      <span class={text.quieter}>{receive.data.photo.takenAt}</span>
+      <span class={text.quieter}>{receive.note.value?.takenAt ?? receive.paper?.takenAt}</span>
       <Help title="La foto">
         Lo resaltado en la foto es lo que no se leyó claro. Tocá la foto para verla grande.
       </Help>

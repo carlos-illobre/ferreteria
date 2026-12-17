@@ -1,21 +1,22 @@
-// CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-07 RF-GE-09 RNF-08
+// CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-05 RF-GE-07 RF-GE-09 RNF-08 ADR-0030 §2
 import { countText } from "@lib/format/countText";
-import { showToast } from "@lib/ui/index";
+import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { showToast } from "@lib/ui/Toast/showToast";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { unitsToStock } from "@shared/receive/unitsToStock";
-import type { DeliveryNote } from "@shared/receive/types";
 import type { Product } from "@shared/sell/types";
-import { handInvoice, readDeliveryNote, saveReceiving, takeDeliveryPhoto } from "./api";
+import { askPhonePhoto, discardReading, readDeliveryNote, saveReceiving } from "./api";
 import type { Receive } from "./createReceive";
-import { invoiceOf } from "./invoiceOf";
 import { addManualLine, setManualNumber, startManual } from "./manualReceive";
+import { receivingOf } from "./receivingOf";
 
 export interface ReceiveActions {
-  // The linked phone takes the photo («Sacar la foto»), or a file is uploaded.
-  shoot: () => void;
-  // A reading that fails or does not answer leaves «No se pudo leer la foto» (RF-GE-09).
-  read: () => Promise<void>;
+  // «Sacar la foto»: the phone's own camera, or the linked phone's for the computer (false: none is connected).
+  shoot: (isPhoneLinked: boolean) => void;
+  // Reads the photo given, or the last one again; failing or not answering leaves «No se pudo leer la foto»
+  // (RF-GE-09).
+  read: (photo?: Blob) => Promise<void>;
   retake: () => void;
   // «Cargar a mano» (RF-GE-08, RF-GE-09), and a product found to add as a line.
   manual: () => void;
@@ -27,62 +28,104 @@ export interface ReceiveActions {
   pickSupplier: (event: MouseEvent) => void;
   // go: to open Anomalías from the toast.
   confirm: (go: (path: string) => void) => void;
-  // A product's new photo, taken from its line (only in the screen).
+  // RF-IN-11: a product's new photo, taken from its line.
   savePhoto: (productId: string, photoUrl: string | null) => void;
+  // ADR-0030 §2: a photo the linked phone took; used while the screen waits for one.
+  takePhoto: (photo: Blob) => void;
+  // RF-GE-07: leaving the screen discards the reading not confirmed, and closes the phone's camera if it was asked.
+  leave: () => void;
 }
 
-const applyNote = (receive: Receive, note: DeliveryNote): void => {
-  receive.note.value = note;
-  receive.lines.value = note.lines;
-  receive.supplier.value = note.supplier;
-  receive.isManual.value = false;
-  receive.step.value = "verify";
+const phoneCameraFailed = "No se pudo abrir la cámara del celular";
+
+// RF-GE-07: what was read and not confirmed is discarded, so its photo is deleted.
+const discard = (receive: Receive): void => {
+  const readingId = receive.readingId.value;
+  receive.readingId.value = null;
+  if (readingId) void discardReading(readingId).catch(() => undefined);
 };
 
-// RNF-08: confirming offers «Deshacer», which takes the units out and the invoice back.
-const confirmed = (receive: Receive, go: (path: string) => void): void => {
-  const warnings = receive.warnings.value;
-  const units = unitsToStock(receive.lines.value);
-  const note = receive.note.value as DeliveryNote;
-  const invoice = note.invoice && invoiceOf(note, receive.supplier.value, receive.data.today);
-  const takeBack = invoice ? handInvoice(invoice) : () => undefined;
+// ADR-0030 §2: the linked phone's camera opens; the photo it takes arrives by itself (takePhoto).
+const askPhone = (receive: Receive, isPhoneLinked: boolean): void => {
+  if (!isPhoneLinked) return void showToast({ text: phoneCameraFailed, icon: "smartphone" });
+  receive.isShooting.value = true;
+  receive.isPhoneAsked.value = true;
+  void askPhonePhoto(true)
+    .catch(() => showToast({ text: phoneCameraFailed, icon: "smartphone" }))
+    .finally(() => (receive.isShooting.value = false));
+};
+
+const shootWith = (receive: Receive, isPhoneLinked: boolean, read: (photo: Blob) => Promise<void>): void => {
+  const grab = receive.grab.value;
+  if (!grab) return askPhone(receive, isPhoneLinked);
+  void grab().then((photo) => photo && read(photo));
+};
+
+// RNF-08 ADR-0027 §3: the goods show as received at once and are sent 5 s later; «Deshacer» takes the delivery
+// note back to revision before anything reached the server.
+const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => {
+  const [warnings, units, receiving] = [
+    receive.warnings.value,
+    unitsToStock(receive.lines.value),
+    receivingOf(receive),
+  ];
+  const readingId = receive.readingId.value;
+  receive.readingId.value = null;
   openAnomalyCount.value += warnings;
   receive.step.value = "done";
-  showToast({
-    text: `Se sumaron ${units} unidades al stock · ${countText(warnings, "aviso")} en Anomalías`,
-    isOk: true,
-    onUndo: () => {
-      takeBack();
+  sendWithUndo({
+    toast: {
+      text: `Se sumaron ${units} unidades al stock · ${countText(warnings, "aviso")} en Anomalías`,
+      isOk: true,
+      undoneText: "Se sacaron esas unidades del stock: el remito volvió a revisión",
+      action: { label: "Ver", onClick: () => go("/anomalies") },
+    },
+    send: (key) => saveReceiving(receiving, key),
+    undo: () => {
       openAnomalyCount.value -= warnings;
+      receive.readingId.value = readingId;
       receive.step.value = "verify";
     },
-    undoneText: "Se sacaron esas unidades del stock: el remito volvió a revisión",
-    action: { label: "Ver", onClick: () => go("/anomalies") },
+    failedText: `No se pudo sumar al stock el remito de ${receiving.supplier}`,
+    savedText: `Se sumó al stock el remito de ${receiving.supplier}`,
   });
 };
 
-export const receiveActions = (receive: Receive): ReceiveActions => {
-  const read = async (): Promise<void> => {
+// CU-13 step 2: what the photo said, to check it; a failure leaves «No se pudo leer la foto» (RF-GE-09).
+const reader =
+  (receive: Receive) =>
+  async (photo = receive.photo.value): Promise<void> => {
+    if (!photo) return;
+    receive.photo.value = photo;
     receive.step.value = "reading";
-    await readDeliveryNote().then(
-      (note) => applyNote(receive, note),
+    await readDeliveryNote(photo).then(
+      ({ readingId, ...note }) => {
+        receive.note.value = note;
+        receive.lines.value = note.lines;
+        receive.supplier.value = note.supplier;
+        receive.readingId.value = readingId;
+        receive.isManual.value = false;
+        receive.step.value = "verify";
+      },
       () => (receive.step.value = "failed"),
     );
   };
+
+export const receiveActions = (receive: Receive): ReceiveActions => {
+  const edits = productEdits(receive.products);
+  const read = reader(receive);
   return {
-    shoot: () => {
-      receive.isShooting.value = true;
-      void takeDeliveryPhoto().then(() => {
-        receive.isShooting.value = false;
-        void read();
-      });
-    },
+    shoot: (isPhoneLinked) => shootWith(receive, isPhoneLinked, read),
     read,
     retake: () => {
+      discard(receive);
       receive.isManual.value = false;
       receive.step.value = "photo";
     },
-    manual: () => startManual(receive),
+    manual: () => {
+      discard(receive);
+      startManual(receive);
+    },
     addLine: (product) => addManualLine(receive, product),
     setNumber: (number) => setManualNumber(receive, number),
     stepLine: (index, direction) => {
@@ -91,13 +134,15 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
       );
     },
     pickSupplier: (event) => (receive.supplierAnchor.value = event.currentTarget as HTMLElement),
-    confirm: (go) => {
-      receive.isConfirming.value = true;
-      void saveReceiving().then(() => {
-        receive.isConfirming.value = false;
-        confirmed(receive, go);
-      });
+    confirm: (go) => confirmWithUndo(receive, go),
+    savePhoto: edits.savePhoto,
+    takePhoto: (photo) => {
+      receive.isPhoneAsked.value = false;
+      if (receive.step.value === "photo") void read(photo);
     },
-    savePhoto: (productId, photoUrl) => productEdits(receive.products).patch(productId, { photoUrl }),
+    leave: () => {
+      discard(receive);
+      if (receive.isPhoneAsked.value) void askPhonePhoto(false).catch(() => undefined);
+    },
   };
 };
