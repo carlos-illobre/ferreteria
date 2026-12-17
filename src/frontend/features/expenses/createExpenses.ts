@@ -1,8 +1,9 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import type { CostRow, ExpensesData, RecurringRow } from "./api";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
+import type { CostRow, ExpensesScreenData, RecurringRow } from "./costRows";
 
 export interface Expenses {
-  data: ExpensesData;
+  data: ExpensesScreenData;
   costs: Signal<CostRow[]>;
   // The recurring ones of this month still to confirm.
   recurring: Signal<RecurringRow[]>;
@@ -12,9 +13,11 @@ export interface Expenses {
   shown: ReadonlySignal<CostRow[]>;
 }
 
-export const createExpenses = (data: ExpensesData): Expenses => {
+export const createExpenses = (data: ExpensesScreenData): Expenses => {
   const costs = signal(data.costs);
   const category = signal<string | null>(null);
+  // RF-GE-08: the receipt's box says how much of the month's AI cap is used.
+  aiSpend.value = data.spend;
   return {
     data,
     costs,

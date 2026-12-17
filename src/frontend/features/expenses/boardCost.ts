@@ -1,4 +1,4 @@
-import type { CostRow, RecurringRow } from "./api";
+import type { CostRow, RecurringRow } from "./costRows";
 
 // What the board shows: the recurring costs still to confirm and the ones already paid.
 export type BoardCost = CostRow | RecurringRow;

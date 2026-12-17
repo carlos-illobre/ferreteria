@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { Button, GroupHead, Help, Icon, Stack, Tile, useViewport } from "@lib/ui/index";
-import type { RecurringRow } from "../api";
+import type { RecurringRow } from "../costRows";
 import { useExpenses } from "../useExpenses";
 import styles from "./ToConfirm.module.css";
 

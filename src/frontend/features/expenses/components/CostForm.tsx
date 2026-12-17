@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Check, DateField, Field, FieldRow, Input, MoneyInput, Stack } from "@lib/ui/index";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
 import { readReceipt } from "../api";
-import type { CostFormState } from "../useCostForm";
+import type { CostFormState } from "../costForm";
 import { useExpenses } from "../useExpenses";
 import { CategoryChips } from "./CategoryChips";
 
@@ -16,7 +16,7 @@ const Receipt = ({ state }: { state: CostFormState }): JSX.Element => (
   <Field label="Comprobante" isOptional>
     <ReceiptUpload
       onRead={(file) => readReceipt(file).then(state.fill)}
-      onRemove={() => state.patch({ receiptName: null })}
+      onRemove={state.removeReceipt}
       onManual={() => document.getElementById("cost-name")?.focus()}
     />
   </Field>

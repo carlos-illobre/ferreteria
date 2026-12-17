@@ -4,7 +4,7 @@ import { formatMoney } from "@lib/format/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { Pill, Table, TableCell, TableRow, Tile } from "@lib/ui/index";
 import { dayMonth } from "@shared/dates/dayMonth";
-import type { CostRow } from "../api";
+import type { CostRow } from "../costRows";
 import { useExpenses } from "../useExpenses";
 
 const columns = [

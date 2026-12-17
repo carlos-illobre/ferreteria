@@ -1,9 +1,10 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { invoiceState } from "@shared/invoices/invoiceState";
-import type { InvoiceState, SupplierInvoice } from "@shared/invoices/types";
-import { withReceived, type InvoicesData } from "./api";
+import type { InvoicesData, InvoiceState, SupplierInvoice } from "@shared/invoices/types";
 import type { InvoiceFilter } from "./invoiceFilters";
+import { withReceived } from "./withReceived";
 
 export interface Invoices {
   data: InvoicesData;
@@ -19,6 +20,8 @@ export interface Invoices {
 
 export const createInvoices = (data: InvoicesData): Invoices => {
   const own = signal(data.invoices);
+  // RF-GE-08: the photo box says how much of the month's AI cap is used.
+  aiSpend.value = data.spend;
   return {
     data,
     own,
