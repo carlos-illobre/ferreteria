@@ -19,6 +19,12 @@
   .circle:active {
     transform: scale(0.92);
   }
+  /* The icon under a busy spinner: in place, so the capture can draw it (lib/image/captureMarks). More
+     specific than Button's dimmed busy content. */
+  .circle > span.isHidden {
+    display: grid;
+    opacity: 0;
+  }
   .circle[aria-pressed="true"] {
     background: var(--brand-soft);
   }
