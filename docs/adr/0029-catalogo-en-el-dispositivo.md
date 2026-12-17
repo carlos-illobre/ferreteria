@@ -28,9 +28,10 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
 3. **Cuándo sincroniza:** al abrir la aplicación, al volver a una pantalla con buscador y cuando el
    servidor avisa «el catálogo cambió» por el canal en tiempo real (ADR-0030), solo con la pantalla
    visible. Nunca en segundo plano (RNF-14).
-4. La primera vez (o si la versión guardada es muy vieja) baja el catálogo entero comprimido; los
-   buscadores muestran el avance y, si se corta, la descarga sigue al volver la conexión o al reabrir
-   (RF-LP-19).
+4. La primera vez baja el catálogo entero comprimido; los buscadores muestran el avance. Si la descarga
+   se corta, vuelve a empezar desde cero al volver la conexión o al reabrir (RF-LP-19). También baja el
+   catálogo entero cuando el servidor tiene una versión menor que la guardada en el dispositivo (su base
+   se reemplazó): no puede decir qué cambió.
 5. La búsqueda recorre en memoria el arreglo ya normalizado (5–10 ms con 50.000 productos).
 6. **El servidor es la autoridad:** al cobrar recalcula el precio; si el del dispositivo quedó viejo,
    responde «el precio cambió» con el nuevo, no cobra, y la pantalla lo muestra para volver a confirmar

@@ -41,6 +41,17 @@ describe("catching up (ADR-0029 §2–3)", () => {
     await vi.waitFor(() => expect(api.getChanges).toHaveBeenCalledTimes(2));
   });
 
+  it("ADR-0029 §4: a server behind the device's version sends the whole catalog again", async () => {
+    const { api, db, device } = await fresh();
+    vi.mocked(db.readCatalog).mockResolvedValueOnce({ version: 4, rows: [first] });
+    vi.mocked(api.getChanges).mockResolvedValueOnce({ version: 0, rows: [], deletedIds: [] });
+    vi.mocked(api.getFull).mockResolvedValueOnce({ version: 2, rows: [second] });
+    await device.syncCatalog();
+    expect(idsOf(device.deviceRows.value)).toEqual([second.id]);
+    await device.syncCatalog();
+    expect(vi.mocked(api.getChanges).mock.calls).toEqual([[4], [2]]);
+  });
+
   it("ADR-0029 §3: an update that fails keeps the rows, for the next one", async () => {
     const { api, device } = await fresh();
     vi.mocked(api.getChanges).mockRejectedValueOnce(new Error("offline"));
@@ -74,7 +85,7 @@ describe("the first download (ADR-0029 §4, RF-LP-19)", () => {
     expect(db.writeCatalog).toHaveBeenCalledWith({ ...full, deletedIds: [] }, true);
   });
 
-  it("RF-LP-19: cut by the connection it says so, and goes on by itself when it comes back", async () => {
+  it("RF-LP-19: cut by the connection it says so, and starts again by itself when it comes back", async () => {
     const { api, db, device } = await fresh();
     vi.mocked(db.readCatalog).mockResolvedValueOnce(null);
     vi.mocked(api.getFull).mockImplementationOnce(async (onProgress) => {

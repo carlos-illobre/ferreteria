@@ -80,7 +80,7 @@ sola a la cobertura al conectarse: nadie edita la configuración.
 | Comunes (al terminar su base) | E1 · E2 · E3 · R1 · R2 · V5a · V5b · V5c |
 | Despliegue (desde B1) | I1 → I2 → I3 |
 | Ola 1 | V1 · V3 · V4 · V6, después V2 · repaso K1 |
-| Ola 2 | V8 · V9 · V10 · V11 · V15 · repaso K2 |
+| Ola 2 | V6b · V8 · V9 · V10 · V11 · V15 · repaso K2 |
 | Ola 3 | V7 · V12 · V13 · V14 · repaso K3 |
 | Ola 4 | V16 · cierre K4 |
 
@@ -98,7 +98,7 @@ graph LR
   B1 --> I1 --> I2 --> I3
   B3 --> O1
   B8 --> O1["Ola 1: V1 · V3 · V4 · V6 → V2"]
-  O1 --> K1 --> O2["Ola 2: V8 · V9 · V10 · V11 · V15"]
+  O1 --> K1 --> O2["Ola 2: V6b · V8 · V9 · V10 · V11 · V15"]
   O2 --> K2 --> O3["Ola 3: V7 · V12 · V13 · V14"]
   O3 --> K3 --> V16 --> K4
 ```
@@ -370,6 +370,17 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 
 ### Ola 2
 
+**V6b · Escanear con el celular para la compu** (CU-06 «Escaneo desde el celular»; RF-VE-01, RF-US-06) — M
+- **Depende de:** K1.
+- **Lee:** CU-06; ADR-0030, 0035; `domain/BarcodeScanner/`, `features/catalog/`, `backend/catalog/routes.ts`.
+- **Dueña de:** el evento que le pide al celular vinculado abrir la cámara; del lado del celular, la cámara
+  que se abre con ese evento y manda lo que lee a `POST /api/catalog/scan`; un gancho común en `domain/` o
+  `app/` que le da a una funcionalidad su celular vinculado a partir de la presencia (reemplaza el
+  `phoneOwner` de prueba en `features/catalog/`). Las demás funcionalidades cambian su `phoneOwner` de
+  prueba por ese gancho en K2.
+- **Pruebas:** receta; el escaneo llega solo a la compu del mismo usuario; recorrido completo «escanear con
+  el celular desde Productos».
+
 **V8 · Ficha de producto** (CU-06 ficha, CU-07 explicación, CU-08 bajas) — M
 - **Depende de:** K1.
 - **Lee:** RF-IN-11, RF-PR-02 a RF-PR-04; CU-08; `features/product/`.
@@ -400,9 +411,10 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 **V15 · Facturas de proveedores y Costos fijos** (CU-15) — M
 - **Depende de:** K1, R1, D3.
 - **Lee:** CU-15; RF-CO-04, RF-RE-03; ADR-0034 §4; `features/invoices/`, `features/expenses/`.
-- **Dueña de:** `backend/invoices/`, `backend/expenses/`, sus `features/`, `daily/fixedCosts.ts`.
+- **Dueña de:** `backend/invoices/`, `backend/expenses/`, sus `features/`, `daily/fixedCosts.ts`; en
+  `backend/admin/`, que la categoría «Otros» no se pueda quitar (RF-RE-03).
 
-**K2 · Repaso de la ola 2** — S. Igual que K1.
+**K2 · Repaso de la ola 2** — S. Igual que K1; además, cada `phoneOwner` de prueba pasa al gancho de V6b.
 
 ### Ola 3
 

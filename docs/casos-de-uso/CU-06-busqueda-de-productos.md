@@ -17,7 +17,7 @@
 - **Contexto compra:** muestra las ofertas vigentes; no muestra discontinuados.
 - **Catálogo filtrado:** por **sin contar** y **sin stock**.
 - **Primera descarga del catálogo:** los buscadores muestran «Preparando los productos…» con el avance
-  y buscan al terminar; si se corta, sigue sola al volver la conexión o al reabrir.
+  y buscan al terminar; si se corta, vuelve a empezar sola al volver la conexión o al reabrir.
 - **Escaneo desde el celular:** si el usuario tiene una pantalla con buscador abierta en la laptop,
   el código escaneado en el celular llega a esa pantalla.
 
