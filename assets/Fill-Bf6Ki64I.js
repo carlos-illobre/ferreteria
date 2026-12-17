@@ -1,0 +1,1 @@
+import{Cn as e,En as t,On as n,mn as r,wn as i}from"./index-B-vgCex2.js";var a=({name:a,children:o})=>{let[s,c]=i(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&n(r(t,{children:o}),s)};export{a as t};
