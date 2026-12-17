@@ -46,6 +46,7 @@ export const addCurrentSheet = async ({ db }: TestApp, supplierId: string): Prom
       id: `sheet-${supplierId}`,
       supplier_id: supplierId,
       file_hash: "0".repeat(64),
+      file_kind: "xlsx",
       file_name: "lista.xlsx",
       state: "current",
       uploaded_at: "2026-12-15T02:30:00.000Z",

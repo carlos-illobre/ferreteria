@@ -2,21 +2,31 @@
 // ones, each import with its price changes (RF-LP-07) and each parser's VAT answer (RF-LP-06).
 import type { ParserRequest } from "@shared/lists/types";
 
+// RF-LP-06: the sheet says it; the user answered the question; or, imported at start by a new parser that does not
+// know it (RF-LP-04), the previous answer of that format was taken.
+export type VatSource = "sheet" | "answered" | "previous";
+
 export interface ListsTables {
   supplier_sheet: {
     id: string;
     // null while no parser said whose it is.
     supplier_id: string | null;
+    // Stored as <file_hash>.<file_kind> (ADR-0026 §6); file_name is the name it was uploaded with.
     file_hash: string;
+    file_kind: "xlsx" | "xls" | "csv";
     file_name: string;
     // current: the supplier's list in force (only the last one is kept, RF-LP-18); pending: no parser knows
     // it; rejected: two parsers recognise it.
     state: "current" | "pending" | "rejected";
+    // On a pending sheet: the new parser that reads it, waiting for the VAT answer (RF-LP-04, RF-LP-06).
     parser_id: string | null;
     uploaded_at: string;
     imported_at: string | null;
     product_count: number;
     offer_count: number;
+    // null until imported.
+    is_with_vat: 0 | 1 | null;
+    vat_source: VatSource | null;
     // «Pedir el parser nuevo» (RF-LP-02, RF-LP-04).
     parser_requested_at: string | null;
     parser_request_state: ParserRequest["state"] | null;

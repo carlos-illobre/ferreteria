@@ -3,13 +3,17 @@ import type { JSX } from "preact";
 import text from "@lib/theme/text.module.css";
 import { CardBody, CountUp, Disclosure, Help, Pill } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
+import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
 import { SumBox } from "./SumBox";
 import styles from "./SummarySide.module.css";
 
+// Shown only on the side «summary»: there is a last import.
+const useLast = (): ImportSummary => useLists().lastImport.value as ImportSummary;
+
 const Counts = (): JSX.Element => {
-  const last = useLists().data.lastImport;
+  const last = useLast();
   return (
     <div class={styles.sum}>
       <SumBox label="Nuevos">
@@ -45,7 +49,7 @@ const Counts = (): JSX.Element => {
 
 // What the last list changed: new, changed, gone and unread, and the ones that rose the most (CU-04 step 5).
 export const LastImport = (): JSX.Element => {
-  const last = useLists().data.lastImport;
+  const last = useLast();
   return (
     <>
       <div class={styles.head}>
@@ -57,7 +61,7 @@ export const LastImport = (): JSX.Element => {
         <div class={styles.row}>
           <span class={text.row}>Subieron en promedio</span>
           <Pill tone="urgent" icon="trending-up" class={text.num}>
-            {changeText(last.averageChange)}
+            {changeText(last.averageChange ?? 0)}
           </Pill>
         </div>
         <Disclosure

@@ -4,6 +4,7 @@ import { countText } from "@lib/format/countText";
 import text from "@lib/theme/text.module.css";
 import { Button, CountUp, Disclosure, Empty, Facts, Hero, Stack } from "@lib/ui/index";
 import { changeText } from "@shared/lists/changeText";
+import type { ImportSummary, VatQuestion } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
 import { VatChoice } from "./VatAsk";
@@ -19,12 +20,12 @@ const Total = ({ note }: { note: string }): JSX.Element => {
 
 // The facts of the last import; the ones that rose the most too, as on the computer.
 const Last = (): JSX.Element => {
-  const last = useLists().data.lastImport;
+  const last = useLists().lastImport.value as ImportSummary;
   const facts = [
     ["Nuevos", String(last.newCount)],
     [
       "Cambiaron de precio",
-      `${last.changedCount} (subieron ${last.upCount}, ${changeText(last.averageChange)} en promedio)`,
+      `${last.changedCount} (subieron ${last.upCount}, ${changeText(last.averageChange ?? 0)} en promedio)`,
     ],
     ["Ya no están", `${last.goneCount} (quedan discontinuados)`],
     ["Renglones no leídos", String(last.unreadCount)],
@@ -46,7 +47,7 @@ const Last = (): JSX.Element => {
 // The VAT question, with the file's sample as on the computer.
 const Vat = (): JSX.Element => {
   const lists = useLists();
-  const question = lists.data.vatQuestion;
+  const question = lists.vatQuestion.value as VatQuestion;
   return (
     <Stack>
       <span class={text.row}>{`${question.file.replace(/\.\w+$/, "")}: ¿incluye IVA?`}</span>
@@ -65,9 +66,10 @@ const Vat = (): JSX.Element => {
   );
 };
 
-const First = (): JSX.Element => (
-  <Total note={`${useLists().data.sample.list.supplier ?? ""} importada hoy · primera lista`} />
-);
+const First = (): JSX.Element => {
+  const last = useLists().lastImport.value as ImportSummary;
+  return <Total note={`${last.supplier} importada ${last.when} · primera lista`} />;
+};
 
 const NoLists = (): JSX.Element => (
   <Empty icon="file-spreadsheet" title="Todavía no hay listas">

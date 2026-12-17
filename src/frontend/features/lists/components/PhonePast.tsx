@@ -12,7 +12,7 @@ import styles from "./ListsPhone.module.css";
 export const PhonePast = (): JSX.Element | null => {
   const lists = useLists();
   const navigate = useNavigate();
-  const past = lists.side.value === "first" ? [] : lists.data.pastImports;
+  const past = lists.pastImports.value;
   if (!past.length) return null;
   return (
     <>

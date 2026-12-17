@@ -1,19 +1,15 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual tests
+// and the stores' tests: every import comes with its changes.
 import { suppliers } from "@domain/mocks/suppliers";
-import type { PriceChange, PriceImport } from "@shared/lists/types";
+import type { PriceChange } from "@shared/lists/types";
+import type { HistoryData } from "@shared/price-history/types";
 import { priceChanges } from "./priceChanges";
 import { priceImports } from "./priceImports";
 
-export interface HistoryData {
-  // Newest first.
-  imports: PriceImport[];
-  changes: Record<string, PriceChange[]>;
-  suppliers: string[];
-}
-
-// Mock data until the backend exists: the imports kept of every supplier (RF-LP-07).
-export const getHistoryData = async (): Promise<HistoryData> => ({
+export const getHistoryData: (wanted: string | null) => Promise<HistoryData> = async () => ({
   imports: priceImports,
   changes: priceChanges,
   suppliers,
 });
+
+export const listChanges = async (importId: string): Promise<PriceChange[]> => priceChanges[importId] ?? [];

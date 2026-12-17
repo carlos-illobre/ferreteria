@@ -4,8 +4,8 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@backend/app/apiError";
 import type { CatalogChanges } from "@shared/catalog/types";
-import { catalogRows } from "./catalogRows";
-import { catalogVersion } from "./catalogVersion";
+import { catalogRows } from "@backend/app/catalogRows";
+import { catalogVersion } from "@backend/app/catalogVersion";
 
 const sinceOf = (c: Context<AppEnv>): number => {
   const since = c.req.query("since") ?? "";

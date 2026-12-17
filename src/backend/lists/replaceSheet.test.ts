@@ -1,0 +1,88 @@
+// The sheets Planillas keeps: only the last of each supplier, and the files no parser or two parsers take
+// (RF-LP-02, RF-LP-18, CU-04 alternative flows).
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readdirSync } from "node:fs";
+import type { ParserContract } from "./parserContract";
+import {
+  csvOf,
+  firstRows as first,
+  listed,
+  listsApp,
+  secondRows as second,
+  sheetOf,
+  testParser,
+  type ListsApp,
+} from "./testLists";
+
+const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
+vi.mock("./parsers", () => ({ parsers }));
+
+afterEach(() => void parsers.splice(0));
+
+const products = ({ db }: ListsApp) =>
+  db
+    .selectFrom("product")
+    .select(["code", "status", "list_price_e4", "search_text", "catalog_version"])
+    .orderBy("code")
+    .execute();
+const anomalies = ({ db }: ListsApp) =>
+  db.selectFrom("anomaly").select(["type", "subject", "closed_at"]).execute();
+
+describe("only the last sheet of each supplier (RF-LP-18)", () => {
+  it("RF-LP-18: the new sheet replaces the previous one and its file; it downloads as uploaded", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    await app.importSheet(sheetOf("erpa", second));
+    const [list] = (await listed(app)).lists;
+    expect(await app.db.selectFrom("supplier_sheet").select("id").execute()).toHaveLength(1);
+    expect(readdirSync(app.filesDir)).toHaveLength(1);
+    const download = await app.request(list?.fileUrl ?? "");
+    expect(new Uint8Array(await download.arrayBuffer())).toEqual(csvOf(sheetOf("erpa", second)));
+  });
+
+  it("RF-LP-18: the same file imported again keeps its file", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    await app.importSheet(sheetOf("erpa", first));
+    expect(readdirSync(app.filesDir)).toHaveLength(1);
+  });
+});
+
+describe("files no parser can take (CU-04 alternative flows)", () => {
+  it("RF-LP-02: no parser recognises it: pending, with its anomaly", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    const answer = await app.importSheet(sheetOf("otro", first), { fileName: "precios.csv" });
+    expect(answer).toMatchObject({
+      kind: "unread",
+      list: { supplier: null, file: "precios.csv", state: "pending", vat: null, productCount: 0 },
+    });
+    expect(await anomalies(app)).toEqual([
+      { type: "sheetWithoutParser", subject: "precios.csv", closed_at: null },
+    ]);
+    expect(await products(app)).toEqual([]);
+  });
+
+  it("CU-04: two parsers recognise it: rejected, not imported, with its anomaly", async () => {
+    parsers.push(testParser("erpa", "ERPA"), { ...testParser("erpa", "3GE"), id: "3ge" });
+    const app = await listsApp();
+    const answer = await app.importSheet(sheetOf("erpa", first), { fileName: "dudosa.csv" });
+    expect(answer).toMatchObject({ kind: "unread", list: { state: "rejected", file: "dudosa.csv" } });
+    expect(await anomalies(app)).toEqual([
+      { type: "sheetTwoParsers", subject: "dudosa.csv", closed_at: null },
+    ]);
+    expect(await products(app)).toEqual([]);
+  });
+
+  it("RF-LP-04: a file whose parser was asked shows the request", async () => {
+    const app = await listsApp();
+    await app.importSheet(sheetOf("otro", first));
+    await app.db
+      .updateTable("supplier_sheet")
+      .set({ parser_requested_at: "2026-12-11T13:00:00.000Z", parser_request_state: "waiting" })
+      .execute();
+    expect((await listed(app)).lists[0]?.parserRequest).toEqual({ on: "11/12", state: "waiting" });
+  });
+});
