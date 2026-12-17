@@ -1,5 +1,5 @@
 // The HTTP server (ADR-0028), in order: health, the built frontend, body size (100 KB, but files with session),
-// API version, Origin, the common services (events, files), ETag, public routes, session, idempotency, the
+// API version, Origin (all measured, ADR-0024), the common services (events, files), ETag, public routes, session, idempotency, the
 // feature routes. The daily tasks run after the first signed-in request of the day (ADR-0037). Each feature's
 // routes mount at /api/<feature>.
 import { Hono } from "hono";
@@ -15,6 +15,7 @@ import type { Clock } from "./clock";
 import { commonRoutes } from "./commonRoutes";
 import type { FeatureModules } from "./featureModules";
 import { idempotency } from "./idempotency";
+import type { ServerMetrics } from "./metrics";
 import { originCheck } from "./originCheck";
 import { requestBodyLimit } from "./requestBodyLimit";
 import { sessionCheck } from "./sessionCheck";
@@ -27,6 +28,7 @@ export interface ServerDeps {
   staticDir: string;
   filesDir: string;
   modules: FeatureModules;
+  metrics: ServerMetrics;
 }
 
 // "../sell/routes.ts" → "/api/sell".
@@ -44,7 +46,7 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   });
   app.get("/api/health", (c) => c.json({ version: deps.version }));
   app.get("*", staticFrontend(deps.staticDir));
-  app.use("/api/*", requestBodyLimit, apiVersionCheck, originCheck);
+  app.use("/api/*", deps.metrics.middleware, requestBodyLimit, apiVersionCheck, originCheck);
   app.route("/api", commonRoutes);
   app.get("/api/*", etag());
   for (const [path, module] of Object.entries(deps.modules.publicRoutes))
