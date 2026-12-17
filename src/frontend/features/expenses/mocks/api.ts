@@ -23,7 +23,7 @@ export interface ReceiptData {
   name: string;
   amount: number;
   paidOn: string;
-  // The receipt, kept with the cost.
+  // The name of the receipt read; its photo is deleted once the cost is confirmed (ADR-0026 §2).
   receiptName: string;
 }
 
