@@ -1,6 +1,7 @@
 // The contract of Administración (CU-02, RF-CF-02..04; CU-01, RF-US-01, RF-US-11; ADR-0028 §3): what the client
 // sends, checked by the server.
 import * as v from "valibot";
+import { toE4 } from "../units/toE4";
 import { paramCatalog } from "./paramCatalog";
 import { isParamInRange } from "./paramValue";
 import type { ParamId } from "./types";
@@ -9,7 +10,7 @@ const catalog: Record<ParamId, { initial: number; min?: number }> = paramCatalog
 const paramIds = Object.keys(catalog) as ParamId[];
 
 // Stored in ten-thousandths of its unit (param.value_e4): it must fit a safe integer there.
-const fitsE4 = (value: number): boolean => Number.isSafeInteger(Math.round(value * 10_000));
+const fitsE4 = (value: number): boolean => Number.isSafeInteger(toE4(value));
 
 // RF-CF-02: the parameters changed, by id, in their own unit; each at least its catalogue minimum (CU-02).
 export const saveParamsSchema = v.object({

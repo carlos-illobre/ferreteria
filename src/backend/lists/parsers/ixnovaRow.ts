@@ -1,7 +1,8 @@
 // CU-05 RF-LP-05 RF-LP-11 RF-LP-13 RF-IN-09: one product row of IXNOVA's «Lista de precios» (brand, code,
 // description, presentation price, unit price, VAT rate), or null when its prices or rate cannot be read.
 import type { ParsedList } from "../parsedList";
-import { ixnovaText } from "./ixnovaText";
+import { toE4 } from "@shared/units/toE4";
+import { cellText } from "./cellText";
 
 type Cell = string | number | null | undefined;
 type ParsedProduct = ParsedList["products"][number];
@@ -11,8 +12,6 @@ const quantityNotePattern = /\(\s*dcto[^)]*\)/i;
 const vatPattern = /^(\d+(?:,\d+)?)\s*%$/;
 // The unit price is the presentation price over the units, rounded to cents: half a cent in E4, with slack.
 const halfCentE4 = 51;
-
-const toE4 = (price: number): number => Math.round(price * 10_000);
 
 // Several pack sizes fit the rounded unit price (5000 or 5001 for a box of screws): the roundest is the real one.
 // null: sold one by one.
@@ -25,15 +24,15 @@ const packSize = (presentationE4: number, unitE4: number): number | null => {
 };
 
 const vatRateE2 = (cell: Cell): number | null => {
-  const rate = vatPattern.exec(ixnovaText(cell))?.[1];
+  const rate = vatPattern.exec(cellText(cell))?.[1];
   return rate === undefined ? null : Math.round(Number(rate.replace(",", ".")) * 100);
 };
 
 const splitDescription = (cell: Cell): { name: string; quantityNote: string | null } => {
-  const description = ixnovaText(cell);
+  const description = cellText(cell);
   const note = quantityNotePattern.exec(description);
   if (!note) return { name: description, quantityNote: null };
-  return { name: ixnovaText(description.replace(note[0], " ")), quantityNote: note[0].slice(1, -1).trim() };
+  return { name: cellText(description.replace(note[0], " ")), quantityNote: note[0].slice(1, -1).trim() };
 };
 
 export const ixnovaRow = (row: Cell[], sheet: string): ParsedProduct | null => {
@@ -41,9 +40,9 @@ export const ixnovaRow = (row: Cell[], sheet: string): ParsedProduct | null => {
   const vatRate = vatRateE2(vat);
   if (typeof presentationPrice !== "number" || typeof unitPrice !== "number" || vatRate === null) return null;
   return {
-    code: ixnovaText(code),
+    code: cellText(code),
     ...splitDescription(description),
-    brand: ixnovaText(brand) || null,
+    brand: cellText(brand) || null,
     presentation: null,
     barcodes: [],
     unitsPerPack: packSize(toE4(presentationPrice), toE4(unitPrice)),

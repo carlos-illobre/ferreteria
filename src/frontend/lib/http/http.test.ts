@@ -102,11 +102,6 @@ describe("http.post (ADR-0028 §2 and §6: one request per action, idempotent)",
     expect(fakeFetch.mock.calls.map(([, init]) => init?.keepalive)).toEqual([false, true]);
   });
 
-  it("ADR-0028 §2: an action that answers nothing (204) resolves with nothing", async () => {
-    answer(null, { status: 204 });
-    expect(await http.post("/api/orders/cancel", { orderId: "o1" })).toBeUndefined();
-  });
-
   it("RF-GE-02: a rejected action is «no se pudo guardar», with the server's code", async () => {
     json({ code: "invalid", message: "Falta el medio de pago" }, 400);
     const error = await failureOf(http.post("/api/sell/charge", {}));

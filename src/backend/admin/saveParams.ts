@@ -4,16 +4,15 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamId, ParamValues, SaveParams } from "@shared/admin/types";
+import { toE4 } from "@shared/units/toE4";
 import { paramValues } from "./paramValues";
-
-const e4 = (value: number): number => Math.round(value * 10_000);
 
 export const saveParams = async (c: Context<AppEnv>, { values }: SaveParams): Promise<ParamValues> => {
   const updatedAt = c.var.clock().toISOString();
   await c.var.db.transaction().execute(async (trx) => {
     for (const [id, value] of Object.entries(values)) {
-      const valueE4 = e4(value);
-      if (valueE4 === e4(paramCatalog[id as ParamId].initial)) {
+      const valueE4 = toE4(value);
+      if (valueE4 === toE4(paramCatalog[id as ParamId].initial)) {
         await trx.deleteFrom("param").where("id", "=", id).execute();
         continue;
       }

@@ -1,5 +1,6 @@
 // The store of Productos (CU-06, RF-VE-01, RF-IN-14, RF-PR-02; ADR-0046 «Stores del frontend»): the products of
 // the device's catalog and their filters, a product read by the camera and the markup.
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { signal } from "@preact/signals";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +25,6 @@ const loaded = async (): Promise<CatalogStore> => {
 const idsOf = (products: Product[]): string[] => products.map(({ id }) => id);
 const productOf = (store: CatalogStore, id: string): Product | undefined =>
   store.products.value.find((product) => product.id === id);
-const toast = (): (typeof toastList.value)[number] | undefined => toastList.value.at(-1);
 const provided = (store: CatalogStore) => (inner: preact.ComponentChildren) =>
   h(CatalogContext.Provider, { value: store }, inner);
 
@@ -72,7 +72,7 @@ describe("the list and its filters (CU-06, RF-VE-01, RF-IN-14)", () => {
     const store = await loaded();
     const wrench = mockRows.find(({ id }) => id === "p3") as Product;
     store.showFound(wrench, false);
-    expect([store.openId.value, store.pageId.value, toast()?.text]).toEqual([
+    expect([store.openId.value, store.pageId.value, lastToast()?.text]).toEqual([
       "p3",
       null,
       `Se escaneó «${wrench.name}»`,

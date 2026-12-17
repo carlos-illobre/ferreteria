@@ -6,7 +6,7 @@ import type { Database } from "@backend/db/schema";
 import type { PriceImport } from "@shared/lists/types";
 import type { HistoryData } from "@shared/price-history/types";
 import { changesOf } from "./changesOf";
-import { importDate } from "./importDate";
+import { importedWhen } from "@backend/app/importedWhen";
 
 const importsOf = async (db: Kysely<Database>, now: Date): Promise<PriceImport[]> => {
   const rows = await db
@@ -21,7 +21,7 @@ const importsOf = async (db: Kysely<Database>, now: Date): Promise<PriceImport[]
     id: row.id,
     supplier: row.supplier,
     file: row.file_name,
-    importedAt: importDate(row.imported_at, now),
+    importedAt: importedWhen(row.imported_at, now),
     productCount: row.product_count,
     newCount: row.new_count,
     upCount: row.up_count,

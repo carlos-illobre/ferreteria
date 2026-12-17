@@ -4,14 +4,14 @@ import type { ParsedList } from "../parsedList";
 import type { ParserContract, SheetBook } from "../parserContract";
 import { ixnovaOffers, type IxnovaOffer } from "./ixnovaOffers";
 import { ixnovaRow } from "./ixnovaRow";
-import { ixnovaText } from "./ixnovaText";
+import { cellText } from "./cellText";
 
 type Sheet = SheetBook[number];
 type ParsedProduct = ParsedList["products"][number];
 
 const header = "Marca|Cod Articulo|Descripción|Precio IXNOVA|Precio Unitario|IVA";
 
-const isHeader = (row: Sheet["rows"][number]): boolean => row.map(ixnovaText).join("|") === header;
+const isHeader = (row: Sheet["rows"][number]): boolean => row.map(cellText).join("|") === header;
 
 const hasHeader = (sheet: Sheet): boolean => sheet.rows.some(isHeader);
 
@@ -29,11 +29,11 @@ const withOffer = (product: ParsedProduct, offer: IxnovaOffer | undefined): Pars
 const readSheet = (sheet: Sheet): (ParsedProduct | null)[] =>
   sheet.rows
     .slice(sheet.rows.findIndex(isHeader) + 1)
-    .filter((row) => ixnovaText(row[1]))
+    .filter((row) => cellText(row[1]))
     .map((row) => ixnovaRow(row, sheet.name));
 
 const isWithVat = (book: SheetBook): boolean | null =>
-  book.some(({ rows }) => rows.some((row) => /SIN IVA/i.test(ixnovaText(row[0])))) ? false : null;
+  book.some(({ rows }) => rows.some((row) => /SIN IVA/i.test(cellText(row[0])))) ? false : null;
 
 export const ixnova: ParserContract = {
   id: "ixnova",

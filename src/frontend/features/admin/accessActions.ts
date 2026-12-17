@@ -1,12 +1,12 @@
 // CU-01 RF-US-01 RF-US-11, CU-02 RF-RE-03: who may sign in and the categories of fixed costs; each change shows at
 // once, is saved and offers «Deshacer», which saves the way back too.
 import { safeParse } from "valibot";
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { userEmailSchema } from "@shared/admin/schemas";
 import { insertAt } from "@shared/arrays/insertAt";
 import { addCategory, addUser, removeCategory, removeUser } from "./api";
 import type { Admin } from "./createAdmin";
-import { keepSaved } from "./keepSaved";
 
 export interface AccessActions {
   removeCategory: (name: string) => void;
@@ -27,13 +27,13 @@ const userTexts = {
 
 const putCategory = (store: Admin, name: string, index: number): void => {
   store.categories.value = insertAt(store.categories.value, index, name);
-  void keepSaved(() => addCategory(name, index), categoryTexts);
+  void saveOrRetry(() => addCategory(name, index), categoryTexts);
 };
 
 const takeCategory = (store: Admin, name: string): void => {
   const index = store.categories.value.indexOf(name);
   store.categories.value = store.categories.value.filter((category) => category !== name);
-  void keepSaved(() => removeCategory(name), categoryTexts);
+  void saveOrRetry(() => removeCategory(name), categoryTexts);
   showToast({ text: `Se sacó «${name}»`, onUndo: () => putCategory(store, name, index) });
 };
 
@@ -42,12 +42,12 @@ const takeUser = (store: Admin, email: string): void => {
   const user = store.users.value[index];
   if (!user || user.isYou) return;
   store.users.value = store.users.value.filter((other) => other !== user);
-  void keepSaved(() => removeUser(email), userTexts);
+  void saveOrRetry(() => removeUser(email), userTexts);
   showToast({
     text: `Se quitó a ${email}`,
     onUndo: () => {
       store.users.value = insertAt(store.users.value, index, user);
-      void keepSaved(() => addUser(email), userTexts);
+      void saveOrRetry(() => addUser(email), userTexts);
     },
   });
 };
@@ -62,13 +62,13 @@ const putUser = (store: Admin, typed: string): boolean => {
   if (store.users.value.some((other) => other.email === email)) return true;
   const user = { email, lastSeen: "Nunca entró" };
   store.users.value = [...store.users.value, user];
-  void keepSaved(() => addUser(email), userTexts);
+  void saveOrRetry(() => addUser(email), userTexts);
   showToast({
     text: `Se autorizó a ${email}`,
     isOk: true,
     onUndo: () => {
       store.users.value = store.users.value.filter((other) => other !== user);
-      void keepSaved(() => removeUser(email), userTexts);
+      void saveOrRetry(() => removeUser(email), userTexts);
     },
   });
   return true;

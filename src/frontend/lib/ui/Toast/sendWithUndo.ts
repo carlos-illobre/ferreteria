@@ -1,5 +1,5 @@
 // ADR-0027 §3–4, RF-GE-05, RNF-08: an operation that creates records, shown at once and sent 5 s later.
-import { showFailure } from "./showFailure";
+import { saveOrRetry } from "./saveOrRetry";
 import { showToast } from "./showToast";
 import type { ToastItem } from "./toastList";
 import { waitingSends } from "./waitingSends";
@@ -19,18 +19,11 @@ export interface SendWithUndo {
   savedText: string;
 }
 
-const isSent = (send: () => Promise<unknown>): Promise<boolean> =>
-  send().then(
-    () => true,
-    () => false,
-  );
-
 // RF-GE-05: if it fails, it stays in memory, in a notice that does not close by itself, until «Reintentar».
-const sendNow = async ({ send, failedText, savedText }: SendWithUndo): Promise<void> => {
+// «Reintentar» sends it with the same key.
+const sendNow = ({ send, failedText, savedText }: SendWithUndo): Promise<void> => {
   const key = crypto.randomUUID();
-  const once = (): Promise<unknown> => send(key);
-  if (await isSent(once)) return;
-  showFailure({ text: failedText, retriedText: savedText, onRetry: () => isSent(once) });
+  return saveOrRetry(() => send(key), { text: failedText, retriedText: savedText });
 };
 
 // The screen already shows the result; the request waits for «Deshacer» and goes out after 5 s, or at once

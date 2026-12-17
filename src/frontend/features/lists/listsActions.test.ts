@@ -1,4 +1,6 @@
 // The store of Planillas (CU-04; ADR-0046 «Stores del frontend»): the VAT question, a list's state and its file.
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@lib/store/runHook";
@@ -6,7 +8,7 @@ import { toastList } from "@lib/ui/Toast/toastList";
 import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { ListsContext, type ListsStore } from "./ListsContext";
-import { data, failure, failures, file, loaded, pending, question, toast } from "./listsTestStore";
+import { data, failures, file, loaded, pending, question } from "./listsTestStore";
 import { useListFile } from "./components/useListFile";
 
 vi.mock("./mocks/api", { spy: true });
@@ -47,18 +49,18 @@ describe("the VAT question (RF-LP-06)", () => {
       expect.objectContaining({ file: "IXNOVA lista 49.xlsx" }),
       hasVat,
     );
-    expect([store.side.value, toast()?.text]).toEqual(["summary", text]);
+    expect([store.side.value, lastToast()?.text]).toEqual(["summary", text]);
   });
 
   it.each(failures)(
     "RF-GE-02: an answer not saved (%s) keeps the question; «Reintentar» imports it",
     async (kind) => {
       const store = await asked(false);
-      vi.mocked(api.saveVatAnswer).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.saveVatAnswer).mockRejectedValueOnce(httpFailure(kind));
       await store.confirmVat();
       expect(store.side.value).toBe("vat");
-      expect(toast()).toMatchObject({ text: "No se pudo importar la planilla" });
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(lastToast()).toMatchObject({ text: "No se pudo importar la planilla" });
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
       expect(store.side.value).toBe("summary");
     },
   );
@@ -89,13 +91,13 @@ describe("a list's state and its file", () => {
   ])("RF-LP-02 RF-LP-04: a file %s says why", async (_, list, text) => {
     const store = await loaded();
     store.tellState(list);
-    expect(toast()?.text).toBe(text);
+    expect(lastToast()?.text).toBe(text);
   });
 
   it("CU-04: a list in force says nothing", async () => {
     const store = await loaded();
     store.tellState(store.lists.value[1] as SupplierList);
-    expect(toast()).toBeUndefined();
+    expect(lastToast()).toBeUndefined();
   });
 
   it("RF-LP-18: «Descargar» gets the file as uploaded", async () => {
@@ -103,7 +105,7 @@ describe("a list's state and its file", () => {
     const [list] = store.lists.value as [SupplierList];
     store.download(list);
     expect(api.getSheetFile).toHaveBeenCalledWith(list);
-    expect(toast()).toMatchObject({ text: "Se descargó «Lista ERPA diciembre.xlsx»" });
+    expect(lastToast()).toMatchObject({ text: "Se descargó «Lista ERPA diciembre.xlsx»" });
   });
 
   it("RF-LP-10: choosing a file imports it", async () => {

@@ -41,7 +41,7 @@ const ConnectionBanner = (): JSX.Element => {
   );
 };
 
-// RF-GE-04: the server no longer takes this version; «Actualizar» reloads (the sale in progress is kept).
+// RF-GE-04: the server no longer takes this version; «Actualizar» reloads. Keeping the sale in progress is Vender's.
 const VersionBanner = (): JSX.Element => (
   <Banner
     isShown={frameAlerts.hasNewVersion.value}

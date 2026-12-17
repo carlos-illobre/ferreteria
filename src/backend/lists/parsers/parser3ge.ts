@@ -2,6 +2,8 @@
 // the brand before its products, empty rows between groups; no VAT, no barcodes, no date but in the file name.
 import type { ParsedList } from "../parsedList";
 import type { ParserContract, SheetBook } from "../parserContract";
+import { toE4 } from "@shared/units/toE4";
+import { cellText } from "./cellText";
 
 type Row = SheetBook[number]["rows"][number];
 type Product = ParsedList["products"][number];
@@ -12,7 +14,6 @@ const header = ["Código", "Descripción", "Precio Unitario", "Bulto", "Precio B
 const noBrand = "Varios";
 const packPrice = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const toE4 = (pesos: number): number => Math.round(pesos * 10_000);
 const isEmpty = (row: Row): boolean => row.every((cell) => cell === null);
 const isGroup = (row: Row): boolean =>
   typeof row[0] === "string" && row.slice(1).every((cell) => cell === null);
@@ -27,7 +28,7 @@ const quantityNote = (row: Row): string | null =>
 
 const product = (row: Row, brand: string | null): Product => ({
   code: String(row[0]).trim(),
-  name: String(row[1]).trim().replace(/\s+/g, " "),
+  name: cellText(row[1]),
   brand,
   presentation: null,
   barcodes: [],

@@ -1,8 +1,8 @@
 // RF-CF-01, ADR-0031 §7: the preferences come from the server when the app starts and each change goes back to
 // it; the device's copy covers the first frame and the times the server cannot answer.
+import { httpFailure } from "@lib/http/httpFailure";
 import { signal } from "@preact/signals";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HttpError } from "@lib/http/HttpError";
 import type { Preferences } from "@shared/settings/types";
 import * as api from "./api";
 import { syncPreferences, type PreferencesLook } from "./syncPreferences";
@@ -29,8 +29,6 @@ const fakeLook = (): PreferencesLook => {
   return look;
 };
 const forestDark: Preferences = { isMotionOn: false, palette: "forest", colorMode: "dark" };
-const failure = (kind: HttpError["kind"]): HttpError =>
-  new HttpError({ kind, status: 0, code: null, message: kind });
 
 afterEach(() => vi.clearAllMocks());
 
@@ -87,7 +85,7 @@ describe("syncPreferences", () => {
   it.each(["offline", "sessionExpired", "loadFailed"] as const)(
     "ADR-0031 §7: when the preferences cannot load (%s) the device's copy stays",
     async (kind) => {
-      vi.mocked(api.getPreferences).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.getPreferences).mockRejectedValueOnce(httpFailure(kind));
       const look = fakeLook();
       const stop = await syncPreferences(look);
       expect(look.apply).not.toHaveBeenCalled();
@@ -98,7 +96,7 @@ describe("syncPreferences", () => {
   it.each(["offline", "sessionExpired", "saveFailed"] as const)(
     "RF-CF-01: a change that cannot be saved (%s) stays on the device, and the next one saves all three",
     async (kind) => {
-      vi.mocked(api.savePreferences).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.savePreferences).mockRejectedValueOnce(httpFailure(kind));
       const look = fakeLook();
       const stop = await syncPreferences(look);
       look.palette.value = "steel";

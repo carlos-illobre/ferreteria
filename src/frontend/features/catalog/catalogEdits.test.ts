@@ -1,9 +1,11 @@
 // Productos saves a barcode and a photo (RF-VE-10, RF-IN-11, RNF-08, RF-GE-02; ADR-0026 §3): shown at once,
 // saved in order, kept on screen when the save fails, and «Deshacer» of a photo whose file is gone.
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { signal } from "@preact/signals";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
-import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
+import type { HttpErrorKind } from "@lib/http/HttpError";
 import { toastList, type ToastFailure } from "@lib/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
 import * as api from "./api";
@@ -19,10 +21,7 @@ const loaded = async (): Promise<CatalogStore> => {
 };
 const productOf = (store: CatalogStore, id: string): Product | undefined =>
   store.products.value.find((product) => product.id === id);
-const toast = (): (typeof toastList.value)[number] | undefined => toastList.value.at(-1);
-const failed = (): ToastFailure => toast()?.failure as ToastFailure;
-const failure = (kind: HttpErrorKind): HttpError =>
-  new HttpError({ kind, status: kind === "sessionExpired" ? 401 : 0, code: null, message: kind });
+const failed = (): ToastFailure => lastToast()?.failure as ToastFailure;
 const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 
 afterEach(() => {
@@ -94,9 +93,9 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
 
   it.each(failures)("RF-GE-02: a code not saved (%s) stays on screen, with «Reintentar»", async (kind) => {
     const store = await loaded();
-    vi.mocked(api.saveBarcode).mockRejectedValueOnce(failure(kind));
+    vi.mocked(api.saveBarcode).mockRejectedValueOnce(httpFailure(kind));
     store.saveBarcode("p5", "111");
-    await vi.waitFor(() => expect(toast()?.text).toBe("No se pudo guardar el código de barras"));
+    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar el código de barras"));
     expect(productOf(store, "p5")?.barcode).toBe("111");
     expect([await failed().onRetry(), failed().retriedText]).toEqual([true, "Se guardó el código de barras"]);
   });
@@ -105,9 +104,11 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     "RF-GE-02: a photo not saved (%s) stays on screen; «Reintentar» may fail again",
     async (kind) => {
       const store = await loaded();
-      vi.mocked(api.savePhoto).mockRejectedValueOnce(failure(kind)).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.savePhoto)
+        .mockRejectedValueOnce(httpFailure(kind))
+        .mockRejectedValueOnce(httpFailure(kind));
       store.savePhoto("p5", "blob:photo");
-      await vi.waitFor(() => expect(toast()?.text).toBe("No se pudo guardar la foto"));
+      await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar la foto"));
       expect(await failed().onRetry()).toBe(false);
       expect(productOf(store, "p5")?.photoUrl).toBe("blob:photo");
     },

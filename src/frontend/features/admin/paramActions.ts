@@ -1,12 +1,12 @@
 // CU-02 RF-CF-02: the parameters typed wait for «Guardar cambios», which applies them to everyone; «Deshacer»
 // saves the values of before.
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { readParamValue } from "@shared/admin/paramValue";
 import type { ParamCell, ParamId, ParamValues } from "@shared/admin/types";
 import { saveParams } from "./api";
 import { textsOf, type Admin } from "./createAdmin";
-import { keepSaved } from "./keepSaved";
 import { paramText } from "./paramText";
 
 export interface ParamActions {
@@ -35,7 +35,7 @@ const show = (store: Admin, values: ParamValues, idleNote: string): void => {
 // «Deshacer»: the values of before at once, saved for everyone.
 const undo = (store: Admin, before: Values): void => {
   show(store, { ...store.saved.value, ...before }, "Sin cambios");
-  void keepSaved(() => saveParams(before), {
+  void saveOrRetry(() => saveParams(before), {
     text: "No se pudieron volver los valores de antes",
     retriedText: "Volvieron los valores de antes",
   });

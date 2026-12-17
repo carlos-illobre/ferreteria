@@ -2,7 +2,8 @@
 // feature's seed adds what it needs on top. No real people: invented emails only.
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import { foldSearchText } from "@shared/catalog/foldSearchText";
+import { productSearchText } from "@shared/catalog/productSearchText";
+import { toE4 } from "@shared/units/toE4";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
 import { commonProducts, type SeedProduct } from "./commonProducts";
@@ -11,9 +12,6 @@ type Row<Table extends keyof Database> = Insertable<Database[Table]>;
 
 const supplierNames = { erpa: "ERPA", threeGe: "3GE", ixnova: "IXNOVA" };
 
-const searchText = (product: SeedProduct): string =>
-  foldSearchText([product.name, product.brand, product.code, product.presentation].join(" "));
-
 const productRow = (product: SeedProduct, now: string): Row<"product"> => ({
   id: product.id,
   supplier_id: product.supplierId,
@@ -21,9 +19,9 @@ const productRow = (product: SeedProduct, now: string): Row<"product"> => ({
   name: product.name,
   brand: product.brand,
   presentation: product.presentation,
-  search_text: searchText(product),
+  search_text: productSearchText(product),
   units_per_pack: product.unitsPerPack,
-  list_price_e4: Math.round(product.listPrice * 10_000),
+  list_price_e4: toE4(product.listPrice),
   is_list_with_vat: 0,
   vat_rate_e2: 2100,
   unit: product.unit,

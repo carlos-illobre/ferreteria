@@ -1,7 +1,7 @@
 // CU-05 RF-LP-16: IXNOVA's «Ofertas vigentes» sheet, by product code: the offer price of the presentation
 // («1 u. o más: $ 1.002,99 c/u») and its last day («1/9/2026»).
 import type { SheetBook } from "../parserContract";
-import { ixnovaText } from "./ixnovaText";
+import { cellText } from "./cellText";
 
 export type IxnovaOffer = { offerPrice: number; offerUntilDay: string };
 
@@ -15,10 +15,10 @@ const isoDay = (day: string): string =>
     .join("-");
 
 const toOffer = (row: (string | number | null)[]): [string, IxnovaOffer][] => {
-  const price = offerPricePattern.exec(ixnovaText(row[4]))?.[1];
+  const price = offerPricePattern.exec(cellText(row[4]))?.[1];
   if (price === undefined) return [];
   const offerPrice = Number(price.replaceAll(".", "").replace(",", "."));
-  return [[ixnovaText(row[1]), { offerPrice, offerUntilDay: isoDay(ixnovaText(row[5])) }]];
+  return [[cellText(row[1]), { offerPrice, offerUntilDay: isoDay(cellText(row[5])) }]];
 };
 
 export const ixnovaOffers = (book: SheetBook): Map<string, IxnovaOffer> => {

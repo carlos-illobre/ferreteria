@@ -4,7 +4,8 @@
 import type { Kysely, Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { ImportSummary, ListsData, PriceImport } from "@shared/lists/types";
-import { listDate, summaryDay } from "./listDate";
+import { importedWhen } from "@backend/app/importedWhen";
+import { summaryDay } from "./summaryDay";
 import { supplierLists } from "./supplierLists";
 import { waitingVat } from "./waitingVat";
 
@@ -17,7 +18,7 @@ const pastOf = (row: ImportRow, now: Date): PriceImport => ({
   id: row.id,
   supplier: row.supplier,
   file: row.file_name,
-  importedAt: listDate(row.imported_at, now),
+  importedAt: importedWhen(row.imported_at, now),
   productCount: row.product_count,
   newCount: row.new_count,
   upCount: row.up_count,

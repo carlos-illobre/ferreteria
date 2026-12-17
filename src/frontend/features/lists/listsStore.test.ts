@@ -1,5 +1,7 @@
 // The store of Planillas (CU-04; ADR-0046 «Stores del frontend»): what it shows and an import with its steps, the
 // files no parser takes and what fails to import (RF-GE-02).
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@lib/store/runHook";
@@ -10,17 +12,7 @@ import { sideOf } from "./createLists";
 import { isListUnread } from "./isListUnread";
 import { ListsContext } from "./ListsContext";
 import { listStageNote } from "./listStage";
-import {
-  data,
-  failure,
-  failures,
-  file,
-  loaded,
-  openAnomalies,
-  pending,
-  question,
-  toast,
-} from "./listsTestStore";
+import { data, failures, file, loaded, openAnomalies, pending, question } from "./listsTestStore";
 import { useLists } from "./useLists";
 
 vi.mock("./mocks/api", { spy: true });
@@ -76,7 +68,7 @@ describe("importing a file (CU-04 steps 2–5)", () => {
     expect(api.importSheet).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(650 + 700);
     expect([store.importStep.value, store.isImportShown.value]).toEqual([null, false]);
-    expect(toast()).toMatchObject({
+    expect(lastToast()).toMatchObject({
       isOk: true,
       text: "Se importó 3GE · 2.180 productos, 1.204 cambios de precio",
     });
@@ -100,7 +92,7 @@ describe("importing a file (CU-04 steps 2–5)", () => {
     store.startImport(file);
     await vi.advanceTimersByTimeAsync(5000);
     expect(store.side.value).toBe("first");
-    expect(toast()?.text).toBe("Se importó 3GE · 2.167 productos nuevos");
+    expect(lastToast()?.text).toBe("Se importó 3GE · 2.167 productos nuevos");
   });
 
   it("RF-LP-02: a file no parser knows is kept; the lists show it and the toast offers Anomalías", async () => {
@@ -115,8 +107,8 @@ describe("importing a file (CU-04 steps 2–5)", () => {
     store.startImport(file);
     await vi.advanceTimersByTimeAsync(0);
     expect([store.isImportShown.value, store.lists.value]).toEqual([false, [list]]);
-    expect(toast()).toMatchObject({ text: "Avisado en Anomalías: desde ahí se pide el lector nuevo" });
-    toast()?.action?.onClick();
+    expect(lastToast()).toMatchObject({ text: "Avisado en Anomalías: desde ahí se pide el lector nuevo" });
+    lastToast()?.action?.onClick();
     expect(openAnomalies).toHaveBeenCalled();
   });
 
@@ -135,7 +127,9 @@ describe("importing a file (CU-04 steps 2–5)", () => {
   it.each(failures)(
     "RF-GE-02: a file that cannot be imported (%s) leaves the screen as it was; «Reintentar» imports it",
     async (kind) => {
-      vi.mocked(api.importSheet).mockRejectedValueOnce(failure(kind)).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.importSheet)
+        .mockRejectedValueOnce(httpFailure(kind))
+        .mockRejectedValueOnce(httpFailure(kind));
       const store = await loaded();
       const before = store.lists.value;
       store.startImport(file);
@@ -145,9 +139,9 @@ describe("importing a file (CU-04 steps 2–5)", () => {
         null,
         before,
       ]);
-      expect(toast()).toMatchObject({ text: "No se pudo importar la planilla" });
-      expect(await toast()?.failure?.onRetry()).toBe(false);
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(lastToast()).toMatchObject({ text: "No se pudo importar la planilla" });
+      expect(await lastToast()?.failure?.onRetry()).toBe(false);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
       expect(api.importSheet).toHaveBeenLastCalledWith(file);
     },
   );

@@ -1,9 +1,11 @@
 // The store of Sugerencias (CU-17, RF-EM-01..03; ADR-0046 «Stores del frontend»): the list and its filters, the
 // state changes saved with «Deshacer», what fails to save, and the reports sent while the screen is open.
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sentReports } from "@domain/ReportShot/sentReports";
-import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
+import type { HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@lib/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { Report } from "@shared/feedback/types";
@@ -23,9 +25,6 @@ const loaded = async (): Promise<FeedbackStore> => {
 };
 const stateOf = (store: FeedbackStore, id: string): string | undefined =>
   store.items.value.find((report) => report.id === id)?.state;
-const toast = (): (typeof toastList.value)[number] | undefined => toastList.value.at(-1);
-const failure = (kind: HttpErrorKind): HttpError =>
-  new HttpError({ kind, status: kind === "sessionExpired" ? 401 : 0, code: null, message: kind });
 const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 
 afterEach(() => {
@@ -69,8 +68,8 @@ describe("changing a report's state (RF-EM-03)", () => {
     const [first] = store.items.value as [Report];
     store.setState(first, "gone");
     expect(stateOf(store, "r1")).toBe("gone");
-    expect(toast()).toMatchObject({ text: "Descartado", isOk: false });
-    toast()?.onUndo?.();
+    expect(lastToast()).toMatchObject({ text: "Descartado", isOk: false });
+    lastToast()?.onUndo?.();
     expect(stateOf(store, "r1")).toBe("open");
     expect(vi.mocked(api.saveState).mock.calls).toEqual([
       ["r1", "gone"],
@@ -83,8 +82,8 @@ describe("changing a report's state (RF-EM-03)", () => {
     const [first] = store.items.value as [Report];
     await store.markDone(first);
     expect(stateOf(store, "r1")).toBe("done");
-    expect(toast()).toMatchObject({ text: "Marcado como hecho", isOk: true });
-    toast()?.onUndo?.();
+    expect(lastToast()).toMatchObject({ text: "Marcado como hecho", isOk: true });
+    lastToast()?.onUndo?.();
     expect(stateOf(store, "r1")).toBe("open");
     expect(vi.mocked(api.saveState).mock.calls).toEqual([
       ["r1", "done"],
@@ -95,13 +94,13 @@ describe("changing a report's state (RF-EM-03)", () => {
   it.each(failures)(
     "RF-GE-05: a change that is not saved (%s) stays on screen until «Reintentar»",
     async (kind) => {
-      vi.mocked(api.saveState).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.saveState).mockRejectedValueOnce(httpFailure(kind));
       const store = await loaded();
       const [first] = store.items.value as [Report];
       store.setState(first, "gone");
-      await vi.waitFor(() => expect(toast()?.text).toBe("No se pudo guardar el estado del reporte"));
+      await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar el estado del reporte"));
       expect(stateOf(store, "r1")).toBe("gone");
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
       expect(api.saveState).toHaveBeenLastCalledWith("r1", "gone");
     },
   );
@@ -109,15 +108,17 @@ describe("changing a report's state (RF-EM-03)", () => {
   it.each(failures)(
     "RF-GE-02: «Marcar hecho» that fails (%s) leaves it pending; «Reintentar» marks it",
     async (kind) => {
-      vi.mocked(api.saveState).mockRejectedValueOnce(failure(kind)).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.saveState)
+        .mockRejectedValueOnce(httpFailure(kind))
+        .mockRejectedValueOnce(httpFailure(kind));
       const store = await loaded();
       const [first] = store.items.value as [Report];
       await store.markDone(first);
       expect(stateOf(store, "r1")).toBe("open");
-      expect(toast()).toMatchObject({ text: "No se pudo marcar el reporte como hecho" });
-      expect(await toast()?.failure?.onRetry()).toBe(false);
+      expect(lastToast()).toMatchObject({ text: "No se pudo marcar el reporte como hecho" });
+      expect(await lastToast()?.failure?.onRetry()).toBe(false);
       expect(stateOf(store, "r1")).toBe("open");
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
       expect(stateOf(store, "r1")).toBe("done");
     },
   );

@@ -63,7 +63,8 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
   else httpMetrics.answered();
   if (!response.ok) return failed(path, sent, response);
   httpMetrics.add(timeNames[method], performance.now() - started);
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  // Every answer is JSON (CONVENTIONS «Backend»): an action never answers an empty 204.
+  return (await response.json()) as T;
 };
 
 // RF-US-10: an expired session asks to sign in again over the screen, then the same request goes again (with

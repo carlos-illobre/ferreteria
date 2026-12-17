@@ -1,8 +1,10 @@
 // The store of Administración, its parameters (CU-02, RF-CF-02; ADR-0046 «Stores del frontend»): typing, going
 // back, discarding, saving for everyone with «Deshacer», and what fails to save.
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
+import type { HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@lib/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { paramCatalog } from "@shared/admin/paramCatalog";
@@ -25,9 +27,6 @@ const loaded = async (): Promise<AdminStore> => {
 };
 const cellOf = (store: AdminStore, id: ParamCell["id"]): ParamCell =>
   store.cells.find((cell) => cell.id === id) as ParamCell;
-const toast = (): (typeof toastList.value)[number] | undefined => toastList.value.at(-1);
-const failure = (kind: HttpErrorKind): HttpError =>
-  new HttpError({ kind, status: kind === "sessionExpired" ? 401 : 0, code: null, message: kind });
 const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 
 beforeEach(() => {
@@ -54,7 +53,7 @@ describe("typing the parameters", () => {
     store.type("pcts0", "350");
     store.backToInitial(cellOf(store, "pcts0"));
     expect(store.typed.value.pcts0).toBe("300");
-    expect(toast()).toMatchObject({ text: "Volvió a su valor inicial", isOk: true });
+    expect(lastToast()).toMatchObject({ text: "Volvió a su valor inicial", isOk: true });
   });
 
   it("CU-02: «Descartar» brings back the values in use", async () => {
@@ -81,7 +80,7 @@ describe("saving (RF-CF-02)", () => {
     expect(store.changed.value).toEqual([]);
     expect(store.isSaving.value).toBe(false);
     expect(store.idleNote.value).toBe("Guardado recién");
-    expect(toast()).toMatchObject({
+    expect(lastToast()).toMatchObject({
       text: "Se guardaron los cambios",
       undoneText: "Volvieron los valores de antes",
     });
@@ -91,8 +90,8 @@ describe("saving (RF-CF-02)", () => {
     const store = await loaded();
     store.type("pcts0", "350");
     await store.save();
-    expect(toast()?.undoneText).toBe("Volvió el valor de antes");
-    toast()?.onUndo?.();
+    expect(lastToast()?.undoneText).toBe("Volvió el valor de antes");
+    lastToast()?.onUndo?.();
     expect(store.typed.value.pcts0).toBe("300");
     expect(store.idleNote.value).toBe("Sin cambios");
     expect(api.saveParams).toHaveBeenLastCalledWith({ pcts0: 300 });
@@ -104,26 +103,28 @@ describe("saving (RF-CF-02)", () => {
       const store = await loaded();
       store.type("pcts0", "350");
       await store.save();
-      vi.mocked(api.saveParams).mockRejectedValueOnce(failure(kind));
-      toast()?.onUndo?.();
-      await vi.waitFor(() => expect(toast()?.text).toBe("No se pudieron volver los valores de antes"));
+      vi.mocked(api.saveParams).mockRejectedValueOnce(httpFailure(kind));
+      lastToast()?.onUndo?.();
+      await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudieron volver los valores de antes"));
       expect(store.typed.value.pcts0).toBe("300");
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
     },
   );
 
   it.each(failures)(
     "RF-GE-02: a save that fails (%s) keeps what was typed; «Reintentar» saves it",
     async (kind) => {
-      vi.mocked(api.saveParams).mockRejectedValueOnce(failure(kind)).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.saveParams)
+        .mockRejectedValueOnce(httpFailure(kind))
+        .mockRejectedValueOnce(httpFailure(kind));
       const store = await loaded();
       store.type("pcts0", "350");
       await store.save();
       expect(store.isSaving.value).toBe(false);
       expect(store.typed.value.pcts0).toBe("350");
-      expect(toast()).toMatchObject({ text: "No se pudieron guardar los cambios" });
-      expect(await toast()?.failure?.onRetry()).toBe(false);
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(lastToast()).toMatchObject({ text: "No se pudieron guardar los cambios" });
+      expect(await lastToast()?.failure?.onRetry()).toBe(false);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
       expect(store.saved.value.pcts0).toBe(350);
     },
   );
