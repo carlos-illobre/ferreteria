@@ -13,7 +13,7 @@
 - **RF-AN-03** Anomalías del MVP (cada umbral se configura en Administración):
   | Anomalía | Origen |
   |---|---|
-  | Venta que deja en negativo el stock de un producto inventariado | RF-IN-02 |
+  | Movimiento (venta, baja) que deja en negativo el stock de un producto inventariado | RF-IN-02 |
   | Planilla sin parser que la reconozca (se cierra sola al importarse) | RF-LP-02, RF-LP-04 |
   | Planilla que reconocen dos parsers (no se importa; se marca revisada con comentario) | RF-LP-02 |
   | Cambio en la respuesta del selector de IVA de un formato | RF-LP-06 |
