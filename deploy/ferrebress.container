@@ -1,0 +1,33 @@
+# The Ferrebress container as a Podman Quadlet (ADR-0032 §3, ADR-0045): systemd turns it into the service
+# `ferrebress.service` of the user ferrebress. install-common.sh fills the image (pinned by its digest) and the
+# local port; switch.sh changes only the Image= line.
+[Unit]
+Description=Ferrebress
+
+[Container]
+ContainerName=ferrebress
+Image=@IMAGE@
+# Only on the loopback: the shared Caddy is the only way in (ADR-0043 §1).
+PublishPort=127.0.0.1:@PORT@:3000
+# %h is the user's home: data/ (database and files, 700) and env (settings and secrets, 600).
+Volume=%h/data:/data
+EnvironmentFile=%h/env
+# The image runs as node (1000): mapped to ferrebress, so what it writes in data/ belongs to ferrebress.
+UserNS=keep-id:uid=1000,gid=1000
+NoNewPrivileges=true
+DropCapability=ALL
+# Only /data is writable; /tmp is a private tmpfs.
+ReadOnly=true
+LogDriver=k8s-file
+# 1 CPU and 768 MB (no swap on the machine); logs capped at 30 MB outside journald (ADR-0045 §2); new files
+# readable only by their owner (database 600); no healthcheck, since Podman runs it with a timer (RNF-28).
+PodmanArgs=--cpus=1 --memory=768m --memory-swap=768m --log-opt=max-size=30mb --umask=0077 --no-healthcheck
+
+[Service]
+# Only when the process ends with an error: a stop (exit 143) is not restarted.
+Restart=on-failure
+SuccessExitStatus=143
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

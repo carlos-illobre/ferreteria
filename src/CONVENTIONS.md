@@ -122,7 +122,10 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   version and a new Idempotency-Key (an empty header value leaves it out). `testApp({ routes })` adds made-up
   routes. The security test walks every `routes.ts` route by itself.
 - `deploy/` holds everything about deploying; a provider's own in `deploy/<provider>/` with its README. No
-  secret nor anything that identifies the machine (IP, host names, domain, admin users): passed at install.
+  secret nor anything that identifies the machine (IP, host names, domain, admin users, other apps): passed at
+  install or kept in the server's `env`. Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass
+  `shellcheck -x`; on the shared machine they only add (a Caddy site imported, firewall rules inserted), never
+  replace nor touch other users, containers or services (`deploy/README.md`).
 
 ### Database
 - All queries through Kysely, written in the operation that needs them (no repositories). `sql`,
