@@ -1,8 +1,9 @@
-import { saveWithUndo, showToast } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
+import { showToast } from "@lib/ui/Toast/showToast";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import type { OrderLine } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
-import { getOffer, saveProduct } from "./api";
+import { saveProductBarcode } from "./api";
 import type { ShownOrder } from "./createOrder";
 import { keepLines, keepOrder } from "./keepOrder";
 import { lineKey } from "./lineKey";
@@ -32,7 +33,7 @@ const add = (store: ShownOrder, product: Product): void => {
   const { lines } = store.order.value;
   const there = lines.find((line) => line.productId === product.id);
   if (there) mapLine(store, product.id, (line) => ({ ...line, quantity: line.quantity + 1 }));
-  else keepLines(store, [...lines, productLine(product, 1, getOffer(product.id))]);
+  else keepLines(store, [...lines, productLine(product, 1, store.offers[product.id] ?? null)]);
   showToast({ text: `Se sumó «${product.name}»`, isOk: true });
 };
 
@@ -56,6 +57,6 @@ export const orderActions = (store: ShownOrder): OrderActions => ({
   },
   add: (product) => add(store, product),
   setExpected: (day) => keepOrder(store, { ...store.order.value, expectedOn: day }),
-  saveBarcode: productEdits(store.products, saveProduct).saveBarcode,
+  saveBarcode: productEdits(store.products, saveProductBarcode).saveBarcode,
   ...suggestionActions(store),
 });

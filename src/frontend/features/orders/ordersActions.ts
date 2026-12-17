@@ -1,9 +1,10 @@
-import { saveWithUndo } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
 import { replaceById } from "@shared/arrays/replaceById";
 import type { Order } from "@shared/orders/types";
-import { saveNewOrder, saveOrder } from "./api";
+import { saveNewOrder } from "./api";
 import type { Orders } from "./createOrders";
 import type { OrdersFilter } from "./ordersFilters";
+import { saveChange } from "./saveChange";
 import { suggestedOnOpen } from "./suggestedOnOpen";
 
 export interface OrdersActions {
@@ -17,9 +18,12 @@ export interface OrdersActions {
 
 type Navigate = (path: string) => void;
 
+// Shown at once and saved, as a change from the order the list has.
 export const replaceOrder = (orders: Orders, order: Order): void => {
-  void saveOrder(order);
-  orders.orders.value = replaceById(orders.orders.value, order.id, () => order);
+  orders.orders.value = replaceById(orders.orders.value, order.id, (before) => {
+    void saveChange(before, order);
+    return order;
+  });
 };
 
 export const ordersActions = (orders: Orders, navigate: Navigate): OrdersActions => {

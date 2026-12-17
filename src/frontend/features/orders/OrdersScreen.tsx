@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { useLoaded } from "@lib/store/useLoaded";
 import { HeadActions, useStoredView, useViewport } from "@lib/ui/index";
-import { listOrders, listSuggestions, settings } from "./api";
+import { getOrdersData } from "./api";
 import { BoardLayers } from "./components/BoardLayers";
 import { NewOrderPicker } from "./components/NewOrderPicker";
 import { OrdersBoard } from "./components/OrdersBoard";
@@ -16,8 +16,8 @@ import { OrdersContext, type OrdersStore } from "./OrdersContext";
 const useOrdersStore = (): OrdersStore | undefined => {
   const navigate = useNavigate();
   return useLoaded(async () => {
-    const [list, suggestions] = await Promise.all([listOrders(), listSuggestions()]);
-    const store = createOrders(settings, list, suggestions);
+    const { settings, orders, suggestions } = await getOrdersData();
+    const store = createOrders(settings, orders, suggestions);
     return { ...store, ...ordersActions(store, navigate) };
   });
 };

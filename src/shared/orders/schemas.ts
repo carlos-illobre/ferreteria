@@ -1,0 +1,55 @@
+// The contract of Pedidos (CU-12, RF-CO-01, RF-CO-05, RF-CO-06; ADR-0028 §3): what the client sends, checked by the
+// server.
+import * as v from "valibot";
+import { isoDaySchema } from "../dates/isoDaySchema";
+import type { OrderStatus } from "./types";
+
+// An order by its correlative number, as the screens say it («P-0045»).
+export const orderIdSchema = v.pipe(v.string(), v.regex(/^P-\d{4,9}$/));
+// RF-CO-05: a percentage off the list price.
+const discountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(100));
+// Thousandths of the unit at most (quantity_milli, ADR-0023).
+const quantitySchema = v.pipe(v.number(), v.minValue(0.001), v.maxValue(1_000_000));
+
+const lineSchema = v.object({
+  productId: v.pipe(v.string(), v.nonEmpty()),
+  quantity: quantitySchema,
+  // RF-CO-05: its own discount; null takes the order's.
+  discount: v.nullable(discountSchema),
+});
+
+// CU-12: the supplier's draft, or a new one.
+export const newOrderSchema = v.object({ supplier: v.pipe(v.string(), v.nonEmpty()) });
+
+// CU-12: what a draft holds while it is put together; a product is in it once.
+export const saveDraftSchema = v.object({
+  orderId: orderIdSchema,
+  discount: discountSchema,
+  expectedOn: v.nullable(isoDaySchema),
+  lines: v.pipe(
+    v.array(lineSchema),
+    v.maxLength(500),
+    v.check((lines) => new Set(lines.map(({ productId }) => productId)).size === lines.length),
+  ),
+});
+
+// RF-CO-01: marked as sent, with the day the goods are expected.
+export const sendOrderSchema = v.object({ orderId: orderIdSchema, expectedOn: v.nullable(isoDaySchema) });
+
+// RF-CO-06: the other changes of state: cancelled while it is a draft or awaited, and their «Deshacer»
+// (back from cancelled; back to draft once sent). Receiving is Recepción's (CU-13).
+const statusMoves: Partial<Record<OrderStatus, OrderStatus[]>> = {
+  draft: ["cancelled"],
+  sent: ["cancelled", "draft"],
+  partial: ["cancelled"],
+  cancelled: ["draft", "sent", "partial"],
+};
+const statusSchema = v.picklist(["draft", "sent", "partial", "received", "cancelled"]);
+
+export const saveStatusSchema = v.pipe(
+  v.object({ orderId: orderIdSchema, from: statusSchema, to: statusSchema }),
+  v.check(({ from, to }) => statusMoves[from]?.includes(to) ?? false),
+);
+
+// The «Deshacer» of a draft just started from «Para pedir».
+export const deleteOrderSchema = v.object({ orderId: orderIdSchema });

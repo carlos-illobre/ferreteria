@@ -1,11 +1,13 @@
-import { saveWithUndo, showToast, type BoardMoveResult } from "@lib/ui/index";
+import type { BoardMoveResult } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
+import { showToast } from "@lib/ui/Toast/showToast";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order } from "@shared/orders/types";
-import { saveOrder } from "./api";
 import { columnOf, type BoardCol } from "./boardItems";
 import { moveSuggested } from "./boardSuggest";
 import type { Orders } from "./createOrders";
 import { replaceOrder } from "./ordersActions";
+import { saveChange } from "./saveChange";
 
 type Answer = BoardMoveResult | Promise<BoardMoveResult>;
 
@@ -33,12 +35,12 @@ export const markSent = (orders: Orders, draft: Order, expectedOn: string): void
 const cancel = (orders: Orders, order: Order): BoardMoveResult => {
   const before = orders.orders.value;
   const cancelled: Order = { ...order, status: "cancelled", cancelledOn: orders.settings.today };
-  void saveOrder(cancelled);
+  void saveChange(order, cancelled);
   orders.orders.value = [cancelled, ...before.filter((each) => each.id !== order.id)];
   showToast({
     text: `Se canceló el pedido ${order.id}`,
     onUndo: () => {
-      void saveOrder(order);
+      void saveChange(cancelled, order);
       orders.orders.value = before;
     },
   });

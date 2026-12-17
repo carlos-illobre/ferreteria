@@ -1,11 +1,11 @@
 import type { Order, OrderLine } from "@shared/orders/types";
-import { saveOrder } from "./api";
 import type { ShownOrder } from "./createOrder";
+import { saveChange } from "./saveChange";
 
-// Changes are saved at once (the mock backend keeps them while the app is open).
+// Each change shows at once and is saved.
 export const keepOrder = (store: ShownOrder, order: Order): void => {
+  void saveChange(store.order.value, order);
   store.order.value = order;
-  void saveOrder(order);
 };
 
 export const keepLines = (store: ShownOrder, lines: OrderLine[]): void =>

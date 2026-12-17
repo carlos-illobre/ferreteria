@@ -1,28 +1,24 @@
-import { showToast, type BoardMoveResult } from "@lib/ui/index";
+import type { BoardMoveResult } from "@lib/ui/index";
+import { showToast } from "@lib/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import type { Order, SupplierSuggestions } from "@shared/orders/types";
-import { deleteOrder, saveNewOrder, saveOrder, saveSuggestionTaken } from "./api";
+import { deleteOrder, saveNewOrder } from "./api";
 import type { Orders } from "./createOrders";
 import { replaceOrder } from "./ordersActions";
+import { saveChange } from "./saveChange";
 import { suggestedLine } from "./suggestedLine";
-
-const take = ({ supplier, products }: SupplierSuggestions, isTaken: boolean): void =>
-  products.forEach(({ name }) => saveSuggestionTaken(supplier, name, isTaken));
 
 const withSuggested = (order: Order, group: SupplierSuggestions): Order => ({
   ...order,
   lines: [...order.lines, ...group.products.map(suggestedLine)],
 });
 
-// Out of «Para pedir»; «Deshacer» puts it back where it was. Returns the undo.
+// Out of «Para pedir» (the server suggests no product already in an order); «Deshacer» puts it back where it
+// was. Returns the undo.
 const takeGroup = (orders: Orders, group: SupplierSuggestions): (() => void) => {
   const at = orders.suggestions.value.indexOf(group);
-  take(group, true);
   orders.suggestions.value = orders.suggestions.value.filter((each) => each !== group);
-  return () => {
-    take(group, false);
-    orders.suggestions.value = insertAt(orders.suggestions.value, at, group);
-  };
+  return () => (orders.suggestions.value = insertAt(orders.suggestions.value, at, group));
 };
 
 const intoDraft = (orders: Orders, group: SupplierSuggestions, draft: Order): BoardMoveResult => {
@@ -40,8 +36,9 @@ const intoDraft = (orders: Orders, group: SupplierSuggestions, draft: Order): Bo
 };
 
 const newDraft = async (orders: Orders, group: SupplierSuggestions): Promise<BoardMoveResult> => {
-  const made = withSuggested(await saveNewOrder(group.supplier), group);
-  void saveOrder(made);
+  const started = await saveNewOrder(group.supplier);
+  const made = withSuggested(started, group);
+  void saveChange(started, made);
   const putBack = takeGroup(orders, group);
   orders.orders.value = [made, ...orders.orders.value];
   showToast({

@@ -12,7 +12,7 @@ import { LineSheet } from "./LineSheet";
 // RF-US-06: scanning adds the product read; an unknown code is associated first (RF-VE-10).
 const Scan = (): JSX.Element => {
   const order = useOrder();
-  const products = order.products.value;
+  const products = order.supplierProducts.value;
   const scan = {
     products,
     sample: scanSample({ screen: "orders", products }),
@@ -21,7 +21,7 @@ const Scan = (): JSX.Element => {
   };
   return (
     <ProductCameraLayers
-      phoneOwner={order.settings.phoneOwner}
+      phoneOwner={order.phoneOwner}
       scan={scan}
       onSaveBarcode={(product, code) => order.saveBarcode(product.id, code)}
     />

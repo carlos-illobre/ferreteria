@@ -1,17 +1,17 @@
-// CU-06 CU-12 RF-LP-16 RF-US-06
+// CU-06 CU-12 RF-LP-16 RF-LP-19 RF-US-06
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Help, Pill, useViewport } from "@lib/ui/index";
+import { catalogPrep } from "@domain/DeviceCatalog/deviceCatalog";
 import { FindRow } from "@domain/ProductFinder/FindRow";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
 import type { Product } from "@shared/sell/types";
-import { getOffer } from "../api";
 import { useOrder } from "../useOrder";
 import styles from "./OrderFind.module.css";
 
 // RF-LP-16: on offer, the offer's price and until when; else the list's.
 const PriceOf = ({ product }: { product: Product }): JSX.Element => {
-  const offer = getOffer(product.id);
+  const offer = useOrder().offers[product.id];
   return (
     <span class={styles.price}>
       {offer ? (
@@ -23,7 +23,8 @@ const PriceOf = ({ product }: { product: Product }): JSX.Element => {
   );
 };
 
-// Scan or search only in the supplier's list; the ones on offer first.
+// Scan or search only in the supplier's list; the ones on offer first. RF-LP-19: while the device's catalog
+// arrives for the first time, it says so.
 export const OrderFind = (): JSX.Element => {
   const order = useOrder();
   const { supplier } = order.order.value;
@@ -37,7 +38,8 @@ export const OrderFind = (): JSX.Element => {
   return (
     <FindRow help={help} onScan={() => (order.isScanning.value = true)}>
       <ProductFinder
-        products={order.products.value}
+        products={order.supplierProducts.value}
+        prep={catalogPrep.value}
         placeholder={`Sumá un producto de ${supplier}`}
         isLarge={!isPhone}
         meta={(product) => <PriceOf product={product} />}
