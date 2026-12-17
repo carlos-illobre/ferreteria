@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-e2e-reporte-captura/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

@@ -1,0 +1,1 @@
+import{Sn as e,wt as t}from"./index-LC3CvRWJ.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
