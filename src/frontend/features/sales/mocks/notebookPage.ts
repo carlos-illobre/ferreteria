@@ -1,28 +1,14 @@
-import type { PaymentMethodId } from "@shared/sell/types";
+import type { NotebookPage } from "@shared/sales/types";
 
-export interface NotebookLine {
-  // How it was written on the page; «?» marks what could not be read.
-  written: string;
-  product: string;
-  quantity: string;
-  // null: the price could not be read.
-  price: number | null;
-  paymentMethod: PaymentMethodId;
-  customerId: string | null;
-}
-
-export interface NotebookPage {
-  head: string;
-  lines: NotebookLine[];
-}
-
-// The sample notebook page: three paper sales of 10/12, one price unreadable.
+// The sample notebook page: three paper sales of 10/12, one price unreadable; its products are linked.
 export const notebookPage: NotebookPage = {
   head: "10/12   (sin internet)",
+  day: "2026-12-10",
   lines: [
     {
       written: 'Pinceleta 2" Atlas ......... 2 x 3500 · efect.',
       ...{
+        productId: "pinceleta",
         product: 'Pinceleta 2" Atlas',
         quantity: "2",
         price: 3500,
@@ -32,12 +18,13 @@ export const notebookPage: NotebookPage = {
     },
     {
       written: "Cable 2,5 celeste .... 10 m x 3200 · cta. Los Álamos",
-      ...{ product: "Cable unipolar 2,5 mm² celeste", quantity: "10", price: 3200 },
+      ...{ productId: "p7", product: "Cable unipolar 2,5 mm² celeste", quantity: "10", price: 3200 },
       ...{ paymentMethod: "account", customerId: "la" },
     },
     {
       written: "Lija agua 120 ......... 4 x 1?00 · efect.",
       ...{
+        productId: "lija",
         product: "Lija al agua N° 120",
         quantity: "4",
         price: null,

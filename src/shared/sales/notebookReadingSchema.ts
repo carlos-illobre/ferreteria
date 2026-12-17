@@ -9,6 +9,8 @@ const paymentMethods = ["cash", "mp", "transfer", "debit", "credit", "account"] 
 const lineSchema = v.object({
   // The line as it was written.
   written: v.string(),
+  // The product's name as it was written, to find it in the catalog.
+  product: v.nullable(v.string()),
   quantity: v.nullable(v.number()),
   // The unit price written on paper (RF-VE-05 keeps it).
   price: v.nullable(v.number()),

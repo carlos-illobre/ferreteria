@@ -2,14 +2,17 @@ import { computed, signal, type ReadonlySignal, type Signal } from "@preact/sign
 import { accountDebt } from "@shared/customers/accountDebt";
 import { accountPurchases } from "@shared/customers/accountPurchases";
 import type { PurchaseDebt } from "@shared/customers/imputePayment";
-import type { AccountPaymentMethod, CustomerAccount } from "@shared/customers/types";
-import type { Product } from "@shared/sell/types";
-import type { CustomerData } from "./api";
+import type {
+  AccountPaymentMethod,
+  AccountProduct,
+  CustomerAccount,
+  CustomerData,
+} from "@shared/customers/types";
 
 export type AccountView = "owe" | "paid";
 
 export interface Account {
-  products: Product[];
+  products: AccountProduct[];
   // Today, as the account writes its dates (a block starts today).
   today: string;
   account: Signal<CustomerAccount>;
@@ -21,7 +24,6 @@ export interface Account {
   method: Signal<AccountPaymentMethod>;
   isPaying: Signal<boolean>;
   isEditing: Signal<boolean>;
-  isCharging: Signal<boolean>;
   debt: ReadonlySignal<number>;
   purchases: ReadonlySignal<PurchaseDebt[]>;
 }
@@ -39,7 +41,6 @@ export const createAccount = (data: CustomerData): Account => {
     method: signal<AccountPaymentMethod>("cash"),
     isPaying: signal(false),
     isEditing: signal(false),
-    isCharging: signal(false),
     debt,
     purchases: computed(() => accountPurchases(account.value, data.products)),
   };

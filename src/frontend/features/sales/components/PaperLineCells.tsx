@@ -1,8 +1,9 @@
 // CU-10 RF-VE-05
 import type { ComponentChildren, JSX } from "preact";
-import { Input, SearchField } from "@lib/ui/index";
+import { Input } from "@lib/ui/index";
 import type { Paper, PaperLine } from "../createPaper";
 import { setLine } from "../paperActions";
+import { PaperProduct } from "./PaperProduct";
 import styles from "./PaperDialog.module.css";
 
 export interface PaperLineCellsProps {
@@ -13,19 +14,19 @@ export interface PaperLineCellsProps {
   buttons?: ComponentChildren;
 }
 
-// The product, the quantity and the price noted on paper, by the unit. A product without its price is
-// marked.
+// The product (picked from the list), the quantity and the price noted on paper, by the unit. A product
+// without its price is marked.
 export const PaperLineCells = ({ paper, saleId, line, buttons }: PaperLineCellsProps): JSX.Element => {
   const set = (patch: Partial<PaperLine>): void => setLine(paper, [saleId, line.id], patch);
   const isMissing = line.product.trim() !== "" && !line.price;
   return (
     <>
       <div class={styles.product}>
-        <SearchField
-          class={styles.search}
-          value={line.product}
-          placeholder="Buscá el producto"
-          onInput={(product) => set({ product })}
+        <PaperProduct
+          product={line.product}
+          isPicked={line.productId !== null}
+          onType={(product) => set({ product, productId: null })}
+          onPick={({ id, name }) => set({ product: name, productId: id })}
         />
         {buttons}
       </div>

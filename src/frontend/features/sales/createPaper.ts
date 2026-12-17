@@ -1,11 +1,13 @@
 // CU-10 RF-VE-05
 import { signal, type Signal } from "@preact/signals";
 import { formatThousands } from "@lib/format/formatThousands";
+import type { NotebookLine, NotebookPage } from "@shared/sales/types";
 import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
-import type { NotebookLine, NotebookPage } from "./mocks/notebookPage";
 
 export interface PaperLine {
   id: number;
+  // The product picked from the catalog (or linked by the reading); null while only typed.
+  productId: string | null;
   product: string;
   quantity: string;
   price: string;
@@ -23,19 +25,27 @@ export interface PaperSale {
   isRead: boolean;
 }
 
+// RF-GE-07: the reading the sheet came from, and the sales as they were read (to say if they were corrected).
+export interface PaperReading {
+  readingId: string;
+  read: string;
+}
+
 export interface Paper {
   date: Signal<string>;
   sales: Signal<PaperSale[]>;
   // failed: the reading broke or did not answer (RF-GE-09).
   photo: Signal<"none" | "reading" | "read" | "failed">;
-  // The photo of the notebook page, once taken.
+  // The notebook page, once photographed; and the photo itself, for «Reintentar».
   page: Signal<NotebookPage | null>;
+  file: Signal<Blob | null>;
+  reading: Signal<PaperReading | null>;
 }
 
 let nextId = 1;
 
 export const paperLine = (line: Partial<PaperLine> = {}): PaperLine => ({
-  ...{ id: nextId++, product: "", quantity: "", price: "", isUnread: false },
+  ...{ id: nextId++, productId: null, product: "", quantity: "", price: "", isUnread: false },
   ...line,
 });
 
@@ -50,7 +60,7 @@ export const readSale = (line: NotebookLine, invoiceType: InvoiceType): PaperSal
   paperSale({
     lines: [
       paperLine({
-        ...{ product: line.product, quantity: line.quantity },
+        ...{ productId: line.productId, product: line.product, quantity: line.quantity },
         ...{ price: line.price ? formatThousands(line.price) : "", isUnread: line.price === null },
       }),
     ],
@@ -63,4 +73,6 @@ export const createPaper = (date: string): Paper => ({
   sales: signal([paperSale()]),
   photo: signal("none"),
   page: signal(null),
+  file: signal(null),
+  reading: signal(null),
 });

@@ -1,7 +1,7 @@
 // CU-14 RF-CC-03 RF-CC-05 RF-CC-06
 import type { ComponentProps, JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Card, CardBody, Empty, Notice, useAfterDelay } from "@lib/ui/index";
+import { Button, Card, CardBody, Empty, Notice } from "@lib/ui/index";
 import { useAccount } from "../useAccount";
 import { PayForm } from "./PayForm";
 import text from "@lib/theme/text.module.css";
@@ -11,16 +11,14 @@ type CardProps = ComponentProps<typeof Card>;
 
 export const PayButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
   const store = useAccount();
-  const isBusy = useAfterDelay(store.isCharging.value);
   return (
     <Button
       variant="primary"
       size="lg"
       isBlock
       icon={hasIcon ? "hand-coins" : undefined}
-      isBusy={isBusy}
       isDisabled={!store.debt.value}
-      onClick={() => void store.pay()}
+      onClick={store.pay}
     >
       <span>Cobrar</span>
     </Button>

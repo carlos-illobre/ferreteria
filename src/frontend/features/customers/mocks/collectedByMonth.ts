@@ -1,4 +1,4 @@
-import type { MonthCollected } from "../api";
+import type { MonthCollected } from "@shared/customers/types";
 
 // What the account customers paid each month.
 export const collectedByMonth: MonthCollected[] = [

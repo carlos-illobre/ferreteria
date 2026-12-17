@@ -1,1 +1,58 @@
-export * from "./mocks/api";
+// CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-12 RF-VE-13 CU-18: Ventas del día y caja against the backend (ADR-0028);
+// mocks/api.ts has the same exports.
+import { http } from "@lib/http/http";
+import { readPhoto } from "@domain/ReceiptUpload/readPhoto";
+import type {
+  CashClose,
+  CashOpening,
+  CloseCash,
+  DaySale,
+  NotebookPage,
+  OpenCash,
+  PaperSales,
+  ReadNotebook,
+  ReturnSale,
+  SalesData,
+  SalesDay,
+  VoidSale,
+} from "@shared/sales/types";
+
+export { discardReading } from "@domain/ReceiptUpload/discardReading";
+
+export type { SalesData };
+
+export const getSalesData = (): Promise<SalesData> => http.get("/api/sales/sales");
+
+// RF-VE-12: another day; today without a date.
+export const getSalesDay = async (date?: string): Promise<SalesDay> =>
+  date ? http.get(`/api/sales/day?date=${date}`) : (await getSalesData()).day;
+
+export const saveVoid = (body: VoidSale, key: string): Promise<DaySale> =>
+  http.post("/api/sales/void", body, key);
+
+export const saveReturn = (body: ReturnSale, key: string): Promise<DaySale> =>
+  http.post("/api/sales/return", body, key);
+
+export const saveOpening = (body: OpenCash, key: string): Promise<CashOpening> =>
+  http.post("/api/sales/open", body, key);
+
+export const saveClose = (body: CloseCash, key: string): Promise<CashClose> =>
+  http.post("/api/sales/close", body, key);
+
+export const reopenCash = (day: string, key: string): Promise<{ day: string }> =>
+  http.post("/api/sales/reopen", { day }, key);
+
+// The real photo is not drawn while it is read: an empty page does.
+export const notebookPreview = (): NotebookPage => ({ head: "", day: null, lines: [] });
+
+// ADR-0034: the photo shrunk and read; each line linked to the catalog and the customers.
+export const readNotebookPage = async (photo: Blob): Promise<ReadNotebook> => {
+  const { readingId, document } = await readPhoto<NotebookPage>("/api/sales/readNotebook", photo);
+  return { ...document, readingId };
+};
+
+export const savePaperSales = (body: PaperSales, key: string): Promise<{ saleIds: string[] }> =>
+  http.post("/api/sales/paper", body, key);
+
+// The count starts empty: it is typed.
+export const countedSample: (expected: number, isCash: boolean) => number | null = () => null;

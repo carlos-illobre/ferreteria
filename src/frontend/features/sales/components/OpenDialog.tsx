@@ -28,7 +28,7 @@ export const OpenDialog = (): JSX.Element => {
   const close = (): void => void (sales.layer.value = null);
   const open = (): void => {
     close();
-    sales.openCash({ time, by: sales.data.user, change: parseAmount(change) });
+    sales.openCash({ time, change: parseAmount(change) });
   };
   return (
     <Overlay

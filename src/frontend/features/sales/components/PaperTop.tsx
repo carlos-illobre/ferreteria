@@ -1,11 +1,11 @@
 // CU-10 RF-VE-05 RF-GE-08
 import type { JSX } from "preact";
-import { Button, DateField, Field, Help } from "@lib/ui/index";
+import { DateField, Field, FilePick, Help, Icon } from "@lib/ui/index";
 import { addDays } from "@shared/dates/addDays";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import type { Paper } from "../createPaper";
-import { readPhoto } from "../paperActions";
+import { readPhoto } from "../paperReading";
 import { useSales } from "../useSales";
 import text from "@lib/theme/text.module.css";
 import styles from "./PaperDialog.module.css";
@@ -37,9 +37,16 @@ export const PaperTop = ({ paper }: { paper: Paper }): JSX.Element => {
         </Field>
       </div>
       {aiSpend.value !== "over" && (
-        <Button variant="soft" icon="camera" onClick={() => void readPhoto(paper, data.customers)}>
+        <FilePick
+          accept="image/*"
+          isCamera
+          variant="soft"
+          size="md"
+          onFile={(file) => void readPhoto(paper, data.customers, file)}
+        >
+          <Icon name="camera" size="s" />
           Sacarle una foto al cuaderno
-        </Button>
+        </FilePick>
       )}
       <SpendNear class={styles.near} />
       <span class={`${text.quieter} ${styles.note}`}>

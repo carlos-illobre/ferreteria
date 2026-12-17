@@ -1,11 +1,11 @@
 // Today's unit price of a line on a customer's account (CU-14, RF-CC-04).
 import { priceFromCost } from "../sell/priceFromCost";
-import type { Product } from "../sell/types";
+import type { PriceFacts } from "../sell/types";
 import type { AccountLine } from "./types";
 
 // RF-CC-04: what one unit of a line costs today. At today's list with the markup of the sale; sold
 // with a manual price, that price plus what the cost rose since the sale.
-export const accountLinePrice = (line: AccountLine, product: Product): number =>
+export const accountLinePrice = (line: AccountLine, product: PriceFacts): number =>
   line.manualPrice === null
     ? priceFromCost(product, line.markup, null).unitPrice
     : line.manualPrice * (1 + line.costRise / 100);

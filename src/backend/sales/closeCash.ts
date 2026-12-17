@@ -1,0 +1,64 @@
+// POST /api/sales/close (CU-10, RF-VE-09; ADR-0022 §5): the cash register of a day closes with what was counted
+// in each method. The server works out what was expected with the same rule the screen shows (shared
+// cashTotals), keeps both and opens an anomaly with the differences; nothing different, nothing in Anomalías.
+// The register is read locked: closing it twice at once closes it once.
+import type { Context } from "hono";
+import type { Transaction } from "kysely";
+import { ApiError } from "@backend/app/apiError";
+import type { AppEnv } from "@backend/app/appEnv";
+import { openAnomaly } from "@backend/app/openAnomaly";
+import { forUpdate } from "@backend/db/dialect";
+import type { Database } from "@backend/db/schema";
+import { sumBy } from "@shared/arrays/sumBy";
+import { expectedWith } from "@shared/sales/cashTotals";
+import { countedMethods, type CashClose, type CloseCash } from "@shared/sales/types";
+import { toCents } from "@shared/units/toCents";
+import { cashOfDay } from "./cashOfDay";
+import { daySales } from "./daySales";
+import { moneyText } from "./moneyText";
+
+const openRegister = async (trx: Transaction<Database>, day: string): Promise<number> => {
+  const register = await forUpdate(
+    trx.selectFrom("cash_register").select(["change_cents", "closed_at"]).where("day", "=", day),
+  ).executeTakeFirst();
+  if (!register) throw new ApiError(409, "cash_not_open", "The cash register of that day was not opened.");
+  if (register.closed_at !== null)
+    throw new ApiError(409, "cash_closed", "That cash register is already closed.");
+  return register.change_cents / 100;
+};
+
+// Expected and counted in cents, by method; a method not counted counts as nothing.
+const countRows = async (trx: Transaction<Database>, { day, counted }: CloseCash, change: number) => {
+  const sales = await daySales(trx, day);
+  return countedMethods.map((method) => ({
+    day,
+    payment_method: method,
+    expected_cents: toCents(expectedWith(sales, method, change)),
+    counted_cents: toCents(counted.find(({ paymentMethod }) => paymentMethod === method)?.amount ?? 0),
+  }));
+};
+
+export const closeCash = async (c: Context<AppEnv>, close: CloseCash): Promise<CashClose> => {
+  const { db } = c.var;
+  const now = c.var.clock();
+  const { userId } = c.var.session;
+  const { day } = close;
+  await db.transaction().execute(async (trx) => {
+    const rows = await countRows(trx, close, await openRegister(trx, day));
+    await trx
+      .updateTable("cash_register")
+      .set({ closed_at: now.toISOString(), closed_by: userId })
+      .where("day", "=", day)
+      .execute();
+    await trx.deleteFrom("cash_count").where("day", "=", day).execute();
+    await trx.insertInto("cash_count").values(rows).execute();
+    const off = rows.filter((row) => row.counted_cents !== row.expected_cents);
+    if (!off.length) return;
+    await openAnomaly(trx, {
+      ...{ type: "cashDifference", key: `${day}:${now.toISOString()}` },
+      subject: moneyText(sumBy(off, (row) => row.counted_cents - row.expected_cents)),
+      ...{ data: { day, differences: off }, originId: day, userId, now },
+    });
+  });
+  return (await cashOfDay(db, day)).close as CashClose;
+};
