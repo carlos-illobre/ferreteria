@@ -16,6 +16,9 @@ export interface FeedbackTables {
   feedback_shot: {
     report_id: string;
     position: number;
+    // What it shows: the screen it was sent from or «Imagen 1» (CU-17).
+    name: string;
+    // The stored WebP (ADR-0026 §6): its name is `${file_hash}.webp`.
     file_hash: string;
   };
 }
