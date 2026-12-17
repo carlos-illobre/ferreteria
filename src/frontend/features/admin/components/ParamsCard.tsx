@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Button, Card, Help, Segmented } from "@lib/ui/index";
+import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";
 import text from "@lib/theme/text.module.css";
@@ -47,8 +48,8 @@ export const ParamsFoot = (): JSX.Element => {
 // The parameters by module, one module at a time.
 export const ParamsCard = (): JSX.Element => {
   const admin = useAdmin();
-  const group = admin.data.groups.find(({ id }) => id === admin.group.value) ?? admin.data.groups[0];
-  const options = admin.data.groups.map(({ id, name }) => ({ value: id, label: name }));
+  const group = paramGroups.find(({ id }) => id === admin.group.value) ?? paramGroups[0];
+  const options = paramGroups.map(({ id, name }) => ({ value: id, label: name }));
   return (
     <Card title="Parámetros" help={<ParamsHelp />} isPop class={styles.params}>
       <Segmented

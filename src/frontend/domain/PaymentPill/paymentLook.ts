@@ -12,8 +12,8 @@ export interface PaymentLook {
 
 // How each payment method is named and drawn, the same everywhere (docs/ux/lineamientos.md, colors with
 // meaning). The names replace features/sales/methodNames.ts and methodNames of features/customers/
-// accountText.ts; the mocks (sell/mocks/paymentMethods.ts, reports/mocks/periodReports.ts, admin/mocks/
-// params.ts) say the same. The short «A cuenta» of Ventas' filters and stats is another text on purpose.
+// accountText.ts; the mocks (sell/mocks/paymentMethods.ts, reports/mocks/periodReports.ts, shared/admin/
+// paramGroups.ts) say the same. The short «A cuenta» of Ventas' filters and stats is another text on purpose.
 export const paymentLook: Record<PaymentMethodId, PaymentLook> = {
   cash: { name: "Efectivo", icon: "banknote", tone: "cash" },
   mp: { name: "Mercado Pago", icon: "smartphone", tone: "transfer" },
