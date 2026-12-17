@@ -12,7 +12,7 @@ export type SignInProblem =
   | "phone"
   | "code"
   | "computer"
-  | "noFingerprint";
+  | "googleAgain";
 
 const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   failed: { text: "No se pudo entrar con Google. Probá de nuevo.", icon: "circle-x" },
@@ -21,16 +21,16 @@ const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   offline: { text: "Sin conexión. Probá de nuevo cuando vuelva.", icon: "wifi-off" },
   fingerprint: { text: "No se pudo entrar con la huella. Probá de nuevo.", icon: "fingerprint" },
   register: { text: "No se pudo registrar la huella. Probá de nuevo.", icon: "fingerprint" },
+  // RF-US-09: registering takes the phone's session unlocked today; Google unlocks it again.
+  googleAgain: {
+    text: "Para registrar tu huella, entrá de nuevo con Google en este celular.",
+    icon: "fingerprint",
+  },
   // RF-US-02 on the phone: it has no session (or nothing to unlock with), the code no longer serves (or is no
   // computer's code), or the computer could not go in for any other reason.
   phone: { text: "Primero entrá en este celular con Google y tu huella.", icon: "fingerprint" },
   code: { text: "Ese código ya no sirve. Escaneá el que muestra la compu ahora.", icon: "qr-code" },
   computer: { text: "No se pudo hacer entrar a la compu. Probá de nuevo.", icon: "monitor-smartphone" },
-  // ADR-0031 §4: approving the computer takes a fresh fingerprint, and this phone has none registered.
-  noFingerprint: {
-    text: "Este celular todavía no tiene tu huella. Registrala y después escaneá el código de nuevo.",
-    icon: "fingerprint",
-  },
 };
 
 export const signInNotice = (problem: SignInProblem): void => {

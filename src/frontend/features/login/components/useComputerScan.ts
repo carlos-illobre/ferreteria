@@ -4,8 +4,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { saveCodeApproval, saveCodeRead } from "../api";
-import { scanFailure } from "../scanFailure";
-import { signInNotice } from "../signInNotice";
+import { scanNotice } from "../scanFailure";
 
 export interface ComputerScan {
   isRead: boolean;
@@ -29,8 +28,7 @@ export const useComputerScan = (onClose: () => void): ComputerScan => {
       await saveCodeApproval(code);
       showToast({ text: "Listo: la compu ya entró", isOk: true, icon: "monitor-smartphone" });
     } catch (error) {
-      const problem = scanFailure(error);
-      if (problem) signInNotice(problem);
+      scanNotice(error);
     }
     onClose();
   };

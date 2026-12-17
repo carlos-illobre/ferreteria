@@ -1,9 +1,10 @@
 // RF-US-02, RF-US-10 (CU-01 «entrar en la laptop», «sesión vencida»): the computer shows its one-time code, the
 // signed-in phone reads it and puts the fingerprint, and the computer goes in; when the computer's session expires
-// in the middle of a task, the same code is asked over the screen and the request that failed goes again. The phone
-// has Chromium's WebAuthn with a made-up authenticator; its camera "reads" the code the computer asked the server for.
+// in the middle of a task, the same code is asked over the screen and the request that failed goes again; a phone with
+// no fingerprint registers it from the notice (RF-US-09). The phone has Chromium's WebAuthn with a made-up
+// authenticator; its camera "reads" the code the computer asked the server for.
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { e2eNow, e2ePhoneToken } from "./e2eSession";
+import { e2eBarePhoneToken, e2eNow, e2ePhoneToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 declare global {
@@ -17,8 +18,12 @@ const nextCode = (page: Page): Promise<string> =>
     .waitForResponse((response) => response.url().endsWith("/api/login/qr/new"))
     .then(async (response) => ((await response.json()) as { code: string }).code);
 
-// A phone signed in with Google today, with its fingerprint registered, on Ingreso; its camera reads e2eCode.
-const signedInPhone = async (browser: Browser): Promise<Page> => {
+// A phone signed in with Google today, with no fingerprint registered yet; its camera reads e2eCode.
+const phoneWithoutFingerprint = async (
+  browser: Browser,
+  path: string,
+  token = e2ePhoneToken,
+): Promise<Page> => {
   const { baseURL } = test.info().project.use;
   const context = await browser.newContext({
     baseURL: String(baseURL),
@@ -47,7 +52,13 @@ const signedInPhone = async (browser: Browser): Promise<Page> => {
       automaticPresenceSimulation: true,
     },
   });
-  await signedIn(phone, "/login?google=in", e2ePhoneToken);
+  await signedIn(phone, path, token);
+  return phone;
+};
+
+// The same phone, with its fingerprint registered, on Ingreso.
+const signedInPhone = async (browser: Browser): Promise<Page> => {
+  const phone = await phoneWithoutFingerprint(browser, "/login?google=in");
   await phone
     .getByRole("dialog", { name: "Registrá tu huella" })
     .getByRole("button", { name: "Registrar la huella" })
@@ -92,5 +103,27 @@ test("RF-US-10: la sesión vencida pide entrar encima y repite lo que falló", a
   expect((await saved).request().postData()).toContain("palette");
   await page.reload();
   await expect(page.getByRole("radio", { name: /Acero/ })).toBeChecked();
+  await phone.context().close();
+});
+
+test("RF-US-02, RF-US-09: un celular sin huella la registra desde el aviso y escanea de nuevo", async ({
+  page,
+  browser,
+}) => {
+  const phone = await phoneWithoutFingerprint(browser, "/login", e2eBarePhoneToken);
+  await page.clock.setFixedTime(new Date(e2eNow));
+  let code = nextCode(page);
+  await page.goto("/login");
+  await phone.evaluate((read) => (globalThis.e2eCode = read), await code);
+  await phone.getByRole("button", { name: /^Escanear código QR/ }).click();
+  await expect(phone.getByText("primero registrá tu huella en este celular")).toBeVisible();
+  await phone.getByRole("button", { name: "Registrar huella" }).click();
+  await expect(
+    phone.getByText("Listo: tu huella quedó registrada. Escaneá el código de nuevo."),
+  ).toBeVisible();
+  code = nextCode(page);
+  await page.reload();
+  await scan(phone, await code);
+  await expect(page).toHaveURL(/\/sell$/);
   await phone.context().close();
 });

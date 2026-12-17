@@ -114,6 +114,13 @@ describe("registering the fingerprint", () => {
     expect(await saved.json()).toMatchObject({ code: "phone_only" });
   });
 
+  it("RF-US-02, RF-US-09: a phone not unlocked today (Google from an earlier day) gets 401 session_expired", async () => {
+    const app = await phoneApp();
+    app.setNow("2026-12-17T11:00:00.000Z");
+    const response = await app.request("/api/login/fingerprint/new", post());
+    expect([response.status, await response.json()]).toMatchObject([401, { code: "session_expired" }]);
+  });
+
   it("ADR-0028 §3: an answer that is not WebAuthn's is rejected with 400", async () => {
     const app = await phoneApp();
     await ask(app);
