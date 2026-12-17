@@ -4,18 +4,26 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { sumBy } from "@shared/arrays/sumBy";
-import type { AccountLine, CustomerAccount, CustomerFields, CustomerSummary } from "@shared/customers/types";
-import type { Product } from "@shared/sell/types";
+import type {
+  AccountLine,
+  AccountProduct,
+  CustomerAccount,
+  CustomerFields,
+  CustomerSummary,
+} from "@shared/customers/types";
 
 // «25 m», «4 un.».
-export const quantityText = (line: AccountLine, product: Product): string =>
+export const quantityText = (line: AccountLine, product: Pick<AccountProduct, "unit">): string =>
   `${formatDecimal(line.quantity)} ${unitLabel(product)}`;
 
 // «7 productos de 4 compras · la más vieja del 14/11», or that nothing is owed.
-export const debtNote = (account: CustomerAccount, purchases: { date: string }[]): string =>
-  account.lines.length
-    ? `${countText(account.lines.length, "producto")} de ${countText(purchases.length, "compra")} · la más vieja del ${purchases[0]?.date ?? ""}`
+// The purchases come from the lines: without lines there are none.
+export const debtNote = (account: CustomerAccount, purchases: { date: string }[]): string => {
+  const [oldest] = purchases;
+  return oldest
+    ? `${countText(account.lines.length, "producto")} de ${countText(purchases.length, "compra")} · la más vieja del ${oldest.date}`
     : "No debe nada";
+};
 
 // «Factura A · CUIT 30-12345678-9», or «Factura B · Consumidor final».
 export const invoiceText = ({ customer }: CustomerAccount): string =>

@@ -3,8 +3,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Table, TableCell, TableRow } from "@lib/ui/index";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
-import type { AccountLine } from "@shared/customers/types";
-import type { Product } from "@shared/sell/types";
+import type { AccountLine, AccountProduct } from "@shared/customers/types";
 import { quantityText } from "../accountText";
 import { useAccount } from "../useAccount";
 import { LineFormula } from "./LineFormula";
@@ -21,7 +20,7 @@ const columns = [
 
 interface LineRowProps {
   line: AccountLine;
-  product: Product;
+  product: AccountProduct;
   index: number;
 }
 

@@ -35,7 +35,7 @@ const Amount = (): JSX.Element => {
           label="Cuánto paga"
           max={store.debt.value}
           onChange={(amount) => (store.amount.value = amount)}
-          onEnter={() => void store.pay()}
+          onEnter={store.pay}
         />
       </div>
     </Field>

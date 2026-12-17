@@ -1,5 +1,7 @@
 // What Clientes and Cliente exchange with the backend (CU-14). Amounts in pesos, percentages 0–100.
-import type { InvoiceType, PaymentMethodId } from "../sell/types";
+import type { InferOutput } from "valibot";
+import type { InvoiceType, PriceFacts, Product } from "../sell/types";
+import type { accountPaymentMethods, chargeAccountSchema, customerSchema } from "./schemas";
 
 // What the seller types for a customer (RF-CC-01): only the name is required.
 export interface CustomerFields {
@@ -61,4 +63,32 @@ export interface CustomerAccount {
 }
 
 // The ways a customer pays the account.
-export type AccountPaymentMethod = Extract<PaymentMethodId, "cash" | "mp" | "transfer">;
+export type AccountPaymentMethod = (typeof accountPaymentMethods)[number];
+
+// What a line's price at today's list needs of its product, and what the screen shows of it (RF-CC-04): on the
+// phone, its photo beside each line (the thumbnail, ADR-0026 §1).
+export type AccountProduct = PriceFacts & Pick<Product, "name" | "supplier" | "unit" | "photoUrl">;
+
+export interface MonthCollected {
+  // «Dic».
+  month: string;
+  amount: number;
+}
+
+// GET /api/customers/customers: every customer, and what the accounts collected in the last six months.
+export interface CustomersData {
+  customers: CustomerSummary[];
+  collected: MonthCollected[];
+}
+
+// GET /api/customers/customer/<id>: one account with the products of its lines; null when there is no such customer.
+export interface CustomerData {
+  account: CustomerAccount;
+  products: AccountProduct[];
+  // Today, as the accounts write their dates («11/12»): a block starts today.
+  today: string;
+}
+
+// What the client sends for a customer: its fields with the logo as an uploaded file.
+export type CustomerSent = InferOutput<typeof customerSchema>;
+export type ChargeAccount = InferOutput<typeof chargeAccountSchema>;
