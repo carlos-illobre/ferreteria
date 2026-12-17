@@ -4,6 +4,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { CatalogRow } from "@shared/catalog/types";
+import { lastOrderDiscounts } from "./lastOrderDiscounts";
 import { rowOf } from "./rowOf";
 
 type Db = Kysely<Database>;
@@ -55,26 +56,12 @@ const barcodesOf = async (db: Db, since: number): Promise<Map<string, string[]>>
   return byProduct;
 };
 
-// RF-PR-08: the discount of the last order sent with the product (its line's, or the order's).
-const lastOrderDiscounts = async (db: Db, since: number): Promise<Map<string, number>> => {
-  const lines = await db
-    .selectFrom("purchase_order_line as line")
-    .innerJoin("purchase_order as purchase", "purchase.id", "line.order_id")
-    .select(["line.product_id", "line.discount_e2 as line_e2", "purchase.discount_e2 as order_e2"])
-    .where("line.product_id", "in", changedIds(db, since))
-    .where("purchase.status", "in", ["sent", "partial", "received"])
-    .orderBy("purchase.sent_day")
-    .orderBy("purchase.created_at")
-    .execute();
-  return new Map(lines.map(({ product_id, line_e2, order_e2 }) => [product_id, line_e2 ?? order_e2]));
-};
-
 export const catalogRows = async (db: Db, since: number): Promise<CatalogRows> => {
   const [products, dates, barcodes, discounts] = await Promise.all([
     changedProducts(db, since),
     listDates(db),
     barcodesOf(db, since),
-    lastOrderDiscounts(db, since),
+    lastOrderDiscounts(db, changedIds(db, since)),
   ]);
   const linked = products.filter((product) => product.linked_product_id !== null);
   const rows = products

@@ -6,7 +6,6 @@ import type { CountScreenData } from "@shared/count/types";
 export interface CountData extends CountScreenData {
   // The icon each suggestion is drawn with; without one, a package.
   icons: Record<string, IconName>;
-  phoneOwner: string | null;
   // What the screen opens with: the product being counted and what was typed.
   productId: string | null;
   typed: string;

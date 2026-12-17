@@ -1,11 +1,10 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { isOrderLate } from "@shared/orders/isOrderLate";
 import { orderTotals, type OrderTotals } from "@shared/orders/orderTotals";
-import type { Offer, Order, OrdersSettings, SuggestedProduct } from "@shared/orders/types";
+import type { Offer, Order, OrderScreenData, OrdersSettings, SuggestedProduct } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
-import type { LoadedOrder } from "./loadedOrder";
 
-export interface OrderData extends LoadedOrder {
+export interface OrderData extends OrderScreenData {
   // The device's catalog (ADR-0029): an edit shows at once, and the next sync brings the server's row.
   products: Signal<Product[]>;
 }
@@ -13,7 +12,6 @@ export interface OrderData extends LoadedOrder {
 // The order on the screen (`Order` is the data it exchanges with the backend).
 export interface ShownOrder {
   settings: OrdersSettings;
-  phoneOwner: string | null;
   products: Signal<Product[]>;
   // What the finder and the camera offer: the supplier's list, the ones on offer first (RF-LP-16).
   supplierProducts: ReadonlySignal<Product[]>;
@@ -45,7 +43,6 @@ export const createOrder = (data: OrderData): ShownOrder => {
   const order = signal(data.order);
   return {
     settings: data.settings,
-    phoneOwner: data.phoneOwner,
     products: data.products,
     supplierProducts: supplierProductsOf(data),
     offers: data.offers,

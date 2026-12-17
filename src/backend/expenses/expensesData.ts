@@ -1,11 +1,12 @@
 // The screen Costos fijos (CU-15, RF-RE-03): the costs of the business month, the paid ones by the day they were
 // paid and the recurring ones still to confirm, with Administración's categories.
+import { costCategories } from "@backend/app/costCategories";
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import { monthSpend } from "@backend/reading/monthSpend";
 import type { ExpensesData } from "@shared/expenses/types";
-import { costCategories } from "./costCategories";
+
 import { costOf } from "./costOf";
 import { monthName } from "./monthName";
 

@@ -23,7 +23,6 @@ export const muteSaves = (): void => {
   vi.mocked(api.saveSent).mockImplementation(answer);
   vi.mocked(api.saveStatus).mockImplementation(answer);
   vi.mocked(api.deleteOrder).mockResolvedValue();
-  vi.mocked(api.saveProductBarcode).mockResolvedValue({});
 };
 
 export const loadedOrders = async (): Promise<OrdersStore> => {

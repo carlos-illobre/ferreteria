@@ -14,19 +14,22 @@ Las reglas de `src/shared` (57 archivos, unas 1.180 líneas), por grupo:
 
 | Grupo | Qué es | Archivos | Líneas |
 |---|---|---|---|
-| **(a) El cliente las necesita antes de guardar** | Respuesta al instante mientras se carga | 12 | 189 |
-| **(b) Solo las necesita el servidor** | El cliente muestra lo que devuelve el servidor | 15 | 221 |
+| **(a) El cliente las calcula al instante** | Mientras se carga, o sobre lo que muestra cuando la persona lo cambia | 19 | 294 |
+| **(b) Solo las necesita el servidor** | El cliente muestra lo que devuelve el servidor | 8 | 116 |
 | **(c) Presentación o utilidades** | No son reglas del negocio | 15 | 100 |
 | **(d) Tipos del contrato** | Lo que viaja entre cliente y servidor | 15 | 666 |
 
 - **(a)** `sell/chargeTotal`, `sell/lineUnitPrice`, `sell/priceFromCost` (precio sugerido en el buscador,
   ADR-0029), `sell/manualPriceDeviation`, `sell/stepQuantity`, `sales/returnQuantity`,
   `sales/paperSaleProblems`, `customers/imputePayment` (reparto del pago mientras se escribe el monto),
-  `orders/orderTotals`, `receive/lineCheck`, `receive/unitsToStock`, `count/isCountDifferent`.
+  `orders/orderTotals`, `receive/lineCheck`, `receive/unitsToStock`, `count/isCountDifferent`; y las que
+  la pantalla vuelve a calcular sobre lo que recibió cuando la persona cambia algo (con «Deshacer»):
+  `invoices/invoiceState`, `invoices/invoiceSummary` (marcar pagada), `expenses/isTax`,
+  `expenses/totalsByCategory` (sumar un costo), `lists/priceChangeKind` (filtrar los cambios),
+  `orders/isOrderLate` y `catalog/isBelowMinStock` (también las usa el servidor: tarea diaria de atrasos,
+  sugeridos por stock mínimo).
 - **(b)** `customers/accountDebt`, `customers/accountLinePrice`, `customers/accountPurchases`,
-  `customers/payAccount`, `receive/orderAfterReceiving`, `catalog/isBelowMinStock`, `expenses/isTax`,
-  `expenses/totalsByCategory`, `invoices/invoiceState`, `invoices/invoiceSummary`,
-  `lists/priceChangeKind`, `orders/isOrderLate`, `reports/grossMargin`, `reports/periodResult`,
+  `customers/payAccount`, `receive/orderAfterReceiving`, `reports/grossMargin`, `reports/periodResult`,
   `sales/cashTotals`. El frontend las usa mientras trabaja con datos inventados.
 - **(c)** `dates/*` (9), `arrays/*` (3), `admin/paramValue`, `lists/changeText`, `catalog/priceRise`,
   `expenses/sumAmounts`.
@@ -63,7 +66,7 @@ antemano, 20–30 MB.
 Deno: como Bun, menos estable y con compatibilidad con SQLite nativo menos probada. Python, Kotlin/Java y
 C#: los mismos problemas que Go, con más consumo. Con Go o Rust, lo más barato sería (a) duplicado con
 casos de prueba en JSON que corren los dos lados, (b) solo en el servidor y (d) generado: rompe «una
-regla en un solo lugar» (art. 12) para 12 archivos.
+regla en un solo lugar» (art. 12) para 19 archivos.
 
 ## Decisión
 1. El backend se escribe en **TypeScript estricto** sobre **Node.js LTS** (la LTS activa al empezar la

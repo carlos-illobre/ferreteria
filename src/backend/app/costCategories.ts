@@ -1,5 +1,5 @@
-// RF-RE-03: Administración's categories of fixed costs, in their order. The same query as admin's categoriesOf:
-// a feature folder cannot import another.
+// RF-RE-03: Administración's categories of fixed costs, in their order (the five initial ones come with the
+// database). Administración lists and changes them; Costos fijos files each cost under one.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 

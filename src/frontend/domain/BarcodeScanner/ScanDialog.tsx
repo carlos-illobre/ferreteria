@@ -3,6 +3,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Overlay, OverlayFoot, useViewport } from "@lib/ui/index";
 import type { CameraSample } from "../CameraSample/CameraSample";
+import { useLinkedPhone } from "../LinkedPhone/useLinkedPhone";
 import { useCamera } from "../CameraSample/useCamera";
 import { ScanSource } from "./ScanSource";
 import type { ScanVia } from "./scanVia";
@@ -13,8 +14,6 @@ import styles from "./BarcodeScanner.module.css";
 export interface ScanDialogProps {
   // The simulated camera (mocks mode); null: the device's camera.
   sample: CameraSample | null;
-  // Who the linked phone belongs to; null when there is none.
-  phoneOwner: string | null;
   onRead: (code: string) => void;
   onClose: () => void;
   // What replaces the camera once the code is read (an unknown code asks for its product).
@@ -28,6 +27,10 @@ interface ScanFootProps {
   onSwitch: () => void;
   onClose: () => void;
 }
+
+// The phone uses only its own camera; the computer can switch until the code is read.
+const switchOwner = (owner: string | null, isPhone: boolean, isRead: boolean): string | null =>
+  isPhone || isRead ? null : owner;
 
 const ScanFoot = ({ via, phoneOwner, onSwitch, onClose }: ScanFootProps): JSX.Element => {
   const start = (
@@ -44,16 +47,13 @@ const ScanFoot = ({ via, phoneOwner, onSwitch, onClose }: ScanFootProps): JSX.El
   );
 };
 
-// The phone uses only its own camera; the computer can switch until the code is read.
-const switchOwner = (props: ScanDialogProps, isPhone: boolean, isRead: boolean): string | null =>
-  isPhone || isRead ? null : props.phoneOwner;
-
 // Escanear (RF-VE-01): the computer opens its own camera, and the same window switches to the linked
-// phone; the phone uses its own. The code is read and the window moves on by itself. The camera is on only
+// phone (useLinkedPhone) until the code is read; the phone uses only its own. The code is read and the window moves on by itself. The camera is on only
 // while it is in sight (ADR-0035 §2).
 export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   const { sample, onRead, onClose, after } = props;
   const isPhone = useViewport().isPhone.value;
+  const phoneOwner = useLinkedPhone();
   const [via, setVia] = useState<ScanVia>(isPhone ? "own" : "computer");
   const camera = useCamera(sample, via !== "phone" && !after);
   const isRead = useScanRead({
@@ -66,7 +66,7 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   const foot = (
     <ScanFoot
       via={via}
-      phoneOwner={switchOwner(props, isPhone, isRead)}
+      phoneOwner={switchOwner(phoneOwner, isPhone, isRead)}
       onSwitch={() => setVia(via === "phone" ? "computer" : "phone")}
       onClose={onClose}
     />

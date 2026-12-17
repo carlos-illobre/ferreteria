@@ -11,7 +11,7 @@ import { PhoneCard } from "./components/PhoneCard";
 import styles from "./SettingsScreen.module.css";
 
 // RF-US-06: the linked device while Configuración is open (the event channel opens with it).
-const useLinkedPhone = (owner: string | undefined): LinkedPhone | null => {
+const useLinkedDevice = (owner: string | undefined): LinkedPhone | null => {
   const isPhone = useViewport().isPhone.value;
   const [phone, setPhone] = useState<LinkedPhone | null>(null);
   useEffect(
@@ -24,7 +24,7 @@ const useLinkedPhone = (owner: string | undefined): LinkedPhone | null => {
 // Configuración: how the app looks and moves for this user, the linked phone and the account.
 export const SettingsScreen = (): JSX.Element | null => {
   const settings = useLoaded(getSettings);
-  const phone = useLinkedPhone(settings?.account.name);
+  const phone = useLinkedDevice(settings?.account.name);
   if (!settings) return null;
   return (
     <div class={styles.cfg}>

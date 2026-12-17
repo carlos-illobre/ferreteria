@@ -23,7 +23,6 @@ export interface ProductCameraTarget {
 }
 
 export interface ProductCameraLayersProps {
-  phoneOwner: string | null;
   // Each window, while open.
   scan?: ProductCameraScan | null | undefined;
   barcode?: ProductCameraTarget | null | undefined;
@@ -35,16 +34,11 @@ export interface ProductCameraLayersProps {
 
 const noop = (): void => undefined;
 
-const Barcode = ({
-  phoneOwner,
-  barcode,
-  onSaveBarcode = noop,
-}: ProductCameraLayersProps): JSX.Element | null =>
+const Barcode = ({ barcode, onSaveBarcode = noop }: ProductCameraLayersProps): JSX.Element | null =>
   barcode ? (
     <ScanToAssociate
       product={barcode.product}
       sample={productSample(barcode.product)}
-      phoneOwner={phoneOwner}
       onSave={(code) => onSaveBarcode(barcode.product, code)}
       onClose={barcode.onClose}
     />
@@ -65,10 +59,10 @@ const Photo = ({ photo, onSavePhoto = noop }: ProductCameraLayersProps): JSX.Ele
 // Replaces the ScanToFind / ScanToAssociate / PhotoFlow wiring of catalog CatalogLayers, count
 // CountLayers, orders OrderLayers, product ProductLayers, receive ReceiveLayers and sell SellLayers.
 export const ProductCameraLayers = (props: ProductCameraLayersProps): JSX.Element => {
-  const { scan, phoneOwner, onSaveBarcode = noop } = props;
+  const { scan, onSaveBarcode = noop } = props;
   return (
     <>
-      {scan && <ScanToFind {...scan} phoneOwner={phoneOwner} onSaveBarcode={onSaveBarcode} />}
+      {scan && <ScanToFind {...scan} onSaveBarcode={onSaveBarcode} />}
       <Barcode {...props} />
       <Photo {...props} />
     </>

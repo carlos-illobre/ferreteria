@@ -9,7 +9,6 @@ import { ScanDialog } from "./ScanDialog";
 export interface ScanToAssociateProps {
   product: Product;
   sample: CameraSample | null;
-  phoneOwner: string | null;
   onSave: (code: string | null) => void;
   onClose: () => void;
 }

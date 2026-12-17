@@ -98,6 +98,6 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
         confirmed(receive, go);
       });
     },
-    savePhoto: productEdits(receive.products).savePhoto,
+    savePhoto: (productId, photoUrl) => productEdits(receive.products).patch(productId, { photoUrl }),
   };
 };

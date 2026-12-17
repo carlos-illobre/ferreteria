@@ -22,7 +22,6 @@ const Camera = (): JSX.Element => {
   };
   return (
     <ProductCameraLayers
-      phoneOwner={count.data.phoneOwner}
       scan={count.isScanning.value ? scan : null}
       photo={photo ? { product: photo, onClose: () => (count.photoId.value = null) } : null}
       onSaveBarcode={(product, code) => count.saveBarcode(product.id, code)}
@@ -51,8 +50,7 @@ const WriteOff = (): JSX.Element => {
     <WriteOffDialog
       product={count.product.value ?? undefined}
       products={count.products.value}
-      onSave={(writeOff) => count.writeOff(writeOff, false)}
-      onUndo={(writeOff) => count.writeOff(writeOff, true)}
+      onSave={count.writeOff}
       onClose={() => (count.isWritingOff.value = false)}
     />
   );

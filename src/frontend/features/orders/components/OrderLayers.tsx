@@ -20,11 +20,7 @@ const Scan = (): JSX.Element => {
     onClose: () => (order.isScanning.value = false),
   };
   return (
-    <ProductCameraLayers
-      phoneOwner={order.phoneOwner}
-      scan={scan}
-      onSaveBarcode={(product, code) => order.saveBarcode(product.id, code)}
-    />
+    <ProductCameraLayers scan={scan} onSaveBarcode={(product, code) => order.saveBarcode(product.id, code)} />
   );
 };
 

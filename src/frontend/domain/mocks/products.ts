@@ -8,6 +8,7 @@ const base = {
   vatRate: 21,
   isDiscontinued: false,
   supplierSuggestedPrice: null,
+  saleStep: null,
   lastManualPrice: null,
 };
 

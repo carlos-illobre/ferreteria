@@ -1,5 +1,6 @@
 import { showToast } from "@lib/ui/Toast/showToast";
 import type { SuggestedProduct } from "@shared/orders/types";
+import { addedSuggested } from "./addedSuggested";
 import type { ShownOrder } from "./createOrder";
 import { keepLines } from "./keepOrder";
 import { suggestedLine } from "./suggestedLine";
@@ -22,7 +23,7 @@ export const suggestionActions = (store: ShownOrder): SuggestionActions => ({
     store.suggestions.value = [];
     keepLines(store, [...before.lines, ...before.suggestions.map(suggestedLine)]);
     showToast({
-      text: `Se sumaron ${before.suggestions.length} sugeridos`,
+      text: addedSuggested(before.suggestions.length),
       isOk: true,
       onUndo: () => {
         store.suggestions.value = before.suggestions;

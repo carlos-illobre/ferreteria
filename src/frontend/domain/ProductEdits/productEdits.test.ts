@@ -1,25 +1,26 @@
-// Productos saves a barcode and a photo (RF-VE-10, RF-IN-11, RNF-08, RF-GE-02; ADR-0026 §3): shown at once,
-// saved in order, kept on screen when the save fails, and «Deshacer» of a photo whose file is gone.
+// A screen with products (Productos, Vender, Inventario, Pedidos) saves a barcode and a photo (RF-VE-10, RF-IN-11,
+// RNF-08, RF-GE-02; ADR-0026 §3): shown at once, saved in order, kept on screen when the save fails, and «Deshacer»
+// of a photo whose file is gone.
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@lib/ui/Toast/lastToast";
-import { signal } from "@preact/signals";
+import { signal, type Signal } from "@preact/signals";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { toastList, type ToastFailure } from "@lib/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
-import * as api from "./api";
-import type { CatalogStore } from "./CatalogContext";
-import { catalogActions } from "./catalogActions";
-import { createCatalog } from "./createCatalog";
+import { productEdits, type ProductEdits } from "./productEdits";
+import * as api from "./productEditsApi";
 
-vi.mock("./mocks/api", { spy: true });
+vi.mock("./mocks/productEditsApi", { spy: true });
 
-const loaded = async (): Promise<CatalogStore> => {
-  const catalog = createCatalog(await api.getCatalogData(), signal<Product[]>(mockRows), signal(null));
-  return { ...catalog, ...catalogActions(catalog) };
+type Store = ProductEdits & { products: Signal<Product[]> };
+
+const loaded = async (): Promise<Store> => {
+  const products = signal<Product[]>(mockRows);
+  return { products, ...productEdits(products) };
 };
-const productOf = (store: CatalogStore, id: string): Product | undefined =>
+const productOf = (store: Store, id: string): Product | undefined =>
   store.products.value.find((product) => product.id === id);
 const failed = (): ToastFailure => lastToast()?.failure as ToastFailure;
 const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];

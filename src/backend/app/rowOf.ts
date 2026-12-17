@@ -5,6 +5,9 @@ import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import type { CatalogRow } from "@shared/catalog/types";
 import { dayMonth } from "@shared/dates/dayMonth";
+import { fromE2 } from "@shared/units/fromE2";
+import { fromE4 } from "@shared/units/fromE4";
+import { fileUrl } from "./fileUrl";
 
 export interface RowFacts {
   product: Selectable<Database["product"]>;
@@ -15,10 +18,6 @@ export interface RowFacts {
   barcodes: string[];
   lastOrderDiscountE2: number | null;
 }
-
-const fromE4 = (value: number | null): number | null => (value === null ? null : value / 10_000);
-const fromE2 = (value: number | null): number | null => (value === null ? null : value / 100);
-const fileUrl = (hash: string | null): string | null => (hash === null ? null : `/api/files/${hash}.webp`);
 
 const stockOf = ({ is_counted, stock_milli }: RowFacts["product"]): number | null =>
   is_counted ? stock_milli / 1000 : null;
@@ -52,6 +51,7 @@ export const rowOf = ({
   lastOrderDiscount: fromE2(lastOrderDiscountE2),
   lastMarkup: fromE2(product.last_markup_e2),
   unit: product.unit,
+  saleStep: product.sale_step_milli === null ? null : product.sale_step_milli / 1000,
   stock: stockOf(product),
   isCounted: product.is_counted === 1,
   isDiscontinued: product.status === "discontinued",

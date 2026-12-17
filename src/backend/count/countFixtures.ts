@@ -1,17 +1,8 @@
 // Tests only (ADR-0046): the server with the common invented products, and the sales Inventario's tests add on top.
-import { testApp, type TestApp } from "@backend/app/testApp";
-import { seed } from "@backend/db/seed/common";
+import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 
 export const { products: ids, suppliers } = commonIds;
-// The seed's counts happen at the test clock: Wednesday 16 Dec 2026, 12:00 in Argentina.
-export const seededAt = "2026-12-16T15:00:00.000Z";
-
-export const countApp = async (): Promise<TestApp> => {
-  const app = await testApp();
-  await seed(app.db, new Date(seededAt));
-  return app;
-};
 
 export interface SoldLine {
   productId: string;
@@ -58,9 +49,3 @@ export const addSale = async (
     )
     .execute();
 };
-
-export const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
-  method: "POST",
-  body: JSON.stringify(body),
-  headers: { "Content-Type": "application/json", ...headers },
-});

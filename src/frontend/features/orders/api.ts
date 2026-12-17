@@ -2,17 +2,12 @@
 // mocks/api.ts has the same exports. The products an order adds are the device's catalog (ADR-0029).
 import { http } from "@lib/http/http";
 import type { Order, OrderScreenData, OrderStatus, OrdersData, SaveDraft } from "@shared/orders/types";
-import type { Product } from "@shared/sell/types";
-import type { LoadedOrder } from "./loadedOrder";
 
 export const getOrdersData = (): Promise<OrdersData> => http.get("/api/orders/orders");
 
-// null when there is no such order. The linked phone comes with the sign-in by QR and its presence (CU-01, V2):
-// until then, none.
-export const getOrder = async (id: string): Promise<LoadedOrder | null> => {
-  const data = await http.get<OrderScreenData | null>(`/api/orders/order/${encodeURIComponent(id)}`);
-  return data && { ...data, phoneOwner: null };
-};
+// null when there is no such order.
+export const getOrder = (id: string): Promise<OrderScreenData | null> =>
+  http.get(`/api/orders/order/${encodeURIComponent(id)}`);
 
 // CU-12: the supplier's draft if it has one; else a new one, with the discount of its last order (RF-CO-05).
 export const saveNewOrder = (supplier: string): Promise<Order> => http.post("/api/orders/new", { supplier });
@@ -43,7 +38,3 @@ export const saveStatus = (orderId: string, from: OrderStatus, to: OrderStatus):
 export const deleteOrder = async (orderId: string): Promise<void> => {
   await http.post("/api/orders/delete", { orderId });
 };
-
-// RF-VE-10: a code scanned stays with the product (Productos' request, CU-06); null takes it away («Deshacer»).
-export const saveProductBarcode = (product: Product): Promise<unknown> =>
-  http.post("/api/catalog/barcode", { productId: product.id, barcode: product.barcode });

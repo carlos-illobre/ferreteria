@@ -2,14 +2,16 @@
 import { describe, expect, it } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import type { CountScreenData } from "@shared/count/types";
-import { addSale, countApp, ids, post, suppliers } from "./countFixtures";
+import { postJson } from "@backend/app/postJson";
+import { seededApp } from "@backend/app/seededApp";
+import { addSale, ids, suppliers } from "./countFixtures";
 
 const screen = async ({ request }: TestApp): Promise<CountScreenData> =>
   (await (await request("/api/count/count")).json()) as CountScreenData;
 
 // The cutting disc and the screw are never counted; the wrench and the cement are.
 const withSales = async (): Promise<TestApp> => {
-  const app = await countApp();
+  const app = await seededApp();
   await addSale(app, { id: "s1", day: "2026-12-15", lines: [{ productId: ids.cuttingDisc, quantity: 2 }] });
   await addSale(app, {
     id: "s2",
@@ -33,7 +35,7 @@ const withSales = async (): Promise<TestApp> => {
 
 describe("the screen of Inventario", () => {
   it("RF-IN-10: without sales the progress is 0 %, with the counted products and their value", async () => {
-    const data = await screen(await countApp());
+    const data = await screen(await seededApp());
     // Cement 7 × 2759.44 + wrench 3 × 9420.10 + glue 0 + silicone 12 × 3136.60 + cable 85.5 × 890.
     expect(data.progress).toEqual({ days: 30, percent: 0, counted: 5, value: 161_311 });
     expect([data.suggestions, data.countDiff, data.unitSteps]).toEqual([[], 1, { m: 0.5, kg: 0.1, l: 0.5 }]);
@@ -47,7 +49,7 @@ describe("the screen of Inventario", () => {
 
   it("RF-IN-10: the days of Administración and the replacement cost with the last order's discount", async () => {
     const app = await withSales();
-    await app.request("/api/admin/params", post({ values: { days: 3 } }));
+    await app.request("/api/admin/params", postJson({ values: { days: 3 } }));
     await app.db
       .insertInto("purchase_order")
       .values({
@@ -101,7 +103,7 @@ describe("the screen of Inventario", () => {
   });
 
   it("RF-IN-06, RF-IN-07: a minimum without a location is a place too, and a location without a minimum", async () => {
-    const app = await countApp();
+    const app = await seededApp();
     await app.db.updateTable("product").set({ min_stock_milli: 4000 }).where("id", "=", ids.tape).execute();
     await app.db.updateTable("product").set({ location: "Depósito" }).where("id", "=", ids.cable).execute();
     expect((await screen(app)).places).toEqual({
@@ -121,9 +123,9 @@ describe("the screen of Inventario", () => {
   });
 
   it("CU-11: «Contados hoy» lists today's counts, newest first, at the shop's time", async () => {
-    const app = await countApp();
+    const app = await seededApp();
     app.setNow("2026-12-16T16:30:00.000Z");
-    await app.request("/api/count/save", post({ productId: ids.tape, quantity: 4 }));
+    await app.request("/api/count/save", postJson({ productId: ids.tape, quantity: 4 }));
     const { today, facts } = await screen(app);
     expect(today[0]).toEqual({ productId: ids.tape, quantity: 4, time: "13:30" });
     expect(today.slice(1).map(({ time }) => time)).toEqual(["12:00", "12:00", "12:00", "12:00", "12:00"]);

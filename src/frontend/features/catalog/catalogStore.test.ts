@@ -30,7 +30,6 @@ const provided = (store: CatalogStore) => (inner: preact.ComponentChildren) =>
 
 afterEach(() => {
   vi.clearAllMocks();
-  vi.mocked(api.getPhoto).mockImplementation(async () => new Blob());
   toastList.value = [];
 });
 

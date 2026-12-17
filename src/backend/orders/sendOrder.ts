@@ -14,6 +14,7 @@ import type { Order } from "@shared/orders/types";
 import { mustHaveChanged, orderToChange, type OrderToChange } from "./orderToChange";
 import { writeLines } from "./pricedLines";
 import { readOrder } from "./readOrders";
+import { toCents } from "@shared/units/toCents";
 
 interface Send {
   orderId: string;
@@ -50,7 +51,7 @@ const markSent = async (trx: Transaction<Database>, { send, now }: { send: Send;
   const { net, lines } = orderTotals(await readOrder(trx, order.number));
   await trx
     .updateTable("purchase_order")
-    .set({ sent_total_cents: Math.round(net * 100), sent_line_count: lines })
+    .set({ sent_total_cents: toCents(net), sent_line_count: lines })
     .where("id", "=", order.id)
     .execute();
   // RF-PR-08: its discount is now its products' price base (ADR-0029 §2).

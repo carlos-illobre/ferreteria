@@ -1,35 +1,41 @@
+// CU-06 CU-11 RF-VE-10 RF-IN-11 RF-GE-02: what a screen changes of a product in its list without leaving it
+// (Productos, Vender, Inventario, Pedidos): shown at once in the device's catalog and saved. Ficha de producto
+// changes one ProductFile (features/product/productRecordActions.ts) with the same saves.
 import type { Signal } from "@preact/signals";
+import type { CatalogRow } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
+import { photoSaver } from "./photoSaver";
+import { saveBarcode } from "./productEditsApi";
+import { saveProductChange } from "./saveProductChange";
 
 export interface ProductEdits {
+  // Only on screen: the next sync of the catalog brings the server's row.
   patch: (productId: string, patch: Partial<Product>) => void;
   // RF-VE-10: a barcode read stays with the product (null: back to none, «Deshacer»).
   saveBarcode: (productId: string, barcode: string | null) => void;
-  // A new photo of the product (null: back to none, «Deshacer»).
+  // RF-IN-11: a new photo of the product, small too (null: back to none, «Deshacer»).
   savePhoto: (productId: string, photoUrl: string | null) => void;
 }
 
-// What a screen changes of a product in its list without leaving it (CU-06, CU-11, RF-VE-10). `save`
-// sends the changed product to the backend; without it the change only lives in the screen.
-// Replaces patchProduct + saveBarcode/savePhoto of features/catalog/catalogActions.ts (no save: the
-// barcode and photo were not persisted, a gap step 3 may close by passing save), features/count/
-// patchProduct.ts + countActions.ts (no save) and features/sell/actions/productActions.ts (save:
-// saveProduct of sell/api.ts). features/product/productActions.ts patches one ProductFile, not a list.
-export const productEdits = (
-  products: Signal<Product[]>,
-  save?: (product: Product) => unknown,
-): ProductEdits => {
+// One per screen's store.
+export const productEdits = (products: Signal<Product[]>): ProductEdits => {
   const patch = (productId: string, change: Partial<Product>): void => {
-    products.value = products.value.map((product) => {
-      if (product.id !== productId) return product;
-      const changed = { ...product, ...change };
-      void save?.(changed);
-      return changed;
-    });
+    products.value = products.value.map((product) =>
+      product.id === productId ? { ...product, ...change } : product,
+    );
   };
+  const savePhoto = photoSaver();
   return {
     patch,
-    saveBarcode: (productId, barcode) => patch(productId, { barcode }),
-    savePhoto: (productId, photoUrl) => patch(productId, { photoUrl }),
+    saveBarcode: (productId, barcode) => {
+      patch(productId, { barcode });
+      void saveProductChange("el código de barras", () => saveBarcode(productId, barcode));
+    },
+    savePhoto: (productId, photoUrl) => {
+      const before = products.value.find(({ id }) => id === productId)?.photoUrl ?? null;
+      const change: Partial<CatalogRow> = { photoUrl, thumbUrl: photoUrl };
+      patch(productId, change);
+      savePhoto({ productId, before, photoUrl });
+    },
   };
 };

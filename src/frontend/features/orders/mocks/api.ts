@@ -2,7 +2,6 @@
 // is open stays (a cancelled order is still cancelled when it is opened).
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
-import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { suppliers } from "@domain/mocks/suppliers";
 import { today } from "@domain/mocks/today";
@@ -11,13 +10,12 @@ import { addDays } from "@shared/dates/addDays";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type {
   Order,
+  OrderScreenData,
   OrderStatus,
   OrdersData,
   OrdersSettings,
   SupplierSuggestions,
 } from "@shared/orders/types";
-import type { Product } from "@shared/sell/types";
-import type { LoadedOrder } from "../loadedOrder";
 import { offers } from "./offers";
 import { orders as mockOrders } from "./orders";
 import { suggestions as mockSuggestions } from "./suggestions";
@@ -49,11 +47,11 @@ export const getOrdersData = async (): Promise<OrdersData> => ({
   suggestions: suggestions(),
 });
 
-export const getOrder = async (id: string): Promise<LoadedOrder | null> => {
+export const getOrder = async (id: string): Promise<OrderScreenData | null> => {
   const order = all().find((each) => each.id === id);
   if (!order) return null;
   const group = suggestions().find(({ supplier }) => supplier === order.supplier);
-  return { settings, order, suggestions: group?.products ?? [], offers, phoneOwner: linkedPhoneOwner };
+  return { settings, order, suggestions: group?.products ?? [], offers };
 };
 
 const nextId = (): string => {
@@ -103,5 +101,3 @@ export const saveStatus = async (orderId: string, _from: OrderStatus, to: OrderS
 
 export const deleteOrder = async (orderId: string): Promise<void> =>
   stored.set(all().filter((each) => each.id !== orderId));
-
-export const saveProductBarcode = async (product: Product): Promise<unknown> => product;

@@ -2,6 +2,7 @@ import type { BoardMoveResult } from "@lib/ui/index";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import type { Order, SupplierSuggestions } from "@shared/orders/types";
+import { addedSuggested } from "./addedSuggested";
 import { deleteOrder, saveNewOrder } from "./api";
 import type { Orders } from "./createOrders";
 import { replaceOrder } from "./ordersActions";
@@ -25,7 +26,7 @@ const intoDraft = (orders: Orders, group: SupplierSuggestions, draft: Order): Bo
   const putBack = takeGroup(orders, group);
   replaceOrder(orders, withSuggested(draft, group));
   showToast({
-    text: `Se sumaron ${group.products.length} sugeridos al borrador ${draft.id}`,
+    text: `${addedSuggested(group.products.length)} al borrador ${draft.id}`,
     isOk: true,
     onUndo: () => {
       replaceOrder(orders, draft);
