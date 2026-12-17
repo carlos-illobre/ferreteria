@@ -28,6 +28,8 @@ export interface AppliedList {
   changes: ListChange[];
   // The change of each product in both lists, in hundredths of a percent; unchanged ones count as 0.
   stayedChangesE2: number[];
+  // The catalog version it raised; null when no product row changed.
+  version: number | null;
 }
 
 interface Applying {
@@ -140,7 +142,7 @@ export const applyList = async (
   const applying: Applying = {
     ...job,
     trx,
-    applied: { changes: [], stayedChangesE2: [] },
+    applied: { changes: [], stayedChangesE2: [], version: null },
     touched: [],
     added: [],
   };
@@ -162,6 +164,6 @@ export const applyList = async (
     applying,
     [...existing.values()].filter(({ status }) => status !== "discontinued"),
   );
-  if (applying.touched.length) await bumpCatalogVersion(trx, applying.touched);
+  if (applying.touched.length) applying.applied.version = await bumpCatalogVersion(trx, applying.touched);
   return applying.applied;
 };

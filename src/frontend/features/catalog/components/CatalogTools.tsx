@@ -49,7 +49,7 @@ export const CatalogSupplier = ({ class: className }: { class: string | undefine
 export const CatalogTools = (): JSX.Element => {
   const catalog = useCatalog();
   const shown = catalog.shown.value.length;
-  const total = formatThousands(catalog.data.total);
+  const total = formatThousands(catalog.data.total ?? catalog.products.value.length);
   const countOf = (stock: (typeof stockFilters)[number]["value"]): number =>
     filterProducts(catalog.products.value, { stock, supplier: catalog.supplier.value, query: "" }).length;
   return (

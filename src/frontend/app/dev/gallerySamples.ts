@@ -20,6 +20,7 @@ import {
   SupplierSelectSample,
   ThemeSolidSample,
 } from "./controlSamples";
+import { CatalogPrepSample, CatalogPrepStoppedSample } from "./catalogPrepSamples";
 import { FinderPrepLiveSample, FinderPrepSample, FinderPrepStoppedSample } from "./finderPrepSamples";
 import {
   DecisionSample,
@@ -125,6 +126,8 @@ export const gallerySamples: Record<string, ComponentType> = {
   "finder-prep": FinderPrepSample,
   "finder-prep-stopped": FinderPrepStoppedSample,
   "finder-prep-live": FinderPrepLiveSample,
+  "catalog-prep": CatalogPrepSample,
+  "catalog-prep-stopped": CatalogPrepStoppedSample,
   "supplier-select": SupplierSelectSample,
   "theme-solid": ThemeSolidSample,
   "reason-picker": ReasonPickerSample,

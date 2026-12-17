@@ -1,0 +1,35 @@
+// The contract of Administración (CU-02, RF-CF-02..04; CU-01, RF-US-01, RF-US-11; ADR-0028 §3): what the client
+// sends, checked by the server.
+import * as v from "valibot";
+import { paramCatalog } from "./paramCatalog";
+import { isParamInRange } from "./paramValue";
+import type { ParamId } from "./types";
+
+const catalog: Record<ParamId, { initial: number; min?: number }> = paramCatalog;
+const paramIds = Object.keys(catalog) as ParamId[];
+
+// Stored in ten-thousandths of its unit (param.value_e4): it must fit a safe integer there.
+const fitsE4 = (value: number): boolean => Number.isSafeInteger(Math.round(value * 10_000));
+
+// RF-CF-02: the parameters changed, by id, in their own unit; each at least its catalogue minimum (CU-02).
+export const saveParamsSchema = v.object({
+  values: v.pipe(
+    v.record(v.picklist(paramIds), v.pipe(v.number(), v.check(fitsE4))),
+    v.check((values) =>
+      Object.entries(values).every(([id, value]) => isParamInRange(catalog[id as ParamId], value)),
+    ),
+  ),
+});
+
+// RF-US-01: a Google account, written as anyone would: compared without capitals.
+export const userEmailSchema = v.object({
+  email: v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxLength(254), v.email()),
+});
+
+// RF-RE-03: a category of fixed costs, put back or added at its place in the list.
+export const addCategorySchema = v.object({
+  name: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(60)),
+  position: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000)),
+});
+
+export const removeCategorySchema = v.object({ name: v.string() });

@@ -1,11 +1,13 @@
 // CU-04 steps 4–5, RF-LP-06, RF-LP-07, RF-LP-18: a list read by its parser goes into the catalog in one
 // transaction: the supplier it declares (created the first time, RF-LP-03), its products, the import and its
-// history, the VAT answer of its format and its sheet in force. The previous sheet's file goes afterwards.
+// history, the VAT answer of its format and its sheet in force. The previous sheet's file goes afterwards, and the
+// devices are told the catalog changed.
 // Used by the import and by the retry of the pending sheets at start (RF-LP-04).
 import type { Kysely, Transaction } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { closeAnomaly } from "@backend/app/closeAnomaly";
 import { deleteFile } from "@backend/app/deleteFile";
+import { events } from "@backend/app/events";
 import { newId } from "@backend/app/newId";
 import { readParams } from "@backend/app/readParams";
 import { applyList } from "./applyList";
@@ -44,7 +46,10 @@ const settlePending = async (trx: Transaction<Database>, pendingId: string, now:
     .execute();
 };
 
-const write = async (trx: Transaction<Database>, importing: Importing): Promise<string[]> => {
+const write = async (
+  trx: Transaction<Database>,
+  importing: Importing,
+): Promise<{ unused: string[]; version: number | null }> => {
   const { list, now, userId } = importing;
   const supplierId = await supplierOf(trx, list.supplier, now);
   const params = await readParams(trx);
@@ -72,10 +77,12 @@ const write = async (trx: Transaction<Database>, importing: Importing): Promise<
     vat: importing.vat,
     now,
   };
-  return replaceSheet(trx, importing.sheet, facts);
+  return { unused: await replaceSheet(trx, importing.sheet, facts), version: applied.version };
 };
 
+// The devices hear of the new version once the transaction commits (ADR-0029 §3).
 export const importList = async (importing: Importing): Promise<void> => {
-  const unused = await importing.db.transaction().execute((trx) => write(trx, importing));
+  const { unused, version } = await importing.db.transaction().execute((trx) => write(trx, importing));
   for (const name of unused) await deleteFile(importing.filesDir, name);
+  if (version !== null) events.sendAll("catalogChanged", { version });
 };

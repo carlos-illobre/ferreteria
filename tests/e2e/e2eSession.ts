@@ -1,9 +1,11 @@
 // The end-to-end tests' fixed world (ADR-0046), shared by the config, the server and the tests: the clock both
-// the server and the browser read, and the session the server keeps and the browser carries as its cookie.
+// the server and the browser read, and the sessions the server keeps and the browser carries as its cookie.
 // Invented values: the database is a new one on every run.
 
 // Wednesday 16 Dec 2026, 12:00 in Argentina.
 export const e2eNow = "2026-12-16T15:00:00.000Z";
 // The session of the first invented user (db/seed/common.ts), on the computer.
 export const e2eToken = "e2e-made-up-session-token";
+// The same user's phone, just signed in with Google (unlocked for the day, no fingerprint yet).
+export const e2ePhoneToken = "e2e-made-up-phone-token";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

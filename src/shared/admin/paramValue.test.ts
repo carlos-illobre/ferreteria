@@ -4,7 +4,7 @@ import { isParamValueValid, readParamValue } from "./paramValue";
 import type { ParamCell } from "./types";
 
 const pesos: ParamCell = { id: "round", name: "Redondeo", unit: "$", initial: 100, min: 1 };
-const percent: ParamCell = { id: "credit", name: "Crédito", unit: "%", initial: 10 };
+const percent: ParamCell = { id: "pay4", name: "Crédito", unit: "%", initial: 10 };
 
 describe("readParamValue", () => {
   it.each([

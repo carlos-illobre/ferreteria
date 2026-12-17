@@ -8,6 +8,7 @@ import { join } from "node:path";
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@backend/app/apiError";
+import { fullCatalogGzip } from "@backend/app/fullCatalogGzip";
 import type { ImportAnswer, ImportSheet, ImportSummary, SupplierList } from "@shared/lists/types";
 import { importList } from "./importList";
 import { keepUnread } from "./keepUnread";
@@ -53,6 +54,8 @@ const read = async ({ c, request, sheet, book }: Read, parser: ParserContract): 
     };
   const vat = { isWithVat, source: list.isWithVat === null ? ("answered" as const) : ("sheet" as const) };
   await importList({ db, filesDir, userId: session.userId, now: clock(), sheet, parserId, list, vat });
+  // RNF-20, ADR-0029 §7: what a device would download now.
+  c.var.recordMetric("catalog.bytes", (await fullCatalogGzip(db)).byteLength);
   const data = await listsData(db, filesDir, clock());
   return {
     kind: "imported",

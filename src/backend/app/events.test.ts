@@ -80,6 +80,17 @@ describe("events", () => {
     await Promise.all([computer.close(), phone.close(), stranger.close()]);
   });
 
+  it("ADR-0029 §3: «el catálogo cambió» reaches the open screens of every user", async () => {
+    const test = await testApp();
+    const computer = await open(test);
+    const other = await open(test, await addSession(test, "computer", await addUser(test)));
+    expect([await computer.next(), await other.next()]).toEqual([presence(false), presence(false)]);
+    events.sendAll("catalogChanged", { version: 7 });
+    const changed = event("catalogChanged", { version: 7 });
+    expect([await computer.next(), await other.next()]).toEqual([changed, changed]);
+    await Promise.all([computer.close(), other.close()]);
+  });
+
   it("ADR-0030 §3: the computer sees the phone connect and disconnect", async () => {
     const test = await testApp();
     const computer = await open(test);

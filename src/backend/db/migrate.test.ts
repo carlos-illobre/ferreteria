@@ -7,7 +7,8 @@ import { migrate } from "./migrate";
 import { migrationFiles } from "./migrationFiles";
 import type { Database } from "./schema";
 
-// Every table the types declare, and only those: the columns of each are checked in tables/<owner>.test.ts.
+// Every table and view the types declare, and only those: the columns of each table are checked in
+// tables/<owner>.test.ts, the views in tables/kpi.test.ts.
 const tables: Record<keyof Database, true> = {
   account_imputation: true,
   account_payment: true,
@@ -25,6 +26,10 @@ const tables: Record<keyof Database, true> = {
   fixed_cost: true,
   fixed_cost_category: true,
   idempotency: true,
+  kpi_ai_day: true,
+  kpi_catalog: true,
+  kpi_sales_day: true,
+  kpi_sales_hour: true,
   list_import: true,
   list_price_change: true,
   login_code: true,
@@ -43,6 +48,7 @@ const tables: Record<keyof Database, true> = {
   sale_line: true,
   sale_return: true,
   sale_return_line: true,
+  server_run: true,
   session: true,
   stock_movement: true,
   supplier: true,
@@ -58,7 +64,7 @@ const migrated = async (): Promise<Kysely<Database>> => {
 };
 
 describe("migrations", () => {
-  it("ADR-0022 §6: the migrations leave exactly the tables the types declare", async () => {
+  it("ADR-0022 §6: the migrations leave exactly the tables and views the types declare", async () => {
     const db = await migrated();
     const names = (await db.introspection.getTables()).map(({ name }) => name);
     expect(names.sort()).toEqual(Object.keys(tables).sort());

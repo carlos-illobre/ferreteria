@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
+import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { ParamGroupBody } from "./ParamGroupBody";
@@ -44,12 +45,11 @@ const Bar = ({ onAdd }: { onAdd: () => void }): JSX.Element => {
 
 // The phone: no group tabs; each group is a card with its title, one under the other.
 export const AdminPhone = (): JSX.Element => {
-  const admin = useAdmin();
   const [isAdding, setIsAdding] = useState(false);
   return (
     <Stack>
       <div class={styles.groups}>
-        {admin.data.groups.map((group) => (
+        {paramGroups.map((group) => (
           <div key={group.id}>
             <h2 class={`${text.section} ${styles.groupTitle}`}>{group.name}</h2>
             <Card class={styles.card}>

@@ -7,6 +7,7 @@ import type { ExpensesTables } from "./tables/expenses";
 import type { FeedbackTables } from "./tables/feedback";
 import type { InvoicesTables } from "./tables/invoices";
 import type { ListsTables } from "./tables/lists";
+import type { KpiViews } from "./tables/kpi";
 import type { LoginTables } from "./tables/login";
 import type { OrdersTables } from "./tables/orders";
 import type { ReadingTables } from "./tables/reading";
@@ -21,6 +22,7 @@ export type Database = AppTables &
   ExpensesTables &
   FeedbackTables &
   InvoicesTables &
+  KpiViews &
   ListsTables &
   LoginTables &
   OrdersTables &

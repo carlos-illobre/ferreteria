@@ -1,0 +1,20 @@
+// ADR-0029 §2: GET /api/catalog/changes?since=<version>: the rows changed after the version the device has and
+// the ids it drops. The version is read before the rows: a change in between comes again next time, never lost.
+import type { Context } from "hono";
+import type { AppEnv } from "@backend/app/appEnv";
+import { ApiError } from "@backend/app/apiError";
+import type { CatalogChanges } from "@shared/catalog/types";
+import { catalogRows } from "@backend/app/catalogRows";
+import { catalogVersion } from "@backend/app/catalogVersion";
+
+const sinceOf = (c: Context<AppEnv>): number => {
+  const since = c.req.query("since") ?? "";
+  if (!/^\d{1,15}$/.test(since)) throw new ApiError(400, "invalid_since", "since must be a catalog version.");
+  return Number(since);
+};
+
+export const catalogChanges = async (c: Context<AppEnv>): Promise<CatalogChanges> => {
+  const since = sinceOf(c);
+  const version = await catalogVersion(c.var.db);
+  return { version, ...(await catalogRows(c.var.db, since)) };
+};

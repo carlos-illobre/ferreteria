@@ -6,10 +6,13 @@ import { render } from "preact";
 import { App } from "./App";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { preloadScreens } from "./screens";
+import { session } from "./session";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
 restoreDeepLink();
+// CU-01: who is signed in; without a session, Ingreso.
+void session.load();
 // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
 void syncPreferences(theme);
 const root = document.getElementById("app");

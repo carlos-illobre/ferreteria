@@ -3,7 +3,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { Report } from "@shared/feedback/types";
-import { whenText } from "./whenText";
+import { whenText } from "@backend/app/whenText";
 
 // Only reports with these ids; all of them without.
 export const reportsOf = async (db: Kysely<Database>, now: Date, ids?: string[]): Promise<Report[]> => {

@@ -1,7 +1,7 @@
 // End-to-end tests (ADR-0046): the production build of the app against the real backend (tests/e2e/server.mjs),
 // with the invented data, a fixed clock and a signed-in session. Chromium only (RNF-04), on the computer.
 import { defineConfig } from "@playwright/test";
-import { e2eNow, e2ePort, e2eToken } from "./e2eSession";
+import { e2eNow, e2ePhoneToken, e2ePort, e2eToken } from "./e2eSession";
 
 export default defineConfig({
   testDir: ".",
@@ -29,7 +29,7 @@ export default defineConfig({
     command: "pnpm exec vite build && node tests/e2e/server.mjs",
     cwd: "../..",
     url: `http://localhost:${e2ePort}/api/health`,
-    env: { E2E_NOW: e2eNow, E2E_TOKEN: e2eToken, E2E_PORT: String(e2ePort) },
+    env: { E2E_NOW: e2eNow, E2E_TOKEN: e2eToken, E2E_PHONE_TOKEN: e2ePhoneToken, E2E_PORT: String(e2ePort) },
     reuseExistingServer: false,
     timeout: 180_000,
   },

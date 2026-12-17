@@ -1,5 +1,5 @@
-// ADR-0022 §4, ADR-0029 §1: a product's search text as stored and searched, in lower case without accents, so
-// «acetica» finds «acética».
+// ADR-0022 §4, ADR-0029 §1, RF-VE-01: the one fold of a product's search text and of what is typed to find it:
+// lower case and without accents, so «acetica» finds «Acética».
 export const foldSearchText = (text: string): string =>
   text
     .toLowerCase()

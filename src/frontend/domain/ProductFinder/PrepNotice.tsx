@@ -11,9 +11,10 @@ export interface PrepNoticeProps {
   query: string;
 }
 
-const noteOf = ({ prep, query }: PrepNoticeProps): string => {
+// Productos shows it before anything is typed: then there is nothing to announce.
+const noteOf = ({ prep, query }: PrepNoticeProps): string | null => {
   if (prep.isStopped) return "Se cortó la conexión. Sigue sola cuando vuelva.";
-  return `Apenas estén, busco «${query.trim()}».`;
+  return query.trim() ? `Apenas estén, busco «${query.trim()}».` : null;
 };
 
 // In place of the results while the products arrive for the first time.
@@ -26,7 +27,7 @@ export const PrepNotice = (props: PrepNoticeProps): JSX.Element => (
         <b class={styles.percent}>{formatPercent(Math.floor(props.prep.percent))}</b>
       </span>
       <Meter value={props.prep.percent} tone="brand" class={styles.meter} label="Avance" />
-      <span class={styles.note}>{noteOf(props)}</span>
+      {noteOf(props) && <span class={styles.note}>{noteOf(props)}</span>}
     </span>
   </div>
 );

@@ -1,33 +1,43 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
+// tests and the stores' tests.
 import { mockDelay } from "@lib/dev/mockDelay";
-import type { AuthorizedUser, ParamGroup } from "@shared/admin/types";
+import { paramCatalog } from "@shared/admin/paramCatalog";
+import type { AdminData, AuthorizedUser, ParamValues } from "@shared/admin/types";
 import { authorizedUsers } from "./authorizedUsers";
-import { expenseCategories, paramGroups } from "./params";
 
-export interface AdminData {
-  groups: ParamGroup[];
-  // The values in use, by parameter id (today, the initial ones).
-  values: Record<string, number>;
-  categories: string[];
-  users: AuthorizedUser[];
-}
+const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
 
-const initialValues = (): Record<string, number> =>
-  Object.fromEntries(
-    paramGroups
-      .flatMap(({ blocks }) => blocks)
-      .flatMap((block) => (block.type === "value" ? [block.cell] : block.type === "rows" ? block.cells : []))
-      .map((cell) => [cell.id, cell.initial]),
-  );
+// The values in use: the initial ones, and what was saved since the page opened.
+let values = Object.fromEntries(
+  Object.entries(paramCatalog).map(([id, { initial }]) => [id, initial]),
+) as ParamValues;
 
-// Mock data until the backend exists.
 export const getAdminData = async (): Promise<AdminData> => ({
-  groups: paramGroups,
-  values: initialValues(),
+  values: { ...values },
   categories: [...expenseCategories],
   users: [...authorizedUsers],
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).
-export const saveParams = async (values: Record<string, number>): Promise<Record<string, number>> =>
-  mockDelay(700, values);
+export const saveParams = async (changed: Partial<ParamValues>): Promise<ParamValues> => {
+  values = { ...values, ...changed };
+  return mockDelay(700, { ...values });
+};
+
+// The screen already shows the change: the answer is not used.
+export const addUser = async (email: string): Promise<AuthorizedUser[]> => [
+  ...authorizedUsers,
+  { email, lastSeen: "Nunca entró" },
+];
+
+export const removeUser = async (email: string): Promise<AuthorizedUser[]> =>
+  authorizedUsers.filter((user) => user.email !== email);
+
+export const addCategory = async (name: string, position: number): Promise<string[]> => [
+  ...expenseCategories.slice(0, position),
+  name,
+  ...expenseCategories.slice(position),
+];
+
+export const removeCategory = async (name: string): Promise<string[]> =>
+  expenseCategories.filter((category) => category !== name);

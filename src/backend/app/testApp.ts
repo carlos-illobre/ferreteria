@@ -13,6 +13,7 @@ import { apiVersion } from "@shared/api-version";
 import type { AppEnv } from "./appEnv";
 import { featureModules, type FeatureModules } from "./featureModules";
 import { hashToken } from "./hashToken";
+import { startMetrics } from "./metrics";
 import { newId } from "./newId";
 import { createServer } from "./server";
 import { sessionCookie } from "./sessionCookie";
@@ -85,7 +86,9 @@ export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> =>
   };
   const staticDir = options.staticDir ?? tmpdir();
   const filesDir = mkdtempSync(join(tmpdir(), "ferrebress-files-"));
-  const app = createServer({ db, clock: () => new Date(now), version: "test", staticDir, filesDir, modules });
+  const clock = (): Date => new Date(now);
+  const metrics = await startMetrics({ db, clock });
+  const app = createServer({ db, clock, version: "test", staticDir, filesDir, modules, metrics });
   return {
     app,
     db,

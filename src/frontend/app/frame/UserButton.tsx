@@ -5,15 +5,18 @@ import { session } from "../session";
 import { useGo } from "../useGo";
 import styles from "./Sidebar.module.css";
 
-const { user } = session;
+// «Salir»: the session ends (CU-01) and Ingreso opens.
+const logoutWith = (go: (screenId: string) => void) => (): void => {
+  session.signOut();
+  showToast({ text: "Saliste de Ferrebress", icon: "log-out" });
+  setTimeout(() => go("login"), 900);
+};
 
 export const UserButton = (): JSX.Element => {
+  const { user } = session;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const go = useGo();
-  const logout = (): void => {
-    showToast({ text: "Saliste de Ferrebress", icon: "log-out" });
-    setTimeout(() => go("login"), 900);
-  };
+  const logout = logoutWith(go);
   return (
     <>
       <button

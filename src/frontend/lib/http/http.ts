@@ -1,7 +1,9 @@
 // The one HTTP client of the app (ADR-0028 §6–8): JSON in and out, the contract version on every request,
 // an Idempotency-Key on every action, and failures as a typed HttpError. A feature's api.ts changes only its
-// body to use it.
+// body to use it. It also carries the device's measures (ADR-0024 §4): how long screens and saves take, and the
+// outages it sees.
 import { HttpError, type HttpErrorKind, type HttpErrorProps } from "./HttpError";
+import { httpMetrics } from "./httpMetrics";
 import { httpSettings } from "./httpSettings";
 
 interface Sent {
@@ -9,6 +11,12 @@ interface Sent {
   headers?: Record<string, string>;
   body?: BodyInit | null;
 }
+
+// RNF-20: a screen's data (GET) and a save (POST), from asking to the answer.
+const timeNames = { GET: "time.screenOpen", POST: "time.save" } as const;
+
+// No answer, or the proxy in front of the server could not reach it: the server is down for the device.
+const isDown = (status: number): boolean => status >= 502 && status <= 504;
 
 const kindOf = (status: number, method: Sent["method"]): HttpErrorKind => {
   if (status === 401) return "sessionExpired";
@@ -25,17 +33,27 @@ const failure = async (response: Response, method: Sent["method"]): Promise<Http
   return new HttpError({ kind: kindOf(response.status, method), status: response.status, code, message });
 };
 
+const commonHeaders = (): Record<string, string> => {
+  const metrics = httpMetrics.header(Date.now());
+  return { "X-Api-Version": String(httpSettings.apiVersion), ...(metrics ? { "X-Metrics": metrics } : {}) };
+};
+
 const request = async <T>(path: string, { method, headers, body = null }: Sent): Promise<T> => {
+  const started = performance.now();
   const response = await fetch(path, {
     method,
     body,
     // GET asks again every time: an unchanged answer comes back as 304 and the browser reuses its copy.
     cache: "no-cache",
-    headers: { "X-Api-Version": String(httpSettings.apiVersion), ...headers },
+    headers: { ...commonHeaders(), ...headers },
   }).catch((error: unknown) => {
+    httpMetrics.failed(Date.now());
     throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error) });
   });
+  if (isDown(response.status)) httpMetrics.failed(Date.now());
+  else httpMetrics.answered();
   if (!response.ok) throw await failure(response, method);
+  httpMetrics.add(timeNames[method], performance.now() - started);
   return (response.status === 204 ? undefined : await response.json()) as T;
 };
 
