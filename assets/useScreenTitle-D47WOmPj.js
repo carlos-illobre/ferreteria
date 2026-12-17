@@ -1,0 +1,1 @@
+import{ft as e,un as t}from"./index-BYs_RGzz.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
