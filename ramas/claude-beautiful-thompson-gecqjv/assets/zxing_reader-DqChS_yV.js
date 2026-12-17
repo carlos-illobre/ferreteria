@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/claude-beautiful-thompson-gecqjv/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
