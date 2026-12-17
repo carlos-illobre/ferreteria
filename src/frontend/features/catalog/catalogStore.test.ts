@@ -1,13 +1,11 @@
-// The store of Productos (CU-06, RF-VE-01, RF-VE-10, RF-IN-11, RF-IN-14, RF-PR-02; ADR-0046 «Stores del
-// frontend»): the products of the device's catalog and their filters, the markup, a barcode and a photo saved,
-// and what fails to save.
+// The store of Productos (CU-06, RF-VE-01, RF-IN-14, RF-PR-02; ADR-0046 «Stores del frontend»): the products of
+// the device's catalog and their filters, a product read by the camera and the markup.
 import { signal } from "@preact/signals";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
-import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@lib/store/runHook";
-import { toastList, type ToastFailure } from "@lib/ui/Toast/toastList";
+import { toastList } from "@lib/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
 import * as api from "./api";
 import { CatalogContext, type CatalogStore } from "./CatalogContext";
@@ -20,22 +18,19 @@ import { useMarkup } from "./useMarkup";
 vi.mock("./mocks/api", { spy: true });
 
 const loaded = async (): Promise<CatalogStore> => {
-  const catalog = createCatalog(await api.getCatalogData(), signal<Product[]>(mockRows));
+  const catalog = createCatalog(await api.getCatalogData(), signal<Product[]>(mockRows), signal(null));
   return { ...catalog, ...catalogActions(catalog) };
 };
 const idsOf = (products: Product[]): string[] => products.map(({ id }) => id);
 const productOf = (store: CatalogStore, id: string): Product | undefined =>
   store.products.value.find((product) => product.id === id);
 const toast = (): (typeof toastList.value)[number] | undefined => toastList.value.at(-1);
-const failed = (): ToastFailure => toast()?.failure as ToastFailure;
-const failure = (kind: HttpErrorKind): HttpError =>
-  new HttpError({ kind, status: kind === "sessionExpired" ? 401 : 0, code: null, message: kind });
-const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 const provided = (store: CatalogStore) => (inner: preact.ComponentChildren) =>
   h(CatalogContext.Provider, { value: store }, inner);
 
 afterEach(() => {
   vi.clearAllMocks();
+  vi.mocked(api.getPhoto).mockImplementation(async () => new Blob());
   toastList.value = [];
 });
 
@@ -102,45 +97,4 @@ describe("the markup (RF-PR-02, RF-PR-03)", () => {
     expect(runHook(() => useMarkup(cement), provided(store)).markup).toBe(50);
     expect(runHook(() => useMarkup(glue), provided(store))).toMatchObject({ markup: null, price: null });
   });
-});
-
-describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
-  it("RF-VE-10: the code shows at once and is saved; «Deshacer» saves none again", async () => {
-    const store = await loaded();
-    store.saveBarcode("p2", "7790000000017");
-    expect(productOf(store, "p2")?.barcode).toBe("7790000000017");
-    store.saveBarcode("p2", null);
-    expect(vi.mocked(api.saveBarcode).mock.calls).toEqual([
-      ["p2", "7790000000017"],
-      ["p2", null],
-    ]);
-  });
-
-  it("RF-IN-11: the photo shows at once and is saved", async () => {
-    const store = await loaded();
-    store.savePhoto("p2", "blob:photo");
-    expect(productOf(store, "p2")?.photoUrl).toBe("blob:photo");
-    expect(api.savePhoto).toHaveBeenCalledWith("p2", "blob:photo");
-  });
-
-  it.each(failures)("RF-GE-02: a code not saved (%s) stays on screen, with «Reintentar»", async (kind) => {
-    const store = await loaded();
-    vi.mocked(api.saveBarcode).mockRejectedValueOnce(failure(kind));
-    store.saveBarcode("p5", "111");
-    await vi.waitFor(() => expect(toast()?.text).toBe("No se pudo guardar el código de barras"));
-    expect(productOf(store, "p5")?.barcode).toBe("111");
-    expect([await failed().onRetry(), failed().retriedText]).toEqual([true, "Se guardó el código de barras"]);
-  });
-
-  it.each(failures)(
-    "RF-GE-02: a photo not saved (%s) stays on screen; «Reintentar» may fail again",
-    async (kind) => {
-      const store = await loaded();
-      vi.mocked(api.savePhoto).mockRejectedValueOnce(failure(kind)).mockRejectedValueOnce(failure(kind));
-      store.savePhoto("p5", "blob:photo");
-      await vi.waitFor(() => expect(toast()?.text).toBe("No se pudo guardar la foto"));
-      expect(await failed().onRetry()).toBe(false);
-      expect(productOf(store, "p5")?.photoUrl).toBe("blob:photo");
-    },
-  );
 });

@@ -27,14 +27,20 @@ export const saveBarcode = (productId: string, barcode: string | null): Promise<
 const uploadPhoto = async (image: Blob): Promise<string> =>
   (await http.upload<{ file: string }>("/api/catalog/photo", image)).file;
 
-// RF-IN-11, ADR-0026 §1: the photo comes already shrunk (a blob: of the camera, or the address of the photo
-// before, on «Deshacer»); its thumbnail is made here. Both go up, then the product names them.
-export const savePhoto = async (productId: string, photoUrl: string | null): Promise<CatalogSaved> => {
-  if (photoUrl === null) return http.post("/api/catalog/savePhoto", { productId, files: null });
-  const image = await (await fetch(photoUrl)).blob();
-  const [photo, thumb] = await Promise.all([
-    uploadPhoto(image),
-    shrinkImage(image, imageSizes.productThumbnail).then(uploadPhoto),
+// RF-IN-11: the image a photo address shows (a blob: of the camera, or the product's photo on the server).
+export const getPhoto = async (photoUrl: string): Promise<Blob> => {
+  const response = await fetch(photoUrl);
+  if (!response.ok) throw new Error(`The photo is gone (${response.status}).`);
+  return response.blob();
+};
+
+// RF-IN-11, ADR-0026 §1: the photo comes already shrunk; its thumbnail is made here. Both go up, then the
+// product names them. null leaves it without photo.
+export const savePhoto = async (productId: string, photo: Blob | null): Promise<CatalogSaved> => {
+  if (photo === null) return http.post("/api/catalog/savePhoto", { productId, files: null });
+  const [file, thumb] = await Promise.all([
+    uploadPhoto(photo),
+    shrinkImage(photo, imageSizes.productThumbnail).then(uploadPhoto),
   ]);
-  return http.post("/api/catalog/savePhoto", { productId, files: { photo, thumb } });
+  return http.post("/api/catalog/savePhoto", { productId, files: { photo: file, thumb } });
 };

@@ -190,6 +190,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
     .executeTakeFirstOrThrow();
   ```
   The PR lists every write that reads before writing and the pattern it uses.
+- A write that calls `bumpCatalogVersion` calls `events.sendAll("catalogChanged", { version })` once its transaction
+  commits (ADR-0029 §3), never inside it.
 
 ## Domain glossary (Spanish spec → code)
 | Spec | Code |

@@ -8,6 +8,7 @@ import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
 import { ListPrice } from "./ListPrice";
 import styles from "./CatalogTable.module.css";
+import { thumbOf } from "@domain/ProductFinder/thumbOf";
 
 export interface CatalogRowProps {
   product: Product;
@@ -23,7 +24,7 @@ const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
   return (
     <span class={styles.photoCol}>
       <Thumb
-        src={product.photoUrl}
+        src={thumbOf(product)}
         {...photoLabels(product)}
         onClick={() => (catalog.photoId.value = product.id)}
       />

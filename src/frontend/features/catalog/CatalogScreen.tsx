@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
-import { deviceRows, syncCatalog } from "@domain/DeviceCatalog/deviceCatalog";
+import { catalogPrep, deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { getCatalogData } from "./api";
 import { catalogActions } from "./catalogActions";
@@ -12,10 +12,9 @@ import { CatalogLayers } from "./components/CatalogLayers";
 import { CatalogPhone } from "./components/CatalogPhone";
 import { createCatalog } from "./createCatalog";
 
-// ADR-0029: the products are the device's catalog; the first time, the screen waits for them to arrive.
+// ADR-0029: the products are the device's catalog; the first time, the list says how much of it came (RF-LP-19).
 const loadCatalog = async (): Promise<CatalogStore> => {
-  const [data] = await Promise.all([getCatalogData(), deviceRows.value.length ? null : syncCatalog()]);
-  const store = createCatalog(data, deviceRows);
+  const store = createCatalog(await getCatalogData(), deviceRows, catalogPrep);
   return { ...store, ...catalogActions(store) };
 };
 

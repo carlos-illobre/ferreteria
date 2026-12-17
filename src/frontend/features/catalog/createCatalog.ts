@@ -1,6 +1,7 @@
 // CU-06 RF-VE-01 RF-IN-14 RF-PR-02: the signals of Productos.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { createSelection } from "@lib/store/createSelection";
+import type { CatalogPrep } from "@domain/ProductFinder/catalogPrep";
 import type { Product } from "@shared/sell/types";
 import type { CatalogData } from "./catalogData";
 import { filterProducts, type StockFilter } from "./filterProducts";
@@ -9,6 +10,8 @@ export interface Catalog {
   data: CatalogData;
   // The device's catalog (ADR-0029): an edit shows at once, and the next sync brings the server's row.
   products: Signal<Product[]>;
+  // RF-LP-19: while the device's catalog arrives for the first time.
+  prep: ReadonlySignal<CatalogPrep | null>;
   query: Signal<string>;
   stock: Signal<StockFilter>;
   supplier: Signal<string | null>;
@@ -38,7 +41,11 @@ const keptOrNew = (data: CatalogData): NonNullable<typeof kept> =>
     markups: signal({}),
   });
 
-export const createCatalog = (data: CatalogData, products: Signal<Product[]>): Catalog => {
+export const createCatalog = (
+  data: CatalogData,
+  products: Signal<Product[]>,
+  prep: ReadonlySignal<CatalogPrep | null>,
+): Catalog => {
   const state = keptOrNew(data);
   const shown = computed(() =>
     filterProducts(products.value, {
@@ -51,6 +58,7 @@ export const createCatalog = (data: CatalogData, products: Signal<Product[]>): C
   return {
     data,
     products,
+    prep,
     ...state,
     openId,
     pageId,

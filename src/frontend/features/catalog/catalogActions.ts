@@ -2,10 +2,12 @@
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
+import type { CatalogRow } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import { saveBarcode, savePhoto } from "./api";
 import type { Catalog } from "./createCatalog";
 import type { StockFilter } from "./filterProducts";
+import { photoKeeper } from "./photoKeeper";
 
 export interface CatalogActions {
   // RF-VE-10: a barcode read stays with the product (null: back to none, «Deshacer»).
@@ -37,6 +39,25 @@ const saveOrRetry = async (what: string, save: () => Promise<unknown>): Promise<
   });
 };
 
+// The list shows the new photo, small too, at once; the image of the one before is kept for «Deshacer». The
+// saves go one after the other, so «Deshacer» never reaches the server before the photo it undoes.
+const photoSaver = (catalog: Catalog): CatalogActions["savePhoto"] => {
+  const photos = photoKeeper();
+  let queue = Promise.resolve();
+  return (productId, photoUrl) => {
+    const before = catalog.products.value.find(({ id }) => id === productId)?.photoUrl ?? null;
+    photos.keep(before);
+    const change: Partial<CatalogRow> = { photoUrl, thumbUrl: photoUrl };
+    productEdits(catalog.products).patch(productId, change);
+    queue = queue.then(() =>
+      saveOrRetry("la foto", async () => {
+        await photos.kept(before);
+        return savePhoto(productId, photoUrl === null ? null : await photos.imageOf(photoUrl));
+      }),
+    );
+  };
+};
+
 export const catalogActions = (catalog: Catalog): CatalogActions => {
   const edits = productEdits(catalog.products);
   return {
@@ -44,10 +65,7 @@ export const catalogActions = (catalog: Catalog): CatalogActions => {
       edits.saveBarcode(productId, barcode);
       void saveOrRetry("el código de barras", () => saveBarcode(productId, barcode));
     },
-    savePhoto: (productId, photoUrl) => {
-      edits.savePhoto(productId, photoUrl);
-      void saveOrRetry("la foto", () => savePhoto(productId, photoUrl));
-    },
+    savePhoto: photoSaver(catalog),
     setMarkup: (productId, markup) => {
       catalog.markups.value = { ...catalog.markups.value, [productId]: markup };
     },

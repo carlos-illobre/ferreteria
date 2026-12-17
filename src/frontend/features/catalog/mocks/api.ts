@@ -24,7 +24,10 @@ export const saveBarcode: (
   version: 1,
 });
 
+// RF-IN-11: the image of a photo address.
+export const getPhoto: (photoUrl: string) => Promise<Blob> = async () => new Blob();
+
 // RF-IN-11: the backend keeps the product's new photo.
-export const savePhoto: (productId: string, photoUrl: string | null) => Promise<CatalogSaved> = async () => ({
+export const savePhoto: (productId: string, photo: Blob | null) => Promise<CatalogSaved> = async () => ({
   version: 1,
 });

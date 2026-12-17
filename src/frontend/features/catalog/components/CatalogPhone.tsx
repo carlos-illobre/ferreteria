@@ -6,7 +6,7 @@ import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
 import { stockFilters } from "../stockFilters";
 import { useCatalog } from "../useCatalog";
 import { CatalogSupplier } from "./CatalogTools";
-import { NoResults } from "./NoResults";
+import { CatalogEmpty } from "./CatalogEmpty";
 import { PhoneItem } from "./PhoneItem";
 import { ProductPage } from "./ProductPage";
 import styles from "./CatalogPhone.module.css";
@@ -30,7 +30,7 @@ const SearchBar = (): JSX.Element => {
 const Products = (): JSX.Element => {
   const catalog = useCatalog();
   const shown = catalog.shown.value;
-  if (!shown.length) return <NoResults />;
+  if (!shown.length) return <CatalogEmpty />;
   return (
     <List key={catalog.filterKey.value}>
       {shown.map((product) => (

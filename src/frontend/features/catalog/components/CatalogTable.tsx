@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Table } from "@lib/ui/index";
 import { useCatalog } from "../useCatalog";
 import { CatalogRow } from "./CatalogRow";
-import { NoResults } from "./NoResults";
+import { CatalogEmpty } from "./CatalogEmpty";
 
 const columns = [
   { label: "Producto" },
@@ -18,7 +18,7 @@ export const CatalogTable = (): JSX.Element => {
   const catalog = useCatalog();
   const shown = catalog.shown.value;
   return (
-    <Table columns={columns} bodyKey={catalog.filterKey.value} empty={!shown.length && <NoResults />}>
+    <Table columns={columns} bodyKey={catalog.filterKey.value} empty={!shown.length && <CatalogEmpty />}>
       {shown.map((product) => (
         <CatalogRow key={product.id} product={product} isOpen={product.id === catalog.openId.value} />
       ))}

@@ -7,6 +7,7 @@ import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
 import { ListPrice } from "./ListPrice";
+import { thumbOf } from "@domain/ProductFinder/thumbOf";
 
 export interface PhoneItemProps {
   product: Product;
@@ -25,7 +26,7 @@ export const PhoneItem = ({ product }: PhoneItemProps): JSX.Element => {
     <ListItem
       lead={
         <Thumb
-          src={product.photoUrl}
+          src={thumbOf(product)}
           {...photoLabels(product)}
           onClick={() => (catalog.photoId.value = product.id)}
         />
