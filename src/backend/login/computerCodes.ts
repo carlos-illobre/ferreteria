@@ -1,7 +1,7 @@
 // RF-US-02 (ADR-0031 §4, ADR-0030 §4): the computers' one-time codes, in this instance's memory like the challenges
 // (a deploy in between only shows a new code). A code is a public id, in the QR, and a secret only the computer that
 // asked for it has; only their hashes are kept. It lasts 60 s to be read and, once read, 60 s more for the
-// fingerprint; expiry compares instants, nothing is scheduled. The computer waits on its own request, without
+// fingerprint, which signs a challenge kept with the code; expiry compares instants, nothing is scheduled. The computer waits on its own request, without
 // session, which learns only the steps of its own code.
 import { randomBytes } from "node:crypto";
 import { ApiError } from "@backend/app/apiError";
@@ -17,6 +17,8 @@ interface Code {
   until: number;
   // The phone session (its token's hash) that read it: only that one approves it.
   readBy: string | null;
+  // The challenge the phone that read it must sign to approve it (ADR-0031 §4): used once, it expires with the code.
+  challenge: string | null;
   // Who approved it with the fingerprint: the computer goes in as them.
   userId: string | null;
   // The computer's waiting request, answered at the next step.
@@ -51,13 +53,33 @@ const live = (code: Code | undefined, now: Date): Code | undefined =>
 const gone = (): ApiError =>
   new ApiError(410, "code_expired", "The code no longer serves: scan the new one.");
 
+// The phone session that read a code, now.
+export interface CodeReader {
+  code: string;
+  sessionHash: string;
+  now: Date;
+}
+
+// A live code read by this phone session and not approved yet.
+const readOf = ({ code, sessionHash, now }: CodeReader): Code => {
+  const entry = live(codes.get(hashToken(code)), now);
+  if (!entry || entry.readBy !== sessionHash || entry.userId) throw gone();
+  return entry;
+};
+
 export const computerCodes = {
   issue: (now: Date): { code: string; secret: string } => {
     prune(now.getTime());
     if (codes.size >= maxCodes) throw new ApiError(429, "too_many_codes", "Too many codes: wait a while.");
     const code = randomBytes(16).toString("base64url");
     const secret = randomBytes(32).toString("base64url");
-    const entry = { secretHash: hashToken(secret), readBy: null, userId: null, waiter: null };
+    const entry = {
+      secretHash: hashToken(secret),
+      readBy: null,
+      challenge: null,
+      userId: null,
+      waiter: null,
+    };
     codes.set(hashToken(code), { ...entry, until: now.getTime() + codeSeconds * 1000 });
     return { code, secret };
   },
@@ -69,13 +91,20 @@ export const computerCodes = {
     entry.until = now.getTime() + codeSeconds * 1000;
     tell(entry, "read");
   },
-  approve: (
-    code: string,
-    { sessionHash, userId }: { sessionHash: string; userId: string },
-    now: Date,
-  ): void => {
-    const entry = live(codes.get(hashToken(code)), now);
-    if (!entry || entry.readBy !== sessionHash || entry.userId) throw gone();
+  // The challenge for the fingerprint that approves it, given only to the phone session that read it.
+  ask: (reader: CodeReader, challenge: string): void => {
+    readOf(reader).challenge = challenge;
+  },
+  // The challenge given, once (undefined when none was asked or it was already used).
+  takeChallenge: (reader: CodeReader): string | undefined => {
+    const entry = readOf(reader);
+    const { challenge } = entry;
+    entry.challenge = null;
+    return challenge ?? undefined;
+  },
+  // The fingerprint answered the challenge: the computer can go in as this user.
+  approve: (reader: CodeReader, userId: string): void => {
+    const entry = readOf(reader);
     entry.userId = userId;
     tell(entry, "approved");
   },

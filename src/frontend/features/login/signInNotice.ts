@@ -4,7 +4,15 @@ import { showToast } from "@lib/ui/Toast/showToast";
 import type { ToastItem } from "@lib/ui/Toast/toastList";
 
 export type SignInProblem =
-  "failed" | "limited" | "offline" | "fingerprint" | "register" | "phone" | "code" | "computer";
+  | "failed"
+  | "limited"
+  | "offline"
+  | "fingerprint"
+  | "register"
+  | "phone"
+  | "code"
+  | "computer"
+  | "noFingerprint";
 
 const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   failed: { text: "No se pudo entrar con Google. Probá de nuevo.", icon: "circle-x" },
@@ -18,6 +26,11 @@ const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   phone: { text: "Primero entrá en este celular con Google y tu huella.", icon: "fingerprint" },
   code: { text: "Ese código ya no sirve. Escaneá el que muestra la compu ahora.", icon: "qr-code" },
   computer: { text: "No se pudo hacer entrar a la compu. Probá de nuevo.", icon: "monitor-smartphone" },
+  // ADR-0031 §4: approving the computer takes a fresh fingerprint, and this phone has none registered.
+  noFingerprint: {
+    text: "Este celular todavía no tiene tu huella. Registrala y después escaneá el código de nuevo.",
+    icon: "fingerprint",
+  },
 };
 
 export const signInNotice = (problem: SignInProblem): void => {

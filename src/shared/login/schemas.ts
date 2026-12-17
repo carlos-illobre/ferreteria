@@ -49,3 +49,6 @@ export const codeWaitSchema = v.object({
   ...codeSecretSchema.entries,
   after: v.picklist(["new", "read"]),
 });
+
+// RF-US-02 (ADR-0031 §4): the fingerprint that approves the computer's code, answering the challenge kept with it.
+export const approvalSchema = v.object({ ...computerCodeSchema.entries, assertion: authenticationSchema });

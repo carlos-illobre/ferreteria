@@ -80,8 +80,13 @@ export const saveCodeRead = async (code: string): Promise<void> => {
   await http.post("/api/login/qr/read", { code });
 };
 
-// The fingerprint, which unlocks this phone for the day, approves the code: the computer goes in.
+// ADR-0031 §4: a fresh fingerprint answers the challenge the server keeps with the code read, and approves it (it
+// also unlocks this phone for the day): the computer goes in. 409: this phone has no fingerprint registered.
 export const saveCodeApproval = async (code: string): Promise<void> => {
-  await saveFingerprintSignIn();
-  await http.post("/api/login/qr/approve", { code });
+  const { startAuthentication } = await import("@simplewebauthn/browser");
+  const optionsJSON = await http.post<Parameters<typeof startAuthentication>[0]["optionsJSON"]>(
+    "/api/login/qr/options",
+    { code },
+  );
+  await http.post("/api/login/qr/approve", { code, assertion: await startAuthentication({ optionsJSON }) });
 };

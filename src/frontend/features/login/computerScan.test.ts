@@ -90,6 +90,11 @@ describe("why the computer did not go in", () => {
   it.each([
     ["a fingerprint refused", failure(403), "No se pudo entrar con la huella. Probá de nuevo."],
     [
+      "a phone without a registered fingerprint",
+      failure(409),
+      "Este celular todavía no tiene tu huella. Registrala y después escaneá el código de nuevo.",
+    ],
+    [
       "a phone with nothing to unlock",
       failure(401, "sessionExpired"),
       "Primero entrá en este celular con Google y tu huella.",

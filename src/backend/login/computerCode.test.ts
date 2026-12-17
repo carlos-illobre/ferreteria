@@ -1,10 +1,21 @@
 // The computer's QR (RF-US-02; ADR-0031 §4, ADR-0030 §4): a one-time code of 60 s that the signed-in phone reads and
 // approves; the computer, on its own channel without session, learns each step and trades the code and its secret
 // for a computer session. A code that expired or was used does not serve.
-import { describe, expect, it } from "vitest";
+import * as webauthn from "@simplewebauthn/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionCookie } from "@backend/app/sessionCookie";
 import type { ComputerCode } from "@shared/login/types";
-import { approve, codeOf, computer, enter, phone, read, wait, world } from "./testCode";
+import { approve, codeOf, computer, enter, read, wait, world } from "./testCode";
+
+vi.mock("@simplewebauthn/server", { spy: true });
+// The phone's fingerprint is accepted (the checks it goes through are @simplewebauthn/server's).
+beforeEach(() => {
+  vi.mocked(webauthn.verifyAuthenticationResponse).mockResolvedValue({
+    verified: true,
+    authenticationInfo: { newCounter: 5 },
+  } as webauthn.VerifiedAuthenticationResponse);
+});
+afterEach(() => vi.resetAllMocks());
 
 describe("entering the computer with the phone", () => {
   it("RF-US-02: the phone reads, approves, and the computer goes in with a computer session", async () => {
@@ -90,7 +101,7 @@ describe("a code that no longer serves", () => {
     await enter(w);
     expect(await codeOf(await enter(w))).toEqual([410, "code_expired"]);
     expect(await codeOf(await read(w))).toEqual([410, "code_expired"]);
-    expect(await codeOf(await approve(w, phone({ code: w.code.code }, w.ip)))).toEqual([410, "code_expired"]);
+    expect(await codeOf(await approve(w))).toEqual([410, "code_expired"]);
   });
 
   it("RF-US-02: a code approved twice, or not approved yet, does not let the computer in", async () => {
