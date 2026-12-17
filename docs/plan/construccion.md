@@ -1,6 +1,7 @@
 # Plan de construcción
 
-- **Estado:** propuesto. La construcción empieza cuando el responsable lo aprueba (Constitución 2.1.4).
+- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos I3 (despliegue automático), R2
+  (prueba de proveedores de IA) y la parte de K4 que espera a I3. Cada tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
   pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
   el despliegue en el único ambiente (pruebas, RNF-18).
@@ -150,7 +151,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 
 ### Base
 
-**B0 · Herramientas y revisión** — M
+**B0 · Herramientas y revisión** — M · **hecha**
 - **Objetivo:** que `pnpm check` verifique todo el proyecto, también el backend.
 - **Depende de:** —
 - **Lee:** ADR-0011, 0019, 0020, 0021 §3, 0022 §7, 0043 §6–8, 0046; `package.json`, `eslint.config.js`,
@@ -167,7 +168,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
   `src/shared` y `tests`.
 - **Listo cuando:** `pnpm check` en verde en menos de 60 s y el workflow de revisión corre en el PR.
 
-**B1 · Servidor base** — L
+**B1 · Servidor base** — L · **hecha**
 - **Objetivo:** un servidor que arranca, migra, atiende con sesión y se prueba en memoria.
 - **Depende de:** B0.
 - **Lee:** ADR-0020, 0021, 0022, 0023 §5, 0028, 0031 §2 y §6, 0041 §2–3, 0043 §4–5, 0046.
@@ -187,7 +188,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 - **Pruebas:** base (migraciones sobre base vacía, tipos = esquema), seguridad, idempotencia, 426, `ETag`.
 - **Listo cuando:** `pnpm dev:full` levanta la aplicación (todavía con datos de prueba) servida por el backend.
 
-**B2 · Modelo de datos común** — L
+**B2 · Modelo de datos común** — L · **hecha**
 - **Objetivo:** todas las tablas del MVP, para que las rebanadas no choquen (condición previa al
   paralelismo de [casos de uso](../casos-de-uso/README.md)).
 - **Depende de:** B1.
@@ -203,7 +204,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 - **Pruebas:** base (los tipos de cada tabla coinciden con el esquema).
 - **Listo cuando:** el PR trae el diagrama de tablas (mermaid) y la tabla «tabla → funcionalidad dueña».
 
-**B3 · Servicios comunes del backend** — M
+**B3 · Servicios comunes del backend** — M · **hecha**
 - **Objetivo:** lo que varios casos de uso escriben, en un solo lugar.
 - **Depende de:** B2.
 - **Lee:** CU-02 (mecanismo), CU-03 (mecanismo), CU-08; RF-IN-01, RF-IN-02, RF-AN-03; ADR-0022 §5,
@@ -214,7 +215,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
   `src/backend/lists/parserContract.ts` y el modelo común de una planilla leída.
 - **Pruebas:** reglas al 100 % con tablas de casos (RF-IN-01, RF-IN-02, CU-08 «Anomalías que genera»).
 
-**B4 · Archivos y tiempo real** — M
+**B4 · Archivos y tiempo real** — M · **hecha**
 - **Objetivo:** subir y servir archivos, y avisar del servidor a los dispositivos.
 - **Depende de:** B1.
 - **Lee:** ADR-0026 §6, 0030, 0043 §5.
@@ -224,7 +225,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
   la visibilidad de la pantalla). Agrega su línea a `server.ts`.
 - **Pruebas:** archivos (tipo rechazado, hash), eventos (solo al mismo usuario).
 
-**B5 · Cliente HTTP y modo de datos de prueba** — M
+**B5 · Cliente HTTP y modo de datos de prueba** — M · **hecha**
 - **Objetivo:** que cada rebanada conecte su `api.ts` cambiando solo su cuerpo.
 - **Depende de:** B0.
 - **Lee:** ADR-0024 §4 (solo la cabecera), 0026 §1, 0027, 0028 §6–8, 0041 §3; `lib/store/useLoaded.ts`,
@@ -238,14 +239,14 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 - **Pruebas:** `lib/http` al 100 % con un `fetch` inventado.
 - **Listo cuando:** las pruebas visuales pasan sin cambios.
 
-**B6 · Pruebas de las reglas de `src/shared`** — M
+**B6 · Pruebas de las reglas de `src/shared`** — M · **hecha**
 - **Objetivo:** las reglas aprobadas con sus casos, y lo que nadie usa, borrado.
 - **Depende de:** B0.
 - **Lee:** cada archivo de `src/shared/` y el RF que cita.
 - **Dueña de:** `src/shared/**/*.test.ts`; suma `src/shared` a la cobertura en `vitest.config.ts`.
 - **Listo cuando:** 100 % de `src/shared`; el PR lista lo borrado por no estar en ningún requisito.
 
-**B7 · Cámara real** — M
+**B7 · Cámara real** — M · **hecha**
 - **Objetivo:** leer códigos y sacar fotos con la cámara del dispositivo (ADR-0035), con la cámara
   inventada solo en modo `mocks`.
 - **Depende de:** B5, D2 (cámara bloqueada aprobada).
@@ -256,7 +257,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
   `mocks/api.ts` (pasan a `domain/CameraSample/mocks/`); los `*Layers.tsx` citados (solo la cámara).
 - **Pruebas:** visuales sin cambios; la cámara real la prueba el responsable en el celular y en la laptop.
 
-**B8 · Rebanada modelo: Sugerencias y Configuración** (CU-17, RF-CF-01) — L
+**B8 · Rebanada modelo: Sugerencias y Configuración** (CU-17, RF-CF-01) — L · **hecha**
 - **Objetivo:** la primera rebanada completa, que copian las demás; trae el arnés de recorridos completos.
 - **Depende de:** B2, B4, B5.
 - **Lee:** CU-17, CU-02 (solo RF-CF-01); ADR-0031 §7, 0038, 0046; `features/feedback/`, `features/settings/`,
@@ -278,19 +279,19 @@ la aprobación. Cada pieza nueva va a `/dev/ui` en todos sus estados; los estado
 mocks suman su captura en `tests/visual/`, y los que dependen de la red los suma la tarea que los conecta.
 No tocan `api.ts` ni `src/backend`.
 
-| # | Cambios | Pantallas | Dueña de | Tamaño |
-|---|---|---|---|---|
-| D1 | RF-GE-01 a RF-GE-03, RF-GE-04, RF-GE-05, RF-US-10 | Todas | Piezas nuevas en `lib/ui` y `app/frame` | M |
-| D2 | RF-PR-13, RF-LP-19, RF-GE-06 | P-04 y buscadores; ventana de la cámara | Componentes de `features/sell`, el aviso de avance de `domain/ProductFinder`, pieza nueva de cámara bloqueada en `domain/` | M |
-| D3 | RF-GE-07, RF-GE-08, RF-GE-09 | P-05, P-07, P-13, P-13b | `domain/ReceiptUpload` y los componentes de esas pantallas | M |
-| D4 | RF-LP-02, RF-LP-04, RF-AN-02, RF-LP-18, RF-US-11, RF-CF-04 | P-12, P-15, P-16 | Componentes y `mocks/` de lists, anomalies y admin (el tope de IA reusa `aiMax`) | M |
+| # | Cambios | Pantallas | Dueña de | Tamaño | Estado |
+|---|---|---|---|---|---|
+| D1 | RF-GE-01 a RF-GE-03, RF-GE-04, RF-GE-05, RF-US-10 | Todas | Piezas nuevas en `lib/ui` y `app/frame` | M | hecha |
+| D2 | RF-PR-13, RF-LP-19, RF-GE-06 | P-04 y buscadores; ventana de la cámara | Componentes de `features/sell`, el aviso de avance de `domain/ProductFinder`, pieza nueva de cámara bloqueada en `domain/` | M | hecha |
+| D3 | RF-GE-07, RF-GE-08, RF-GE-09 | P-05, P-07, P-13, P-13b | `domain/ReceiptUpload` y los componentes de esas pantallas | M | hecha |
+| D4 | RF-LP-02, RF-LP-04, RF-AN-02, RF-LP-18, RF-US-11, RF-CF-04 | P-12, P-15, P-16 | Componentes y `mocks/` de lists, anomalies y admin (el tope de IA reusa `aiMax`) | M | hecha |
 
 Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa de pantallas,
 `docs/ux/lineamientos.md`, los RF citados y los componentes de sus pantallas.
 
 ### Comunes
 
-**E1 · Estados comunes conectados** (RF-GE-01 a RF-GE-05) — M
+**E1 · Estados comunes conectados** (RF-GE-01 a RF-GE-05) — M · **hecha**
 - **Depende de:** D1, B5, B8.
 - **Lee:** CU-18 «Errores y conexión» y «Versión nueva»; ADR-0027, 0028 §7, 0041 §3; lo que hizo D1.
 - **Dueña de:** el marco y `lib/store`: «no se pudo cargar» con «Reintentar» para toda pantalla (en un solo
@@ -298,19 +299,19 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   acciones con Deshacer (5 s, `keepalive` al ocultarse) y su aviso que no se cierra solo.
 - **Pruebas:** stores; en `tests/e2e/`, capturas de cada estado cortando la red con Playwright.
 
-**E2 · Aplicación instalable** (RF-US-12, ADR-0036) — S
+**E2 · Aplicación instalable** (RF-US-12, ADR-0036) — S · **hecha**
 - **Depende de:** B5.
 - **Dueña de:** manifiesto, íconos, `src/frontend/sw.ts`.
 - **Listo cuando:** se instala desde Chrome y el marco abre sin red; `pnpm size` sigue en verde.
 
-**E3 · Métricas de los supuestos** (ADR-0024) — M
+**E3 · Métricas de los supuestos** (ADR-0024) — M · **hecha**
 - **Depende de:** B3, B5.
 - **Lee:** ADR-0024; RNF-20 (solo los nombres de los indicadores).
 - **Dueña de:** el acumulador del servidor y su volcado (una línea en `server.ts`), arranques y caídas,
   `X-Metrics` en `lib/http`, las vistas `kpi_*`, `daily/storageMetrics.ts`.
 - **Pruebas:** volcado con el primer pedido de una hora nueva; caída detectada al arrancar.
 
-**R1 · Lectura de fotos: módulo, tope y ciclo de vida** (CU-18 «Lectura de fotos», RF-GE-07 a RF-GE-09) — M
+**R1 · Lectura de fotos: módulo, tope y ciclo de vida** (CU-18 «Lectura de fotos», RF-GE-07 a RF-GE-09) — M · **hecha**
 - **Depende de:** B3, B4, D3.
 - **Lee:** ADR-0034 §2–6, 0026 §2; CU-18.
 - **Dueña de:** `src/backend/reading/` (`readDocument(kind, image)` con un lector inventado para pruebas y
@@ -319,19 +320,19 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   (receive, invoices, expenses, sales); los estados de `domain/ReceiptUpload` conectados.
 - **Pruebas:** tope al 80 % y al 100 %, reintento sin pagar dos veces, falla a los 30 s, borrados.
 
-**R2 · Prueba de proveedores de IA y lector elegido** (ADR-0034 §1) — M
+**R2 · Prueba de proveedores de IA y lector elegido** (ADR-0034 §1) — M · **pendiente**
 - **Depende de:** R1 y la acción del responsable A8.
 - **Dueña de:** `tools/ai-benchmark/` y el lector real en `src/backend/reading/`.
 - **Listo cuando:** el PR trae la tabla de resultados; el responsable eligió con esos números.
 
-**V5a · V5b · V5c · Parsers 3GE, ERPA e IXNOVA** (CU-05) — S cada uno
+**V5a · V5b · V5c · Parsers 3GE, ERPA e IXNOVA** (CU-05) — S cada uno · **hechas**
 - **Depende de:** B3 (contrato).
 - **Lee:** CU-05; su sección de `docs/analisis/muestras/README.md` y su planilla; `parserContract.ts`.
 - **Dueña de:** `src/backend/lists/parsers/<proveedor>.ts` y su prueba con la tabla de control.
 
 ### Ola 1
 
-**V1 · Ingreso con Google y huella** (CU-01: RF-US-01, 03, 05, 08, 09) — L
+**V1 · Ingreso con Google y huella** (CU-01: RF-US-01, 03, 05, 08, 09) — L · **hecha**
 - **Depende de:** B8.
 - **Lee:** CU-01; `usuarios.md`; ADR-0031, 0043 §4–5; `features/login/`, `app/session.ts`.
 - **Dueña de:** `src/backend/login/` (Google por OIDC con código, passkeys, sesiones de celular y laptop,
@@ -339,20 +340,20 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Pruebas:** receta (Google y WebAuthn reemplazados por respuestas inventadas); correo no autorizado;
   huella una vez por día; límite de intentos.
 
-**V2 · Ingreso con QR y sesión vencida** (RF-US-02, RF-US-10) — M
+**V2 · Ingreso con QR y sesión vencida** (RF-US-02, RF-US-10) — M · **hecha**
 - **Depende de:** V1, D1, B4.
 - **Lee:** CU-01 «entrar en la laptop» y «sesión vencida»; ADR-0031 §4 y §6, 0030 §4.
 - **Dueña de:** el QR en `login/` (canal propio sin sesión, código de 60 s de un solo uso); el ingreso
   encima de la pantalla que repite el pedido que falló.
 - **Pruebas:** receta; código vencido o usado; recorrido completo «entrar con QR».
 
-**V3 · Administración** (CU-02: RF-CF-02 a RF-CF-04; CU-01: RF-US-11) — M
+**V3 · Administración** (CU-02: RF-CF-02 a RF-CF-04; CU-01: RF-US-11) — M · **hecha**
 - **Depende de:** B8, D4.
 - **Lee:** CU-02; `configuracion.md`; RF-US-11; `features/admin/`.
 - **Dueña de:** `backend/admin/`, `shared/admin/`, `features/admin/`. Quitar un correo borra sus sesiones y
   passkeys; nadie quita el propio.
 
-**V4 · Planillas e Historial de precios** (CU-04) — L
+**V4 · Planillas e Historial de precios** (CU-04) — L · **hecha**
 - **Depende de:** B8, D4.
 - **Lee:** CU-04; `listas-de-precios.md`; ADR-0025 §1–3 y §5, 0029 §7; `features/lists/`,
   `features/price-history/`.
@@ -361,7 +362,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Pruebas:** receta, con un parser de prueba; planilla sin parser o reconocida por dos; aumentos sobre el
   umbral; solo la última planilla por proveedor (RF-LP-18).
 
-**V6 · Catálogo en el dispositivo y Productos** (CU-06; CU-07 base y fórmula) — L
+**V6 · Catálogo en el dispositivo y Productos** (CU-06; CU-07 base y fórmula) — L · **hecha**
 - **Depende de:** B8, B7, D2.
 - **Lee:** CU-06, CU-07; RF-LP-08, RF-LP-19, RF-VE-01, RF-VE-10, RF-US-06, RF-US-07, RF-IN-11, RF-IN-14;
   ADR-0029, 0030 §2; `features/catalog/`, `domain/ProductFinder/`.
@@ -371,7 +372,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   de ahí, con el avance de D2; `features/catalog/`.
 - **Pruebas:** receta; cambios desde una versión; borrados; recorridos completos: no.
 
-**K1 · Repaso de la ola 1** — S
+**K1 · Repaso de la ola 1** — S · **hecha**
 - **Depende de:** toda la ola 1.
 - **Lee:** los diffs de la ola (`git log`), `src/CONVENTIONS.md`.
 - **Dueña de:** juntar lo duplicado en `app/`, `db/`, `domain/`, `lib/` o `shared/`; sumar al glosario los
@@ -379,7 +380,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 
 ### Ola 2
 
-**V6b · Escanear con el celular para la compu** (CU-06 «Escaneo desde el celular»; RF-VE-01, RF-US-06) — M
+**V6b · Escanear con el celular para la compu** (CU-06 «Escaneo desde el celular»; RF-VE-01, RF-US-06) — M · **hecha**
 - **Depende de:** K1.
 - **Lee:** CU-06; ADR-0030, 0035; `domain/BarcodeScanner/`, `features/catalog/`, `backend/catalog/routes.ts`.
 - **Dueña de:** el evento que le pide al celular vinculado abrir la cámara; del lado del celular, la cámara
@@ -390,13 +391,13 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Pruebas:** receta; el escaneo llega solo a la compu del mismo usuario; recorrido completo «escanear con
   el celular desde Productos».
 
-**V8 · Ficha de producto** (CU-06 ficha, CU-07 explicación, CU-08 bajas) — M
+**V8 · Ficha de producto** (CU-06 ficha, CU-07 explicación, CU-08 bajas) — M · **hecha**
 - **Depende de:** K1.
 - **Lee:** RF-IN-11, RF-PR-02 a RF-PR-04; CU-08; `features/product/`.
 - **Dueña de:** `backend/product/` (ficha, ubicación y mínimo, dar de baja, % elegido), `features/product/`.
   Código de barras y foto: los pedidos de V6.
 
-**V9 · Vender** (CU-09; CU-07 recálculo) — L
+**V9 · Vender** (CU-09; CU-07 recálculo) — L · **hecha**
 - **Depende de:** K1, D2.
 - **Lee:** CU-09; `ventas.md`, `precio-de-venta.md`; ADR-0023, 0027, 0029 §6, 0041 §3; `features/sell/`.
 - **Dueña de:** `backend/sell/` (cobrar: venta + stock + anomalías + costo unitario en una transacción;
@@ -405,29 +406,29 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Pruebas:** receta; redondeo del total; recargos por medio de pago; precio a mano fuera del umbral;
   recorrido completo «vender y cobrar».
 
-**V10 · Inventario** (CU-11) — M
+**V10 · Inventario** (CU-11) — M · **hecha**
 - **Depende de:** K1.
 - **Lee:** CU-11; RF-IN-04 a RF-IN-08, 10, 12, 13; `features/count/`.
 - **Dueña de:** `backend/count/`, `features/count/`.
 - **Pruebas:** receta; diferencia en un inventariado; recorrido completo «contar stock».
 
-**V11 · Pedidos** (CU-12) — L
+**V11 · Pedidos** (CU-12) — L · **hecha**
 - **Depende de:** K1.
 - **Lee:** CU-12; `compras.md` (CO-01, 05, 06), RF-LP-15, RF-LP-16; `features/orders/`.
 - **Dueña de:** `backend/orders/`, `features/orders/`, `daily/lateOrders.ts`.
 - **Pruebas:** receta; numeración correlativa; atrasado abre su anomalía una vez.
 
-**V15 · Facturas de proveedores y Costos fijos** (CU-15) — M
+**V15 · Facturas de proveedores y Costos fijos** (CU-15) — M · **hecha**
 - **Depende de:** K1, R1, D3.
 - **Lee:** CU-15; RF-CO-04, RF-RE-03; ADR-0034 §4; `features/invoices/`, `features/expenses/`.
 - **Dueña de:** `backend/invoices/`, `backend/expenses/`, sus `features/`, `daily/fixedCosts.ts`; en
   `backend/admin/`, que la categoría «Otros» no se pueda quitar (RF-RE-03).
 
-**K2 · Repaso de la ola 2** — S. Igual que K1; además, cada `phoneOwner` de prueba pasa al gancho de V6b.
+**K2 · Repaso de la ola 2** — S · **hecha**. Igual que K1; además, cada `phoneOwner` de prueba pasa al gancho de V6b.
 
 ### Ola 3
 
-**V7 · Anomalías** (CU-03) — M
+**V7 · Anomalías** (CU-03) — M · **hecha**
 - **Depende de:** K2, D4; para el issue real, la acción del responsable A7.
 - **Lee:** CU-03; `anomalias.md`; ADR-0025 §3–4; `features/anomalies/`.
 - **Dueña de:** `backend/anomalies/` (lista, revisada con comentario, las resoluciones de un toque, «Pedir el
@@ -435,13 +436,13 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Pruebas:** receta; anonimización (estructura igual, números cambiados, 50 filas); el issue con un
   `fetch` inventado.
 
-**V12 · Ventas del día y caja** (CU-10) — L
+**V12 · Ventas del día y caja** (CU-10) — L · **hecha**
 - **Depende de:** K2, R1, D3.
 - **Lee:** CU-10; RF-VE-05, 08, 09, 12, 13; `features/sales/`.
 - **Dueña de:** `backend/sales/` (anular, devolver, ventas diferidas leídas del cuaderno, apertura y cierre
   de caja), `features/sales/`.
 
-**V13 · Recepción** (CU-13) — L
+**V13 · Recepción** (CU-13) — L · **hecha**
 - **Depende de:** K2, R1, D3.
 - **Lee:** CU-13; RF-CO-02, 03, 07 a 09, RF-IN-09; ADR-0034 §4, 0030 §2; `features/receive/`.
 - **Dueña de:** `backend/receive/` (lectura del remito vinculada al catálogo, producto provisorio, stock,
@@ -451,7 +452,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   producto desde su renglón pasa por `domain/ProductEdits` (hoy queda solo en pantalla).
 - **Pruebas:** receta; recorrido completo «recibir un pedido».
 
-**V14 · Clientes y cuenta corriente** (CU-14) — M
+**V14 · Clientes y cuenta corriente** (CU-14) — M · **hecha**
 - **Depende de:** K2.
 - **Lee:** CU-14; `cuenta-corriente.md`, RF-VE-04; `features/customers/`.
 - **Dueña de:** `backend/customers/`, `features/customers/` (incluye el logo, ADR-0026), `db/seed/customers.ts`.
@@ -459,31 +460,33 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   `db/seed/customers.ts` y `sell.ts` se borra.
 - **Pruebas:** receta; imputación del pago; recorrido completo «cobrar a un cliente».
 
-**K3 · Repaso de la ola 3** — S. Igual que K1.
+**K3 · Repaso de la ola 3** — S · **hecha**. Igual que K1.
 
 ### Ola 4 y cierre
 
-**V16 · Reportes** (CU-16) — M
+**V16 · Reportes** (CU-16) — M · **hecha**
 - **Depende de:** K3.
 - **Lee:** CU-16; `reportes.md`; ADR-0039; `features/reports/`.
 - **Dueña de:** `backend/reports/` (una consulta por indicador en `reports/db/`), `features/reports/`.
 - **Pruebas:** cada indicador con datos inventados, cortes de día en hora de Argentina.
 
-**K4 · Cierre de la construcción** — M
+**K4 · Cierre de la construcción** — M · **hecha, salvo lo que espera a I3**
 - **Depende de:** V16, I3.
 - **Dueña de:** la cabecera en los archivos del frontend que no la tienen y el chequeo extendido a todo
   `src/`; lo que ninguna prueba ejercita, borrado; `src/CONVENTIONS.md` y la documentación con el estado
   final; las funcionalidades conectadas son todas (ningún `api.ts` reexporta mocks).
+- **Lo que espera a I3:** revisar `deploy/` y su documentación con el despliegue automático andando, y
+  marcar I3 y K4 como hechas.
 
 ### Despliegue
 
-**I1 · Imagen y publicación** — M
+**I1 · Imagen y publicación** — M · **hecha**
 - **Depende de:** B1.
 - **Lee:** ADR-0032 §1, 0041 §6, 0043 §7.
 - **Dueña de:** `deploy/Dockerfile`, `.dockerignore`, `.github/workflows/deploy.yml` (después de la revisión
   verde de `main`, runner ARM, acciones fijadas por SHA, imagen en GHCR con el commit, `image.bytes` ≤ 250 MB).
 
-**I2 · Instalación en la VPS** — L
+**I2 · Instalación en la VPS** — L · **hecha**
 - **Depende de:** I1.
 - **Lee:** ADR-0032, 0043 §1–3, 0045.
 - **Dueña de:** `deploy/README.md`, `ferrebress.container`, `ferrebress.caddy`, `env.example`,
@@ -491,7 +494,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   restauración); la regla de `deploy/` en `src/CONVENTIONS.md`.
 - **Listo cuando:** el responsable lo corrió (A3) y `/api/health` y las cabeceras responden desde afuera.
 
-**I3 · Despliegue automático** — M
+**I3 · Despliegue automático** — M · **pendiente**
 - **Depende de:** I2.
 - **Lee:** ADR-0032 §4–5, 0041 §2 y §4.
 - **Dueña de:** `deploy/webhook/` (verificador HMAC y unidades de systemd del usuario), `deploy/switch.sh`,
@@ -499,7 +502,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Listo cuando:** un merge a `main` termina desplegado sin intervención (A5) y `switch.sh <commit>`
   vuelve atrás.
 
-Desde I3, la VPS muestra `main`: lo conectado usa el servidor y lo que falta conectar, sus datos de prueba (aceptado: es el ambiente de pruebas).
+Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al servidor.
 
 ## Acciones del responsable
 
