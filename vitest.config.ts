@@ -27,6 +27,7 @@ export default defineConfig({
         "src/frontend/lib/store/**/*.ts",
         "src/frontend/lib/ui/Toast/sendWithUndo.ts",
         "src/frontend/app/frame/frameAlerts.ts",
+        "src/frontend/app/frame/createReportOpening.ts",
         ...connected.map((feature) => `${features}/${feature}/**/*.ts`),
       ],
       exclude: ["**/*.test.ts", `${features}/*/api.ts`, "**/mocks/**"],
