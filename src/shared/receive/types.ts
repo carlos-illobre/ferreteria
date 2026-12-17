@@ -1,6 +1,9 @@
 // What Recepción exchanges with the backend (CU-13). Amounts in pesos; dates ISO (yyyy-mm-dd).
+import type { InferOutput } from "valibot";
 import type { SupplierInvoice } from "../invoices/types";
 import type { OrderStatus } from "../orders/types";
+import type { AiSpend } from "../reading/types";
+import type { saveReceivingSchema } from "./schemas";
 
 // RF-CO-06: the states an order can be in when its goods arrive (and once they did).
 export type OpenOrderStatus = Extract<OrderStatus, "sent" | "partial" | "received">;
@@ -42,4 +45,27 @@ export interface DeliveryNote {
   lines: ReceivedLine[];
   // The invoice read from the same photo, when it came with the goods (dueDate etc.).
   invoice: Omit<SupplierInvoice, "id" | "supplier" | "deliveryNote" | "receivedDate" | "paidDate"> | null;
+}
+
+// GET /api/receive/receive: what Recepción shows besides the products, which come from the device's catalog
+// (ADR-0029).
+export interface ReceiveData {
+  suppliers: string[];
+  // The open order of each supplier that has one (RF-CO-07).
+  openOrders: Record<string, OpenOrder>;
+  // The day the goods are received (the invoice that came with them is received that day).
+  today: string;
+  // RF-GE-08: how much of the month's AI cap is used.
+  spend: AiSpend;
+}
+
+// POST /api/receive/read: what the photo said, linked (ADR-0034 §4), and the reading to confirm or discard.
+export type ReadDeliveryNote = DeliveryNote & { readingId: string | null };
+
+export type SaveReceiving = InferOutput<typeof saveReceivingSchema>;
+
+// POST /api/receive/save: the receiving and what its order became (null without one).
+export interface ReceivingSaved {
+  receivingId: string;
+  orderStatus: OpenOrderStatus | null;
 }

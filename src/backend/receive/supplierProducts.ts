@@ -1,0 +1,28 @@
+// ADR-0034 §4: the products a supplier's delivery note can bring: its list's and the provisional ones not linked
+// yet, each with its barcodes.
+import type { Kysely } from "kysely";
+import type { Database } from "@backend/db/schema";
+import type { SupplierProduct } from "./productMatch";
+
+export const supplierProducts = async (
+  db: Kysely<Database>,
+  supplierId: string,
+): Promise<SupplierProduct[]> => {
+  const products = await db
+    .selectFrom("product")
+    .select(["id", "code", "name", "brand", "search_text as searchText", "units_per_pack as unitsPerPack"])
+    .where("supplier_id", "=", supplierId)
+    .where("linked_product_id", "is", null)
+    .orderBy("name")
+    .execute();
+  const barcodes = await db
+    .selectFrom("product_barcode")
+    .innerJoin("product", "product.id", "product_barcode.product_id")
+    .select(["product_barcode.product_id", "product_barcode.code"])
+    .where("product.supplier_id", "=", supplierId)
+    .execute();
+  return products.map((product) => ({
+    ...product,
+    barcodes: barcodes.filter((barcode) => barcode.product_id === product.id).map(({ code }) => code),
+  }));
+};
