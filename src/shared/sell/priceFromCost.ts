@@ -1,5 +1,5 @@
 // A product's price from its list cost, discount, markup and VAT (RF-PR-01, RF-PR-03, RF-PR-08).
-import type { Product } from "./types";
+import type { PriceFacts } from "./types";
 
 export interface PriceBreakdown<Price extends number | null = number | null> {
   // The list price minus the discount: the base of the price (RF-PR-08).
@@ -15,12 +15,12 @@ export interface PriceBreakdown<Price extends number | null = number | null> {
 // A price exists exactly when the markup does: a caller with a markup gets numbers, not nulls.
 type PriceOf<Markup extends number | null> = Markup extends number ? number : null;
 
-const lastDiscountOf = (product: Product): number => product.lastOrderDiscount ?? 0;
+const lastDiscountOf = (product: PriceFacts): number => product.lastOrderDiscount ?? 0;
 
 // RF-PR-01: list − discount, + markup, + VAT at the end when the list does not include it.
 // A discount of null uses the one of the last order.
 export const priceFromCost = <Markup extends number | null>(
-  product: Product,
+  product: PriceFacts,
   markup: Markup,
   discount: number | null,
 ): PriceBreakdown<PriceOf<Markup>> => {

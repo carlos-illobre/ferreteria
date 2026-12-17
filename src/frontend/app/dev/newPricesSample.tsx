@@ -1,4 +1,5 @@
 // RF-PR-13: Vender after «Cobrar» when the server had other prices.
+import { signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useViewport } from "@lib/ui/index";
@@ -27,13 +28,13 @@ const sale = {
 const createStore = (): SellStore => {
   const data = {
     sale,
-    products,
     customers,
     paymentMethods,
     settings: pricingSettings,
+    manualPrices: {},
     phoneOwner: linkedPhoneOwner,
   };
-  const sell = createSell(data);
+  const sell = createSell(data, signal(products));
   const store = { ...sell, ...sellActions(sell) };
   store.showNewPrices(newPrices);
   return store;

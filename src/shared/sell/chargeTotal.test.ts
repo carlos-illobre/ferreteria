@@ -1,4 +1,4 @@
-// Cases of the total to charge (RF-PR-06, RF-PR-11).
+// Cases of the total to charge (RF-PR-06, RF-PR-07, RF-PR-11, ADR-0023 §2).
 import { describe, expect, it } from "vitest";
 import { chargeTotal } from "./chargeTotal";
 
@@ -27,6 +27,18 @@ describe("chargeTotal", () => {
       sale: [1000, -5, 25],
       withSurcharge: 950,
       total: 950,
+    },
+    {
+      name: "ADR-0023 §2: a float a hair above the multiple is taken to cents first",
+      sale: [1000.0000000001, 0, 1000],
+      withSurcharge: 1000.0000000001,
+      total: 1000,
+    },
+    {
+      name: "RF-PR-07: a multiple of 0 charges the cents as they are",
+      sale: [1234.567, 0, 0],
+      withSurcharge: 1234.567,
+      total: 1234.57,
     },
   ] as const)("$name", ({ sale: [subtotal, surcharge, multiple], withSurcharge, total }) => {
     expect(chargeTotal(subtotal, surcharge, multiple)).toEqual({ withSurcharge, total });

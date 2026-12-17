@@ -9,15 +9,16 @@ import type {
   SaleLine,
 } from "@shared/sell/types";
 import { sumBy } from "@shared/arrays/sumBy";
-import type { SellData } from "./api";
+import type { SellData } from "./sellData";
 import { createLineMath, type LineMath } from "./createLineMath";
+import type { KeptSale } from "./keptSale";
 
 // Who the customer dialog is choosing for: any sale, or one on account (only those who can).
 export type CustomerPick = "sale" | "account";
 
 export interface Sell extends LineMath {
   data: SellData;
-  // The products, as their photo and barcode get updated during the sale.
+  // The device's catalog (ADR-0029): a new photo or barcode shows at once, and so do the server's new prices.
   products: Signal<Product[]>;
   lines: Signal<SaleLine[]>;
   selectedId: Signal<string | null>;
@@ -60,13 +61,32 @@ const layers = (): Pick<
   photoId: signal<string | null>(null),
 });
 
-// The sale in progress: its signals and what is computed from them.
-export const createSell = (data: SellData): Sell => {
-  const products = signal(data.products);
-  const math = createLineMath(products, data.settings);
-  const lines = signal(data.sale.lines);
-  const selectedId = signal(data.sale.lines[0]?.productId ?? null);
-  const paymentId = signal<PaymentMethodId>("cash");
+const chargeState = (data: SellData): Pick<Sell, "isCharged" | "isCharging" | "oldPrices" | "oldTotal"> => ({
+  isCharged: signal(data.sale.isCharged),
+  isCharging: signal(false),
+  oldPrices: signal<Record<string, number>>({}),
+  oldTotal: signal<number | null>(null),
+});
+
+const newSale = (data: SellData): KeptSale => ({
+  lines: data.sale.lines,
+  invoice: "B",
+  customer: null,
+  paymentId: "cash",
+});
+
+// The sale in progress: its signals and what is computed from them. It opens with the one kept on the device,
+// if any (RF-GE-04).
+export const createSell = (
+  data: SellData,
+  products: Signal<Product[]>,
+  kept: KeptSale | null = null,
+): Sell => {
+  const math = createLineMath({ products, settings: data.settings, manualPrices: data.manualPrices });
+  const sale = kept ?? newSale(data);
+  const lines = signal(sale.lines);
+  const selectedId = signal(sale.lines[0]?.productId ?? null);
+  const paymentId = signal<PaymentMethodId>(sale.paymentId);
   const subtotal = computed(() => sumBy(lines.value, (line) => (math.unitPrice(line) ?? 0) * line.quantity));
   const totalWith = (method: PaymentMethod): ChargeTotal =>
     chargeTotal(subtotal.value, method.surcharge, data.settings.roundMultiple);
@@ -79,14 +99,11 @@ export const createSell = (data: SellData): Sell => {
     products,
     lines,
     selectedId,
-    invoice: signal<InvoiceType>("B"),
-    customer: signal<Customer | null>(null),
+    invoice: signal<InvoiceType>(sale.invoice),
+    customer: signal<Customer | null>(sale.customer),
     paymentId,
     isWhyOpen: signal(true),
-    isCharged: signal(data.sale.isCharged),
-    isCharging: signal(false),
-    oldPrices: signal<Record<string, number>>({}),
-    oldTotal: signal<number | null>(null),
+    ...chargeState(data),
     ...layers(),
     subtotal,
     payment,

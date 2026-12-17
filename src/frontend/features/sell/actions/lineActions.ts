@@ -1,4 +1,4 @@
-import { showToast } from "@lib/ui/index";
+import { showToast } from "@lib/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import { stepQuantity } from "@shared/sell/stepQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";

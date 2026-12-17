@@ -1,0 +1,91 @@
+// The sale in progress survives a reload, «Actualizar» to a new version included (RF-GE-04, ADR-0041 §3), and
+// Vender opens with the product another screen sent to it (RF-US-07).
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
+import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
+import { customers } from "@domain/mocks/customers";
+import type { SaleLine } from "@shared/sell/types";
+import { keepSale, keptSale, type KeptSale } from "./keptSale";
+import { loadSell } from "./loadSell";
+
+const replaceState = vi.fn();
+const openAt = (href: string): void => {
+  vi.stubGlobal("window", { location: { href } });
+  vi.stubGlobal("history", { state: null, replaceState });
+};
+const kept: KeptSale = {
+  lines: [
+    { productId: "p5", quantity: 2, markup: 300, manualPrice: null, supplierDiscount: null },
+    { productId: "gone", quantity: 1, markup: 50, manualPrice: null, supplierDiscount: null },
+  ],
+  invoice: "A",
+  customer: customers[0] ?? null,
+  paymentId: "debit",
+};
+
+beforeEach(() => {
+  const stored = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => stored.set(key, value),
+  });
+  openAt("http://localhost/sell");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  deviceRows.value = mockRows;
+});
+
+describe("the sale kept on the device", () => {
+  it("RF-GE-04: nothing kept yet, Vender opens with its own sale", async () => {
+    expect(keptSale()).toBeNull();
+    expect((await loadSell()).lines.value).toHaveLength(4);
+  });
+
+  it("RF-GE-04: every change is kept, until the screen closes", async () => {
+    const store = await loadSell();
+    const stop = keepSale(store);
+    store.remove(store.lines.value[0] as SaleLine);
+    store.setCustomer(customers[0] ?? null);
+    store.choosePayment("debit");
+    expect(keptSale()).toEqual({
+      lines: store.lines.value,
+      invoice: "A",
+      customer: customers[0],
+      paymentId: "debit",
+    });
+    stop();
+    store.lines.value = [];
+    expect(keptSale()?.lines).toHaveLength(3);
+  });
+
+  it("RF-GE-04: after a reload the kept sale comes back; a line of a product gone is dropped", async () => {
+    sessionStorage.setItem("ferrebress-sale", JSON.stringify(kept));
+    const store = await loadSell();
+    expect(store.lines.value).toEqual([kept.lines[0]]);
+    expect([store.invoice.value, store.customer.value, store.paymentId.value]).toEqual([
+      "A",
+      customers[0],
+      "debit",
+    ]);
+  });
+
+  it("ADR-0029: on a page just opened, the device's catalog is read before placing the lines", async () => {
+    sessionStorage.setItem("ferrebress-sale", JSON.stringify(kept));
+    deviceRows.value = [];
+    expect((await loadSell()).lines.value).toEqual([kept.lines[0]]);
+  });
+
+  it("RF-US-07: the product sent with ?add= goes on top once, and the address loses it", async () => {
+    openAt("http://localhost/sell?add=p1");
+    const store = await loadSell();
+    expect(store.lines.value[0]?.productId).toBe("p1");
+    expect(replaceState).toHaveBeenCalledWith(null, "", new URL("http://localhost/sell"));
+  });
+
+  it("RF-US-07: a product the device does not know is not added", async () => {
+    openAt("http://localhost/sell?add=nothing");
+    expect((await loadSell()).lines.value).toHaveLength(4);
+  });
+});
