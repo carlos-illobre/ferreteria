@@ -1,0 +1,1 @@
+import{Bn as e,En as t,Fn as n,In as r,Rn as i}from"./index-CEPX4i78.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(t(i,{children:o}),s)};export{a as t};
