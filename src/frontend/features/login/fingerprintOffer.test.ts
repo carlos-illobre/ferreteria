@@ -58,4 +58,22 @@ describe("a phone with no fingerprint registered", () => {
     expect(toastList.value.at(-1)?.text).toBe("No se pudo registrar la huella. Probá de nuevo.");
     expect(fingerprintMark.isHere()).toBe(false);
   });
+
+  it("RF-US-02, RF-US-09: a phone not unlocked today (Google from an earlier day) is told to enter with Google", async () => {
+    const locked = new HttpError({
+      kind: "sessionExpired",
+      status: 401,
+      code: "session_expired",
+      message: "",
+    });
+    vi.mocked(api.saveFingerprint).mockRejectedValueOnce(locked);
+    (await notice()).onClick();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(toastList.value.at(-1)).toMatchObject({
+      text: "Para registrar tu huella, entrá de nuevo con Google en este celular.",
+      icon: "fingerprint",
+    });
+    expect(toastList.value.some(({ isOk }) => isOk)).toBe(false);
+    expect(fingerprintMark.isHere()).toBe(false);
+  });
 });

@@ -10,8 +10,8 @@ import { fakeStorage } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
 
-const failure = (status: number): HttpError =>
-  new HttpError({ kind: status ? "saveFailed" : "offline", status, code: null, message: String(status) });
+const failure = (status: number, code: string | null = null): HttpError =>
+  new HttpError({ kind: status ? "saveFailed" : "offline", status, code, message: String(status) });
 const register = async (): Promise<boolean> => {
   const saved = registerFingerprint();
   await vi.advanceTimersByTimeAsync(2000);
@@ -40,6 +40,7 @@ describe("registering the fingerprint", () => {
     [failure(429), "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
     [failure(400), "No se pudo registrar la huella. Probá de nuevo."],
     [failure(401), "No se pudo registrar la huella. Probá de nuevo."],
+    [failure(401, "session_expired"), "Para registrar tu huella, entrá de nuevo con Google en este celular."],
   ])("CU-01: when it fails (%s) it says why and the sheet stays", async (error, text) => {
     vi.mocked(api.saveFingerprint).mockRejectedValueOnce(error);
     expect(await register()).toBe(false);

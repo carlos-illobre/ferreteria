@@ -4,7 +4,15 @@ import { showToast } from "@lib/ui/Toast/showToast";
 import type { ToastItem } from "@lib/ui/Toast/toastList";
 
 export type SignInProblem =
-  "failed" | "limited" | "offline" | "fingerprint" | "register" | "phone" | "code" | "computer";
+  | "failed"
+  | "limited"
+  | "offline"
+  | "fingerprint"
+  | "register"
+  | "phone"
+  | "code"
+  | "computer"
+  | "googleAgain";
 
 const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   failed: { text: "No se pudo entrar con Google. Probá de nuevo.", icon: "circle-x" },
@@ -13,6 +21,11 @@ const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   offline: { text: "Sin conexión. Probá de nuevo cuando vuelva.", icon: "wifi-off" },
   fingerprint: { text: "No se pudo entrar con la huella. Probá de nuevo.", icon: "fingerprint" },
   register: { text: "No se pudo registrar la huella. Probá de nuevo.", icon: "fingerprint" },
+  // RF-US-09: registering takes the phone's session unlocked today; Google unlocks it again.
+  googleAgain: {
+    text: "Para registrar tu huella, entrá de nuevo con Google en este celular.",
+    icon: "fingerprint",
+  },
   // RF-US-02 on the phone: it has no session (or nothing to unlock with), the code no longer serves (or is no
   // computer's code), or the computer could not go in for any other reason.
   phone: { text: "Primero entrá en este celular con Google y tu huella.", icon: "fingerprint" },
