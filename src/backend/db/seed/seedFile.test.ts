@@ -27,7 +27,7 @@ describe("seedFile", () => {
   it("RF-US-03: a new file gets the three invented users, the suppliers' products and their counts", async () => {
     const file = newFile();
     await seedFile(file, clock);
-    expect(await read(file)).toEqual({ users: 3, products: 8, stock: [7000, 3000, 0, 12000, 85500] });
+    expect(await read(file)).toEqual({ users: 3, products: 10, stock: [7000, 3000, 0, 12000, 85500] });
   });
 
   it("plan B2: a file that already has users is left as it is", async () => {

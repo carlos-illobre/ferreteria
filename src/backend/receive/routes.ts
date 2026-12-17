@@ -1,0 +1,23 @@
+// Recepción (CU-13, RF-CO-02, RF-CO-07, RF-CO-08, ADR-0028, ADR-0030 §2, ADR-0034): the screen, reading a delivery
+// note's photo, confirming it, and the photo the computer asks the user's phone for.
+import { Hono } from "hono";
+import type { AppEnv } from "@backend/app/appEnv";
+import { events } from "@backend/app/events";
+import { validBody } from "@backend/app/validBody";
+import { askPhotoSchema, saveReceivingSchema } from "@shared/receive/schemas";
+import { phonePhoto } from "./phonePhoto";
+import { readNote } from "./readNote";
+import { receiveScreen } from "./receiveScreen";
+import { saveReceiving } from "./saveReceiving";
+
+export const routes = new Hono<AppEnv>()
+  .get("/receive", async (c) => c.json(await receiveScreen(c.var.db, c.var.clock())))
+  .post("/read", async (c) => c.json(await readNote(c)))
+  .post("/save", async (c) => c.json(await saveReceiving(c, await validBody(c, saveReceivingSchema))))
+  // ADR-0030 §2: the computer asks; the user's phone opens or closes its camera for it.
+  .post("/askPhoto", async (c) => {
+    const ask = await validBody(c, askPhotoSchema);
+    events.send(c.var.session.userId, "askPhoto", ask);
+    return c.json(ask);
+  })
+  .post("/phonePhoto", async (c) => c.json(await phonePhoto(c)));

@@ -1,0 +1,73 @@
+// POST /api/receive/save (CU-13 step 4, RF-CO-02, RF-CO-04, RF-CO-07, RF-CO-08, RF-IN-09; ADR-0022 §5): the
+// delivery note confirmed, in one transaction: its lines recorded, the stock added (CU-08), the order moved on, the
+// anomalies opened and the invoice that came with it handed to Facturas. The stock and the order change catalog
+// rows, so every device hears of the new version once it commits (ADR-0029 §3); the reading's photo goes then too
+// (RF-GE-07).
+import type { Context } from "hono";
+import type { Transaction } from "kysely";
+import type { AppEnv } from "@backend/app/appEnv";
+import { ApiError } from "@backend/app/apiError";
+import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
+import { events } from "@backend/app/events";
+import { newId } from "@backend/app/newId";
+import type { Database } from "@backend/db/schema";
+import { endReading } from "@backend/reading/endReading";
+import type { ReceivingSaved, SaveReceiving } from "@shared/receive/types";
+import { enterStock, recordReceiving } from "./recordReceiving";
+import { openOrderOf } from "./openOrders";
+import { awaitedLines } from "./orderLines";
+import { enteringLines, type EnteringLine } from "./receivedLines";
+import { receivingAnomalies, type ReceivingFacts } from "./receivingAnomalies";
+import { settleOrder } from "./settleOrder";
+
+type Trx = Transaction<Database>;
+
+interface Receiving {
+  receiving: SaveReceiving;
+  receivingId: string;
+  userId: string;
+  now: Date;
+}
+
+const supplierIdOf = async (trx: Trx, name: string): Promise<string> => {
+  const supplier = await trx.selectFrom("supplier").select("id").where("name", "=", name).executeTakeFirst();
+  if (!supplier) throw new ApiError(400, "unknown_supplier", "The supplier is not in the list.");
+  return supplier.id;
+};
+
+// The open order and what it awaited before this receiving; null without one.
+const orderOf = async (trx: Trx, supplierId: string): Promise<ReceivingFacts["order"]> => {
+  const row = await openOrderOf(trx, supplierId);
+  return row && { row, awaited: await awaitedLines(trx, row) };
+};
+
+// The products whose stock or order changed: every device gets their rows again.
+const touchedIds = (lines: EnteringLine[], order: ReceivingFacts["order"]): string[] => [
+  ...new Set([...lines, ...(order?.awaited ?? [])].map(({ productId }) => productId)),
+];
+
+const receive = async (trx: Trx, given: Receiving): Promise<ReceivingSaved & { version: number }> => {
+  const { receiving, receivingId, userId, now } = given;
+  const supplierId = await supplierIdOf(trx, receiving.supplier);
+  const order = await orderOf(trx, supplierId);
+  const lines = await enteringLines(trx, { supplierId, lines: receiving.lines, now });
+  await recordReceiving(trx, { ...given, supplierId, orderId: order ? order.row.id : null, lines });
+  await enterStock(trx, { ...given, lines });
+  const orderStatus = order ? await settleOrder(trx, { order: order.row, lines, now }) : null;
+  const isCorrected = receiving.reading !== null && receiving.reading.isCorrected;
+  const title = receiving.number || receiving.supplier;
+  await receivingAnomalies(trx, { receivingId, title, lines, order, isCorrected, userId, now });
+  return { receivingId, orderStatus, version: await bumpCatalogVersion(trx, touchedIds(lines, order)) };
+};
+
+export const saveReceiving = async (
+  c: Context<AppEnv>,
+  receiving: SaveReceiving,
+): Promise<ReceivingSaved> => {
+  const now = c.var.clock();
+  const given = { receiving, receivingId: newId(now), userId: c.var.session.userId, now };
+  const { version, ...saved } = await c.var.db.transaction().execute((trx) => receive(trx, given));
+  events.sendAll("catalogChanged", { version });
+  if (receiving.reading) await endReading(c.var.db, c.var.filesDir, receiving.reading);
+  return saved;
+};

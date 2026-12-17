@@ -65,7 +65,6 @@ const Verify = (): JSX.Element => {
           variant="primary"
           size="lg"
           icon="package-check"
-          isBusy={receive.isConfirming.value}
           isDisabled={!receive.canConfirm.value}
           onClick={() => receive.confirm(navigate)}
         >

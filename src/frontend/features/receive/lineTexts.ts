@@ -22,7 +22,7 @@ const packNote = ({ quantity, unitsPerPack }: ReceivedLine): string =>
 export const lineNote = (line: ReceivedLine, order: OpenOrder | null): string => {
   if (line.productId === null) return "Sin producto: se crea provisorio";
   if (isQuantityOff(line, order)) return `Pediste ${line.orderedQuantity}`;
-  if (isPriceOff(line, order)) return `En el pedido: ${formatMoney(line.orderPrice ?? 0)}`;
+  if (isPriceOff(line, order)) return `En el pedido: ${formatMoney(Number(line.orderPrice))}`;
   return packNote(line);
 };
 

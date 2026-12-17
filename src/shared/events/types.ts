@@ -10,4 +10,8 @@ export interface ServerEvents {
   scan: { code: string };
   // RF-US-06, ADR-0030 §2: the computer asks the user's phone to open its camera for it, or to close it.
   phoneScan: { isOpen: boolean };
+  // CU-13, ADR-0030 §2: the computer asks the user's phone to open its camera for the delivery note, or to close it.
+  askPhoto: { isOpen: boolean };
+  // CU-13, ADR-0030 §2: the photo of a delivery note the user's phone took for the computer (WebP, base64).
+  deliveryPhoto: { photo: string };
 }

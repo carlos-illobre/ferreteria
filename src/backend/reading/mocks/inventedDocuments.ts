@@ -18,7 +18,7 @@ const deliveryNote: DeliveryNoteReading = {
 };
 
 const invoice: InvoiceReading = {
-  supplier: "Proveedor de prueba",
+  supplier: "Proveedor sin cargar",
   number: "A 0001-00005679",
   total: 125000,
   dueDate: "2027-01-15",
