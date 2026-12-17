@@ -12,6 +12,7 @@ import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
 import { expectedWith } from "@shared/sales/cashTotals";
 import { countedMethods, type CashClose, type CloseCash } from "@shared/sales/types";
+import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { toCents } from "@shared/units/toCents";
 import { cashOfDay } from "./cashOfDay";
 import { daySales } from "./daySales";
@@ -38,6 +39,18 @@ const countRows = async (trx: Transaction<Database>, { day, counted }: CloseCash
   }));
 };
 
+type CountRow = Awaited<ReturnType<typeof countRows>>[number];
+
+// RF-VE-09: what Anomalías says of each method that was off, in words, as the approved design does: «Efectivo ·
+// faltan $ 2.000», never a negative amount.
+const differenceText = (rows: CountRow[]): string =>
+  rows
+    .map(({ payment_method, expected_cents, counted_cents }) => {
+      const word = counted_cents < expected_cents ? "faltan" : "sobran";
+      return `${paymentMethodNames[payment_method]} · ${word} ${moneyText(Math.abs(counted_cents - expected_cents))}`;
+    })
+    .join(", ");
+
 export const closeCash = async (c: Context<AppEnv>, close: CloseCash): Promise<CashClose> => {
   const { db } = c.var;
   const now = c.var.clock();
@@ -58,7 +71,7 @@ export const closeCash = async (c: Context<AppEnv>, close: CloseCash): Promise<C
     const countedCents = sumBy(off, (row) => row.counted_cents);
     await openAnomaly(trx, {
       ...{ type: "cashDifference", key: `${day}:${now.toISOString()}` },
-      subject: moneyText(countedCents - expectedCents),
+      subject: differenceText(off),
       ...{ data: { day, expectedCents, countedCents }, originId: day, userId, now },
     });
   });

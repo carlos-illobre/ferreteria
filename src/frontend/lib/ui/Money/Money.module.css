@@ -1,0 +1,5 @@
+@layer components {
+  .isNegative {
+    color: var(--error-text);
+  }
+}

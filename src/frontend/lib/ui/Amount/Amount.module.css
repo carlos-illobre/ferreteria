@@ -5,4 +5,8 @@
     vertical-align: 0.32em;
     margin-right: 0.1em;
   }
+
+  .isNegative {
+    color: var(--error-text);
+  }
 }

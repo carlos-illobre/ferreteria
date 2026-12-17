@@ -54,3 +54,9 @@ export interface BusinessToday {
   countedProducts: number;
   countedValue: number;
 }
+
+// GET /api/reports/reports: the four periods at once, so changing the period asks nothing (ADR-0039).
+export interface ReportsData {
+  periods: Record<ReportPeriod, PeriodReport>;
+  today: BusinessToday;
+}

@@ -2,8 +2,8 @@
 // what payments already paid of it.
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import type { AccountProduct } from "@shared/customers/types";
-import { accountLineOf } from "./accountLineOf";
-import type { OpenSale } from "./openSales";
+import { accountLineOf } from "@backend/app/accountLineOf";
+import type { OpenSale } from "@backend/app/openSales";
 
 export const saleDebt = (sale: OpenSale, products: AccountProduct[]): number => {
   const owed = sale.lines.reduce((sum, line) => {

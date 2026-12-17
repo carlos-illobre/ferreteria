@@ -96,14 +96,23 @@ describe("closing the cash register (POST /api/sales/close)", () => {
       { paymentMethod: "mp", amount: -3000 },
     ]);
     expect((await app.anomalies()).filter(({ type }) => type === "cashDifference")).toMatchObject([
-      { subject: "$ -5.000" },
+      { subject: "Efectivo · faltan $ 2.000, Mercado Pago · faltan $ 3.000" },
     ]);
     // RF-AN-01: Anomalías compares what was expected and counted of the methods that were off.
-    expect((await shownAnomalies(app)).find(({ kind }) => kind === "cash")).toMatchObject({
+    expect(
+      (await shownAnomalies(app)).find(({ title }) => title === "Diferencia en el cierre de caja"),
+    ).toMatchObject({
       title: "Diferencia en el cierre de caja",
-      what: "$ -5.000",
+      what: "Efectivo · faltan $ 2.000, Mercado Pago · faltan $ 3.000",
       detail: { type: "compare", expected: ["Esperado", "$ 36.000"], found: ["Contado", "$ 31.000"] },
     });
+  });
+
+  it("RF-VE-09: what was over is said in words too, never as a negative amount", async () => {
+    const app = await withDay();
+    await app.post("close", counted(34_000, 2500));
+    const [anomaly] = (await app.anomalies()).filter(({ type }) => type === "cashDifference");
+    expect(anomaly?.subject).toBe("Efectivo · sobran $ 1.000, Mercado Pago · faltan $ 500");
   });
 
   it("RF-VE-09: a register not opened or already closed answers 409", async () => {

@@ -49,6 +49,7 @@ export { Menu, type MenuItem } from "./Menu/Menu";
 export { Meter } from "./Meter/Meter";
 export { MeterRows, type MeterRow } from "./MeterRows/MeterRows";
 export { MiniStat } from "./MiniStat/MiniStat";
+export { Money } from "./Money/Money";
 export { MoneyInput } from "./MoneyInput/MoneyInput";
 export { Notice } from "./Notice/Notice";
 export { Overlay } from "./Overlay/Overlay";

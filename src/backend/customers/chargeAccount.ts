@@ -13,8 +13,8 @@ import { imputePayment } from "@shared/customers/imputePayment";
 import { isPurchasePaid } from "@shared/customers/isPurchasePaid";
 import type { ChargeAccount, CustomerAccount } from "@shared/customers/types";
 import { toCents } from "@shared/units/toCents";
-import { accountProducts } from "./accountProducts";
-import { openSales } from "./openSales";
+import { accountProducts } from "@backend/app/accountProducts";
+import { openSales } from "@backend/app/openSales";
 import { customerNotFound, readAccount } from "./readAccount";
 import { saleDebt } from "./saleDebt";
 

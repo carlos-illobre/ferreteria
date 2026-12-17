@@ -1,3 +1,4 @@
+import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { PaymentMethodId } from "@shared/sell/types";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
 
@@ -30,9 +31,15 @@ const seeds: Record<ReportPeriod, Seed> = {
     labels: ["9", "10", "11", "12", "13", "15", "16", "17", "18"],
     values: [12, 36, 26, 0, 0, 21, 70, 18, 116],
     current: 8,
-    ...{ sales: 299000, profit: 118000, fixedCosts: 0, paidToSuppliers: 0, salesCount: 8 },
-    fixedCostsByCategory: {},
-    changes: ["−77 % que ayer", "−77 % que ayer", "Sin costos fijos hoy", "−77 % que ayer"],
+    ...{ sales: 299000, profit: 118000, fixedCosts: 145200, paidToSuppliers: 0, salesCount: 8 },
+    // Ingresos brutos paid today outweighs the day's profit: a negative result (−$ 27.200, CU-16).
+    fixedCostsByCategory: { Impuestos: 145200 },
+    changes: [
+      "−77 % que ayer a esta hora",
+      "−77 % que ayer a esta hora",
+      "Sin costos fijos ayer",
+      "−105 % que ayer a esta hora",
+    ],
     payments: { cash: 46000, mp: 70000, transfer: 21000, debit: 18000, credit: 36000, account: 108000 },
   },
   week: {
@@ -44,10 +51,10 @@ const seeds: Record<ReportPeriod, Seed> = {
     ...{ sales: 4733000, profit: 1874000, fixedCosts: 320800, paidToSuppliers: 0, salesCount: 132 },
     fixedCostsByCategory: { Servicios: 118400, Impuestos: 183900, Otros: 18500 },
     changes: [
-      "+12 % que la anterior",
-      "+10 % que la anterior",
-      "+3 % que la anterior",
-      "+11 % que la anterior",
+      "+12 % que la anterior a esta altura",
+      "+10 % que la anterior a esta altura",
+      "+3 % que la anterior a esta altura",
+      "+11 % que la anterior a esta altura",
     ],
   },
   month: {
@@ -66,9 +73,9 @@ const seeds: Record<ReportPeriod, Seed> = {
     },
     changes: [
       "+12 % que noviembre a esta altura",
-      "+9 % que noviembre",
-      "+4 % que noviembre",
-      "+14 % que noviembre",
+      "+9 % que noviembre a esta altura",
+      "+4 % que noviembre a esta altura",
+      "+14 % que noviembre a esta altura",
     ],
   },
   year: {
@@ -91,7 +98,12 @@ const seeds: Record<ReportPeriod, Seed> = {
       Impuestos: 2500000,
       Otros: 1500000,
     },
-    changes: ["+31 % que 2025", "+28 % que 2025", "+22 % que 2025", "+31 % que 2025"],
+    changes: [
+      "+31 % que 2025 a esta altura",
+      "+28 % que 2025 a esta altura",
+      "+22 % que 2025 a esta altura",
+      "+31 % que 2025 a esta altura",
+    ],
   },
 };
 
@@ -103,14 +115,6 @@ const SHARE: Record<PaymentMethodId, number> = {
   debit: 0.1,
   credit: 0.09,
   account: 0.09,
-};
-const NAMES: Record<PaymentMethodId, string> = {
-  cash: "Efectivo",
-  mp: "Mercado Pago",
-  transfer: "Transferencia",
-  debit: "Débito",
-  credit: "Crédito",
-  account: "Cuenta corriente",
 };
 
 const TOP: [string, number][] = [
@@ -130,7 +134,7 @@ const paymentsOf = (seed: Seed): PeriodReport["payments"] =>
     const floor = seed.payments ? Number(amount > 0) : 1;
     return {
       method,
-      name: NAMES[method],
+      name: paymentMethodNames[method],
       amount,
       count: Math.max(floor, Math.round((seed.salesCount * amount) / seed.sales)),
     };
