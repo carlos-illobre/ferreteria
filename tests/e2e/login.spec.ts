@@ -27,7 +27,8 @@ test("RF-US-09: registrar la huella después de Google y entrar con ella", async
   await signedIn(page, "/login?google=in", e2ePhoneToken);
   const sheet = page.getByRole("dialog", { name: "Registrá tu huella" });
   await sheet.getByRole("button", { name: "Registrar la huella" }).click();
-  await expect(page.getByText("Huella registrada")).toBeVisible();
+  // Exact: the closing sheet still says «Con la huella registrada…».
+  await expect(page.getByText("Huella registrada", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/sell$/);
 
   await page.goto("/settings");
