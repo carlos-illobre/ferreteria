@@ -19,6 +19,7 @@
   | Cambio en la respuesta del selector de IVA de un formato | RF-LP-06 |
   | Precio manual que difiere del sugerido más que el umbral | RF-PR-10 |
   | Venta por debajo del costo | RF-AN-03 |
+  | Precio que cambió mientras se cobraba (se cobró el que se mostró) | RF-PR-13 |
   | Diferencia en un conteo de producto inventariado | RF-IN-05 |
   | Diferencia entre pedido y recepción | RF-CO-07 |
   | Producto provisorio (renglón de remito que no está en ninguna lista) | RF-CO-08 |

@@ -23,7 +23,7 @@ export const getSellData = async (): Promise<SellData> => ({
 // RF-PR-13: checking the prices takes a moment; the invented ones never change.
 export const checkPrices: (check: CheckPrices) => Promise<PriceCheck> = async () => {
   await mockDelay(900);
-  return { newPrices: [] };
+  return { newPrices: [], approval: "approved" };
 };
 
 // CU-09 step 5: the backend records the sale and takes out the stock.

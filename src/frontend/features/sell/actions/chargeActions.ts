@@ -2,7 +2,14 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { HttpError } from "@lib/http/HttpError";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
 import { showToast } from "@lib/ui/Toast/showToast";
-import type { ChargeSale, Customer, InvoiceType, PaymentMethodId, PriceFacts } from "@shared/sell/types";
+import type {
+  ChargeSale,
+  Customer,
+  InvoiceType,
+  PaymentMethodId,
+  PriceCheck,
+  PriceFacts,
+} from "@shared/sell/types";
 import { checkPrices, saveCharge } from "../api";
 import type { Sell } from "../createSell";
 
@@ -63,13 +70,16 @@ const chargeOf = (store: Sell): ChargeSale => ({
   customerId: store.customer.value?.id ?? null,
 });
 
-// RF-PR-13: the products the server prices otherwise. Without its answer the charge goes on, and the server checks
-// them again when it arrives; but a new version (RF-GE-04) keeps the sale on screen for «Actualizar».
-const newPricesOf = async (sale: ChargeSale): Promise<PriceFacts[] | null> => {
+// RF-PR-13: the products the server prices otherwise, or its signed approval of the prices shown, which the charge
+// carries. Without its answer the charge goes on, and the server checks them again when it arrives; but a new
+// version (RF-GE-04) keeps the sale on screen for «Actualizar».
+const priceCheckOf = async (sale: ChargeSale): Promise<PriceCheck | null> => {
   try {
-    return (await checkPrices({ lines: sale.lines })).newPrices;
+    return await checkPrices({ lines: sale.lines });
   } catch (error) {
-    return error instanceof HttpError && error.kind === "oldVersion" ? null : [];
+    return error instanceof HttpError && error.kind === "oldVersion"
+      ? null
+      : { newPrices: [], approval: null };
   }
 };
 
@@ -104,11 +114,11 @@ const charge = async (store: Sell): Promise<void> => {
   if (store.isCharging.value) return;
   store.isCharging.value = true;
   const sale = chargeOf(store);
-  const newPrices = await newPricesOf(sale);
+  const check = await priceCheckOf(sale);
   store.isCharging.value = false;
-  if (newPrices === null) return;
-  if (newPrices.length) return showNewPrices(store, newPrices);
-  sendCharge(store, sale);
+  if (check === null) return;
+  if (check.newPrices.length) return showNewPrices(store, check.newPrices);
+  sendCharge(store, check.approval === null ? sale : { ...sale, approval: check.approval });
 };
 
 export const chargeActions = (store: Sell): ChargeActions => ({

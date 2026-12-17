@@ -21,11 +21,12 @@
 - **Producto sin stock o no inventariado:** se vende igual.
 - **Precio cambiado al cobrar:** si el servidor tiene otro precio, la venta no se cobra; los renglones
   que cambiaron muestran el precio anterior tachado y el nuevo, con el total nuevo, y el vendedor vuelve
-  a tocar Cobrar. Los renglones con precio a mano no cambian.
+  a tocar Cobrar. Los renglones con precio a mano no cambian. Si cambia en los segundos que el cobro espera
+  para poder deshacerlo, se cobra al precio que se mostró.
 - **Cuenta corriente:** lo agrega CU-14.
 
 ## Anomalías que genera
-Precio manual fuera del umbral · venta por debajo del costo.
+Precio manual fuera del umbral · venta por debajo del costo · precio que cambió mientras se cobraba.
 
 ## Parámetros
 Umbral de diferencia del precio manual · paso de venta por defecto de cada unidad.

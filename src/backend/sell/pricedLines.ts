@@ -19,6 +19,8 @@ export interface PricedLine {
   cost: number;
   // The price from the cost at the line's markup, to compare a manual price with (RF-PR-10).
   suggested: number | null;
+  // RF-PR-13: the server's own price when the line was charged at the approved one, which differed.
+  newPrice: number | null;
 }
 
 const priced = (line: ChargeLine, product: SellProduct): PricedLine => {
@@ -26,11 +28,17 @@ const priced = (line: ChargeLine, product: SellProduct): PricedLine => {
   // RF-PR-03: the device does not let a line without price be charged.
   if (unitPrice === null) throw new ApiError(400, "line_without_price", "A line of the sale has no price.");
   const { withVat, unitPrice: suggested } = priceFromCost(product, line.markup, line.supplierDiscount);
-  return { line, product, unitPrice, cost: withVat, suggested };
+  return { line, product, unitPrice, cost: withVat, suggested, newPrice: null };
 };
 
 export const isPriceChanged = ({ line, unitPrice }: PricedLine): boolean =>
   toE4(unitPrice) !== toE4(line.unitPrice);
+
+// RF-PR-13, ADR-0027 §3: charged at the price the server approved before the 5 s of «Deshacer».
+export const atApprovedPrice = (priced: PricedLine): PricedLine =>
+  isPriceChanged(priced)
+    ? { ...priced, unitPrice: priced.line.unitPrice, newPrice: priced.unitPrice }
+    : priced;
 
 export const pricedLines = async (db: Kysely<Database>, lines: ChargeLine[]): Promise<PricedLine[]> => {
   const products = await sellProducts(db, [...new Set(lines.map(({ productId }) => productId))]);

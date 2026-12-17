@@ -6,8 +6,10 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
 - **RF-GE-01** `[OK]` **No se pudo cargar:** la pantalla lo dice y ofrece «Reintentar». No hay
   reintentos solos.
 - **RF-GE-02** `[OK]` **No se pudo guardar:** lo cargado queda en pantalla, con el aviso y «Reintentar».
-- **RF-GE-03** `[OK]` **Sin conexión:** un aviso fijo arriba. La venta que se estaba armando queda en
-  pantalla y se cobra cuando vuelve la conexión; si no vuelve, se vende en papel (RF-VE-05).
+- **RF-GE-03** `[OK]` **Sin conexión:** un aviso fijo arriba; lo que se está cargando queda en pantalla. Al
+  tocar «Cobrar» sin conexión, la pantalla se libera con «Cobrado» y el cobro queda esperando en el aviso que no
+  se cierra solo, con «Reintentar» (RF-GE-05), hasta que vuelve la conexión; si no vuelve, se vende en papel
+  (RF-VE-05).
 - **RF-GE-04** `[OK]` **Versión nueva que obliga a recargar** (el servidor no acepta la versión del
   dispositivo): aviso «Hay una versión nueva» con «Actualizar». La venta que se estaba armando se
   conserva al recargar.

@@ -3,20 +3,33 @@
 // changed since the device showed it charges nothing (409, RF-PR-13); the total is rounded up once, after the
 // payment's surcharge (RF-PR-06, RF-PR-11). Every device hears that the products changed (ADR-0029 §3).
 import type { Context } from "hono";
+import type { Kysely } from "kysely";
 import { ApiError } from "@backend/app/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { newId } from "@backend/app/newId";
+import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
 import { chargeTotal } from "@shared/sell/chargeTotal";
 import type { ChargeDone, ChargeSale } from "@shared/sell/types";
 import { customerMayBuy } from "./customerMayBuy";
-import { isPriceChanged, pricedLines, type PricedLine } from "./pricedLines";
+import { atApprovedPrice, isPriceChanged, pricedLines, type PricedLine } from "./pricedLines";
+import { isApproved } from "./priceApproval";
 import type { SaleOrigin } from "./saleAnomalies";
 import { sellParams } from "./sellParams";
 import { writeSaleLine } from "./writeSaleLine";
+
+// RF-PR-13: a price that changed since the device showed it charges nothing, unless the server approved the
+// device's prices before the 5 s of «Deshacer» (ADR-0027 §3): then they are charged, with an anomaly.
+const chargedLines = async (db: Kysely<Database>, sale: ChargeSale, now: Date): Promise<PricedLine[]> => {
+  const priced = await pricedLines(db, sale.lines);
+  if (!priced.some(isPriceChanged)) return priced;
+  if (!isApproved(sale.approval, sale.lines, now))
+    throw new ApiError(409, "price_changed", "A price changed since the device showed it.");
+  return priced.map(atApprovedPrice);
+};
 
 const totalOf = (priced: PricedLine[], sale: ChargeSale, origin: SaleOrigin): number => {
   const subtotal = sumBy(priced, ({ unitPrice, line }) => unitPrice * line.quantity);
@@ -45,9 +58,7 @@ export const chargeSale = async (c: Context<AppEnv>, sale: ChargeSale): Promise<
   const origin: SaleOrigin = { saleId: newId(now), userId: c.var.session.userId, now, params };
   const total = await c.var.db.transaction().execute(async (trx) => {
     await customerMayBuy(trx, sale);
-    const priced = await pricedLines(trx, sale.lines);
-    if (priced.some(isPriceChanged))
-      throw new ApiError(409, "price_changed", "A price changed since the device showed it.");
+    const priced = await chargedLines(trx, sale, now);
     const charged = totalOf(priced, sale, origin);
     await trx
       .insertInto("sale")

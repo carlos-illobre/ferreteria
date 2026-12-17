@@ -1,5 +1,5 @@
-// CU-09 «Anomalías que genera», RF-AN-01: a price by hand far from the suggested one (RF-PR-10) and a sale below
-// cost (RF-AN-03), one per line. They never stop the sale.
+// CU-09 «Anomalías que genera», RF-AN-01: a price by hand far from the suggested one (RF-PR-10), a price that
+// changed while charging (RF-PR-13) and a sale below cost (RF-AN-03), one per line. They never stop the sale.
 import type { Transaction } from "kysely";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
@@ -39,6 +39,12 @@ export const saleAnomalies = async (
       ...common,
       type: "manualPrice",
       data: { productId: product.id, manualPrice: unitPrice, suggested, deviation },
+    });
+  if (priced.newPrice !== null)
+    await openAnomaly(trx, {
+      ...common,
+      type: "priceChangedAtCharge",
+      data: { productId: product.id, chargedPrice: unitPrice, newPrice: priced.newPrice },
     });
   if (isBelowCost(unitPrice, cost, params.belowCost))
     await openAnomaly(trx, {

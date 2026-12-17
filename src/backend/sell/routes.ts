@@ -10,6 +10,6 @@ import { sellScreen } from "./sellScreen";
 export const routes = new Hono<AppEnv>()
   .get("/sell", async (c) => c.json(await sellScreen(c.var.db)))
   .post("/checkPrices", async (c) =>
-    c.json(await checkPrices(c.var.db, await validBody(c, checkPricesSchema))),
+    c.json(await checkPrices(c.var.db, c.var.clock(), await validBody(c, checkPricesSchema))),
   )
   .post("/charge", async (c) => c.json(await chargeSale(c, await validBody(c, chargeSaleSchema))));

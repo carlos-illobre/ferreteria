@@ -103,9 +103,11 @@ export type ChargeLine = InferOutput<typeof chargeSaleSchema>["lines"][number];
 export type CheckPrices = InferOutput<typeof checkPricesSchema>;
 export type ChargeSale = InferOutput<typeof chargeSaleSchema>;
 
-// RF-PR-13: the products whose price the device had old; empty when every line keeps its price.
+// RF-PR-13: the products whose price the device had old; empty when every line keeps its price, and then the
+// server's signed approval of those prices, which the charge carries (null while some changed).
 export interface PriceCheck {
   newPrices: PriceFacts[];
+  approval: string | null;
 }
 
 // CU-09 step 5: the sale recorded and what was charged, rounded (RF-PR-06).

@@ -39,7 +39,12 @@ describe("charging", () => {
     expect(texts()).toEqual(["Cobrado · $ 95.000"]);
     await vi.advanceTimersByTimeAsync(5000);
     const [sale, key] = vi.mocked(api.saveCharge).mock.calls[0] ?? [];
-    expect(sale).toMatchObject({ paymentMethod: "cash", invoiceType: "A", customerId: "la" });
+    expect(sale).toMatchObject({
+      paymentMethod: "cash",
+      invoiceType: "A",
+      customerId: "la",
+      approval: "approved",
+    });
     expect(sale?.lines[0]).toEqual({
       productId: "p3",
       quantity: 1,
@@ -95,6 +100,7 @@ describe("charging", () => {
         { id: "p3", listPrice: 9985.3, listIncludesVat: false, vatRate: 21, lastOrderDiscount: 10 },
         { id: "p6", listPrice: 3324.8, listIncludesVat: false, vatRate: 21, lastOrderDiscount: null },
       ],
+      approval: null,
     });
     await store.charge();
     expect(productOf(store, "p3").listPrice).toBe(9985.3);
@@ -116,6 +122,8 @@ describe("charging", () => {
       vi.mocked(api.checkPrices).mockRejectedValueOnce(httpFailure(kind));
       await store.charge();
       expect(texts()).toEqual(["Cobrado · $ 95.000"]);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(vi.mocked(api.saveCharge).mock.calls[0]?.[0]).not.toHaveProperty("approval");
     },
   );
 

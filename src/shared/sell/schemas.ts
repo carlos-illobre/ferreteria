@@ -33,4 +33,7 @@ export const chargeSaleSchema = v.object({
   invoiceType: v.picklist(["A", "B"]),
   // null: «Cliente de mostrador» (RF-VE-03).
   customerId: v.nullable(v.string()),
+  // RF-PR-13: the server's signed approval of these prices, from checkPrices; without it, a price that changed
+  // since then charges nothing.
+  approval: v.optional(v.pipe(v.string(), v.maxLength(20_000))),
 });
