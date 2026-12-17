@@ -8,11 +8,15 @@ export interface CircleButtonProps {
   icon?: IconName;
   children?: ComponentChildren;
   isPressed?: boolean;
-  // Button's busy state: its spinner in place of the icon, and taps ignored.
+  // Button's busy state: its spinner in place of the icon, and taps ignored. A capture of the screen taken
+  // meanwhile shows the icon (lib/image/captureMarks).
   isBusy?: boolean;
   class?: string | undefined;
   onClick: () => void;
 }
+
+const content = (props: CircleButtonProps): ComponentChildren =>
+  props.icon ? <Icon name={props.icon} /> : props.children;
 
 // The round button of the header (sun and moon, eye, report); its label shows as a tooltip.
 export const CircleButton = (props: CircleButtonProps): JSX.Element => (
@@ -26,11 +30,14 @@ export const CircleButton = (props: CircleButtonProps): JSX.Element => (
     onClick={props.onClick}
   >
     {props.isBusy ? (
-      <span class={buttonStyles.spinner} />
-    ) : props.icon ? (
-      <Icon name={props.icon} />
+      <>
+        <span class={styles.isHidden} data-capture="restore">
+          {content(props)}
+        </span>
+        <span class={buttonStyles.spinner} data-capture="skip" />
+      </>
     ) : (
-      props.children
+      content(props)
     )}
   </button>
 );
