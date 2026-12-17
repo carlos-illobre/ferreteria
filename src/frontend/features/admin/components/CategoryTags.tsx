@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Input, RemovableChip } from "@lib/ui/index";
+import { keptCategory } from "@shared/expenses/keptCategory";
 import { useAdmin } from "../useAdmin";
 import styles from "./CategoryTags.module.css";
 
@@ -35,7 +36,8 @@ const AddTag = (): JSX.Element => {
   );
 };
 
-// The fixed cost categories: each one with its cross, and a field to add another.
+// The fixed cost categories: each one with its cross but «Otros», which always stays (RF-RE-03), and a field to
+// add another.
 export const CategoryTags = (): JSX.Element => {
   const admin = useAdmin();
   return (
@@ -44,7 +46,7 @@ export const CategoryTags = (): JSX.Element => {
         <RemovableChip
           key={category}
           removeLabel={`Sacar ${category}`}
-          onRemove={() => admin.removeCategory(category)}
+          onRemove={category === keptCategory ? undefined : () => admin.removeCategory(category)}
         >
           {category}
         </RemovableChip>

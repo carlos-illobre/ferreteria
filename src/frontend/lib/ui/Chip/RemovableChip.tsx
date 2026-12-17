@@ -7,20 +7,23 @@ export interface RemovableChipProps {
   // Read by screen readers on the cross («Sacar …»).
   removeLabel: string;
   class?: string | undefined;
-  onRemove: () => void;
+  // Without it the value stays: no cross.
+  onRemove?: (() => void) | undefined;
 }
 
-// A chosen value that can be taken out with its cross.
+// A chosen value that can be taken out with its cross (one that must stay has none).
 export const RemovableChip = ({
   children,
   removeLabel,
   class: className = "",
   onRemove,
 }: RemovableChipProps): JSX.Element => (
-  <span class={`${styles.chip} ${styles.removable} ${className}`} data-selected>
+  <span class={`${styles.chip} ${onRemove ? styles.removable : ""} ${className}`} data-selected>
     {children}
-    <button type="button" class={styles.remove} aria-label={removeLabel} onClick={onRemove}>
-      <Icon name="x" size="s" />
-    </button>
+    {onRemove && (
+      <button type="button" class={styles.remove} aria-label={removeLabel} onClick={onRemove}>
+        <Icon name="x" size="s" />
+      </button>
+    )}
   </span>
 );
