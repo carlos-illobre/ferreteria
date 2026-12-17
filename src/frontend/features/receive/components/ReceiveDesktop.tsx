@@ -33,7 +33,7 @@ const Shoot = (): JSX.Element => {
       <CameraCard />
       <ReceiptUpload
         title="También con la computadora"
-        hint="Con su cámara, o un archivo (foto o PDF): se lee igual"
+        hint="Con su cámara, o una foto ya guardada: se lee igual"
         readingText="Leyendo el remito…"
         onManual={receive.manual}
         // The camera above already says the 80 % (RF-GE-08): said once.

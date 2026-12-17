@@ -60,7 +60,7 @@ const Idle = ({ title, hint, spend, onFile }: IdleProps): JSX.Element => (
       Sacarle una foto
     </PickFile>
     {!useViewport().isPhone.value && (
-      <PickFile accept="image/*,application/pdf" variant="plain" onFile={onFile}>
+      <PickFile accept="image/*" variant="plain" onFile={onFile}>
         <Icon name="upload" size="s" />
         Subir un archivo
       </PickFile>
