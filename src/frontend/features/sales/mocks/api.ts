@@ -1,58 +1,111 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): the same exports as api.ts, for development, previews, visual and store tests.
 import { mockDelay } from "@lib/dev/mockDelay";
 import { customers } from "@domain/mocks/customers";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { today } from "@domain/mocks/today";
-import type { CashOpening, SalesDay } from "@shared/sales/types";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { weekdayName } from "@shared/dates/weekdayName";
-import type { Customer, SaleUnit } from "@shared/sell/types";
-import { notebookPage, type NotebookPage } from "./notebookPage";
+import { expectedWith } from "@shared/sales/cashTotals";
+import type {
+  CashClose,
+  CashOpening,
+  CloseCash,
+  DaySale,
+  NotebookPage,
+  OpenCash,
+  PaperSales,
+  ReadNotebook,
+  ReturnSale,
+  SalesData,
+  SalesDay,
+  VoidSale,
+} from "@shared/sales/types";
+import { countedMethods } from "@shared/sales/types";
+import { notebookPage } from "./notebookPage";
 import * as days from "./salesDays";
 
-export interface SalesData {
-  day: SalesDay;
-  // The date today (the calendar of «Ver otro día» and the paper sales count back from it).
-  today: string;
-  // Who uses the app now: the one who opens or closes the cash register.
-  user: string;
-  // The time now (mock clock): what a void or the close records.
-  now: string;
-  // What «Abrir la caja» proposes: now and the usual change (RF-VE-13).
-  openingSample: CashOpening;
-  customers: Customer[];
-  // RF-VE-05: paper sales are loaded up to this many days back (Administración).
-  paperDays: number;
-  // RF-VE-07: the step of each unit, for the quantities returned.
-  unitSteps: Record<SaleUnit, number>;
-}
+export type { SalesData };
+
+const USER = "Usuario de prueba";
+const NOW = "19:05";
 
 // «2026-12-10» → «Jueves 10/12», the way the screen names a past day (RF-VE-12).
 const dayLabel = (date: string): string => `${weekdayName(date)} ${dayMonth(date)}`;
 
-// Mock data until the backend exists: today, or the day chosen (RF-VE-12).
+// Today, or the day chosen (RF-VE-12).
 export const getSalesDay = async (date: string = today): Promise<SalesDay> =>
   date === today ? days.todayNormal : days.pastDay(date, dayLabel(date));
 
 export const getSalesData = async (): Promise<SalesData> => ({
   day: await getSalesDay(),
   today,
-  user: "Usuario de prueba",
-  now: "19:05",
-  openingSample: { time: "08:30", by: "Usuario de prueba", change: 25000 },
+  user: USER,
+  now: NOW,
+  openingSample: { time: "08:30", by: USER, change: 25000 },
   customers,
   paperDays: 7,
   unitSteps: pricingSettings.unitSteps,
+  spend: "ok",
 });
 
-// The backend records the opening (RF-VE-13), the void or return (RF-VE-08), the close (RF-VE-09)
-// and the paper sales (RF-VE-05); closing takes a moment.
-export const saveOpening = async (opening: CashOpening): Promise<CashOpening> => opening;
-export const saveClose = async (): Promise<void> => mockDelay(900);
+const saleOf = (saleId: string): DaySale => days.todayNormal.sales.find(({ id }) => id === saleId) as DaySale;
 
-// The simulated photo of the notebook page and its reading, until the real ones (RF-VE-05).
-export const takeNotebookPhoto = (): NotebookPage => notebookPage;
-export const readNotebookPage = async (page: NotebookPage): Promise<NotebookPage> => mockDelay(1800, page);
+// RF-VE-08: the sale voided at the mock's time.
+export const saveVoid: (body: VoidSale, key: string) => Promise<DaySale> = async ({ saleId, reason }) => ({
+  ...saleOf(saleId),
+  voidNote: `Anulada a las ${NOW}. Motivo: «${reason}».`,
+});
+
+// RF-VE-08: the products returned leave the customer's quantities.
+export const saveReturn: (body: ReturnSale, key: string) => Promise<DaySale> = async ({ saleId, lines }) => {
+  const sale = saleOf(saleId);
+  const back = (lineId: string): number => lines.find((line) => line.lineId === lineId)?.quantity ?? 0;
+  return {
+    ...sale,
+    items: sale.items.map((item) => ({ ...item, quantity: item.quantity - back(item.lineId) })),
+  };
+};
+
+// RF-VE-13: opened at the time given.
+export const saveOpening: (body: OpenCash, key: string) => Promise<CashOpening> = async ({
+  time,
+  change,
+}) => ({
+  time,
+  by: USER,
+  change,
+});
+
+// RF-VE-09: closing takes a moment; what differs from what today's sample expects.
+export const saveClose: (body: CloseCash, key: string) => Promise<CashClose> = async ({ counted }) => {
+  const { sales, opening } = days.todayNormal;
+  const differences = countedMethods
+    .map((paymentMethod) => ({
+      paymentMethod,
+      amount:
+        (counted.find((count) => count.paymentMethod === paymentMethod)?.amount ?? 0) -
+        expectedWith(sales, paymentMethod, opening?.change ?? 0),
+    }))
+    .filter(({ amount }) => amount !== 0);
+  return mockDelay(900, { time: NOW, by: USER, differences });
+};
+
+// RNF-08: «Deshacer» of the close.
+export const reopenCash: (day: string, key: string) => Promise<{ day: string }> = async (day) => ({ day });
+
+// The simulated photo of the notebook page while it is read; the reading takes a moment (RF-VE-05).
+export const notebookPreview = (): NotebookPage => notebookPage;
+export const readNotebookPage: (photo: Blob) => Promise<ReadNotebook> = async () =>
+  mockDelay(1800, { ...notebookPage, readingId: null });
+export const discardReading: (readingId: string) => Promise<void> = async () => undefined;
+
+// RF-VE-05: the paper sales saved, each with its id.
+export const savePaperSales: (body: PaperSales, key: string) => Promise<{ saleIds: string[] }> = async ({
+  sales,
+}) => ({
+  saleIds: sales.map((_, index) => `paper-${index + 1}`),
+});
 
 // What the seller counted, until it is typed: a sample count, 2.000 short in cash.
-export const countedSample = (expected: number, isCash: boolean): number => expected - (isCash ? 2000 : 0);
+export const countedSample = (expected: number, isCash: boolean): number | null =>
+  expected - (isCash ? 2000 : 0);

@@ -1,6 +1,6 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import type { DaySale, SalesDay } from "@shared/sales/types";
-import type { SalesData } from "./api";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
+import type { DaySale, SalesData, SalesDay } from "@shared/sales/types";
 import { filterSales, type SaleFilter } from "./saleFilters";
 
 // What a sale's reason window does: void all of it or return some products (RF-VE-08).
@@ -25,6 +25,7 @@ export interface Sales {
 }
 
 export const createSales = (data: SalesData): Sales => {
+  aiSpend.value = data.spend;
   const day = signal(data.day);
   const filter = signal<SaleFilter>("all");
   return {

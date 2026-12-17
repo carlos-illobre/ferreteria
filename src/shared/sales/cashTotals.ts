@@ -5,7 +5,8 @@ import type { DaySale } from "./types";
 
 const DIGITAL: PaymentMethodId[] = ["mp", "transfer", "debit", "credit"];
 
-const sum = (sales: DaySale[]): number => sumBy(sales, (sale) => sale.total);
+// A sale counts for what was charged minus what its returns gave back (RF-VE-08).
+const sum = (sales: DaySale[]): number => sumBy(sales, (sale) => sale.total - sale.returned);
 
 // Voided sales count for nothing.
 const live = (sales: DaySale[]): DaySale[] => sales.filter((sale) => !sale.voidNote);

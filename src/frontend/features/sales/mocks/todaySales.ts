@@ -1,9 +1,11 @@
 import type { DaySale } from "@shared/sales/types";
 
-const one = (name: string, quantity = 1): DaySale["items"] => [{ name, quantity, unit: null }];
+type MockSale = Omit<DaySale, "returned">;
+
+const one = (name: string, quantity = 1): DaySale["items"] => [{ lineId: name, name, quantity, unit: null }];
 
 // The sales of the sample day, newest first.
-export const todaySales: DaySale[] = [
+const sales: MockSale[] = [
   {
     ...{ id: "v9", time: "18:42", summary: "Silicona acética Fixnova A300 · 2 un." },
     ...{ items: one("Silicona acética Fixnova A300", 2), total: 8000, paymentMethod: "cash" },
@@ -12,8 +14,8 @@ export const todaySales: DaySale[] = [
   {
     ...{ id: "v8", time: "18:05", summary: "Cable unipolar 2,5 mm² · 25 m · y 1 más" },
     items: [
-      { name: "Cable unipolar 2,5 mm² celeste", quantity: 25, unit: "m" },
-      { name: "Cemento de contacto Fixnova 250 cc", quantity: 4, unit: null },
+      { lineId: "v8-0", name: "Cable unipolar 2,5 mm² celeste", quantity: 25, unit: "m" },
+      { lineId: "v8-1", name: "Cemento de contacto Fixnova 250 cc", quantity: 4, unit: null },
     ],
     ...{ total: 108000, paymentMethod: "account", invoiceType: "A" },
     ...{ customer: "Constructora Los Álamos", voidNote: null },
@@ -59,3 +61,6 @@ export const todaySales: DaySale[] = [
     ...{ invoiceType: "B", customer: null, voidNote: null },
   },
 ];
+
+// None has returns yet.
+export const todaySales: DaySale[] = sales.map((sale) => ({ ...sale, returned: 0 }));
