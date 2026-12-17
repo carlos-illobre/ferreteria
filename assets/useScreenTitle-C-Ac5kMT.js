@@ -1,1 +1,0 @@
-import{Cn as e,Tt as t}from"./index-B-vgCex2.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};

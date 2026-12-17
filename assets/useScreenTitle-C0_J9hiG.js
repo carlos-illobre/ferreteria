@@ -1,0 +1,1 @@
+import{On as e,kt as t}from"./index-6FM_vymC.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
