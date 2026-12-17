@@ -24,7 +24,7 @@ const HowTo = (): JSX.Element => (
 );
 
 // Dragging a file over it lights it up; dropping it imports it.
-const useDrag = (onDrop: () => void): [boolean, HTMLAttributes<HTMLDivElement>] => {
+const useDrag = (onDrop: (file: File) => void): [boolean, HTMLAttributes<HTMLDivElement>] => {
   const [isOver, setIsOver] = useState(false);
   const over = (event: DragEvent): void => {
     event.preventDefault();
@@ -37,7 +37,8 @@ const useDrag = (onDrop: () => void): [boolean, HTMLAttributes<HTMLDivElement>] 
   const drop = (event: DragEvent): void => {
     event.preventDefault();
     setIsOver(false);
-    onDrop();
+    const file = event.dataTransfer?.files[0];
+    if (file) onDrop(file);
   };
   return [
     isOver,

@@ -1,0 +1,20 @@
+// CU-04 alternative flows, RF-LP-02, RF-LP-04: a file no parser could take says why, with «Ver» to open it in
+// Anomalías.
+import { showToast } from "@lib/ui/Toast/showToast";
+import type { ParserRequest, SupplierList } from "@shared/lists/types";
+import { listStageOf, type ListStage } from "./listStage";
+
+// A file no parser knows, or one two parsers recognise, stays in Anomalías (CU-04 alternative flows,
+// RF-LP-02, RF-LP-04).
+const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
+  rejected: () => "Quedó en Anomalías: dos lectores la reconocen",
+  unasked: () => "Avisado en Anomalías: desde ahí se pide el lector nuevo",
+  waiting: (list) =>
+    `Lector pedido el ${(list.parserRequest as ParserRequest).on}: cuando esté, la planilla se importa sola`,
+  notRecognized: () => "El lector nuevo no la reconoce: sigue en Anomalías",
+};
+
+export const tellState = (list: SupplierList, openAnomalies: () => void): void => {
+  const text = stateNotes[listStageOf(list)]?.(list);
+  if (text) showToast({ text, icon: "triangle-alert", action: { label: "Ver", onClick: openAnomalies } });
+};

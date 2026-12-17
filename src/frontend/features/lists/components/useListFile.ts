@@ -1,9 +1,9 @@
 import type { JSX } from "preact";
-import { useFilePick } from "@lib/ui/index";
+import { useFilePick } from "@lib/ui/FilePick/useFilePick";
 import { useLists } from "../useLists";
 
 // The browser's file chooser for the formats the readers know (RF-LP-10); choosing one imports it.
 export const useListFile = (): { open: () => void; input: JSX.Element } => {
   const lists = useLists();
-  return useFilePick({ accept: ".xlsx,.xls,.csv", onFile: () => lists.startImport() });
+  return useFilePick({ accept: ".xlsx,.xls,.csv", onFile: (file) => lists.startImport(file) });
 };

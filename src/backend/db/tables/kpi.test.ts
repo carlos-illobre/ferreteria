@@ -85,6 +85,7 @@ describe("kpi views", () => {
   it("RNF-20 products.total, suppliers.withList: the products and the suppliers with a list in force", async () => {
     const db = await seeded();
     const sheet = {
+      file_kind: "xlsx" as const,
       file_name: "lista.xlsx",
       uploaded_at: now.toISOString(),
       imported_at: null,

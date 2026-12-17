@@ -1,0 +1,116 @@
+// The store of Planillas (CU-04; ADR-0046 «Stores del frontend»): the VAT question, a list's state and its file.
+import { h } from "preact";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runHook } from "@lib/store/runHook";
+import { toastList } from "@lib/ui/Toast/toastList";
+import type { SupplierList } from "@shared/lists/types";
+import * as api from "./api";
+import { ListsContext, type ListsStore } from "./ListsContext";
+import { data, failure, failures, file, loaded, pending, question, toast } from "./listsTestStore";
+import { useListFile } from "./components/useListFile";
+
+vi.mock("./mocks/api", { spy: true });
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+  toastList.value = [];
+});
+
+describe("the VAT question (RF-LP-06)", () => {
+  const asked = async (previousHasVat: boolean | null): Promise<ListsStore> => {
+    vi.mocked(api.importSheet).mockResolvedValueOnce({
+      kind: "vat",
+      question: { ...question, previousHasVat },
+    });
+    const store = await loaded();
+    store.startImport(file);
+    await vi.advanceTimersByTimeAsync(0);
+    return store;
+  };
+
+  it.each([
+    ["the same answer only confirms", { previous: false, hasVat: false }, "sin IVA, como la vez anterior"],
+    [
+      "a different one is noted in Anomalías",
+      { previous: false, hasVat: true },
+      "con IVA: quedó anotado en Anomalías",
+    ],
+    ["the format's first list just imports", { previous: null, hasVat: true }, "con IVA"],
+  ])("RF-LP-06: %s", async (_, { previous, hasVat }, said) => {
+    const text = `Se importó IXNOVA · ${said}`;
+    const store = await asked(previous);
+    store.hasVat.value = hasVat;
+    await store.confirmVat();
+    expect(api.saveVatAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ file: "IXNOVA lista 49.xlsx" }),
+      hasVat,
+    );
+    expect([store.side.value, toast()?.text]).toEqual(["summary", text]);
+  });
+
+  it.each(failures)(
+    "RF-GE-02: an answer not saved (%s) keeps the question; «Reintentar» imports it",
+    async (kind) => {
+      const store = await asked(false);
+      vi.mocked(api.saveVatAnswer).mockRejectedValueOnce(failure(kind));
+      await store.confirmVat();
+      expect(store.side.value).toBe("vat");
+      expect(toast()).toMatchObject({ text: "No se pudo importar la planilla" });
+      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(store.side.value).toBe("summary");
+    },
+  );
+
+  it("RF-LP-04 RF-LP-06: a waiting sheet's question comes with the lists; answered, it goes", async () => {
+    const waiting = { ...question, previousHasVat: null };
+    vi.mocked(api.getListsData).mockResolvedValueOnce({ ...(await data()), vatQuestion: waiting });
+    const store = await loaded();
+    expect([store.side.value, store.vatQuestion.value, store.hasVat.value]).toEqual(["vat", waiting, false]);
+    await store.confirmVat();
+    expect([store.side.value, store.vatQuestion.value]).toEqual(["summary", null]);
+  });
+});
+
+describe("a list's state and its file", () => {
+  it.each([
+    ["rejected", pending({ state: "rejected" }), "Quedó en Anomalías: dos lectores la reconocen"],
+    [
+      "asked",
+      pending({ parserRequest: { on: "11/12", state: "waiting" } }),
+      "Lector pedido el 11/12: cuando esté, la planilla se importa sola",
+    ],
+    [
+      "not recognised",
+      pending({ parserRequest: { on: "07/12", state: "notRecognized" } }),
+      "El lector nuevo no la reconoce: sigue en Anomalías",
+    ],
+  ])("RF-LP-02 RF-LP-04: a file %s says why", async (_, list, text) => {
+    const store = await loaded();
+    store.tellState(list);
+    expect(toast()?.text).toBe(text);
+  });
+
+  it("CU-04: a list in force says nothing", async () => {
+    const store = await loaded();
+    store.tellState(store.lists.value[1] as SupplierList);
+    expect(toast()).toBeUndefined();
+  });
+
+  it("RF-LP-18: «Descargar» gets the file as uploaded", async () => {
+    const store = await loaded();
+    const [list] = store.lists.value as [SupplierList];
+    store.download(list);
+    expect(api.getSheetFile).toHaveBeenCalledWith(list);
+    expect(toast()).toMatchObject({ text: "Se descargó «Lista ERPA diciembre.xlsx»" });
+  });
+
+  it("RF-LP-10: choosing a file imports it", async () => {
+    const store = await loaded();
+    const picker = runHook(useListFile, (inner) => h(ListsContext.Provider, { value: store }, inner));
+    const field = { files: [file], value: "C:\\lista.xlsx" };
+    (picker.input.props as { onChange: (event: unknown) => void }).onChange({ currentTarget: field });
+    expect(api.importSheet).toHaveBeenCalledWith(file);
+  });
+});

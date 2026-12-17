@@ -2,20 +2,13 @@
 // docs/analisis/muestras/README.md, plus the rows the sample does not have.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { read, utils } from "xlsx";
 import type { SheetBook } from "../parserContract";
+import { readBook as readSheets } from "../readBook";
 import { parser3ge } from "./parser3ge";
 
 const fileName = "Lista 3GE 26-08-26.xlsx";
 
-// Test-only SheetJS → SheetBook: the real converter belongs to the import (V4).
-const readBook = (path: URL): SheetBook => {
-  const { Sheets } = read(readFileSync(path));
-  return Object.entries(Sheets).map(([name, sheet]) => ({
-    name,
-    rows: utils.sheet_to_json<(string | number | null)[]>(sheet, { header: 1, defval: null }),
-  }));
-};
+const readBook = (path: URL): SheetBook => readSheets(readFileSync(path), "xlsx");
 
 const sample = readBook(new URL(`../../../../docs/analisis/muestras/${fileName}`, import.meta.url));
 const header = ["Código", "Descripción", "Precio Unitario", "Bulto", "Precio Bulto"];

@@ -1,24 +1,13 @@
 // CU-05 RF-LP-11 RF-LP-13: ERPA's parser against its sample (control table of docs/analisis/muestras/README.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import * as XLSX from "xlsx";
 import type { SheetBook } from "../parserContract";
+import { readBook as readSheets } from "../readBook";
 import { erpa } from "./erpa";
 
 const samples = "docs/analisis/muestras";
 
-// Test-only: the import slice (V4) owns the real SheetJS → SheetBook reading.
-const readBook = (file: string): SheetBook => {
-  const workbook = XLSX.read(readFileSync(`${samples}/${file}`));
-  return workbook.SheetNames.map((name) => ({
-    name,
-    rows: XLSX.utils.sheet_to_json<(string | number | null)[]>(workbook.Sheets[name] as XLSX.WorkSheet, {
-      header: 1,
-      defval: null,
-      raw: true,
-    }),
-  }));
-};
+const readBook = (file: string): SheetBook => readSheets(readFileSync(`${samples}/${file}`), "xlsx");
 
 const sample = readBook("Lista ERPA.xlsx");
 const header = sample[0]?.rows[0] ?? [];
