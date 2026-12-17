@@ -4,14 +4,13 @@ import { formatMoney } from "@lib/format/formatMoney";
 import { formatPercent } from "@lib/format/formatPercent";
 import { StepList, StepRow } from "@lib/ui/index";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
-import type { AccountLine } from "@shared/customers/types";
+import type { AccountLine, AccountProduct } from "@shared/customers/types";
 import { priceFromCost } from "@shared/sell/priceFromCost";
-import type { Product } from "@shared/sell/types";
 import { quantityText } from "../accountText";
 
 export interface LineFormulaProps {
   line: AccountLine;
-  product: Product;
+  product: AccountProduct;
   class?: string | undefined;
 }
 
