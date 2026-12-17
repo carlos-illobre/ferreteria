@@ -13,8 +13,9 @@ import type { ImportAnswer, ImportSheet, ImportSummary, SupplierList } from "@sh
 import { importList } from "./importList";
 import { keepUnread } from "./keepUnread";
 import { listsData } from "./listsData";
-import type { ParserContract, SheetBook } from "./parserContract";
-import { readBook } from "./readBook";
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParserContract } from "./parserContract";
+import { readBook } from "@backend/app/readBook";
 import { recognizeSheet } from "./recognizeSheet";
 import type { ImportedSheet } from "./replaceSheet";
 import { vatQuestion } from "./vatQuestion";

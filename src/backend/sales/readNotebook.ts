@@ -6,6 +6,7 @@ import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
+import { isNamed } from "@backend/app/isNamed";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
 import { readPhoto } from "@backend/reading/readPhoto";
@@ -33,11 +34,6 @@ const productOf = async (db: Db, read: string | null): Promise<{ id: string; nam
     .execute();
   const [only, another] = found;
   return only && !another ? only : null;
-};
-
-const isNamed = (read: string, name: string): boolean => {
-  const [one, other] = [foldSearchText(read.trim()), foldSearchText(name)];
-  return one !== "" && (one.includes(other) || other.includes(one));
 };
 
 // As the sheet's fields take it: «2,5»; empty when it could not be read.

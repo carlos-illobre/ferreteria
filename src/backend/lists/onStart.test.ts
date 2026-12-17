@@ -4,6 +4,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ListsData } from "@shared/lists/types";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { onStart } from "./onStart";
 import type { ParserContract } from "./parserContract";
 import { csvOf, listsApp, sheetOf, testParser, type ListsApp, type TestRow } from "./testLists";
@@ -87,6 +88,18 @@ describe("pending sheets at start (RF-LP-04)", () => {
     parsers.push(testParser("bulonera", "Bulonera"), { ...testParser("bulonera", "Otro"), id: "otro" });
     expect((await started(app)).lists).toMatchObject([{ state: "rejected" }]);
     expect((await anomalies(app)).map(({ type }) => type)).toEqual(["sheetWithoutParser", "sheetTwoParsers"]);
+    // RF-AN-01: Anomalías shows what the file has.
+    expect(
+      (await shownAnomalies(app)).find(({ title }) => title === "Dos lectores reconocen la planilla"),
+    ).toMatchObject({
+      detail: {
+        type: "parser",
+        facts: [
+          ["Hojas", "1"],
+          ["Filas", expect.any(String)],
+        ],
+      },
+    });
   });
 });
 

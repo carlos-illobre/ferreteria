@@ -2,7 +2,10 @@
 // when, and how a reviewed or closed one says it. Each type's look: <group>Looks.test.ts.
 import { describe, expect, it } from "vitest";
 import { seededApp } from "@backend/app/seededApp";
-import { addAnomaly, screen } from "./anomaliesFixtures";
+import { addAnomaly, addStoredAnomaly } from "./anomaliesFixtures";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
+
+const paper = { saleId: "sale-1", day: "2026-12-16" };
 
 describe("the list", () => {
   it("CU-03: open ones first, newest first; who and when; a daily task's says Ferrebress", async () => {
@@ -10,10 +13,10 @@ describe("the list", () => {
     const old = await addAnomaly(app, {
       type: "paperSale",
       subject: "Vieja",
-      data: {},
+      data: paper,
       at: "2026-12-07T13:00:00.000Z",
     });
-    await addAnomaly(app, {
+    await addStoredAnomaly(app, {
       type: "lateOrder",
       subject: "P-0045",
       data: null,
@@ -23,7 +26,7 @@ describe("the list", () => {
     const reviewed = await addAnomaly(app, {
       type: "paperSale",
       subject: "Revisada",
-      data: {},
+      data: paper,
       at: "2026-12-16T14:00:00.000Z",
     });
     await app.request("/api/anomalies/resolve", {
@@ -31,7 +34,7 @@ describe("the list", () => {
       body: JSON.stringify({ id: reviewed, way: "main", comment: "Quedó anotada" }),
       headers: { "Content-Type": "application/json" },
     });
-    const anomalies = await screen(app);
+    const anomalies = await shownAnomalies(app);
     expect(anomalies.map(({ what, when, daysAgo, who }) => [what, when, daysAgo, who])).toEqual([
       ["P-0045", "Ayer, 18:25", 1, "Ferrebress"],
       ["Vieja", "07/12, 10:00", 9, "user@example.com"],
@@ -47,14 +50,14 @@ describe("the list", () => {
 
   it("RF-AN-02: a reviewed one says when: yesterday, a weekday within the week, the date before", async () => {
     const app = await seededApp();
-    const id = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: {} });
+    const id = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: paper });
     const label = async (at: string) => {
       await app.db
         .updateTable("anomaly")
         .set({ reviewed_at: at, review_comment: null })
         .where("id", "=", id)
         .execute();
-      return (await screen(app))[0]?.review;
+      return (await shownAnomalies(app))[0]?.review;
     };
     expect(await label("2026-12-15T15:00:00.000Z")).toEqual({ label: "Revisada ayer", comment: "" });
     expect(await label("2026-12-14T15:00:00.000Z")).toMatchObject({ label: "Revisada el lunes" });
@@ -63,9 +66,9 @@ describe("the list", () => {
 
   it("RF-CO-06: a late order received or cancelled closed by itself", async () => {
     const app = await seededApp();
-    await addAnomaly(app, { type: "lateOrder", subject: "P-0045", data: null });
+    await addStoredAnomaly(app, { type: "lateOrder", subject: "P-0045", data: null });
     await app.db.updateTable("anomaly").set({ closed_at: "2026-12-15T12:00:00.000Z" }).execute();
-    expect((await screen(app))[0]?.review).toEqual({
+    expect((await shownAnomalies(app))[0]?.review).toEqual({
       label: "Se cerró sola",
       comment: "El pedido se recibió o se canceló el 15/12.",
     });
@@ -73,9 +76,10 @@ describe("the list", () => {
 
   it("CU-03: one closed by itself without its own words says the day", async () => {
     const app = await seededApp();
-    await addAnomaly(app, { type: "receivingDifference", subject: "Remito", data: {} });
+    const data = { orderCode: "P-0045", productId: "product-1", ordered: 6, received: 5 };
+    await addAnomaly(app, { type: "receivingDifference", subject: "Remito", data });
     await app.db.updateTable("anomaly").set({ closed_at: "2026-12-15T12:00:00.000Z" }).execute();
-    expect((await screen(app))[0]?.review).toEqual({
+    expect((await shownAnomalies(app))[0]?.review).toEqual({
       label: "Se cerró sola",
       comment: "Se resolvió sola el 15/12.",
     });
@@ -83,12 +87,15 @@ describe("the list", () => {
 
   it("CU-03: one stored without data still shows", async () => {
     const app = await seededApp();
-    await addAnomaly(app, { type: "paperSale", subject: "Venta", data: {} });
+    await addAnomaly(app, { type: "paperSale", subject: "Venta", data: paper });
     await app.db.updateTable("anomaly").set({ data: null }).execute();
-    expect((await screen(app))[0]).toMatchObject({ title: "Venta cargada desde el papel", detail: null });
+    expect((await shownAnomalies(app))[0]).toMatchObject({
+      title: "Venta cargada desde el papel",
+      detail: null,
+    });
   });
 
   it("RF-AN-01: without anomalies the list is empty", async () => {
-    expect(await screen(await seededApp())).toEqual([]);
+    expect(await shownAnomalies(await seededApp())).toEqual([]);
   });
 });

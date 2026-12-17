@@ -2,10 +2,8 @@
 // the invented reader reads, its two products and its late order P-0038), and how the tests read a photo, save a
 // receiving and list the screen.
 import { readdirSync } from "node:fs";
-import { hashToken } from "@backend/app/hashToken";
 import { postJson } from "@backend/app/postJson";
 import { seededApp, seededAt } from "@backend/app/seededApp";
-import { sessionCookie } from "@backend/app/sessionCookie";
 import type { TestApp } from "@backend/app/testApp";
 import { receiveIds, seed } from "@backend/db/seed/receive";
 import { webpPhoto } from "@backend/reading/testReading";
@@ -55,35 +53,3 @@ export const confirmed = (note: DeliveryNote, readingId: string | null = null): 
   invoice: note.invoice,
   reading: readingId === null ? null : { readingId, isCorrected: false },
 });
-
-export interface Channel {
-  next: () => Promise<string>;
-  close: () => Promise<void>;
-}
-
-// The event channel of a signed-in device of the test's user (ADR-0030): the computer's, or `device`'s.
-export const openChannel = async (
-  app: TestApp,
-  device: "computer" | "phone" = "computer",
-): Promise<Channel> => {
-  const token = `token-${device}`;
-  if (device === "phone")
-    await app.db
-      .insertInto("session")
-      .values({
-        ...{ token_hash: hashToken(token), user_id: app.userId, device },
-        ...{
-          expires_at: "2026-12-17T02:59:59.999Z",
-          unlocked_until: "2026-12-17T02:59:59.999Z",
-          created_at: seededAt,
-        },
-      })
-      .execute();
-  const headers = device === "phone" ? { Cookie: `${sessionCookie}=${token}` } : {};
-  const response = await app.request("/api/events", { headers });
-  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-  const decoder = new TextDecoder();
-  return { next: async () => decoder.decode((await reader.read()).value), close: () => reader.cancel() };
-};
-
-export const event = (name: string, data: unknown): string => `data: ${JSON.stringify({ name, data })}\n\n`;

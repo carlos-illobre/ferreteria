@@ -102,7 +102,7 @@ describe("linking a provisional product (RF-CO-08)", () => {
     const id = await addAnomaly(app, {
       type: "provisionalProduct",
       subject: "Tarugo",
-      data: { productId, suggestedId: ids.screw },
+      data: { productId, suggestedId: ids.screw, similarity: 92 },
     });
     expect((await resolve(app, { id, way: "main", comment: "" })).status).toBe(404);
   });

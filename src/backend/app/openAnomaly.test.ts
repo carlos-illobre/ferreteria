@@ -8,7 +8,7 @@ const lateOrder = (userId: string | null): NewAnomaly => ({
   type: "lateOrder",
   key: "order-1",
   subject: "P-0045",
-  data: { expectedDay: "2026-12-14" },
+  data: { supplier: "ERPA", expectedOn: "2026-12-14" },
   originId: "order-1",
   userId,
   now,
@@ -23,7 +23,7 @@ describe("openAnomaly", () => {
         type: "lateOrder",
         key: "lateOrder:order-1",
         subject: "P-0045",
-        data: '{"expectedDay":"2026-12-14"}',
+        data: '{"supplier":"ERPA","expectedOn":"2026-12-14"}',
         origin_id: "order-1",
         user_id: userId,
         created_at: "2026-12-16T15:00:00.000Z",
@@ -44,7 +44,8 @@ describe("openAnomaly", () => {
   it("CU-03: the same key in two types is two anomalies", async () => {
     const { db } = await testApp();
     await openAnomaly(db, lateOrder(null));
-    await openAnomaly(db, { ...lateOrder(null), type: "receivingDifference" });
+    const data = { orderCode: "P-0045", productId: "product-1", ordered: 6, received: 5 };
+    await openAnomaly(db, { ...lateOrder(null), type: "receivingDifference", data });
     expect(await db.selectFrom("anomaly").select("type").orderBy("type").execute()).toEqual([
       { type: "lateOrder" },
       { type: "receivingDifference" },

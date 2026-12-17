@@ -4,13 +4,12 @@
 import type { Kysely } from "kysely";
 import { ApiError } from "@backend/app/apiError";
 import { businessDay } from "@backend/app/businessDay";
-import { lastOrderDiscounts } from "@backend/app/lastOrderDiscounts";
 import { readParams } from "@backend/app/readParams";
+import { sellProducts } from "@backend/app/sellProducts";
 import type { Database } from "@backend/db/schema";
 import { addDays } from "@shared/dates/addDays";
 import type { PaperSales } from "@shared/sales/types";
 import { priceFromCost } from "@shared/sell/priceFromCost";
-import { fromE2 } from "@shared/units/fromE2";
 
 type Db = Kysely<Database>;
 
@@ -27,30 +26,8 @@ const dayInReach = async (db: Db, day: string, now: Date): Promise<void> => {
 
 // The product's cost with VAT, by its id.
 const costs = async (db: Db, ids: string[]): Promise<Map<string, number>> => {
-  const [rows, discounts] = await Promise.all([
-    db
-      .selectFrom("product")
-      .select(["id", "status", "list_price_e4", "is_list_with_vat", "vat_rate_e2"])
-      .where("id", "in", ids)
-      .execute(),
-    lastOrderDiscounts(db, ids),
-  ]);
-  if (rows.length < ids.length) throw new ApiError(404, "product_not_found", "A product does not exist.");
-  if (rows.some(({ status }) => status === "notForSale"))
-    throw new ApiError(409, "not_for_sale", "A product of the sales is not for sale.");
-  return new Map(
-    rows.map((row) => {
-      const facts = {
-        listPrice: (row.list_price_e4 ?? 0) / 10_000,
-        listIncludesVat: row.is_list_with_vat === 1,
-      };
-      const more = {
-        vatRate: row.vat_rate_e2 / 100,
-        lastOrderDiscount: fromE2(discounts.get(row.id) ?? null),
-      };
-      return [row.id, priceFromCost({ id: row.id, ...facts, ...more }, null, null).withVat];
-    }),
-  );
+  const products = await sellProducts(db, ids);
+  return new Map([...products].map(([id, product]) => [id, priceFromCost(product, null, null).withVat]));
 };
 
 const accountsAllowed = async (db: Db, { sales }: PaperSales): Promise<void> => {

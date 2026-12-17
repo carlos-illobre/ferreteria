@@ -12,7 +12,7 @@ import { anonymizeSheet } from "./anonymizeSheet";
 import { issueTarget, openIssue } from "./openIssue";
 import { parserIssue } from "./parserIssue";
 import { pendingSheet } from "./pendingSheet";
-import { sheetCells } from "./sheetCells";
+import { readBook } from "@backend/app/readBook";
 
 export const askParser = async (c: Context<AppEnv>, { id }: AskParser): Promise<ParserAsked> => {
   const { db, filesDir } = c.var;
@@ -20,7 +20,7 @@ export const askParser = async (c: Context<AppEnv>, { id }: AskParser): Promise<
   const sheet = await pendingSheet(db, id);
   const target = issueTarget(process.env, fetch);
   const bytes = await readFile(join(filesDir, `${sheet.file_hash}.${sheet.file_kind}`));
-  const sample = anonymizeSheet(sheetCells(bytes, sheet.file_kind));
+  const sample = anonymizeSheet(readBook(bytes, sheet.file_kind));
   await openIssue(parserIssue(sheet.file_name, sample), target);
   // The sheet's state is not touched: it stays pending, and an import meanwhile is fine.
   await db

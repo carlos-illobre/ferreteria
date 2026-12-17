@@ -2,8 +2,8 @@
 // docs/analisis/muestras/README.md, plus the rows the sample does not have.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { SheetBook } from "../parserContract";
-import { readBook as readSheets } from "../readBook";
+import type { SheetBook } from "@backend/app/readBook";
+import { readBook as readSheets } from "@backend/app/readBook";
 import { parser3ge } from "./parser3ge";
 
 const fileName = "Lista 3GE 26-08-26.xlsx";

@@ -1,6 +1,7 @@
 // The anomalies of an import and the VAT question (CU-04 step 3, RF-LP-06, RF-AN-03).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportAnswer } from "@shared/lists/types";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import type { ParserContract } from "./parserContract";
 import {
   firstRows as first,
@@ -35,6 +36,8 @@ describe("anomalies of an import (CU-04, RF-AN-03)", () => {
     expect(await anomalies(app)).toEqual([]);
     await app.importSheet(sheetOf("erpa", [["L1", "Llave", 200], ...first.slice(1)]));
     expect(await anomalies(app)).toEqual([{ type: "costRise", subject: "ERPA", closed_at: null }]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]?.what).toMatch(/^ERPA · sube \d+ % en promedio$/);
   });
 
   it("RF-AN-03: more unread rows than the threshold (5 %)", async () => {
@@ -46,6 +49,7 @@ describe("anomalies of an import (CU-04, RF-AN-03)", () => {
     app.setNow("2026-12-17T15:00:00.000Z");
     await app.importSheet([...sheetOf("erpa", many), ["título", "", ""], ["nota", "", ""]]);
     expect(await anomalies(app)).toEqual([{ type: "unreadRows", subject: "ERPA", closed_at: null }]);
+    expect((await shownAnomalies(app))[0]?.what).toBe("ERPA · 2 de 21 filas");
     expect((await listed(app)).lastImport?.unreadCount).toBe(2);
   });
 });
@@ -101,5 +105,10 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", () => {
     await ask(app, false);
     await ask(app, true);
     expect(await anomalies(app)).toEqual([{ type: "vatAnswerChanged", subject: "IXNOVA", closed_at: null }]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]?.detail).toMatchObject({
+      type: "compare",
+      expected: ["Antes", expect.any(String)],
+    });
   });
 });

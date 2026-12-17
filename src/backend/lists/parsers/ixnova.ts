@@ -1,7 +1,8 @@
 // CU-05 RF-LP-03 RF-LP-05 RF-LP-06 RF-LP-11 RF-LP-16: IXNOVA's list. Seven institutional rows, the header, group
 // rows («Grupo : 01- …») and products; prices net of VAT as its banner says; offers in their own sheet.
 import type { ParsedList } from "../parsedList";
-import type { ParserContract, SheetBook } from "../parserContract";
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParserContract } from "../parserContract";
 import { ixnovaOffers, type IxnovaOffer } from "./ixnovaOffers";
 import { ixnovaRow } from "./ixnovaRow";
 import { cellText } from "./cellText";

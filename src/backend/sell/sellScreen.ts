@@ -4,10 +4,11 @@
 // with who typed it (RF-PR-05, RF-PR-10).
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { saleCustomers } from "@backend/app/saleCustomers";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { paymentMethodIds } from "@shared/sell/schemas";
-import type { Customer, ManualPriceRecord, PaymentMethodId, SellScreenData } from "@shared/sell/types";
+import type { ManualPriceRecord, PaymentMethodId, SellScreenData } from "@shared/sell/types";
 import { sellParams } from "./sellParams";
 
 type Db = Kysely<Database>;
@@ -19,23 +20,6 @@ const paymentNames: Record<PaymentMethodId, string> = {
   debit: "Débito",
   credit: "Crédito",
   account: "Cuenta corriente",
-};
-
-// Vender reads the debt from Clientes y cuenta corriente (GET /api/customers/debts, CU-14); a blocked customer no
-// longer buys on account (RF-CC-06).
-const customersOf = async (db: Db): Promise<Customer[]> => {
-  const rows = await db
-    .selectFrom("customer")
-    .select(["id", "name", "invoice_type", "can_use_account", "blocked_at"])
-    .orderBy("name")
-    .execute();
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    invoiceType: row.invoice_type,
-    canUseAccount: row.can_use_account === 1 && row.blocked_at === null,
-    debt: null,
-  }));
 };
 
 // RF-PR-08: the discount of the last order sent to each supplier, by its name (as products name it).
@@ -76,7 +60,7 @@ const manualPricesOf = async (db: Db): Promise<Record<string, ManualPriceRecord>
 export const sellScreen = async (db: Db): Promise<SellScreenData> => {
   const [params, customers, supplierDiscounts, manualPrices] = await Promise.all([
     sellParams(db),
-    customersOf(db),
+    saleCustomers(db),
     supplierDiscountsOf(db),
     manualPricesOf(db),
   ]);

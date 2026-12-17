@@ -2,7 +2,7 @@
 // for another of the same format and keeps at most 50 rows a sheet.
 import { describe, expect, it } from "vitest";
 import { anonymizeSheet, SAMPLE_ROWS } from "./anonymizeSheet";
-import type { SheetCell, SheetCells } from "./sheetCells";
+import type { SheetBook, SheetCell } from "@backend/app/readBook";
 
 const list: SheetCell[][] = [
   ["Código", "Descripción", "Precio s/IVA", null],
@@ -10,7 +10,7 @@ const list: SheetCell[][] = [
   ["B-7", "Silicona 280 ml", 0, "21 %"],
 ];
 const offers: SheetCell[][] = Array.from({ length: 80 }, (_, row) => [`Fila ${row}`, row * 10 + 5]);
-const book: SheetCells = [
+const book: SheetBook = [
   { name: "Lista", rows: list },
   { name: "Ofertas", rows: offers },
 ];

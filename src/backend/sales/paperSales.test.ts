@@ -2,6 +2,7 @@
 // ADR-0022 §5, ADR-0039 §2).
 import { describe, expect, it } from "vitest";
 import type { PaperSales } from "@shared/sales/types";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { addCustomers, customerIds, ids, testSales } from "./salesFixtures";
 
 const paper = (change: Partial<PaperSales> = {}): PaperSales => ({
@@ -55,6 +56,11 @@ describe("saving paper sales (POST /api/sales/paper)", () => {
     expect((await app.anomalies()).map(({ type, subject }) => [type, subject]).sort()).toEqual([
       ["paperSale", "$ 2.000"],
       ["paperSale", "$ 9.501,25"],
+    ]);
+    // RF-AN-01: as Anomalías shows them.
+    expect((await shownAnomalies(app)).map(({ title }) => title)).toEqual([
+      "Venta cargada desde el papel",
+      "Venta cargada desde el papel",
     ]);
     expect((await app.day("2026-12-15")).sales.map(({ time }) => time)).toEqual([null, null]);
   });

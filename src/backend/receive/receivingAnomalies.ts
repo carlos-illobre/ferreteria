@@ -3,21 +3,27 @@
 // at a price off the order's by the threshold of Administración or more, each provisional product and a reading
 // the employee corrected.
 import type { Transaction } from "kysely";
-import { openAnomaly, type NewAnomaly } from "@backend/app/openAnomaly";
+import { openAnomaly } from "@backend/app/openAnomaly";
 import { readParams } from "@backend/app/readParams";
+import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
 import type { Database } from "@backend/db/schema";
 import { orderCode } from "@shared/orders/orderCode";
 import type { OpenOrderRow } from "./openOrders";
 import type { AwaitedLine } from "./orderLines";
+import { provisionalAnomalies } from "./provisionalAnomalies";
 import type { EnteringLine } from "./receivedLines";
 
 type Trx = Transaction<Database>;
-type Found = Omit<NewAnomaly, "originId" | "userId" | "now">;
+export type Found = TypedAnomaly & { key: string; subject: string };
 
 export interface ReceivingFacts {
   receivingId: string;
+  supplierId: string;
+  supplier: string;
   // The note's number, or else the supplier's name.
   title: string;
+  // The invoice's number, or else the note's: where the prices were read.
+  invoiceNumber: string;
   lines: EnteringLine[];
   order: { row: OpenOrderRow; awaited: AwaitedLine[] } | null;
   isCorrected: boolean;
@@ -38,7 +44,7 @@ const differences = ({ receivingId, lines, order }: ReceivingFacts): Found[] => 
   return [...arrived, ...notArrived].flatMap(({ productId, name, quantity }) => {
     const ordered = order.awaited.find((line) => line.productId === productId)?.awaited ?? 0;
     if (quantity === ordered) return [];
-    const data = { order: code, productId, ordered, received: quantity };
+    const data = { orderCode: code, productId, ordered, received: quantity };
     return [
       { type: "receivingDifference" as const, key: `${receivingId}:${productId}`, subject: name, data },
     ];
@@ -51,21 +57,18 @@ const isPriceOff = (price: number, orderPrice: number, thresholdE4: number): boo
   return off > 0 && off * 10_000 >= orderPrice * thresholdE4;
 };
 
-const prices = ({ receivingId, lines, order }: ReceivingFacts, thresholdE4: number): Found[] =>
-  lines.flatMap(({ productId, name, price }) => {
+// Both without VAT (orderLines).
+const prices = (facts: ReceivingFacts, thresholdE4: number): Found[] =>
+  facts.lines.flatMap(({ productId, name, price }) => {
+    const { order } = facts;
     const ordered = order?.awaited.find((line) => line.productId === productId);
     if (!order || !ordered || !isPriceOff(price, ordered.price, thresholdE4)) return [];
-    const data = { order: orderCode(order.row.number), productId, orderPrice: ordered.price, price };
-    return [{ type: "invoicePrice" as const, key: `${receivingId}:${productId}`, subject: name, data }];
+    const data = {
+      ...{ productId, supplier: facts.supplier, orderCode: orderCode(order.row.number) },
+      ...{ orderPrice: ordered.price, invoiceNumber: facts.invoiceNumber, invoicePrice: price },
+    };
+    return [{ type: "invoicePrice" as const, key: `${facts.receivingId}:${productId}`, subject: name, data }];
   });
-
-const provisional = ({ receivingId, lines }: ReceivingFacts): Found[] =>
-  lines
-    .filter(({ isProvisional }) => isProvisional)
-    .map(({ productId, name, readText }) => ({
-      ...{ type: "provisionalProduct" as const, key: productId, subject: name },
-      data: { productId, readText, receivingId },
-    }));
 
 const corrected = ({ receivingId, title, isCorrected }: ReceivingFacts): Found[] =>
   isCorrected
@@ -77,7 +80,7 @@ export const receivingAnomalies = async (trx: Trx, facts: ReceivingFacts): Promi
   const found = [
     ...differences(facts),
     ...prices(facts, priceDiff),
-    ...provisional(facts),
+    ...(await provisionalAnomalies(trx, facts)),
     ...corrected(facts),
   ];
   for (const anomaly of found)

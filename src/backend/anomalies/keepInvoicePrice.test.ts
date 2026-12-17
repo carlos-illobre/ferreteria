@@ -5,7 +5,7 @@ import { lastOrderDiscounts } from "@backend/app/lastOrderDiscounts";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
-import { addAnomaly, addProvisional, ids, suppliers } from "./anomaliesFixtures";
+import { addAnomaly, addProvisional, addStoredAnomaly, ids, suppliers } from "./anomaliesFixtures";
 
 const resolve = (app: TestApp, body: unknown): Promise<Response> =>
   app.request("/api/anomalies/resolve", postJson(body));
@@ -103,7 +103,7 @@ describe("the invoice's price (RF-CO-09)", () => {
     });
     expect((await resolve(app, { id: provisional, way: "main", comment: "" })).status).toBe(409);
     const data = { ...invoiceData(ids.wrench), productId: undefined };
-    const id = await addAnomaly(app, { type: "invoicePrice", subject: "Llave ajustable", data });
+    const id = await addStoredAnomaly(app, { type: "invoicePrice", subject: "Llave ajustable", data });
     expect((await resolve(app, { id, way: "main", comment: "" })).status).toBe(200);
     expect(await discount(app)).toBeUndefined();
   });

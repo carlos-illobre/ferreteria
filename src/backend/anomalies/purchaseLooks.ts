@@ -1,31 +1,17 @@
 // CU-12, CU-13: how the anomalies of an order and of what arrived show (RF-CO-06, RF-CO-07, RF-CO-09, RF-AN-03).
 // A price of the invoice other than the order's is resolved in one tap (RF-AN-02); the rest are marked reviewed.
-import * as v from "valibot";
+import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { pesos } from "./anomalyFigures";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
-
-const lateSchema = v.object({ supplier: v.string(), expectedOn: v.string() });
-// CU-13 opens it with both prices of the product, without VAT and net of discount.
-const invoiceSchema = v.object({
-  supplier: v.string(),
-  orderCode: v.string(),
-  orderPrice: v.number(),
-  invoiceNumber: v.string(),
-  invoicePrice: v.number(),
-});
-
-// RF-CO-09: what «Usar el precio de la factura» keeps: the product's price in the invoice, net of the order's
-// discount, in the terms of its list (with VAT when the list has it).
-export const invoiceCostSchema = v.object({ productId: v.string(), invoicePrice: v.number() });
 
 export const USE_INVOICE = "Usar el precio de la factura";
 
 const receive = { alt: "Ver la recepción", origin: "/receive" } as const;
 
 const lateOrder: Look = ({ subject, data, originId }) => {
-  const facts = parsed(lateSchema, data);
+  const facts = parsed(schemas.lateOrder, data);
   return reviewOnly({
     kind: "order",
     title: "Pedido atrasado",
@@ -47,7 +33,7 @@ const changeNote = (orderPrice: number, invoicePrice: number): string => {
 };
 
 const invoicePrice: Look = ({ subject, data }) => {
-  const facts = parsed(invoiceSchema, data);
+  const facts = parsed(schemas.invoicePrice, data);
   return {
     kind: "price",
     title: facts ? `La factura de ${facts.supplier} trae otro precio` : "La factura trae otro precio",
@@ -56,7 +42,7 @@ const invoicePrice: Look = ({ subject, data }) => {
       facts &&
       compare(
         [`En el pedido ${facts.orderCode}`, pesos(facts.orderPrice)],
-        [`En la factura ${facts.invoiceNumber}`, pesos(facts.invoicePrice)],
+        [`En la factura ${facts.invoiceNumber}`.trim(), pesos(facts.invoicePrice)],
         changeNote(facts.orderPrice, facts.invoicePrice),
       ),
     fix: USE_INVOICE,

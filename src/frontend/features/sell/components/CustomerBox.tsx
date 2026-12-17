@@ -2,17 +2,10 @@ import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Button, Icon } from "@lib/ui/index";
+import { initialsOf } from "@shared/customers/initialsOf";
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import styles from "./CustomerBox.module.css";
-
-const initialsOf = (name: string): string =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0))
-    .join("")
-    .toUpperCase();
 
 // The debt keeps «$» and the number together.
 const accountOf = (customer: Customer): string =>

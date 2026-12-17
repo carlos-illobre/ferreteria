@@ -3,9 +3,9 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { newId } from "@backend/app/newId";
+import { uploadedHash } from "@backend/app/uploadedHash";
 import type { CustomerSent, CustomerSummary } from "@shared/customers/types";
 import { customerRow } from "./customerRow";
-import { logoHashOf } from "./logoHashOf";
 import { readAccount } from "./readAccount";
 
 export const addCustomer = async (c: Context<AppEnv>, customer: CustomerSent): Promise<CustomerSummary> => {
@@ -15,7 +15,7 @@ export const addCustomer = async (c: Context<AppEnv>, customer: CustomerSent): P
   await db
     .insertInto("customer")
     .values({
-      ...customerRow(customer, logoHashOf(c, customer.logo)),
+      ...customerRow(customer, uploadedHash(c.var.filesDir, customer.logo)),
       id,
       blocked_at: null,
       created_at: now.toISOString(),

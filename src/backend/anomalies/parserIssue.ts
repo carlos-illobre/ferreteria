@@ -1,6 +1,6 @@
 // ADR-0025 §3, RF-LP-02: the issue that asks for a new parser: the file's name, the contract to fulfil and the
 // anonymised sample as the parser's test. GitHub takes up to 65 536 characters: a wide sheet sends fewer rows.
-import type { SheetCells } from "./sheetCells";
+import type { SheetBook } from "@backend/app/readBook";
 
 export interface ParserIssue {
   title: string;
@@ -9,7 +9,7 @@ export interface ParserIssue {
 
 const MAX_BODY = 65_000;
 
-const sampleJson = (book: SheetCells, rows: number): string =>
+const sampleJson = (book: SheetBook, rows: number): string =>
   [
     "[",
     book
@@ -40,7 +40,7 @@ const bodyOf = (fileName: string, sample: string): string =>
     "```",
   ].join("\n");
 
-export const parserIssue = (fileName: string, book: SheetCells): ParserIssue => {
+export const parserIssue = (fileName: string, book: SheetBook): ParserIssue => {
   let rows = Math.max(...book.map((sheet) => sheet.rows.length), 0);
   let body = bodyOf(fileName, sampleJson(book, rows));
   while (body.length > MAX_BODY && rows > 1) {

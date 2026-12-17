@@ -8,7 +8,7 @@ import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { ChargeLine } from "@shared/sell/types";
 import { toE4 } from "@shared/units/toE4";
-import { sellProducts, type SellProduct } from "./sellProducts";
+import { sellProducts, type SellProduct } from "@backend/app/sellProducts";
 
 export interface PricedLine {
   line: ChargeLine;
