@@ -11,7 +11,7 @@ afterEach(() => void parsers.splice(0));
 describe("the requests (ADR-0028, ADR-0043 §5)", () => {
   it("CU-04: nothing imported yet", async () => {
     const app = await listsApp();
-    expect(await listed(app)).toEqual({ lists: [], pastImports: [], lastImport: null });
+    expect(await listed(app)).toEqual({ lists: [], pastImports: [], lastImport: null, vatQuestion: null });
   });
 
   it("RF-LP-10: only a spreadsheet is accepted", async () => {

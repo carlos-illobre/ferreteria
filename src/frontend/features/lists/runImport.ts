@@ -23,6 +23,8 @@ export const applyListsData = (lists: Lists, data: ListsData): void => {
   lists.lists.value = data.lists;
   lists.pastImports.value = data.pastImports;
   lists.lastImport.value = data.lastImport;
+  lists.vatQuestion.value = data.vatQuestion;
+  lists.hasVat.value = data.vatQuestion?.previousHasVat ?? false;
   lists.side.value = sideOf(data);
 };
 

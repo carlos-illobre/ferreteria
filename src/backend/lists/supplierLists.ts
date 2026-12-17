@@ -13,7 +13,7 @@ type Row = Selectable<Database["supplier_sheet"]> & { supplier: string | null };
 const sources: Record<VatSource, string> = {
   sheet: "lo dice la planilla",
   answered: "respondido al importar",
-  assumed: "supuesto: la planilla no lo dice",
+  previous: "la respuesta anterior de este formato",
 };
 
 const vatOf = ({ is_with_vat, vat_source }: Row): SupplierList["vat"] =>

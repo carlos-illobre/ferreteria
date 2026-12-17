@@ -37,7 +37,7 @@ const isUnread = ({ state }: SupplierList): boolean => state === "pending" || st
 const keep = async ({ c, sheet, book }: Read, parserIds: string[]): Promise<ImportAnswer> => {
   const { db, session, clock } = c.var;
   await keepUnread({ db, sheet, book, parserIds, userId: session.userId, now: clock() });
-  const data = await listsData(db, clock());
+  const data = await listsData(db, c.var.filesDir, clock());
   return { kind: "unread", data, list: data.lists.find(isUnread) as SupplierList };
 };
 
@@ -53,7 +53,7 @@ const read = async ({ c, request, sheet, book }: Read, parser: ParserContract): 
     };
   const vat = { isWithVat, source: list.isWithVat === null ? ("answered" as const) : ("sheet" as const) };
   await importList({ db, filesDir, userId: session.userId, now: clock(), sheet, parserId, list, vat });
-  const data = await listsData(db, clock());
+  const data = await listsData(db, filesDir, clock());
   return {
     kind: "imported",
     data,
@@ -62,16 +62,31 @@ const read = async ({ c, request, sheet, book }: Read, parser: ParserContract): 
   };
 };
 
+// RF-LP-04: a waiting sheet answered in Planillas keeps its row.
+const sheetOf = async (
+  c: Context<AppEnv>,
+  fileName: string,
+  [fileHash, fileKind]: [string, ImportedSheet["fileKind"]],
+): Promise<ImportedSheet> => {
+  const pending = await c.var.db
+    .selectFrom("supplier_sheet")
+    .select(["id", "uploaded_at"])
+    .where("file_hash", "=", fileHash)
+    .where("state", "=", "pending")
+    .executeTakeFirst();
+  return {
+    pendingId: pending?.id ?? null,
+    fileHash,
+    fileKind,
+    fileName,
+    uploadedAt: pending?.uploaded_at ?? c.var.clock().toISOString(),
+  };
+};
+
 export const importSheet = async (c: Context<AppEnv>, request: ImportSheet): Promise<ImportAnswer> => {
   const [fileHash, fileKind] = request.file.split(".") as [string, ImportedSheet["fileKind"]];
   const book = readBook(await readUpload(c.var.filesDir, request.file), fileKind);
-  const sheet = {
-    pendingId: null,
-    fileHash,
-    fileKind,
-    fileName: request.fileName,
-    uploadedAt: c.var.clock().toISOString(),
-  };
+  const sheet = await sheetOf(c, request.fileName, [fileHash, fileKind]);
   const recognized = recognizeSheet(book, request.fileName);
   if (recognized.kind === "one") return read({ c, request, sheet, book }, recognized.parser);
   return keep({ c, request, sheet, book }, recognized.kind === "two" ? recognized.parserIds : []);

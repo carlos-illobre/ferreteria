@@ -1,10 +1,12 @@
 // CU-04 P-12, RF-LP-07: what Planillas shows: the lists in force and the files waiting, the past imports (all but
-// the last of each supplier, newest first) and what the last import changed (CU-04 step 5).
+// the last of each supplier, newest first), what the last import changed (CU-04 step 5) and the VAT question a
+// waiting sheet has (RF-LP-06).
 import type { Kysely, Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { ImportSummary, ListsData, PriceImport } from "@shared/lists/types";
 import { listDate, summaryDay } from "./listDate";
 import { supplierLists } from "./supplierLists";
+import { waitingVat } from "./waitingVat";
 
 type ImportRow = Selectable<Database["list_import"]> & { supplier: string };
 
@@ -57,7 +59,7 @@ const summaryOf = async (db: Kysely<Database>, last: ImportRow, now: Date): Prom
   topRises: await topRises(db, last.id),
 });
 
-export const listsData = async (db: Kysely<Database>, now: Date): Promise<ListsData> => {
+export const listsData = async (db: Kysely<Database>, filesDir: string, now: Date): Promise<ListsData> => {
   const imports = await db
     .selectFrom("list_import")
     .innerJoin("supplier", "supplier.id", "list_import.supplier_id")
@@ -74,5 +76,6 @@ export const listsData = async (db: Kysely<Database>, now: Date): Promise<ListsD
     lists: await supplierLists(db, now),
     pastImports: imports.filter(isPast).map((row) => pastOf(row, now)),
     lastImport: last ? await summaryOf(db, last, now) : null,
+    vatQuestion: await waitingVat(db, filesDir),
   };
 };

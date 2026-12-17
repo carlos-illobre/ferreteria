@@ -97,6 +97,8 @@ export interface ListsData {
   pastImports: PriceImport[];
   // null while nothing was imported.
   lastImport: ImportSummary | null;
+  // RF-LP-04, RF-LP-06: a waiting sheet a new parser reads, but whose VAT nobody answered for its format yet.
+  vatQuestion: VatQuestion | null;
 }
 
 // What an import ends in (CU-04): imported, waiting for the VAT answer (step 3), or not read (no parser or two,

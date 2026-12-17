@@ -25,8 +25,10 @@ export interface Lists {
   importing: Signal<{ file: string; productCount: number }>;
 }
 
-// Nothing imported yet, the supplier's first list (nothing to compare with) or what the last one changed.
-export const sideOf = ({ lastImport }: ListsData): ListsSide => {
+// A waiting sheet's VAT question (RF-LP-06), nothing imported yet, the supplier's first list (nothing to compare
+// with) or what the last one changed.
+export const sideOf = ({ lastImport, vatQuestion }: ListsData): ListsSide => {
+  if (vatQuestion) return "vat";
   if (!lastImport) return "empty";
   return lastImport.averageChange === null ? "first" : "summary";
 };
@@ -39,8 +41,8 @@ export const createLists = (data: ListsData): Lists => {
     lastImport: signal(data.lastImport),
     productCount: computed(() => sumBy(lists.value, (list) => list.productCount)),
     side: signal(sideOf(data)),
-    vatQuestion: signal(null),
-    hasVat: signal(false),
+    vatQuestion: signal(data.vatQuestion),
+    hasVat: signal(data.vatQuestion?.previousHasVat ?? false),
     importStep: signal(null),
     isImportShown: signal(false),
     importing: signal({ file: "", productCount: 0 }),

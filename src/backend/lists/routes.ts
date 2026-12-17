@@ -9,6 +9,6 @@ import { importSheet } from "./importSheet";
 import { listsData } from "./listsData";
 
 export const routes = new Hono<AppEnv>()
-  .get("/lists", async (c) => c.json(await listsData(c.var.db, c.var.clock())))
+  .get("/lists", async (c) => c.json(await listsData(c.var.db, c.var.filesDir, c.var.clock())))
   .post("/sheet", async (c) => c.json({ file: await saveFile(c, ["xlsx", "xls", "csv"]) }))
   .post("/import", async (c) => c.json(await importSheet(c, await validBody(c, importSheetSchema))));

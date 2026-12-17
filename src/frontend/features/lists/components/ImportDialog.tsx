@@ -26,6 +26,15 @@ const Step = ({ index, done }: { index: number; done: number }): JSX.Element => 
   );
 };
 
+// While the file uploads its size is not known yet: only its name.
+const progressOf = (
+  { file, productCount }: { file: string; productCount: number },
+  percent: number,
+): string =>
+  productCount === 0
+    ? file
+    : `${file} · ${formatThousands((productCount * percent) / 100)} de ${formatThousands(productCount)}`;
+
 // The supplier is recognised and the products read; it can go on in the background (CU-04).
 export const ImportDialog = (): JSX.Element => {
   const lists = useLists();
@@ -51,9 +60,7 @@ export const ImportDialog = (): JSX.Element => {
           <Step key={index} index={index} done={done} />
         ))}
         <Meter value={percent} label="Avance" />
-        <span class={`${text.quiet} ${text.num}`}>
-          {`${list.file} · ${formatThousands((list.productCount * percent) / 100)} de ${formatThousands(list.productCount)}`}
-        </span>
+        <span class={`${text.quiet} ${text.num}`}>{progressOf(list, percent)}</span>
       </div>
     </Overlay>
   );

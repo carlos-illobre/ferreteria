@@ -61,18 +61,17 @@ describe("pending sheets at start (RF-LP-04)", () => {
   });
 
   it.each([
-    ["RF-LP-06: without a previous answer, «sin IVA» is assumed", null, "Sin IVA"],
-    ["RF-LP-06: the previous answer of the format is assumed", 1 as const, "Con IVA"],
+    ["RF-LP-04, RF-LP-06: the previous answer of the format is taken (con IVA)", 1 as const, "Con IVA"],
+    ["RF-LP-04, RF-LP-06: the previous answer of the format is taken (sin IVA)", 0 as const, "Sin IVA"],
   ])("%s", async (_, previous, label) => {
     const app = await pendingApp();
     parsers.push(testParser("bulonera", "Bulonera", null));
-    if (previous !== null)
-      await app.db
-        .insertInto("parser_vat")
-        .values({ parser_id: "bulonera", is_with_vat: previous, answered_at: "2026-12-01T15:00:00.000Z" })
-        .execute();
+    await app.db
+      .insertInto("parser_vat")
+      .values({ parser_id: "bulonera", is_with_vat: previous, answered_at: "2026-12-01T15:00:00.000Z" })
+      .execute();
     const [list] = (await started(app)).lists;
-    expect(list?.vat).toEqual({ label, source: "supuesto: la planilla no lo dice" });
+    expect(list?.vat).toEqual({ label, source: "la respuesta anterior de este formato" });
     expect(list?.parserRequest).toBeUndefined();
   });
 

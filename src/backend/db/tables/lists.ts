@@ -3,8 +3,8 @@
 import type { ParserRequest } from "@shared/lists/types";
 
 // RF-LP-06: the sheet says it; the user answered the question; or, imported at start by a new parser that does not
-// know it (RF-LP-04), the previous answer of that format (or «sin IVA») was assumed.
-export type VatSource = "sheet" | "answered" | "assumed";
+// know it (RF-LP-04), the previous answer of that format was taken.
+export type VatSource = "sheet" | "answered" | "previous";
 
 export interface ListsTables {
   supplier_sheet: {
@@ -18,6 +18,7 @@ export interface ListsTables {
     // current: the supplier's list in force (only the last one is kept, RF-LP-18); pending: no parser knows
     // it; rejected: two parsers recognise it.
     state: "current" | "pending" | "rejected";
+    // On a pending sheet: the new parser that reads it, waiting for the VAT answer (RF-LP-04, RF-LP-06).
     parser_id: string | null;
     uploaded_at: string;
     imported_at: string | null;

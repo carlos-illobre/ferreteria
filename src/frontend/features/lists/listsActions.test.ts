@@ -6,7 +6,7 @@ import { toastList } from "@lib/ui/Toast/toastList";
 import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { ListsContext, type ListsStore } from "./ListsContext";
-import { failure, failures, file, loaded, pending, question, toast } from "./listsTestStore";
+import { data, failure, failures, file, loaded, pending, question, toast } from "./listsTestStore";
 import { useListFile } from "./components/useListFile";
 
 vi.mock("./mocks/api", { spy: true });
@@ -62,6 +62,15 @@ describe("the VAT question (RF-LP-06)", () => {
       expect(store.side.value).toBe("summary");
     },
   );
+
+  it("RF-LP-04 RF-LP-06: a waiting sheet's question comes with the lists; answered, it goes", async () => {
+    const waiting = { ...question, previousHasVat: null };
+    vi.mocked(api.getListsData).mockResolvedValueOnce({ ...(await data()), vatQuestion: waiting });
+    const store = await loaded();
+    expect([store.side.value, store.vatQuestion.value, store.hasVat.value]).toEqual(["vat", waiting, false]);
+    await store.confirmVat();
+    expect([store.side.value, store.vatQuestion.value]).toEqual(["summary", null]);
+  });
 });
 
 describe("a list's state and its file", () => {

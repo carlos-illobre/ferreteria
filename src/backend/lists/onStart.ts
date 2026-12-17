@@ -1,7 +1,8 @@
 // RF-LP-04, ADR-0025 §3 and §5: at start (each deploy), the pending sheets are tried again with the parsers now
 // deployed: one that a single parser recognises is imported by itself and its anomaly closes; one that two
-// recognise is rejected. A parser that does not know the VAT takes the previous answer of its format, or «sin
-// IVA», and the sheet says it was assumed. Sheet files no sheet names (a VAT question never answered) are deleted.
+// recognise is rejected. A parser that does not know the VAT takes the previous answer of its format (RF-LP-06);
+// with none, the sheet waits, marked with its parser, until someone answers the question in Planillas: a wrong
+// guess would move every price by the VAT. Sheet files no sheet names (a question never answered) are deleted.
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely, Selectable } from "kysely";
@@ -10,30 +11,47 @@ import { deleteFile } from "@backend/app/deleteFile";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
 import { importList } from "./importList";
+import type { ParsedList } from "./parsedList";
 import type { ParserContract, SheetBook } from "./parserContract";
 import { readBook } from "./readBook";
 import { recognizeSheet } from "./recognizeSheet";
+import type { SheetFacts } from "./replaceSheet";
 
 type Pending = Selectable<Database["supplier_sheet"]>;
 
-const previousVat = async (db: Kysely<Database>, parserId: string): Promise<boolean> =>
-  (
-    await db
-      .selectFrom("parser_vat")
-      .select("is_with_vat")
-      .where("parser_id", "=", parserId)
-      .executeTakeFirst()
-  )?.is_with_vat === 1;
+const previousVat = async (db: Kysely<Database>, parserId: string): Promise<boolean | null> => {
+  const previous = await db
+    .selectFrom("parser_vat")
+    .select("is_with_vat")
+    .where("parser_id", "=", parserId)
+    .executeTakeFirst();
+  return previous ? previous.is_with_vat === 1 : null;
+};
+
+const vatOf = async (
+  db: Kysely<Database>,
+  list: ParsedList,
+  parserId: string,
+): Promise<SheetFacts["vat"] | null> => {
+  if (list.isWithVat !== null) return { isWithVat: list.isWithVat, source: "sheet" };
+  const isWithVat = await previousVat(db, parserId);
+  return isWithVat === null ? null : { isWithVat, source: "previous" };
+};
 
 const importPending = async (
   start: StartContext,
   { pending, book, parser }: { pending: Pending; book: SheetBook; parser: ParserContract },
 ): Promise<void> => {
   const list = parser.parse(book, pending.file_name);
-  const vat =
-    list.isWithVat === null
-      ? { isWithVat: await previousVat(start.db, parser.id), source: "assumed" as const }
-      : { isWithVat: list.isWithVat, source: "sheet" as const };
+  const vat = await vatOf(start.db, list, parser.id);
+  if (!vat) {
+    await start.db
+      .updateTable("supplier_sheet")
+      .set({ parser_id: parser.id })
+      .where("id", "=", pending.id)
+      .execute();
+    return;
+  }
   const sheet = {
     pendingId: pending.id,
     fileHash: pending.file_hash,

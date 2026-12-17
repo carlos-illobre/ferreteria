@@ -5,7 +5,7 @@ import { lastImport } from "./lastImport";
 import { pastImports } from "./pastImports";
 import { firstList, supplierLists } from "./supplierLists";
 
-const data = (): ListsData => ({ lists: supplierLists, pastImports, lastImport });
+const data = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, vatQuestion: null });
 
 export const getListsData = async (): Promise<ListsData> => data();
 
