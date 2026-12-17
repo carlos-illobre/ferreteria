@@ -146,6 +146,11 @@ describe("failures every request shares", () => {
     expect(await failureOf(http.post("/api/sell/charge", {}))).toMatchObject({ kind: "sessionExpired" });
   });
 
+  it("RF-GE-04: 426 is «versión vieja»: the server no longer accepts this app", async () => {
+    json({ code: "version", message: "Hay una versión nueva" }, 426);
+    expect(await failureOf(http.get("/api/sell/sell"))).toMatchObject({ kind: "oldVersion", status: 426 });
+  });
+
   it("RF-GE-04: any request answered 426, a load or a save, tells the app; no other failure does", async () => {
     const onOldVersion = vi.fn();
     httpSettings.onOldVersion = onOldVersion;
@@ -156,10 +161,5 @@ describe("failures every request shares", () => {
     await failureOf(http.post("/api/sell/charge", {}));
     await failureOf(http.post("/api/sell/charge", {}));
     expect(onOldVersion).toHaveBeenCalledTimes(2);
-  });
-
-  it("RF-GE-04: 426 is «versión vieja»: the server no longer accepts this app", async () => {
-    json({ code: "version", message: "Hay una versión nueva" }, 426);
-    expect(await failureOf(http.get("/api/sell/sell"))).toMatchObject({ kind: "oldVersion", status: 426 });
   });
 });
