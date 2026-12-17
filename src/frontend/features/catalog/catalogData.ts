@@ -8,7 +8,6 @@ export interface CatalogData {
   // How many products all the lists have; null: as many as the device has.
   total: number | null;
   settings: Pick<PricingSettings, "markups">;
-  phoneOwner: string | null;
   // What the screen opens with: the search, the supplier and the product in sight.
   query: string;
   supplier: string | null;

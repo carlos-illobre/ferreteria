@@ -1,6 +1,8 @@
-// Each feature's api.ts exports the same as its mocks/api.ts, which mocks mode puts in its place (ADR-0046):
+// Each feature's api.ts (and domain/LinkedPhone's) exports the same as its mocks/api.ts, which mocks mode puts in its place (ADR-0046):
 // stores, previews and visual tests run on the mocks, the app on the backend. tsc fails on the line of a
 // feature whose two files differ. Nothing imports this file.
+import type * as linkedPhoneApi from "@domain/LinkedPhone/linkedPhoneApi";
+import type * as linkedPhoneMocks from "@domain/LinkedPhone/mocks/linkedPhoneApi";
 import type * as adminApi from "@features/admin/api";
 import type * as adminMocks from "@features/admin/mocks/api";
 import type * as anomaliesApi from "@features/anomalies/api";
@@ -60,4 +62,5 @@ export type ApiMocksMatch = [
   Check<Same<typeof salesApi, typeof salesMocks>>,
   Check<Same<typeof sellApi, typeof sellMocks>>,
   Check<Same<typeof settingsApi, typeof settingsMocks>>,
+  Check<Same<typeof linkedPhoneApi, typeof linkedPhoneMocks>>,
 ];

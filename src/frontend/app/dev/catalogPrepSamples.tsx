@@ -17,7 +17,6 @@ const Catalog = ({ prep }: { prep: CatalogPrep }): JSX.Element => {
     suppliers: [],
     total: null,
     settings: { markups: [] },
-    phoneOwner: null,
     query: "",
     supplier: null,
     openId: null,

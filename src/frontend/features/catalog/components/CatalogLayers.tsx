@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { useViewport } from "@lib/ui/index";
 import { scanSample } from "@domain/CameraSample/scanSample";
+import { useLinkedPhone } from "@domain/LinkedPhone/useLinkedPhone";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
@@ -19,7 +20,7 @@ export const CatalogLayers = (): JSX.Element => {
   const products = catalog.products.value;
   return (
     <ProductCameraLayers
-      phoneOwner={catalog.data.phoneOwner}
+      phoneOwner={useLinkedPhone()}
       scan={
         catalog.isScanning.value
           ? {

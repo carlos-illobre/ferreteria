@@ -1,5 +1,5 @@
-// What reaches the open screens through the event channel (ADR-0030 §2, ADR-0029 §3): the phone's scan only
-// the same user's screens (RF-US-06); «el catálogo cambió» every one after an edit.
+// What reaches the open screens through the event channel (ADR-0030 §2, ADR-0029 §3): the phone's scan and the
+// computer's ask for it only the same user's screens (RF-US-06); «el catálogo cambió» every one after an edit.
 import { describe, expect, it } from "vitest";
 import { hashToken } from "@backend/app/hashToken";
 import { sessionCookie } from "@backend/app/sessionCookie";
@@ -59,5 +59,25 @@ describe("the phone's scan (RF-US-06, ADR-0030 §2)", () => {
   it("RF-US-06: a scan without code answers 400", async () => {
     const app = await catalogApp();
     expect((await app.request("/api/catalog/scan", post({ code: "" }))).status).toBe(400);
+  });
+
+  it("RF-US-06: the computer's ask opens and closes the same user's phone camera, and nobody else's", async () => {
+    const app = await catalogApp();
+    const phone = await open(app, await deviceOf(app, app.userId, "phone"));
+    const stranger = await open(app, await deviceOf(app, "00000000-0000-7000-8000-000000000002", "phone"));
+    await Promise.all([phone.next(), stranger.next()]);
+    const asked = await app.request("/api/catalog/phoneScan", post({ isOpen: true }));
+    expect(await asked.json()).toEqual({ isOpen: true });
+    expect(await phone.next()).toBe(event("phoneScan", { isOpen: true }));
+    await app.request("/api/catalog/phoneScan", post({ isOpen: false }));
+    expect(await phone.next()).toBe(event("phoneScan", { isOpen: false }));
+    await app.request("/api/catalog/barcode", post({ productId: ids.wrench, barcode: null }));
+    expect(await stranger.next()).toBe(event("catalogChanged", { version: 2 }));
+    await Promise.all([phone.close(), stranger.close()]);
+  });
+
+  it("RF-US-06: an ask without whether the camera opens answers 400", async () => {
+    const app = await catalogApp();
+    expect((await app.request("/api/catalog/phoneScan", post({ isOpen: "yes" }))).status).toBe(400);
   });
 });
