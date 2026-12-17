@@ -38,3 +38,5 @@
 - **RF-PR-13** `[OK]` Si al cobrar el servidor tiene un precio distinto del que mostró el dispositivo,
   la venta no se cobra: los renglones que cambiaron muestran el precio anterior tachado y el nuevo, con
   el total nuevo, y el vendedor vuelve a tocar Cobrar. Los renglones con precio a mano no cambian.
+  Si el precio cambia en los segundos que el cobro espera para poder deshacerlo (RNF-08), se cobra al precio
+  que se mostró y se genera una anomalía.

@@ -21,6 +21,9 @@ export type AnomalyType =
   | "manualPrice"
   // CU-09: sold below cost.
   | "belowCost"
+  // CU-09, RF-PR-13: a list changed a price in the seconds the charge waits for «Deshacer»; charged at the
+  // price shown (on screen: «El precio cambió mientras se cobraba»).
+  | "priceChangedAtCharge"
   // CU-10, RF-VE-08: a sale voided or returned.
   | "saleVoided"
   // CU-10, RF-VE-05: a sale loaded from paper (informative).

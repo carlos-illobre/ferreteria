@@ -1,4 +1,6 @@
 // What Vender exchanges with the backend (CU-09, CU-07). Amounts in pesos, percentages as 0–100.
+import type { InferOutput } from "valibot";
+import type { chargeSaleSchema, checkPricesSchema, paymentMethodIds } from "./schemas";
 
 // Units sold by fractions (RF-VE-07); a product without one is sold by the unit («un.»).
 export type SaleUnit = "m" | "kg" | "l";
@@ -41,6 +43,13 @@ export interface Product {
   photoUrl: string | null;
 }
 
+// What a product's price comes from (RF-PR-01, RF-PR-08): the server answers these when the device priced a
+// line with older ones (RF-PR-13).
+export type PriceFacts = Pick<
+  Product,
+  "id" | "listPrice" | "listIncludesVat" | "vatRate" | "lastOrderDiscount"
+>;
+
 export interface SaleLine {
   productId: string;
   quantity: number;
@@ -58,7 +67,7 @@ export interface Customer {
   debt: number | null;
 }
 
-export type PaymentMethodId = "cash" | "mp" | "transfer" | "debit" | "credit" | "account";
+export type PaymentMethodId = (typeof paymentMethodIds)[number];
 
 export interface PaymentMethod {
   id: PaymentMethodId;
@@ -79,4 +88,30 @@ export interface PricingSettings {
 export interface Sale {
   lines: SaleLine[];
   isCharged: boolean;
+}
+
+// What GET /api/sell/sell answers besides the products, which come from the device's catalog (ADR-0029).
+export interface SellScreenData {
+  customers: Customer[];
+  paymentMethods: PaymentMethod[];
+  settings: PricingSettings;
+  // RF-PR-05: the last price typed by hand of each product that has one, by product id.
+  manualPrices: Record<string, ManualPriceRecord>;
+}
+
+export type ChargeLine = InferOutput<typeof chargeSaleSchema>["lines"][number];
+export type CheckPrices = InferOutput<typeof checkPricesSchema>;
+export type ChargeSale = InferOutput<typeof chargeSaleSchema>;
+
+// RF-PR-13: the products whose price the device had old; empty when every line keeps its price, and then the
+// server's signed approval of those prices, which the charge carries (null while some changed).
+export interface PriceCheck {
+  newPrices: PriceFacts[];
+  approval: string | null;
+}
+
+// CU-09 step 5: the sale recorded and what was charged, rounded (RF-PR-06).
+export interface ChargeDone {
+  saleId: string;
+  total: number;
 }

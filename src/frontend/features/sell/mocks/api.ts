@@ -1,46 +1,49 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
+// tests and the stores' tests. The products are the device's catalog (domain/DeviceCatalog, its own mocks).
 import { mockDelay } from "@lib/dev/mockDelay";
 import { customers } from "@domain/mocks/customers";
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
-import { products } from "@domain/mocks/products";
-import type { Customer, PaymentMethod, PricingSettings, Product, Sale } from "@shared/sell/types";
+import type { CatalogSaved } from "@shared/catalog/types";
+import type { ChargeDone, ChargeSale, CheckPrices, PriceCheck } from "@shared/sell/types";
+import type { SellData } from "../sellData";
 import { paymentMethods } from "./paymentMethods";
 import { saleWithFourLines } from "./saleWithFourLines";
 
-export interface SellData {
-  sale: Sale;
-  products: Product[];
-  customers: Customer[];
-  paymentMethods: PaymentMethod[];
-  settings: PricingSettings;
-  // Who the phone linked to this computer belongs to (RF-US-06); null without one.
-  phoneOwner: string | null;
-}
-
-// Mock data until the backend exists: the sale in progress and what it needs to price and charge it.
+// The sale in progress and what it needs to price and charge it; the manual prices come with the products.
 export const getSellData = async (): Promise<SellData> => ({
   sale: saleWithFourLines,
-  products,
   customers,
   paymentMethods,
   settings: pricingSettings,
+  manualPrices: {},
   phoneOwner: linkedPhoneOwner,
 });
 
-// The backend stores the product's new barcode or photo.
-export const saveProduct = async (product: Product): Promise<Product> => product;
-
-// Charging takes a moment (the backend records the sale and discounts the stock, CU-09 step 5).
-export const saveCharge = async (): Promise<void> => mockDelay(900);
-
-// RF-US-07: «Agregar a la venta» from another screen opens Vender with ?add=<product id>; the product
-// goes to the sale once, and the address loses the parameter.
-export const takeProductToAdd = (): string | null => {
-  const url = new URL(window.location.href);
-  const id = url.searchParams.get("add");
-  if (id === null) return null;
-  url.searchParams.delete("add");
-  history.replaceState(history.state, "", url);
-  return id;
+// RF-PR-13: checking the prices takes a moment; the invented ones never change.
+export const checkPrices: (check: CheckPrices) => Promise<PriceCheck> = async () => {
+  await mockDelay(900);
+  return { newPrices: [], approval: "approved" };
 };
+
+// CU-09 step 5: the backend records the sale and takes out the stock.
+export const saveCharge: (sale: ChargeSale, key: string) => Promise<ChargeDone> = async () => ({
+  saleId: "s1",
+  total: 0,
+});
+
+// RF-VE-10: the backend keeps the product's new barcode.
+export const saveBarcode: (
+  productId: string,
+  barcode: string | null,
+) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});
+
+// RF-IN-11: the image of a photo address.
+export const getPhoto: (photoUrl: string) => Promise<Blob> = async () => new Blob();
+
+// RF-IN-11: the backend keeps the product's new photo.
+export const savePhoto: (productId: string, photo: Blob | null) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});

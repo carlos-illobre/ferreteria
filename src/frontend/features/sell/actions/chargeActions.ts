@@ -1,7 +1,16 @@
 import { formatMoney } from "@lib/format/formatMoney";
-import { showToast } from "@lib/ui/index";
-import type { Customer, InvoiceType, PaymentMethodId, Product } from "@shared/sell/types";
-import { saveCharge } from "../api";
+import { HttpError } from "@lib/http/HttpError";
+import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { showToast } from "@lib/ui/Toast/showToast";
+import type {
+  ChargeSale,
+  Customer,
+  InvoiceType,
+  PaymentMethodId,
+  PriceCheck,
+  PriceFacts,
+} from "@shared/sell/types";
+import { checkPrices, saveCharge } from "../api";
 import type { Sell } from "../createSell";
 
 export interface ChargeActions {
@@ -10,7 +19,7 @@ export interface ChargeActions {
   choosePayment: (id: PaymentMethodId) => void;
   charge: () => Promise<void>;
   // RF-PR-13: the server answered «el precio cambió» with these products; the sale was not charged.
-  showNewPrices: (changed: Product[]) => void;
+  showNewPrices: (changed: PriceFacts[]) => void;
   startOver: () => void;
 }
 
@@ -40,11 +49,11 @@ const clearOldPrices = (store: Sell): void => {
 
 // RF-PR-13: the lines whose price changed keep the one shown, struck through, next to the new one; a
 // manual price does not depend on the product, so it never changes.
-const showNewPrices = (store: Sell, changed: Product[]): void => {
+const showNewPrices = (store: Sell, changed: PriceFacts[]): void => {
   const shown = new Map(store.lines.value.map((line) => [line.productId, store.unitPrice(line)]));
   const oldTotal = store.total.value;
   const byId = new Map(changed.map((product) => [product.id, product]));
-  store.products.value = store.products.value.map((product) => byId.get(product.id) ?? product);
+  store.products.value = store.products.value.map((product) => ({ ...product, ...byId.get(product.id) }));
   const old: Record<string, number> = {};
   for (const line of store.lines.value) {
     const was = shown.get(line.productId);
@@ -54,23 +63,62 @@ const showNewPrices = (store: Sell, changed: Product[]): void => {
   store.oldTotal.value = oldTotal;
 };
 
-// CU-09 step 5: the sale is recorded and the screen is free for the next customer; undo brings it back.
-const charge = async (store: Sell): Promise<void> => {
-  const total = store.total.value;
-  const lines = store.lines.value;
-  if (store.isCharging.value) return;
-  store.isCharging.value = true;
-  await saveCharge();
-  store.isCharging.value = false;
+const chargeOf = (store: Sell): ChargeSale => ({
+  lines: store.lines.value.map((line) => ({ ...line, unitPrice: store.unitPrice(line) as number })),
+  paymentMethod: store.paymentId.value,
+  invoiceType: store.invoice.value,
+  customerId: store.customer.value?.id ?? null,
+});
+
+// RF-PR-13: the products the server prices otherwise, or its signed approval of the prices shown, which the charge
+// carries. Without its answer the charge goes on, and the server checks them again when it arrives; but a new
+// version (RF-GE-04) keeps the sale on screen for «Actualizar».
+const priceCheckOf = async (sale: ChargeSale): Promise<PriceCheck | null> => {
+  try {
+    return await checkPrices({ lines: sale.lines });
+  } catch (error) {
+    return error instanceof HttpError && error.kind === "oldVersion"
+      ? null
+      : { newPrices: [], approval: null };
+  }
+};
+
+// CU-09 step 5, ADR-0027 §3: the screen is free for the next customer at once; the charge goes 5 s later, and
+// «Deshacer» brings the sale back without sending it. If it fails, its notice keeps it (RF-GE-05).
+const sendCharge = (store: Sell, sale: ChargeSale): void => {
+  const money = formatMoney(store.total.value);
+  const before = { lines: store.lines.value, customer: store.customer.value, invoice: store.invoice.value };
+  const paymentId = store.paymentId.value;
   clearOldPrices(store);
   store.lines.value = [];
   setCustomer(store, null);
-  showToast({
-    text: `Cobrado · ${formatMoney(total)}`,
-    isOk: true,
-    onUndo: () => (store.lines.value = lines),
-    undoneText: "Se anuló el cobro: la venta volvió a la pantalla",
+  sendWithUndo({
+    toast: {
+      text: `Cobrado · ${money}`,
+      isOk: true,
+      undoneText: "Se anuló el cobro: la venta volvió a la pantalla",
+    },
+    send: (key) => saveCharge(sale, key),
+    undo: () => {
+      store.lines.value = before.lines;
+      setCustomer(store, before.customer);
+      store.invoice.value = before.invoice;
+      store.paymentId.value = paymentId;
+    },
+    failedText: `No se pudo guardar el cobro de ${money}`,
+    savedText: `Se guardó el cobro de ${money}`,
   });
+};
+
+const charge = async (store: Sell): Promise<void> => {
+  if (store.isCharging.value) return;
+  store.isCharging.value = true;
+  const sale = chargeOf(store);
+  const check = await priceCheckOf(sale);
+  store.isCharging.value = false;
+  if (check === null) return;
+  if (check.newPrices.length) return showNewPrices(store, check.newPrices);
+  sendCharge(store, check.approval === null ? sale : { ...sale, approval: check.approval });
 };
 
 export const chargeActions = (store: Sell): ChargeActions => ({

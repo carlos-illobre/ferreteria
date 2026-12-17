@@ -2,7 +2,7 @@ import { computed, type ReadonlySignal } from "@preact/signals";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import { manualPriceDeviation } from "@shared/sell/manualPriceDeviation";
 import { priceFromCost } from "@shared/sell/priceFromCost";
-import type { PricingSettings, Product, SaleLine } from "@shared/sell/types";
+import type { ManualPriceRecord, PricingSettings, Product, SaleLine } from "@shared/sell/types";
 
 export interface LineMath {
   productOf: (line: SaleLine) => Product;
@@ -14,10 +14,25 @@ export interface LineMath {
   deviationOf: (line: SaleLine) => number;
 }
 
+export interface LineMathFacts {
+  products: ReadonlySignal<Product[]>;
+  settings: PricingSettings;
+  // RF-PR-05: the last price typed by hand of each product, which the server brings with Vender.
+  manualPrices: Record<string, ManualPriceRecord>;
+}
+
 // What each line of the sale is worth, with the rules of shared/sell. Products change (a new photo or
-// barcode), so each line reads the current one.
-export const createLineMath = (products: ReadonlySignal<Product[]>, settings: PricingSettings): LineMath => {
-  const byId = computed(() => new Map(products.value.map((product) => [product.id, product])));
+// barcode, a sync of the device's catalog), so each line reads the current one.
+export const createLineMath = ({ products, settings, manualPrices }: LineMathFacts): LineMath => {
+  const byId = computed(
+    () =>
+      new Map(
+        products.value.map((product) => [
+          product.id,
+          { ...product, lastManualPrice: manualPrices[product.id] ?? product.lastManualPrice },
+        ]),
+      ),
+  );
   const productOf = (line: SaleLine): Product => byId.value.get(line.productId) as Product;
   return {
     productOf,
