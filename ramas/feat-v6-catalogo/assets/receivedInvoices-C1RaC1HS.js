@@ -1,0 +1,1 @@
+import{sn as e}from"./index-B2eNrMzg.js";var t=e([]);export{t};
