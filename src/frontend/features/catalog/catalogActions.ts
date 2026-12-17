@@ -4,7 +4,7 @@ import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { showToast } from "@lib/ui/Toast/showToast";
 import type { CatalogRow } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
-import { saveBarcode, savePhoto } from "./api";
+import { saveBarcode, saveMarkup, savePhoto } from "./api";
 import type { Catalog } from "./createCatalog";
 import type { StockFilter } from "./filterProducts";
 import { photoKeeper } from "./photoKeeper";
@@ -14,6 +14,7 @@ export interface CatalogActions {
   saveBarcode: (productId: string, barcode: string | null) => void;
   // RF-IN-11: a new photo of the product (null: back to none, «Deshacer»).
   savePhoto: (productId: string, photoUrl: string | null) => void;
+  // RF-PR-02: the % chosen is remembered for the product's next sale.
   setMarkup: (productId: string, markup: number) => void;
   // A row chosen: the side card pops in with this product.
   open: (productId: string) => void;
@@ -56,6 +57,7 @@ export const catalogActions = (catalog: Catalog): CatalogActions => {
     savePhoto: photoSaver(catalog),
     setMarkup: (productId, markup) => {
       catalog.markups.value = { ...catalog.markups.value, [productId]: markup };
+      void saveProduct("el porcentaje", () => saveMarkup(productId, markup));
     },
     open: (productId) => {
       catalog.openId.value = productId;

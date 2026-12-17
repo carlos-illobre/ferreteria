@@ -1,4 +1,4 @@
-// The contract of a product's own screen (CU-08, RF-IN-06, RF-IN-07, RF-IN-08, RF-IN-12; ADR-0028 §3): what the
+// The contract of a product's own screen (CU-08, RF-IN-06, RF-IN-07, RF-IN-08, RF-IN-12, RF-PR-02; ADR-0028 §3): what the
 // client sends, checked by the server.
 import * as v from "valibot";
 
@@ -14,4 +14,10 @@ export const writeOffSchema = v.object({
   productId: v.string(),
   quantity: v.pipe(v.number(), v.gtValue(0)),
   reason: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(80)),
+});
+
+// RF-PR-02: the % chosen for the product, remembered for its next sale (Productos and the product's screen).
+export const markupSchema = v.object({
+  productId: v.string(),
+  markup: v.pipe(v.number(), v.minValue(0), v.maxValue(10_000)),
 });

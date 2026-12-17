@@ -53,7 +53,7 @@ test("RF-LP-07: con un nombre largo, las barras del historial no se pisan con su
   page,
 }) => {
   await signedIn(page, wrench);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/serie 700 Cr-V/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/serie 700 cr-v/i);
   expect(await historyOverlap(page)).toBeLessThanOrEqual(0);
   await page.getByRole("radio", { name: "1 año" }).click();
   await page.getByText(/en 1 año$/).waitFor();

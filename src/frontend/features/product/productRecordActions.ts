@@ -1,15 +1,17 @@
-// CU-08 RF-IN-06 RF-IN-07 RF-IN-08 RF-VE-10 RF-IN-11 RF-GE-02: what a product's own screen saves. Each change
+// CU-08 RF-IN-06 RF-IN-07 RF-IN-08 RF-PR-02 RF-VE-10 RF-IN-11 RF-GE-02: what a product's own screen saves. Each change
 // shows at once; a save that fails keeps it on screen, with «Reintentar».
 import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import type { ProductFile, StockPlace, WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
-import { saveBarcode, savePhoto, saveStockPlace, saveWriteOff } from "./api";
+import { saveBarcode, saveMarkup, savePhoto, saveStockPlace, saveWriteOff } from "./api";
 import { barcodesAfter } from "./barcodesAfter";
 import type { ProductRecord } from "./createProductRecord";
 import { keptPhotos } from "./keptPhotos";
 import { sendLater } from "./sendLater";
 
 export interface ProductRecordActions {
+  // RF-PR-02: the % chosen is remembered for the product's next sale.
+  setMarkup: (markup: number) => void;
   savePlace: (place: StockPlace) => void;
   // A write-off takes the units out of the stock; «Deshacer» puts them back (RF-IN-08).
   writeOff: (writeOff: WriteOff, isUndo: boolean) => void;
@@ -72,6 +74,10 @@ const photoSaver = (store: ProductRecord): ProductRecordActions["savePhoto"] => 
 };
 
 export const productRecordActions = (store: ProductRecord): ProductRecordActions => ({
+  setMarkup: (markup) => {
+    store.markup.value = markup;
+    void saveOrRetry(() => saveMarkup(store.file.value.product.id, markup), textsOf("el porcentaje"));
+  },
   savePlace: (place) => {
     patchFile(store, place);
     void saveOrRetry(

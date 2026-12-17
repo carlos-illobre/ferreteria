@@ -16,6 +16,11 @@ export const getCatalogData = async (): Promise<CatalogData> => ({
   openId: "p3",
 });
 
+// RF-PR-02: the backend remembers the % chosen for the product.
+export const saveMarkup: (productId: string, markup: number) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});
+
 // RF-VE-10: the backend keeps the product's new barcode.
 export const saveBarcode: (
   productId: string,

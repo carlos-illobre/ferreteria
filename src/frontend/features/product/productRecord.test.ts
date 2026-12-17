@@ -1,4 +1,4 @@
-// The store of a product's own screen (CU-08, RF-IN-06, RF-IN-07, RF-IN-08, RF-GE-02;
+// The store of a product's own screen (CU-08, RF-IN-06, RF-IN-07, RF-IN-08, RF-PR-02, RF-GE-02;
 // ADR-0027 §3): what it shows at once, what it saves, what «Deshacer» undoes and what fails to save.
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@lib/ui/Toast/lastToast";
@@ -44,6 +44,23 @@ describe("the product on screen (CU-06)", () => {
 
   it("CU-06: a product that does not exist loads nothing", async () => {
     expect(await api.getProductData("nope")).toBeNull();
+  });
+});
+
+describe("the % chosen (RF-PR-02)", () => {
+  it("RF-PR-02: it shows at once and is remembered for the product", async () => {
+    const store = await loaded();
+    store.setMarkup(50);
+    expect(store.markup.value).toBe(50);
+    expect(api.saveMarkup).toHaveBeenCalledWith("p2", 50);
+  });
+
+  it.each(failures)("RF-GE-02: not saved (%s), it stays chosen, with «Reintentar»", async (kind) => {
+    const store = await loaded();
+    vi.mocked(api.saveMarkup).mockRejectedValueOnce(httpFailure(kind));
+    store.setMarkup(25);
+    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar el porcentaje"));
+    expect(store.markup.value).toBe(25);
   });
 });
 

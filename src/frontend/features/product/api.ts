@@ -1,4 +1,4 @@
-// CU-06 CU-07 CU-08 RF-IN-06 RF-IN-07 RF-IN-08 RF-VE-10 RF-IN-11: a product's own screen against the backend
+// CU-06 CU-07 CU-08 RF-IN-06 RF-IN-07 RF-IN-08 RF-PR-02 RF-VE-10 RF-IN-11: a product's own screen against the backend
 // (ADR-0028); mocks/api.ts has the same exports. Its barcode and its photo go through Productos's requests.
 import { http } from "@lib/http/http";
 import { imageSizes } from "@lib/image/imageSizes";
@@ -22,6 +22,10 @@ export const saveStockPlace = (productId: string, place: StockPlace): Promise<St
 // RF-IN-08, ADR-0027 §3: sent 5 s after it shows; «Reintentar» sends it again with the same key.
 export const saveWriteOff = (writeOff: WriteOff, key: string): Promise<CatalogSaved> =>
   http.post("/api/product/writeOff", writeOff, key);
+
+// RF-PR-02: the % chosen, remembered for the product's next sale.
+export const saveMarkup = (productId: string, markup: number): Promise<CatalogSaved> =>
+  http.post("/api/product/markup", { productId, markup });
 
 // RF-VE-10: null takes the associated code away («Deshacer»).
 export const saveBarcode = (productId: string, barcode: string | null): Promise<CatalogSaved> =>

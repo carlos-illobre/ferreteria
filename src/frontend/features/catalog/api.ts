@@ -20,6 +20,10 @@ export const getCatalogData = async (): Promise<CatalogData> => {
   };
 };
 
+// RF-PR-02: the % chosen, remembered for the product's next sale (the request of its own screen).
+export const saveMarkup = (productId: string, markup: number): Promise<CatalogSaved> =>
+  http.post("/api/product/markup", { productId, markup });
+
 // RF-VE-10: null takes the associated code away («Deshacer»).
 export const saveBarcode = (productId: string, barcode: string | null): Promise<CatalogSaved> =>
   http.post("/api/catalog/barcode", { productId, barcode });
