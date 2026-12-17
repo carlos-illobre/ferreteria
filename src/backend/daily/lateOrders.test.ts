@@ -5,6 +5,7 @@ import { seededApp, seededAt } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import type { OrderStatus } from "@shared/orders/types";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { dailyTask } from "./lateOrders";
 
 const withOrder = async (status: OrderStatus, expectedDay: string): Promise<TestApp> => {
@@ -49,6 +50,12 @@ describe("late orders", () => {
         day: "2026-12-16",
       },
     ]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]).toMatchObject({
+      what: "P-0041 · 3GE · se esperaba el 14/12",
+      who: "Ferrebress",
+      origin: "/order/order-1",
+    });
   });
 
   it("RF-CO-06: within the days set in Administración, nothing opens", async () => {

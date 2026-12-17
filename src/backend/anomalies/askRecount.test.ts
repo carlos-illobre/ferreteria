@@ -5,7 +5,7 @@ import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
 import type { CountScreenData } from "@shared/count/types";
-import { addAnomaly, ids } from "./anomaliesFixtures";
+import { addStoredAnomaly, ids } from "./anomaliesFixtures";
 
 const resolve = (app: TestApp, body: unknown): Promise<Response> =>
   app.request("/api/anomalies/resolve", postJson(body));
@@ -18,7 +18,7 @@ const withCountDifference = async (
   data: unknown = { productId: ids.silicone, stockMilli: 12_000, countedMilli: 10_000 },
 ) => {
   const app = await seededApp();
-  const id = await addAnomaly(app, { type: "countDifference", subject: "Silicona", data });
+  const id = await addStoredAnomaly(app, { type: "countDifference", subject: "Silicona", data });
   return { app, id };
 };
 

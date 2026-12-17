@@ -1,8 +1,8 @@
 // CU-05: IXNOVA's parser against its sample (docs/analisis/muestras, control table) and small made-up books.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { SheetBook } from "../parserContract";
-import { readBook } from "../readBook";
+import type { SheetBook } from "@backend/app/readBook";
+import { readBook } from "@backend/app/readBook";
 import { ixnova } from "./ixnova";
 
 const samples = "docs/analisis/muestras";

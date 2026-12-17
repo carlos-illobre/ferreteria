@@ -4,8 +4,10 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { newId } from "@backend/app/newId";
 import { openAnomaly } from "@backend/app/openAnomaly";
-import type { SheetBook } from "./parserContract";
+import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
+import type { SheetBook } from "@backend/app/readBook";
 import type { ImportedSheet } from "./replaceSheet";
+import { sheetSizes } from "./sheetSizes";
 
 export interface Unread {
   db: Kysely<Database>;
@@ -41,16 +43,10 @@ export const keepUnread = async ({ db, sheet, book, parserIds, userId, now }: Un
         parser_request_state: null,
       })
       .execute();
-    // What the anomaly shows of the file (RF-AN-02).
-    const sheets = book.map(({ name, rows }) => ({ name, rows: rows.length }));
-    await openAnomaly(trx, {
-      type: isPending ? "sheetWithoutParser" : "sheetTwoParsers",
-      key: id,
-      subject: sheet.fileName,
-      data: isPending ? { sheetId: id, sheets } : { sheetId: id, sheets, parserIds },
-      originId: id,
-      userId,
-      now,
-    });
+    const sheets = sheetSizes(book);
+    const typed: TypedAnomaly = isPending
+      ? { type: "sheetWithoutParser", data: { sheetId: id, sheets } }
+      : { type: "sheetTwoParsers", data: { sheetId: id, sheets, parserIds } };
+    await openAnomaly(trx, { ...typed, key: id, subject: sheet.fileName, originId: id, userId, now });
   });
 };

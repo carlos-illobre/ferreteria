@@ -13,7 +13,7 @@ import type { DeliveryNote } from "@shared/receive/types";
 import { linkedLines, type LinkFacts } from "./linkedLines";
 import { openOrderOf } from "./openOrders";
 import { awaitedLines } from "./orderLines";
-import { supplierNamed, type NamedSupplier } from "./supplierNamed";
+import { supplierNamed, type NamedSupplier } from "@backend/app/supplierNamed";
 import { supplierProducts } from "./supplierProducts";
 
 const linkFacts = async (c: Context<AppEnv>, supplier: NamedSupplier | null): Promise<LinkFacts> => {

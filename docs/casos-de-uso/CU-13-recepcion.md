@@ -22,3 +22,7 @@ Diferencia pedido/recepción · producto provisorio · precio facturado distinto
 
 ## Reglas
 - Lectura de costo mínimo (ADR-0034). Tope de gasto, fallas y lecturas sin confirmar: CU-18.
+- Los precios del remito o la factura son sin IVA; el del pedido se compara también sin IVA, aunque la lista del
+  proveedor lo incluya (RF-LP-06).
+- El producto provisorio llega a Anomalías con un sugerido: el producto de la lista del mismo proveedor que más
+  palabras comparte con él, y el parecido en % (CU-03).

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { ids } from "./countFixtures";
 
 const save = (app: TestApp, body: unknown, headers: Record<string, string> = {}): Promise<Response> =>
@@ -46,6 +47,11 @@ describe("saving a count", () => {
         user_id: app.userId,
       },
     ]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]?.detail).toMatchObject({
+      expected: ["Según el sistema", "7 un."],
+      found: ["Contado", "5 un."],
+    });
   });
 
   it("RF-IN-04: what is sold by the metre is counted with decimals; the same quantity opens nothing", async () => {

@@ -3,12 +3,13 @@
 import { describe, expect, it } from "vitest";
 import { postJson } from "@backend/app/postJson";
 import { webpPhoto } from "@backend/reading/testReading";
-import { event, openChannel, receiveApp } from "./receiveFixtures";
+import { addSession, eventText as event, openChannel } from "@backend/app/eventsFixtures";
+import { receiveApp } from "./receiveFixtures";
 
 describe("the phone's photo for the computer", () => {
   it("ADR-0030 §2: the computer's ask opens and closes the phone's camera", async () => {
     const app = await receiveApp();
-    const phone = await openChannel(app, "phone");
+    const phone = await openChannel(app, await addSession(app, "phone"));
     await phone.next();
     expect(await (await app.request("/api/receive/askPhoto", postJson({ isOpen: true }))).json()).toEqual({
       isOpen: true,

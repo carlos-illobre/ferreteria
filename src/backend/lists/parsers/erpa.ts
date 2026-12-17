@@ -1,7 +1,8 @@
 // CU-05 RF-LP-03 RF-LP-11 RF-LP-13 ADR-0025 §1: parser of ERPA's list (SUPRABOND, BULIT…): one sheet whose
 // first row holds ERPA's column names, one product per row, padded texts, a suggested price and an EAN.
 import type { ParsedList } from "../parsedList";
-import type { ParserContract, SheetBook } from "../parserContract";
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParserContract } from "../parserContract";
 import { toE4 } from "@shared/units/toE4";
 import { cellText } from "./cellText";
 

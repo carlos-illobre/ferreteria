@@ -1,6 +1,6 @@
 // ADR-0025 §3, RF-LP-17: the sample of a sheet no parser reads, safe for a public issue: the same sheets, headers and
 // texts; every number changed for another of the same format (each digit for another one); at most 50 rows a sheet.
-import type { SheetCell, SheetCells } from "./sheetCells";
+import type { SheetBook, SheetCell } from "@backend/app/readBook";
 
 export const SAMPLE_ROWS = 50;
 
@@ -24,7 +24,7 @@ const anonymizeCell = (cell: SheetCell, random: () => number): SheetCell => {
   return cell !== null && numberLike.test(cell) ? changeDigits(cell, random) : cell;
 };
 
-export const anonymizeSheet = (book: SheetCells, random: () => number = Math.random): SheetCells =>
+export const anonymizeSheet = (book: SheetBook, random: () => number = Math.random): SheetBook =>
   book.map(({ name, rows }) => ({
     name,
     rows: rows.slice(0, SAMPLE_ROWS).map((row) => row.map((cell) => anonymizeCell(cell, random))),

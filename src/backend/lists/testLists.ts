@@ -5,7 +5,8 @@ import type { ImportAnswer, ImportSheet, ListsData } from "@shared/lists/types";
 import { toE4 } from "@shared/units/toE4";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { ParsedList } from "./parsedList";
-import type { ParserContract, SheetBook } from "./parserContract";
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParserContract } from "./parserContract";
 
 type Cell = string | number;
 // code, name, price in pesos; then optional: barcode, quantity note, offer price, offer's last day.

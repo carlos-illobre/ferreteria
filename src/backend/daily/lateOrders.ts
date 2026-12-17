@@ -16,6 +16,9 @@ export const dailyTask: DailyTask = async ({ db, clock }) => {
     .innerJoin("supplier", "supplier.id", "purchase_order.supplier_id")
     .select(["purchase_order.id", "number", "expected_day as expectedOn", "supplier.name as supplier"])
     .where("status", "=", "sent")
+    // Without an expected day it is never late.
+    .where("expected_day", "is not", null)
+    .$narrowType<{ expectedOn: string }>()
     .execute();
   const late = sent.filter((order) => isOrderLate({ status: "sent", ...order }, today, lateDays));
   for (const { id, number, expectedOn, supplier } of late)

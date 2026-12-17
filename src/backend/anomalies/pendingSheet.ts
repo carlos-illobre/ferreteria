@@ -3,8 +3,7 @@ import type { Kysely, Selectable } from "kysely";
 import * as v from "valibot";
 import { ApiError } from "@backend/app/apiError";
 import type { Database } from "@backend/db/schema";
-
-export const sheetIdSchema = v.object({ sheetId: v.string() });
+import { anomalyDataSchemas } from "@shared/anomalies/anomalyData";
 
 const sheetIdOf = async (db: Kysely<Database>, anomalyId: string): Promise<string> => {
   const anomaly = await db
@@ -15,7 +14,9 @@ const sheetIdOf = async (db: Kysely<Database>, anomalyId: string): Promise<strin
     .where("reviewed_at", "is", null)
     .where("closed_at", "is", null)
     .executeTakeFirst();
-  const sheet = anomaly?.data ? v.safeParse(sheetIdSchema, JSON.parse(anomaly.data)) : null;
+  const sheet = anomaly?.data
+    ? v.safeParse(anomalyDataSchemas.sheetWithoutParser, JSON.parse(anomaly.data))
+    : null;
   if (!sheet?.success) throw new ApiError(404, "anomaly_not_found", "No open sheet anomaly with this id.");
   return sheet.output.sheetId;
 };

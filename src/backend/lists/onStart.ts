@@ -12,10 +12,12 @@ import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
 import { importList } from "./importList";
 import type { ParsedList } from "./parsedList";
-import type { ParserContract, SheetBook } from "./parserContract";
-import { readBook } from "./readBook";
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParserContract } from "./parserContract";
+import { readBook } from "@backend/app/readBook";
 import { recognizeSheet } from "./recognizeSheet";
 import type { SheetFacts } from "./replaceSheet";
+import { sheetSizes } from "./sheetSizes";
 
 type Pending = Selectable<Database["supplier_sheet"]>;
 
@@ -63,13 +65,16 @@ const importPending = async (
   await importList({ db, filesDir, userId: null, now: start.clock(), sheet, parserId: parser.id, list, vat });
 };
 
-const reject = async ({ db, clock }: StartContext, pending: Pending, parserIds: string[]): Promise<void> => {
+const reject = async (
+  { db, clock }: StartContext,
+  { pending, book, parserIds }: { pending: Pending; book: SheetBook; parserIds: string[] },
+): Promise<void> => {
   await db.updateTable("supplier_sheet").set({ state: "rejected" }).where("id", "=", pending.id).execute();
   await openAnomaly(db, {
     type: "sheetTwoParsers",
     key: pending.id,
     subject: pending.file_name,
-    data: { sheetId: pending.id, parserIds },
+    data: { sheetId: pending.id, sheets: sheetSizes(book), parserIds },
     originId: pending.id,
     userId: null,
     now: clock(),
@@ -83,7 +88,7 @@ const retry = async (start: StartContext, pending: Pending): Promise<void> => {
   );
   const recognized = recognizeSheet(book, pending.file_name);
   if (recognized.kind === "one") await importPending(start, { pending, book, parser: recognized.parser });
-  if (recognized.kind === "two") await reject(start, pending, recognized.parserIds);
+  if (recognized.kind === "two") await reject(start, { pending, book, parserIds: recognized.parserIds });
 };
 
 const sheetFile = /^[0-9a-f]{64}\.(xlsx|xls|csv)$/;

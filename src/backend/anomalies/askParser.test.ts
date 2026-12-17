@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
-import { addAnomaly, addPendingSheet } from "./anomaliesFixtures";
+import { addAnomaly, addPendingSheet, addStoredAnomaly } from "./anomaliesFixtures";
 
 const ask = (app: TestApp, id: string, headers: Record<string, string> = {}): Promise<Response> =>
   app.request("/api/anomalies/askParser", postJson({ id }, headers));
@@ -72,8 +72,9 @@ describe("asking for a new parser", () => {
   it("CU-03: another type, a reviewed one or bad data answer 404; a sheet imported meanwhile, 409; no id, 400", async () => {
     github();
     const app = await seededApp();
-    const other = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: {} });
-    const plain = await addAnomaly(app, { type: "sheetWithoutParser", subject: "Algo", data: null });
+    const paper = { saleId: "sale-1", day: "2026-12-16" };
+    const other = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: paper });
+    const plain = await addStoredAnomaly(app, { type: "sheetWithoutParser", subject: "Algo", data: null });
     const { anomalyId, sheetId } = await addPendingSheet(app);
     await app.db.updateTable("supplier_sheet").set({ state: "current" }).where("id", "=", sheetId).execute();
     const statuses = await Promise.all(

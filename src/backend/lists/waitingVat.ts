@@ -6,7 +6,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { VatQuestion } from "@shared/lists/types";
 import { parsers } from "./parsers";
-import { readBook } from "./readBook";
+import { readBook } from "@backend/app/readBook";
 import { vatQuestion } from "./vatQuestion";
 
 export const waitingVat = async (db: Kysely<Database>, filesDir: string): Promise<VatQuestion | null> => {

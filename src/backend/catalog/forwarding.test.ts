@@ -1,47 +1,17 @@
 // What reaches the open screens through the event channel (ADR-0030 §2, ADR-0029 §3): the phone's scan and the
 // computer's ask for it only the same user's screens (RF-US-06); «el catálogo cambió» every one after an edit.
 import { describe, expect, it } from "vitest";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { addSession, eventText as event, openChannel as open } from "@backend/app/eventsFixtures";
 import type { TestApp } from "@backend/app/testApp";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import { ids } from "./catalogFixtures";
 
-interface Channel {
-  next: () => Promise<string>;
-  close: () => Promise<void>;
-}
-
-// A signed-in device of `userId`: another device of the test's user, or someone else's.
-const deviceOf = async (
-  { db }: TestApp,
+const deviceOf = (
+  app: TestApp,
   userId: string,
   device: "phone" | "computer",
-): Promise<Record<string, string>> => {
-  const token = `token-${userId}-${device}`;
-  const until = "2026-12-17T02:59:59.999Z";
-  await db
-    .insertInto("session")
-    .values({
-      token_hash: hashToken(token),
-      user_id: userId,
-      device,
-      expires_at: until,
-      unlocked_until: until,
-      created_at: until,
-    })
-    .execute();
-  return { Cookie: `${sessionCookie}=${token}` };
-};
-
-const open = async ({ request }: TestApp, headers: Record<string, string> = {}): Promise<Channel> => {
-  const reader = ((await request("/api/events", { headers })).body as ReadableStream<Uint8Array>).getReader();
-  const decoder = new TextDecoder();
-  return { next: async () => decoder.decode((await reader.read()).value), close: () => reader.cancel() };
-};
-
-const event = (name: string, data: unknown): string => `data: ${JSON.stringify({ name, data })}\n\n`;
+): Promise<Record<string, string>> => addSession(app, device, userId);
 
 describe("the phone's scan (RF-US-06, ADR-0030 §2)", () => {
   it("RF-US-06: the code the phone read reaches the same user's computer, and nobody else's", async () => {

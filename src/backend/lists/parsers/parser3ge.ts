@@ -1,7 +1,8 @@
 // CU-05 RF-LP-03 RF-LP-11 RF-LP-13 ADR-0025: the 3GE list: sheet «Lista», header in row 1, a group row with only
 // the brand before its products, empty rows between groups; no VAT, no barcodes, no date but in the file name.
 import type { ParsedList } from "../parsedList";
-import type { ParserContract, SheetBook } from "../parserContract";
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParserContract } from "../parserContract";
 import { toE4 } from "@shared/units/toE4";
 import { cellText } from "./cellText";
 

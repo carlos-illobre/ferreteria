@@ -6,6 +6,7 @@ import type { TestApp } from "@backend/app/testApp";
 import type { ChargeLine, ChargeSale, PriceCheck } from "@shared/sell/types";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { ids, line, sale } from "./sellFixtures";
 
 const approvalOf = async (app: TestApp, lines: ChargeLine[]): Promise<string | null> =>
@@ -53,6 +54,11 @@ describe("prices approved before charging", () => {
         data: JSON.stringify({ productId: ids.wrench, chargedPrice: 17_097.4815, newPrice: 18_122.775 }),
       },
     ]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]?.detail).toMatchObject({
+      expected: ["Se cobró", "$ 17.097"],
+      found: ["Precio nuevo", "$ 18.123"],
+    });
   });
 
   it("ADR-0028 §6: «Reintentar» with the same Idempotency-Key gets the same answer, charged once", async () => {

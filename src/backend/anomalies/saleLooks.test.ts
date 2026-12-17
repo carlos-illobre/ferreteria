@@ -1,6 +1,6 @@
 // How the anomalies of a sale and of the cash show (CU-03, RF-AN-03, RF-PR-10, RF-PR-13, RF-VE-05, RF-VE-08, RF-VE-09).
 import { describe, expect, it } from "vitest";
-import { ids, lookOf, type LookCase } from "./anomaliesFixtures";
+import { ids, lookOf, storedLookOf, type LookCase } from "./anomaliesFixtures";
 
 const sale = { alt: "Ver la venta", origin: "/sales", fix: "Marcar revisada" };
 const DISC = "Disco de corte Norton 115 x 1 mm metal";
@@ -61,7 +61,7 @@ const cases: LookCase[] = [
     id: "RF-VE-08",
     type: "saleVoided",
     subject: "Venta de $ 12.000",
-    data: { reason: "Se equivocó de producto" },
+    data: { saleId: "sale-1", kind: "void", reason: "Se equivocó de producto" },
     look: {
       kind: "cash",
       title: "Venta anulada o devuelta",
@@ -73,14 +73,14 @@ const cases: LookCase[] = [
     id: "RF-VE-05",
     type: "paperSale",
     subject: "Venta de $ 5.300 · 14/12",
-    data: {},
+    data: { saleId: "sale-1", day: "2026-12-14" },
     look: { kind: "cash", title: "Venta cargada desde el papel", what: "Venta de $ 5.300 · 14/12", ...sale },
   },
   {
     id: "RF-VE-09",
     type: "cashDifference",
     subject: "Efectivo · faltan $ 2.000",
-    data: { expectedCents: 18_400_000, countedCents: 18_200_000 },
+    data: { day: "2026-12-15", expectedCents: 18_400_000, countedCents: 18_200_000 },
     look: {
       kind: "cash",
       title: "Diferencia en el cierre de caja",
@@ -106,7 +106,7 @@ describe("the anomalies of a sale", () => {
   });
 
   it.each(plain)("RF-AN-01: %s with other data shows its title", async (type, title) => {
-    expect(await lookOf(type, "Algo", null)).toMatchObject({
+    expect(await storedLookOf(type, "Algo", null)).toMatchObject({
       title,
       what: "Algo",
       detail: null,

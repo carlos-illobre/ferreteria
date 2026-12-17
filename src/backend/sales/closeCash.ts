@@ -54,10 +54,12 @@ export const closeCash = async (c: Context<AppEnv>, close: CloseCash): Promise<C
     await trx.insertInto("cash_count").values(rows).execute();
     const off = rows.filter((row) => row.counted_cents !== row.expected_cents);
     if (!off.length) return;
+    const expectedCents = sumBy(off, (row) => row.expected_cents);
+    const countedCents = sumBy(off, (row) => row.counted_cents);
     await openAnomaly(trx, {
       ...{ type: "cashDifference", key: `${day}:${now.toISOString()}` },
-      subject: moneyText(sumBy(off, (row) => row.counted_cents - row.expected_cents)),
-      ...{ data: { day, differences: off }, originId: day, userId, now },
+      subject: moneyText(countedCents - expectedCents),
+      ...{ data: { day, expectedCents, countedCents }, originId: day, userId, now },
     });
   });
   return (await cashOfDay(db, day)).close as CashClose;

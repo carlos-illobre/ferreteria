@@ -5,8 +5,8 @@ import type { Context } from "hono";
 import type { InferOutput } from "valibot";
 import { ApiError } from "@backend/app/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
+import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 import type { removeCustomerSchema } from "@shared/customers/schemas";
-import { deleteUnusedLogo } from "./deleteUnusedLogo";
 
 export const removeCustomer = async (
   c: Context<AppEnv>,
@@ -27,7 +27,7 @@ export const removeCustomer = async (
     )
     .returning("logo_hash")
     .executeTakeFirst();
-  if (removed) await deleteUnusedLogo(db, filesDir, removed.logo_hash);
+  if (removed) await deleteUnusedImages(db, filesDir, [removed.logo_hash]);
   else if (await db.selectFrom("customer").select("id").where("id", "=", customerId).executeTakeFirst())
     throw new ApiError(409, "customer_in_use", "Only a customer nothing names yet is taken away.");
   return { customerId };

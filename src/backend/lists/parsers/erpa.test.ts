@@ -1,8 +1,8 @@
 // CU-05 RF-LP-11 RF-LP-13: ERPA's parser against its sample (control table of docs/analisis/muestras/README.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { SheetBook } from "../parserContract";
-import { readBook as readSheets } from "../readBook";
+import type { SheetBook } from "@backend/app/readBook";
+import { readBook as readSheets } from "@backend/app/readBook";
 import { erpa } from "./erpa";
 
 const samples = "docs/analisis/muestras";

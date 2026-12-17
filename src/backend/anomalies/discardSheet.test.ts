@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
-import { addAnomaly, addPendingSheet, sheetHash } from "./anomaliesFixtures";
+import { addPendingSheet, addStoredAnomaly, sheetHash } from "./anomaliesFixtures";
 
 const resolve = (app: TestApp, body: unknown): Promise<Response> =>
   app.request("/api/anomalies/resolve", postJson(body));
@@ -43,7 +43,7 @@ describe("discarding a sheet no parser reads (RF-LP-02)", () => {
 
   it("CU-03: with other data, the other way only marks it reviewed", async () => {
     const app = await seededApp();
-    const id = await addAnomaly(app, { type: "sheetWithoutParser", subject: "Algo", data: null });
+    const id = await addStoredAnomaly(app, { type: "sheetWithoutParser", subject: "Algo", data: null });
     expect((await resolve(app, { id, way: "other", comment: "" })).status).toBe(200);
   });
 });

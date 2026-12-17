@@ -19,7 +19,8 @@ const orderOf = ({ db }: ReceiveApp) =>
 
 const lateOrder = (app: ReceiveApp): Promise<void> =>
   openAnomaly(app.db, {
-    ...{ type: "lateOrder", key: receiveIds.order, subject: "P-0038", data: null },
+    ...{ type: "lateOrder", key: receiveIds.order, subject: "P-0038" },
+    data: { supplier: "Proveedor de prueba", expectedOn: "2026-12-11" },
     ...{ originId: receiveIds.order, userId: null, now: new Date("2026-12-16T09:00:00.000Z") },
   });
 
@@ -73,16 +74,19 @@ describe("POST /api/receive/save", () => {
       ["receivingDifference", "Tornillo autoperforante 8x1 (x100)", false],
     ]);
     expect(JSON.parse(found[3]?.data ?? "")).toEqual({
-      order: "P-0038",
+      orderCode: "P-0038",
       productId: receiveIds.screws,
       ordered: 3,
       received: 2,
     });
     expect(JSON.parse(found[0]?.data ?? "")).toEqual({
-      order: "P-0038",
-      productId: receiveIds.tape,
-      orderPrice: 1080,
-      price: 1200,
+      ...{
+        productId: receiveIds.tape,
+        supplier: "Proveedor de prueba",
+        orderCode: "P-0038",
+        orderPrice: 1080,
+      },
+      ...{ invoiceNumber: "A 0001-00005678", invoicePrice: 1200 },
     });
   });
 

@@ -2,7 +2,8 @@
 // ADR-0029 §3).
 import { describe, expect, it } from "vitest";
 import { commonIds } from "@backend/db/seed/commonIds";
-import { confirmed, event, openChannel, receiveApp, receiveIds, type ReceiveApp } from "./receiveFixtures";
+import { eventText as event, openChannel } from "@backend/app/eventsFixtures";
+import { confirmed, receiveApp, receiveIds, type ReceiveApp } from "./receiveFixtures";
 
 const noteOf = async (app: ReceiveApp) => confirmed((await app.readNote()).document);
 

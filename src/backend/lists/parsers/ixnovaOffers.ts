@@ -1,6 +1,6 @@
 // CU-05 RF-LP-16: IXNOVA's «Ofertas vigentes» sheet, by product code: the offer price of the presentation
 // («1 u. o más: $ 1.002,99 c/u») and its last day («1/9/2026»).
-import type { SheetBook } from "../parserContract";
+import type { SheetBook } from "@backend/app/readBook";
 import { cellText } from "./cellText";
 
 export type IxnovaOffer = { offerPrice: number; offerUntilDay: string };
