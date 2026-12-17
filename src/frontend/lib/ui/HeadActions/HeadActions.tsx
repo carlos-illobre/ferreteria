@@ -1,12 +1,6 @@
-// The screen's actions in the header, never a «…» menu (docs/ux/lineamientos.md): on the computer quiet
-// buttons next to the title with a «?» that says what each does, the main one and «Lista | Tablero» among the
-// header's buttons; on the phone, soft ones under the title. Replaces
-// features/expenses/components/HeadActions.tsx (view), features/sales/components/SalesHeadActions.tsx and
-// features/product/components/HeadActions.tsx (the first action isMain),
-// features/customers/components/AccountHeadActions.tsx, features/count/components/CountHead.tsx and
-// features/orders/components/OrderHeadActions.tsx (helpTitle «Qué hace», helpLabel, helpWidth 300 and its own
-// help), receive ReceiveDesktop's «Ver el pedido» (one main action, no «?»); with no actions, the «Lista |
-// Tablero» of features/invoices/components/InvoicesViewSwitch.tsx and features/orders/OrdersScreen.tsx.
+// The screen's actions in the header, never a «…» menu (docs/ux/lineamientos.md): on the computer quiet buttons next
+// to the title with a «?» that says what each does, the main one and «Lista | Tablero» among the header's buttons; on
+// the phone, soft ones under the title.
 import type { ComponentChildren, JSX } from "preact";
 import { Button } from "../Button/Button";
 import { Help } from "../Help/Help";

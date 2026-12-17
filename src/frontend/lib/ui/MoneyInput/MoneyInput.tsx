@@ -1,8 +1,4 @@
 // An amount in pesos that keeps its thousands dots while it is typed, with the phone's number keyboard.
-// Replaces the hand-made amounts of features/customers/components/PayForm.tsx (max: the debt),
-// features/expenses/components/CostForm.tsx (placeholder "0"), features/invoices/components/InvoiceReview.tsx
-// (label «Total») and features/sell/components/ManualPriceDialog.tsx (which lacked inputMode and the live
-// dots).
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { formatThousands } from "../../format/formatThousands";

@@ -56,8 +56,6 @@ const Photo = ({ photo, onSavePhoto = noop }: ProductCameraLayersProps): JSX.Ele
   ) : null;
 
 // The camera's windows over a screen with products: scan to find, a product's barcode and its photo.
-// Replaces the ScanToFind / ScanToAssociate / PhotoFlow wiring of catalog CatalogLayers, count
-// CountLayers, orders OrderLayers, product ProductLayers, receive ReceiveLayers and sell SellLayers.
 export const ProductCameraLayers = (props: ProductCameraLayersProps): JSX.Element => {
   const { scan, onSaveBarcode = noop } = props;
   return (

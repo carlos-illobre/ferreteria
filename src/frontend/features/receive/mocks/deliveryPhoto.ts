@@ -1,5 +1,5 @@
 // CU-13
-// What the photo of ERPA's delivery note shows: the simulated photo until the real camera exists. Its lines are the paper's, not the corrected ones.
+// What the photo of ERPA's delivery note shows: the simulated photo of mocks mode. Its lines are the paper's, not the corrected ones.
 import { erpaDeliveryNote } from "./erpaDeliveryNote";
 
 export const deliveryPhoto = {

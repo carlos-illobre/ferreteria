@@ -14,10 +14,7 @@ export interface FindRowProps {
   onScan: () => void;
 }
 
-// Scan on the left of the search, its «?» on the right (sell, count, order, catalog). Replaces the rows of
-// features/sell/components/FinderRow.tsx (isRoomy), features/orders/components/OrderFind.tsx,
-// features/count/components/SearchRow.tsx and features/catalog/components/SearchRow.tsx (SearchField class
-// grow no longer needed).
+// Scan on the left of the search, its «?» on the right (sell, count, order, catalog).
 export const FindRow = ({ children, help, isRoomy, onScan }: FindRowProps): JSX.Element => (
   <div class={`${styles.row} ${isRoomy ? styles.roomy : ""}`}>
     <ScanButton onScan={onScan} />

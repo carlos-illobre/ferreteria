@@ -1,7 +1,4 @@
-// Saves a value and offers «Deshacer», which saves the value before it (RNF-08). Replaces the hand-made
-// snapshot + showToast({ onUndo: () => save(before) }) of domain PhotoFlow, ScanToFind, ScanToAssociate
-// and StockPlaceDialog and of the features' actions (orders statusActions, boardMoves, orderActions,
-// invoicesActions, feedbackActions…). Returns what hides the toast.
+// Saves a value and offers «Deshacer», which saves the value before it (RNF-08). Returns what hides the toast.
 import { showToast } from "./showToast";
 import type { ToastItem } from "./toastList";
 

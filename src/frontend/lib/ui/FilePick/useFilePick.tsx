@@ -1,6 +1,5 @@
-// A hidden file field and what opens it, for any button or box (FilePick, a logo square…). Choosing a
-// file gives it and empties the field, so the same file can be chosen again. Replaces the hidden inputs
-// of domain CustomerLogo and PhotoCamera FileButton and of lists useFilePicker.
+// A hidden file field and what opens it, for any button or box (FilePick, a logo square…). Choosing a file gives it
+// and empties the field, so the same file can be chosen again.
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 

@@ -1,6 +1,5 @@
-// A mock backend that keeps what changes while the app is open (a cancelled order is still cancelled
-// when it is opened again). Replaces the `let x: T | null = null; x ??= …` of features/orders/api.ts
-// (stored), features/invoices/api.ts (kept) and features/customers/api.ts (store).
+// A mock backend that keeps what changes while the app is open (a cancelled order is still cancelled when it is
+// opened again).
 export interface KeptMock<T> {
   // Made on first use, the same one afterwards.
   get: () => T;

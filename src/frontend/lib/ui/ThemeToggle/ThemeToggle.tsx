@@ -8,10 +8,8 @@ import styles from "./ThemeToggle.module.css";
 export interface ThemeToggleProps {
   darkLabel?: string;
   lightLabel?: string;
-  // circle: the header's round button. solid and glass: the entry's bigger one (44 px), on the light
-  // side of the computer or as glass over the phone's dark scene; the screen places it with `class`.
-  // Replaces features/login/components/ModeButton.tsx (look "solid" / "glass", label «Cambiar el
-  // modo», class with its position: top 12 right 24 on the computer, fixed top 12 right 14 on the phone).
+  // circle: the header's round button. solid and glass: the entry's bigger one (44 px), on the light side of the
+  // computer or as glass over the phone's dark scene; the screen places it with `class`.
   look?: "circle" | "solid" | "glass";
   // One label whatever the mode (instead of darkLabel / lightLabel).
   label?: string | undefined;

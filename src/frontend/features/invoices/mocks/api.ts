@@ -1,4 +1,5 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, in memory, for mocks mode (pnpm dev, previews, visual and store
+// tests).
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
@@ -16,7 +17,7 @@ export type { InvoicesData };
 
 export type ReadInvoice = InvoiceReading & { readingId: string | null };
 
-// Mock data until the backend exists, kept while the app is open.
+// Kept while the app is open.
 const kept = keptMock(() => supplierInvoices);
 
 // The ones that came with the goods (Recepción, CU-13) first, as the server lists the newest first.

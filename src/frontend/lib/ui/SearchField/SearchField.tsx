@@ -40,9 +40,6 @@ export interface SearchFieldProps {
 const sizeOf = ({ size, isLarge }: SearchFieldProps): "sm" | "md" | "lg" => size ?? (isLarge ? "lg" : "md");
 
 // A field with a magnifying glass that filters as it is typed.
-// Replaces the hand-made ones of domain/ProductFinder/ProductFinder.tsx (inputProps isCombobox;
-// its phone height of 56 stays in its CSS), domain/SupplierPicker/SupplierPicker.tsx (size sm and the
-// search touches in its CSS) and features/sell/components/CustomerDialog.tsx (size sm).
 const Typed = ({
   props,
   field,

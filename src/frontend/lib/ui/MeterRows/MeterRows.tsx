@@ -14,8 +14,6 @@ export interface MeterRow {
   meterLabel: string;
 }
 
-// Replaces the ranked lines with a bar: customers DebtSide TopDebtors (gap 10), expenses ByCategory
-// (gap "s2", head: its GroupHead isFlush), invoices OwedList (gap 10, isBaseline).
 export interface MeterRowsProps {
   rows: MeterRow[];
   // A first line over the rows, in the same grid (a GroupHead).

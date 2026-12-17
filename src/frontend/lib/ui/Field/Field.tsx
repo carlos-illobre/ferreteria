@@ -12,9 +12,7 @@ export interface FieldProps {
   // and features/expenses/components/CostForm.tsx (Receipt).
   isOptional?: boolean;
   optionalText?: string;
-  // A «?» (<Help>) after the label: the label is then plain text, so a click on it does not open the
-  // help. Replaces the hand-made fields of features/customers/components/PayForm.tsx and
-  // features/expenses/components/CategoryChips.tsx (isTight: 6 px between the label and its «?»).
+  // A «?» (<Help>) after the label: the label is then plain text, so a click on it does not open the help.
   help?: ComponentChildren;
   isTight?: boolean;
 }

@@ -1,7 +1,5 @@
-// Each board column with its total: «$ 12.500» under the title on the computer, «Total $ 12.500» above
-// the cards on the phone, nothing when it adds up to 0.
-// Replaces features/invoices/components/InvoicesBoard.tsx (columnsOf), features/orders/components/
-// boardColumns.tsx, features/expenses/components/ExpensesBoard.tsx (withSums) and app/dev/boardSamples.tsx.
+// Each board column with its total: «$ 12.500» under the title on the computer, «Total $ 12.500» above the cards on
+// the phone, nothing when it adds up to 0.
 import type { ComponentChildren } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import type { BoardColumn } from "@lib/ui/index";

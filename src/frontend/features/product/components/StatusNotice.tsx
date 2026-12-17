@@ -1,5 +1,6 @@
 // CU-07 RF-LP-14 RF-CO-08
 import type { JSX } from "preact";
+import { useLocation } from "preact-iso";
 import { Button, Notice } from "@lib/ui/index";
 import type { ProductStatus } from "@shared/catalog/types";
 import type { IconName } from "@lib/ui/index";
@@ -35,13 +36,14 @@ const looks: Partial<Record<ProductStatus, StatusLook>> = {
 };
 
 // RF-LP-14, RF-CO-08: a product discontinued, provisional or not for sale says so on top.
-// «Vincular» (a provisional one with its line of a list) belongs to Planillas, not built yet.
+// «Vincular»: a provisional one is linked to its product from its anomaly (RF-AN-02), in Anomalías.
 export const StatusNotice = (): JSX.Element | null => {
   const { file } = useProductRecord();
+  const { route } = useLocation();
   const look = looks[file.value.status];
   if (!look) return null;
   const action = file.value.status === "provisional" && (
-    <Button variant="soft" size="sm">
+    <Button variant="soft" size="sm" onClick={() => route(`${import.meta.env.BASE_URL}anomalies`)}>
       Vincular
     </Button>
   );

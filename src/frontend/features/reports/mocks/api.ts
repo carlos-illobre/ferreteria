@@ -1,4 +1,5 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, in memory, for mocks mode (pnpm dev, previews, visual and store
+// tests).
 import type { BusinessToday, ReportsData } from "@shared/reports/types";
 import { periodReports } from "./periodReports";
 

@@ -11,8 +11,7 @@ export interface ChipProps {
   hasPopup?: boolean;
   // One option of a ChipGroup: a radio (role and aria-checked) instead of a pressed button.
   isRadio?: boolean;
-  // It does something (a suggestion to add): neither pressed nor chosen. Replaces the hand-made chip of
-  // features/orders/components/SuggestBar.tsx.
+  // It does something (a suggestion to add): neither pressed nor chosen.
   isAction?: boolean;
   class?: string | undefined;
   onClick: (event: MouseEvent) => void;
