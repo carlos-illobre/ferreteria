@@ -31,7 +31,9 @@ const failure = async (response: Response, method: Sent["method"]): Promise<Http
   const { code = null, message = response.statusText } = (sent ?? {}) as Partial<
     Pick<HttpErrorProps, "code" | "message">
   >;
-  return new HttpError({ kind: kindOf(response.status, method), status: response.status, code, message });
+  const kind = kindOf(response.status, method);
+  if (kind === "oldVersion") httpSettings.onOldVersion();
+  return new HttpError({ kind, status: response.status, code, message });
 };
 
 const commonHeaders = (): Record<string, string> => {

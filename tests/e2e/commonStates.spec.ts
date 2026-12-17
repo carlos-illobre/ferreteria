@@ -69,6 +69,24 @@ test("RF-GE-04: el servidor no acepta la versión: «Hay una versión nueva» y 
   await expect(band(page, "Hay una versión nueva.")).toHaveAttribute("aria-hidden", "true");
 });
 
+test("RF-GE-04: un guardado que el servidor no acepta por la versión muestra «Actualizar», no «Reintentar»", async ({
+  page,
+}) => {
+  await openReport(page, firstReport);
+  await page.route(saveState, (route) =>
+    route.continue({ headers: { ...route.request().headers(), "x-api-version": "-1" } }),
+  );
+  await page.getByRole("button", { name: "Marcar hecho" }).click();
+  await expect(band(page, "Hay una versión nueva.")).toHaveAttribute("aria-hidden", "false");
+  await expect(page.getByText("No se pudo marcar el reporte como hecho")).toHaveCount(0);
+  await shot(page, "version-nueva-al-guardar");
+
+  await page.unroute(saveState);
+  await page.getByRole("button", { name: "Actualizar" }).click();
+  await expect(page.getByRole("button", { name: firstReport })).toBeVisible();
+  await expect(band(page, "Hay una versión nueva.")).toHaveAttribute("aria-hidden", "true");
+});
+
 test("RF-GE-02: no se pudo guardar: lo cargado queda, con el aviso y «Reintentar»", async ({ page }) => {
   await openReport(page, firstReport);
   await page.route(saveState, (route) => route.abort());

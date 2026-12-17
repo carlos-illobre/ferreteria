@@ -1,7 +1,9 @@
 // RF-GE-01 RF-GE-03 RF-GE-04 RF-GE-05 RF-US-10: what the frame shows over any screen, and what sets it.
 import { computed, effect, signal } from "@preact/signals";
 import { HttpError } from "@lib/http/HttpError";
+import { httpSettings } from "@lib/http/httpSettings";
 import { loadFailure } from "@lib/store/loadFailure";
+import { toastList } from "@lib/ui/Toast/toastList";
 import { waitingSends } from "@lib/ui/Toast/waitingSends";
 
 const isOldVersion = (error: unknown): boolean => error instanceof HttpError && error.kind === "oldVersion";
@@ -21,8 +23,8 @@ export const frameAlerts = {
 };
 
 // From the page's own events, never polling: the connection comes and goes (RF-GE-03); the page is hidden,
-// maybe closing, so what waits for its «Deshacer» is sent now (ADR-0027 §3); a screen load the server refused
-// for its version shows «Hay una versión nueva» (RF-GE-04, ADR-0041 §3).
+// maybe closing, so what waits for its «Deshacer» is sent now (ADR-0027 §3); any request the server refused
+// for its version, a load or a save, shows «Hay una versión nueva» (RF-GE-04, ADR-0041 §3).
 export const watchFrameAlerts = (page: Window): void => {
   const connection = (): void => {
     frameAlerts.isOffline.value = !page.navigator.onLine;
@@ -33,7 +35,11 @@ export const watchFrameAlerts = (page: Window): void => {
   page.document.addEventListener("visibilitychange", () => {
     if (page.document.visibilityState === "hidden") [...waitingSends].forEach((send) => send());
   });
+  httpSettings.onOldVersion = () => (frameAlerts.hasNewVersion.value = true);
+  // RF-GE-04: with a new version no save can work until «Actualizar»; its «Reintentar» would only fail again.
   effect(() => {
-    if (isOldVersion(loadFailure.value?.error)) frameAlerts.hasNewVersion.value = true;
+    const toasts = toastList.value;
+    if (frameAlerts.hasNewVersion.value && toasts.some(({ failure }) => failure))
+      toastList.value = toasts.filter(({ failure }) => !failure);
   });
 };

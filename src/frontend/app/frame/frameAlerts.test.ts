@@ -3,7 +3,11 @@
 // page is hidden (RF-GE-05, ADR-0027 §3).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
+import { httpSettings } from "@lib/http/httpSettings";
 import { loadFailure } from "@lib/store/loadFailure";
+import { showFailure } from "@lib/ui/Toast/showFailure";
+import { showToast } from "@lib/ui/Toast/showToast";
+import { toastList } from "@lib/ui/Toast/toastList";
 import { waitingSends } from "@lib/ui/Toast/waitingSends";
 import { frameAlerts, watchFrameAlerts } from "./frameAlerts";
 
@@ -29,6 +33,7 @@ afterEach(() => {
   frameAlerts.hasNewVersion.value = false;
   loadFailure.value = null;
   waitingSends.clear();
+  toastList.value = [];
 });
 
 describe("sin conexión (RF-GE-03)", () => {
@@ -69,17 +74,31 @@ describe("no se pudo cargar (RF-GE-01)", () => {
 });
 
 describe("hay una versión nueva (RF-GE-04)", () => {
-  it("RF-GE-04: a screen the server refused for its version shows «Actualizar», not «Reintentar»", () => {
+  it("RF-GE-04: any request the server refused for its version, a load or a save, shows «Actualizar»", () => {
     watched();
-    loadFailure.value = { error: failed("oldVersion"), retry };
+    httpSettings.onOldVersion();
     expect(frameAlerts.hasNewVersion.value).toBe(true);
+  });
+
+  it("RF-GE-04: a screen refused for its version offers no «Reintentar»: only «Actualizar» helps", () => {
+    loadFailure.value = { error: failed("oldVersion"), retry };
     expect(frameAlerts.loadRetry.value).toBeNull();
   });
 
-  it("RF-GE-04: any other failure is not a new version", () => {
+  it("RF-GE-04: with a new version, no «No se pudo guardar» shows: its «Reintentar» would fail again", () => {
     watched();
-    loadFailure.value = { error: failed("loadFailed"), retry };
-    expect(frameAlerts.hasNewVersion.value).toBe(false);
+    const failure = { retriedText: "Se guardó", onRetry: retry };
+    showFailure({ text: "No se pudo guardar el cliente", ...failure });
+    showToast({ text: "Venta cobrada" });
+    httpSettings.onOldVersion();
+    showFailure({ text: "No se pudo guardar el estado del reporte", ...failure });
+    expect(toastList.value.map(({ text }) => text)).toEqual(["Venta cobrada"]);
+  });
+
+  it("RF-GE-04: without one, the notices stay", () => {
+    watched();
+    showFailure({ text: "No se pudo guardar el cliente", retriedText: "Se guardó", onRetry: retry });
+    expect(toastList.value).toHaveLength(1);
   });
 });
 
