@@ -11,10 +11,15 @@ const customer = (canUseAccount: boolean): Customer => ({
   debt: null,
 });
 const check = (
-  lines: { product: string; price: number }[],
+  written: { product: string; price: number; quantity?: number; isPicked?: boolean }[],
   paymentMethod: PaymentMethodId,
   buyer: Customer | null = null,
-): string[] => paperSaleProblems({ lines, paymentMethod, customer: buyer });
+): string[] =>
+  paperSaleProblems({
+    lines: written.map((line) => ({ quantity: 1, isPicked: true, ...line })),
+    paymentMethod,
+    customer: buyer,
+  });
 
 describe("paperSaleProblems", () => {
   it.each([
@@ -33,6 +38,16 @@ describe("paperSaleProblems", () => {
         "cash",
       ),
       ["falta el precio", "falta el precio"],
+    ],
+    [
+      "RF-VE-06: a product only typed, not picked from the list",
+      check([{ product: "Llave", price: 900, isPicked: false }], "cash"),
+      ["elegí el producto de la lista"],
+    ],
+    [
+      "RF-VE-05: a product without its quantity",
+      check([{ product: "Llave", price: 900, quantity: 0 }], "cash"),
+      ["falta la cantidad"],
     ],
     ["RF-VE-05: an empty row is not a product", check([{ product: "  ", price: 0 }], "account"), []],
     [

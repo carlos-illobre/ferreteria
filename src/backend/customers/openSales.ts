@@ -1,0 +1,81 @@
+// CU-14, RF-CC-04, RF-CC-05: the account sales a customer still owes (not voided, not settled by a payment), oldest
+// first, with their lines as they were sold and what payments already paid of each.
+import type { Kysely } from "kysely";
+import type { Database } from "@backend/db/schema";
+
+type Db = Kysely<Database>;
+
+export interface OpenSaleLine {
+  productId: string;
+  quantityMilli: number;
+  unitPriceE4: number;
+  unitCostE4: number;
+  markupE2: number | null;
+  isManualPrice: boolean;
+}
+
+export interface OpenSale {
+  id: string;
+  customerId: string;
+  day: string;
+  // In pesos: what payments paid of it so far (RF-CC-05).
+  paid: number;
+  lines: OpenSaleLine[];
+}
+
+// One customer's, or every customer's.
+const salesOf = (db: Db, customerId: string | null) =>
+  db
+    .selectFrom("sale")
+    .select(["id", "customer_id", "day"])
+    .where("payment_method", "=", "account")
+    .where("voided_at", "is", null)
+    .where("customer_id", "is not", null)
+    .$if(customerId !== null, (query) => query.where("customer_id", "=", customerId))
+    .where("id", "not in", db.selectFrom("account_imputation").select("sale_id").where("is_settled", "=", 1))
+    .orderBy("day")
+    .orderBy("created_at")
+    .orderBy("id")
+    .$narrowType<{ customer_id: string }>()
+    .execute();
+
+const linesOf = (db: Db, saleIds: string[]) =>
+  db
+    .selectFrom("sale_line")
+    .select(["sale_id", "product_id", "quantity_milli", "unit_price_e4", "unit_cost_e4", "markup_e2"])
+    .select("is_manual_price")
+    .where("sale_id", "in", saleIds)
+    .orderBy("sale_id")
+    .orderBy("position")
+    .execute();
+
+const paidOf = (db: Db, saleIds: string[]) =>
+  db
+    .selectFrom("account_imputation")
+    .select(["sale_id", "amount_cents"])
+    .where("sale_id", "in", saleIds)
+    .execute();
+
+export const openSales = async (db: Db, customerId: string | null): Promise<OpenSale[]> => {
+  const sales = await salesOf(db, customerId);
+  const ids = sales.map(({ id }) => id);
+  if (!ids.length) return [];
+  const [lines, paid] = await Promise.all([linesOf(db, ids), paidOf(db, ids)]);
+  return sales.map((sale) => ({
+    id: sale.id,
+    customerId: sale.customer_id,
+    day: sale.day,
+    paid:
+      paid.filter((each) => each.sale_id === sale.id).reduce((sum, each) => sum + each.amount_cents, 0) / 100,
+    lines: lines
+      .filter((line) => line.sale_id === sale.id)
+      .map((line) => ({
+        productId: line.product_id,
+        quantityMilli: line.quantity_milli,
+        unitPriceE4: line.unit_price_e4,
+        unitCostE4: line.unit_cost_e4,
+        markupE2: line.markup_e2,
+        isManualPrice: line.is_manual_price === 1,
+      })),
+  }));
+};

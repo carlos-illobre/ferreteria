@@ -1,12 +1,20 @@
+// CU-14 RF-CC-01 RF-CC-03 RF-CC-05 RF-CC-06 RF-GE-05 RNF-08: what the seller does in Cliente. A payment shows at once
+// and is sent 5 s later unless «Deshacer» (ADR-0027 §3); blocking and the details are values, saved at once, and
+// «Deshacer» saves the ones before (ADR-0027 §2). What fails to save stays in a notice with «Reintentar».
 import { formatMoney } from "@lib/format/formatMoney";
-import { showToast } from "@lib/ui/index";
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
+import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
+import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { initialsOf } from "@shared/customers/initialsOf";
+import { payAccount } from "@shared/customers/payAccount";
 import type { CustomerAccount, CustomerFields } from "@shared/customers/types";
-import { saveAccount, savePayment } from "./api";
+import { fieldsOf } from "./accountText";
+import { saveBlocked, saveCustomerDetails, savePayment } from "./api";
 import type { Account } from "./createAccount";
 
 export interface AccountActions {
   // RF-CC-03, RF-CC-05: all or part of the debt, oldest purchases first; «Deshacer» brings it back.
-  pay: () => Promise<void>;
+  pay: () => void;
   // RF-CC-06: no more on account; the history stays.
   toggleBlock: () => void;
   saveDetails: (fields: CustomerFields) => void;
@@ -20,59 +28,75 @@ const show = (store: Account, next: CustomerAccount): void => {
   store.openLine.value = null;
 };
 
-const restore = async (store: Account, before: CustomerAccount): Promise<void> => {
-  show(store, await saveAccount(before));
-};
-
-const pay = async (store: Account): Promise<void> => {
+const pay = (store: Account): void => {
   const amount = Math.min(store.amount.value ?? 0, store.debt.value);
-  if (store.isCharging.value || amount <= 0) return;
+  if (amount <= 0) return;
   const before = store.account.value;
-  store.isCharging.value = true;
-  const after = await savePayment(before, { amount, method: store.method.value });
-  store.isCharging.value = false;
+  const method = store.method.value;
   store.isPaying.value = false;
-  show(store, after);
+  show(store, payAccount(before, store.products, { amount, method, date: store.today }));
   const left = store.debt.value;
-  showToast({
-    text: left
-      ? `Se cobró ${formatMoney(amount)} · le queda debiendo ${formatMoney(left)}`
-      : "Se cobró · está al día",
-    isOk: true,
-    onUndo: () => void restore(store, before),
-    undoneText: "Se anuló el cobro: vuelve a deber lo de antes",
+  sendWithUndo({
+    toast: {
+      text: left
+        ? `Se cobró ${formatMoney(amount)} · le queda debiendo ${formatMoney(left)}`
+        : "Se cobró · está al día",
+      isOk: true,
+      undoneText: "Se anuló el cobro: vuelve a deber lo de antes",
+    },
+    send: (key) => savePayment(before.customer.id, { amount, method }, key),
+    undo: () => show(store, before),
+    failedText: `No se pudo guardar el cobro de ${formatMoney(amount)}`,
+    savedText: `Se guardó el cobro de ${formatMoney(amount)}`,
   });
 };
 
-const setBlocked = async (store: Account, isBlocked: boolean): Promise<void> => {
+const setBlocked = (store: Account, isBlocked: boolean): void => {
   const account = store.account.value;
-  const customer = { ...account.customer, isBlocked };
-  store.account.value = await saveAccount({
-    ...account,
-    customer,
-    blockedSince: isBlocked ? store.today : null,
+  const blockedSince = isBlocked ? store.today : null;
+  store.account.value = { ...account, customer: { ...account.customer, isBlocked }, blockedSince };
+  const what = isBlocked ? "bloquear" : "desbloquear";
+  void saveOrRetry(() => saveBlocked(account.customer.id, isBlocked), {
+    text: `No se pudo ${what} al cliente`,
+    retriedText: isBlocked ? "Se bloqueó al cliente" : "Se desbloqueó al cliente",
   });
 };
 
 const toggleBlock = (store: Account): void => {
   const was = store.account.value.customer.isBlocked;
-  void setBlocked(store, !was);
-  showToast({
+  saveWithUndo({
+    save: (isBlocked) => setBlocked(store, isBlocked),
+    before: was,
+    after: !was,
     text: was
       ? "Cliente desbloqueado: puede volver a llevar a cuenta"
       : "Cliente bloqueado: no puede llevar más a cuenta",
     icon: was ? "circle-check" : "ban",
-    onUndo: () => void setBlocked(store, was),
   });
 };
 
-const saveDetails = async (store: Account, fields: CustomerFields): Promise<void> => {
-  const before = store.account.value;
-  store.account.value = await saveAccount({ ...before, customer: { ...before.customer, ...fields } });
-  showToast({
+// The logo picked shows at once; once saved, it is the server's file.
+const putDetails = (store: Account, fields: CustomerFields): void => {
+  const id = store.account.value.customer.id;
+  const customer = { ...store.account.value.customer, ...fields, initials: initialsOf(fields.name) };
+  store.account.value = { ...store.account.value, customer };
+  void saveOrRetry(
+    async () => {
+      const { logoUrl } = (await saveCustomerDetails(id, fields)).customer;
+      const now = store.account.value;
+      store.account.value = { ...now, customer: { ...now.customer, logoUrl } };
+    },
+    { text: `No se pudieron guardar los datos de «${fields.name}»`, retriedText: "Se guardaron los datos" },
+  );
+};
+
+const saveDetails = (store: Account, fields: CustomerFields): void => {
+  saveWithUndo({
+    save: (value) => putDetails(store, value),
+    before: fieldsOf(store.account.value.customer),
+    after: fields,
     text: "Se guardaron los datos",
     isOk: true,
-    onUndo: () => void restore(store, before),
     undoneText: "Volvieron los datos de antes",
   });
 };
@@ -80,6 +104,6 @@ const saveDetails = async (store: Account, fields: CustomerFields): Promise<void
 export const accountActions = (store: Account): AccountActions => ({
   pay: () => pay(store),
   toggleBlock: () => toggleBlock(store),
-  saveDetails: (fields) => void saveDetails(store, fields),
+  saveDetails: (fields) => saveDetails(store, fields),
   toggleLine: (index) => (store.openLine.value = store.openLine.value === index ? null : index),
 });

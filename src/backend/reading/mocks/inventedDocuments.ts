@@ -28,7 +28,8 @@ const notebook: NotebookReading = {
   day: "2026-12-15",
   lines: [
     {
-      written: "Pinceleta 2 ... 2 x 3500 efect.",
+      written: "Disco corte Norton 115 ... 2 x 3500 efect.",
+      product: "Disco de corte Norton 115",
       quantity: 2,
       price: 3500,
       paymentMethod: "cash",
@@ -36,6 +37,7 @@ const notebook: NotebookReading = {
     },
     {
       written: "Lija 120 ... 4 x 1?00 efect.",
+      product: "Lija 120",
       quantity: 4,
       price: null,
       paymentMethod: "cash",

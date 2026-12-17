@@ -1,0 +1,65 @@
+// CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-13 RF-GE-07: Ventas del día y caja against the real backend: a sale of the
+// day voided, the cash register opened and closed, and a notebook page read from its photo and saved. Each change
+// is sent once its «Deshacer» goes by.
+import { expect, test, type Page } from "@playwright/test";
+import { signedIn } from "./signedIn";
+
+// Any photo will do: the invented reader reads a notebook page of the 15th.
+const photo = "src/frontend/features/login/assets/local.jpg";
+
+const saved = (page: Page, action: string): Promise<unknown> =>
+  page.waitForResponse((response) => response.url().endsWith(`/api/sales/${action}`) && response.ok());
+
+test("RF-VE-08: anular una venta del día con su motivo", async ({ page }) => {
+  await signedIn(page, "/sales");
+  await page.getByRole("row").filter({ hasText: "11:30" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Anular" }).click();
+  const dialog = page.getByRole("dialog", { name: "Anular la venta" });
+  await dialog.getByRole("radio", { name: "Se cobró mal" }).click();
+  const voided = saved(page, "void");
+  await dialog.getByRole("button", { name: "Anular la venta" }).click();
+  await voided;
+  await page.reload();
+  await expect(page.getByRole("row").filter({ hasText: "11:30" })).toContainText("Anulada");
+});
+
+test("RF-VE-13 RF-VE-09: abrir la caja con el cambio y cerrarla con lo contado", async ({ page }) => {
+  await signedIn(page, "/sales");
+  await page.getByRole("button", { name: "Abrir la caja" }).click();
+  const opening = page.getByRole("dialog", { name: "Abrir la caja" });
+  await opening.getByRole("textbox", { name: "Hora" }).fill("08:30");
+  await opening.getByRole("textbox", { name: "Cambio en el cajón" }).fill("10000");
+  const opened = saved(page, "open");
+  await opening.getByRole("button", { name: "Abrir la caja" }).click();
+  await opened;
+
+  await page.reload();
+  await page.getByRole("button", { name: "Cerrar la caja" }).click();
+  const closing = page.getByRole("dialog");
+  await closing.getByRole("textbox", { name: "Contado en Efectivo" }).fill("1000");
+  const closed = saved(page, "close");
+  await closing.getByRole("button", { name: "Cerrar la caja" }).click();
+  await closed;
+  await expect(page.getByText("Caja cerrada · la diferencia quedó en Anomalías")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^Cerrada a las 12:00/)).toBeVisible();
+});
+
+test("RF-VE-05 RF-GE-07: cargar las ventas en papel con la foto del cuaderno", async ({ page }) => {
+  await signedIn(page, "/sales");
+  await page.getByRole("button", { name: "Cargar ventas en papel" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Sacarle una foto al cuaderno" }).click();
+  await (await chooser).setFiles(photo);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/^Se leyeron/)).toBeVisible();
+  // The disc is found in the list; the sandpaper is not, and its price was not read: that sale is taken out.
+  await expect(dialog.getByRole("combobox", { name: "Buscá el producto" }).first()).toHaveValue(
+    "Disco de corte Norton 115 x 1 mm metal",
+  );
+  await dialog.getByRole("button", { name: "Quitar la venta" }).last().click();
+  const paper = saved(page, "paper");
+  await dialog.getByRole("button", { name: "Guardar la venta" }).click();
+  await expect(page.getByText("Se guardó la venta del 15/12 · quedan marcadas «En papel»")).toBeVisible();
+  await paper;
+});

@@ -1,6 +1,5 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import type { CustomerSummary } from "@shared/customers/types";
-import type { CustomersData } from "./api";
+import type { CustomersData, CustomerSummary } from "@shared/customers/types";
 import { filterCustomers, type CustomerFilter } from "./filterCustomers";
 
 export interface Customers {

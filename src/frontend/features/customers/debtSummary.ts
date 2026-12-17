@@ -1,7 +1,6 @@
 import type { BarsItem } from "@lib/ui/index";
 import { sumBy } from "@shared/arrays/sumBy";
-import type { CustomerSummary } from "@shared/customers/types";
-import type { MonthCollected } from "./api";
+import type { CustomerSummary, MonthCollected } from "@shared/customers/types";
 
 export interface DebtSummary {
   total: number;

@@ -21,7 +21,8 @@ const paymentNames: Record<PaymentMethodId, string> = {
   account: "Cuenta corriente",
 };
 
-// The debt comes with Clientes y cuenta corriente (CU-14); a blocked customer no longer buys on account (RF-CC-06).
+// Vender reads the debt from Clientes y cuenta corriente (GET /api/customers/debts, CU-14); a blocked customer no
+// longer buys on account (RF-CC-06).
 const customersOf = async (db: Db): Promise<Customer[]> => {
   const rows = await db
     .selectFrom("customer")

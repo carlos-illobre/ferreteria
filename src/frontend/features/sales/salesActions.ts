@@ -1,104 +1,102 @@
-// CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-12 RF-VE-13
+// CU-10 RF-VE-05 RF-VE-08 RF-VE-12 RF-GE-05
 import { countText } from "@lib/format/countText";
-import { formatMoney } from "@lib/format/formatMoney";
-import { saveWithUndo, showToast } from "@lib/ui/index";
+// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
+import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { showFailure } from "@lib/ui/Toast/showFailure";
 import { replaceById } from "@shared/arrays/replaceById";
 import { dayMonth } from "@shared/dates/dayMonth";
-import type { CashDifference, CashOpening } from "@shared/sales/types";
-import { getSalesDay } from "./api";
+import type { DaySale, PaperSales, ReturnSale } from "@shared/sales/types";
+import { getSalesDay, savePaperSales, saveReturn, saveVoid } from "./api";
+import { cashActions, type CashActions } from "./cashActions";
 import type { Sales } from "./createSales";
 
-export interface SalesActions {
-  voidSale: (saleId: string, reason: string) => void;
-  registerReturn: () => void;
-  openCash: (opening: CashOpening) => void;
-  closeCash: (differences: CashDifference[], onSee: () => void) => void;
-  showClose: () => void;
+export interface SalesActions extends CashActions {
+  voidSale: (sale: DaySale, reason: string) => void;
+  registerReturn: (wanted: ReturnSale) => void;
   showDay: (date?: string) => Promise<void>;
-  savePaper: (count: number, date: string) => void;
+  savePaper: (paper: PaperSales) => void;
 }
 
-// RF-VE-08: everything sold goes back to the stock and the void is listed in Anomalías.
-const voidSale = (sales: Sales, saleId: string, reason: string): void => {
-  const sale = sales.day.value.sales.find(({ id }) => id === saleId);
-  if (!sale) return;
-  saveWithUndo({
-    save: (voidNote: string | null) =>
-      (sales.day.value = {
-        ...sales.day.value,
-        sales: replaceById(sales.day.value.sales, saleId, { voidNote }),
-      }),
-    before: sale.voidNote,
-    after: `Anulada a las ${sales.data.now}. Motivo: «${reason}».`,
-    text: sale.time ? `Se anuló la venta de las ${sale.time}` : "Se anuló la venta en papel",
-    isOk: true,
+// The sale as the server answered it, if the day it belongs to is still shown.
+const putSale = (sales: Sales, saved: DaySale): void => {
+  sales.day.value = { ...sales.day.value, sales: replaceById(sales.day.value.sales, saved.id, saved) };
+};
+
+const whichSale = (sale: DaySale): string =>
+  sale.time ? `la venta de las ${sale.time}` : "la venta en papel";
+
+// RF-VE-08: shown voided at once; sent once «Deshacer» goes by. Everything sold goes back to the stock and the
+// void is listed in Anomalías.
+const voidSale = (sales: Sales, sale: DaySale, reason: string): void => {
+  const note = (voidNote: string | null): void => putSale(sales, { ...sale, voidNote });
+  note(`Anulada a las ${sales.data.now}. Motivo: «${reason}».`);
+  sendWithUndo({
+    toast: { text: `Se anuló ${whichSale(sale)}`, isOk: true },
+    send: async (key) => putSale(sales, await saveVoid({ saleId: sale.id, reason }, key)),
+    undo: () => note(sale.voidNote),
+    failedText: `No se pudo anular ${whichSale(sale)}`,
+    savedText: `Se anuló ${whichSale(sale)}`,
   });
 };
 
-// RF-VE-13: the hour and the change in the drawer.
-const openCash = (sales: Sales, opening: CashOpening): void => {
-  saveWithUndo({
-    save: (value: CashOpening | null) => (sales.day.value = { ...sales.day.value, opening: value }),
-    before: sales.day.value.opening,
-    after: opening,
-    text: `Caja abierta a las ${opening.time} · cambio ${formatMoney(opening.change)}`,
-    isOk: true,
+// RF-VE-08: what comes back goes to the stock once «Deshacer» goes by; the sale then says what the customer kept.
+const registerReturn = (sales: Sales, wanted: ReturnSale): void =>
+  sendWithUndo({
+    toast: { text: "Se registró la devolución", isOk: true },
+    send: async (key) => putSale(sales, await saveReturn(wanted, key)),
+    undo: () => undefined,
+    failedText: "No se pudo registrar la devolución",
+    savedText: "Se registró la devolución",
   });
-};
 
-// RF-VE-09: the differences of the count go to Anomalías.
-const closeCash = (sales: Sales, differences: CashDifference[], onSee: () => void): void => {
-  const { user: by, now: time } = sales.data;
-  sales.day.value = { ...sales.day.value, close: { time, by, differences } };
-  const undo = {
-    onUndo: () => (sales.day.value = { ...sales.day.value, close: null }),
-    undoneText: "La caja volvió a quedar abierta",
-  };
-  if (!differences.length)
-    return void showToast({ text: "Caja cerrada · todo coincidió", isOk: true, ...undo });
-  showToast({
-    text: "Caja cerrada · la diferencia quedó en Anomalías",
-    icon: "triangle-alert",
-    ...undo,
-    action: { label: "Ver", onClick: onSee },
-  });
-};
-
-// «Ver el cierre»: when it was closed and who counted.
-const showClose = ({ day }: Sales): void => {
-  const { close, pastLabel } = day.value;
-  if (!close) return;
-  const when = pastLabel
-    ? `Cierre del ${pastLabel.slice(-5)} a las ${close.time}`
-    : `Cierre de las ${close.time}`;
-  showToast({ text: `${when} · lo contó ${close.by}`, icon: "lock" });
-};
-
-// RF-VE-12: the sales and the cash register of another day; today again with «Volver a hoy».
-const showDay = async (sales: Sales, date?: string): Promise<void> => {
-  sales.day.value = await getSalesDay(date);
+// Resolves whether the day came.
+const isShown = async (sales: Sales, date?: string): Promise<boolean> => {
+  const day = await getSalesDay(date).catch(() => null);
+  if (!day) return false;
+  sales.day.value = day;
   sales.filter.value = "all";
+  return true;
 };
 
-// RF-VE-05: the paper sales are saved with their day, marked «En papel».
-const savePaper = (count: number, date: string): void => {
-  const what = count === 1 ? "Se guardó la venta" : `Se guardaron las ${countText(count, "venta")}`;
-  showToast({
-    text: `${what} del ${dayMonth(date)} · quedan marcadas «En papel»`,
-    isOk: true,
-    onUndo: () => undefined,
-    undoneText: "Se sacaron las ventas en papel recién cargadas",
+// RF-VE-12: the sales and the cash register of another day; today again with «Volver a hoy». If it cannot be
+// loaded, a notice offers «Reintentar» (RF-GE-01).
+const showDay = async (sales: Sales, date?: string): Promise<void> => {
+  if (await isShown(sales, date)) return;
+  showFailure({
+    text: "No se pudo cargar ese día",
+    retriedText: "Se cargó el día",
+    isClosable: true,
+    onRetry: () => isShown(sales, date),
   });
 };
 
-// What is done with the day: void or return, open and close the cash register, see another day and
-// load the paper sales (CU-10).
+// RF-VE-05: the paper sales are saved with their day, marked «En papel», once «Deshacer» goes by; the day shown
+// is loaded again if it is theirs.
+const savePaper = (sales: Sales, paper: PaperSales): void => {
+  const count = paper.sales.length;
+  const what = count === 1 ? "la venta" : `las ${countText(count, "venta")}`;
+  sendWithUndo({
+    toast: {
+      text: `Se ${count === 1 ? "guardó" : "guardaron"} ${what} del ${dayMonth(paper.day)} · quedan marcadas «En papel»`,
+      isOk: true,
+      undoneText: "Se sacaron las ventas en papel recién cargadas",
+    },
+    send: async (key) => {
+      await savePaperSales(paper, key);
+      if (sales.day.value.date === paper.day) await isShown(sales, paper.day);
+    },
+    undo: () => undefined,
+    failedText: `No se pudo guardar ${what} en papel`,
+    savedText: `Se guardó ${what} en papel`,
+  });
+};
+
+// What is done with the day: void or return, open and close the cash register, see another day and load the
+// paper sales (CU-10).
 export const salesActions = (sales: Sales): SalesActions => ({
-  voidSale: (saleId, reason) => voidSale(sales, saleId, reason),
-  registerReturn: () => showToast({ text: "Se registró la devolución", isOk: true, onUndo: () => undefined }),
-  openCash: (opening) => openCash(sales, opening),
-  closeCash: (differences, onSee) => closeCash(sales, differences, onSee),
-  showClose: () => showClose(sales),
+  ...cashActions(sales),
+  voidSale: (sale, reason) => voidSale(sales, sale, reason),
+  registerReturn: (wanted) => registerReturn(sales, wanted),
   showDay: (date) => showDay(sales, date),
-  savePaper,
+  savePaper: (paper) => savePaper(sales, paper),
 });

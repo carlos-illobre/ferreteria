@@ -4,10 +4,15 @@ import { http } from "@lib/http/http";
 import type { ChargeDone, ChargeSale, CheckPrices, PriceCheck, SellScreenData } from "@shared/sell/types";
 import type { SellData } from "./sellData";
 
-export const getSellData = async (): Promise<SellData> => ({
-  ...(await http.get<SellScreenData>("/api/sell/sell")),
-  sale: { lines: [], isCharged: false },
-});
+// RF-VE-04, RF-CC-04: what each customer owes today comes from Clientes y cuenta corriente (CU-14).
+export const getSellData = async (): Promise<SellData> => {
+  const [screen, debts] = await Promise.all([
+    http.get<SellScreenData>("/api/sell/sell"),
+    http.get<Record<string, number>>("/api/customers/debts"),
+  ]);
+  const customers = screen.customers.map((customer) => ({ ...customer, debt: debts[customer.id] ?? null }));
+  return { ...screen, customers, sale: { lines: [], isCharged: false } };
+};
 
 // RF-PR-13: before charging, the server says which products the device priced with old data.
 export const checkPrices = (check: CheckPrices): Promise<PriceCheck> =>

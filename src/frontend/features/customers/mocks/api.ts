@@ -1,37 +1,25 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): the same exports as api.ts, for `pnpm dev`, the stores' tests and the visual tests.
 import { keptMock } from "@lib/dev/keptMock";
-import { mockDelay } from "@lib/dev/mockDelay";
 import { products } from "@domain/mocks/products";
 import { today as mockToday } from "@domain/mocks/today";
 import { accountDebt } from "@shared/customers/accountDebt";
-import { payAccount, type AccountPay } from "@shared/customers/payAccount";
-import type { CustomerAccount, CustomerFields, CustomerSummary } from "@shared/customers/types";
-import type { Product } from "@shared/sell/types";
+import { initialsOf } from "@shared/customers/initialsOf";
+import { payAccount } from "@shared/customers/payAccount";
+import type {
+  AccountPaymentMethod,
+  CustomerAccount,
+  CustomerData,
+  CustomerFields,
+  CustomersData,
+  CustomerSummary,
+} from "@shared/customers/types";
 import { collectedByMonth } from "./collectedByMonth";
 import { customerAccounts } from "./customerAccounts";
 
-export interface MonthCollected {
-  month: string;
-  amount: number;
-}
-
-export interface CustomersData {
-  customers: CustomerSummary[];
-  collected: MonthCollected[];
-}
-
-export interface CustomerData {
-  account: CustomerAccount;
-  products: Product[];
-  // Today, as the accounts write their dates («11/12»): a block starts today.
-  today: string;
-}
-
-// The day of the mocks, as the accounts write their dates («2026-12-11» → «11/12»): the backend dates
-// the payments and blocks.
+// The day of the mocks, as the accounts write their dates («2026-12-11» → «11/12»).
 const today = `${mockToday.slice(8, 10)}/${mockToday.slice(5, 7)}`;
 
-// Mock data until the backend exists, kept while the app is open so both screens see the changes.
+// Kept while the app is open so both screens see the changes.
 const store = keptMock(() => [...customerAccounts]);
 const accounts = (): CustomerAccount[] => store.get();
 
@@ -40,10 +28,12 @@ const withDebt = (account: CustomerAccount): CustomerAccount => ({
   customer: { ...account.customer, debt: accountDebt(account, products) },
 });
 
-export const saveAccount = async (account: CustomerAccount): Promise<CustomerAccount> => {
-  const saved = withDebt(account);
-  store.set(accounts().map((each) => (each.customer.id === saved.customer.id ? saved : each)));
-  return saved;
+const accountOf = (id: string): CustomerAccount =>
+  accounts().find(({ customer }) => customer.id === id) as CustomerAccount;
+
+const saved = (account: CustomerAccount): CustomerAccount => {
+  store.set(accounts().map((each) => (each.customer.id === account.customer.id ? account : each)));
+  return withDebt(account);
 };
 
 export const getCustomersData = async (): Promise<CustomersData> => ({
@@ -55,14 +45,6 @@ export const getCustomerData = async (id: string): Promise<CustomerData | null> 
   const account = accounts().find(({ customer }) => customer.id === id);
   return account ? { account: withDebt(account), products, today } : null;
 };
-
-// Two letters for the avatar: the first of the first two words.
-const initialsOf = (name: string): string =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
 
 const newAccount = (fields: CustomerFields): CustomerAccount => ({
   customer: {
@@ -80,22 +62,39 @@ const newAccount = (fields: CustomerFields): CustomerAccount => ({
   blockedSince: null,
 });
 
-// A new customer goes first in the list; returns it with its id.
-export const saveCustomer = async (fields: CustomerFields): Promise<CustomerSummary> => {
+export const saveCustomer: (fields: CustomerFields, key: string) => Promise<CustomerSummary> = async (
+  fields,
+) => {
   const account = newAccount(fields);
   store.set([account, ...accounts()]);
   return account.customer;
 };
 
-export const deleteCustomer = async (id: string): Promise<void> => {
-  store.set(accounts().filter(({ customer }) => customer.id !== id));
+export const deleteCustomer = async (customerId: string): Promise<unknown> => {
+  store.set(accounts().filter(({ customer }) => customer.id !== customerId));
+  return { customerId };
 };
 
-// The payment is recorded (the wait of a real one) and the account comes back paid (RF-CC-03).
-export const savePayment = async (
-  account: CustomerAccount,
-  pay: Omit<AccountPay, "date">,
+export const saveCustomerDetails = async (
+  customerId: string,
+  fields: CustomerFields,
 ): Promise<CustomerAccount> => {
-  await mockDelay(900);
-  return saveAccount(payAccount(account, products, { ...pay, date: today }));
+  const account = accountOf(customerId);
+  return saved({
+    ...account,
+    customer: { ...account.customer, ...fields, initials: initialsOf(fields.name) },
+  });
 };
+
+export const saveBlocked = async (customerId: string, isBlocked: boolean): Promise<CustomerAccount> => {
+  const account = accountOf(customerId);
+  const blockedSince = isBlocked ? (account.blockedSince ?? today) : null;
+  return saved({ ...account, customer: { ...account.customer, isBlocked }, blockedSince });
+};
+
+export const savePayment: (
+  customerId: string,
+  pay: { amount: number; method: AccountPaymentMethod },
+  key: string,
+) => Promise<CustomerAccount> = async (customerId, pay) =>
+  saved(payAccount(accountOf(customerId), products, { ...pay, date: today }));

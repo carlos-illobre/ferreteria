@@ -9,7 +9,7 @@ export interface CustomerLogoProps {
   onChange: (logoUrl: string | null) => void;
 }
 
-// The image chosen, read as a data URL (mock: the backend will store the file).
+// The image chosen, read as a data URL; saving the customer shrinks and uploads it (ADR-0026 §1).
 const readImage = (file: File, onRead: (url: string) => void): void => {
   const reader = new FileReader();
   reader.onload = () => onRead(String(reader.result));
