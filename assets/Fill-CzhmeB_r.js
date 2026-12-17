@@ -1,1 +1,0 @@
-import{Nn as e,On as t,jn as n,kn as r,yn as i}from"./index-6FM_vymC.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return t(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(i(n,{children:o}),s)};export{a as t};

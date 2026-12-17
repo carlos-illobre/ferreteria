@@ -1,0 +1,1 @@
+import{An as e,jt as t}from"./index-CcbqphnQ.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
