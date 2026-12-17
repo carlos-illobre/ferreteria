@@ -20,9 +20,10 @@ producto **cuando se vendió**. Supuestos (RNF-20): `sales.perDay` = 50, `sales.
 | Base aparte para análisis | Escala mucho | Sobra para este volumen |
 
 ## Decisión
-1. Un `GET /api/reports?period=&date=` (ADR-0028) arma `PeriodReport` y `BusinessToday`
-   (`src/shared/reports/types.ts`) con consultas Kysely en `src/backend/reports/db/`, una por indicador.
-   La comparación con el período anterior es la misma consulta con otras fechas.
+1. Un `GET /api/reports/reports` (ADR-0028) arma `ReportsData` (`src/shared/reports/types.ts`): el
+   `PeriodReport` de los cuatro períodos en curso (cambiar de período en pantalla no pide nada) y
+   `BusinessToday`, con consultas Kysely en `src/backend/reports/db/`, una por indicador. La comparación con
+   el período anterior es la misma consulta con otras fechas, hasta el mismo punto del período.
 2. **Costo al vender:** cada línea de venta guarda el costo unitario del producto en ese momento (entero,
    ADR-0023); el margen bruto suma esas líneas, nunca el costo actual.
 3. Índices por fecha en ventas, pagos, cobros, compras y costos fijos. Los días se cortan en hora de

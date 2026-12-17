@@ -1,11 +1,8 @@
 // The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
-import type { BusinessToday, PeriodReport, ReportPeriod } from "@shared/reports/types";
+import type { BusinessToday, ReportsData } from "@shared/reports/types";
 import { periodReports } from "./periodReports";
 
-export interface ReportsData {
-  periods: Record<ReportPeriod, PeriodReport>;
-  today: BusinessToday;
-}
+export type { ReportsData };
 
 const businessToday: BusinessToday = {
   customersOwe: 827279,
