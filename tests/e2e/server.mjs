@@ -1,0 +1,54 @@
+// The end-to-end tests' server (ADR-0046, plan B8): the real backend, built frontend included, on a new database
+// with the invented data of db/seed, a fixed clock and one session of the first invented user, so the browser
+// enters with its cookie. Nothing of this reaches the server's code: no test routes.
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import process from "node:process";
+import { createServer } from "vite";
+
+const { E2E_NOW, E2E_TOKEN, E2E_PORT } = process.env;
+const now = new Date(E2E_NOW);
+const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+// The backend's modules as `pnpm dev:full` loads them (their globs and aliases need Vite).
+const vite = await createServer({
+  configFile: "vite.backend.config.ts",
+  server: { middlewareMode: true, hmr: false, ws: false },
+  appType: "custom",
+  optimizeDeps: { noDiscovery: true, entries: [] },
+});
+const load = (path) => vite.ssrLoadModule(path);
+
+const dbFile = join(mkdtempSync(join(tmpdir(), "ferrebress-e2e-")), "ferrebress.db");
+const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");
+await seedFile(dbFile, now);
+
+// ADR-0031 §2: the session as the sign-in leaves it (only the token's hash), for the first invented user.
+const { openDatabase } = await load("/src/backend/db/dialect.ts");
+const { hashToken } = await load("/src/backend/app/hashToken.ts");
+const { commonIds } = await load("/src/backend/db/seed/commonIds.ts");
+const db = openDatabase(dbFile);
+await db
+  .insertInto("session")
+  .values({
+    token_hash: hashToken(E2E_TOKEN),
+    user_id: commonIds.users[0],
+    device: "computer",
+    expires_at: weekLater,
+    unlocked_until: weekLater,
+    created_at: now.toISOString(),
+  })
+  .execute();
+await db.destroy();
+
+const { startServer } = await load("/src/backend/app/startServer.ts");
+const { featureModules } = await load("/src/backend/app/featureModules.ts");
+const config = {
+  host: "127.0.0.1",
+  port: Number(E2E_PORT),
+  dbFile,
+  staticDir: "dist/frontend",
+  version: "e2e",
+};
+await startServer(config, featureModules, () => now);
