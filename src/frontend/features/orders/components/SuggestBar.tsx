@@ -1,5 +1,6 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
 import { Button, Chip, Help, Icon, useViewport } from "@lib/ui/index";
 import type { SuggestedProduct } from "@shared/orders/types";
 import { useOrder } from "../useOrder";
@@ -29,7 +30,7 @@ const PhoneBar = (): JSX.Element => {
   return (
     <div class={styles.bar}>
       <Icon name="lightbulb" />
-      <span class={styles.count}>{`${order.suggestions.value.length} sugeridos por stock`}</span>
+      <span class={styles.count}>{`${countText(order.suggestions.value.length, "sugerido")} por stock`}</span>
       <Button variant="soft" size="sm" onClick={order.addAllSuggested}>
         Sumar
       </Button>

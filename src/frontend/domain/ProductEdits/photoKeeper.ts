@@ -1,9 +1,8 @@
 // RF-IN-11 RNF-08 ADR-0026 §3: the images of the photos a product showed, kept on the device: the server deletes
-// a replaced photo's file, and «Deshacer» uploads the one kept here again. The same as
-// features/catalog/photoKeeper.ts.
-import { getPhoto } from "./api";
+// a replaced photo's file, and «Deshacer» uploads the one kept here again.
+import { getPhoto } from "./productEditsApi";
 
-export interface SellPhotoKeeper {
+export interface PhotoKeeper {
   // Keeps the image of a photo about to be replaced (null: there was none).
   keep: (photoUrl: string | null) => void;
   // Resolves once that image is kept (or could not be), so the server does not delete it first.
@@ -12,7 +11,7 @@ export interface SellPhotoKeeper {
   imageOf: (photoUrl: string) => Promise<Blob>;
 }
 
-export const sellPhotoKeeper = (): SellPhotoKeeper => {
+export const photoKeeper = (): PhotoKeeper => {
   const images = new Map<string, Promise<Blob | null>>();
   const kept = (photoUrl: string | null): Promise<unknown> => images.get(photoUrl ?? "") ?? Promise.resolve();
   return {

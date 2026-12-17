@@ -3,33 +3,15 @@
 // The phone's camera "reads" e2eCode.
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { e2ePhoneToken } from "./e2eSession";
+import { phoneContext } from "./phoneContext";
 import { signedIn } from "./signedIn";
-
-declare global {
-  // The code the phone's camera has in front of it.
-  var e2eCode: string | undefined;
-}
 
 // A Fixnova product: the ERPA list other tests import (lists.spec.ts) leaves it as the invented data has it.
 const cement = { code: "7798234563857", name: "Cemento de contacto Fixnova 250 cc" };
 
 // The same user's phone, signed in and unlocked for the day, on Vender.
 const phoneOnSell = async (browser: Browser): Promise<Page> => {
-  const { baseURL } = test.info().project.use;
-  const context = await browser.newContext({
-    baseURL: String(baseURL),
-    serviceWorkers: "block",
-    viewport: { width: 390, height: 844 },
-    locale: "es-AR",
-    timezoneId: "America/Argentina/Buenos_Aires",
-  });
-  await context.addInitScript(() => {
-    (globalThis as unknown as { BarcodeDetector: unknown }).BarcodeDetector = class {
-      async detect(): Promise<{ rawValue: string }[]> {
-        return globalThis.e2eCode ? [{ rawValue: globalThis.e2eCode }] : [];
-      }
-    };
-  });
+  const context = await phoneContext(browser);
   const phone = await context.newPage();
   await signedIn(phone, "/sell", e2ePhoneToken);
   return phone;

@@ -29,9 +29,16 @@ export default defineConfig({
         "src/frontend/app/frame/frameAlerts.ts",
         "src/frontend/app/frame/createReportOpening.ts",
         "src/frontend/lib/image/captureMarks.ts",
+        // K2: what any screen changes of a product (its requests, like a feature's api.ts, are left out).
+        "src/frontend/domain/ProductEdits/**/*.ts",
         ...connected.map((feature) => `${features}/${feature}/**/*.ts`),
       ],
-      exclude: ["**/*.test.ts", `${features}/*/api.ts`, "**/mocks/**"],
+      exclude: [
+        "**/*.test.ts",
+        `${features}/*/api.ts`,
+        "src/frontend/domain/ProductEdits/productEditsApi.ts",
+        "**/mocks/**",
+      ],
       thresholds: { 100: true },
       reporter: [["text", { skipFull: true }]],
     },

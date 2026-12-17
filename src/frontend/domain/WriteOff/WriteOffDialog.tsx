@@ -5,6 +5,7 @@ import { Button, Field, Overlay, OverlayFoot, Stack, Stepper } from "@lib/ui/ind
 import type { WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import { ReasonPicker } from "../ReasonPicker/ReasonPicker";
+import { writeOffReasons } from "@shared/product/writeOffReasons";
 import { OTHER_REASON } from "../ReasonPicker/reasonText";
 import { useWriteOff } from "./useWriteOff";
 import { WriteOffPick } from "./WriteOffPick";
@@ -15,14 +16,13 @@ export interface WriteOffDialogProps {
   product?: Product | undefined;
   // Where to search when there is no product.
   products?: Product[];
+  // The screen takes the units out and sends it with «Deshacer» (domain/ProductEdits/sendWriteOff).
   onSave: (writeOff: WriteOff) => void;
-  // «Deshacer»: the units go back to the stock.
-  onUndo: (writeOff: WriteOff) => void;
   onClose: () => void;
 }
 
 // RF-IN-08: always with a reason; «Otro» (RF-IN-12) is written.
-const REASONS = ["Rota", "Vencida", "Uso interno", OTHER_REASON];
+const REASONS = [...Object.keys(writeOffReasons), OTHER_REASON];
 
 // «Dar de baja»: the product, how many and why; «Otro» asks to write it and, without it, the button
 // stays off (docs/ux/lineamientos.md). The same from Inventario.

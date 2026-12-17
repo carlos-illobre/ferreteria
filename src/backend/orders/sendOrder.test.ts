@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogChanges } from "@shared/catalog/types";
 import type { Order } from "@shared/orders/types";
-import { erpaDraft, ids, postNew, ordersApp, post, postSend } from "./orderFixtures";
+import { postJson } from "@backend/app/postJson";
+import { erpaDraft, ids, postNew, ordersApp, postSend } from "./orderFixtures";
 
 describe("sending an order (POST /api/orders/send)", () => {
   it("RF-CO-01: sent today, with the day it is expected and its total without VAT and lines fixed", async () => {
@@ -63,7 +64,7 @@ describe("sending an order (POST /api/orders/send)", () => {
     async (body) => {
       const app = await ordersApp();
       await erpaDraft(app);
-      expect((await app.request("/api/orders/send", post(body))).status).toBe(400);
+      expect((await app.request("/api/orders/send", postJson(body))).status).toBe(400);
     },
   );
 
@@ -71,9 +72,9 @@ describe("sending an order (POST /api/orders/send)", () => {
     const app = await ordersApp();
     const { id } = await erpaDraft(app);
     const key = { "Idempotency-Key": "send-1" };
-    const body = post({ orderId: id, expectedOn: null }, key);
+    const body = postJson({ orderId: id, expectedOn: null }, key);
     const first = await (await app.request("/api/orders/send", body)).json();
-    const again = await app.request("/api/orders/send", post({ orderId: id, expectedOn: null }, key));
+    const again = await app.request("/api/orders/send", postJson({ orderId: id, expectedOn: null }, key));
     expect(again.status).toBe(200);
     expect(await again.json()).toEqual(first);
   });

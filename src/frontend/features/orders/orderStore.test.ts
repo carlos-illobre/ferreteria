@@ -8,6 +8,7 @@ import { lastToast } from "@lib/ui/Toast/lastToast";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { SuggestedProduct } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
+import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import * as api from "./api";
 import { lineKey } from "./lineKey";
 import { OrderContext } from "./OrderContext";
@@ -15,6 +16,7 @@ import { failures, loadedOrder, muteSaves, settled } from "./ordersTestStore";
 import { useOrder } from "./useOrder";
 
 vi.mock("./mocks/api", { spy: true });
+vi.mock("@domain/ProductEdits/mocks/productEditsApi", { spy: true });
 
 beforeAll(muteSaves);
 afterEach(() => {
@@ -103,9 +105,7 @@ describe("putting the draft together (CU-12, RF-CO-05)", () => {
   it("RF-VE-10: a code scanned stays with the product", async () => {
     const store = await loadedOrder();
     store.saveBarcode("p3", "7790000000017");
-    expect(api.saveProductBarcode).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "p3", barcode: "7790000000017" }),
-    );
+    expect(editsApi.saveBarcode).toHaveBeenCalledWith("p3", "7790000000017");
   });
 
   it.each(failures)(

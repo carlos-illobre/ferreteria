@@ -1,6 +1,7 @@
 // CU-11 RF-IN-04 RF-IN-05 RF-IN-02 RF-IN-10 RF-IN-13: «contar stock» in Inventario against the real backend: a
 // suggested product counted for the first time, a counted one with a difference that goes to Anomalías, and
-// after reloading the counts are there and the progress went up.
+// after reloading the counts are there and the progress went up. RF-IN-06 RF-IN-08: the place and a write-off
+// from Inventario are saved as Ficha de producto saves them.
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -53,4 +54,30 @@ test("RF-IN-04: contar stock", async ({ page }) => {
   // «Contados hoy»: both counts, with what was counted (the fixed clock gives them the same time).
   await expect(page.locator("body")).toContainText(`${CEMENT}12:009 un.`);
   await expect(page.locator("body")).toContainText(`${DISC}12:004 un.`);
+});
+
+test("RF-IN-06, RF-IN-08: desde Inventario, la ubicación queda guardada y la baja se manda", async ({
+  page,
+}) => {
+  await signedIn(page, "/count");
+  await page.getByText("Contados hoy").waitFor();
+  await page.getByRole("button", { name: "Cambiar la ubicación y el mínimo" }).click();
+  await page.getByLabel("Dónde está en el local").fill("Pasillo 7");
+  const isPlaced = page.waitForResponse(
+    (response) => response.url().endsWith("/api/product/place") && response.ok(),
+  );
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click();
+  await isPlaced;
+
+  await page.getByRole("button", { name: "Dar de baja unidades" }).click();
+  const isWrittenOff = page.waitForResponse(
+    (response) => response.url().endsWith("/api/product/writeOff") && response.ok(),
+    { timeout: 10_000 },
+  );
+  await page.getByRole("dialog").getByRole("button", { name: "Dar de baja" }).click();
+  await expect(page.getByText(/^Se dio de baja 1 un\. · Rota/)).toBeVisible();
+  await isWrittenOff;
+
+  await page.reload();
+  await expect(page.getByText("Pasillo 7")).toBeVisible();
 });

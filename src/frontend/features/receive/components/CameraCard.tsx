@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { Button, Icon, Pill, useViewport } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
+import { useLinkedPhone } from "@domain/LinkedPhone/useLinkedPhone";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import { useReceive } from "../useReceive";
 import styles from "./CameraCard.module.css";
@@ -16,7 +17,7 @@ const DesktopText = (): JSX.Element => {
       </div>
       <h2 class={text.section}>Sacale una foto al remito con el celular</h2>
       <div class={text.quiet}>Lo que fotografíes aparece acá solo.</div>
-      {receive.data.phoneOwner !== null && (
+      {useLinkedPhone() !== null && (
         <Pill tone="success" icon="smartphone">
           Celular conectado
         </Pill>

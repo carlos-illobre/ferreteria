@@ -20,6 +20,7 @@ import { isApproved } from "./priceApproval";
 import type { SaleOrigin } from "./saleAnomalies";
 import { sellParams } from "./sellParams";
 import { writeSaleLine } from "./writeSaleLine";
+import { toCents } from "@shared/units/toCents";
 
 // RF-PR-13: a price that changed since the device showed it charges nothing, unless the server approved the
 // device's prices before the 5 s of «Deshacer» (ADR-0027 §3): then they are charged, with an anomaly.
@@ -46,7 +47,7 @@ const saleRow = (sale: ChargeSale, origin: SaleOrigin, total: number) => ({
   invoice_type: sale.invoiceType,
   customer_id: sale.customerId,
   surcharge_e2: Math.round(origin.params.surcharges[sale.paymentMethod] * 100),
-  total_cents: Math.round(total * 100),
+  total_cents: toCents(total),
   voided_at: null,
   void_reason: null,
   created_at: origin.now.toISOString(),

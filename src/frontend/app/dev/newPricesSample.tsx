@@ -4,7 +4,6 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useViewport } from "@lib/ui/index";
 import { customers } from "@domain/mocks/customers";
-import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";
 import { SellDesktop } from "@features/sell/components/SellDesktop";
@@ -32,7 +31,6 @@ const createStore = (): SellStore => {
     paymentMethods,
     settings: pricingSettings,
     manualPrices: {},
-    phoneOwner: linkedPhoneOwner,
   };
   const sell = createSell(data, signal(products));
   const store = { ...sell, ...sellActions(sell) };

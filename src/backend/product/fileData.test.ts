@@ -3,13 +3,14 @@
 import { describe, expect, it } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import type { ProductScreenData } from "@shared/product/types";
-import { addLists, addManualPrice, addOrder, fileOf, ids, productApp } from "./productFixtures";
+import { seededApp } from "@backend/app/seededApp";
+import { addLists, addManualPrice, addOrder, fileOf, ids } from "./productFixtures";
 
 const screenOf = async (
   id: string,
   prepare?: (app: TestApp) => Promise<unknown>,
 ): Promise<ProductScreenData> => {
-  const app = await productApp();
+  const app = await seededApp();
   await prepare?.(app);
   return (await fileOf(app, id)) as ProductScreenData;
 };

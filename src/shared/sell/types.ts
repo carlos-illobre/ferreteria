@@ -35,6 +35,8 @@ export interface Product {
   // null: never sold, so no markup is preselected (RF-PR-03).
   lastMarkup: number | null;
   unit: SaleUnit | null;
+  // RF-VE-07, ADR-0029 §1: the product's own sale step, in its unit; null: its unit's from Administración.
+  saleStep: number | null;
   stock: number | null;
   isCounted: boolean;
   isDiscontinued: boolean;

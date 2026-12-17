@@ -1,6 +1,5 @@
 // The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
 import { mockDelay } from "@lib/dev/mockDelay";
-import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { products } from "@domain/mocks/products";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { suppliers } from "@domain/mocks/suppliers";
@@ -16,8 +15,6 @@ export interface ReceiveData {
   suppliers: string[];
   // The open order of each supplier that has one (RF-CO-07).
   openOrders: Record<string, OpenOrder>;
-  // Who the phone linked to this computer belongs to (RF-US-06); null without one.
-  phoneOwner: string | null;
   // The day the goods are received (the invoice that came with them is received that day).
   today: string;
   // The photo taken (simulated).
@@ -28,7 +25,6 @@ export const getReceiveData = async (): Promise<ReceiveData> => ({
   products,
   suppliers,
   openOrders: { ERPA: { id: "P-0042", status: "sent" } },
-  phoneOwner: linkedPhoneOwner,
   today,
   photo: deliveryPhoto,
 });

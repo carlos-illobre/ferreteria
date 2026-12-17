@@ -54,6 +54,15 @@ describe("the lines of the sale", () => {
     expect(lineOf(store, "p3").quantity).toBe(1);
   });
 
+  it("RF-VE-07, ADR-0029 §1: a product with its own step moves by it, not by its unit's", async () => {
+    const store = await loadedSell();
+    store.products.value = store.products.value.map((product) =>
+      product.id === "p7" ? { ...product, saleStep: 0.25 } : product,
+    );
+    store.step(lineOf(store, "p7"), 1);
+    expect(lineOf(store, "p7").quantity).toBe(12.75);
+  });
+
   it("RF-PR-06: the total adds the exact unit prices and is rounded up once", async () => {
     const store = await loadedSell();
     // 15 387,73 + 12,5 × 3 230,70 + 2 × 7 590,57 + 3 × 7 979,65 = 94 891,57 → 95 000.

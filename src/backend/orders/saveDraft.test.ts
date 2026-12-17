@@ -1,7 +1,8 @@
 // Putting a draft together (CU-12, RF-CO-05, RF-CO-01, RF-LP-16), against the real server: its lines priced with the
 // list and its offers, its discounts and expected day; only while it is a draft.
 import { describe, expect, it } from "vitest";
-import { erpaDraft, ids, postNew, ordersApp, post, postSend } from "./orderFixtures";
+import { postJson } from "@backend/app/postJson";
+import { erpaDraft, ids, postNew, ordersApp, postSend } from "./orderFixtures";
 
 const line = { productId: ids.wrench, quantity: 2, discount: null };
 
@@ -59,7 +60,7 @@ describe("a draft (POST /api/orders/draft)", () => {
     const lines = [line, { productId: ids.cable, quantity: 1, discount: null }];
     const response = await app.request(
       "/api/orders/draft",
-      post({ orderId: id, discount: 5, expectedOn: null, lines }),
+      postJson({ orderId: id, discount: 5, expectedOn: null, lines }),
     );
     expect(response.status).toBe(404);
     expect((await postNew(app, "ERPA")).lines).toHaveLength(2);
@@ -68,7 +69,7 @@ describe("a draft (POST /api/orders/draft)", () => {
   it("CU-12: an order that does not exist answers 404", async () => {
     const app = await ordersApp();
     const body = { orderId: "P-0099", discount: 0, expectedOn: null, lines: [] };
-    expect((await app.request("/api/orders/draft", post(body))).status).toBe(404);
+    expect((await app.request("/api/orders/draft", postJson(body))).status).toBe(404);
   });
 
   it("CU-12: once sent it no longer changes: 409", async () => {
@@ -76,7 +77,7 @@ describe("a draft (POST /api/orders/draft)", () => {
     const { id } = await erpaDraft(app);
     await postSend(app, id);
     const body = { orderId: id, discount: 0, expectedOn: null, lines: [line] };
-    expect((await app.request("/api/orders/draft", post(body))).status).toBe(409);
+    expect((await app.request("/api/orders/draft", postJson(body))).status).toBe(409);
   });
 
   it.each([
@@ -89,7 +90,7 @@ describe("a draft (POST /api/orders/draft)", () => {
     const app = await ordersApp();
     const body = { orderId: "P-0001", discount: 0, expectedOn: null, lines: [line], ...change };
     await postNew(app, "ERPA");
-    expect((await app.request("/api/orders/draft", post(body))).status).toBe(400);
+    expect((await app.request("/api/orders/draft", postJson(body))).status).toBe(400);
   });
 
   it("ADR-0028 §6: repeated with the same Idempotency-Key, it is done once", async () => {
@@ -97,9 +98,9 @@ describe("a draft (POST /api/orders/draft)", () => {
     const { id } = await postNew(app, "ERPA");
     const key = { "Idempotency-Key": "draft-1" };
     const body = { orderId: id, discount: 5, expectedOn: null, lines: [line] };
-    await app.request("/api/orders/draft", post(body, key));
+    await app.request("/api/orders/draft", postJson(body, key));
     await erpaDraft(app, { lines: [] });
-    await app.request("/api/orders/draft", post(body, key));
+    await app.request("/api/orders/draft", postJson(body, key));
     expect((await postNew(app, "ERPA")).lines).toEqual([]);
   });
 });

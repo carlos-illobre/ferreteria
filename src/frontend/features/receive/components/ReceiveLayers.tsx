@@ -12,7 +12,6 @@ const LinePhoto = (): JSX.Element => {
   const product = receive.products.value.find(({ id }) => id === receive.photoId.value);
   return (
     <ProductCameraLayers
-      phoneOwner={receive.data.phoneOwner}
       photo={product ? { product, onClose: () => (receive.photoId.value = null) } : null}
       onSavePhoto={(each, photoUrl) => receive.savePhoto(each.id, photoUrl)}
     />
