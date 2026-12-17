@@ -7,7 +7,7 @@ import { join } from "node:path";
 import process from "node:process";
 import { createServer } from "vite";
 
-const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_PORT } = process.env;
+const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = process.env;
 const now = new Date(E2E_NOW);
 const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
@@ -25,7 +25,8 @@ const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");
 await seedFile(dbFile, now);
 
 // ADR-0031 §2: the sessions as the sign-in leaves them (only the token's hash), for the first invented user: on the
-// computer, and on the phone unlocked until 23:59 of the day in Argentina (RF-US-09).
+// computer, and on the phone unlocked until 23:59 of the day in Argentina (RF-US-09); and the second invented user's
+// phone, the same way, with no fingerprint ever (RF-US-02: it registers one from the notice).
 const { openDatabase } = await load("/src/backend/db/dialect.ts");
 const { hashToken } = await load("/src/backend/app/hashToken.ts");
 const { commonIds } = await load("/src/backend/db/seed/commonIds.ts");
@@ -44,6 +45,14 @@ await db
     {
       token_hash: hashToken(E2E_PHONE_TOKEN),
       user_id: commonIds.users[0],
+      device: "phone",
+      expires_at: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      unlocked_until: new Date(`${now.toISOString().slice(0, 10)}T23:59:59.999-03:00`).toISOString(),
+      created_at: now.toISOString(),
+    },
+    {
+      token_hash: hashToken(E2E_BARE_PHONE_TOKEN),
+      user_id: commonIds.users[1],
       device: "phone",
       expires_at: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       unlocked_until: new Date(`${now.toISOString().slice(0, 10)}T23:59:59.999-03:00`).toISOString(),
