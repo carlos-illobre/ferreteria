@@ -37,7 +37,7 @@ const PriceBox = (): JSX.Element => {
         <MarkupPicker
           markups={record.data.settings.markups}
           value={record.markup.value}
-          onChange={(markup) => (record.markup.value = markup)}
+          onChange={record.setMarkup}
         />
       </CardBody>
     </Card>

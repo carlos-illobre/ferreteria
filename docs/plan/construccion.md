@@ -384,7 +384,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 **V8 · Ficha de producto** (CU-06 ficha, CU-07 explicación, CU-08 bajas) — M
 - **Depende de:** K1.
 - **Lee:** RF-IN-11, RF-PR-02 a RF-PR-04; CU-08; `features/product/`.
-- **Dueña de:** `backend/product/` (ficha, ubicación y mínimo, dar de baja, discontinuar), `features/product/`.
+- **Dueña de:** `backend/product/` (ficha, ubicación y mínimo, dar de baja, % elegido), `features/product/`.
   Código de barras y foto: los pedidos de V6.
 
 **V9 · Vender** (CU-09; CU-07 recálculo) — L

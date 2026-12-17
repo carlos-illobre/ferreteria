@@ -1,6 +1,6 @@
 import { signal, type Signal } from "@preact/signals";
 import type { ProductFile } from "@shared/catalog/types";
-import type { ProductData } from "./api";
+import type { ProductData } from "./productData";
 
 // The months the price history shows.
 export type HistorySpan = 6 | 12;
