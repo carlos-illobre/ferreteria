@@ -1,5 +1,7 @@
+// RF-GE-01
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
+import { loadFailure } from "@lib/store/loadFailure";
 import { LoadFailed } from "@lib/ui/index";
 import { frameAlerts } from "./frameAlerts";
 
@@ -11,13 +13,15 @@ export interface ScreenLoadFailedProps {
 // once it loads, the screen comes back (and enters as usual).
 export const ScreenLoadFailed = ({ children }: ScreenLoadFailedProps): JSX.Element => {
   const [isRetrying, setIsRetrying] = useState(false);
+  // The frame mounts it again for each screen: what failed on the one before is dropped before it is read.
+  useState(() => (loadFailure.value = null));
   const retry = frameAlerts.loadRetry.value;
   if (!retry) return <>{children}</>;
   const onRetry = async (): Promise<void> => {
     setIsRetrying(true);
     const isLoaded = await retry();
     setIsRetrying(false);
-    if (isLoaded) frameAlerts.loadRetry.value = null;
+    if (isLoaded) loadFailure.value = null;
   };
   return <LoadFailed isRetrying={isRetrying} onRetry={() => void onRetry()} />;
 };

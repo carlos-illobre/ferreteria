@@ -32,7 +32,8 @@ test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", asy
   await page.getByRole("button", { name: "Quitar el acceso" }).last().click();
   await isRemoved;
   await page.reload();
-  await expect(page.getByText("usuario1@ejemplo.com")).toBeVisible();
+  // In the screen: the menu shows the signed-in user's own email too.
+  await expect(page.locator("section").getByText("usuario1@ejemplo.com")).toBeVisible();
   await expect(page.getByText(email)).toBeHidden();
   await expect(page.getByRole("button", { name: "No podés quitar tu propio acceso" })).toBeDisabled();
 });

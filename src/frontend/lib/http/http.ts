@@ -10,6 +10,7 @@ interface Sent {
   method: "GET" | "POST";
   headers?: Record<string, string>;
   body?: BodyInit | null;
+  keepalive?: boolean;
 }
 
 // RNF-20: a screen's data (GET) and a save (POST), from asking to the answer.
@@ -38,11 +39,16 @@ const commonHeaders = (): Record<string, string> => {
   return { "X-Api-Version": String(httpSettings.apiVersion), ...(metrics ? { "X-Metrics": metrics } : {}) };
 };
 
-const request = async <T>(path: string, { method, headers, body = null }: Sent): Promise<T> => {
+// ADR-0027 §3: an action sent while the page is hidden may outlive it (the tab is closing). Only JSON actions:
+// the browser caps what keepalive requests carry (64 KB), which a photo may pass.
+const isHidden = (): boolean => typeof document !== "undefined" && document.visibilityState === "hidden";
+
+const request = async <T>(path: string, { method, headers, body = null, keepalive }: Sent): Promise<T> => {
   const started = performance.now();
   const response = await fetch(path, {
     method,
     body,
+    keepalive: Boolean(keepalive),
     // GET asks again every time: an unchanged answer comes back as 304 and the browser reuses its copy.
     cache: "no-cache",
     headers: { ...commonHeaders(), ...headers },
@@ -67,6 +73,7 @@ export const http = {
     request<T>(path, {
       method: "POST",
       body: JSON.stringify(body),
+      keepalive: isHidden(),
       headers: { "Content-Type": "application/json", "Idempotency-Key": key },
     }),
   // A file (an image already shrunk by lib/image, a sheet), as the raw body with its own type (ADR-0026).

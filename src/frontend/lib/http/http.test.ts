@@ -93,6 +93,15 @@ describe("http.post (ADR-0028 §2 and §6: one request per action, idempotent)",
     expect(sent().headers["Idempotency-Key"]).toBe("key-of-the-first-attempt");
   });
 
+  it("ADR-0027 §3: an action goes with keepalive only while the page is hidden (it may be closing)", async () => {
+    json({});
+    json({});
+    await http.post("/api/sell/charge", {});
+    vi.stubGlobal("document", { visibilityState: "hidden" });
+    await http.post("/api/sell/charge", {});
+    expect(fakeFetch.mock.calls.map(([, init]) => init?.keepalive)).toEqual([false, true]);
+  });
+
   it("ADR-0028 §2: an action that answers nothing (204) resolves with nothing", async () => {
     answer(null, { status: 204 });
     expect(await http.post("/api/orders/cancel", { orderId: "o1" })).toBeUndefined();

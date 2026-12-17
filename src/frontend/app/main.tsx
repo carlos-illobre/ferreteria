@@ -4,6 +4,7 @@ import { syncPreferences } from "@features/settings/syncPreferences";
 import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
 import { App } from "./App";
+import { watchFrameAlerts } from "./frame/frameAlerts";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
@@ -15,6 +16,8 @@ restoreDeepLink();
 void session.load();
 // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
 void syncPreferences(theme);
+// RF-GE-03 RF-GE-04 RF-GE-05: the frame follows the connection, the page and the server's version.
+watchFrameAlerts(window);
 const root = document.getElementById("app");
 if (root) render(<App />, root);
 // The screens loaded apart are fetched once the first one is up: moving to them is then immediate.

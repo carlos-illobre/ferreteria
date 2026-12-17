@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Banner, Button, LoadFailed, showFailure } from "@lib/ui/index";
 import { mockDelay } from "@lib/dev/mockDelay";
+import { loadFailure } from "@lib/store/loadFailure";
 import { frameAlerts } from "../frame/frameAlerts";
 
 const after = (isSaved: boolean) => async (): Promise<boolean> => {
@@ -81,7 +82,9 @@ export const FrameStatesSample = (): JSX.Element => (
   <div style={{ display: "flex", gap: "var(--s2)", flexWrap: "wrap" }}>
     <Button onClick={toggle(frameAlerts.isOffline)}>Sin conexión / volvió</Button>
     <Button onClick={toggle(frameAlerts.hasNewVersion)}>Versión nueva</Button>
-    <Button onClick={() => (frameAlerts.loadRetry.value = after(true))}>No se pudo cargar</Button>
+    <Button onClick={() => (loadFailure.value = { error: null, retry: after(true) })}>
+      No se pudo cargar
+    </Button>
     <Button onClick={toggle(frameAlerts.isSessionExpired)}>Sesión vencida</Button>
   </div>
 );
