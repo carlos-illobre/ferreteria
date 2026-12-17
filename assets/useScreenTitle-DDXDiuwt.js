@@ -1,1 +1,0 @@
-import{in as e,ot as t}from"./index-DUv5OdDR.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};

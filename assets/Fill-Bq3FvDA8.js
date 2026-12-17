@@ -1,1 +1,0 @@
-import{Yt as e,an as t,in as n,ln as r,sn as i}from"./index-DUv5OdDR.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&r(e(i,{children:o}),s)};export{a as t};
