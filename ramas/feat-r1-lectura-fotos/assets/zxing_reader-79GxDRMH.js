@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-r1-lectura-fotos/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
