@@ -1,12 +1,14 @@
+// CU-11 RF-IN-04 RF-VE-07: the signals of Inventario.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { parseDecimal } from "@lib/format/parseDecimal";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday } from "@shared/count/types";
 import type { Product } from "@shared/sell/types";
-import type { CountData } from "./api";
+import type { CountData } from "./countData";
 
 export interface Count {
   data: CountData;
+  // The device's catalog (ADR-0029): a count shows at once, and the next sync brings the server's row.
   products: Signal<Product[]>;
   places: Signal<Record<string, StockPlace>>;
   today: Signal<CountedToday[]>;
@@ -14,7 +16,6 @@ export interface Count {
   productId: Signal<string | null>;
   // What was typed, as typed («84,5»).
   typed: Signal<string>;
-  isSaving: Signal<boolean>;
   isScanning: Signal<boolean>;
   isPlacing: Signal<boolean>;
   isWritingOff: Signal<boolean>;
@@ -30,8 +31,7 @@ export interface Count {
 const stepOf = (product: Product | null, data: CountData): number | null =>
   product?.unit ? data.unitSteps[product.unit] : null;
 
-export const createCount = (data: CountData): Count => {
-  const products = signal(data.products);
+export const createCount = (data: CountData, products: Signal<Product[]>): Count => {
   const productId = signal(data.productId);
   const typed = signal(data.typed);
   const product = computed(() => products.value.find(({ id }) => id === productId.value) ?? null);
@@ -42,7 +42,6 @@ export const createCount = (data: CountData): Count => {
     today: signal(data.today),
     productId,
     typed,
-    isSaving: signal(false),
     isScanning: signal(false),
     isPlacing: signal(false),
     isWritingOff: signal(false),

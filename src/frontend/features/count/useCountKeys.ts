@@ -23,7 +23,7 @@ const onKeyOf =
     if (isElsewhere(count, event)) return;
     const key = keyOf(event);
     // Enter on a focused button is that button's.
-    if (event.key === "Enter" && !(event.target as Element).closest("button")) void count.save();
+    if (event.key === "Enter" && !(event.target as Element).closest("button")) count.save();
     else if (key) count.press(key);
   };
 

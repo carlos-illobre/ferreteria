@@ -2,6 +2,8 @@
 import type { JSX } from "preact";
 import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
+import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
+import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { getCountData } from "./api";
 import { countActions } from "./countActions";
 import { CountContext, type CountStore } from "./CountContext";
@@ -12,8 +14,9 @@ import { CountPhone } from "./components/CountPhone";
 import { createCount } from "./createCount";
 import { useCountKeys } from "./useCountKeys";
 
+// ADR-0029: the products are the device's catalog.
 const loadCount = async (): Promise<CountStore> => {
-  const store = createCount(await getCountData());
+  const store = createCount(await getCountData(), deviceRows);
   return { ...store, ...countActions(store) };
 };
 
@@ -21,6 +24,7 @@ const loadCount = async (): Promise<CountStore> => {
 export const CountScreen = (): JSX.Element | null => {
   // Before the paint: the data is in before the View Transition that brings the screen captures it.
   const count = useLoaded(loadCount, [], { isBeforePaint: true }) ?? null;
+  useDeviceCatalog();
   const isPhone = useViewport().isPhone.value;
   useCountKeys(count, isPhone);
   if (!count) return null;

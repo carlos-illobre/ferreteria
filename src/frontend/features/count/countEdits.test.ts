@@ -1,0 +1,90 @@
+// The rest of Inventario's store (CU-11, RF-IN-04, RF-IN-06, RF-IN-07, RF-IN-08, RF-VE-07, RF-VE-10, RNF-08): the
+// keypad and the computer's keys, the product's place, a write-off and a code read.
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
+import { h, type ComponentChildren } from "preact";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { runHook } from "@lib/store/runHook";
+import { toastList } from "@lib/ui/Toast/toastList";
+import * as api from "./api";
+import { CountContext, type CountStore } from "./CountContext";
+import { found, loaded, productOf, type } from "./countTestStore";
+import { minText } from "./components/minText";
+import { ERASE } from "./typeKey";
+import { useCount } from "./useCount";
+
+vi.mock("./mocks/api", { spy: true });
+
+const provided = (store: CountStore) => (inner: ComponentChildren) =>
+  h(CountContext.Provider, { value: store }, inner);
+
+afterEach(() => {
+  vi.clearAllMocks();
+  toastList.value = [];
+});
+
+describe("the keypad (RF-IN-04, RF-VE-07)", () => {
+  it("RF-IN-04: up to six digits; the erase key takes the last one; a unit has no comma", async () => {
+    const store = await loaded();
+    type(store, ["1", "2", "3", "4", "5", "6", "7", ","]);
+    expect(store.typed.value).toBe("123456");
+    type(store, [ERASE, ERASE]);
+    expect([store.typed.value, store.quantity.value, store.step.value]).toEqual(["1234", 1234, null]);
+  });
+
+  it("RF-VE-07: what is sold by the metre takes one comma, «0,» alone, and its step", async () => {
+    const store = await loaded();
+    store.open(found(store, "p7"));
+    type(store, [",", "5", ","]);
+    expect([store.typed.value, store.quantity.value, store.step.value]).toEqual(["0,5", 0.5, 0.5]);
+  });
+
+  it("CU-11: opening another product counts it from zero", async () => {
+    const store = await loaded();
+    type(store, ["9"]);
+    store.open(found(store, "p5"));
+    expect([store.product.value?.id, store.typed.value]).toEqual(["p5", ""]);
+  });
+});
+
+describe("the product's place, a write-off and a code (CU-11)", () => {
+  it("RF-IN-06, RF-IN-07: where it is and its minimum, as the count says it", async () => {
+    const store = await loaded();
+    const tape = found(store, "p2");
+    expect(minText(tape, store.places.value["p2"])).toBe("Sin mínimo");
+    store.savePlace("p2", { location: "Pasillo 1", minStock: 2.5 });
+    expect(minText(tape, store.places.value["p2"])).toBe("Mínimo 2,5 un.");
+  });
+
+  it("RF-IN-08: a write-off takes the units out of the stock; «Deshacer» puts them back", async () => {
+    const store = await loaded();
+    store.writeOff({ productId: "p1", quantity: 2, reason: "Rotura" }, false);
+    expect(productOf(store, "p1")?.stock).toBe(5);
+    store.writeOff({ productId: "p1", quantity: 2, reason: "Rotura" }, true);
+    store.writeOff({ productId: "p2", quantity: 1, reason: "Rotura" }, false);
+    expect([productOf(store, "p1")?.stock, productOf(store, "p2")?.stock]).toEqual([7, -1]);
+  });
+
+  it("RF-VE-10: a code read stays with the product and is saved; a photo shows at once", async () => {
+    const store = await loaded();
+    store.saveBarcode("p2", "7790000000017");
+    store.savePhoto("p2", "blob:photo");
+    expect(productOf(store, "p2")).toMatchObject({ barcode: "7790000000017", photoUrl: "blob:photo" });
+    expect(api.saveBarcode).toHaveBeenCalledWith("p2", "7790000000017");
+  });
+
+  it("RF-GE-02: a code not saved stays on screen, in a notice with «Reintentar»", async () => {
+    const store = await loaded();
+    vi.mocked(api.saveBarcode).mockRejectedValueOnce(httpFailure("offline"));
+    store.saveBarcode("p2", "111");
+    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar el código de barras"));
+    expect(productOf(store, "p2")?.barcode).toBe("111");
+    await lastToast()?.failure?.onRetry();
+    expect(api.saveBarcode).toHaveBeenCalledTimes(2);
+  });
+
+  it("CU-11: every piece of the screen reads the same store", async () => {
+    const store = await loaded();
+    expect(runHook(useCount, provided(store))).toBe(store);
+  });
+});

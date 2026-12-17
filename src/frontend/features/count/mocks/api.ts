@@ -1,12 +1,10 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
-import { mockDelay } from "@lib/dev/mockDelay";
-import type { IconName } from "@lib/ui/index";
+// The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
+// tests and the stores' tests. The products are the device's catalog (domain/DeviceCatalog, its own mocks).
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
-import { products } from "@domain/mocks/products";
-import type { StockPlace } from "@shared/catalog/types";
-import type { CountedToday, CountFacts, CountProgress, CountSuggestion } from "@shared/count/types";
-import type { Product, SaleUnit } from "@shared/sell/types";
+import type { CatalogSaved } from "@shared/catalog/types";
+import type { CountSaved, SaveCount } from "@shared/count/types";
+import type { CountData } from "../countData";
 import {
   countedToday,
   countFacts,
@@ -16,26 +14,8 @@ import {
   productIcons,
 } from "./countSheet";
 
-export interface CountData {
-  products: Product[];
-  places: Record<string, StockPlace>;
-  facts: Record<string, CountFacts>;
-  today: CountedToday[];
-  suggestions: CountSuggestion[];
-  // The icon each suggestion is drawn with.
-  icons: Record<string, IconName>;
-  progress: CountProgress;
-  // RF-VE-07: how a product sold by fractions is counted.
-  unitSteps: Record<SaleUnit, number>;
-  phoneOwner: string | null;
-  // What the screen opens with: the product being counted and what was typed.
-  productId: string | null;
-  typed: string;
-}
-
-// Mock data until the backend exists: the products, how the inventory goes and what was counted today.
+// Mock data until the backend exists: how the inventory goes and what was counted today.
 export const getCountData = async (): Promise<CountData> => ({
-  products,
   places: countPlaces,
   facts: countFacts,
   today: countedToday,
@@ -43,10 +23,21 @@ export const getCountData = async (): Promise<CountData> => ({
   icons: productIcons,
   progress: countProgress,
   unitSteps: pricingSettings.unitSteps,
+  countDiff: 1,
   phoneOwner: linkedPhoneOwner,
   productId: "p2",
   typed: "",
 });
 
-// Saving a count waits for the backend a moment, as Guardar would.
-export const saveCount = async (): Promise<void> => mockDelay(500);
+// RF-IN-04: the backend keeps the count.
+export const saveCount: (count: SaveCount, key?: string) => Promise<CountSaved> = async () => ({
+  version: 1,
+});
+
+// RF-VE-10: the backend keeps the product's new barcode.
+export const saveBarcode: (
+  productId: string,
+  barcode: string | null,
+) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});

@@ -1,6 +1,9 @@
-import { productEdits } from "@domain/ProductEdits/productEdits";
+// CU-11 RF-IN-04 RF-IN-08 RF-VE-10 RF-GE-02
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
+import { productEdits, type ProductEdits } from "@domain/ProductEdits/productEdits";
 import type { StockPlace, WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
+import { saveBarcode } from "./api";
 import type { Count } from "./createCount";
 import { saveCounted } from "./saveCounted";
 import { typeKey } from "./typeKey";
@@ -9,7 +12,7 @@ export interface CountActions {
   // A product found, scanned or suggested: it is counted from zero.
   open: (product: Product) => void;
   press: (key: string) => void;
-  save: () => Promise<void>;
+  save: () => void;
   savePlace: (productId: string, place: StockPlace) => void;
   // A write-off takes the units out of the stock; «Deshacer» puts them back (RF-IN-08).
   writeOff: (writeOff: WriteOff, isUndo: boolean) => void;
@@ -21,8 +24,19 @@ const press = (store: Count, key: string): void => {
   store.typed.value = typeKey(store.typed.value, key, store.step.value !== null);
 };
 
+// RF-VE-10: the code read stays with the product; the notice stays until «Reintentar» saves it (RF-GE-02).
+const saveBarcodeOf =
+  (edits: ProductEdits): CountActions["saveBarcode"] =>
+  (productId, code) => {
+    edits.saveBarcode(productId, code);
+    void saveOrRetry(() => saveBarcode(productId, code), {
+      text: "No se pudo guardar el código de barras",
+      retriedText: "Se guardó el código de barras",
+    });
+  };
+
 export const countActions = (store: Count): CountActions => {
-  // Only in the screen: the count's backend gets the stock, not the barcode or the photo.
+  // The place, the write-off and the photo live only in the screen until Ficha de producto saves them (CU-08).
   const edits = productEdits(store.products);
   const writeOff = ({ productId, quantity }: WriteOff, isUndo: boolean): void => {
     const stock = store.products.value.find(({ id }) => id === productId)?.stock ?? 0;
@@ -37,7 +51,7 @@ export const countActions = (store: Count): CountActions => {
     save: () => saveCounted(store, edits.patch),
     savePlace: (productId, place) => (store.places.value = { ...store.places.value, [productId]: place }),
     writeOff,
-    saveBarcode: edits.saveBarcode,
+    saveBarcode: saveBarcodeOf(edits),
     savePhoto: edits.savePhoto,
   };
 };
