@@ -4,9 +4,9 @@
 @DOMAIN@ {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		# wasm-unsafe-eval: the barcode reader on Windows (ADR-0035). Inline styles in attributes only, for the
-		# mount point of index.html; scripts and style sheets come from the site alone.
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		# wasm-unsafe-eval: the barcode reader on Windows (ADR-0035). Nothing inline: scripts and styles come
+		# from the site alone. Framed only by itself: the computer's Ingreso shows the app on a phone (CU-01).
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "same-origin"
 		# The camera for the site; passkeys keep their default (the site); the rest off.

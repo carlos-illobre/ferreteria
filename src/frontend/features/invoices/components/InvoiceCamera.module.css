@@ -40,6 +40,16 @@
     border-radius: 3px;
     background: #dedad1;
   }
+  /* The text lines' lengths, here and not inline: the CSP allows no inline styles (ADR-0043 §3). */
+  .paper i:nth-of-type(2) {
+    width: 70%;
+  }
+  .paper i:nth-of-type(3) {
+    width: 84%;
+  }
+  .paper i:nth-of-type(4) {
+    width: 60%;
+  }
   .total {
     border-top: 1px solid #d6d1c6;
     padding-top: 5px;

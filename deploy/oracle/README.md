@@ -33,6 +33,8 @@ repara sin perder nada. Solo **agrega**: no toca otros usuarios, contenedores, s
 8. **Verifica** HTTPS, `/api/health` y las cabeceras de seguridad; avisa si los parches automáticos no
    están como pide ADR-0043 §2 y muestra `host.engineOverhead`.
 
+Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño responde 502 en vez de 413 (se corta igual).
+
 Supone el Caddy compartido instalado como servicio de systemd `caddy` (paquete de Ubuntu o de Caddy) con su
 Caddyfile en `/etc/caddy/Caddyfile` (otra ruta: `--caddyfile <ruta>`). Si no lo encuentra, se detiene antes
 de tocar nada.

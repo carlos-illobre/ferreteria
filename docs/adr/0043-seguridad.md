@@ -41,7 +41,9 @@ anonimizadas en los *issues* (ADR-0025).
    Ferrebress toman los parches de Node y de su base en cada despliegue.
 3. **Caddy** (`deploy/ferrebress.caddy`):
    - cabeceras: HSTS; CSP `default-src 'self'` (con `wasm-unsafe-eval` para el lector de códigos en
-     Windows, ADR-0035; `img-src 'self' blob: data:`), `frame-ancestors 'none'`,
+     Windows, ADR-0035; `img-src 'self' blob: data:`; sin scripts ni estilos en línea),
+     `frame-ancestors 'self'` (solo el propio sitio: el ingreso de la computadora muestra la aplicación
+     dentro de un celular, CU-01),
      `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(self)`
      (el resto de los permisos, apagados);
    - IP del cliente: Caddy es el borde y pone la suya; el backend la toma solo del encabezado que manda

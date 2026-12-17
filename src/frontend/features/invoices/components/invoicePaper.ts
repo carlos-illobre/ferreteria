@@ -7,5 +7,5 @@ import styles from "./InvoiceCamera.module.css";
 export const invoicePaper = (invoice: ReadInvoice): string =>
   `<div class="${styles.paper}"><div class="${styles.head}"><b>${invoice.supplier} S.A.</b><span>FACTURA ${invoice.number.slice(0, 1)}</span></div>` +
   `<div class="${styles.meta}"><span>N.º ${invoice.number.slice(2)}</span><span>Vto. ${dayMonthYear(invoice.dueDate)}</span></div>` +
-  `<i></i><i style="width:70%"></i><i style="width:84%"></i><i style="width:60%"></i>` +
+  `<i></i><i></i><i></i><i></i>` +
   `<div class="${styles.total}"><span>TOTAL</span><b>${formatMoney(invoice.total)}</b></div></div>`;
