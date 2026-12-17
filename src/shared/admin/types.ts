@@ -1,9 +1,11 @@
 // The parameters of Administración and who may sign in (CU-02, RF-CF-02..04, RF-US-01).
+import type { InferOutput } from "valibot";
 import type { paramCatalog } from "./paramCatalog";
+import type { addCategorySchema, removeCategorySchema, saveParamsSchema, userEmailSchema } from "./schemas";
 
 // One value with its unit; its initial value is the one the app comes with.
 export interface ParamCell {
-  id: string;
+  id: ParamId;
   name: string;
   desc?: string;
   // «%», «$», «US$», «días», «m»…
@@ -36,3 +38,20 @@ export interface AuthorizedUser {
 
 // The id of a parameter of the catalogue (RF-CF-04).
 export type ParamId = keyof typeof paramCatalog;
+
+// A value per parameter, in its own unit.
+export type ParamValues = Record<ParamId, number>;
+
+// GET /api/admin/admin: what Administración shows; the groups themselves are in paramGroups.ts.
+export interface AdminData {
+  // The values in use, in each parameter's unit: the changed ones and the catalogue's initial values.
+  values: ParamValues;
+  // RF-RE-03: the categories of fixed costs, in their order.
+  categories: string[];
+  users: AuthorizedUser[];
+}
+
+export type SaveParams = InferOutput<typeof saveParamsSchema>;
+export type UserEmail = InferOutput<typeof userEmailSchema>;
+export type AddCategory = InferOutput<typeof addCategorySchema>;
+export type RemoveCategory = InferOutput<typeof removeCategorySchema>;

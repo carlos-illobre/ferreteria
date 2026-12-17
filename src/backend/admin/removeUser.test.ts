@@ -1,0 +1,153 @@
+// Who may sign in, against the real server (CU-01, RF-US-01, RF-US-11; ADR-0031 §5).
+import { describe, expect, it } from "vitest";
+import { hashToken } from "@backend/app/hashToken";
+import { sessionCookie } from "@backend/app/sessionCookie";
+import { testApp, type TestApp } from "@backend/app/testApp";
+
+const now = "2026-12-16T15:00:00.000Z";
+const until = "2026-12-23T15:00:00.000Z";
+const post = (email: string, headers: Record<string, string> = {}): RequestInit => ({
+  method: "POST",
+  body: JSON.stringify({ email }),
+  headers: { "Content-Type": "application/json", ...headers },
+});
+
+// Another user, signed in on its phone with its passkey and a QR code it approved.
+const addOther = async ({ db }: TestApp): Promise<void> => {
+  await db
+    .insertInto("authorized_user")
+    .values({
+      id: "other",
+      email: "other@example.com",
+      created_at: "2026-12-16T15:30:00.000Z",
+      last_seen_at: "2026-12-15T20:25:00.000Z",
+    })
+    .execute();
+  await db
+    .insertInto("session")
+    .values({
+      token_hash: hashToken("other-token"),
+      user_id: "other",
+      device: "phone",
+      expires_at: until,
+      unlocked_until: until,
+      created_at: now,
+    })
+    .execute();
+  const passkey = {
+    id: "key",
+    user_id: "other",
+    public_key: "k",
+    counter: 0,
+    transports: "[]",
+    created_at: now,
+  };
+  await db.insertInto("passkey").values(passkey).execute();
+  const code = { id: "qr", secret_hash: "h", user_id: "other", expires_at: until, created_at: now };
+  await db.insertInto("login_code").values(code).execute();
+};
+const asOther = { headers: { Cookie: `${sessionCookie}=other-token` } };
+const users = async ({ request }: TestApp, init?: RequestInit): Promise<unknown> =>
+  ((await (await request("/api/admin/admin", init)).json()) as { users: unknown }).users;
+const countOf = async ({ db }: TestApp, table: "session" | "passkey" | "login_code"): Promise<number> =>
+  (await db.selectFrom(table).select("user_id").where("user_id", "=", "other").execute()).length;
+
+describe("who may sign in", () => {
+  it("RF-US-01: every authorized account, oldest first, with when it was last seen; the one asking is marked", async () => {
+    const app = await testApp();
+    await addOther(app);
+    expect(await users(app)).toEqual([
+      { email: "user@example.com", lastSeen: "Nunca entró", isYou: true },
+      { email: "other@example.com", lastSeen: "Ayer, 17:25" },
+    ]);
+  });
+
+  it("RF-US-01: an account is authorized, written as anyone would", async () => {
+    const app = await testApp();
+    app.setNow("2026-12-16T15:30:00.000Z");
+    const response = await app.request("/api/admin/addUser", post("  Nuevo@Example.com "));
+    expect(await response.json()).toEqual([
+      { email: "user@example.com", lastSeen: "Nunca entró", isYou: true },
+      { email: "nuevo@example.com", lastSeen: "Nunca entró" },
+    ]);
+  });
+
+  it("RF-US-01: authorizing it twice keeps one", async () => {
+    const app = await testApp();
+    await app.request("/api/admin/addUser", post("nuevo@example.com"));
+    await app.request("/api/admin/addUser", post("nuevo@example.com"));
+    expect(await users(app)).toHaveLength(2);
+  });
+
+  it.each(["juan", "juan@", "@example.com", `${"a".repeat(250)}@example.com`])(
+    "RF-US-01: «%s» is not an address: 400 and nobody is added",
+    async (email) => {
+      const app = await testApp();
+      expect((await app.request("/api/admin/addUser", post(email))).status).toBe(400);
+      expect(await users(app)).toHaveLength(1);
+    },
+  );
+
+  it("RF-US-01: a removed account is no longer listed, but its user is kept (ADR-0023 §6)", async () => {
+    const app = await testApp();
+    await addOther(app);
+    const response = await app.request("/api/admin/removeUser", post("other@example.com"));
+    expect(await response.json()).toEqual([
+      { email: "user@example.com", lastSeen: "Nunca entró", isYou: true },
+    ]);
+    const row = await app.db
+      .selectFrom("authorized_user")
+      .select("removed_at")
+      .where("id", "=", "other")
+      .executeTakeFirst();
+    expect(row).toEqual({ removed_at: now });
+  });
+
+  it("CU-01: removing an account closes its sessions and deletes its passkeys and QR codes", async () => {
+    const app = await testApp();
+    await addOther(app);
+    expect(await users(app, asOther)).toHaveLength(2);
+    await app.request("/api/admin/removeUser", post("other@example.com"));
+    expect([
+      await countOf(app, "session"),
+      await countOf(app, "passkey"),
+      await countOf(app, "login_code"),
+    ]).toEqual([0, 0, 0]);
+    expect((await app.request("/api/admin/admin", asOther)).status).toBe(401);
+  });
+
+  it.each(["user@example.com", "User@Example.com "])(
+    "RF-US-11: nobody removes their own email (%s): 409 and nothing changes",
+    async (email) => {
+      const app = await testApp();
+      const response = await app.request("/api/admin/removeUser", post(email));
+      expect(response.status).toBe(409);
+      expect(await response.json()).toMatchObject({ code: "own_email" });
+      expect(await users(app)).toHaveLength(1);
+      expect((await app.request("/api/admin/admin")).status).toBe(200);
+    },
+  );
+
+  it("RF-US-01: removing an address that is not listed changes nothing", async () => {
+    const app = await testApp();
+    const response = await app.request("/api/admin/removeUser", post("nadie@example.com"));
+    expect(await response.json()).toHaveLength(1);
+  });
+
+  it("RF-US-01: a removed account authorized again is listed again, with its history", async () => {
+    const app = await testApp();
+    await addOther(app);
+    await app.request("/api/admin/removeUser", post("other@example.com"));
+    await app.request("/api/admin/addUser", post("other@example.com"));
+    expect(await users(app)).toContainEqual({ email: "other@example.com", lastSeen: "Ayer, 17:25" });
+  });
+
+  it("ADR-0028 §6: repeated with the same Idempotency-Key, it is done once", async () => {
+    const app = await testApp();
+    const key = { "Idempotency-Key": "add-nuevo" };
+    await app.request("/api/admin/addUser", post("nuevo@example.com", key));
+    await app.request("/api/admin/removeUser", post("nuevo@example.com"));
+    await app.request("/api/admin/addUser", post("nuevo@example.com", key));
+    expect(await users(app)).toHaveLength(1);
+  });
+});
