@@ -1,0 +1,1 @@
+import{dn as e,hn as t,pn as n,tn as r,un as i}from"./index-DxgsT1F2.js";var a=({name:a,children:o})=>{let[s,c]=e(null);return i(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(r(n,{children:o}),s)};export{a as t};

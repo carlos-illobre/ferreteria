@@ -1,0 +1,1 @@
+import{ft as e,un as t}from"./index-DxgsT1F2.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
