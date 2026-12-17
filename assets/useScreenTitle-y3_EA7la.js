@@ -1,1 +1,0 @@
-import{_n as e,yt as t}from"./index-Chrh3J5D.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
