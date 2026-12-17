@@ -1,0 +1,1 @@
+import{An as e,vn as t}from"./index-DH07FMrj.js";var n={facts:`_facts_qbbdd_2`},r=({rows:r,class:i=``})=>t(`dl`,{class:`${n.facts} ${i}`,children:r.map(([n,r])=>t(e,{children:[t(`dt`,{children:n}),t(`dd`,{children:r})]},n))});export{r as t};

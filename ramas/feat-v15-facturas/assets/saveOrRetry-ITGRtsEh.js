@@ -1,0 +1,1 @@
+import{Et as e}from"./index-DH07FMrj.js";var t=e=>e().then(()=>!0,()=>!1),n=async(n,r)=>{await t(n)||e({...r,onRetry:()=>t(n)})};export{n as t};

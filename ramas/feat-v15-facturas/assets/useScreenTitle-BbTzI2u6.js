@@ -1,0 +1,1 @@
+import{Dn as e,Ot as t}from"./index-DH07FMrj.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
