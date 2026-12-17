@@ -1,0 +1,46 @@
+# Recorridos completos (ADR-0046, plan B8): la aplicación compilada contra el backend real, con los datos
+# inventados de db/seed, reloj fijo y una sesión puesta como cookie (tests/e2e/). Corre en cada PR y en main,
+# al lado de la revisión, sin frenarla. Si falla, el artefacto «informe-e2e» trae el informe con la traza.
+# Las acciones van fijadas por commit (no por etiqueta) y el token solo puede leer.
+name: Recorridos completos
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Un push nuevo al mismo PR corta la corrida anterior: solo importa la última.
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  recorrer:
+    runs-on: ubuntu-latest
+    # La imagen oficial de Playwright, la misma versión que package.json: trae Chromium.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Recorridos completos
+        run: pnpm exec playwright test -c tests/e2e
+      - name: Informe con la traza
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: informe-e2e
+          path: |
+            playwright-report/
+            test-results/e2e/
+          retention-days: 14

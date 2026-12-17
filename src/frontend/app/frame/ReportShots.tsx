@@ -1,43 +1,47 @@
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
 import { ReportShot } from "@domain/ReportShot/ReportShot";
-import { Icon } from "@lib/ui/index";
+import { Icon, useFilePick } from "@lib/ui/index";
 import styles from "./ReportDialog.module.css";
 
-export interface ReportShotsProps {
-  // The captures' names; the first one is the screen the report comes from.
-  shots: string[];
-  isPhone: boolean;
-  onChange: (shots: string[]) => void;
+// A capture about to be sent: its image on the device and where to show it from.
+export interface DraftShot {
+  name: string;
+  image: Blob;
+  url: string;
 }
 
-// The captures of a report: the screen it comes from, plus the ones the user adds (fake drawings).
-export const ReportShots = ({ shots, isPhone, onChange }: ReportShotsProps): JSX.Element => {
-  const [added, setAdded] = useState(0);
-  const add = (): void => {
-    onChange([...shots, `${isPhone ? "Foto" : "Imagen"} ${added + 1}`]);
-    setAdded(added + 1);
-  };
+export interface ReportShotsProps {
+  // The first one is usually the screen the report comes from.
+  shots: DraftShot[];
+  // RF-EM-02: another image from the device (the phone offers its camera too).
+  onAdd: (image: File) => void;
+  onRemove: (shot: DraftShot) => void;
+}
+
+// The captures of a report, each with its «Quitar», and «Sumar» to add another.
+export const ReportShots = ({ shots, onAdd, onRemove }: ReportShotsProps): JSX.Element => {
+  const pick = useFilePick({ accept: "image/*", onFile: onAdd });
   return (
     <div class={styles.shots}>
-      {shots.map((name, index) => (
-        <div key={name} class={styles.shotWrap}>
-          <ReportShot name={name} index={index} />
+      {shots.map((shot, index) => (
+        <div key={shot.url} class={styles.shotWrap}>
+          <ReportShot name={shot.name} url={shot.url} index={index} />
           <button
             type="button"
             class={styles.remove}
             aria-label="Quitar la captura"
             data-tip="Quitar"
-            onClick={() => onChange(shots.filter((shot) => shot !== name))}
+            onClick={() => onRemove(shot)}
           >
             <Icon name="x" size="s" />
           </button>
         </div>
       ))}
-      <button type="button" class={styles.add} onClick={add}>
+      <button type="button" class={styles.add} onClick={pick.open}>
         <Icon name="image-plus" />
         <span>Sumar</span>
       </button>
+      {pick.input}
     </div>
   );
 };

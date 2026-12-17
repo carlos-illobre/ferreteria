@@ -1,0 +1,45 @@
+# The Ferrebress site for the shared Caddy (ADR-0032, ADR-0043 §3, ADR-0028 §4): HTTPS, security headers,
+# compression and body limits, in front of the container on the loopback. install-caddy.sh fills in the
+# domain and the local port of the container, and the main Caddyfile imports it.
+@DOMAIN@ {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# wasm-unsafe-eval: the barcode reader on Windows (ADR-0035). Nothing inline: scripts and styles come
+		# from the site alone. Framed only by itself: the computer's Ingreso shows the app on a phone (CU-01).
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		# The camera for the site; passkeys keep their default (the site); the rest off.
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()"
+		-Server
+	}
+
+	# Body size per kind (ADR-0043 §5), the same as the backend checks again: photos (WebP) 5 MiB, sheets
+	# 20 MiB, anything else 100 KiB. The matchers exclude each other, so one limit applies.
+	@photo header_regexp Content-Type ^image/webp
+	@sheet header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+	@other not header_regexp Content-Type ^(image/webp|text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+	request_body @photo {
+		max_size 5MiB
+	}
+	request_body @sheet {
+		max_size 20MiB
+	}
+	request_body @other {
+		max_size 100KiB
+	}
+
+	# Server-sent events go out at once and uncompressed (ADR-0030).
+	handle /api/events {
+		reverse_proxy 127.0.0.1:@PORT@ {
+			flush_interval -1
+		}
+	}
+
+	# The frontend files come already compressed with brotli; JSON is compressed here (ADR-0028 §4). Caddy is
+	# the edge: it sets X-Forwarded-For to the client's address and ignores what the client sends.
+	handle {
+		encode zstd gzip
+		reverse_proxy 127.0.0.1:@PORT@
+	}
+}

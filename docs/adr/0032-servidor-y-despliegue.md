@@ -44,12 +44,17 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
      ferrebress.caddy     el bloque del sitio; dominio y puertos por variable
      env.example          nombres de las variables, sin valores
      install-common.sh    pasos comunes e idempotentes (punto 6)
+     install-caddy.sh     agrega el sitio al Caddy compartido sin reemplazar su configuración (lo usa install-common.sh)
+     app-user.sh          el usuario de la aplicación y cómo correr un comando como él (lo usan los scripts)
+     sql.sh               una sentencia SQL sobre la base, dentro del contenedor (punto 8)
+     data-copy.sh         exporta e importa los datos para mudar de máquina, sin fotos de documentos (punto 9)
      switch.sh            el despliegue (punto 5)
      webhook/             el verificador del webhook y sus unidades de systemd de usuario (punto 4)
      oracle/
        README.md          preparar, restaurar y operar este ambiente, paso a paso (para agentes)
        install.sh         lo propio de Oracle (reglas de red de la nube, firewall de la imagen de Ubuntu
                           de Oracle) y después llama a install-common.sh
+       firewall.sh        abre 80 y 443 en el firewall de la imagen, agregando reglas sin reemplazar ninguna
    ```
 2. **Usuario `ferrebress`** sin contraseña ni SSH, con el motor sin root (ADR-0045) y `linger` activado
    para que su servicio y su socket arranquen con la máquina. Todo lo suyo vive en su carpeta: `data/`

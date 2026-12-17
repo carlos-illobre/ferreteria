@@ -1,0 +1,20 @@
+// End-to-end tests (ADR-0046): a page signed in as the first invented user, with the browser's clock at the
+// server's fixed time. The cookie is the one the sign-in would leave (ADR-0043 §4).
+import type { Page } from "@playwright/test";
+import { e2eNow, e2eToken } from "./e2eSession";
+
+export const signedIn = async (page: Page, path: string): Promise<void> => {
+  await page.clock.setFixedTime(new Date(e2eNow));
+  await page.context().addCookies([
+    {
+      name: "__Host-session",
+      value: e2eToken,
+      domain: "localhost",
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  await page.goto(path);
+};

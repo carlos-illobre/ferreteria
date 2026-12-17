@@ -41,7 +41,7 @@ export const StateButtons = ({ report, onDone }: StateButtonsProps): JSX.Element
   const done = (): void => {
     if (onDone) onDone();
     else setIsBusy(true);
-    void store.markDone(report);
+    void store.markDone(report).then(() => setIsBusy(false));
   };
   return (
     <DecisionButtons

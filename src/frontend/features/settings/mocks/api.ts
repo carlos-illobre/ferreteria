@@ -1,6 +1,11 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
-import type { Settings } from "@shared/settings/types";
+// The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
+// tests and the stores' tests.
+import type { Preferences, Settings } from "@shared/settings/types";
 import { settingsWithPhone } from "./settingsWithPhone";
 
-// Mock data until the backend exists.
 export const getSettings = async (): Promise<Settings> => settingsWithPhone;
+
+// Nobody chose yet: the device keeps its own look (the visual tests pick light or dark through the browser).
+export const getPreferences = async (): Promise<Preferences | null> => null;
+
+export const savePreferences = async (preferences: Preferences): Promise<Preferences> => preferences;

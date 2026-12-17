@@ -1,10 +1,17 @@
-import "@lib/theme/theme";
+import { theme } from "@lib/theme/theme";
+import { httpSettings } from "@lib/http/httpSettings";
+import { syncPreferences } from "@features/settings/syncPreferences";
+import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
 import { App } from "./App";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { preloadScreens } from "./screens";
 
+// ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
+httpSettings.apiVersion = apiVersion;
 restoreDeepLink();
+// ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
+void syncPreferences(theme);
 const root = document.getElementById("app");
 if (root) render(<App />, root);
 // The screens loaded apart are fetched once the first one is up: moving to them is then immediate.

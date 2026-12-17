@@ -28,7 +28,7 @@ export const startServer = async (
   mkdirSync(filesDir, { recursive: true });
   const db = openDatabase(config.dbFile);
   await migrate(db, migrationFiles);
-  for (const module of Object.values(modules.onStart)) await module.onStart({ db, clock });
+  for (const module of Object.values(modules.onStart)) await module.onStart({ db, clock, filesDir });
   const metrics = await startMetrics({ db, clock });
   const app = createServer({
     db,

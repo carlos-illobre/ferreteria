@@ -6,10 +6,17 @@ import type { Database } from "@backend/db/schema";
 import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
 
+// What a start task gets: the database, the clock and the folder of the stored files (ADR-0026 §2).
+export interface StartContext {
+  db: Kysely<Database>;
+  clock: Clock;
+  filesDir: string;
+}
+
 export interface FeatureModules {
   routes: Record<string, { routes: Hono<AppEnv> }>;
   publicRoutes: Record<string, { publicRoutes: Hono<AppEnv> }>;
-  onStart: Record<string, { onStart: (start: { db: Kysely<Database>; clock: Clock }) => Promise<void> }>;
+  onStart: Record<string, { onStart: (start: StartContext) => Promise<void> }>;
 }
 
 export const featureModules: FeatureModules = {

@@ -94,6 +94,24 @@ of `src/backend`, `src/frontend/lib/http` and each feature whose `api.ts` calls 
 files but `api.ts` and `mocks/`). No coverage ignore comments: untested code is deleted or gets the test
 of its requirement.
 
+### Connecting a feature (model slice: `feedback`, `settings`)
+- `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`); `mocks/api.ts` keeps the same exports
+  (`app/apiMocksMatch.ts`). Data a later slice owns stays a mock, re-exported by name with who brings it:
+  `export { getSettings } from "./mocks/api"; // CU-01 brings the account`.
+- Store tests (`features/<f>/<name>.test.ts`, Node, no page): `vi.mock("./mocks/api", { spy: true })`, then
+  `vi.mocked(api.saveX).mockRejectedValueOnce(new HttpError({ kind, … }))` for «error al guardar», «sesión
+  vencida» and «sin conexión». `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
+  (`@lib/store/runHook`). A store's `.ts` imports toasts from their files (`@lib/ui/Toast/showToast`,
+  `saveWithUndo`, `showFailure`): `lib/ui/index` loads every component, which needs a page.
+- A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost.
+- `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
+
+### End-to-end tests (`tests/e2e/`)
+`pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
+new database filled by `db/seed`, the fixed clock of `e2eSession.ts` and a session of the first invented user; no
+test routes). A test opens a screen with `signedIn(page, path)` (cookie + browser clock), drives only the UI and
+cites its RF. Workflow «Recorridos completos» (`e2e.yml`); its actions are pinned by commit SHA.
+
 ## Backend (ADR-0020, ADR-0021, ADR-0022, ADR-0028)
 ```
 src/backend/app/            server: main.ts, startServer.ts, server.ts (the common checks, in order), testApp.ts
@@ -103,12 +121,16 @@ src/backend/daily/          one file per daily task (ADR-0037)       src/backend
 src/backend/<feature>/      same name as src/frontend/features/<feature>
   routes.ts                 `export const routes = new Hono<AppEnv>()…`: mounted at /api/<feature>, with session
   publicRoutes.ts           `publicRoutes`, the same without session (sign-in only)
-  onStart.ts                `onStart({ db, clock })`, run once after migrating, before serving
+  onStart.ts                `onStart({ db, clock, filesDir })`, run once after migrating, before serving
   <action>.ts               one operation that writes per file (chargeSale.ts)
 ```
 - Routes, start tasks and migrations are found by glob: a feature adds files, never edits `server.ts`.
 - Requests: `GET /api/<feature>/<screen>` returns the screen's `XData`; `POST /api/<feature>/<action>` takes the
-  user's intent (ADR-0028). Bodies and params are validated with the Valibot schemas of `src/shared/<feature>/`.
+  user's intent (ADR-0028). Bodies are validated with `await validBody(c, xSchema)` (`app/validBody.ts`, 400
+  `invalid_body`) against the Valibot schemas of `src/shared/<feature>/schemas.ts`; `types.ts` takes their types
+  with `InferOutput`. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
+- Uploads: one `POST /api/<feature>/<thing>` per file that answers `{ file: await saveFile(c, ["webp"]) }`; the
+  action then names the files it uses (feedback: `shot`, then `send`).
 - Every request goes through, in order: health (`/api/health`), frontend files, body ≤ 100 KB, `X-Api-Version`
   (426), `Origin` = own host on anything but GET (403), public routes, `__Host-session` (401),
   `Idempotency-Key` on actions (400 without it, saved answer for 24 h, 409 while the first try runs), `ETag`/304
@@ -122,7 +144,10 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   version and a new Idempotency-Key (an empty header value leaves it out). `testApp({ routes })` adds made-up
   routes. The security test walks every `routes.ts` route by itself.
 - `deploy/` holds everything about deploying; a provider's own in `deploy/<provider>/` with its README. No
-  secret nor anything that identifies the machine (IP, host names, domain, admin users): passed at install.
+  secret nor anything that identifies the machine (IP, host names, domain, admin users, other apps): passed at
+  install or kept in the server's `env`. Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass
+  `shellcheck -x`; on the shared machine they only add (a Caddy site imported, firewall rules inserted), never
+  replace nor touch other users, containers or services (`deploy/README.md`).
 
 ### Database
 - All queries through Kysely, written in the operation that needs them (no repositories). `sql`,
