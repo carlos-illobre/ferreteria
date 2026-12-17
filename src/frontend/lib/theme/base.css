@@ -14,6 +14,11 @@
   body {
     margin: 0;
   }
+  /* The mount point adds no box, so the frame lays out as if it were the body. Here, not inline in index.html:
+     the CSP allows no inline styles (ADR-0043 §3). */
+  #app {
+    display: contents;
+  }
   button,
   input,
   select,
