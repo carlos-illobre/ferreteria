@@ -152,7 +152,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   `shopClock`; as a screen says it, `whenText` («Ayer, 17:25») or `importedWhen` («Hoy, 09:12», «02/12»), in `app/`.
   Ids: `newId(c.var.clock())`, UUID v7.
 - Contract change that breaks old clients: raise `src/shared/api-version.ts` (ADR-0041 §3).
-- Tests: `const { request } = await testApp()`, or `seededApp()` with the common invented data (`seededAt`).
+- Tests: `const { request } = await testApp()`, or `seededApp()` with the common invented data (`seededAt`); the
+  event channel of another device, `app/eventsFixtures` (`addSession`, `openChannel`, `eventText`).
   `request(path, init)` is signed in with the right Origin, API version and a new Idempotency-Key (an empty header
   value leaves it out); a POST is `postJson(body, headers)`. A feature's `<f>Fixtures.ts` adds only what is its
   own. `testApp({ routes })` adds made-up routes. The security test walks every `routes.ts` route by itself.
@@ -180,8 +181,10 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   0/1; JSON in a text column only for data nobody queries (`anomaly.data`).
 - Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
   keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
-  (`@shared/anomalies/types`), opened once per `key`. Users are never deleted (`removed_at`): what they did keeps
-  saying who (ADR-0023 §6).
+  (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape of its type in
+  `@shared/anomalies/anomalyData` (`openAnomaly` takes a `TypedAnomaly`, Anomalías reads it with the same schema). A
+  use case's test reads what it opened back as the screen shows it (`app/shownAnomalies`). Users are never deleted
+  (`removed_at`): what they did keeps saying who (ADR-0023 §6).
 - Invented data: `db/seed/common.ts` (ids in `commonIds.ts`) runs first, then each `db/seed/<feature>.ts`
   (`export const seed = async (db, clock)`), which adds what it needs and never relies on another feature's seed.
   `seedFile()` fills a database without users (`pnpm dev:full`, end-to-end tests).
@@ -242,12 +245,24 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Pedido atrasado | `isOrderLate` / anomaly `lateOrder` |
 | Oferta (de la lista) | `Offer` |
 | Recepción / Remito | receiving / deliveryNote |
+| Lo que el pedido todavía espera / Lo que entra al stock | `awaitedLines` / `enteringLines` |
+| Foto del remito desde el celular | `askPhonePhoto` (events `askPhoto`, `deliveryPhoto`) / `PhotoForComputer` (on the phone) |
+| Nombre leído de una foto (proveedor, cliente) | `isNamed` / `supplierNamed` |
 | Factura de proveedor | supplierInvoice |
-| Caja / Cierre de caja | cashRegister / cashClose |
+| Caja / Apertura / Cierre / Volver a abrir la caja | cashRegister / `openCash` / cashClose (`closeCash`) / `reopenCash` |
+| Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |
+| Hoja del cuaderno (ventas en papel) / Producto elegido de la lista | `NotebookPage` (`readNotebook`) / `PaperLine.productId` (`PaperProduct`) |
 | Cuenta corriente | account (customer credit) |
-| Cliente | customer |
+| Cliente / Bloquear | customer / `blockCustomer` |
+| Cobrar la cuenta / Imputación / Compra saldada | `chargeAccount` / `imputePayment` (`account_imputation`) / `isPurchasePaid` |
+| Lo que canceló un pago / Días sin pagar / Cobrado por mes | `coveredText` / `daysWithoutPaying` / `collectedByMonth` |
 | Costo fijo / Categoría que no se borra («Otros») | fixedCost / `keptCategory` |
-| Anomalía | anomaly |
+| Anomalía / Lo que guarda cada tipo | anomaly / `anomalyData` (`anomalyDataSchemas`, `TypedAnomaly`) |
+| Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
+| Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |
+| Volver a contar (pedido desde Anomalías) | `askRecount` (`recount`) |
+| Vincular (un provisorio) / Producto sugerido | `linkProvisional` / `suggestedId` (`closestProduct`) |
+| Pedir el lector nuevo / Muestra anonimizada / Descartar la planilla | `askParser` / `anonymizeSheet` / `discardSheet` |
 | Administración / Configuración | admin / settings |
 | Deshacer | undo |
 | Sugerencias | feedback |

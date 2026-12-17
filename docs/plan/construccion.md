@@ -44,7 +44,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Tareas diarias (ADR-0037) | B3 (el que las corre) | Un archivo por tarea en `src/backend/daily/`, encontrado por glob |
 | Migraciones | B1 (cómo), B2 (el modelo entero) | Nombre `AAAAMMDDhhmm_<f>_<qué>.ts`: dos tareas nunca eligen el mismo. El orden entre funcionalidades no importa (`allowUnorderedMigrations`). Una migración ya mergeada no se cambia nunca |
 | Tipos de las tablas (`src/backend/db/schema.ts`) | B1 crea, B2 completa | Un archivo por dueño: `db/tables/<f>.ts` y `db/tables/common.ts`. La rebanada cambia solo el suyo; `common.ts`, por PR propio |
-| Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04) | Solo los usan |
+| Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04); K3, los datos de cada tipo (`shared/anomalies/anomalyData.ts`) | Solo los usan; un dato nuevo de un tipo se agrega en `anomalyData` |
 | Servicios comunes del backend (anomalías, parámetros, stock, versión del catálogo, numeradores, archivos, tiempo real, lectura de fotos) | B3, B4, R1 | Solo los llaman |
 | Datos inventados | B2: `db/seed/common.ts` | La rebanada: `db/seed/<f>.ts`, que crea todo lo que necesita además de lo común (nunca depende del de otra) |
 | Contrato (`src/shared/<f>/`) | La rebanada de `<f>` | Los tipos que importan otras funcionalidades (`shared/sell/types.ts`: `Product`, `Customer`, `PaymentMethod`, `PricingSettings`; `shared/catalog`, `shared/customers`, `shared/invoices`) solo cambian agregando campos |
@@ -126,13 +126,17 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 3. **Backend:** `src/backend/<f>/routes.ts`: un `GET` por pantalla y un `POST` por acción, con la intención
    del usuario (ADR-0028); una operación que escribe por archivo (`<acción>.ts`). Recalcula con las reglas de
    `src/shared`; escribe con los patrones de ADR-0022 §5 y en una transacción; registra sus anomalías con el
-   servicio común. Antes de escribir un ayudante (una fecha como la dice la pantalla, el texto limpio de una
-   celda, un monto en E4 o en centavos, la dirección de una foto, el descuento del último pedido, los % de
-   ganancia, el texto de búsqueda) lo busca en `backend/app/` y `src/shared/`.
+   servicio común, con los datos que su tipo define en `src/shared/anomalies/anomalyData.ts` (los que lee
+   Anomalías; un dato nuevo se agrega ahí). Un precio leído de un remito o una factura es sin IVA; el de la lista
+   puede incluirlo (`listVatFactor`). Antes de escribir un ayudante (una fecha como la dice la pantalla, el
+   nombre de un mes, el texto limpio de una celda, leer una planilla, un monto en E4 o en centavos, la dirección
+   de una foto o una imagen subida, el descuento del último pedido, lo que precia un producto, los % de ganancia,
+   el texto de búsqueda, un nombre leído de una foto) lo busca en `backend/app/` y `src/shared/`.
 4. **Pruebas del backend** (`seededApp()` y `postJson()` de `backend/app/`; `<f>Fixtures.ts` solo con lo
    propio): cada `GET` y `POST` con camino normal,
    datos inválidos y guardado repetido con la misma `Idempotency-Key`; «sin sesión» lo cubre sola la prueba
-   de seguridad. Reglas en tablas de casos. Cada caso cita su RF o CU.
+   de seguridad. Cada anomalía que abre se lee de vuelta como la muestra Anomalías (`shownAnomalies`). Reglas
+   en tablas de casos. Cada caso cita su RF o CU.
 5. **Frontend:** `api.ts` con `lib/http`; `mocks/api.ts` con las mismas exportaciones. Lo que se cambia de un
    producto (código, foto, %, ubicación y mínimo, baja) usa `domain/ProductEdits`; el celular vinculado,
    `useLinkedPhone()`. Ninguno se copia en el `api.ts`. El store maneja
