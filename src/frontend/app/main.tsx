@@ -7,9 +7,12 @@ import { App } from "./App";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
+import { signInAgain } from "./signInAgain";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
+// RF-US-10: an expired session in the middle of a task: the sign-in over the screen, then the same request again.
+httpSettings.signInAgain = signInAgain;
 restoreDeepLink();
 // CU-01: who is signed in; without a session, Ingreso.
 void session.load();

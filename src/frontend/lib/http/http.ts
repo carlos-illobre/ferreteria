@@ -38,7 +38,8 @@ const commonHeaders = (): Record<string, string> => {
   return { "X-Api-Version": String(httpSettings.apiVersion), ...(metrics ? { "X-Metrics": metrics } : {}) };
 };
 
-const request = async <T>(path: string, { method, headers, body = null }: Sent): Promise<T> => {
+const request = async <T>(path: string, sent: Sent): Promise<T> => {
+  const { method, headers, body = null } = sent;
   const started = performance.now();
   const response = await fetch(path, {
     method,
@@ -52,9 +53,17 @@ const request = async <T>(path: string, { method, headers, body = null }: Sent):
   });
   if (isDown(response.status)) httpMetrics.failed(Date.now());
   else httpMetrics.answered();
-  if (!response.ok) throw await failure(response, method);
+  if (!response.ok) return failed(path, sent, response);
   httpMetrics.add(timeNames[method], performance.now() - started);
   return (response.status === 204 ? undefined : await response.json()) as T;
+};
+
+// RF-US-10: an expired session asks to sign in again over the screen, then the same request goes again (with
+// the same Idempotency-Key); what was loaded is not lost.
+const failed = async <T>(path: string, sent: Sent, response: Response): Promise<T> => {
+  const isAgain = response.status === 401 && (await httpSettings.signInAgain?.(path));
+  if (isAgain) return request<T>(path, sent);
+  throw await failure(response, sent.method);
 };
 
 // An action carries an Idempotency-Key: the same key on a retry makes the server do it once (ADR-0028 §6), so

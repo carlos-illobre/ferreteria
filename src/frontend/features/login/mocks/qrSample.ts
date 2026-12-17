@@ -1,8 +1,5 @@
-// A sample sign-in code (29 × 29 modules): the three finder squares stay; the rest changes each
-// time the code is renewed. The backend will send the real one-time code (CU-01, RF-US-02).
-const FINDERS =
-  "M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2z";
-
+// The sample codes of the mocks (lineamientos «Ingreso en la computadora» [OK]): a fixed first one and random
+// modules around the fixed squares on each renewal. The real one is drawn from the server's code (qrPath).
 const ALIGNMENT = "M22 22h5v5h-5zM23 23v3h3v-3zM24 24h1v1h-1z";
 
 const FIRST =
@@ -25,4 +22,4 @@ const renew = (): string => {
   return path + ALIGNMENT;
 };
 
-export const qrModules = { finders: FINDERS, first: FIRST, renew };
+export const qrSample = { first: FIRST, renew };

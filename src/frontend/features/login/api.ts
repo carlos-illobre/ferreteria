@@ -1,10 +1,11 @@
-// CU-01 RF-US-01 RF-US-09: Ingreso against the backend (ADR-0031); mocks/api.ts has the same exports. The passkey
-// part of the browser (SimpleWebAuthn) is fetched only when the fingerprint is used.
+// CU-01 RF-US-01 RF-US-02 RF-US-09: Ingreso against the backend (ADR-0031); mocks/api.ts has the same exports. The
+// passkey part of the browser (SimpleWebAuthn) is fetched only when the fingerprint is used.
 import { http } from "@lib/http/http";
-import type { Account, Device, GoogleResult } from "@shared/login/types";
-
-// The computer's QR (RF-US-02) comes with its own slice (V2).
-export { getPhoneScan, saveComputerSignIn } from "./mocks/api";
+import { HttpError } from "@lib/http/HttpError";
+import { httpSettings } from "@lib/http/httpSettings";
+import type { Account, CodeStep, CodeWait, ComputerCode, Device, GoogleResult } from "@shared/login/types";
+import type { ComputerQr } from "./computerQr";
+import { qrPath } from "./qrPath";
 
 export const getAccount = (): Promise<Account> => http.get("/api/login/account");
 
@@ -37,4 +38,50 @@ export const saveFingerprintSignIn = async (): Promise<void> => {
 // «Salir»: the session ends on the server too.
 export const deleteSession = async (): Promise<void> => {
   await http.post("/api/login/signOut", {});
+};
+
+// RF-US-02 on the computer (ADR-0031 §4): a new one-time code, drawn as its QR.
+export const saveComputerCode = async (): Promise<ComputerQr> => {
+  const { code, secret, seconds } = await http.post<ComputerCode>("/api/login/qr/new", {});
+  return { modules: await qrPath(code), secret, seconds };
+};
+
+// ADR-0030 §4: the computer's own channel, without session: the step of its code after the one it knows, once it
+// happens. A plain fetch: a wait is no save to measure (time.save), and the computer drops it when the code changes.
+export const waitComputerCode = async (
+  secret: string,
+  after: CodeWait,
+  signal?: AbortSignal,
+): Promise<CodeStep> => {
+  const response = await fetch("/api/login/qr/wait", {
+    method: "POST",
+    body: JSON.stringify({ secret, after }),
+    headers: { "Content-Type": "application/json", "X-Api-Version": String(httpSettings.apiVersion) },
+    ...(signal ? { signal } : {}),
+  });
+  if (!response.ok)
+    throw new HttpError({ kind: "loadFailed", status: response.status, code: null, message: "wait" });
+  return ((await response.json()) as { step: CodeStep }).step;
+};
+
+// Only the sample code of the mocks is read by tapping it.
+export const simulatedCodeRead: (() => void) | null = null;
+
+// The computer trades its approved code and its secret for its session.
+export const saveComputerSignIn = async (secret: string): Promise<void> => {
+  await http.post("/api/login/qr/enter", { secret });
+};
+
+// RF-US-02 on the phone: its own camera reads the computer's code (ADR-0035).
+export const isCodeSimulated: boolean = false;
+
+// The computer's code it read. 401: this phone has no session (it signs in first).
+export const saveCodeRead = async (code: string): Promise<void> => {
+  await http.post("/api/login/qr/read", { code });
+};
+
+// The fingerprint, which unlocks this phone for the day, approves the code: the computer goes in.
+export const saveCodeApproval = async (code: string): Promise<void> => {
+  await saveFingerprintSignIn();
+  await http.post("/api/login/qr/approve", { code });
 };

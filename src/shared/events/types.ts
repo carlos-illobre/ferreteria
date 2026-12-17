@@ -1,8 +1,9 @@
 // What the server tells a user's open screens through GET /api/events (ADR-0030): event name → data. A
 // feature that sends an event adds its line here.
 export interface ServerEvents {
-  // «Celular conectado» on the computer (ADR-0030 §3): the user's phone has the channel open.
-  presence: { isPhoneConnected: boolean };
+  // «Celular conectado» on the computer (ADR-0030 §3): the user's phone has the channel open; on the phone, the
+  // computer it works for (RF-US-06).
+  presence: { isPhoneConnected: boolean; isComputerConnected: boolean };
   // ADR-0029 §3: product rows changed; a visible screen with a finder asks for what changed since its version.
   catalogChanged: { version: number };
   // RF-US-06, ADR-0030 §2: a code the user's phone read, for the screen open on their computer.

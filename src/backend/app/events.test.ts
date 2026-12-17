@@ -54,7 +54,8 @@ const open = async (test: TestApp, init: RequestInit = {}): Promise<Channel> => 
 };
 
 const event = (name: string, data: unknown): string => `data: ${JSON.stringify({ name, data })}\n\n`;
-const presence = (isPhoneConnected: boolean): string => event("presence", { isPhoneConnected });
+const presence = (isPhoneConnected: boolean, isComputerConnected = true): string =>
+  event("presence", { isPhoneConnected, isComputerConnected });
 
 afterEach(() => {
   vi.useRealTimers();
@@ -73,8 +74,8 @@ describe("events", () => {
       presence(true),
     ]);
     expect(await stranger.next()).toBe(presence(false));
-    events.send(test.userId, "presence", { isPhoneConnected: true });
-    events.send(otherUser, "presence", { isPhoneConnected: false });
+    events.send(test.userId, "presence", { isPhoneConnected: true, isComputerConnected: true });
+    events.send(otherUser, "presence", { isPhoneConnected: false, isComputerConnected: true });
     expect([await computer.next(), await phone.next()]).toEqual([presence(true), presence(true)]);
     expect(await stranger.next()).toBe(presence(false));
     await Promise.all([computer.close(), phone.close(), stranger.close()]);
@@ -102,6 +103,17 @@ describe("events", () => {
     await computer.close();
   });
 
+  it("RF-US-06: the phone sees the computer it works for connect and disconnect", async () => {
+    const test = await testApp();
+    const phone = await open(test, await addSession(test, "phone"));
+    expect(await phone.next()).toBe(presence(true, false));
+    const computer = await open(test);
+    expect(await phone.next()).toBe(presence(true, true));
+    await computer.close();
+    expect(await phone.next()).toBe(presence(true, false));
+    await phone.close();
+  });
+
   it("ADR-0030 §1: a quiet channel gets a comment every 50 s", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const test = await testApp();
@@ -114,7 +126,7 @@ describe("events", () => {
 
   it("ADR-0030 §2: an event for a user with no screen open goes nowhere and the next one still arrives", async () => {
     const test = await testApp();
-    events.send(test.userId, "presence", { isPhoneConnected: true });
+    events.send(test.userId, "presence", { isPhoneConnected: true, isComputerConnected: true });
     const computer = await open(test);
     expect(await computer.next()).toBe(presence(false));
     await computer.close();

@@ -28,6 +28,7 @@ beforeEach(() => {
   httpSettings.apiVersion = 7;
 });
 afterEach(() => {
+  httpSettings.signInAgain = null;
   vi.unstubAllGlobals();
   fakeFetch.mockReset();
 });
@@ -135,6 +136,24 @@ describe("failures every request shares", () => {
     json({ code: "session", message: "Sesión vencida" }, 401);
     expect(await failureOf(http.get("/api/sell/sell"))).toMatchObject({ kind: "sessionExpired" });
     expect(await failureOf(http.post("/api/sell/charge", {}))).toMatchObject({ kind: "sessionExpired" });
+  });
+
+  it("RF-US-10: once signed in again over the screen, the request that failed goes again, with the same key", async () => {
+    const signInAgain = vi.fn(async () => true);
+    httpSettings.signInAgain = signInAgain;
+    json({ code: "session_expired", message: "Sign in again." }, 401);
+    json({ saved: true });
+    expect(await http.post("/api/sell/charge", { total: 1500 }, "first-key")).toEqual({ saved: true });
+    expect(signInAgain).toHaveBeenCalledWith("/api/sell/charge");
+    const [first, again] = fakeFetch.mock.calls.map(([, init]) => init as RequestInit);
+    expect(again).toEqual(first);
+  });
+
+  it("RF-US-10: a request the app does not repeat (signing in itself) stays «sesión vencida»", async () => {
+    httpSettings.signInAgain = async () => false;
+    json({ code: "session_expired", message: "Sign in again." }, 401);
+    expect(await failureOf(http.get("/api/login/account"))).toMatchObject({ kind: "sessionExpired" });
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 
   it("RF-GE-04: 426 is «versión vieja»: the server no longer accepts this app", async () => {

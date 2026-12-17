@@ -1,5 +1,5 @@
-// The computer's sign-in (CU-01 «Alternativa», RF-US-01, RF-US-02): Google, back from it in or with the red notice,
-// and the phone reading the code. Against the mocks, no page.
+// The computer's sign-in with Google (CU-01 «Alternativa», RF-US-01): busy while Google answers, back from it in or
+// with the red notice. Against the mocks, no page (the code the phone reads: computerCode.test.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastList } from "@lib/ui/Toast/toastList";
 import * as api from "./api";
@@ -63,25 +63,5 @@ describe("the ways in", () => {
     hook.latest().google();
     await settle();
     expect(hook.latest().denials).toBe(2);
-  });
-
-  it("RF-US-02: once the phone read the code it waits for the fingerprint, then goes in", async () => {
-    const hook = testHook(useDesktopSignIn);
-    hook.latest().readCode();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(hook.latest().isRead).toBe(true);
-    hook.latest().readCode();
-    await settle();
-    expect(api.getPhoneScan).toHaveBeenCalledTimes(1);
-    expect(toastList.value.at(-1)?.text).toBe("Listo: entraste con la huella del celular");
-    expect(hook.route).toHaveBeenCalledWith("/sell");
-  });
-
-  it("RF-US-02: a phone of an account nobody authorized gets the red notice", async () => {
-    vi.mocked(api.getPhoneScan).mockResolvedValueOnce("denied");
-    const hook = testHook(useDesktopSignIn);
-    hook.latest().readCode();
-    await settle();
-    expect(hook.latest()).toMatchObject({ isRead: false, denials: 1 });
   });
 });

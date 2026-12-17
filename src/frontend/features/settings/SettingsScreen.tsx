@@ -1,22 +1,36 @@
 // CU-02 RF-CF-01 RF-US-02 RF-US-06
 import type { JSX } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import { useLoaded } from "@lib/store/useLoaded";
-import { Stack } from "@lib/ui/index";
-import { getSettings } from "./api";
+import { Stack, useViewport } from "@lib/ui/index";
+import type { LinkedPhone } from "@shared/settings/types";
+import { getSettings, listenLinkedPhone } from "./api";
 import { AccountCard } from "./components/AccountCard";
 import { LookCard } from "./components/LookCard";
 import { PhoneCard } from "./components/PhoneCard";
 import styles from "./SettingsScreen.module.css";
 
+// RF-US-06: the linked device while Configuración is open (the event channel opens with it).
+const useLinkedPhone = (owner: string | undefined): LinkedPhone | null => {
+  const isPhone = useViewport().isPhone.value;
+  const [phone, setPhone] = useState<LinkedPhone | null>(null);
+  useEffect(
+    () => (owner === undefined ? undefined : listenLinkedPhone(owner, isPhone, setPhone)),
+    [owner, isPhone],
+  );
+  return phone;
+};
+
 // Configuración: how the app looks and moves for this user, the linked phone and the account.
 export const SettingsScreen = (): JSX.Element | null => {
   const settings = useLoaded(getSettings);
+  const phone = useLinkedPhone(settings?.account.name);
   if (!settings) return null;
   return (
     <div class={styles.cfg}>
       <Stack gap="s4" isStaggered class={styles.col}>
         <LookCard />
-        <PhoneCard phone={settings.phone} />
+        <PhoneCard phone={phone} />
       </Stack>
       <Stack gap="s4" isStaggered class={styles.col}>
         <AccountCard settings={settings} />

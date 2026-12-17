@@ -1,0 +1,103 @@
+// RF-US-02 (ADR-0031 §4, ADR-0030 §4): the computers' one-time codes, in this instance's memory like the challenges
+// (a deploy in between only shows a new code). A code is a public id, in the QR, and a secret only the computer that
+// asked for it has; only their hashes are kept. It lasts 60 s to be read and, once read, 60 s more for the
+// fingerprint; expiry compares instants, nothing is scheduled. The computer waits on its own request, without
+// session, which learns only the steps of its own code.
+import { randomBytes } from "node:crypto";
+import { ApiError } from "@backend/app/apiError";
+import { hashToken } from "@backend/app/hashToken";
+import type { CodeStep, CodeWait } from "@shared/login/types";
+
+export const codeSeconds = 60;
+// Past this many live codes nobody gets a new one until some expire: the memory stays bounded.
+const maxCodes = 1000;
+
+interface Code {
+  secretHash: string;
+  until: number;
+  // The phone session (its token's hash) that read it: only that one approves it.
+  readBy: string | null;
+  // Who approved it with the fingerprint: the computer goes in as them.
+  userId: string | null;
+  // The computer's waiting request, answered at the next step.
+  waiter: ((step: CodeStep) => void) | null;
+}
+
+// By the hash of the code's id.
+const codes = new Map<string, Code>();
+
+const tell = (code: Code, step: CodeStep): void => {
+  const waiter = code.waiter;
+  code.waiter = null;
+  waiter?.(step);
+};
+
+const prune = (now: number): void => {
+  for (const [key, code] of codes) {
+    if (code.until > now) continue;
+    tell(code, "expired");
+    codes.delete(key);
+  }
+};
+
+const stepOf = (code: Code): CodeWait | "approved" => {
+  if (code.userId) return "approved";
+  return code.readBy ? "read" : "new";
+};
+
+const live = (code: Code | undefined, now: Date): Code | undefined =>
+  code && code.until > now.getTime() ? code : undefined;
+
+const gone = (): ApiError =>
+  new ApiError(410, "code_expired", "The code no longer serves: scan the new one.");
+
+export const computerCodes = {
+  issue: (now: Date): { code: string; secret: string } => {
+    prune(now.getTime());
+    if (codes.size >= maxCodes) throw new ApiError(429, "too_many_codes", "Too many codes: wait a while.");
+    const code = randomBytes(16).toString("base64url");
+    const secret = randomBytes(32).toString("base64url");
+    const entry = { secretHash: hashToken(secret), readBy: null, userId: null, waiter: null };
+    codes.set(hashToken(code), { ...entry, until: now.getTime() + codeSeconds * 1000 });
+    return { code, secret };
+  },
+  // The phone's session reads it: from now on only that session approves it, within 60 s.
+  read: (code: string, sessionHash: string, now: Date): void => {
+    const entry = live(codes.get(hashToken(code)), now);
+    if (!entry || (entry.readBy ?? sessionHash) !== sessionHash || entry.userId) throw gone();
+    entry.readBy = sessionHash;
+    entry.until = now.getTime() + codeSeconds * 1000;
+    tell(entry, "read");
+  },
+  approve: (
+    code: string,
+    { sessionHash, userId }: { sessionHash: string; userId: string },
+    now: Date,
+  ): void => {
+    const entry = live(codes.get(hashToken(code)), now);
+    if (!entry || entry.readBy !== sessionHash || entry.userId) throw gone();
+    entry.userId = userId;
+    tell(entry, "approved");
+  },
+  // The computer's next step after the one it knows; it waits while nothing happens.
+  wait: (secret: string, after: CodeWait, now: Date): Promise<CodeStep> => {
+    const entry = live(
+      [...codes.values()].find((code) => code.secretHash === hashToken(secret)),
+      now,
+    );
+    const step = entry ? stepOf(entry) : "new";
+    if (!entry || step !== after) return Promise.resolve(step === "new" ? "expired" : step);
+    // A request this one replaces (the computer asked again) ends.
+    tell(entry, "expired");
+    return new Promise((resolve) => (entry.waiter = resolve));
+  },
+  // Once: the approved code is spent as the computer goes in; who approved it.
+  take: (secret: string, now: Date): string => {
+    const secretHash = hashToken(secret);
+    const found = [...codes].find(([, code]) => code.secretHash === secretHash);
+    const userId = found && live(found[1], now)?.userId;
+    if (!found || !userId) throw gone();
+    codes.delete(found[0]);
+    return userId;
+  },
+};
