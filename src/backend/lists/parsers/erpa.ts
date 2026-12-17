@@ -2,6 +2,8 @@
 // first row holds ERPA's column names, one product per row, padded texts, a suggested price and an EAN.
 import type { ParsedList } from "../parsedList";
 import type { ParserContract, SheetBook } from "../parserContract";
+import { toE4 } from "@shared/units/toE4";
+import { cellText } from "./cellText";
 
 type Cell = string | number | null;
 type Product = ParsedList["products"][number];
@@ -27,14 +29,9 @@ type Column = (typeof columns)[number];
 // rate is the general one.
 const generalVatRateE2 = 2100;
 
-const clean = (cell: Cell): string =>
-  String(cell ?? "")
-    .replace(/\s+/g, " ")
-    .trim();
 const orNull = (text: string): string | null => (text === "" ? null : text);
-const toE4 = (price: number): number => Math.round(price * 10_000);
 
-const headerOf = (rows: Cell[][]): string[] => (rows[0] ?? []).map(clean);
+const headerOf = (rows: Cell[][]): string[] => (rows[0] ?? []).map(cellText);
 const isErpaSheet = (sheet: SheetBook[number]): boolean => {
   const header = headerOf(sheet.rows);
   return columns.every((column) => header.includes(column));
@@ -49,17 +46,17 @@ const unitsPerPack = (text: string): number | null => {
 type Get = (column: Column) => Cell;
 
 // One row of the sample has no description: its group («Sierras») names it.
-const nameOf = (get: Get): string => clean(get("Descripcion")) || clean(get("DescripcionGrupo"));
+const nameOf = (get: Get): string => cellText(get("Descripcion")) || cellText(get("DescripcionGrupo"));
 
 const details = (get: Get): Omit<Product, "code" | "name" | "listPriceE4" | "sheet"> => {
   const suggested = get("PrecioSugerido");
-  const barcode = clean(get("CodigoBarra"));
-  const presentation = [clean(get("Presentacion")), clean(get("Envase"))].filter(Boolean).join(", ");
+  const barcode = cellText(get("CodigoBarra"));
+  const presentation = [cellText(get("Presentacion")), cellText(get("Envase"))].filter(Boolean).join(", ");
   return {
-    brand: orNull(clean(get("Marca_Id"))),
+    brand: orNull(cellText(get("Marca_Id"))),
     presentation: orNull(presentation),
     barcodes: barcode === "" ? [] : [barcode],
-    unitsPerPack: unitsPerPack(clean(get("CantidadCaja"))),
+    unitsPerPack: unitsPerPack(cellText(get("CantidadCaja"))),
     supplierPriceE4: typeof suggested === "number" ? toE4(suggested) : null,
     vatRateE2: generalVatRateE2,
     quantityNote: null,
@@ -70,7 +67,7 @@ const details = (get: Get): Omit<Product, "code" | "name" | "listPriceE4" | "she
 };
 
 const readProduct = (get: Get, sheet: string): Product | null => {
-  const code = clean(get("Producto_id"));
+  const code = cellText(get("Producto_id"));
   const name = nameOf(get);
   const price = get("ListaPrecio");
   if (code === "" || name === "" || typeof price !== "number") return null;
@@ -82,7 +79,7 @@ const readSheet = (sheet: SheetBook[number]): (Product | null)[] => {
   const header = headerOf(sheet.rows);
   return sheet.rows
     .slice(1)
-    .filter((row) => row.some((cell) => clean(cell) !== ""))
+    .filter((row) => row.some((cell) => cellText(cell) !== ""))
     .map((row) => readProduct((column) => row[header.indexOf(column)] ?? null, sheet.name));
 };
 

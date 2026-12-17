@@ -1,5 +1,6 @@
 // The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
 import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { replaceById } from "@shared/arrays/replaceById";
@@ -26,26 +27,13 @@ const putState = (store: Feedback, id: string, state: ReportState): void => {
   store.items.value = replaceById(store.items.value, id, { state });
 };
 
-const isSaved = (id: string, state: ReportState): Promise<boolean> =>
-  saveState(id, state).then(
-    () => true,
-    () => false,
-  );
-
-// RF-GE-02, RF-GE-05: the list keeps the change; the notice stays until «Reintentar» saves it.
-const saveOrRetry = async (id: string, state: ReportState): Promise<void> => {
-  if (await isSaved(id, state)) return;
-  showFailure({
-    text: "No se pudo guardar el estado del reporte",
-    retriedText: "Se guardó el estado del reporte",
-    onRetry: () => isSaved(id, state),
-  });
-};
-
-// Shown at once and saved; the notice of saveOrRetry covers a failure.
+// Shown at once and saved (RF-GE-02, RF-GE-05): the list keeps the change; the notice stays until «Reintentar».
 const keepState = (store: Feedback, id: string, state: ReportState): void => {
   putState(store, id, state);
-  void saveOrRetry(id, state);
+  void saveOrRetry(() => saveState(id, state), {
+    text: "No se pudo guardar el estado del reporte",
+    retriedText: "Se guardó el estado del reporte",
+  });
 };
 
 const setState = (store: Feedback, report: Report, state: ReportState): void => {
@@ -57,6 +45,12 @@ const setState = (store: Feedback, report: Report, state: ReportState): void => 
     isOk: state !== "gone",
   });
 };
+
+const isSaved = (id: string, state: ReportState): Promise<boolean> =>
+  saveState(id, state).then(
+    () => true,
+    () => false,
+  );
 
 // The wait is on «Marcar hecho»; if it could not be saved, the report stays pending and the notice says so.
 const markDone = async (store: Feedback, report: Report): Promise<void> => {

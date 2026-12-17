@@ -3,12 +3,13 @@
 import type { Kysely } from "kysely";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamId } from "@shared/admin/types";
+import { toE4 } from "@shared/units/toE4";
 import type { Database } from "@backend/db/schema";
 
 export const readParams = async (db: Kysely<Database>): Promise<Record<ParamId, number>> => {
   const changed = await db.selectFrom("param").select(["id", "value_e4"]).execute();
   const values = Object.fromEntries(
-    Object.entries(paramCatalog).map(([id, { initial }]) => [id, Math.round(initial * 10_000)]),
+    Object.entries(paramCatalog).map(([id, { initial }]) => [id, toE4(initial)]),
   );
   for (const { id, value_e4 } of changed) values[id] = value_e4;
   return values as Record<ParamId, number>;

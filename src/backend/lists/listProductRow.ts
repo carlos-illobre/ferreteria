@@ -2,7 +2,7 @@
 // new product as a list brings it. A symbolic price makes it not for sale (RF-LP-14).
 import type { Insertable } from "kysely";
 import type { Database } from "@backend/db/schema";
-import { foldSearchText } from "@shared/catalog/foldSearchText";
+import { productSearchText } from "@shared/catalog/productSearchText";
 import type { ParsedList } from "./parsedList";
 
 type Product = Database["product"];
@@ -33,20 +33,12 @@ export interface ListTerms {
   symbolicE4: number;
 }
 
-// ADR-0022 §4: name, brand, code and presentation, folded.
-const searchText = (product: ListedProduct): string =>
-  foldSearchText(
-    [product.name, product.brand, product.code, product.presentation]
-      .filter((part) => part !== null)
-      .join(" "),
-  );
-
 // A unit the list does not say keeps the one the product had.
 export const listFields = (product: ListedProduct, terms: ListTerms, unit: Product["unit"]): ListFields => ({
   name: product.name,
   brand: product.brand,
   presentation: product.presentation,
-  search_text: searchText(product),
+  search_text: productSearchText(product),
   units_per_pack: product.unitsPerPack,
   list_price_e4: product.listPriceE4,
   is_list_with_vat: terms.isWithVat ? 1 : 0,

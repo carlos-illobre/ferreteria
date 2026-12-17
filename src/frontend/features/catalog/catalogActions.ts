@@ -1,6 +1,6 @@
 // CU-06 RF-VE-10 RF-IN-11 RF-GE-02: what Productos does.
 import { productEdits } from "@domain/ProductEdits/productEdits";
-import { showFailure } from "@lib/ui/Toast/showFailure";
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { showToast } from "@lib/ui/Toast/showToast";
 import type { CatalogRow } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
@@ -23,21 +23,9 @@ export interface CatalogActions {
   showFound: (product: Product, isPhone: boolean) => void;
 }
 
-const isSaved = (save: () => Promise<unknown>): Promise<boolean> =>
-  save().then(
-    () => true,
-    () => false,
-  );
-
 // RF-GE-02, RF-GE-05: the product keeps the change on screen; the notice stays until «Reintentar» saves it.
-const saveOrRetry = async (what: string, save: () => Promise<unknown>): Promise<void> => {
-  if (await isSaved(save)) return;
-  showFailure({
-    text: `No se pudo guardar ${what}`,
-    retriedText: `Se guardó ${what}`,
-    onRetry: () => isSaved(save),
-  });
-};
+const saveProduct = (what: string, save: () => Promise<unknown>): Promise<void> =>
+  saveOrRetry(save, { text: `No se pudo guardar ${what}`, retriedText: `Se guardó ${what}` });
 
 // The list shows the new photo, small too, at once; the image of the one before is kept for «Deshacer». The
 // saves go one after the other, so «Deshacer» never reaches the server before the photo it undoes.
@@ -50,7 +38,7 @@ const photoSaver = (catalog: Catalog): CatalogActions["savePhoto"] => {
     const change: Partial<CatalogRow> = { photoUrl, thumbUrl: photoUrl };
     productEdits(catalog.products).patch(productId, change);
     queue = queue.then(() =>
-      saveOrRetry("la foto", async () => {
+      saveProduct("la foto", async () => {
         await photos.kept(before);
         return savePhoto(productId, photoUrl === null ? null : await photos.imageOf(photoUrl));
       }),
@@ -63,7 +51,7 @@ export const catalogActions = (catalog: Catalog): CatalogActions => {
   return {
     saveBarcode: (productId, barcode) => {
       edits.saveBarcode(productId, barcode);
-      void saveOrRetry("el código de barras", () => saveBarcode(productId, barcode));
+      void saveProduct("el código de barras", () => saveBarcode(productId, barcode));
     },
     savePhoto: photoSaver(catalog),
     setMarkup: (productId, markup) => {

@@ -1,8 +1,9 @@
 // The store of Historial de precios (CU-04, RF-LP-07, P-12b; ADR-0046 «Stores del frontend»): the import open, its
 // filters and search, another import's changes asked for when chosen, and what fails to load (RF-GE-01).
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@lib/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { PriceChange } from "@shared/lists/types";
@@ -29,9 +30,6 @@ const loaded = async ({
   return { ...history, ...historyActions(history) };
 };
 const codes = (store: HistoryStore): string[] => store.rows.value.map(({ code }) => code);
-const toast = (): (typeof toastList.value)[number] | undefined => toastList.value.at(-1);
-const failure = (kind: HttpErrorKind): HttpError =>
-  new HttpError({ kind, status: kind === "sessionExpired" ? 401 : 0, code: null, message: kind });
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -100,12 +98,12 @@ describe("choosing another import (P-12b)", () => {
   it.each(["loadFailed", "sessionExpired", "offline"] as const)(
     "RF-GE-01: changes that cannot be loaded (%s) offer «Reintentar»",
     async (kind) => {
-      vi.mocked(api.listChanges).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.listChanges).mockRejectedValueOnce(httpFailure(kind));
       const store = await loaded();
       store.pickImport("g12");
-      await vi.waitFor(() => expect(toast()?.text).toBe("No se pudieron cargar los cambios"));
+      await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudieron cargar los cambios"));
       expect(codes(store)).toEqual([]);
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
       expect(codes(store)).toEqual(["CBUN25CE", "CBUN15MA"]);
     },
   );

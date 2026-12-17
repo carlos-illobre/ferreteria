@@ -125,17 +125,19 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 3. **Backend:** `src/backend/<f>/routes.ts`: un `GET` por pantalla y un `POST` por acción, con la intención
    del usuario (ADR-0028); una operación que escribe por archivo (`<acción>.ts`). Recalcula con las reglas de
    `src/shared`; escribe con los patrones de ADR-0022 §5 y en una transacción; registra sus anomalías con el
-   servicio común.
+   servicio común. Antes de escribir un ayudante (una fecha como la dice la pantalla, el texto limpio de una
+   celda, un monto en E4, el texto de búsqueda) lo busca en `backend/app/` y `src/shared/`.
 4. **Pruebas del backend** (`app.request()` con el arnés de B1): cada `GET` y `POST` con camino normal,
    datos inválidos y guardado repetido con la misma `Idempotency-Key`; «sin sesión» lo cubre sola la prueba
    de seguridad. Reglas en tablas de casos. Cada caso cita su RF o CU.
 5. **Frontend:** `api.ts` con `lib/http`; `mocks/api.ts` con las mismas exportaciones. El store maneja
-   «no se pudo guardar» sin perder lo cargado. Pruebas del store: agregar, sacar, guardar, error al
-   guardar, sesión vencida, sin conexión.
+   «no se pudo guardar» sin perder lo cargado (`saveOrRetry`). Pruebas del store: agregar, sacar, guardar,
+   error al guardar, sesión vencida, sin conexión (`httpFailure`, `lastToast`).
 6. **Datos inventados** en `db/seed/<f>.ts` (para `pnpm dev:full` y los recorridos completos).
 7. **Pantalla:** no cambia salvo lo que trae un diseño aprobado; las pruebas visuales siguen iguales.
-8. **PR:** RF y CU que cubre, migraciones, términos nuevos del glosario y escrituras que leen antes de
-   escribir (ADR-0022 §5).
+8. **PR:** RF y CU que cubre, migraciones, escrituras que leen antes de escribir (ADR-0022 §5) y dos
+   secciones propias: **«Glosario»**, con cada término nuevo como «término de la especificación → nombre en el
+   código» (o «ninguno»), y **«Para el repaso»**, con lo que queda pendiente o duplicado fuera de su carpeta.
 
 ### Base
 

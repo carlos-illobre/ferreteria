@@ -21,6 +21,8 @@ src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
 src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (money, percent, plurals, search words)
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
+src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings)
+src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
 src/frontend/lib/dev/                                  development-only plumbing: mock delay, kept mock
 src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)
 src/frontend/domain/mocks/                             test data shared by several features
@@ -30,7 +32,8 @@ src/frontend/features/<feature>/components/<Name>.tsx  feature-only pieces
 src/frontend/features/<feature>/{api.ts,mocks/}        data access (mocks today, backend later)
 src/shared/<feature>/types.ts                          data exchanged with the backend (contract)
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
-src/shared/dates/  src/shared/arrays/                  plain helpers both sides use: ISO days; replaceById, insertAt, sumBy
+src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
+                                                       insertAt, sumBy; toE4 (amounts to the *_e4 integer)
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 ```
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
@@ -95,15 +98,18 @@ files but `api.ts` and `mocks/`). No coverage ignore comments: untested code is 
 of its requirement.
 
 ### Connecting a feature (model slice: `feedback`, `settings`)
-- `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`); `mocks/api.ts` keeps the same exports
+- `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`; a failure is an `HttpError` with its `kind`); a
+  photo or capture goes through `@lib/image` first (`shrinkImage(blob, imageSizes.x)`, ADR-0026 §1). `mocks/api.ts`
+  keeps the same exports
   (`app/apiMocksMatch.ts`). Data a later slice owns stays a mock, re-exported by name with who brings it:
   `export { getSettings } from "./mocks/api"; // CU-01 brings the account`.
 - Store tests (`features/<f>/<name>.test.ts`, Node, no page): `vi.mock("./mocks/api", { spy: true })`, then
-  `vi.mocked(api.saveX).mockRejectedValueOnce(new HttpError({ kind, … }))` for «error al guardar», «sesión
-  vencida» and «sin conexión». `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
+  `vi.mocked(api.saveX).mockRejectedValueOnce(httpFailure(kind))` (`@lib/http/httpFailure`) for «error al guardar»,
+  «sesión vencida» and «sin conexión»; `lastToast()` (`@lib/ui/Toast/lastToast`) is the notice shown. `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
   (`@lib/store/runHook`). A store's `.ts` imports toasts from their files (`@lib/ui/Toast/showToast`,
-  `saveWithUndo`, `showFailure`): `lib/ui/index` loads every component, which needs a page.
-- A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost.
+  `saveWithUndo`, `saveOrRetry`, `showFailure`): `lib/ui/index` loads every component, which needs a page.
+- A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A change already on
+  screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it.
 - `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
 
 ### End-to-end tests (`tests/e2e/`)
@@ -137,7 +143,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   on GET, feature routes. Errors: `throw new ApiError(status, code, message)` → `{ code, message }`; anything
   else is a 500 answered in `answerError.ts` (no try/catch in the features).
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
-  (`userId`, `email`, `device`). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5).
+  (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
+  `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,
+  `shopClock`; as a screen says it, `whenText` («Ayer, 17:25») or `importedWhen` («Hoy, 09:12», «02/12»), in `app/`.
   Ids: `newId(c.var.clock())`, UUID v7.
 - Contract change that breaks old clients: raise `src/shared/api-version.ts` (ADR-0041 §3).
 - Tests: `const { request } = await testApp()`; `request(path, init)` is signed in with the right Origin, API
@@ -229,3 +237,17 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Reporte (error o mejora) | report (`feedback_report`) |
 | Parámetro | param |
 | Usuario autorizado | authorizedUser |
+| Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |
+| Sesión / Volver a entrar (sesión vencida) | session / signInAgain |
+| Código QR para entrar en la compu | computerCode (`login_code`) |
+| Celular vinculado / Conectado | linkedPhone / presence |
+| Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
+| Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
+| Importación (de una planilla) | import (`list_import`) |
+| Historial de precios / Cambio de precio | priceHistory (`price-history`) / priceChange (`list_price_change`) |
+| Lector (de planillas) | parser |
+| Con IVA / Sin IVA | isWithVat |
+| Precio simbólico | symbolic (param) |
+| Lectura de fotos / Tope de gasto | reading (`readPhoto`) / aiMax, aiSpend |
+| Indicador (métrica) | metric |
+| Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |

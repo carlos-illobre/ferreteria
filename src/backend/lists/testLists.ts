@@ -2,6 +2,7 @@
 // and the real server to upload a sheet and import it. The tests register the parsers they want (vi.mock of
 // ./parsers), so no real supplier's list is needed.
 import type { ImportAnswer, ImportSheet, ListsData } from "@shared/lists/types";
+import { toE4 } from "@shared/units/toE4";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { ParsedList } from "./parsedList";
 import type { ParserContract, SheetBook } from "./parserContract";
@@ -47,11 +48,11 @@ const productOf = ([
   presentation: null,
   barcodes: barcode ? [String(barcode)] : [],
   unitsPerPack: null,
-  listPriceE4: Math.round(Number(price) * 10_000),
+  listPriceE4: toE4(Number(price)),
   supplierPriceE4: null,
   vatRateE2: 2100,
   quantityNote: note ? String(note) : null,
-  offerPriceE4: offer ? Math.round(Number(offer) * 10_000) : null,
+  offerPriceE4: offer ? toE4(Number(offer)) : null,
   offerUntilDay: until ? isoOfSerial(Number(until)) : null,
   unit: null,
   sheet: "Hoja1",

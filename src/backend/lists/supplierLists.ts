@@ -6,7 +6,7 @@ import type { VatSource } from "@backend/db/tables/lists";
 import { businessDay } from "@backend/app/businessDay";
 import { dayMonth } from "@shared/dates/dayMonth";
 import type { SupplierList } from "@shared/lists/types";
-import { listDate } from "./listDate";
+import { importedWhen } from "@backend/app/importedWhen";
 
 type Row = Selectable<Database["supplier_sheet"]> & { supplier: string | null };
 
@@ -27,7 +27,7 @@ const stateOf = (row: Row, isNewest: boolean, now: Date): SupplierList["state"] 
 const listOf = (row: Row, isNewest: boolean, now: Date): SupplierList => ({
   supplier: row.supplier,
   file: row.file_name,
-  importedAt: listDate(row.imported_at ?? row.uploaded_at, now),
+  importedAt: importedWhen(row.imported_at ?? row.uploaded_at, now),
   productCount: row.product_count,
   offerCount: row.offer_count,
   vat: vatOf(row),

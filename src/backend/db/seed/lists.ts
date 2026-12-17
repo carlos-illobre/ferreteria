@@ -3,13 +3,13 @@
 // changed, 3GE's and IXNOVA's first ones, and ERPA's VAT answer. The prices end as the common products have them.
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { toE4 } from "@shared/units/toE4";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
 
 const { suppliers, products } = commonIds;
 const id = (n: number): string => `00000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
 const daysBefore = (clock: Date, days: number): Date => new Date(clock.getTime() - days * 86_400_000);
-const e4 = (pesos: number): number => Math.round(pesos * 10_000);
 
 // [import id, supplier, file, days before, products, new, up, average change e2 or null]
 const imports = [
@@ -88,8 +88,8 @@ export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => 
       changes.map(([importId, productId, before, now]) => ({
         import_id: importId,
         product_id: productId,
-        before_e4: before === null ? null : e4(before),
-        now_e4: e4(now),
+        before_e4: before === null ? null : toE4(before),
+        now_e4: toE4(now),
       })),
     )
     .execute();

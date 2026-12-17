@@ -1,7 +1,9 @@
 // The store of Administración, who may sign in and the categories of fixed costs (CU-01 RF-US-01 RF-US-11, CU-02
 // RF-RE-03): each change shows at once, is saved and can be undone; what fails to save is said.
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "@lib/ui/Toast/lastToast";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
+import type { HttpErrorKind } from "@lib/http/HttpError";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { accessActions } from "./accessActions";
 import type { AdminStore } from "./AdminContext";
@@ -16,9 +18,6 @@ const loaded = async (): Promise<AdminStore> => {
   return { ...admin, ...paramActions(admin), ...accessActions(admin) };
 };
 const emails = (store: AdminStore): string[] => store.users.value.map(({ email }) => email);
-const toast = (): (typeof toastList.value)[number] | undefined => toastList.value.at(-1);
-const failure = (kind: HttpErrorKind): HttpError =>
-  new HttpError({ kind, status: kind === "sessionExpired" ? 401 : 0, code: null, message: kind });
 const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 
 afterEach(() => {
@@ -32,8 +31,8 @@ describe("who may sign in", () => {
     expect(store.addUser(" Nuevo@Example.com")).toBe(true);
     expect(emails(store).at(-1)).toBe("nuevo@example.com");
     expect(api.addUser).toHaveBeenCalledWith("nuevo@example.com");
-    expect(toast()).toMatchObject({ text: "Se autorizó a nuevo@example.com", isOk: true });
-    toast()?.onUndo?.();
+    expect(lastToast()).toMatchObject({ text: "Se autorizó a nuevo@example.com", isOk: true });
+    lastToast()?.onUndo?.();
     expect(emails(store)).not.toContain("nuevo@example.com");
     expect(api.removeUser).toHaveBeenCalledWith("nuevo@example.com");
   });
@@ -41,7 +40,7 @@ describe("who may sign in", () => {
   it("RF-US-01: what is not an address is said and nothing is saved", async () => {
     const store = await loaded();
     expect(store.addUser("juan")).toBe(false);
-    expect(toast()?.text).toBe("Escribí un correo completo");
+    expect(lastToast()?.text).toBe("Escribí un correo completo");
     expect(api.addUser).not.toHaveBeenCalled();
   });
 
@@ -57,8 +56,8 @@ describe("who may sign in", () => {
     store.removeUser("usuario2@ejemplo.com");
     expect(emails(store)).not.toContain("usuario2@ejemplo.com");
     expect(api.removeUser).toHaveBeenCalledWith("usuario2@ejemplo.com");
-    expect(toast()?.text).toBe("Se quitó a usuario2@ejemplo.com");
-    toast()?.onUndo?.();
+    expect(lastToast()?.text).toBe("Se quitó a usuario2@ejemplo.com");
+    lastToast()?.onUndo?.();
     expect(emails(store)[1]).toBe("usuario2@ejemplo.com");
     expect(api.addUser).toHaveBeenCalledWith("usuario2@ejemplo.com");
   });
@@ -76,12 +75,12 @@ describe("who may sign in", () => {
   it.each(failures)(
     "RF-GE-02: a change that is not saved (%s) stays on screen until «Reintentar»",
     async (kind) => {
-      vi.mocked(api.removeUser).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.removeUser).mockRejectedValueOnce(httpFailure(kind));
       const store = await loaded();
       store.removeUser("usuario2@ejemplo.com");
-      await vi.waitFor(() => expect(toast()?.text).toBe("No se pudo guardar quién puede entrar"));
+      await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar quién puede entrar"));
       expect(emails(store)).not.toContain("usuario2@ejemplo.com");
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
       expect(api.removeUser).toHaveBeenCalledTimes(2);
     },
   );
@@ -108,8 +107,8 @@ describe("categories of fixed costs (RF-RE-03)", () => {
     store.removeCategory("Sueldos");
     expect(store.categories.value).not.toContain("Sueldos");
     expect(api.removeCategory).toHaveBeenCalledWith("Sueldos");
-    expect(toast()?.text).toBe("Se sacó «Sueldos»");
-    toast()?.onUndo?.();
+    expect(lastToast()?.text).toBe("Se sacó «Sueldos»");
+    lastToast()?.onUndo?.();
     expect(store.categories.value[1]).toBe("Sueldos");
     expect(api.addCategory).toHaveBeenCalledWith("Sueldos", 1);
   });
@@ -117,12 +116,12 @@ describe("categories of fixed costs (RF-RE-03)", () => {
   it.each(failures)(
     "RF-GE-02: a category that is not saved (%s) is said, with «Reintentar»",
     async (kind) => {
-      vi.mocked(api.addCategory).mockRejectedValueOnce(failure(kind));
+      vi.mocked(api.addCategory).mockRejectedValueOnce(httpFailure(kind));
       const store = await loaded();
       store.addCategory("Seguros");
-      await vi.waitFor(() => expect(toast()?.text).toBe("No se pudieron guardar las categorías"));
+      await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudieron guardar las categorías"));
       expect(store.categories.value).toContain("Seguros");
-      expect(await toast()?.failure?.onRetry()).toBe(true);
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
     },
   );
 });
