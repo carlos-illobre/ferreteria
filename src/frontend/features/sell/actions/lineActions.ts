@@ -59,9 +59,9 @@ const remove = (store: Sell, line: SaleLine): void => {
 export const lineActions = (store: Sell): LineActions => ({
   addProduct: (product) => addProduct(store, product),
   step: (line, direction) => {
-    const unit = store.productOf(line).unit;
+    const product = store.productOf(line);
     patchLine(store, line.productId, {
-      quantity: stepQuantity({ quantity: line.quantity, unit, direction }, store.data.settings.unitSteps),
+      quantity: stepQuantity({ quantity: line.quantity, product, direction }, store.data.settings.unitSteps),
     });
   },
   setMarkup: (line, markup) => {

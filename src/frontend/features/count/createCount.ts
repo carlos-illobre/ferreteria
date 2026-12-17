@@ -3,6 +3,7 @@ import { computed, signal, type ReadonlySignal, type Signal } from "@preact/sign
 import { parseDecimal } from "@lib/format/parseDecimal";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday } from "@shared/count/types";
+import { saleStepOf } from "@shared/sell/saleStepOf";
 import type { Product } from "@shared/sell/types";
 import type { CountData } from "./countData";
 
@@ -28,8 +29,9 @@ export interface Count {
   step: ReadonlySignal<number | null>;
 }
 
+// RF-VE-07: the product's own step, else its unit's; null: whole units.
 const stepOf = (product: Product | null, data: CountData): number | null =>
-  product?.unit ? data.unitSteps[product.unit] : null;
+  product && saleStepOf(product, data.unitSteps);
 
 export const createCount = (data: CountData, products: Signal<Product[]>): Count => {
   const productId = signal(data.productId);

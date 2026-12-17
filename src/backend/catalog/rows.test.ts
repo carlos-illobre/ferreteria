@@ -61,6 +61,7 @@ describe("a compact row (ADR-0029 §1)", () => {
       lastOrderDiscount: 15,
       lastMarkup: null,
       unit: null,
+      saleStep: null,
       stock: 3,
       isCounted: true,
       isDiscontinued: false,
@@ -110,5 +111,14 @@ describe("a compact row (ADR-0029 §1)", () => {
       supplierSuggestedPrice: 1500,
       status: "provisional",
     });
+  });
+
+  it("RF-VE-07, ADR-0029 §1: a product's own sale step travels in its row; without one, null", async () => {
+    const app = await seededApp();
+    await app.db.updateTable("product").set({ sale_step_milli: 250 }).where("id", "=", ids.cable).execute();
+    expect([(await rowOf(app, ids.cable))?.saleStep, (await rowOf(app, ids.tape))?.saleStep]).toEqual([
+      0.25,
+      null,
+    ]);
   });
 });

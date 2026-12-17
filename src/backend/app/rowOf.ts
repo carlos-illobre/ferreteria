@@ -51,6 +51,7 @@ export const rowOf = ({
   lastOrderDiscount: fromE2(lastOrderDiscountE2),
   lastMarkup: fromE2(product.last_markup_e2),
   unit: product.unit,
+  saleStep: product.sale_step_milli === null ? null : product.sale_step_milli / 1000,
   stock: stockOf(product),
   isCounted: product.is_counted === 1,
   isDiscontinued: product.status === "discontinued",

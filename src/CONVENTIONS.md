@@ -226,6 +226,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Costo / Base del precio | cost / priceBase |
 | Ganancia (%) | markup |
 | Precio a mano | manualPrice |
+| Paso de venta (del producto, o de su unidad en Administración) | `saleStep` (`sale_step_milli`) / `saleStepOf`, `unitSteps` |
 | Stock mínimo | minStock |
 | Sugerido por stock mínimo | `SuggestedProduct` |
 | Ubicación (en el local) / Ubicación y mínimo | location / stockPlace |

@@ -24,6 +24,18 @@ describe("the rows changed since a version (ADR-0029 §2)", () => {
     expect([after.version, after.rows.map(({ id }) => id)]).toEqual([2, [ids.wrench]]);
   });
 
+  it("RF-VE-07, ADR-0029 §2: a product's new sale step reaches the devices with its next version", async () => {
+    const app = await seededApp();
+    await app.db.updateTable("product").set({ sale_step_milli: 250 }).where("id", "=", ids.cable).execute();
+    expect((await changes(app, 1)).rows).toEqual([]);
+    await bump(app, ids.cable);
+    const after = await changes(app, 1);
+    expect([after.version, after.rows.map(({ id, saleStep }) => [id, saleStep])]).toEqual([
+      2,
+      [[ids.cable, 0.25]],
+    ]);
+  });
+
   it("RF-CO-08, ADR-0029 §2: a provisional product once linked is dropped from the devices", async () => {
     const app = await seededApp();
     await addProvisional(app);

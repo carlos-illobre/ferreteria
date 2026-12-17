@@ -43,6 +43,15 @@ describe("the keypad (RF-IN-04, RF-VE-07)", () => {
     expect([store.typed.value, store.quantity.value, store.step.value]).toEqual(["0,5", 0.5, 0.5]);
   });
 
+  it("RF-VE-07, ADR-0029 §1: a product with its own step is counted by it, not by its unit's", async () => {
+    const store = await loaded();
+    store.products.value = store.products.value.map((product) =>
+      product.id === "p7" ? { ...product, saleStep: 0.25 } : product,
+    );
+    store.open(found(store, "p7"));
+    expect(store.step.value).toBe(0.25);
+  });
+
   it("CU-11: opening another product counts it from zero", async () => {
     const store = await loaded();
     type(store, ["9"]);
