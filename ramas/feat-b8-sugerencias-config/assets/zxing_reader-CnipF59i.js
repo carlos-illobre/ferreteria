@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-b8-sugerencias-config/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

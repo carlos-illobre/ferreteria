@@ -1,0 +1,1 @@
+import{in as e,ot as t}from"./index-DhONb4-k.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
