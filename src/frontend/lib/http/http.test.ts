@@ -1,5 +1,5 @@
 // The HTTP client against a fake fetch (ADR-0046): what each request carries and how each failure is typed
-// (ADR-0028 §6–8, ADR-0041 §3; RF-GE-01 to RF-GE-04, RF-US-10).
+// (ADR-0028 §6–8, ADR-0041 §3; RF-GE-01 to RF-GE-04, RF-US-10). Signing in again is in httpSignInAgain.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http } from "./http";
 import { HttpError } from "./HttpError";

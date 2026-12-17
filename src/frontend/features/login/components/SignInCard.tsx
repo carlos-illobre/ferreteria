@@ -4,8 +4,10 @@ import logoDark from "@domain/Brand/logo-oscuro.svg";
 import { GoogleButton } from "./GoogleButton";
 import { QrCode } from "./QrCode";
 import { SignInNotice } from "./SignInNotice";
+import { showToast } from "@lib/ui/index";
+import { useEnterApp } from "../useEnterApp";
+import { useComputerCode } from "./useComputerCode";
 import { useDesktopSignIn } from "./useDesktopSignIn";
-import { useQrCountdown } from "./useQrCountdown";
 import styles from "./SignInCard.module.css";
 
 const RING = 97.39;
@@ -48,7 +50,12 @@ const Foot = (): JSX.Element => (
 // «Entrá con tu celular»: the computer's code, its two steps and its countdown; Google as the alternative.
 export const SignInCard = (): JSX.Element => {
   const signIn = useDesktopSignIn();
-  const qr = useQrCountdown(signIn.isRead);
+  const enter = useEnterApp();
+  // RF-US-02: the phone read the code and its owner put the fingerprint.
+  const qr = useComputerCode(() => {
+    showToast({ text: "Listo: entraste con la huella del celular", isOk: true, icon: "fingerprint" });
+    enter(700);
+  });
   return (
     <div class={styles.card}>
       <h2 class={styles.title}>Entrá con tu celular</h2>
@@ -56,8 +63,8 @@ export const SignInCard = (): JSX.Element => {
       <QrCode
         modules={qr.modules}
         isRenewing={qr.isRenewing}
-        isRead={signIn.isRead}
-        onRead={signIn.readCode}
+        isRead={qr.isRead}
+        onRead={qr.onSimulatedRead}
       />
       <div class={styles.steps}>
         <div>

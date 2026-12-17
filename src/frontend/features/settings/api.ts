@@ -1,18 +1,22 @@
 // CU-02 RF-CF-01: Configuración against the backend (ADR-0028); mocks/api.ts has the same exports.
 import { http } from "@lib/http/http";
-import type { Account } from "@shared/login/types";
-import type { Preferences, Settings } from "@shared/settings/types";
-import * as mocks from "./mocks/api";
+import { listenServerEvent } from "@lib/events/listenServerEvent";
+import type { ServerEvents } from "@shared/events/types";
+import type { LinkedPhone, Preferences, Settings } from "@shared/settings/types";
+import { linkedPhone } from "./linkedPhone";
 
-// CU-01: the account and the fingerprint come from Ingreso; the linked phone, with the computer's QR (V2): until
-// then, invented.
-export const getSettings = async (): Promise<Settings> => {
-  const [account, invented] = await Promise.all([
-    http.get<Account>("/api/login/account"),
-    mocks.getSettings(),
-  ]);
-  return { ...account, phone: invented.phone };
-};
+// CU-01: the account and the fingerprint come from Ingreso.
+export const getSettings = (): Promise<Settings> => http.get("/api/login/account");
+
+// RF-US-06 (ADR-0030 §3): the linked device, each time the server tells the user's presence; returns how to stop.
+export const listenLinkedPhone = (
+  owner: string,
+  isPhone: boolean,
+  onPhone: (phone: LinkedPhone | null) => void,
+): (() => void) =>
+  listenServerEvent<ServerEvents["presence"]>("presence", (presence) =>
+    onPhone(linkedPhone(owner, presence, isPhone)),
+  );
 
 // «Salir»: the session ends on the server too (CU-01).
 export const deleteSession = async (): Promise<void> => {

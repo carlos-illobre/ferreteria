@@ -2,7 +2,9 @@
 // tests and the stores' tests.
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
-import type { Account, Device, GoogleResult } from "@shared/login/types";
+import type { Account, CodeStep, CodeWait, Device, GoogleResult } from "@shared/login/types";
+import type { ComputerQr } from "../computerQr";
+import { qrSample } from "./qrSample";
 
 // The invented user of the previews; never personal data (docs/ux/lineamientos.md).
 export const getAccount = async (): Promise<Account> => ({
@@ -14,8 +16,29 @@ export const getAccount = async (): Promise<Account> => ({
 export const getGoogleSignIn: (device: Device) => Promise<GoogleResult> = async () =>
   mockDelay<GoogleResult>(900, "in");
 
-// RF-US-02: on the computer, the signed-in phone read its code and its owner put the fingerprint.
-export const getPhoneScan = async (): Promise<GoogleResult> => mockDelay<GoogleResult>(1600, "in");
+// RF-US-02 on the computer: the sample code; the first one starts at 0:44 (lineamientos [OK]).
+let codes = 0;
+export const saveComputerCode = async (): Promise<ComputerQr> => {
+  codes += 1;
+  return codes === 1
+    ? { modules: qrSample.first, secret: "sample", seconds: 44 }
+    : { modules: qrSample.renew(), secret: "sample", seconds: 60 };
+};
+
+// Nobody reads the sample code until it is tapped (simulatedCodeRead); the fingerprint then takes a moment.
+let read: ((step: CodeStep) => void) | null = null;
+export const waitComputerCode: (
+  secret: string,
+  after: CodeWait,
+  signal?: AbortSignal,
+) => Promise<CodeStep> = async (_, after) =>
+  after === "new" ? new Promise((resolve) => (read = resolve)) : mockDelay<CodeStep>(1600, "approved");
+
+// lineamientos «Ingreso en la computadora» [OK]: with sample data, tapping the code plays the phone reading it.
+export const simulatedCodeRead: (() => void) | null = () => read?.("read");
+
+// The computer goes in with its approved code.
+export const saveComputerSignIn: (secret: string) => Promise<void> = async () => undefined;
 
 // The fingerprint's failures, to see them in the previews: /login?fingerprint=offline|limited|failed.
 const failures: Record<string, HttpError> = {
@@ -35,9 +58,11 @@ export const saveFingerprint = fingerprint;
 // RF-US-09: the fingerprint of the day.
 export const saveFingerprintSignIn = fingerprint;
 
-// RF-US-02 on the phone: the computer's code is read; once the fingerprint is put, the computer goes in.
-export const saveComputerSignIn = async (step: "read" | "fingerprint"): Promise<void> =>
-  mockDelay(step === "read" ? 1500 : 1600);
+// RF-US-02 on the phone: no camera opens; the sample code is read after a moment, and once the fingerprint is put
+// the computer goes in.
+export const isCodeSimulated: boolean = true;
+export const saveCodeRead: (code: string) => Promise<void> = async () => mockDelay(1500);
+export const saveCodeApproval: (code: string) => Promise<void> = async () => mockDelay(1600);
 
 // «Salir».
 export const deleteSession = async (): Promise<void> => undefined;

@@ -1,7 +1,7 @@
 // Server to device (ADR-0030): GET /api/events opens one channel per session while the screen is visible;
 // send() reaches every open channel of the same user and nobody else's; sendAll() every open channel (ADR-0029
 // §3, «el catálogo cambió»). The channels live in this process's memory (§5): one sent during a deploy may be
-// lost. Presence (§3): each open or close tells the user's channels whether a phone is connected.
+// lost. Presence (§3): each open or close tells the user's channels whether a phone and a computer are connected.
 import type { Context } from "hono";
 import { streamSSE } from "hono/streaming";
 import type { ServerEvents } from "@shared/events/types";
@@ -26,7 +26,11 @@ const sendAll = <K extends keyof ServerEvents>(name: K, data: ServerEvents[K]): 
 };
 
 const tellPresence = (userId: string, own: Set<Channel>): void => {
-  send(userId, "presence", { isPhoneConnected: [...own].some((channel) => channel.device === "phone") });
+  const devices = new Set([...own].map((channel) => channel.device));
+  send(userId, "presence", {
+    isPhoneConnected: devices.has("phone"),
+    isComputerConnected: devices.has("computer"),
+  });
 };
 
 const stream = (c: Context<AppEnv>): Response =>

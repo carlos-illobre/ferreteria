@@ -37,3 +37,18 @@ export const authenticationSchema = v.object({
     userHandle: v.exactOptional(base64url),
   }),
 });
+
+// RF-US-02 (ADR-0031 §4): the computer's one-time code as the phone read it from the QR: 16 random bytes.
+export const computerCodeSchema = v.object({ code: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{22}$/)) });
+
+// The secret only the computer that asked for the code knows (32 random bytes): without it the code opens nothing.
+export const codeSecretSchema = v.object({ secret: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{43}$/)) });
+
+// What the computer already knows of its code: it waits for what comes after.
+export const codeWaitSchema = v.object({
+  ...codeSecretSchema.entries,
+  after: v.picklist(["new", "read"]),
+});
+
+// RF-US-02 (ADR-0031 §4): the fingerprint that approves the computer's code, answering the challenge kept with it.
+export const approvalSchema = v.object({ ...computerCodeSchema.entries, assertion: authenticationSchema });

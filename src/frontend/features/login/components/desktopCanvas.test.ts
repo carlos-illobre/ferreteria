@@ -1,11 +1,9 @@
 // The computer's Ingreso (lineamientos «Ingreso en la computadora» [SI]): the 1536 × 1024 canvas fits the window in
-// height and stretches in width; its curves close; its sample code changes every 60 seconds and stops while read.
+// height and stretches in width; its curves close.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testHook } from "../testSignIn";
 import { loginCurves } from "./loginCurves";
-import { qrModules } from "./qrModules";
 import { useCanvasScale } from "./useCanvasScale";
-import { useQrCountdown } from "./useQrCountdown";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -37,27 +35,5 @@ describe("the canvas", () => {
 
   it("lineamientos [SI]: every curve of the scene is a closed path", () => {
     for (const curve of Object.values(loginCurves)) expect(curve).toMatch(/^M.* Z$/);
-  });
-});
-
-describe("the sample code", () => {
-  it("lineamientos [OK]: starts at 0:44, renews at 0 with a fade and starts again at 1:00", async () => {
-    const hook = testHook(() => useQrCountdown(false));
-    await vi.advanceTimersByTimeAsync(100);
-    expect(hook.latest()).toMatchObject({ left: 44, modules: qrModules.first, isRenewing: false });
-    await vi.advanceTimersByTimeAsync(44_000);
-    expect(hook.latest()).toMatchObject({ left: 60, share: 1, isRenewing: true });
-    await vi.advanceTimersByTimeAsync(300);
-    expect(hook.latest().isRenewing).toBe(false);
-    expect(hook.latest().modules).not.toBe(qrModules.first);
-    expect(hook.latest().modules).toMatch(/M22 22h5v5h-5z/);
-    hook.unmount();
-  });
-
-  it("lineamientos [OK]: the countdown stops while the phone is reading the code", async () => {
-    const hook = testHook(() => useQrCountdown(true));
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(hook.latest().left).toBe(44);
-    hook.unmount();
   });
 });

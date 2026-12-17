@@ -5,6 +5,7 @@ import type { preferencesSchema } from "./schemas";
 // RF-CF-01: saved per user, the same on every device (ADR-0031 §7).
 export type Preferences = InferOutput<typeof preferencesSchema>;
 
+// RF-US-06: the user's other device with the channel open (ADR-0030 §3), as Configuración shows it.
 export interface LinkedPhone {
   // Shown as «Celular de <owner>».
   owner: string;
@@ -16,5 +17,4 @@ export interface LinkedPhone {
 export interface Settings {
   account: { name: string; email: string; initials: string };
   fingerprint: { registeredOn: string } | null;
-  phone: LinkedPhone | null;
 }

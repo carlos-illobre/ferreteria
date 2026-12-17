@@ -2,7 +2,7 @@
 // sign-in with Google ended.
 import type { InferOutput } from "valibot";
 import type { Settings } from "../settings/types";
-import type { deviceSchema } from "./schemas";
+import type { codeWaitSchema, deviceSchema } from "./schemas";
 
 export type Device = InferOutput<typeof deviceSchema>;
 
@@ -12,3 +12,17 @@ export type Account = Pick<Settings, "account" | "fingerprint">;
 // How the return from Google ended, in ?google= of /login: in, an account nobody authorized (CU-01 step 2), too
 // many failed attempts from this address (ADR-0031 §8), or anything else (cancelled, a forged answer).
 export type GoogleResult = "in" | "denied" | "limited" | "failed";
+
+// RF-US-02 (ADR-0031 §4): the computer's new code, for its QR; the secret only this computer keeps; how many
+// seconds it lasts.
+export interface ComputerCode {
+  code: string;
+  secret: string;
+  seconds: number;
+}
+
+// Where the computer's code is: the phone read it, its owner approved it with the fingerprint, or it no longer
+// serves (it expired, or this computer asked for another one).
+export type CodeStep = "read" | "approved" | "expired";
+
+export type CodeWait = InferOutput<typeof codeWaitSchema>["after"];

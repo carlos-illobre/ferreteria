@@ -45,7 +45,8 @@ const commonHeaders = (): Record<string, string> => {
 // the browser caps what keepalive requests carry (64 KB), which a photo may pass.
 const isHidden = (): boolean => typeof document !== "undefined" && document.visibilityState === "hidden";
 
-const request = async <T>(path: string, { method, headers, body = null, keepalive }: Sent): Promise<T> => {
+const request = async <T>(path: string, sent: Sent): Promise<T> => {
+  const { method, headers, body = null, keepalive } = sent;
   const started = performance.now();
   const response = await fetch(path, {
     method,
@@ -60,9 +61,17 @@ const request = async <T>(path: string, { method, headers, body = null, keepaliv
   });
   if (isDown(response.status)) httpMetrics.failed(Date.now());
   else httpMetrics.answered();
-  if (!response.ok) throw await failure(response, method);
+  if (!response.ok) return failed(path, sent, response);
   httpMetrics.add(timeNames[method], performance.now() - started);
   return (response.status === 204 ? undefined : await response.json()) as T;
+};
+
+// RF-US-10: an expired session asks to sign in again over the screen, then the same request goes again (with
+// the same Idempotency-Key); what was loaded is not lost.
+const failed = async <T>(path: string, sent: Sent, response: Response): Promise<T> => {
+  const isAgain = response.status === 401 && (await httpSettings.signInAgain?.(path));
+  if (isAgain) return request<T>(path, sent);
+  throw await failure(response, sent.method);
 };
 
 // An action carries an Idempotency-Key: the same key on a retry makes the server do it once (ADR-0028 §6), so

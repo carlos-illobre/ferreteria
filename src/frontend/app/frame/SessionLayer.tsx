@@ -1,18 +1,22 @@
-// RF-US-10
+// RF-US-10 RF-US-02 RF-US-09
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Gate, Icon, showToast, useViewport } from "@lib/ui/index";
-import { mockDelay } from "@lib/dev/mockDelay";
-import { getPhoneScan } from "@features/login/api";
+import { getGoogleSignIn } from "@features/login/api";
 import { QrCode } from "@features/login/components/QrCode";
-import { useQrCountdown } from "@features/login/components/useQrCountdown";
+import { useComputerCode } from "@features/login/components/useComputerCode";
+import { fingerprintSignIn } from "@features/login/fingerprintSignIn";
+import { session } from "../session";
 import { frameAlerts } from "./frameAlerts";
 import styles from "./SessionLayer.module.css";
 
 const KEEP = "Lo que estabas haciendo queda como está.";
 
+// The gate goes, and the requests that were waiting go again (app/signInAgain.ts). Whoever came in may be someone
+// else (another phone approved the code): the frame shows who.
 const signedIn = (): void => {
   frameAlerts.isSessionExpired.value = false;
+  void session.load();
   showToast({ text: "Listo: entraste de nuevo", isOk: true, icon: "fingerprint" });
 };
 
@@ -20,14 +24,7 @@ const clock = (left: number): string => `${Math.floor(left / 60)}:${String(left 
 
 // The computer: the phone reads its code and its owner puts the fingerprint (RF-US-02), as in Ingreso.
 const SessionQr = (): JSX.Element => {
-  const [isRead, setIsRead] = useState(false);
-  const qr = useQrCountdown(isRead);
-  const read = async (): Promise<void> => {
-    if (isRead) return;
-    setIsRead(true);
-    if ((await getPhoneScan()) === "in") signedIn();
-    else setIsRead(false);
-  };
+  const qr = useComputerCode(signedIn);
   return (
     <div class={styles.card}>
       <span class={styles.badge}>
@@ -40,8 +37,8 @@ const SessionQr = (): JSX.Element => {
           <QrCode
             modules={qr.modules}
             isRenewing={qr.isRenewing}
-            isRead={isRead}
-            onRead={() => void read()}
+            isRead={qr.isRead}
+            onRead={qr.onSimulatedRead}
           />
         </div>
         <ol class={styles.steps}>
@@ -56,14 +53,16 @@ const SessionQr = (): JSX.Element => {
   );
 };
 
-// The phone: its own fingerprint (CU-01).
+// The phone: its fingerprint of the day (RF-US-09); with nothing to unlock (its 30 days passed), Google, which
+// leaves the screen.
 const SessionFingerprint = (): JSX.Element => {
   const [isBusy, setIsBusy] = useState(false);
   const enter = async (): Promise<void> => {
     setIsBusy(true);
-    // Mock until the session is connected (app/session.ts).
-    await mockDelay(1100);
-    signedIn();
+    const outcome = await fingerprintSignIn();
+    setIsBusy(false);
+    if (outcome === "in") signedIn();
+    if (outcome === "google") await getGoogleSignIn("phone");
   };
   return (
     <div class={styles.sheet}>
