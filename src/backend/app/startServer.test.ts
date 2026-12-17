@@ -3,6 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { openDatabase } from "@backend/db/dialect";
 import type { FeatureModules } from "./featureModules";
 import { startServer } from "./startServer";
 
@@ -42,14 +43,22 @@ describe("startServer", () => {
     await server.close();
   });
 
-  it("ADR-0041 §6: the built entry serves /api/health with the deployed commit and keeps the rest closed", async () => {
+  it("ADR-0041 §6, ADR-0024 §3: the built entry serves /api/health with the deployed commit, keeps the rest closed and records a SIGTERM as an orderly stop", async () => {
+    const dbFile = dataFile();
     vi.stubEnv("PORT", "0");
-    vi.stubEnv("DB_FILE", dataFile());
+    vi.stubEnv("DB_FILE", dbFile);
     vi.stubEnv("VERSION", "abc123");
     const { mainServer } = await import("./main");
     const response = await fetch(`http://127.0.0.1:${mainServer.port}/api/health`);
     expect(await response.json()).toEqual({ version: "abc123" });
     expect((await fetch(`http://127.0.0.1:${mainServer.port}/api/sales/day`)).status).toBe(401);
-    await mainServer.close();
+    process.emit("SIGTERM");
+    const db = openDatabase(dbFile);
+    await vi.waitFor(async () =>
+      expect(await db.selectFrom("server_run").select("stopped_at").executeTakeFirst()).not.toEqual({
+        stopped_at: null,
+      }),
+    );
+    await db.destroy();
   });
 });

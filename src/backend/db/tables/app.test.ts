@@ -35,6 +35,7 @@ const expected: ColumnKinds<AppTables> = {
     max: "integer",
     buckets: "text",
   },
+  server_run: { id: "text", started_at: "text", last_request_at: "text", stopped_at: "text null" },
 };
 
 it("ADR-0022 §6: the app tables match the database the migrations leave", async () => {

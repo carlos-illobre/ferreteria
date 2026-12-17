@@ -61,3 +61,18 @@ export const strictTable = (): RawBuilder<unknown> => sql`strict`;
 // non-portable: PostgreSQL returns query.forUpdate(). In SQLite the BEGIN IMMEDIATE of every transaction
 // already holds the write lock, so the read stays as it is (ADR-0022 §5).
 export const forUpdate = <Query>(query: Query): Query => query;
+
+// non-portable: PostgreSQL gives the size with pg_database_size(current_database()) and the folder with
+// current_setting('data_directory'). The file is empty for an in-memory database (RNF-20 db.growthPerMonth).
+interface DatabaseStorage {
+  file: string;
+  bytes: number;
+}
+export const databaseStorage = async (db: Kysely<Database>): Promise<DatabaseStorage> => {
+  const { rows } = await sql<DatabaseStorage>`
+    select file, page_count * page_size as bytes
+    from pragma_database_list, pragma_page_count, pragma_page_size where name = 'main'`.execute(db);
+  // The main database is always listed.
+  const [main] = rows as [DatabaseStorage];
+  return main;
+};
