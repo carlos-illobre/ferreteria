@@ -2,11 +2,10 @@ import { computed, signal, type ReadonlySignal, type Signal } from "@preact/sign
 import { sumBy } from "@shared/arrays/sumBy";
 import { isOrderLate } from "@shared/orders/isOrderLate";
 import { orderTotals } from "@shared/orders/orderTotals";
-import type { Order, SupplierSuggestions } from "@shared/orders/types";
-import type { OrdersSettings } from "./api";
+import type { Order, OrdersSettings, SupplierSuggestions } from "@shared/orders/types";
 import { createBoard, type OrderBoard } from "./createBoard";
 import { isAwaited } from "./orderLook";
-import { ordersFilters, type OrdersFilter } from "./ordersFilters";
+import { ordersFilters, type OrdersFilter, type OrdersFilterOption } from "./ordersFilters";
 
 export interface OrderRow {
   order: Order;
@@ -64,8 +63,8 @@ export const createOrders = (
   const filter = signal<OrdersFilter>("open");
   const rows = computed(() => list.value.map((order) => rowOf(order, settings)));
   const shown = computed(() => {
-    const option = ordersFilters.find(({ value }) => value === filter.value) ?? ordersFilters[0];
-    return rows.value.filter(({ order, isLate }) => option?.matches(order, isLate));
+    const option = ordersFilters.find(({ value }) => value === filter.value) as OrdersFilterOption;
+    return rows.value.filter(({ order, isLate }) => option.matches(order, isLate));
   });
   const groups = signal(suggestions);
   return {

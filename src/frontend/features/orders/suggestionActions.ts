@@ -1,6 +1,5 @@
-import { showToast } from "@lib/ui/index";
+import { showToast } from "@lib/ui/Toast/showToast";
 import type { SuggestedProduct } from "@shared/orders/types";
-import { saveSuggestionTaken } from "./api";
 import type { ShownOrder } from "./createOrder";
 import { keepLines } from "./keepOrder";
 import { suggestedLine } from "./suggestedLine";
@@ -12,25 +11,20 @@ export interface SuggestionActions {
   addAllSuggested: () => void;
 }
 
-const take = (store: ShownOrder, products: SuggestedProduct[], isTaken: boolean): void =>
-  products.forEach(({ name }) => saveSuggestionTaken(store.order.value.supplier, name, isTaken));
-
+// The server suggests no product already in an order: taking one is saving the order with it.
 export const suggestionActions = (store: ShownOrder): SuggestionActions => ({
   addSuggested: (product) => {
-    take(store, [product], true);
     store.suggestions.value = store.suggestions.value.filter((each) => each !== product);
     keepLines(store, [...store.order.value.lines, suggestedLine(product)]);
   },
   addAllSuggested: () => {
     const before = { lines: store.order.value.lines, suggestions: store.suggestions.value };
-    take(store, before.suggestions, true);
     store.suggestions.value = [];
     keepLines(store, [...before.lines, ...before.suggestions.map(suggestedLine)]);
     showToast({
       text: `Se sumaron ${before.suggestions.length} sugeridos`,
       isOk: true,
       onUndo: () => {
-        take(store, before.suggestions, false);
         store.suggestions.value = before.suggestions;
         keepLines(store, before.lines);
       },

@@ -4,7 +4,8 @@ import { useEffect } from "preact/hooks";
 import { useRoute } from "preact-iso";
 import { useLoaded } from "@lib/store/useLoaded";
 import { Empty, useScreenTitle, useViewport } from "@lib/ui/index";
-import { getOrder, listOrderProducts, listSuggestions, settings } from "./api";
+import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
+import { getOrder } from "./api";
 import { OrderDesktop } from "./components/OrderDesktop";
 import { OrderHeadActions } from "./components/OrderHeadActions";
 import { OrderLayers } from "./components/OrderLayers";
@@ -17,11 +18,9 @@ import { suggestedOnOpen } from "./suggestedOnOpen";
 
 // null when there is no such order.
 const loadOrder = async (id: string): Promise<OrderStore | null> => {
-  const order = await getOrder(id);
-  if (!order) return null;
-  const groups = await listSuggestions();
-  const suggestions = groups.find(({ supplier }) => supplier === order.supplier)?.products ?? [];
-  const store = createOrder({ order, suggestions, products: listOrderProducts(order.supplier), settings });
+  const data = await getOrder(id);
+  if (!data) return null;
+  const store = createOrder({ ...data, products: deviceRows });
   return { ...store, ...orderActions(store), ...statusActions(store) };
 };
 

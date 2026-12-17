@@ -1,6 +1,7 @@
 import type { SuggestedProduct, SupplierSuggestions } from "@shared/orders/types";
 
 const product = (name: string, [missing, listPrice]: [number, number], isOut = false): SuggestedProduct => ({
+  productId: `sug-${name}`,
   name,
   missing,
   unit: null,

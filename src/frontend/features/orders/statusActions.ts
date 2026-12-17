@@ -1,7 +1,9 @@
-import { saveWithUndo } from "@lib/ui/index";
+import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
+import { showFailure } from "@lib/ui/Toast/showFailure";
+import { showToast } from "@lib/ui/Toast/showToast";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order } from "@shared/orders/types";
-import { saveOrderSent } from "./api";
+import { saveSent } from "./api";
 import type { ShownOrder } from "./createOrder";
 import { keepOrder } from "./keepOrder";
 
@@ -17,23 +19,45 @@ const sentOf = (draft: Order, today: string): Order => {
   return { ...draft, status: "sent", sentOn: today, sentTotal: { net, lines } };
 };
 
-// Each change of state offers «Deshacer», which puts the order back as it was.
-export const statusActions = (store: ShownOrder): StatusActions => {
-  const save = (order: Order): void => keepOrder(store, order);
-  return {
-    markSent: () => {
-      store.isSending.value = true;
-      void saveOrderSent().then(() => {
-        store.isSending.value = false;
-        const draft = store.order.value;
-        const after = sentOf(draft, store.settings.today);
-        saveWithUndo({ save, before: draft, after, text: "Pedido marcado como enviado", isOk: true });
-      });
-    },
-    cancel: () => {
-      const before = store.order.value;
-      const after: Order = { ...before, status: "cancelled", cancelledOn: store.settings.today };
-      saveWithUndo({ save, before, after, text: "Se canceló el pedido" });
-    },
-  };
+const sentText = "Pedido marcado como enviado";
+
+// The screen says it was sent once the server has it.
+const send = async (store: ShownOrder, draft: Order): Promise<boolean> => {
+  const isSent = await saveSent(draft.id, draft.expectedOn).then(
+    () => true,
+    () => false,
+  );
+  if (isSent) store.order.value = sentOf(draft, store.settings.today);
+  return isSent;
 };
+
+// RF-GE-02: if it could not be sent, it stays a draft and the notice offers «Reintentar».
+const markSent = async (store: ShownOrder): Promise<void> => {
+  const draft = store.order.value;
+  store.isSending.value = true;
+  const isSent = await send(store, draft);
+  store.isSending.value = false;
+  if (isSent) showToast({ text: sentText, isOk: true, onUndo: () => keepOrder(store, draft) });
+  else
+    showFailure({
+      text: "No se pudo marcar como enviado",
+      retriedText: sentText,
+      isClosable: true,
+      onRetry: () => send(store, draft),
+    });
+};
+
+// Each change of state offers «Deshacer», which puts the order back as it was.
+export const statusActions = (store: ShownOrder): StatusActions => ({
+  markSent: () => void markSent(store),
+  cancel: () => {
+    const before = store.order.value;
+    const after: Order = { ...before, status: "cancelled", cancelledOn: store.settings.today };
+    saveWithUndo({
+      save: (order: Order) => keepOrder(store, order),
+      before,
+      after,
+      text: "Se canceló el pedido",
+    });
+  },
+});

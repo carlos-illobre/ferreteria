@@ -1,5 +1,7 @@
 // What Pedidos and a single order exchange with the backend (CU-12). Dates are ISO days
 // («2026-12-14»), amounts in pesos without VAT, percentages as 0–100.
+import type { InferOutput } from "valibot";
+import type { saveDraftSchema, saveStatusSchema } from "./schemas";
 
 // RF-CO-06: draft → sent → partly received → received; cancelled at any point while it is awaited.
 export type OrderStatus = "draft" | "sent" | "partial" | "received" | "cancelled";
@@ -28,6 +30,7 @@ export interface OrderLine {
 }
 
 export interface Order {
+  // Its correlative number («P-0045»).
   id: string;
   supplier: string;
   status: OrderStatus;
@@ -48,6 +51,7 @@ export interface Order {
 
 // RF-IN-07: a product under its minimum stock, suggested for the next order to its supplier.
 export interface SuggestedProduct {
+  productId: string;
   name: string;
   missing: number;
   unit: string | null;
@@ -60,3 +64,31 @@ export interface SupplierSuggestions {
   supplier: string;
   products: SuggestedProduct[];
 }
+
+// What both screens need besides the orders.
+export interface OrdersSettings {
+  today: string;
+  // RF-CO-06: days after the expected one for an order to be late (Administración).
+  lateDays: number;
+  // Every supplier, for a new order.
+  suppliers: string[];
+}
+
+// Pedidos: every order and what to order.
+export interface OrdersData {
+  settings: OrdersSettings;
+  orders: Order[];
+  suggestions: SupplierSuggestions[];
+}
+
+// An order's own screen (P-09): its supplier's suggested products and the offers of its list (RF-LP-16), by
+// product. The products themselves are the device's catalog (ADR-0029).
+export interface OrderScreenData {
+  settings: OrdersSettings;
+  order: Order;
+  suggestions: SuggestedProduct[];
+  offers: Record<string, Offer>;
+}
+
+export type SaveDraft = InferOutput<typeof saveDraftSchema>;
+export type SaveStatus = InferOutput<typeof saveStatusSchema>;
