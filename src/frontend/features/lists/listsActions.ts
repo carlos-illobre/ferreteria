@@ -1,88 +1,67 @@
-import { batch } from "@preact/signals";
-import { countText } from "@lib/format/countText";
-import { showToast } from "@lib/ui/index";
-import type { SupplierList } from "@shared/lists/types";
+// CU-04 RF-LP-01 RF-LP-06 RF-LP-18: what the user does in Planillas. What fails to import or to save the VAT
+// answer says so with «Reintentar» and leaves the screen as it was (RF-GE-02).
+// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
+import { showFailure } from "@lib/ui/Toast/showFailure";
+import { showToast } from "@lib/ui/Toast/showToast";
+import type { SupplierList, VatQuestion } from "@shared/lists/types";
+import { getSheetFile, saveVatAnswer } from "./api";
 import type { Lists } from "./createLists";
-import { listStageOf, type ListStage } from "./listStage";
+import { applyListsData, runImport } from "./runImport";
+import { tellState } from "./tellState";
 
 export interface ListsActions {
-  startImport: () => void;
-  confirmVat: () => void;
+  startImport: (file: File) => void;
+  confirmVat: () => Promise<void>;
   tellState: (list: SupplierList) => void;
-  // RF-LP-18: the file as it was uploaded (the slice gets it from the backend).
+  // RF-LP-18: the file as it was uploaded.
   download: (list: SupplierList) => void;
 }
 
-// The simulated import: a step every 650 ms, then the window closes.
-const STEP_MS = 650;
-const STEPS = 4;
-const DONE_MS = 700;
-
-// The first list: the screen stops being empty and the side says «Primera importación».
-const finish = (lists: Lists): void => {
-  const { list, changedCount } = lists.data.sample;
-  const isFirst = lists.side.value === "empty";
-  const count = countText(list.productCount, "producto", { hasThousands: true });
-  batch(() => {
-    lists.importStep.value = null;
-    lists.isImportShown.value = false;
-    if (!isFirst) return;
-    lists.lists.value = [list];
-    lists.side.value = "first";
-  });
-  showToast({
-    isOk: true,
-    text: isFirst
-      ? `Se importó ${list.supplier} · ${count} nuevos`
-      : `Se importó ${list.supplier} · ${count}, ${countText(changedCount, "cambio", { hasThousands: true })} de precio`,
-  });
+const failed = {
+  text: "No se pudo importar la planilla",
+  retriedText: "Se subió la planilla",
+  isClosable: true,
 };
 
-const tick = (lists: Lists): void => {
-  const done = (lists.importStep.value ?? 0) + 1;
-  lists.importStep.value = done;
-  if (done < STEPS) setTimeout(() => tick(lists), STEP_MS);
-  else setTimeout(() => finish(lists), DONE_MS);
+// The file is read in the background: closing the window does not stop it (CU-04).
+const startImport = (lists: Lists, file: File, openAnomalies: () => void): void => {
+  if (lists.importStep.value !== null) return void (lists.isImportShown.value = true);
+  void runImport(lists, file, openAnomalies).then(
+    (isAnswered) =>
+      isAnswered || showFailure({ ...failed, onRetry: () => runImport(lists, file, openAnomalies) }),
+  );
 };
 
-// A file no parser knows, or one two parsers recognise, stays in Anomalías (CU-04 alternative flows,
-// RF-LP-02, RF-LP-04).
-const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
-  rejected: () => "Quedó en Anomalías: dos lectores la reconocen",
-  unasked: () => "Avisado en Anomalías: desde ahí se pide el lector nuevo",
-  waiting: (list) =>
-    `Lector pedido el ${list.parserRequest?.on ?? ""}: cuando esté, la planilla se importa sola`,
-  notRecognized: () => "El lector nuevo no la reconoce: sigue en Anomalías",
+// Answered as the previous list, it only confirms; changed, it is noted in Anomalías (RF-LP-06).
+const saidVat = (question: VatQuestion, hasVat: boolean): string => {
+  const vat = `${question.supplier} · ${hasVat ? "con" : "sin"} IVA`;
+  if (question.previousHasVat === null) return `Se importó ${vat}`;
+  return hasVat === question.previousHasVat
+    ? `Se importó ${vat}, como la vez anterior`
+    : `Se importó ${vat}: quedó anotado en Anomalías`;
+};
+
+// Resolves whether it was saved; the question stays on screen until it is.
+const answerVat = async (lists: Lists): Promise<boolean> => {
+  const question = lists.vatQuestion.value as VatQuestion;
+  const hasVat = lists.hasVat.value;
+  const answer = await saveVatAnswer(question, hasVat).catch(() => null);
+  if (answer?.kind !== "imported") return false;
+  applyListsData(lists, answer.data);
+  showToast({ isOk: true, text: saidVat(question, hasVat) });
+  return true;
 };
 
 // openAnomalies: the toast of a file no reader takes offers to see it in Anomalías.
 export const listsActions = (lists: Lists, openAnomalies: () => void): ListsActions => ({
-  // The file is read in the background: closing the window does not stop it (CU-04).
-  startImport: () => {
-    if (lists.importStep.value !== null) return void (lists.isImportShown.value = true);
-    batch(() => {
-      lists.importStep.value = 0;
-      lists.isImportShown.value = true;
-    });
-    // A moment later, so the window is in when the first step lights up.
-    setTimeout(() => tick(lists), 120);
+  startImport: (file) => startImport(lists, file, openAnomalies),
+  confirmVat: async () => {
+    if (await answerVat(lists)) return;
+    showFailure({ ...failed, retriedText: "Se importó la planilla", onRetry: () => answerVat(lists) });
   },
-  // Answered as the previous list, it only confirms; changed, it is noted in Anomalías (RF-LP-06).
-  confirmVat: () => {
-    const { supplier, previousHasVat } = lists.data.vatQuestion;
-    const vat = `${supplier} · ${lists.hasVat.value ? "con" : "sin"} IVA`;
-    lists.side.value = "summary";
-    showToast({
-      isOk: true,
-      text:
-        lists.hasVat.value === previousHasVat
-          ? `Se importó ${vat}, como la vez anterior`
-          : `Se importó ${vat}: quedó anotado en Anomalías`,
-    });
+  tellState: (list) => tellState(list, openAnomalies),
+  download: (list) => {
+    void getSheetFile(list);
+    showToast({ text: `Se descargó «${list.file}»`, icon: "download" });
   },
-  tellState: (list) => {
-    const text = stateNotes[listStageOf(list)]?.(list);
-    if (text) showToast({ text, icon: "triangle-alert", action: { label: "Ver", onClick: openAnomalies } });
-  },
-  download: (list) => showToast({ text: `Se descargó «${list.file}»`, icon: "download" }),
 });

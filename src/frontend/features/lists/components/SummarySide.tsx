@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import text from "@lib/theme/text.module.css";
 import { Card, CardBody, CountUp, Empty, Pill } from "@lib/ui/index";
+import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { LastImport } from "./LastImport";
 import { SumBox } from "./SumBox";
@@ -11,24 +12,24 @@ import styles from "./SummarySide.module.css";
 
 // The first list: nothing to compare with yet (lineamientos «Planillas»).
 const FirstImport = (): JSX.Element => {
-  const { list, unreadCount } = useLists().data.sample;
+  const last = useLists().lastImport.value as ImportSummary;
   return (
     <>
       <div class={styles.head}>
         <h2 class={`${text.section} ${styles.title}`}>Primera importación</h2>
-        <Pill tone="outline">{`${list.supplier ?? ""} · hoy`}</Pill>
+        <Pill tone="outline">{`${last.supplier} · ${last.when}`}</Pill>
       </div>
       <CardBody gap="s4" class={styles.body}>
         <div class={styles.sum}>
           <SumBox label="Productos nuevos">
-            <CountUp value={list.productCount} isPlain />
+            <CountUp value={last.newCount} isPlain />
           </SumBox>
           <SumBox label="Renglones no leídos">
-            <CountUp value={unreadCount} isPlain />
+            <CountUp value={last.unreadCount} isPlain />
           </SumBox>
         </div>
         <span class={text.quiet}>
-          {`Ya se pueden buscar en Productos. La próxima lista de ${list.supplier ?? ""} se va a comparar con esta.`}
+          {`Ya se pueden buscar en Productos. La próxima lista de ${last.supplier} se va a comparar con esta.`}
         </span>
       </CardBody>
     </>

@@ -12,7 +12,7 @@ import { HistoryPhone } from "./components/HistoryPhone";
 
 // Opened from Planillas (?imp=e11), that import.
 const loadHistory = async (wanted: string | null): Promise<HistoryStore> => {
-  const store = createHistory(await getHistoryData(), wanted);
+  const store = createHistory(await getHistoryData(wanted), wanted);
   return { ...store, ...historyActions(store) };
 };
 

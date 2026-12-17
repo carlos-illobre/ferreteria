@@ -1,29 +1,31 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
-import type { ImportSummary, PriceImport, SupplierList, VatQuestion } from "@shared/lists/types";
+// The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual tests
+// and the stores' tests.
+import type { ImportAnswer, ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
 import { lastImport } from "./lastImport";
 import { pastImports } from "./pastImports";
 import { firstList, supplierLists } from "./supplierLists";
-import { vatQuestion } from "./vatQuestion";
 
-// What the side card shows: the last import, the VAT question, the first import or nothing yet.
-export type ListsSide = "summary" | "vat" | "first" | "empty";
+const data = (): ListsData => ({ lists: supplierLists, pastImports, lastImport });
 
-export interface ListsData {
-  lists: SupplierList[];
-  pastImports: PriceImport[];
-  side: ListsSide;
-  lastImport: ImportSummary;
-  vatQuestion: VatQuestion;
-  // The file the simulated import reads: how many prices it changes and how many rows it cannot read.
-  sample: { list: SupplierList; changedCount: number; unreadCount: number };
-}
+export const getListsData = async (): Promise<ListsData> => data();
 
-// Mock data until the backend exists (CU-04).
-export const getListsData = async (): Promise<ListsData> => ({
-  lists: supplierLists,
-  pastImports,
-  side: "summary",
-  lastImport,
-  vatQuestion,
-  sample: { list: firstList, changedCount: 1204, unreadCount: 4 },
+// Any file reads as 3GE's sample list (2.180 products, 1.204 prices changed); the screen keeps what it shows.
+export const importSheet: (file: File) => Promise<ImportAnswer> = async () => ({
+  kind: "imported",
+  data: data(),
+  list: firstList,
+  changedCount: 1204,
 });
+
+// The VAT question answered: the list it was about, imported.
+export const saveVatAnswer: (question: VatQuestion, isWithVat: boolean) => Promise<ImportAnswer> = async (
+  question,
+) => ({
+  kind: "imported",
+  data: data(),
+  list: { ...firstList, supplier: question.supplier, file: question.file, productCount: question.readCount },
+  changedCount: 0,
+});
+
+// RF-LP-18: the mocks keep no files.
+export const getSheetFile: (list: SupplierList) => Promise<void> = async () => undefined;

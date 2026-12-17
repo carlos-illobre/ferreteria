@@ -33,9 +33,7 @@ const Item = ({ past }: { past: PriceImport }): JSX.Element => {
 
 // Each new list replaces the previous one, but the old prices are kept (RF-LP-07).
 export const PastImports = (): JSX.Element => {
-  const past = useLists().data.pastImports;
-  const isFirst = useLists().side.value === "first";
-  const shown = isFirst ? [] : past;
+  const shown = useLists().pastImports.value;
   return (
     <Card
       isFill

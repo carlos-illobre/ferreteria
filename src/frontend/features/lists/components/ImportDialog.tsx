@@ -31,7 +31,7 @@ export const ImportDialog = (): JSX.Element => {
   const lists = useLists();
   const done = lists.importStep.value ?? steps.length;
   const percent = (done / steps.length) * 100;
-  const { list } = lists.data.sample;
+  const list = lists.importing.value;
   const close = (): void => void (lists.isImportShown.value = false);
   return (
     <Overlay

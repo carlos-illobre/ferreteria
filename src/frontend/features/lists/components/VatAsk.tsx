@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import text from "@lib/theme/text.module.css";
 import { Button, CardBody, Disclosure, Facts, Help, Notice, Segmented } from "@lib/ui/index";
+import type { VatQuestion } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import styles from "./SummarySide.module.css";
 
@@ -38,14 +39,14 @@ const Question = (): JSX.Element => (
       </Help>
     </div>
     <VatChoice />
-    <span class={text.quieter}>{useLists().data.vatQuestion.previousNote}</span>
+    <span class={text.quieter}>{useLists().vatQuestion.value?.previousNote}</span>
   </div>
 );
 
 // The file does not say whether its prices include VAT: the import waits for the answer (CU-04 step 3).
 export const VatAsk = (): JSX.Element => {
   const lists = useLists();
-  const question = lists.data.vatQuestion;
+  const question = lists.vatQuestion.value as VatQuestion;
   return (
     <>
       <div class={styles.head}>
