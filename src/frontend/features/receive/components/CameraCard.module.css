@@ -25,13 +25,20 @@
     gap: var(--s3);
     text-align: center;
   }
-  /* The phone's live camera (outside mocks mode), filling the card. */
+  /* The phone's live camera (outside mocks mode), filling the card: the viewfinder drops its 4:3 and takes the
+     card's corners (its video is already object-fit: cover); a spend notice, if any, goes below it. */
   .live {
     position: absolute;
     inset: 0;
     display: grid;
-    align-content: center;
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
     gap: var(--s3);
+  }
+  .live > :first-child {
+    aspect-ratio: auto;
+    height: 100%;
+    border-radius: var(--radius-card);
   }
   .badge {
     width: 80px;
