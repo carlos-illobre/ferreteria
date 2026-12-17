@@ -1,0 +1,93 @@
+// POST /api/anomalies/askParser against the real server, GitHub replaced by an invented fetch (CU-03, RF-AN-02,
+// RF-LP-02, ADR-0025 §3–4, ADR-0028 §6).
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { postJson } from "@backend/app/postJson";
+import { seededApp } from "@backend/app/seededApp";
+import type { TestApp } from "@backend/app/testApp";
+import { addAnomaly, addPendingSheet } from "./anomaliesFixtures";
+
+const ask = (app: TestApp, id: string, headers: Record<string, string> = {}): Promise<Response> =>
+  app.request("/api/anomalies/askParser", postJson({ id }, headers));
+const sheetOf = ({ db }: TestApp, id: string) =>
+  db
+    .selectFrom("supplier_sheet")
+    .select(["state", "parser_requested_at", "parser_request_state"])
+    .where("id", "=", id)
+    .executeTakeFirstOrThrow();
+
+const github = (status = 201) => {
+  const fetcher = vi.fn<typeof fetch>(async () => new Response("{}", { status }));
+  vi.stubGlobal("fetch", fetcher);
+  vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
+  vi.stubEnv("GITHUB_ISSUES_REPO", "someone/somewhere");
+  return fetcher;
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("asking for a new parser", () => {
+  it("RF-LP-02: it opens the issue with the anonymised sample; the anomaly stays open and says the day", async () => {
+    const fetcher = github();
+    const app = await seededApp();
+    const { anomalyId, sheetId } = await addPendingSheet(app);
+    const response = await ask(app, anomalyId);
+    expect(await response.json()).toEqual({ request: { on: "16/12", state: "waiting" } });
+    const issue = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)) as { title: string; body: string };
+    expect(issue.title).toBe("Lector nuevo: lista-precios-dic.csv");
+    expect(issue.body).toContain('["Código","Descripción","Precio"]');
+    expect(issue.body).toContain('"Tarugo 8 mm"');
+    expect(issue.body).not.toContain("1.2345");
+    expect(await sheetOf(app, sheetId)).toEqual({
+      state: "pending",
+      parser_requested_at: "2026-12-16T15:00:00.000Z",
+      parser_request_state: "waiting",
+    });
+    const anomaly = await app.db.selectFrom("anomaly").select("reviewed_at").executeTakeFirstOrThrow();
+    expect(anomaly.reviewed_at).toBeNull();
+  });
+
+  it("RF-AN-02: without the token it fails at once (503) and nothing changes", async () => {
+    vi.stubEnv("GITHUB_ISSUES_TOKEN", "");
+    const app = await seededApp();
+    const { anomalyId, sheetId } = await addPendingSheet(app);
+    const response = await ask(app, anomalyId);
+    expect([response.status, ((await response.json()) as { code: string }).code]).toEqual([
+      503,
+      "parser_request_not_configured",
+    ]);
+    expect((await sheetOf(app, sheetId)).parser_request_state).toBeNull();
+  });
+
+  it("RF-GE-02: GitHub refusing it answers 502 and the sheet is not marked asked", async () => {
+    github(500);
+    const app = await seededApp();
+    const { anomalyId, sheetId } = await addPendingSheet(app);
+    expect((await ask(app, anomalyId)).status).toBe(502);
+    expect((await sheetOf(app, sheetId)).parser_request_state).toBeNull();
+  });
+
+  it("CU-03: another type, a reviewed one or bad data answer 404; a sheet imported meanwhile, 409; no id, 400", async () => {
+    github();
+    const app = await seededApp();
+    const other = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: {} });
+    const plain = await addAnomaly(app, { type: "sheetWithoutParser", subject: "Algo", data: null });
+    const { anomalyId, sheetId } = await addPendingSheet(app);
+    await app.db.updateTable("supplier_sheet").set({ state: "current" }).where("id", "=", sheetId).execute();
+    const statuses = await Promise.all(
+      [other, plain, anomalyId, ""].map(async (id) => (await ask(app, id)).status),
+    );
+    expect(statuses).toEqual([404, 404, 409, 400]);
+  });
+
+  it("ADR-0028 §6: sent again with the same Idempotency-Key, the issue is opened once", async () => {
+    const fetcher = github();
+    const app = await seededApp();
+    const { anomalyId } = await addPendingSheet(app);
+    await ask(app, anomalyId, { "Idempotency-Key": "ask-once" });
+    const again = await ask(app, anomalyId, { "Idempotency-Key": "ask-once" });
+    expect([again.status, fetcher.mock.calls.length]).toEqual([200, 1]);
+  });
+});

@@ -1,6 +1,7 @@
 // CU-03 RF-AN-02 RF-LP-02
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
+import { useNavigate } from "@lib/router/useNavigate";
 import { Button, DecisionButtons, Pill } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
@@ -37,6 +38,7 @@ const Asked = (props: { on: string; isWide: boolean; onOther: () => void }): JSX
 // spinner while the backend applies it.
 export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps): JSX.Element => {
   const store = useAnomalies();
+  const navigate = useNavigate();
   const [isBusy, setIsBusy] = useState(false);
   if (anomaly.review)
     return (
@@ -50,9 +52,11 @@ export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps
     else setIsBusy(true);
     void store.fix(anomaly, comment.trim()).then(() => setIsBusy(false));
   };
+  // Without a one-tap way, the other button goes to the operation («Ver la venta»).
   const resolveOther = (): void => {
     onDone?.();
-    store.resolve(anomaly, anomaly.alt, comment.trim());
+    if (needsComment(anomaly)) navigate(anomaly.origin);
+    else store.resolve(anomaly, "other", comment.trim());
   };
   const askedOn = parserWaitingOn(anomaly);
   if (askedOn) return <Asked on={askedOn} isWide={Boolean(onDone)} onOther={resolveOther} />;
