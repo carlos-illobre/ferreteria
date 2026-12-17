@@ -15,6 +15,12 @@ export interface BottomBarProps {
 const main = menu.filter((section) => !section.isMore);
 const more = menu.filter((section) => section.isMore);
 
+// «Salir»: the session ends (CU-01) and Ingreso opens.
+const leave = (go: (screenId: string) => void): void => {
+  session.signOut();
+  go("login");
+};
+
 const NavItem = (props: {
   icon: IconName;
   label: string;
@@ -49,7 +55,7 @@ export const BottomBar = ({ screenId }: BottomBarProps): JSX.Element => {
       onClick: () => go(firstScreenOf(section)),
     })),
     "separator",
-    { icon: "log-out", label: "Salir", sub: session.user.name, isDanger: true, onClick: () => go("login") },
+    { icon: "log-out", label: "Salir", sub: session.user.name, isDanger: true, onClick: () => leave(go) },
   ];
   return (
     <nav class={styles.bar} aria-label="Menú">

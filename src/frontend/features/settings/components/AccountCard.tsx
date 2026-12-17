@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import type { Settings } from "@shared/settings/types";
 import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@lib/ui/index";
 import { useLocation } from "preact-iso";
+import { deleteSession } from "../api";
 import styles from "./AccountCard.module.css";
 import text from "@lib/theme/text.module.css";
 
@@ -12,6 +13,7 @@ export interface AccountCardProps {
 const useLogout = (): (() => void) => {
   const { route } = useLocation();
   return () => {
+    void deleteSession().catch(() => undefined);
     showToast({ text: "Saliste de Ferrebress", icon: "log-out" });
     setTimeout(() => route(`${import.meta.env.BASE_URL}login`), 900);
   };

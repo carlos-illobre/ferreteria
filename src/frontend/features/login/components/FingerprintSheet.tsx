@@ -1,7 +1,9 @@
+// CU-01 RF-US-09
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Overlay, showToast, useAfterDelay } from "@lib/ui/index";
 import { saveFingerprint } from "../api";
+import { fingerprintMark } from "../fingerprintMark";
 import text from "@lib/theme/text.module.css";
 
 export interface FingerprintSheetProps {
@@ -29,9 +31,16 @@ const FirstTime = (): JSX.Element => (
 export const FingerprintSheet = ({ onDone, onClose }: FingerprintSheetProps): JSX.Element => {
   const [isSaving, setIsSaving] = useState(false);
   const isBusy = useAfterDelay(isSaving);
+  // Cancelled or refused: the sheet stays, to try again or do it later.
   const register = async (): Promise<void> => {
     setIsSaving(true);
-    await saveFingerprint();
+    const isSaved = await saveFingerprint().then(
+      () => true,
+      () => false,
+    );
+    setIsSaving(false);
+    if (!isSaved) return;
+    fingerprintMark.set();
     onClose();
     showToast({ text: "Huella registrada", isOk: true, icon: "fingerprint" });
     onDone(700);

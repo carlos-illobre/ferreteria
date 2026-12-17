@@ -1,6 +1,12 @@
-import { useState } from "preact/hooks";
-import { showToast } from "@lib/ui/index";
+// CU-01 RF-US-01 RF-US-09
+import { useEffect, useState } from "preact/hooks";
+import { useLocation } from "preact-iso";
+import { showToast } from "@lib/ui/Toast/showToast";
+import type { GoogleResult } from "@shared/login/types";
 import { getGoogleSignIn } from "../api";
+import { fingerprintMark } from "../fingerprintMark";
+import { fingerprintSignIn } from "../fingerprintSignIn";
+import { googleResult } from "../googleResult";
 import { useEnterApp } from "../useEnterApp";
 
 export type PhoneWay = "google" | "finger";
@@ -14,27 +20,43 @@ export interface PhoneSignIn {
   enter: (delay: number) => void;
 }
 
-// The phone's ways in (CU-01): Google or the fingerprint; the first time, it offers to register the
-// fingerprint; an account nobody authorized is told so. «Escanear código QR» lets the computer in.
+const deny = (): void => {
+  showToast({
+    text: "Esa cuenta no está autorizada. Pedile a alguien del negocio que la agregue.",
+    icon: "shield-x",
+  });
+};
+
+// The phone's ways in (CU-01): Google or the fingerprint of the day (RF-US-09); back from Google, the first time
+// on this phone it offers to register the fingerprint; an account nobody authorized is told so. «Escanear código
+// QR» lets the computer in.
 export const usePhoneSignIn = (): PhoneSignIn => {
   const enter = useEnterApp();
+  const { query } = useLocation();
   const [busy, setBusy] = useState<PhoneWay | null>(null);
   const [sheet, setSheet] = useState<PhoneSignIn["sheet"]>(null);
-  const signIn = async (way: PhoneWay): Promise<void> => {
-    setBusy(way);
-    const result = await getGoogleSignIn();
+  const afterGoogle = (result: GoogleResult | null): void => {
+    if (result === "in") return fingerprintMark.isHere() ? enter() : setSheet("fingerprint");
+    if (result === "denied") deny();
+  };
+  useEffect(() => afterGoogle(googleResult(query)), []);
+  const google = async (): Promise<void> => {
+    setBusy("google");
+    const result = await getGoogleSignIn("phone");
     setBusy(null);
-    if (result === "firstTime") return setSheet("fingerprint");
-    if (result === "in") return enter();
-    showToast({
-      text: "Esa cuenta no está autorizada. Pedile a alguien del negocio que la agregue.",
-      icon: "shield-x",
-    });
+    afterGoogle(result);
+  };
+  const finger = async (): Promise<void> => {
+    setBusy("finger");
+    const outcome = await fingerprintSignIn();
+    setBusy(null);
+    if (outcome === "in") enter();
+    if (outcome === "google") await google();
   };
   return {
     busy,
     sheet,
-    signIn: (way) => void signIn(way),
+    signIn: (way) => void (way === "google" ? google() : finger()),
     scan: () => setSheet("scan"),
     closeSheet: () => setSheet(null),
     enter,

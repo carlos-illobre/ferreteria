@@ -1,6 +1,10 @@
-import { useState } from "preact/hooks";
-import { showToast } from "@lib/ui/index";
+// CU-01 RF-US-01 RF-US-02
+import { useEffect, useState } from "preact/hooks";
+import { useLocation } from "preact-iso";
+import { showToast } from "@lib/ui/Toast/showToast";
+import type { GoogleResult } from "@shared/login/types";
 import { getGoogleSignIn, getPhoneScan } from "../api";
+import { googleResult } from "../googleResult";
 import { useEnterApp } from "../useEnterApp";
 
 export interface DesktopSignIn {
@@ -12,26 +16,31 @@ export interface DesktopSignIn {
   readCode: () => void;
 }
 
-// The computer's two ways in: the phone reads the code (RF-US-02), or Google (CU-01 «Alternativa»).
+// The computer's two ways in: the phone reads the code (RF-US-02), or Google (CU-01 «Alternativa»); back from
+// Google, in or the red notice of an account nobody authorized.
 export const useDesktopSignIn = (): DesktopSignIn => {
   const enter = useEnterApp();
+  const { query } = useLocation();
   const [isGoogleBusy, setIsGoogleBusy] = useState(false);
   const [isRead, setIsRead] = useState(false);
   const [denials, setDenials] = useState(0);
-  const deny = (): void => setDenials((count) => count + 1);
+  const afterGoogle = (result: GoogleResult | null): void => {
+    if (result === "in") enter();
+    if (result === "denied") setDenials((count) => count + 1);
+  };
+  useEffect(() => afterGoogle(googleResult(query)), []);
   const google = async (): Promise<void> => {
     setIsGoogleBusy(true);
-    const result = await getGoogleSignIn();
+    const result = await getGoogleSignIn("computer");
     setIsGoogleBusy(false);
-    if (result === "denied") deny();
-    else enter();
+    afterGoogle(result);
   };
   const readCode = async (): Promise<void> => {
     if (isRead) return;
     setIsRead(true);
     if ((await getPhoneScan()) === "denied") {
       setIsRead(false);
-      deny();
+      afterGoogle("denied");
       return;
     }
     showToast({ text: "Listo: entraste con la huella del celular", isOk: true, icon: "fingerprint" });

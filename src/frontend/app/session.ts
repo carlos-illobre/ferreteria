@@ -1,4 +1,34 @@
-// The signed-in user. Mock until CU-01 (login) exists; never personal data (docs/ux/lineamientos.md).
+// CU-01: who is signed in, for the frame (its name, email and initials). It comes from the server when the app
+// starts; without a session (never signed in, the computer's Chrome was closed, the phone's new day, RF-US-09)
+// the app opens Ingreso. Never personal data in the code (docs/ux/lineamientos.md): the user comes from the server.
+import { signal } from "@preact/signals";
+import { HttpError } from "@lib/http/HttpError";
+import { deleteSession, getAccount } from "@features/login/api";
+import type { Account } from "@shared/login/types";
+
+const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
+const LOGIN = `${import.meta.env.BASE_URL}login`;
+
+// Out: no session. The sample phone of the computer's Ingreso is the app in a frame: it stays where it is.
+const isOut = (error: unknown): boolean =>
+  error instanceof HttpError && error.kind === "sessionExpired" && window.self === window.top;
+
+const load = async (): Promise<void> => {
+  try {
+    user.value = (await getAccount()).account;
+  } catch (error) {
+    if (isOut(error) && location.pathname !== LOGIN) location.replace(LOGIN);
+  }
+};
+
+// «Salir»: the session ends on the server too; without connection, the screen leaves all the same.
+const signOut = (): void => void deleteSession().catch(() => undefined);
+
 export const session = {
-  user: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
+  // Read in a render, it redraws once the user arrives.
+  get user(): Account["account"] {
+    return user.value;
+  },
+  load,
+  signOut,
 };
