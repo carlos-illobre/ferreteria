@@ -1,4 +1,10 @@
 // What Planillas and Historial de precios exchange with the backend (CU-04, CU-05, RF-LP-07).
+import type { InferOutput } from "valibot";
+import type { importSheetSchema } from "./schemas";
+
+// RF-LP-06: a sheet already uploaded, to import; isWithVat is the answer to the VAT question, null while
+// not asked.
+export type ImportSheet = InferOutput<typeof importSheetSchema>;
 
 // new: the one just imported; current: in force; pending: no reader knows its format yet (RF-LP-04);
 // rejected: two readers recognise it, so it is not imported.
@@ -17,6 +23,8 @@ export interface SupplierList {
   state: SupplierListState;
   // The new reader asked for this format (RF-LP-02, RF-LP-04); absent when none was asked.
   parserRequest?: ParserRequest;
+  // RF-LP-18: where the file is downloaded from, as it was uploaded; absent in the mocks.
+  fileUrl?: string;
 }
 
 // A new reader asked for an unknown format: waiting for it, it arrived and does not recognise the
@@ -63,7 +71,8 @@ export interface ImportSummary {
   upCount: number;
   goneCount: number;
   unreadCount: number;
-  averageChange: number;
+  // null on the supplier's first list: nothing to compare with.
+  averageChange: number | null;
   // The ones that rose the most.
   topRises: PriceChange[];
 }
@@ -73,9 +82,26 @@ export interface VatQuestion {
   supplier: string;
   file: string;
   readCount: number;
-  // The answer given for the previous list of this format, marked from the start.
-  previousHasVat: boolean;
+  // The answer given for the previous list of this format, marked from the start; null on its first list.
+  previousHasVat: boolean | null;
   previousNote: string;
   // A few rows of the file: code and what was read.
   sample: [string, string][];
+  // The file as the server stored it, to import it with the answer.
+  upload?: string;
 }
+
+// Planillas (P-12): the lists in force and the files waiting, the past imports and what the last one changed.
+export interface ListsData {
+  lists: SupplierList[];
+  pastImports: PriceImport[];
+  // null while nothing was imported.
+  lastImport: ImportSummary | null;
+}
+
+// What an import ends in (CU-04): imported, waiting for the VAT answer (step 3), or not read (no parser or two,
+// alternative flows); list is the file as Planillas now shows it.
+export type ImportAnswer =
+  | { kind: "imported"; data: ListsData; list: SupplierList; changedCount: number }
+  | { kind: "vat"; question: VatQuestion }
+  | { kind: "unread"; data: ListsData; list: SupplierList };

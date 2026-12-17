@@ -1,0 +1,105 @@
+// The anomalies of an import and the VAT question (CU-04 step 3, RF-LP-06, RF-AN-03).
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ImportAnswer } from "@shared/lists/types";
+import type { ParserContract } from "./parserContract";
+import {
+  firstRows as first,
+  listed,
+  listsApp,
+  sheetOf,
+  testParser,
+  type ListsApp,
+  type TestRow,
+} from "./testLists";
+
+const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
+vi.mock("./parsers", () => ({ parsers }));
+
+afterEach(() => void parsers.splice(0));
+
+const products = ({ db }: ListsApp) =>
+  db
+    .selectFrom("product")
+    .select(["code", "status", "list_price_e4", "search_text", "catalog_version"])
+    .orderBy("code")
+    .execute();
+const anomalies = ({ db }: ListsApp) =>
+  db.selectFrom("anomaly").select(["type", "subject", "closed_at"]).execute();
+
+describe("anomalies of an import (CU-04, RF-AN-03)", () => {
+  it("CU-04: a supplier whose prices rose on average more than the threshold (15 %)", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    await app.importSheet(sheetOf("erpa", [["L1", "Llave", 114], ...first.slice(1)]));
+    expect(await anomalies(app)).toEqual([]);
+    await app.importSheet(sheetOf("erpa", [["L1", "Llave", 200], ...first.slice(1)]));
+    expect(await anomalies(app)).toEqual([{ type: "costRise", subject: "ERPA", closed_at: null }]);
+  });
+
+  it("RF-AN-03: more unread rows than the threshold (5 %)", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    const many: TestRow[] = Array.from({ length: 19 }, (_, index) => [`C${index}`, "Clavo", 10]);
+    await app.importSheet([...sheetOf("erpa", many), ["título", "", ""]]);
+    expect(await anomalies(app)).toEqual([]);
+    app.setNow("2026-12-17T15:00:00.000Z");
+    await app.importSheet([...sheetOf("erpa", many), ["título", "", ""], ["nota", "", ""]]);
+    expect(await anomalies(app)).toEqual([{ type: "unreadRows", subject: "ERPA", closed_at: null }]);
+    expect((await listed(app)).lastImport?.unreadCount).toBe(2);
+  });
+});
+
+describe("the VAT question (CU-04 step 3, RF-LP-06)", () => {
+  const ask = (app: ListsApp, isWithVat: boolean | null): Promise<ImportAnswer> =>
+    app.importSheet(sheetOf("ixnova", first), { fileName: "IXNOVA 49.csv", isWithVat });
+
+  it("RF-LP-06: a parser that does not know it asks first, with a few rows; nothing is imported yet", async () => {
+    parsers.push(testParser("ixnova", "IXNOVA", null));
+    const app = await listsApp();
+    const answer = await ask(app, null);
+    expect(answer).toMatchObject({
+      kind: "vat",
+      question: {
+        supplier: "IXNOVA",
+        file: "IXNOVA 49.csv",
+        readCount: 3,
+        previousHasVat: null,
+        previousNote: "Primera lista de este formato: elegí la respuesta.",
+        sample: [
+          ["L1", "Llave acética 13 mm · $ 100,00"],
+          ["L2", "Pinza universal · $ 200,00"],
+          ["L3", "Sierra copa · $ 300,00"],
+        ],
+      },
+    });
+    expect(await products(app)).toEqual([]);
+  });
+
+  it("RF-LP-06: answered, it imports; the next list comes marked with that answer", async () => {
+    parsers.push(testParser("ixnova", "IXNOVA", null));
+    const app = await listsApp();
+    const answer = await ask(app, true);
+    expect(answer.kind === "imported" && answer.list.vat).toEqual({
+      label: "Con IVA",
+      source: "respondido al importar",
+    });
+    expect((await app.db.selectFrom("product").select("is_list_with_vat").execute())[0]).toEqual({
+      is_list_with_vat: 1,
+    });
+    app.setNow("2026-12-20T15:00:00.000Z");
+    expect(await ask(app, null)).toMatchObject({
+      question: { previousHasVat: true, previousNote: "Marcado: lo que respondiste el 16/12." },
+    });
+    await ask(app, true);
+    expect(await anomalies(app)).toEqual([]);
+  });
+
+  it("RF-LP-06: a different answer from the previous one opens an anomaly", async () => {
+    parsers.push(testParser("ixnova", "IXNOVA", null));
+    const app = await listsApp();
+    await ask(app, false);
+    await ask(app, true);
+    expect(await anomalies(app)).toEqual([{ type: "vatAnswerChanged", subject: "IXNOVA", closed_at: null }]);
+  });
+});

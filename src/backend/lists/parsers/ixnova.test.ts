@@ -1,19 +1,14 @@
 // CU-05: IXNOVA's parser against its sample (docs/analisis/muestras, control table) and small made-up books.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { read, utils } from "xlsx";
 import type { SheetBook } from "../parserContract";
+import { readBook } from "../readBook";
 import { ixnova } from "./ixnova";
 
 const samples = "docs/analisis/muestras";
 const fileName = "lista_precios_ixnova_14-8-2026.xlsx";
 
-// Test-only reading: the SheetJS → SheetBook converter belongs to the import (V4).
-const load = (name: string): SheetBook =>
-  Object.entries(read(readFileSync(`${samples}/${name}`)).Sheets).map(([sheet, cells]) => ({
-    name: sheet,
-    rows: utils.sheet_to_json<(string | number | null)[]>(cells, { header: 1, raw: true, defval: null }),
-  }));
+const load = (name: string): SheetBook => readBook(readFileSync(`${samples}/${name}`), "xlsx");
 
 const sample = load(fileName);
 const list = ixnova.parse(sample, fileName);

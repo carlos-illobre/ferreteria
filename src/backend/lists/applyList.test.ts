@@ -1,0 +1,79 @@
+// How a list changes the catalog (CU-04 step 4, RF-LP-07, RF-LP-09, RF-LP-13, RF-LP-14, RF-LP-16, ADR-0029 §2).
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ParserContract } from "./parserContract";
+import { firstRows as first, listed, listsApp, sheetOf, testParser, type ListsApp } from "./testLists";
+
+const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
+vi.mock("./parsers", () => ({ parsers }));
+
+afterEach(() => void parsers.splice(0));
+
+const products = ({ db }: ListsApp) =>
+  db
+    .selectFrom("product")
+    .select(["code", "status", "list_price_e4", "search_text", "catalog_version"])
+    .orderBy("code")
+    .execute();
+
+describe("the catalog after a list (CU-04 step 4)", () => {
+  it("ADR-0029 §2: only the products that changed get a new catalog version", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    await app.importSheet(sheetOf("erpa", [...first.slice(0, 2), ["L3", "Sierra copa", 330]]));
+    expect((await products(app)).map(({ catalog_version }) => catalog_version)).toEqual([1, 1, 2]);
+  });
+
+  it("RF-LP-07: a discontinued product that comes back is new again", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    app.setNow("2026-12-17T15:00:00.000Z");
+    await app.importSheet(sheetOf("erpa", first.slice(0, 2)));
+    app.setNow("2026-12-18T15:00:00.000Z");
+    await app.importSheet(sheetOf("erpa", first));
+    expect((await listed(app)).lastImport).toMatchObject({ newCount: 1, goneCount: 0, averageChange: 0 });
+    expect((await products(app)).map(({ status }) => status)).toEqual(["listed", "listed", "listed"]);
+  });
+
+  it("RF-LP-14 RF-LP-13 RF-LP-16: a symbolic price is not for sale; quantity notes and offers are kept as read", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(
+      sheetOf("erpa", [
+        ["X1", "Exhibidor", 0.01],
+        ["X2", "Cinta", 50, "", "x 12 un. $ 45 c/u", 40, "2026-12-31"],
+        ["X2", "Cinta repetida", 99],
+      ]),
+    );
+    const rows = await app.db
+      .selectFrom("product")
+      .select(["code", "status", "quantity_note", "offer_price_e4", "offer_until_day"])
+      .orderBy("code")
+      .execute();
+    expect(rows).toEqual([
+      { code: "X1", status: "notForSale", quantity_note: null, offer_price_e4: null, offer_until_day: null },
+      {
+        code: "X2",
+        status: "listed",
+        quantity_note: "x 12 un. $ 45 c/u",
+        offer_price_e4: 400_000,
+        offer_until_day: "2026-12-31",
+      },
+    ]);
+    expect((await listed(app)).lists[0]).toMatchObject({ productCount: 2, offerCount: 1 });
+  });
+
+  it("RF-LP-09: the same code of two suppliers is two products", async () => {
+    parsers.push(testParser("erpa", "ERPA"), testParser("3ge", "3GE"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    app.setNow("2026-12-16T16:00:00.000Z");
+    await app.importSheet(sheetOf("3ge", first));
+    expect(await products(app)).toHaveLength(6);
+    expect((await listed(app)).lists.map(({ supplier, state }) => [supplier, state])).toEqual([
+      ["3GE", "new"],
+      ["ERPA", "current"],
+    ]);
+  });
+});

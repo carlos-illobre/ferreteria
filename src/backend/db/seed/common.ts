@@ -2,6 +2,7 @@
 // feature's seed adds what it needs on top. No real people: invented emails only.
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { foldSearchText } from "@shared/catalog/foldSearchText";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
 import { commonProducts, type SeedProduct } from "./commonProducts";
@@ -10,13 +11,8 @@ type Row<Table extends keyof Database> = Insertable<Database[Table]>;
 
 const supplierNames = { erpa: "ERPA", threeGe: "3GE", ixnova: "IXNOVA" };
 
-// Lower case without accents (ADR-0022 §4).
 const searchText = (product: SeedProduct): string =>
-  [product.name, product.brand, product.code, product.presentation]
-    .join(" ")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+  foldSearchText([product.name, product.brand, product.code, product.presentation].join(" "));
 
 const productRow = (product: SeedProduct, now: string): Row<"product"> => ({
   id: product.id,
