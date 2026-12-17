@@ -1,6 +1,7 @@
 // What a screen loads (ADR-0046): it arrives, it loads again when asked for something else, an old answer is
 // ignored, and a failed load goes to the frame with its retry (RF-GE-01, ADR-0028 §7).
 import { h, render } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadFailure } from "./loadFailure";
 import { useLoaded, type LoadedOptions } from "./useLoaded";
@@ -11,7 +12,9 @@ interface Shown {
   leave: () => void;
 }
 
-// A screen that loads `load(id)` and keeps what it showed on each render.
+// A screen that loads `load(id)` and keeps what it showed on each render. `show` and `leave` run inside act(), so
+// the effects and the cleanups of a screen that left (Preact 11 defers them past the next frame) have run when
+// they return: a wall-clock wait would be too short on a busy machine.
 const screen = (load: (id: string) => Promise<string>, options: LoadedOptions = {}): Shown => {
   const seen: (string | undefined)[] = [];
   const parent = {} as Element;
@@ -21,8 +24,8 @@ const screen = (load: (id: string) => Promise<string>, options: LoadedOptions = 
   };
   return {
     seen,
-    show: (id) => render(h(Screen, { id }), parent),
-    leave: () => render(null, parent),
+    show: (id) => act(() => render(h(Screen, { id }), parent)),
+    leave: () => act(() => render(null, parent)),
   };
 };
 const later = <T>(): {
@@ -61,15 +64,18 @@ describe("useLoaded", () => {
 
   it("RF-GE-01: asked for another one, it keeps the old one until the new one arrives; a late answer is ignored", async () => {
     const answers = { a: later<string>(), b: later<string>() };
-    const { seen, show } = screen((id) => answers[id as "a" | "b"].promise);
+    const load = vi.fn((id: string) => answers[id as "a" | "b"].promise);
+    const { seen, show } = screen(load);
     show("a");
-    await new Promise((resolve) => setTimeout(resolve, 50));
     show("b");
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(load.mock.calls).toEqual([["a"], ["b"]]);
     answers.b.resolve("data b");
     await vi.waitFor(() => expect(seen.at(-1)).toBe("data b"));
-    answers.a.resolve("data a");
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    // Inside act(), so a render it caused would have happened before the check.
+    await act(async () => {
+      answers.a.resolve("data a");
+      await answers.a.promise;
+    });
     expect(seen.at(-1)).toBe("data b");
   });
 
@@ -98,14 +104,16 @@ describe("useLoaded", () => {
 
   it("RF-GE-01: a screen the user left neither shows nor reports what arrives later", async () => {
     const answer = later<string>();
-    const { seen, show, leave } = screen(() => answer.promise);
+    const load = vi.fn(() => answer.promise);
+    const { seen, show, leave } = screen(load);
     show("a");
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // The screen asked for it, so useLoaded handles the rejection: the test never leaves one unhandled.
+    expect(load).toHaveBeenCalledOnce();
     leave();
-    // Preact 11 runs the cleanups of a screen that left after the next frame.
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    answer.reject(new Error("down"));
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await act(async () => {
+      answer.reject(new Error("down"));
+      await answer.promise.catch(() => undefined);
+    });
     expect(loadFailure.value).toBeNull();
     expect(seen).toEqual([undefined]);
   });
