@@ -1,26 +1,12 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
+// tests and the stores' tests. The products are the device's catalog (domain/DeviceCatalog, its own mocks).
 import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
-import { products } from "@domain/mocks/products";
 import { suppliers } from "@domain/mocks/suppliers";
-import type { PricingSettings, Product } from "@shared/sell/types";
+import type { CatalogSaved } from "@shared/catalog/types";
+import type { CatalogData } from "../catalogData";
 
-export interface CatalogData {
-  products: Product[];
-  suppliers: string[];
-  // How many products all the lists have (the screen shows a page of them).
-  total: number;
-  settings: PricingSettings;
-  phoneOwner: string | null;
-  // What the screen opens with: the search, the supplier and the product in sight.
-  query: string;
-  supplier: string | null;
-  openId: string | null;
-}
-
-// Mock data until the backend exists: the products of the lists and what pricing them needs.
 export const getCatalogData = async (): Promise<CatalogData> => ({
-  products,
   suppliers,
   total: 7005,
   settings: pricingSettings,
@@ -30,5 +16,15 @@ export const getCatalogData = async (): Promise<CatalogData> => ({
   openId: "p3",
 });
 
-// The backend stores the product's new barcode or photo.
-export const saveProduct = async (product: Product): Promise<Product> => product;
+// RF-VE-10: the backend keeps the product's new barcode.
+export const saveBarcode: (
+  productId: string,
+  barcode: string | null,
+) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});
+
+// RF-IN-11: the backend keeps the product's new photo.
+export const savePhoto: (productId: string, photoUrl: string | null) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});
