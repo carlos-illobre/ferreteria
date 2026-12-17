@@ -1,0 +1,1 @@
+import{Cn as e,Tt as t}from"./index-Cdumf5bv.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
