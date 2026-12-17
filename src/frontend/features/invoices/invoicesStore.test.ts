@@ -40,7 +40,9 @@ describe("the invoices", () => {
 
   it("CU-13 → CU-15: the ones received with the goods are listed to be paid", async () => {
     const [first] = (await api.getInvoicesData()).invoices as [SupplierInvoice];
-    receivedInvoices.value = [{ ...first, id: "received", deliveryNote: "R 0001-1", receivedDate: "2026-12-11" }];
+    receivedInvoices.value = [
+      { ...first, id: "received", deliveryNote: "R 0001-1", receivedDate: "2026-12-11" },
+    ];
     const store = await loaded();
     expect(shownIn(store)[0]).toBe(first.number);
     expect(store.all.value[0]?.deliveryNote).toBe("R 0001-1");

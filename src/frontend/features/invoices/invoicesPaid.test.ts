@@ -43,7 +43,9 @@ describe("marking an invoice paid (RF-CO-04)", () => {
 
   it("CU-13 → CU-15: one received with the goods is marked paid like the rest", async () => {
     const [first] = (await api.getInvoicesData()).invoices as [SupplierInvoice];
-    receivedInvoices.value = [{ ...first, id: "received", deliveryNote: "R 0001-1", receivedDate: "2026-12-11" }];
+    receivedInvoices.value = [
+      { ...first, id: "received", deliveryNote: "R 0001-1", receivedDate: "2026-12-11" },
+    ];
     const store = await loaded();
     store.markPaid("received");
     expect(store.all.value[0]).toMatchObject({ id: "received", paidDate: "2026-12-11" });
