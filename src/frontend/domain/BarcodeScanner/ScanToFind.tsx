@@ -11,7 +11,6 @@ export interface ScanToFindProps {
   // Where the read code is looked for (and, if unknown, the product to associate it with).
   products: Product[];
   sample: CameraSample | null;
-  phoneOwner: string | null;
   onFound: (product: Product) => void;
   onSaveBarcode: (product: Product, code: string | null) => void;
   onClose: () => void;

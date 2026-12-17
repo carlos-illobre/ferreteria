@@ -5,12 +5,14 @@ import { lastToast } from "@lib/ui/Toast/lastToast";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { toastList } from "@lib/ui/Toast/toastList";
+import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import * as api from "./api";
 import { createProductRecord } from "./createProductRecord";
 import { productRecordActions } from "./productRecordActions";
 import type { ProductRecordStore } from "./ProductRecordContext";
 
 vi.mock("./mocks/api", { spy: true });
+vi.mock("@domain/ProductEdits/mocks/productEditsApi", { spy: true });
 
 const loaded = async (id = "p2"): Promise<ProductRecordStore> => {
   const data = await api.getProductData(id);
@@ -22,7 +24,7 @@ const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 
 afterEach(() => {
   vi.clearAllMocks();
-  vi.mocked(api.getPhoto).mockImplementation(async () => new Blob());
+  vi.mocked(editsApi.getPhoto).mockImplementation(async () => new Blob());
   toastList.value = [];
 });
 
@@ -35,7 +37,7 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
       { code: "111", isFromList: false },
     ]);
     expect(store.file.value.product.barcode).toBe("111");
-    expect(api.saveBarcode).toHaveBeenCalledWith("p3", "111");
+    expect(editsApi.saveBarcode).toHaveBeenCalledWith("p3", "111");
   });
 
   it.each([
@@ -57,7 +59,7 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
 
   it.each(failures)("RF-GE-02: a code not saved (%s) stays on screen, with «Reintentar»", async (kind) => {
     const store = await loaded("p2");
-    vi.mocked(api.saveBarcode).mockRejectedValueOnce(httpFailure(kind));
+    vi.mocked(editsApi.saveBarcode).mockRejectedValueOnce(httpFailure(kind));
     store.saveBarcode("111");
     await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar el código de barras"));
     expect(store.file.value.product.barcode).toBe("111");
@@ -66,12 +68,12 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
   it("RF-IN-11: the photo shows at once and its image is saved; «Deshacer» saves none", async () => {
     const store = await loaded("p2");
     const image = new Blob(["new"]);
-    vi.mocked(api.getPhoto).mockResolvedValueOnce(image);
+    vi.mocked(editsApi.getPhoto).mockResolvedValueOnce(image);
     store.savePhoto("blob:photo");
     expect(store.file.value.product.photoUrl).toBe("blob:photo");
-    await vi.waitFor(() => expect(api.savePhoto).toHaveBeenCalledWith("p2", image));
+    await vi.waitFor(() => expect(editsApi.savePhoto).toHaveBeenCalledWith("p2", image));
     store.savePhoto(null);
-    await vi.waitFor(() => expect(api.savePhoto).toHaveBeenLastCalledWith("p2", null));
+    await vi.waitFor(() => expect(editsApi.savePhoto).toHaveBeenLastCalledWith("p2", null));
   });
 
   it("RNF-08, ADR-0026 §3: «Deshacer» uploads the photo before again, though its file is gone", async () => {
@@ -79,7 +81,7 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     const old = store.file.value.product.photoUrl as string;
     const [before, after] = [new Blob(["before"]), new Blob(["after"])];
     let isGone = false;
-    vi.mocked(api.getPhoto).mockImplementation(async (url) => {
+    vi.mocked(editsApi.getPhoto).mockImplementation(async (url) => {
       if (url !== old) return after;
       if (isGone) throw new Error("404");
       isGone = true;
@@ -87,24 +89,24 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     });
     store.savePhoto("blob:new");
     store.savePhoto(old);
-    await vi.waitFor(() => expect(api.savePhoto).toHaveBeenCalledTimes(2));
-    expect(vi.mocked(api.savePhoto).mock.calls.map(([, image]) => image)).toEqual([after, before]);
+    await vi.waitFor(() => expect(editsApi.savePhoto).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(editsApi.savePhoto).mock.calls.map(([, image]) => image)).toEqual([after, before]);
   });
 
   it("RF-IN-11: a photo before that could not be kept is asked for again on «Deshacer»", async () => {
     const store = await loaded("p1");
     const old = store.file.value.product.photoUrl as string;
     const before = new Blob(["before"]);
-    vi.mocked(api.getPhoto).mockRejectedValueOnce(new Error("offline")).mockResolvedValue(before);
+    vi.mocked(editsApi.getPhoto).mockRejectedValueOnce(new Error("offline")).mockResolvedValue(before);
     store.savePhoto("blob:new");
     store.savePhoto(old);
-    await vi.waitFor(() => expect(api.savePhoto).toHaveBeenCalledTimes(2));
-    expect(vi.mocked(api.savePhoto).mock.calls[1]?.[1]).toBe(before);
+    await vi.waitFor(() => expect(editsApi.savePhoto).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(editsApi.savePhoto).mock.calls[1]?.[1]).toBe(before);
   });
 
   it.each(failures)("RF-GE-02: a photo not saved (%s) stays on screen, with «Reintentar»", async (kind) => {
     const store = await loaded("p2");
-    vi.mocked(api.savePhoto).mockRejectedValueOnce(httpFailure(kind));
+    vi.mocked(editsApi.savePhoto).mockRejectedValueOnce(httpFailure(kind));
     store.savePhoto("blob:photo");
     await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar la foto"));
     expect(store.file.value.product.photoUrl).toBe("blob:photo");

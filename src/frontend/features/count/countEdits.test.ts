@@ -5,8 +5,8 @@ import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h, type ComponentChildren } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@lib/store/runHook";
-import { toastList } from "@lib/ui/Toast/toastList";
-import * as api from "./api";
+import { toastList, type ToastItem } from "@lib/ui/Toast/toastList";
+import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import { CountContext, type CountStore } from "./CountContext";
 import { found, loaded, productOf, type } from "./countTestStore";
 import { minText } from "./components/minText";
@@ -14,11 +14,15 @@ import { ERASE } from "./typeKey";
 import { useCount } from "./useCount";
 
 vi.mock("./mocks/api", { spy: true });
+vi.mock("@domain/ProductEdits/mocks/productEditsApi", { spy: true });
 
 const provided = (store: CountStore) => (inner: ComponentChildren) =>
   h(CountContext.Provider, { value: store }, inner);
 
+const writeOff = { productId: "p1", quantity: 2, reason: "Rota" };
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
   toastList.value = [];
 });
@@ -48,39 +52,52 @@ describe("the keypad (RF-IN-04, RF-VE-07)", () => {
 });
 
 describe("the product's place, a write-off and a code (CU-11)", () => {
-  it("RF-IN-06, RF-IN-07: where it is and its minimum, as the count says it", async () => {
+  it("RF-IN-06, RF-IN-07: where it is and its minimum, as the count says it, saved", async () => {
     const store = await loaded();
     const tape = found(store, "p2");
     expect(minText(tape, store.places.value["p2"])).toBe("Sin mínimo");
     store.savePlace("p2", { location: "Pasillo 1", minStock: 2.5 });
     expect(minText(tape, store.places.value["p2"])).toBe("Mínimo 2,5 un.");
+    expect(editsApi.saveStockPlace).toHaveBeenCalledWith("p2", { location: "Pasillo 1", minStock: 2.5 });
   });
 
-  it("RF-IN-08: a write-off takes the units out of the stock; «Deshacer» puts them back", async () => {
+  it("RF-GE-02: a place not saved stays on screen, in a notice with «Reintentar»", async () => {
     const store = await loaded();
-    store.writeOff({ productId: "p1", quantity: 2, reason: "Rotura" }, false);
-    expect(productOf(store, "p1")?.stock).toBe(5);
-    store.writeOff({ productId: "p1", quantity: 2, reason: "Rotura" }, true);
-    store.writeOff({ productId: "p2", quantity: 1, reason: "Rotura" }, false);
-    expect([productOf(store, "p1")?.stock, productOf(store, "p2")?.stock]).toEqual([7, -1]);
+    vi.mocked(editsApi.saveStockPlace).mockRejectedValueOnce(httpFailure("offline"));
+    store.savePlace("p2", { location: "Pasillo 1", minStock: null });
+    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar la ubicación y el mínimo"));
+    expect(store.places.value["p2"]).toEqual({ location: "Pasillo 1", minStock: null });
   });
 
-  it("RF-VE-10: a code read stays with the product and is saved; a photo shows at once", async () => {
+  it("RF-IN-08: a write-off takes the units out at once and is sent 5 s later", async () => {
+    vi.useFakeTimers();
+    const store = await loaded();
+    store.writeOff(writeOff);
+    expect([productOf(store, "p1")?.stock, lastToast()?.text]).toEqual([5, "Se dio de baja 2 un. · Rota"]);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(editsApi.saveWriteOff).toHaveBeenCalledWith(writeOff, expect.any(String));
+  });
+
+  it("RNF-08: «Deshacer» puts the units back and nothing is sent", async () => {
+    vi.useFakeTimers();
+    const store = await loaded();
+    const undo = (): void => (lastToast() as ToastItem).onUndo?.();
+    store.writeOff(writeOff);
+    undo();
+    store.writeOff({ productId: "nope", quantity: 1, reason: "Rota" });
+    expect([productOf(store, "p1")?.stock, lastToast()?.text]).toEqual([7, "Se dio de baja 1 un. · Rota"]);
+    undo();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(editsApi.saveWriteOff).not.toHaveBeenCalled();
+  });
+
+  it("RF-VE-10, RF-IN-11: a code read and a photo stay with the product and are saved", async () => {
     const store = await loaded();
     store.saveBarcode("p2", "7790000000017");
     store.savePhoto("p2", "blob:photo");
     expect(productOf(store, "p2")).toMatchObject({ barcode: "7790000000017", photoUrl: "blob:photo" });
-    expect(api.saveBarcode).toHaveBeenCalledWith("p2", "7790000000017");
-  });
-
-  it("RF-GE-02: a code not saved stays on screen, in a notice with «Reintentar»", async () => {
-    const store = await loaded();
-    vi.mocked(api.saveBarcode).mockRejectedValueOnce(httpFailure("offline"));
-    store.saveBarcode("p2", "111");
-    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar el código de barras"));
-    expect(productOf(store, "p2")?.barcode).toBe("111");
-    await lastToast()?.failure?.onRetry();
-    expect(api.saveBarcode).toHaveBeenCalledTimes(2);
+    expect(editsApi.saveBarcode).toHaveBeenCalledWith("p2", "7790000000017");
+    await vi.waitFor(() => expect(editsApi.savePhoto).toHaveBeenCalledWith("p2", expect.any(Blob)));
   });
 
   it("CU-11: every piece of the screen reads the same store", async () => {

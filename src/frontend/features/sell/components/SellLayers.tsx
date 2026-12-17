@@ -27,7 +27,6 @@ export const SellLayers = (): JSX.Element => {
     <>
       <LineDetail />
       <ProductCameraLayers
-        phoneOwner={sell.data.phoneOwner}
         scan={sell.isScanning.value ? scan : null}
         barcode={barcodeOf ? { product: barcodeOf, onClose: () => (sell.barcodeId.value = null) } : null}
         photo={photoOf ? { product: photoOf, onClose: () => (sell.photoId.value = null) } : null}

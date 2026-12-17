@@ -23,13 +23,11 @@ export const ProductLayers = (): JSX.Element => {
       {record.isWritingOff.value && (
         <WriteOffDialog
           product={product}
-          onSave={(writeOff) => record.writeOff(writeOff, false)}
-          onUndo={(writeOff) => record.writeOff(writeOff, true)}
+          onSave={record.writeOff}
           onClose={() => (record.isWritingOff.value = false)}
         />
       )}
       <ProductCameraLayers
-        phoneOwner={record.data.phoneOwner}
         barcode={
           record.isAssociating.value ? { product, onClose: () => (record.isAssociating.value = false) } : null
         }

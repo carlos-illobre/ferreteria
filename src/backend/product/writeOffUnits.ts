@@ -10,13 +10,9 @@ import { moveStock } from "@backend/app/moveStock";
 import type { WriteOffReason } from "@backend/db/tables/common";
 import type { CatalogSaved } from "@shared/catalog/types";
 import type { SaveWriteOff } from "@shared/product/types";
+import { writeOffReasons } from "@shared/product/writeOffReasons";
 
-// The chips of the write-off dialog; anything else is what was written for «Otro» (RF-IN-12).
-const chipReasons: Record<string, WriteOffReason> = {
-  Rota: "breakage",
-  Vencida: "expired",
-  "Uso interno": "ownUse",
-};
+const chipReasons: Record<string, WriteOffReason> = writeOffReasons;
 
 export const writeOffUnits = async (
   c: Context<AppEnv>,

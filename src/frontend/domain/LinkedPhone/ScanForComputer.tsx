@@ -36,5 +36,5 @@ export const ScanForComputer = (): JSX.Element | null => {
     setOpen(false);
     void send(code);
   };
-  return <ScanDialog sample={null} phoneOwner={null} onRead={onRead} onClose={() => setOpen(false)} />;
+  return <ScanDialog sample={null} onRead={onRead} onClose={() => setOpen(false)} />;
 };

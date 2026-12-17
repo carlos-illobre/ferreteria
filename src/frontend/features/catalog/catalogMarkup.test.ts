@@ -8,12 +8,14 @@ import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
+import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import * as api from "./api";
 import type { CatalogStore } from "./CatalogContext";
 import { catalogActions } from "./catalogActions";
 import { createCatalog } from "./createCatalog";
 
 vi.mock("./mocks/api", { spy: true });
+vi.mock("@domain/ProductEdits/mocks/productEditsApi", { spy: true });
 
 const loaded = async (): Promise<CatalogStore> => {
   const catalog = createCatalog(await api.getCatalogData(), signal<Product[]>(mockRows), signal(null));
@@ -30,14 +32,14 @@ describe("the % chosen in Productos (RF-PR-02)", () => {
     const store = await loaded();
     store.setMarkup("p2", 50);
     expect(store.markups.value["p2"]).toBe(50);
-    expect(api.saveMarkup).toHaveBeenCalledWith("p2", 50);
+    expect(editsApi.saveMarkup).toHaveBeenCalledWith("p2", 50);
   });
 
   it.each<HttpErrorKind>(["saveFailed", "sessionExpired", "offline"])(
     "RF-GE-02: not saved (%s), it stays chosen, with «Reintentar»",
     async (kind) => {
       const store = await loaded();
-      vi.mocked(api.saveMarkup).mockRejectedValueOnce(httpFailure(kind));
+      vi.mocked(editsApi.saveMarkup).mockRejectedValueOnce(httpFailure(kind));
       store.setMarkup("p2", 25);
       await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar el porcentaje"));
       expect(store.markups.value["p2"]).toBe(25);

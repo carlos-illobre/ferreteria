@@ -6,5 +6,4 @@ export interface ProductData {
   file: ProductFile;
   // RF-PR-02: the markups offered.
   settings: Pick<PricingSettings, "markups">;
-  phoneOwner: string | null;
 }

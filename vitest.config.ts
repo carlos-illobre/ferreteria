@@ -27,9 +27,16 @@ export default defineConfig({
         "src/frontend/lib/store/**/*.ts",
         "src/frontend/lib/ui/Toast/sendWithUndo.ts",
         "src/frontend/app/frame/frameAlerts.ts",
+        // K2: what any screen changes of a product (its requests, like a feature's api.ts, are left out).
+        "src/frontend/domain/ProductEdits/**/*.ts",
         ...connected.map((feature) => `${features}/${feature}/**/*.ts`),
       ],
-      exclude: ["**/*.test.ts", `${features}/*/api.ts`, "**/mocks/**"],
+      exclude: [
+        "**/*.test.ts",
+        `${features}/*/api.ts`,
+        "src/frontend/domain/ProductEdits/productEditsApi.ts",
+        "**/mocks/**",
+      ],
       thresholds: { 100: true },
       reporter: [["text", { skipFull: true }]],
     },

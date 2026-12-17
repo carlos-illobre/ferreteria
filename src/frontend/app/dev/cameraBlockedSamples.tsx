@@ -7,7 +7,6 @@ import { ScanDialog } from "@domain/BarcodeScanner/ScanDialog";
 import { PhotoCamera } from "@domain/ProductPhoto/PhotoCamera";
 import { products } from "@domain/mocks/products";
 import { simulatedCamera } from "@domain/CameraSample/mocks/simulatedCamera";
-import { linkedPhoneOwner } from "@domain/mocks/linkedPhoneOwner";
 import type { Product } from "@shared/sell/types";
 
 const noop = (): void => undefined;
@@ -39,12 +38,7 @@ const Opener = ({
 const Scan = ({ problem }: { problem: CameraProblem }): JSX.Element => (
   <Opener label="Escanear">
     {(onClose) => (
-      <ScanDialog
-        sample={{ ...simulatedCamera(product("p5")), problem }}
-        phoneOwner={linkedPhoneOwner}
-        onRead={noop}
-        onClose={onClose}
-      />
+      <ScanDialog sample={{ ...simulatedCamera(product("p5")), problem }} onRead={noop} onClose={onClose} />
     )}
   </Opener>
 );
