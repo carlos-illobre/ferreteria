@@ -27,6 +27,8 @@ export default defineConfig({
         "src/frontend/lib/store/**/*.ts",
         "src/frontend/lib/ui/Toast/sendWithUndo.ts",
         "src/frontend/app/frame/frameAlerts.ts",
+        "src/frontend/app/frame/createReportOpening.ts",
+        "src/frontend/lib/image/captureMarks.ts",
         // K2: what any screen changes of a product (its requests, like a feature's api.ts, are left out).
         "src/frontend/domain/ProductEdits/**/*.ts",
         ...connected.map((feature) => `${features}/${feature}/**/*.ts`),
