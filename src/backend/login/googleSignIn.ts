@@ -70,7 +70,7 @@ const failed = (c: Context<AppEnv>, result: GoogleResult): GoogleResult => {
 
 const resultOf = async (c: Context<AppEnv>): Promise<GoogleResult> => {
   const checks = takeChecks(c);
-  if (attempts.isBlocked(c)) return "failed";
+  if (attempts.isBlocked(c)) return "limited";
   const user = await verified(c, checks);
   if (!user) return failed(c, "failed");
   const userId = await authorizedUserOf(c, user.email);

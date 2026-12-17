@@ -2,7 +2,7 @@
 // Anything else in the address is no result.
 import type { GoogleResult } from "@shared/login/types";
 
-const results: readonly string[] = ["in", "denied", "failed"] satisfies GoogleResult[];
+const results: readonly string[] = ["in", "denied", "limited", "failed"] satisfies GoogleResult[];
 
 export const googleResult = (query: Record<string, string>): GoogleResult | null => {
   const result = query["google"] ?? "";

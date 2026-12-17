@@ -7,6 +7,7 @@ import { getGoogleSignIn } from "../api";
 import { fingerprintMark } from "../fingerprintMark";
 import { fingerprintSignIn } from "../fingerprintSignIn";
 import { googleResult } from "../googleResult";
+import { signInNotice } from "../signInNotice";
 import { useEnterApp } from "../useEnterApp";
 
 export type PhoneWay = "google" | "finger";
@@ -28,7 +29,8 @@ const deny = (): void => {
 };
 
 // The phone's ways in (CU-01): Google or the fingerprint of the day (RF-US-09); back from Google, the first time
-// on this phone it offers to register the fingerprint; an account nobody authorized is told so. «Escanear código
+// on this phone it offers to register the fingerprint; an account nobody authorized, a failed return or too many
+// attempts are told so. «Escanear código
 // QR» lets the computer in.
 export const usePhoneSignIn = (): PhoneSignIn => {
   const enter = useEnterApp();
@@ -37,7 +39,8 @@ export const usePhoneSignIn = (): PhoneSignIn => {
   const [sheet, setSheet] = useState<PhoneSignIn["sheet"]>(null);
   const afterGoogle = (result: GoogleResult | null): void => {
     if (result === "in") return fingerprintMark.isHere() ? enter() : setSheet("fingerprint");
-    if (result === "denied") deny();
+    if (result === "denied") return deny();
+    if (result) signInNotice(result);
   };
   useEffect(() => afterGoogle(googleResult(query)), []);
   const google = async (): Promise<void> => {

@@ -31,6 +31,16 @@ describe("back from Google", () => {
     expect(hook.latest().denials).toBe(1);
     expect(hook.route).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["failed", "No se pudo entrar con Google. Probá de nuevo."],
+    ["limited", "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
+  ])("CU-01: a return that %s is told why", async (google, text) => {
+    const hook = testHook(useDesktopSignIn, { google });
+    await settle();
+    expect(toastList.value.at(-1)?.text).toBe(text);
+    expect(hook.latest().denials).toBe(0);
+  });
 });
 
 describe("the ways in", () => {

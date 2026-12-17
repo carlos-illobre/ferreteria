@@ -10,8 +10,9 @@ import { fakeStorage, testHook } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
 
-const failure = (kind: HttpErrorKind): HttpError =>
-  new HttpError({ kind, status: 0, code: null, message: kind });
+const failure = (kind: HttpErrorKind, status = 0): HttpError =>
+  new HttpError({ kind, status, code: null, message: kind });
+const lastToast = (): string | undefined => toastList.value.at(-1)?.text;
 const settle = async (): Promise<void> => void (await vi.advanceTimersByTimeAsync(2000));
 
 beforeEach(() => {
@@ -47,16 +48,23 @@ describe("back from Google", () => {
     expect(toastList.value.at(-1)?.text).toMatch(/^Esa cuenta no está autorizada/);
   });
 
-  it.each([{ google: "failed" }, { google: "other" }, {}])(
-    "CU-01: with %o it stays on Ingreso",
-    async (query) => {
-      const hook = testHook(usePhoneSignIn, query);
-      await settle();
-      expect(hook.latest().sheet).toBeNull();
-      expect(hook.route).not.toHaveBeenCalled();
-      expect(toastList.value).toEqual([]);
-    },
-  );
+  it.each([
+    ["failed", "No se pudo entrar con Google. Probá de nuevo."],
+    ["limited", "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
+  ])("CU-01: a return that %s is told why", async (google, text) => {
+    const hook = testHook(usePhoneSignIn, { google });
+    await settle();
+    expect(lastToast()).toBe(text);
+    expect(hook.route).not.toHaveBeenCalled();
+  });
+
+  it.each([{ google: "other" }, {}])("CU-01: with %o it stays on Ingreso, silent", async (query) => {
+    const hook = testHook(usePhoneSignIn, query);
+    await settle();
+    expect(hook.latest().sheet).toBeNull();
+    expect(hook.route).not.toHaveBeenCalled();
+    expect(toastList.value).toEqual([]);
+  });
 });
 
 describe("the ways in", () => {
@@ -84,25 +92,40 @@ describe("the ways in", () => {
     expect(fingerprintMark.isHere()).toBe(true);
   });
 
-  it.each<HttpErrorKind>(["sessionExpired", "saveFailed"])(
+  it.each([failure("sessionExpired", 401), failure("saveFailed", 403)])(
     "RF-US-09: with nothing to unlock (%s) it goes on with Google",
-    async (kind) => {
-      vi.mocked(api.saveFingerprintSignIn).mockRejectedValueOnce(failure(kind));
+    async (error) => {
+      vi.mocked(api.saveFingerprintSignIn).mockRejectedValueOnce(error);
       testHook(usePhoneSignIn).latest().signIn("finger");
       await settle();
       expect(api.getGoogleSignIn).toHaveBeenCalledWith("phone");
     },
   );
 
-  it.each([failure("offline"), new DOMException("Cancelled", "NotAllowedError")])(
-    "RF-US-09: cancelled or without connection (%s), it waits for another try",
-    async (error) => {
-      vi.mocked(api.saveFingerprintSignIn).mockRejectedValueOnce(error);
+  it.each([
+    [failure("offline"), "Sin conexión. Probá de nuevo cuando vuelva."],
+    [failure("saveFailed", 429), "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
+    [failure("saveFailed", 500), "No se pudo entrar con la huella. Probá de nuevo."],
+    [new TypeError("no WebAuthn"), "No se pudo entrar con la huella. Probá de nuevo."],
+  ])("RF-US-09: a fingerprint that fails (%s) says why and waits for another try", async (error, text) => {
+    vi.mocked(api.saveFingerprintSignIn).mockRejectedValueOnce(error);
+    const hook = testHook(usePhoneSignIn);
+    hook.latest().signIn("finger");
+    await settle();
+    expect(lastToast()).toBe(text);
+    expect(hook.latest().busy).toBeNull();
+    expect(api.getGoogleSignIn).not.toHaveBeenCalled();
+    expect(hook.route).not.toHaveBeenCalled();
+  });
+
+  it.each(["NotAllowedError", "AbortError"])(
+    "RF-US-09: a fingerprint the user cancelled (%s) says nothing",
+    async (name) => {
+      vi.mocked(api.saveFingerprintSignIn).mockRejectedValueOnce(new DOMException("Cancelled", name));
       const hook = testHook(usePhoneSignIn);
       hook.latest().signIn("finger");
       await settle();
-      expect(hook.latest().busy).toBeNull();
-      expect(api.getGoogleSignIn).not.toHaveBeenCalled();
+      expect(toastList.value).toEqual([]);
       expect(hook.route).not.toHaveBeenCalled();
     },
   );

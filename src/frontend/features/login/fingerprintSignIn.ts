@@ -1,9 +1,10 @@
 // RF-US-09: the phone's fingerprint of the day, and what it ended in: in; Google, when there is nothing to unlock
-// (the 30 days passed, no fingerprint, a refused one: RF-US-09 «después se entra otra vez con Google»); or
-// nothing, when the user cancelled or there is no connection (they try again).
-import { HttpError } from "@lib/http/HttpError";
+// (the 30 days passed, no fingerprint, a refused one: RF-US-09 «después se entra otra vez con Google»); or it stays,
+// saying why unless the user cancelled it.
 import { saveFingerprintSignIn } from "./api";
+import { fingerprintFailure } from "./fingerprintFailure";
 import { fingerprintMark } from "./fingerprintMark";
+import { signInNotice } from "./signInNotice";
 
 export const fingerprintSignIn = async (): Promise<"in" | "google" | null> => {
   try {
@@ -11,8 +12,9 @@ export const fingerprintSignIn = async (): Promise<"in" | "google" | null> => {
     fingerprintMark.set();
     return "in";
   } catch (error) {
-    const isRefused =
-      error instanceof HttpError && (error.kind === "sessionExpired" || error.kind === "saveFailed");
-    return isRefused ? "google" : null;
+    const failure = fingerprintFailure(error);
+    if (failure === "refused") return "google";
+    if (failure !== "cancelled") signInNotice(failure === "failed" ? "fingerprint" : failure);
+    return null;
   }
 };

@@ -55,12 +55,12 @@ describe("refused", () => {
 });
 
 describe("limit of attempts", () => {
-  it("ADR-0031 §8: after 10 failures in 15 minutes the address is refused, even with a good account", async () => {
+  it("ADR-0031 §8: after 10 failures in 15 minutes the address is refused, even with a good account, and told why", async () => {
     const app = await testApp();
     const ip = "198.51.100.7";
     for (let attempt = 0; attempt < 10; attempt += 1)
       expect(await resultOf(app, { email: "stranger@example.com", ip })).toBe("/login?google=denied");
-    expect(await resultOf(app, { email: "user@example.com", ip })).toBe("/login?google=failed");
+    expect(await resultOf(app, { email: "user@example.com", ip })).toBe("/login?google=limited");
     expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.8" })).toBe("/login?google=in");
     app.setNow("2026-12-16T15:15:00.000Z");
     expect(await resultOf(app, { email: "user@example.com", ip })).toBe("/login?google=in");
@@ -71,7 +71,7 @@ describe("limit of attempts", () => {
     for (let attempt = 0; attempt < 10; attempt += 1)
       await resultOf(app, { email: "stranger@example.com", ip: `10.0.0.${attempt}, 198.51.100.9` });
     expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.9" })).toBe(
-      "/login?google=failed",
+      "/login?google=limited",
     );
   });
 
