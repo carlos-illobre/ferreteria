@@ -8,4 +8,7 @@ export const e2eNow = "2026-12-16T15:00:00.000Z";
 export const e2eToken = "e2e-made-up-session-token";
 // The same user's phone, just signed in with Google (unlocked for the day, no fingerprint yet).
 export const e2ePhoneToken = "e2e-made-up-phone-token";
+// The second invented user's phone, just signed in with Google: it never registers a fingerprint before the test
+// that needs a phone without one (the first user's phone gets one in several tests).
+export const e2eBarePhoneToken = "e2e-made-up-bare-phone-token";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);
