@@ -8,7 +8,7 @@ const expected: ColumnKinds<SettingsTables> = {
     user_id: "text",
     is_motion_on: "integer",
     palette: "text",
-    color_mode: "text",
+    color_mode: "text null",
     updated_at: "text",
   },
 };

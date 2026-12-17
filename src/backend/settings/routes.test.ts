@@ -49,6 +49,13 @@ describe("preferences", () => {
     expect(await saved(app)).toEqual(light);
   });
 
+  it("RF-CF-01: a palette chosen before the mode leaves it unset, so each device follows its system", async () => {
+    const app = await testApp();
+    const palette = { isMotionOn: true, palette: "clay", colorMode: null };
+    await app.request("/api/settings/preferences", save(palette));
+    expect(await saved(app)).toEqual(palette);
+  });
+
   it("RF-CF-01: they affect only the signed-in user", async () => {
     const app = await testApp();
     const other = await signInOther(app);

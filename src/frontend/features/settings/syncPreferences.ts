@@ -1,11 +1,12 @@
 // RF-CF-01, ADR-0031 §7: the look follows the user, not the device. When the app starts, the preferences saved
-// on the server replace the device's copy (which drew the first frame); from then on, each change is saved.
+// on the server replace the device's copy (which drew the first frame); from then on, each change is saved. The
+// mode is saved only once the user picked it with the sun and moon (null: follow each device's system).
 import { effect } from "@preact/signals";
 import type { theme } from "@lib/theme/theme";
 import { getPreferences, savePreferences } from "./api";
 
 // lib/theme's theme, passed in so this runs without a page.
-export type PreferencesLook = Pick<typeof theme, "mode" | "palette" | "isMotionOn" | "apply">;
+export type PreferencesLook = Pick<typeof theme, "chosenMode" | "palette" | "isMotionOn" | "apply">;
 
 // Without the server (no connection, expired session) the device's copy stays, and the next change saves
 // all three. Returns the stop.
@@ -17,7 +18,7 @@ export const syncPreferences = async (look: PreferencesLook): Promise<() => void
     const now = {
       isMotionOn: look.isMotionOn.value,
       palette: look.palette.value,
-      colorMode: look.mode.value,
+      colorMode: look.chosenMode.value,
     };
     if (isFirst) isFirst = false;
     else void savePreferences(now).catch(() => undefined);

@@ -11,12 +11,16 @@ vi.mock("./mocks/api", { spy: true });
 
 const fakeLook = (): PreferencesLook => {
   const look = {
-    mode: signal<"light" | "dark">("light"),
+    chosenMode: signal<"light" | "dark" | null>(null),
     palette: signal<"lavender" | "clay" | "steel" | "forest">("lavender"),
     isMotionOn: signal(true),
     apply: vi.fn(
-      (choice: { mode: "light" | "dark"; palette: typeof look.palette.value; isMotionOn: boolean }) => {
-        look.mode.value = choice.mode;
+      (choice: {
+        mode: "light" | "dark" | null;
+        palette: typeof look.palette.value;
+        isMotionOn: boolean;
+      }) => {
+        look.chosenMode.value = choice.mode;
         look.palette.value = choice.palette;
         look.isMotionOn.value = choice.isMotionOn;
       },
@@ -48,17 +52,35 @@ describe("syncPreferences", () => {
     stop();
   });
 
-  it("RF-CF-01: each change (the sun and moon, the palette, the animations) is saved for the user", async () => {
+  it("RF-CF-01: a palette or animations change leaves the mode unset: each device follows its system", async () => {
     const look = fakeLook();
     const stop = await syncPreferences(look);
-    look.mode.value = "dark";
     look.palette.value = "clay";
     look.isMotionOn.value = false;
     expect(vi.mocked(api.savePreferences).mock.calls.map(([saved]) => saved)).toEqual([
-      { isMotionOn: true, palette: "lavender", colorMode: "dark" },
-      { isMotionOn: true, palette: "clay", colorMode: "dark" },
-      { isMotionOn: false, palette: "clay", colorMode: "dark" },
+      { isMotionOn: true, palette: "clay", colorMode: null },
+      { isMotionOn: false, palette: "clay", colorMode: null },
     ]);
+    stop();
+  });
+
+  it("RF-CF-01: tapping the sun and moon saves the mode", async () => {
+    const look = fakeLook();
+    const stop = await syncPreferences(look);
+    look.chosenMode.value = "dark";
+    expect(api.savePreferences).toHaveBeenLastCalledWith({
+      isMotionOn: true,
+      palette: "lavender",
+      colorMode: "dark",
+    });
+    stop();
+  });
+
+  it("ADR-0031 §7: saved preferences without a mode keep this device following its system", async () => {
+    vi.mocked(api.getPreferences).mockResolvedValueOnce({ ...forestDark, colorMode: null });
+    const look = fakeLook();
+    const stop = await syncPreferences(look);
+    expect(look.apply).toHaveBeenCalledWith({ mode: null, palette: "forest", isMotionOn: false });
     stop();
   });
 
@@ -86,7 +108,7 @@ describe("syncPreferences", () => {
       expect(api.savePreferences).toHaveBeenLastCalledWith({
         isMotionOn: false,
         palette: "steel",
-        colorMode: "light",
+        colorMode: null,
       });
       stop();
     },
