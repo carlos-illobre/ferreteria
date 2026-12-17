@@ -1,0 +1,1 @@
+import{bn as e}from"./index-y1uw6Q5k.js";var t=e([]);export{t};
