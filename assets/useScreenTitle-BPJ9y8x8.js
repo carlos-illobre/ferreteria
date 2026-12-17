@@ -1,1 +1,0 @@
-import{Xt as e,Yn as t}from"./index-B863pA35.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
