@@ -57,6 +57,12 @@ systemDark.addEventListener("change", () => {
   if (!storedMode()) swapMode(systemMode());
 });
 
+export interface ThemeChoice {
+  mode: ColorMode;
+  palette: PaletteId;
+  isMotionOn: boolean;
+}
+
 // Light/dark mode, palette and motion (ADR-0007): attributes on <html>, chosen values remembered.
 export const theme = {
   mode,
@@ -77,5 +83,12 @@ export const theme = {
     isMotionOn.value = isOn;
     localValue.write(MOTION_KEY, isOn ? "on" : "off");
     paintMotion(isOn);
+  },
+  // All three at once, chosen elsewhere (the user's on another device): remembered here as well.
+  apply: (choice: ThemeChoice): void => {
+    localValue.write(MODE_KEY, choice.mode);
+    if (choice.mode !== mode.value) swapMode(choice.mode);
+    theme.setPalette(choice.palette);
+    theme.setMotion(choice.isMotionOn);
   },
 };

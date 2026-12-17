@@ -19,15 +19,15 @@ export const ShotGrid = ({ report }: { report: Report }): JSX.Element => {
     );
   return (
     <div class={styles.shots}>
-      {report.shots.map((name, index) => (
+      {report.shots.map(({ name, url }, index) => (
         <button
-          key={name}
+          key={`${index}-${name}`}
           type="button"
           class={`${styles.shot} ${report.shots.length === 1 ? styles.one : ""}`}
           aria-label={`Ver la captura «${name}»`}
           onClick={() => (store.zoom.value = { report, index })}
         >
-          <ReportShot name={name} index={index} isBig />
+          <ReportShot name={name} url={url} index={index} isBig />
         </button>
       ))}
     </div>

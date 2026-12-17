@@ -1,5 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
+import { captureScreen } from "@lib/image/captureScreen";
+import { imageSizes } from "@lib/image/imageSizes";
 import { CircleButton, ThemeToggle } from "@lib/ui/index";
 import { privacy } from "@lib/privacy/privacy";
 import { ReportDialog } from "./ReportDialog";
@@ -11,7 +13,10 @@ export interface HeaderButtonsProps {
 
 // Always in the header: the eye, the report button and the sun and moon (docs/ux/lineamientos.md).
 export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
-  const [isReporting, setIsReporting] = useState(false);
+  // RF-EM-02, ADR-0038: the screen is drawn before the dialog opens over it; null if it could not be.
+  const [reporting, setReporting] = useState<{ shot: Blob | null } | null>(null);
+  const report = async (): Promise<void> =>
+    setReporting({ shot: await captureScreen(imageSizes.screenshot).catch(() => null) });
   const isPrivate = privacy.isPrivate.value;
   return (
     <>
@@ -25,10 +30,12 @@ export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
         icon="message-square-text"
         label="Reportar un error o una mejora"
         class={styles.report}
-        onClick={() => setIsReporting(true)}
+        onClick={() => void report()}
       />
       <ThemeToggle />
-      {isReporting && <ReportDialog from={title} onClose={() => setIsReporting(false)} />}
+      {reporting && (
+        <ReportDialog from={title} screenShot={reporting.shot} onClose={() => setReporting(null)} />
+      )}
     </>
   );
 };
