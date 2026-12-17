@@ -33,7 +33,7 @@ src/frontend/features/<feature>/{api.ts,mocks/}        data access (mocks today,
 src/shared/<feature>/types.ts                          data exchanged with the backend (contract)
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
-                                                       insertAt, sumBy; toE4 (amounts to the *_e4 integer)
+                                                       insertAt, sumBy; toE4, toCents, fromE4, fromE2 (ADR-0023 units)
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 ```
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
@@ -110,6 +110,10 @@ of its requirement.
   `saveWithUndo`, `saveOrRetry`, `showFailure`): `lib/ui/index` loads every component, which needs a page.
 - A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it.
+- What a screen changes of a product (barcode, photo, %, place and minimum, write-off) goes through
+  `domain/ProductEdits` (`productEdits(products)` for a list, its requests in `productEditsApi.ts`), never a copy
+  in the feature's `api.ts`. The linked phone is `useLinkedPhone()` (`domain/LinkedPhone`; `ScanDialog` reads it
+  itself): no screen data carries it.
 - `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
 
 ### End-to-end tests (`tests/e2e/`)
@@ -148,9 +152,10 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   `shopClock`; as a screen says it, `whenText` («Ayer, 17:25») or `importedWhen` («Hoy, 09:12», «02/12»), in `app/`.
   Ids: `newId(c.var.clock())`, UUID v7.
 - Contract change that breaks old clients: raise `src/shared/api-version.ts` (ADR-0041 §3).
-- Tests: `const { request } = await testApp()`; `request(path, init)` is signed in with the right Origin, API
-  version and a new Idempotency-Key (an empty header value leaves it out). `testApp({ routes })` adds made-up
-  routes. The security test walks every `routes.ts` route by itself.
+- Tests: `const { request } = await testApp()`, or `seededApp()` with the common invented data (`seededAt`).
+  `request(path, init)` is signed in with the right Origin, API version and a new Idempotency-Key (an empty header
+  value leaves it out); a POST is `postJson(body, headers)`. A feature's `<f>Fixtures.ts` adds only what is its
+  own. `testApp({ routes })` adds made-up routes. The security test walks every `routes.ts` route by itself.
 - `deploy/` holds everything about deploying; a provider's own in `deploy/<provider>/` with its README. No
   secret nor anything that identifies the machine (IP, host names, domain, admin users, other apps): passed at
   install or kept in the server's `env`. Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass
@@ -205,6 +210,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Spec | Code |
 |---|---|
 | Venta / Vender | sale / sell |
+| Venta en curso guardada (en el dispositivo) | `keptSale` |
+| Revisar precios (antes de cobrar) / Precio que cambió | `checkPrices` / `newPrices` (`price_changed`) |
+| Lo que forma el precio | `PriceFacts` |
+| Debajo del costo | `isBelowCost` / anomaly `belowCost` |
+| El precio cambió mientras se cobraba | anomaly `priceChangedAtCharge` |
 | Venta diferida (en papel) | paper sale (`sale.is_paper`) |
 | Renglón (de venta/pedido) | line |
 | Cobrar / Cobro | charge |
@@ -217,19 +227,25 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Ganancia (%) | markup |
 | Precio a mano | manualPrice |
 | Stock mínimo | minStock |
+| Sugerido por stock mínimo | `SuggestedProduct` |
 | Ubicación (en el local) / Ubicación y mínimo | location / stockPlace |
-| Dar de baja / Baja | writeOff |
+| Dar de baja / Baja / Motivo de baja | writeOff / `writeOffReasons` (`@shared/product`) |
+| Cambios de un producto desde una pantalla (código, foto, %, ubicación, baja) | productEdits (`domain/ProductEdits`) |
 | Discontinuado / No vendible | discontinued / notForSale |
 | Ficha (de un producto) | productFile |
 | Inventariado / Sin contar | counted / uncounted |
 | Conteo | stockCount |
 | Pedido | order (purchase order to a supplier; table `purchase_order`) |
+| Número de pedido («P-0045») / Fecha esperada | `orderCode` / `expectedOn` |
+| Borrador / Enviado / Recibido parcial / Recibido | `draft` / `sent` / `partial` / `received` |
+| Pedido atrasado | `isOrderLate` / anomaly `lateOrder` |
+| Oferta (de la lista) | `Offer` |
 | Recepción / Remito | receiving / deliveryNote |
 | Factura de proveedor | supplierInvoice |
 | Caja / Cierre de caja | cashRegister / cashClose |
 | Cuenta corriente | account (customer credit) |
 | Cliente | customer |
-| Costo fijo | fixedCost |
+| Costo fijo / Categoría que no se borra («Otros») | fixedCost / `keptCategory` |
 | Anomalía | anomaly |
 | Administración / Configuración | admin / settings |
 | Deshacer | undo |
@@ -240,7 +256,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |
 | Sesión / Volver a entrar (sesión vencida) | session / signInAgain |
 | Código QR para entrar en la compu | computerCode (`login_code`) |
-| Celular vinculado / Conectado | linkedPhone / presence |
+| Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
+| Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
 | Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
 | Importación (de una planilla) | import (`list_import`) |
@@ -248,6 +265,6 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Lector (de planillas) | parser |
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
-| Lectura de fotos / Tope de gasto | reading (`readPhoto`) / aiMax, aiSpend |
+| Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
 | Indicador (métrica) | metric |
 | Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |

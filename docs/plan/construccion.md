@@ -121,16 +121,21 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
    migración nueva; si es de `common.ts`, PR propio antes.
 2. **Contrato:** esquemas Valibot en `src/shared/<f>/schemas.ts`; los tipos de `types.ts` salen de ellos.
    Las reglas del grupo (b) de ADR-0019 que usa la funcionalidad pasan a `src/backend/<f>/` con su prueba
-   (`git mv`); `mocks/` guarda entonces los valores ya calculados.
+   (`git mv`); `mocks/` guarda entonces los valores ya calculados. Si la pantalla la vuelve a calcular sobre
+   lo que recibió cuando la persona cambia algo, queda en `src/shared` y el PR la pasa al grupo (a).
 3. **Backend:** `src/backend/<f>/routes.ts`: un `GET` por pantalla y un `POST` por acción, con la intención
    del usuario (ADR-0028); una operación que escribe por archivo (`<acción>.ts`). Recalcula con las reglas de
    `src/shared`; escribe con los patrones de ADR-0022 §5 y en una transacción; registra sus anomalías con el
    servicio común. Antes de escribir un ayudante (una fecha como la dice la pantalla, el texto limpio de una
-   celda, un monto en E4, el texto de búsqueda) lo busca en `backend/app/` y `src/shared/`.
-4. **Pruebas del backend** (`app.request()` con el arnés de B1): cada `GET` y `POST` con camino normal,
+   celda, un monto en E4 o en centavos, la dirección de una foto, el descuento del último pedido, los % de
+   ganancia, el texto de búsqueda) lo busca en `backend/app/` y `src/shared/`.
+4. **Pruebas del backend** (`seededApp()` y `postJson()` de `backend/app/`; `<f>Fixtures.ts` solo con lo
+   propio): cada `GET` y `POST` con camino normal,
    datos inválidos y guardado repetido con la misma `Idempotency-Key`; «sin sesión» lo cubre sola la prueba
    de seguridad. Reglas en tablas de casos. Cada caso cita su RF o CU.
-5. **Frontend:** `api.ts` con `lib/http`; `mocks/api.ts` con las mismas exportaciones. El store maneja
+5. **Frontend:** `api.ts` con `lib/http`; `mocks/api.ts` con las mismas exportaciones. Lo que se cambia de un
+   producto (código, foto, %, ubicación y mínimo, baja) usa `domain/ProductEdits`; el celular vinculado,
+   `useLinkedPhone()`. Ninguno se copia en el `api.ts`. El store maneja
    «no se pudo guardar» sin perder lo cargado (`saveOrRetry`). Pruebas del store: agregar, sacar, guardar,
    error al guardar, sesión vencida, sin conexión (`httpFailure`, `lastToast`).
 6. **Datos inventados** en `db/seed/<f>.ts` (para `pnpm dev:full` y los recorridos completos).
@@ -437,12 +442,17 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Lee:** CU-13; RF-CO-02, 03, 07 a 09, RF-IN-09; ADR-0034 §4, 0030 §2; `features/receive/`.
 - **Dueña de:** `backend/receive/` (lectura del remito vinculada al catálogo, producto provisorio, stock,
   cierre del pedido y de su anomalía de atraso, foto desde el celular), `features/receive/`.
+- **Al recibir:** cierra la anomalía `lateOrder` del pedido (`closeAnomaly`) y, como cambia el stock y el
+  pedido, sube la versión del catálogo y avisa `catalogChanged` después de la transacción. La foto de un
+  producto desde su renglón pasa por `domain/ProductEdits` (hoy queda solo en pantalla).
 - **Pruebas:** receta; recorrido completo «recibir un pedido».
 
 **V14 · Clientes y cuenta corriente** (CU-14) — M
 - **Depende de:** K2.
 - **Lee:** CU-14; `cuenta-corriente.md`, RF-VE-04; `features/customers/`.
-- **Dueña de:** `backend/customers/`, `features/customers/` (incluye el logo, ADR-0026).
+- **Dueña de:** `backend/customers/`, `features/customers/` (incluye el logo, ADR-0026), `db/seed/customers.ts`.
+- **Clientes inventados:** `db/seed/sell.ts` solo crea los clientes que ofrece Vender; pasan a
+  `db/seed/customers.ts` y `sell.ts` se borra.
 - **Pruebas:** receta; imputación del pago; recorrido completo «cobrar a un cliente».
 
 **K3 · Repaso de la ola 3** — S. Igual que K1.
