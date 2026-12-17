@@ -1,0 +1,89 @@
+// ADR-0037: the daily tasks run once per business day, with its first request and after answering it; no timer.
+import { Hono } from "hono";
+import { describe, expect, it, vi } from "vitest";
+import type { AppEnv } from "@backend/app/appEnv";
+import { testApp } from "@backend/app/testApp";
+import { runDailyTasks, type DailyTask } from "./runDailyTasks";
+
+const wednesday = "2026-12-16T15:00:00.000Z";
+
+// A server with the runner and made-up tasks on the harness database and clock.
+const serverWith = async (task: DailyTask) => {
+  const harness = await testApp();
+  let now = wednesday;
+  const instance = (): Hono<AppEnv> =>
+    new Hono<AppEnv>()
+      .use(async (c, next) => {
+        c.set("db", harness.db);
+        c.set("clock", () => new Date(now));
+        await next();
+      })
+      .use(runDailyTasks({ "./probe.ts": { dailyTask: task } }))
+      .get("/screen", (c) => c.text("ok"));
+  return { db: harness.db, instance, setNow: (instant: string) => (now = instant) };
+};
+
+describe("runDailyTasks", () => {
+  it("ADR-0037 §1: the first request of the day runs the tasks, after answering; the others of the day don't", async () => {
+    const days: string[] = [];
+    const { instance } = await serverWith(async ({ clock }) => void days.push(clock().toISOString()));
+    const app = instance();
+    expect((await app.request("/screen")).status).toBe(200);
+    await app.request("/screen");
+    await vi.waitFor(() => expect(days).toEqual([wednesday]));
+  });
+
+  it("ADR-0037 §1: the next business day (Argentina) runs them again", async () => {
+    let runs = 0;
+    const { db, instance, setNow } = await serverWith(async () => void (runs += 1));
+    const app = instance();
+    await app.request("/screen");
+    // 23:30 in Argentina is still Wednesday; 00:30 is Thursday.
+    setNow("2026-12-17T02:30:00.000Z");
+    await app.request("/screen");
+    setNow("2026-12-17T03:30:00.000Z");
+    await app.request("/screen");
+    await vi.waitFor(() => expect(runs).toBe(2));
+    expect(await db.selectFrom("daily_run").select("day").orderBy("day").execute()).toEqual([
+      { day: "2026-12-16" },
+      { day: "2026-12-17" },
+    ]);
+  });
+
+  it("ADR-0037 §1: with two instances they run once a day", async () => {
+    let runs = 0;
+    const { db, instance } = await serverWith(async () => void (runs += 1));
+    await instance().request("/screen");
+    await vi.waitFor(() => expect(runs).toBe(1));
+    await instance().request("/screen");
+    await vi.waitFor(async () =>
+      expect(await db.selectFrom("daily_run").select("day").execute()).toEqual([{ day: "2026-12-16" }]),
+    );
+    expect(runs).toBe(1);
+  });
+
+  it("ADR-0037 §3: a failed task is logged and runs again with the next request", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    let runs = 0;
+    const { instance } = await serverWith(async () => {
+      runs += 1;
+      if (runs === 1) throw new Error("database locked");
+    });
+    const app = instance();
+    await app.request("/screen");
+    await vi.waitFor(() => expect(error).toHaveBeenCalledOnce());
+    await vi.waitFor(async () => {
+      await app.request("/screen");
+      expect(runs).toBe(2);
+    });
+    error.mockRestore();
+  });
+
+  it("ADR-0037 §1: the server runs them with the first signed-in request", async () => {
+    const { db, request } = await testApp();
+    await request("/api/nothing");
+    await vi.waitFor(async () =>
+      expect(await db.selectFrom("daily_run").select("day").execute()).toEqual([{ day: "2026-12-16" }]),
+    );
+  });
+});
