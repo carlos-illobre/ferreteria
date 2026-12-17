@@ -22,9 +22,9 @@ const press = async (page: Page, keys: string): Promise<void> => {
 test("RF-IN-04: contar stock", async ({ page }) => {
   await signedIn(page, "/count");
   await page.getByText("Contados hoy").waitFor();
-  // The seed's sales: it opens with the disc, the best seller not counted yet (RF-IN-13), and the tape under
-  // it; 2 of the 8 sales are of counted products.
-  await expect(page.getByText("25%")).toBeVisible();
+  // The seed's sales (Inventario's and today's of Ventas del día): it opens with the disc, the best seller not
+  // counted yet (RF-IN-13), and the tape under it; 5 of the 12 sales are of counted products.
+  await expect(page.getByText("42%")).toBeVisible();
   await expect(page.getByText(DISC, { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: new RegExp(`^${TAPE}`) })).toBeVisible();
   await expect(page.getByText("Primer conteo: al guardar pasa a inventariado.")).toBeVisible();
@@ -46,8 +46,8 @@ test("RF-IN-04: contar stock", async ({ page }) => {
 
   await page.reload();
   await page.getByText("Contados hoy").waitFor();
-  // RF-IN-10: the disc's 3 sales are counted now: 5 of 8.
-  await expect(page.getByText("63%")).toBeVisible();
+  // RF-IN-10: the disc's 4 sales are counted now: 9 of 12.
+  await expect(page.getByText("75%")).toBeVisible();
   // The disc is counted: the tape is the one to count now.
   await expect(page.getByText(TAPE, { exact: true })).toBeVisible();
   await expect(page.getByText("Primer conteo: al guardar pasa a inventariado.")).toBeVisible();

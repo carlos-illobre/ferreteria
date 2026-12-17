@@ -5,7 +5,7 @@ import { expectedTotal, expectedWith, isDigital, soldDigital, soldTotal, soldWit
 import { countedMethods, type DaySale } from "./types";
 
 const sale = (total: number, paymentMethod: PaymentMethodId, voidNote: string | null = null): DaySale =>
-  ({ total, paymentMethod, voidNote }) as DaySale;
+  ({ total, returned: 0, paymentMethod, voidNote }) as DaySale;
 const sales = [
   sale(1000, "cash"),
   sale(500, "cash", "Anulada a las 16:20. Motivo: error"),
@@ -18,6 +18,10 @@ describe("cashTotals", () => {
   it("RF-VE-08: a voided sale counts for nothing", () => {
     expect(soldTotal(sales)).toBe(1900);
     expect(soldWith(sales, "cash")).toBe(1000);
+  });
+
+  it("RF-VE-08: a sale with a return counts for what the customer kept", () => {
+    expect(soldWith([{ ...sale(1000, "cash"), returned: 250 }], "cash")).toBe(750);
   });
 
   it("RF-VE-12: the digital methods add up together", () => {

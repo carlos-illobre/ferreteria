@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05
 import { Fragment, type JSX } from "preact";
-import type { NotebookPage } from "../mocks/notebookPage";
+import type { NotebookPage } from "@shared/sales/types";
 import styles from "./Notebook.module.css";
 
 export interface NotebookProps {

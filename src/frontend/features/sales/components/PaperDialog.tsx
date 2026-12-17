@@ -6,6 +6,7 @@ import { addDays } from "@shared/dates/addDays";
 import { createPaper, type Paper } from "../createPaper";
 import { addSale } from "../paperActions";
 import { paperCheck } from "../paperCheck";
+import { discardPaperReading, paperToSave } from "../paperReading";
 import { useSales } from "../useSales";
 import { PaperFoot } from "./PaperFoot";
 import { PaperPhoto } from "./PaperPhoto";
@@ -54,10 +55,13 @@ export const PaperDialog = (): JSX.Element => {
   const sales = useSales();
   const [paper] = useState(() => createPaper(addDays(sales.data.today, -1)));
   const check = paperCheck(paper.sales.value, sales.data.customers);
-  const close = (): void => void (sales.layer.value = null);
+  const close = (): void => {
+    discardPaperReading(paper);
+    sales.layer.value = null;
+  };
   const save = (): void => {
-    close();
-    sales.savePaper(check.count, paper.date.value);
+    sales.layer.value = null;
+    sales.savePaper(paperToSave(paper));
   };
   const foot = <PaperFoot check={check} onSave={save} onClose={close} />;
   return (

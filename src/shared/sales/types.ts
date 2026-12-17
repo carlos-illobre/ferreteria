@@ -1,10 +1,22 @@
 // What Ventas del día y caja exchanges with the backend (CU-10, RF-VE-05, RF-VE-08, RF-VE-09,
 // RF-VE-12, RF-VE-13). Amounts in pesos.
-import type { InvoiceType, PaymentMethodId, SaleUnit } from "../sell/types";
+import type { InferOutput } from "valibot";
+import type { AiSpend } from "../reading/types";
+import type { Customer, InvoiceType, PaymentMethodId, SaleUnit } from "../sell/types";
+import type {
+  closeCashSchema,
+  openCashSchema,
+  paperSalesSchema,
+  returnSaleSchema,
+  voidSaleSchema,
+} from "./schemas";
 
 // One product of a sale, as it was sold (no unit: by the unit, «un.»).
 export interface DaySaleItem {
+  // The sale's line, which a return names (RF-VE-08).
+  lineId: string;
   name: string;
+  // What the customer still has: sold minus what was returned.
   quantity: number;
   unit: SaleUnit | null;
 }
@@ -17,6 +29,8 @@ export interface DaySale {
   summary: string;
   items: DaySaleItem[];
   total: number;
+  // RF-VE-08: what was given back with its returns; the sale counts for its total minus this.
+  returned: number;
   paymentMethod: PaymentMethodId;
   invoiceType: InvoiceType;
   customer: string | null;
@@ -64,3 +78,54 @@ export interface SalesDay {
 
 // The methods whose money is counted at the close; the customer account is not (it is owed).
 export const countedMethods: PaymentMethodId[] = ["cash", "mp", "transfer", "debit", "credit"];
+
+// GET /api/sales/sales: the day shown first (today) and what the screen needs besides.
+export interface SalesData {
+  day: SalesDay;
+  // The date today (the calendar of «Ver otro día» and the paper sales count back from it).
+  today: string;
+  // Who uses the app now: the one who opens or closes the cash register.
+  user: string;
+  // The time now, as the shop's clock says it.
+  now: string;
+  // What «Abrir la caja» proposes: now and the change of the last opening (RF-VE-13).
+  openingSample: CashOpening;
+  customers: Customer[];
+  // RF-VE-05: paper sales are loaded up to this many days back (Administración).
+  paperDays: number;
+  // RF-VE-07: the step of each unit, for the quantities returned.
+  unitSteps: Record<SaleUnit, number>;
+  // RF-GE-08: how much of the month's AI cap is used (the notebook page's photo).
+  spend: AiSpend;
+}
+
+// RF-VE-05: one line of the notebook page as it was read, linked to the catalog and the customers when it
+// names one of them (null: the seller picks it).
+export interface NotebookLine {
+  // How it was written on the page; «?» marks what could not be read.
+  written: string;
+  productId: string | null;
+  product: string;
+  quantity: string;
+  // null: the price could not be read.
+  price: number | null;
+  paymentMethod: PaymentMethodId;
+  customerId: string | null;
+}
+
+// The notebook page read: its day (null: not written or out of reach) and its sales.
+export interface NotebookPage {
+  head: string;
+  day: string | null;
+  lines: NotebookLine[];
+}
+
+// The answer of reading a notebook page (POST /api/sales/readNotebook): the reading to confirm or discard.
+export type ReadNotebook = NotebookPage & { readingId: string | null };
+
+export type VoidSale = InferOutput<typeof voidSaleSchema>;
+export type ReturnSale = InferOutput<typeof returnSaleSchema>;
+export type OpenCash = InferOutput<typeof openCashSchema>;
+export type CloseCash = InferOutput<typeof closeCashSchema>;
+export type PaperSales = InferOutput<typeof paperSalesSchema>;
+export type PaperSaleInput = PaperSales["sales"][number];

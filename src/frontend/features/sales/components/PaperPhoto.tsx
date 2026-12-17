@@ -4,7 +4,7 @@ import { countText } from "@lib/format/countText";
 import { Disclosure } from "@lib/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
-import { readPhoto } from "../paperActions";
+import { readPhoto } from "../paperReading";
 import { useSales } from "../useSales";
 import type { Paper } from "../createPaper";
 import { Notebook } from "./Notebook";

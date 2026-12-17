@@ -25,7 +25,12 @@ export const paperCheck = (sales: PaperSale[], customers: Customer[]): PaperChec
     sales.map((sale) => [
       sale.id,
       paperSaleProblems({
-        lines: sale.lines.map(({ product, price }) => ({ product, price: parseAmount(price) })),
+        lines: sale.lines.map((line) => ({
+          product: line.product,
+          isPicked: line.productId !== null,
+          quantity: parseAmount(line.quantity),
+          price: parseAmount(line.price),
+        })),
         paymentMethod: sale.paymentMethod,
         customer: customers.find(({ id }) => id === sale.customerId) ?? null,
       }),
