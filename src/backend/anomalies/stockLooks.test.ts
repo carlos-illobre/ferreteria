@@ -1,7 +1,8 @@
 // How the anomalies of the stock show (CU-03, CU-08, CU-11, RF-IN-02, RF-IN-05, RF-CO-08).
 import { describe, expect, it } from "vitest";
 import { seededApp } from "@backend/app/seededApp";
-import { addAnomaly, addProvisional, ids, lookOf, screen, type LookCase } from "./anomaliesFixtures";
+import { addAnomaly, addProvisional, ids, lookOf, storedLookOf, type LookCase } from "./anomaliesFixtures";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 
 const CABLE = "Cable unipolar 2,5 mm² celeste";
 const counted = {
@@ -71,7 +72,7 @@ describe("the anomalies of the stock", () => {
   });
 
   it.each(["negativeStock", "provisionalProduct"] as const)("RF-AN-01: %s with other data", async (type) => {
-    expect(await lookOf(type, "Algo", null)).toMatchObject({
+    expect(await storedLookOf(type, "Algo", null)).toMatchObject({
       what: "Algo",
       fix: "Marcar revisada",
       origin: "/catalog",
@@ -79,7 +80,7 @@ describe("the anomalies of the stock", () => {
   });
 
   it("RF-IN-05: a count difference with other data is still resolved by keeping what was counted", async () => {
-    expect(await lookOf("countDifference", "Algo", null)).toMatchObject({ ...counted, detail: null });
+    expect(await storedLookOf("countDifference", "Algo", null)).toMatchObject({ ...counted, detail: null });
   });
 
   it("RF-AN-02: a provisional product with a suggested one is linked in one tap, or another is chosen", async () => {
@@ -91,7 +92,7 @@ describe("the anomalies of the stock", () => {
       subject: "«Tarugo 8 mm con tope» · vendido 3 veces",
       data,
     });
-    expect((await screen(app))[0]).toMatchObject({
+    expect((await shownAnomalies(app))[0]).toMatchObject({
       kind: "provisional",
       title: "Producto provisorio para vincular",
       detail: {
@@ -111,9 +112,9 @@ describe("the anomalies of the stock", () => {
     await addAnomaly(app, {
       type: "provisionalProduct",
       subject: "Tarugo",
-      data: { productId, suggestedId: null },
+      data: { productId, suggestedId: null, similarity: 0 },
     });
-    expect((await screen(app))[0]).toMatchObject({
+    expect((await shownAnomalies(app))[0]).toMatchObject({
       fix: "Marcar revisada",
       alt: "Ver el producto",
       origin: `/product/${productId}`,

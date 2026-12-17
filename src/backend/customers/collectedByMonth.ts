@@ -1,11 +1,16 @@
 // CU-14, RF-CC-03: what the account customers paid in each of the last six months, this one last («Jul» … «Dic»),
 // by the business day of each payment.
 import type { Kysely } from "kysely";
+import { monthName } from "@backend/app/monthName";
 import type { Database } from "@backend/db/schema";
 import type { MonthCollected } from "@shared/customers/types";
 import { lastSixMonths } from "./lastSixMonths";
 
-const names = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+// «diciembre» → «Dic».
+const shortName = (month: string): string => {
+  const name = monthName(month);
+  return `${name.charAt(0).toUpperCase()}${name.slice(1, 3)}`;
+};
 
 export const collectedByMonth = async (db: Kysely<Database>, today: string): Promise<MonthCollected[]> => {
   const months = lastSixMonths(today);
@@ -15,7 +20,7 @@ export const collectedByMonth = async (db: Kysely<Database>, today: string): Pro
     .where("day", ">=", `${String(months[0])}-01`)
     .execute();
   return months.map((month) => ({
-    month: String(names[Number(month.slice(5, 7)) - 1]),
+    month: shortName(month),
     amount:
       payments
         .filter(({ day }) => day.startsWith(month))

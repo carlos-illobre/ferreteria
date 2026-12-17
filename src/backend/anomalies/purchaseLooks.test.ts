@@ -1,7 +1,8 @@
 // How the anomalies of an order and of what arrived show (CU-03, CU-12, CU-13, RF-CO-06, RF-CO-07, RF-CO-09).
 import { describe, expect, it } from "vitest";
 import { seededApp } from "@backend/app/seededApp";
-import { addAnomaly, ids, lookOf, screen, type LookCase } from "./anomaliesFixtures";
+import { addAnomaly, ids, lookOf, storedLookOf, type LookCase } from "./anomaliesFixtures";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 
 const receive = {
   kind: "order",
@@ -34,14 +35,14 @@ const cases: LookCase[] = [
     id: "RF-CO-07",
     type: "receivingDifference",
     subject: "Remito 0001-00012345",
-    data: {},
+    data: { orderCode: "P-0045", productId: ids.superglue, ordered: 6, received: 5 },
     look: { title: "Llegó distinto de lo pedido", ...receive },
   },
   {
     id: "RF-AN-03",
     type: "readingCorrected",
     subject: "Remito 0001-00012345",
-    data: {},
+    data: { receivingId: "receiving-1" },
     look: { title: "Se corrigió lo leído de una foto", ...receive },
   },
   {
@@ -81,12 +82,13 @@ describe("the anomalies of an order", () => {
     ["lateOrder", "Pedido atrasado"],
     ["invoicePrice", "La factura trae otro precio"],
   ] as const)("RF-AN-01: %s with other data shows its title", async (type, title) => {
-    expect(await lookOf(type, "Algo", null)).toMatchObject({ title, what: "Algo", detail: null });
+    expect(await storedLookOf(type, "Algo", null)).toMatchObject({ title, what: "Algo", detail: null });
   });
 
   it("RF-CO-06: a late order opens its order", async () => {
     const app = await seededApp();
-    await addAnomaly(app, { type: "lateOrder", subject: "P-0045", data: null, originId: "order-1" });
-    expect((await screen(app))[0]?.origin).toBe("/order/order-1");
+    const data = { supplier: "ERPA", expectedOn: "2026-12-10" };
+    await addAnomaly(app, { type: "lateOrder", subject: "P-0045", data, originId: "order-1" });
+    expect((await shownAnomalies(app))[0]?.origin).toBe("/order/order-1");
   });
 });

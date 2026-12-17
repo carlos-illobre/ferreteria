@@ -1,6 +1,7 @@
 // Opening, closing and reopening the cash register against the real server (CU-10, RF-VE-13, RF-VE-09, RNF-08;
 // ADR-0022 §5).
 import { describe, expect, it } from "vitest";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { addSale, ids, testSales, type SalesApp } from "./salesFixtures";
 
 const DAY = "2026-12-16";
@@ -97,6 +98,12 @@ describe("closing the cash register (POST /api/sales/close)", () => {
     expect((await app.anomalies()).filter(({ type }) => type === "cashDifference")).toMatchObject([
       { subject: "$ -5.000" },
     ]);
+    // RF-AN-01: Anomalías compares what was expected and counted of the methods that were off.
+    expect((await shownAnomalies(app)).find(({ kind }) => kind === "cash")).toMatchObject({
+      title: "Diferencia en el cierre de caja",
+      what: "$ -5.000",
+      detail: { type: "compare", expected: ["Esperado", "$ 36.000"], found: ["Contado", "$ 31.000"] },
+    });
   });
 
   it("RF-VE-09: a register not opened or already closed answers 409", async () => {

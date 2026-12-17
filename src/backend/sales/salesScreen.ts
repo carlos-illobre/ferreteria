@@ -8,29 +8,13 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { readParams } from "@backend/app/readParams";
 import { shopClock } from "@backend/app/shopClock";
+import { saleCustomers } from "@backend/app/saleCustomers";
 import type { Database } from "@backend/db/schema";
 import { monthSpend } from "@backend/reading/monthSpend";
 import type { SalesData } from "@shared/sales/types";
-import type { Customer } from "@shared/sell/types";
 import { salesDay } from "./salesDay";
 
 type Db = Kysely<Database>;
-
-// The debt comes with Clientes y cuenta corriente (CU-14); a blocked customer no longer buys on account (RF-CC-06).
-const customersOf = async (db: Db): Promise<Customer[]> => {
-  const rows = await db
-    .selectFrom("customer")
-    .select(["id", "name", "invoice_type", "can_use_account", "blocked_at"])
-    .orderBy("name")
-    .execute();
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    invoiceType: row.invoice_type,
-    canUseAccount: row.can_use_account === 1 && row.blocked_at === null,
-    debt: null,
-  }));
-};
 
 const lastChange = async (db: Db): Promise<number> => {
   const last = await db
@@ -48,7 +32,7 @@ export const salesScreen = async (c: Context<AppEnv>): Promise<SalesData> => {
   const [day, params, customers, change, spend] = await Promise.all([
     salesDay(db, now, today),
     readParams(db),
-    customersOf(db),
+    saleCustomers(db),
     lastChange(db),
     monthSpend(db, now),
   ]);

@@ -1,25 +1,23 @@
 // CU-03, RF-AN-01: any use case registers an anomaly with this, once per key (the operation it is about), so
 // detecting it again opens nothing new and registering it never fails the operation that found it.
 import type { Kysely } from "kysely";
-import type { AnomalyType } from "@shared/anomalies/types";
+import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
 import type { Database } from "@backend/db/schema";
 import { anomalyKey } from "./anomalyKey";
 import { businessDay } from "./businessDay";
 import { newId } from "./newId";
 
-export interface NewAnomaly {
-  type: AnomalyType;
+// The type and its data (stored as JSON) as Anomalías reads them: @shared/anomalies/anomalyData.
+export type NewAnomaly = TypedAnomaly & {
   // Unique within the type: the order, the sheet, the stock movement…
   key: string;
   // The product, file or amount it is about.
   subject: string;
-  // What the anomaly screen shows to decide; stored as JSON.
-  data: unknown;
   originId: string | null;
   // null when no one did it (a daily task, ADR-0037).
   userId: string | null;
   now: Date;
-}
+};
 
 export const openAnomaly = async (db: Kysely<Database>, anomaly: NewAnomaly): Promise<void> => {
   await db

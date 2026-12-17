@@ -46,6 +46,14 @@ const touchedIds = (lines: EnteringLine[], order: ReceivingFacts["order"]): stri
   ...new Set([...lines, ...(order?.awaited ?? [])].map(({ productId }) => productId)),
 ];
 
+// How Anomalías names what was received: the note by its number, else its supplier; its prices, by the invoice's.
+const noteFacts = (receiving: SaveReceiving) => ({
+  supplier: receiving.supplier,
+  title: receiving.number || receiving.supplier,
+  invoiceNumber: receiving.invoice?.number ?? receiving.number,
+  isCorrected: receiving.reading !== null && receiving.reading.isCorrected,
+});
+
 const receive = async (trx: Trx, given: Receiving): Promise<ReceivingSaved & { version: number }> => {
   const { receiving, receivingId, userId, now } = given;
   const supplierId = await supplierIdOf(trx, receiving.supplier);
@@ -54,9 +62,15 @@ const receive = async (trx: Trx, given: Receiving): Promise<ReceivingSaved & { v
   await recordReceiving(trx, { ...given, supplierId, orderId: order ? order.row.id : null, lines });
   await enterStock(trx, { ...given, lines });
   const orderStatus = order ? await settleOrder(trx, { order: order.row, lines, now }) : null;
-  const isCorrected = receiving.reading !== null && receiving.reading.isCorrected;
-  const title = receiving.number || receiving.supplier;
-  await receivingAnomalies(trx, { receivingId, title, lines, order, isCorrected, userId, now });
+  await receivingAnomalies(trx, {
+    ...noteFacts(receiving),
+    receivingId,
+    supplierId,
+    lines,
+    order,
+    userId,
+    now,
+  });
   return { receivingId, orderStatus, version: await bumpCatalogVersion(trx, touchedIds(lines, order)) };
 };
 

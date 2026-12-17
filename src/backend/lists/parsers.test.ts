@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { testApp } from "@backend/app/testApp";
 import type { ImportAnswer } from "@shared/lists/types";
 import { parsers } from "./parsers";
-import { readBook } from "./readBook";
+import { readBook } from "@backend/app/readBook";
 
 const samples = "docs/analisis/muestras";
 

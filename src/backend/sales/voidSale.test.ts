@@ -1,5 +1,6 @@
 // Voiding a sale against the real server (CU-10, RF-VE-08; CU-08, ADR-0022 §5, ADR-0029 §3).
 import { describe, expect, it } from "vitest";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { addSale, ids, testSales, type SalesApp } from "./salesFixtures";
 
 // Silicone: 12 counted; cable: 85,5 m counted.
@@ -34,6 +35,11 @@ describe("voiding a sale (POST /api/sales/void)", () => {
         closed_at: null,
       },
     ]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]).toMatchObject({
+      title: "Venta anulada o devuelta",
+      what: "$ 20.000 · se cobró dos veces",
+    });
   });
 
   it("RF-VE-08: what was already returned does not come back twice", async () => {

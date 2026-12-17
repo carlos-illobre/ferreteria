@@ -3,12 +3,12 @@
 import { costCategories } from "@backend/app/costCategories";
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { monthName } from "@backend/app/monthName";
 import type { Database } from "@backend/db/schema";
 import { monthSpend } from "@backend/reading/monthSpend";
 import type { ExpensesData } from "@shared/expenses/types";
 
 import { costOf } from "./costOf";
-import { monthName } from "./monthName";
 
 export const expensesData = async (db: Kysely<Database>, now: Date): Promise<ExpensesData> => {
   const today = businessDay(now);

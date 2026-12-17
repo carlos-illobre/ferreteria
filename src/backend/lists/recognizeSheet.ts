@@ -1,6 +1,7 @@
 // CU-04 step 2 and alternative flows, RF-LP-02, RF-LP-03: every registered parser is tried; the file is read only
 // when exactly one recognises it.
-import type { ParserContract, SheetBook } from "./parserContract";
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParserContract } from "./parserContract";
 import { parsers } from "./parsers";
 
 export type Recognized =

@@ -4,6 +4,7 @@ import type { Transaction } from "kysely";
 import * as v from "valibot";
 import { ApiError } from "@backend/app/apiError";
 import type { Database } from "@backend/db/schema";
+import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { askRecount } from "./askRecount";
 import { parsed } from "./anomalyLook";
@@ -11,9 +12,8 @@ import { discardSheet } from "./discardSheet";
 import { keepInvoicePrice } from "./keepInvoicePrice";
 import { DISCARD } from "./listLooks";
 import { linkProvisional } from "./linkProvisional";
-import { sheetIdSchema } from "./pendingSheet";
-import { invoiceCostSchema, USE_INVOICE } from "./purchaseLooks";
-import { CHOOSE, countSchema, LINK, provisionalSchema, RECOUNT } from "./stockLooks";
+import { USE_INVOICE } from "./purchaseLooks";
+import { CHOOSE, LINK, RECOUNT } from "./stockLooks";
 
 export type Open = {
   id: string;
@@ -42,15 +42,15 @@ type Apply = (trx: Transaction<Database>, way: Way) => Promise<Done>;
 // RF-CO-08: the provisional product joins the suggested one, or the one picked. Both ways are only offered with
 // the facts (stockLooks), and «Vincular con el sugerido» only with a suggested product.
 const link =
-  (pick: (suggestedId: string | null | undefined, way: Way) => string): Apply =>
+  (pick: (suggestedId: string | null, way: Way) => string): Apply =>
   async (trx, way) => {
-    const { productId, suggestedId } = v.parse(provisionalSchema, way.anomaly.data);
+    const { productId, suggestedId } = v.parse(schemas.provisionalProduct, way.anomaly.data);
     const { userId, now } = way;
     const listedId = pick(suggestedId, way);
     return { version: await linkProvisional(trx, { productId, listedId, userId, now }) };
   };
 
-const suggested = (suggestedId: string | null | undefined): string => suggestedId as string;
+const suggested = (suggestedId: string | null): string => suggestedId as string;
 
 const picked = (_suggested: unknown, { productId }: Way): string => {
   if (!productId) throw new ApiError(400, "product_required", "«Elegir otro» needs the product picked.");
@@ -58,17 +58,17 @@ const picked = (_suggested: unknown, { productId }: Way): string => {
 };
 
 const discard: Apply = async (trx, { anomaly }) => {
-  const sheet = parsed(sheetIdSchema, anomaly.data);
+  const sheet = parsed(schemas.sheetWithoutParser, anomaly.data);
   return sheet ? { file: await discardSheet(trx, sheet.sheetId) } : {};
 };
 
 const useInvoice: Apply = async (trx, { anomaly, now }) => {
-  const facts = parsed(invoiceCostSchema, anomaly.data);
+  const facts = parsed(schemas.invoicePrice, anomaly.data);
   return facts ? { version: await keepInvoicePrice(trx, { ...facts, now }) } : {};
 };
 
 const recount: Apply = async (trx, { anomaly, now }) => {
-  const facts = parsed(countSchema, anomaly.data);
+  const facts = parsed(schemas.countDifference, anomaly.data);
   if (facts) await askRecount(trx, facts.productId, now);
   return {};
 };

@@ -4,6 +4,7 @@ import type { TestApp } from "@backend/app/testApp";
 import type { ChargeLine } from "@shared/sell/types";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { ids, line, sale } from "./sellFixtures";
 
 const anomalies = ({ db }: TestApp) =>
@@ -43,6 +44,11 @@ describe("anomalies of a sale", () => {
         user_id: app.userId,
       },
     ]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]).toMatchObject({
+      title: "Precio manual muy por encima del sugerido",
+      detail: { expected: ["Sugerido", "$ 17.097"], found: ["Cobrado", "$ 30.000"] },
+    });
   });
 
   it("RF-PR-10: within the threshold, or without a markup to compare with, none", async () => {
@@ -67,6 +73,11 @@ describe("anomalies of a sale", () => {
         user_id: app.userId,
       },
     ]);
+    // RF-AN-01: as Anomalías shows it.
+    expect((await shownAnomalies(app))[0]?.detail).toMatchObject({
+      expected: ["Costo", "$ 11.398"],
+      found: ["Cobrado", "$ 11.000"],
+    });
   });
 
   it("RF-AN-03: under the cost but within its threshold of Administración, none", async () => {
@@ -80,5 +91,10 @@ describe("anomalies of a sale", () => {
     const app = await seededApp();
     await chargeLines(app, [line(ids.wrench, { quantity: 4 })]);
     expect((await anomalies(app)).map(({ type }) => type)).toEqual(["negativeStock"]);
+    // RF-AN-01: Anomalías says how much is left and opens the product.
+    expect((await shownAnomalies(app))[0]).toMatchObject({
+      title: "Quedó stock en negativo",
+      origin: `/product/${ids.wrench}`,
+    });
   });
 });

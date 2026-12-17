@@ -10,7 +10,10 @@ const later = new Date("2026-12-18T15:00:00.000Z");
 const sheet = { type: "sheetWithoutParser", key: "sheet-1" } as const;
 
 const open = async (db: Awaited<ReturnType<typeof testApp>>["db"]): Promise<void> =>
-  openAnomaly(db, { ...sheet, subject: "lista.xlsx", data: null, originId: null, userId: null, now: opened });
+  openAnomaly(db, {
+    ...{ ...sheet, subject: "lista.xlsx", data: { sheetId: "sheet-1", sheets: [] } },
+    ...{ originId: null, userId: null, now: opened },
+  });
 const closedAt = async (db: Awaited<ReturnType<typeof testApp>>["db"]): Promise<(string | null)[]> =>
   (await db.selectFrom("anomaly").select("closed_at").execute()).map((row) => row.closed_at);
 

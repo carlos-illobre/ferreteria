@@ -2,9 +2,9 @@
 // what GitHub takes.
 import { describe, expect, it } from "vitest";
 import { parserIssue } from "./parserIssue";
-import type { SheetCells } from "./sheetCells";
+import type { SheetBook } from "@backend/app/readBook";
 
-const book: SheetCells = [
+const book: SheetBook = [
   {
     name: "Lista",
     rows: [
@@ -29,7 +29,7 @@ describe("the issue of a new parser (ADR-0025 §3)", () => {
     const wide = [{ name: "Ancha", rows: Array.from({ length: 50 }, () => ["x".repeat(2000)]) }];
     const issue = parserIssue("ancha.xlsx", wide);
     expect(issue.body.length).toBeLessThanOrEqual(65_000);
-    const sample = JSON.parse(issue.body.split("```json\n")[1]?.split("\n```")[0] ?? "") as SheetCells;
+    const sample = JSON.parse(issue.body.split("```json\n")[1]?.split("\n```")[0] ?? "") as SheetBook;
     expect(sample[0]?.rows.length).toBe(25);
   });
 });

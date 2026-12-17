@@ -20,10 +20,12 @@ export interface SaleOrigin {
   params: SellParams;
 }
 
-const deviationOf = ({ line, suggested }: PricedLine, threshold: number): number =>
-  line.manualPrice === null || suggested === null
-    ? 0
-    : manualPriceDeviation(line.manualPrice, suggested, threshold);
+// RF-PR-10: the suggested price and how far the manual one is from it; null when it is not far enough.
+const manualOf = ({ line, suggested }: PricedLine, threshold: number) => {
+  if (line.manualPrice === null || suggested === null) return null;
+  const deviation = manualPriceDeviation(line.manualPrice, suggested, threshold);
+  return deviation === 0 ? null : { suggested, deviation };
+};
 
 export const saleAnomalies = async (
   trx: Transaction<Database>,
@@ -31,14 +33,14 @@ export const saleAnomalies = async (
   origin: SaleOrigin,
 ): Promise<void> => {
   const { saleId, userId, now, params } = origin;
-  const { product, unitPrice, cost, suggested } = priced;
+  const { product, unitPrice, cost } = priced;
   const common = { key: lineId, subject: product.name, originId: saleId, userId, now };
-  const deviation = deviationOf(priced, params.manualPriceThreshold);
-  if (deviation !== 0)
+  const manual = manualOf(priced, params.manualPriceThreshold);
+  if (manual)
     await openAnomaly(trx, {
       ...common,
       type: "manualPrice",
-      data: { productId: product.id, manualPrice: unitPrice, suggested, deviation },
+      data: { productId: product.id, manualPrice: unitPrice, ...manual },
     });
   if (priced.newPrice !== null)
     await openAnomaly(trx, {

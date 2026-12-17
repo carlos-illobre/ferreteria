@@ -2,32 +2,37 @@
 // opens them, a pending sheet with its stored file and a provisional product (RF-CO-08).
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { AnomaliesData, Anomaly, AnomalyType } from "@shared/anomalies/types";
+import type { AnomalyData, TypedAnomaly } from "@shared/anomalies/anomalyData";
+import type { Anomaly, AnomalyType } from "@shared/anomalies/types";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { seededApp } from "@backend/app/seededApp";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 
 export const { products: ids, suppliers } = commonIds;
 
-export interface AddedAnomaly {
-  type: AnomalyType;
+interface Opened {
   subject: string;
-  data: unknown;
   originId?: string;
   // Opened by no one (a daily task) when false.
   isByUser?: boolean;
   at?: string;
 }
 
+// As its use case opens it (@shared/anomalies/anomalyData).
+export type AddedAnomaly = TypedAnomaly & Opened;
+// With data of another shape, as an older version could have stored it, or none.
+export type StoredAnomaly = { type: AnomalyType; data: unknown } & Opened;
+
 // Returns the anomaly's id.
-export const addAnomaly = async (app: TestApp, anomaly: AddedAnomaly): Promise<string> => {
+export const addStoredAnomaly = async (app: TestApp, anomaly: StoredAnomaly): Promise<string> => {
   const key = crypto.randomUUID();
+  const typed = { type: anomaly.type, data: anomaly.data } as TypedAnomaly;
   await openAnomaly(app.db, {
-    type: anomaly.type,
+    ...typed,
     key,
     subject: anomaly.subject,
-    data: anomaly.data,
     originId: anomaly.originId ?? null,
     userId: anomaly.isByUser === false ? null : app.userId,
     now: new Date(anomaly.at ?? "2026-12-16T13:42:00.000Z"),
@@ -39,6 +44,9 @@ export const addAnomaly = async (app: TestApp, anomaly: AddedAnomaly): Promise<s
     .executeTakeFirstOrThrow();
   return id;
 };
+
+export const addAnomaly = (app: TestApp, anomaly: AddedAnomaly): Promise<string> =>
+  addStoredAnomaly(app, anomaly);
 
 export const sheetHash = "a".repeat(64);
 
@@ -118,25 +126,24 @@ export const addProvisional = async ({ db }: TestApp): Promise<string> => {
   return id;
 };
 
-export const screen = async (app: TestApp): Promise<Anomaly[]> =>
-  ((await (await app.request("/api/anomalies/anomalies")).json()) as AnomaliesData).anomalies;
-
 // The only anomaly of a new server, as the screen shows it.
-export const lookOf = async (
+export const storedLookOf = async (
   type: AnomalyType,
   subject: string,
   data: unknown,
 ): Promise<Anomaly | undefined> => {
   const app = await seededApp();
-  await addAnomaly(app, { type, subject, data });
-  return (await screen(app))[0];
+  await addStoredAnomaly(app, { type, subject, data });
+  return (await shownAnomalies(app))[0];
 };
 
+export const lookOf = <T extends AnomalyType>(
+  type: T,
+  subject: string,
+  data: AnomalyData<T>,
+): Promise<Anomaly | undefined> => storedLookOf(type, subject, data);
+
 // A case of the look of a type: what the use case stored and what the screen shows of it.
-export interface LookCase {
-  id: string;
-  type: AnomalyType;
-  subject: string;
-  data: unknown;
-  look: Partial<Anomaly>;
-}
+export type LookCase = {
+  [T in AnomalyType]: { id: string; type: T; subject: string; data: AnomalyData<T>; look: Partial<Anomaly> };
+}[AnomalyType];

@@ -1,7 +1,8 @@
 // How the anomalies of a supplier's sheet show (CU-03, CU-04, RF-AN-03, RF-LP-02, RF-LP-04, RF-LP-06).
 import { describe, expect, it } from "vitest";
 import { seededApp } from "@backend/app/seededApp";
-import { addAnomaly, addPendingSheet, lookOf, screen, type LookCase } from "./anomaliesFixtures";
+import { addAnomaly, addPendingSheet, lookOf, storedLookOf, type LookCase } from "./anomaliesFixtures";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 
 const lists = { alt: "Ver en Planillas", origin: "/lists", fix: "Marcar revisada" };
 
@@ -77,13 +78,17 @@ describe("the anomalies of a sheet", () => {
   });
 
   it.each(plain)("RF-AN-01: %s with other data shows its title", async (type, title) => {
-    expect(await lookOf(type, "Algo", null)).toMatchObject({ title, what: "Algo", fix: "Marcar revisada" });
+    expect(await storedLookOf(type, "Algo", null)).toMatchObject({
+      title,
+      what: "Algo",
+      fix: "Marcar revisada",
+    });
   });
 
   it("RF-LP-02: one no parser reads shows what the file has; it asks for the parser or discards the file", async () => {
     const app = await seededApp();
     await addPendingSheet(app);
-    expect((await screen(app))[0]).toMatchObject({
+    expect((await shownAnomalies(app))[0]).toMatchObject({
       kind: "parser",
       title: "Llegó una planilla que no sabemos leer",
       what: "lista-precios-dic.csv",
@@ -110,9 +115,11 @@ describe("the anomalies of a sheet", () => {
         .where("id", "=", sheetId)
         .execute();
     await ask("waiting");
-    expect((await screen(app))[0]?.detail).toMatchObject({ request: { on: "11/12", state: "waiting" } });
+    expect((await shownAnomalies(app))[0]?.detail).toMatchObject({
+      request: { on: "11/12", state: "waiting" },
+    });
     await ask("notRecognized");
-    expect((await screen(app))[0]).toMatchObject({
+    expect((await shownAnomalies(app))[0]).toMatchObject({
       detail: { request: { on: "11/12", state: "notRecognized" } },
       fix: "Pedir el lector otra vez",
     });
@@ -123,17 +130,17 @@ describe("the anomalies of a sheet", () => {
     await addAnomaly(app, {
       type: "sheetWithoutParser",
       subject: "IXNOVA lista 48.xlsx",
-      data: { sheetId: "gone" },
+      data: { sheetId: "gone", sheets: [] },
     });
     await app.db.updateTable("anomaly").set({ closed_at: "2026-11-25T12:00:00.000Z" }).execute();
-    expect((await screen(app))[0]).toMatchObject({
+    expect((await shownAnomalies(app))[0]).toMatchObject({
       detail: { type: "parser", facts: [], request: { on: "25/11", state: "imported" } },
       review: { label: "Se cerró sola", comment: "El lector nuevo importó la planilla el 25/11." },
     });
   });
 
   it("RF-LP-02: one with other data still asks for the parser", async () => {
-    expect(await lookOf("sheetWithoutParser", "Algo", null)).toMatchObject({
+    expect(await storedLookOf("sheetWithoutParser", "Algo", null)).toMatchObject({
       detail: { type: "parser", facts: [] },
       fix: "Pedir el lector nuevo",
     });

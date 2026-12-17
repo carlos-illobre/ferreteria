@@ -2,6 +2,7 @@
 // (RF-LP-02, RF-LP-18, CU-04 alternative flows).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readdirSync } from "node:fs";
+import { shownAnomalies } from "@backend/app/shownAnomalies";
 import type { ParserContract } from "./parserContract";
 import {
   csvOf,
@@ -62,6 +63,16 @@ describe("files no parser can take (CU-04 alternative flows)", () => {
     expect(await anomalies(app)).toEqual([
       { type: "sheetWithoutParser", subject: "precios.csv", closed_at: null },
     ]);
+    // RF-AN-01: Anomalías shows what the file has.
+    expect((await shownAnomalies(app))[0]).toMatchObject({
+      detail: {
+        type: "parser",
+        facts: [
+          ["Hojas", "1"],
+          ["Filas", expect.any(String)],
+        ],
+      },
+    });
     expect(await products(app)).toEqual([]);
   });
 
@@ -73,6 +84,15 @@ describe("files no parser can take (CU-04 alternative flows)", () => {
     expect(await anomalies(app)).toEqual([
       { type: "sheetTwoParsers", subject: "dudosa.csv", closed_at: null },
     ]);
+    expect((await shownAnomalies(app))[0]).toMatchObject({
+      detail: {
+        type: "parser",
+        facts: [
+          ["Hojas", "1"],
+          ["Filas", expect.any(String)],
+        ],
+      },
+    });
     expect(await products(app)).toEqual([]);
   });
 

@@ -3,6 +3,7 @@
 // Only on the common data; none about a sheet (the seed stores no files).
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
 
@@ -11,12 +12,13 @@ const id = (n: number): string => `00000000-0000-7000-8000-${String(n).padStart(
 const hoursBefore = (clock: Date, hours: number): Date => new Date(clock.getTime() - hours * 60 * 60 * 1000);
 
 type Row = Insertable<Database["anomaly"]>;
-type Opened = Pick<Row, "type" | "subject"> & {
-  n: number;
-  hours: number;
-  data: unknown;
-  userId: string | null;
-};
+// The data as each use case stores it (@shared/anomalies/anomalyData).
+type Opened = TypedAnomaly &
+  Pick<Row, "subject"> & {
+    n: number;
+    hours: number;
+    userId: string | null;
+  };
 
 const opened: Opened[] = [
   {
@@ -88,7 +90,7 @@ export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => 
     hours: 70,
     type: "cashDifference",
     subject: "Efectivo · faltan $ 2.000",
-    data: { expectedCents: 18_400_000, countedCents: 18_200_000 },
+    data: { day: businessDay(hoursBefore(clock, 70)), expectedCents: 18_400_000, countedCents: 18_200_000 },
     userId: users[1],
   };
   const reviewed = {
