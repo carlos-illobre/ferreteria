@@ -1,0 +1,1 @@
+import{t as e}from"./saveOrRetry-D1lQvzm9.js";import{At as t,y as n}from"./index-Cro0ccaD.js";var r=5e3,i=({send:t,failedText:n,savedText:r})=>{let i=crypto.randomUUID();return e(()=>t(i),{text:n,retriedText:r})},a=e=>{let a=()=>{n.delete(o),clearTimeout(c)},o=()=>{a(),s(),i(e)},s=t({...e.toast,onUndo:()=>{a(),e.undo()}}),c=setTimeout(o,r);n.add(o)};export{a as t};

@@ -1,0 +1,1 @@
+import{Dn as e,Ot as t}from"./index-Cro0ccaD.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
