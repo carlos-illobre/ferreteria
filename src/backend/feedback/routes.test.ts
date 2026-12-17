@@ -2,6 +2,7 @@
 // (CU-17, RF-EM-01..03; ADR-0038, ADR-0043 §5).
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { Report } from "@shared/feedback/types";
 
@@ -15,11 +16,6 @@ const webp = (size = 64): Uint8Array => {
   return file;
 };
 const hashOf = (file: Uint8Array): string => createHash("sha256").update(file).digest("hex");
-const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
-  method: "POST",
-  body: JSON.stringify(body),
-  headers: { "Content-Type": "application/json", ...headers },
-});
 const report = {
   kind: "error",
   message: "  El total no cambió al cobrar con Mercado Pago  ",
@@ -43,7 +39,7 @@ describe("sending a report", () => {
     const app = await testApp();
     const file = await uploadShot(app);
     const shots = [{ name: "Vender", file }];
-    const response = await app.request("/api/feedback/send", post({ ...report, shots }));
+    const response = await app.request("/api/feedback/send", postJson({ ...report, shots }));
     const sent = (await response.json()) as Report;
     expect(sent).toMatchObject({
       kind: "error",
@@ -63,16 +59,16 @@ describe("sending a report", () => {
     const app = await testApp();
     await app.request(
       "/api/feedback/send",
-      post({ ...report, kind: "idea", from: "Sugerencias", fromPath: null }),
+      postJson({ ...report, kind: "idea", from: "Sugerencias", fromPath: null }),
     );
     expect(await listed(app)).toMatchObject([{ kind: "idea", fromPath: null, shots: [] }]);
   });
 
   it("CU-17: the list comes newest first", async () => {
     const app = await testApp();
-    await app.request("/api/feedback/send", post({ ...report, message: "Primero" }));
+    await app.request("/api/feedback/send", postJson({ ...report, message: "Primero" }));
     app.setNow("2026-12-16T16:30:00.000Z");
-    await app.request("/api/feedback/send", post({ ...report, message: "Después" }));
+    await app.request("/api/feedback/send", postJson({ ...report, message: "Después" }));
     expect((await listed(app)).map(({ message, when }) => [message, when])).toEqual([
       ["Después", "Hoy, 13:30"],
       ["Primero", "Hoy, 12:00"],
@@ -85,7 +81,7 @@ describe("sending a report", () => {
     ["a capture that was not uploaded as a WebP", { ...report, shots: [{ name: "Vender", file: "x.png" }] }],
   ])("RF-EM-01: %s is rejected with 400 and nothing is saved", async (_, body) => {
     const app = await testApp();
-    const response = await app.request("/api/feedback/send", post(body));
+    const response = await app.request("/api/feedback/send", postJson(body));
     expect(response.status).toBe(400);
     expect(((await response.json()) as { code: string }).code).toBe("invalid_body");
     expect(await listed(app)).toEqual([]);
@@ -94,8 +90,8 @@ describe("sending a report", () => {
   it("ADR-0028 §6: sent twice with the same Idempotency-Key, it is saved once", async () => {
     const app = await testApp();
     const key = { "Idempotency-Key": "the-same-try" };
-    const first = await (await app.request("/api/feedback/send", post(report, key))).json();
-    const again = await (await app.request("/api/feedback/send", post(report, key))).json();
+    const first = await (await app.request("/api/feedback/send", postJson(report, key))).json();
+    const again = await (await app.request("/api/feedback/send", postJson(report, key))).json();
     expect(again).toEqual(first);
     expect(await listed(app)).toHaveLength(1);
   });
@@ -128,26 +124,26 @@ describe("uploading a capture (ADR-0038 §2, ADR-0043 §5)", () => {
 
 describe("changing a report's state", () => {
   const sendOne = async (app: TestApp): Promise<string> =>
-    ((await (await app.request("/api/feedback/send", post(report))).json()) as Report).id;
+    ((await (await app.request("/api/feedback/send", postJson(report))).json()) as Report).id;
 
   it.each(["done", "gone", "open"] as const)("RF-EM-03: anyone moves a report to %s", async (state) => {
     const app = await testApp();
     const reportId = await sendOne(app);
-    const response = await app.request("/api/feedback/state", post({ reportId, state }));
+    const response = await app.request("/api/feedback/state", postJson({ reportId, state }));
     expect(await response.json()).toEqual({ reportId, state });
     expect(await listed(app)).toMatchObject([{ id: reportId, state }]);
   });
 
   it("RF-EM-03: a report that does not exist answers 404", async () => {
     const { request } = await testApp();
-    const response = await request("/api/feedback/state", post({ reportId: "nope", state: "done" }));
+    const response = await request("/api/feedback/state", postJson({ reportId: "nope", state: "done" }));
     expect(response.status).toBe(404);
   });
 
   it("RF-EM-03: a state that is not Pending, Done or Discarded is rejected with 400", async () => {
     const app = await testApp();
     const reportId = await sendOne(app);
-    const response = await app.request("/api/feedback/state", post({ reportId, state: "closed" }));
+    const response = await app.request("/api/feedback/state", postJson({ reportId, state: "closed" }));
     expect(response.status).toBe(400);
     expect(await listed(app)).toMatchObject([{ state: "open" }]);
   });
@@ -156,9 +152,9 @@ describe("changing a report's state", () => {
     const app = await testApp();
     const reportId = await sendOne(app);
     const key = { "Idempotency-Key": "mark-done" };
-    await app.request("/api/feedback/state", post({ reportId, state: "done" }, key));
-    await app.request("/api/feedback/state", post({ reportId, state: "open" }));
-    const again = await app.request("/api/feedback/state", post({ reportId, state: "done" }, key));
+    await app.request("/api/feedback/state", postJson({ reportId, state: "done" }, key));
+    await app.request("/api/feedback/state", postJson({ reportId, state: "open" }));
+    const again = await app.request("/api/feedback/state", postJson({ reportId, state: "done" }, key));
     expect(await again.json()).toEqual({ reportId, state: "done" });
     expect(await listed(app)).toMatchObject([{ state: "open" }]);
   });

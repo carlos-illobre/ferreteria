@@ -1,9 +1,11 @@
 // CU-12: a line of an order as the screens show it, with the price and offer it was taken at (RF-LP-16) and, once
 // something arrived, how much (RF-CO-06).
 import type { Selectable } from "kysely";
+import { fileUrl } from "@backend/app/fileUrl";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@shared/dates/dayMonth";
 import type { OrderLine } from "@shared/orders/types";
+import { fromE2 } from "@shared/units/fromE2";
 
 export type LineRow = Selectable<Database["purchase_order_line"]> &
   Pick<Selectable<Database["product"]>, "name" | "code" | "thumb_hash" | "offer_until_day">;
@@ -18,11 +20,11 @@ export const lineOf = (line: LineRow, isReceived: boolean): OrderLine => ({
   name: line.name,
   code: line.code,
   // ADR-0026 §1: the small photo, for lists.
-  photoUrl: line.thumb_hash === null ? null : `/api/files/${line.thumb_hash}.webp`,
+  photoUrl: fileUrl(line.thumb_hash),
   icon: null,
   listPrice: line.list_price_e4 / 10_000,
   offer: offerOf(line),
   quantity: line.quantity_milli / 1000,
-  discount: line.discount_e2 === null ? null : line.discount_e2 / 100,
+  discount: fromE2(line.discount_e2),
   received: isReceived ? line.received_milli / 1000 : null,
 });

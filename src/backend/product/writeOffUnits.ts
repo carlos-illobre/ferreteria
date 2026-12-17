@@ -2,11 +2,11 @@
 // user; a counted product left below zero opens its anomaly (moveStock). Every device hears of the new stock
 // (ADR-0029 §3). «Deshacer» never reaches the server: the client sends it 5 s later (ADR-0027 §3).
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
+import { productMustExist } from "@backend/app/productMustExist";
 import type { WriteOffReason } from "@backend/db/tables/common";
 import type { CatalogSaved } from "@shared/catalog/types";
 import type { SaveWriteOff } from "@shared/product/types";
@@ -20,8 +20,7 @@ export const writeOffUnits = async (
 ): Promise<CatalogSaved> => {
   const chip = chipReasons[reason];
   const version = await c.var.db.transaction().execute(async (trx) => {
-    const found = await trx.selectFrom("product").select("id").where("id", "=", productId).executeTakeFirst();
-    if (!found) throw new ApiError(404, "product_not_found", "The product does not exist.");
+    await productMustExist(trx, productId);
     await moveStock(trx, {
       kind: "writeOff",
       productId,

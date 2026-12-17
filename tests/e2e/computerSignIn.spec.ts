@@ -5,12 +5,8 @@
 // authenticator; its camera "reads" the code the computer asked the server for.
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { e2eBarePhoneToken, e2eNow, e2ePhoneToken } from "./e2eSession";
+import { phoneContext } from "./phoneContext";
 import { signedIn } from "./signedIn";
-
-declare global {
-  // The code the phone's camera has in front of it.
-  var e2eCode: string | undefined;
-}
 
 // The computer's next code, as the server gives it to the screen.
 const nextCode = (page: Page): Promise<string> =>
@@ -24,21 +20,7 @@ const phoneWithoutFingerprint = async (
   path: string,
   token = e2ePhoneToken,
 ): Promise<Page> => {
-  const { baseURL } = test.info().project.use;
-  const context = await browser.newContext({
-    baseURL: String(baseURL),
-    serviceWorkers: "block",
-    viewport: { width: 390, height: 844 },
-    locale: "es-AR",
-    timezoneId: "America/Argentina/Buenos_Aires",
-  });
-  await context.addInitScript(() => {
-    (globalThis as unknown as { BarcodeDetector: unknown }).BarcodeDetector = class {
-      async detect(): Promise<{ rawValue: string }[]> {
-        return globalThis.e2eCode ? [{ rawValue: globalThis.e2eCode }] : [];
-      }
-    };
-  });
+  const context = await phoneContext(browser);
   const phone = await context.newPage();
   const cdp = await context.newCDPSession(phone);
   await cdp.send("WebAuthn.enable");

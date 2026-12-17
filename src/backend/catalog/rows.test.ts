@@ -2,15 +2,8 @@
 import { describe, expect, it } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import type { CatalogChanges, CatalogRow } from "@shared/catalog/types";
-import {
-  addCurrentSheet,
-  addOrder,
-  addProvisional,
-  catalogApp,
-  ids,
-  provisionalId,
-  suppliers,
-} from "./catalogFixtures";
+import { seededApp } from "@backend/app/seededApp";
+import { addCurrentSheet, addOrder, addProvisional, ids, provisionalId, suppliers } from "./catalogFixtures";
 
 const rowOf = async ({ request }: TestApp, id: string): Promise<CatalogRow | undefined> =>
   ((await (await request("/api/catalog/changes?since=0")).json()) as CatalogChanges).rows.find(
@@ -19,7 +12,7 @@ const rowOf = async ({ request }: TestApp, id: string): Promise<CatalogRow | und
 
 describe("a compact row (ADR-0029 §1)", () => {
   it("RF-VE-01, RF-VE-10, RF-PR-08, RF-LP-18: what the finders show and price with", async () => {
-    const app = await catalogApp();
+    const app = await seededApp();
     await addCurrentSheet(app, suppliers.erpa);
     await addOrder(app, {
       number: 1,
@@ -81,7 +74,7 @@ describe("a compact row (ADR-0029 §1)", () => {
   });
 
   it("RF-PR-08: the order's discount when its line has none; nothing ordered, none", async () => {
-    const app = await catalogApp();
+    const app = await seededApp();
     await addOrder(app, {
       number: 1,
       status: "sent",
@@ -94,13 +87,13 @@ describe("a compact row (ADR-0029 §1)", () => {
   });
 
   it("RF-IN-02, RF-LP-14: never counted, no stock; a discontinued product says so", async () => {
-    const app = await catalogApp();
+    const app = await seededApp();
     await app.db.updateTable("product").set({ status: "discontinued" }).where("id", "=", ids.tape).execute();
     expect(await rowOf(app, ids.tape)).toMatchObject({ stock: null, isCounted: false, isDiscontinued: true });
   });
 
   it("RF-CO-08: a provisional product, with no code, brand nor price, dated when it came", async () => {
-    const app = await catalogApp();
+    const app = await seededApp();
     await addProvisional(app);
     expect(await rowOf(app, provisionalId)).toMatchObject({
       brand: "",

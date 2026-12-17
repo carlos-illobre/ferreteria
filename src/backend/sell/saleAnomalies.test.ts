@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import type { ChargeLine } from "@shared/sell/types";
-import { ids, line, post, sale, sellApp } from "./sellFixtures";
+import { postJson } from "@backend/app/postJson";
+import { seededApp } from "@backend/app/seededApp";
+import { ids, line, sale } from "./sellFixtures";
 
 const anomalies = ({ db }: TestApp) =>
   db
@@ -11,7 +13,7 @@ const anomalies = ({ db }: TestApp) =>
     .orderBy("type")
     .execute();
 const chargeLines = async (app: TestApp, lines: ChargeLine[]): Promise<string> => {
-  const response = await app.request("/api/sell/charge", post(sale(lines)));
+  const response = await app.request("/api/sell/charge", postJson(sale(lines)));
   expect(response.status).toBe(200);
   return ((await response.json()) as { saleId: string }).saleId;
 };
@@ -24,7 +26,7 @@ const setParam = async ({ db }: TestApp, id: string, valueE4: number): Promise<v
 
 describe("anomalies of a sale", () => {
   it("RF-PR-10: a manual price farther than the threshold from the suggested one opens one", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     // Suggested at 50 %: 17 097,48; 30 000 is 75 % above (threshold 30 %).
     const saleId = await chargeLines(app, [line(ids.wrench, { manualPrice: 30_000 })]);
     expect(await anomalies(app)).toEqual([
@@ -44,7 +46,7 @@ describe("anomalies of a sale", () => {
   });
 
   it("RF-PR-10: within the threshold, or without a markup to compare with, none", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await chargeLines(app, [
       line(ids.wrench, { manualPrice: 20_000 }),
       line(ids.cable, { markup: null, manualPrice: 5000 }),
@@ -53,7 +55,7 @@ describe("anomalies of a sale", () => {
   });
 
   it("RF-AN-03: a price under the cost opens a sale below cost", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     // The wrench costs 11 398,32 with VAT; at 0 % that is also the suggested price, 3 % away.
     const saleId = await chargeLines(app, [line(ids.wrench, { markup: 0, manualPrice: 11_000 })]);
     expect(await anomalies(app)).toEqual([
@@ -68,14 +70,14 @@ describe("anomalies of a sale", () => {
   });
 
   it("RF-AN-03: under the cost but within its threshold of Administración, none", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await setParam(app, "belowCost", 50_000);
     await chargeLines(app, [line(ids.wrench, { markup: 0, manualPrice: 11_000 })]);
     expect(await anomalies(app)).toEqual([]);
   });
 
   it("CU-08: a counted product left below zero opens its anomaly too", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await chargeLines(app, [line(ids.wrench, { quantity: 4 })]);
     expect((await anomalies(app)).map(({ type }) => type)).toEqual(["negativeStock"]);
   });

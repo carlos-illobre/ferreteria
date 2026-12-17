@@ -1,29 +1,14 @@
 // Tests only (ADR-0046): the server with the common invented products, and what a product's screen shows on top:
 // the lists that changed its price, an order, a sale at a price typed by hand. An empty id asks without one.
 import type { Kysely } from "kysely";
-import { testApp, type TestApp } from "@backend/app/testApp";
-import { seed } from "@backend/db/seed/common";
+import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import type { Database } from "@backend/db/schema";
 
 export const { products: ids, suppliers, users } = commonIds;
-// The common seed's day: Wednesday 16 Dec 2026, 12:00 in Argentina.
-const at = "2026-12-16T15:00:00.000Z";
-
-export const productApp = async (): Promise<TestApp> => {
-  const app = await testApp();
-  await seed(app.db, new Date(at));
-  return app;
-};
 
 export const fileOf = async ({ request }: TestApp, id: string): Promise<unknown> =>
   (await request(`/api/product/file${id ? `?id=${id}` : ""}`)).json();
-
-export const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
-  method: "POST",
-  body: JSON.stringify(body),
-  headers: { "Content-Type": "application/json", ...headers },
-});
 
 // RF-LP-07: a list of ERPA on a day (noon in Argentina) that changed the wrench's price, in pesos.
 export interface ListChange {

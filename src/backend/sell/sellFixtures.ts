@@ -1,26 +1,13 @@
 // Tests only (ADR-0046): the server with the common invented products and what Vender's tests add on top: a
 // line priced as the device prices it, a customer and an order that leaves a discount.
-import { testApp, type TestApp } from "@backend/app/testApp";
-import { seed } from "@backend/db/seed/common";
+import { seededAt } from "@backend/app/seededApp";
+import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { commonProducts } from "@backend/db/seed/commonProducts";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import type { ChargeLine, ChargeSale } from "@shared/sell/types";
 
 export const { products: ids, suppliers } = commonIds;
-const at = "2026-12-16T15:00:00.000Z";
-
-export const sellApp = async (): Promise<TestApp> => {
-  const app = await testApp();
-  await seed(app.db, new Date(at));
-  return app;
-};
-
-export const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
-  method: "POST",
-  body: JSON.stringify(body),
-  headers: { "Content-Type": "application/json", ...headers },
-});
 
 // The common products' lists do not include VAT (21 %); `lastOrderDiscount` is the one the device knows.
 const listPriceOf = (productId: string): number =>
@@ -57,7 +44,7 @@ export const customerIds = {
 
 // RF-VE-03, RF-VE-04, RF-CC-06: one who buys on account, one who cannot, one blocked.
 export const addCustomers = async ({ db }: TestApp): Promise<void> => {
-  const row = { description: "", logo_hash: null, cuit: null, created_at: at };
+  const row = { description: "", logo_hash: null, cuit: null, created_at: seededAt };
   await db
     .insertInto("customer")
     .values([
@@ -83,7 +70,7 @@ export const addCustomers = async ({ db }: TestApp): Promise<void> => {
         name: "Metalúrgica Sur",
         invoice_type: "A",
         can_use_account: 1,
-        blocked_at: at,
+        blocked_at: seededAt,
       },
     ])
     .execute();
@@ -103,7 +90,7 @@ export const addOrder = async (
       supplier_id: suppliers.erpa,
       status: order.status,
       discount_e2: order.discountE2,
-      created_at: at,
+      created_at: seededAt,
       created_day: "2026-12-16",
       sent_day: order.sentDay,
     })

@@ -1,9 +1,9 @@
 // RF-RE-03: a category of fixed costs added at the end, or put back at its place by «Deshacer»; one already
 // listed stays where it is.
+import { costCategories } from "@backend/app/costCategories";
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import type { AddCategory } from "@shared/admin/types";
-import { categoriesOf } from "./categoriesOf";
 
 export const addCategory = async (c: Context<AppEnv>, { name, position }: AddCategory): Promise<string[]> => {
   await c.var.db.transaction().execute(async (trx) => {
@@ -19,5 +19,5 @@ export const addCategory = async (c: Context<AppEnv>, { name, position }: AddCat
       .onConflict((conflict) => conflict.column("name").doNothing())
       .execute();
   });
-  return categoriesOf(c.var.db);
+  return costCategories(c.var.db);
 };

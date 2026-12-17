@@ -7,6 +7,7 @@ import { newId } from "@backend/app/newId";
 import { endReading } from "@backend/reading/endReading";
 import type { AddInvoice, SupplierInvoice } from "@shared/invoices/types";
 import { supplierIdOf } from "./supplierIdOf";
+import { toCents } from "@shared/units/toCents";
 
 export const addInvoice = async (c: Context<AppEnv>, invoice: AddInvoice): Promise<SupplierInvoice> => {
   const { db, filesDir } = c.var;
@@ -17,7 +18,7 @@ export const addInvoice = async (c: Context<AppEnv>, invoice: AddInvoice): Promi
     .values({
       ...{ id, supplier_id: await supplierIdOf(db, invoice.supplier), number: invoice.number },
       ...{
-        total_cents: Math.round(invoice.total * 100),
+        total_cents: toCents(invoice.total),
         due_day: invoice.dueDate,
         paid_day: invoice.paidDate,
       },

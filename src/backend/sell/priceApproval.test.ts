@@ -4,12 +4,14 @@
 import { describe, expect, it } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import type { ChargeLine, ChargeSale, PriceCheck } from "@shared/sell/types";
-import { ids, line, post, sale, sellApp } from "./sellFixtures";
+import { postJson } from "@backend/app/postJson";
+import { seededApp } from "@backend/app/seededApp";
+import { ids, line, sale } from "./sellFixtures";
 
 const approvalOf = async (app: TestApp, lines: ChargeLine[]): Promise<string | null> =>
-  ((await (await app.request("/api/sell/checkPrices", post({ lines }))).json()) as PriceCheck).approval;
+  ((await (await app.request("/api/sell/checkPrices", postJson({ lines }))).json()) as PriceCheck).approval;
 const charge = (app: TestApp, body: ChargeSale, headers: Record<string, string> = {}) =>
-  app.request("/api/sell/charge", post(body, headers));
+  app.request("/api/sell/charge", postJson(body, headers));
 const raiseWrench = ({ db }: TestApp) =>
   db.updateTable("product").set({ list_price_e4: 99_850_000 }).where("id", "=", ids.wrench).execute();
 const anomalies = ({ db }: TestApp) => db.selectFrom("anomaly").select(["type", "data"]).execute();
@@ -24,14 +26,14 @@ const tampered = (approval: string): string => {
 
 describe("prices approved before charging", () => {
   it("RF-PR-13: the check approves the prices only when none changed", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     expect(await approvalOf(app, [line(ids.wrench)])).toMatch(/^[\w-]+\.[\w-]+$/);
     await raiseWrench(app);
     expect(await approvalOf(app, [line(ids.wrench)])).toBeNull();
   });
 
   it("ADR-0027 §3: a price changed after the approval is charged as approved, with an anomaly", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     const lines = [line(ids.wrench), line(ids.cable)];
     const approval = (await approvalOf(app, lines)) as string;
     await raiseWrench(app);
@@ -54,7 +56,7 @@ describe("prices approved before charging", () => {
   });
 
   it("ADR-0028 §6: «Reintentar» with the same Idempotency-Key gets the same answer, charged once", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     const lines = [line(ids.wrench)];
     const approval = (await approvalOf(app, lines)) as string;
     await raiseWrench(app);
@@ -65,7 +67,7 @@ describe("prices approved before charging", () => {
   });
 
   it("RF-PR-13: an approval with a price changed by hand is refused", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     const lines = [line(ids.wrench)];
     const approval = tampered((await approvalOf(app, lines)) as string);
     await raiseWrench(app);
@@ -75,7 +77,7 @@ describe("prices approved before charging", () => {
   });
 
   it("RF-PR-13: an approval older than 10 minutes is refused", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     const lines = [line(ids.wrench)];
     const approval = (await approvalOf(app, lines)) as string;
     await raiseWrench(app);
@@ -84,7 +86,7 @@ describe("prices approved before charging", () => {
   });
 
   it("RF-PR-13: a line the approval does not have is refused", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     const approval = (await approvalOf(app, [line(ids.wrench)])) as string;
     await raiseWrench(app);
     const response = await charge(app, sale([line(ids.wrench), line(ids.cable)], { approval }));
@@ -93,7 +95,7 @@ describe("prices approved before charging", () => {
   });
 
   it("RF-PR-13: something that is not an approval is refused", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await raiseWrench(app);
     expect((await charge(app, sale([line(ids.wrench)], { approval: "nothing" }))).status).toBe(409);
   });

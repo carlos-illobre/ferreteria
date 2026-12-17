@@ -1,19 +1,12 @@
 // Tests only (ADR-0046): the server with the common invented products, and what the catalog's tests add on
 // top: a provisional product, a supplier's list in force, an order and a WebP file.
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
-import { testApp, type TestApp } from "@backend/app/testApp";
-import { seed } from "@backend/db/seed/common";
+import { seededAt } from "@backend/app/seededApp";
+import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 
 export const { products: ids, suppliers } = commonIds;
 export const provisionalId = "00000000-0000-7000-8000-000000000901";
-const at = "2026-12-16T15:00:00.000Z";
-
-export const catalogApp = async (): Promise<TestApp> => {
-  const app = await testApp();
-  await seed(app.db, new Date(at));
-  return app;
-};
 
 // RF-CO-08: read from a delivery note, without code, brand, presentation nor price.
 export const addProvisional = async ({ db }: TestApp): Promise<void> => {
@@ -76,7 +69,7 @@ export const addOrder = async ({ db }: TestApp, order: OrderOf): Promise<void> =
       supplier_id: suppliers.erpa,
       status: order.status,
       discount_e2: order.discountE2,
-      created_at: at,
+      created_at: seededAt,
       created_day: "2026-12-16",
       sent_day: order.sentDay,
     })
@@ -107,9 +100,3 @@ export const webp = (seed = 0): Uint8Array => {
   file[63] = seed;
   return file;
 };
-
-export const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
-  method: "POST",
-  body: JSON.stringify(body),
-  headers: { "Content-Type": "application/json", ...headers },
-});

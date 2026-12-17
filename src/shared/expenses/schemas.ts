@@ -1,7 +1,7 @@
 // The contract of Costos fijos (CU-15, RF-RE-03, ADR-0028 §3): what the client sends, checked by the server.
 import * as v from "valibot";
 import { isoDaySchema } from "../dates/isoDaySchema";
-import { readingUsedSchema } from "../invoices/schemas";
+import { readingUsedSchema } from "../reading/readingUsedSchema";
 
 const textSchema = v.pipe(v.string(), v.trim(), v.nonEmpty());
 

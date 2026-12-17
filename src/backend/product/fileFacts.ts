@@ -3,6 +3,7 @@
 // last manual price with who typed it.
 import type { Kysely, Selectable } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { lastOrderDiscounts } from "@backend/app/lastOrderDiscounts";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
 import type { ProductBarcode } from "@shared/catalog/types";
@@ -45,20 +46,6 @@ const barcodesOf = async (db: Db, productId: string): Promise<ProductBarcode[]> 
   return rows.map(({ code, is_from_list }) => ({ code, isFromList: is_from_list === 1 }));
 };
 
-// RF-PR-08: the discount of the last order sent with the product (its line's, or the order's).
-const lastOrderDiscountOf = async (db: Db, productId: string): Promise<number | null> => {
-  const line = await db
-    .selectFrom("purchase_order_line as line")
-    .innerJoin("purchase_order as purchase", "purchase.id", "line.order_id")
-    .select(["line.discount_e2 as line_e2", "purchase.discount_e2 as order_e2"])
-    .where("line.product_id", "=", productId)
-    .where("purchase.status", "in", ["sent", "partial", "received"])
-    .orderBy("purchase.sent_day", "desc")
-    .orderBy("purchase.created_at", "desc")
-    .executeTakeFirst();
-  return line ? (line.line_e2 ?? line.order_e2) : null;
-};
-
 const shopTime = (at: string): string => `${dayMonth(businessDay(new Date(at)))}, ${shopClock(new Date(at))}`;
 
 const countedAtOf = async (db: Db, productId: string): Promise<string | null> => {
@@ -87,12 +74,18 @@ const lastManualPriceOf = async (db: Db, productId: string): Promise<ManualPrice
 };
 
 export const fileFacts = async (db: Db, product: ProductRow): Promise<FileFacts> => {
-  const [listedAt, barcodes, lastOrderDiscountE2, countedAt, lastManualPrice] = await Promise.all([
+  const [listedAt, barcodes, discounts, countedAt, lastManualPrice] = await Promise.all([
     listedAtOf(db, product),
     barcodesOf(db, product.id),
-    lastOrderDiscountOf(db, product.id),
+    lastOrderDiscounts(db, [product.id]),
     countedAtOf(db, product.id),
     lastManualPriceOf(db, product.id),
   ]);
-  return { listedAt, barcodes, lastOrderDiscountE2, countedAt, lastManualPrice };
+  return {
+    listedAt,
+    barcodes,
+    lastOrderDiscountE2: discounts.get(product.id) ?? null,
+    countedAt,
+    lastManualPrice,
+  };
 };

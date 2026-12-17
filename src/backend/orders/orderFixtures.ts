@@ -1,17 +1,12 @@
 // Tests only (ADR-0046): the server with the common invented products, and what Pedidos' tests add on top: minimum
 // stocks (RF-IN-07), an offer in force and one expired (RF-LP-16), and helpers to act on orders.
-import { testApp, type TestApp } from "@backend/app/testApp";
-import { seed } from "@backend/db/seed/common";
+import { postJson } from "@backend/app/postJson";
+import { seededApp } from "@backend/app/seededApp";
+import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import type { Order, OrderScreenData, OrdersData, SaveDraft } from "@shared/orders/types";
 
 export const { products: ids, suppliers } = commonIds;
-
-export const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
-  method: "POST",
-  body: JSON.stringify(body),
-  headers: { "Content-Type": "application/json", ...headers },
-});
 
 // [product, stock minimum, offer price, offer until]
 const facts = [
@@ -23,8 +18,7 @@ const facts = [
 ] as const;
 
 export const ordersApp = async (): Promise<TestApp> => {
-  const app = await testApp();
-  await seed(app.db, new Date("2026-12-16T15:00:00.000Z"));
+  const app = await seededApp();
   for (const [id, min, offer, until] of facts)
     await app.db
       .updateTable("product")
@@ -41,7 +35,7 @@ export const orderData = async ({ request }: TestApp, id: string): Promise<Order
   (await (await request(`/api/orders/order/${id}`)).json()) as OrderScreenData | null;
 
 export const postNew = async ({ request }: TestApp, supplier: string): Promise<Order> =>
-  (await (await request("/api/orders/new", post({ supplier }))).json()) as Order;
+  (await (await request("/api/orders/new", postJson({ supplier }))).json()) as Order;
 
 // ERPA's draft with the wrench and the superglue.
 export const erpaDraft = async (app: TestApp, change: Partial<SaveDraft> = {}): Promise<Order> => {
@@ -56,13 +50,13 @@ export const erpaDraft = async (app: TestApp, change: Partial<SaveDraft> = {}): 
     ],
     ...change,
   };
-  return (await (await app.request("/api/orders/draft", post(draft))).json()) as Order;
+  return (await (await app.request("/api/orders/draft", postJson(draft))).json()) as Order;
 };
 
 export const postSend = async (app: TestApp, orderId: string, expectedOn = "2026-12-19"): Promise<Response> =>
-  app.request("/api/orders/send", post({ orderId, expectedOn }));
+  app.request("/api/orders/send", postJson({ orderId, expectedOn }));
 
 export const postStatus = async (
   app: TestApp,
   change: { orderId: string; from: string; to: string },
-): Promise<Response> => app.request("/api/orders/status", post(change));
+): Promise<Response> => app.request("/api/orders/status", postJson(change));

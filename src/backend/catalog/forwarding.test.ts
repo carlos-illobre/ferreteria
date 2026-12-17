@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import { hashToken } from "@backend/app/hashToken";
 import { sessionCookie } from "@backend/app/sessionCookie";
 import type { TestApp } from "@backend/app/testApp";
-import { catalogApp, ids, post } from "./catalogFixtures";
+import { postJson } from "@backend/app/postJson";
+import { seededApp } from "@backend/app/seededApp";
+import { ids } from "./catalogFixtures";
 
 interface Channel {
   next: () => Promise<string>;
@@ -43,41 +45,41 @@ const event = (name: string, data: unknown): string => `data: ${JSON.stringify({
 
 describe("the phone's scan (RF-US-06, ADR-0030 §2)", () => {
   it("RF-US-06: the code the phone read reaches the same user's computer, and nobody else's", async () => {
-    const app = await catalogApp();
+    const app = await seededApp();
     const computer = await open(app);
     const stranger = await open(app, await deviceOf(app, "00000000-0000-7000-8000-000000000002", "computer"));
     await Promise.all([computer.next(), stranger.next()]);
     const phone = await deviceOf(app, app.userId, "phone");
-    const sent = await app.request("/api/catalog/scan", post({ code: "7798456777991" }, phone));
+    const sent = await app.request("/api/catalog/scan", postJson({ code: "7798456777991" }, phone));
     expect(await sent.json()).toEqual({ code: "7798456777991" });
     expect(await computer.next()).toBe(event("scan", { code: "7798456777991" }));
-    await app.request("/api/catalog/barcode", post({ productId: ids.wrench, barcode: null }));
+    await app.request("/api/catalog/barcode", postJson({ productId: ids.wrench, barcode: null }));
     expect(await stranger.next()).toBe(event("catalogChanged", { version: 2 }));
     await Promise.all([computer.close(), stranger.close()]);
   });
 
   it("RF-US-06: a scan without code answers 400", async () => {
-    const app = await catalogApp();
-    expect((await app.request("/api/catalog/scan", post({ code: "" }))).status).toBe(400);
+    const app = await seededApp();
+    expect((await app.request("/api/catalog/scan", postJson({ code: "" }))).status).toBe(400);
   });
 
   it("RF-US-06: the computer's ask opens and closes the same user's phone camera, and nobody else's", async () => {
-    const app = await catalogApp();
+    const app = await seededApp();
     const phone = await open(app, await deviceOf(app, app.userId, "phone"));
     const stranger = await open(app, await deviceOf(app, "00000000-0000-7000-8000-000000000002", "phone"));
     await Promise.all([phone.next(), stranger.next()]);
-    const asked = await app.request("/api/catalog/phoneScan", post({ isOpen: true }));
+    const asked = await app.request("/api/catalog/phoneScan", postJson({ isOpen: true }));
     expect(await asked.json()).toEqual({ isOpen: true });
     expect(await phone.next()).toBe(event("phoneScan", { isOpen: true }));
-    await app.request("/api/catalog/phoneScan", post({ isOpen: false }));
+    await app.request("/api/catalog/phoneScan", postJson({ isOpen: false }));
     expect(await phone.next()).toBe(event("phoneScan", { isOpen: false }));
-    await app.request("/api/catalog/barcode", post({ productId: ids.wrench, barcode: null }));
+    await app.request("/api/catalog/barcode", postJson({ productId: ids.wrench, barcode: null }));
     expect(await stranger.next()).toBe(event("catalogChanged", { version: 2 }));
     await Promise.all([phone.close(), stranger.close()]);
   });
 
   it("RF-US-06: an ask without whether the camera opens answers 400", async () => {
-    const app = await catalogApp();
-    expect((await app.request("/api/catalog/phoneScan", post({ isOpen: "yes" }))).status).toBe(400);
+    const app = await seededApp();
+    expect((await app.request("/api/catalog/phoneScan", postJson({ isOpen: "yes" }))).status).toBe(400);
   });
 });

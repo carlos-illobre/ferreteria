@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import type { Order } from "@shared/orders/types";
 import { dailyTask } from "@backend/daily/lateOrders";
-import { erpaDraft, postNew, ordersApp, post, postStatus, postSend } from "./orderFixtures";
+import { postJson } from "@backend/app/postJson";
+import { erpaDraft, postNew, ordersApp, postStatus, postSend } from "./orderFixtures";
 
 const answer = async (response: Response): Promise<Order> => (await response.json()) as Order;
 
@@ -75,9 +76,9 @@ describe("the state of an order (POST /api/orders/status)", () => {
     const { id } = await erpaDraft(app);
     const key = { "Idempotency-Key": "cancel-1" };
     const cancel = { orderId: id, from: "draft", to: "cancelled" };
-    await app.request("/api/orders/status", post(cancel, key));
+    await app.request("/api/orders/status", postJson(cancel, key));
     await postStatus(app, { orderId: id, from: "cancelled", to: "draft" });
-    expect((await app.request("/api/orders/status", post(cancel, key))).status).toBe(200);
+    expect((await app.request("/api/orders/status", postJson(cancel, key))).status).toBe(200);
     expect((await postNew(app, "ERPA")).id).toBe(id);
   });
 });
@@ -86,7 +87,7 @@ describe("taking a new draft away (POST /api/orders/delete)", () => {
   it("CU-12: the «Deshacer» of a draft just started takes it away; its number is not given again", async () => {
     const app = await ordersApp();
     const { id } = await erpaDraft(app);
-    expect(await (await app.request("/api/orders/delete", post({ orderId: id }))).json()).toEqual({
+    expect(await (await app.request("/api/orders/delete", postJson({ orderId: id }))).json()).toEqual({
       orderId: id,
     });
     expect(await app.db.selectFrom("purchase_order_line").selectAll().execute()).toEqual([]);
@@ -97,7 +98,7 @@ describe("taking a new draft away (POST /api/orders/delete)", () => {
     const app = await ordersApp();
     const { id } = await erpaDraft(app);
     await postSend(app, id);
-    const remove = (orderId: string) => app.request("/api/orders/delete", post({ orderId }));
+    const remove = (orderId: string) => app.request("/api/orders/delete", postJson({ orderId }));
     expect((await remove(id)).status).toBe(409);
     expect((await remove("P-0099")).status).toBe(404);
     expect((await remove("borrador")).status).toBe(400);
@@ -107,7 +108,7 @@ describe("taking a new draft away (POST /api/orders/delete)", () => {
     const app = await ordersApp();
     const { id } = await erpaDraft(app);
     const key = { "Idempotency-Key": "delete-1" };
-    await app.request("/api/orders/delete", post({ orderId: id }, key));
-    expect((await app.request("/api/orders/delete", post({ orderId: id }, key))).status).toBe(200);
+    await app.request("/api/orders/delete", postJson({ orderId: id }, key));
+    expect((await app.request("/api/orders/delete", postJson({ orderId: id }, key))).status).toBe(200);
   });
 });

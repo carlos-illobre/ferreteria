@@ -3,10 +3,12 @@
 import { describe, expect, it } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import type { ChargeLine } from "@shared/sell/types";
-import { addOrder, ids, line, post, sellApp } from "./sellFixtures";
+import { postJson } from "@backend/app/postJson";
+import { seededApp } from "@backend/app/seededApp";
+import { addOrder, ids, line } from "./sellFixtures";
 
 const check = async (app: TestApp, lines: ChargeLine[] | unknown): Promise<Response> =>
-  app.request("/api/sell/checkPrices", post({ lines }));
+  app.request("/api/sell/checkPrices", postJson({ lines }));
 const newPrices = async (app: TestApp, lines: ChargeLine[]): Promise<unknown> => {
   const response = await check(app, lines);
   expect(response.status).toBe(200);
@@ -17,13 +19,13 @@ const raiseWrench = ({ db }: TestApp) =>
 
 describe("checking the prices", () => {
   it("RF-PR-13: with the prices the server has, nothing changed and nothing is written", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     expect(await newPrices(app, [line(ids.wrench), line(ids.cable, { quantity: 2.5 })])).toEqual([]);
     expect(await app.db.selectFrom("sale").select("id").execute()).toEqual([]);
   });
 
   it("RF-PR-13: a list price raised meanwhile comes back with what prices it, once per product", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await raiseWrench(app);
     expect(
       await newPrices(app, [line(ids.wrench), line(ids.cable), line(ids.wrench, { markup: 100 })]),
@@ -33,13 +35,13 @@ describe("checking the prices", () => {
   });
 
   it("RF-PR-13: a line with a price by hand does not change", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await raiseWrench(app);
     expect(await newPrices(app, [line(ids.wrench, { manualPrice: 17_000 })])).toEqual([]);
   });
 
   it("RF-PR-08: the discount of the last order sent counts; a draft does not", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await addOrder(app, { number: 1, status: "sent", discountE2: 1000, sentDay: "2026-12-01" });
     await addOrder(app, { number: 2, status: "sent", discountE2: 1500, sentDay: "2026-12-10" });
     await addOrder(app, { number: 3, status: "draft", discountE2: 3000, sentDay: null });
@@ -50,7 +52,7 @@ describe("checking the prices", () => {
   });
 
   it("RF-PR-08: the supplier's discount applied with one tap prices the line", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     expect(await newPrices(app, [line(ids.wrench, { supplierDiscount: 10 })])).toEqual([]);
   });
 
@@ -69,14 +71,14 @@ describe("checking the prices", () => {
     },
     { what: "no lines", lines: () => [], status: 400, code: "invalid_body" },
   ])("CU-09: $what is refused", async ({ lines, status, code }) => {
-    const app = await sellApp();
+    const app = await seededApp();
     const response = await check(app, lines());
     expect(response.status).toBe(status);
     expect(await response.json()).toMatchObject({ code });
   });
 
   it("RF-VE-06: a product with a symbolic price is not for sale", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await app.db.updateTable("product").set({ status: "notForSale" }).where("id", "=", ids.screw).execute();
     const response = await check(app, [line(ids.screw)]);
     expect(response.status).toBe(409);
@@ -84,7 +86,7 @@ describe("checking the prices", () => {
   });
 
   it("RF-PR-08: a provisional product read without a price is priced from 0 until it has one", async () => {
-    const app = await sellApp();
+    const app = await seededApp();
     await app.db.updateTable("product").set({ list_price_e4: null }).where("id", "=", ids.screw).execute();
     expect(await newPrices(app, [line(ids.screw, { unitPrice: 0 })])).toEqual([]);
   });
