@@ -1,31 +1,76 @@
-import { showToast } from "@lib/ui/index";
+// CU-02 RF-CF-02: the parameters typed wait for «Guardar cambios», which applies them to everyone; «Deshacer»
+// saves the values of before.
+import { showFailure } from "@lib/ui/Toast/showFailure";
+import { showToast } from "@lib/ui/Toast/showToast";
 import { readParamValue } from "@shared/admin/paramValue";
-import type { ParamCell } from "@shared/admin/types";
+import type { ParamCell, ParamId, ParamValues } from "@shared/admin/types";
 import { saveParams } from "./api";
 import { textsOf, type Admin } from "./createAdmin";
+import { keepSaved } from "./keepSaved";
 import { paramText } from "./paramText";
 
 export interface ParamActions {
-  type: (id: string, text: string) => void;
+  type: (id: ParamId, text: string) => void;
   // «Volver a …»: the field goes back to the initial value.
   backToInitial: (cell: ParamCell) => void;
   discard: () => void;
   // RF-CF-02: applies the changes to everyone; «Deshacer» brings the values of before back.
-  save: () => void;
+  save: () => Promise<void>;
 }
 
-const savedValues = (store: Admin): Record<string, number> => {
-  const values = { ...store.saved.value };
-  store.changed.value.forEach(
-    (cell) => (values[cell.id] = readParamValue(cell, store.typed.value[cell.id] ?? "") ?? 0),
-  );
-  return values;
-};
+type Values = Partial<ParamValues>;
 
-const restore = (store: Admin, values: Record<string, number>): void => {
+// Only what changed goes: another user's change to another parameter is not undone.
+const changesOf = (store: Admin): Values =>
+  Object.fromEntries(
+    store.changed.value.map((cell) => [cell.id, readParamValue(cell, store.typed.value[cell.id]) as number]),
+  );
+
+const show = (store: Admin, values: ParamValues, idleNote: string): void => {
   store.saved.value = values;
   store.typed.value = textsOf(store.cells, values);
-  store.idleNote.value = "Sin cambios";
+  store.idleNote.value = idleNote;
+};
+
+// «Deshacer»: the values of before at once, saved for everyone.
+const undo = (store: Admin, before: Values): void => {
+  show(store, { ...store.saved.value, ...before }, "Sin cambios");
+  void keepSaved(() => saveParams(before), {
+    text: "No se pudieron volver los valores de antes",
+    retriedText: "Volvieron los valores de antes",
+  });
+};
+
+const offerUndo = (store: Admin, before: Values): void => {
+  showToast({
+    text: "Se guardaron los cambios",
+    isOk: true,
+    onUndo: () => undo(store, before),
+    undoneText:
+      Object.keys(before).length === 1 ? "Volvió el valor de antes" : "Volvieron los valores de antes",
+  });
+};
+
+// What is typed and changed, saved; the fields then show the values in use.
+const trySave = (store: Admin): Promise<boolean> =>
+  saveParams(changesOf(store)).then(
+    (values) => (show(store, values, "Guardado recién"), true),
+    () => false,
+  );
+
+// RF-GE-02: if it fails, the typed values stay and the notice offers «Reintentar».
+const save = async (store: Admin): Promise<void> => {
+  const before = Object.fromEntries(store.changed.value.map(({ id }) => [id, store.saved.value[id]]));
+  store.isSaving.value = true;
+  const isDone = await trySave(store);
+  store.isSaving.value = false;
+  if (isDone) return offerUndo(store, before);
+  showFailure({
+    text: "No se pudieron guardar los cambios",
+    retriedText: "Se guardaron los cambios",
+    isClosable: true,
+    onRetry: () => trySave(store),
+  });
 };
 
 export const paramActions = (store: Admin): ParamActions => ({
@@ -39,21 +84,5 @@ export const paramActions = (store: Admin): ParamActions => ({
   discard: () => {
     store.typed.value = textsOf(store.cells, store.saved.value);
   },
-  save: () => {
-    const before = store.saved.value;
-    const count = store.changed.value.length;
-    store.isSaving.value = true;
-    void saveParams(savedValues(store)).then((values) => {
-      store.isSaving.value = false;
-      store.saved.value = values;
-      store.typed.value = textsOf(store.cells, values);
-      store.idleNote.value = "Guardado recién";
-      showToast({
-        text: "Se guardaron los cambios",
-        isOk: true,
-        onUndo: () => restore(store, before),
-        undoneText: count === 1 ? "Volvió el valor de antes" : "Volvieron los valores de antes",
-      });
-    });
-  },
+  save: () => save(store),
 });

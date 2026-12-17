@@ -1,3 +1,4 @@
+// CU-02, RF-US-01: the store of Administración shared by its pieces.
 import { createContext } from "preact";
 import type { AccessActions } from "./accessActions";
 import type { Admin } from "./createAdmin";
