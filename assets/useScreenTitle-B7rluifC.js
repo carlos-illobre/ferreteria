@@ -1,1 +1,0 @@
-import{Fn as e,It as t}from"./index-aFSXw0yL.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
