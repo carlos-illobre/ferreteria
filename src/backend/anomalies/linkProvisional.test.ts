@@ -1,4 +1,5 @@
-// «Vincular con el sugerido» through POST /api/anomalies/resolve (CU-03, RF-AN-02, RF-CO-08; ADR-0022 §5, ADR-0029 §2).
+// «Vincular con el sugerido» and «Elegir otro» through POST /api/anomalies/resolve (CU-03, RF-AN-02, RF-CO-08;
+// ADR-0022 §5, ADR-0029 §2).
 import { describe, expect, it } from "vitest";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
@@ -64,11 +65,19 @@ describe("linking a provisional product (RF-CO-08)", () => {
     expect(await commentOf(app, id)).toBe("Vincular con el sugerido");
   });
 
-  it("RF-AN-02: «Elegir otro» only marks it reviewed", async () => {
+  it("RF-AN-02: «Elegir otro» links it with the product picked in the finder", async () => {
     const { app, id, productId } = await withProvisional();
-    await resolve(app, { id, way: "other", comment: "" });
-    expect(await product(app, productId)).toMatchObject({ stock_milli: 3000, linked_product_id: null });
+    await resolve(app, { id, way: "other", comment: "", productId: ids.wrench });
+    expect(await product(app, productId)).toMatchObject({ stock_milli: 0, linked_product_id: ids.wrench });
+    expect(await product(app, ids.screw)).toMatchObject({ linked_product_id: null, catalog_version: 1 });
     expect(await commentOf(app, id)).toBe("Elegir otro");
+  });
+
+  it("RF-AN-02: «Elegir otro» without the product picked answers 400, and another provisional one 404", async () => {
+    const { app, id, productId } = await withProvisional();
+    expect((await resolve(app, { id, way: "other", comment: "" })).status).toBe(400);
+    expect((await resolve(app, { id, way: "other", comment: "", productId })).status).toBe(404);
+    expect(await commentOf(app, id)).toBeNull();
   });
 
   it("ADR-0022 §5: already linked by a list meanwhile, it answers 409 and nothing changes", async () => {

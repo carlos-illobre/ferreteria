@@ -12,6 +12,7 @@ export interface DecisionButtonsProps {
   isWide?: boolean;
   // The main one shows its spinner (the screen's wait, from its api).
   isBusy?: boolean;
+  // Only the main one: the other way stays available (an anomaly's «Ver el pedido» while no comment is written).
   isDisabled?: boolean;
   onMain: () => void;
   onOther: () => void;
@@ -39,7 +40,6 @@ export const DecisionButtons = (props: DecisionButtonsProps): JSX.Element => (
       variant="plain"
       size={props.isWide ? "md" : "sm"}
       isBlock={Boolean(props.isWide)}
-      isDisabled={Boolean(props.isDisabled)}
       onClick={props.onOther}
     >
       {props.otherLabel}

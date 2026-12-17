@@ -6,6 +6,8 @@ import type { ParserRequest } from "@shared/lists/types";
 import { count, percent } from "./anomalyFigures";
 import { compare, parsed, reviewOnly, type Look, type LookFacts } from "./anomalyLook";
 
+export const DISCARD = "Descartar la planilla";
+
 const lists = { alt: "Ver en Planillas", origin: "/lists" } as const;
 
 const sheetSchema = v.object({
@@ -45,7 +47,7 @@ const sheetWithoutParser: Look = (facts) => {
       ...(request ? { request } : {}),
     },
     fix: request?.state === "notRecognized" ? "Pedir el lector otra vez" : "Pedir el lector nuevo",
-    alt: "Descartar la planilla",
+    alt: DISCARD,
     origin: "/lists",
   };
 };

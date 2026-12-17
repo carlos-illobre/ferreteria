@@ -6,7 +6,11 @@ import { percent, quantity } from "./anomalyFigures";
 import { compare, parsed, productPath, reviewOnly, type Look, type ProductFacts } from "./anomalyLook";
 
 const negativeSchema = v.object({ productId: v.string(), stockMilli: v.number() });
-const countSchema = v.object({ productId: v.string(), stockMilli: v.number(), countedMilli: v.number() });
+export const countSchema = v.object({
+  productId: v.string(),
+  stockMilli: v.number(),
+  countedMilli: v.number(),
+});
 // CU-13 opens it with the product it made and, if one looks like it, the listed product suggested.
 export const provisionalSchema = v.object({
   productId: v.string(),
@@ -15,6 +19,10 @@ export const provisionalSchema = v.object({
 });
 
 export const LINK = "Vincular con el sugerido";
+// RF-AN-02: the provisional product joins the one picked in the product finder.
+export const CHOOSE = "Elegir otro";
+// RF-AN-02, RF-IN-13: the product goes first among Inventario's suggestions.
+export const RECOUNT = "Volver a contar";
 
 const negativeStock: Look = ({ subject, data, products }) => {
   const look = { kind: "count", title: "Quedó stock en negativo", alt: "Ver el producto" } as const;
@@ -39,7 +47,7 @@ const countDifference: Look = ({ subject, data, products }) => {
     kind: "count",
     title: "El conteo no coincide",
     what: subject,
-    alt: "Volver a contar",
+    alt: RECOUNT,
     origin: "/count",
   } as const;
   if (!facts) return { ...look, detail: null, fix: "Quedarse con lo contado" };
@@ -80,7 +88,7 @@ const provisionalProduct: Look = ({ subject, data, products }) => {
       detail: matchDetail(suggested, facts.similarity),
     },
     fix: LINK,
-    alt: "Elegir otro",
+    alt: CHOOSE,
     origin: "/catalog",
   };
 };

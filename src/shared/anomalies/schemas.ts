@@ -4,11 +4,13 @@ import * as v from "valibot";
 const anomalyId = v.pipe(v.string(), v.nonEmpty());
 
 // RF-AN-02: reviewed by the suggested way («main») or the other one; «Marcar revisada» is the main way of an
-// anomaly without a one-tap resolution, and needs the comment.
+// anomaly without a one-tap resolution, and needs the comment. «Elegir otro» of a provisional product sends the
+// product picked.
 export const resolveAnomalySchema = v.object({
   id: anomalyId,
   way: v.picklist(["main", "other"]),
   comment: v.pipe(v.string(), v.trim(), v.maxLength(500)),
+  productId: v.optional(v.pipe(v.string(), v.nonEmpty())),
 });
 
 // RF-LP-02: «Pedir el lector nuevo» of a sheet no parser reads.

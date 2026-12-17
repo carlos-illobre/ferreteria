@@ -1,5 +1,9 @@
-/* The side card: its empty state, the reviewed pill and comment, and «Lector pedido». */
+/* The side card: its empty state, the reviewed pill and comment, «Lector pedido» and the «Elegir otro» finder. */
 @layer components {
+  .choose {
+    display: grid;
+    gap: var(--s3);
+  }
   .empty.empty {
     margin: auto;
   }

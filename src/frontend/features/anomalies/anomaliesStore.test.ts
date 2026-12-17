@@ -80,15 +80,22 @@ describe("resolving an anomaly (RF-AN-02)", () => {
     );
   });
 
-  it("RF-AN-02: the other way keeps the comment written", async () => {
+  it("RF-AN-02, RF-CO-08: «Elegir otro» links it with the product picked; a comment written stays", async () => {
     const store = await loaded();
-    store.resolve(byId(store, "a4"), "other", "Es otro tarugo");
-    expect(byId(store, "a4").review?.comment).toBe("Es otro tarugo");
+    const screw = { id: "p-108", name: "Tornillo" };
+    store.link(byId(store, "a4"), screw, "");
+    expect(byId(store, "a4").review?.comment).toBe("Vincular con Tornillo");
+    expect(lastToast()?.text).toBe("«Producto provisorio para vincular»: vincular con Tornillo");
+    store.link(byId(store, "a3"), screw, "Es otro tornillo");
+    expect(byId(store, "a3").review?.comment).toBe("Es otro tornillo");
+    store.resolve(byId(store, "a1"), "other", "");
+    expect(byId(store, "a1").review?.comment).toBe(byId(store, "a1").alt);
     await vi.advanceTimersByTimeAsync(5000);
-    expect(api.resolveAnomaly).toHaveBeenCalledWith(
-      { id: "a4", way: "other", comment: "Es otro tarugo" },
-      expect.any(String),
-    );
+    expect(vi.mocked(api.resolveAnomaly).mock.calls.map(([body]) => body)).toEqual([
+      { id: "a4", way: "other", comment: "Vincular con Tornillo", productId: "p-108" },
+      { id: "a3", way: "other", comment: "Es otro tornillo", productId: "p-108" },
+      { id: "a1", way: "other", comment: "" },
+    ]);
   });
 
   it("RNF-08: «Deshacer» reopens it and sends nothing", async () => {

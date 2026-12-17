@@ -1,6 +1,6 @@
-// RF-AN-02, RF-CO-08: «Vincular con el sugerido»: the provisional product joins the listed one. Its stock moves to it
-// (a «link» movement on each, CU-08) and the devices drop it from their catalog (ADR-0029 §2). Returns the new
-// catalog version, to tell the devices once the transaction commits.
+// RF-AN-02, RF-CO-08: «Vincular con el sugerido» or «Elegir otro»: the provisional product joins a listed one. Its
+// stock moves to it (a «link» movement on each, CU-08) and the devices drop it from their catalog (ADR-0029 §2).
+// Returns the new catalog version, to tell the devices once the transaction commits.
 import type { Transaction } from "kysely";
 import { ApiError } from "@backend/app/apiError";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
@@ -11,7 +11,8 @@ import type { Database } from "@backend/db/schema";
 
 export interface ProvisionalLink {
   productId: string;
-  suggestedId: string;
+  // The suggested one or the one picked in the product finder («Elegir otro»).
+  listedId: string;
   userId: string;
   now: Date;
 }
@@ -52,22 +53,23 @@ export const linkProvisional = async (trx: Transaction<Database>, link: Provisio
   const listed = await trx
     .updateTable("product")
     .set((eb) => ({ stock_milli: eb("stock_milli", "+", stockMilli) }))
-    .where("id", "=", link.suggestedId)
+    .where("id", "=", link.listedId)
+    .where("status", "!=", "provisional")
     .where("linked_product_id", "is", null)
     .returning("stock_milli")
     .executeTakeFirst();
-  if (!listed) throw new ApiError(404, "product_not_found", "The suggested product does not exist.");
+  if (!listed) throw new ApiError(404, "product_not_found", "The product to link with does not exist.");
   await trx
     .updateTable("product")
-    .set({ stock_milli: 0, linked_product_id: link.suggestedId })
+    .set({ stock_milli: 0, linked_product_id: link.listedId })
     .where("id", "=", link.productId)
     .execute();
   await trx
     .insertInto("stock_movement")
     .values([
       ledgerRow(link, { productId: link.productId, quantityMilli: -stockMilli, after: 0 }),
-      ledgerRow(link, { productId: link.suggestedId, quantityMilli: stockMilli, after: listed.stock_milli }),
+      ledgerRow(link, { productId: link.listedId, quantityMilli: stockMilli, after: listed.stock_milli }),
     ])
     .execute();
-  return bumpCatalogVersion(trx, [link.productId, link.suggestedId]);
+  return bumpCatalogVersion(trx, [link.productId, link.listedId]);
 };

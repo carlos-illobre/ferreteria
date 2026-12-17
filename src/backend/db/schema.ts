@@ -1,5 +1,6 @@
 // Types of every table, written by hand (ADR-0022 §6): one file per owner in tables/; a test checks they
 // match the database the migrations leave.
+import type { AnomaliesTables } from "./tables/anomalies";
 import type { AppTables } from "./tables/app";
 import type { CommonTables } from "./tables/common";
 import type { CustomersTables } from "./tables/customers";
@@ -16,7 +17,8 @@ import type { SalesTables } from "./tables/sales";
 import type { SellTables } from "./tables/sell";
 import type { SettingsTables } from "./tables/settings";
 
-export type Database = AppTables &
+export type Database = AnomaliesTables &
+  AppTables &
   CommonTables &
   CustomersTables &
   ExpensesTables &

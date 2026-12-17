@@ -16,6 +16,12 @@ const invoiceSchema = v.object({
   invoicePrice: v.number(),
 });
 
+// RF-CO-09: what «Usar el precio de la factura» keeps: the product's price in the invoice, net of the order's
+// discount, in the terms of its list (with VAT when the list has it).
+export const invoiceCostSchema = v.object({ productId: v.string(), invoicePrice: v.number() });
+
+export const USE_INVOICE = "Usar el precio de la factura";
+
 const receive = { alt: "Ver la recepción", origin: "/receive" } as const;
 
 const lateOrder: Look = ({ subject, data, originId }) => {
@@ -53,7 +59,7 @@ const invoicePrice: Look = ({ subject, data }) => {
         [`En la factura ${facts.invoiceNumber}`, pesos(facts.invoicePrice)],
         changeNote(facts.orderPrice, facts.invoicePrice),
       ),
-    fix: "Usar el precio de la factura",
+    fix: USE_INVOICE,
     alt: "Dejar el del pedido",
     origin: "/receive",
   };

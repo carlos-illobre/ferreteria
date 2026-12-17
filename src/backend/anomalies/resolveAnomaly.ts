@@ -1,6 +1,7 @@
 // POST /api/anomalies/resolve (CU-03, RF-AN-02): an anomaly marked reviewed, by its suggested way or the other one,
-// with the comment or, without one, the way chosen. A one-tap way also does what it says: link a provisional product
-// (RF-CO-08) or discard a sheet (RF-LP-02). «Marcar revisada» needs the comment.
+// with the comment or, without one, the way chosen. A one-tap way also does what it says (anomalyWays): keep the
+// invoice's price (RF-CO-09), ask for a recount (RF-IN-05), link a provisional product (RF-CO-08) or discard a sheet
+// (RF-LP-02). «Marcar revisada» needs the comment.
 import type { Context } from "hono";
 import type { Kysely, Transaction } from "kysely";
 import { ApiError } from "@backend/app/apiError";
@@ -8,22 +9,11 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { deleteFile } from "@backend/app/deleteFile";
 import { events } from "@backend/app/events";
 import type { Database } from "@backend/db/schema";
-import type { AnomalyResolved, AnomalyType, ResolveAnomaly } from "@shared/anomalies/types";
+import type { AnomalyResolved, ResolveAnomaly } from "@shared/anomalies/types";
 import { anomalyFacts } from "./anomalyFacts";
-import { MARK_REVIEWED, parsed } from "./anomalyLook";
+import { MARK_REVIEWED } from "./anomalyLook";
 import { anomalyLooks } from "./anomalyLooks";
-import { discardSheet } from "./discardSheet";
-import { linkProvisional } from "./linkProvisional";
-import { sheetIdSchema } from "./pendingSheet";
-import { LINK, provisionalSchema } from "./stockLooks";
-
-type Open = { id: string; type: AnomalyType; data: unknown; subject: string; origin_id: string | null };
-
-// What the transaction leaves to do after it commits.
-interface Done {
-  version?: number;
-  file?: string | null;
-}
+import { anomalyWays, type Done, type Open } from "./anomalyWays";
 
 const openAnomaly = async (db: Kysely<Database>, id: string): Promise<Open> => {
   const row = await db
@@ -45,34 +35,6 @@ const wayLabel = async (db: Kysely<Database>, anomaly: Open, way: ResolveAnomaly
     ...lookup,
   });
   return way === "main" ? look.fix : look.alt;
-};
-
-interface Way {
-  anomaly: Open;
-  label: string;
-  userId: string;
-  now: Date;
-}
-
-// RF-CO-08: only when it offered the suggested product (its look says «Vincular con el sugerido»).
-const link = async (trx: Transaction<Database>, { anomaly, label, userId, now }: Way): Promise<Done> => {
-  const provisional = parsed(provisionalSchema, anomaly.data);
-  const suggestedId = label === LINK ? provisional?.suggestedId : null;
-  if (!provisional || !suggestedId) return {};
-  return {
-    version: await linkProvisional(trx, { productId: provisional.productId, suggestedId, userId, now }),
-  };
-};
-
-// Its main way is askParser: here it is always «Descartar la planilla».
-const discard = async (trx: Transaction<Database>, { anomaly }: Way): Promise<Done> => {
-  const sheet = parsed(sheetIdSchema, anomaly.data);
-  return sheet ? { file: await discardSheet(trx, sheet.sheetId) } : {};
-};
-
-const ways: Partial<Record<AnomalyType, (trx: Transaction<Database>, way: Way) => Promise<Done>>> = {
-  provisionalProduct: link,
-  sheetWithoutParser: discard,
 };
 
 // A change of state: only an open one; 0 rows = reviewed or closed by itself meanwhile.
@@ -113,7 +75,7 @@ export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): 
   checkWay(anomaly, { way: body.way, comment: body.comment, label });
   const done = await db.transaction().execute(async (trx): Promise<Done> => {
     await markReviewed(trx, { id: anomaly.id, comment: body.comment || label, userId, now });
-    return ways[anomaly.type]?.(trx, { anomaly, label, userId, now }) ?? {};
+    return anomalyWays[label]?.(trx, { anomaly, userId, now, productId: body.productId }) ?? {};
   });
   if (done.version !== undefined) events.sendAll("catalogChanged", { version: done.version });
   if (done.file) await deleteFile(filesDir, done.file);

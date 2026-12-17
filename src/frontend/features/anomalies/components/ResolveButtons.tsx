@@ -1,10 +1,11 @@
-// CU-03 RF-AN-02 RF-LP-02
+// CU-03 RF-AN-02 RF-CO-08 RF-LP-02
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Button, DecisionButtons, Pill } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
+import { ChooseProduct } from "./ChooseProduct";
 import styles from "./AnomalySide.module.css";
 
 export interface ResolveButtonsProps {
@@ -18,6 +19,40 @@ export interface ResolveButtonsProps {
 const MARK_REVIEWED = "Marcar revisada";
 
 export const needsComment = (anomaly: Anomaly): boolean => anomaly.fix === MARK_REVIEWED;
+
+// RF-CO-08: a provisional product's other way opens the product finder.
+const CHOOSE = "Elegir otro";
+
+interface OtherWay {
+  onOther: () => void;
+  // «Elegir otro»: the product finder is open.
+  isChoosing: boolean;
+  onPick: (product: { id: string; name: string }) => void;
+  onClose: () => void;
+}
+
+// The other button: it goes to the operation («Ver la venta») without a one-tap way, opens the product finder
+// («Elegir otro») or resolves in one tap. The phone's page closes (onDone) once it is decided.
+const useOtherWay = (anomaly: Anomaly, comment: string, onDone?: () => void): OtherWay => {
+  const store = useAnomalies();
+  const navigate = useNavigate();
+  const [isChoosing, setIsChoosing] = useState(false);
+  return {
+    onOther: () => {
+      if (anomaly.alt === CHOOSE) return setIsChoosing(true);
+      onDone?.();
+      if (needsComment(anomaly)) navigate(anomaly.origin);
+      else store.resolve(anomaly, "other", comment.trim());
+    },
+    isChoosing,
+    onPick: (product) => {
+      setIsChoosing(false);
+      onDone?.();
+      store.link(anomaly, product, comment.trim());
+    },
+    onClose: () => setIsChoosing(false),
+  };
+};
 
 const parserWaitingOn = ({ detail }: Anomaly): string | null =>
   detail?.type === "parser" && detail.request?.state === "waiting" ? detail.request.on : null;
@@ -34,12 +69,16 @@ const Asked = (props: { on: string; isWide: boolean; onOther: () => void }): JSX
   </>
 );
 
+// Only «Marcar revisada» waits for the comment; the other button only goes to the operation.
+const isWaitingComment = (anomaly: Anomaly, comment: string): boolean =>
+  needsComment(anomaly) && !comment.trim();
+
 // The suggested way and the other, each resolving in one tap (RF-AN-02); the suggested one shows its
 // spinner while the backend applies it.
 export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps): JSX.Element => {
   const store = useAnomalies();
-  const navigate = useNavigate();
   const [isBusy, setIsBusy] = useState(false);
+  const other = useOtherWay(anomaly, comment, onDone);
   if (anomaly.review)
     return (
       <Pill tone="success" icon="circle-check" class={styles.done}>
@@ -52,24 +91,21 @@ export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps
     else setIsBusy(true);
     void store.fix(anomaly, comment.trim()).then(() => setIsBusy(false));
   };
-  // Without a one-tap way, the other button goes to the operation («Ver la venta»).
-  const resolveOther = (): void => {
-    onDone?.();
-    if (needsComment(anomaly)) navigate(anomaly.origin);
-    else store.resolve(anomaly, "other", comment.trim());
-  };
   const askedOn = parserWaitingOn(anomaly);
-  if (askedOn) return <Asked on={askedOn} isWide={Boolean(onDone)} onOther={resolveOther} />;
+  if (askedOn) return <Asked on={askedOn} isWide={Boolean(onDone)} onOther={other.onOther} />;
   return (
-    <DecisionButtons
-      mainLabel={anomaly.fix}
-      otherLabel={anomaly.alt}
-      mainIcon={onDone ? undefined : "check"}
-      isWide={Boolean(onDone)}
-      isBusy={isBusy}
-      isDisabled={needsComment(anomaly) && !comment.trim()}
-      onMain={fix}
-      onOther={resolveOther}
-    />
+    <>
+      <DecisionButtons
+        mainLabel={anomaly.fix}
+        otherLabel={anomaly.alt}
+        mainIcon={onDone ? undefined : "check"}
+        isWide={Boolean(onDone)}
+        isBusy={isBusy}
+        isDisabled={isWaitingComment(anomaly, comment)}
+        onMain={fix}
+        onOther={other.onOther}
+      />
+      {other.isChoosing && <ChooseProduct onPick={other.onPick} onClose={other.onClose} />}
+    </>
   );
 };

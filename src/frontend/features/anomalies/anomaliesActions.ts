@@ -19,6 +19,8 @@ export interface AnomaliesActions {
   // RF-AN-02: resolved in one tap, by the suggested way («main») or the other, marks it reviewed; the comment, if
   // none was written, is the way it was resolved. «Deshacer» reopens it.
   resolve: (anomaly: Anomaly, way: Way, comment: string) => void;
+  // RF-AN-02, RF-CO-08: «Elegir otro»: the provisional product joins the one picked in the product finder.
+  link: (anomaly: Anomaly, product: { id: string; name: string }, comment: string) => void;
   // The suggested way; asking for a new parser leaves it open until the parser arrives (RF-LP-02, RF-LP-04).
   fix: (anomaly: Anomaly, comment: string) => Promise<void>;
 }
@@ -33,16 +35,25 @@ const setReview = (store: Anomalies, id: string, review: Anomaly["review"]): voi
   countOpen(store.items.value);
 };
 
-const resolve = (
-  store: Anomalies,
-  anomaly: Anomaly,
-  { way, comment }: { way: Way; comment: string },
-): void => {
-  const how = way === "main" ? anomaly.fix : anomaly.alt;
-  setReview(store, anomaly.id, { label: "Revisada recién", comment: comment || how });
+interface Resolution {
+  way: Way;
+  comment: string;
+  // «Elegir otro»: the product picked, and what it did as the comment when none was written.
+  picked?: { productId: string; how: string };
+}
+
+// What the server gets: without a comment it writes the way chosen, unless a product was picked.
+const bodyOf = (anomaly: Anomaly, { way, comment, picked }: Resolution): ResolveAnomaly =>
+  picked
+    ? { id: anomaly.id, way, comment: comment || picked.how, productId: picked.productId }
+    : { id: anomaly.id, way, comment };
+
+const resolve = (store: Anomalies, anomaly: Anomaly, resolution: Resolution): void => {
+  const how = resolution.picked?.how ?? (resolution.way === "main" ? anomaly.fix : anomaly.alt);
+  setReview(store, anomaly.id, { label: "Revisada recién", comment: resolution.comment || how });
   sendWithUndo({
-    toast: { text: `«${anomaly.title}»: ${how.toLowerCase()}`, isOk: true },
-    send: (key) => resolveAnomaly({ id: anomaly.id, way, comment }, key),
+    toast: { text: `«${anomaly.title}»: ${how.charAt(0).toLowerCase()}${how.slice(1)}`, isOk: true },
+    send: (key) => resolveAnomaly(bodyOf(anomaly, resolution), key),
     undo: () => setReview(store, anomaly.id, null),
     failedText: `No se pudo guardar «${anomaly.title}»`,
     savedText: `Se guardó «${anomaly.title}»`,
@@ -80,6 +91,12 @@ export const anomaliesActions = (store: Anomalies): AnomaliesActions => ({
   pickSince: (since) => (store.since.value = since),
   toggleDone: () => (store.isDoneShown.value = !store.isDoneShown.value),
   resolve: (anomaly, way, comment) => resolve(store, anomaly, { way, comment }),
+  link: (anomaly, product, comment) =>
+    resolve(store, anomaly, {
+      way: "other",
+      comment,
+      picked: { productId: product.id, how: `Vincular con ${product.name}` },
+    }),
   fix: async (anomaly, comment) => {
     if (isAskingParser(anomaly)) return askOrRetry(store, anomaly);
     resolve(store, anomaly, { way: "main", comment });
