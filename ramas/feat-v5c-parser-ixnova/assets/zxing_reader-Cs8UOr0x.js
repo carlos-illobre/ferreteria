@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-v5c-parser-ixnova/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
