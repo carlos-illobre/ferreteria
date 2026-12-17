@@ -1,0 +1,1 @@
+import{Ct as e}from"./index-AeQXwwpL.js";var t=e=>e().then(()=>!0,()=>!1),n=async(n,r)=>{await t(n)||e({...r,onRetry:()=>t(n)})};export{n as t};
