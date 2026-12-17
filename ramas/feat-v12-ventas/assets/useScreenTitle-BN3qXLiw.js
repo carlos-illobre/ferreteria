@@ -1,0 +1,1 @@
+import{Rn as e,zt as t}from"./index-CmGDoogS.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
