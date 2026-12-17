@@ -1,15 +1,12 @@
-// Vitest (ADR-0046): everything that is not a browser test. The frontend runs in mocks mode; coverage must
-// be 100 % of what the plan lists, and a feature joins it by itself once its api.ts calls the backend (@lib/http).
-import { readdirSync, readFileSync } from "node:fs";
+// Vitest (ADR-0046): everything that is not a browser test. The frontend runs in mocks mode; coverage must be 100 %
+// of the backend, the shared rules, the HTTP client, the screens' stores and rules (every feature's .ts) and the
+// pieces listed, the requests (api.ts) and the mocks aside: the end-to-end tests cover those.
 import { defineConfig } from "vitest/config";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
 import viteConfig from "./vite.config.ts";
 
 const dir = (path: string): string => new URL(path, import.meta.url).pathname;
 const features = "src/frontend/features";
-const isConnected = (feature: string): boolean =>
-  readFileSync(`${features}/${feature}/api.ts`, "utf8").includes("@lib/http");
-const connected = readdirSync(features).filter(isConnected);
 
 export default defineConfig({
   plugins: [mocksMode()],
@@ -29,14 +26,16 @@ export default defineConfig({
         "src/frontend/app/frame/frameAlerts.ts",
         "src/frontend/app/frame/createReportOpening.ts",
         "src/frontend/lib/image/captureMarks.ts",
-        // K2: what any screen changes of a product (its requests, like a feature's api.ts, are left out).
+        // What any screen changes of a product, and a product to its supplier's order.
         "src/frontend/domain/ProductEdits/**/*.ts",
-        ...connected.map((feature) => `${features}/${feature}/**/*.ts`),
+        "src/frontend/domain/OrderAdd/**/*.ts",
+        `${features}/**/*.ts`,
       ],
       exclude: [
         "**/*.test.ts",
         `${features}/*/api.ts`,
         "src/frontend/domain/ProductEdits/productEditsApi.ts",
+        "src/frontend/domain/OrderAdd/orderAddApi.ts",
         "**/mocks/**",
       ],
       thresholds: { 100: true },

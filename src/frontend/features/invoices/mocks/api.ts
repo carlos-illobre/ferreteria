@@ -3,6 +3,7 @@ import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
 import { isDeviceCamera } from "@domain/CameraSample/mocks/isDeviceCamera";
+import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { suppliers } from "@domain/mocks/suppliers";
 import { today } from "@domain/mocks/today";
 import type { InvoiceReading } from "@shared/invoices/invoiceReadingSchema";
@@ -18,8 +19,9 @@ export type ReadInvoice = InvoiceReading & { readingId: string | null };
 // Mock data until the backend exists, kept while the app is open.
 const kept = keptMock(() => supplierInvoices);
 
+// The ones that came with the goods (Recepción, CU-13) first, as the server lists the newest first.
 export const getInvoicesData = async (): Promise<InvoicesData> => ({
-  invoices: kept.get(),
+  invoices: [...receivedInvoices.value, ...kept.get()],
   suppliers,
   today,
   spend: "ok",
@@ -49,5 +51,6 @@ export const addInvoice: (invoice: AddInvoice, key: string) => Promise<SupplierI
 
 export const markInvoicePaid: (invoiceId: string, key: string) => Promise<unknown> = async (invoiceId) => {
   kept.set(replaceById(kept.get(), invoiceId, { paidDate: today }));
+  receivedInvoices.value = replaceById(receivedInvoices.value, invoiceId, { paidDate: today });
   return {};
 };

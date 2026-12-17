@@ -5,7 +5,7 @@ import { importedWhen } from "@backend/app/importedWhen";
 import type { Database } from "@backend/db/schema";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountFacts } from "@shared/count/types";
-import type { ProductSales } from "./countSales";
+import type { ProductSales } from "@backend/app/countSales";
 
 type Db = Kysely<Database>;
 

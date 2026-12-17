@@ -82,6 +82,11 @@ export interface AnomaliesData {
   anomalies: Anomaly[];
 }
 
+// GET /api/anomalies/open: how many are open, for the menu's badge (RF-AN-01).
+export interface OpenAnomalies {
+  open: number;
+}
+
 export type ResolveAnomaly = InferOutput<typeof resolveAnomalySchema>;
 export type AskParser = InferOutput<typeof askParserSchema>;
 

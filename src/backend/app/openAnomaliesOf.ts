@@ -1,4 +1,5 @@
-// CU-16, RF-RE-02 «anomalías abiertas»: the anomalies neither closed by themselves nor reviewed (CU-03).
+// CU-03, RF-AN-01: the anomalies neither closed by themselves nor reviewed: the menu's badge on Anomalías and, in
+// Reportes, «anomalías abiertas» (CU-16, RF-RE-02).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 

@@ -41,6 +41,10 @@ const suggestions = (): SupplierSuggestions[] => {
     .filter(({ products }) => products.length > 0);
 };
 
+// The sent and partly received orders.
+export const getAwaitingOrderCount = async (): Promise<number> =>
+  all().filter(({ status }) => status === "sent" || status === "partial").length;
+
 export const getOrdersData = async (): Promise<OrdersData> => ({
   settings,
   orders: all(),

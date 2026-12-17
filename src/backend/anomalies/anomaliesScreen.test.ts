@@ -99,3 +99,25 @@ describe("the list", () => {
     expect(await shownAnomalies(await seededApp())).toEqual([]);
   });
 });
+
+describe("how many are open (GET /api/anomalies/open)", () => {
+  it("RF-AN-01: the menu's badge counts the ones neither reviewed nor closed", async () => {
+    const app = await seededApp();
+    const open = async (): Promise<unknown> => (await app.request("/api/anomalies/open")).json();
+    expect(await open()).toEqual({ open: 0 });
+    await addAnomaly(app, { type: "paperSale", subject: "Abierta", data: paper });
+    const reviewed = await addAnomaly(app, { type: "paperSale", subject: "Revisada", data: paper });
+    await addStoredAnomaly(app, { type: "lateOrder", subject: "P-0045", data: null });
+    await app.db
+      .updateTable("anomaly")
+      .set({ reviewed_at: "2026-12-16T12:00:00.000Z" })
+      .where("id", "=", reviewed)
+      .execute();
+    await app.db
+      .updateTable("anomaly")
+      .set({ closed_at: "2026-12-16T12:00:00.000Z" })
+      .where("subject", "=", "P-0045")
+      .execute();
+    expect(await open()).toEqual({ open: 1 });
+  });
+});

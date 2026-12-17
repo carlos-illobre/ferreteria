@@ -41,6 +41,7 @@ export const keepUnread = async ({ db, sheet, book, parserIds, userId, now }: Un
         vat_source: null,
         parser_requested_at: null,
         parser_request_state: null,
+        parser_issue_number: null,
       })
       .execute();
     const sheets = sheetSizes(book);

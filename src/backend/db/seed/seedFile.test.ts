@@ -3,6 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { chargeTotal } from "@shared/sell/chargeTotal";
 import { openDatabase } from "../dialect";
 import { commonIds } from "./commonIds";
 import { seedFile } from "./seedFile";
@@ -51,5 +52,27 @@ describe("seedFile", () => {
       is_counted: 0,
       search_text: "cinta aisladora 3m temflex 1550 azul 20 m 3m 3melaiuh0464 rollo 20 m",
     });
+  });
+
+  it("RF-PR-06: each sale of Ventas del día charges its lines' sum rounded up to the $ 1000 multiple", async () => {
+    const file = newFile();
+    await seedFile(file, clock);
+    const db = openDatabase(file);
+    const sales = await db
+      .selectFrom("sale")
+      .select(["id", "total_cents"])
+      .where("id", "like", "%-5a1e%")
+      .execute();
+    const lines = await db
+      .selectFrom("sale_line")
+      .select(["sale_id", "quantity_milli", "unit_price_e4"])
+      .execute();
+    await db.destroy();
+    const sumOf = (saleId: string): number =>
+      lines
+        .filter((line) => line.sale_id === saleId)
+        .reduce((sum, line) => sum + (line.quantity_milli / 1000) * (line.unit_price_e4 / 10_000), 0);
+    expect(sales.length).toBeGreaterThan(0);
+    for (const sale of sales) expect(sale.total_cents / 100).toBe(chargeTotal(sumOf(sale.id), 0, 1000).total);
   });
 });

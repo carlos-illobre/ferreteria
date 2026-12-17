@@ -1,6 +1,7 @@
-// CU-06 CU-12 RF-LP-15 RNF-08
-import { showToast } from "@lib/ui/index";
+// CU-06 CU-12 RF-LP-15 RNF-08: «Al pedido de PROVEEDOR» from Productos and from a product's own screen.
+import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
 import type { Product } from "@shared/sell/types";
+import { saveToOrder } from "./orderAddApi";
 
 export interface AddToOrder {
   product: Product;
@@ -8,13 +9,18 @@ export interface AddToOrder {
   isNamed: boolean;
 }
 
-// RF-LP-15: the product goes to the draft order of its supplier (CU-12: one draft per supplier), with
-// «Deshacer». Until the backend exists, only the toasts say it.
+// RF-LP-15: one more of the product goes to the draft order of its supplier (CU-12: one draft per supplier), sent
+// once «Deshacer» is gone (ADR-0027 §3).
 export const addToOrder = ({ product, isNamed }: AddToOrder): void => {
-  const { supplier } = product;
+  const { supplier, name } = product;
   const text = isNamed
-    ? `Se sumó «${product.name}» al pedido en borrador de ${supplier}`
+    ? `Se sumó «${name}» al pedido en borrador de ${supplier}`
     : `Se agregó al pedido de ${supplier} (borrador)`;
-  const undoneText = `Se sacó del pedido de ${supplier}`;
-  showToast({ text, isOk: true, onUndo: () => undefined, undoneText });
+  sendWithUndo({
+    toast: { text, isOk: true, undoneText: `Se sacó del pedido de ${supplier}` },
+    send: (key) => saveToOrder(product.id, key),
+    undo: () => undefined,
+    failedText: `No se pudo sumar «${name}» al pedido de ${supplier}`,
+    savedText: `Se sumó «${name}» al pedido de ${supplier}`,
+  });
 };

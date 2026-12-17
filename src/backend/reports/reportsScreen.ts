@@ -6,8 +6,8 @@ import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import type { BusinessToday, ReportsData } from "@shared/reports/types";
 import { customersOweOf } from "./db/customersOweOf";
-import { inventoryProgressOf } from "./db/inventoryProgressOf";
-import { openAnomaliesOf } from "./db/openAnomaliesOf";
+import { inventoryProgressOf } from "./inventoryProgressOf";
+import { openAnomaliesOf } from "@backend/app/openAnomaliesOf";
 import { owedToSuppliersOf } from "./db/owedToSuppliersOf";
 import { periodReport } from "./periodReport";
 

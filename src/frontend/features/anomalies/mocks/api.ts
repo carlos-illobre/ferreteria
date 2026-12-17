@@ -9,6 +9,9 @@ import { anomalies } from "./anomalies";
 
 export const listAnomalies = async (): Promise<Anomaly[]> => anomalies.map((anomaly) => ({ ...anomaly }));
 
+// The menu's badge as the approved screens show it, before Anomalías counts its own.
+export const getOpenAnomalyCount = async (): Promise<number> => 4;
+
 export const resolveAnomaly: (resolution: ResolveAnomaly, key?: string) => Promise<AnomalyResolved> = async ({
   id,
 }) => ({ id });

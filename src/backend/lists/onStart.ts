@@ -2,12 +2,16 @@
 // deployed: one that a single parser recognises is imported by itself and its anomaly closes; one that two
 // recognise is rejected. A parser that does not know the VAT takes the previous answer of its format (RF-LP-06);
 // with none, the sheet waits, marked with its parser, until someone answers the question in Planillas: a wrong
-// guess would move every price by the VAT. Sheet files no sheet names (a question never answered) are deleted.
+// guess would move every price by the VAT. A sheet whose parser was asked for, once its issue is closed (the parser
+// was delivered) and still no parser reads it, says «El lector nuevo no la reconoce» and the issue gets a comment
+// (RF-LP-04, ADR-0025 §3); without GitHub it is tried at the next start. Sheet files no sheet names (a question never
+// answered) are deleted.
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely, Selectable } from "kysely";
 import type { StartContext } from "@backend/app/featureModules";
 import { deleteFile } from "@backend/app/deleteFile";
+import { githubIssues, issueTarget, type IssueTarget } from "@backend/app/githubIssues";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
 import { importList } from "./importList";
@@ -81,6 +85,34 @@ const reject = async (
   });
 };
 
+const NOT_RECOGNIZED = [
+  "El lector nuevo no reconoce la planilla real (RF-LP-04): sigue pendiente y su anomalía, abierta.",
+  "Hace falta corregir el lector con esta planilla; en la anomalía se puede pedir otra vez, con una muestra nueva.",
+].join("\n\n");
+
+// The issue's target, or null when the server has no token (A7).
+const targetOrNull = (): IssueTarget | null => {
+  try {
+    return issueTarget(process.env, fetch);
+  } catch {
+    return null;
+  }
+};
+
+const tellNotRecognized = async ({ db }: StartContext, { id, issue }: { id: string; issue: number }) => {
+  const target = targetOrNull();
+  if (!target || !(await githubIssues.isClosed(issue, target))) return;
+  await githubIssues.comment(issue, NOT_RECOGNIZED, target);
+  await db
+    .updateTable("supplier_sheet")
+    .set({ parser_request_state: "notRecognized" })
+    .where("id", "=", id)
+    .execute();
+};
+
+const isAwaitingParser = (pending: Pending): pending is Pending & { parser_issue_number: number } =>
+  pending.parser_request_state === "waiting" && pending.parser_issue_number !== null;
+
 const retry = async (start: StartContext, pending: Pending): Promise<void> => {
   const book = readBook(
     await readFile(join(start.filesDir, `${pending.file_hash}.${pending.file_kind}`)),
@@ -89,6 +121,10 @@ const retry = async (start: StartContext, pending: Pending): Promise<void> => {
   const recognized = recognizeSheet(book, pending.file_name);
   if (recognized.kind === "one") await importPending(start, { pending, book, parser: recognized.parser });
   if (recognized.kind === "two") await reject(start, { pending, book, parserIds: recognized.parserIds });
+  if (recognized.kind === "none" && isAwaitingParser(pending))
+    await tellNotRecognized(start, { id: pending.id, issue: pending.parser_issue_number }).catch(
+      () => undefined,
+    );
 };
 
 const sheetFile = /^[0-9a-f]{64}\.(xlsx|xls|csv)$/;

@@ -57,6 +57,7 @@ const keepNew = async (
       uploaded_at: sheet.uploadedAt,
       parser_requested_at: null,
       parser_request_state: null,
+      parser_issue_number: null,
     })
     .execute();
 };

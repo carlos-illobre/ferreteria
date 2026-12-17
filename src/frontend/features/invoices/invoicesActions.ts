@@ -1,7 +1,6 @@
 // CU-15 RF-CO-04 RF-GE-05 RNF-08: what is done in Facturas shows at once and is sent 5 s later, unless «Deshacer»
 // (sendWithUndo); a send that fails stays in a notice with «Reintentar».
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
-import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { replaceById } from "@shared/arrays/replaceById";
 import type { AddInvoice, SupplierInvoice } from "@shared/invoices/types";
 import { addInvoice, markInvoicePaid } from "./api";
@@ -15,9 +14,7 @@ export interface InvoicesActions {
 }
 
 const setPaid = (invoices: Invoices, id: string, paidDate: string | null): void => {
-  if (receivedInvoices.value.some((each) => each.id === id))
-    receivedInvoices.value = replaceById(receivedInvoices.value, id, { paidDate });
-  else invoices.own.value = replaceById(invoices.own.value, id, { paidDate });
+  invoices.all.value = replaceById(invoices.all.value, id, { paidDate });
 };
 
 const addedText = ({ supplier, paidDate }: AddInvoice): string =>
@@ -48,7 +45,7 @@ export const invoicesActions = (invoices: Invoices): InvoicesActions => {
       const { supplier, number, total, dueDate, paidDate } = invoice;
       const shown = { supplier, number, total, dueDate, paidDate, deliveryNote: null, receivedDate: null };
       const row: SupplierInvoice = { ...shown, id: `new-${nextId++}` };
-      invoices.own.value = [row, ...invoices.own.value];
+      invoices.all.value = [row, ...invoices.all.value];
       invoices.filter.value = invoice.paidDate ? "paid" : "open";
       sendWithUndo({
         toast: { text: addedText(invoice), isOk: true },
@@ -57,7 +54,7 @@ export const invoicesActions = (invoices: Invoices): InvoicesActions => {
           savedIds.set(row.id, saved);
           return saved;
         },
-        undo: () => (invoices.own.value = invoices.own.value.filter(({ id }) => id !== row.id)),
+        undo: () => (invoices.all.value = invoices.all.value.filter(({ id }) => id !== row.id)),
         failedText: `No se pudo guardar la factura de ${invoice.supplier}`,
         savedText: `Se guardó la factura de ${invoice.supplier}`,
       });

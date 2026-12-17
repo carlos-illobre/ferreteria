@@ -10,8 +10,8 @@ import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday, CountScreenData, CountSuggestion } from "@shared/count/types";
 import { addDays } from "@shared/dates/addDays";
 import { countFacts, countPlaces } from "./countFacts";
-import { countProgress } from "./countProgress";
-import { countSales, type ProductSales } from "./countSales";
+import { countProgress } from "@backend/app/countProgress";
+import { countSales, type ProductSales } from "@backend/app/countSales";
 
 type Db = Kysely<Database>;
 

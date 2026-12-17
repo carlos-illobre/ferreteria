@@ -1,9 +1,20 @@
 // CU-12 RF-CO-01 RF-CO-05 RF-CO-06 RF-LP-15 RF-LP-16 RF-IN-07: Pedidos and an order against the backend (ADR-0028);
 // mocks/api.ts has the same exports. The products an order adds are the device's catalog (ADR-0029).
 import { http } from "@lib/http/http";
-import type { Order, OrderScreenData, OrderStatus, OrdersData, SaveDraft } from "@shared/orders/types";
+import type {
+  AwaitingOrders,
+  Order,
+  OrderScreenData,
+  OrderStatus,
+  OrdersData,
+  SaveDraft,
+} from "@shared/orders/types";
 
 export const getOrdersData = (): Promise<OrdersData> => http.get("/api/orders/orders");
+
+// RF-CO-06: how many orders wait for their goods, for the menu's badge.
+export const getAwaitingOrderCount = async (): Promise<number> =>
+  (await http.get<AwaitingOrders>("/api/orders/awaiting")).awaiting;
 
 // null when there is no such order.
 export const getOrder = (id: string): Promise<OrderScreenData | null> =>
