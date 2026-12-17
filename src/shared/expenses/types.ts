@@ -11,7 +11,7 @@ export interface FixedCost {
   amount: number;
   // It repeats every month: next month it is created on its own, to confirm.
   isRecurring: boolean;
-  // The receipt read to fill it in, kept with the cost.
+  // The name of the receipt read to fill it in; its photo is deleted once the cost is confirmed (ADR-0026 §2).
   receiptName: string | null;
 }
 

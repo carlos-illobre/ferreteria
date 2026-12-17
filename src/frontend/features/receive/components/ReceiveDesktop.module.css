@@ -7,7 +7,7 @@
     height: 100%;
     min-height: 0;
   }
-  /* T8: the camera, and under it a file (a PDF invoice by e-mail) can be uploaded instead. */
+  /* T8: the camera, and under it a saved photo can be uploaded instead. */
   .shoot {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
