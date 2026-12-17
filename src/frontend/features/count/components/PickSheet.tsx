@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import { hasWords } from "@lib/format/hasWords";
 import text from "@lib/theme/text.module.css";
 import { Button, List, ListItem, Overlay, SearchField, Stack, Thumb } from "@lib/ui/index";
-import { productText } from "@domain/ProductFinder/productText";
+import { productSearchText } from "@shared/catalog/productSearchText";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
 import styles from "./PickSheet.module.css";
@@ -54,7 +54,7 @@ export const PickSheet = (): JSX.Element => {
           onInput={setQuery}
         />
         <Rows
-          shown={count.products.value.filter((product) => hasWords(productText(product), query))}
+          shown={count.products.value.filter((product) => hasWords(productSearchText(product), query))}
           onPick={pick}
         />
       </Stack>

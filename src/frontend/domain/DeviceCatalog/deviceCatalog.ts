@@ -42,10 +42,12 @@ const download = async (): Promise<void> => {
   }
 };
 
-// A failed update waits for the next one (another screen, «el catálogo cambió», reopening).
+// A failed update waits for the next one (another screen, «el catálogo cambió», reopening). A server behind the
+// device's version (its database was replaced) cannot say what changed: the device downloads it all again.
 const update = async (since: number): Promise<void> => {
   const changes = await getChanges(since).catch(() => null);
-  if (changes) keep(changes, false);
+  if (changes && changes.version < since) await download();
+  else if (changes) keep(changes, false);
 };
 
 const run = async (): Promise<void> => {
