@@ -8,4 +8,6 @@ export interface ServerEvents {
   catalogChanged: { version: number };
   // RF-US-06, ADR-0030 §2: a code the user's phone read, for the screen open on their computer.
   scan: { code: string };
+  // RF-US-06, ADR-0030 §2: the computer asks the user's phone to open its camera for it, or to close it.
+  phoneScan: { isOpen: boolean };
 }

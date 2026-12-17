@@ -2,6 +2,7 @@
 import type { RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { CameraSample } from "../CameraSample/CameraSample";
+import { usePhoneRead } from "../LinkedPhone/usePhoneRead";
 import type { ScanVia } from "./scanVia";
 import { useBarcodeReader } from "./useBarcodeReader";
 
@@ -20,7 +21,7 @@ export interface ScanReadOf {
   onRead: (code: string) => void;
 }
 
-// The simulated camera (and, until it is connected, the linked phone) reads the sample's code after a while.
+// The simulated camera (the linked phone's too) reads the sample's code after a while.
 const useSimulatedRead = ({ via, sample, isBlocked }: ScanReadOf, onCode: (code: string) => void): void => {
   const code = sample && !(isBlocked && via !== "phone") ? sample.code : null;
   useEffect(() => {
@@ -36,7 +37,9 @@ export const useScanRead = (of: ScanReadOf): boolean => {
   const latest = useRef(of.onRead);
   latest.current = of.onRead;
   useSimulatedRead(of, setCode);
-  useBarcodeReader(of.video, !of.sample && of.via !== "phone" && !of.isBlocked && code === null, setCode);
+  const isReal = !of.sample && code === null;
+  useBarcodeReader(of.video, isReal && of.via !== "phone" && !of.isBlocked, setCode);
+  usePhoneRead(isReal && of.via === "phone", setCode);
   useEffect(() => {
     if (code === null) return undefined;
     const done = setTimeout(() => latest.current(code), SHOWN_MS);

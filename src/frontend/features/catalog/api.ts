@@ -8,12 +8,10 @@ import type { CatalogData } from "./catalogData";
 
 export const getCatalogData = async (): Promise<CatalogData> => {
   const { suppliers, markups } = await http.get<CatalogScreenData>("/api/catalog/catalog");
-  // The linked phone comes with the sign-in by QR and its presence (CU-01, V2): until then, none.
   return {
     suppliers,
     total: null,
     settings: { markups },
-    phoneOwner: null,
     query: "",
     supplier: null,
     openId: null,

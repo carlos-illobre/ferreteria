@@ -461,6 +461,9 @@
   cifras tabulares, los grupos separados (7 798 4567 7799 1) y el primer y el último dígito más suaves, como en el envase.
 - **[OK]** En Escanear (computadora), «Escanear con el celular» es el botón fuerte de la ventana, con la marca
   «Conectado», porque va a ser la opción más elegida. «Usar la cámara de la computadora» queda como botón suave.
+- **[OK]** Al tocar «Escanear con el celular», en el celular se abre la misma hoja Escanear, sobre la pantalla que
+  tenga abierta; al leer el código se cierra sola y avisa «Listo: el código llegó a la computadora». Si en la
+  computadora se cancela o se vuelve a su cámara, la hoja del celular se cierra.
 
 ## Deshacer (RNF-08)
 - **[SI]** **«Deshacer» solo donde tiene sentido:** lo ofrecen, en el aviso que las confirma y durante unos

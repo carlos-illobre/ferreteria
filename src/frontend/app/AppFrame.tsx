@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { screenTitle, ToastStack, Tooltips, useViewport } from "@lib/ui/index";
+import { LinkedPhoneLayer } from "@domain/LinkedPhone/LinkedPhoneLayer";
 import { findScreen } from "./findScreen";
 import { DesktopFrame } from "./frame/DesktopFrame";
 import type { FrameProps } from "./frame/frameProps";
@@ -42,11 +43,13 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   const path = useLocation().path;
   const props = frameOf(path, children);
   const frame = useViewport().isPhone.value ? <PhoneFrame {...props} /> : <DesktopFrame {...props} />;
-  // RF-US-10: the sign-in goes over a framed screen; the entry is already one.
+  // RF-US-10: the sign-in goes over a framed screen; the entry is already one. RF-US-06: signed in, the linked
+  // phone is known and the phone scans for the computer whenever it asks.
   const framed = (
     <>
       {frame}
       <LazySessionLayer />
+      <LinkedPhoneLayer />
     </>
   );
   return (

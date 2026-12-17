@@ -1,12 +1,17 @@
 // Productos and the catalog on the device (CU-06, RF-VE-01, RF-VE-10, RF-IN-11, RF-US-06, RF-LP-19; ADR-0029,
 // ADR-0030 §2): the screen, the rows changed since a version, the whole catalog, a barcode, a photo and the
-// phone's scan for the computer.
+// phone's scan for the computer, which asks for it.
 import { Hono } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { events } from "@backend/app/events";
 import { saveFile } from "@backend/app/saveFile";
 import { validBody } from "@backend/app/validBody";
-import { forwardScanSchema, saveBarcodeSchema, savePhotoSchema } from "@shared/catalog/schemas";
+import {
+  askPhoneScanSchema,
+  forwardScanSchema,
+  saveBarcodeSchema,
+  savePhotoSchema,
+} from "@shared/catalog/schemas";
 import { catalogChanges } from "./catalogChanges";
 import { catalogScreen } from "./catalogScreen";
 import { fullCatalog } from "./fullCatalog";
@@ -26,4 +31,10 @@ export const routes = new Hono<AppEnv>()
     const scan = await validBody(c, forwardScanSchema);
     events.send(c.var.session.userId, "scan", scan);
     return c.json(scan);
+  })
+  // RF-US-06: the computer asks; the user's phone opens or closes its camera for it.
+  .post("/phoneScan", async (c) => {
+    const ask = await validBody(c, askPhoneScanSchema);
+    events.send(c.var.session.userId, "phoneScan", ask);
+    return c.json(ask);
   });

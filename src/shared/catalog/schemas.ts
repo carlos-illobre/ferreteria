@@ -18,3 +18,6 @@ export const savePhotoSchema = v.object({
 
 // RF-US-06: a code the phone read, for the screen open on the computer.
 export const forwardScanSchema = v.object({ code: barcodeSchema });
+
+// RF-US-06: the computer waits for the phone's scan (its camera opens) or stops waiting (it closes).
+export const askPhoneScanSchema = v.object({ isOpen: v.boolean() });
