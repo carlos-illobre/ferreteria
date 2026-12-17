@@ -1,0 +1,39 @@
+// The contract of Ingreso (CU-01, ADR-0031 §1 and §3, ADR-0028 §3): what the client sends to sign in, checked by
+// the server. The fingerprint answers are WebAuthn's JSON, as @simplewebauthn/browser builds them.
+import * as v from "valibot";
+
+// RF-US-05, RF-US-09: the kind of device decides how long the session lasts and whether it locks each day.
+export const deviceSchema = v.picklist(["phone", "computer"]);
+
+const base64url = v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]+$/));
+const transportsSchema = v.array(
+  v.picklist(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"]),
+);
+const credentialFields = {
+  id: base64url,
+  rawId: base64url,
+  type: v.literal("public-key"),
+  authenticatorAttachment: v.exactOptional(v.picklist(["platform", "cross-platform"])),
+  clientExtensionResults: v.object({}),
+};
+
+// ADR-0031 §3: the fingerprint registered on the phone after its first sign-in with Google.
+export const registrationSchema = v.object({
+  ...credentialFields,
+  response: v.object({
+    clientDataJSON: base64url,
+    attestationObject: base64url,
+    transports: v.exactOptional(transportsSchema),
+  }),
+});
+
+// RF-US-09: the fingerprint put on the phone the first time of each day.
+export const authenticationSchema = v.object({
+  ...credentialFields,
+  response: v.object({
+    clientDataJSON: base64url,
+    authenticatorData: base64url,
+    signature: base64url,
+    userHandle: v.exactOptional(base64url),
+  }),
+});

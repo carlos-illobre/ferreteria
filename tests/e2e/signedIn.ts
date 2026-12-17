@@ -3,12 +3,13 @@
 import type { Page } from "@playwright/test";
 import { e2eNow, e2eToken } from "./e2eSession";
 
-export const signedIn = async (page: Page, path: string): Promise<void> => {
+// The computer's session, or another one (the phone's).
+export const signedIn = async (page: Page, path: string, token = e2eToken): Promise<void> => {
   await page.clock.setFixedTime(new Date(e2eNow));
   await page.context().addCookies([
     {
       name: "__Host-session",
-      value: e2eToken,
+      value: token,
       domain: "localhost",
       path: "/",
       secure: true,

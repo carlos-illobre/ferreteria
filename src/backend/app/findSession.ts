@@ -1,5 +1,5 @@
 // Who is asking (ADR-0031 §2, ADR-0043 §4): the session of the __Host-session cookie, if it has not expired
-// and, on a phone, is unlocked for today (RF-US-09); undefined otherwise.
+// and, on a phone, is unlocked for today (RF-US-09), of a user not removed (CU-01); undefined otherwise.
 import type { Context } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppEnv } from "./appEnv";
@@ -18,5 +18,6 @@ export const findSession = async (
     .where("session.token_hash", "=", hashToken(token))
     .where("session.expires_at", ">", now)
     .where("session.unlocked_until", ">", now)
+    .where("authorized_user.removed_at", "is", null)
     .executeTakeFirst();
 };

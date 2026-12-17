@@ -4,8 +4,8 @@ import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
 
-const openLogin = async (page: Page, mode: Mode = "light"): Promise<void> => {
-  await open(page, "/login", { mode, ready: isPhone() ? "Iniciá sesión" : "Entrá con tu celular" });
+const openLogin = async (page: Page, mode: Mode = "light", path = "/login"): Promise<void> => {
+  await open(page, path, { mode, ready: isPhone() ? "Iniciá sesión" : "Entrá con tu celular" });
   // The computer's phone on the table is the app's Vender in a frame (still, with animations off).
   if (!isPhone()) await page.frameLocator("iframe").getByText("Lo que lleva").first().waitFor();
 };
@@ -68,5 +68,44 @@ test.describe("states", () => {
     await page.getByText("Código leído").waitFor();
     await freeze(page);
     await shot(page, "login-scan-read");
+  });
+});
+
+// CU-01: why the sign-in did not go in, in the app's toast. The previews reach each case by the address: the return
+// from Google (?google=) and the mocks' fingerprint (?fingerprint=).
+test.describe("sign-in problems", () => {
+  const told = async (page: Page, text: string, name: string): Promise<void> => {
+    await page.getByText(text).waitFor();
+    await freeze(page);
+    await shot(page, `login-${name}`, { mask: isPhone() ? [] : countdown(page) });
+  };
+
+  for (const [google, text] of [
+    ["failed", "No se pudo entrar con Google. Probá de nuevo."],
+    ["limited", "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
+  ] as const) {
+    test(`Google ${google}`, async ({ page }) => {
+      await openLogin(page, "light", `/login?google=${google}`);
+      await told(page, text, `google-${google}`);
+    });
+  }
+
+  for (const [fingerprint, text] of [
+    ["failed", "No se pudo entrar con la huella. Probá de nuevo."],
+    ["offline", "Sin conexión. Probá de nuevo cuando vuelva."],
+  ] as const) {
+    test(`fingerprint ${fingerprint} (phone)`, async ({ page }) => {
+      test.skip(!isPhone());
+      await openLogin(page, "light", `/login?fingerprint=${fingerprint}`);
+      await page.getByRole("button", { name: /^Ingresar con huella/ }).click();
+      await told(page, text, `fingerprint-${fingerprint}`);
+    });
+  }
+
+  test("fingerprint not registered (phone)", async ({ page }) => {
+    test.skip(!isPhone());
+    await openLogin(page, "light", "/login?google=in&fingerprint=failed");
+    await page.getByRole("button", { name: "Registrar la huella" }).click();
+    await told(page, "No se pudo registrar la huella. Probá de nuevo.", "fingerprint-not-registered");
   });
 });
