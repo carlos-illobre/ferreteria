@@ -1,3 +1,4 @@
+// RF-GE-01, ADR-0028 §7: what a screen loads from its api.ts, and its failure for the frame.
 import { useEffect, useLayoutEffect, useState, type Inputs } from "preact/hooks";
 import { loadFailure } from "./loadFailure";
 
@@ -12,9 +13,6 @@ export interface LoadedOptions {
 // change, keeping the old one until then; an answer that comes after a newer request is ignored.
 // A load that fails goes to loadFailure with its retry (ADR-0028 §7), and the screen keeps waiting for it.
 // `isBeforePaint` must not change between renders (it picks the hook).
-// Replaces the useState + useEffect/useLayoutEffect + `void getX().then(...)` of the 17 features/*/
-// *Screen.tsx (isBeforePaint: count, customers ×2, expenses, price-history, reports, sales) and the
-// useAccountState/useProductState of CustomerScreen and ProductScreen.
 export const useLoaded = <T>(
   load: () => Promise<T>,
   deps: Inputs = [],

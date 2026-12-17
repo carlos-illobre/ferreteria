@@ -1,6 +1,7 @@
+// Tests only (ADR-0046): a hook run in Node, as a screen's component would.
 import { Fragment, h, render, type ComponentChild, type ComponentChildren } from "preact";
 
-// Tests only: runs a hook as a component would, without a page (Vitest runs in Node). The component draws
+// Runs a hook as a component would, without a page (Vitest runs in Node). The component draws
 // nothing, so Preact touches no DOM; `around` wraps it (a store's Provider). Returns what the hook returned.
 export const runHook = <T>(
   hook: () => T,

@@ -23,6 +23,10 @@ export default defineConfig({
         "src/backend/**/*.ts",
         "src/shared/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
+        // E1: the common states (RF-GE-01 to RF-GE-05) and the screens' stores.
+        "src/frontend/lib/store/**/*.ts",
+        "src/frontend/lib/ui/Toast/sendWithUndo.ts",
+        "src/frontend/app/frame/frameAlerts.ts",
         ...connected.map((feature) => `${features}/${feature}/**/*.ts`),
       ],
       exclude: ["**/*.test.ts", `${features}/*/api.ts`, "**/mocks/**"],

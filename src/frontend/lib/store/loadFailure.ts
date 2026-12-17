@@ -1,3 +1,4 @@
+// RF-GE-01, ADR-0028 §7: the screen load that failed, for the frame to show.
 import { signal } from "@preact/signals";
 
 export interface LoadFailure {
@@ -8,5 +9,6 @@ export interface LoadFailure {
 }
 
 // The screen load that failed last (ADR-0028 §7, RF-GE-01), set by useLoaded: the frame shows «no se pudo
-// cargar» with «Reintentar», or what the error's kind calls for, in one place. null while nothing failed.
+// cargar» with «Reintentar», or what the error's kind calls for, in one place (app/frame/ScreenLoadFailed), and
+// clears it once the screen loads or the user moves to another one. null while nothing failed.
 export const loadFailure = signal<LoadFailure | null>(null);

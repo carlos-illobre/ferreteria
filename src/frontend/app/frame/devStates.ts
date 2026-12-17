@@ -1,6 +1,7 @@
 // RF-GE-01 RF-GE-02 RF-GE-03 RF-GE-04 RF-GE-05 RF-US-10
 import { showFailure } from "@lib/ui/index";
 import { mockDelay } from "@lib/dev/mockDelay";
+import { loadFailure } from "@lib/store/loadFailure";
 import { frameAlerts } from "./frameAlerts";
 
 // Development only (AppFrame imports it under import.meta.env.DEV): the mocks never fail, so
@@ -23,7 +24,7 @@ const states: Record<string, () => void> = {
     setTimeout(() => (frameAlerts.isOffline.value = false), 1500);
   },
   "version-nueva": () => (frameAlerts.hasNewVersion.value = true),
-  "no-cargo": () => (frameAlerts.loadRetry.value = flaky()),
+  "no-cargo": () => (loadFailure.value = { error: null, retry: flaky() }),
   "no-guardo": () =>
     showFailure({
       text: "No se pudo guardar el cliente",
