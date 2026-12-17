@@ -1,6 +1,6 @@
 import type { Report } from "@shared/feedback/types";
 
-// Four pending, one done, one discarded. People are invented.
+// Four pending, one done, one discarded. People are invented; the captures are drawn (no image).
 export const reports: Report[] = [
   {
     id: "r1",
@@ -12,7 +12,7 @@ export const reports: Report[] = [
     fromPath: "/sell",
     who: "usuario2@ejemplo.com",
     when: "Hoy, 10:12",
-    shots: ["Vender"],
+    shots: [{ name: "Vender", url: null }],
   },
   {
     id: "r2",
@@ -24,7 +24,10 @@ export const reports: Report[] = [
     fromPath: "/count",
     who: "usuario3@ejemplo.com",
     when: "Hoy, 09:40",
-    shots: ["Inventario", "Foto 1"],
+    shots: [
+      { name: "Inventario", url: null },
+      { name: "Foto 1", url: null },
+    ],
   },
   {
     id: "r3",
@@ -36,7 +39,7 @@ export const reports: Report[] = [
     fromPath: "/lists",
     who: "usuario1@ejemplo.com",
     when: "Ayer, 17:25",
-    shots: ["Listas de precios"],
+    shots: [{ name: "Listas de precios", url: null }],
   },
   {
     id: "r4",
@@ -58,7 +61,7 @@ export const reports: Report[] = [
     fromPath: "/catalog",
     who: "usuario1@ejemplo.com",
     when: "Lunes, 11:30",
-    shots: ["Productos"],
+    shots: [{ name: "Productos", url: null }],
   },
   {
     id: "r6",
@@ -69,6 +72,6 @@ export const reports: Report[] = [
     fromPath: "/count",
     who: "usuario3@ejemplo.com",
     when: "Lunes, 09:12",
-    shots: ["Inventario"],
+    shots: [{ name: "Inventario", url: null }],
   },
 ];

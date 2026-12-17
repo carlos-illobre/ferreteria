@@ -5,7 +5,8 @@ export interface SettingsTables {
     is_motion_on: 0 | 1;
     // The palettes and modes of the frontend theme (lib/theme).
     palette: "lavender" | "clay" | "steel" | "forest";
-    color_mode: "light" | "dark";
+    // null: each device follows its system (the user never tapped the sun and moon).
+    color_mode: "light" | "dark" | null;
     updated_at: string;
   };
 }

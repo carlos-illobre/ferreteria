@@ -1,19 +1,33 @@
+// CU-17 RF-EM-01 RF-EM-02
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { addSentReport } from "@domain/ReportShot/addSentReport";
-import type { SentReport } from "@domain/ReportShot/sentReports";
-import { Button, Field, Icon, Input, Overlay, Segmented, showToast, useViewport } from "@lib/ui/index";
-import { session } from "../session";
+import { useLocation } from "preact-iso";
+import { sentReports } from "@domain/ReportShot/sentReports";
+import { sendReport } from "@features/feedback/api";
+import type { ReportDraft } from "@features/feedback/reportDraft";
+import {
+  Button,
+  Field,
+  Icon,
+  Input,
+  Overlay,
+  Segmented,
+  showFailure,
+  showToast,
+  useViewport,
+} from "@lib/ui/index";
+import type { ReportKind } from "@shared/feedback/types";
+import { routePath } from "../routePath";
 import { ReportShots } from "./ReportShots";
+import { useReportShots } from "./useReportShots";
 import styles from "./ReportDialog.module.css";
 
 export interface ReportDialogProps {
   from: string;
+  // The screen as it was when the button was touched (ADR-0038); null if it could not be drawn.
+  screenShot: Blob | null;
   onClose: () => void;
 }
-
-type Kind = SentReport["kind"];
-type Draft = Omit<SentReport, "id" | "at" | "who">;
 
 const kinds = [
   { value: "error" as const, label: "Un error", icon: "bug" as const },
@@ -25,18 +39,31 @@ const sentText = {
   idea: "Se mandó la mejora. Gracias por la idea",
 };
 
-// Mock sending: the spinner for a moment, then the thanks; open screens see it in sentReports.
-const useSend = (draft: Draft, onClose: () => void): [boolean, () => void] => {
+// The spinner while it goes; then the thanks, and an open Sugerencias shows it (sentReports). If it could not
+// go (RF-GE-02), the dialog stays as it was and the notice offers to send it again.
+const useSend = (draft: ReportDraft, onClose: () => void): [boolean, () => void] => {
   const [isSending, setIsSending] = useState(false);
-  const send = (): void => {
-    setIsSending(true);
-    setTimeout(() => {
-      onClose();
-      addSentReport({ ...draft, who: session.user.email });
-      showToast({ text: sentText[draft.kind], isOk: true });
-    }, 600);
+  const trySend = async (): Promise<boolean> => {
+    const sent = await sendReport(draft).catch(() => null);
+    if (!sent) return false;
+    onClose();
+    sentReports.value = [sent, ...sentReports.value];
+    return true;
   };
-  return [isSending, send];
+  const send = async (): Promise<void> => {
+    setIsSending(true);
+    const isSent = await trySend();
+    setIsSending(false);
+    if (isSent) showToast({ text: sentText[draft.kind], isOk: true });
+    else
+      showFailure({
+        text: "No se pudo mandar el reporte",
+        retriedText: sentText[draft.kind],
+        isClosable: true,
+        onRetry: trySend,
+      });
+  };
+  return [isSending, () => void send()];
 };
 
 const Actions = (props: {
@@ -56,15 +83,37 @@ const Actions = (props: {
   </>
 );
 
+const MessageField = (props: {
+  kind: ReportKind;
+  message: string;
+  onInput: (text: string) => void;
+}): JSX.Element => (
+  <Field label={props.kind === "error" ? "Qué pasó" : "Qué te gustaría"} for="report-message">
+    <Input
+      id="report-message"
+      rows={4}
+      isRoomy
+      value={props.message}
+      placeholder="Contalo como se lo contarías a alguien del negocio"
+      onInput={props.onInput}
+    />
+  </Field>
+);
+
+// The screen the report comes from, as a path of the app («/sell»), without the folder the app is served from.
+const useFromPath = (): string => useLocation().path.slice(routePath("").length) || "/";
+
 // RF-EM-01, RF-EM-02: report an error or an improvement from any screen, with its capture.
-export const ReportDialog = ({ from, onClose }: ReportDialogProps): JSX.Element => {
+export const ReportDialog = ({ from, screenShot, onClose }: ReportDialogProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  const [kind, setKind] = useState<Kind>("error");
+  const fromPath = useFromPath();
+  const [kind, setKind] = useState<ReportKind>("error");
   const [message, setMessage] = useState("");
-  const [shots, setShots] = useState([from]);
-  const [isSending, send] = useSend({ kind, message: message.trim(), from, shots }, onClose);
+  const shots = useReportShots(screenShot && { name: from, image: screenShot }, isPhone);
+  const draft = { kind, message: message.trim(), from, fromPath, shots: shots.shots };
+  const [isSending, send] = useSend(draft, onClose);
   const foot = (
-    <Actions canSend={Boolean(message.trim())} isSending={isSending} onSend={send} onCancel={onClose} />
+    <Actions canSend={Boolean(draft.message)} isSending={isSending} onSend={send} onCancel={onClose} />
   );
   return (
     <Overlay
@@ -75,18 +124,9 @@ export const ReportDialog = ({ from, onClose }: ReportDialogProps): JSX.Element 
     >
       <div class={styles.form}>
         <Segmented options={kinds} value={kind} label="Qué es" isBlock onChange={setKind} />
-        <Field label={kind === "error" ? "Qué pasó" : "Qué te gustaría"} for="report-message">
-          <Input
-            id="report-message"
-            rows={4}
-            isRoomy
-            value={message}
-            placeholder="Contalo como se lo contarías a alguien del negocio"
-            onInput={setMessage}
-          />
-        </Field>
+        <MessageField kind={kind} message={message} onInput={setMessage} />
         <Field label="Capturas">
-          <ReportShots shots={shots} isPhone={isPhone} onChange={setShots} />
+          <ReportShots shots={shots.shots} onAdd={shots.add} onRemove={shots.remove} />
         </Field>
         <p class={styles.from}>
           <Icon name="map-pin" size="s" />

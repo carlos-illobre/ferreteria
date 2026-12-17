@@ -40,7 +40,9 @@ const paintMotion = (isOn: boolean): void => {
   else root.dataset["motion"] = "off";
 };
 
-const mode = signal<ColorMode>(storedMode() ?? systemMode());
+// The mode the user picked with the sun and moon; null while the page follows the device.
+const chosenMode = signal<ColorMode | null>(storedMode());
+const mode = signal<ColorMode>(chosenMode.value ?? systemMode());
 const palette = signal<PaletteId>(storedPalette());
 const isMotionOn = signal(localValue.read(MOTION_KEY) !== "off");
 paintMode(mode.value);
@@ -54,19 +56,30 @@ const swapMode = (value: ColorMode): void => {
 
 // Until the user picks a mode with the sun and moon, the page follows the device.
 systemDark.addEventListener("change", () => {
-  if (!storedMode()) swapMode(systemMode());
+  if (!chosenMode.value) swapMode(systemMode());
 });
+
+const chooseMode = (value: ColorMode | null): void => {
+  chosenMode.value = value;
+  localValue.write(MODE_KEY, value);
+  const shown = value ?? systemMode();
+  if (shown !== mode.value) swapMode(shown);
+};
+
+export interface ThemeChoice {
+  // null: follow the device.
+  mode: ColorMode | null;
+  palette: PaletteId;
+  isMotionOn: boolean;
+}
 
 // Light/dark mode, palette and motion (ADR-0007): attributes on <html>, chosen values remembered.
 export const theme = {
   mode,
+  chosenMode,
   palette,
   isMotionOn,
-  toggleMode: (): void => {
-    const value = mode.value === "dark" ? "light" : "dark";
-    localValue.write(MODE_KEY, value);
-    swapMode(value);
-  },
+  toggleMode: (): void => chooseMode(mode.value === "dark" ? "light" : "dark"),
   setPalette: (value: PaletteId): void => {
     if (value === palette.value) return;
     palette.value = value;
@@ -77,5 +90,11 @@ export const theme = {
     isMotionOn.value = isOn;
     localValue.write(MOTION_KEY, isOn ? "on" : "off");
     paintMotion(isOn);
+  },
+  // All three at once, chosen elsewhere (the user's on another device): remembered here as well.
+  apply: (choice: ThemeChoice): void => {
+    chooseMode(choice.mode);
+    theme.setPalette(choice.palette);
+    theme.setMotion(choice.isMotionOn);
   },
 };

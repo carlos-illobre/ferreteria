@@ -1,4 +1,10 @@
-// What Configuración shows for the signed-in user (CU-02, RF-US-02, RF-US-06).
+// What Configuración shows for the signed-in user (CU-02, RF-CF-01, RF-US-02, RF-US-06).
+import type { InferOutput } from "valibot";
+import type { preferencesSchema } from "./schemas";
+
+// RF-CF-01: saved per user, the same on every device (ADR-0031 §7).
+export type Preferences = InferOutput<typeof preferencesSchema>;
+
 export interface LinkedPhone {
   // Shown as «Celular de <owner>».
   owner: string;

@@ -10,14 +10,14 @@ export const ShotZoom = (): JSX.Element | null => {
   const store = useFeedback();
   const zoom = store.zoom.value;
   if (!zoom) return null;
-  const name = zoom.report.shots[zoom.index] ?? "";
+  const { name, url } = zoom.report.shots[zoom.index] ?? { name: "", url: null };
   const close = (): void => {
     store.zoom.value = null;
   };
   return (
     <Overlay title={`Captura de «${name}»`} width={760} onClose={close}>
       <div class={styles.zoom} data-shot-zoom>
-        <ReportShot name={name} index={zoom.index} isBig />
+        <ReportShot name={name} url={url} index={zoom.index} isBig />
       </div>
     </Overlay>
   );

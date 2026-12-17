@@ -14,7 +14,7 @@ const expected: ColumnKinds<FeedbackTables> = {
     user_id: "text",
     created_at: "text",
   },
-  feedback_shot: { report_id: "text", position: "integer", file_hash: "text" },
+  feedback_shot: { report_id: "text", position: "integer", name: "text", file_hash: "text" },
 };
 
 it("ADR-0022 §6: the tables of Sugerencias match the database the migrations leave", async () => {
