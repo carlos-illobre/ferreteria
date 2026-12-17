@@ -5,20 +5,20 @@ import { useRef, useState } from "preact/hooks";
 import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
-import { readInvoice } from "../api";
+import { discardReading, readInvoice, type ReadInvoice } from "../api";
 import { useInvoices } from "../useInvoices";
-import { blankDraft, draftOf, isDraftReady, readOf, type InvoiceDraft } from "./invoiceDraft";
+import { blankDraft, draftOf, invoiceOf, isDraftReady, type InvoiceDraft } from "./invoiceDraft";
 import { InvoiceCamera } from "./InvoiceCamera";
 import { InvoiceReview } from "./InvoiceReview";
 
+// review: read is what the photo said (null: typed by hand).
 type Step =
-  { kind: "camera" | "reading" | "failed" } | { kind: "review"; draft: InvoiceDraft; isManual: boolean };
+  | { kind: "camera" | "reading" | "failed" }
+  | { kind: "review"; draft: InvoiceDraft; read: ReadInvoice | null };
 
 // RF-GE-08: with the month's AI cap used up, the form opens empty, to fill by hand.
 const firstStep = (today: string): Step =>
-  aiSpend.value === "over"
-    ? { kind: "review", draft: blankDraft(today), isManual: true }
-    : { kind: "camera" };
+  aiSpend.value === "over" ? { kind: "review", draft: blankDraft(today), read: null } : { kind: "camera" };
 
 const TITLES = {
   camera: "Sacarle una foto a la factura",
@@ -28,7 +28,7 @@ const TITLES = {
 
 const titleOf = (step: Step): string => {
   if (step.kind !== "review") return TITLES.camera;
-  return step.isManual ? TITLES.manual : TITLES.read;
+  return step.read ? TITLES.read : TITLES.manual;
 };
 
 interface FootProps {
@@ -49,7 +49,7 @@ const Foot = ({ step, onAgain, onSave, onClose }: FootProps): JSX.Element => {
     );
   const again = aiSpend.value !== "over" && (
     <Button variant="plain" icon="camera" onClick={onAgain}>
-      {step.isManual ? "Sacarle una foto" : "Sacarla de nuevo"}
+      {step.read ? "Sacarla de nuevo" : "Sacarle una foto"}
     </Button>
   );
   return (
@@ -63,23 +63,61 @@ const Foot = ({ step, onAgain, onSave, onClose }: FootProps): JSX.Element => {
 
 interface BodyProps {
   step: Step;
-  onShoot: () => void;
+  onPhoto: (photo: Blob) => void;
+  onRetry: () => void;
   onManual: () => void;
-  onChange: (draft: InvoiceDraft, isManual: boolean) => void;
+  onChange: (draft: InvoiceDraft) => void;
 }
 
-const Body = ({ step, onShoot, onManual, onChange }: BodyProps): JSX.Element => {
+const Body = ({ step, onPhoto, onRetry, onManual, onChange }: BodyProps): JSX.Element => {
   if (step.kind === "review")
-    return (
-      <InvoiceReview
-        draft={step.draft}
-        isManual={step.isManual}
-        onChange={(draft) => onChange(draft, step.isManual)}
-      />
-    );
+    return <InvoiceReview draft={step.draft} isManual={!step.read} onChange={onChange} />;
   if (step.kind === "failed")
-    return <ReadProblem kind="failed" isPanel onRetry={onShoot} onManual={onManual} />;
-  return <InvoiceCamera isTaken={step.kind === "reading"} onShoot={onShoot} />;
+    return <ReadProblem kind="failed" isPanel onRetry={onRetry} onManual={onManual} />;
+  return <InvoiceCamera isTaken={step.kind === "reading"} onPhoto={onPhoto} />;
+};
+
+// RF-GE-07: a reading left without saving is discarded, so its photo is deleted.
+const discard = (read: ReadInvoice | null): void => {
+  if (read?.readingId) void discardReading(read.readingId).catch(() => undefined);
+};
+
+const readOf = (step: Step): ReadInvoice | null => (step.kind === "review" ? step.read : null);
+
+interface Flow {
+  step: Step;
+  setStep: (step: Step) => void;
+  // Reads a photo; the last one again for «Reintentar».
+  read: (photo: Blob) => void;
+  retry: () => void;
+  // Closes the window: what was read and not saved is discarded unless `isSaved`.
+  end: (isSaved?: boolean) => void;
+}
+
+// The window's steps. Closed while reading, the reading that comes back late is discarded.
+const useFlow = (today: string, onClose: () => void): Flow => {
+  const [step, setStep] = useState<Step>(() => firstStep(today));
+  const visit = useRef(0);
+  const photo = useRef<Blob | null>(null);
+  const read = (shot: Blob): void => {
+    const current = visit.current;
+    photo.current = shot;
+    setStep({ kind: "reading" });
+    readInvoice(shot).then(
+      (done) =>
+        current === visit.current
+          ? setStep({ kind: "review", draft: draftOf(done, today), read: done })
+          : discard(done),
+      () => current === visit.current && setStep({ kind: "failed" }),
+    );
+  };
+  const end = (isSaved = false): void => {
+    if (!isSaved) discard(readOf(step));
+    onClose();
+    visit.current += 1;
+    setStep(firstStep(today));
+  };
+  return { step, setStep, read, retry: () => photo.current && read(photo.current), end };
 };
 
 // «Fotografiar una factura»: the photo, its reading and the review; saved to be paid or already paid.
@@ -87,40 +125,29 @@ const Body = ({ step, onShoot, onManual, onChange }: BodyProps): JSX.Element => 
 export const AddInvoice = (): JSX.Element | null => {
   const invoices = useInvoices();
   const { today } = invoices.data;
-  const [step, setStep] = useState<Step>(() => firstStep(today));
-  // Closed while reading: the reading that comes back late is dropped.
-  const visit = useRef(0);
+  const { step, setStep, read, retry, end } = useFlow(today, () => (invoices.isAdding.value = false));
   if (!invoices.isAdding.value) return null;
-  const close = (): void => {
-    invoices.isAdding.value = false;
-    visit.current += 1;
-    setStep(firstStep(today));
-  };
-  const shoot = (): void => {
-    const shot = visit.current;
-    const isCurrent = (): boolean => shot === visit.current;
-    setStep({ kind: "reading" });
-    readInvoice().then(
-      (read) => isCurrent() && setStep({ kind: "review", draft: draftOf(read, today), isManual: false }),
-      () => isCurrent() && setStep({ kind: "failed" }),
-    );
-  };
   const save = (draft: InvoiceDraft): void => {
-    close();
-    invoices.add(readOf(draft), draft.isPaid ? draft.paidDate : null);
+    end(true);
+    invoices.add(invoiceOf(draft, readOf(step), today));
+  };
+  const again = (): void => {
+    discard(readOf(step));
+    setStep({ kind: "camera" });
   };
   return (
     <Overlay
       title={titleOf(step)}
-      icon={step.kind === "review" && step.isManual ? "pencil" : "camera"}
-      foot={<Foot step={step} onAgain={() => setStep({ kind: "camera" })} onSave={save} onClose={close} />}
-      onClose={close}
+      icon={step.kind === "review" && !step.read ? "pencil" : "camera"}
+      foot={<Foot step={step} onAgain={again} onSave={save} onClose={() => end()} />}
+      onClose={() => end()}
     >
       <Body
         step={step}
-        onShoot={shoot}
-        onManual={() => setStep({ kind: "review", draft: blankDraft(today), isManual: true })}
-        onChange={(draft, isManual) => setStep({ kind: "review", draft, isManual })}
+        onPhoto={read}
+        onRetry={retry}
+        onManual={() => setStep({ kind: "review", draft: blankDraft(today), read: null })}
+        onChange={(draft) => step.kind === "review" && setStep({ ...step, draft })}
       />
     </Overlay>
   );

@@ -1,0 +1,16 @@
+// Facturas (CU-15, RF-CO-04; ADR-0028, ADR-0034): the screen, reading an invoice's photo, saving an invoice and
+// marking one paid.
+import { Hono } from "hono";
+import type { AppEnv } from "@backend/app/appEnv";
+import { validBody } from "@backend/app/validBody";
+import { addInvoiceSchema, markPaidSchema } from "@shared/invoices/schemas";
+import { addInvoice } from "./addInvoice";
+import { invoicesData } from "./invoicesData";
+import { markPaid } from "./markPaid";
+import { readInvoice } from "./readInvoice";
+
+export const routes = new Hono<AppEnv>()
+  .get("/invoices", async (c) => c.json(await invoicesData(c.var.db, c.var.clock())))
+  .post("/read", async (c) => c.json(await readInvoice(c)))
+  .post("/add", async (c) => c.json(await addInvoice(c, await validBody(c, addInvoiceSchema))))
+  .post("/markPaid", async (c) => c.json(await markPaid(c, await validBody(c, markPaidSchema))));

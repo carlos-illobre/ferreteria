@@ -1,1 +1,24 @@
-export * from "./mocks/api";
+// CU-15 RF-RE-03 CU-18: Costos fijos against the backend (ADR-0028); mocks/api.ts has the same exports.
+import { http } from "@lib/http/http";
+import { readPhoto } from "@domain/ReceiptUpload/readPhoto";
+import type { ReceiptReading } from "@shared/expenses/receiptReadingSchema";
+import type { AddCost, ExpensesData, FixedCost } from "@shared/expenses/types";
+import type { ReceiptData } from "./costForm";
+import { costRows, type ExpensesScreenData } from "./costRows";
+
+export { discardReading } from "@domain/ReceiptUpload/discardReading";
+
+export const getExpensesData = async (): Promise<ExpensesScreenData> =>
+  costRows(await http.get<ExpensesData>("/api/expenses/expenses"));
+
+// ADR-0034: the receipt's photo shrunk and read.
+export const readReceipt = async (file: File): Promise<ReceiptData> => {
+  const { readingId, document } = await readPhoto<ReceiptReading>("/api/expenses/read", file);
+  return { ...document, receiptName: file.name, readingId };
+};
+
+export const addCost = (cost: AddCost, key: string): Promise<FixedCost> =>
+  http.post("/api/expenses/add", cost, key);
+
+export const confirmCost = (costId: string, key: string): Promise<FixedCost> =>
+  http.post("/api/expenses/confirm", { costId }, key);

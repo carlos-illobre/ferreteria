@@ -1,7 +1,9 @@
+import type { AddInvoice } from "@shared/invoices/types";
 import type { ReadInvoice } from "../api";
 
 // The review form: what was read, editable, and whether it is already paid.
 export interface InvoiceDraft {
+  // "" while it is not picked (the photo did not name a supplier of the list).
   supplier: string;
   number: string;
   // Whole pesos; null while the field is empty.
@@ -11,20 +13,32 @@ export interface InvoiceDraft {
   paidDate: string;
 }
 
+// What the photo says; what it could not read stays empty (the due day, today) for the user to fill.
 export const draftOf = (read: ReadInvoice, today: string): InvoiceDraft => ({
-  supplier: read.supplier,
-  number: read.number,
+  supplier: read.supplier ?? "",
+  number: read.number ?? "",
   total: read.total,
-  dueDate: read.dueDate,
+  dueDate: read.dueDate ?? today,
   isPaid: false,
   paidDate: today,
 });
 
-export const readOf = (draft: InvoiceDraft): ReadInvoice => ({
+const isSameAsRead = (draft: InvoiceDraft, read: InvoiceDraft): boolean =>
+  draft.supplier === read.supplier &&
+  draft.number.trim() === read.number.trim() &&
+  draft.total === read.total &&
+  draft.dueDate === read.dueDate;
+
+// What is saved; with the reading it came from (RF-GE-07) and whether the user corrected it (ADR-0024).
+export const invoiceOf = (draft: InvoiceDraft, read: ReadInvoice | null, today: string): AddInvoice => ({
   supplier: draft.supplier,
   number: draft.number.trim(),
   total: draft.total ?? 0,
   dueDate: draft.dueDate,
+  paidDate: draft.isPaid ? draft.paidDate : null,
+  reading: read?.readingId
+    ? { readingId: read.readingId, isCorrected: !isSameAsRead(draft, draftOf(read, today)) }
+    : null,
 });
 
 // «Cargar a mano» (RF-GE-08, RF-GE-09): the same form, empty.
@@ -37,6 +51,6 @@ export const blankDraft = (today: string): InvoiceDraft => ({
   paidDate: today,
 });
 
-// Saved with its supplier, number and total (a reading always brings them; by hand they are typed).
+// Saved with its supplier, number and total (by hand they are typed).
 export const isDraftReady = (draft: InvoiceDraft): boolean =>
   Boolean(draft.supplier && draft.number.trim() && (draft.total ?? 0) > 0);

@@ -31,6 +31,14 @@ describe("categories of fixed costs", () => {
     expect(await categories(app)).toEqual(initial);
   });
 
+  it("RF-RE-03: «Otros» cannot be taken out (409); it stays in its place", async () => {
+    const app = await testApp();
+    const response = await app.request("/api/admin/removeCategory", post({ name: "Otros" }));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ code: "category_kept" });
+    expect(await categories(app)).toEqual(initial);
+  });
+
   it("RF-RE-03: one already listed stays where it is, once", async () => {
     const app = await testApp();
     await app.request("/api/admin/addCategory", post({ name: "Alquiler", position: 4 }));

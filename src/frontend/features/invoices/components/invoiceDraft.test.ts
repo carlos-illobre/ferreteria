@@ -1,0 +1,70 @@
+// The review form of a supplier invoice (CU-15, RF-CO-04; RF-GE-07 to RF-GE-09, ADR-0024): what the photo says,
+// what is saved and whether the user corrected it.
+import { describe, expect, it } from "vitest";
+import type { ReadInvoice } from "../api";
+import { blankDraft, draftOf, invoiceOf, isDraftReady } from "./invoiceDraft";
+
+const today = "2026-12-11";
+const read: ReadInvoice = {
+  readingId: "r1",
+  supplier: "IXNOVA",
+  number: "A 0012-00093402",
+  total: 487320,
+  dueDate: "2027-01-02",
+};
+
+describe("the review form", () => {
+  it("RF-CO-04: what the photo says, to be paid, today as the payment day", () => {
+    expect(draftOf(read, today)).toEqual({
+      ...{ supplier: "IXNOVA", number: "A 0012-00093402", total: 487320, dueDate: "2027-01-02" },
+      ...{ isPaid: false, paidDate: today },
+    });
+  });
+
+  it("ADR-0034: what could not be read stays empty, the due day today, for the user to fill", () => {
+    const unread = { readingId: "r1", supplier: null, number: null, total: null, dueDate: null };
+    expect(draftOf(unread, today)).toEqual(blankDraft(today));
+  });
+
+  it.each([
+    ["RF-CO-04: read whole, it can be saved", draftOf(read, today), true],
+    ["RF-CO-04: without supplier, not yet", { ...draftOf(read, today), supplier: "" }, false],
+    ["RF-CO-04: without number, not yet", { ...draftOf(read, today), number: "  " }, false],
+    ["RF-GE-09: by hand, empty, not yet", blankDraft(today), false],
+    [
+      "RF-GE-09: by hand, without total, not yet",
+      { ...blankDraft(today), supplier: "ERPA", number: "A 1" },
+      false,
+    ],
+  ])("%s", (_, draft, isReady) => {
+    expect(isDraftReady(draft)).toBe(isReady);
+  });
+});
+
+describe("what is saved", () => {
+  it("RF-GE-07: as read, with its reading, not corrected", () => {
+    expect(invoiceOf(draftOf(read, today), read, today)).toEqual({
+      ...{ supplier: "IXNOVA", number: "A 0012-00093402", total: 487320, dueDate: "2027-01-02" },
+      ...{ paidDate: null, reading: { readingId: "r1", isCorrected: false } },
+    });
+  });
+
+  it.each([
+    ["the supplier", { supplier: "ERPA" }],
+    ["the number", { number: "A 0012-00093403" }],
+    ["the total", { total: 487000 }],
+    ["the due day", { dueDate: "2027-01-03" }],
+  ])("ADR-0024: changing %s counts as corrected", (_, change) => {
+    expect(invoiceOf({ ...draftOf(read, today), ...change }, read, today).reading?.isCorrected).toBe(true);
+  });
+
+  it("RF-CO-04: already paid, with the day it was paid; the number without spaces around", () => {
+    const draft = { ...draftOf(read, today), number: " A 1 ", isPaid: true, paidDate: "2026-12-09" };
+    expect(invoiceOf(draft, read, today)).toMatchObject({ number: "A 1", paidDate: "2026-12-09" });
+  });
+
+  it("RF-GE-08 RF-GE-09: typed by hand there is no reading; an empty total is 0", () => {
+    expect(invoiceOf(blankDraft(today), null, today)).toMatchObject({ total: 0, reading: null });
+    expect(invoiceOf(draftOf(read, today), { ...read, readingId: null }, today).reading).toBeNull();
+  });
+});

@@ -1,19 +1,19 @@
 // The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
+import type { CameraSample } from "@domain/CameraSample/CameraSample";
+import { isDeviceCamera } from "@domain/CameraSample/mocks/isDeviceCamera";
 import { suppliers } from "@domain/mocks/suppliers";
 import { today } from "@domain/mocks/today";
-import type { SupplierInvoice } from "@shared/invoices/types";
+import type { InvoiceReading } from "@shared/invoices/invoiceReadingSchema";
+import type { AddInvoice, InvoicesData, SupplierInvoice } from "@shared/invoices/types";
+import { replaceById } from "@shared/arrays/replaceById";
+import { invoicePaper } from "./invoicePaper";
 import { photographedInvoice, supplierInvoices } from "./supplierInvoices";
 
-export interface InvoicesData {
-  invoices: SupplierInvoice[];
-  suppliers: string[];
-  // Today (ISO): what is overdue, the day «Marcar pagada» writes and the latest payment day.
-  today: string;
-}
+export type { InvoicesData };
 
-export type ReadInvoice = Pick<SupplierInvoice, "supplier" | "number" | "total" | "dueDate">;
+export type ReadInvoice = InvoiceReading & { readingId: string | null };
 
 // Mock data until the backend exists, kept while the app is open.
 const kept = keptMock(() => supplierInvoices);
@@ -22,19 +22,32 @@ export const getInvoicesData = async (): Promise<InvoicesData> => ({
   invoices: kept.get(),
   suppliers,
   today,
+  spend: "ok",
 });
 
-// The ones that came with the goods (Recepción, CU-13) join the rest; the same invoice only once.
-export const withReceived = (own: SupplierInvoice[], received: SupplierInvoice[]): SupplierInvoice[] => [
-  ...received,
-  ...own.filter(({ id }) => !received.some((each) => each.id === id)),
-];
+// The simulated camera frames IXNOVA's paper invoice; `?camara=real` uses the device's.
+export const invoiceCameraSample = (): CameraSample | null =>
+  isDeviceCamera() ? null : { scene: invoicePaper(photographedInvoice), photo: "", code: "" };
 
 const READING_MS = 1100;
 
 // Reading the photo takes a moment (ADR-0034); the mock always reads the same IXNOVA invoice.
-export const readInvoice = async (): Promise<ReadInvoice> => mockDelay(READING_MS, photographedInvoice);
+export const readInvoice: (photo: Blob) => Promise<ReadInvoice> = async () =>
+  mockDelay(READING_MS, { ...photographedInvoice, readingId: null });
 
-export const saveInvoices = async (invoices: SupplierInvoice[]): Promise<void> => {
-  kept.set(invoices);
+export const discardReading: (readingId: string) => Promise<void> = async () => undefined;
+
+let nextId = 1;
+
+export const addInvoice: (invoice: AddInvoice, key: string) => Promise<SupplierInvoice> = async (invoice) => {
+  const { supplier, number, total, dueDate, paidDate } = invoice;
+  const saved = { id: `saved-${nextId++}`, supplier, number, total, dueDate, paidDate };
+  const added = { ...saved, deliveryNote: null, receivedDate: null };
+  kept.set([added, ...kept.get()]);
+  return added;
+};
+
+export const markInvoicePaid: (invoiceId: string, key: string) => Promise<unknown> = async (invoiceId) => {
+  kept.set(replaceById(kept.get(), invoiceId, { paidDate: today }));
+  return {};
 };
