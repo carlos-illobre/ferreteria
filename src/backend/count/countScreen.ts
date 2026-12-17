@@ -1,4 +1,4 @@
-// GET /api/count/count (CU-11, RF-IN-10, RF-IN-13, RF-VE-07, RF-AN-03): what Inventario shows besides the rows the
+// GET /api/count/count (CU-11, RF-IN-10, RF-IN-13, RF-VE-07, RF-AN-02, RF-AN-03): what Inventario shows besides the rows the
 // device keeps: places and facts of the products, what was counted today, what to count next and the progress.
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
@@ -35,6 +35,19 @@ const countedToday = async (db: Db, today: string): Promise<CountedToday[]> => {
   }));
 };
 
+// «Pasillo 4 · Estante A» → «Pasillo 4».
+const areaOf = (place: StockPlace | undefined): string | null => place?.location?.split(" · ")[0] ?? null;
+
+const suggestionOf = (
+  productId: string,
+  sales: Map<string, ProductSales>,
+  places: Record<string, StockPlace>,
+): CountSuggestion => ({
+  productId,
+  area: areaOf(places[productId]),
+  sales: sales.get(productId)?.sales ?? 0,
+});
+
 // RF-IN-13: the best sellers not counted yet, with the part of the shop they are in («Pasillo 4 · Estante A»).
 const suggestionsOf = (
   uncounted: string[],
@@ -42,13 +55,30 @@ const suggestionsOf = (
   places: Record<string, StockPlace>,
 ): CountSuggestion[] =>
   uncounted
-    .flatMap((productId) => {
-      const sold = sales.get(productId);
-      const area = places[productId]?.location?.split(" · ")[0] ?? null;
-      return sold ? [{ productId, area, sales: sold.sales }] : [];
-    })
-    .sort((a, b) => b.sales - a.sales)
-    .slice(0, SUGGESTED);
+    .filter((productId) => sales.has(productId))
+    .map((productId) => suggestionOf(productId, sales, places))
+    .sort((a, b) => b.sales - a.sales);
+
+// RF-AN-02: «Volver a contar» from Anomalías puts the product first until a count after it was asked.
+const recounts = async (db: Db): Promise<string[]> => {
+  const rows = await db
+    .selectFrom("recount")
+    .select("product_id")
+    .where(({ not, exists, selectFrom }) =>
+      not(
+        exists(
+          selectFrom("stock_movement")
+            .select("stock_movement.id")
+            .where("stock_movement.kind", "=", "count")
+            .whereRef("stock_movement.product_id", "=", "recount.product_id")
+            .whereRef("stock_movement.created_at", ">", "recount.asked_at"),
+        ),
+      ),
+    )
+    .orderBy("asked_at", "desc")
+    .execute();
+  return rows.map((row) => row.product_id);
+};
 
 export const countScreen = async (db: Db, now: Date): Promise<CountScreenData> => {
   const params = await readParams(db);
@@ -57,12 +87,18 @@ export const countScreen = async (db: Db, now: Date): Promise<CountScreenData> =
   const sales = await countSales(db, addDays(today, 1 - days));
   const { rows } = await catalogRows(db, 0);
   const places = await countPlaces(db);
-  const uncounted = rows.filter((row) => !row.isCounted && row.status !== "discontinued").map(({ id }) => id);
+  const asked = await recounts(db);
+  const uncounted = rows
+    .filter((row) => !row.isCounted && row.status !== "discontinued" && !asked.includes(row.id))
+    .map(({ id }) => id);
   return {
     places,
     facts: await countFacts(db, sales, now),
     today: await countedToday(db, today),
-    suggestions: suggestionsOf(uncounted, sales, places),
+    suggestions: [
+      ...asked.map((productId) => suggestionOf(productId, sales, places)),
+      ...suggestionsOf(uncounted, sales, places),
+    ].slice(0, SUGGESTED),
     progress: countProgress(days, rows, sales),
     unitSteps: { m: params.step0 / 10_000, kg: params.step1 / 10_000, l: params.step2 / 10_000 },
     countDiff: params.countDiff / 10_000,

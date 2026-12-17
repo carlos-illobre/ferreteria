@@ -1,7 +1,10 @@
 // An anomaly as the backend registers it (CU-03, RF-AN-01..03).
+import type { InferOutput } from "valibot";
 import type { ParserRequest } from "../lists/types";
+import type { askParserSchema, resolveAnomalySchema } from "./schemas";
 
-export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash";
+// The chip it is filtered by: a price, a sheet, the stock, a provisional product, the cash or an order.
+export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash" | "order";
 
 // Every anomaly the MVP registers (RF-AN-03), with the use case that detects it.
 export type AnomalyType =
@@ -72,4 +75,22 @@ export interface Anomaly {
   // The app path of the operation it comes from.
   origin: string;
   review: AnomalyReview | null;
+}
+
+// GET /api/anomalies/anomalies: open ones first, then the reviewed or closed ones; newest first in each.
+export interface AnomaliesData {
+  anomalies: Anomaly[];
+}
+
+export type ResolveAnomaly = InferOutput<typeof resolveAnomalySchema>;
+export type AskParser = InferOutput<typeof askParserSchema>;
+
+// POST /api/anomalies/resolve answers the anomaly as reviewed; POST /api/anomalies/askParser, how the asked parser
+// goes (RF-LP-02).
+export interface AnomalyResolved {
+  id: string;
+}
+
+export interface ParserAsked {
+  request: ParserRequest;
 }

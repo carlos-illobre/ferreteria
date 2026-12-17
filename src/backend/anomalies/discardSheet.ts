@@ -1,0 +1,22 @@
+// RF-AN-02, RF-LP-02: «Descartar la planilla»: the sheet no parser reads leaves Planillas. Returns its stored file
+// to delete once the transaction commits, unless another sheet names the same file (ADR-0026 §6).
+import type { Transaction } from "kysely";
+import { ApiError } from "@backend/app/apiError";
+import type { Database } from "@backend/db/schema";
+
+export const discardSheet = async (trx: Transaction<Database>, sheetId: string): Promise<string | null> => {
+  // A change of state: only a sheet still pending; 0 rows = it was imported or discarded meanwhile.
+  const sheet = await trx
+    .deleteFrom("supplier_sheet")
+    .where("id", "=", sheetId)
+    .where("state", "=", "pending")
+    .returning(["file_hash", "file_kind"])
+    .executeTakeFirst();
+  if (!sheet) throw new ApiError(409, "sheet_not_pending", "The sheet was imported or discarded.");
+  const other = await trx
+    .selectFrom("supplier_sheet")
+    .select("id")
+    .where("file_hash", "=", sheet.file_hash)
+    .executeTakeFirst();
+  return other ? null : `${sheet.file_hash}.${sheet.file_kind}`;
+};

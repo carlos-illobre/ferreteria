@@ -1,11 +1,21 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, with the invented anomalies, for the previews, the visual tests
+// and the store tests.
 import { mockDelay } from "@lib/dev/mockDelay";
-import type { Anomaly } from "@shared/anomalies/types";
+import type { Anomaly, AnomalyResolved, ResolveAnomaly } from "@shared/anomalies/types";
+import { dayMonth } from "@shared/dates/dayMonth";
+import { isoOf } from "@shared/dates/isoOf";
+import type { ParserRequest } from "@shared/lists/types";
 import { anomalies } from "./anomalies";
 
-// Mock data until the backend exists.
 export const listAnomalies = async (): Promise<Anomaly[]> => anomalies.map((anomaly) => ({ ...anomaly }));
 
-// RF-AN-02: the suggested way is done by the backend (simulated: it takes a moment); it answers
-// with the anomaly.
-export const applyFix = async (anomaly: Anomaly): Promise<Anomaly> => mockDelay(700, anomaly);
+export const resolveAnomaly: (resolution: ResolveAnomaly, key?: string) => Promise<AnomalyResolved> = async ({
+  id,
+}) => ({ id });
+
+const todayText = (now = new Date()): string =>
+  dayMonth(isoOf(now.getFullYear(), now.getMonth(), now.getDate()));
+
+// RF-LP-02: asked today; opening the issue takes a moment.
+export const askParser: (id: string) => Promise<ParserRequest> = async () =>
+  mockDelay(700, { on: todayText(), state: "waiting" });

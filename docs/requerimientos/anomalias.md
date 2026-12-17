@@ -5,11 +5,18 @@
 - **RF-AN-02** `[SI]` Una anomalía se marca como **revisada** con un comentario.
   `[OK]` Según su tipo, la anomalía ofrece además **resolver el caso con un toque**, y resolverlo la
   marca como revisada:
-  - precio facturado distinto: usar el precio de la factura o dejar el del pedido;
+  - precio facturado distinto: «Usar el precio de la factura» lo guarda como costo del producto: es la base
+    del precio de venta y del margen de las ventas siguientes (RF-PR-08) hasta que cambie su precio de lista o
+    se envíe otro pedido con él. «Dejar el del pedido» no cambia nada;
   - planilla sin parser: pedir el parser nuevo (RF-LP-02; después muestra «Pedido» con la fecha) o
     descartar la planilla;
-  - diferencia de conteo: aceptar lo contado o volver a contar;
-  - producto provisorio: vincularlo con el producto sugerido o elegir otro.
+  - diferencia de conteo: «Quedarse con lo contado» deja el stock contado. «Volver a contar» pone el producto
+    primero entre las sugerencias de Inventario (RF-IN-13) hasta que se lo vuelva a contar;
+  - producto provisorio: «Vincular con el sugerido», o «Elegir otro», que abre el mismo buscador de productos
+    de Vender y Pedidos para elegir el producto de la lista. Al vincularlo, el producto elegido recibe el stock
+    del provisorio (RF-CO-08).
+  Los botones que solo llevan a la operación («Ver el pedido», «Ver la venta») andan sin comentario; solo
+  «Marcar revisada» lo pide.
 - **RF-AN-03** Anomalías del MVP (cada umbral se configura en Administración):
   | Anomalía | Origen |
   |---|---|

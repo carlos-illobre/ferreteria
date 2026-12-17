@@ -17,4 +17,5 @@ export const anomalyKinds: Record<AnomalyKind, KindLook> = {
   count: { label: "Conteo", icon: "clipboard-check", ...urgent },
   provisional: { label: "Provisorio", icon: "package-plus", tile: "muted", pill: "outline" },
   cash: { label: "Caja", icon: "wallet", ...urgent },
+  order: { label: "Pedido", icon: "truck", ...urgent },
 };
