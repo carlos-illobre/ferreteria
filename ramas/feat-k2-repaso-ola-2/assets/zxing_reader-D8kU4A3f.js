@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-k2-repaso-ola-2/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

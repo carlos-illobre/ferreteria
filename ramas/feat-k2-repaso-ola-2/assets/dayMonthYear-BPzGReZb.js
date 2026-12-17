@@ -1,0 +1,1 @@
+import{t as e}from"./dayMonth-DdQxQ3Hp.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
