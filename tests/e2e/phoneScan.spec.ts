@@ -26,7 +26,7 @@ const askPhone = async (page: Page): Promise<void> => {
   await expect(window.getByText("Escaneá con el celular")).toBeVisible();
 };
 
-test("RF-US-06: escanear con el celular desde Productos", async ({ page, browser }) => {
+test("RF-US-04 RF-US-06: escanear con el celular desde Productos", async ({ page, browser }) => {
   const phone = await phoneOnSell(browser);
   await askPhone(page);
   const sheet = phone.getByRole("dialog", { name: "Escanear" });

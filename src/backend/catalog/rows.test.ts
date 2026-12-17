@@ -93,7 +93,7 @@ describe("a compact row (ADR-0029 §1)", () => {
     expect(await rowOf(app, ids.tape)).toMatchObject({ stock: null, isCounted: false, isDiscontinued: true });
   });
 
-  it("RF-CO-08: a provisional product, with no code, brand nor price, dated when it came", async () => {
+  it("RF-CO-08 RF-PR-09: a provisional product, with no code, brand nor price, dated when it came; the supplier's suggested price apart", async () => {
     const app = await seededApp();
     await addProvisional(app);
     expect(await rowOf(app, provisionalId)).toMatchObject({
