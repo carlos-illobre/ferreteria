@@ -42,7 +42,8 @@ export const Tooltips = (): JSX.Element | null => {
     if (el && ref.current) place(el, ref.current);
   }, [el]);
   return el && el.isConnected ? (
-    <div ref={ref} role="tooltip" class={styles.tip}>
+    // Not in a capture of the screen (lib/image/captureMarks): it belongs to the pointer, not to the screen.
+    <div ref={ref} role="tooltip" class={styles.tip} data-capture="skip">
       {el.dataset["tip"]}
     </div>
   ) : null;
