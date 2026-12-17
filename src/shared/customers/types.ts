@@ -62,6 +62,9 @@ export interface CustomerAccount {
   blockedSince: string | null;
 }
 
+// What a debt is figured from (RF-CC-04, RF-CC-05): the lines and what was paid of each purchase.
+export type AccountOwed = Pick<CustomerAccount, "lines" | "paidInPart">;
+
 // The ways a customer pays the account.
 export type AccountPaymentMethod = (typeof accountPaymentMethods)[number];
 

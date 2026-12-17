@@ -6,13 +6,12 @@ import { periodWords, type PeriodWords } from "./periodWords";
 describe("periodWords", () => {
   it.each<[string, [ReportPeriod, string], PeriodWords]>([
     [
-      "RF-RE-01: the day, against yesterday",
+      "RF-RE-05: the day, against yesterday up to this time",
       ["day", "2026-12-16"],
       {
         range: "Hoy, miércoles 16/12",
         stretchName: "Por hora",
-        than: "que ayer",
-        salesThan: "que ayer",
+        than: "que ayer a esta hora",
         now: "hoy",
         before: "ayer",
       },
@@ -23,20 +22,18 @@ describe("periodWords", () => {
       {
         range: "Del 14/12 al 20/12",
         stretchName: "Por día",
-        than: "que la anterior",
-        salesThan: "que la anterior",
+        than: "que la anterior a esta altura",
         now: "esta semana",
         before: "la semana anterior",
       },
     ],
     [
-      "RF-RE-05: the month's sales say they are compared up to this day",
+      "RF-RE-05: every number says it is compared up to this day",
       ["month", "2026-12-16"],
       {
         range: "Diciembre",
         stretchName: "Por día",
-        than: "que noviembre",
-        salesThan: "que noviembre a esta altura",
+        than: "que noviembre a esta altura",
         now: "este mes",
         before: "en noviembre",
       },
@@ -47,8 +44,7 @@ describe("periodWords", () => {
       {
         range: "Enero",
         stretchName: "Por día",
-        than: "que diciembre",
-        salesThan: "que diciembre a esta altura",
+        than: "que diciembre a esta altura",
         now: "este mes",
         before: "en diciembre",
       },
@@ -59,8 +55,7 @@ describe("periodWords", () => {
       {
         range: "2026",
         stretchName: "Por mes",
-        than: "que 2025",
-        salesThan: "que 2025",
+        than: "que 2025 a esta altura",
         now: "este año",
         before: "en 2025",
       },

@@ -49,8 +49,11 @@ describe("the week, the month and the year", () => {
       collectedFromCustomers: 35_000,
     });
     expect(month.changes).toEqual({
-      ...{ sales: "−25 % que noviembre a esta altura", profit: "−25 % que noviembre" },
-      ...{ fixedCosts: "+171.920 % que noviembre", result: "−57.340 % que noviembre" },
+      ...{ sales: "−25 % que noviembre a esta altura", profit: "−25 % que noviembre a esta altura" },
+      ...{
+        fixedCosts: "+171.920 % que noviembre a esta altura",
+        result: "−57.340 % que noviembre a esta altura",
+      },
     });
   });
 

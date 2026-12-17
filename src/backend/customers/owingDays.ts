@@ -2,7 +2,7 @@
 // oldest purchase it still owes if that came later. null while it owes nothing.
 import { daysBetween } from "@shared/dates/daysBetween";
 import type { PaymentOf } from "./accountPayments";
-import type { OpenSale } from "./openSales";
+import type { OpenSale } from "@backend/app/openSales";
 
 export interface OwingFacts {
   // Oldest first.

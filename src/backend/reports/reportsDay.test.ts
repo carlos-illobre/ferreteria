@@ -76,10 +76,10 @@ describe("the day", () => {
       ...{ range: "Hoy, miércoles 16/12", stretchName: "Por hora", current: 3 },
       ...{ sales: 41_500, salesCount: 4, profit: 16_400, fixedCosts: 0, fixedCostsByCategory: [] },
       changes: {
-        sales: "+246 % que ayer",
-        profit: "+264 % que ayer",
+        sales: "+246 % que ayer a esta hora",
+        profit: "+264 % que ayer a esta hora",
         fixedCosts: "Sin costos fijos hoy",
-        result: "+264 % que ayer",
+        result: "+264 % que ayer a esta hora",
       },
       ...{ invoiceA: 12_500, invoiceB: 29_000 },
     });
@@ -127,7 +127,7 @@ describe("the day's cut, in Argentina's time (ADR-0023 §5)", () => {
       { label: "23", amount: 1000 },
       14,
     ]);
-    expect(day.changes.sales).toBe("−31 % que ayer");
+    expect(day.changes.sales).toBe("−31 % que ayer a esta hora");
   });
 
   it("RF-RE-01: at 00:30 it is the 17th: the 16th is yesterday, whole up to this time", async () => {
@@ -136,6 +136,6 @@ describe("the day's cut, in Argentina's time (ADR-0023 §5)", () => {
     const { day } = (await app.screen()).periods;
     expect(day).toMatchObject({ range: "Hoy, jueves 17/12", sales: 0, salesCount: 0, topSold: [] });
     expect(day.stretches).toEqual([{ label: "0", amount: 0 }]);
-    expect(day.changes.sales).toBe("−100 % que ayer");
+    expect(day.changes.sales).toBe("−100 % que ayer a esta hora");
   });
 });

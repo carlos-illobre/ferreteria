@@ -1,6 +1,6 @@
 // CU-16, RF-RE-05: each summary number against the period before up to the same point, as a text: «+12 % que la
-// anterior», «−77 % que ayer», «Igual que ayer»; «Sin ventas ayer» when the one before had nothing to compare with;
-// «Sin costos fijos hoy» when the period has none yet.
+// anterior a esta altura», «−77 % que ayer a esta hora», «Igual que ayer a esta hora»; «Sin ventas ayer» when the one
+// before had nothing to compare with; «Sin costos fijos este mes» when the period has none yet.
 import type { PeriodReport } from "@shared/reports/types";
 import type { PeriodWords } from "./periodWords";
 
@@ -18,7 +18,7 @@ const against = (what: string, words: PeriodWords) => (now: number, before: numb
   before === 0 ? `Sin ${what} ${words.before}` : changeText(now, before, than);
 
 export const changeTexts = (words: PeriodWords, now: Figures, before: Figures): PeriodReport["changes"] => ({
-  sales: against("ventas", words)(now.sales, before.sales, words.salesThan),
+  sales: against("ventas", words)(now.sales, before.sales, words.than),
   profit: against("ganancia", words)(now.profit, before.profit, words.than),
   fixedCosts: now.fixedCosts
     ? against("costos fijos", words)(now.fixedCosts, before.fixedCosts, words.than)

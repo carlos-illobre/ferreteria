@@ -87,6 +87,9 @@
   «Escanear» va siempre a la izquierda; a la derecha, la acción principal o el buscador (Productos, Vender, Inventario).
 - **[SI]** En Inventario del celular el producto se elige escaneando o buscándolo por nombre (CU-11): la lupa de la
   tarjeta del producto (o «Buscar por nombre» si todavía no hay ninguno) abre una hoja con buscador y lista.
+- **[OK]** Un monto negativo (la ganancia o el resultado de Reportes) lleva signo menos y va en el color de
+  error: «−$ 219.164». Una resta dentro de una cuenta («− $ 850.000») y una diferencia de caja dicha con palabras
+  («faltan $ 2.000») no son montos negativos y siguen igual.
 
 ## Acciones y campos
 - **[SI]** Sin menú «…»: las acciones secundarias se ven en pantalla, como botones chicos. En la computadora van

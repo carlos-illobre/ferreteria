@@ -6,8 +6,8 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
+import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { paymentMethodIds } from "@shared/sell/schemas";
-import type { PaymentMethodId } from "@shared/sell/types";
 import { changeTexts, type Figures } from "./changeTexts";
 import { collectedOf } from "./db/collectedOf";
 import { fixedCostsOf } from "./db/fixedCostsOf";
@@ -21,21 +21,12 @@ import { salesStretches } from "./salesStretches";
 
 type Db = Kysely<Database>;
 
-const paymentNames: Record<PaymentMethodId, string> = {
-  cash: "Efectivo",
-  mp: "Mercado Pago",
-  transfer: "Transferencia",
-  debit: "Débito",
-  credit: "Crédito",
-  account: "Cuenta corriente",
-};
-
 const amountOf = (sales: RangeSale[]): number => Math.round(sumBy(sales, ({ amount }) => amount));
 
 const paymentsOf = (sales: RangeSale[]): PeriodReport["payments"] =>
   paymentMethodIds.map((method) => {
     const paid = sales.filter(({ paymentMethod }) => paymentMethod === method);
-    return { method, name: paymentNames[method], amount: amountOf(paid), count: paid.length };
+    return { method, name: paymentMethodNames[method], amount: amountOf(paid), count: paid.length };
   });
 
 const figuresOf = async (db: Db, range: SalesRange) => {

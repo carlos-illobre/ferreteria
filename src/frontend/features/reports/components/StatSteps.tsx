@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { formatPercent } from "@lib/format/formatPercent";
 import text from "@lib/theme/text.module.css";
-import { Stack, StepList, StepRow } from "@lib/ui/index";
+import { Money, Stack, StepList, StepRow } from "@lib/ui/index";
 import { grossMargin } from "@shared/reports/grossMargin";
 import { periodResult } from "@shared/reports/periodResult";
 import { useReports } from "../useReports";
@@ -19,7 +19,7 @@ export const ProfitSteps = (): JSX.Element => {
       <StepList>
         <StepRow label="Ventas" amount={formatMoney(report.sales)} />
         <StepRow label="Costo de la mercadería" amount={minus(report.sales - report.profit)} />
-        <StepRow label="Ganancia estimada" amount={formatMoney(report.profit)} isTotal />
+        <StepRow label="Ganancia estimada" amount={<Money value={report.profit} />} isTotal />
       </StepList>
       {margin !== null && (
         <p class={text.quiet}>{`Margen bruto: ${formatPercent(margin, { decimals: 1 })} de lo vendido.`}</p>
@@ -38,12 +38,12 @@ export const ResultSteps = (): JSX.Element => {
   return (
     <Stack gap="s3">
       <StepList>
-        <StepRow label="Ganancia estimada" amount={formatMoney(report.profit)} />
+        <StepRow label="Ganancia estimada" amount={<Money value={report.profit} />} />
         {byCategory.map(({ category, amount }) => (
           <StepRow key={category} label={category} amount={minus(amount)} />
         ))}
         {!byCategory.length && <StepRow label="Sin costos fijos" amount={minus(0)} />}
-        <StepRow label="Resultado" amount={formatMoney(periodResult(report))} isTotal />
+        <StepRow label="Resultado" amount={<Money value={periodResult(report)} />} isTotal />
       </StepList>
       <p class={text.quieter}>Es una estimación, no un balance contable.</p>
     </Stack>

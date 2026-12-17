@@ -1,6 +1,7 @@
 // CU-16, RF-RE-01, RF-RE-05: how Reportes says a period: its days («Hoy, viernes 11/12», «Del 07/12 al 13/12»,
-// «Diciembre», «2026»), what each bar is, and the words that compare it with the one before («que ayer», «que la
-// anterior», «que noviembre», «que 2025»).
+// «Diciembre», «2026»), what each bar is, and the words that compare it with the one before up to the same point
+// («que ayer a esta hora», «que la anterior a esta altura», «que noviembre a esta altura», «que 2025 a esta altura»).
+import { monthName } from "@backend/app/monthName";
 import { addDays } from "@shared/dates/addDays";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { weekdayName } from "@shared/dates/weekdayName";
@@ -10,21 +11,17 @@ import { mondayOf, monthsAfter } from "./reportRange";
 export interface PeriodWords {
   range: string;
   stretchName: string;
+  // The period before up to the same point («que ayer a esta hora»).
   than: string;
-  // Sales say it when the period before is cut at the same point in a way the words do not tell already.
-  salesThan: string;
   // The period itself («Sin costos fijos hoy») and the one before («Sin ventas ayer»).
   now: string;
   before: string;
 }
 
-const months = new Intl.DateTimeFormat("es-AR", { month: "long", timeZone: "UTC" });
-const monthName = (day: string): string => months.format(new Date(`${day}T12:00:00Z`));
-
 const dayWords = (today: string): PeriodWords => ({
   range: `Hoy, ${weekdayName(today).toLowerCase()} ${dayMonth(today)}`,
   stretchName: "Por hora",
-  ...{ than: "que ayer", salesThan: "que ayer", now: "hoy", before: "ayer" },
+  ...{ than: "que ayer a esta hora", now: "hoy", before: "ayer" },
 });
 
 const weekWords = (today: string): PeriodWords => {
@@ -33,8 +30,7 @@ const weekWords = (today: string): PeriodWords => {
     range: `Del ${dayMonth(monday)} al ${dayMonth(addDays(monday, 6))}`,
     stretchName: "Por día",
     ...{
-      than: "que la anterior",
-      salesThan: "que la anterior",
+      than: "que la anterior a esta altura",
       now: "esta semana",
       before: "la semana anterior",
     },
@@ -42,13 +38,12 @@ const weekWords = (today: string): PeriodWords => {
 };
 
 const monthWords = (today: string): PeriodWords => {
-  const [name, before] = [monthName(today), monthName(monthsAfter(today, -1))];
+  const [name, before] = [monthName(today.slice(0, 7)), monthName(monthsAfter(today, -1).slice(0, 7))];
   return {
     range: `${name.charAt(0).toUpperCase()}${name.slice(1)}`,
     stretchName: "Por día",
     ...{
-      than: `que ${before}`,
-      salesThan: `que ${before} a esta altura`,
+      than: `que ${before} a esta altura`,
       now: "este mes",
       before: `en ${before}`,
     },
@@ -60,7 +55,7 @@ const yearWords = (today: string): PeriodWords => {
   return {
     range: today.slice(0, 4),
     stretchName: "Por mes",
-    ...{ than: `que ${before}`, salesThan: `que ${before}`, now: "este año", before: `en ${before}` },
+    ...{ than: `que ${before} a esta altura`, now: "este año", before: `en ${before}` },
   };
 };
 

@@ -7,20 +7,12 @@ import { businessDay } from "@backend/app/businessDay";
 import { saleCustomers } from "@backend/app/saleCustomers";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@shared/dates/dayMonth";
+import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { paymentMethodIds } from "@shared/sell/schemas";
-import type { ManualPriceRecord, PaymentMethodId, SellScreenData } from "@shared/sell/types";
+import type { ManualPriceRecord, SellScreenData } from "@shared/sell/types";
 import { sellParams } from "./sellParams";
 
 type Db = Kysely<Database>;
-
-const paymentNames: Record<PaymentMethodId, string> = {
-  cash: "Efectivo",
-  mp: "Mercado Pago",
-  transfer: "Transferencia",
-  debit: "Débito",
-  credit: "Crédito",
-  account: "Cuenta corriente",
-};
 
 // RF-PR-08: the discount of the last order sent to each supplier, by its name (as products name it).
 const supplierDiscountsOf = async (db: Db): Promise<Record<string, number>> => {
@@ -67,7 +59,11 @@ export const sellScreen = async (db: Db): Promise<SellScreenData> => {
   const { surcharges, markups, roundMultiple, manualPriceThreshold, unitSteps } = params;
   return {
     customers,
-    paymentMethods: paymentMethodIds.map((id) => ({ id, name: paymentNames[id], surcharge: surcharges[id] })),
+    paymentMethods: paymentMethodIds.map((id) => ({
+      id,
+      name: paymentMethodNames[id],
+      surcharge: surcharges[id],
+    })),
     settings: { markups, roundMultiple, manualPriceThreshold, unitSteps, supplierDiscounts },
     manualPrices,
   };

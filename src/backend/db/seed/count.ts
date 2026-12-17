@@ -19,20 +19,24 @@ const places = [
   [products.cable, "Depósito · Rollo 3", null],
 ] as const;
 
-// [days before, product, quantity]: one sale each, from yesterday back.
+// [product, unit price in pesos], as the other seeds sell them; the cost is two thirds of the price.
+const disc = [products.cuttingDisc, 2578.3] as const;
+const tape = [products.tape, 3990.15] as const;
+
+// [days before, product and price, quantity]: one sale each, from yesterday back.
 const sold = [
-  [1, products.cuttingDisc, 2],
-  [1, products.contactCement, 1],
-  [2, products.cuttingDisc, 1],
-  [3, products.tape, 3],
-  [4, products.cuttingDisc, 5],
-  [6, products.tape, 1],
-  [9, products.screw, 40],
-  [12, products.cable, 12.5],
+  [1, disc, 2],
+  [1, [products.contactCement, 5008.38], 1],
+  [2, disc, 1],
+  [3, tape, 3],
+  [4, disc, 5],
+  [6, tape, 1],
+  [9, [products.screw, 124.93], 40],
+  [12, [products.cable, 1615.35], 12.5],
 ] as const;
 
 const saleRows = (clock: Date) =>
-  sold.map(([days], index) => {
+  sold.map(([days, [, price], quantity], index) => {
     const at = new Date(clock.getTime() - days * 86_400_000).toISOString();
     return {
       id: id(1101 + index),
@@ -43,7 +47,7 @@ const saleRows = (clock: Date) =>
       invoice_type: "B" as const,
       customer_id: null,
       surcharge_e2: 0,
-      total_cents: 1_000_000,
+      total_cents: Math.round(price * quantity * 100),
       voided_at: null,
       void_reason: null,
       created_at: at,
@@ -51,15 +55,15 @@ const saleRows = (clock: Date) =>
   });
 
 const lineRows = () =>
-  sold.map(([, productId, quantity], index) => ({
+  sold.map(([, [productId, price], quantity], index) => ({
     id: id(1151 + index),
     sale_id: id(1101 + index),
     position: 0,
     product_id: productId,
     quantity_milli: quantity * 1000,
-    unit_price_e4: 100_000_000,
-    unit_cost_e4: 50_000_000,
-    markup_e2: 10_000,
+    unit_price_e4: Math.round(price * 10_000),
+    unit_cost_e4: Math.round(price * 6600),
+    markup_e2: 5000,
     is_manual_price: 0 as const,
     supplier_discount_e2: null,
   }));

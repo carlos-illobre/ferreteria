@@ -24,6 +24,13 @@ test.describe("views and layers", () => {
     await shot(page, "reports-business");
   });
 
+  // Today's fixed costs outweigh its profit: the result is negative, with its minus sign in the error color (CU-16).
+  test("day, negative result", async ({ page }) => {
+    await page.getByRole("radio", { name: "Día" }).click();
+    await page.getByText("Hoy, viernes 11/12").waitFor();
+    await shot(page, "reports-day");
+  });
+
   test("detail", async ({ page }) => {
     // The card's button: «Ventas» on the computer, its whole text on the phone.
     await page.getByRole("button", { name: /^Ventas(\s*\$|$)/ }).click();
@@ -37,7 +44,7 @@ test.describe("views and layers", () => {
     ["result", "Resultado"],
   ] as const) {
     test(`detail of ${card}`, async ({ page }) => {
-      await page.getByRole("button", { name: new RegExp(`^${card}(\\s*\\$|$)`) }).click();
+      await page.getByRole("button", { name: new RegExp(`^${card}(\\s*−?\\$|$)`) }).click();
       await page.getByRole("dialog", { name: card }).waitFor();
       await shot(page, `reports-detail-${name}`);
     });

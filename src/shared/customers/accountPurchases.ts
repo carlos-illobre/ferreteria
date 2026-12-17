@@ -2,7 +2,7 @@
 import type { PriceFacts } from "../sell/types";
 import { accountLinePrice } from "./accountLinePrice";
 import type { PurchaseDebt } from "./imputePayment";
-import type { CustomerAccount } from "./types";
+import type { AccountOwed } from "./types";
 
 // RF-LP-07: products are never deleted, so the product of every line is among them.
 const productOf = (products: PriceFacts[], id: string): PriceFacts =>
@@ -10,7 +10,7 @@ const productOf = (products: PriceFacts[], id: string): PriceFacts =>
 
 // RF-CC-02, RF-CC-04: what each purchase (the lines of one day) owes today, oldest first, less what
 // a partial payment already paid of it (RF-CC-05).
-export const accountPurchases = (account: CustomerAccount, products: PriceFacts[]): PurchaseDebt[] => {
+export const accountPurchases = (account: AccountOwed, products: PriceFacts[]): PurchaseDebt[] => {
   const debts = new Map<string, number>();
   account.lines.forEach((line) => {
     const owed = accountLinePrice(line, productOf(products, line.productId)) * line.quantity;
