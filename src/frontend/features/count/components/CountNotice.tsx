@@ -1,4 +1,4 @@
-// CU-11 RF-IN-05
+// CU-11 RF-IN-05 RF-AN-03
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { Notice } from "@lib/ui/index";
@@ -12,7 +12,7 @@ export const CountNotice = (): JSX.Element | null => {
   const product = count.product.value;
   const quantity = count.quantity.value;
   if (!product) return null;
-  if (isCountDifferent(product, quantity))
+  if (isCountDifferent(product, quantity, count.data.countDiff))
     return (
       <Notice tone="urgent" icon="triangle-alert">
         {`Había ${formatDecimal(product.stock ?? 0)} según el sistema y contaste ${count.typed.value}. Al guardar queda la diferencia en `}
