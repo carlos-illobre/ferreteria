@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { SearchField } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
+import { useDeviceCatalog } from "../DeviceCatalog/useDeviceCatalog";
 import type { CatalogPrep } from "./catalogPrep";
 import { PrepNotice } from "./PrepNotice";
 import { Suggestion } from "./Suggestion";
@@ -9,14 +10,16 @@ import styles from "./ProductFinder.module.css";
 import prepStyles from "./PrepNotice.module.css";
 
 export interface ProductFinderProps {
-  products: Product[];
+  // A screen's own products; without them, the device's catalog and its first download (ADR-0029).
+  products?: Product[];
   placeholder: string;
   isLarge?: boolean;
   // Inside a window the suggestions take their place below the field, instead of floating.
   isInline?: boolean;
   // What each result shows on the right (the price in Vender).
   meta?: (product: Product) => ComponentChildren;
-  // RF-LP-19: while the products arrive for the first time; it searches once they are in.
+  // RF-LP-19: while the products arrive for the first time; it searches once they are in. Only with `products`:
+  // the device's catalog brings its own.
   prep?: CatalogPrep | null | undefined;
   onPick: (product: Product) => void;
 }
@@ -94,13 +97,20 @@ const Field = ({ finder, props }: FieldProps): JSX.Element => (
 
 // The same product finder in Vender, Inventario and Pedido (ADR-0012): up to five suggestions while
 // typing, chosen with a tap or with the arrows and Enter.
+// A screen's own products, or else the device's catalog, with its first download.
+const useProducts = (props: ProductFinderProps): Pick<ProductFinderProps, "products" | "prep"> => {
+  const device = useDeviceCatalog();
+  return props.products ? props : device;
+};
+
 export const ProductFinder = (props: ProductFinderProps): JSX.Element => {
-  const { isInline, meta, prep } = props;
+  const { isInline, meta } = props;
+  const { products = [], prep } = useProducts(props);
   // Nothing is searched (nor picked with Enter) until the products are in.
-  const finder = useFinder(prep ? [] : props.products, props.onPick);
+  const finder = useFinder(prep ? [] : products, props.onPick);
   return (
     <div ref={finder.wrap} class={`${styles.find} ${isInline ? styles.isInline : ""}`}>
-      <Field finder={finder} props={props} />
+      <Field finder={finder} props={{ ...props, prep }} />
       {finder.isShown && <Results finder={finder} meta={meta} isInline={isInline} prep={prep} />}
     </div>
   );

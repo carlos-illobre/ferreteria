@@ -1,5 +1,7 @@
 // What Productos and a product's own screen exchange with the backend (CU-06, CU-07, CU-08).
+import type { InferOutput } from "valibot";
 import type { Product } from "../sell/types";
+import type { forwardScanSchema, saveBarcodeSchema, savePhotoSchema } from "./schemas";
 
 // Discontinued: its supplier took it out of the list; provisional: it came in a delivery note and is
 // in no list yet (RF-CO-08); not for sale: a symbolic price in the list (RF-LP-14).
@@ -44,4 +46,44 @@ export interface WriteOff {
   productId: string;
   quantity: number;
   reason: string;
+}
+
+export type SaveBarcode = InferOutput<typeof saveBarcodeSchema>;
+export type SavePhoto = InferOutput<typeof savePhotoSchema>;
+export type ForwardScan = InferOutput<typeof forwardScanSchema>;
+
+// The compact row every device keeps of each product (ADR-0029 §1): what the finders search and price with.
+export interface CatalogRow extends Product {
+  // Name, brand, code and presentation folded with foldSearchText (ADR-0022 §4).
+  searchText: string;
+  // Every barcode of the product: the list's and the associated one (RF-VE-10).
+  barcodes: string[];
+  status: ProductStatus;
+  // ADR-0026 §1: the small photo, for lists.
+  thumbUrl: string | null;
+}
+
+// ADR-0029 §2: what changed after a version: rows to put and ids to drop (a provisional product once linked).
+export interface CatalogChanges {
+  version: number;
+  rows: CatalogRow[];
+  deletedIds: string[];
+}
+
+// ADR-0029 §4: the whole catalog, downloaded gzipped the first time.
+export interface FullCatalog {
+  version: number;
+  rows: CatalogRow[];
+}
+
+// What Productos needs besides the rows (RF-LP-08, RF-PR-02): every supplier, with products or not, and the
+// markups offered.
+export interface CatalogScreenData {
+  suppliers: string[];
+  markups: number[];
+}
+
+// An edit saved: the catalog version it left.
+export interface CatalogSaved {
+  version: number;
 }

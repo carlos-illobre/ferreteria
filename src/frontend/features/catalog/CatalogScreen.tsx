@@ -2,6 +2,8 @@
 import type { JSX } from "preact";
 import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
+import { catalogPrep, deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
+import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { getCatalogData } from "./api";
 import { catalogActions } from "./catalogActions";
 import { CatalogContext, type CatalogStore } from "./CatalogContext";
@@ -10,14 +12,16 @@ import { CatalogLayers } from "./components/CatalogLayers";
 import { CatalogPhone } from "./components/CatalogPhone";
 import { createCatalog } from "./createCatalog";
 
+// ADR-0029: the products are the device's catalog; the first time, the list says how much of it came (RF-LP-19).
 const loadCatalog = async (): Promise<CatalogStore> => {
-  const store = createCatalog(await getCatalogData());
+  const store = createCatalog(await getCatalogData(), deviceRows, catalogPrep);
   return { ...store, ...catalogActions(store) };
 };
 
 // Productos: find a product, see its price explained and add it to the sale.
 export const CatalogScreen = (): JSX.Element | null => {
   const catalog = useLoaded(loadCatalog);
+  useDeviceCatalog();
   const isPhone = useViewport().isPhone.value;
   if (!catalog) return null;
   return (

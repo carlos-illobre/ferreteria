@@ -3,4 +3,8 @@
 export interface ServerEvents {
   // «Celular conectado» on the computer (ADR-0030 §3): the user's phone has the channel open.
   presence: { isPhoneConnected: boolean };
+  // ADR-0029 §3: product rows changed; a visible screen with a finder asks for what changed since its version.
+  catalogChanged: { version: number };
+  // RF-US-06, ADR-0030 §2: a code the user's phone read, for the screen open on their computer.
+  scan: { code: string };
 }
