@@ -1,0 +1,1 @@
+import{Bn as e,Nn as t,Qn as n}from"./index-B863pA35.js";var r=r=>e(n,{children:[e(t,{variant:`primary`,size:`lg`,isBlock:!0,icon:r.mainIcon,isBusy:!!r.isBusy,isDisabled:!!r.isDisabled,onClick:r.onMain,children:e(`span`,{children:r.mainLabel})}),e(t,{variant:`plain`,size:r.isWide?`md`:`sm`,isBlock:!!r.isWide,onClick:r.onOther,children:r.otherLabel})]});export{r as t};

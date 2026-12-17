@@ -1,0 +1,1 @@
+import{Bn as e,Qn as t}from"./index-B863pA35.js";var n={facts:`_facts_qbbdd_2`},r=({rows:r,class:i=``})=>e(`dl`,{class:`${n.facts} ${i}`,children:r.map(([n,r])=>e(t,{children:[e(`dt`,{children:n}),e(`dd`,{children:r})]},n))});export{r as t};
