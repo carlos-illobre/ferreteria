@@ -1,6 +1,6 @@
 // CU-16 RF-RE-02
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { Stack, useViewport } from "@lib/ui/index";
 import { useReports } from "../useReports";

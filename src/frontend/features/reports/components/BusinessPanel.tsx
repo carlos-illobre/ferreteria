@@ -1,6 +1,6 @@
 // CU-16 RF-RE-02
 import type { ComponentChildren, JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { GroupHead, Meter, Pill } from "@lib/ui/index";
 import { PaymentPill } from "@domain/PaymentPill/PaymentPill";

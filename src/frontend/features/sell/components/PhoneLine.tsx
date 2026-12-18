@@ -1,7 +1,7 @@
 // A line on the phone: tapping it opens the same as on the computer (RNF-06) in a sheet.
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { formatPercent } from "@lib/format/formatPercent";
 import { ListItem, Stepper, Thumb, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";

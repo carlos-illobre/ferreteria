@@ -1,7 +1,7 @@
 // CU-16 CU-11 RF-RE-02
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { Button, CountUp, Help, Meter, Stack, useViewport } from "@lib/ui/index";
 import { useReports } from "../useReports";

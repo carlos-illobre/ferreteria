@@ -1,6 +1,6 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Notice } from "@lib/ui/index";
 import styles from "./ProductDetail.module.css";
 

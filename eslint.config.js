@@ -121,8 +121,9 @@ export default tseslint.config(
           "@app/*",
           "@features/*",
           "@shared/*",
-          // The generic date functions (days as ISO strings) are the one part of shared lib may use.
+          // The generic parts of shared lib may use: date functions (days as ISO strings) and money texts.
           "!@shared/dates",
+          "!@shared/money",
           "**/domain/**",
           "**/app/**",
           "**/features/**",
@@ -130,7 +131,7 @@ export default tseslint.config(
           "**/backend/**",
           "@backend/*",
         ],
-        "lib is product-agnostic: it cannot import domain, app, features, shared (but @shared/dates) or backend.",
+        "lib is product-agnostic: it cannot import domain, app, features, shared (but @shared/dates and @shared/money) or backend.",
       ),
     },
   },

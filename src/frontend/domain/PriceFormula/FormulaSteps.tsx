@@ -1,6 +1,6 @@
 // List − discount, + markup, + VAT at the end when the list does not include it, and the unit price.
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { StepRow } from "@lib/ui/index";
 import { priceFromCost, type PriceBreakdown } from "@shared/sell/priceFromCost";
 import type { PriceFormulaProps } from "./PriceFormula";

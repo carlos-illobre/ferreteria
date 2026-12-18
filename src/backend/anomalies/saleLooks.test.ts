@@ -89,6 +89,14 @@ const cases: LookCase[] = [
       origin: "/sales",
     },
   },
+  {
+    // CU-16 «Montos negativos»: as every screen writes money, rounded to the peso and with a true minus sign.
+    id: "RF-VE-09 CU-16",
+    type: "cashDifference",
+    subject: "Transferencia · sobran $ 14.501",
+    data: { day: "2026-12-15", expectedCents: -500_000, countedCents: 950_125 },
+    look: { detail: { type: "compare", expected: ["Esperado", "−$ 5.000"], found: ["Contado", "$ 9.501"] } },
+  },
 ];
 
 // Data without the expected shape (another version of the use case) still shows its title.

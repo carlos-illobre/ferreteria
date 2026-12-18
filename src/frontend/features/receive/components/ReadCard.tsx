@@ -33,9 +33,6 @@ const ReadHelp = (): JSX.Element => (
         <b>Coincide</b>: está todo bien.
       </li>
       <li>
-        <b>Dudoso</b>: no se leyó claro, revisalo.
-      </li>
-      <li>
         <b>Distinto al pedido</b>: llegó otra cantidad o vino algo que no se pidió.
       </li>
     </ul>

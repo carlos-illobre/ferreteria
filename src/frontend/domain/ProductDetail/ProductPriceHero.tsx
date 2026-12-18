@@ -1,6 +1,6 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13
 import type { ComponentChildren, JSX } from "preact";
-import { formatThousands } from "@lib/format/formatThousands";
+import { formatThousands } from "@shared/money/formatThousands";
 import { Amount, useFlash } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
 import { StockLabel } from "../StockLabel/StockLabel";

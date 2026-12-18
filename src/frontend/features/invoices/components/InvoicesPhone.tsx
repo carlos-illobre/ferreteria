@@ -1,7 +1,7 @@
 // CU-15 RF-CO-04 RF-RE-03 RNF-06
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import {
   ActionBar,
   Button,

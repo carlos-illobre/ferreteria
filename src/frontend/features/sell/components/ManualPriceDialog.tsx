@@ -2,7 +2,7 @@
 // RF-PR-05: any price can be typed by hand; far from the suggested one it goes to Anomalías (RF-PR-10).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Button, Field, MoneyInput, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { SaleLine } from "@shared/sell/types";

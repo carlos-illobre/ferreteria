@@ -1,7 +1,7 @@
 // CU-16 RF-RE-01
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Bars, Button, Empty, showToast, type BarsItem } from "@lib/ui/index";
 import type { PeriodReport } from "@shared/reports/types";
 import { useReports } from "../useReports";

@@ -1,7 +1,7 @@
 // Choose one option inside a screen; same shape as the tabs.
 // The filled pill slides to the chosen option, like the tabs' ink.
 import type { JSX } from "preact";
-import { formatThousands } from "../../format/formatThousands";
+import { formatThousands } from "@shared/money/formatThousands";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Segmented.module.css";
 import { useSlidingInk } from "./useSlidingInk";

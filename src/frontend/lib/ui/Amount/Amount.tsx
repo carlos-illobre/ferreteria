@@ -1,7 +1,7 @@
 // A big amount with a small raised «$»; below zero, a minus sign and the error color («−$ 219.164»).
 import type { JSX } from "preact";
-import { formatThousands } from "../../format/formatThousands";
-import { isNegativeMoney } from "../../format/isNegativeMoney";
+import { formatThousands } from "@shared/money/formatThousands";
+import { isNegativeMoney } from "@shared/money/isNegativeMoney";
 import styles from "./Amount.module.css";
 
 export interface AmountProps {

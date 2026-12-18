@@ -45,7 +45,7 @@ export const ReceiveSteps = (): JSX.Element => {
           <span class={styles.grow} />
           <Help title="Recibir con una foto">
             <p>Sacale una foto al remito o a la factura con el celular, de frente y con buena luz.</p>
-            <p>Lo que no se lea claro queda resaltado para revisarlo.</p>
+            <p>Antes de sumar al stock revisás lo leído y corregís lo que haga falta.</p>
           </Help>
         </>
       )}

@@ -2,7 +2,7 @@
 // RF-VE-08, RF-VE-09). They are only marked reviewed; the other button opens Ventas del día.
 import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
 import type { AnomalyType } from "@shared/anomalies/types";
-import { pesos } from "./anomalyFigures";
+import { formatMoney } from "@shared/money/formatMoney";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
 
 const sale = { alt: "Ver la venta", origin: "/sales" } as const;
@@ -16,10 +16,10 @@ const manualPrice: Look = ({ subject, data }) => {
     {
       kind: "price",
       title: `Precio manual muy por ${side} del sugerido`,
-      what: `${subject} · ${pesos(facts.manualPrice)}`,
+      what: `${subject} · ${formatMoney(facts.manualPrice)}`,
       ...sale,
     },
-    compare(["Sugerido", pesos(facts.suggested)], ["Cobrado", pesos(facts.manualPrice)]),
+    compare(["Sugerido", formatMoney(facts.suggested)], ["Cobrado", formatMoney(facts.manualPrice)]),
   );
 };
 
@@ -36,8 +36,8 @@ const priceChangedAtCharge: Look = ({ subject, data }) => {
   return reviewOnly(
     look,
     compare(
-      ["Se cobró", pesos(facts.chargedPrice)],
-      ["Precio nuevo", pesos(facts.newPrice)],
+      ["Se cobró", formatMoney(facts.chargedPrice)],
+      ["Precio nuevo", formatMoney(facts.newPrice)],
       "Una lista cambió el precio mientras se cobraba: se cobró el que se mostró.",
     ),
   );
@@ -48,7 +48,7 @@ const belowCost: Look = ({ subject, data }) => {
   const look = { kind: "price", title: "Venta por debajo del costo", what: subject, ...sale } as const;
   return reviewOnly(
     look,
-    facts && compare(["Costo", pesos(facts.cost)], ["Cobrado", pesos(facts.unitPrice)]),
+    facts && compare(["Costo", formatMoney(facts.cost)], ["Cobrado", formatMoney(facts.unitPrice)]),
   );
 };
 
@@ -73,7 +73,10 @@ const cashDifference: Look = ({ subject, data }) => {
   return reviewOnly(
     look,
     facts &&
-      compare(["Esperado", pesos(facts.expectedCents / 100)], ["Contado", pesos(facts.countedCents / 100)]),
+      compare(
+        ["Esperado", formatMoney(facts.expectedCents / 100)],
+        ["Contado", formatMoney(facts.countedCents / 100)],
+      ),
   );
 };
 

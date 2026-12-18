@@ -1,6 +1,6 @@
 // CU-09 step 5: charge the sale; not while it is empty or a line has no price (RF-PR-03).
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Button, useAfterDelay, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { pendingText, shortPendingText } from "./pendingText";

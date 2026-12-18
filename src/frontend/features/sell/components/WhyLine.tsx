@@ -2,7 +2,7 @@
 // «1 un. × $ 15.388»: quantity by unit price; the amount is the exact product, shown to the peso.
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { StepRow, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
