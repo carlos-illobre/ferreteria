@@ -26,15 +26,15 @@ anterior (se actualizan al abrir, ADR-0036).
    inventados del frontend (ADR-0011, ADR-0015, ADR-0016); la revisión incluye el backend. `deploy.yml`
    (punto 6) despliega y no sabe de proveedores. GitHub avisa por correo si uno falla.
 2. **Migraciones:** las corre la instancia nueva al arrancar, en una transacción, antes de pasar el
-   chequeo de salud. Si fallan, `deploy/switch.sh` vuelve a arrancar la versión anterior y el despliegue
-   queda en rojo. En producción, las destructivas van fuera de la ventana (ADR-0021).
+   chequeo de salud. Si fallan, `deploy/switch.sh` vuelve a arrancar la versión anterior con la copia de
+   la base y el despliegue queda en rojo. En producción, las destructivas van fuera de la ventana (ADR-0021).
 3. **Compatibilidad:** `src/shared/api-version.ts` tiene un número. El cliente lo manda en cada pedido
    (`X-Api-Version`); el servidor acepta el actual y el anterior. Con uno más viejo responde 426: el
    cliente muestra «Hay una versión nueva» con «Actualizar», guarda la venta en curso en
    `sessionStorage`, recarga y la recupera (RF-GE-04, ADR-0036). Regla de PR: un cambio que rompe el
    contrato sube el número; se prefiere agregar campos opcionales.
-4. **Volver atrás:** el administrador corre `deploy/switch.sh <commit>` por SSH (el webhook nunca elige la
-   versión, ADR-0032). En producción el código viejo corre sobre el esquema nuevo (migraciones aditivas
+4. **Volver atrás:** el administrador corre `deploy/switch.sh <commit>` por SSH (el aviso de despliegue
+   nunca elige la versión, ADR-0032). En producción el código viejo corre sobre el esquema nuevo (migraciones aditivas
    en la ventana); en pruebas, después de una migración destructiva puede no correr (se acepta: los datos
    son de prueba).
 5. **Publicación:** en la VPS, el frontend de `main` lo sirve la instancia, detrás de Caddy (ADR-0032).
@@ -46,8 +46,8 @@ anterior (se actualizan al abrir, ADR-0036).
    - `deploy.yml` corre con `workflow_run` **solo cuando la revisión de `main` terminó bien**, en un
      runner **ARM nativo** de GitHub; acciones de terceros **fijadas por el SHA de su commit**; permisos
      del `GITHUB_TOKEN` limitados a `contents: read` y `packages: write`; caché de build de GitHub Actions
-     (`type=gha`). Construye y publica la imagen en GHCR, etiquetada con el commit, y manda el webhook
-     firmado (ADR-0032). En la VPS la baja Podman (ADR-0045).
+     (`type=gha`). Construye y publica la imagen en GHCR, etiquetada con el commit, avisa al servidor
+     por su tema secreto de ntfy y espera que `/api/health` informe el commit (ADR-0032 §4). En la VPS la baja Podman (ADR-0045).
    - Las pruebas y dónde corre cada una: ADR-0046.
 
 ## Justificación
