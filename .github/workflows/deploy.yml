@@ -1,9 +1,9 @@
 # Despliegue (ADR-0032, ADR-0041 §6, ADR-0043): cuando la revisión de `main` termina bien, construye la
-# imagen en un runner ARM64 de GitHub y la publica en GHCR etiquetada con el commit; después manda el webhook
-# firmado al servidor y espera que `/api/health` informe ese commit (ADR-0032 §4). Acciones de terceros
-# fijadas por el SHA de su commit (el comentario dice la versión). No sabe de proveedores: la dirección y el
-# secreto son secretos de Actions (DEPLOY_URL, DEPLOY_WEBHOOK_SECRET; deploy/oracle/README.md, A5), así que
-# no aparecen en el repositorio ni en los registros públicos de las corridas.
+# imagen en un runner ARM64 de GitHub y la publica en GHCR etiquetada con el commit; después avisa al servidor
+# por su tema secreto de ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Acciones de terceros
+# fijadas por el SHA de su commit (el comentario dice la versión). No sabe de proveedores: el tema y la
+# dirección son secretos del ambiente «pruebas» (DEPLOY_NTFY_TOPIC, DEPLOY_URL; deploy/oracle/README.md, A5),
+# así que no aparecen en el repositorio ni en los registros públicos de las corridas.
 name: Despliegue
 
 on:
@@ -70,41 +70,42 @@ jobs:
           docker logout ghcr.io
 
   servidor:
-    # Solo después de publicar la imagen de este commit. Sin permisos del GITHUB_TOKEN: solo usa sus secretos.
+    # Solo después de publicar la imagen de este commit. Sin permisos del GITHUB_TOKEN: solo usa los secretos
+    # del ambiente «pruebas», que GitHub entrega solo a main.
     needs: imagen
     runs-on: ubuntu-24.04
+    environment: pruebas
     permissions: {}
     timeout-minutes: 15
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha }}
       DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
-      DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
+      DEPLOY_NTFY_TOPIC: ${{ secrets.DEPLOY_NTFY_TOPIC }}
     steps:
-      # Un POST vacío a /_deploy con la marca de tiempo y su HMAC-SHA256; el servidor despliega el último commit
-      # de main, nunca uno que diga el pedido. Sin los dos secretos (falta A5), avisa y no hace nada.
+      # Un mensaje vacío al tema: el servidor no lee su contenido y despliega el último commit de main. Sin los
+      # dos secretos (falta A5), avisa y no hace nada.
       - name: Avisar al servidor
-        id: webhook
+        id: aviso
         run: |
-          if [[ -z $DEPLOY_URL || -z $DEPLOY_WEBHOOK_SECRET ]]; then
-            echo "::notice title=Sin despliegue en el servidor::Faltan los secretos DEPLOY_URL y DEPLOY_WEBHOOK_SECRET (A5, deploy/oracle/README.md)."
+          if [[ -z $DEPLOY_URL || -z $DEPLOY_NTFY_TOPIC ]]; then
+            echo "::notice title=Sin despliegue en el servidor::Faltan los secretos DEPLOY_URL y DEPLOY_NTFY_TOPIC del ambiente pruebas (A5, deploy/oracle/README.md)."
             exit 0
           fi
-          ts=$(date +%s)
-          sig=$(python3 -I -c 'import hashlib, hmac, os, sys; print(hmac.new(os.environ["DEPLOY_WEBHOOK_SECRET"].encode(), sys.argv[1].encode(), hashlib.sha256).hexdigest())' "$ts")
-          # Sin -S: un error de curl mostraría el nombre del servidor en el registro público.
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST --data-binary '' \
-            -H "X-Deploy-Timestamp: $ts" -H "X-Deploy-Signature: sha256=$sig" "${DEPLOY_URL%/}/_deploy") || true
-          echo "El servidor respondió $code al webhook."
-          [[ $code == 202 ]] || { echo "::error::El webhook no fue aceptado ($code)."; exit 1; }
+            "https://ntfy.sh/$DEPLOY_NTFY_TOPIC") || true
+          echo "ntfy respondió $code."
+          [[ $code == 200 ]] || { echo "::error::ntfy no aceptó el aviso ($code)."; exit 1; }
           echo "sent=yes" >> "$GITHUB_OUTPUT"
-      # Hasta 10 minutos: baja la imagen, migra y arranca. Si no llega, switch.sh volvió a la versión anterior
-      # (ADR-0041 §2) y el despliegue queda en rojo, salvo que main ya tenga otro commit, que despliega su corrida.
+      # Hasta 10 minutos: baja la imagen, copia la base, migra y arranca. Si no llega, switch.sh volvió a la
+      # versión y a la base anteriores (ADR-0041 §2) y el despliegue queda en rojo (GitHub avisa por correo),
+      # salvo que main ya tenga otro commit, que despliega su propia corrida. Sin -S en curl: un error mostraría
+      # el nombre del servidor en el registro público.
       - name: Esperar la versión nueva
-        if: steps.webhook.outputs.sent == 'yes'
+        if: steps.aviso.outputs.sent == 'yes'
         run: |
           for _ in $(seq 60); do
             version=$(curl -s --max-time 10 "${DEPLOY_URL%/}/api/health") || true
-            if [[ $version == *"\"$COMMIT\""* ]]; then
+            if [[ $version =~ \"version\":\"([^\"]*)\" && ${BASH_REMATCH[1]} == "$COMMIT" ]]; then
               echo "Desplegado $COMMIT." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

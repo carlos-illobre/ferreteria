@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # Installs or restores Ferrebress on a shared Ubuntu machine (ADR-0032 §2–3, §6; ADR-0043 §1–3; ADR-0045):
-# rootless Podman under its own user, the Quadlet, the env file, the Caddy site and the first authorized
-# email (ADR-0031 §1). Idempotent: run it again to repair or restore. It only adds: it touches no other user,
-# container or site, and never rewrites the main Caddyfile (it appends one import line). A provider's
+# rootless Podman under its own user, the Quadlet, the env file, the automatic deploy, the Caddy site and the
+# first authorized email (ADR-0031 §1). Idempotent: run it again to repair or restore. It only adds: it touches
+# no other user, container or site, and never rewrites the main Caddyfile (it appends one import line). A provider's
 # install.sh calls it after its own steps. Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> --port <local port> --email <first email> \
-#     [--webhook-port <local port>] [--commit <sha of main>] [--caddyfile /etc/caddy/Caddyfile]
-# The deploy webhook (ADR-0032 §4) listens on --webhook-port: by default the one already installed, or else
-# the next one after --port.
+#     [--commit <sha of main>] [--caddyfile /etc/caddy/Caddyfile]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -15,13 +13,11 @@ source "$DEPLOY_DIR/app-user.sh"
 
 CADDYFILE=/etc/caddy/Caddyfile
 COMMIT=""
-WEBHOOK_PORT=""
-usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> --email <correo> [--webhook-port <puerto local>] [--commit <sha>] [--caddyfile <ruta>]"; }
+usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> --email <correo> [--commit <sha>] [--caddyfile <ruta>]"; }
 while [[ $# -gt 0 ]]; do
   case $1 in
     --domain) DOMAIN=${2,,} ;;
     --port) PORT=$2 ;;
-    --webhook-port) WEBHOOK_PORT=$2 ;;
     --email) EMAIL=${2,,} ;;
     --commit) COMMIT=$2 ;;
     --caddyfile) CADDYFILE=$2 ;;
@@ -46,19 +42,6 @@ preflight() {
   if [[ -n $(ss -Hltn "sport = :$PORT") && $(app_port 2>/dev/null) != "$PORT" ]]; then
     fail "El puerto $PORT ya lo usa otro programa: elegí otro."
   fi
-  [[ -n $WEBHOOK_PORT ]] || WEBHOOK_PORT=$(webhook_port 2>/dev/null) || true
-  [[ -n $WEBHOOK_PORT ]] || WEBHOOK_PORT=$((PORT + 1))
-  if [[ ! $WEBHOOK_PORT =~ ^[0-9]+$ ]] || ((WEBHOOK_PORT < 1024 || WEBHOOK_PORT > 65535 || WEBHOOK_PORT == PORT)); then
-    fail "--webhook-port: un puerto libre entre 1024 y 65535, distinto de --port"
-  fi
-  if [[ -n $(ss -Hltn "sport = :$WEBHOOK_PORT") && $(webhook_port 2>/dev/null) != "$WEBHOOK_PORT" ]]; then
-    fail "El puerto $WEBHOOK_PORT (el del webhook) ya lo usa otro programa: pasá otro con --webhook-port."
-  fi
-}
-
-# The webhook's local port, read from its installed socket.
-webhook_port() {
-  sed -n 's/^ListenStream=127\.0\.0\.1:\([0-9]*\)$/\1/p' "$APP_HOME/.config/systemd/user/ferrebress-webhook.socket"
 }
 
 # Ubuntu's podman package turns on root's API socket and service and a daily auto-update timer: Ferrebress
@@ -69,6 +52,7 @@ install_packages() {
   command -v podman >/dev/null && command -v newuidmap >/dev/null && command -v slirp4netns >/dev/null &&
     command -v git >/dev/null && command -v openssl >/dev/null && [[ -x /usr/bin/python3 ]] && return
   DEBIAN_FRONTEND=noninteractive apt-get update -qq
+  # python3: switch.sh copies the database with its sqlite3 before each deploy.
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap slirp4netns git openssl curl python3
   [[ $had_podman == yes ]] || systemctl disable --now podman.socket podman.service podman-auto-update.timer
 }
@@ -150,25 +134,47 @@ start_container() {
   wait_health "$PORT"
 }
 
-# The deploy webhook (ADR-0032 §4–5): the verifier and switch.sh in ~ferrebress/deploy/, root's and read-only
-# for the user; the socket (only on the loopback), its verifier and the deploy service, as units of the user.
-install_webhook() {
-  local units=$APP_HOME/.config/systemd/user socket
+# The automatic deploy (ADR-0032 §4–5): switch.sh and ntfy-listen.sh in ~ferrebress/deploy/, root's and read-only
+# for the user; the listener (one outgoing connection, no port) and the deploy service as units of the user, both
+# enabled (the deploy one runs once when the machine starts). The sandboxing that needs user namespaces goes in a
+# drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it).
+install_deploy() {
+  local units=$APP_HOME/.config/systemd/user
   install -d -m 755 -o root -g root "$APP_HOME/deploy"
-  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/webhook/verify.py" "$APP_HOME/deploy/"
-  install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.config/systemd" "$units"
-  socket=$(mktemp)
-  sed "s#@WEBHOOK_PORT@#$WEBHOOK_PORT#" "$DEPLOY_DIR/webhook/ferrebress-webhook.socket" >"$socket"
-  install -m 600 -o "$APP_USER" -g "$APP_USER" "$socket" "$units/ferrebress-webhook.socket"
-  rm -f "$socket"
-  install -m 600 -o "$APP_USER" -g "$APP_USER" "$DEPLOY_DIR/webhook/ferrebress-webhook@.service" \
-    "$DEPLOY_DIR/webhook/ferrebress-deploy.service" "$units/"
+  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/ntfy-listen.sh" "$APP_HOME/deploy/"
+  # The listener's state folder exists before it starts: with ProtectHome=read-only it can only write there.
+  install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.config/systemd" "$units" "$APP_HOME/.local" \
+    "$APP_HOME/.local/state" "$APP_HOME/.local/state/ferrebress-listen"
+  install -m 600 -o "$APP_USER" -g "$APP_USER" "$DEPLOY_DIR/ferrebress-listen.service" \
+    "$DEPLOY_DIR/ferrebress-deploy.service" "$units/"
+  grep -q "^DEPLOY_NTFY_TOPIC=[0-9a-f]\{32,64\}$" "$APP_HOME/env" || fail "Falta DEPLOY_NTFY_TOPIC en $APP_HOME/env."
+  sandbox_listener "$units/ferrebress-listen.service.d"
   as_app systemctl --user daemon-reload
-  as_app systemctl --user enable ferrebress-webhook.socket
-  # Restarted so that a new port applies; the verifiers it started are not running between requests.
-  as_app systemctl --user restart ferrebress-webhook.socket
-  grep -q "^DEPLOY_WEBHOOK_SECRET=." "$APP_HOME/env" || fail "Falta DEPLOY_WEBHOOK_SECRET en $APP_HOME/env."
-  echo "Webhook de despliegue en 127.0.0.1:$WEBHOOK_PORT (secreto: deploy/oracle/README.md, «Despliegue automático»)."
+  as_app systemctl --user enable ferrebress-deploy.service
+  as_app systemctl --user enable ferrebress-listen.service
+  as_app systemctl --user restart ferrebress-listen.service
+  sleep 5
+  if as_app systemctl --user is-active --quiet ferrebress-listen.service; then
+    echo "Aviso de despliegue: escuchando (deploy/oracle/README.md, «Despliegue automático»)."
+  else
+    echo "AVISO: el aviso de despliegue no quedó escuchando: sudo journalctl --user-unit ferrebress-listen -n 20"
+  fi
+}
+
+sandbox_listener() {
+  local dropin=$1
+  if as_app systemd-run --user --wait --quiet --collect -p PrivateTmp=yes -p ProtectSystem=strict \
+    -p ProtectHome=read-only /bin/true 2>/dev/null; then
+    install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$dropin"
+    printf '%s\n' "# Added by install-common.sh: this machine allows user namespaces in user units." "[Service]" \
+      "PrivateTmp=true" "ProtectSystem=strict" "ProtectHome=read-only" \
+      "ReadWritePaths=%h/.local/state/ferrebress-listen" >"$dropin/sandbox.conf"
+    chown "$APP_USER:$APP_USER" "$dropin/sandbox.conf"
+    chmod 600 "$dropin/sandbox.conf"
+  else
+    rm -rf "$dropin"
+    echo "AVISO: esta máquina no deja aislar el aviso de despliegue con espacios de nombres; queda con el resto del aislamiento."
+  fi
 }
 
 # The first authorized email (ADR-0031 §1), only while there is none. Ids are UUID v7 (src/backend/app/newId.ts).
@@ -207,7 +213,7 @@ create_user
 prepare_files
 pull_image
 start_container
-install_webhook
+install_deploy
 add_first_email
 install_caddy_site
 verify_site

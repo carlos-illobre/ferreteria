@@ -26,12 +26,13 @@ anonimizadas en los *issues* (ADR-0025).
 1. **Máquina** (compartida, ADR-0032):
    - SSH: sin `root` ni contraseñas, clave y segundo factor, un solo usuario administrador. Es una
      **preferencia** del responsable (OK), no una regla fija: otro usuario se suma solo si un ADR lo
-     justifica técnicamente. El despliegue llega por un webhook firmado, no por SSH (ADR-0032).
+     justifica técnicamente. El despliegue llega por un aviso de ntfy que el servidor escucha con una
+     conexión saliente, no por SSH (ADR-0032).
    - Firewall (Oracle y el de la máquina): hacia internet, solo 22, 80 y 443, más lo que usa el acceso
      privado de administración. Las reglas **se agregan sin reemplazar** las existentes; después de cada
      cambio se prueban las dos aplicaciones.
-   - Ferrebress no abre puertos hacia afuera: su contenedor y el socket del webhook escuchan solo en
-     `127.0.0.1`.
+   - Ferrebress no abre puertos hacia afuera: su contenedor escucha solo en `127.0.0.1`, y el aviso de
+     despliegue es una conexión saliente.
    - Contenedor sin privilegios ni capacidades, usuario `node`, con topes (ADR-0032).
    - **Acciones recomendadas al responsable** (no las hace el script): que el servicio de impresión (`cupsd`) deje de escuchar en
      todas las interfaces o se desactive, y desactivar los servicios que no se usan (`ModemManager`;
@@ -49,7 +50,7 @@ anonimizadas en los *issues* (ADR-0025).
    - IP del cliente: Caddy es el borde y pone la suya; el backend la toma solo del encabezado que manda
      Caddy (proxy de confianza: `127.0.0.1`), nunca de lo que diga el cliente;
    - `/api/events` con `flush_interval -1`, para que los eventos de SSE salgan enseguida (ADR-0030);
-   - tamaño máximo del cuerpo por ruta: fotos 5 MB, planillas 20 MB, `/_deploy` vacío, el resto 100 KB.
+   - tamaño máximo del cuerpo por ruta: fotos 5 MB, planillas 20 MB, el resto 100 KB.
 4. **Cookies:** `__Host-session`, `HttpOnly`, `Secure`, `SameSite=Lax`; cada `POST` verifica que `Origin`
    sea el propio dominio.
 5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso

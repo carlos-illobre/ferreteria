@@ -3,7 +3,7 @@
 # its digest in the Quadlet's Image= line, restarts the service and waits until /api/health reports exactly that
 # commit. If it does not (a failed migration, a crash), it puts back the previous image and the database copy,
 # and fails. Keeps the current and the previous image, and the last 5 database copies.
-#   No arguments: the last commit of main. ferrebress-deploy.service runs it so when the webhook arrives and
+#   No arguments: the last commit of main. ferrebress-deploy.service runs it so on each ntfy notice and
 #   once when the machine starts (catching up with a merge it missed); the request never chooses the commit. If
 #   GitHub cannot be reached, the current version stays and it ends without error.
 #   sudo deploy/switch.sh <commit>: going back (or forward) by hand, only the admin over SSH.

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Tests of deploy/switch.sh (ADR-0032 §5, ADR-0041 §2 and §4) with fake podman, systemctl, git and curl: the
-# instance «runs» the commit of the digest in the Quadlet's Image= line, and fails its health if that commit is
-# in broken. Run: bash deploy/switch_test.sh
+# Tests of deploy/switch.sh (ADR-0032 §5, ADR-0041 §2 and §4) with fake podman, systemctl, git and curl and a
+# real SQLite database: the instance «runs» the commit of the digest in the Quadlet's Image= line; it fails its
+# health if that commit is in broken, reports it with the suffix in suffix (commit and suffix), and «migrates»
+# the database (a new table) when the commit in migrates starts. Run: bash deploy/switch_test.sh
 set -euo pipefail
 SWITCH=$(cd "$(dirname "$0")" && pwd)/switch.sh
 REPO=ghcr.io/owner/ferreteria
@@ -9,6 +10,7 @@ OLD=$(printf 'a%.0s' {1..40})
 MAIN=$(printf 'b%.0s' {1..40})
 OTHER=$(printf 'c%.0s' {1..40})
 failures=0
+failed=0
 
 # The fakes read and write the state of the fake machine in $FAKE.
 fakes() {
@@ -19,19 +21,28 @@ if [[ $1 == -un ]]; then echo ferrebress; else echo 1001; fi
 EOF
   cat >"$FAKE/bin/git" <<EOF
 #!/usr/bin/env bash
+[[ ! -f \$FAKE/offline ]] || exit 128
 printf '%s\trefs/heads/main\n' "$MAIN"
 EOF
   cat >"$FAKE/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 running=$(cat "$FAKE/running")
+[[ -n $running ]] || exit 7
 grep -qx "$running" "$FAKE/broken" 2>/dev/null && exit 22
-printf '{"version":"%s"}' "$running"
+read -r commit suffix 2>/dev/null <"$FAKE/suffix" || true
+[[ $running == "${commit:-}" ]] || suffix=""
+printf '{"version":"%s%s"}' "$running" "$suffix"
 EOF
   cat >"$FAKE/bin/systemctl" <<'EOF'
 #!/usr/bin/env bash
 echo "systemctl $*" >>"$FAKE/calls"
 case $* in
-  *restart* | *start*) sed -n 's/^Image=.*@sha256://p' "$HOME/.config/containers/systemd/ferrebress.container" >"$FAKE/running" ;;
+  *restart* | *start*)
+    sed -n 's/^Image=.*@sha256://p' "$HOME/.config/containers/systemd/ferrebress.container" >"$FAKE/running"
+    if grep -qxF "$(cat "$FAKE/running")" "$FAKE/migrates" 2>/dev/null; then
+      python3 -I -c 'import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute("create table migrated (x integer)")' "$HOME/data/ferrebress.db"
+    fi
+    ;;
   *stop*) : >"$FAKE/running" ;;
 esac
 exit 0
@@ -59,8 +70,17 @@ setup() {
   printf '%s\n%s\n' "$OLD" "$MAIN" >"$FAKE/published"
   printf 'id1 sha256:%s\nid2 sha256:%s\nid3 sha256:%s\n' "$OTHER" "$OLD" "$MAIN" >"$FAKE/images"
   : >"$FAKE/calls"
+  mkdir -p "$HOME/data"
+  python3 -I -c 'import sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute("create table sale (x integer)")
+db.execute("insert into sale values (1)")
+db.commit()' "$HOME/data/ferrebress.db"
   fakes
 }
+
+tables() { python3 -I -c 'import sqlite3, sys; print(" ".join(r[0] for r in sqlite3.connect(sys.argv[1]).execute("select name from sqlite_master where type = \"table\" order by name")))' "$1"; }
+backups() { find "$HOME/data/backups" -name '*.db' -printf '%f %m\n' 2>/dev/null | sort; }
 
 image_line() { sed -n 's/^Image=//p' "$HOME/.config/containers/systemd/ferrebress.container"; }
 
@@ -127,11 +147,64 @@ test_refuses_bad_targets() {
   check "more than one argument is refused" "$status" 1
 }
 
+test_copies_the_database_before_switching() {
+  setup
+  bash "$SWITCH" >/dev/null 2>&1
+  local copy
+  copy=$(find "$HOME/data/backups" -name "*-$OLD.db")
+  check "a copy named after the old commit, 600" "$(backups | sed 's/^[0-9TZ]*-//')" "$OLD.db 600"
+  check "the copy is the database" "$(tables "$copy")" "sale"
+}
+
+test_keeps_the_last_five_copies() {
+  setup
+  mkdir -p "$HOME/data/backups"
+  for day in 01 02 03 04 05 06; do touch "$HOME/data/backups/200001${day}T000000Z-old.db"; done
+  bash "$SWITCH" >/dev/null 2>&1
+  check "five copies, the oldest ones gone" "$(backups | wc -l) $(backups | head -1 | cut -c1-16)" "5 20000103T000000Z"
+  check "the new copy is kept" "$(backups | grep -c "$OLD")" 1
+}
+
+test_a_failed_migration_restores_the_database_copy() {
+  setup
+  echo "$MAIN" >"$FAKE/broken"
+  echo "$MAIN" >"$FAKE/migrates"
+  touch "$HOME/data/ferrebress.db-wal"
+  local status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "rolled back: old image, the database as before the switch" "$status $(image_line) $(tables "$HOME/data/ferrebress.db")" "1 $REPO@sha256:$OLD sale"
+  check "the WAL of the new version is gone" "$([[ -e $HOME/data/ferrebress.db-wal ]] && echo kept || echo gone)" gone
+}
+
+test_only_the_exact_commit_counts_as_deployed() {
+  setup
+  echo "$MAIN -dirty" >"$FAKE/suffix"
+  local status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "a version that only starts with the commit rolls back" "$status $(image_line)" "1 $REPO@sha256:$OLD"
+}
+
+test_without_github_the_current_version_stays() {
+  setup
+  touch "$FAKE/offline"
+  local status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "GitHub unreachable: exit 0, no pull, same image" "$status $(grep -c pull "$FAKE/calls" || true) $(image_line)" "0 0 $REPO@sha256:$OLD"
+  rm "$FAKE/offline"
+  printf '%s\n' "$OLD" >"$FAKE/published"
+  status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "image of main not reachable: exit 0, same image" "$status $(image_line)" "0 $REPO@sha256:$OLD"
+}
+
 for test in $(declare -F | awk '$3 ~ /^test_/ { print $3 }'); do
   (
     "$test"
     rm -rf "$FAKE"
     exit "$failures"
-  ) || failures=$((failures + 1))
+  ) || failed=$((failed + 1))
 done
-[[ $failures -eq 0 ]] || { echo "$failures prueba(s) de switch.sh fallaron." >&2; exit 1; }
+[[ $failed -eq 0 ]] || {
+  echo "$failed prueba(s) de switch.sh fallaron." >&2
+  exit 1
+}

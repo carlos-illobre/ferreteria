@@ -1,0 +1,29 @@
+# The deploy notice (ADR-0032 §4), a unit of the user ferrebress: deploy/ntfy-listen.sh holds one outgoing
+# connection to the secret ntfy topic and starts ferrebress-deploy.service for each message. Started again
+# when the connection ends: it waits for notices, it does not ask on a timer. Messages:
+# sudo journalctl --user-unit ferrebress-listen.
+[Unit]
+Description=Ferrebress: escucha el aviso de despliegue
+
+[Service]
+ExecStart=%h/deploy/ntfy-listen.sh
+Restart=always
+RestartSec=10
+# Sandboxing that works in a user unit without user namespaces (seccomp and cgroups). ProtectSystem,
+# ProtectHome and PrivateTmp need them: install-common.sh adds them in a drop-in only if this machine allows it.
+NoNewPrivileges=true
+MemoryMax=32M
+TasksMax=16
+UMask=0077
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=default.target

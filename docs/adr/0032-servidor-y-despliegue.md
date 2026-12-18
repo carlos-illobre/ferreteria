@@ -26,7 +26,9 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 | | Caddy desde una carpeta del usuario | Algo más eficiente | Caddy lee archivos de otro usuario; archivos e instancia se pueden desfasar |
 | Instancias | **Una, mientras sea ambiente de pruebas** | Un contenedor, un puerto, un `upstream`; la mitad de memoria | Cada despliegue corta unos segundos |
 | | Dos alternadas | Sin corte | Hace falta recién en producción (ADR-0021) |
-| Disparo | **Webhook firmado** (HMAC) a un verificador que arranca solo cuando llega un pedido | Respeta «un solo usuario por SSH»; nada residente; quien robe el secreto solo puede volver a desplegar lo que ya está en `main` | Un secreto más; un script chico propio |
+| Disparo | **Aviso por un tema secreto de ntfy**: el servidor mantiene una conexión saliente y despliega cuando llega un mensaje | Ninguna entrada nueva al servidor (nada que atacar desde internet); llega enseguida; los avisos perdidos se recuperan al reconectar; quien sepa el tema solo puede volver a desplegar lo que ya está en `main` | Depende de ntfy.sh para enterarse; un proceso chico residente (la conexión) |
+| | Webhook firmado (HMAC) a un verificador detrás de Caddy | Nada residente; sin terceros | Una puerta abierta a internet que hay que blindar (firma, repetición, tamaño, inundación) |
+| | Preguntar a GitHub cada tanto (sondeo) | Sin terceros ni entradas | Es un temporizador: descartado por el responsable (RNF-28) |
 | | Usuario SSH de GitHub con comando forzado | Conocido | Excepción a «un solo usuario por SSH» |
 | | El responsable despliega a mano | Sin piezas | Descartado por el responsable |
 | | Runner propio de GitHub en la VPS | Sin SSH | En un repositorio público, código de PRs ajenos podría correr en la máquina; proceso residente |
@@ -49,7 +51,8 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
      sql.sh               una sentencia SQL sobre la base, dentro del contenedor (punto 8)
      data-copy.sh         exporta e importa los datos para mudar de máquina, sin fotos de documentos (punto 9)
      switch.sh            el despliegue (punto 5)
-     webhook/             el verificador del webhook y sus unidades de systemd de usuario (punto 4)
+     ntfy-listen.sh       escucha el aviso de despliegue (punto 4)
+     ferrebress-listen.service, ferrebress-deploy.service   sus unidades de systemd de usuario
      oracle/
        README.md          preparar, restaurar y operar este ambiente, paso a paso (para agentes)
        install.sh         lo propio de Oracle (reglas de red de la nube, firewall de la imagen de Ubuntu
@@ -70,30 +73,46 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
    - registros con tope propio de unos 30 MB (ADR-0045);
    - sin actualización automática del motor (sería un temporizador).
    Dos instancias alternadas: desde producción (ADR-0021).
-4. **Disparo: webhook firmado.**
-   - Cuando la revisión de `main` termina bien, el workflow de despliegue (ADR-0041) manda un `POST`
-     **vacío** a `/_deploy` del sitio, con una marca de tiempo y su firma HMAC-SHA256.
-   - Caddy pasa `/_deploy` a un **socket de systemd del usuario** `ferrebress` (`Accept=yes`, en
-     `127.0.0.1`), que arranca un **verificador chico por pedido** (Python del sistema, sin dependencias):
-     nada residente, ningún bucle, ningún temporizador.
-   - El verificador compara la firma en tiempo constante, rechaza marcas de más de 5 minutos y las ya
-     usadas (guarda la última aceptada), responde `202` y lanza `deploy/switch.sh` **sin argumentos**.
-   - El secreto vive solo en los secretos de GitHub Actions y en `env` (600).
-5. **`deploy/switch.sh`** nunca toma el destino del pedido:
+4. **Disparo: aviso por un tema secreto de ntfy**, sin ninguna entrada al servidor.
+   - Cuando la revisión de `main` termina bien y la imagen está publicada, el workflow de despliegue
+     (ADR-0041) publica un mensaje **vacío** en `https://ntfy.sh/<tema>`. El tema es un secreto
+     (`DEPLOY_NTFY_TOPIC`, 64 caracteres hexadecimales de `openssl rand`), que vive solo en `env` (600) y
+     en los secretos del ambiente `pruebas` de GitHub, entregados solo a `main`.
+   - En el servidor, `ferrebress-listen.service` (systemd del usuario `ferrebress`, `Restart=always`)
+     corre `deploy/ntfy-listen.sh`: **una conexión saliente** a `https://ntfy.sh/<tema>/json`. El servidor
+     no abre ningún puerto ni ruta.
+   - **No lee el contenido**: de cada línea toma solo `id` y `event`, con patrones estrictos, y descarta las
+     de más de 4 KiB. Por cada `event` `message` arranca `ferrebress-deploy.service` (`switch.sh` **sin
+     argumentos**); varios avisos juntos arrancan uno solo.
+   - Guarda el último `id`: al reconectar pide `since=<id>` (la primera vez, `since=12h`), así llegan los
+     avisos enviados mientras estaba desconectado (ntfy los guarda 12 h). Si no llegan datos en 2 minutos
+     (ntfy manda una señal cada 45 s) corta y systemd lo vuelve a conectar: espera avisos, no pregunta por
+     reloj.
+   - Aislado con lo que permite una unidad de usuario sin espacios de nombres (`NoNewPrivileges`, filtro de
+     llamadas al sistema, familias de direcciones, `MemoryMax`…); `ProtectSystem`, `ProtectHome` y
+     `PrivateTmp` se agregan solo si la instalación comprueba que la máquina los permite.
+   - **Al arrancar la máquina** `ferrebress-deploy.service` corre una vez, después del contenedor, para
+     ponerse al día con un merge que no vio. Es un evento, no un temporizador.
+   - El workflow espera hasta 10 minutos que `/api/health` informe el commit; si no, queda en rojo y GitHub
+     avisa por correo.
+5. **`deploy/switch.sh`** nunca toma el destino del aviso:
    - averigua el último commit de `main` (`git ls-remote` del repositorio público) y fija la imagen por
-     su **digest**;
-   - toma un candado (`flock`) y no corre si corrió hace menos de 60 s;
+     su **digest**; si no llega a GitHub o a GHCR, deja la versión actual y termina sin error;
+   - toma un candado (`flock`) y no cambia de versión si lo hizo hace menos de 60 s;
    - si `/api/health` ya informa esa versión, no hace nada;
+   - copia la base con `VACUUM INTO` (copia consistente sin parar) en `data/backups/<fecha>-<commit
+     anterior>.db` (600, las últimas 5; nunca salen de la máquina y no son los respaldos de RNF-01);
    - baja la imagen, escribe el digest nuevo en el archivo Quadlet, reinicia el servicio
-     (`systemctl --user`) y espera su salud; si no la pasa, vuelve al **digest anterior**; al final borra
-     las imágenes viejas (deja la actual y la anterior);
+     (`systemctl --user`) y espera que `/api/health` informe **exactamente** ese commit; si no, vuelve al
+     **digest anterior** y a la **copia de la base** (una migración pudo cambiarla) y termina con error; al
+     final borra las imágenes viejas (deja la actual y la anterior);
    - **volver atrás a mano:** `switch.sh <commit>`, solo el administrador por SSH.
-   Así, aunque alguien robe el secreto del webhook, solo puede volver a desplegar lo que ya está en
-   `main`, como mucho una vez por minuto.
+   Así, aunque alguien sepa el tema, solo puede volver a desplegar lo que ya está en `main`, como mucho una
+   vez por minuto.
 6. **Instalación y restauración:** `deploy/oracle/install.sh` llama a `deploy/install-common.sh`; los
    corre el administrador con `sudo` y son idempotentes:
-   - instalan el motor si falta, crean el usuario y `linger`; instalan el archivo Quadlet y el socket del
-     webhook;
+   - instalan el motor si falta, crean el usuario y `linger`; instalan el archivo Quadlet, el aviso de
+     despliegue y el servicio de despliegue;
    - completan **solo los valores vacíos** de `env` y nunca pisan los que existen; los secretos nuevos
      salen de `openssl rand` sin mostrarse; los archivos se escriben con `install -m 600`;
    - el dominio, los puertos y el primer correo autorizado se pasan como parámetros;
@@ -112,7 +131,7 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
    | Falla | Quién la resuelve |
    |---|---|
    | Se cae el proceso | systemd lo vuelve a arrancar (`Restart=on-failure`) |
-   | Se reinicia la máquina | El servicio arranca con ella (`linger`) |
+   | Se reinicia la máquina | El servicio arranca con ella (`linger`) y se pone al día con `main` |
    | Se cuelga la máquina | El responsable la reinicia desde la consola de Oracle |
    | Se pierde la máquina | El responsable crea otra, le asigna la IP reservada y sigue `deploy/oracle/README.md`; **la base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
    El responsable se entera porque los dispositivos muestran «sin conexión» (ADR-0028).
@@ -120,11 +139,12 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
     gratuita que considere ociosa; no se genera carga artificial (sería un temporizador).
 
 ## Justificación
-- **Seguridad:** un solo usuario por SSH (preferencia OK del responsable, no regla fija); el webhook no
-  elige qué se despliega; el contenedor no tiene privilegios ni capacidades.
+- **Seguridad:** un solo usuario por SSH (preferencia OK del responsable, no regla fija); el servidor no
+  recibe nada desde internet para desplegar y el aviso no elige qué se despliega; una versión que no arranca
+  vuelve sola a la anterior con su base; el contenedor no tiene privilegios ni capacidades.
 - **Disponibilidad:** el proceso se reinicia solo; la instalación y la restauración son el mismo script.
-- **Agentes y KISS:** un solo patrón en la máquina; nada corre por reloj ni queda residente; lo del
-  proveedor está separado y a la vista.
+- **Agentes y KISS:** un solo patrón en la máquina; nada corre por reloj; lo único residente propio es la
+  conexión del aviso (un `curl` y un `bash`); lo del proveedor está separado y a la vista.
 - **Convivencia (RNF-27):** usuario, motor, puertos, archivos y bloque de Caddy propios; topes de CPU,
   memoria y registros.
 - **Costo:** cero; la máquina ya existe.
@@ -132,7 +152,13 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 ## Lo que se pierde
 - El contenedor suma una capa frente a correr Node directo.
 - Mientras sea ambiente de pruebas, cada despliegue corta unos segundos.
-- Un verificador propio (unas decenas de líneas) que mantener.
+- Un script propio de escucha (unas decenas de líneas) y una conexión siempre abierta.
+- **Dependencia de ntfy.sh, solo para la disponibilidad del despliegue, nunca para su integridad:** si ntfy
+  se cae o pierde un aviso, el servidor no se entera hasta el próximo merge o el próximo arranque (o un
+  `switch.sh` a mano); quien controle ntfy o sepa el tema solo puede hacer que se despliegue de nuevo lo que
+  ya está en `main`, porque `switch.sh` no lee el aviso.
+- Las copias de la base de cada despliegue ocupan disco (las últimas 5), y lo escrito entre la copia y una
+  vuelta atrás automática se pierde (son segundos; ambiente de pruebas).
 - Una caída de la máquina dura hasta que el responsable se entera y actúa.
 - Hasta que haya respaldos, perder la máquina es perder los datos (RNF-01).
 

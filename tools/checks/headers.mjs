@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { filesUnder, report } from "./files.mjs";
 
 const dirs = ["src", "tests", "tools", "deploy"];
-const code = [".ts", ".tsx", ".js", ".mjs", ".cjs", ".sh", ".py"];
+const code = [".ts", ".tsx", ".js", ".mjs", ".cjs", ".sh"];
 
 const hasHeader = (file) => {
   const lines = readFileSync(file, "utf8").split("\n");

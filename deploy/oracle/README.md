@@ -26,16 +26,16 @@ repara sin perder nada. Solo **agrega**: no toca otros usuarios, contenedores, s
 5. **Imagen:** la del último commit de `main` (o `--commit <sha>`), fijada por su digest; el Quadlet en
    `~ferrebress/.config/containers/systemd/`; arranca el servicio y espera `/api/health`. La base se crea
    con las migraciones al arrancar.
-6. **Webhook de despliegue** (ADR-0032 §4): copia `verify.py` y `switch.sh` a `~ferrebress/deploy/` (de root,
-   solo lectura para el usuario) y activa el socket `ferrebress-webhook.socket` en `127.0.0.1:<puerto del
-   webhook>` (por defecto `<puerto>`+1, o el que ya tenía; otro: `--webhook-port <puerto>`). No queda nada
-   corriendo: systemd arranca un verificador por pedido. `env` recibe `DEPLOY_WEBHOOK_SECRET`, generado sin
-   mostrarse, si no lo tenía.
+6. **Despliegue automático** (ADR-0032 §4–5): copia `switch.sh` y `ntfy-listen.sh` a `~ferrebress/deploy/`
+   (de root, solo lectura para el usuario), instala y activa `ferrebress-listen.service` (escucha el aviso con
+   una conexión saliente; no abre ningún puerto) y `ferrebress-deploy.service` (corre `switch.sh`; también una
+   vez al arrancar la máquina). Si la máquina lo permite, suma el aislamiento con espacios de nombres; si no,
+   lo avisa. `env` recibe `DEPLOY_NTFY_TOPIC`, generado sin mostrarse, si no lo tenía.
 7. **Primer correo autorizado:** solo si todavía no hay ninguno.
 8. **Caddy:** escribe `ferrebress.caddy` junto al Caddyfile principal y le **agrega** una línea `import`;
    corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se cortan). Si Caddy
    lo rechaza, los dos archivos vuelven a como estaban.
-9. **Verifica** HTTPS, `/api/health`, las cabeceras de seguridad y que `/_deploy` rechace un pedido sin firma; avisa si los parches automáticos no
+9. **Verifica** HTTPS, `/api/health` y las cabeceras de seguridad; avisa si los parches automáticos no
    están como pide ADR-0043 §2 y muestra `host.engineOverhead`.
 
 Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño responde 502 en vez de 413 (se corta igual).
@@ -53,9 +53,8 @@ de tocar nada.
 3. **Imagen pública en GHCR** (A4): en GitHub, *Packages* → `ferreteria` → *Package settings* → *Change
    visibility* → *Public*. Se comprueba sin sesión:
    `curl -s "https://ghcr.io/token?scope=repository:<dueño>/ferreteria:pull"` devuelve un `token`.
-4. **Dos puertos locales libres** (solo escuchan en `127.0.0.1`): `<puerto>` para el contenedor y el siguiente
-   para el webhook. Ver los usados con `sudo ss -ltn` y elegir uno que no aparezca y cuyo siguiente tampoco,
-   por ejemplo entre 3000 y 3999.
+4. **Puerto local libre** para el contenedor (solo escucha en `127.0.0.1`): ver los usados con
+   `sudo ss -ltn` y elegir uno que no aparezca, por ejemplo entre 3000 y 3999.
 
 ## Instalar (A3)
 
@@ -72,7 +71,7 @@ Después de instalar, **probar también la otra aplicación** (ADR-0043 §1). La
 [Despliegue automático](#despliegue-automático) (A5).
 
 Una instalación anterior se actualiza igual: `git pull` y el mismo comando, con los mismos parámetros. Agrega
-lo que falte (por ejemplo, el webhook) sin tocar la base, las fotos ni los valores de `env`.
+lo que falte (por ejemplo, el despliegue automático) sin tocar la base, las fotos ni los valores de `env`.
 
 ### Verificar desde afuera
 
@@ -123,50 +122,61 @@ sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # s
 ### Despliegue automático
 
 Cada merge a `main` termina desplegado solo (ADR-0032 §4–5): el workflow «Despliegue» publica la imagen, manda
-un pedido firmado a `https://<subdominio>.duckdns.org/_deploy` y espera que `/api/health` informe el commit
-nuevo. El servidor siempre despliega el último commit de `main`, nunca uno que diga el pedido.
+un aviso vacío al tema secreto de ntfy y espera que `/api/health` informe el commit nuevo. El servidor escucha
+ese tema con una conexión saliente (no abre nada hacia internet), no lee el contenido del aviso y siempre
+despliega el último commit de `main`. Antes de cambiar copia la base; si la versión nueva no informa su commit,
+vuelve sola a la anterior y a esa copia. Al arrancar la máquina se pone al día con `main`.
 
 **Conectar GitHub con el servidor (A5, una sola vez):**
 
-1. Leer el secreto que generó la instalación. Correrlo **vos**, en tu terminal por SSH: no a través de un
-   agente ni de un chat, porque el secreto quedaría en esa conversación. Es el único comando que lo muestra:
+1. Volver a correr la instalación con los mismos parámetros (ver [Instalar](#instalar-a3)): agrega el
+   despliegue automático y genera el tema.
+2. Leer el tema. Correrlo **vos**, en tu terminal por SSH: no a través de un agente ni de un chat, porque el
+   tema quedaría en esa conversación. Es el único comando que lo muestra:
    ```sh
-   sudo sed -n 's/^DEPLOY_WEBHOOK_SECRET=//p' /home/ferrebress/env
+   sudo sed -n 's/^DEPLOY_NTFY_TOPIC=//p' /home/ferrebress/env
    ```
    Copiar la línea que aparece (64 letras y números) y después borrar la pantalla con `clear`.
-2. En GitHub, en el repositorio: *Settings* → *Secrets and variables* → *Actions* → pestaña *Secrets* →
-   *New repository secret*, dos veces:
-   | Name | Secret |
+3. En GitHub, en el repositorio: *Settings* → *Environments* → *New environment* → nombre `pruebas` →
+   *Configure environment*. En *Deployment branches and tags* elegir *Selected branches and tags* → *Add
+   deployment branch or tag rule* → `main`. Así los secretos solo llegan a corridas de `main`.
+4. En ese ambiente, *Environment secrets* → *Add environment secret*, dos veces:
+   | Name | Value |
    | --- | --- |
-   | `DEPLOY_WEBHOOK_SECRET` | la línea copiada en el paso 1 |
+   | `DEPLOY_NTFY_TOPIC` | la línea copiada en el paso 2 |
    | `DEPLOY_URL` | `https://<subdominio>.duckdns.org` (sin `/` al final) |
    Los dos van como *secrets* (no *variables*): así no aparecen en los registros de las corridas, que en un
    repositorio público ve cualquiera.
-3. Probarlo sin esperar un merge: *Actions* → «Despliegue» → la última corrida → *Re-run all jobs*.
+5. Probarlo sin esperar un merge: *Actions* → «Despliegue» → la última corrida → *Re-run all jobs*.
 
 Mientras falten esos secretos, el workflow publica la imagen y deja el aviso «Sin despliegue en el servidor».
 
 **Ver que un merge se desplegó:**
 
 - En *Actions* → «Despliegue», la corrida del merge en verde; su trabajo `servidor` dice
-  `Desplegado <commit>`. En rojo: el servidor no aceptó el pedido (el número que respondió está en el registro)
-  o la versión nueva no arrancó y quedó la anterior. GitHub avisa por correo.
+  `Desplegado <commit>`. En rojo: ntfy no aceptó el aviso, o la versión nueva no informó su commit y quedaron la
+  versión y la base anteriores. GitHub avisa por correo.
 - Desde cualquier lado: `curl -s https://<subdominio>.duckdns.org/api/health` → `{"version":"<commit>"}`.
 - En el servidor:
   ```sh
-  sudo journalctl --user-unit ferrebress-deploy -n 30          # qué hizo switch.sh
-  sudo journalctl --user-unit 'ferrebress-webhook@*' -n 20     # cada pedido y su respuesta (202, 401…)
-  fb systemctl --user status ferrebress-webhook.socket         # el socket, escuchando
+  sudo journalctl --user-unit ferrebress-deploy -n 30     # qué hizo switch.sh
+  sudo journalctl --user-unit ferrebress-listen -n 20     # la conexión con ntfy
+  fb systemctl --user status ferrebress-listen            # escuchando (active)
   ```
 
-**Cambiar el secreto** (por ejemplo, si se filtró): borrarlo, volver a instalar y repetir A5:
+**Cambiar el tema** (por ejemplo, si se filtró): borrarlo, volver a instalar y repetir los pasos 2 y 4 de A5:
 
 ```sh
-sudo sed -i '/^DEPLOY_WEBHOOK_SECRET=/d' /home/ferrebress/env
+sudo sed -i '/^DEPLOY_NTFY_TOPIC=/d' /home/ferrebress/env
 sudo ~/ferreteria/deploy/oracle/install.sh --domain <subdominio>.duckdns.org --port <puerto> --email <correo>
 ```
 
-Quien tenga el secreto solo puede volver a desplegar lo que ya está en `main`, como mucho una vez por minuto.
+Quien sepa el tema solo puede volver a desplegar lo que ya está en `main`, como mucho una vez por minuto. Si ntfy
+no anda, el servidor no se entera del merge hasta el próximo aviso o el próximo arranque; mientras, se puede
+desplegar a mano con `sudo ~/ferreteria/deploy/switch.sh <commit de main>`.
+
+**Cuando haya ambiente de producción** (no ahora): proteger `main` en *Settings* → *Branches* (o *Rules*): PR
+obligatorio, chequeos obligatorios «Revisión» y «Recorridos completos», sin *force push* y sin borrado.
 
 ### Volver atrás
 
@@ -176,9 +186,28 @@ Por SSH, con el commit completo (40 caracteres) de una versión que pasó por `m
 sudo ~/ferreteria/deploy/switch.sh <commit>
 ```
 
-Espera la salud de esa versión y, si no arranca, deja la que estaba. No corre si hubo un despliegue hace menos
-de un minuto. Es transitorio: el próximo merge a `main` despliega `main`; para que dure, revertir el cambio en
-git. Después de una migración que borra o cambia columnas, la versión vieja puede no arrancar (ADR-0041 §4).
+Copia la base, espera que esa versión informe su commit y, si no, deja la versión y la base que estaban. No
+corre si hubo un despliegue hace menos de un minuto. Es transitorio: el próximo merge a `main` o el próximo
+arranque de la máquina despliegan `main`; para que dure, revertir el cambio en git. Después de una migración
+que borra o cambia columnas, la versión vieja puede no arrancar con la base actual (ADR-0041 §4): en ese caso,
+restaurar la copia de antes de esa migración.
+
+### Copias de la base
+
+Antes de cada cambio de versión, `switch.sh` deja una copia consistente en
+`/home/ferrebress/data/backups/<fecha UTC>-<commit que estaba>.db` (600; las últimas 5). Nunca salen del
+servidor y no son respaldos: se pierden con la máquina (RNF-01). Restaurar una a mano:
+
+```sh
+sudo ls /home/ferrebress/data/backups/                             # elegir la copia
+fb systemctl --user stop ferrebress
+sudo install -m 600 -o ferrebress -g ferrebress /home/ferrebress/data/backups/<copia>.db /home/ferrebress/data/ferrebress.db
+sudo rm -f /home/ferrebress/data/ferrebress.db-wal /home/ferrebress/data/ferrebress.db-shm
+fb systemctl --user start ferrebress
+```
+
+Lo escrito después de esa copia se pierde. Si la copia es de antes de una migración, desplegar también la versión
+que estaba (el commit del nombre) con `switch.sh`.
 
 ### Base de datos (lo que no tiene pantalla, ADR-0032 §8)
 
@@ -226,7 +255,7 @@ rm ~/ferrebress-datos.tar.gz                                             # en la
 ## Sacar Ferrebress de la máquina
 
 ```sh
-fb systemctl --user disable --now ferrebress-webhook.socket
+fb systemctl --user disable --now ferrebress-listen ferrebress-deploy
 fb systemctl --user stop ferrebress
 sudo loginctl disable-linger ferrebress
 # Borrar la línea «import …/ferrebress.caddy» del Caddyfile principal y el archivo, y después:
