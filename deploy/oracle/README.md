@@ -178,6 +178,25 @@ desplegar a mano con `sudo ~/ferreteria/deploy/switch.sh <commit de main>`.
 **Cuando haya ambiente de producción** (no ahora): proteger `main` en *Settings* → *Branches* (o *Rules*): PR
 obligatorio, chequeos obligatorios «Revisión» y «Recorridos completos», sin *force push* y sin borrado.
 
+### Si se renombra el repositorio
+
+- Las imágenes nuevas se publican en `ghcr.io/<dueño>/<nombre-nuevo>`, y ese paquete nace privado.
+- `switch.sh` sigue buscando con el nombre viejo (el de la línea `Image=` del servidor): no encuentra la imagen
+  nueva y deja la versión actual. La espera de `/api/health` del workflow falla y GitHub avisa por correo.
+- Los datos, el ambiente `pruebas` y sus secretos no cambian.
+
+Pasos:
+
+1. Renombrar el repositorio en GitHub.
+2. Volver a correr «Despliegue» y dejar público el paquete nuevo (como en A4).
+3. En el servidor, y después volver a correr `install.sh` con los mismos parámetros:
+   ```sh
+   git -C ~/ferreteria remote set-url origin https://github.com/<dueño>/<nombre-nuevo>.git
+   git -C ~/ferreteria pull
+   ```
+4. Si se quiere, borrar el paquete viejo en GitHub.
+5. No crear un repositorio nuevo con el nombre viejo: rompe la redirección de GitHub del nombre viejo al nuevo.
+
 ### Volver atrás
 
 Por SSH, con el commit completo (40 caracteres) de una versión que pasó por `main` (su imagen está en GHCR):
