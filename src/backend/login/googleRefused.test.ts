@@ -19,7 +19,7 @@ describe("refused", () => {
   it("CU-01 step 2: an email nobody authorized is told so, and gets no session", async () => {
     const app = await testApp();
     const { callback } = await signInWithGoogle(app, { email: "stranger@example.com" });
-    expect(callback.headers.get("Location")).toBe("/login?google=denied");
+    expect(callback.headers.get("Location")).toBe("/?google=denied");
     expect(callback.headers.getSetCookie().some((cookie) => cookie.startsWith("__Host-session"))).toBe(false);
     expect(await sessionCount(app)).toBe(1);
   });
@@ -27,7 +27,7 @@ describe("refused", () => {
   it("ADR-0031 §5: a removed user cannot sign in any more", async () => {
     const app = await testApp();
     await app.db.updateTable("authorized_user").set({ removed_at: "2026-12-16T14:00:00.000Z" }).execute();
-    expect(await resultOf(app, { email: "user@example.com" })).toBe("/login?google=denied");
+    expect(await resultOf(app, { email: "user@example.com" })).toBe("/?google=denied");
     expect(await sessionCount(app)).toBe(1);
   });
 
@@ -38,7 +38,7 @@ describe("refused", () => {
     ["a return without the start's cookie", { hasStartCookie: false }],
   ])("RF-US-01: %s fails and gets no session", async (_, tampered) => {
     const app = await testApp();
-    expect(await resultOf(app, { email: "user@example.com", ...tampered })).toBe("/login?google=failed");
+    expect(await resultOf(app, { email: "user@example.com", ...tampered })).toBe("/?google=failed");
     expect(await sessionCount(app)).toBe(1);
   });
 
@@ -50,7 +50,7 @@ describe("refused", () => {
     const callback = await app.request(`/api/login/google/callback?error=access_denied&state=${state}`, {
       headers: { Cookie: startCookie },
     });
-    expect(callback.headers.get("Location")).toBe("/login?google=failed");
+    expect(callback.headers.get("Location")).toBe("/?google=failed");
   });
 });
 
@@ -59,27 +59,23 @@ describe("limit of attempts", () => {
     const app = await testApp();
     const ip = "198.51.100.7";
     for (let attempt = 0; attempt < 10; attempt += 1)
-      expect(await resultOf(app, { email: "stranger@example.com", ip })).toBe("/login?google=denied");
-    expect(await resultOf(app, { email: "user@example.com", ip })).toBe("/login?google=limited");
-    expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.8" })).toBe("/login?google=in");
+      expect(await resultOf(app, { email: "stranger@example.com", ip })).toBe("/?google=denied");
+    expect(await resultOf(app, { email: "user@example.com", ip })).toBe("/?google=limited");
+    expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.8" })).toBe("/?google=in");
     app.setNow("2026-12-16T15:15:00.000Z");
-    expect(await resultOf(app, { email: "user@example.com", ip })).toBe("/login?google=in");
+    expect(await resultOf(app, { email: "user@example.com", ip })).toBe("/?google=in");
   });
 
   it("ADR-0043 §3: the address is the one Caddy writes last, not what the client put before it", async () => {
     const app = await testApp();
     for (let attempt = 0; attempt < 10; attempt += 1)
       await resultOf(app, { email: "stranger@example.com", ip: `10.0.0.${attempt}, 198.51.100.9` });
-    expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.9" })).toBe(
-      "/login?google=limited",
-    );
+    expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.9" })).toBe("/?google=limited");
   });
 
   it("ADR-0031 §8: successful sign-ins do not count: the shop's users share one address", async () => {
     const app = await testApp();
     for (let attempt = 0; attempt < 12; attempt += 1)
-      expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.10" })).toBe(
-        "/login?google=in",
-      );
+      expect(await resultOf(app, { email: "user@example.com", ip: "198.51.100.10" })).toBe("/?google=in");
   });
 });

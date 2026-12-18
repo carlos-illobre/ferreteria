@@ -1,4 +1,4 @@
-// Tests only (ADR-0046): runs a hook of Ingreso as the screen does, at /login with the given query and without a
+// Tests only (ADR-0046): runs a hook of Ingreso as the screen does, at the site's address with the given query and without a
 // page; keeps its latest answer, where it sent the user, and how to take it off the screen.
 import { h, render } from "preact";
 import { LocationProvider, type useLocation } from "preact-iso";
@@ -13,9 +13,7 @@ export interface TestHook<T> {
 export const testHook = <T>(hook: () => T, query: Record<string, string> = {}): TestHook<T> => {
   const ran: T[] = [];
   const route = vi.fn();
-  const location = { url: "/login", path: "/login", query, route } as unknown as ReturnType<
-    typeof useLocation
-  >;
+  const location = { url: "/", path: "/", query, route } as unknown as ReturnType<typeof useLocation>;
   const Probe = (): null => {
     ran.push(hook());
     return null;

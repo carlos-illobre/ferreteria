@@ -9,7 +9,7 @@ export type Device = InferOutput<typeof deviceSchema>;
 // The signed-in user as the frame and Configuración show them (CU-02).
 export type Account = Pick<Settings, "account" | "fingerprint">;
 
-// How the return from Google ended, in ?google= of /login: in, an account nobody authorized (CU-01 step 2), too
+// How the return from Google ended, in ?google= of Ingreso (/): in, an account nobody authorized (CU-01 step 2), too
 // many failed attempts from this address (ADR-0031 §8), or anything else (cancelled, a forged answer).
 export type GoogleResult = "in" | "denied" | "limited" | "failed";
 

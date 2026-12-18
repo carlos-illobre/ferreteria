@@ -2,7 +2,9 @@
 import { routePath } from "./routePath";
 import { screens, type ScreenRoute } from "./screens";
 
-const pattern = (path: string): RegExp => new RegExp(`^${routePath(path).replace(/:\w+/g, "[^/]+")}/?$`);
+// A trailing slash is optional: the router reads the site's address under a base folder without it.
+const pattern = (path: string): RegExp =>
+  new RegExp(`^${routePath(path).replace(/\/$/, "").replace(/:\w+/g, "[^/]+")}/?$`);
 
 export const findScreen = (path: string): ScreenRoute | undefined =>
   screens.find((screen) => pattern(screen.path).test(path));

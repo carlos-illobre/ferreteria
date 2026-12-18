@@ -1,7 +1,7 @@
 // Sign in with Google (RF-US-01, CU-01 steps 1–2; ADR-0031 §1): the start sends the browser to Google with what
 // its return must match, kept in a __Host- cookie for 10 minutes (SameSite=Lax, so it comes back with Google's
 // redirect); the return checks it and lets in only a verified, authorized and not removed email. It ends on
-// /login?google=<result>, where the screen goes on (GoogleResult).
+// /?google=<result> (Ingreso), where the screen goes on (GoogleResult).
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
@@ -80,4 +80,4 @@ const resultOf = async (c: Context<AppEnv>): Promise<GoogleResult> => {
 };
 
 export const finishGoogle = async (c: Context<AppEnv>): Promise<Response> =>
-  c.redirect(`/login?google=${await resultOf(c)}`);
+  c.redirect(`/?google=${await resultOf(c)}`);

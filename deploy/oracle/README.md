@@ -202,7 +202,7 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    datos de los pasos 2 y 3).
 2. **Audience:** *User type* → *External*. Saltear *Add users*: no hacen falta usuarios de prueba.
 3. **Branding:** *App name* (`Ferrebress`), *User support email* y *Developer contact information* (tu
-   correo); *Application home page* `https://<subdominio>` y *Application privacy policy link*
+   correo); *Application home page* `https://<subdominio>` (el ingreso) y *Application privacy policy link*
    `https://<subdominio>/privacidad` (Google no deja publicar sin las dos); *Authorized domains*: solo
    `<subdominio>`. Sin logo: con logo, Google pide verificar la app. Términos de servicio, vacío. *Save*.
 4. **Data Access:** nada (los alcances `openid` y `email` vienen solos).

@@ -37,7 +37,7 @@ test("RF-GE-06: con la cámara bloqueada, la ventana lo dice con los pasos y «R
 test("RF-US-08 RF-US-12: el ingreso no ofrece manual ni aviso para instalar; Chrome la instala con el manifiesto", async ({
   page,
 }) => {
-  await page.goto("/login");
+  await page.goto("/");
   await expect(page.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
   await expect(page.getByText(/manual/i)).toHaveCount(0);
   await expect(page.getByText(/instal/i)).toHaveCount(0);

@@ -107,5 +107,5 @@ export const SupplierSelectSample = (): JSX.Element => {
   );
 };
 
-// Login: the mode button (as in /login).
+// Login: the mode button (as in Ingreso).
 export const ThemeSolidSample = (): JSX.Element => <ThemeToggle look="solid" label="Cambiar el modo" />;

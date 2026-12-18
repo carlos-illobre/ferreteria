@@ -61,6 +61,7 @@
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
 
 ### P-01 Ingreso
+- **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
 - **Laptop:** QR de un solo uso con cuenta regresiva y los pasos "apuntá el celular / poné la huella"; "Continuar con Google" como alternativa. Referencia: [`referencias/login-laptop.webp`](referencias/login-laptop.webp).
 - **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop: confirmación + huella.
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).

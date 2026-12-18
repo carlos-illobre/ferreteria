@@ -17,7 +17,7 @@ const useLogout = (): (() => void) => {
   return () => {
     void deleteSession().catch(() => undefined);
     showToast({ text: "Saliste de Ferrebress", icon: "log-out" });
-    setTimeout(() => route(`${import.meta.env.BASE_URL}login`), 900);
+    setTimeout(() => route(import.meta.env.BASE_URL), 900);
   };
 };
 

@@ -40,13 +40,13 @@ const phoneWithoutFingerprint = async (
 
 // The same phone, with its fingerprint registered, on Ingreso.
 const signedInPhone = async (browser: Browser): Promise<Page> => {
-  const phone = await phoneWithoutFingerprint(browser, "/login?google=in");
+  const phone = await phoneWithoutFingerprint(browser, "/?google=in");
   await phone
     .getByRole("dialog", { name: "Registrá tu huella" })
     .getByRole("button", { name: "Registrar la huella" })
     .click();
   await expect(phone).toHaveURL(/\/sell$/);
-  await phone.goto("/login");
+  await phone.goto("/");
   return phone;
 };
 
@@ -61,7 +61,7 @@ test("RF-US-02: entrar en la compu con el QR y la huella del celular", async ({ 
   const phone = await signedInPhone(browser);
   await page.clock.setFixedTime(new Date(e2eNow));
   const code = nextCode(page);
-  await page.goto("/login");
+  await page.goto("/");
   await expect(page.getByRole("img", { name: "Código para entrar" })).toBeVisible();
   await scan(phone, await code);
   await expect(page).toHaveURL(/\/sell$/);
@@ -92,10 +92,10 @@ test("RF-US-02, RF-US-09: un celular sin huella la registra desde el aviso y esc
   page,
   browser,
 }) => {
-  const phone = await phoneWithoutFingerprint(browser, "/login", e2eBarePhoneToken);
+  const phone = await phoneWithoutFingerprint(browser, "/", e2eBarePhoneToken);
   await page.clock.setFixedTime(new Date(e2eNow));
   let code = nextCode(page);
-  await page.goto("/login");
+  await page.goto("/");
   await phone.evaluate((read) => (globalThis.e2eCode = read), await code);
   await phone.getByRole("button", { name: /^Escanear código QR/ }).click();
   await expect(phone.getByText("primero registrá tu huella en este celular")).toBeVisible();

@@ -1,10 +1,10 @@
-// CU-01 Ingreso (/login): the approved look of the screen, its layers and its states.
+// CU-01 Ingreso (/, the site's address): the approved look of the screen, its layers and its states.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
 
-const openLogin = async (page: Page, mode: Mode = "light", path = "/login"): Promise<void> => {
+const openLogin = async (page: Page, mode: Mode = "light", path = "/"): Promise<void> => {
   await open(page, path, { mode, ready: isPhone() ? "Iniciá sesión" : "Entrá con tu celular" });
   // The computer's phone on the table is the app's Vender in a frame (still, with animations off).
   if (!isPhone()) await page.frameLocator("iframe").getByText("Lo que lleva").first().waitFor();
@@ -85,7 +85,7 @@ test.describe("sign-in problems", () => {
     ["limited", "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
   ] as const) {
     test(`Google ${google}`, async ({ page }) => {
-      await openLogin(page, "light", `/login?google=${google}`);
+      await openLogin(page, "light", `/?google=${google}`);
       await told(page, text, `google-${google}`);
     });
   }
@@ -96,7 +96,7 @@ test.describe("sign-in problems", () => {
   ] as const) {
     test(`fingerprint ${fingerprint} (phone)`, async ({ page }) => {
       test.skip(!isPhone());
-      await openLogin(page, "light", `/login?fingerprint=${fingerprint}`);
+      await openLogin(page, "light", `/?fingerprint=${fingerprint}`);
       await page.getByRole("button", { name: /^Ingresar con huella/ }).click();
       await told(page, text, `fingerprint-${fingerprint}`);
     });
@@ -104,7 +104,7 @@ test.describe("sign-in problems", () => {
 
   test("fingerprint not registered (phone)", async ({ page }) => {
     test.skip(!isPhone());
-    await openLogin(page, "light", "/login?google=in&fingerprint=failed");
+    await openLogin(page, "light", "/?google=in&fingerprint=failed");
     await page.getByRole("button", { name: "Registrar la huella" }).click();
     await told(page, "No se pudo registrar la huella. Probá de nuevo.", "fingerprint-not-registered");
   });
