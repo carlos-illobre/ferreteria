@@ -1,7 +1,7 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07
 import type { ComponentChildren, JSX } from "preact";
 import { Help, Input, MiniStat, Pill, Stack } from "@lib/ui/index";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { dayMonthYear } from "@shared/dates/dayMonthYear";

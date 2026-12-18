@@ -1,7 +1,7 @@
 // CU-06 CU-07 RF-PR-01 RF-PR-02 RF-PR-04 RF-LP-15 RF-US-07
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { formatThousands } from "@lib/format/formatThousands";
+import { formatThousands } from "@shared/money/formatThousands";
 import text from "@lib/theme/text.module.css";
 import { Amount, Button, Card, CardBody, Hero, Page, useFlash } from "@lib/ui/index";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";

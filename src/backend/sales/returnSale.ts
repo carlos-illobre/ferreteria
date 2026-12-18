@@ -16,7 +16,7 @@ import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { DaySale, ReturnSale } from "@shared/sales/types";
-import { moneyText } from "./moneyText";
+import { formatMoney } from "@shared/money/formatMoney";
 import { listedSale, saleLines, saleNotFound, type SaleLineLeft } from "./saleLines";
 
 interface Returned {
@@ -79,7 +79,7 @@ export const returnSale = async (c: Context<AppEnv>, wanted: ReturnSale): Promis
       });
     }
     await openAnomaly(trx, {
-      ...{ type: "saleVoided", key: returnId, subject: moneyText(amountCents) },
+      ...{ type: "saleVoided", key: returnId, subject: formatMoney(amountCents / 100) },
       ...{ data: { saleId: wanted.saleId, kind: "return", reason: wanted.reason }, originId: wanted.saleId },
       ...{ userId, now },
     });

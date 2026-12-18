@@ -71,13 +71,30 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", () => {
         previousHasVat: null,
         previousNote: "Primera lista de este formato: elegí la respuesta.",
         sample: [
-          ["L1", "Llave acética 13 mm · $ 100,00"],
-          ["L2", "Pinza universal · $ 200,00"],
-          ["L3", "Sierra copa · $ 300,00"],
+          ["L1", "Llave acética 13 mm · $ 100"],
+          ["L2", "Pinza universal · $ 200"],
+          ["L3", "Sierra copa · $ 300"],
         ],
       },
     });
     expect(await products(app)).toEqual([]);
+  });
+
+  it("RF-LP-06 CU-16: its rows' prices rounded to the peso, as every screen writes money", async () => {
+    parsers.push(testParser("ixnova", "IXNOVA", null));
+    const app = await listsApp();
+    const rows: TestRow[] = [
+      ["L1", "Cemento de contacto", 2840.1],
+      ["L2", "Disco de corte", 1462.5],
+    ];
+    const answer = await app.importSheet(sheetOf("ixnova", rows), {
+      fileName: "IXNOVA 49.csv",
+      isWithVat: null,
+    });
+    expect(answer.kind === "vat" && answer.question.sample).toEqual([
+      ["L1", "Cemento de contacto · $ 2.840"],
+      ["L2", "Disco de corte · $ 1.463"],
+    ]);
   });
 
   it("RF-LP-06: answered, it imports; the next list comes marked with that answer", async () => {

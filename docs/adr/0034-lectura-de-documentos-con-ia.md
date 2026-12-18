@@ -43,9 +43,9 @@ comprobante de costo fijo. Las fotos se pueden mandar a un proveedor (RNF-22). T
 3. **Esquema:** uno por tipo de documento, en Valibot (ADR-0028), en `src/shared/<feature>/`; de ahí
    salen el JSON Schema para el modelo y la validación de la respuesta.
 4. **Vinculación con el catálogo** (en el servidor, sin IA): por código del proveedor, después por código
-   de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Cada
-   renglón vuelve con su confianza; la pantalla marca lo dudoso. **Nunca entra stock sin la confirmación
-   del usuario.**
+   de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Lo dudoso
+   va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
+   que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
 5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024); antes de leer se compara el gasto

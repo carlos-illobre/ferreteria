@@ -1,7 +1,7 @@
 // CU-03, RF-AN-01..03: how each type of anomaly shows on Anomalías, built from what the use case that opened it
 // stored (anomaly.data). Data that does not have the expected shape still shows: its title and what it is about.
 import * as v from "valibot";
-import type { Anomaly, AnomalyDetail } from "@shared/anomalies/types";
+import type { Anomaly, AnomalyDetail, ComparedValue } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 import type { SaleUnit } from "@shared/sell/types";
 
@@ -40,10 +40,12 @@ export const parsed = <S extends v.GenericSchema>(schema: S, data: unknown): v.I
   return result.success ? result.output : null;
 };
 
-export const compare = (
-  expected: [string, string],
-  found: [string, string],
-  note?: string,
-): AnomalyDetail => ({ type: "compare", expected, found, ...(note ? { note } : {}) });
+// Amounts go as numbers in pesos (ComparedValue), never as text.
+export const compare = (expected: ComparedValue, found: ComparedValue, note?: string): AnomalyDetail => ({
+  type: "compare",
+  expected,
+  found,
+  ...(note ? { note } : {}),
+});
 
 export const productPath = (productId: string): string => `/product/${productId}`;

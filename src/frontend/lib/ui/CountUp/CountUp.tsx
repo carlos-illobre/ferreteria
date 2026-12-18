@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { formatDecimal } from "../../format/formatDecimal";
-import { formatThousands } from "../../format/formatThousands";
+import { formatThousands } from "@shared/money/formatThousands";
 import { Amount } from "../Amount/Amount";
 import { isMotionReduced } from "../../motion/isMotionReduced";
 

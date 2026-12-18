@@ -1,7 +1,7 @@
 // CU-09
 // RF-PR-06: the lines are added, the payment surcharge applied and only then the total rounded up.
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { formatPercent } from "@lib/format/formatPercent";
 import { StepList, StepRow } from "@lib/ui/index";
 import { useSell } from "../useSell";

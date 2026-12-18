@@ -1,7 +1,7 @@
 // CU-09 RF-PR-13: a line of the sale in the computer's table.
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Button, Stepper, TableCell, TableRow, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";

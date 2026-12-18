@@ -1,7 +1,7 @@
 // CU-14: how a customer's account says its quantities and what is owed.
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { countText } from "@lib/format/countText";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { sumBy } from "@shared/arrays/sumBy";

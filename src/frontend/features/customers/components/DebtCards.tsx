@@ -1,6 +1,6 @@
 // CU-14 RF-CC-02 RF-CC-04
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Card, CardBody, CountUp, Help, Hero, Pill, Stack } from "@lib/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, lastPaymentText, takenTotal } from "../accountText";
 import { useAccount } from "../useAccount";

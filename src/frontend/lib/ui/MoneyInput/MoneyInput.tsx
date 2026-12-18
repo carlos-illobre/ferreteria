@@ -1,7 +1,7 @@
 // An amount in pesos that keeps its thousands dots while it is typed, with the phone's number keyboard.
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { formatThousands } from "../../format/formatThousands";
+import { formatThousands } from "@shared/money/formatThousands";
 import { parseMoney } from "../../format/parseMoney";
 import { Input } from "../Input/Input";
 

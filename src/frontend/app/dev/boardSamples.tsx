@@ -1,7 +1,7 @@
 // Dev gallery: the board, as Pedidos and Costos fijos use it, and its views.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Board, Icon, List, ListItem, useStoredView, ViewSwitch } from "@lib/ui/index";
 import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { OrderCard } from "./boardSampleCards";

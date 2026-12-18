@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Button, Disclosure, Field, Input, Notice, Pill } from "@lib/ui/index";
 import { countText } from "@lib/format/countText";
 import { useNavigate } from "@lib/router/useNavigate";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { dayMonth } from "@shared/dates/dayMonth";
 import type { DeliveryNote } from "@shared/receive/types";

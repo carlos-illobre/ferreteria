@@ -1,6 +1,6 @@
 // CU-13 RF-CO-06 RF-CO-07 RF-CO-09 RF-IN-09
 import { countText } from "@lib/format/countText";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { sumBy } from "@shared/arrays/sumBy";
 import { orderAfterReceiving } from "@shared/receive/orderAfterReceiving";
 import { unitsToStock } from "@shared/receive/unitsToStock";

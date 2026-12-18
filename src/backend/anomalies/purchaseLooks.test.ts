@@ -55,8 +55,8 @@ const cases: LookCase[] = [
       title: "La factura de ERPA trae otro precio",
       detail: {
         type: "compare",
-        expected: ["En el pedido P-0042", "$ 6.660"],
-        found: ["En la factura A 0004-00018560", "$ 7.128"],
+        expected: ["En el pedido P-0042", 6660],
+        found: ["En la factura A 0004-00018560", 7128],
         note: "Sube 7 % sobre lo pedido. Puede ser un aumento que todavía no llegó en la lista, o un error de la factura.",
       },
       fix: "Usar el precio de la factura",
