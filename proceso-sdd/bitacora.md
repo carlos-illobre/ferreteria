@@ -620,3 +620,15 @@ Las entradas no hablan del producto, solo del proceso.
   sitios, qué archivos no se tocan, cómo están organizados los servicios), no suponerlas.
 - **Le gustó (implícito):** que el pedido obligara a frenar y avisar ante cualquier duda en lugar de
   improvisar.
+
+## Entrada 37 — El despliegue como base para los próximos proyectos
+
+- **Decisión de proceso:** la carpeta `deploy/` y su documentación tienen que servir de base para desplegar
+  cualquier proyecto futuro en el mismo servidor: el responsable quiere poder decirle a un agente «basate en
+  `deploy/`» y no repetir los problemas de esta primera instalación (convenciones de la máquina no
+  preguntadas, verificación contra la dirección equivocada, instalar antes de que exista la imagen, cambios
+  de solo documentación que reinstalan).
+- **Corrección:** quiere que un cambio de solo documentación no corra las pruebas pesadas, no arme imagen y no
+  reinicie el servidor. La primera respuesta defendía instalar en cada commit; él tenía razón.
+- **Corrección:** se le pasó un número de commit completo armado a partir del corto, que era incorrecto. Un
+  identificador se copia de la fuente, nunca se completa a mano.
