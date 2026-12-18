@@ -5,8 +5,8 @@
   existentes; si ninguno reconoce la planilla, la guarda como **pendiente** y genera una anomalía.
   Desde la anomalía, «Pedir el parser nuevo» abre el pedido para que una IA genere el parser
   (ADR-0025); la anomalía muestra «Pedido» con la fecha. El pedido es público: lleva una muestra de la
-  planilla con los números cambiados y sin datos personales (ADR-0025 §3). El administrador aprueba el
-  parser y lo integra a `main`.
+  planilla con los números cambiados y los datos personales reemplazados por otros inventados
+  (ADR-0025 §3). El administrador aprueba el parser y lo integra a `main`.
 - **RF-LP-03** `[OK]` Cada parser reconoce su formato y declara el proveedor: quien importa solo sube
   el archivo (si es técnicamente viable).
 - **RF-LP-04** `[OK]` Al desplegarse un parser nuevo, las planillas pendientes que reconoce se importan

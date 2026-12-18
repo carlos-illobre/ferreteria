@@ -66,8 +66,8 @@ const WhoSeesIt = (): JSX.Element => (
       </li>
       <li>
         Si no se puede leer la lista de precios de un proveedor y se pide un lector nuevo, se publica una
-        muestra de esa lista: algunos productos con los números cambiados, sin nombres, teléfonos, correos ni
-        CUIT.
+        muestra anónima de esa lista: algunos productos con los números cambiados, y los nombres, teléfonos,
+        correos y CUIT reemplazados por datos inventados.
       </li>
     </ul>
     <p>Nada se vende ni se usa para publicidad.</p>

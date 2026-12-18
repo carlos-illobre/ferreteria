@@ -35,20 +35,28 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 3. **Planilla sin parser:** queda **pendiente** + anomalía (RF-LP-02). Al tocar «Pedir el parser nuevo»
    en la anomalía (RF-AN-02), el servidor abre un *issue* con:
    - una **muestra anonimizada**, como mucho 50 filas por hoja, con las mismas hojas, filas y celdas vacías.
-     Ante la duda, una celda se tacha (`[quitado]`):
+     Nada se borra: todo dato que puede identificar a alguien se **anonimiza**, es decir, se reemplaza por uno
+     inventado de la misma forma (mayúsculas, separadores, formato), para que el parser vea la estructura real.
+     Ante la duda, se anonimiza. El mismo original da siempre el mismo inventado en toda la muestra:
      - **Encabezados:** la fila más ancha solo de textos (al menos dos) que no nombra un contacto; si empatan,
        la última. Queda tal cual.
      - **Notas de arriba:** quedan las que hablan de la lista (lista, precio, IVA, neto, vigencia, fecha,
-       oferta, descuento, alícuota…) o son solo una fecha; las demás, y los teléfonos, se tachan.
+       oferta, descuento, alícuota…) o son solo una fecha; las demás se anonimizan.
      - **Productos:** filas de abajo con un precio o un código que no parece un teléfono (un número entero de
-       7 cifras o más, o cifras con guiones). Quedan sus códigos, descripciones y unidades; un texto en una
-       columna sin encabezado se tacha.
-     - **Números:** cada dígito cambia por otro (mismo formato). En un texto que queda, un número de 7 cifras
-       o más que no es una fecha (teléfono, CUIT, CUIL, DNI) se tacha, también dentro de una descripción.
-     - **Se tacha entera** toda fila que nombra un contacto (un correo, una web o palabras como contacto,
+       7 cifras o más, o cifras con guiones) y sin una celda que empiece con una palabra de contacto. Quedan
+       sus códigos, descripciones y unidades; un texto en una columna sin encabezado se anonimiza.
+     - **Números:** cada dígito cambia por otro (mismo formato). En un texto que queda, se reemplazan en su
+       lugar los correos, las webs y los números de 7 cifras o más que no son una fecha (teléfono, CUIT, CUIL,
+       DNI), también dentro de una descripción.
+     - **Se anonimiza entera** toda fila que nombra un contacto (un correo, una web o palabras como contacto,
        vendedor, atte., tel., celular, WhatsApp, fax, mail, CUIT, CUIL, DNI, dirección, domicilio, av.,
        calle) y toda fila de abajo que no es un producto: el bloque del proveedor, las filas de grupo, el
-       pie, las notas;
+       pie, las notas. Las palabras de contacto que sirven de rótulo («Tel.:», «Contacto», «CUIT») quedan.
+     - **Qué se inventa:** personas «Persona 1» y empresas «Proveedor 1» (en mayúsculas si el original lo
+       estaba: «PERSONA 1»); filas de grupo «Rubro 1»; teléfonos y DNI con el mismo formato y los dígitos
+       cambiados; CUIT y CUIL con el mismo tipo (20, 27, 30…), los dígitos cambiados y un dígito verificador
+       válido; correos `contacto1@ejemplo.com`; webs `www.ejemplo.com`; direcciones «Calle 1 2111» (con
+       número si el original tenía); notas y pie «Nota 1»; lo que no se reconoce, «Texto 1».
    - el nombre del archivo y el contrato a cumplir.
    El agente genera el parser con esa muestra como prueba y abre el PR; el administrador lo aprueba. Al
    desplegar, el servidor reintenta las pendientes con la planilla real (RF-LP-04): si el parser no la
@@ -70,8 +78,8 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 ## Lo que se pierde
 - La muestra anonimizada puede no mostrar un caso raro de la planilla real: se descubre al reintentar y
   queda en la anomalía.
-- La muestra llega con `[quitado]` en las filas de grupo (marca o rubro), en el nombre del proveedor y en
-  las notas sin palabras de la lista: el parser se prueba con eso en su lugar.
+- La muestra llega con valores inventados en las filas de grupo (marca o rubro), en el nombre del proveedor
+  y en las notas sin palabras de la lista: el parser se prueba con «Rubro 1» o «Nota 1» en su lugar.
 - El servidor necesita salida a la API de GitHub y un token que se renueva cuando vence.
 - No se puede volver a bajar una planilla vieja de un proveedor.
 
