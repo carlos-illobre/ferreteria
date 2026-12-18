@@ -76,7 +76,7 @@ describe("the return", () => {
     const app = await testApp();
     const { callback, tokenRequests } = await signInWithGoogle(app, { email: "User@Example.com" });
     expect(callback.status).toBe(302);
-    expect(callback.headers.get("Location")).toBe("/login?google=in");
+    expect(callback.headers.get("Location")).toBe("/?google=in");
     expect(tokenRequests[0]?.get("code")).toBe("made-up-code");
     expect(tokenRequests[0]?.get("code_verifier")).toMatch(/^[\w-]{43}$/);
     const [session] = callback.headers
@@ -131,7 +131,7 @@ describe("the return", () => {
     const again = await app.request(`/api/login/google/callback?code=made-up-code&state=${state}`, {
       headers: { Cookie: `${cookieOf(start)}; ${cookieOf(callback)}` },
     });
-    expect(again.headers.get("Location")).toBe("/login?google=in");
+    expect(again.headers.get("Location")).toBe("/?google=in");
     expect(await sessions(app)).toHaveLength(1);
   });
 

@@ -12,6 +12,9 @@ export const getAccount = async (): Promise<Account> => ({
   fingerprint: { registeredOn: "02/12" },
 });
 
+// The sample user is always signed in: the computer's Ingreso does not go on to Vender, or it could not be seen.
+export const isSessionSimulated: boolean = true;
+
 // Google says who it is and the backend checks the address is authorized (CU-01 steps 1–2).
 export const getGoogleSignIn: (device: Device) => Promise<GoogleResult> = async () =>
   mockDelay<GoogleResult>(900, "in");
@@ -40,7 +43,7 @@ export const simulatedCodeRead: (() => void) | null = () => read?.("read");
 // The computer goes in with its approved code.
 export const saveComputerSignIn: (secret: string) => Promise<void> = async () => undefined;
 
-// The fingerprint's failures, to see them in the previews: /login?fingerprint=offline|limited|failed.
+// The fingerprint's failures, to see them in the previews: /?fingerprint=offline|limited|failed.
 const failures: Record<string, HttpError> = {
   offline: new HttpError({ kind: "offline", status: 0, code: null, message: "offline" }),
   limited: new HttpError({ kind: "saveFailed", status: 429, code: "too_many_attempts", message: "limited" }),

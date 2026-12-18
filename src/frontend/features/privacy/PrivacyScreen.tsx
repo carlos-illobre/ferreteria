@@ -29,7 +29,7 @@ export const PrivacyScreen = (): JSX.Element => {
     <main class={styles.page}>
       <div class={styles.column}>
         <header class={styles.top}>
-          <a class={styles.back} href={`${import.meta.env.BASE_URL}login`}>
+          <a class={styles.back} href={import.meta.env.BASE_URL}>
             <Icon name="arrow-left" size="s" />
             Volver al ingreso
           </a>

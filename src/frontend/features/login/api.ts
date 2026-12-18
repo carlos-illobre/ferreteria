@@ -9,7 +9,10 @@ import { qrPath } from "./qrPath";
 
 export const getAccount = (): Promise<Account> => http.get("/api/login/account");
 
-// RF-US-01: the browser goes to Google and comes back to /login?google=<result>: this never resolves.
+// RF-US-07: a session is the server's; only the mocks' is always there.
+export const isSessionSimulated: boolean = false;
+
+// RF-US-01: the browser goes to Google and comes back to /?google=<result> (Ingreso): this never resolves.
 export const getGoogleSignIn = async (device: Device): Promise<GoogleResult> => {
   location.assign(`/api/login/google?device=${device}`);
   return new Promise(() => undefined);

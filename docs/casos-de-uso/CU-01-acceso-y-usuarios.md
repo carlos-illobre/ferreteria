@@ -2,8 +2,12 @@
 
 **Objetivo:** que solo las personas autorizadas entren al sistema, rápido y sin contraseñas.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12, RF-US-13.
+**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-07, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12, RF-US-13.
 **Dependencias:** ninguna.
+
+## Dónde está el ingreso
+El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si ya hay sesión, pasa directo a Vender
+(RF-US-07); en el celular se queda en el ingreso, desde donde el celular con sesión lee el código de la compu.
 
 ## Flujo principal — entrar en el celular
 1. El usuario abre el sistema y elige "Continuar con Google".

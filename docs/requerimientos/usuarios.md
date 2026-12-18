@@ -13,7 +13,8 @@
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
 - **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
   barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
-- **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante.
+- **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante. En la
+  compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a Vender.
   En la búsqueda de productos (Catálogo), cada resultado tiene **"Agregar a la venta"**, que abre la
   venta con ese producto.
 - **RF-US-08** `[SI]` El MVP **no incluye manual de usuario** ni un botón para abrirlo desde el ingreso. Se

@@ -15,10 +15,12 @@ test("RF-US-13: /privacidad se abre sin sesión, con el contacto del servidor", 
   await expect(page).toHaveURL(/\/privacidad$/);
   await page.getByRole("link", { name: "Volver al ingreso" }).click();
   await expect(page.getByText("Entrá con tu celular")).toBeVisible();
+  // Ingreso is the site's address.
+  expect(new URL(page.url()).pathname).toBe("/");
 });
 
 test("RF-US-13: el enlace «Privacidad» del ingreso lleva a la página", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/");
   await page.getByRole("link", { name: "Privacidad" }).click();
   await expect(page).toHaveURL(/\/privacidad$/);
   await expect(page.getByText("Última actualización:")).toBeVisible();
@@ -28,7 +30,7 @@ test.describe("en el celular", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("RF-US-13: «Privacidad» está al final de «Conocer más»", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/");
     await page.getByRole("button", { name: "Conocer más" }).click();
     await page.getByRole("link", { name: "Privacidad" }).click();
     await expect(page).toHaveURL(/\/privacidad$/);

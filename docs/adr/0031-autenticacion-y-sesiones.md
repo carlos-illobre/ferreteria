@@ -74,6 +74,11 @@ subdominio gratuito de **DuckDNS** (RNF-24).
     último cambio. El **correo de contacto** no va en el repositorio (es público): es `CONTACT_EMAIL` del `env` del
     servidor, que la página pide a `GET /api/privacy/contact`, sin sesión; vacío, la página manda a consultar en el
     local.
+11. **El ingreso es la dirección del sitio** (`/`), la página de inicio que Google muestra al pedir permiso. Sin
+    sesión, toda pantalla con marco manda ahí; la vuelta de Google llega a `/?google=<resultado>`. En la compu, con
+    sesión, el ingreso pasa a Vender y reemplaza la dirección (RF-US-07); en el celular se queda, porque ahí el
+    celular con sesión lee el código de la compu (RF-US-02). Una dirección que no es de ninguna pantalla muestra
+    «Todavía no está».
 
 ## Justificación
 - **Seguridad:** sesiones revocables; la huella no sale del celular; el QR no sirve sin el secreto de la
