@@ -610,3 +610,13 @@ Las entradas no hablan del producto, solo del proceso.
   aunque había pedido no volver a consultar ese repositorio: la regla vale salvo que lo pida él.
 - **Corrección:** antes de cerrar I3 quiso rediscutir el despliegue tomando lo mejor del proyecto anterior,
   en vez de seguir el ADR tal cual. Descartó que el servidor consulte cada tanto: no quiere temporizadores.
+
+## Entrada 36 — Pedidos para el agente del servidor
+
+- **Corrección:** el pedido de instalación que se le pasó al agente del servidor suponía la organización por
+  defecto de Caddy (agregar un `import` al Caddyfile principal). En la máquina real los sitios van en una
+  carpeta propia y el Caddyfile principal no se toca. Lo detectó el agente del servidor, que leyó todo antes
+  de correr. Antes de armar un pedido para una máquina real hay que preguntar sus convenciones (dónde van los
+  sitios, qué archivos no se tocan, cómo están organizados los servicios), no suponerlas.
+- **Le gustó (implícito):** que el pedido obligara a frenar y avisar ante cualquier duda en lugar de
+  improvisar.
