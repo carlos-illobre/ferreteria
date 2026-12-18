@@ -1,7 +1,8 @@
 // ADR-0032 §4–6, ADR-0041 §6, src/CONVENTIONS.md «deploy/»: the deploy and CI scripts pass `shellcheck -x`, and
-// ntfy-listen.sh, install-caddy.sh, switch.sh (with a real database, through the host's python3) and
-// tools/ci/changes.mjs (with real git repositories) pass their tests. A missing tool fails in CI; elsewhere the
-// step is skipped with a notice.
+// the install's templates and checks, ntfy-listen.sh, install-caddy.sh, switch.sh (with a real database, through
+// the host's python3), each for this app and another one (deploy/test-kit.sh), and tools/ci/changes.mjs (with
+// real git repositories) pass their tests. A missing tool fails in CI; elsewhere the step is skipped with a
+// notice.
 import { spawnSync } from "node:child_process";
 import { filesUnder, report } from "./files.mjs";
 
@@ -16,6 +17,7 @@ const steps = [
     tools: ["git"],
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/changes.test.mjs"],
   },
+  { name: "pruebas de la instalación", tools: ["bash"], run: ["bash", "deploy/install_test.sh"] },
   { name: "pruebas de ntfy-listen.sh", tools: ["bash"], run: ["bash", "deploy/ntfy-listen_test.sh"] },
   { name: "pruebas de install-caddy.sh", tools: ["bash"], run: ["bash", "deploy/install-caddy_test.sh"] },
   { name: "pruebas de switch.sh", tools: ["bash", "python3"], run: ["bash", "deploy/switch_test.sh"] },

@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # The deploy (ADR-0032 §5, ADR-0041 §2, §4 and §6, ADR-0045 §3): copies the database, pins the image of a commit
-# by its digest in the Quadlet's Image= line, restarts the service and waits until /api/health reports exactly that
-# commit. If it does not (a failed migration, a crash), it puts back the previous image and the database copy,
-# and fails. Keeps the current and the previous image, and the last 5 database copies.
+# by its digest in the Quadlet's Image= line, restarts the service and waits until its health endpoint reports
+# exactly that commit. If it does not (a failed migration, a crash), it puts back the previous image and the
+# database copy, and fails. Keeps the current and the previous image, and the last 5 database copies.
 #   No arguments: the image of the tag :main, which deploy.yml moves only when an image file changed; the commit
 #   is its label org.opencontainers.image.revision. If its digest is the one running, it does nothing (no copy,
-#   no restart). ferrebress-deploy.service runs it so on each ntfy notice and once when the machine starts
+#   no restart). <APP_NAME>-deploy.service runs it so on each ntfy notice and once when the machine starts
 #   (catching up with a merge it missed); the request never chooses the image. Before :main exists, the last
 #   commit of main (git ls-remote). If GHCR (and GitHub) cannot be reached, the current version stays and it ends
 #   without error.
 #   sudo deploy/switch.sh <commit>: going back (or forward) by hand, only the admin over SSH.
-# It runs as ferrebress (install-common.sh copies it to ~ferrebress/deploy/); with sudo it runs that copy as
-# ferrebress. One at a time (flock), and no switch within 60 s of the last one.
+# Generic: the app's names, health endpoint and database come from app.conf, next to it. It runs as the app's
+# user (install-common.sh copies both to ~<APP_NAME>/deploy/); with sudo it runs that copy as that user. One at
+# a time (flock), and no switch within 60 s of the last one.
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 
@@ -20,10 +21,12 @@ if [[ $(id -u) -eq 0 ]]; then
   as_app "$APP_HOME/deploy/switch.sh" "$@"
   exit
 fi
+source "$(dirname "$0")/app.conf"
 
-QUADLET=$HOME/.config/containers/systemd/ferrebress.container
-STATE=$HOME/.local/state/ferrebress-deploy
-DB=$HOME/data/ferrebress.db
+QUADLET=$HOME/.config/containers/systemd/$APP_NAME.container
+STATE=$HOME/.local/state/$APP_NAME-deploy
+# No database in app.conf: no copy before switching, and a rollback only puts back the image.
+DB=${APP_DB_FILE:+$HOME/data/$APP_DB_FILE}
 BACKUPS=$HOME/data/backups
 MIN_GAP=60
 KEPT_BACKUPS=5
@@ -33,11 +36,11 @@ fail() {
   exit 1
 }
 
-# The version /api/health reports on the loopback (ADR-0041 §6), empty if it does not answer.
+# The version the health endpoint reports on the loopback (ADR-0041 §6), empty if it does not answer.
 running_version() {
   local body
-  body=$(curl -fs --max-time 5 "http://127.0.0.1:$PORT/api/health") || return 0
-  [[ $body =~ \"version\":\"([^\"]*)\" ]] && echo "${BASH_REMATCH[1]}"
+  body=$(curl -fs --max-time 5 "http://127.0.0.1:$PORT$APP_HEALTH_PATH") || return 0
+  [[ $body =~ \"$APP_VERSION_FIELD\":\"([^\"]*)\" ]] && echo "${BASH_REMATCH[1]}"
   return 0
 }
 
@@ -55,7 +58,7 @@ wait_for() {
 # A consistent copy taken while the instance runs (VACUUM INTO, as data-copy.sh); it never leaves the machine.
 backup_db() {
   local file copies
-  [[ -f $DB ]] || return 0
+  [[ -n $DB && -f $DB ]] || return 0
   mkdir -p "$BACKUPS"
   chmod 700 "$BACKUPS"
   file=$BACKUPS/$(date -u +%Y%m%dT%H%M%SZ)-${1:-unknown}.db
@@ -138,13 +141,13 @@ main_image() {
 
 roll_back() {
   local image=$1 backup=$2
-  podman logs --tail 30 ferrebress >&2 || true
-  echo "La versión nueva no informó su commit en /api/health: vuelvo a $image y a la copia de la base." >&2
+  podman logs --tail 30 "$APP_NAME" >&2 || true
+  echo "La versión nueva no informó su commit en $APP_HEALTH_PATH: vuelvo a $image${backup:+ y a la copia de la base}." >&2
   set_image "$image"
-  systemctl --user stop ferrebress.service
+  systemctl --user stop "$APP_NAME.service"
   restore_db "$backup"
-  systemctl --user start ferrebress.service
-  wait_for "" || fail "Tampoco responde la versión anterior: podman logs ferrebress."
+  systemctl --user start "$APP_NAME.service"
+  wait_for "" || fail "Tampoco responde la versión anterior: podman logs $APP_NAME."
 }
 
 switch_to() {
@@ -154,7 +157,7 @@ switch_to() {
   touch "$STATE/last-switch"
   echo "Desplegando $commit ($digest)…"
   set_image "$REPO@$digest"
-  systemctl --user restart ferrebress.service
+  systemctl --user restart "$APP_NAME.service"
   if wait_for "$commit"; then
     prune_images "$digest" "${current#*@}"
     echo "Desplegado $commit."
@@ -165,7 +168,7 @@ switch_to() {
 }
 
 main() {
-  [[ $(id -un) == ferrebress ]] || fail "Correlo con sudo."
+  [[ $(id -un) == "$APP_NAME" ]] || fail "Correlo con sudo."
   [[ $# -le 1 ]] || fail "Uso: sudo $0 [<commit>]"
   mkdir -p "$STATE"
   chmod 700 "$STATE"

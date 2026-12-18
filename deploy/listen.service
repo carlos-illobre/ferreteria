@@ -1,9 +1,10 @@
-# The deploy notice (ADR-0032 §4), a unit of the user ferrebress: deploy/ntfy-listen.sh holds one outgoing
-# connection to the secret ntfy topic and starts ferrebress-deploy.service for each message. Started again
-# when the connection ends: it waits for notices, it does not ask on a timer. Messages:
-# sudo journalctl --user-unit ferrebress-listen.
+# The deploy notice (ADR-0032 §4), generic: install-common.sh fills in the app name from app.conf and installs
+# it as the user unit <APP_NAME>-listen.service. ~/deploy/ntfy-listen.sh holds one outgoing connection to the
+# secret ntfy topic and starts <APP_NAME>-deploy.service for each message. Started again when the connection
+# ends: it waits for notices, it does not ask on a timer. Messages: sudo journalctl --user-unit
+# <APP_NAME>-listen.
 [Unit]
-Description=Ferrebress: escucha el aviso de despliegue
+Description=@APP@: escucha el aviso de despliegue
 
 [Service]
 ExecStart=%h/deploy/ntfy-listen.sh

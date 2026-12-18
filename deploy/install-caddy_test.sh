@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Tests of deploy/install-caddy.sh (ADR-0032 §6): install_caddy_site in its two ways, next to the main Caddyfile
-# and in a sites folder the Caddyfile imports, and verify_site wherever Caddy listens. Fake caddy (adapt shows
-# $FAKE/adapted if it exists, else the domain of each imported site; validate fails if $FAKE/reject exists),
-# systemctl and curl (answers only at the address in $FAKE/answers, empty for the public one, with the headers
-# in $FAKE/headers). Run: bash deploy/install-caddy_test.sh
+# Tests of deploy/install-caddy.sh (ADR-0032 §6), for this app and another one (test-kit.sh): install_caddy_site
+# in its two ways, next to the main Caddyfile and in a sites folder the Caddyfile imports, and verify_site
+# wherever Caddy listens. Fake caddy (adapt shows $FAKE/adapted if it exists, else the domain of each imported
+# site; validate fails if $FAKE/reject exists), systemctl and curl (answers only app.conf's health endpoint at the
+# address in $FAKE/answers, empty for the public one, with the headers in $FAKE/headers: app.conf's
+# APP_SECURITY_HEADERS). Run: bash deploy/install-caddy_test.sh
+# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
-DIR=$(cd "$(dirname "$0")" && pwd)
-failed=0
+source "$(dirname "$0")/test-kit.sh"
 
 setup() {
   FAKE=$(mktemp -d)
-  export FAKE PATH=$FAKE/bin:$PATH
+  DOMAIN=$APP_NAME.test
+  export FAKE PATH=$FAKE/bin:$PATH FAKE_URL=https://$DOMAIN$APP_HEALTH_PATH
   mkdir -p "$FAKE/bin" "$FAKE/etc/sites" "$FAKE/app/deploy"
   cat >"$FAKE/bin/caddy" <<'EOF'
 #!/usr/bin/env bash
@@ -32,6 +34,7 @@ EOF
   cat >"$FAKE/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 address=""
+[[ ${*: -1} == "$FAKE_URL" ]] || exit 22
 while [[ $# -gt 0 ]]; do
   [[ $1 == --resolve ]] && address=${2##*:443:}
   shift
@@ -40,27 +43,30 @@ done
 cat "$FAKE/headers"
 EOF
   printf '#!/usr/bin/env bash\n' >"$FAKE/bin/sleep"
-  printf 'HTTP/2 200\nstrict-transport-security: x\ncontent-security-policy: x\nx-content-type-options: nosniff\nreferrer-policy: same-origin\npermissions-policy: x\n' >"$FAKE/headers"
+  local headers
+  read -ra headers <<<"$APP_SECURITY_HEADERS"
+  printf 'HTTP/2 200\n' >"$FAKE/headers"
+  printf '%s: x\n' "${headers[@]}" >>"$FAKE/headers"
   chmod +x "$FAKE/bin/"*
   printf '# Do not touch\nother.test {\n}\n' >"$FAKE/etc/Caddyfile"
 }
 
 # One install in its own bash, as install-common.sh runs it (set -e, the variables it sets).
 install_site() {
-  CADDY_SITES_DIR=${1:-} DIR=$DIR bash -euo pipefail -c '
+  CADDY_SITES_DIR=${1:-} DIR=$DIR DOMAIN=$DOMAIN bash -euo pipefail -c '
     source "$DIR/app-user.sh"
     source "$DIR/install-caddy.sh"
-    APP_HOME=$FAKE/app DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile DOMAIN=ferrebress.test PORT=3100
+    APP_HOME=$FAKE/app DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile PORT=3100
     install_caddy_site' >/dev/null 2>&1
 }
 
 # verify_site as install-common.sh runs it; prints its exit status and its messages.
 verify() {
   local status=0 out
-  out=$(DIR=$DIR bash -euo pipefail -c '
+  out=$(DIR=$DIR DOMAIN=$DOMAIN bash -euo pipefail -c '
     source "$DIR/app-user.sh"
     source "$DIR/install-caddy.sh"
-    CADDYFILE=$FAKE/etc/Caddyfile DOMAIN=ferrebress.test
+    CADDYFILE=$FAKE/etc/Caddyfile
     verify_site' 2>&1) || status=$?
   echo "$status $out"
 }
@@ -68,18 +74,11 @@ verify() {
 caddyfile() { md5sum <"$FAKE/etc/Caddyfile" | cut -c1-8; }
 exists() { if [[ -f $1 ]]; then echo yes; else echo no; fi; }
 
-check() {
-  if [[ $2 == "$3" ]]; then echo "ok   $1"; else
-    echo "FAIL $1: expected «$3», got «$2»"
-    failures=$((failures + 1))
-  fi
-}
-
 test_by_default_the_site_goes_next_to_the_caddyfile() {
   setup
   install_site
   check "default: site next to the Caddyfile, one import line, reload" \
-    "$(exists "$FAKE/etc/ferrebress.caddy") $(grep -c "^import $FAKE/etc/ferrebress.caddy$" "$FAKE/etc/Caddyfile") $(cat "$FAKE/reloads")" \
+    "$(exists "$FAKE/etc/$APP_NAME.caddy") $(grep -c "^import $FAKE/etc/$APP_NAME.caddy$" "$FAKE/etc/Caddyfile") $(cat "$FAKE/reloads")" \
     "yes 1 reload caddy"
   install_site
   check "default, again: still one import line" "$(grep -c "^import " "$FAKE/etc/Caddyfile")" 1
@@ -92,12 +91,12 @@ test_a_sites_folder_leaves_the_caddyfile_alone() {
   before=$(caddyfile)
   install_site "$FAKE/etc/sites"
   check "sites folder: site there, Caddyfile untouched, reload" \
-    "$(exists "$FAKE/etc/sites/ferrebress.caddy") $(caddyfile) $(exists "$FAKE/etc/ferrebress.caddy") $(cat "$FAKE/reloads")" \
+    "$(exists "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy") $(cat "$FAKE/reloads")" \
     "yes $before no reload caddy"
-  check "the site has the domain and the port" "$(grep -c '^ferrebress.test {$\|127.0.0.1:3100' "$FAKE/etc/sites/ferrebress.caddy")" 3
+  check "the site has the domain and the port" "$(grep -c "^$DOMAIN {\$\|127.0.0.1:3100" "$FAKE/etc/sites/$APP_NAME.caddy")" 3
   install_site
   check "a re-run without the parameter keeps the folder" \
-    "$(exists "$FAKE/etc/ferrebress.caddy") $(caddyfile) $(wc -l <"$FAKE/reloads")" "no $before 2"
+    "$(exists "$FAKE/etc/$APP_NAME.caddy") $(caddyfile) $(wc -l <"$FAKE/reloads")" "no $before 2"
 }
 
 test_a_folder_the_caddyfile_does_not_import_fails_and_changes_nothing() {
@@ -106,7 +105,7 @@ test_a_folder_the_caddyfile_does_not_import_fails_and_changes_nothing() {
   before=$(caddyfile)
   install_site "$FAKE/etc/sites" || status=$?
   check "not imported: fails, no site, Caddyfile untouched, no reload" \
-    "$status $(exists "$FAKE/etc/sites/ferrebress.caddy") $(caddyfile) $(exists "$FAKE/reloads")" "1 no $before no"
+    "$status $(exists "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/reloads")" "1 no $before no"
 }
 
 test_moving_to_a_sites_folder_removes_the_old_site_and_import() {
@@ -115,21 +114,21 @@ test_moving_to_a_sites_folder_removes_the_old_site_and_import() {
   printf 'import %s/*\n' "$FAKE/etc/sites" >>"$FAKE/etc/Caddyfile"
   install_site "$FAKE/etc/sites"
   check "old file and import line gone, new site in the folder" \
-    "$(exists "$FAKE/etc/ferrebress.caddy") $(grep -c 'ferrebress' "$FAKE/etc/Caddyfile") $(exists "$FAKE/etc/sites/ferrebress.caddy")" \
+    "$(exists "$FAKE/etc/$APP_NAME.caddy") $(grep -c "$APP_NAME" "$FAKE/etc/Caddyfile") $(exists "$FAKE/etc/sites/$APP_NAME.caddy")" \
     "no 0 yes"
 }
 
 test_a_site_moved_by_hand_into_the_folder_is_rewritten_in_place() {
   setup
   printf 'import %s/*.caddy\n' "$FAKE/etc/sites" >>"$FAKE/etc/Caddyfile"
-  printf 'ferrebress.test {\n}\n' >"$FAKE/etc/sites/ferrebress.caddy"
+  printf '%s {\n}\n' "$DOMAIN" >"$FAKE/etc/sites/$APP_NAME.caddy"
   local before status=0
   before=$(caddyfile)
   install_site "$FAKE/etc/sites" || status=$?
   check "moved by hand: rewritten there, Caddyfile untouched, nothing next to it" \
-    "$status $(grep -c '127.0.0.1:3100' "$FAKE/etc/sites/ferrebress.caddy") $(caddyfile) $(exists "$FAKE/etc/ferrebress.caddy")" \
+    "$status $(grep -c '127.0.0.1:3100' "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy")" \
     "0 2 $before no"
-  check "and remembered" "$(cat "$FAKE/app/deploy/caddy-site")" "$FAKE/etc/sites/ferrebress.caddy"
+  check "and remembered" "$(cat "$FAKE/app/deploy/caddy-site")" "$FAKE/etc/sites/$APP_NAME.caddy"
 }
 
 test_a_rejected_configuration_puts_everything_back() {
@@ -141,7 +140,7 @@ test_a_rejected_configuration_puts_everything_back() {
   touch "$FAKE/reject"
   install_site "$FAKE/etc/sites" || status=$?
   check "rejected: fails; old site, import line and Caddyfile as they were" \
-    "$status $(exists "$FAKE/etc/ferrebress.caddy") $(caddyfile) $(exists "$FAKE/etc/sites/ferrebress.caddy")" \
+    "$status $(exists "$FAKE/etc/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/sites/$APP_NAME.caddy")" \
     "1 yes $before no"
 }
 
@@ -149,7 +148,7 @@ test_the_caddyfile_folder_is_not_a_sites_folder() {
   setup
   local status=0
   install_site "$FAKE/etc" || status=$?
-  check "--caddy-sites-dir with the Caddyfile's own folder fails" "$status $(exists "$FAKE/etc/ferrebress.caddy")" "1 no"
+  check "--caddy-sites-dir with the Caddyfile's own folder fails" "$status $(exists "$FAKE/etc/$APP_NAME.caddy")" "1 no"
 }
 
 test_verify_uses_the_address_caddy_listens_on() {
@@ -182,21 +181,19 @@ test_a_failed_verification_says_what_is_installed() {
   check "no answer: fails, saying the site and the container are installed" \
     "${out%% *} $(grep -c 'quedaron instalados; falló solo esta verificación' <<<"$out")" "1 1"
   echo "127.0.0.1" >"$FAKE/answers"
-  sed -i '/^permissions-policy/d' "$FAKE/headers"
+  sed -i "/^${APP_SECURITY_HEADERS##* }:/d" "$FAKE/headers"
   out=$(verify)
   check "a missing header: fails, saying the same" \
-    "${out%% *} $(grep -c 'quedaron instalados.*permissions-policy' <<<"$out")" "1 1"
+    "${out%% *} $(grep -c "quedaron instalados.*${APP_SECURITY_HEADERS##* }" <<<"$out")" "1 1"
 }
 
-for test in $(declare -F | awk '$3 ~ /^test_/ { print $3 }'); do
-  (
-    failures=0
-    "$test"
-    rm -rf "$FAKE"
-    exit "$failures"
-  ) || failed=$((failed + 1))
-done
-[[ $failed -eq 0 ]] || {
-  echo "$failed prueba(s) de install-caddy.sh fallaron." >&2
-  exit 1
+test_moving_to_a_sites_folder_drops_the_comment_of_an_older_template_name() {
+  setup
+  printf '\n# %s (deploy/%s.caddy)\nimport %s\nimport %s/*\n' "${APP_NAME^}" "$APP_NAME" "$FAKE/etc/$APP_NAME.caddy" \
+    "$FAKE/etc/sites" >>"$FAKE/etc/Caddyfile"
+  install_site "$FAKE/etc/sites"
+  check "the old comment and import go, the rest of the Caddyfile stays" \
+    "$(grep -c "$APP_NAME" "$FAKE/etc/Caddyfile") $(grep -c 'Do not touch\|other.test' "$FAKE/etc/Caddyfile")" "0 2"
 }
+
+run_tests install-caddy.sh

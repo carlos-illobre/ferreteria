@@ -4,7 +4,10 @@
 # another port. Oracle's image ends INPUT with a REJECT, so each rule goes right before it, both live and in
 # /etc/iptables/rules.v4 (what the machine loads when it starts). With ufw active, ufw does it instead.
 # Oracle's own network rules (the security list of the VCN) live in its console: deploy/oracle/README.md.
+# Generic: only the name of its backup copy comes from app.conf.
+# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
+source "$(dirname "$0")/../app.conf"
 
 RULES=/etc/iptables/rules.v4
 
@@ -19,7 +22,7 @@ open_live() {
 open_saved() {
   local line="-A INPUT $*" copy
   if [[ ! -f $RULES ]] || grep -qxF -- "$line" "$RULES"; then return 0; fi
-  [[ -f $RULES.before-ferrebress ]] || cp -p "$RULES" "$RULES.before-ferrebress"
+  [[ -f $RULES.before-$APP_NAME ]] || cp -p "$RULES" "$RULES.before-$APP_NAME"
   copy=$(mktemp)
   awk -v line="$line" '
     /^\*filter/ { filter = 1 }

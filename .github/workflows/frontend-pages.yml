@@ -1,6 +1,7 @@
 # Publica el frontend navegable en GitHub Pages (ADR-0011), rama gh-pages:
 # main en la raíz (https://<dueño>.github.io/<repo>/) y cada rama en ramas/<rama>/.
 # Lo último publicado es lo que se ve. Sin servidor: cada api.ts responde con sus mocks/ (ADR-0046).
+# Acciones fijadas por el SHA de su commit (el comentario dice la versión).
 name: Frontend en GitHub Pages
 
 on:
@@ -26,9 +27,9 @@ jobs:
   publicar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -68,7 +69,7 @@ jobs:
               git archive origin/gh-pages ramas | tar -x -C site
             fi
           fi
-      - uses: peaceiris/actions-gh-pages@v4
+      - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
