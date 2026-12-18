@@ -1,1 +1,0 @@
-import{Gn as e}from"./index-aowk3-AX.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

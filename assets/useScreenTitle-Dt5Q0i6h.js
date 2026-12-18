@@ -1,1 +1,0 @@
-import{mn as e,yr as t}from"./index-aowk3-AX.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
