@@ -2,7 +2,7 @@
 
 **Objetivo:** que solo las personas autorizadas entren al sistema, rápido y sin contraseñas.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12.
+**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12, RF-US-13.
 **Dependencias:** ninguna.
 
 ## Flujo principal — entrar en el celular
@@ -33,6 +33,12 @@
 ## Flujo alternativo — sesión vencida a mitad de una tarea
 La pantalla queda como está y se pide entrar encima (huella en el celular, QR en la laptop); lo cargado
 no se pierde.
+
+## Flujo — consultar la privacidad
+1. Desde el ingreso, sin entrar, la persona toca «Privacidad» (en la compu, al pie de la tarjeta; en el celular, al
+   final de «Conocer más»).
+2. El sistema muestra qué datos guarda y para qué, y a quién pedir verlos o borrarlos (RF-US-13).
+3. «Volver al ingreso» vuelve a la pantalla de ingreso.
 
 ## Reglas
 - MVP: todos los usuarios pueden ver y hacer todo (sin roles).

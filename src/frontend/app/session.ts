@@ -5,6 +5,7 @@ import { signal } from "@preact/signals";
 import { HttpError } from "@lib/http/HttpError";
 import { deleteSession, getAccount } from "@features/login/api";
 import type { Account } from "@shared/login/types";
+import { findScreen } from "./findScreen";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
 const LOGIN = `${import.meta.env.BASE_URL}login`;
@@ -17,7 +18,8 @@ const load = async (): Promise<void> => {
   try {
     user.value = (await getAccount()).account;
   } catch (error) {
-    if (isOut(error) && location.pathname !== LOGIN) location.replace(LOGIN);
+    // A screen without a session (Ingreso, Privacidad: RF-US-13) stays where it is.
+    if (isOut(error) && !findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
   }
 };
 

@@ -8,5 +8,6 @@ export interface ScreenRoute {
   Screen: ComponentType;
   // A screen opened from a list (a product, an order): it goes back to it, under its tab.
   parent?: string;
+  // Without the frame and without a session: Ingreso and Privacidad (RF-US-13).
   isFrameless?: boolean;
 }

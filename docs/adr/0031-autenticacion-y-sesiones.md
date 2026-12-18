@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-09 a RF-US-12, CU-01; RNF-16, RNF-19, RNF-24
+- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-09 a RF-US-13, CU-01; RNF-16, RNF-19, RNF-24
 
 ## Contexto
 Identidad de Google, huella con passkeys y QR para entrar en la laptop (RF-US-01, RF-US-02). En el
@@ -67,6 +67,13 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 8. Límite de intentos en las rutas de ingreso.
 9. **Dominio:** subdominio **DuckDNS** en el MVP. Se pasa a un dominio propio si Google no lo acepta, si
    DuckDNS se cae una vez dentro de la ventana de servicio, o antes de pasar a producción.
+10. **Privacidad pública** (RF-US-13): Google pide una página de inicio (el ingreso) y una política de privacidad
+    para publicar el cliente OAuth. Es una pantalla más de la aplicación, `/privacidad`, sin marco ni sesión: el
+    servidor responde `index.html` con 200 como a toda pantalla y el texto lo dibuja el navegador (Google lee páginas
+    hechas con JavaScript; no hace falta dibujarla en el servidor). El texto vive en el código, con la fecha de su
+    último cambio. El **correo de contacto** no va en el repositorio (es público): es `CONTACT_EMAIL` del `env` del
+    servidor, que la página pide a `GET /api/privacy/contact`, sin sesión; vacío, la página manda a consultar en el
+    local.
 
 ## Justificación
 - **Seguridad:** sesiones revocables; la huella no sale del celular; el QR no sirve sin el secreto de la

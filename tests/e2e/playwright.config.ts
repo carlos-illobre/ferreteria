@@ -35,6 +35,8 @@ export default defineConfig({
       E2E_PHONE_TOKEN: e2ePhoneToken,
       E2E_BARE_PHONE_TOKEN: e2eBarePhoneToken,
       E2E_PORT: String(e2ePort),
+      // RF-US-13: an invented contact for Privacidad.
+      CONTACT_EMAIL: "consultas@ejemplo.com",
     },
     reuseExistingServer: false,
     timeout: 180_000,

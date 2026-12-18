@@ -44,7 +44,8 @@
 - **[SI]** Es la pantalla original que eligió el usuario, copiada tal cual (lienzo de 1536 × 1024 que se
   escala a la ventana) y con los colores de la paleta: escena oscura a la izquierda con la curva, la foto
   del local (`src/frontend/features/login/assets/local.jpg`) entre lo oscuro y lo claro, celular apoyado en la mesa y
-  tarjeta «Entrá con tu celular» (QR, 2 pasos, «o», Google, aviso, pie). No se le agregan piezas.
+  tarjeta «Entrá con tu celular» (QR, 2 pasos, «o», Google, aviso, pie). No se le agregan piezas. El pie
+  termina con el enlace discreto «Privacidad» (RF-US-13).
 - **[SI]** Los dos fondos llevan degradado en ángulo: lo oscuro va de abajo a la izquierda (más oscuro) a arriba a la
   derecha (más claro); lo claro, al revés: claro arriba a la izquierda y con más tinta abajo a la derecha.
 - **[SI]** El lienzo ocupa todo el ancho: el sobrante se reparte entre el texto, la escena y la tarjeta,
@@ -72,6 +73,12 @@
   van arriba a la derecha, y las piezas entran de a una.
 - **[OK]** «Conocer más» baja a tarjetas de vidrio sobre la foto: «Para el día a día» (vender, precios, stock) y
   «El celular y la compu» (lector de códigos, fotos de remitos, huella). Sin «?» y solo con lo que el MVP hace.
+  Termina con el enlace discreto «Privacidad» (RF-US-13).
+
+## Privacidad
+- **[OK]** Página de texto en una columna, sobre el fondo de la aplicación, en una tarjeta con el logo; «Volver al
+  ingreso» y el sol y la luna arriba. Igual en la compu y en el celular, sin animaciones. Palabras simples y solo lo
+  que el MVP hace (RF-US-13).
 
 ## Datos de prueba
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».

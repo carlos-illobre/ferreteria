@@ -1,4 +1,4 @@
-// CU-01
+// CU-01 RF-US-13
 // «Entrá con tu celular»: the computer's code, its two steps and its countdown; Google as the alternative.
 import type { JSX } from "preact";
 import logo from "@domain/Brand/logo.svg";
@@ -46,6 +46,11 @@ const Foot = (): JSX.Element => (
     <span class={styles.rule} />
     <img class={styles.onLight} src={logo} alt="Ferrebress" />
     <img class={styles.onDark} src={logoDark} alt="" />
+    <span class={styles.rule} />
+    {/* RF-US-13: public, without a session. */}
+    <a class={styles.privacy} href={`${import.meta.env.BASE_URL}privacidad`}>
+      Privacidad
+    </a>
   </div>
 );
 

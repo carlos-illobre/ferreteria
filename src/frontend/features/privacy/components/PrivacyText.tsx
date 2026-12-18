@@ -1,0 +1,119 @@
+// RF-US-13
+// The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, RNF-01, RNF-22), in plain words.
+// A change to what the app keeps or shares changes this text and its date.
+import type { ComponentChildren, JSX } from "preact";
+import styles from "./PrivacyText.module.css";
+
+// The day of the text's last change: no history, only this date.
+const updated = "18 de diciembre de 2026";
+
+export interface PrivacyTextProps {
+  // From the server's CONTACT_EMAIL; null: none; undefined: still asking.
+  email: string | null | undefined;
+}
+
+const Part = ({ title, children }: { title: string; children: ComponentChildren }): JSX.Element => (
+  <section class={styles.part}>
+    <h2>{title}</h2>
+    {children}
+  </section>
+);
+
+const Contact = ({ email }: PrivacyTextProps): JSX.Element | null => {
+  if (email === undefined) return null;
+  if (email === null)
+    return <p>Para ver o borrar tus datos, o por cualquier duda, consultá en persona en el local.</p>;
+  return (
+    <p>
+      Para ver o borrar tus datos, o por cualquier duda, escribí a <a href={`mailto:${email}`}>{email}</a>.
+    </p>
+  );
+};
+
+const WhatIsKept = (): JSX.Element => (
+  <Part title="Qué datos se guardan">
+    <ul>
+      <li>
+        <b>Tu correo de Google</b>, solo para saber quién entra. De tu cuenta de Google no se pide nada más:
+        ni contactos, ni fotos, ni archivos.
+      </li>
+      <li>
+        <b>Tus sesiones</b>: si entraste desde el celular o la compu, y hasta cuándo vale la sesión.
+      </li>
+      <li>
+        <b>Tu huella no se guarda</b>: queda en tu celular. El celular solo le confirma al sistema que fuiste
+        vos, con una llave de acceso.
+      </li>
+      <li>
+        <b>Los datos del negocio</b>: productos, precios, ventas, caja, compras, pedidos, proveedores y los
+        clientes con cuenta corriente (nombre, CUIT y deuda).
+      </li>
+      <li>
+        <b>Fotos</b>: de productos, de remitos, facturas y comprobantes, y las capturas que se mandan en
+        Sugerencias.
+      </li>
+    </ul>
+  </Part>
+);
+
+const WhoSeesIt = (): JSX.Element => (
+  <Part title="Con quién se comparte">
+    <ul>
+      <li>Con Google, solo para entrar.</li>
+      <li>
+        Con un servicio de inteligencia artificial, las fotos de remitos, facturas, hojas del cuaderno y
+        comprobantes, para leerlas. Solo se usan servicios que no usan esas fotos para entrenar.
+      </li>
+      <li>
+        Si no se puede leer la lista de precios de un proveedor y se pide un lector nuevo, se publica una
+        muestra de esa lista con los números cambiados.
+      </li>
+    </ul>
+    <p>Nada se vende ni se usa para publicidad.</p>
+  </Part>
+);
+
+const WhereAndHowLong = (): JSX.Element => (
+  <Part title="Dónde se guardan y por cuánto tiempo">
+    <ul>
+      <li>Todo se guarda en un servidor de Ferrebress en Oracle Cloud, en Brasil.</li>
+      <li>
+        Antes de cada actualización se guarda una copia en el mismo servidor; todavía no hay copias en otro
+        lugar.
+      </li>
+      <li>Las ventas, los movimientos de stock y los precios se guardan siempre.</li>
+      <li>
+        Las fotos de remitos, facturas y comprobantes se borran apenas se confirma o se descarta su lectura.
+      </li>
+      <li>La sesión dura hasta 30 días en el celular y hasta 7 días en la compu.</li>
+      <li>
+        Si a alguien le quitan el permiso, ya no puede entrar y se borran sus sesiones y su llave de acceso.
+        Su correo queda junto a lo que hizo, por ejemplo una venta.
+      </li>
+    </ul>
+  </Part>
+);
+
+export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
+  <div class={styles.text}>
+    <h1>Privacidad</h1>
+    <p class={styles.lead}>
+      Ferrebress es el sistema interno de una ferretería: solo entran las personas del local que tienen
+      permiso. La ferretería es la responsable de los datos.
+    </p>
+    <p class={styles.date}>Última actualización: {updated}</p>
+    <WhatIsKept />
+    <WhoSeesIt />
+    <WhereAndHowLong />
+    <Part title="Cookies">
+      <p>
+        Solo las necesarias para entrar y mantener la sesión abierta. La compu o el celular también recuerdan
+        tus preferencias (modo claro u oscuro, colores y animaciones). No hay publicidad ni herramientas de
+        seguimiento.
+      </p>
+    </Part>
+    <Part title="Tus datos">
+      <Contact email={email} />
+    </Part>
+  </div>
+);

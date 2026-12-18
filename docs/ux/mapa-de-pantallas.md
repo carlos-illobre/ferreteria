@@ -58,11 +58,19 @@
 | P-16 | Administración | Más | CU-02, CU-01 |
 | P-17 | Configuración | Más | CU-02 |
 | P-18 | Sugerencias | Más | CU-17 |
+| P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
 
 ### P-01 Ingreso
 - **Laptop:** QR de un solo uso con cuenta regresiva y los pasos "apuntá el celular / poné la huella"; "Continuar con Google" como alternativa. Referencia: [`referencias/login-laptop.webp`](referencias/login-laptop.webp).
 - **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop: confirmación + huella.
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
+- **Privacidad:** enlace discreto a P-19 (compu: pie de la tarjeta; celular: final de «Conocer más»).
+
+### P-19 Privacidad
+- **Muestra:** sin sesión y sin marco: qué datos se guardan, con quién se comparten, dónde y por cuánto tiempo,
+  cookies, a quién pedir ver o borrar los datos (el correo del servidor o «consultá en persona en el local») y la
+  fecha del último cambio (RF-US-13).
+- **Acciones:** «Volver al ingreso» · sol y luna.
 
 ### P-02 Productos
 - **Muestra:** buscador con foco listo; resultados con la foto de cada producto y el **precio de lista
@@ -179,7 +187,7 @@
 - **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar).
 
 ## Cobertura
-Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
+Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
 P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18).
@@ -196,6 +204,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
 | RF-US-08 | P-01 | El ingreso no ofrece manual |
+| RF-US-13 | P-01 → P-19 | «Privacidad» en el ingreso; la página pública con el contacto del servidor |
 | RF-LP-01, RF-LP-08 | P-12, P-02 | Subir una lista; buscar en el catálogo |
 | RF-LP-02 a RF-LP-07, RF-LP-09 a RF-LP-12 | P-12 (estados) · sin pantalla | Parsers, IVA, reemplazo de listas, formatos, pesos |
 | RF-LP-13 | P-02, P-03 | «Por cantidad», tal cual lo dice la lista |
