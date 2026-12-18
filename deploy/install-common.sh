@@ -2,18 +2,20 @@
 # Installs or restores Ferrebress on a shared Ubuntu machine (ADR-0032 §2–3, §6; ADR-0043 §1–3; ADR-0045):
 # rootless Podman under its own user, the Quadlet, the env file, the automatic deploy, the Caddy site and the
 # first authorized email (ADR-0031 §1). Idempotent: run it again to repair or restore. It only adds: it touches
-# no other user, container or site, and never rewrites the main Caddyfile (it appends one import line). A provider's
-# install.sh calls it after its own steps. Run from a clone of the repository:
+# no other user, container or site, and never rewrites the main Caddyfile: by default it appends one import
+# line; with --caddy-sites-dir it leaves it alone, but for removing that line if an earlier run added it
+# (install-caddy.sh). A provider's install.sh calls it after its own steps. Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> --port <local port> --email <first email> \
-#     [--commit <sha of main>] [--caddyfile /etc/caddy/Caddyfile]
+#     [--commit <sha of main>] [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "$0")" && pwd)
 source "$DEPLOY_DIR/app-user.sh"
 
 CADDYFILE=/etc/caddy/Caddyfile
+CADDY_SITES_DIR=""
 COMMIT=""
-usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> --email <correo> [--commit <sha>] [--caddyfile <ruta>]"; }
+usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> --email <correo> [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>]"; }
 while [[ $# -gt 0 ]]; do
   case $1 in
     --domain) DOMAIN=${2,,} ;;
@@ -21,6 +23,7 @@ while [[ $# -gt 0 ]]; do
     --email) EMAIL=${2,,} ;;
     --commit) COMMIT=$2 ;;
     --caddyfile) CADDYFILE=$2 ;;
+    --caddy-sites-dir) CADDY_SITES_DIR=$2 ;;
     *) usage ;;
   esac
   shift 2 || usage

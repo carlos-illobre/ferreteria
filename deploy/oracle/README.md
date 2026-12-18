@@ -32,9 +32,11 @@ repara sin perder nada. Solo **agrega**: no toca otros usuarios, contenedores, s
    vez al arrancar la máquina). Si la máquina lo permite, suma el aislamiento con espacios de nombres; si no,
    lo avisa. `env` recibe `DEPLOY_NTFY_TOPIC`, generado sin mostrarse, si no lo tenía.
 7. **Primer correo autorizado:** solo si todavía no hay ninguno.
-8. **Caddy:** escribe `ferrebress.caddy` junto al Caddyfile principal y le **agrega** una línea `import`;
-   corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se cortan). Si Caddy
-   lo rechaza, los dos archivos vuelven a como estaban.
+8. **Caddy**, de una de dos formas (ver [Dónde va el sitio de Caddy](#dónde-va-el-sitio-de-caddy)): escribe
+   `ferrebress.caddy` junto al Caddyfile principal y le **agrega** una línea `import`, o, con
+   `--caddy-sites-dir`, lo escribe en la carpeta de sitios que el Caddyfile principal ya importa, sin tocarlo.
+   Corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se cortan). Si Caddy
+   lo rechaza, todo lo que tocó vuelve a como estaba.
 9. **Verifica** HTTPS, `/api/health` y las cabeceras de seguridad; avisa si los parches automáticos no
    están como pide ADR-0043 §2 y muestra `host.engineOverhead`.
 
@@ -43,6 +45,20 @@ Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño responde 502
 Supone el Caddy compartido instalado como servicio de systemd `caddy` (paquete de Ubuntu o de Caddy) con su
 Caddyfile en `/etc/caddy/Caddyfile` (otra ruta: `--caddyfile <ruta>`). Si no lo encuentra, se detiene antes
 de tocar nada.
+
+### Dónde va el sitio de Caddy
+
+- **Sin parámetro:** `ferrebress.caddy` junto al Caddyfile principal, más una línea
+  `import <carpeta del Caddyfile>/ferrebress.caddy` al final del Caddyfile.
+- **Con `--caddy-sites-dir <carpeta de sitios>`:** para una máquina cuyo Caddyfile principal no se toca y ya
+  importa una carpeta de sitios (por ejemplo con `import <carpeta de sitios>/*`). El sitio va en
+  `<carpeta de sitios>/ferrebress.caddy` y el Caddyfile principal queda igual. Después de escribirlo comprueba
+  con `caddy adapt` que Caddy vea el dominio; si no, borra el sitio, no cambia nada y avisa que el Caddyfile
+  principal tiene que importar esa carpeta.
+
+La elección queda anotada en `/home/ferrebress/deploy/caddy-site`: al volver a instalar sin el parámetro se
+sigue usando la misma carpeta. Si una instalación anterior usó la forma sin parámetro, la primera con
+`--caddy-sites-dir` borra ese archivo y su línea `import` (y los devuelve si Caddy rechaza la configuración).
 
 ## Preparar (una sola vez)
 
@@ -64,6 +80,8 @@ Por SSH, con el usuario administrador:
 git clone https://github.com/<dueño>/ferreteria.git ~/ferreteria   # la primera vez
 git -C ~/ferreteria pull                                           # las siguientes
 sudo ~/ferreteria/deploy/oracle/install.sh --domain <subdominio>.duckdns.org --port <puerto> --email <correo>
+# si el Caddyfile principal no se toca y ya importa una carpeta de sitios, agregar:
+#   --caddy-sites-dir <carpeta de sitios>
 ```
 
 Termina con `Listo: https://<subdominio>.duckdns.org`. Anotar el `host.engineOverhead` que muestra.
@@ -277,7 +295,8 @@ rm ~/ferrebress-datos.tar.gz                                             # en la
 fb systemctl --user disable --now ferrebress-listen ferrebress-deploy
 fb systemctl --user stop ferrebress
 sudo loginctl disable-linger ferrebress
-# Borrar la línea «import …/ferrebress.caddy» del Caddyfile principal y el archivo, y después:
+# Borrar el sitio (el archivo que dice /home/ferrebress/deploy/caddy-site) y, si se instaló sin
+# --caddy-sites-dir, su línea «import …/ferrebress.caddy» del Caddyfile principal; después:
 sudo systemctl reload caddy
 sudo rm -r /etc/systemd/system/user@$(id -u ferrebress).service.d
 sudo userdel -r ferrebress        # borra su carpeta: la base y las fotos
