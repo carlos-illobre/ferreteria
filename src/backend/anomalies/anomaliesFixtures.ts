@@ -3,10 +3,9 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { AnomalyData, TypedAnomaly } from "@shared/anomalies/anomalyData";
-import type { Anomaly, AnomalyType } from "@shared/anomalies/types";
+import type { AnomaliesData, Anomaly, AnomalyType } from "@shared/anomalies/types";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { seededApp } from "@backend/app/seededApp";
-import { shownAnomalies } from "@backend/app/shownAnomalies";
 import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 
@@ -127,7 +126,7 @@ export const addProvisional = async ({ db }: TestApp): Promise<string> => {
   return id;
 };
 
-// The only anomaly of a new server, as the screen shows it.
+// The only anomaly of a new server, as the server sends it (an amount compared, a number in pesos).
 export const storedLookOf = async (
   type: AnomalyType,
   subject: string,
@@ -135,7 +134,7 @@ export const storedLookOf = async (
 ): Promise<Anomaly | undefined> => {
   const app = await seededApp();
   await addStoredAnomaly(app, { type, subject, data });
-  return (await shownAnomalies(app))[0];
+  return ((await (await app.request("/api/anomalies/anomalies")).json()) as AnomaliesData).anomalies[0];
 };
 
 export const lookOf = <T extends AnomalyType>(

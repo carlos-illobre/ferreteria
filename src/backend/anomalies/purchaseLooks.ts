@@ -3,7 +3,6 @@
 import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { dayMonth } from "@shared/dates/dayMonth";
-import { formatMoney } from "@shared/money/formatMoney";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
 
 export const USE_INVOICE = "Usar el precio de la factura";
@@ -41,8 +40,8 @@ const invoicePrice: Look = ({ subject, data }) => {
     detail:
       facts &&
       compare(
-        [`En el pedido ${facts.orderCode}`, formatMoney(facts.orderPrice)],
-        [`En la factura ${facts.invoiceNumber}`.trim(), formatMoney(facts.invoicePrice)],
+        [`En el pedido ${facts.orderCode}`, facts.orderPrice],
+        [`En la factura ${facts.invoiceNumber}`.trim(), facts.invoicePrice],
         changeNote(facts.orderPrice, facts.invoicePrice),
       ),
     fix: USE_INVOICE,

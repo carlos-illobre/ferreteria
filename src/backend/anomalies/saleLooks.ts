@@ -19,7 +19,7 @@ const manualPrice: Look = ({ subject, data }) => {
       what: `${subject} · ${formatMoney(facts.manualPrice)}`,
       ...sale,
     },
-    compare(["Sugerido", formatMoney(facts.suggested)], ["Cobrado", formatMoney(facts.manualPrice)]),
+    compare(["Sugerido", facts.suggested], ["Cobrado", facts.manualPrice]),
   );
 };
 
@@ -36,8 +36,8 @@ const priceChangedAtCharge: Look = ({ subject, data }) => {
   return reviewOnly(
     look,
     compare(
-      ["Se cobró", formatMoney(facts.chargedPrice)],
-      ["Precio nuevo", formatMoney(facts.newPrice)],
+      ["Se cobró", facts.chargedPrice],
+      ["Precio nuevo", facts.newPrice],
       "Una lista cambió el precio mientras se cobraba: se cobró el que se mostró.",
     ),
   );
@@ -46,10 +46,7 @@ const priceChangedAtCharge: Look = ({ subject, data }) => {
 const belowCost: Look = ({ subject, data }) => {
   const facts = parsed(schemas.belowCost, data);
   const look = { kind: "price", title: "Venta por debajo del costo", what: subject, ...sale } as const;
-  return reviewOnly(
-    look,
-    facts && compare(["Costo", formatMoney(facts.cost)], ["Cobrado", formatMoney(facts.unitPrice)]),
-  );
+  return reviewOnly(look, facts && compare(["Costo", facts.cost], ["Cobrado", facts.unitPrice]));
 };
 
 const saleVoided: Look = ({ subject, data }) => {
@@ -72,11 +69,7 @@ const cashDifference: Look = ({ subject, data }) => {
   } as const;
   return reviewOnly(
     look,
-    facts &&
-      compare(
-        ["Esperado", formatMoney(facts.expectedCents / 100)],
-        ["Contado", formatMoney(facts.countedCents / 100)],
-      ),
+    facts && compare(["Esperado", facts.expectedCents / 100], ["Contado", facts.countedCents / 100]),
   );
 };
 
