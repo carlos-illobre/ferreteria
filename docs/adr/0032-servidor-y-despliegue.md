@@ -37,28 +37,11 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 1. **Carpeta `deploy/`:** todo lo del despliegue vive en `deploy/`; lo propio de un proveedor, en
    `deploy/<proveedor>/` con su `README.md`. Cambiar de proveedor es **agregar** una carpeta. Ningún
    secreto ni dato que identifique la máquina (IP, nombres de host, dominio, usuarios de administración,
-   puertos de otras aplicaciones): se pasan al instalar.
-   ```
-   deploy/
-     README.md            qué es común, cómo se suma un proveedor (para agentes)
-     Dockerfile           la imagen, construida en GitHub (ADR-0041)
-     ferrebress.container el contenedor como archivo Quadlet (ADR-0045)
-     ferrebress.caddy     el bloque del sitio; dominio y puertos por variable
-     env.example          nombres de las variables, sin valores
-     install-common.sh    pasos comunes e idempotentes (punto 6)
-     install-caddy.sh     agrega el sitio al Caddy compartido sin reemplazar su configuración (lo usa install-common.sh)
-     app-user.sh          el usuario de la aplicación y cómo correr un comando como él (lo usan los scripts)
-     sql.sh               una sentencia SQL sobre la base, dentro del contenedor (punto 8)
-     data-copy.sh         exporta e importa los datos para mudar de máquina, sin fotos de documentos (punto 9)
-     switch.sh            el despliegue (punto 5)
-     ntfy-listen.sh       escucha el aviso de despliegue (punto 4)
-     ferrebress-listen.service, ferrebress-deploy.service   sus unidades de systemd de usuario
-     oracle/
-       README.md          preparar, restaurar y operar este ambiente, paso a paso (para agentes)
-       install.sh         lo propio de Oracle (reglas de red de la nube, firewall de la imagen de Ubuntu
-                          de Oracle) y después llama a install-common.sh
-       firewall.sh        abre 80 y 443 en el firewall de la imagen, agregando reglas sin reemplazar ninguna
-   ```
+   puertos de otras aplicaciones): se pasan al instalar. **Lo genérico se separa de lo propio de la
+   aplicación** (Constitución 12.8): los scripts, las plantillas del contenedor y de las unidades y los
+   workflows toman de `deploy/app.conf` el nombre, el puerto interno, la salud, la carpeta de datos, la base,
+   los topes y las cabeceras, así otra aplicación de la misma máquina copia la carpeta y edita solo lo suyo.
+   Qué archivo es cada cosa y la tabla de genérico y propio: `deploy/README.md`.
 2. **Usuario `ferrebress`** sin contraseña ni SSH, con el motor sin root (ADR-0045) y `linger` activado
    para que su servicio y su socket arranquen con la máquina. Todo lo suyo vive en su carpeta: `data/`
    (base, fotos y planillas; carpeta 700, base 600) y `env` (secretos, 600).

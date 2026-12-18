@@ -1,133 +1,154 @@
 # Ferrebress en la VPS de Oracle
 
-Preparar, instalar, operar y restaurar Ferrebress en la VPS Ampere A1 con Ubuntu 24.04, compartida con otra
-aplicación (ADR-0032, ADR-0043, ADR-0045). Lo común está en [deploy/](../README.md).
+La guía completa para instalar, conectar y operar Ferrebress en una VPS Ampere A1 de Oracle con Ubuntu 24.04,
+compartida con otras aplicaciones detrás de un Caddy compartido (ADR-0032, ADR-0043, ADR-0045). Está escrita
+para el responsable, sin conocimientos de servidores, y para el agente que lo ayude. Qué es cada archivo y cómo
+usar esta carpeta en otro proyecto: [deploy/README.md](../README.md). Otra aplicación hecha con esta carpeta usa
+esta misma guía con su `APP_NAME` de `deploy/app.conf` donde acá dice `ferrebress`.
 
-Nada de la máquina (IP, dominio, usuarios, otras aplicaciones) se escribe en el repositorio: va en los
-parámetros o en el servidor. En los comandos, `<subdominio>`, `<puerto>`, `<correo>` y `<dueño>` se reemplazan.
+Nada de la máquina se escribe en el repositorio. En los comandos se reemplaza:
 
-## Qué hace `install.sh`
+| Marca | Qué es |
+| --- | --- |
+| `<subdominio>` | El nombre completo del sitio, por ejemplo `mi-negocio.duckdns.org` |
+| `<puerto>` | El puerto local libre elegido para el contenedor (solo escucha en `127.0.0.1`) |
+| `<correo>` | El primer correo autorizado a entrar a Ferrebress |
+| `<carpeta de sitios>` | La carpeta de sitios que importa el Caddyfile principal, si la máquina la usa |
+| `<usuario admin>`, `<host>` | El usuario con el que entrás por SSH y la dirección de la máquina |
+| `<dueño>/<repositorio>` | El repositorio en GitHub, tal como aparece en su dirección |
+| `<clon>` | La carpeta donde está el clon del repositorio en la máquina |
 
-Se corre con `sudo` desde un clon del repositorio. Es la instalación **y** la restauración; correrla de nuevo
-repara sin perder nada. Solo **agrega**: no toca otros usuarios, contenedores, sitios ni reglas.
+Un identificador (un commit, el tema, el ID de cliente, un token) **se copia siempre de donde sale**, nunca se
+completa ni se escribe a mano: una letra cambiada da un error que no explica nada.
 
-1. **Firewall** (`firewall.sh`): abre 80 y 443 si están cerrados, antes del `REJECT` de la imagen de Oracle,
-   en vivo y en `/etc/iptables/rules.v4` (guarda una copia `rules.v4.before-ferrebress`). Con `ufw` activo,
-   usa `ufw allow`. No borra ni reordena ninguna regla.
-2. **Paquetes:** instala Podman (≥ 4.4), `uidmap`, `slirp4netns` y `python3` si faltan. Si los instaló él, apaga el
-   socket y el servicio de Podman de root y su temporizador de actualización automática, que Ferrebress no
-   usa (ADR-0045 §1 y §3). Nada más del sistema se apaga.
-3. **Usuario `ferrebress`:** de sistema, sin contraseña, sin SSH ni shell; rangos de ids propios para Podman
-   sin root; `linger` para que su servicio arranque con la máquina; un agregado de systemd **solo para su
-   usuario** (`/etc/systemd/system/user@<uid>.service.d/ferrebress.conf`) para que valgan los topes de CPU y
-   memoria. En el systemd de ese usuario apaga `podman.socket` y `podman-auto-update.timer`, que el paquete
-   de Podman activa para todos los usuarios; no toca los de otros usuarios ni la configuración global.
-4. **Archivos:** `data/` 700 con base y archivos 600; `env` 600 completado con los nombres de `env.example`
-   sin pisar valores.
-5. **Imagen:** la de `:main`, la última publicada por el workflow «Despliegue» (o `--commit <sha>`; si
-   `:main` todavía no existe, la del último commit de `main`), fijada por su digest; el Quadlet en
-   `~ferrebress/.config/containers/systemd/`; arranca el servicio y espera `/api/health`. La base se crea
-   con las migraciones al arrancar.
-6. **Despliegue automático** (ADR-0032 §4–5): copia `switch.sh` y `ntfy-listen.sh` a `~ferrebress/deploy/`
-   (de root, solo lectura para el usuario), instala y activa `ferrebress-listen.service` (escucha el aviso con
+## Tu terminal por SSH
+
+Varios pasos los hacés **vos**, en tu propia terminal, porque muestran o cargan secretos
+([por qué](#por-qué-los-secretos-van-solo-por-tu-terminal)).
+
+1. Abrí la terminal: en Mac, *Terminal* (Cmd+Espacio, escribí «Terminal»); en Linux, *Terminal*; en Windows,
+   *PowerShell* (menú Inicio, escribí «PowerShell»).
+2. Escribí `ssh <usuario admin>@<host>` y Enter. Si pide la clave o el segundo factor, dalos.
+3. Para pegar: Cmd+V en Mac, Ctrl+Shift+V en Linux, clic derecho en PowerShell.
+4. Al terminar: `clear` (borra la pantalla) y `exit` (cierra la conexión).
+
+## 1. Preparar (una sola vez)
+
+1. **Subdominio** (ADR-0032 §7): en duckdns.org, entrar, crear el subdominio y poner la IP pública reservada de
+   la VPS. No hace falta el actualizador de DuckDNS: la IP no cambia.
+2. **Red de Oracle:** en la consola de Oracle, la *security list* (o el NSG) de la VCN de la VPS deja entrar TCP
+   80 y 443 desde `0.0.0.0/0`. Si otra aplicación de la máquina ya tiene HTTPS, ya están.
+3. **Paquete público en GHCR** (A4), después de que «Despliegue» publicó la primera imagen: en GitHub, en el
+   repositorio, *Packages* (columna derecha) → el paquete → *Package settings* → *Change visibility* →
+   *Public*. Se comprueba con el comando de [Esperar la imagen](#2-esperar-la-imagen): da `200`.
+4. **Puerto libre:** `sudo ss -ltn` muestra los usados; elegí uno que no aparezca (por ejemplo entre 3000 y
+   3999). Si la máquina tiene una tabla de puertos, anotalo ahí.
+5. **Convenciones de la máquina:** recorrer la lista de
+   [deploy/README.md](../README.md#6-antes-de-instalar-convenciones-de-la-máquina) (si el Caddyfile se toca o
+   hay carpeta de sitios, `default_bind`, ufw o iptables, archivos que no se tocan, tabla de puertos, motor de
+   las otras aplicaciones, dónde viven los clones). Cambian qué parámetros se pasan.
+6. **El clon**, en la carpeta donde viven los clones de la máquina:
+   `git clone https://github.com/<dueño>/<repositorio>.git <clon>`.
+
+## 2. Esperar la imagen
+
+El instalador baja la imagen de GHCR. Justo después de un merge **todavía no está**: la publica el workflow
+«Despliegue» cuando termina la revisión de `main` (unos minutos). Instalar antes falla con «No pude bajar …:
+esperá que termine el workflow «Despliegue»…» sin haber tocado Caddy. Un merge que cambia solo documentación no
+construye imagen, así que lo que hay que mirar es la etiqueta `:main` (la que usa el instalador), no el último
+commit.
+
+Este comando, desde cualquier terminal y sin sesión, responde `200` si `:main` existe y es pública, y `404` si
+todavía no:
+
+```sh
+repo=<dueño>/<repositorio>    # en minúsculas
+token=$(curl -s "https://ghcr.io/token?scope=repository:$repo:pull" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+curl -sI -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $token" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+  "https://ghcr.io/v2/$repo/manifests/main"
+```
+
+Para un commit (por ejemplo antes de `switch.sh <commit>` o `--commit`), cambiar `main` por el commit completo.
+Con `401` o sin token, el paquete todavía es privado (Preparar, paso 3). También se ve en GitHub: *Actions* →
+«Despliegue», la corrida del merge en verde.
+
+## 3. Instalar
+
+Por SSH, con tu usuario administrador, cuando [la imagen está](#2-esperar-la-imagen):
+
+```sh
+git -C <clon> pull
+sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --port <puerto> --email <correo> \
+  --caddy-sites-dir <carpeta de sitios>
+```
+
+Sin carpeta de sitios (el Caddyfile principal se puede tocar), sin `--caddy-sites-dir`. Otras opciones, para
+casos raros: `--commit <commit>` (una imagen que no es `:main`) y `--caddyfile <ruta>` (otro Caddyfile que
+`/etc/caddy/Caddyfile`).
+
+Es la instalación, la restauración y la puesta al día: correrlo de nuevo con los mismos parámetros repara sin
+perder nada (la base, las fotos y los valores de `env` no se tocan).
+
+### Qué hace
+
+1. **Firewall** (`firewall.sh`): abre 80 y 443 si están cerrados. Con `ufw` activo usa `ufw allow`; si no,
+   inserta cada regla antes del `REJECT` de la imagen de Oracle, en vivo y en `/etc/iptables/rules.v4` (guarda
+   `rules.v4.before-ferrebress`). No borra ni reordena ninguna regla.
+2. **Revisa** que todo esté (sudo, `app.conf`, parámetros, correo, Caddy como servicio `caddy`, el Caddyfile,
+   el puerto libre) antes de cambiar nada más.
+3. **Paquetes:** Podman (4.4 o más), `uidmap`, `slirp4netns`, `git`, `openssl`, `curl` y `python3`, si faltan.
+   Si instaló Podman, apaga el socket, el servicio y el temporizador de actualización de Podman de root, que no
+   se usan (ADR-0045 §1 y §3).
+4. **Usuario `ferrebress`:** de sistema, sin contraseña, sin SSH ni shell; rangos de ids propios; `linger`; un
+   agregado de systemd solo para su usuario para que valgan los topes de CPU y memoria. En su systemd apaga
+   `podman.socket` y `podman-auto-update.timer`.
+5. **Archivos:** `data/` 700 con archivos 600; `env` 600 con los nombres de `env.example`, sin pisar valores;
+   `DEPLOY_NTFY_TOPIC` se genera sin mostrarse si no estaba.
+6. **Imagen:** la de `:main` (o la de `--commit`; si `:main` todavía no existe, la del último commit de `main`),
+   fijada por su digest; instala el Quadlet, arranca el servicio y espera la salud. La base se crea con las
+   migraciones al arrancar.
+7. **Despliegue automático:** copia `switch.sh`, `ntfy-listen.sh` y `app.conf` a `/home/ferrebress/deploy/`
+   (de root, solo lectura para el usuario) e instala y activa `ferrebress-listen.service` (escucha el aviso con
    una conexión saliente; no abre ningún puerto) y `ferrebress-deploy.service` (corre `switch.sh`; también una
-   vez al arrancar la máquina). Si la máquina lo permite, suma el aislamiento con espacios de nombres; si no,
-   lo avisa. `env` recibe `DEPLOY_NTFY_TOPIC`, generado sin mostrarse, si no lo tenía.
-7. **Primer correo autorizado:** solo si todavía no hay ninguno.
-8. **Caddy**, de una de dos formas (ver [Dónde va el sitio de Caddy](#dónde-va-el-sitio-de-caddy)): escribe
-   `ferrebress.caddy` junto al Caddyfile principal y le **agrega** una línea `import`, o, con
-   `--caddy-sites-dir`, lo escribe en la carpeta de sitios que el Caddyfile principal ya importa, sin tocarlo.
-   Corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se cortan). Si Caddy
-   lo rechaza, todo lo que tocó vuelve a como estaba.
-9. **Verifica** HTTPS, `/api/health` y las cabeceras de seguridad a través de Caddy: primero en las
-   direcciones donde Caddy escucha (las que dice `caddy adapt`, por ejemplo por un `default_bind`), después en
-   `127.0.0.1` y por último por la dirección pública. Si falla, avisa que el contenedor y el sitio quedaron
-   instalados y que falló solo la verificación. Además avisa si los parches automáticos no están como pide
-   ADR-0043 §2 y muestra `host.engineOverhead`.
+   vez al arrancar la máquina). Si la máquina lo permite, suma el aislamiento con espacios de nombres; si no, lo
+   avisa.
+8. **Primer correo autorizado** (`app-setup.sh`): solo si todavía no hay ninguno; muestra los autorizados.
+9. **Caddy:** escribe `ferrebress.caddy` en la carpeta de sitios (o junto al Caddyfile principal más una línea
+   `import` al final), corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se
+   cortan). Si Caddy lo rechaza, todo lo que tocó vuelve a como estaba. La elección queda en
+   `/home/ferrebress/deploy/caddy-site` y la próxima instalación la reusa.
+10. **Verifica** HTTPS, la salud y las cabeceras de seguridad a través de Caddy: en las direcciones donde Caddy
+    escucha (las de `caddy adapt`, por ejemplo por un `default_bind`), después en `127.0.0.1` y por último por la
+    dirección pública. Avisa si los parches automáticos no están como pide ADR-0043 §2 y muestra
+    `host.engineOverhead`.
 
-Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño responde 502 en vez de 413 (se corta igual).
+### Cómo termina bien
 
-Supone el Caddy compartido instalado como servicio de systemd `caddy` (paquete de Ubuntu o de Caddy) con su
-Caddyfile en `/etc/caddy/Caddyfile` (otra ruta: `--caddyfile <ruta>`). Si no lo encuentra, se detiene antes
-de tocar nada.
-
-### Dónde va el sitio de Caddy
-
-- **Sin parámetro:** `ferrebress.caddy` junto al Caddyfile principal, más una línea
-  `import <carpeta del Caddyfile>/ferrebress.caddy` al final del Caddyfile.
-- **Con `--caddy-sites-dir <carpeta de sitios>`:** para una máquina cuyo Caddyfile principal no se toca y ya
-  importa una carpeta de sitios (por ejemplo con `import <carpeta de sitios>/*`). El sitio va en
-  `<carpeta de sitios>/ferrebress.caddy` y el Caddyfile principal queda igual. Después de escribirlo comprueba
-  con `caddy adapt` que Caddy vea el dominio; si no, borra el sitio, no cambia nada y avisa que el Caddyfile
-  principal tiene que importar esa carpeta.
-
-La elección queda anotada en `/home/ferrebress/deploy/caddy-site`: al volver a instalar sin el parámetro se
-sigue usando la misma carpeta. Si una instalación anterior usó la forma sin parámetro, la primera con
-`--caddy-sites-dir` borra ese archivo y su línea `import` (y los devuelve si Caddy rechaza la configuración).
-
-## Preparar (una sola vez)
-
-1. **Subdominio** (ADR-0032 §7): en duckdns.org, entrar, crear `<subdominio>` y poner la IP pública
-   reservada de la VPS. No hace falta el actualizador de DuckDNS: la IP no cambia.
-2. **Red de Oracle:** en la consola, la *security list* (o el NSG) de la VCN de la VPS debe dejar entrar TCP
-   80 y 443 desde `0.0.0.0/0`. Si la otra aplicación ya tiene HTTPS, ya están.
-3. **Imagen pública en GHCR** (A4): en GitHub, *Packages* → `ferreteria` → *Package settings* → *Change
-   visibility* → *Public*. Se comprueba sin sesión:
-   `curl -s "https://ghcr.io/token?scope=repository:<dueño>/ferreteria:pull"` devuelve un `token`.
-4. **Puerto local libre** para el contenedor (solo escucha en `127.0.0.1`): ver los usados con
-   `sudo ss -ltn` y elegir uno que no aparezca, por ejemplo entre 3000 y 3999. Si la máquina tiene una tabla
-   de puertos de sus aplicaciones, anotar ahí el elegido.
-5. **Convenciones de la máquina.** Antes de instalar se averiguan, sin suponerlas, porque cambian qué
-   parámetros se pasan:
-   - **Caddy:** si el Caddyfile principal se puede tocar, o si dice que no y cada aplicación va en una carpeta
-     de sitios que él importa: en ese caso va `--caddy-sites-dir <carpeta de sitios>`. También en qué
-     dirección escucha (`default_bind`): el instalador la toma sola para verificar, pero conviene saberla.
-   - **Firewall:** si lo maneja `ufw` (el instalador lo usa si está activo) o `iptables` directo.
-   - **Archivos que no se tocan:** los que lo dicen en su encabezado, y cualquier regla escrita en la máquina
-     (un `README` en `/etc/caddy` o en la carpeta de sitios, por ejemplo).
-   - **Otras aplicaciones:** con qué motor de contenedores corren (Ferrebress usa Podman sin root y convive con
-     Docker o con otras aplicaciones en Podman sin tocarlas) y qué usuarios y rangos de `/etc/subuid` usan.
-   Si alguna convención no la cubre el instalador, se frena y se resuelve antes de correrlo.
-
-## Instalar (A3)
-
-Por SSH, con el usuario administrador:
-
-```sh
-git clone https://github.com/<dueño>/ferreteria.git ~/ferreteria   # la primera vez
-git -C ~/ferreteria pull                                           # las siguientes
-sudo ~/ferreteria/deploy/oracle/install.sh --domain <subdominio>.duckdns.org --port <puerto> --email <correo>
-# si el Caddyfile principal no se toca y ya importa una carpeta de sitios, agregar:
-#   --caddy-sites-dir <carpeta de sitios>
+```
+HTTPS, salud y cabeceras de seguridad: bien (<dirección donde escucha Caddy>).
+host.engineOverhead = <n> MB (conmon, red y puerto de Podman; anotalo, ADR-0045)
+Listo: https://<subdominio>
 ```
 
-Termina con `Listo: https://<subdominio>.duckdns.org`. Anotar el `host.engineOverhead` que muestra.
-Después de instalar, **probar también la otra aplicación** (ADR-0043 §1). La primera vez, seguir con
-[Despliegue automático](#despliegue-automático) (A5).
+- Las líneas que empiezan con `AVISO:` no frenan la instalación, pero cada una dice qué falta; leerlas.
+- **Anotar `host.engineOverhead`** en la tabla de aplicaciones o de puertos de la máquina, junto a Ferrebress.
+  Si pasa de 50 MB se revisa ADR-0045.
+- Los servicios del usuario (`fb` está en [Operar](#operar)):
+  ```sh
+  fb systemctl --user status ferrebress ferrebress-listen ferrebress-deploy --no-pager
+  ```
+  `ferrebress` y `ferrebress-listen` quedan `active (running)`. `ferrebress-deploy` queda
+  **`inactive (dead)`, y es lo normal**: es un servicio de una sola vez (`oneshot`) que corre solo cuando llega
+  un aviso; su última corrida dice `status=0/SUCCESS`.
+- **Probar también las otras aplicaciones** de la máquina (su salud o su página), y desde afuera (otra
+  computadora o el celular con datos):
+  ```sh
+  curl -s https://<subdominio>/api/health      # {"version":"<commit de main>"}
+  curl -sI https://<subdominio>/               # strict-transport-security, content-security-policy, …
+  ```
 
-**Si la instalación la hace un agente** (una sesión de IA que administra la máquina), el pedido le indica:
-primero leer `install.sh`, `install-common.sh` e `install-caddy.sh` y comprobar el punto 5 de «Preparar» solo
-con comandos de lectura; contar qué va a cambiar y **frenar antes de correr el instalador** hasta tener el
-visto bueno; nunca mostrar `/home/ferrebress/env`; y ante un error, mostrarlo con el comando que lo dio en
-lugar de improvisar un arreglo. Los secretos (el tema de ntfy, el cliente de Google) se leen y se cargan desde
-una terminal propia, nunca a través del agente.
-
-Una instalación anterior se actualiza igual: `git pull` y el mismo comando, con los mismos parámetros. Agrega
-lo que falte (por ejemplo, el despliegue automático) sin tocar la base, las fotos ni los valores de `env`.
-
-### Verificar desde afuera
-
-Desde otra computadora o el celular con datos:
-
-```sh
-curl -s https://<subdominio>.duckdns.org/api/health
-# {"version":"<commit de main>"}
-curl -sI https://<subdominio>.duckdns.org/
-# strict-transport-security, content-security-policy, x-content-type-options: nosniff,
-# referrer-policy: same-origin, permissions-policy: camera=(self), …
-```
-
-### Acciones recomendadas (ADR-0043 §1; el script no las hace)
+### Acciones recomendadas (ADR-0043 §1; el instalador no las hace)
 
 ```sh
 sudo ss -ltnup                                         # qué escucha hacia afuera
@@ -139,136 +160,217 @@ cat /etc/apt/apt.conf.d/20auto-upgrades                # los dos valores en "1" 
 ```
 
 Un servicio que no existe da un aviso y no pasa nada. **Nunca** apagar `iscsid` si hay una sesión iSCSI: el
-disco de arranque podría estar conectado así.
+disco de arranque podría estar conectado así. Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño
+responde 502 en vez de 413 (se corta igual).
 
-## Operar
+## 4. Conectar GitHub con el servidor (A5)
 
-Los comandos del usuario `ferrebress` llevan este prefijo (en los ejemplos, `fb`):
+Una sola vez, para que cada merge se despliegue solo.
 
-```sh
-alias fb='sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress)'
-fb systemctl --user status ferrebress          # estado
-fb systemctl --user restart ferrebress         # reiniciar
-fb podman logs --tail 100 ferrebress           # registros (tope propio de 30 MB, ADR-0045 §2)
-fb podman stats --no-stream ferrebress         # CPU y memoria
-ps -u ferrebress -o rss=,comm=                 # host.engineOverhead: conmon, slirp4netns, rootlessport
-sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # storage.used
-```
-
-- **Configuración y secretos:** `sudo nano /home/ferrebress/env` (una línea `NOMBRE=valor`, sin comillas) y
-  después `fb systemctl --user restart ferrebress`. Nunca se suben al repositorio ni se pegan en un chat.
-- **Actualizar la aplicación:** lo hace solo el despliegue automático con cada merge a `main` que cambia la
-  imagen. Un merge de solo documentación (o de pruebas o herramientas) no construye ni despliega: el servidor
-  sigue en la versión que tenía. Volver a correr `install.sh` también deja la imagen `:main`.
-- **Actualizar los scripts del servidor:** `switch.sh` y `ntfy-listen.sh` del servidor son copias en
-  `/home/ferrebress/deploy/`, y el despliegue no las cambia. Cuando un merge cambia `deploy/` (por ejemplo,
-  `switch.sh`), hay que traerlo y volver a correr la instalación con los mismos parámetros:
-  `git -C ~/ferreteria pull` y el comando de [Instalar](#instalar-a3).
-- **Volver a una versión:** ver [Volver atrás](#volver-atrás).
-
-### Despliegue automático
-
-Cada merge a `main` que cambia la imagen termina desplegado solo (ADR-0032 §4–5, ADR-0041 §6): el workflow
-«Despliegue» publica la imagen, mueve la etiqueta `:main` a ella, manda un aviso vacío al tema secreto de ntfy y
-espera que `/api/health` informe el commit nuevo. Un merge que no cambia ningún archivo de la imagen (por
-ejemplo, solo documentación) no construye ni avisa: el resumen de la corrida dice «Sin imagen nueva: el servidor
-sigue en `<commit>`». El servidor escucha ese tema con una conexión saliente (no abre nada hacia internet), no
-lee el contenido del aviso y siempre despliega la imagen `:main`; si ya es la que corre, no hace nada. Antes de
-cambiar copia la base; si la versión nueva no informa su commit, vuelve sola a la anterior y a esa copia. Al
-arrancar la máquina se pone al día con `:main`.
-
-**Conectar GitHub con el servidor (A5, una sola vez):**
-
-1. Volver a correr la instalación con los mismos parámetros (ver [Instalar](#instalar-a3)): agrega el
-   despliegue automático y genera el tema.
-2. Leer el tema. Correrlo **vos**, en tu terminal por SSH: no a través de un agente ni de un chat, porque el
-   tema quedaría en esa conversación. Es el único comando que lo muestra:
+1. **Leer el tema**, en [tu terminal](#tu-terminal-por-ssh). Es el único comando que lo muestra:
    ```sh
    sudo sed -n 's/^DEPLOY_NTFY_TOPIC=//p' /home/ferrebress/env
    ```
-   Copiar la línea que aparece (64 letras y números) y después borrar la pantalla con `clear`.
-3. En GitHub, en el repositorio: *Settings* → *Environments* → *New environment* → nombre `pruebas` →
-   *Configure environment*. En *Deployment branches and tags* elegir *Selected branches and tags* → *Add
-   deployment branch or tag rule* → `main`. Así los secretos solo llegan a corridas de `main`.
-4. En ese ambiente, *Environment secrets* → *Add environment secret*, dos veces:
+   Copiá la línea que aparece (64 letras y números) y después `clear` y `exit`.
+2. **Crear el ambiente** en GitHub, en el repositorio: *Settings* → *Environments* (menú izquierdo) → *New
+   environment* → nombre `pruebas` → *Configure environment*.
+3. En *Deployment branches and tags*, elegir *Selected branches and tags* → *Add deployment branch or tag
+   rule* → escribir `main` → *Add rule*. Así los secretos llegan solo a las corridas de `main`. **No tocar**
+   *Required reviewers* ni *Wait timer*: con ellos cada despliegue esperaría una aprobación.
+4. En *Environment secrets* → *Add environment secret*, dos veces:
    | Name | Value |
    | --- | --- |
-   | `DEPLOY_NTFY_TOPIC` | la línea copiada en el paso 2 |
-   | `DEPLOY_URL` | `https://<subdominio>.duckdns.org` (sin `/` al final) |
-   Los dos van como *secrets* (no *variables*): así no aparecen en los registros de las corridas, que en un
+   | `DEPLOY_NTFY_TOPIC` | la línea copiada en el paso 1 |
+   | `DEPLOY_URL` | `https://<subdominio>`, **sin `/` al final** |
+   Van como *secrets*, no como *variables*: así no aparecen en los registros de las corridas, que en un
    repositorio público ve cualquiera.
-5. Probarlo sin esperar un merge: *Actions* → «Despliegue» → la última corrida que publicó imagen (su resumen
-   dice «Publicada `<commit>`») → *Re-run all jobs*. No vuelve a construir: avisa al servidor y espera.
+5. **Probarlo:** *Actions* → «Despliegue» → la última corrida que publicó imagen (su resumen dice «Publicada
+   `<commit>`») → *Re-run all jobs*. No vuelve a construir: avisa al servidor y espera. Su trabajo `servidor`
+   tiene que decir `ntfy respondió 200.` y `Desplegado <commit>.` Si dice «Sin despliegue en el servidor»,
+   falta uno de los dos secretos o tiene otro nombre.
 
-Mientras falten esos secretos, el workflow publica la imagen y deja el aviso «Sin despliegue en el servidor».
+## 5. Ingreso con Google (A6)
 
-**Ver que un merge se desplegó:**
+La app de Google se **publica** («In production»), sin usuarios de prueba, para que el ambiente de pruebas
+funcione igual que producción (ADR-0031 §1). Quién entra lo decide solo la lista de correos autorizados de
+Ferrebress (el primero lo cargó el instalador; los demás, desde la aplicación).
 
-- En *Actions* → «Despliegue», la corrida del merge en verde; su trabajo `servidor` dice
-  `Desplegado <commit>`. Si el merge no cambió la imagen, `servidor` queda salteado y el resumen dice en qué
-  commit sigue el servidor. En rojo: ntfy no aceptó el aviso, o la versión nueva no informó su commit y quedaron
-  la versión y la base anteriores. GitHub avisa por correo.
-- Desde cualquier lado: `curl -s https://<subdominio>.duckdns.org/api/health` → `{"version":"<commit>"}`.
+En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta de Google del responsable:
+
+1. **Proyecto:** arriba, el selector de proyectos → *New project* → nombre (por ejemplo `Ferrebress`) →
+   *Create*, y elegirlo en el selector. Menú ☰ → *Google Auth Platform* (si pide *Get started*, pide los mismos
+   datos de los pasos 2 y 3).
+2. **Audience:** *User type* → *External*. Saltear *Add users*: no hacen falta usuarios de prueba.
+3. **Branding:** *App name* (`Ferrebress`), *User support email* y *Developer contact information* (tu
+   correo); *Application home page* `https://<subdominio>` y *Application privacy policy link*
+   `https://<subdominio>/privacidad` (Google no deja publicar sin las dos); *Authorized domains*: solo
+   `<subdominio>`. Sin logo: con logo, Google pide verificar la app. Términos de servicio, vacío. *Save*.
+4. **Data Access:** nada (los alcances `openid` y `email` vienen solos).
+5. **Clients** → *Create client* → *Application type*: *Web application* → *Name*: `Ferrebress` →
+   *Authorized JavaScript origins*: ninguno → *Authorized redirect URIs* → *Add URI* →
+   `https://<subdominio>/api/login/google/callback` → *Create*. **No cierres el cuadro** que muestra el *Client
+   ID* y el *Client secret* hasta cargarlos en el paso 7: Google puede no volver a mostrar el secreto. Si se
+   pierde, en ese mismo cliente → *Add secret* y usar el nuevo.
+6. **Audience** → *Publish app* → *Confirm*. Queda «In production».
+7. **Cargarlos en el servidor**, en [tu terminal](#tu-terminal-por-ssh):
+   ```sh
+   sudo nano /home/ferrebress/env
+   ```
+   Con las flechas, ir al final de `GOOGLE_CLIENT_ID=` y pegar el *Client ID*; después al final de
+   `GOOGLE_CLIENT_SECRET=` y pegar el *Client secret*. Sin espacios ni comillas. Guardar con Ctrl+O y Enter;
+   salir con Ctrl+X. Reiniciar y cerrar:
+   ```sh
+   sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress) systemctl --user restart ferrebress
+   clear
+   exit
+   ```
+8. **Probar:** abrir `https://<subdominio>` → *Entrar con Google* → elegir la cuenta del primer correo: tiene
+   que entrar. Con una cuenta que no está en la lista, Ferrebress no la deja entrar.
+
+La pantalla de Google puede mostrar el dominio en lugar del nombre de la app hasta verificar la marca, que es
+opcional y gratis.
+
+## 6. Token de GitHub para «Pedir el lector nuevo» (A7)
+
+Ferrebress abre un *issue* en el repositorio cuando se pide un lector de planillas nuevo (RF-LP-02). Necesita un
+token *fine-grained* que solo pueda hacer eso.
+
+1. En GitHub: tu foto (arriba a la derecha) → *Settings* → *Developer settings* (al final del menú izquierdo) →
+   *Personal access tokens* → *Fine-grained tokens* → *Generate new token*.
+2. *Token name*: `ferrebress-issues`. *Expiration*: un año (anotá la fecha para renovarlo).
+   *Resource owner*: el dueño del repositorio.
+3. *Repository access* → *Only select repositories* → el repositorio.
+4. *Permissions* → *Repository permissions* → *Issues*: *Read and write*. Nada más (*Metadata* de lectura se
+   agrega solo).
+5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar).
+6. En [tu terminal](#tu-terminal-por-ssh), `sudo nano /home/ferrebress/env`: pegar el token al final de
+   `GITHUB_ISSUES_TOKEN=` y escribir `<dueño>/<repositorio>` al final de `GITHUB_ISSUES_REPO=`. Guardar,
+   reiniciar con el mismo comando de A6, `clear` y `exit`.
+7. **Probar:** en Ferrebress, una planilla que no sabe leer → *Pedir el lector nuevo*: aparece un *issue* nuevo
+   en el repositorio. Si el token venció, la aplicación dice que no pudo pedirlo: generar otro y repetir el
+   paso 6.
+
+## Por qué los secretos van solo por tu terminal
+
+Un secreto que pasa por un chat, por un agente o por un registro queda copiado ahí: en el historial de la
+conversación, en las notas del agente, en la salida de comandos guardada. Cada copia es una puerta más que no se
+puede cerrar. Por eso se leen y se cargan solo en tu terminal, se borra la pantalla y no se pegan en ningún otro
+lado.
+
+| Secreto | Qué puede hacer quien lo tenga | Riesgo |
+| --- | --- | --- |
+| Tema de ntfy (`DEPLOY_NTFY_TOPIC`) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto; nunca elegir otra | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
+| Secreto de Google (`GOOGLE_CLIENT_SECRET`) | Hacerse pasar por Ferrebress ante Google | Alto: en ese cliente → *Add secret*, cargar el nuevo y borrar el viejo |
+| Token de GitHub (`GITHUB_ISSUES_TOKEN`) | Leer y escribir *issues* del repositorio | Alto: en GitHub, *Revoke* y generar otro |
+
+## Si la instalación la hace un agente
+
+Un agente (una sesión de IA que administra la máquina) puede instalar o poner al día, pero nunca toca secretos.
+Pegarle este pedido, con las marcas reemplazadas:
+
+```text
+Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clon>/deploy/oracle/install.sh.
+1. Primero leé <clon>/deploy/oracle/install.sh, firewall.sh, <clon>/deploy/install-common.sh,
+   install-caddy.sh, app-user.sh, app-setup.sh y app.conf, y <clon>/deploy/oracle/README.md.
+2. Comprobá solo con comandos de lectura las convenciones de la máquina de
+   <clon>/deploy/README.md («Antes de instalar: convenciones de la máquina»): Caddyfile principal o carpeta
+   de sitios, default_bind, ufw o iptables, archivos marcados «no tocar», tabla de puertos, motor de las
+   otras aplicaciones, dónde viven los clones. No supongas ninguna.
+3. Comprobá que la imagen :main existe (README de oracle, «Esperar la imagen»).
+4. Contame qué va a cambiar en la máquina y el comando exacto que vas a correr, y FRENÁ: no corras el
+   instalador hasta que te diga que sí.
+5. Nunca muestres /home/ferrebress/env ni ningún secreto, ni me pidas que te los pase.
+6. Si algo falla, mostrame el error con el comando que lo dio y frená; no improvises un arreglo.
+7. Al terminar, informá: que el Caddyfile principal no cambió (o la única línea que cambió), dónde quedó el
+   sitio, la versión que da https://<subdominio>/api/health, que las otras aplicaciones siguen respondiendo,
+   el estado de ferrebress-listen y ferrebress-deploy (este último inactive (dead) es normal), los AVISO del
+   instalador y el host.engineOverhead.
+```
+
+## Problemas conocidos
+
+| Qué pasa | Por qué | Qué hacer |
+| --- | --- | --- |
+| «No pude bajar ghcr.io/…: esperá que termine el workflow «Despliegue»…» | La imagen todavía no está publicada, o el paquete es privado | [Esperar la imagen](#2-esperar-la-imagen) y volver a correr el mismo comando. Ese error llega antes de tocar Caddy |
+| «falló solo esta verificación: Caddy no sirve https://…» | La verificación no llegó a Caddy. Caddy puede escuchar en una sola dirección (`default_bind`): el instalador ya la toma de `caddy adapt` y prueba ahí, en `127.0.0.1` y por la IP pública | El contenedor y el sitio quedaron instalados. Probar desde afuera con `curl -sI https://<subdominio>/api/health`; si no responde, ver que el subdominio apunte a la máquina, que 80 y 443 estén abiertos y `sudo journalctl -u caddy -n 50` |
+| Hay un `ferrebress.caddy` junto al Caddyfile principal y una línea `import …/ferrebress.caddy` en él, en una máquina con carpeta de sitios | Una instalación anterior corrió sin `--caddy-sites-dir` | Volver a correr con `--caddy-sites-dir <carpeta de sitios>`: escribe el sitio en la carpeta y borra el archivo viejo, la línea `import` y su comentario, todo validado; si Caddy rechaza, todo vuelve a como estaba |
+| Se corrió el instalador por error (otros parámetros, o sin la carpeta de sitios) | — | Lo que pudo cambiar: reglas de 80 y 443 (solo si estaban cerradas; copia en `rules.v4.before-ferrebress`), paquetes, el usuario `ferrebress` y sus archivos, el contenedor, las dos unidades y el sitio de Caddy (y, sin carpeta de sitios, una línea `import` al final del Caddyfile). No toca otros usuarios, contenedores ni sitios. Es seguro volver a correrlo con los parámetros correctos: deja todo como corresponde. Si no había que instalar, ver [Sacar Ferrebress](#sacar-ferrebress-de-la-máquina) |
+| Un comando con un commit, un tema o un ID falla sin explicar por qué | El identificador se completó o se escribió a mano | Copiarlo de donde sale (GitHub, la salida del comando, la consola de Google) y volver a pegarlo entero |
+| «Hubo un despliegue hace menos de un minuto» | `switch.sh` no cambia de versión dos veces en 60 s | Esperar un minuto y repetir |
+
+## Operar
+
+Los comandos del usuario `ferrebress` llevan un prefijo; en los ejemplos, `fb`:
+
+```sh
+alias fb='sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress)'
+fb systemctl --user status ferrebress --no-pager   # estado
+fb systemctl --user restart ferrebress             # reiniciar (después de cambiar env)
+fb podman logs --tail 100 ferrebress               # registros (tope propio de 30 MB, ADR-0045 §2)
+fb podman stats --no-stream ferrebress             # CPU y memoria
+ps -u ferrebress -o rss=,comm=                     # host.engineOverhead: conmon, slirp4netns, rootlessport
+sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # storage.used
+```
+
+- **Configuración y secretos:** `sudo nano /home/ferrebress/env` (una línea `NOMBRE=valor`, sin comillas), desde
+  [tu terminal](#tu-terminal-por-ssh), y después reiniciar. Nunca se suben al repositorio ni se pegan en un chat.
+
+### Actualizar la aplicación y actualizar el servidor
+
+- **La aplicación** se actualiza sola: cada merge a `main` que cambia la imagen termina desplegado por
+  «Despliegue» (ver abajo). Un merge que no cambia la imagen (documentación, pruebas, herramientas) no construye
+  ni despliega: el servidor sigue en su versión.
+- **Los scripts, las unidades, `app.conf` y el sitio de Caddy** del servidor son copias que deja el instalador;
+  un despliegue no los cambia. Cuando un merge cambia algo de `deploy/` (lo muestra `git -C <clon> pull`), volver
+  a correr el instalador con los mismos parámetros ([Instalar](#3-instalar)).
+
+### Ver que un merge se desplegó
+
+- En *Actions* → «Despliegue», la corrida del merge en verde; su trabajo `servidor` dice `Desplegado <commit>`.
+  Si el merge no cambió la imagen, `servidor` queda salteado y el resumen dice en qué commit sigue el servidor.
+  En rojo: ntfy no aceptó el aviso, o la versión nueva no informó su commit y quedaron la versión y la base
+  anteriores. GitHub avisa por correo.
+- Desde cualquier lado: `curl -s https://<subdominio>/api/health` → `{"version":"<commit>"}`.
 - En el servidor:
   ```sh
   sudo journalctl --user-unit ferrebress-deploy -n 30     # qué hizo switch.sh
   sudo journalctl --user-unit ferrebress-listen -n 20     # la conexión con ntfy
-  fb systemctl --user status ferrebress-listen            # escuchando (active)
   ```
 
-**Cambiar el tema** (por ejemplo, si se filtró): borrarlo, volver a instalar y repetir los pasos 2 y 4 de A5:
+Si ntfy no anda, el servidor no se entera del merge hasta el próximo aviso o el próximo arranque; mientras,
+`sudo <clon>/deploy/switch.sh` (sin argumentos: la imagen `:main`) despliega a mano.
+
+### Cambiar el tema
+
+Si se filtró: borrarlo, volver a instalar (genera otro) y repetir los pasos 1 y 4 de
+[A5](#4-conectar-github-con-el-servidor-a5) con el valor nuevo:
 
 ```sh
 sudo sed -i '/^DEPLOY_NTFY_TOPIC=/d' /home/ferrebress/env
-sudo ~/ferreteria/deploy/oracle/install.sh --domain <subdominio>.duckdns.org --port <puerto> --email <correo>
+sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --port <puerto> --email <correo> \
+  --caddy-sites-dir <carpeta de sitios>
 ```
-
-Quien sepa el tema solo puede volver a desplegar la imagen `:main`, como mucho una vez por minuto. Si ntfy no
-anda, el servidor no se entera del merge hasta el próximo aviso o el próximo arranque; mientras, se puede
-desplegar a mano con `sudo ~/ferreteria/deploy/switch.sh` (sin argumentos: la imagen `:main`).
-
-**Cuando haya ambiente de producción** (no ahora): proteger `main` en *Settings* → *Branches* (o *Rules*): PR
-obligatorio, chequeos obligatorios «Revisión» y «Recorridos completos», sin *force push* y sin borrado.
-
-### Si se renombra el repositorio
-
-- Las imágenes nuevas se publican en `ghcr.io/<dueño>/<nombre-nuevo>`, y ese paquete nace privado.
-- `switch.sh` sigue buscando con el nombre viejo (el de la línea `Image=` del servidor): no encuentra la imagen
-  nueva y deja la versión actual. La espera de `/api/health` del workflow falla y GitHub avisa por correo.
-- Los datos, el ambiente `pruebas` y sus secretos no cambian.
-
-Pasos:
-
-1. Renombrar el repositorio en GitHub.
-2. Volver a correr «Despliegue» y dejar público el paquete nuevo (como en A4).
-3. En el servidor, y después volver a correr `install.sh` con los mismos parámetros:
-   ```sh
-   git -C ~/ferreteria remote set-url origin https://github.com/<dueño>/<nombre-nuevo>.git
-   git -C ~/ferreteria pull
-   ```
-4. Si se quiere, borrar el paquete viejo en GitHub.
-5. No crear un repositorio nuevo con el nombre viejo: rompe la redirección de GitHub del nombre viejo al nuevo.
 
 ### Volver atrás
 
-Por SSH, con el commit completo (40 caracteres) de una versión que pasó por `main` (su imagen está en GHCR):
+Con el commit completo (40 caracteres, copiado de GitHub) de una versión que pasó por `main` y tiene imagen
+([comprobarlo](#2-esperar-la-imagen)):
 
 ```sh
-sudo ~/ferreteria/deploy/switch.sh <commit>
+sudo <clon>/deploy/switch.sh <commit>
 ```
 
-Copia la base, espera que esa versión informe su commit y, si no, deja la versión y la base que estaban. No
-corre si hubo un despliegue hace menos de un minuto. Es transitorio: el próximo merge a `main` que publique una
-imagen, el próximo arranque de la máquina o un `switch.sh` sin argumentos despliegan la imagen `:main` (un merge
-de solo documentación no la cambia); para que dure, revertir el cambio en git. Después de una migración
-que borra o cambia columnas, la versión vieja puede no arrancar con la base actual (ADR-0041 §4): en ese caso,
-restaurar la copia de antes de esa migración.
+Copia la base, espera que esa versión informe su commit y, si no, deja la versión y la base que estaban. No corre
+si hubo un despliegue hace menos de un minuto. Es transitorio: el próximo merge que publique imagen, el próximo
+arranque de la máquina o un `switch.sh` sin argumentos vuelven a `:main`; para que dure, revertir el cambio en
+git. Después de una migración que borra o cambia columnas, la versión vieja puede no arrancar con la base actual
+(ADR-0041 §4): en ese caso, restaurar la copia de antes de esa migración.
 
 ### Copias de la base
 
 Antes de cada cambio de versión, `switch.sh` deja una copia consistente en
 `/home/ferrebress/data/backups/<fecha UTC>-<commit que estaba>.db` (600; las últimas 5). Nunca salen del
-servidor y no son respaldos: se pierden con la máquina (RNF-01). Restaurar una a mano:
+servidor y no son respaldos: se pierden con la máquina (RNF-01). Restaurar una:
 
 ```sh
 sudo ls /home/ferrebress/data/backups/                             # elegir la copia
@@ -278,48 +380,64 @@ sudo rm -f /home/ferrebress/data/ferrebress.db-wal /home/ferrebress/data/ferrebr
 fb systemctl --user start ferrebress
 ```
 
-Lo escrito después de esa copia se pierde. Si la copia es de antes de una migración, desplegar también la versión
-que estaba (el commit del nombre) con `switch.sh`.
+Lo escrito después de esa copia se pierde. Si la copia es de antes de una migración, desplegar también la
+versión que estaba (el commit del nombre) con `switch.sh <commit>`.
 
 ### Base de datos (lo que no tiene pantalla, ADR-0032 §8)
 
-`deploy/sql.sh` corre una sentencia dentro del contenedor; los valores van como parámetros (`?`), nunca
-pegados en la sentencia:
+`sql.sh` corre una sentencia dentro del contenedor; los valores van como parámetros (`?`), nunca pegados en la
+sentencia:
 
 ```sh
-cd ~/ferreteria
-sudo deploy/sql.sh "select id, email, last_seen_at, removed_at from authorized_user"
+sudo <clon>/deploy/sql.sh "select id, email, last_seen_at, removed_at from authorized_user"
 # Cerrar las sesiones de un celular perdido (vuelve a entrar con Google y la huella):
-sudo deploy/sql.sh "delete from session where device = 'phone' and user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh "delete from session where device = 'phone' and user_id = (select id from authorized_user where email = ?)" <correo>
 # Cerrar todas las sesiones de un usuario:
-sudo deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
 # Desactivar un usuario (ADR-0031 §5): no entra más; lo que hizo sigue diciendo quién fue.
-sudo deploy/sql.sh "update authorized_user set removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where email = ?" <correo>
-sudo deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
-sudo deploy/sql.sh "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where email = ?" <correo>
+sudo <clon>/deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo>
 # Volver a activarlo (por ejemplo, si no queda nadie que pueda entrar):
-sudo deploy/sql.sh "update authorized_user set removed_at = null where email = ?" <correo>
+sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = null where email = ?" <correo>
 ```
+
+### Si se renombra el repositorio
+
+Las imágenes nuevas se publican en `ghcr.io/<dueño>/<nombre nuevo>`, un paquete que nace privado, y `switch.sh`
+sigue buscando el nombre viejo (el de la línea `Image=`): deja la versión actual y la espera de «Despliegue»
+falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
+
+1. Renombrar el repositorio en GitHub.
+2. Volver a correr «Despliegue» y dejar público el paquete nuevo (Preparar, paso 3).
+3. En el servidor:
+   ```sh
+   git -C <clon> remote set-url origin https://github.com/<dueño>/<nombre nuevo>.git
+   git -C <clon> pull
+   ```
+   y volver a correr el instalador con los mismos parámetros.
+4. Si se quiere, borrar el paquete viejo en GitHub. No crear un repositorio nuevo con el nombre viejo: rompe la
+   redirección de GitHub del nombre viejo al nuevo.
 
 ## Restaurar (ADR-0032 §9, RNF-16)
 
 | Falla | Qué pasa / qué hacer |
 | --- | --- |
 | Se cae el proceso | systemd lo vuelve a arrancar solo (`Restart=on-failure`) |
-| Se reinicia la máquina | El servicio arranca con ella (`linger`) |
+| Se reinicia la máquina | El servicio arranca con ella (`linger`) y se pone al día con `:main` |
 | Se cuelga la máquina | Reiniciarla desde la consola de Oracle |
-| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y la otra aplicación como estaban, y seguir «Instalar» con los mismos parámetros. **La base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
+| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
 
 ### Mudar los datos a otra máquina
 
-Si la máquina vieja todavía anda, `deploy/data-copy.sh` lleva la base (copia consistente, sin parar) y los
-archivos, **sin las fotos de documentos**, que nunca salen del servidor (ADR-0026 §2):
+Si la máquina vieja todavía anda, `data-copy.sh` lleva la base (copia consistente, sin parar) y los archivos,
+**sin las fotos de documentos**, que nunca salen del servidor (ADR-0026 §2):
 
 ```sh
-sudo ~/ferreteria/deploy/data-copy.sh export ~/ferrebress-datos.tar.gz    # en la vieja
-# copiarla a la nueva por SSH (scp), instalar con install.sh y después:
-sudo ~/ferreteria/deploy/data-copy.sh import ~/ferrebress-datos.tar.gz    # en la nueva
-rm ~/ferrebress-datos.tar.gz                                             # en las dos: tiene datos de clientes
+sudo <clon>/deploy/data-copy.sh export ~/ferrebress-datos.tar.gz    # en la vieja
+# copiarla a la nueva por SSH (scp), instalar y después:
+sudo <clon>/deploy/data-copy.sh import ~/ferrebress-datos.tar.gz    # en la nueva
+rm ~/ferrebress-datos.tar.gz                                        # en las dos: tiene datos de clientes
 ```
 
 `import` para el servicio, deja los datos que había en `data.before-<fecha>` (no los borra) y arranca.
@@ -330,10 +448,10 @@ rm ~/ferrebress-datos.tar.gz                                             # en la
 fb systemctl --user disable --now ferrebress-listen ferrebress-deploy
 fb systemctl --user stop ferrebress
 sudo loginctl disable-linger ferrebress
-# Borrar el sitio (el archivo que dice /home/ferrebress/deploy/caddy-site) y, si se instaló sin
-# --caddy-sites-dir, su línea «import …/ferrebress.caddy» del Caddyfile principal; después:
+sudo cat /home/ferrebress/deploy/caddy-site       # dónde está el sitio: borrar ese archivo
+# y, si está junto al Caddyfile principal, su línea «import …/ferrebress.caddy» y el comentario de arriba; después:
 sudo systemctl reload caddy
-sudo rm -r /etc/systemd/system/user@$(id -u ferrebress).service.d
+sudo rm /etc/systemd/system/user@$(id -u ferrebress).service.d/ferrebress.conf
 sudo userdel -r ferrebress        # borra su carpeta: la base y las fotos
 ```
 

@@ -40,7 +40,7 @@ anonimizadas en los *issues* (ADR-0025).
 2. **Parches:** `unattended-upgrades` solo de seguridad, sin reinicio automático (Ubuntu lo trae: se
    verifica esa configuración); los reinicios por kernel, a mano fuera de la ventana. Las imágenes de
    Ferrebress toman los parches de Node y de su base en cada despliegue.
-3. **Caddy** (`deploy/ferrebress.caddy`):
+3. **Caddy** (`deploy/site.caddy`):
    - cabeceras: HSTS; CSP `default-src 'self'` (con `wasm-unsafe-eval` para el lector de códigos en
      Windows, ADR-0035; `img-src 'self' blob: data:`; sin scripts ni estilos en línea),
      `frame-ancestors 'self'` (solo el propio sitio: el ingreso de la computadora muestra la aplicación
@@ -68,7 +68,7 @@ anonimizadas en los *issues* (ADR-0025).
   alternativas por eventos empeoran la seguridad: dar permisos de administrador al usuario de la
   aplicación, o dejar vulnerabilidades abiertas semanas.
 - **KISS:** casi todo es configuración de piezas ya elegidas (Caddy, contenedor sin root, GitHub).
-- **Agentes:** las reglas viven en `deploy/ferrebress.caddy`, un middleware y los scripts de `deploy/`
+- **Agentes:** las reglas viven en `deploy/site.caddy`, un middleware y los scripts de `deploy/`
   (el firewall, en `deploy/oracle/`).
 
 ## Lo que se pierde

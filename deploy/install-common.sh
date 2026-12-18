@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Installs or restores Ferrebress on a shared Ubuntu machine (ADR-0032 §2–3, §6; ADR-0043 §1–3; ADR-0045):
-# rootless Podman under its own user, the Quadlet, the env file, the automatic deploy, the Caddy site and the
-# first authorized email (ADR-0031 §1). Idempotent: run it again to repair or restore. It only adds: it touches
-# no other user, container or site, and never rewrites the main Caddyfile: by default it appends one import
-# line; with --caddy-sites-dir it leaves it alone, but for removing that line if an earlier run added it
-# (install-caddy.sh). A provider's install.sh calls it after its own steps. Run from a clone of the repository:
-#   sudo deploy/install-common.sh --domain <name> --port <local port> --email <first email> \
-#     [--commit <sha of main>] [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>]
+# Installs or restores the app of app.conf on a shared Ubuntu machine (ADR-0032 §2–3, §6; ADR-0043 §1–3;
+# ADR-0045), generic: rootless Podman under its own user, the Quadlet, the env file, the automatic deploy, the
+# Caddy site and, if deploy/app-setup.sh exists, the app's own steps. Idempotent: run it again to repair,
+# restore or bring the server's scripts and units up to date. It only adds: it touches no other user, container
+# or site, and never rewrites the main Caddyfile: by default it appends one import line; with --caddy-sites-dir
+# it leaves it alone, but for removing that line if an earlier run added it (install-caddy.sh). A provider's
+# install.sh calls it after its own steps. Run from a clone of the repository:
+#   sudo deploy/install-common.sh --domain <name> --port <local port> [--commit <sha of main>] \
+#     [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>] [<options of app-setup.sh>]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -15,28 +16,37 @@ source "$DEPLOY_DIR/app-user.sh"
 CADDYFILE=/etc/caddy/Caddyfile
 CADDY_SITES_DIR=""
 COMMIT=""
-usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> --email <correo> [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>]"; }
+APP_SETUP=$DEPLOY_DIR/app-setup.sh
+# Any other --option value pair belongs to app-setup.sh, the app's own install steps (if it has any).
+APP_ARGS=()
+usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
 while [[ $# -gt 0 ]]; do
+  [[ $# -ge 2 ]] || usage
   case $1 in
     --domain) DOMAIN=${2,,} ;;
     --port) PORT=$2 ;;
-    --email) EMAIL=${2,,} ;;
     --commit) COMMIT=$2 ;;
     --caddyfile) CADDYFILE=$2 ;;
     --caddy-sites-dir) CADDY_SITES_DIR=$2 ;;
+    --[a-z]*) APP_ARGS+=("$1" "$2") ;;
     *) usage ;;
   esac
-  shift 2 || usage
+  shift 2
 done
 
 preflight() {
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
+  check_app_conf
   [[ ${DOMAIN:-} =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || usage
   if [[ ! ${PORT:-} =~ ^[0-9]+$ ]] || ((PORT < 1024 || PORT > 65535)); then
     fail "--port: un puerto libre entre 1024 y 65535"
   fi
-  [[ ${EMAIL:-} =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || usage
   [[ -z $COMMIT || $COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "--commit: el SHA completo de 40 caracteres"
+  if [[ -f $APP_SETUP ]]; then
+    "$APP_SETUP" check "${APP_ARGS[@]}"
+  elif [[ ${#APP_ARGS[@]} -gt 0 ]]; then
+    usage
+  fi
   if ! command -v caddy >/dev/null || ! systemctl is-active --quiet caddy; then
     fail "Hace falta el Caddy compartido como servicio de systemd «caddy»."
   fi
@@ -47,15 +57,15 @@ preflight() {
   fi
 }
 
-# Ubuntu's podman package turns on root's API socket and service and a daily auto-update timer: Ferrebress
-# uses none (no daemon nor socket, no timers: ADR-0045 §1, §3). Only turned off when this script installed it.
+# Ubuntu's podman package turns on root's API socket and service and a daily auto-update timer: the app uses
+# none (no daemon nor socket, no timers: ADR-0045 §1, §3). Only turned off when this script installed it.
 install_packages() {
   local had_podman=yes
   command -v podman >/dev/null || had_podman=no
   command -v podman >/dev/null && command -v newuidmap >/dev/null && command -v slirp4netns >/dev/null &&
     command -v git >/dev/null && command -v openssl >/dev/null && [[ -x /usr/bin/python3 ]] && return
   DEBIAN_FRONTEND=noninteractive apt-get update -qq
-  # python3: switch.sh copies the database with its sqlite3 before each deploy.
+  # python3: switch.sh and data-copy.sh copy the database with its sqlite3.
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap slirp4netns git openssl curl python3
   [[ $had_podman == yes ]] || systemctl disable --now podman.socket podman.service podman-auto-update.timer
 }
@@ -78,9 +88,10 @@ create_user() {
   grep -q "^$APP_USER:" /etc/subgid 2>/dev/null || usermod --add-subgids "$start-$((start + 65535))" "$APP_USER"
   local dropin
   dropin=/etc/systemd/system/user@$(app_uid).service.d
-  if [[ ! -f $dropin/ferrebress.conf ]]; then
+  if [[ ! -f $dropin/$APP_NAME.conf ]]; then
     install -d -m 755 "$dropin"
-    printf '# Ferrebress (ADR-0032 §3): its container limits need these controllers.\n[Service]\nDelegate=cpu memory pids\n' >"$dropin/ferrebress.conf"
+    printf '# %s (ADR-0032 §3): its container limits need these controllers.\n[Service]\nDelegate=cpu memory pids\n' \
+      "$APP_NAME" >"$dropin/$APP_NAME.conf"
     systemctl daemon-reload
     systemctl try-restart "user@$(app_uid).service"
   fi
@@ -90,8 +101,8 @@ create_user() {
   fail "No arrancó el systemd del usuario $APP_USER."
 }
 
-# data/ 700 with the database and files 600; env 600 with the names of env.example: empty values are filled
-# (a <random> one with a new secret, never shown), existing values are never touched.
+# data/ 700 with its files 600; env 600 with the names of env.example: empty values are filled (a <random> one
+# with a new secret, never shown), existing values are never touched.
 prepare_files() {
   install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/data"
   find "$APP_HOME/data" -type d -exec chmod 700 {} + -o -type f -exec chmod 600 {} +
@@ -124,7 +135,7 @@ pull_image() {
     as_app podman pull -q "$image:main" >/dev/null 2>&1 || tag=$(git ls-remote "https://github.com/$slug.git" refs/heads/main | cut -f1)
   fi
   as_app podman pull -q "$image:$tag" >/dev/null ||
-    fail "No pude bajar $image:$tag: esperá que termine el workflow «Despliegue» y verificá que el paquete sea público."
+    fail "No pude bajar $image:$tag: esperá que termine el workflow «Despliegue» y verificá que el paquete sea público (deploy/oracle/README.md, «Esperar la imagen»). No cambió nada de Caddy."
   IMAGE=$image@$(as_app podman image inspect --format '{{.Digest}}' "$image:$tag")
 }
 
@@ -132,40 +143,43 @@ start_container() {
   local dir=$APP_HOME/.config/containers/systemd quadlet
   install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.config" "$APP_HOME/.config/containers" "$dir"
   quadlet=$(mktemp)
-  sed -e "s#^Image=.*#Image=$IMAGE#" -e "s#^PublishPort=127\.0\.0\.1:[^:]*:#PublishPort=127.0.0.1:$PORT:#" \
-    "$DEPLOY_DIR/ferrebress.container" >"$quadlet"
-  install -m 600 -o "$APP_USER" -g "$APP_USER" "$quadlet" "$dir/ferrebress.container"
+  render app.container >"$quadlet"
+  install -m 600 -o "$APP_USER" -g "$APP_USER" "$quadlet" "$dir/$APP_NAME.container"
   rm -f "$quadlet"
   as_app systemctl --user daemon-reload
-  as_app systemctl --user reset-failed ferrebress.service 2>/dev/null || true
-  as_app systemctl --user restart ferrebress.service
+  as_app systemctl --user reset-failed "$APP_NAME.service" 2>/dev/null || true
+  as_app systemctl --user restart "$APP_NAME.service"
   wait_health "$PORT"
 }
 
-# The automatic deploy (ADR-0032 §4–5): switch.sh and ntfy-listen.sh in ~ferrebress/deploy/, root's and read-only
-# for the user; the listener (one outgoing connection, no port) and the deploy service as units of the user, both
-# enabled (the deploy one runs once when the machine starts). The sandboxing that needs user namespaces goes in a
-# drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it).
+# The automatic deploy (ADR-0032 §4–5): switch.sh, ntfy-listen.sh and a copy of app.conf in ~<app>/deploy/,
+# root's and read-only for the user; the listener (one outgoing connection, no port) and the deploy service as
+# units of the user, both enabled (the deploy one runs once when the machine starts). The sandboxing that needs
+# user namespaces goes in a drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it).
 install_deploy() {
-  local units=$APP_HOME/.config/systemd/user
+  local units=$APP_HOME/.config/systemd/user unit
   install -d -m 755 -o root -g root "$APP_HOME/deploy"
   install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/ntfy-listen.sh" "$APP_HOME/deploy/"
+  install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$APP_HOME/deploy/"
   # The listener's state folder exists before it starts: with ProtectHome=read-only it can only write there.
   install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.config/systemd" "$units" "$APP_HOME/.local" \
-    "$APP_HOME/.local/state" "$APP_HOME/.local/state/ferrebress-listen"
-  install -m 600 -o "$APP_USER" -g "$APP_USER" "$DEPLOY_DIR/ferrebress-listen.service" \
-    "$DEPLOY_DIR/ferrebress-deploy.service" "$units/"
+    "$APP_HOME/.local/state" "$APP_HOME/.local/state/$APP_NAME-listen"
+  for unit in listen deploy; do
+    render "$unit.service" >"$units/$APP_NAME-$unit.service"
+    chown "$APP_USER:$APP_USER" "$units/$APP_NAME-$unit.service"
+    chmod 600 "$units/$APP_NAME-$unit.service"
+  done
   grep -q "^DEPLOY_NTFY_TOPIC=[0-9a-f]\{32,64\}$" "$APP_HOME/env" || fail "Falta DEPLOY_NTFY_TOPIC en $APP_HOME/env."
-  sandbox_listener "$units/ferrebress-listen.service.d"
+  sandbox_listener "$units/$APP_NAME-listen.service.d"
   as_app systemctl --user daemon-reload
-  as_app systemctl --user enable ferrebress-deploy.service
-  as_app systemctl --user enable ferrebress-listen.service
-  as_app systemctl --user restart ferrebress-listen.service
+  as_app systemctl --user enable "$APP_NAME-deploy.service"
+  as_app systemctl --user enable "$APP_NAME-listen.service"
+  as_app systemctl --user restart "$APP_NAME-listen.service"
   sleep 5
-  if as_app systemctl --user is-active --quiet ferrebress-listen.service; then
-    echo "Aviso de despliegue: escuchando (deploy/oracle/README.md, «Despliegue automático»)."
+  if as_app systemctl --user is-active --quiet "$APP_NAME-listen.service"; then
+    echo "Aviso de despliegue: escuchando ($APP_NAME-listen.service)."
   else
-    echo "AVISO: el aviso de despliegue no quedó escuchando: sudo journalctl --user-unit ferrebress-listen -n 20"
+    echo "AVISO: el aviso de despliegue no quedó escuchando: sudo journalctl --user-unit $APP_NAME-listen -n 20"
   fi
 }
 
@@ -176,7 +190,7 @@ sandbox_listener() {
     install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$dropin"
     printf '%s\n' "# Added by install-common.sh: this machine allows user namespaces in user units." "[Service]" \
       "PrivateTmp=true" "ProtectSystem=strict" "ProtectHome=read-only" \
-      "ReadWritePaths=%h/.local/state/ferrebress-listen" >"$dropin/sandbox.conf"
+      "ReadWritePaths=%h/.local/state/$APP_NAME-listen" >"$dropin/sandbox.conf"
     chown "$APP_USER:$APP_USER" "$dropin/sandbox.conf"
     chmod 600 "$dropin/sandbox.conf"
   else
@@ -186,7 +200,7 @@ sandbox_listener() {
 }
 
 # Ubuntu's podman package also enables, through its user preset, a socket and an auto-update timer in every
-# user's systemd: Ferrebress uses neither (ADR-0045 §1, §3). Only for its own user; missing units are fine.
+# user's systemd: the app uses neither (ADR-0045 §1, §3). Only for its own user; missing units are fine.
 quiet_user_podman() {
   local unit
   for unit in podman.socket podman-auto-update.timer; do
@@ -194,17 +208,9 @@ quiet_user_podman() {
   done
 }
 
-# The first authorized email (ADR-0031 §1), only while there is none. Ids are UUID v7 (src/backend/app/newId.ts).
-add_first_email() {
-  local hex rnd id
-  hex=$(printf '%012x' "$(date +%s%3N)")
-  rnd=$(openssl rand -hex 10)
-  id=${hex:0:8}-${hex:8:4}-7${rnd:0:3}-$(printf '%x' $(((0x${rnd:3:1} & 3) | 8)))${rnd:4:3}-${rnd:7:12}
-  "$DEPLOY_DIR/sql.sh" "insert into authorized_user (id, email, created_at, last_seen_at, removed_at)
-    select ?, ?, ?, null, null where not exists (select 1 from authorized_user)" \
-    "$id" "$EMAIL" "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >/dev/null
-  echo "Usuarios autorizados:"
-  "$DEPLOY_DIR/sql.sh" "select email from authorized_user where removed_at is null"
+# The app's own steps once it answers (app-setup.sh, if it exists), with its own options.
+app_setup() {
+  [[ ! -f $APP_SETUP ]] || "$APP_SETUP" start "${APP_ARGS[@]}"
 }
 
 # Security patches without automatic reboot (ADR-0043 §2): only checked, it is the machine's setting. And the
@@ -232,7 +238,7 @@ prepare_files
 pull_image
 start_container
 install_deploy
-add_first_email
+app_setup
 install_caddy_site
 verify_site
 report_host

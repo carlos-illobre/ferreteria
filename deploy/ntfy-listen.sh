@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # The deploy notice (ADR-0032 §4): one outgoing connection to the secret ntfy topic of DEPLOY_NTFY_TOPIC; for
-# each message it starts ferrebress-deploy.service (switch.sh with no arguments, the image :main). The
+# each message it starts <APP_NAME>-deploy.service (switch.sh with no arguments, the image :main). The
 # server opens no port and the message's content is ignored: only its event and its id are read, with strict
 # patterns, from lines of at most 4 KiB. The last id is kept, so that on reconnecting the notices sent meanwhile
 # arrive (ntfy keeps them 12 h). It ends when the connection does (no data for 2 minutes: ntfy sends a
-# keepalive every 45 s); ferrebress-listen.service starts it again. Run by that unit, as ferrebress.
+# keepalive every 45 s); <APP_NAME>-listen.service starts it again. Run by that unit, as the app's user, from
+# ~<APP_NAME>/deploy/ next to its copy of app.conf. Generic.
+# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
+source "$(dirname "$0")/app.conf"
 
 ENV_FILE=$HOME/env
-STATE=$HOME/.local/state/ferrebress-listen
+STATE=$HOME/.local/state/$APP_NAME-listen
 NTFY=https://ntfy.sh
 MAX_LINE=4096
 
@@ -32,7 +35,7 @@ on_line() {
   local id=${BASH_REMATCH[1]}
   [[ $line =~ ,\"event\":\"message\", ]] || return 0
   # Several notices at once start it once: a start while it is queued or running joins that job.
-  systemctl --user start --no-block ferrebress-deploy.service || echo "No pude arrancar ferrebress-deploy.service." >&2
+  systemctl --user start --no-block "$APP_NAME-deploy.service" || echo "No pude arrancar $APP_NAME-deploy.service." >&2
   echo "$id" >"$STATE/last-id.new"
   mv -f "$STATE/last-id.new" "$STATE/last-id"
 }
