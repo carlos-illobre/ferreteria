@@ -74,7 +74,19 @@ sigue usando la misma carpeta. Si una instalación anterior usó la forma sin pa
    visibility* → *Public*. Se comprueba sin sesión:
    `curl -s "https://ghcr.io/token?scope=repository:<dueño>/ferreteria:pull"` devuelve un `token`.
 4. **Puerto local libre** para el contenedor (solo escucha en `127.0.0.1`): ver los usados con
-   `sudo ss -ltn` y elegir uno que no aparezca, por ejemplo entre 3000 y 3999.
+   `sudo ss -ltn` y elegir uno que no aparezca, por ejemplo entre 3000 y 3999. Si la máquina tiene una tabla
+   de puertos de sus aplicaciones, anotar ahí el elegido.
+5. **Convenciones de la máquina.** Antes de instalar se averiguan, sin suponerlas, porque cambian qué
+   parámetros se pasan:
+   - **Caddy:** si el Caddyfile principal se puede tocar, o si dice que no y cada aplicación va en una carpeta
+     de sitios que él importa: en ese caso va `--caddy-sites-dir <carpeta de sitios>`. También en qué
+     dirección escucha (`default_bind`): el instalador la toma sola para verificar, pero conviene saberla.
+   - **Firewall:** si lo maneja `ufw` (el instalador lo usa si está activo) o `iptables` directo.
+   - **Archivos que no se tocan:** los que lo dicen en su encabezado, y cualquier regla escrita en la máquina
+     (un `README` en `/etc/caddy` o en la carpeta de sitios, por ejemplo).
+   - **Otras aplicaciones:** con qué motor de contenedores corren (Ferrebress usa Podman sin root y convive con
+     Docker o con otras aplicaciones en Podman sin tocarlas) y qué usuarios y rangos de `/etc/subuid` usan.
+   Si alguna convención no la cubre el instalador, se frena y se resuelve antes de correrlo.
 
 ## Instalar (A3)
 
@@ -91,6 +103,13 @@ sudo ~/ferreteria/deploy/oracle/install.sh --domain <subdominio>.duckdns.org --p
 Termina con `Listo: https://<subdominio>.duckdns.org`. Anotar el `host.engineOverhead` que muestra.
 Después de instalar, **probar también la otra aplicación** (ADR-0043 §1). La primera vez, seguir con
 [Despliegue automático](#despliegue-automático) (A5).
+
+**Si la instalación la hace un agente** (una sesión de IA que administra la máquina), el pedido le indica:
+primero leer `install.sh`, `install-common.sh` e `install-caddy.sh` y comprobar el punto 5 de «Preparar» solo
+con comandos de lectura; contar qué va a cambiar y **frenar antes de correr el instalador** hasta tener el
+visto bueno; nunca mostrar `/home/ferrebress/env`; y ante un error, mostrarlo con el comando que lo dio en
+lugar de improvisar un arreglo. Los secretos (el tema de ntfy, el cliente de Google) se leen y se cargan desde
+una terminal propia, nunca a través del agente.
 
 Una instalación anterior se actualiza igual: `git pull` y el mismo comando, con los mismos parámetros. Agrega
 lo que falte (por ejemplo, el despliegue automático) sin tocar la base, las fotos ni los valores de `env`.
