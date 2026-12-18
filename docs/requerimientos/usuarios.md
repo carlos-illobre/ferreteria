@@ -25,3 +25,9 @@
 - **RF-US-11** `[OK]` Nadie puede quitar su propio correo: siempre queda al menos un usuario autorizado.
 - **RF-US-12** `[OK]` La aplicación se instala en cada dispositivo desde el menú de Chrome; la
   aplicación no muestra un aviso propio para instalarla.
+- **RF-US-13** `[OK?]` **Privacidad:** una página pública, sin iniciar sesión, en `/privacidad`, dice en palabras
+  simples qué datos guarda el sistema, con quién los comparte, dónde y por cuánto tiempo, qué cookies usa y a quién
+  pedir ver o borrar los datos; describe solo lo que el sistema hace y muestra la fecha de su último cambio. Se llega
+  desde un enlace discreto «Privacidad» en el ingreso (compu y celular). El correo de contacto no está en el código:
+  es un ajuste del servidor (`CONTACT_EMAIL`); sin él, la página dice que se consulte en persona en el local. Google
+  la pide para publicar el ingreso con Google (RF-US-01).

@@ -1,0 +1,68 @@
+/* The text of Privacidad (RF-US-13): titles in the display font, body text easy to read. */
+@layer components {
+  .text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .text h1 {
+    margin: var(--s6) 0 var(--s2);
+    font: 600 36px/1.15 var(--font-display);
+  }
+  .text h2 {
+    margin: 0 0 var(--s2);
+    font: 600 21px/1.3 var(--font-display);
+  }
+  .text p {
+    margin: 0;
+  }
+  .text p + p,
+  .text ul + p {
+    margin-top: var(--s3);
+  }
+  .text ul {
+    margin: 0;
+    padding-left: var(--s5);
+  }
+  .text li + li {
+    margin-top: var(--s2);
+  }
+  .text li::marker {
+    color: var(--brand);
+  }
+  .text a {
+    color: var(--brand-text);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .lead {
+    color: var(--text-2);
+  }
+  .date {
+    margin-top: var(--s2);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .part {
+    margin-top: var(--s8);
+    padding-top: var(--s6);
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 899px) {
+    .text {
+      font-size: 15px;
+    }
+    .text h1 {
+      margin-top: var(--s5);
+      font-size: 30px;
+    }
+    .text h2 {
+      font-size: 19px;
+    }
+    .part {
+      margin-top: var(--s6);
+      padding-top: var(--s5);
+    }
+  }
+}

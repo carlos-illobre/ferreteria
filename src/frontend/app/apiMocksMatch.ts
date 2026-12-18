@@ -29,6 +29,8 @@ import type * as loginApi from "@features/login/api";
 import type * as loginMocks from "@features/login/mocks/api";
 import type * as ordersApi from "@features/orders/api";
 import type * as ordersMocks from "@features/orders/mocks/api";
+import type * as privacyApi from "@features/privacy/api";
+import type * as privacyMocks from "@features/privacy/mocks/api";
 import type * as priceHistoryApi from "@features/price-history/api";
 import type * as priceHistoryMocks from "@features/price-history/mocks/api";
 import type * as productApi from "@features/product/api";
@@ -60,6 +62,7 @@ export type ApiMocksMatch = [
   Check<Same<typeof loginApi, typeof loginMocks>>,
   Check<Same<typeof ordersApi, typeof ordersMocks>>,
   Check<Same<typeof priceHistoryApi, typeof priceHistoryMocks>>,
+  Check<Same<typeof privacyApi, typeof privacyMocks>>,
   Check<Same<typeof productApi, typeof productMocks>>,
   Check<Same<typeof receiveApi, typeof receiveMocks>>,
   Check<Same<typeof reportsApi, typeof reportsMocks>>,
