@@ -1,0 +1,1 @@
+import{mn as e,yr as t}from"./index-DtdpqeHo.js";var n=n=>{t(()=>(e.value=n,()=>{e.value=null}),[n])};export{n as t};
