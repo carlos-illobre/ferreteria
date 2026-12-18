@@ -33,7 +33,7 @@ const bodyOf = (fileName: string, sample: string): string =>
     "",
     `- **Archivo:** \`${fileName}\``,
     "- **Lector:** un archivo nuevo en `src/backend/lists/parsers/` que cumple `src/backend/lists/parserContract.ts`, con esta muestra como prueba.",
-    "- **Muestra anonimizada:** misma estructura, encabezados y textos; los números, cambiados por otros del mismo formato.",
+    "- **Muestra anonimizada:** las notas de la lista, los encabezados y los productos; los números, cambiados por otros del mismo formato; los datos de contacto y todo otro texto, por `[quitado]`.",
     "",
     "```json",
     sample,
