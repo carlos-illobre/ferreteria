@@ -1,0 +1,1 @@
+import{Gn as e}from"./index-BUX0B6up.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
