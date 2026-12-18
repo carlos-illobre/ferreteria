@@ -119,6 +119,19 @@ test_moving_to_a_sites_folder_removes_the_old_site_and_import() {
     "no 0 yes"
 }
 
+test_a_site_moved_by_hand_into_the_folder_is_rewritten_in_place() {
+  setup
+  printf 'import %s/*.caddy\n' "$FAKE/etc/sites" >>"$FAKE/etc/Caddyfile"
+  printf 'ferrebress.test {\n}\n' >"$FAKE/etc/sites/ferrebress.caddy"
+  local before status=0
+  before=$(caddyfile)
+  install_site "$FAKE/etc/sites" || status=$?
+  check "moved by hand: rewritten there, Caddyfile untouched, nothing next to it" \
+    "$status $(grep -c '127.0.0.1:3100' "$FAKE/etc/sites/ferrebress.caddy") $(caddyfile) $(exists "$FAKE/etc/ferrebress.caddy")" \
+    "0 2 $before no"
+  check "and remembered" "$(cat "$FAKE/app/deploy/caddy-site")" "$FAKE/etc/sites/ferrebress.caddy"
+}
+
 test_a_rejected_configuration_puts_everything_back() {
   setup
   install_site
