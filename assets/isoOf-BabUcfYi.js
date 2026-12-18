@@ -1,1 +1,0 @@
-var e=e=>String(e).padStart(2,`0`),t=(t,n,r)=>`${t}-${e(n+1)}-${e(r)}`;export{t};

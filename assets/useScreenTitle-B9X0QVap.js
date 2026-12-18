@@ -1,1 +1,0 @@
-import{Qn as e,Zt as t}from"./index-BzlbPt0b.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};

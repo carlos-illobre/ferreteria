@@ -1,1 +1,0 @@
-var e=e=>{let t=null;return{get:()=>(t??={value:e()}).value,set:e=>{t={value:e}}}};export{e as t};

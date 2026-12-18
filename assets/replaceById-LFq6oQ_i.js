@@ -1,1 +1,0 @@
-var e=(e,t,n)=>e.map(e=>e.id===t?typeof n==`function`?n(e):{...e,...n}:e);export{e as t};
