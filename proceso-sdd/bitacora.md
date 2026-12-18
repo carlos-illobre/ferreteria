@@ -597,3 +597,16 @@ Las entradas no hablan del producto, solo del proceso.
   - El agente que coordina tiene que mirar las capturas él mismo: los agentes de diseño revisan su cambio, no el contexto de la pantalla.
   - Antes de instalar una librería, verificar en el registro que siga mantenida, aunque una ADR ya la haya elegido.
   - Las acciones del usuario se listan juntas, ordenadas y con el lugar exacto donde se hacen.
+
+## Entrada 35 — Despliegue automático: qué se endurece y cuándo
+
+- **Decisión de proceso:** la rama `main` no se protege (PR obligatorio, pruebas requeridas, sin force push)
+  hasta que exista el ambiente de producción. Mientras haya solo pruebas, el responsable prefiere no tener
+  esa traba. La protección queda documentada como parte de crear producción.
+- **Le gustó:** aprovechar la tarea que arma el despliegue automático (I3) para sumarle seguridad que antes
+  no estaba pedida: ponerse al día al arrancar, copia de la base antes de cada cambio, confirmar la versión
+  exacta, aviso de GitHub si falla, puerta del aviso más cerrada y la clave en un Environment.
+- **Le gustó:** comparar con el despliegue del proyecto anterior para decidir. Lo pidió de forma explícita,
+  aunque había pedido no volver a consultar ese repositorio: la regla vale salvo que lo pida él.
+- **Corrección:** antes de cerrar I3 quiso rediscutir el despliegue tomando lo mejor del proyecto anterior,
+  en vez de seguir el ADR tal cual. Descartó que el servidor consulte cada tanto: no quiere temporizadores.
