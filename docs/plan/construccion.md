@@ -433,7 +433,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Lee:** CU-03; `anomalias.md`; ADR-0025 §3–4; `features/anomalies/`.
 - **Dueña de:** `backend/anomalies/` (lista, revisada con comentario, las resoluciones de un toque, «Pedir el
   parser nuevo» con la muestra anonimizada y el issue), `features/anomalies/`.
-- **Pruebas:** receta; anonimización (estructura igual, números cambiados, 50 filas); el issue con un
+- **Pruebas:** receta; anonimización (números cambiados, datos de contacto anonimizados, 50 filas); el issue con un
   `fetch` inventado.
 
 **V12 · Ventas del día y caja** (CU-10) — L · **hecha**
