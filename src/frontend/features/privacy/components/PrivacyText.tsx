@@ -77,7 +77,10 @@ const WhereAndHowLong = (): JSX.Element => (
   <Part title="Dónde se guardan y por cuánto tiempo">
     <ul>
       <li>Todo se guarda en un servidor de Ferrebress en Oracle Cloud, en Brasil.</li>
-      <li>Por ahora no se hacen copias de respaldo.</li>
+      <li>
+        Antes de cada actualización se guarda una copia en el mismo servidor; todavía no hay copias en otro
+        lugar.
+      </li>
       <li>Las ventas, los movimientos de stock y los precios se guardan siempre.</li>
       <li>
         Las fotos de remitos, facturas y comprobantes se borran apenas se confirma o se descarta su lectura.
