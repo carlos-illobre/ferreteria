@@ -1,6 +1,4 @@
-// A mock api.ts answer that takes a moment, as the backend will (reading a photo,
-// saving). Replaces the `new Promise((resolve) => setTimeout(...))` in features/sales, admin, invoices,
-// count, customers, expenses, receive, sell and login api.ts.
+// A mock api.ts answer that takes a moment, as the backend does (reading a photo, saving).
 export function mockDelay(ms: number): Promise<void>;
 export function mockDelay<T>(ms: number, value: T): Promise<T>;
 export function mockDelay<T>(ms: number, value?: T): Promise<T | undefined> {

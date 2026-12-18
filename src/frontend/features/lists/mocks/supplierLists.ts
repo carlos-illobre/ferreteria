@@ -1,7 +1,8 @@
-import type { SupplierList } from "@shared/lists/types";
-
+// CU-04
 // The three suppliers of the samples, ERPA just imported and IXNOVA by a parser asked for its new
 // format (RF-LP-04); two files wait for a parser: one asked today, one the new parser did not recognise.
+import type { SupplierList } from "@shared/lists/types";
+
 export const supplierLists: SupplierList[] = [
   {
     supplier: "ERPA",

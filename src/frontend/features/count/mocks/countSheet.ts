@@ -1,3 +1,4 @@
+// CU-11 mocks: where each product is, its minimum, what to count next and what was counted today.
 import type { IconName } from "@lib/ui/index";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday, CountFacts, CountProgress, CountSuggestion } from "@shared/count/types";

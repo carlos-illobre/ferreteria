@@ -1,3 +1,6 @@
+// «Lista | Tablero» remembered per screen (key). `initial` wins over what was remembered. Changing it
+// animates the items marked data-view-item in both views (list rows and board cards, the board marks its
+// cards) and fades in the [data-view-pane].
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { isMotionReduced } from "../../motion/isMotionReduced";
 import { localValue } from "../../storage/localValue";
@@ -13,9 +16,6 @@ export interface StoredView {
 // The board is the default (the owner's choice); the list, only once chosen.
 const read = (key: string): ViewChoice => (localValue.read(key) === "list" ? "list" : "board");
 
-// «Lista | Tablero» remembered per screen (key). `initial` wins over what was remembered. Changing it
-// animates the items marked data-view-item in both views (list rows and board cards, the board marks its
-// cards) and fades in the [data-view-pane].
 export const useStoredView = (key: string, initial?: ViewChoice): StoredView => {
   const storageKey = `ui-view:${key}`;
   const [view, setState] = useState<ViewChoice>(() => initial ?? read(storageKey));

@@ -57,7 +57,7 @@ describe("the week, the month and the year", () => {
     });
   });
 
-  it("RF-RE-01: the year by month from 1 January at 00:00; RF-RE-05: against last year up to today", async () => {
+  it("RF-RE-01: the year by month from 1 January at 00:00; RF-RE-05: against last year up to today; RF-RE-04: nominal amounts", async () => {
     const { year } = (await (await withPeriods()).screen()).periods;
     expect(year).toMatchObject({ range: "2026", stretchName: "Por mes", current: 11, sales: 15_000 });
     expect(year.stretches.map(({ label, amount }) => `${label} ${amount}`)).toEqual([

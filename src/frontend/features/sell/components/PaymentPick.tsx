@@ -1,3 +1,5 @@
+// CU-09
+// The chosen payment method; the others drop down in a list, leaving room for the formula.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Icon, Popover } from "@lib/ui/index";
@@ -6,7 +8,6 @@ import { PaymentList } from "./PaymentList";
 import { PaymentName } from "./PaymentName";
 import styles from "./Payment.module.css";
 
-// The chosen payment method; the others drop down in a list, leaving room for the formula.
 export const PaymentPick = (): JSX.Element => {
   const sell = useSell();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

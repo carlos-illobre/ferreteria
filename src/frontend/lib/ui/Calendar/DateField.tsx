@@ -1,3 +1,4 @@
+// A field that says the day («Jue 10/12/2026») and opens the calendar to change it.
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { useViewport } from "../useViewport/useViewport";
@@ -41,7 +42,6 @@ const CalendarIcon = (): JSX.Element => (
 
 const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown"]);
 
-// A field that says the day («Jue 10/12/2026») and opens the calendar to change it.
 export const DateField = ({ label, id, ...props }: DateFieldProps): JSX.Element => {
   const ref = useRef<HTMLInputElement>(null);
   const [isOpen, setOpen] = useState(false);

@@ -1,3 +1,5 @@
+// CU-01
+// «Conocer más»: what Ferrebress does, for whoever does not know it yet.
 import type { JSX } from "preact";
 import { Icon, type IconName } from "@lib/ui/index";
 import styles from "./PhoneMore.module.css";
@@ -39,7 +41,6 @@ export interface PhoneMoreProps {
   onBack: () => void;
 }
 
-// «Conocer más»: what Ferrebress does, for whoever does not know it yet.
 export const PhoneMore = ({ onBack }: PhoneMoreProps): JSX.Element => (
   <section class={styles.more} aria-label="Conocer más">
     <Group title="Para el día a día" items={dayToDay} />

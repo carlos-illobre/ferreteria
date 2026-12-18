@@ -19,12 +19,8 @@ export interface SupplierSelectProps {
   onPick: (supplier: string | null) => void;
 }
 
-// The supplier's button with its picker, which keeps where it opened. Replaces the button + picker +
-// anchor signal of features/catalog (CatalogTools, CatalogPhone, SupplierFilter, createCatalog
-// supplierAnchor; allLabel, subOf), features/price-history (ImportsCard, HistoryPhone,
-// HistorySupplierPicker, createHistory supplierAnchor; allLabel) and
-// features/invoices/components/InvoiceReview.tsx Supplier (isField, title «Proveedor», no allLabel).
-// Only the options given (exactOptionalPropertyTypes).
+// The supplier's button with its picker, which keeps where it opened. Only the options given
+// (exactOptionalPropertyTypes).
 const optionsOf = ({ allLabel, title, subOf }: SupplierSelectProps): Partial<SupplierPickerProps> => ({
   ...(allLabel === undefined ? {} : { allLabel }),
   ...(title === undefined ? {} : { title }),

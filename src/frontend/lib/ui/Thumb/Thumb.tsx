@@ -1,3 +1,4 @@
+// A photo's thumbnail, or the place for one.
 import type { JSX } from "preact";
 import { Icon } from "../Icon/Icon";
 import { useFlash } from "../useFlash/useFlash";

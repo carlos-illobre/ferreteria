@@ -1,3 +1,4 @@
+// What is wrong with a value, under its field.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon } from "../Icon/Icon";
 import styles from "./ErrorText.module.css";
@@ -7,7 +8,6 @@ export interface ErrorTextProps {
   class?: string | undefined;
 }
 
-// What is wrong with a value, under its field.
 export const ErrorText = ({ children, class: className = "" }: ErrorTextProps): JSX.Element => (
   <span class={`${styles.error} ${className}`} role="alert">
     <Icon name="circle-alert" size="s" />

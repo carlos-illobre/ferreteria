@@ -1,3 +1,4 @@
+// CU-10: the store of Ventas del día y caja: the day, the filters and the window open.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import type { DaySale, SalesData, SalesDay } from "@shared/sales/types";

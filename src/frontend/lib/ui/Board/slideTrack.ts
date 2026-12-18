@@ -1,3 +1,4 @@
+// Shows column `index`: the track slides, the pill follows, the height fits.
 import { placeInk, transitionOf } from "./placeInk";
 
 export interface PhoneParts {
@@ -12,7 +13,6 @@ export const fitHeight = (parts: PhoneParts, index: number): void => {
   if (parts.view && column) parts.view.style.height = `${column.offsetHeight}px`;
 };
 
-// Shows column `index`: the track slides, the pill follows, the height fits.
 export const slideTrack = (parts: PhoneParts, index: number, isInstant: boolean): void => {
   if (!parts.track) return;
   const transition = transitionOf(isInstant, "transform var(--time-nav) var(--ease)");

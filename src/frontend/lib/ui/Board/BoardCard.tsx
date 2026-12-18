@@ -1,3 +1,4 @@
+// A card of the board: the screen draws its content; tapping it (or Enter) opens it.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./Board.module.css";
 
@@ -15,7 +16,6 @@ export interface BoardCardProps {
 const isControl = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest("button, a, label, input") !== null;
 
-// A card of the board: the screen draws its content; tapping it (or Enter) opens it.
 export const BoardCard = (props: BoardCardProps): JSX.Element => {
   const open = (event: Event): void => {
     if (!isControl(event.target)) props.onOpen?.(props.id, event.currentTarget as HTMLElement);

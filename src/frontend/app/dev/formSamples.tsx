@@ -1,3 +1,4 @@
+// Dev gallery: the form fields and their states.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Check, ErrorText, GoRow, Input, Pill, RemovableChip, Skeleton, Tile } from "@lib/ui/index";

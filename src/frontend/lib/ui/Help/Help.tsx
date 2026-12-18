@@ -1,3 +1,5 @@
+// The «?» next to what it explains; its bubble says the why. Desktop only: the phone user already
+// knows the app (docs/ux/lineamientos.md).
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
@@ -11,8 +13,6 @@ export interface HelpProps {
   label?: string;
 }
 
-// The «?» next to what it explains; its bubble says the why. Desktop only: the phone user already
-// knows the app (docs/ux/lineamientos.md).
 export const Help = ({ title, children, width = 300, label = "Ayuda" }: HelpProps): JSX.Element => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const close = (): void => setAnchor(null);

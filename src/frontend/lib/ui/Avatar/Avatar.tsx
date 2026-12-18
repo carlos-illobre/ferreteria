@@ -1,3 +1,4 @@
+// A person's initials in a circle.
 import type { JSX } from "preact";
 import styles from "./Avatar.module.css";
 

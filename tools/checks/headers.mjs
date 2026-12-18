@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { filesUnder, report } from "./files.mjs";
 
-const dirs = ["src/backend", "src/shared", "tests", "tools", "deploy"];
+const dirs = ["src", "tests", "tools", "deploy"];
 const code = [".ts", ".tsx", ".js", ".mjs", ".cjs", ".sh"];
 
 const hasHeader = (file) => {

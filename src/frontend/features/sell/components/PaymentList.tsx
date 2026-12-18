@@ -1,3 +1,5 @@
+// CU-09
+// RF-VE-04: the six payment methods, each with how much is charged with it.
 import type { JSX } from "preact";
 import type { PaymentMethodId } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -8,7 +10,6 @@ export interface PaymentListProps {
   onChoose?: (id: PaymentMethodId) => void;
 }
 
-// RF-VE-04: the six payment methods, each with how much is charged with it.
 export const PaymentList = ({ onChoose }: PaymentListProps): JSX.Element => {
   const sell = useSell();
   return (

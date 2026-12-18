@@ -1,3 +1,4 @@
+// CU-09 RF-PR-13: a line of the sale in the computer's table.
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { formatMoney } from "@lib/format/formatMoney";

@@ -1,3 +1,4 @@
+// The head of a desktop column: icon, title, subtitle and count; a foldable one folds when clicked.
 import type { JSX } from "preact";
 import { Help } from "../Help/Help";
 import { Icon } from "../Icon/Icon";
@@ -30,7 +31,6 @@ const Title = ({ column, count }: { column: BoardColumn; count: number }): JSX.E
   </>
 );
 
-// The head of a desktop column: icon, title, subtitle and count; a foldable one folds when clicked.
 export const BoardLaneHead = (props: BoardLaneHeadProps): JSX.Element => {
   const { column, isFolded } = props;
   const [show, shrink] = props.foldTips ?? ["Mostrar", "Achicar"];

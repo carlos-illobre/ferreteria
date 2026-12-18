@@ -29,7 +29,7 @@ src/frontend/domain/mocks/                             test data shared by sever
 src/frontend/app/                                      shell: routes, menu, session, preferences
 src/frontend/features/<feature>/<Name>Screen.tsx       one screen per route
 src/frontend/features/<feature>/components/<Name>.tsx  feature-only pieces
-src/frontend/features/<feature>/{api.ts,mocks/}        data access (mocks today, backend later)
+src/frontend/features/<feature>/{api.ts,mocks/}        data access: api.ts asks the backend; mocks/ the same exports, invented
 src/shared/<feature>/types.ts                          data exchanged with the backend (contract)
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
@@ -87,22 +87,23 @@ only when a change is meant to touch how something looks, run the screens it tou
 ## Comments
 English, only the why, one line when possible. First line of each screen: requirement ids
 (`// CU-09 RF-VE-02`). No comments that restate types or names.
-Every code file in `src/backend`, `src/shared`, `tests`, `tools` and `deploy` starts with a header comment:
-what it is and its RF/CU/ADR ids, if any (`pnpm checks`).
+Every code file in `src`, `tests`, `tools` and `deploy` starts with a header comment: what it is and its
+RF/CU/ADR ids, if any (`pnpm checks`).
 
 ## Tests (ADR-0046)
 Vitest, `x.test.ts` next to `x.ts`; each case names the RF or CU it comes from. `pnpm test` runs in mocks
 mode (`<folder>/<name>` resolves to `<folder>/mocks/<name>.ts` when it exists) and demands 100 % coverage
-of `src/backend`, `src/frontend/lib/http` and each feature whose `api.ts` calls `@lib/http` (its `.ts`
-files but `api.ts` and `mocks/`). No coverage ignore comments: untested code is deleted or gets the test
+of `src/backend`, `src/shared`, `src/frontend/lib/http`, every feature's `.ts` and the pieces `vitest.config.ts`
+lists, but the requests (`api.ts`, `<x>Api.ts`) and `mocks/`: the end-to-end tests cover those. No coverage ignore comments: untested code is deleted or gets the test
 of its requirement.
 
-### Connecting a feature (model slice: `feedback`, `settings`)
+### A feature's data (model slice: `feedback`, `settings`)
 - `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`; a failure is an `HttpError` with its `kind`); a
   photo or capture goes through `@lib/image` first (`shrinkImage(blob, imageSizes.x)`, ADR-0026 §1). `mocks/api.ts`
-  keeps the same exports
-  (`app/apiMocksMatch.ts`). Data a later slice owns stays a mock, re-exported by name with who brings it:
-  `export { getSettings } from "./mocks/api"; // CU-01 brings the account`.
+  keeps the same exports (`app/apiMocksMatch.ts`) and is used only in mocks mode (visual tests, `pnpm dev`, store
+  tests); `api.ts` never re-exports it.
+- The menu's counts (open anomalies, orders awaiting goods) load once after the session (`app/menuCounts.ts`);
+  the screens that change them update `openAnomalyCount` (`domain/Anomaly`).
 - Store tests (`features/<f>/<name>.test.ts`, Node, no page): `vi.mock("./mocks/api", { spy: true })`, then
   `vi.mocked(api.saveX).mockRejectedValueOnce(httpFailure(kind))` (`@lib/http/httpFailure`) for «error al guardar»,
   «sesión vencida» and «sin conexión»; `lastToast()` (`@lib/ui/Toast/lastToast`) is the notice shown. `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
@@ -206,6 +207,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
     .executeTakeFirstOrThrow();
   ```
   The PR lists every write that reads before writing and the pattern it uses.
+- Shared by several features in `app/`: `openAnomaliesOf` (the open anomalies, Reportes and the menu),
+  `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
+  requests' issues: open, closed, comment; RF-LP-04).
 - A write that calls `bumpCatalogVersion` calls `events.sendAll("catalogChanged", { version })` once its transaction
   commits (ADR-0029 §3), never inside it.
 
@@ -243,6 +247,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Número de pedido («P-0045») / Fecha esperada | `orderCode` / `expectedOn` |
 | Borrador / Enviado / Recibido parcial / Recibido | `draft` / `sent` / `partial` / `received` |
 | Pedido atrasado | `isOrderLate` / anomaly `lateOrder` |
+| Pedidos que esperan mercadería (en el menú) | `awaitingOrders` (enviados o recibidos en parte) |
+| Al pedido de PROVEEDOR (sumar un producto al borrador) | `addToOrder` / `saveToOrder` → `addToDraft` (`supplierDraft`) |
 | Oferta (de la lista) | `Offer` |
 | Recepción / Remito | receiving / deliveryNote |
 | Lo que el pedido todavía espera / Lo que entra al stock | `awaitedLines` / `enteringLines` |
@@ -263,6 +269,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Volver a contar (pedido desde Anomalías) | `askRecount` (`recount`) |
 | Vincular (un provisorio) / Producto sugerido | `linkProvisional` / `suggestedId` (`closestProduct`) |
 | Pedir el lector nuevo / Muestra anonimizada / Descartar la planilla | `askParser` / `anonymizeSheet` / `discardSheet` |
+| Pedido del lector: esperando / no se pudo reconocer | `parser_request_state` `waiting` / `notRecognized` (`parser_issue_number`) |
 | Administración / Configuración | admin / settings |
 | Deshacer | undo |
 | Sugerencias | feedback |

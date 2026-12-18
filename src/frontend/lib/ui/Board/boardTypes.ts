@@ -1,3 +1,4 @@
+// What a Board takes: its columns and cards, and the answer to a move.
 import type { ComponentChildren } from "preact";
 import type { IconName } from "../Icon/Icon";
 

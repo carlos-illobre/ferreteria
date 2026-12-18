@@ -1,3 +1,5 @@
+// Desktop drag and drop with the pointer: Esc cancels; the
+// click that ends a drag does not open the card.
 import type { RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { cancel, drop, follow, lift, type DragHooks, type DragState } from "./dragSession";
@@ -52,8 +54,6 @@ const listen = (s: Session): (() => void) => {
     on.forEach(([at, type, fn, capture]) => at.removeEventListener(type, fn as EventListener, capture));
 };
 
-// Desktop drag and drop with the pointer: Esc cancels; the
-// click that ends a drag does not open the card.
 export const useBoardDrag = (
   rootRef: RefObject<HTMLElement | null>,
   isOn: boolean,

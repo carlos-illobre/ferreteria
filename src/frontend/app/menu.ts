@@ -1,9 +1,11 @@
+// The app menu (ADR-0009): the side menu of the computer and the bottom bar of the phone, with their badges.
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
+import { menuCounts } from "./menuCounts";
 
 export interface MenuTab {
   id: string;
   name: string;
-  count?: number;
+  count?: number | undefined;
 }
 
 export interface MenuSection {
@@ -40,7 +42,14 @@ export const menu: MenuSection[] = [
     tabs: [
       { id: "count", name: "Inventario" },
       { id: "receive", name: "Recepción" },
-      { id: "orders", name: "Pedidos", count: 3 },
+      {
+        id: "orders",
+        name: "Pedidos",
+        // Read while rendering, so the badge follows the count; none when no order waits.
+        get count(): number | undefined {
+          return menuCounts.awaitingOrders || undefined;
+        },
+      },
       { id: "invoices", name: "Facturas" },
     ],
   },

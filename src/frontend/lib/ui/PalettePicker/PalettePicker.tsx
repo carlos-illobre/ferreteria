@@ -1,3 +1,4 @@
+// One mini card per palette (background, card, text, selected and action); a tap changes it at once.
 import type { JSX } from "preact";
 import { palettes, type Palette } from "../../theme/palettes";
 import { theme } from "../../theme/theme";
@@ -63,7 +64,6 @@ const Swatch = ({ palette, isOn }: { palette: Palette; isOn: boolean }): JSX.Ele
   </button>
 );
 
-// One mini card per palette (background, card, text, selected and action); a tap changes it at once.
 export const PalettePicker = ({ label = "Colores" }: PalettePickerProps): JSX.Element => (
   <div class={styles.pick} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
     {palettes.map((palette) => (

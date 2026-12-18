@@ -1,3 +1,5 @@
+// CU-03: open ones and reviewed ones in one list, filtered by kind and date. The reviewed ones are in
+// sight on the computer, where there is room; on the phone they are asked for.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { createSelection, type Selection } from "@lib/store/createSelection";
 import type { Anomaly, AnomalyKind } from "@shared/anomalies/types";
@@ -29,8 +31,6 @@ interface Filters {
 const isShown = (anomaly: Anomaly, { kind, since, isDoneShown }: Filters): boolean =>
   (isDoneShown || !anomaly.review) && isKindShown(anomaly, kind) && isDateShown(anomaly, since);
 
-// CU-03: open ones and reviewed ones in one list, filtered by kind and date. The reviewed ones are in
-// sight on the computer, where there is room; on the phone they are asked for.
 export const createAnomalies = (items: Anomaly[], isPhone: boolean): Anomalies => {
   const all = signal(items);
   const kind = signal<AnomalyKindFilter>("all");

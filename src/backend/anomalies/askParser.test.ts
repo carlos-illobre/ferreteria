@@ -11,12 +11,12 @@ const ask = (app: TestApp, id: string, headers: Record<string, string> = {}): Pr
 const sheetOf = ({ db }: TestApp, id: string) =>
   db
     .selectFrom("supplier_sheet")
-    .select(["state", "parser_requested_at", "parser_request_state"])
+    .select(["state", "parser_requested_at", "parser_request_state", "parser_issue_number"])
     .where("id", "=", id)
     .executeTakeFirstOrThrow();
 
 const github = (status = 201) => {
-  const fetcher = vi.fn<typeof fetch>(async () => new Response("{}", { status }));
+  const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ number: 12 }), { status }));
   vi.stubGlobal("fetch", fetcher);
   vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
   vi.stubEnv("GITHUB_ISSUES_REPO", "someone/somewhere");
@@ -44,6 +44,7 @@ describe("asking for a new parser", () => {
       state: "pending",
       parser_requested_at: "2026-12-16T15:00:00.000Z",
       parser_request_state: "waiting",
+      parser_issue_number: 12,
     });
     const anomaly = await app.db.selectFrom("anomaly").select("reviewed_at").executeTakeFirstOrThrow();
     expect(anomaly.reviewed_at).toBeNull();

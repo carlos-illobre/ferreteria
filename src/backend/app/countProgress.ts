@@ -1,4 +1,4 @@
-// RF-IN-10, RF-IN-03: the progress of the inventory: the share of the sales of the last days whose product is
+// RF-IN-10, RF-IN-03: the progress of the inventory, as Inventario shows it and Reportes too (CU-16, RF-RE-02): the share of the sales of the last days whose product is
 // counted (the best sellers weigh more, RF-IN-13), how many products are counted and their stock at the current
 // replacement cost (the base of the price: list minus the last order's discount, RF-PR-08).
 import type { CatalogRow } from "@shared/catalog/types";

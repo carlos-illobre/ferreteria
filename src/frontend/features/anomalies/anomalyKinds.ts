@@ -1,3 +1,5 @@
+// CU-03
+// How each kind shows: its name in the chip and the pill, its icon and its color.
 import type { IconName } from "@lib/ui/index";
 import type { AnomalyKind } from "@shared/anomalies/types";
 
@@ -10,7 +12,6 @@ export interface KindLook {
 
 const urgent = { tile: "urgent", pill: "urgent" } as const;
 
-// How each kind shows: its name in the chip and the pill, its icon and its color.
 export const anomalyKinds: Record<AnomalyKind, KindLook> = {
   price: { label: "Precio", icon: "receipt-text", ...urgent },
   parser: { label: "Planilla", icon: "file-spreadsheet", tile: "danger", pill: "error" },

@@ -1,3 +1,4 @@
+// Dev gallery: the board, as Pedidos and Costos fijos use it, and its views.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";

@@ -1,3 +1,4 @@
+// Dev gallery: the layout pieces (side column, cards, columns) as the screens use them.
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import text from "@lib/theme/text.module.css";

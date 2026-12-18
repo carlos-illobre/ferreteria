@@ -96,6 +96,7 @@ describe("kpi views", () => {
       offer_count: 0,
       parser_requested_at: null,
       parser_request_state: null,
+      parser_issue_number: null,
     };
     await db
       .insertInto("supplier_sheet")

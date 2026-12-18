@@ -1,3 +1,5 @@
+// CU-02
+// RF-US-06: the phone signed in with the same user works as this computer's reader and camera.
 import type { JSX } from "preact";
 import type { LinkedPhone } from "@shared/settings/types";
 import { Card, CardBody, Help, Notice, Pill, Tile, useViewport } from "@lib/ui/index";
@@ -75,7 +77,6 @@ const body = (phone: LinkedPhone | null, isPhone: boolean): JSX.Element => {
   return isPhone ? <LinkedHere phone={phone} /> : <Linked phone={phone} />;
 };
 
-// RF-US-06: the phone signed in with the same user works as this computer's reader and camera.
 export const PhoneCard = ({ phone }: PhoneCardProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   return (

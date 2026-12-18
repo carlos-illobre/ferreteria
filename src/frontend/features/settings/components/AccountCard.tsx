@@ -1,3 +1,5 @@
+// CU-02
+// RF-US-02: the fingerprint is registered on the phone only. The phone shows the same card.
 import type { JSX } from "preact";
 import type { Settings } from "@shared/settings/types";
 import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@lib/ui/index";
@@ -28,7 +30,6 @@ const Foot = (): JSX.Element => (
   </>
 );
 
-// RF-US-02: the fingerprint is registered on the phone only. The phone shows the same card.
 export const AccountCard = ({ settings: { account, fingerprint } }: AccountCardProps): JSX.Element => (
   <Card title="Tu cuenta" foot={<Foot />}>
     <CardBody>

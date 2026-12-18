@@ -21,6 +21,9 @@ const lineSchema = v.object({
 // CU-12: the supplier's draft, or a new one.
 export const newOrderSchema = v.object({ supplier: v.pipe(v.string(), v.nonEmpty()) });
 
+// RF-LP-15: a product of the catalog, to its supplier's draft.
+export const addToDraftSchema = v.object({ productId: v.pipe(v.string(), v.nonEmpty()) });
+
 // CU-12: what a draft holds while it is put together; a product is in it once.
 export const saveDraftSchema = v.object({
   orderId: orderIdSchema,

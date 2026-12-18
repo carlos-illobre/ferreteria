@@ -1,7 +1,7 @@
 // What Pedidos and a single order exchange with the backend (CU-12). Dates are ISO days
 // («2026-12-14»), amounts in pesos without VAT, percentages as 0–100.
 import type { InferOutput } from "valibot";
-import type { saveDraftSchema, saveStatusSchema } from "./schemas";
+import type { addToDraftSchema, saveDraftSchema, saveStatusSchema } from "./schemas";
 
 // RF-CO-06: draft → sent → partly received → received; cancelled at any point while it is awaited.
 export type OrderStatus = "draft" | "sent" | "partial" | "received" | "cancelled";
@@ -74,6 +74,12 @@ export interface OrdersSettings {
   suppliers: string[];
 }
 
+// GET /api/orders/awaiting: how many orders wait for their goods (sent or partly received), for the menu's badge on
+// Pedidos (CU-12).
+export interface AwaitingOrders {
+  awaiting: number;
+}
+
 // Pedidos: every order and what to order.
 export interface OrdersData {
   settings: OrdersSettings;
@@ -91,4 +97,5 @@ export interface OrderScreenData {
 }
 
 export type SaveDraft = InferOutput<typeof saveDraftSchema>;
+export type AddToDraft = InferOutput<typeof addToDraftSchema>;
 export type SaveStatus = InferOutput<typeof saveStatusSchema>;

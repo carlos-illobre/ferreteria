@@ -1,3 +1,4 @@
+// The phone form of Overlay: a sheet that rises from the bottom.
 import { createPortal, type JSX } from "preact";
 import type { OverlayProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
@@ -5,7 +6,6 @@ import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
 import styles from "./Sheet.module.css";
 
-// The phone form of Overlay: a sheet that rises from the bottom.
 export const Sheet = ({
   title,
   subtitle,

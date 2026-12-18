@@ -1,3 +1,4 @@
+// CU-04: the route of Historial de precios.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

@@ -1,3 +1,4 @@
+// The row that leads to another screen or item.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./GoRow.module.css";
@@ -11,7 +12,6 @@ export interface GoRowProps {
   onClick: () => void;
 }
 
-// The row that leads to another screen or item.
 export const GoRow = ({
   icon,
   children,

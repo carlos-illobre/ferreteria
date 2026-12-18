@@ -1,3 +1,4 @@
+// A filter option in a round pill; the chosen one is filled.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./Chip.module.css";
 
@@ -10,8 +11,7 @@ export interface ChipProps {
   hasPopup?: boolean;
   // One option of a ChipGroup: a radio (role and aria-checked) instead of a pressed button.
   isRadio?: boolean;
-  // It does something (a suggestion to add): neither pressed nor chosen. Replaces the hand-made chip of
-  // features/orders/components/SuggestBar.tsx.
+  // It does something (a suggestion to add): neither pressed nor chosen.
   isAction?: boolean;
   class?: string | undefined;
   onClick: (event: MouseEvent) => void;
@@ -24,7 +24,6 @@ const ariaOf = ({ hasPopup, isRadio, isAction, isSelected }: ChipProps): Record<
   return isAction ? {} : { "aria-pressed": Boolean(isSelected) };
 };
 
-// A filter option in a round pill; the chosen one is filled.
 export const Chip = (props: ChipProps): JSX.Element => (
   <button
     type="button"

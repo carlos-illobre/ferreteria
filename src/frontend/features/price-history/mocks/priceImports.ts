@@ -1,3 +1,4 @@
+// CU-04 RF-LP-07 mocks: every invented import, newest first.
 import type { PriceImport } from "@shared/lists/types";
 
 // Every import, newest first.

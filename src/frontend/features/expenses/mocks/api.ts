@@ -1,4 +1,5 @@
-// The mock backend (ADR-0046): api.ts re-exports it until its slice connects it, with these same exports.
+// The mock backend (ADR-0046): what api.ts exports, in memory, for mocks mode (pnpm dev, previews, visual and store
+// tests).
 import { mockDelay } from "@lib/dev/mockDelay";
 import { today } from "@domain/mocks/today";
 import type { AddCost, FixedCost } from "@shared/expenses/types";
@@ -15,7 +16,7 @@ export const getExpensesData = async (): Promise<ExpensesScreenData> => ({
   spend: "ok",
 });
 
-// Mock reading until the backend exists: any receipt is November's gas bill, read in a second.
+// The mock reading: any receipt is November's gas bill, read in a second.
 const gasBill = {
   category: "Servicios",
   name: "Gas · factura de noviembre",

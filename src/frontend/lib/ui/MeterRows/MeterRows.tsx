@@ -1,3 +1,4 @@
+// Lines with a bar that measures each one against the largest.
 import type { ComponentChildren, JSX } from "preact";
 import { Meter } from "../Meter/Meter";
 import styles from "./MeterRows.module.css";
@@ -13,8 +14,6 @@ export interface MeterRow {
   meterLabel: string;
 }
 
-// Replaces the ranked lines with a bar: customers DebtSide TopDebtors (gap 10), expenses ByCategory
-// (gap "s2", head: its GroupHead isFlush), invoices OwedList (gap 10, isBaseline).
 export interface MeterRowsProps {
   rows: MeterRow[];
   // A first line over the rows, in the same grid (a GroupHead).

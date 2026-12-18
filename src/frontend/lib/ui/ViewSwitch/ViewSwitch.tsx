@@ -1,3 +1,5 @@
+// «Lista | Tablero»: the same data as a list or as a board; only
+// the icons on the phone. Pair it with useStoredView, which remembers the choice per screen.
 import type { JSX } from "preact";
 import { Segmented } from "../Segmented/Segmented";
 import { useViewport } from "../useViewport/useViewport";
@@ -23,8 +25,6 @@ const TEXTS = {
   boardTip: "Ver como tablero, una columna por estado",
 };
 
-// «Lista | Tablero»: the same data as a list or as a board; only
-// the icons on the phone. Pair it with useStoredView, which remembers the choice per screen.
 export const ViewSwitch = (props: ViewSwitchProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const texts = { ...TEXTS, ...props };

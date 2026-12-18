@@ -1,3 +1,4 @@
+// A text input.
 import type { ComponentChildren, JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { useAutoFocus } from "../useAutoFocus/useAutoFocus";

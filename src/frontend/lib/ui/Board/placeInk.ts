@@ -1,3 +1,4 @@
+// The selection of the phone's pill at position p, also between two tabs while swiping.
 import { isMotionReduced } from "../../motion/isMotionReduced";
 import styles from "./BoardTabs.module.css";
 
@@ -38,7 +39,6 @@ const scrollStrip = (strip: HTMLElement, at: Span, transition: string): void => 
 export const transitionOf = (isInstant: boolean, transition: string): string =>
   isInstant || isMotionReduced() ? "none" : transition;
 
-// The selection of the phone's pill at position p, also between two tabs while swiping.
 export const placeInk = (strip: HTMLElement | null, p: number, isInstant: boolean): void => {
   if (!strip) return;
   const ink = strip.querySelector<HTMLElement>("[data-ink]");

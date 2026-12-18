@@ -1,3 +1,4 @@
+// A step of a calculation: its label and amount; the last one is the result.
 import type { ComponentChildren, JSX } from "preact";
 import { useFlash } from "../useFlash/useFlash";
 import styles from "./StepList.module.css";

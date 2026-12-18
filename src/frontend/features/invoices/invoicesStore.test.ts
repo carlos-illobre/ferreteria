@@ -38,11 +38,14 @@ describe("the invoices", () => {
     expect(shownIn(store)).toEqual(["A 0002-00044987", "A 0012-00092870"]);
   });
 
-  it("CU-13 → CU-15: the ones received with the goods come first, once", async () => {
+  it("CU-13 → CU-15: the ones received with the goods are listed to be paid", async () => {
+    const [first] = (await api.getInvoicesData()).invoices as [SupplierInvoice];
+    receivedInvoices.value = [
+      { ...first, id: "received", deliveryNote: "R 0001-1", receivedDate: "2026-12-11" },
+    ];
     const store = await loaded();
-    const [first] = store.own.value as [SupplierInvoice];
-    receivedInvoices.value = [{ ...first, deliveryNote: "R 0001-1", receivedDate: "2026-12-11" }];
-    expect(store.all.value.filter(({ id }) => id === first.id)).toEqual(receivedInvoices.value);
+    expect(shownIn(store)[0]).toBe(first.number);
+    expect(store.all.value[0]?.deliveryNote).toBe("R 0001-1");
   });
 
   it("RF-GE-08: the screen's data says how much of the month's AI cap is used", async () => {
@@ -60,7 +63,7 @@ describe("saving an invoice", () => {
   it("RF-CO-04: shown at once in «Para pagar» and sent 5 s later with its reading", async () => {
     const store = await loaded();
     store.add(added);
-    expect(store.own.value[0]).toMatchObject({
+    expect(store.all.value[0]).toMatchObject({
       number: "A 0002-00046000",
       paidDate: null,
       deliveryNote: null,
@@ -84,7 +87,7 @@ describe("saving an invoice", () => {
     store.add(added);
     lastToast()?.onUndo?.();
     await sent();
-    expect(store.own.value.some(({ number }) => number === added.number)).toBe(false);
+    expect(store.all.value.some(({ number }) => number === added.number)).toBe(false);
     expect(api.addInvoice).not.toHaveBeenCalled();
   });
 
@@ -93,7 +96,7 @@ describe("saving an invoice", () => {
     vi.mocked(api.addInvoice).mockRejectedValueOnce(httpFailure(kind));
     store.add(added);
     await sent();
-    expect(store.own.value[0]?.number).toBe(added.number);
+    expect(store.all.value[0]?.number).toBe(added.number);
     expect(lastToast()?.text).toBe("No se pudo guardar la factura de 3GE");
     await lastToast()?.failure?.onRetry();
     expect(api.addInvoice).toHaveBeenCalledTimes(2);

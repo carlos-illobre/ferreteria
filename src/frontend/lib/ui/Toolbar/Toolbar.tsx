@@ -1,11 +1,8 @@
+// The tools row above a list, with its count at the end.
 import type { ComponentChildren, JSX } from "preact";
 import { dataOf } from "../dataOf/dataOf";
 import styles from "./Toolbar.module.css";
 
-// Replaces the tools rows with a count at the end: catalog CatalogTools (CatalogDesktop .tools, .count),
-// customers CustomersDesktop and CustomerDesktop, anomalies AnomaliesDesktop, lists ListsDesktop, sales
-// SalesTools, sell LinesTools; without a count: feedback FeedbackDesktop (isWrapping), invoices
-// InvoicesDesktop, orders OrdersTools and expenses CostFilters.
 export interface ToolbarProps {
   // Chips, search, filters: 8 px apart.
   children: ComponentChildren;

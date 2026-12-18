@@ -1,3 +1,4 @@
+// CU-04 RF-LP-07 mocks: a few price changes of each import.
 import type { PriceChange } from "@shared/lists/types";
 
 // A few changes of each import (the real ones have hundreds).

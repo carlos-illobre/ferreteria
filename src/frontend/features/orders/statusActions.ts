@@ -1,3 +1,5 @@
+// CU-12
+// Each change of state offers «Deshacer», which puts the order back as it was.
 import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
@@ -47,7 +49,6 @@ const markSent = async (store: ShownOrder): Promise<void> => {
     });
 };
 
-// Each change of state offers «Deshacer», which puts the order back as it was.
 export const statusActions = (store: ShownOrder): StatusActions => ({
   markSent: () => void markSent(store),
   cancel: () => {

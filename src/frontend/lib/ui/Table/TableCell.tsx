@@ -1,3 +1,4 @@
+// A table cell.
 import type { ComponentChildren, JSX, Ref } from "preact";
 import { dataOf } from "../dataOf/dataOf";
 import styles from "./Table.module.css";

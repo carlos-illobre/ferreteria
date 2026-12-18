@@ -1,3 +1,4 @@
+// CU-15 mocks: December's invented costs.
 import type { IconName } from "@lib/ui/index";
 import type { FixedCost, RecurringCost } from "@shared/expenses/types";
 

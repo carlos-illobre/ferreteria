@@ -31,8 +31,8 @@ src/
       <feature>/
         <Name>Screen.tsx   pantalla (una por ruta)
         components/        piezas propias de la funcionalidad
-        api.ts             funciones async (getX, saveX): leen mocks/ o llaman al backend
-        mocks/             datos de prueba; se borran al conectar el backend
+        api.ts             funciones async (getX, saveX) que llaman al backend
+        mocks/             el mismo api.ts con datos de prueba, para las pruebas visuales y las vistas previas
   shared/         TypeScript puro que usan los dos lados: sin Preact, sin DOM, sin Node
     <feature>/
       types.ts           los datos que viajan entre frontend y backend (el contrato)

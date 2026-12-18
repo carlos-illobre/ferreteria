@@ -1,11 +1,7 @@
+// A card: a side card of a desktop screen, a card with its own head, or a phone card (with CardBody).
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./Card.module.css";
 
-// Replaces the card shells written by hand (step 3 migrates them): the desktop side cards (catalog
-// CatalogSide, anomalies AnomalySide, feedback FeedbackSide, customers DebtSide and PaySide, expenses
-// ExpensesSide, invoices OwedSide, orders OrderSide and ToOrderCard, lists SummarySide), the cards with a
-// local head (count countCard, product card, receive PhotoCard and ReadCard, reports ChartCard and
-// ReportsDesktop, price-history HistoryDesktop) and the phone cards (with CardBody).
 export interface CardProps {
   children?: ComponentChildren;
   title?: string;

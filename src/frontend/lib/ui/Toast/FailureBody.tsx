@@ -1,3 +1,4 @@
+// The inside of a failure toast: the red badge, what was not saved, «Reintentar» and, if it may, «✕».
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button } from "../Button/Button";
@@ -32,7 +33,6 @@ const useRetry = ({
   return { step, tries, retry: () => void retry() };
 };
 
-// The inside of a failure toast: the red badge, what was not saved, «Reintentar» and, if it may, «✕».
 export const FailureBody = (props: FailureBodyProps): JSX.Element => {
   const { step, tries, retry } = useRetry(props);
   if (step === "saved")

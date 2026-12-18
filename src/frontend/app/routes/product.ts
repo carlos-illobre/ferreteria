@@ -1,3 +1,4 @@
+// CU-06: the route of Producto.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

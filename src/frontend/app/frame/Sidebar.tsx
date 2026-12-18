@@ -1,3 +1,4 @@
+// The secondary sections go inside «Más» (docs/ux/lineamientos.md).
 import type { JSX } from "preact";
 import isoDark from "@domain/Brand/isotipo-chico-oscuro.svg";
 import iso from "@domain/Brand/isotipo-chico.svg";
@@ -41,7 +42,6 @@ const Brand = ({ isCollapsed, onToggle }: Omit<SidebarProps, "screenId">): JSX.E
   );
 };
 
-// The secondary sections go inside «Más» (docs/ux/lineamientos.md).
 export const Sidebar = ({ screenId, isCollapsed, onToggle }: SidebarProps): JSX.Element => {
   const active = sectionOf(screenId);
   const isMoreActive = Boolean(active?.isMore);

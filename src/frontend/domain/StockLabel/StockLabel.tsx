@@ -1,3 +1,4 @@
+// The stock as the screens say it: «Sin contar» (not counted yet), «Sin stock» or «85,5 m» (RF-VE-02).
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { Pill } from "@lib/ui/index";
@@ -9,7 +10,6 @@ export interface StockLabelProps {
   product: Product;
 }
 
-// The stock as the screens say it: «Sin contar» (not counted yet), «Sin stock» or «85,5 m» (RF-VE-02).
 export const StockLabel = ({ product }: StockLabelProps): JSX.Element => {
   if (!product.isCounted || product.stock === null) return <span class={styles.unknown}>Sin contar</span>;
   if (product.stock <= 0) return <Pill tone="error">Sin stock</Pill>;

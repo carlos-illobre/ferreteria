@@ -1,3 +1,5 @@
+// CU-15
+// «Vencida hace 2 días», «Vence mañana», «Vence el 19/12», «Pagada el 05/12», «Pagada hoy».
 import { countText } from "@lib/format/countText";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { daysBetween } from "@shared/dates/daysBetween";
@@ -8,7 +10,6 @@ const dueSoonText = (days: number, dueDate: string): string => {
   return days === 1 ? "Vence mañana" : `Vence el ${dayMonth(dueDate)}`;
 };
 
-// «Vencida hace 2 días», «Vence mañana», «Vence el 19/12», «Pagada el 05/12», «Pagada hoy».
 export const dueText = (invoice: SupplierInvoice, today: string): string => {
   if (invoice.paidDate !== null)
     return invoice.paidDate === today ? "Pagada hoy" : `Pagada el ${dayMonth(invoice.paidDate)}`;

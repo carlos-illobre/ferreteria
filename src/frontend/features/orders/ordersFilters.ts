@@ -1,3 +1,5 @@
+// CU-12
+// The filters of the list; late ones are in red.
 import type { Order } from "@shared/orders/types";
 
 export type OrdersFilter = "open" | "late" | "received" | "cancelled";
@@ -11,7 +13,6 @@ export interface OrdersFilterOption {
 
 const isClosed = ({ status }: Order): boolean => status === "received" || status === "cancelled";
 
-// The filters of the list; late ones are in red.
 export const ordersFilters: OrdersFilterOption[] = [
   { value: "open", label: "Abiertos", tone: "neutral", matches: (order) => !isClosed(order) },
   { value: "late", label: "Atrasados", tone: "error", matches: (_, isLate) => isLate },

@@ -1,6 +1,7 @@
+// CU-09
+// RF-VE-04, RF-PR-11: the six methods with the surcharges of Administración.
 import type { PaymentMethod } from "@shared/sell/types";
 
-// RF-VE-04, RF-PR-11: the six methods with the surcharges of Administración.
 export const paymentMethods: PaymentMethod[] = [
   { id: "cash", name: "Efectivo", surcharge: 0 },
   { id: "mp", name: "Mercado Pago", surcharge: 0 },

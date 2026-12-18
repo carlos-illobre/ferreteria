@@ -1,3 +1,4 @@
+// A table row: open, needing attention, or with a detail under it.
 import type { ComponentChildren, JSX } from "preact";
 import { useRowAdded } from "../useRowAdded/useRowAdded";
 import styles from "./Table.module.css";

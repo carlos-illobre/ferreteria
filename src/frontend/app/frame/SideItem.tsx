@@ -1,3 +1,4 @@
+// ADR-0009: one section of the computer's side menu, with its badge.
 import type { JSX } from "preact";
 import { Icon, type IconName } from "@lib/ui/index";
 import { firstScreenOf } from "../firstScreenOf";

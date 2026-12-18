@@ -1,3 +1,4 @@
+// CU-11: the route of Inventario.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

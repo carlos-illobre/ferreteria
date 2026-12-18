@@ -1,3 +1,4 @@
+// CU-02: the route of Administración.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

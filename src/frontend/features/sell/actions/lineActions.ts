@@ -1,3 +1,4 @@
+// What the seller does with the lines of the sale (CU-09, RF-VE-07, RF-PR-02..RF-PR-10).
 import { showToast } from "@lib/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import { stepQuantity } from "@shared/sell/stepQuantity";
@@ -55,7 +56,6 @@ const remove = (store: Sell, line: SaleLine): void => {
   });
 };
 
-// What the seller does with the lines of the sale (CU-09, RF-VE-07, RF-PR-02..RF-PR-10).
 export const lineActions = (store: Sell): LineActions => ({
   addProduct: (product) => addProduct(store, product),
   step: (line, direction) => {

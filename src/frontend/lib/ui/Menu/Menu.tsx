@@ -1,3 +1,4 @@
+// ADR-0009: a dropdown next to its anchor on the desktop, a sheet with big rows on the phone.
 import type { JSX } from "preact";
 import type { IconName } from "../Icon/Icon";
 import { Sheet } from "../Overlay/Sheet";
@@ -21,7 +22,6 @@ export interface MenuProps extends Omit<PopoverProps, "children"> {
   title?: string;
 }
 
-// ADR-0009: a dropdown next to its anchor on the desktop, a sheet with big rows on the phone.
 export const Menu = (props: MenuProps): JSX.Element => {
   const list = <MenuList items={props.items} onClose={props.onClose} />;
   if (useViewport().isPhone.value)

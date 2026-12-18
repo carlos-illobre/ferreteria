@@ -1,3 +1,4 @@
+// The row of a setting: its name (with its «?»), a short detail and the control on the right.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Setting.module.css";
@@ -10,7 +11,6 @@ export interface SettingProps {
   class?: string | undefined;
 }
 
-// The row of a setting: its name (with its «?»), a short detail and the control on the right.
 export const Setting = ({
   name,
   icon,

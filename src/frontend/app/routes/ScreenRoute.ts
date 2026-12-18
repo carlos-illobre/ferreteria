@@ -1,3 +1,4 @@
+// What each file of app/routes says of its screen: its path, title, component and the list it is opened from.
 import type { ComponentType } from "preact";
 
 export interface ScreenRoute {

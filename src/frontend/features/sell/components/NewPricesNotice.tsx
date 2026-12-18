@@ -1,3 +1,5 @@
+// CU-09
+// RF-PR-13: the sale was not charged because prices changed; the seller checks and taps «Cobrar» again.
 import type { JSX } from "preact";
 import { Notice } from "@lib/ui/index";
 import { useSell } from "../useSell";
@@ -6,7 +8,6 @@ import styles from "./NewPricesNotice.module.css";
 const whatOf = (count: number): string =>
   count === 1 ? "Cambió el precio de 1 producto" : `Cambiaron los precios de ${count} productos`;
 
-// RF-PR-13: the sale was not charged because prices changed; the seller checks and taps «Cobrar» again.
 export const NewPricesNotice = (): JSX.Element | null => {
   const count = Object.keys(useSell().oldPrices.value).length;
   if (!count) return null;

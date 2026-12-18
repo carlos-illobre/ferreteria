@@ -1,3 +1,4 @@
+// CU-15: the store of Costos fijos: the month's costs, the recurring ones to confirm and the open form.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import type { CostRow, ExpensesScreenData, RecurringRow } from "./costRows";

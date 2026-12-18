@@ -1,14 +1,8 @@
+// Children one under the other with a gap, optionally coming in one after the other.
 import type { ComponentChildren, JSX } from "preact";
 import { dataOf } from "../dataOf/dataOf";
 import styles from "./Stack.module.css";
 
-// Replaces the .stack grids (~30 copies: catalog CatalogPhone and ProductPage, sales
-// SalesDialog and SalesPhone, admin AdminPhone, invoices InvoiceReview, InvoicesPhone and InvoiceCamera,
-// count PickSheet and CountPhone, orders OrdersPhone, BoardLayers and OrderPhone…) and the children that
-// come in one after the other (catalog ProductPage, feedback ReportPage .enter, anomalies
-// AnomalyPage, customers CustomerDesktop .head, receive ReadCard .top, settings SettingsScreen, lists
-// PastImports and SummarySide, sell SellPhone .lines, product ListDataCard and ProductPhone, reports
-// TopSold, price-history ImportsCard; DetailCounts with step 40).
 export interface StackProps {
   children: ComponentChildren;
   // "none": the children touch (a list with its own rules between rows).

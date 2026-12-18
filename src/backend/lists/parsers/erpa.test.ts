@@ -39,7 +39,7 @@ describe("erpa", () => {
     expect(list.unreadRows).toBe(0);
   });
 
-  it("CU-05 RF-LP-11: the control example, with its texts cleaned", () => {
+  it("CU-05 RF-LP-11 RF-LP-12: the control example, with its texts cleaned and its price in pesos", () => {
     const product = erpa.parse(sample, "Lista ERPA.xlsx").products.find((p) => p.code === "SBD TR PR 100 E");
     expect(product).toEqual({
       code: "SBD TR PR 100 E",

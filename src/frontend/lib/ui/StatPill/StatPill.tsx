@@ -1,3 +1,5 @@
+// A filter that says how many there are: small, because the
+// number is not the task. The screen leaves out the ones that count zero.
 import type { JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./StatPill.module.css";
@@ -15,8 +17,6 @@ export interface StatPillProps {
   onClick: () => void;
 }
 
-// A filter that says how many there are: small, because the
-// number is not the task. The screen leaves out the ones that count zero.
 export const StatPill = ({
   label,
   count,

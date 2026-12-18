@@ -1,3 +1,4 @@
+// ADR-0009: a dialog on the desktop, a bottom sheet on the phone.
 import type { ComponentChildren, JSX } from "preact";
 import { useViewport } from "../useViewport/useViewport";
 import { Dialog } from "./Dialog";
@@ -10,7 +11,6 @@ export type { OverlayProps };
 const footOf = ({ foot, isFootStacked }: OverlayProps): ComponentChildren =>
   isFootStacked && foot ? <FootStack>{foot}</FootStack> : foot;
 
-// ADR-0009: a dialog on the desktop, a bottom sheet on the phone.
 export const Overlay = (props: OverlayProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const icon = isPhone && props.isIconDesktopOnly ? undefined : props.icon;

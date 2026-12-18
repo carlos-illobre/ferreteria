@@ -1,3 +1,4 @@
+// Light/dark mode, palette and motion (ADR-0007): attributes on <html>, chosen values remembered.
 import { signal } from "@preact/signals";
 import { localValue } from "../storage/localValue";
 import { fade } from "./fade";
@@ -73,7 +74,6 @@ export interface ThemeChoice {
   isMotionOn: boolean;
 }
 
-// Light/dark mode, palette and motion (ADR-0007): attributes on <html>, chosen values remembered.
 export const theme = {
   mode,
   chosenMode,

@@ -1,3 +1,5 @@
+// CU-01
+// RF-US-02: the phone reads the computer's code with its camera; once read, the fingerprint lets the computer in.
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { Button, Empty, Overlay } from "@lib/ui/index";
@@ -20,7 +22,6 @@ const SimulatedAim = ({ onCode }: { onCode: (code: string) => void }): JSX.Eleme
   );
 };
 
-// RF-US-02: the phone reads the computer's code with its camera; once read, the fingerprint lets the computer in.
 export const ComputerScanSheet = ({ onClose }: ComputerScanSheetProps): JSX.Element => {
   const scan = useComputerScan(onClose);
   const Aim = isCodeSimulated ? SimulatedAim : CodeCamera;

@@ -1,3 +1,5 @@
+// CU-09
+// The unit price, always editable by hand (RF-PR-05), and the cost with VAT under it to check it.
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Icon, useFlash } from "@lib/ui/index";
@@ -17,7 +19,6 @@ const toneOf = (line: SaleLine, price: number | null, isNew: boolean): string | 
   return price === null ? styles.missing : styles.quiet;
 };
 
-// The unit price, always editable by hand (RF-PR-05), and the cost with VAT under it to check it.
 export const LinePrice = ({ line }: LinePriceProps): JSX.Element => {
   const sell = useSell();
   const price = sell.unitPrice(line);

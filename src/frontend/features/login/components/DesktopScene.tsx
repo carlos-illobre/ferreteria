@@ -1,3 +1,5 @@
+// CU-01
+// The dark scene with its curve, the shop's photo, the light side and the phone on the table.
 import type { JSX } from "preact";
 import { DemoPhone } from "../demo/DemoPhone";
 import { loginCurves } from "./loginCurves";
@@ -22,7 +24,6 @@ const LightSide = (): JSX.Element => (
   </svg>
 );
 
-// The dark scene with its curve, the shop's photo, the light side and the phone on the table.
 export const DesktopScene = (): JSX.Element => (
   <div class={styles.mid}>
     <div class={`${styles.layer} ${styles.photo}`} aria-hidden="true" />

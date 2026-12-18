@@ -1,3 +1,4 @@
+// CU-12: the store of an order: its lines, discount and dates while it is put together.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { isOrderLate } from "@shared/orders/isOrderLate";
 import { orderTotals, type OrderTotals } from "@shared/orders/orderTotals";

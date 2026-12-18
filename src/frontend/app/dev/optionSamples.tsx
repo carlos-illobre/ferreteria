@@ -1,3 +1,4 @@
+// Dev gallery: the options of the layout pieces and the flash of a changed value.
 import type { JSX } from "preact";
 import text from "@lib/theme/text.module.css";
 import {

@@ -1,3 +1,4 @@
+// ADR-0009: what the computer's and the phone's frames take from the current screen.
 import type { ComponentChildren } from "preact";
 
 export interface FrameProps {

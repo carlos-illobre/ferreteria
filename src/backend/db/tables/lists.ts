@@ -30,6 +30,8 @@ export interface ListsTables {
     // «Pedir el parser nuevo» (RF-LP-02, RF-LP-04).
     parser_requested_at: string | null;
     parser_request_state: ParserRequest["state"] | null;
+    // The issue that asked for it (ADR-0025 §3), commented on when the parser delivered does not read it.
+    parser_issue_number: number | null;
   };
   list_import: {
     id: string;

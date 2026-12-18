@@ -1,3 +1,5 @@
+// Esc closes the overlay; when it closes, the backdrop fades out and the box plays its way out. Returns the
+// ref for the backdrop.
 import type { RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { useExit } from "../useExit/useExit";
@@ -11,8 +13,6 @@ export interface OverlayLayer {
   onClose: () => void;
 }
 
-// Esc closes the overlay; when it closes, the backdrop fades out and the box plays its way out. Returns the
-// ref for the backdrop.
 export const useOverlayLayer = <T extends HTMLElement>(
   box: RefObject<T | null>,
   { look, ms, onClose }: OverlayLayer,

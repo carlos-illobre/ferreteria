@@ -20,6 +20,7 @@ const expected: ColumnKinds<ListsTables> = {
     vat_source: "text null",
     parser_requested_at: "text null",
     parser_request_state: "text null",
+    parser_issue_number: "integer null",
   },
   list_import: {
     id: "text",

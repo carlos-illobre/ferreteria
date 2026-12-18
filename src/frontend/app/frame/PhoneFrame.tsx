@@ -1,3 +1,6 @@
+// The phone frame: the app's bands on top (FrameBanners), the way back, the title with the round buttons,
+// the screen's secondary actions in a row under it, the tabs (not on a screen opened from a list), the
+// screen's action bar and the bottom bar.
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { ActionBarSlot, Slot } from "@lib/ui/index";
@@ -12,9 +15,6 @@ import { ScreenLoadFailed } from "./ScreenLoadFailed";
 import { useScreenEnter } from "./useScreenEnter";
 import styles from "./PhoneFrame.module.css";
 
-// The phone frame: the app's bands on top (FrameBanners), the way back, the title with the round buttons,
-// the screen's secondary actions in a row under it, the tabs (not on a screen opened from a list), the
-// screen's action bar and the bottom bar.
 export const PhoneFrame = ({ screenId, tabId, title, back, children }: FrameProps): JSX.Element => {
   const scroller = useRef<HTMLDivElement>(null);
   // The screen fades in when the bottom bar changes it, not when the app opens.

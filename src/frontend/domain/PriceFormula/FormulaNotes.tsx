@@ -1,3 +1,4 @@
+// Under the formula: the price the supplier suggests (RF-PR-09) and the last manual one (RF-PR-05, RF-PR-10).
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Icon } from "@lib/ui/index";
@@ -8,7 +9,6 @@ export interface FormulaNotesProps {
   product: Product;
 }
 
-// Under the formula: the price the supplier suggests (RF-PR-09) and the last manual one (RF-PR-05, RF-PR-10).
 export const FormulaNotes = ({ product }: FormulaNotesProps): JSX.Element => {
   const { supplierSuggestedPrice: suggested, lastManualPrice: manual } = product;
   return (

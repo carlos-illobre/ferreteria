@@ -1,3 +1,6 @@
+// CU-09
+// Photo, name, stock and markup of a line. The photo enlarges, the button under it updates the
+// barcode (RF-VE-10) and the name opens the product's data.
 import type { JSX } from "preact";
 import { Button, Thumb } from "@lib/ui/index";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
@@ -28,8 +31,6 @@ const MarkupOrManual = ({ line }: LineProductProps): JSX.Element => {
   );
 };
 
-// Photo, name, stock and markup of a line. The photo enlarges, the button under it updates the
-// barcode (RF-VE-10) and the name opens the product's data.
 export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
   const sell = useSell();
   const product = sell.productOf(line);

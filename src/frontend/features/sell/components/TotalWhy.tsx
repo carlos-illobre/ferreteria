@@ -1,3 +1,5 @@
+// CU-09
+// RF-PR-04, RF-PR-06: how the total comes out, open by default; it stays as left during the sale.
 import type { JSX } from "preact";
 import { Disclosure, GroupHead, Help } from "@lib/ui/index";
 import { useSell } from "../useSell";
@@ -10,7 +12,6 @@ export interface TotalWhyProps {
   hasTotal: boolean;
 }
 
-// RF-PR-04, RF-PR-06: how the total comes out, open by default; it stays as left during the sale.
 export const TotalWhy = ({ hasTotal }: TotalWhyProps): JSX.Element | null => {
   const sell = useSell();
   const pending = sell.pendingCount.value;

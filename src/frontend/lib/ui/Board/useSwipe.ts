@@ -1,3 +1,5 @@
+// Phone: a sideways swipe changes the column; the tap that ends it
+// does not open a card.
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { dragTrack, slideTrack, type PhoneParts } from "./slideTrack";
@@ -89,8 +91,6 @@ const listen = (s: Session): (() => void) => {
     on.forEach(([type, fn, capture]) => s.view.removeEventListener(type, fn as EventListener, capture));
 };
 
-// Phone: a sideways swipe changes the column; the tap that ends it
-// does not open a card.
 export const useSwipe = (viewRef: RefObject<HTMLElement | null>, options: SwipeOptions): void => {
   const latest = useRef(options);
   latest.current = options;

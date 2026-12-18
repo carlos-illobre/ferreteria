@@ -1,3 +1,4 @@
+// The open windows and menus: Esc closes the top one.
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 // Open layers (dialog, sheet, popover, menu), newest last: Esc closes only the top one.

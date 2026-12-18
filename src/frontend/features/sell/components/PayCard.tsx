@@ -1,3 +1,5 @@
+// CU-09
+// The total, how it comes out, the invoice and the customer scroll; how to pay and «Cobrar» stay in sight.
 import type { JSX } from "preact";
 import { Amount, Card, GroupHead, Hero, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
@@ -20,7 +22,6 @@ const oldTotalOf = (old: number | null): JSX.Element | undefined =>
     </>
   );
 
-// The total, how it comes out, the invoice and the customer scroll; how to pay and «Cobrar» stay in sight.
 export const PayCard = (): JSX.Element => {
   const sell = useSell();
   const body = useMoreFade<HTMLDivElement>({ below: styles.isMore ?? "", above: styles.isScrolled ?? "" });

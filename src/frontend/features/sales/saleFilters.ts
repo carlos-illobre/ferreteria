@@ -1,9 +1,10 @@
+// CU-10
+// RF-VE-12: by payment method, and the voided ones apart.
 import { isDigital } from "@shared/sales/cashTotals";
 import type { DaySale } from "@shared/sales/types";
 
 export type SaleFilter = "all" | "cash" | "digital" | "account" | "void";
 
-// RF-VE-12: by payment method, and the voided ones apart.
 export const saleFilters: { id: SaleFilter; label: string }[] = [
   { id: "all", label: "Todas" },
   { id: "cash", label: "Efectivo" },

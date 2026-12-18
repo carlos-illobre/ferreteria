@@ -1,3 +1,4 @@
+// A floating card next to its anchor; a click outside it (or Esc) closes it.
 import { createPortal, type ComponentChildren, type JSX } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { useExit } from "../useExit/useExit";
@@ -13,7 +14,6 @@ export interface PopoverProps extends PopoverPlacement {
   onClose: () => void;
 }
 
-// A floating card next to its anchor; a click outside it (or Esc) closes it.
 export const Popover = (props: PopoverProps): JSX.Element => {
   const { anchor, children, width, role = "dialog", onClose } = props;
   const ref = useRef<HTMLDivElement>(null);

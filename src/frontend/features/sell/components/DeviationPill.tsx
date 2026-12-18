@@ -1,3 +1,5 @@
+// CU-09
+// RF-PR-10: a manual price far from the suggested one is noted in Anomalías.
 import type { JSX } from "preact";
 import { formatPercent } from "@lib/format/formatPercent";
 import { Pill } from "@lib/ui/index";
@@ -11,7 +13,6 @@ export interface DeviationPillProps {
   class?: string | undefined;
 }
 
-// RF-PR-10: a manual price far from the suggested one is noted in Anomalías.
 export const DeviationPill = ({ line, hasDot, class: className }: DeviationPillProps): JSX.Element | null => {
   const deviation = useSell().deviationOf(line);
   if (!deviation) return null;

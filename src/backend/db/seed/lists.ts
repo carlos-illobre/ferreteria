@@ -77,6 +77,7 @@ const sheetRows = (rows: Database["list_import"][]): Database["supplier_sheet"][
     vat_source: row.supplier_id === suppliers.erpa ? "answered" : "sheet",
     parser_requested_at: null,
     parser_request_state: null,
+    parser_issue_number: null,
   }));
 
 export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => {

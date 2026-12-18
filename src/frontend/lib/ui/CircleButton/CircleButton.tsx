@@ -1,3 +1,4 @@
+// The round button of the header (sun and moon, eye, report); its label shows as a tooltip.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import buttonStyles from "../Button/Button.module.css";
@@ -18,7 +19,6 @@ export interface CircleButtonProps {
 const content = (props: CircleButtonProps): ComponentChildren =>
   props.icon ? <Icon name={props.icon} /> : props.children;
 
-// The round button of the header (sun and moon, eye, report); its label shows as a tooltip.
 export const CircleButton = (props: CircleButtonProps): JSX.Element => (
   <button
     type="button"

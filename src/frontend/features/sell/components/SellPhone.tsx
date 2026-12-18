@@ -1,3 +1,5 @@
+// CU-09
+// The phone: the same as the computer, in one column; the lines open in a sheet.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@lib/format/formatMoney";
@@ -54,7 +56,6 @@ const TotalBar = ({ onCharge }: { onCharge: () => void }): JSX.Element => {
   );
 };
 
-// The phone: the same as the computer, in one column; the lines open in a sheet.
 export const SellPhone = (): JSX.Element => {
   const sell = useSell();
   const [lineId, setLineId] = useState<string | null>(null);

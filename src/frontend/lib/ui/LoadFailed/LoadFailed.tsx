@@ -1,3 +1,5 @@
+// What a screen shows instead of its data when it could not load it: no automatic retries, one button.
+// The badge shakes when a retry fails again, so the same screen still reads as an answer.
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../Button/Button";
@@ -44,8 +46,6 @@ const RetryButton = ({
   </Button>
 );
 
-// What a screen shows instead of its data when it could not load it: no automatic retries, one button.
-// The badge shakes when a retry fails again, so the same screen still reads as an answer.
 export const LoadFailed = ({
   isRetrying,
   onRetry,

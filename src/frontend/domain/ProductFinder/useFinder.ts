@@ -1,3 +1,4 @@
+// The finder's state: what was typed, the results and which one Enter picks.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Product } from "@shared/sell/types";
 import { foldText } from "@lib/format/foldText";
@@ -16,7 +17,6 @@ export interface Finder {
   onKey: (event: KeyboardEvent) => void;
 }
 
-// The finder's state: what was typed, the results and which one Enter picks.
 export const useFinder = (products: Product[], onPick: (product: Product) => void): Finder => {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);

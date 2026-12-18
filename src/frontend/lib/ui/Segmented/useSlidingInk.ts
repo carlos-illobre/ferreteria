@@ -1,3 +1,6 @@
+// The filled pill under the chosen tab or option slides to it:
+// placed at once the first time, then it moves with its transition. It follows the items' size (fonts,
+// width, a box shown later). `chosen` selects the item, e.g. "[aria-selected=true]".
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 // Whether the box's items wrap into more than one row (the phone's 2 by 2).
@@ -40,9 +43,6 @@ const placeInk = (box: HTMLElement, chosen: string, isPlaced: boolean): boolean 
   return true;
 };
 
-// The filled pill under the chosen tab or option slides to it:
-// placed at once the first time, then it moves with its transition. It follows the items' size (fonts,
-// width, a box shown later). `chosen` selects the item, e.g. "[aria-selected=true]".
 export const useSlidingInk = <T extends HTMLElement>(
   activeKey: string,
   chosen: string,

@@ -1,3 +1,6 @@
+// One item of a List: a button when it does something. Also replaces
+// the phone lists by hand: catalog PhoneItem (CatalogPhone .list/.item), sell PhoneLine and CustomerDialog
+// (sellList); the Thumb tilts on hover through its data-thumb.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon } from "../Icon/Icon";
 import { useRowAdded } from "../useRowAdded/useRowAdded";
@@ -47,9 +50,6 @@ const Parts = (props: ListItemProps): JSX.Element => (
   </>
 );
 
-// One item of a List: a button when it does something. Also replaces
-// the phone lists by hand: catalog PhoneItem (CatalogPhone .list/.item), sell PhoneLine and CustomerDialog
-// (sellList); the Thumb tilts on hover through its data-thumb.
 export const ListItem = (props: ListItemProps): JSX.Element => {
   const look = `${styles.item} ${useRowAdded()} ${props.isOpen ? styles.isOpen : ""} ${props.class ?? ""}`;
   if (!props.onClick)

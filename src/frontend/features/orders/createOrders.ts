@@ -1,3 +1,4 @@
+// CU-12: the store of Pedidos: the orders, their filter and the summary at a glance.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { sumBy } from "@shared/arrays/sumBy";
 import { isOrderLate } from "@shared/orders/isOrderLate";

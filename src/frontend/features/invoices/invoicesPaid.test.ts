@@ -15,14 +15,14 @@ describe("marking an invoice paid (RF-CO-04)", () => {
   it("RF-CO-04: paid today at once, sent 5 s later; «Deshacer» takes it back unsent", async () => {
     const store = await loaded();
     store.markPaid("ERPA-A 0004-00018342");
-    expect(store.own.value[0]?.paidDate).toBe("2026-12-11");
+    expect(store.all.value[0]?.paidDate).toBe("2026-12-11");
     expect(lastToast()).toMatchObject({ text: "Factura de ERPA marcada pagada", isOk: true });
     await sent();
     expect(api.markInvoicePaid).toHaveBeenCalledExactlyOnceWith("ERPA-A 0004-00018342", expect.any(String));
     store.markPaid("3GE-A 0002-00045501");
     lastToast()?.onUndo?.();
     await sent();
-    expect(store.own.value[2]?.paidDate).toBeNull();
+    expect(store.all.value[2]?.paidDate).toBeNull();
     expect(api.markInvoicePaid).toHaveBeenCalledOnce();
   });
 
@@ -36,17 +36,19 @@ describe("marking an invoice paid (RF-CO-04)", () => {
     });
     store.add(added);
     await sent();
-    store.markPaid(store.own.value[0]?.id ?? "");
+    store.markPaid(store.all.value[0]?.id ?? "");
     await sent();
     expect(api.markInvoicePaid).toHaveBeenCalledWith("from-server", expect.any(String));
   });
 
-  it("CU-13 → CU-15: one received with the goods is marked paid too", async () => {
+  it("CU-13 → CU-15: one received with the goods is marked paid like the rest", async () => {
+    const [first] = (await api.getInvoicesData()).invoices as [SupplierInvoice];
+    receivedInvoices.value = [
+      { ...first, id: "received", deliveryNote: "R 0001-1", receivedDate: "2026-12-11" },
+    ];
     const store = await loaded();
-    const received = { ...(store.own.value[0] as SupplierInvoice), id: "received" };
-    receivedInvoices.value = [received];
     store.markPaid("received");
-    expect(receivedInvoices.value[0]?.paidDate).toBe("2026-12-11");
+    expect(store.all.value[0]).toMatchObject({ id: "received", paidDate: "2026-12-11" });
   });
 
   it("RF-CO-04: an invoice that is not there does nothing", async () => {
@@ -61,7 +63,7 @@ describe("marking an invoice paid (RF-CO-04)", () => {
     store.markPaid("ERPA-A 0004-00018342");
     await sent();
     expect(lastToast()?.text).toBe("No se pudo marcar pagada la factura de ERPA");
-    expect(store.own.value[0]?.paidDate).toBe("2026-12-11");
+    expect(store.all.value[0]?.paidDate).toBe("2026-12-11");
     await lastToast()?.failure?.onRetry();
     expect(api.markInvoicePaid).toHaveBeenCalledTimes(2);
   });

@@ -1,3 +1,5 @@
+// CU-09
+// A line at a manual price: it says so, offers going back to the calculated one and warns if far.
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Notice } from "@lib/ui/index";
@@ -7,7 +9,6 @@ import { DeviationPill } from "./DeviationPill";
 import text from "@lib/theme/text.module.css";
 import styles from "./LineSheet.module.css";
 
-// A line at a manual price: it says so, offers going back to the calculated one and warns if far.
 export const LineSheetManual = ({ line }: { line: SaleLine }): JSX.Element => {
   const sell = useSell();
   return (

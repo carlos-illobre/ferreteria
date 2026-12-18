@@ -1,3 +1,4 @@
+// A short label with its tone and icon.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Pill.module.css";

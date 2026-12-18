@@ -1,3 +1,4 @@
+// The bands at the top of the frame, over the header (desktop) or the whole screen (phone).
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Banner, Button } from "@lib/ui/index";
@@ -57,7 +58,6 @@ const VersionBanner = (): JSX.Element => (
   </Banner>
 );
 
-// The bands at the top of the frame, over the header (desktop) or the whole screen (phone).
 export const FrameBanners = (): JSX.Element => (
   <>
     <ConnectionBanner />

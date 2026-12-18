@@ -1,3 +1,4 @@
+// CU-09 step 5: charge the sale; not while it is empty or a line has no price (RF-PR-03).
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { Button, useAfterDelay, useFlash } from "@lib/ui/index";
@@ -16,7 +17,6 @@ const pendingOf = (pending: number, isShort?: boolean): string =>
 const labelOf = (pending: number, text: string, isShort?: boolean): string =>
   pending ? pendingOf(pending, isShort) : text;
 
-// CU-09 step 5: charge the sale; not while it is empty or a line has no price (RF-PR-03).
 export const ChargeButton = ({ isShort, onCharge }: ChargeButtonProps): JSX.Element => {
   const sell = useSell();
   const pending = sell.pendingCount.value;

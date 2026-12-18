@@ -1,3 +1,5 @@
+// A layer that cannot be closed (no ✕, no Esc, no tap outside): what is under it stays as it is, dimmed
+// and blurred, until the content lets the user through. A card on the computer, a sheet on the phone.
 import { createPortal, type ComponentChildren, type JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { useExit } from "../useExit/useExit";
@@ -23,8 +25,6 @@ const useInertBelow = (gate: { current: HTMLElement | null }[]): void => {
   }, []);
 };
 
-// A layer that cannot be closed (no ✕, no Esc, no tap outside): what is under it stays as it is, dimmed
-// and blurred, until the content lets the user through. A card on the computer, a sheet on the phone.
 export const Gate = ({ label, children }: GateProps): JSX.Element => {
   const [isIn, setIsIn] = useState(false);
   const box = useRef<HTMLDivElement>(null);

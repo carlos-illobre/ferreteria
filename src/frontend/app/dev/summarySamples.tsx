@@ -1,3 +1,4 @@
+// Dev gallery: the summary cards, figures and filters.
 import type { JSX } from "preact";
 import {
   Amount,

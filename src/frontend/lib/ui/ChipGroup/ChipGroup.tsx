@@ -1,3 +1,5 @@
+// Choose one of a few options shown at once, each with how many it has. A radio group: the chosen one is checked, not
+// pressed.
 import type { JSX } from "preact";
 import { Chip } from "../Chip/Chip";
 import { StatPill } from "../StatPill/StatPill";
@@ -59,14 +61,6 @@ const Option = <T extends string | null>({
   );
 };
 
-// Choose one of a few options shown at once, each with how many it has. A radio group: the chosen one is
-// checked, not pressed. Replaces the hand-made rows of: features/catalog/components/CatalogTools.tsx
-// (isNowrap), features/sales/components/SaleChips.tsx (hidesEmpty, «all» isKept),
-// features/feedback/components/ FeedbackFilters.tsx StateChips,
-// features/customers/components/FilterChips.tsx, features/anomalies/components/KindChips.tsx,
-// features/expenses/components/CategoryChips.tsx, features/invoices/components/InvoiceFilters.tsx (stat,
-// hidesEmpty, all but «late» isKept), features/orders/components/OrdersFilterPills.tsx (stat, hidesEmpty),
-// features/expenses/components/CostFilters.tsx (stat, isNowrap); domain/ReasonPicker uses it.
 export const ChipGroup = <T extends string | null>(props: ChipGroupProps<T>): JSX.Element => (
   <div
     class={`${styles.chips} ${props.isNowrap ? styles.nowrap : ""} ${props.class ?? ""}`}

@@ -1,3 +1,4 @@
+// CU-14: the store of Cliente: the account's lines, what is owed and paid, and the payment being written.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { accountDebt } from "@shared/customers/accountDebt";
 import { accountPurchases } from "@shared/customers/accountPurchases";

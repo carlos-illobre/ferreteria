@@ -1,3 +1,5 @@
+// Every route renders inside the frame: side menu on the desktop, bottom bar on the phone (ADR-0009);
+// the entry (CU-01) goes without it.
 import type { ComponentChildren, JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { screenTitle, ToastStack, Tooltips, useViewport } from "@lib/ui/index";
@@ -38,8 +40,6 @@ const frameOf = (path: string, children: ComponentChildren): FrameProps => {
 // Development only: ?estado= shows the common states (RF-GE-01 to RF-GE-05, RF-US-10) on any screen.
 if (import.meta.env.DEV) void import("./frame/devStates").then((m) => m.applyDevStates());
 
-// Every route renders inside the frame: side menu on the desktop, bottom bar on the phone (ADR-0009);
-// the entry (CU-01) goes without it.
 export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   const path = useLocation().path;
   const props = frameOf(path, children);

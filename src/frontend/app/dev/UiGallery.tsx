@@ -1,3 +1,4 @@
+// Dev gallery (/dev/ui): the lib/ui and domain pieces in their states.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button } from "@lib/ui/index";

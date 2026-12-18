@@ -1,3 +1,4 @@
+// CU-12 RF-IN-07: a supplier's suggestions taken from «Para pedir» to its draft.
 import type { BoardMoveResult } from "@lib/ui/index";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";

@@ -1,3 +1,4 @@
+// The padded content of a Card; its children stack with a 12 px gap.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./CardBody.module.css";
 
@@ -12,7 +13,6 @@ export interface CardBodyProps {
   class?: string | undefined;
 }
 
-// The padded content of a Card; its children stack with a 12 px gap.
 export const CardBody = ({
   children,
   gap = "s3",

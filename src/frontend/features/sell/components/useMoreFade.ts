@@ -1,3 +1,6 @@
+// CU-09
+// While there is more content below (or above, once scrolled), the scrolling box fades out at that edge
+// instead of cutting it.
 import { useEffect, useRef } from "preact/hooks";
 
 export interface MoreFadeClasses {
@@ -12,8 +15,6 @@ const toggle = (el: HTMLElement, classes: MoreFadeClasses): void => {
   el.classList.toggle(classes.above, el.scrollTop > 2);
 };
 
-// While there is more content below (or above, once scrolled), the scrolling box fades out at that edge
-// instead of cutting it.
 export const useMoreFade = <T extends HTMLElement>(classes: MoreFadeClasses): { current: T | null } => {
   const ref = useRef<T | null>(null);
   useEffect(() => {

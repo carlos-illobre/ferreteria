@@ -1,3 +1,4 @@
+// CU-14: the store of Clientes: the customers, the search and the filter.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import type { CustomersData, CustomerSummary } from "@shared/customers/types";
 import { filterCustomers, type CustomerFilter } from "./filterCustomers";

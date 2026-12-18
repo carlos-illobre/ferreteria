@@ -1,3 +1,4 @@
+// CU-03 mocks: the invented anomalies.
 import type { Anomaly } from "@shared/anomalies/types";
 
 // Five open, four reviewed (one closed by itself when its parser arrived, RF-LP-04). People are invented.

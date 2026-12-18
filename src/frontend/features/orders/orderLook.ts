@@ -1,3 +1,4 @@
+// CU-12 RF-CO-06: how each state of an order looks: its tone, icon and label.
 import type { IconName } from "@lib/ui/index";
 import type { OrderStatus } from "@shared/orders/types";
 

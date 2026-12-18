@@ -10,7 +10,7 @@ test("RF-RE-01 RF-RE-02: las ventas de hoy por medio de pago", async ({ page }) 
   await expect(page.getByText("Hoy, miércoles 16/12")).toBeVisible();
   await page.getByRole("button", { name: /^Ventas(\s*\$|$)/ }).click();
   const detail = page.getByRole("dialog", { name: "Ventas" });
-  await expect(detail.getByRole("row").filter({ hasText: "Débito" })).toContainText("$ 39.000");
+  await expect(detail.getByRole("row").filter({ hasText: "Débito" })).toContainText("$ 37.000");
 });
 
 test("RF-RE-03: el resultado del mes descuenta los costos fijos pagados", async ({ page }) => {

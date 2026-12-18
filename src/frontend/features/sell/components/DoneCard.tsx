@@ -1,3 +1,4 @@
+// CU-09 step 5: the sale was charged and the stock discounted; the next one starts empty.
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Button, Card, CountUp, Icon, Pill } from "@lib/ui/index";
@@ -6,7 +7,6 @@ import text from "@lib/theme/text.module.css";
 import payCard from "./PayCard.module.css";
 import styles from "./DoneCard.module.css";
 
-// CU-09 step 5: the sale was charged and the stock discounted; the next one starts empty.
 export const DoneCard = (): JSX.Element => {
   const sell = useSell();
   const cash = sell.data.paymentMethods.find(({ id }) => id === "cash") ?? sell.payment.value;

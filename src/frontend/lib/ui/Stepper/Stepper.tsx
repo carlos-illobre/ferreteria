@@ -1,3 +1,4 @@
+// A quantity with its «−» and «+».
 import type { JSX } from "preact";
 import { Icon } from "../Icon/Icon";
 import { useFlash } from "../useFlash/useFlash";

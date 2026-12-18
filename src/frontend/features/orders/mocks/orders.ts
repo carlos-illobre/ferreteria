@@ -1,3 +1,6 @@
+// CU-12
+// The mock orders, as of the mocks'
+// today (11/12): one late, one partly received, one on its way, a draft, two received, one cancelled.
 import type { Order } from "@shared/orders/types";
 import { linesOf } from "./orderLines";
 
@@ -11,8 +14,6 @@ const base = {
   sentTotal: null,
 };
 
-// The mock orders, as of the mocks'
-// today (11/12): one late, one partly received, one on its way, a draft, two received, one cancelled.
 export const orders: Order[] = [
   {
     ...base,

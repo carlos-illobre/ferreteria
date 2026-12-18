@@ -1,3 +1,4 @@
+// CU-09 RF-VE-04: the customer of the sale, picked from the list.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { hasWords } from "@lib/format/hasWords";

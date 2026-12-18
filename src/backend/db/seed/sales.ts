@@ -1,6 +1,6 @@
 // The invented sales of Ventas del día y caja (CU-10, RF-VE-12) for `pnpm dev:full` and the end-to-end tests: three
-// sales of the seed's day on the common products, written as Vender writes them; the cash register is still to
-// be opened. Their stock was counted after them (the common counts), so none is taken here.
+// sales of the seed's day on the common products, written as Vender writes them (the lines' sum rounded up to the
+// $ 1000 multiple, RF-PR-06; no surcharge for these payment methods); the cash register is still to be opened. Their stock was counted after them (the common counts), so none is taken here.
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import type { PaymentMethodId } from "@shared/sell/types";
@@ -16,13 +16,14 @@ interface SeedSale {
   paymentMethod: PaymentMethodId;
   // [productId, quantity, unit price in pesos]
   lines: [string, number, number][];
+  // The lines' sum, rounded up.
   total: number;
 }
 
 const sales: SeedSale[] = [
   { n: 1, time: "09:12", paymentMethod: "cash", lines: [[products.silicone, 2, 5693.93]], total: 12_000 },
   {
-    ...{ n: 2, time: "10:47", paymentMethod: "debit", total: 39_000 },
+    ...{ n: 2, time: "10:47", paymentMethod: "debit", total: 37_000 },
     lines: [
       [products.cable, 10, 2153.8],
       [products.contactCement, 3, 5008.38],

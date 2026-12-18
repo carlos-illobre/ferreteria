@@ -1,3 +1,4 @@
+// CU-04 RF-LP-02 RF-LP-04: where a list stands, as Planillas says it.
 import type { SupplierList } from "@shared/lists/types";
 
 // Where a list stands; a file waiting for a parser, by how its request goes (RF-LP-02, RF-LP-04).

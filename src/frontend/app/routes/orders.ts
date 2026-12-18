@@ -1,3 +1,4 @@
+// CU-12: the route of Pedidos.
 import { lazy } from "preact-iso";
 import type { ScreenRoute } from "./ScreenRoute";
 

@@ -1,3 +1,5 @@
+// Rows in a rounded card with a header that stays on top while it scrolls. The rows come up one after the
+// other.
 import type { ComponentChildren, JSX } from "preact";
 import { RowsSettled } from "../useRowAdded/RowsSettled";
 import { useSettledRef } from "../useRowAdded/useSettledRef";
@@ -33,8 +35,6 @@ const Body = ({ children }: { children?: ComponentChildren }): JSX.Element => (
 
 const isShown = (node: ComponentChildren): boolean => node !== undefined && node !== null && node !== false;
 
-// Rows in a rounded card with a header that stays on top while it scrolls. The rows come up one after the
-// other.
 export const Table = ({
   columns,
   children,

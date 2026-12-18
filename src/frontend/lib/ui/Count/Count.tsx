@@ -1,3 +1,4 @@
+// A small round number beside a title.
 import type { JSX } from "preact";
 import styles from "./Count.module.css";
 
@@ -8,7 +9,6 @@ export interface CountProps {
   class?: string | undefined;
 }
 
-// A small round number beside a title.
 export const Count = ({ value, isStrong, class: className = "" }: CountProps): JSX.Element => (
   <span class={`${styles.count} ${isStrong ? styles.strong : ""} ${className}`}>{value}</span>
 );

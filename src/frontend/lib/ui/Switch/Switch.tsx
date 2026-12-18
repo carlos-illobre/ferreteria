@@ -1,3 +1,4 @@
+// An on/off switch with its label.
 import type { JSX } from "preact";
 import styles from "./Switch.module.css";
 

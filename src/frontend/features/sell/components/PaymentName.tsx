@@ -1,3 +1,5 @@
+// CU-09
+// Tile, name (with its surcharge or note) and what the customer pays with it (RF-PR-11).
 import type { JSX } from "preact";
 import { formatMoney } from "@lib/format/formatMoney";
 import { formatPercent } from "@lib/format/formatPercent";
@@ -11,7 +13,6 @@ export interface PaymentNameProps {
   method: PaymentMethod;
 }
 
-// Tile, name (with its surcharge or note) and what the customer pays with it (RF-PR-11).
 export const PaymentName = ({ method }: PaymentNameProps): JSX.Element => {
   const look = paymentLook[method.id];
   const total = useSell().totalWith(method).total;

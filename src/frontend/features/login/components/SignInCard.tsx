@@ -1,3 +1,5 @@
+// CU-01
+// «Entrá con tu celular»: the computer's code, its two steps and its countdown; Google as the alternative.
 import type { JSX } from "preact";
 import logo from "@domain/Brand/logo.svg";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
@@ -47,7 +49,6 @@ const Foot = (): JSX.Element => (
   </div>
 );
 
-// «Entrá con tu celular»: the computer's code, its two steps and its countdown; Google as the alternative.
 export const SignInCard = (): JSX.Element => {
   const signIn = useDesktopSignIn();
   const enter = useEnterApp();

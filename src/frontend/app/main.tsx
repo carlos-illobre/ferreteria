@@ -1,3 +1,4 @@
+// The app's start: the HTTP client's settings, the session, the preferences, the frame's alerts and the first render.
 import { theme } from "@lib/theme/theme";
 import { httpSettings } from "@lib/http/httpSettings";
 import { syncPreferences } from "@features/settings/syncPreferences";
@@ -5,6 +6,7 @@ import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
 import { App } from "./App";
 import { watchFrameAlerts } from "./frame/frameAlerts";
+import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
@@ -15,8 +17,8 @@ httpSettings.apiVersion = apiVersion;
 // RF-US-10: an expired session in the middle of a task: the sign-in over the screen, then the same request again.
 httpSettings.signInAgain = signInAgain;
 restoreDeepLink();
-// CU-01: who is signed in; without a session, Ingreso.
-void session.load();
+// CU-01: who is signed in; without a session, Ingreso. Then the menu's numbers.
+void session.load().then(menuCounts.load);
 // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
 void syncPreferences(theme);
 // RF-GE-03 RF-GE-04 RF-GE-05: the frame follows the connection, the page and the server's version.

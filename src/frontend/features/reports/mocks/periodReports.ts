@@ -1,3 +1,4 @@
+// CU-16 mocks: the four periods' reports.
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { PaymentMethodId } from "@shared/sell/types";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";

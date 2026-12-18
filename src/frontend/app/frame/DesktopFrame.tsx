@@ -1,3 +1,5 @@
+// The desktop frame: side menu, the app's bands (FrameBanners), header with the title and the
+// always-visible buttons, the section's tabs and the screen.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Slot } from "@lib/ui/index";
@@ -29,8 +31,6 @@ const Header = ({ title, back }: Pick<FrameProps, "title" | "back">): JSX.Elemen
   </header>
 );
 
-// The desktop frame: side menu, the app's bands (FrameBanners), header with the title and the
-// always-visible buttons, the section's tabs and the screen.
 export const DesktopFrame = ({ screenId, tabId, title, back, children }: FrameProps): JSX.Element => {
   const [isCollapsed, setIsCollapsed] = useState(sessionStorage.getItem(KEY) === "1");
   const enter = useScreenEnter(screenId, styles.enters ?? "", true);

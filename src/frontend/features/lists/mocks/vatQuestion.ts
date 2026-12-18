@@ -1,6 +1,7 @@
+// CU-04
+// IXNOVA's new list does not say whether it includes VAT.
 import type { VatQuestion } from "@shared/lists/types";
 
-// IXNOVA's new list does not say whether it includes VAT.
 export const vatQuestion: VatQuestion = {
   supplier: "IXNOVA",
   file: "IXNOVA lista 49.xlsx",

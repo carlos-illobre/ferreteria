@@ -1,3 +1,6 @@
+// CU-09
+// What each line of the sale is worth, with the rules of shared/sell. Products change (a new photo or
+// barcode, a sync of the device's catalog), so each line reads the current one.
 import { computed, type ReadonlySignal } from "@preact/signals";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import { manualPriceDeviation } from "@shared/sell/manualPriceDeviation";
@@ -21,8 +24,6 @@ export interface LineMathFacts {
   manualPrices: Record<string, ManualPriceRecord>;
 }
 
-// What each line of the sale is worth, with the rules of shared/sell. Products change (a new photo or
-// barcode, a sync of the device's catalog), so each line reads the current one.
 export const createLineMath = ({ products, settings, manualPrices }: LineMathFacts): LineMath => {
   const byId = computed(
     () =>

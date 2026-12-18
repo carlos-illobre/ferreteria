@@ -1,3 +1,5 @@
+// CU-01
+// The promise on the dark side: logo, title, what the system is and what it does, and the motto.
 import type { CSSProperties, JSX } from "preact";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import styles from "./DesktopPitch.module.css";
@@ -72,7 +74,6 @@ const Heading = (): JSX.Element => (
   </>
 );
 
-// The promise on the dark side: logo, title, what the system is and what it does, and the motto.
 export const DesktopPitch = (): JSX.Element => (
   <>
     <img class={`${styles.logo} ${styles.enter}`} src={logoDark} alt="Ferrebress" />

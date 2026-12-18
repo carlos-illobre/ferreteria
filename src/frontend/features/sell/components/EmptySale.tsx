@@ -1,10 +1,11 @@
+// CU-09
+// Nothing in the sale yet: search or scan, or browse the products.
 import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { Button, Empty } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import styles from "./EmptySale.module.css";
 
-// Nothing in the sale yet: search or scan, or browse the products.
 export const EmptySale = (): JSX.Element => {
   const { route } = useLocation();
   const browse = (): void => route("/catalog");

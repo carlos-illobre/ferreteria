@@ -12,7 +12,7 @@ import {
   productIcons,
 } from "./countSheet";
 
-// Mock data until the backend exists: how the inventory goes and what was counted today.
+// How the inventory goes and what was counted today.
 export const getCountData = async (): Promise<CountData> => ({
   places: countPlaces,
   facts: countFacts,
