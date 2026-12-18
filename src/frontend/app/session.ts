@@ -8,6 +8,8 @@ import type { Account } from "@shared/login/types";
 import { findScreen } from "./findScreen";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
+// Where the site's address (/) goes once the session is known: Vender with one (RF-US-07), Ingreso without.
+const entry = signal<"sell" | "login" | undefined>(undefined);
 const LOGIN = `${import.meta.env.BASE_URL}login`;
 
 // Out: no session. The sample phone of the computer's Ingreso is the app in a frame: it stays where it is.
@@ -17,7 +19,9 @@ const isOut = (error: unknown): boolean =>
 const load = async (): Promise<void> => {
   try {
     user.value = (await getAccount()).account;
+    entry.value = "sell";
   } catch (error) {
+    entry.value = isOut(error) ? "login" : "sell";
     // A screen without a session (Ingreso, Privacidad: RF-US-13) stays where it is.
     if (isOut(error) && !findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
   }
@@ -30,6 +34,10 @@ export const session = {
   // Read in a render, it redraws once the user arrives.
   get user(): Account["account"] {
     return user.value;
+  },
+  // Read in a render, it redraws once the session is known.
+  get entry(): "sell" | "login" | undefined {
+    return entry.value;
   },
   load,
   signOut,

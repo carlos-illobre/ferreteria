@@ -39,3 +39,30 @@ test("RF-US-09: registrar la huella después de Google y entrar con ella", async
   await page.getByRole("button", { name: /^Ingresar con huella/ }).click();
   await expect(page).toHaveURL(/\/sell$/);
 });
+
+// RF-US-07, CU-01: the site's address goes to Ingreso without a session and to Vender with one; no screen flashes.
+test("RF-US-07: la dirección del sitio lleva al ingreso sin sesión, sin mostrar otra pantalla", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.body?.textContent?.includes("Todavía no está")) sessionStorage.setItem("flashed", "yes");
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  // A slow answer, as over the phone network: the address must stay blank while the session is unknown.
+  await page.route("**/api/login/account", async (request) => {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await request.continue();
+  });
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Iniciá sesión" })).toBeVisible();
+  // Ingreso is a new page load: what the address showed before is kept in sessionStorage.
+  expect(await page.evaluate(() => sessionStorage.getItem("flashed"))).toBeNull();
+});
+
+test("RF-US-07: con sesión, la dirección del sitio lleva a Vender", async ({ page }) => {
+  await signedIn(page, "/");
+  await expect(page).toHaveURL(/\/sell$/);
+  await expect(page.getByRole("heading", { name: "Vender" }).first()).toBeVisible();
+});
