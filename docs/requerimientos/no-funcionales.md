@@ -73,7 +73,12 @@ depende de él.
   (Constitución 8.1). `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
   empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos: antes hay que sumar las
   reglas de producción (dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana,
-  respaldos). Las pruebas automáticas usan siempre **datos inventados en una base aparte** y nunca
+  respaldos). Al armar producción se deciden también, con el dueño: cómo pasa una versión de pruebas a
+  producción (un paso del dueño), si va en la misma máquina o en otra, la protección de `main`, la
+  verificación de la marca en Google, y cómo se automatiza armar un ambiente: un script que corre el agente de
+  la máquina (instala, DuckDNS, ambiente y secretos de GitHub sin mostrarlos), con una llave de GitHub
+  temporal (un día, solo ese repositorio, solo ambientes y secretos) o con el ambiente de GitHub creado a mano.
+  El cliente de Google es siempre uno por ambiente y manual. Las pruebas automáticas usan siempre **datos inventados en una base aparte** y nunca
   tocan la del servidor.
 
 ## Resguardo de los datos
