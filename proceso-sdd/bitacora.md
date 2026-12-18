@@ -632,3 +632,14 @@ Las entradas no hablan del producto, solo del proceso.
   reinicie el servidor. La primera respuesta defendía instalar en cada commit; él tenía razón.
 - **Corrección:** se le pasó un número de commit completo armado a partir del corto, que era incorrecto. Un
   identificador se copia de la fuente, nunca se completa a mano.
+
+## Entrada 38 — El ambiente de pruebas reproduce el flujo real
+
+- **Corrección:** para el acceso con Google recomendé publicar la app en vez de dejarla en «Testing», para no
+  cargar cada correo dos veces. El dueño prefirió «Testing» con cada usuario cargado a mano, porque si no, en
+  pruebas no se prueba el flujo real. Lección: en un ambiente de pruebas, no proponer atajos que cambien el
+  flujo que va a vivir el usuario, aunque ahorren trabajo.
+- **Corrección:** en la lista de desventajas puse un aviso de «app no verificada» que no aplica cuando la app
+  pide solo el correo; el dueño reaccionó a ese aviso. Lección: no listar efectos de un servicio externo sin
+  estar seguro de que aplican al caso; si hay duda, decirla.
+- **Le gustó:** la primera actualización automática del servidor después de un merge, sin entrar a la máquina.
