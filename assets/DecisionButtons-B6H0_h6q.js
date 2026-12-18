@@ -1,0 +1,1 @@
+import{Sr as e,nr as t,ur as n}from"./index-Dc5pSGtl.js";var r=r=>n(e,{children:[n(t,{variant:`primary`,size:`lg`,isBlock:!0,icon:r.mainIcon,isBusy:!!r.isBusy,isDisabled:!!r.isDisabled,onClick:r.onMain,children:n(`span`,{children:r.mainLabel})}),n(t,{variant:`plain`,size:r.isWide?`md`:`sm`,isBlock:!!r.isWide,onClick:r.onOther,children:r.otherLabel})]});export{r as t};
