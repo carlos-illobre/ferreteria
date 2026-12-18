@@ -180,6 +180,15 @@ sandbox_listener() {
   fi
 }
 
+# Ubuntu's podman package also enables, through its user preset, a socket and an auto-update timer in every
+# user's systemd: Ferrebress uses neither (ADR-0045 §1, §3). Only for its own user; missing units are fine.
+quiet_user_podman() {
+  local unit
+  for unit in podman.socket podman-auto-update.timer; do
+    as_app systemctl --user disable --now "$unit" >/dev/null 2>&1 || true
+  done
+}
+
 # The first authorized email (ADR-0031 §1), only while there is none. Ids are UUID v7 (src/backend/app/newId.ts).
 add_first_email() {
   local hex rnd id
@@ -213,6 +222,7 @@ preflight
 install_packages
 check_podman
 create_user
+quiet_user_podman
 prepare_files
 pull_image
 start_container

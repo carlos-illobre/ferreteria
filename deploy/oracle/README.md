@@ -20,7 +20,8 @@ repara sin perder nada. Solo **agrega**: no toca otros usuarios, contenedores, s
 3. **Usuario `ferrebress`:** de sistema, sin contraseña, sin SSH ni shell; rangos de ids propios para Podman
    sin root; `linger` para que su servicio arranque con la máquina; un agregado de systemd **solo para su
    usuario** (`/etc/systemd/system/user@<uid>.service.d/ferrebress.conf`) para que valgan los topes de CPU y
-   memoria.
+   memoria. En el systemd de ese usuario apaga `podman.socket` y `podman-auto-update.timer`, que el paquete
+   de Podman activa para todos los usuarios; no toca los de otros usuarios ni la configuración global.
 4. **Archivos:** `data/` 700 con base y archivos 600; `env` 600 completado con los nombres de `env.example`
    sin pisar valores.
 5. **Imagen:** la del último commit de `main` (o `--commit <sha>`), fijada por su digest; el Quadlet en
@@ -37,8 +38,11 @@ repara sin perder nada. Solo **agrega**: no toca otros usuarios, contenedores, s
    `--caddy-sites-dir`, lo escribe en la carpeta de sitios que el Caddyfile principal ya importa, sin tocarlo.
    Corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se cortan). Si Caddy
    lo rechaza, todo lo que tocó vuelve a como estaba.
-9. **Verifica** HTTPS, `/api/health` y las cabeceras de seguridad; avisa si los parches automáticos no
-   están como pide ADR-0043 §2 y muestra `host.engineOverhead`.
+9. **Verifica** HTTPS, `/api/health` y las cabeceras de seguridad a través de Caddy: primero en las
+   direcciones donde Caddy escucha (las que dice `caddy adapt`, por ejemplo por un `default_bind`), después en
+   `127.0.0.1` y por último por la dirección pública. Si falla, avisa que el contenedor y el sitio quedaron
+   instalados y que falló solo la verificación. Además avisa si los parches automáticos no están como pide
+   ADR-0043 §2 y muestra `host.engineOverhead`.
 
 Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño responde 502 en vez de 413 (se corta igual).
 

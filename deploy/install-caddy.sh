@@ -82,19 +82,42 @@ install_caddy_site() {
   fail "Caddy rechazó la configuración; $CADDYFILE y $site quedaron como estaban."
 }
 
-# Through Caddy on this machine (the certificate can take a minute), then through the public address.
+# The addresses Caddy listens on for HTTPS, from `caddy adapt`: a `default_bind` or a site's `bind` show up in
+# the servers' listen entries ("10.0.0.5:443"); ":443" (every address) adds none.
+listen_addresses() {
+  caddy adapt --config "$CADDYFILE" --adapter caddyfile 2>/dev/null | grep -oE '"listen":\[("[^"]*",?)*\]' |
+    grep -oE '"[^"]*:443"' | tr -d '"' | sed -E 's#^[a-z0-9]+/##; s#:443$##' | grep -v '^$' | sort -u || true
+}
+
+# One request to the health check through Caddy, at that address (empty: the public one). Prints the headers.
+site_headers() {
+  local url="https://$DOMAIN/api/health"
+  if [[ -n $1 ]]; then
+    curl -fsS --max-time 10 -D - -o /dev/null --resolve "$DOMAIN:443:$1" "$url" 2>/dev/null
+  else
+    curl -fsS --max-time 10 -D - -o /dev/null "$url" 2>/dev/null
+  fi
+}
+
+# Through Caddy: at the addresses it listens on, then the loopback, then the public address; the certificate
+# can take a minute. Everything is installed by then: a failure here says so.
 verify_site() {
-  local url="https://$DOMAIN/api/health" headers="" header
+  local headers="" header address addresses installed
+  installed="Ferrebress y su sitio de Caddy quedaron instalados; falló solo esta verificación"
+  mapfile -t addresses < <(listen_addresses)
+  addresses+=(127.0.0.1 "")
   echo "Esperando el certificado de $DOMAIN…"
   for _ in $(seq 45); do
-    headers=$(curl -fsS --max-time 10 -D - -o /dev/null --resolve "$DOMAIN:443:127.0.0.1" "$url" 2>/dev/null) && break
+    for address in "${addresses[@]}"; do
+      headers=$(site_headers "$address") && break 2
+    done
     sleep 4
   done
-  [[ -n $headers ]] || fail "Caddy no sirve $url: ¿el subdominio apunta a esta máquina y los puertos 80 y 443 están abiertos? (journalctl -u caddy)"
+  [[ -n $headers ]] || fail "$installed: Caddy no sirve https://$DOMAIN/api/health (probé ${addresses[*]:0:${#addresses[@]}-1} y la dirección pública). ¿El subdominio apunta a esta máquina y los puertos 80 y 443 están abiertos? (journalctl -u caddy)"
   for header in strict-transport-security content-security-policy x-content-type-options referrer-policy permissions-policy; do
-    grep -qi "^$header:" <<<"$headers" || fail "Falta la cabecera $header en $url"
+    grep -qi "^$header:" <<<"$headers" || fail "$installed: falta la cabecera $header en https://$DOMAIN/api/health."
   done
-  echo "HTTPS, salud y cabeceras de seguridad: bien."
-  curl -fsS --max-time 10 -o /dev/null "$url" ||
-    echo "AVISO: desde esta máquina no llego a $url por su IP pública; probalo desde afuera (deploy/oracle/README.md)."
+  echo "HTTPS, salud y cabeceras de seguridad: bien (${address:-por la dirección pública})."
+  [[ -z $address ]] || site_headers "" >/dev/null ||
+    echo "AVISO: desde esta máquina no llego a https://$DOMAIN por su IP pública; probalo desde afuera (deploy/oracle/README.md)."
 }
