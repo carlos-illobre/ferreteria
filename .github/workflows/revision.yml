@@ -1,6 +1,8 @@
-# Revisión automática de todo el proyecto (ADR-0011, ADR-0020, ADR-0043, ADR-0046): lo mismo que
-# `pnpm check`, un paso por chequeo para ver cuál falló. Corre en cada PR y en main, sin filtro de
-# carpetas: también revisa los enlaces de los documentos.
+# Revisión automática de todo el proyecto (ADR-0011, ADR-0020, ADR-0041 §1, ADR-0043, ADR-0046): lo mismo que
+# `pnpm check`, un paso por chequeo para ver cuál falló. Corre en cada PR y en cada push a main, sin filtro de
+# carpetas, y siempre termina en éxito o error (nunca queda pendiente). Si el cambio es solo documentación
+# (tools/ci/changes.mjs), corre solo lo que la revisa: formato, chequeos propios (enlaces, cabeceras…) y
+# secretos. Acciones fijadas por el SHA de su commit; el token solo puede leer.
 name: Revisión
 
 on:
@@ -11,37 +13,73 @@ on:
 permissions:
   contents: read
 
-# Un push nuevo al mismo PR corta la corrida anterior: solo importa la última.
+# Un push nuevo al mismo PR corta la corrida anterior: solo importa la última. Cada push a main tiene su propia
+# corrida, que nunca se cancela: así ningún cambio de main queda sin revisar.
 concurrency:
-  group: revision-${{ github.ref }}
+  group: revision-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  revisar:
+  cambios:
     runs-on: ubuntu-latest
+    outputs:
+      docs-only: ${{ steps.cambios.outputs.docs-only }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ¿Solo documentación?
+        id: cambios
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          answer=$(tools/ci/docs-only.sh)
+          echo "$answer" >> "$GITHUB_OUTPUT"
+          if [[ $answer == docs-only=true ]]; then
+            echo "::notice title=Solo documentación::Corren formato, chequeos propios y secretos; no pruebas ni build."
+          fi
+
+  revisar:
+    needs: cambios
+    runs-on: ubuntu-latest
+    env:
+      # Ante cualquier duda (salida vacía), la revisión completa.
+      COMPLETA: ${{ needs.cambios.outputs.docs-only != 'true' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Lint
+        if: env.COMPLETA == 'true'
         run: pnpm lint
       - name: Tipos
+        if: env.COMPLETA == 'true'
         run: pnpm typecheck
       - name: Formato
         run: pnpm format:check
-      - name: Chequeos propios (cabeceras, enlaces, migraciones, cobertura sin exclusiones)
+      - name: Chequeos propios (cabeceras, enlaces, migraciones, cobertura sin exclusiones, despliegue)
         run: pnpm checks
       - name: Secretos
         run: pnpm secrets
       - name: Dependencias con vulnerabilidades
+        if: env.COMPLETA == 'true'
         run: pnpm audit:prod
       - name: Pruebas y cobertura
+        if: env.COMPLETA == 'true'
         run: pnpm test
       - name: Build
+        if: env.COMPLETA == 'true'
         run: pnpm build
       - name: Peso de la primera carga
+        if: env.COMPLETA == 'true'
         run: pnpm size

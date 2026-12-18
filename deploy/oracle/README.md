@@ -24,7 +24,8 @@ repara sin perder nada. Solo **agrega**: no toca otros usuarios, contenedores, s
    de Podman activa para todos los usuarios; no toca los de otros usuarios ni la configuración global.
 4. **Archivos:** `data/` 700 con base y archivos 600; `env` 600 completado con los nombres de `env.example`
    sin pisar valores.
-5. **Imagen:** la del último commit de `main` (o `--commit <sha>`), fijada por su digest; el Quadlet en
+5. **Imagen:** la de `:main`, la última publicada por el workflow «Despliegue» (o `--commit <sha>`; si
+   `:main` todavía no existe, la del último commit de `main`), fijada por su digest; el Quadlet en
    `~ferrebress/.config/containers/systemd/`; arranca el servicio y espera `/api/health`. La base se crea
    con las migraciones al arrancar.
 6. **Despliegue automático** (ADR-0032 §4–5): copia `switch.sh` y `ntfy-listen.sh` a `~ferrebress/deploy/`
@@ -156,17 +157,25 @@ sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # s
 
 - **Configuración y secretos:** `sudo nano /home/ferrebress/env` (una línea `NOMBRE=valor`, sin comillas) y
   después `fb systemctl --user restart ferrebress`. Nunca se suben al repositorio ni se pegan en un chat.
-- **Actualizar:** lo hace solo el despliegue automático con cada merge a `main`. Volver a correr `install.sh`
-  también deja el último `main` (y actualiza los scripts del servidor).
+- **Actualizar la aplicación:** lo hace solo el despliegue automático con cada merge a `main` que cambia la
+  imagen. Un merge de solo documentación (o de pruebas o herramientas) no construye ni despliega: el servidor
+  sigue en la versión que tenía. Volver a correr `install.sh` también deja la imagen `:main`.
+- **Actualizar los scripts del servidor:** `switch.sh` y `ntfy-listen.sh` del servidor son copias en
+  `/home/ferrebress/deploy/`, y el despliegue no las cambia. Cuando un merge cambia `deploy/` (por ejemplo,
+  `switch.sh`), hay que traerlo y volver a correr la instalación con los mismos parámetros:
+  `git -C ~/ferreteria pull` y el comando de [Instalar](#instalar-a3).
 - **Volver a una versión:** ver [Volver atrás](#volver-atrás).
 
 ### Despliegue automático
 
-Cada merge a `main` termina desplegado solo (ADR-0032 §4–5): el workflow «Despliegue» publica la imagen, manda
-un aviso vacío al tema secreto de ntfy y espera que `/api/health` informe el commit nuevo. El servidor escucha
-ese tema con una conexión saliente (no abre nada hacia internet), no lee el contenido del aviso y siempre
-despliega el último commit de `main`. Antes de cambiar copia la base; si la versión nueva no informa su commit,
-vuelve sola a la anterior y a esa copia. Al arrancar la máquina se pone al día con `main`.
+Cada merge a `main` que cambia la imagen termina desplegado solo (ADR-0032 §4–5, ADR-0041 §6): el workflow
+«Despliegue» publica la imagen, mueve la etiqueta `:main` a ella, manda un aviso vacío al tema secreto de ntfy y
+espera que `/api/health` informe el commit nuevo. Un merge que no cambia ningún archivo de la imagen (por
+ejemplo, solo documentación) no construye ni avisa: el resumen de la corrida dice «Sin imagen nueva: el servidor
+sigue en `<commit>`». El servidor escucha ese tema con una conexión saliente (no abre nada hacia internet), no
+lee el contenido del aviso y siempre despliega la imagen `:main`; si ya es la que corre, no hace nada. Antes de
+cambiar copia la base; si la versión nueva no informa su commit, vuelve sola a la anterior y a esa copia. Al
+arrancar la máquina se pone al día con `:main`.
 
 **Conectar GitHub con el servidor (A5, una sola vez):**
 
@@ -188,15 +197,17 @@ vuelve sola a la anterior y a esa copia. Al arrancar la máquina se pone al día
    | `DEPLOY_URL` | `https://<subdominio>.duckdns.org` (sin `/` al final) |
    Los dos van como *secrets* (no *variables*): así no aparecen en los registros de las corridas, que en un
    repositorio público ve cualquiera.
-5. Probarlo sin esperar un merge: *Actions* → «Despliegue» → la última corrida → *Re-run all jobs*.
+5. Probarlo sin esperar un merge: *Actions* → «Despliegue» → la última corrida que publicó imagen (su resumen
+   dice «Publicada `<commit>`») → *Re-run all jobs*. No vuelve a construir: avisa al servidor y espera.
 
 Mientras falten esos secretos, el workflow publica la imagen y deja el aviso «Sin despliegue en el servidor».
 
 **Ver que un merge se desplegó:**
 
 - En *Actions* → «Despliegue», la corrida del merge en verde; su trabajo `servidor` dice
-  `Desplegado <commit>`. En rojo: ntfy no aceptó el aviso, o la versión nueva no informó su commit y quedaron la
-  versión y la base anteriores. GitHub avisa por correo.
+  `Desplegado <commit>`. Si el merge no cambió la imagen, `servidor` queda salteado y el resumen dice en qué
+  commit sigue el servidor. En rojo: ntfy no aceptó el aviso, o la versión nueva no informó su commit y quedaron
+  la versión y la base anteriores. GitHub avisa por correo.
 - Desde cualquier lado: `curl -s https://<subdominio>.duckdns.org/api/health` → `{"version":"<commit>"}`.
 - En el servidor:
   ```sh
@@ -212,9 +223,9 @@ sudo sed -i '/^DEPLOY_NTFY_TOPIC=/d' /home/ferrebress/env
 sudo ~/ferreteria/deploy/oracle/install.sh --domain <subdominio>.duckdns.org --port <puerto> --email <correo>
 ```
 
-Quien sepa el tema solo puede volver a desplegar lo que ya está en `main`, como mucho una vez por minuto. Si ntfy
-no anda, el servidor no se entera del merge hasta el próximo aviso o el próximo arranque; mientras, se puede
-desplegar a mano con `sudo ~/ferreteria/deploy/switch.sh <commit de main>`.
+Quien sepa el tema solo puede volver a desplegar la imagen `:main`, como mucho una vez por minuto. Si ntfy no
+anda, el servidor no se entera del merge hasta el próximo aviso o el próximo arranque; mientras, se puede
+desplegar a mano con `sudo ~/ferreteria/deploy/switch.sh` (sin argumentos: la imagen `:main`).
 
 **Cuando haya ambiente de producción** (no ahora): proteger `main` en *Settings* → *Branches* (o *Rules*): PR
 obligatorio, chequeos obligatorios «Revisión» y «Recorridos completos», sin *force push* y sin borrado.
@@ -247,8 +258,9 @@ sudo ~/ferreteria/deploy/switch.sh <commit>
 ```
 
 Copia la base, espera que esa versión informe su commit y, si no, deja la versión y la base que estaban. No
-corre si hubo un despliegue hace menos de un minuto. Es transitorio: el próximo merge a `main` o el próximo
-arranque de la máquina despliegan `main`; para que dure, revertir el cambio en git. Después de una migración
+corre si hubo un despliegue hace menos de un minuto. Es transitorio: el próximo merge a `main` que publique una
+imagen, el próximo arranque de la máquina o un `switch.sh` sin argumentos despliegan la imagen `:main` (un merge
+de solo documentación no la cambia); para que dure, revertir el cambio en git. Después de una migración
 que borra o cambia columnas, la versión vieja puede no arrancar con la base actual (ADR-0041 §4): en ese caso,
 restaurar la copia de antes de esa migración.
 

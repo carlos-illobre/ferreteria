@@ -1,9 +1,9 @@
-# The deploy (ADR-0032 §5): deploy/switch.sh with no arguments, the last commit of main. Started by
+# The deploy (ADR-0032 §5): deploy/switch.sh with no arguments, the image :main (ADR-0041 §6). Started by
 # ferrebress-listen.service on each notice, and once when the user's systemd starts with the machine, after the
 # container (catching up with a merge it missed; not a timer). A start while one runs joins it, so deploys never
 # overlap. Messages: sudo journalctl --user-unit ferrebress-deploy.
 [Unit]
-Description=Ferrebress: despliega el último commit de main
+Description=Ferrebress: despliega la imagen de main
 After=ferrebress.service
 
 [Service]

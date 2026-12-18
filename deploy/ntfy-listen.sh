@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The deploy notice (ADR-0032 §4): one outgoing connection to the secret ntfy topic of DEPLOY_NTFY_TOPIC; for
-# each message it starts ferrebress-deploy.service (switch.sh with no arguments, the last commit of main). The
+# each message it starts ferrebress-deploy.service (switch.sh with no arguments, the image :main). The
 # server opens no port and the message's content is ignored: only its event and its id are read, with strict
 # patterns, from lines of at most 4 KiB. The last id is kept, so that on reconnecting the notices sent meanwhile
 # arrive (ntfy keeps them 12 h). It ends when the connection does (no data for 2 minutes: ntfy sends a

@@ -61,7 +61,7 @@ agentes antes que recursos.
    |---|---|---|
    | El agente, mientras trabaja | Las pruebas del archivo que tocó; las visuales solo de la pantalla que cambió (`-g <pantalla>`) | Instantáneo |
    | `pnpm check` (`pnpm test`, que falla si queda código sin probar) | Reglas, casos de uso, stores, seguridad, parsers y base | Segundos |
-   | GitHub Actions en cada PR, trabajos en paralelo | Pruebas visuales y recorridos completos | Minutos, mientras se revisa el PR |
+   | GitHub Actions en cada PR, trabajos en paralelo (salvo un cambio que es solo documentación, ADR-0041 §1) | Pruebas visuales y recorridos completos | Minutos, mientras se revisa el PR |
 
 ## Justificación
 - **Seguridad:** la prueba que recorre todas las rutas cubre sola cada ruta nueva; los casos de uso

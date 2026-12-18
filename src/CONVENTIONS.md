@@ -2,8 +2,12 @@
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
-format, own checks (headers, links, migrations, deploy scripts), secrets, `pnpm audit --prod`, tests with coverage,
-build and first-load size.
+format, own checks (headers, links, migrations, deploy and CI scripts), secrets, `pnpm audit --prod`, tests with
+coverage, build and first-load size. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
+`tests/`, `tools/`, `deploy/` and `.github/`: `tools/ci/changes.mjs`) runs in CI only format, own checks and
+secrets, skips the end-to-end tests and deploys nothing; a change to `.md` inside those folders, or to anything
+else, runs everything. Only a change to a file of the image (per `.dockerignore`) builds and deploys
+(ADR-0041 §1 and §6).
 
 ## Principles
 - KISS, YAGNI. Build only what a screen needs today.
@@ -164,7 +168,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - `deploy/` holds everything about deploying; a provider's own in `deploy/<provider>/` with its README. No
   secret nor anything that identifies the machine (IP, host names, domain, admin users, other apps): passed at
   install or kept in the server's `env`. Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass
-  `shellcheck -x` (`pnpm checks`, with the tests of `ntfy-listen.sh` and `switch.sh`); on the shared machine
+  `shellcheck -x` (`pnpm checks`, with the tests of `ntfy-listen.sh` and `switch.sh`); `tools/ci/` (what a range of
+  commits changed, for the workflows) too, its classifier tested with `node --test`; on the shared machine
   they only add (a Caddy site imported, firewall rules inserted), never replace nor touch other users,
   containers or services (`deploy/README.md`).
 

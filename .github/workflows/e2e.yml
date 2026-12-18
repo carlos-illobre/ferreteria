@@ -1,6 +1,8 @@
 # Recorridos completos (ADR-0046, plan B8): la aplicación compilada contra el backend real, con los datos
 # inventados de db/seed, reloj fijo y una sesión puesta como cookie (tests/e2e/). Corre en cada PR y en main,
-# al lado de la revisión, sin frenarla. Si falla, el artefacto «informe-e2e» trae el informe con la traza.
+# al lado de la revisión, sin frenarla; si el cambio es solo documentación (tools/ci/docs-only.sh, el mismo
+# criterio que «Revisión») el trabajo «recorrer» se saltea. Si falla, el artefacto «informe-e2e» trae el informe
+# con la traza.
 # Las acciones van fijadas por commit (no por etiqueta) y el token solo puede leer.
 name: Recorridos completos
 
@@ -12,13 +14,34 @@ on:
 permissions:
   contents: read
 
-# Un push nuevo al mismo PR corta la corrida anterior: solo importa la última.
+# Un push nuevo al mismo PR corta la corrida anterior: solo importa la última. Cada push a main tiene la suya.
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  cambios:
+    runs-on: ubuntu-latest
+    outputs:
+      docs-only: ${{ steps.cambios.outputs.docs-only }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ¿Solo documentación?
+        id: cambios
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: tools/ci/docs-only.sh >> "$GITHUB_OUTPUT"
+
   recorrer:
+    needs: cambios
+    # Ante cualquier duda (salida vacía), corre.
+    if: needs.cambios.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     # La imagen oficial de Playwright, la misma versión que package.json: trae Chromium.
     container: mcr.microsoft.com/playwright:v1.63.0-noble

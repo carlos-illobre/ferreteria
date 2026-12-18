@@ -25,6 +25,22 @@ anterior (se actualizan al abrir, ADR-0036).
 1. **Workflows:** revisión, pruebas visuales y publicación de cada rama en GitHub Pages con los datos
    inventados del frontend (ADR-0011, ADR-0015, ADR-0016); la revisión incluye el backend. `deploy.yml`
    (punto 6) despliega y no sabe de proveedores. GitHub avisa por correo si uno falla.
+   - **Un cambio que es solo documentación no prueba ni despliega.** Lo decide `tools/ci/changes.mjs`
+     (pruebas en `pnpm checks`) comparando dos commits: es documentación todo lo de `proceso-sdd/` y los
+     `.md` fuera de `src/`, `tests/`, `tools/`, `deploy/` y `.github/`; todo lo demás es código (`docs/`
+     no entero: las pruebas leen `docs/analisis/muestras`). Ante cualquier duda (sin commit base, un
+     commit que no está por un *force push*, un patrón de `.dockerignore` que no sabe leer, un error de git)
+     responde «código».
+   - «Revisión» tiene siempre sus dos trabajos, `cambios` y `revisar`, y termina en éxito o error (sin
+     `paths-ignore`: un chequeo obligatorio salteado dejaría el PR esperando, y el despliegue espera la
+     revisión). Con solo documentación, `revisar` corre formato, `pnpm checks` (enlaces, cabeceras…) y
+     secretos; saltea lint, tipos, auditoría, pruebas, build y peso. «Recorridos completos» saltea su
+     trabajo `recorrer`. Un PR compara su base con el commit de merge; un push a `main` compara el `main`
+     anterior y además el commit de la imagen `:main` (punto 6): un commit de documentación que sigue a uno
+     de código todavía no desplegado corre la revisión completa. Cada push a `main` tiene su corrida, que
+     no se cancela.
+   - Las pruebas visuales y GitHub Pages ya filtran por carpetas (`src/`, `tests/`, `tools/`, configuración):
+     la documentación no los dispara.
 2. **Migraciones:** las corre la instancia nueva al arrancar, en una transacción, antes de pasar el
    chequeo de salud. Si fallan, `deploy/switch.sh` vuelve a arrancar la versión anterior con la copia de
    la base y el despliegue queda en rojo. En producción, las destructivas van fuera de la ventana (ADR-0021).
@@ -43,11 +59,23 @@ anterior (se actualizan al abrir, ADR-0036).
      `image.bytes` ≤ 250 MB, medido en CI), **fijada por digest**; corre como `USER node`; recibe
      `VERSION=<commit>` al construir y `/api/health` la informa; `HEALTHCHECK` propio; incluye el build de
      Vite (frontend ya comprimido y backend en un archivo, ADR-0020).
+     El commit va también en la etiqueta `org.opencontainers.image.revision`, la que leen el workflow y
+     `switch.sh` sin correr la imagen.
+   - **Archivos de la imagen:** los que entran al build según `.dockerignore` (su lista de permitidos con
+     exclusiones), más `deploy/Dockerfile`, `.dockerignore` y `deploy.yml`. `.dockerignore` es la única
+     fuente de esa lista.
    - `deploy.yml` corre con `workflow_run` **solo cuando la revisión de `main` terminó bien**, en un
      runner **ARM nativo** de GitHub; acciones de terceros **fijadas por el SHA de su commit**; permisos
      del `GITHUB_TOKEN` limitados a `contents: read` y `packages: write`; caché de build de GitHub Actions
-     (`type=gha`). Construye y publica la imagen en GHCR, etiquetada con el commit, avisa al servidor
-     por su tema secreto de ntfy y espera que `/api/health` informe el commit (ADR-0032 §4). En la VPS la baja Podman (ADR-0045).
+     (`type=gha`). Compara el commit con el de la imagen **`:main`** (la que corre el servidor; no con el
+     `main` anterior, porque pueden venir varios commits de documentación después de uno de código):
+     - si cambió un archivo de la imagen (o no hay `:main`, o no se puede leer): construye, publica en GHCR
+       `:<commit>`, mueve `:main` al **mismo digest** (copia exacta del manifiesto), avisa al servidor por
+       su tema secreto de ntfy y espera que `/api/health` informe el commit (ADR-0032 §4);
+     - si no cambió: no construye ni avisa; el resumen de la corrida dice en qué commit sigue el servidor;
+     - si `:main` ya es ese commit (se volvió a correr): vuelve a avisar y a esperar, sin construir;
+     - si `:main` es un commit posterior: no hace nada (nunca mueve `:main` hacia atrás).
+     En la VPS la baja Podman (ADR-0045).
    - Las pruebas y dónde corre cada una: ADR-0046.
 
 ## Justificación
