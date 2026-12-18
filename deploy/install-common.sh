@@ -111,16 +111,21 @@ prepare_files() {
   chmod 600 "$env"
 }
 
-# The image of the last commit of main (or --commit), pinned by its digest (ADR-0032 §5).
+# The image of main (the tag :main, ADR-0041 §6) or of --commit, pinned by its digest (ADR-0032 §5). Before
+# deploy.yml first moves :main, the image of the last commit of main.
 pull_image() {
-  local slug image
+  local slug image tag
   slug=$(git -c safe.directory='*' -C "$DEPLOY_DIR" remote get-url origin | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##')
   [[ $slug =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || fail "El clon no viene de GitHub: no sé de dónde bajar la imagen."
-  [[ -n $COMMIT ]] || COMMIT=$(git ls-remote "https://github.com/$slug.git" refs/heads/main | cut -f1)
   image=ghcr.io/${slug,,}
-  as_app podman pull -q "$image:$COMMIT" >/dev/null ||
-    fail "No pude bajar $image:$COMMIT: esperá que termine el workflow «Despliegue» y verificá que el paquete sea público."
-  IMAGE=$image@$(as_app podman image inspect --format '{{.Digest}}' "$image:$COMMIT")
+  tag=$COMMIT
+  if [[ -z $tag ]]; then
+    tag=main
+    as_app podman pull -q "$image:main" >/dev/null 2>&1 || tag=$(git ls-remote "https://github.com/$slug.git" refs/heads/main | cut -f1)
+  fi
+  as_app podman pull -q "$image:$tag" >/dev/null ||
+    fail "No pude bajar $image:$tag: esperá que termine el workflow «Despliegue» y verificá que el paquete sea público."
+  IMAGE=$image@$(as_app podman image inspect --format '{{.Digest}}' "$image:$tag")
 }
 
 start_container() {

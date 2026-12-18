@@ -1,9 +1,12 @@
-# Despliegue (ADR-0032, ADR-0041 §6, ADR-0043): cuando la revisión de `main` termina bien, construye la
-# imagen en un runner ARM64 de GitHub y la publica en GHCR etiquetada con el commit; después avisa al servidor
-# por su tema secreto de ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Acciones de terceros
-# fijadas por el SHA de su commit (el comentario dice la versión). No sabe de proveedores: el tema y la
-# dirección son secretos del ambiente «pruebas» (DEPLOY_NTFY_TOPIC, DEPLOY_URL; deploy/oracle/README.md, A5),
-# así que no aparecen en el repositorio ni en los registros públicos de las corridas.
+# Despliegue (ADR-0032, ADR-0041 §6, ADR-0043): cuando la revisión de `main` termina bien, compara el commit con
+# el de la imagen publicada `:main`, la que corre el servidor. Si cambió algún archivo de la imagen
+# (tools/ci/changes.mjs, con las reglas de .dockerignore), la construye en un runner ARM64 de GitHub, la publica
+# en GHCR etiquetada con el commit, mueve `:main` a ese mismo digest, avisa al servidor por su tema secreto de
+# ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Si no cambió (solo documentación, pruebas o
+# herramientas), no construye ni avisa: el servidor sigue con su versión. Acciones de terceros fijadas por el SHA
+# de su commit (el comentario dice la versión). No sabe de proveedores: el tema y la dirección son secretos del
+# ambiente «pruebas» (DEPLOY_NTFY_TOPIC, DEPLOY_URL; deploy/oracle/README.md, A5), así que no aparecen en el
+# repositorio ni en los registros públicos de las corridas.
 name: Despliegue
 
 on:
@@ -14,7 +17,8 @@ on:
 
 permissions: {}
 
-# Un despliegue a la vez; si llegan varios merges, solo espera el último.
+# Un despliegue a la vez; si llegan varios merges, solo espera el último (compara contra `:main`, así que lo que
+# traían los saltados también entra).
 concurrency:
   group: despliegue
   cancel-in-progress: false
@@ -31,18 +35,45 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      avisar: ${{ steps.cambios.outputs.avisar }}
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha }}
       MAX_IMAGE_BYTES: 250000000 # image.bytes ≤ 250 MB (requisitos no funcionales)
     steps:
+      # Con la historia: compara con el commit de `:main`, que puede estar varios commits atrás.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Nombre de la imagen
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}" >> "$GITHUB_ENV"
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        run: |
+          echo "REPO=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}" >> "$GITHUB_ENV"
+      # Sin `:main` (la primera vez), o si no se puede leer, construye: ante la duda, todo cambió.
+      - name: ¿Cambió la imagen?
+        id: cambios
+        run: |
+          published=$(tools/ci/main-image-commit.sh)
+          if [[ $published == "$COMMIT" ]]; then
+            echo "La imagen :main ya es $COMMIT: no construye y vuelve a avisar al servidor."
+            echo "avisar=yes" >> "$GITHUB_OUTPUT"
+          elif [[ -n $published ]] && git merge-base --is-ancestor "$COMMIT" "$published" 2>/dev/null; then
+            echo "::notice title=Sin imagen nueva::Ya está publicada una versión más nueva ($published)."
+          elif [[ $(node tools/ci/changes.mjs "$published" "$COMMIT" | sed -n 's/^image=//p') == false ]]; then
+            echo "::notice title=Sin imagen nueva::No cambió ningún archivo de la imagen: el servidor sigue en $published."
+            echo "Sin imagen nueva: el servidor sigue en \`$published\`." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "construir=yes" >> "$GITHUB_OUTPUT"
+            echo "avisar=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.cambios.outputs.construir == 'yes'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # VERSION es el commit: el Dockerfile lo pone en el entorno (/api/health) y en la etiqueta
+      # org.opencontainers.image.revision (lo que leen este workflow y switch.sh).
       - name: Construir
+        if: steps.cambios.outputs.construir == 'yes'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -56,23 +87,34 @@ jobs:
           cache-to: type=gha,mode=max
       # image.bytes: lo que ocupa desplegada (su sistema de archivos), igual con cualquier motor.
       - name: Peso de la imagen
+        if: steps.cambios.outputs.construir == 'yes'
         run: |
           kb=$(docker run --rm --network none --user 0 --entrypoint du "$IMAGE" -skx /)
           bytes=$(( ${kb%%[[:space:]]*} * 1024 ))
           echo "image.bytes = $bytes (tope $MAX_IMAGE_BYTES)" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$bytes" -le "$MAX_IMAGE_BYTES"
-      - name: Publicar en GHCR
+      # `:main` es una copia exacta del manifiesto (--prefer-index=false): el mismo digest que `:<commit>`.
+      - name: Publicar en GHCR y mover :main
+        if: steps.cambios.outputs.construir == 'yes'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE"
+          docker buildx imagetools create --prefer-index=false --tag "$REPO:main" "$IMAGE"
+          digest() { docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -r .digest; }
+          commit_digest=$(digest "$IMAGE")
+          main_digest=$(digest "$REPO:main")
           docker logout ghcr.io
+          [[ -n $commit_digest && $commit_digest == "$main_digest" ]] ||
+            { echo "::error:::main ($main_digest) no quedó en el digest de $COMMIT ($commit_digest)."; exit 1; }
+          echo "Publicada $COMMIT ($commit_digest), también como :main." | tee -a "$GITHUB_STEP_SUMMARY"
 
   servidor:
-    # Solo después de publicar la imagen de este commit. Sin permisos del GITHUB_TOKEN: solo usa los secretos
-    # del ambiente «pruebas», que GitHub entrega solo a main.
+    # Solo si `:main` quedó en la imagen de este commit (recién publicada, o ya publicada si se vuelve a correr).
+    # Sin permisos del GITHUB_TOKEN: solo usa los secretos del ambiente «pruebas», que GitHub entrega solo a main.
     needs: imagen
+    if: needs.imagen.outputs.avisar == 'yes'
     runs-on: ubuntu-24.04
     environment: pruebas
     permissions: {}
@@ -82,8 +124,8 @@ jobs:
       DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
       DEPLOY_NTFY_TOPIC: ${{ secrets.DEPLOY_NTFY_TOPIC }}
     steps:
-      # Un mensaje vacío al tema: el servidor no lee su contenido y despliega el último commit de main. Sin los
-      # dos secretos (falta A5), avisa y no hace nada.
+      # Un mensaje vacío al tema: el servidor no lee su contenido y despliega la imagen `:main`. Sin los dos
+      # secretos (falta A5), avisa y no hace nada.
       - name: Avisar al servidor
         id: aviso
         run: |
@@ -97,9 +139,9 @@ jobs:
           [[ $code == 200 ]] || { echo "::error::ntfy no aceptó el aviso ($code)."; exit 1; }
           echo "sent=yes" >> "$GITHUB_OUTPUT"
       # Hasta 10 minutos: baja la imagen, copia la base, migra y arranca. Si no llega, switch.sh volvió a la
-      # versión y a la base anteriores (ADR-0041 §2) y el despliegue queda en rojo (GitHub avisa por correo),
-      # salvo que main ya tenga otro commit, que despliega su propia corrida. Sin -S en curl: un error mostraría
-      # el nombre del servidor en el registro público.
+      # versión y a la base anteriores (ADR-0041 §2) y el despliegue queda en rojo (GitHub avisa por correo).
+      # Mientras tanto ninguna otra corrida mueve `:main` (concurrency). Sin -S en curl: un error mostraría el
+      # nombre del servidor en el registro público.
       - name: Esperar la versión nueva
         if: steps.aviso.outputs.sent == 'yes'
         run: |
@@ -111,10 +153,5 @@ jobs:
             fi
             sleep 10
           done
-          main=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
-          if [[ $main != "$COMMIT" ]]; then
-            echo "::notice::main ya tiene otro commit ($main): lo despliega su propia corrida."
-            exit 0
-          fi
           echo "::error::El servidor no informa $COMMIT en /api/health: ver sudo journalctl --user-unit ferrebress-deploy (deploy/oracle/README.md)."
           exit 1

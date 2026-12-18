@@ -33,7 +33,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/dist ./dist
+# The commit, twice: /api/health reports the env; the label is how deploy.yml and switch.sh read which commit an
+# image (the moving tag :main) carries without running it.
 ARG VERSION=dev
+LABEL org.opencontainers.image.revision=${VERSION}
 ENV NODE_ENV=production \
   HOST=0.0.0.0 \
   PORT=3000 \

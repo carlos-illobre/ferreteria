@@ -11,7 +11,7 @@ server (`env`).
 
 | File | What it is |
 | --- | --- |
-| `Dockerfile` | The image, built in GitHub for ARM64 and published in GHCR tagged with the commit (ADR-0041 §6) |
+| `Dockerfile` | The image, built in GitHub for ARM64 and published in GHCR tagged with the commit, and as `:main` (ADR-0041 §6); the commit also goes in the label `org.opencontainers.image.revision` |
 | `ferrebress.container` | The container as a Podman Quadlet (ADR-0045): limits, protections, logs. The image (pinned by digest) and the local port are filled at install |
 | `ferrebress.caddy` | The site block for the shared Caddy: HTTPS, security headers and CSP, compression, body limits (ADR-0043 §3). `@DOMAIN@` and `@PORT@` are filled at install |
 | `env.example` | The names of the settings and secrets, never their values (format in the file) |
@@ -20,7 +20,7 @@ server (`env`).
 | `app-user.sh` | Sourced by the scripts: the app's user and `as_app` (a command as that user, with its systemd and Podman) |
 | `sql.sh` | One SQL statement on the database, inside the container, with parameters (ADR-0032 §8) |
 | `data-copy.sh` | Export and import the data to move machines, without the photos of documents (ADR-0026 §2) |
-| `switch.sh` | The deploy (ADR-0032 §5): the last commit of main, or `sudo deploy/switch.sh <commit>` to go back; database copy, image pinned by digest, exact version in health, automatic rollback |
+| `switch.sh` | The deploy (ADR-0032 §5): the image `:main` (nothing if its digest is the one running), or `sudo deploy/switch.sh <commit>` to go back; database copy, image pinned by digest, exact version in health, automatic rollback |
 | `ntfy-listen.sh` | Listens to the secret ntfy topic over one outgoing connection and starts the deploy (ADR-0032 §4) |
 | `ferrebress-listen.service` | The user unit that keeps `ntfy-listen.sh` connected (`Restart=always`), sandboxed |
 | `ferrebress-deploy.service` | The user unit that runs `switch.sh` with no arguments: on each notice and once at boot |
@@ -55,22 +55,32 @@ server (`env`).
 
 ## Automatic deploy (ADR-0032 §4–5, ADR-0041 §2 and §4)
 
-1. `.github/workflows/deploy.yml`, after the review of `main` passes: job `imagen` publishes
-   `ghcr.io/<owner>/ferreteria:<commit>`; then job `servidor` (environment `pruebas`) POSTs an **empty**
-   message to `https://ntfy.sh/<DEPLOY_NTFY_TOPIC>` and waits up to 10 minutes for `<DEPLOY_URL>/api/health`
-   to report exactly the commit. Both are secrets of the environment, so the public run logs mask them; without
-   them it only leaves a notice.
+1. `.github/workflows/deploy.yml`, after the review of `main` passes: job `imagen` compares the commit with
+   the one of the published `:main` (`tools/ci/main-image-commit.sh`, `tools/ci/changes.mjs`). Only if a file
+   of the image changed (per `.dockerignore`, plus `deploy/Dockerfile`, `.dockerignore` and `deploy.yml`) it
+   builds, publishes `ghcr.io/<owner>/ferreteria:<commit>` and moves `:main` to the same digest; then job
+   `servidor` (environment `pruebas`) POSTs an **empty** message to `https://ntfy.sh/<DEPLOY_NTFY_TOPIC>` and
+   waits up to 10 minutes for `<DEPLOY_URL>/api/health` to report exactly the commit. Both are secrets of the
+   environment, so the public run logs mask them; without them it only leaves a notice. A merge that changes no
+   image file (documentation, tests, tools) builds nothing and sends no notice: the run's summary says which
+   commit the server stays on.
 2. `ntfy-listen.sh` holds `GET https://ntfy.sh/<topic>/json?since=<last id or 12h>`. Of each line (at most
    4 KiB, longer ones dropped whole) it reads only `id` (anchored at the start) and `event`; for each
    `message` it runs `systemctl --user start --no-block ferrebress-deploy.service` and keeps the id. It ends
    when no data comes in 2 minutes (ntfy sends a keepalive every 45 s); systemd starts it again after 10 s.
-3. `switch.sh` (as `ferrebress`, under `flock`): the last commit of main (`git ls-remote`; without GitHub or
-   GHCR, the current version stays, exit 0); waits for the instance if it is starting; if `/api/health`
-   already reports the commit, nothing; no switch within 60 s of the last; copies the database (`VACUUM
-   INTO` through the host's `python3`, into `data/backups/<UTC time>-<old commit>.db`, 600, the last 5);
-   writes `Image=<image>@<digest>`, restarts and waits up to 2 minutes for exactly the commit; if not, the
-   previous `Image=` and the database copy go back, and it fails. Then removes every image but the current
-   and the previous.
+3. `switch.sh` (as `ferrebress`, under `flock`): pulls `:main` and reads its digest and its commit (label
+   `org.opencontainers.image.revision`; without the label it fails); if that digest is the one in `Image=`,
+   nothing (no copy, no restart). Before `:main` exists, the image of the last commit of main (`git
+   ls-remote`); without GHCR, the current version stays, exit 0. Then waits for the instance if it is
+   starting; no switch within 60 s of the last; copies the database (`VACUUM INTO` through the host's
+   `python3`, into `data/backups/<UTC time>-<old commit>.db`, 600, the last 5); writes
+   `Image=<image>@<digest>`, restarts and waits up to 2 minutes for exactly the commit; if not, the previous
+   `Image=` and the database copy go back, and it fails. Then removes every image but the current and the
+   previous. With a commit (`sudo deploy/switch.sh <commit>`): that commit's image, nothing if `/api/health`
+   already reports it.
+
+The installed `switch.sh` and `ntfy-listen.sh` are copies: a change to them reaches the server only when
+`install.sh` runs again, never through a deploy.
 
 The topic is `DEPLOY_NTFY_TOPIC` in `env` (`<random>` in `env.example`): 64 hex characters from `openssl`,
 never printed by the scripts; the listener reads only that line of `env`. ntfy matters only for when the server

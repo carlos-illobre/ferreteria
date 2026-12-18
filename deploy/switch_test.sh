@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Tests of deploy/switch.sh (ADR-0032 §5, ADR-0041 §2 and §4) with fake podman, systemctl, git and curl and a
-# real SQLite database: the instance «runs» the commit of the digest in the Quadlet's Image= line; it fails its
-# health if that commit is in broken, reports it with the suffix in suffix (commit and suffix), and «migrates»
-# the database (a new table) when the commit in migrates starts. Run: bash deploy/switch_test.sh
+# Tests of deploy/switch.sh (ADR-0032 §5, ADR-0041 §2, §4 and §6) with fake podman, systemctl, git and curl and a
+# real SQLite database: an image's digest is sha256:<its commit>; the tag :main is the commit in main (none if
+# the file is empty), its label that commit or the one in label; ghcr-down makes every pull fail and offline
+# git. The instance «runs» the commit of the digest in the Quadlet's Image= line; it fails its health if that
+# commit is in broken, reports it with the suffix in suffix (commit and suffix), and «migrates» the database (a
+# new table) when the commit in migrates starts. Run: bash deploy/switch_test.sh
 set -euo pipefail
 SWITCH=$(cd "$(dirname "$0")" && pwd)/switch.sh
 REPO=ghcr.io/owner/ferreteria
@@ -21,6 +23,7 @@ if [[ $1 == -un ]]; then echo ferrebress; else echo 1001; fi
 EOF
   cat >"$FAKE/bin/git" <<EOF
 #!/usr/bin/env bash
+echo "git \$*" >>"\$FAKE/calls"
 [[ ! -f \$FAKE/offline ]] || exit 128
 printf '%s\trefs/heads/main\n' "$MAIN"
 EOF
@@ -50,9 +53,12 @@ EOF
   cat >"$FAKE/bin/podman" <<'EOF'
 #!/usr/bin/env bash
 echo "podman $*" >>"$FAKE/calls"
+tag=${*: -1:1}
+tag=${tag##*:}
+[[ $tag != main ]] || tag=$(cat "$FAKE/main")
 case $1 in
-  pull) grep -qx "${3##*:}" "$FAKE/published" ;;
-  image) echo "sha256:${*: -1:1}" | sed 's/sha256:.*:/sha256:/' ;;
+  pull) [[ ! -f $FAKE/ghcr-down && -n $tag ]] && grep -qx "$tag" "$FAKE/published" ;;
+  image) if [[ $* == *Labels* ]]; then cat "$FAKE/label" 2>/dev/null || echo "$tag"; else echo "sha256:$tag"; fi ;;
   images) cat "$FAKE/images" ;;
   *) exit 0 ;;
 esac
@@ -68,6 +74,7 @@ setup() {
   printf 'Image=%s@sha256:%s\nPublishPort=127.0.0.1:3100:3000\n' "$REPO" "$OLD" >"$HOME/.config/containers/systemd/ferrebress.container"
   echo "$OLD" >"$FAKE/running"
   printf '%s\n%s\n' "$OLD" "$MAIN" >"$FAKE/published"
+  echo "$MAIN" >"$FAKE/main"
   printf 'id1 sha256:%s\nid2 sha256:%s\nid3 sha256:%s\n' "$OTHER" "$OLD" "$MAIN" >"$FAKE/images"
   : >"$FAKE/calls"
   mkdir -p "$HOME/data"
@@ -91,21 +98,51 @@ check() {
   fi
 }
 
-test_deploys_the_last_commit_of_main_and_keeps_two_images() {
+test_deploys_the_image_of_main_and_keeps_two_images() {
   setup
   local status=0
   bash "$SWITCH" >/dev/null 2>&1 || status=$?
-  check "deploys main (ADR-0032 §5)" "$status $(image_line)" "0 $REPO@sha256:$MAIN"
-  check "pulls by commit, pins by digest" "$(grep -c "pull -q $REPO:$MAIN" "$FAKE/calls")" 1
+  check "deploys the image :main (ADR-0032 §5)" "$status $(image_line)" "0 $REPO@sha256:$MAIN"
+  check "pulls :main, pins its digest, asks GitHub nothing" "$(grep -c "pull -q $REPO:main" "$FAKE/calls") $(grep -c '^git' "$FAKE/calls" || true)" "1 0"
   check "removes only the image that is neither current nor previous" "$(grep -E 'rmi' "$FAKE/calls")" "podman rmi id1"
 }
 
-test_does_nothing_when_main_is_already_deployed() {
+test_does_nothing_when_main_is_the_running_image() {
   setup
-  echo "$MAIN" >"$FAKE/running"
+  echo "$OLD" >"$FAKE/main"
   local out
   out=$(bash "$SWITCH" 2>&1)
-  check "already deployed: no pull, no restart" "$out $(grep -c . "$FAKE/calls" || true)" "Ya está desplegado $MAIN. 0"
+  check "same digest (a docs-only merge, a boot): nothing" "$out" "Ya está desplegado $OLD."
+  check "same digest: no restart, no database copy" "$(grep -c systemctl "$FAKE/calls" || true) $(backups | wc -l)" "0 0"
+}
+
+test_health_must_report_the_commit_of_the_label() {
+  setup
+  echo "$OTHER" >"$FAKE/label"
+  local status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "health reports another commit than the label: rolls back" "$status $(image_line)" "1 $REPO@sha256:$OLD"
+  rm -rf "$FAKE"
+  setup
+  echo "dev" >"$FAKE/label"
+  status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "a :main without a commit label: fails, nothing restarted" "$status $(grep -c systemctl "$FAKE/calls" || true) $(image_line)" "1 0 $REPO@sha256:$OLD"
+}
+
+test_without_the_main_tag_it_deploys_the_last_commit_of_main() {
+  setup
+  : >"$FAKE/main"
+  local status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "no :main yet: the last commit of main, as before" "$status $(image_line) $(grep -c 'ls-remote' "$FAKE/calls")" "0 $REPO@sha256:$MAIN 1"
+  rm -rf "$FAKE"
+  setup
+  : >"$FAKE/main"
+  printf '%s\n' "$OLD" >"$FAKE/published"
+  status=0
+  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  check "no :main and main's commit has no image: exit 0, same image" "$status $(image_line)" "0 $REPO@sha256:$OLD"
 }
 
 test_rolls_back_when_the_new_version_is_not_healthy() {
@@ -184,17 +221,16 @@ test_only_the_exact_commit_counts_as_deployed() {
   check "a version that only starts with the commit rolls back" "$status $(image_line)" "1 $REPO@sha256:$OLD"
 }
 
-test_without_github_the_current_version_stays() {
+test_without_ghcr_the_current_version_stays() {
   setup
-  touch "$FAKE/offline"
+  touch "$FAKE/ghcr-down" "$FAKE/offline"
   local status=0
   bash "$SWITCH" >/dev/null 2>&1 || status=$?
-  check "GitHub unreachable: exit 0, no pull, same image" "$status $(grep -c pull "$FAKE/calls" || true) $(image_line)" "0 0 $REPO@sha256:$OLD"
+  check "GHCR and GitHub unreachable: exit 0, no restart, same image" "$status $(grep -c systemctl "$FAKE/calls" || true) $(image_line)" "0 0 $REPO@sha256:$OLD"
   rm "$FAKE/offline"
-  printf '%s\n' "$OLD" >"$FAKE/published"
   status=0
   bash "$SWITCH" >/dev/null 2>&1 || status=$?
-  check "image of main not reachable: exit 0, same image" "$status $(image_line)" "0 $REPO@sha256:$OLD"
+  check "GHCR unreachable, GitHub up: exit 0, same image" "$status $(image_line)" "0 $REPO@sha256:$OLD"
 }
 
 for test in $(declare -F | awk '$3 ~ /^test_/ { print $3 }'); do
