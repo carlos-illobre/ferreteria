@@ -17,14 +17,14 @@ proceso de Ferrebress (60–70 MB, ADR-0019) y se repetiría con cada aplicació
 |---|---|---|---|---|
 | 1. Seguridad y disponibilidad | Sin root; un demonio con su socket por usuario | Sin root y **sin demonio ni socket** que atacar; systemd lo reinicia (`Restart=on-failure`) | Sin aislamiento de contenedor; se suple con el de systemd (`ProtectSystem`, `NoNewPrivileges`…) | Un demonio con root para todas: un fallo compromete la máquina |
 | 2–3. Batería, datos, velocidad | Igual | Igual | Igual | Igual |
-| 4. Agentes | Un solo motor en la máquina; opciones de `docker run` en un script | Un archivo declarativo (`ferrebress.container`) que se lee entero; mismos comandos que Docker; misma imagen. Dos motores en la máquina mientras la otra aplicación siga con Docker | Una unidad de systemd; sin imagen: volver atrás es guardar dos versiones del build | Un motor; configuración compartida entre aplicaciones |
+| 4. Agentes | Un solo motor en la máquina; opciones de `docker run` en un script | Un archivo declarativo (`deploy/app.container`) que se lee entero; mismos comandos que Docker; misma imagen. Dos motores en la máquina mientras la otra aplicación siga con Docker | Una unidad de systemd; sin imagen: volver atrás es guardar dos versiones del build | Un motor; configuración compartida entre aplicaciones |
 | 5. Disco | Imagen + almacenamiento del usuario | Igual (la misma imagen) | Sin imagen: el build y Node por usuario | Imágenes compartidas |
-| 6. Memoria | **247 MB medidos** por aplicación | Por contenedor, `conmon` (~1–2 MB), red sin root (`slirp4netns` o `pasta`, ~3 MB) y reenvío del puerto (`rootlessport`, ~10 MB): unos 15 MB (**sin verificar**) | Nada extra | Un demonio para todas |
+| 6. Memoria | **247 MB medidos** por aplicación | Por contenedor, `conmon`, red sin root (`slirp4netns` o `pasta`) y reenvío del puerto (`rootlessport`): **11 MB medidos** al instalar | Nada extra | Un demonio para todas |
 | 7. CPU | El demonio despierta poco | Nada residente | Nada extra | Igual |
 
 ## Decisión
 1. Ferrebress corre con **Podman sin root** (paquete de Ubuntu 24.04; Quadlet necesita 4.4 o más) y un
-   archivo **Quadlet**, `deploy/ferrebress.container`, que systemd convierte en un servicio del usuario
+   archivo **Quadlet**, la plantilla `deploy/app.container` completada con `deploy/app.conf`, que systemd convierte en un servicio del usuario
    `ferrebress`, con la imagen de GHCR fijada por digest y las protecciones y topes de ADR-0032. Al
    instalar se mide y se anota `host.engineOverhead`.
 2. **Registros con tope propio** de unos 30 MB en total, sin usar el journald de la máquina (Ferrebress
@@ -42,8 +42,8 @@ proceso de Ferrebress (60–70 MB, ADR-0019) y se repetiría con cada aplicació
 - **Seguridad:** sin demonio ni socket por usuario; systemd hace lo que hacía el demonio.
 - **Agentes:** el contenedor se describe en un archivo declarativo; los comandos y la imagen son los de
   Docker.
-- **Memoria (RNF-27):** lo que el motor agrega por aplicación baja de 247 MB medidos a unos 15 MB (sin
-  verificar); el ahorro, unos 230 MB, se repite por cada aplicación que use Podman.
+- **Memoria (RNF-27):** lo que el motor agrega por aplicación baja de 247 MB a 11 MB, los dos medidos;
+  el ahorro, unos 235 MB, se repite por cada aplicación que use Podman.
 
 ## Lo que se pierde
 - Mientras la otra aplicación siga con Docker, la máquina tiene dos motores de contenedores.

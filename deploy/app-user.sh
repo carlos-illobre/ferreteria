@@ -1,7 +1,9 @@
-# The Linux user that runs Ferrebress (ADR-0032 §2), sourced by the scripts that root runs: its name and home,
-# and `as_app` to run a command as that user with its systemd manager and rootless Podman (ADR-0045).
-# shellcheck shell=bash
-APP_USER=ferrebress
+# The Linux user that runs the app (ADR-0032 §2), sourced by the scripts that root runs: the app's settings
+# (app.conf, next to this file), its user's home and `as_app` to run a command as that user with its systemd
+# manager and rootless Podman (ADR-0045).
+# shellcheck shell=bash source-path=SCRIPTDIR
+source "$(dirname "${BASH_SOURCE[0]}")/app.conf"
+APP_USER=$APP_NAME
 APP_HOME=/home/$APP_USER
 
 fail() {
@@ -25,14 +27,38 @@ as_app() {
 wait_health() {
   local port=$1
   for _ in $(seq 60); do
-    curl -fs "http://127.0.0.1:$port/api/health" && echo && return 0
+    curl -fs "http://127.0.0.1:$port$APP_HEALTH_PATH" && echo && return 0
     sleep 2
   done
-  as_app podman logs --tail 30 ferrebress >&2 || true
-  fail "Ferrebress no respondió en 127.0.0.1:$port/api/health"
+  as_app podman logs --tail 30 "$APP_NAME" >&2 || true
+  fail "$APP_NAME no respondió en 127.0.0.1:$port$APP_HEALTH_PATH"
 }
 
 # The local port, read from the installed Quadlet.
 app_port() {
-  sed -n 's/^PublishPort=127\.0\.0\.1:\([0-9]*\):.*/\1/p' "$APP_HOME/.config/containers/systemd/ferrebress.container"
+  sed -n 's/^PublishPort=127\.0\.0\.1:\([0-9]*\):.*/\1/p' "$APP_HOME/.config/containers/systemd/$APP_NAME.container"
+}
+
+# A template of deploy/ (app.container, the units, site.caddy) with its placeholders filled: app.conf's values
+# and the install's own (image, local port, domain). install-common.sh checked their shape: no # nor &.
+render() {
+  sed -e "s#@APP@#$APP_NAME#g" -e "s#@INTERNAL_PORT@#$APP_INTERNAL_PORT#g" -e "s#@DATA_DIR@#$APP_DATA_DIR#g" \
+    -e "s#@IMAGE_UID@#$APP_IMAGE_UID#g" -e "s#@MEMORY@#$APP_MEMORY#g" -e "s#@CPUS@#$APP_CPUS#g" \
+    -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@PORT@#${PORT:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" "$DEPLOY_DIR/$1"
+}
+
+# app.conf goes into sed replacements, file names and unit names: each value must have its expected shape.
+check_app_conf() {
+  local bad=()
+  [[ ${APP_NAME:-} =~ ^[a-z][a-z0-9-]{0,30}$ ]] || bad+=(APP_NAME)
+  [[ ${APP_INTERNAL_PORT:-} =~ ^[0-9]{1,5}$ ]] || bad+=(APP_INTERNAL_PORT)
+  [[ ${APP_HEALTH_PATH:-} =~ ^/[A-Za-z0-9/._-]*$ ]] || bad+=(APP_HEALTH_PATH)
+  [[ ${APP_VERSION_FIELD:-} =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || bad+=(APP_VERSION_FIELD)
+  [[ ${APP_DATA_DIR:-} =~ ^/[A-Za-z0-9/._-]+$ ]] || bad+=(APP_DATA_DIR)
+  [[ ${APP_IMAGE_UID:-} =~ ^[0-9]+$ ]] || bad+=(APP_IMAGE_UID)
+  [[ -v APP_DB_FILE && $APP_DB_FILE =~ ^([A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*)?$ ]] || bad+=(APP_DB_FILE)
+  [[ ${APP_MEMORY:-} =~ ^[0-9]+[kmg]$ ]] || bad+=(APP_MEMORY)
+  [[ ${APP_CPUS:-} =~ ^[0-9]+(\.[0-9]+)?$ ]] || bad+=(APP_CPUS)
+  [[ ${APP_SECURITY_HEADERS:-} =~ ^[a-z-]+( [a-z-]+)*$ ]] || bad+=(APP_SECURITY_HEADERS)
+  [[ ${#bad[@]} -eq 0 ]] || fail "deploy/app.conf: valor inválido en ${bad[*]} (ver el comentario de cada uno)."
 }

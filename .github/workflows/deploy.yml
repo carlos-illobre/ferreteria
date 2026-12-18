@@ -4,8 +4,9 @@
 # en GHCR etiquetada con el commit, mueve `:main` a ese mismo digest, avisa al servidor por su tema secreto de
 # ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Si no cambió (solo documentación, pruebas o
 # herramientas), no construye ni avisa: el servidor sigue con su versión. Acciones de terceros fijadas por el SHA
-# de su commit (el comentario dice la versión). No sabe de proveedores: el tema y la dirección son secretos del
-# ambiente «pruebas» (DEPLOY_NTFY_TOPIC, DEPLOY_URL; deploy/oracle/README.md, A5), así que no aparecen en el
+# de su commit (el comentario dice la versión). Genérico: lo propio de la aplicación (tope de la imagen, ruta y
+# campo de salud, nombre) sale de deploy/app.conf. No sabe de proveedores: el tema y la dirección son secretos
+# del ambiente «pruebas» (DEPLOY_NTFY_TOPIC, DEPLOY_URL; deploy/oracle/README.md, A5), así que no aparecen en el
 # repositorio ni en los registros públicos de las corridas.
 name: Despliegue
 
@@ -37,9 +38,11 @@ jobs:
       packages: write
     outputs:
       avisar: ${{ steps.cambios.outputs.avisar }}
+      app: ${{ steps.app.outputs.app }}
+      salud: ${{ steps.app.outputs.salud }}
+      campo: ${{ steps.app.outputs.campo }}
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha }}
-      MAX_IMAGE_BYTES: 250000000 # image.bytes ≤ 250 MB (requisitos no funcionales)
     steps:
       # Con la historia: compara con el commit de `:main`, que puede estar varios commits atrás.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,10 +50,17 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Nombre de la imagen
+      # La imagen es ghcr.io/<dueño>/<repositorio>, como la busca el servidor (el origin de su clon).
+      - name: Imagen y aplicación
+        id: app
         run: |
-          echo "REPO=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
-          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}" >> "$GITHUB_ENV"
+          source deploy/app.conf
+          {
+            echo "REPO=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}"
+            echo "MAX_IMAGE_BYTES=$APP_MAX_IMAGE_BYTES"
+          } >> "$GITHUB_ENV"
+          { echo "app=$APP_NAME"; echo "salud=$APP_HEALTH_PATH"; echo "campo=$APP_VERSION_FIELD"; } >> "$GITHUB_OUTPUT"
       # Sin `:main` (la primera vez), o si no se puede leer, construye: ante la duda, todo cambió.
       - name: ¿Cambió la imagen?
         id: cambios
@@ -121,6 +131,9 @@ jobs:
     timeout-minutes: 15
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha }}
+      APP_NAME: ${{ needs.imagen.outputs.app }}
+      HEALTH_PATH: ${{ needs.imagen.outputs.salud }}
+      VERSION_FIELD: ${{ needs.imagen.outputs.campo }}
       DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
       DEPLOY_NTFY_TOPIC: ${{ secrets.DEPLOY_NTFY_TOPIC }}
     steps:
@@ -138,7 +151,7 @@ jobs:
           echo "ntfy respondió $code."
           [[ $code == 200 ]] || { echo "::error::ntfy no aceptó el aviso ($code)."; exit 1; }
           echo "sent=yes" >> "$GITHUB_OUTPUT"
-      # Hasta 10 minutos: baja la imagen, copia la base, migra y arranca. Si no llega, switch.sh volvió a la
+      # Hasta 10 minutos: baja la imagen, copia la base, migra y arranca, hasta que la salud diga el commit. Si no llega, switch.sh volvió a la
       # versión y a la base anteriores (ADR-0041 §2) y el despliegue queda en rojo (GitHub avisa por correo).
       # Mientras tanto ninguna otra corrida mueve `:main` (concurrency). Sin -S en curl: un error mostraría el
       # nombre del servidor en el registro público.
@@ -146,12 +159,12 @@ jobs:
         if: steps.aviso.outputs.sent == 'yes'
         run: |
           for _ in $(seq 60); do
-            version=$(curl -s --max-time 10 "${DEPLOY_URL%/}/api/health") || true
-            if [[ $version =~ \"version\":\"([^\"]*)\" && ${BASH_REMATCH[1]} == "$COMMIT" ]]; then
+            version=$(curl -s --max-time 10 "${DEPLOY_URL%/}$HEALTH_PATH") || true
+            if [[ $version =~ \"$VERSION_FIELD\":\"([^\"]*)\" && ${BASH_REMATCH[1]} == "$COMMIT" ]]; then
               echo "Desplegado $COMMIT." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 10
           done
-          echo "::error::El servidor no informa $COMMIT en /api/health: ver sudo journalctl --user-unit ferrebress-deploy (deploy/oracle/README.md)."
+          echo "::error::El servidor no informa $COMMIT en $HEALTH_PATH: ver sudo journalctl --user-unit $APP_NAME-deploy (deploy/oracle/README.md)."
           exit 1

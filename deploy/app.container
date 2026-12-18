@@ -1,0 +1,34 @@
+# The app's container as a Podman Quadlet (ADR-0032 §3, ADR-0045), generic: install-common.sh fills each
+# placeholder from app.conf, plus the image pinned by its digest and the local port, and installs it as
+# ~<APP_NAME>/.config/containers/systemd/<APP_NAME>.container; systemd turns it into the user's service
+# <APP_NAME>.service. switch.sh changes only the Image= line.
+[Unit]
+Description=@APP@
+
+[Container]
+ContainerName=@APP@
+Image=@IMAGE@
+# Only on the loopback: the shared Caddy is the only way in (ADR-0043 §1).
+PublishPort=127.0.0.1:@PORT@:@INTERNAL_PORT@
+# %h is the user's home: data/ (all the app's state, 700) and env (settings and secrets, 600).
+Volume=%h/data:@DATA_DIR@
+EnvironmentFile=%h/env
+# The image's user mapped to the app's user, so what it writes in data/ belongs to that user.
+UserNS=keep-id:uid=@IMAGE_UID@,gid=@IMAGE_UID@
+NoNewPrivileges=true
+DropCapability=ALL
+# Only the data folder is writable; /tmp is a private tmpfs.
+ReadOnly=true
+LogDriver=k8s-file
+# CPU and memory caps (no swap on the machine); logs capped at 30 MB outside journald (ADR-0045 §2); new files
+# readable only by their owner (database 600); no healthcheck, since Podman runs it with a timer (RNF-28).
+PodmanArgs=--cpus=@CPUS@ --memory=@MEMORY@ --memory-swap=@MEMORY@ --log-opt=max-size=30mb --umask=0077 --no-healthcheck
+
+[Service]
+# Only when the process ends with an error: a stop (exit 143) is not restarted.
+Restart=on-failure
+SuccessExitStatus=143
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

@@ -167,8 +167,12 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   own. `testApp({ routes })` adds made-up routes. The security test walks every `routes.ts` route by itself.
 - `deploy/` holds everything about deploying; a provider's own in `deploy/<provider>/` with its README. No
   secret nor anything that identifies the machine (IP, host names, domain, admin users, other apps): passed at
-  install or kept in the server's `env`. Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass
-  `shellcheck -x` (`pnpm checks`, with the tests of `ntfy-listen.sh` and `switch.sh`); `tools/ci/` (what a range of
+  install or kept in the server's `env`. Generic and app-specific apart: everything of this app (name, ports,
+  health, data, database, caps, headers) lives in `deploy/app.conf`, the Caddy site, the Dockerfile, `env.example`
+  and `app-setup.sh`; no generic script names the app (`deploy/README.md`, «Usar esta carpeta en otro proyecto»).
+  Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass `shellcheck -x` (`pnpm checks`, with the
+  tests of the install, `install-caddy.sh`, `ntfy-listen.sh` and `switch.sh`, each also run for another app,
+  `deploy/test-kit.sh`); `tools/ci/` (what a range of
   commits changed, for the workflows) too, its classifier tested with `node --test`; on the shared machine
   they only add (a Caddy site imported, firewall rules inserted), never replace nor touch other users,
   containers or services (`deploy/README.md`).

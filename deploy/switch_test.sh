@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
 # Tests of deploy/switch.sh (ADR-0032 §5, ADR-0041 §2, §4 and §6) with fake podman, systemctl, git and curl and a
-# real SQLite database: an image's digest is sha256:<its commit>; the tag :main is the commit in main (none if
-# the file is empty), its label that commit or the one in label; ghcr-down makes every pull fail and offline
-# git. The instance «runs» the commit of the digest in the Quadlet's Image= line; it fails its health if that
-# commit is in broken, reports it with the suffix in suffix (commit and suffix), and «migrates» the database (a
-# new table) when the commit in migrates starts. Run: bash deploy/switch_test.sh
+# real SQLite database, for this app and another one (test-kit.sh): an image's digest is sha256:<its commit>; the
+# tag :main is the commit in main (none if the file is empty), its label that commit or the one in label;
+# ghcr-down makes every pull fail and offline git. The instance «runs» the commit of the digest in the Quadlet's
+# Image= line and answers only at app.conf's health endpoint; it fails its health if that commit is in broken,
+# reports it with the suffix in suffix (commit and suffix), and «migrates» the database (a new table) when the
+# commit in migrates starts. Run: bash deploy/switch_test.sh
+# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
-SWITCH=$(cd "$(dirname "$0")" && pwd)/switch.sh
+source "$(dirname "$0")/test-kit.sh"
 REPO=ghcr.io/owner/ferreteria
 OLD=$(printf 'a%.0s' {1..40})
 MAIN=$(printf 'b%.0s' {1..40})
 OTHER=$(printf 'c%.0s' {1..40})
-failures=0
-failed=0
 
 # The fakes read and write the state of the fake machine in $FAKE.
 fakes() {
   mkdir -p "$FAKE/bin"
   cat >"$FAKE/bin/id" <<'EOF'
 #!/usr/bin/env bash
-if [[ $1 == -un ]]; then echo ferrebress; else echo 1001; fi
+if [[ $1 == -un ]]; then echo "$FAKE_APP"; else echo 1001; fi
 EOF
   cat >"$FAKE/bin/git" <<EOF
 #!/usr/bin/env bash
@@ -29,21 +29,22 @@ printf '%s\trefs/heads/main\n' "$MAIN"
 EOF
   cat >"$FAKE/bin/curl" <<'EOF'
 #!/usr/bin/env bash
+[[ ${*: -1} == "http://127.0.0.1:3100$FAKE_HEALTH" ]] || exit 22
 running=$(cat "$FAKE/running")
 [[ -n $running ]] || exit 7
 grep -qx "$running" "$FAKE/broken" 2>/dev/null && exit 22
 read -r commit suffix 2>/dev/null <"$FAKE/suffix" || true
 [[ $running == "${commit:-}" ]] || suffix=""
-printf '{"version":"%s%s"}' "$running" "$suffix"
+printf '{"other":"x","%s":"%s%s"}' "$FAKE_FIELD" "$running" "$suffix"
 EOF
   cat >"$FAKE/bin/systemctl" <<'EOF'
 #!/usr/bin/env bash
 echo "systemctl $*" >>"$FAKE/calls"
 case $* in
   *restart* | *start*)
-    sed -n 's/^Image=.*@sha256://p' "$HOME/.config/containers/systemd/ferrebress.container" >"$FAKE/running"
+    sed -n 's/^Image=.*@sha256://p' "$HOME/.config/containers/systemd/$FAKE_APP.container" >"$FAKE/running"
     if grep -qxF "$(cat "$FAKE/running")" "$FAKE/migrates" 2>/dev/null; then
-      python3 -I -c 'import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute("create table migrated (x integer)")' "$HOME/data/ferrebress.db"
+      python3 -I -c 'import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute("create table migrated (x integer)")' "$FAKE_DB"
     fi
     ;;
   *stop*) : >"$FAKE/running" ;;
@@ -69,39 +70,34 @@ EOF
 
 setup() {
   FAKE=$(mktemp -d)
-  export FAKE HOME=$FAKE/home PATH=$FAKE/bin:$PATH
+  export FAKE HOME=$FAKE/home PATH=$FAKE/bin:$PATH FAKE_APP=$APP_NAME FAKE_HEALTH=$APP_HEALTH_PATH \
+    FAKE_FIELD=$APP_VERSION_FIELD FAKE_DB=$FAKE/home/data/$APP_DB_FILE
   mkdir -p "$HOME/.config/containers/systemd"
-  printf 'Image=%s@sha256:%s\nPublishPort=127.0.0.1:3100:3000\n' "$REPO" "$OLD" >"$HOME/.config/containers/systemd/ferrebress.container"
+  printf 'Image=%s@sha256:%s\nPublishPort=127.0.0.1:3100:%s\n' "$REPO" "$OLD" "$APP_INTERNAL_PORT" >"$(quadlet)"
   echo "$OLD" >"$FAKE/running"
   printf '%s\n%s\n' "$OLD" "$MAIN" >"$FAKE/published"
   echo "$MAIN" >"$FAKE/main"
   printf 'id1 sha256:%s\nid2 sha256:%s\nid3 sha256:%s\n' "$OTHER" "$OLD" "$MAIN" >"$FAKE/images"
   : >"$FAKE/calls"
-  mkdir -p "$HOME/data"
+  mkdir -p "$(dirname "$FAKE_DB")"
   python3 -I -c 'import sqlite3, sys
 db = sqlite3.connect(sys.argv[1])
 db.execute("create table sale (x integer)")
 db.execute("insert into sale values (1)")
-db.commit()' "$HOME/data/ferrebress.db"
+db.commit()' "$FAKE_DB"
   fakes
 }
 
 tables() { python3 -I -c 'import sqlite3, sys; print(" ".join(r[0] for r in sqlite3.connect(sys.argv[1]).execute("select name from sqlite_master where type = \"table\" order by name")))' "$1"; }
 backups() { find "$HOME/data/backups" -name '*.db' -printf '%f %m\n' 2>/dev/null | sort; }
 
-image_line() { sed -n 's/^Image=//p' "$HOME/.config/containers/systemd/ferrebress.container"; }
-
-check() {
-  if [[ $2 == "$3" ]]; then echo "ok   $1"; else
-    echo "FAIL $1: expected «$3», got «$2»"
-    failures=$((failures + 1))
-  fi
-}
+quadlet() { echo "$HOME/.config/containers/systemd/$APP_NAME.container"; }
+image_line() { sed -n 's/^Image=//p' "$(quadlet)"; }
 
 test_deploys_the_image_of_main_and_keeps_two_images() {
   setup
   local status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "deploys the image :main (ADR-0032 §5)" "$status $(image_line)" "0 $REPO@sha256:$MAIN"
   check "pulls :main, pins its digest, asks GitHub nothing" "$(grep -c "pull -q $REPO:main" "$FAKE/calls") $(grep -c '^git' "$FAKE/calls" || true)" "1 0"
   check "removes only the image that is neither current nor previous" "$(grep -E 'rmi' "$FAKE/calls")" "podman rmi id1"
@@ -111,7 +107,7 @@ test_does_nothing_when_main_is_the_running_image() {
   setup
   echo "$OLD" >"$FAKE/main"
   local out
-  out=$(bash "$SWITCH" 2>&1)
+  out=$(bash "$DIR/switch.sh" 2>&1)
   check "same digest (a docs-only merge, a boot): nothing" "$out" "Ya está desplegado $OLD."
   check "same digest: no restart, no database copy" "$(grep -c systemctl "$FAKE/calls" || true) $(backups | wc -l)" "0 0"
 }
@@ -120,13 +116,13 @@ test_health_must_report_the_commit_of_the_label() {
   setup
   echo "$OTHER" >"$FAKE/label"
   local status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "health reports another commit than the label: rolls back" "$status $(image_line)" "1 $REPO@sha256:$OLD"
   rm -rf "$FAKE"
   setup
   echo "dev" >"$FAKE/label"
   status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "a :main without a commit label: fails, nothing restarted" "$status $(grep -c systemctl "$FAKE/calls" || true) $(image_line)" "1 0 $REPO@sha256:$OLD"
 }
 
@@ -134,14 +130,14 @@ test_without_the_main_tag_it_deploys_the_last_commit_of_main() {
   setup
   : >"$FAKE/main"
   local status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "no :main yet: the last commit of main, as before" "$status $(image_line) $(grep -c 'ls-remote' "$FAKE/calls")" "0 $REPO@sha256:$MAIN 1"
   rm -rf "$FAKE"
   setup
   : >"$FAKE/main"
   printf '%s\n' "$OLD" >"$FAKE/published"
   status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "no :main and main's commit has no image: exit 0, same image" "$status $(image_line)" "0 $REPO@sha256:$OLD"
 }
 
@@ -149,7 +145,7 @@ test_rolls_back_when_the_new_version_is_not_healthy() {
   setup
   echo "$MAIN" >"$FAKE/broken"
   local status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "unhealthy: back to the previous digest and fails (ADR-0041 §2)" "$status $(image_line) $(cat "$FAKE/running")" "1 $REPO@sha256:$OLD $OLD"
   check "unhealthy: no image removed" "$(grep -c rmi "$FAKE/calls" || true)" 0
 }
@@ -157,36 +153,36 @@ test_rolls_back_when_the_new_version_is_not_healthy() {
 test_goes_back_to_a_given_commit() {
   setup
   echo "$MAIN" >"$FAKE/running"
-  sed -i "s/sha256:$OLD/sha256:$MAIN/" "$HOME/.config/containers/systemd/ferrebress.container"
+  sed -i "s/sha256:$OLD/sha256:$MAIN/" "$(quadlet)"
   local status=0
-  bash "$SWITCH" "$OLD" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" "$OLD" >/dev/null 2>&1 || status=$?
   check "switch.sh <commit> goes back (ADR-0041 §4)" "$status $(image_line)" "0 $REPO@sha256:$OLD"
 }
 
 test_refuses_a_second_switch_within_a_minute() {
   setup
-  bash "$SWITCH" >/dev/null 2>&1
+  bash "$DIR/switch.sh" >/dev/null 2>&1
   local status=0
-  bash "$SWITCH" "$OLD" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" "$OLD" >/dev/null 2>&1 || status=$?
   check "a second switch within 60 s fails and changes nothing" "$status $(image_line)" "1 $REPO@sha256:$MAIN"
 }
 
 test_refuses_bad_targets() {
   setup
   local status=0
-  bash "$SWITCH" abc >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" abc >/dev/null 2>&1 || status=$?
   check "a short commit is refused" "$status $(grep -c pull "$FAKE/calls" || true)" "1 0"
   status=0
-  bash "$SWITCH" "$OTHER" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" "$OTHER" >/dev/null 2>&1 || status=$?
   check "a commit without an image is refused and nothing changes" "$status $(image_line)" "1 $REPO@sha256:$OLD"
   status=0
-  bash "$SWITCH" "$OLD" "$MAIN" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" "$OLD" "$MAIN" >/dev/null 2>&1 || status=$?
   check "more than one argument is refused" "$status" 1
 }
 
 test_copies_the_database_before_switching() {
   setup
-  bash "$SWITCH" >/dev/null 2>&1
+  bash "$DIR/switch.sh" >/dev/null 2>&1
   local copy
   copy=$(find "$HOME/data/backups" -name "*-$OLD.db")
   check "a copy named after the old commit, 600" "$(backups | sed 's/^[0-9TZ]*-//')" "$OLD.db 600"
@@ -197,7 +193,7 @@ test_keeps_the_last_five_copies() {
   setup
   mkdir -p "$HOME/data/backups"
   for day in 01 02 03 04 05 06; do touch "$HOME/data/backups/200001${day}T000000Z-old.db"; done
-  bash "$SWITCH" >/dev/null 2>&1
+  bash "$DIR/switch.sh" >/dev/null 2>&1
   check "five copies, the oldest ones gone" "$(backups | wc -l) $(backups | head -1 | cut -c1-16)" "5 20000103T000000Z"
   check "the new copy is kept" "$(backups | grep -c "$OLD")" 1
 }
@@ -206,18 +202,18 @@ test_a_failed_migration_restores_the_database_copy() {
   setup
   echo "$MAIN" >"$FAKE/broken"
   echo "$MAIN" >"$FAKE/migrates"
-  touch "$HOME/data/ferrebress.db-wal"
+  touch "$FAKE_DB-wal"
   local status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
-  check "rolled back: old image, the database as before the switch" "$status $(image_line) $(tables "$HOME/data/ferrebress.db")" "1 $REPO@sha256:$OLD sale"
-  check "the WAL of the new version is gone" "$([[ -e $HOME/data/ferrebress.db-wal ]] && echo kept || echo gone)" gone
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "rolled back: old image, the database as before the switch" "$status $(image_line) $(tables "$FAKE_DB")" "1 $REPO@sha256:$OLD sale"
+  check "the WAL of the new version is gone" "$([[ -e $FAKE_DB-wal ]] && echo kept || echo gone)" gone
 }
 
 test_only_the_exact_commit_counts_as_deployed() {
   setup
   echo "$MAIN -dirty" >"$FAKE/suffix"
   local status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "a version that only starts with the commit rolls back" "$status $(image_line)" "1 $REPO@sha256:$OLD"
 }
 
@@ -225,22 +221,28 @@ test_without_ghcr_the_current_version_stays() {
   setup
   touch "$FAKE/ghcr-down" "$FAKE/offline"
   local status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "GHCR and GitHub unreachable: exit 0, no restart, same image" "$status $(grep -c systemctl "$FAKE/calls" || true) $(image_line)" "0 0 $REPO@sha256:$OLD"
   rm "$FAKE/offline"
   status=0
-  bash "$SWITCH" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "GHCR unreachable, GitHub up: exit 0, same image" "$status $(image_line)" "0 $REPO@sha256:$OLD"
 }
 
-for test in $(declare -F | awk '$3 ~ /^test_/ { print $3 }'); do
-  (
-    "$test"
-    rm -rf "$FAKE"
-    exit "$failures"
-  ) || failed=$((failed + 1))
-done
-[[ $failed -eq 0 ]] || {
-  echo "$failed prueba(s) de switch.sh fallaron." >&2
-  exit 1
+test_without_a_database_it_switches_without_a_copy() {
+  setup
+  local copy status=0
+  copy=$(deploy_copy APP_DB_FILE=)
+  bash "$copy/switch.sh" >/dev/null 2>&1 || status=$?
+  check "no APP_DB_FILE: deploys :main, no copy" "$status $(image_line) $(backups | wc -l)" "0 $REPO@sha256:$MAIN 0"
+  rm -rf "$FAKE"
+  setup
+  echo "$MAIN" >"$FAKE/broken"
+  status=0
+  bash "$copy/switch.sh" >/dev/null 2>&1 || status=$?
+  check "no APP_DB_FILE, unhealthy: back to the previous image, database untouched" \
+    "$status $(image_line) $(tables "$FAKE_DB")" "1 $REPO@sha256:$OLD sale"
+  rm -rf "$copy"
 }
+
+run_tests switch.sh

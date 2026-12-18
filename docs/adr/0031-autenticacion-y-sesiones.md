@@ -38,6 +38,11 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 ## Decisión
 1. **Google por flujo OIDC con código** en el servidor; se acepta solo si el correo verificado está en la
    tabla de usuarios autorizados. El primer correo lo carga el script de instalación (ADR-0032).
+   - **La app de OAuth de Google va publicada** («In production»), sin usuarios de prueba, también en el
+     ambiente de pruebas, para que funcione igual que producción: quién entra lo decide solo esa tabla, los
+     correos se manejan en un solo lugar y el modo de prueba admite como mucho 100 usuarios en toda su vida.
+     Con solo `openid` y `email` (alcances no sensibles) publicarla no pasa por la revisión de Google; verificar
+     la marca es opcional y gratis. Paso a paso: `deploy/oracle/README.md` (A6).
 2. **Sesión:** 32 bytes al azar en una cookie `HttpOnly`, `Secure`, `SameSite=Lax` (nombre y prefijo en
    ADR-0043); en la base, su hash, el usuario, el tipo de dispositivo y hasta cuándo vale.
    - **Celular:** la sesión dura 30 días; cada día **la primera vez pide la huella** (passkey con

@@ -489,7 +489,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 **I2 · Instalación en la VPS** — L · **hecha**
 - **Depende de:** I1.
 - **Lee:** ADR-0032, 0043 §1–3, 0045.
-- **Dueña de:** `deploy/README.md`, `ferrebress.container`, `ferrebress.caddy`, `env.example`,
+- **Dueña de:** `deploy/README.md`, `app.conf`, `app.container`, `site.caddy`, `env.example`,
   `install-common.sh`, `deploy/oracle/` (instalación, firewall que agrega sin reemplazar, operación,
   restauración); la regla de `deploy/` en `src/CONVENTIONS.md`.
 - **Listo cuando:** el responsable lo corrió (A3) y `/api/health` y las cabeceras responden desde afuera.
@@ -497,8 +497,8 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 **I3 · Despliegue automático** — M · **hecha**
 - **Depende de:** I2.
 - **Lee:** ADR-0032 §4–5, 0041 §2 y §4.
-- **Dueña de:** `deploy/ntfy-listen.sh` y las unidades de systemd del usuario (`ferrebress-listen.service`,
-  `ferrebress-deploy.service`), `deploy/switch.sh` (copia de la base y vuelta atrás), el trabajo `servidor` de
+- **Dueña de:** `deploy/ntfy-listen.sh` y las unidades de systemd del usuario (`listen.service`,
+  `deploy.service`), `deploy/switch.sh` (copia de la base y vuelta atrás), el trabajo `servidor` de
   `deploy.yml` (aviso por ntfy y espera de `/api/health`).
 - **Listo cuando:** un merge a `main` termina desplegado sin intervención (A5) y `switch.sh <commit>`
   vuelve atrás.
@@ -513,7 +513,7 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 | A2 | Aprobar cada diseño con sus capturas y videos | D1 a D4 |
 | A3 | Crear el subdominio de DuckDNS apuntado a la IP reservada; correr `deploy/oracle/install.sh` con `sudo` (dominio, puertos, primer correo); aplicar las acciones recomendadas de ADR-0043 §1 | I2 |
 | A4 | Dejar pública la imagen en GHCR después de la primera publicación | I2 |
-| A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo sed -n 's/^DEPLOY_NTFY_TOPIC=//p' /home/ferrebress/env`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>.duckdns.org`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#despliegue-automático)) | I3 |
+| A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo sed -n 's/^DEPLOY_NTFY_TOPIC=//p' /home/ferrebress/env`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio) y cargarlo en `env` | V7 (solo para el issue real) |
 | A8 | Juntar las 20 fotos y la planilla de respuestas (quedan en su máquina), abrir las cuentas de los candidatos; después, la clave del elegido en `env` | R2 |

@@ -1,6 +1,7 @@
-# The Ferrebress site for the shared Caddy (ADR-0032, ADR-0043 §3, ADR-0028 §4): HTTPS, security headers,
-# compression and body limits, in front of the container on the loopback. install-caddy.sh fills in the
-# domain and the local port of the container, and the main Caddyfile imports it.
+# Ferrebress's site for the shared Caddy (ADR-0032, ADR-0043 §3, ADR-0028 §4), its own per app: HTTPS, the
+# security headers and CSP of this app, compression and body limits, in front of the container on the
+# loopback. install-caddy.sh fills in the domain and the local port and installs it as
+# <APP_NAME>.caddy; app.conf's APP_SECURITY_HEADERS lists the headers it checks afterwards.
 @DOMAIN@ {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
