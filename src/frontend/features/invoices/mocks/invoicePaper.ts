@@ -1,6 +1,6 @@
 // CU-15
 // What the simulated camera sees (mocks mode): the paper invoice.
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { dayMonthYear } from "@shared/dates/dayMonthYear";
 import styles from "../components/InvoiceCamera.module.css";
 import type { photographedInvoice } from "./supplierInvoices";

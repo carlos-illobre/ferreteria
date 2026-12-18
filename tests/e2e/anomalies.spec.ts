@@ -1,5 +1,5 @@
-// CU-03 RF-AN-01 RF-AN-02: in Anomalías against the real backend, resolve one in one tap and mark another reviewed
-// with a comment. Each is sent once its «Deshacer» goes by; after reloading they are reviewed.
+// CU-03 RF-AN-01 RF-AN-02 RF-VE-09: in Anomalías against the real backend, resolve one in one tap and mark another
+// reviewed with a comment (sent once its «Deshacer» goes by; reviewed after reloading); amounts compared as money.
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -36,4 +36,14 @@ test("RF-AN-02: marcar revisada con un comentario", async ({ page }) => {
   await page.reload();
   await page.getByText("Precio manual muy por debajo del sugerido").first().click();
   await expect(side.getByText("Precio acordado con un cliente de siempre")).toBeVisible();
+});
+
+test("RF-VE-09 RF-AN-01: la diferencia de caja muestra lo esperado y lo contado como todo monto", async ({
+  page,
+}) => {
+  await signedIn(page, "/anomalies");
+  await page.getByText("Diferencia en el cierre de caja").first().click();
+  const side = page.getByRole("complementary");
+  await expect(side.getByText("$ 184.000", { exact: true })).toBeVisible();
+  await expect(side.getByText("$ 182.000", { exact: true })).toBeVisible();
 });

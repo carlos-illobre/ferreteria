@@ -9,7 +9,7 @@ import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { DaySale, VoidSale } from "@shared/sales/types";
-import { moneyText } from "./moneyText";
+import { formatMoney } from "@shared/money/formatMoney";
 import { listedSale, saleLines, saleNotFound } from "./saleLines";
 
 export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale): Promise<DaySale> => {
@@ -36,7 +36,7 @@ export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale)
           ...{ originId: saleId, userId, now },
         });
     await openAnomaly(trx, {
-      ...{ type: "saleVoided", key: saleId, subject: moneyText(voided.total_cents) },
+      ...{ type: "saleVoided", key: saleId, subject: formatMoney(voided.total_cents / 100) },
       ...{ data: { saleId, kind: "void", reason }, originId: saleId, userId, now },
     });
     return voided.day;

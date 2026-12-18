@@ -1,13 +1,14 @@
 // CU-04 step 3, RF-LP-06: a list that does not say whether its prices include VAT waits for the user's answer,
-// marked with the one given for the previous list of the same format, with a few rows to decide.
+// marked with the one given for the previous list of the same format, with a few rows to decide; their prices
+// rounded to the peso, as every screen writes money (CU-16).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { businessDay } from "@backend/app/businessDay";
 import { dayMonth } from "@shared/dates/dayMonth";
+import { formatMoney } from "@shared/money/formatMoney";
 import type { VatQuestion } from "@shared/lists/types";
 import type { ParsedList } from "./parsedList";
 
-const money = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sampleRows = 3;
 
 export const vatQuestion = async (
@@ -29,7 +30,7 @@ export const vatQuestion = async (
       : "Primera lista de este formato: elegí la respuesta.",
     sample: read.list.products
       .slice(0, sampleRows)
-      .map(({ code, name, listPriceE4 }) => [code, `${name} · $ ${money.format(listPriceE4 / 10_000)}`]),
+      .map(({ code, name, listPriceE4 }) => [code, `${name} · ${formatMoney(listPriceE4 / 10_000)}`]),
     upload: read.upload,
   };
 };

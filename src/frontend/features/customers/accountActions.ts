@@ -1,7 +1,7 @@
 // CU-14 RF-CC-01 RF-CC-03 RF-CC-05 RF-CC-06 RF-GE-05 RNF-08: what the seller does in Cliente. A payment shows at once
 // and is sent 5 s later unless «Deshacer» (ADR-0027 §3); blocking and the details are values, saved at once, and
 // «Deshacer» saves the ones before (ADR-0027 §2). What fails to save stays in a notice with «Reintentar».
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";

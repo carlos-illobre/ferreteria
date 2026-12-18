@@ -1,6 +1,6 @@
 // CU-14 RF-CC-02 RF-CC-03 RF-CC-04 RF-CC-06
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { useNavigate } from "@lib/router/useNavigate";
 import {
   ActionBar,

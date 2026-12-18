@@ -16,7 +16,7 @@ import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { toCents } from "@shared/units/toCents";
 import { cashOfDay } from "./cashOfDay";
 import { daySales } from "./daySales";
-import { moneyText } from "./moneyText";
+import { formatMoney } from "@shared/money/formatMoney";
 
 const openRegister = async (trx: Transaction<Database>, day: string): Promise<number> => {
   const register = await forUpdate(
@@ -47,7 +47,7 @@ const differenceText = (rows: CountRow[]): string =>
   rows
     .map(({ payment_method, expected_cents, counted_cents }) => {
       const word = counted_cents < expected_cents ? "faltan" : "sobran";
-      return `${paymentMethodNames[payment_method]} · ${word} ${moneyText(Math.abs(counted_cents - expected_cents))}`;
+      return `${paymentMethodNames[payment_method]} · ${word} ${formatMoney(Math.abs(counted_cents - expected_cents) / 100)}`;
     })
     .join(", ");
 

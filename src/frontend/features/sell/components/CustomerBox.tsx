@@ -2,7 +2,7 @@
 // RF-VE-03, RF-VE-04: the customer is optional in any sale; the invoice follows it.
 import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Button, Icon } from "@lib/ui/index";
 import { initialsOf } from "@shared/customers/initialsOf";
 import type { Customer } from "@shared/sell/types";

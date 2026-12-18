@@ -16,7 +16,7 @@ const cases: LookCase[] = [
       kind: "price",
       title: "Precio manual muy por debajo del sugerido",
       what: `${DISC} · $ 3.000`,
-      detail: { type: "compare", expected: ["Sugerido", "$ 4.200"], found: ["Cobrado", "$ 3.000"] },
+      detail: { type: "compare", expected: ["Sugerido", 4200], found: ["Cobrado", 3000] },
       ...sale,
     },
   },
@@ -38,8 +38,8 @@ const cases: LookCase[] = [
       what: DISC,
       detail: {
         type: "compare",
-        expected: ["Se cobró", "$ 4.200"],
-        found: ["Precio nuevo", "$ 4.410"],
+        expected: ["Se cobró", 4200],
+        found: ["Precio nuevo", 4410],
         note: "Una lista cambió el precio mientras se cobraba: se cobró el que se mostró.",
       },
       ...sale,
@@ -53,7 +53,7 @@ const cases: LookCase[] = [
     look: {
       kind: "price",
       title: "Venta por debajo del costo",
-      detail: { type: "compare", expected: ["Costo", "$ 1.719"], found: ["Cobrado", "$ 1.000"] },
+      detail: { type: "compare", expected: ["Costo", 1718.87], found: ["Cobrado", 1000] },
       ...sale,
     },
   },
@@ -84,10 +84,19 @@ const cases: LookCase[] = [
     look: {
       kind: "cash",
       title: "Diferencia en el cierre de caja",
-      detail: { type: "compare", expected: ["Esperado", "$ 184.000"], found: ["Contado", "$ 182.000"] },
+      detail: { type: "compare", expected: ["Esperado", 184_000], found: ["Contado", 182_000] },
       alt: "Ver la caja",
       origin: "/sales",
     },
+  },
+  {
+    // CU-16 «Montos negativos»: the amounts go as numbers, so the screen draws a negative one with its minus sign
+    // and in red, like every amount of the app.
+    id: "RF-VE-09 RF-AN-01 CU-16",
+    type: "cashDifference",
+    subject: "Transferencia · sobran $ 14.501",
+    data: { day: "2026-12-15", expectedCents: -500_000, countedCents: 950_125 },
+    look: { detail: { type: "compare", expected: ["Esperado", -5000], found: ["Contado", 9501.25] } },
   },
 ];
 

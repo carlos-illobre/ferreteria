@@ -1,7 +1,7 @@
 // CU-10 RF-VE-13
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { formatThousands } from "@lib/format/formatThousands";
+import { formatThousands } from "@shared/money/formatThousands";
 import { Button, Field, FieldRow, Input, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
 import { parseAmount } from "../parseAmount";
 import { useSales } from "../useSales";

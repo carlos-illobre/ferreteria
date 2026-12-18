@@ -19,7 +19,7 @@ build and first-load size.
 ```
 src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
-src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (money, percent, plurals, search words)
+src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (percent, plurals, search words)
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
 src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
@@ -34,6 +34,8 @@ src/shared/<feature>/types.ts                          data exchanged with the b
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
                                                        insertAt, sumBy; toE4, toCents, fromE4, fromE2 (ADR-0023 units)
+src/shared/money/                                      money as every screen and every server text writes it:
+                                                       formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 ```
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
@@ -41,7 +43,8 @@ Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shar
 Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
-`@shared/dates` (generic ISO-day functions that `shared` rules also need; ESLint allows only that folder).
+`@shared/dates` and `@shared/money` (generic ISO-day functions that `shared` rules also need, and money texts the
+backend also writes; ESLint allows only those folders).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
 Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;

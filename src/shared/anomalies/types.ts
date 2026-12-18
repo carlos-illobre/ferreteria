@@ -46,9 +46,13 @@ export type AnomalyType =
   // CU-13: the employee corrected what was read from a photo.
   | "readingCorrected";
 
+// One of the two values compared, with its label. A number is an amount in pesos, which the screen writes as
+// every screen writes money (below zero, with the minus sign and in red: CU-16); a text, anything else («9 un.»).
+export type ComparedValue = [label: string, value: string | number];
+
 // What the anomaly shows to decide: two values side by side, an unread sheet, or a suggested product.
 export type AnomalyDetail =
-  | { type: "compare"; expected: [string, string]; found: [string, string]; note?: string }
+  | { type: "compare"; expected: ComparedValue; found: ComparedValue; note?: string }
   | { type: "parser"; note: string; facts: [string, string][]; request?: ParserRequest }
   | { type: "match"; note: string; name: string; detail: string };
 

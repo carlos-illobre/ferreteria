@@ -1,7 +1,7 @@
 // CU-03 RF-AN-02 RF-AN-03 RF-LP-02 RF-LP-04
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Facts, GoRow } from "@lib/ui/index";
+import { Facts, GoRow, Money } from "@lib/ui/index";
 import type { AnomalyDetail as Detail } from "@shared/anomalies/types";
 import { ParserRequestNotice } from "./ParserRequestNotice";
 import text from "@lib/theme/text.module.css";
@@ -9,14 +9,15 @@ import styles from "./AnomalyDetail.module.css";
 
 type Of<T extends Detail["type"]> = Extract<Detail, { type: T }>;
 
-// The two values side by side: what was expected and what came (the second one, highlighted).
+// The two values side by side: what was expected and what came (the second one, highlighted). An amount is drawn
+// like every amount of the app: below zero, with the minus sign and in red (CU-16).
 const Compare = ({ detail }: { detail: Of<"compare"> }): JSX.Element => (
   <>
     <div class={styles.cmp}>
       {[detail.expected, detail.found].map(([label, value]) => (
         <div key={label}>
           <span class={text.quiet}>{label}</span>
-          <b class={text.num}>{value}</b>
+          <b class={text.num}>{typeof value === "number" ? <Money value={value} /> : value}</b>
         </div>
       ))}
     </div>

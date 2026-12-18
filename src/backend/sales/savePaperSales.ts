@@ -17,7 +17,7 @@ import { sumBy } from "@shared/arrays/sumBy";
 import type { PaperSaleInput, PaperSales } from "@shared/sales/types";
 import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
-import { moneyText } from "./moneyText";
+import { formatMoney } from "@shared/money/formatMoney";
 import { paperFacts } from "./paperFacts";
 
 interface Origin {
@@ -64,7 +64,7 @@ const writeSale = async (trx: Transaction<Database>, sale: PaperSaleInput, origi
     .execute();
   await writeLines(trx, sale, origin);
   await openAnomaly(trx, {
-    ...{ type: "paperSale", key: saleId, subject: moneyText(totalCents) },
+    ...{ type: "paperSale", key: saleId, subject: formatMoney(totalCents / 100) },
     ...{ data: { saleId, day: origin.day }, originId: saleId, userId: origin.userId, now },
   });
 };

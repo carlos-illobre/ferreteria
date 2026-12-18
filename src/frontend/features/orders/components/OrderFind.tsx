@@ -1,6 +1,6 @@
 // CU-06 CU-12 RF-LP-16 RF-LP-19 RF-US-06
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Help, Pill, useViewport } from "@lib/ui/index";
 import { catalogPrep } from "@domain/DeviceCatalog/deviceCatalog";
 import { FindRow } from "@domain/ProductFinder/FindRow";

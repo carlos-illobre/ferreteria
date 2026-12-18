@@ -1,6 +1,6 @@
 // CU-10 RF-VE-09
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import { Help, Meter } from "@lib/ui/index";
 import { expectedWith, soldWith } from "@shared/sales/cashTotals";
 import { countedMethods } from "@shared/sales/types";

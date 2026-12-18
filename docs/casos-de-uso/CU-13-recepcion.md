@@ -9,7 +9,7 @@
 1. El vendedor saca una foto del remito o la factura con el celular.
 2. El sistema lee proveedor, número, fecha y renglones, y los vincula con los productos del catálogo
    y con el pedido abierto del proveedor.
-3. El vendedor verifica la lectura, corrige lo dudoso y confirma.
+3. El vendedor verifica la lectura, corrige lo que no coincida con el remito y confirma.
 4. Se suma el stock (CU-08) y el pedido pasa a recibido o recibido parcial.
 
 ## Flujos alternativos

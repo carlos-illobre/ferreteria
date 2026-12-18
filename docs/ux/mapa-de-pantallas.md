@@ -101,9 +101,9 @@
 ### P-07 Recepción
 - **Paso 1:** sacar foto del remito o factura (cámara).
 - **Paso 2:** verificación: proveedor, número, fecha y renglones leídos, vinculados a productos y al
-  pedido abierto; lo dudoso, resaltado para corregir.
+  pedido abierto; cualquier cantidad se corrige antes de confirmar.
 - **Paso 3:** confirmar → suma stock; el pedido cambia de estado.
-- **Estados:** leyendo · lectura dudosa · renglón sin producto en listas (se crea provisorio) ·
+- **Estados:** leyendo · renglón sin producto en listas (se crea provisorio) ·
   diferencias con el pedido · precio facturado distinto (avisos de anomalía) · sin pedido.
 
 ### P-08 Pedidos

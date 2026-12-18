@@ -1,7 +1,7 @@
 // CU-07 RF-IN-06 RF-PR-05 RF-PR-09 RF-LP-13
 import type { ComponentChildren, JSX } from "preact";
 import { countText } from "@lib/format/countText";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { Disclosure, Facts, Stack } from "@lib/ui/index";
 import type { ProductFile } from "@shared/catalog/types";

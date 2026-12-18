@@ -1,7 +1,7 @@
 // CU-09
 // RF-PR-13: the price the device showed, struck through next to the server's new one until «Cobrar» again.
 import type { JSX } from "preact";
-import { formatMoney } from "@lib/format/formatMoney";
+import { formatMoney } from "@shared/money/formatMoney";
 import styles from "./OldPrice.module.css";
 
 export interface OldPriceProps {
