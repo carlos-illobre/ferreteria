@@ -5,7 +5,9 @@
 # container or site, and never rewrites the main Caddyfile (it appends one import line). A provider's
 # install.sh calls it after its own steps. Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> --port <local port> --email <first email> \
-#     [--commit <sha of main>] [--caddyfile /etc/caddy/Caddyfile]
+#     [--webhook-port <local port>] [--commit <sha of main>] [--caddyfile /etc/caddy/Caddyfile]
+# The deploy webhook (ADR-0032 §4) listens on --webhook-port: by default the one already installed, or else
+# the next one after --port.
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -13,11 +15,13 @@ source "$DEPLOY_DIR/app-user.sh"
 
 CADDYFILE=/etc/caddy/Caddyfile
 COMMIT=""
-usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> --email <correo> [--commit <sha>] [--caddyfile <ruta>]"; }
+WEBHOOK_PORT=""
+usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> --email <correo> [--webhook-port <puerto local>] [--commit <sha>] [--caddyfile <ruta>]"; }
 while [[ $# -gt 0 ]]; do
   case $1 in
     --domain) DOMAIN=${2,,} ;;
     --port) PORT=$2 ;;
+    --webhook-port) WEBHOOK_PORT=$2 ;;
     --email) EMAIL=${2,,} ;;
     --commit) COMMIT=$2 ;;
     --caddyfile) CADDYFILE=$2 ;;
@@ -42,6 +46,19 @@ preflight() {
   if [[ -n $(ss -Hltn "sport = :$PORT") && $(app_port 2>/dev/null) != "$PORT" ]]; then
     fail "El puerto $PORT ya lo usa otro programa: elegí otro."
   fi
+  [[ -n $WEBHOOK_PORT ]] || WEBHOOK_PORT=$(webhook_port 2>/dev/null) || true
+  [[ -n $WEBHOOK_PORT ]] || WEBHOOK_PORT=$((PORT + 1))
+  if [[ ! $WEBHOOK_PORT =~ ^[0-9]+$ ]] || ((WEBHOOK_PORT < 1024 || WEBHOOK_PORT > 65535 || WEBHOOK_PORT == PORT)); then
+    fail "--webhook-port: un puerto libre entre 1024 y 65535, distinto de --port"
+  fi
+  if [[ -n $(ss -Hltn "sport = :$WEBHOOK_PORT") && $(webhook_port 2>/dev/null) != "$WEBHOOK_PORT" ]]; then
+    fail "El puerto $WEBHOOK_PORT (el del webhook) ya lo usa otro programa: pasá otro con --webhook-port."
+  fi
+}
+
+# The webhook's local port, read from its installed socket.
+webhook_port() {
+  sed -n 's/^ListenStream=127\.0\.0\.1:\([0-9]*\)$/\1/p' "$APP_HOME/.config/systemd/user/ferrebress-webhook.socket"
 }
 
 # Ubuntu's podman package turns on root's API socket and service and a daily auto-update timer: Ferrebress
@@ -50,9 +67,9 @@ install_packages() {
   local had_podman=yes
   command -v podman >/dev/null || had_podman=no
   command -v podman >/dev/null && command -v newuidmap >/dev/null && command -v slirp4netns >/dev/null &&
-    command -v git >/dev/null && command -v openssl >/dev/null && return
+    command -v git >/dev/null && command -v openssl >/dev/null && [[ -x /usr/bin/python3 ]] && return
   DEBIAN_FRONTEND=noninteractive apt-get update -qq
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap slirp4netns git openssl curl
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap slirp4netns git openssl curl python3
   [[ $had_podman == yes ]] || systemctl disable --now podman.socket podman.service podman-auto-update.timer
 }
 
@@ -133,6 +150,27 @@ start_container() {
   wait_health "$PORT"
 }
 
+# The deploy webhook (ADR-0032 §4–5): the verifier and switch.sh in ~ferrebress/deploy/, root's and read-only
+# for the user; the socket (only on the loopback), its verifier and the deploy service, as units of the user.
+install_webhook() {
+  local units=$APP_HOME/.config/systemd/user socket
+  install -d -m 755 -o root -g root "$APP_HOME/deploy"
+  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/webhook/verify.py" "$APP_HOME/deploy/"
+  install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.config/systemd" "$units"
+  socket=$(mktemp)
+  sed "s#@WEBHOOK_PORT@#$WEBHOOK_PORT#" "$DEPLOY_DIR/webhook/ferrebress-webhook.socket" >"$socket"
+  install -m 600 -o "$APP_USER" -g "$APP_USER" "$socket" "$units/ferrebress-webhook.socket"
+  rm -f "$socket"
+  install -m 600 -o "$APP_USER" -g "$APP_USER" "$DEPLOY_DIR/webhook/ferrebress-webhook@.service" \
+    "$DEPLOY_DIR/webhook/ferrebress-deploy.service" "$units/"
+  as_app systemctl --user daemon-reload
+  as_app systemctl --user enable ferrebress-webhook.socket
+  # Restarted so that a new port applies; the verifiers it started are not running between requests.
+  as_app systemctl --user restart ferrebress-webhook.socket
+  grep -q "^DEPLOY_WEBHOOK_SECRET=." "$APP_HOME/env" || fail "Falta DEPLOY_WEBHOOK_SECRET en $APP_HOME/env."
+  echo "Webhook de despliegue en 127.0.0.1:$WEBHOOK_PORT (secreto: deploy/oracle/README.md, «Despliegue automático»)."
+}
+
 # The first authorized email (ADR-0031 §1), only while there is none. Ids are UUID v7 (src/backend/app/newId.ts).
 add_first_email() {
   local hex rnd id
@@ -169,6 +207,7 @@ create_user
 prepare_files
 pull_image
 start_container
+install_webhook
 add_first_email
 install_caddy_site
 verify_site

@@ -2,7 +2,7 @@
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
-format, own checks (headers, links, migrations), secrets, `pnpm audit --prod`, tests with coverage,
+format, own checks (headers, links, migrations, deploy scripts), secrets, `pnpm audit --prod`, tests with coverage,
 build and first-load size.
 
 ## Principles
@@ -161,7 +161,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - `deploy/` holds everything about deploying; a provider's own in `deploy/<provider>/` with its README. No
   secret nor anything that identifies the machine (IP, host names, domain, admin users, other apps): passed at
   install or kept in the server's `env`. Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass
-  `shellcheck -x`; on the shared machine they only add (a Caddy site imported, firewall rules inserted), never
+  `shellcheck -x` (`pnpm checks`, with the webhook's and `switch.sh`'s tests); on the shared machine they only add (a Caddy site imported, firewall rules inserted), never
   replace nor touch other users, containers or services (`deploy/README.md`).
 
 ### Database

@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "size": "node tools/bundle-size/check.mjs",
-    "checks": "node tools/checks/headers.mjs && node tools/checks/links.mjs && node tools/checks/migrations.mjs && node tools/checks/coverageIgnores.mjs",
+    "checks": "node tools/checks/headers.mjs && node tools/checks/links.mjs && node tools/checks/migrations.mjs && node tools/checks/coverageIgnores.mjs && node tools/checks/deploy.mjs",
     "secrets": "secretlint \"**/*\"",
     "audit:prod": "pnpm audit --prod",
     "test": "vitest run --coverage",

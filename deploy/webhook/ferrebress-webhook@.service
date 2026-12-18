@@ -1,0 +1,14 @@
+# One deploy webhook verifier per connection (ADR-0032 §4), started by ferrebress-webhook.socket with the
+# connection as stdin and stdout. Its messages go to the journal: sudo journalctl --user-unit 'ferrebress-webhook@*'.
+[Unit]
+Description=Ferrebress: verificador del webhook de despliegue
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/deploy/verify.py
+StandardInput=socket
+StandardOutput=socket
+# Not the socket: an error must never reach the client.
+StandardError=journal
+NoNewPrivileges=true
+# A cap on a stuck connection, not a timer: it only ends this verifier.
+RuntimeMaxSec=30
