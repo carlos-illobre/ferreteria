@@ -643,3 +643,12 @@ Las entradas no hablan del producto, solo del proceso.
   pide solo el correo; el dueño reaccionó a ese aviso. Lección: no listar efectos de un servicio externo sin
   estar seguro de que aplican al caso; si hay duda, decirla.
 - **Le gustó:** la primera actualización automática del servidor después de un merge, sin entrar a la máquina.
+
+## Entrada 39 — Corrige la entrada 38: pruebas idéntico a producción
+
+- **Corrección:** la entrada 38 entendió al revés. El dueño **no** quiere cargar usuarios de prueba a mano en
+  Google; quiere la app publicada, para que el ambiente de pruebas funcione idéntico a producción (el acceso lo
+  decide solo la lista de correos de la app). Mi recomendación original (publicar) era la correcta; lo que lo
+  frenó fue el aviso de «app no verificada» que yo había puesto por error. Lección: un ambiente de pruebas se
+  configura igual que producción; y ante un mensaje ambiguo («voy a configurar… porque sino no estoy
+  probando»), confirmar la lectura antes de actuar y anotar.
