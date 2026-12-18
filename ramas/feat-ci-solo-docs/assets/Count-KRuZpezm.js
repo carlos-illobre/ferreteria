@@ -1,0 +1,1 @@
+import{ur as e}from"./index-DIr_VDFA.js";var t={count:`_count_1rvs3_2`,strong:`_strong_1rvs3_16`},n=({value:n,isStrong:r,class:i=``})=>e(`span`,{class:`${t.count} ${r?t.strong:``} ${i}`,children:n});export{n as t};
