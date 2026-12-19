@@ -599,7 +599,7 @@ pendiente
   siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; una cuenta dada
   de baja (RF-US-31) no conserva permisos en ninguna sesión.
 
-**P5 · Ancla del SuperAdministrador** (RF-US-21, RF-US-30, ADR-0047 §9) — S · pendiente
+**P5 · Ancla del SuperAdministrador** (RF-US-21, RF-US-30, ADR-0047 §9) — S · hecha
 - **Depende de:** P1.
 - **Lee:** ADR-0047 §6 y §9; `src/backend/app/main.ts` (las tareas al arrancar); `deploy/app-setup.sh`,
   `deploy/oracle/README.md`.
