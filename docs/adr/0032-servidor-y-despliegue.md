@@ -60,11 +60,13 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
    - Cuando la revisión de `main` termina bien y el workflow de despliegue publicó una imagen nueva y movió
      `:main` a ella (ADR-0041 §6), publica un mensaje **vacío** en `https://ntfy.sh/<tema>`. Un merge que no
      cambia ningún archivo de la imagen (por ejemplo, solo documentación) no avisa: el servidor sigue igual. El tema es un secreto
-     (`DEPLOY_NTFY_TOPIC`, 64 caracteres hexadecimales de `openssl rand`), que vive solo en `env` (600) y
-     en los secretos del ambiente `pruebas` de GitHub, entregados solo a `main`.
+     (`DEPLOY_NTFY_TOPIC`, 64 caracteres hexadecimales de `openssl rand`), que vive solo en su propio archivo
+     del usuario, `ntfy-topic` (600; no en `env`, así el contenedor no lo recibe), y en los secretos del
+     ambiente `pruebas` de GitHub, entregados solo a `main`.
    - En el servidor, `ferrebress-listen.service` (systemd del usuario `ferrebress`, `Restart=always`)
-     corre `deploy/ntfy-listen.sh`: **una conexión saliente** a `https://ntfy.sh/<tema>/json`. El servidor
-     no abre ningún puerto ni ruta.
+     corre `deploy/ntfy-listen.sh`: **una conexión saliente** a `https://ntfy.sh/<tema>/json`, con la
+     dirección pasada a `curl` por su entrada, nunca en la línea de comandos (que cualquier usuario de la
+     máquina lee). El servidor no abre ningún puerto ni ruta.
    - **No lee el contenido**: de cada línea toma solo `id` y `event`, con patrones estrictos, y descarta las
      de más de 4 KiB. Por cada `event` `message` arranca `ferrebress-deploy.service` (`switch.sh` **sin
      argumentos**); varios avisos juntos arrancan uno solo.
@@ -79,8 +81,9 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
      ponerse al día con un merge que no vio. Es un evento, no un temporizador.
    - El workflow espera hasta 10 minutos que `/api/health` informe el commit; si no, queda en rojo y GitHub
      avisa por correo.
-   - Los scripts del servidor (`switch.sh`, `ntfy-listen.sh`) son copias que deja la instalación: un cambio
-     en ellos llega al servidor recién al volver a correr la instalación (punto 6), no con el despliegue.
+   - Los scripts del servidor (`switch.sh`, `signature.sh`, `ntfy-listen.sh`) son copias que deja la
+     instalación: un cambio en ellos llega al servidor recién al volver a correr la instalación (punto 6), no
+     con el despliegue.
 5. **`deploy/switch.sh`** nunca toma el destino del aviso:
    - toma un candado (`flock`);
    - baja la imagen **`ghcr.io/<repositorio>:main`** (sin sesión, el paquete es público) y toma su **digest**
@@ -88,26 +91,43 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
      nada (ni copia ni reinicio). Si `:main` todavía no existe, usa la imagen del último commit de `main`
      (`git ls-remote`); si no llega a GHCR, deja la versión actual y termina sin error;
    - no cambia de versión si lo hizo hace menos de 60 s;
-   - copia la base con `VACUUM INTO` (copia consistente sin parar) en `data/backups/<fecha>-<commit
-     anterior>.db` (600, las últimas 5; nunca salen de la máquina y no son los respaldos de RNF-01);
+   - **despliega solo una imagen firmada** (ADR-0041 §6): `deploy/signature.sh` comprueba con `cosign verify`
+     que la firmó `.github/workflows/deploy.yml` en `refs/heads/main` de su repositorio (emisor de GitHub
+     Actions) con la anotación `commit=<el commit>`; si no, termina con error sin tocar nada. El permiso de
+     escribir en GHCR es de todo el repositorio, no de `main`: cualquier workflow de cualquier rama puede
+     publicar una imagen, ponerle cualquier etiqueta y mover `:main`, pero no firmar como `deploy.yml` en `main`.
+     Vale también para `switch.sh <commit>` y para la instalación;
+   - copia la base con `VACUUM INTO` (copia consistente sin parar) en `~/backups/<fecha>-<commit
+     anterior>.db` (600, las últimas 5; nunca salen de la máquina y no son los respaldos de RNF-01). La carpeta
+     está fuera de `data/`, la única que el contenedor puede escribir, así una intrusión en la aplicación no
+     puede borrarlas ni cambiarlas por enlaces; el commit del nombre sale de `/api/health` y se usa solo si tiene
+     forma de commit (si no, `unknown`);
    - baja la imagen, escribe el digest nuevo en el archivo Quadlet, reinicia el servicio
      (`systemctl --user`) y espera que `/api/health` informe **exactamente** el commit de la imagen; si no, vuelve al
      **digest anterior** y a la **copia de la base** (una migración pudo cambiarla) y termina con error; al
      final borra las imágenes viejas (deja la actual y la anterior);
    - **volver atrás a mano:** `switch.sh <commit>`, solo el administrador por SSH (si `/api/health` ya
      informa ese commit, no hace nada).
-   Así, aunque alguien sepa el tema, solo puede volver a desplegar la imagen `:main`, que solo mueve el
-   workflow de `main`, como mucho una vez por minuto.
+   Así, aunque alguien sepa el tema, solo puede volver a desplegar la imagen `:main`, como mucho una vez por
+   minuto, y el servidor solo la acepta si la firmó el workflow de `main`.
 6. **Instalación y restauración:** `deploy/oracle/install.sh` llama a `deploy/install-common.sh`; los
    corre el administrador con `sudo` y son idempotentes:
-   - instalan el motor si falta, crean el usuario y `linger`; instalan el archivo Quadlet, el aviso de
-     despliegue y el servicio de despliegue;
+   - instalan el motor si falta y cosign (la versión fijada en `deploy/signature.sh`, comprobada por su
+     SHA-256), crean el usuario y `linger`; instalan el archivo Quadlet, el aviso de despliegue y el servicio de
+     despliegue;
+   - **root nunca escribe, cambia ni borra nada dentro de la carpeta del usuario**: lo hace como ese usuario
+     (`as_app`). La carpeta es del usuario, que podría cambiar cualquier ruta por un enlace a un archivo del
+     sistema y esperar a que root la siga. Lo de root (las copias de `switch.sh`, `signature.sh`,
+     `ntfy-listen.sh` y `app.conf`, y dónde quedó el sitio de Caddy) vive afuera, en
+     `/usr/local/lib/<nombre>-deploy/` (755). Lo mismo `deploy/data-copy.sh` y los comandos de la guía de
+     operación que tocan `data/`;
    - completan **solo los valores vacíos** de `env` y nunca pisan los que existen; los secretos nuevos
      salen de `openssl rand` sin mostrarse; los archivos se escriben con `install -m 600`;
    - el dominio, los puertos y el primer correo autorizado se pasan como parámetros;
    - escriben el bloque de Caddy, corren `caddy validate` y recién entonces `caddy reload` (sin corte para
      la otra aplicación);
-   - bajan la imagen `:main` (o la de `--commit`), crean la base vacía con las migraciones si no existe y arrancan;
+   - bajan la imagen `:main` (o la de `--commit`), firmada como en el punto 5, crean la base vacía con las
+     migraciones si no existe y arrancan;
    - terminan verificando `/api/health` y las cabeceras de seguridad (ADR-0043) desde afuera, y anotan la
      memoria que agrega el motor (`host.engineOverhead`).
 7. **DuckDNS:** un subdominio propio de Ferrebress, apuntado una vez a la IP reservada; como la IP no
@@ -149,6 +169,12 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 - Las copias de la base de cada despliegue ocupan disco (las últimas 5), y lo escrito entre la copia y una
   vuelta atrás automática se pierde (son segundos; ambiente de pruebas).
 - Una caída de la máquina dura hasta que el responsable se entera y actúa.
+- **La firma depende de Sigstore** (sus certificados y su registro público, y su raíz de confianza, que cosign
+  guarda en `~/.sigstore`): si no se llega, no se despliega hasta que vuelva (la versión que corre sigue). Las
+  imágenes publicadas antes de firmarlas no se pueden volver a desplegar.
+- Quien pueda mover `:main` puede volver a poner una imagen **vieja** que `deploy.yml` firmó en su momento: la
+  firma prueba el origen, no que sea la última. El servidor la despliega como si fuera `:main`; se corrige con el
+  próximo merge que publique imagen o con `switch.sh <commit>`.
 - Hasta que haya respaldos, perder la máquina es perder los datos (RNF-01).
 
 ## Se revisa si

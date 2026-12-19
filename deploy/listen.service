@@ -1,5 +1,5 @@
 # The deploy notice (ADR-0032 §4), generic: install-common.sh fills in the app name from app.conf and installs
-# it as the user unit <APP_NAME>-listen.service. ~/deploy/ntfy-listen.sh holds one outgoing connection to the
+# it as the user unit <APP_NAME>-listen.service. Root's copy of ntfy-listen.sh holds one outgoing connection to the
 # secret ntfy topic and starts <APP_NAME>-deploy.service for each message. Started again when the connection
 # ends: it waits for notices, it does not ask on a timer. Messages: sudo journalctl --user-unit
 # <APP_NAME>-listen.
@@ -7,7 +7,7 @@
 Description=@APP@: escucha el aviso de despliegue
 
 [Service]
-ExecStart=%h/deploy/ntfy-listen.sh
+ExecStart=@DEPLOY_HOME@/ntfy-listen.sh
 Restart=always
 RestartSec=10
 # Sandboxing that works in a user unit without user namespaces (seccomp and cgroups). ProtectSystem,

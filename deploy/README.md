@@ -18,29 +18,30 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | Archivo | Qué es | |
 | --- | --- | --- |
 | `app.conf` | Lo propio de la aplicación que leen todos los scripts, un comentario por valor ([abajo](#appconf)) | Propio |
-| `Dockerfile` | La imagen, construida en GitHub para ARM64 y publicada en GHCR con el commit y como `:main` (ADR-0041 §6); el commit va también en la etiqueta `org.opencontainers.image.revision` | Propio |
+| `Dockerfile` | La imagen, construida en GitHub para ARM64 y publicada en GHCR con el commit y como `:main` (ADR-0041 §6); el commit va también en la etiqueta `org.opencontainers.image.revision`; la imagen final no trae con qué instalar programas (npm, corepack, yarn, apk) | Propio |
 | `../.dockerignore` | Lo único que entra al build (lista de permitidos); también decide qué cambios construyen imagen | Propio |
-| `env.example` | Los nombres de la configuración y los secretos, nunca sus valores; tiene que traer `DEPLOY_NTFY_TOPIC=<random>` | Propio |
-| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño (ADR-0043 §3); `@DOMAIN@` y `@PORT@` se completan al instalar | Propio |
+| `env.example` | Los nombres de la configuración y los secretos, nunca sus valores; todos llegan al contenedor (el tema de ntfy no va acá) | Propio |
+| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@PORT@` se completan al instalar | Propio |
 | `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email`, el primer correo autorizado) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
-| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes, usuario, Quadlet, `env`, imagen, despliegue automático, `app-setup.sh`, sitio de Caddy, verificación | Genérico |
+| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, Quadlet, `env` y el tema, imagen firmada, despliegue automático, `app-setup.sh`, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
 | `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración y verifica HTTPS, salud y cabeceras | Genérico |
-| `app-user.sh` | Lo usan los scripts: lee `app.conf`, el usuario de la aplicación, `as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
+| `app-user.sh` | Lo usan los scripts: lee `app.conf`, el usuario de la aplicación, la carpeta de root del despliegue, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
-| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh <commit>` para volver atrás | Genérico |
+| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh <commit>` para volver atrás; solo una imagen firmada | Genérico |
+| `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina | Genérico |
 | `oracle/install.sh`, `oracle/firewall.sh` | Lo propio de Oracle (abre 80 y 443 en el firewall de su imagen, ufw o iptables) y después `install-common.sh` | Genérico para Oracle |
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
-| `../.github/workflows/deploy.yml` | «Despliegue»: construye, publica, avisa y espera la salud; lee `app.conf` | Genérico |
-| `../.github/workflows/revision.yml` (trabajo `cambios`), `../tools/ci/` | Decide qué corre un cambio: `changes.mjs` (documentación o código; si cambió la imagen), `docs-only.sh`, `main-image-commit.sh` | Genérico; las carpetas de código de `changes.mjs` se ajustan si el proyecto tiene otra estructura |
+| `../.github/workflows/deploy.yml` | «Despliegue»: construye, publica, firma, avisa y espera la salud; lee `app.conf` | Genérico |
+| `../.github/workflows/revision.yml` (trabajo `cambios`), `../tools/ci/` | Decide qué corre un cambio: `changes.mjs` (documentación o código; si cambió la imagen), `docs-only.sh`, `main-image-commit.sh` (el commit de `:main`, solo si está firmada); `url-dependencies.mjs` audita las dependencias instaladas desde una dirección | Genérico; las carpetas de código de `changes.mjs` se ajustan si el proyecto tiene otra estructura |
 
 ## app.conf
 
 Bash con asignaciones solas; cada valor tiene su comentario en el archivo. `install-common.sh` revisa la forma de
-cada uno antes de cambiar nada, y el servidor guarda una copia de root en `~<APP_NAME>/deploy/`.
+cada uno antes de cambiar nada, y el servidor guarda una copia de root en `/usr/local/lib/<APP_NAME>-deploy/`.
 
 | Clave | Para qué |
 | --- | --- |
@@ -62,17 +63,21 @@ del que viene el clon del servidor, el mismo que publica `deploy.yml`.
 Con `<app>` = `APP_NAME`:
 
 - Usuario `<app>`: de sistema, sin contraseña, sin SSH, sin shell, `linger` activado. Su carpeta (700) tiene
-  `data/` (todo el estado; carpeta 700, archivos 600), `env` (600) y su Quadlet en
-  `~/.config/containers/systemd/<app>.container`.
+  `data/` (todo el estado, la única montada en el contenedor; carpeta 700, archivos 600), `backups/` (las copias
+  de la base, 700, fuera del contenedor), `env` (600, lo recibe el contenedor), `ntfy-topic` (el tema, 600, no lo
+  recibe) y su Quadlet en `~/.config/containers/systemd/<app>.container`. Todo lo de esa carpeta lo escribe el
+  usuario, nunca root: el usuario podría cambiar cualquier ruta por un enlace a un archivo del sistema.
 - Servicio `<app>.service` de ese usuario, generado por Quadlet; publicado solo en `127.0.0.1:<puerto>`.
 - El sitio `<app>.caddy`: junto al Caddyfile principal más una línea `import` agregada al final, o, con
   `--caddy-sites-dir`, en una carpeta de sitios que el Caddyfile principal ya importa, que entonces no se toca
-  (se comprueba con `caddy adapt`). Dónde quedó: `~<app>/deploy/caddy-site`, que reusa la próxima instalación.
-- El despliegue automático: `~<app>/deploy/` (de root, 755) con las copias de `switch.sh`, `ntfy-listen.sh` y
-  `app.conf`; `~<app>/.config/systemd/user/` con `<app>-listen.service` y `<app>-deploy.service`, las dos
-  activadas, y, si la máquina permite espacios de nombres de usuario, `<app>-listen.service.d/sandbox.conf`.
-  Estado en `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`); copias de la base en
-  `data/backups/`.
+  (se comprueba con `caddy adapt`). Dónde quedó: `/usr/local/lib/<app>-deploy/caddy-site`, que reusa la próxima
+  instalación.
+- El despliegue automático: `/usr/local/lib/<app>-deploy/` (de root, 755, fuera de la carpeta del usuario) con
+  las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf`; `~<app>/.config/systemd/user/` con
+  `<app>-listen.service` y `<app>-deploy.service`, las dos activadas, y, si la máquina permite espacios de
+  nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en `~<app>/.local/state/`
+  (`<app>-listen/last-id`, `<app>-deploy/`).
+- `cosign` en `/usr/local/bin/`, la versión fijada en `signature.sh` y comprobada por su SHA-256.
 - Un agregado de systemd solo para ese usuario, `/etc/systemd/system/user@<uid>.service.d/<app>.conf`, para que
   valgan los topes de CPU y memoria.
 - Comandos como ese usuario desde una sesión de administración: `sudo runuser -u <app> -- env -C /home/<app>
@@ -94,13 +99,19 @@ Con `<app>` = `APP_NAME`:
 1. `.github/workflows/deploy.yml`, cuando la revisión de `main` termina bien: el trabajo `imagen` compara el
    commit con el de la imagen publicada `:main` (`tools/ci/main-image-commit.sh`, `tools/ci/changes.mjs`). Solo
    si cambió un archivo de la imagen (según `.dockerignore`, más `deploy/Dockerfile`, `.dockerignore` y
-   `deploy.yml`) construye, publica `ghcr.io/<dueño>/<repositorio>:<commit>` y mueve `:main` al mismo digest;
+   `deploy.yml`) construye, publica `ghcr.io/<dueño>/<repositorio>:<commit>`, la firma con cosign sin claves
+   (`cosign sign -a commit=<commit>`: un certificado de un solo uso de Sigstore para la identidad de
+   `deploy.yml` en `refs/heads/main`, con el permiso `id-token: write` y ningún secreto), comprueba la firma como
+   el servidor y recién entonces mueve `:main` al mismo digest;
    después el trabajo `servidor` (ambiente `pruebas`) manda un mensaje **vacío** a
    `https://ntfy.sh/<DEPLOY_NTFY_TOPIC>` y espera hasta 10 minutos que `<DEPLOY_URL><APP_HEALTH_PATH>` informe
    exactamente el commit. Los dos son secretos del ambiente, así que los registros públicos los tapan; sin ellos
    solo deja un aviso. Un merge que no cambia ningún archivo de la imagen no construye ni avisa: el resumen de
-   la corrida dice en qué commit sigue el servidor.
-2. `ntfy-listen.sh` mantiene `GET https://ntfy.sh/<tema>/json?since=<último id o 12h>`. De cada línea (como
+   la corrida dice en qué commit sigue el servidor. El commit de `:main` cuenta solo si su firma es de
+   `deploy.yml` en `main` para ese commit; si no, construye.
+2. `ntfy-listen.sh` mantiene `GET https://ntfy.sh/<tema>/json?since=<último id o 12h>`, con la dirección
+   pasada a `curl` por su entrada (`-K -`), nunca en sus argumentos, que cualquier usuario de la máquina lee. De
+   cada línea (como
    mucho 4 KiB; las más largas se descartan enteras) lee solo `id` (anclado al principio) y `event`; por cada
    `message` corre `systemctl --user start --no-block <app>-deploy.service` y guarda el id. Termina si no llegan
    datos en 2 minutos (ntfy manda una señal cada 45 s); systemd lo vuelve a arrancar a los 10 s.
@@ -108,19 +119,25 @@ Con `<app>` = `APP_NAME`:
    `org.opencontainers.image.revision`; sin ella falla); si ese digest es el de `Image=`, no hace nada (ni copia
    ni reinicio). Antes de que exista `:main`, la imagen del último commit de `main` (`git ls-remote`); sin GHCR,
    sigue la versión actual y termina sin error. Después espera la instancia si está arrancando; no cambia dentro
-   de los 60 s del último cambio; copia la base si `APP_DB_FILE` no está vacío (`VACUUM INTO` con el `python3`
-   de la máquina, en `data/backups/<hora UTC>-<commit anterior>.db`, 600, las últimas 5); escribe
+   de los 60 s del último cambio; **comprueba la firma** (`signature.sh verify`: `cosign verify` con la
+   identidad `https://github.com/<dueño>/<repositorio>/.github/workflows/deploy.yml@refs/heads/main`, el emisor
+   de GitHub Actions y la anotación `commit=<commit>`; sin ella falla sin tocar nada: cualquiera que pueda
+   empujar una rama puede publicar en GHCR y mover `:main`, pero no firmar como `deploy.yml` en `main`); copia
+   la base si `APP_DB_FILE` no está vacío (`VACUUM INTO` con el `python3` de la máquina, en
+   `~/backups/<hora UTC>-<commit anterior>.db`, 600, las últimas 5; el commit, solo si tiene forma de commit, si
+   no `unknown`); escribe
    `Image=<imagen>@<digest>`, reinicia y espera hasta 2 minutos exactamente el commit; si no llega, vuelven el
    `Image=` anterior y la copia de la base, y falla. Al final borra todas las imágenes menos la actual y la
-   anterior. Con un commit (`sudo deploy/switch.sh <commit>`): la imagen de ese commit; nada si la salud ya lo
-   informa.
+   anterior. Con un commit (`sudo deploy/switch.sh <commit>`): la imagen de ese commit, también firmada; nada si
+   la salud ya lo informa.
 
-Las copias instaladas de `switch.sh`, `ntfy-listen.sh` y `app.conf`, las unidades y el sitio de Caddy cambian
-en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue.
+Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf`, las unidades, cosign y el
+sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue.
 
-El tema es `DEPLOY_NTFY_TOPIC` en `env` (`<random>` en `env.example`): 64 caracteres hexadecimales de
-`openssl`, nunca mostrados por los scripts; el que escucha lee solo esa línea de `env`. ntfy decide solo
-cuándo se entera el servidor de una versión, nunca qué despliega.
+El tema vive en `~<app>/ntfy-topic` (600), no en `env`, así el contenedor no lo recibe: 64 caracteres
+hexadecimales de `openssl`, nunca mostrados por los scripts (si una instalación anterior lo dejó en `env`, el
+instalador lo pasa a su archivo). En GitHub es el secreto `DEPLOY_NTFY_TOPIC`. ntfy decide solo cuándo se entera
+el servidor de una versión, nunca qué despliega.
 
 ## Usar esta carpeta en otro proyecto
 
@@ -147,9 +164,9 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 1. Copiar `deploy/` entero, `.dockerignore` y `tools/ci/`.
 2. Editar `deploy/app.conf` (cada valor tiene su comentario). `APP_NAME` no puede ser el de otra aplicación de
    la máquina.
-3. Escribir `deploy/Dockerfile`, `.dockerignore` (lista de permitidos), `deploy/env.example` (con
-   `DEPLOY_NTFY_TOPIC=<random>`) y `deploy/site.caddy` (cabeceras y CSP de esa aplicación; que coincidan con
-   `APP_SECURITY_HEADERS`).
+3. Escribir `deploy/Dockerfile`, `.dockerignore` (lista de permitidos), `deploy/env.example` y
+   `deploy/site.caddy` (cabeceras y CSP de esa aplicación; que coincidan con `APP_SECURITY_HEADERS`; los topes
+   de tamaño, solo en las rutas que reciben archivos, con una prueba que los compare con ellas).
 4. `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
    (`check`, `start`, `exclusions`). `deploy/sql.sh`: dejarlo si la imagen es Node con `better-sqlite3` y
    `DB_FILE`; si no, borrarlo o reescribirlo.
@@ -165,7 +182,12 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
   `COMPLETA`), sin `paths-ignore`: así un cambio de solo documentación no corre pruebas ni construye.
   `tools/ci/changes.mjs` tiene en `codeDirs` las carpetas de código; ajustarlas si el proyecto tiene otra
   estructura.
-- Acciones de terceros siempre fijadas por el SHA de su commit, con la versión en un comentario.
+- Acciones de terceros siempre fijadas por el SHA de su commit, con la versión en un comentario; las imágenes de
+  contenedor, por su digest.
+- Cada workflow declara sus permisos (`permissions:` arriba, lo mínimo) y cada `actions/checkout` que no empuja
+  lleva `persist-credentials: false`. Un trabajo que corre código de la rama (dependencias, build, pruebas)
+  nunca tiene permiso de escritura: lo que haya que publicar o empujar pasa como artefacto a otro trabajo, sin
+  código de la rama, que es el único con ese permiso (ADR-0041 §1).
 
 ### 4. Ajustes de GitHub
 
@@ -174,6 +196,11 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 - **Paquete público** en GHCR después de la primera publicación (paso a paso:
   [oracle/README.md](oracle/README.md#1-preparar-una-sola-vez)).
 - *Secret scanning* y *push protection* activados (repositorio público).
+- **Token de los workflows, solo lectura por defecto:** *Settings* → *Actions* → *General* → *Workflow
+  permissions* → *Read repository contents and packages permissions*. Cada workflow pide lo que necesita.
+- **`main` protegida** (*Settings* → *Rules* → *Rulesets* → *New branch ruleset*, rama `main`: *Require a pull
+  request before merging*): así ningún token, tampoco el de un workflow, empuja directo a `main`, que es lo único
+  que `deploy.yml` firma.
 
 ### 5. Orden de la primera vez
 
@@ -208,5 +235,6 @@ Si uno no lo cubre el instalador, se frena y se resuelve antes de correrlo.
 
 `bash deploy/<x>_test.sh` corre cada suite dos veces: con `app.conf` como está y con una copia para otra
 aplicación (`tienda`: otro nombre, puerto interno, ruta y campo de salud, base y cabeceras; `test-kit.sh`). Usan
-programas falsos (`podman`, `systemctl`, `caddy`, `curl`, `git`) y una base SQLite real; no tocan la máquina.
-Lo que solo se comprueba instalando de verdad: Podman, systemd, Caddy, el firewall, GHCR y ntfy.
+programas falsos (`podman`, `systemctl`, `caddy`, `curl`, `git`, `cosign`, `runuser`) y una base SQLite real; no
+tocan la máquina.
+Lo que solo se comprueba instalando de verdad: Podman, systemd, Caddy, el firewall, GHCR, Sigstore y ntfy.

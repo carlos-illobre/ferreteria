@@ -1,8 +1,9 @@
 # Despliegue (ADR-0032, ADR-0041 §6, ADR-0043): cuando la revisión de `main` termina bien, compara el commit con
-# el de la imagen publicada `:main`, la que corre el servidor. Si cambió algún archivo de la imagen
-# (tools/ci/changes.mjs, con las reglas de .dockerignore), la construye en un runner ARM64 de GitHub, la publica
-# en GHCR etiquetada con el commit, mueve `:main` a ese mismo digest, avisa al servidor por su tema secreto de
-# ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Si no cambió (solo documentación, pruebas o
+# el de la imagen publicada `:main`, la que corre el servidor (solo si este workflow la firmó). Si cambió algún
+# archivo de la imagen (tools/ci/changes.mjs, con las reglas de .dockerignore), la construye en un runner ARM64 de
+# GitHub, la publica en GHCR etiquetada con el commit, la firma con cosign sin claves (la identidad de este
+# workflow en `main`, deploy/signature.sh), mueve `:main` a ese mismo digest, avisa al servidor por su tema
+# secreto de ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Si no cambió (solo documentación, pruebas o
 # herramientas), no construye ni avisa: el servidor sigue con su versión. Acciones de terceros fijadas por el SHA
 # de su commit (el comentario dice la versión). Genérico: lo propio de la aplicación (tope de la imagen, ruta y
 # campo de salud, nombre) sale de deploy/app.conf. No sabe de proveedores: el tema y la dirección son secretos
@@ -33,9 +34,11 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04-arm
+    # id-token: el certificado de un solo uso con el que cosign firma (Sigstore); ningún secreto.
     permissions:
       contents: read
       packages: write
+      id-token: write
     outputs:
       avisar: ${{ steps.cambios.outputs.avisar }}
       app: ${{ steps.app.outputs.app }}
@@ -61,13 +64,19 @@ jobs:
             echo "MAX_IMAGE_BYTES=$APP_MAX_IMAGE_BYTES"
           } >> "$GITHUB_ENV"
           { echo "app=$APP_NAME"; echo "salud=$APP_HEALTH_PATH"; echo "campo=$APP_VERSION_FIELD"; } >> "$GITHUB_OUTPUT"
-      # Sin `:main` (la primera vez), o si no se puede leer, construye: ante la duda, todo cambió.
+      # cosign fijado por su SHA-256, el mismo que usa el servidor.
+      - name: cosign
+        run: |
+          deploy/signature.sh install "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # Sin `:main` (la primera vez), si no se puede leer o si no tiene la firma de este workflow en main para su
+      # commit, construye: ante la duda, todo cambió. La etiqueta del commit cuenta solo con esa firma.
       - name: ¿Cambió la imagen?
         id: cambios
         run: |
           published=$(tools/ci/main-image-commit.sh)
           if [[ $published == "$COMMIT" ]]; then
-            echo "La imagen :main ya es $COMMIT: no construye y vuelve a avisar al servidor."
+            echo "La imagen :main ya es $COMMIT, firmada: no construye y vuelve a avisar al servidor."
             echo "avisar=yes" >> "$GITHUB_OUTPUT"
           elif [[ -n $published ]] && git merge-base --is-ancestor "$COMMIT" "$published" 2>/dev/null; then
             echo "::notice title=Sin imagen nueva::Ya está publicada una versión más nueva ($published)."
@@ -107,22 +116,26 @@ jobs:
           bytes=$(( ${kb%%[[:space:]]*} * 1024 ))
           echo "image.bytes = $bytes (tope $MAX_IMAGE_BYTES)" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$bytes" -le "$MAX_IMAGE_BYTES"
-      # `:main` es una copia exacta del manifiesto (--prefer-index=false): el mismo digest que `:<commit>`.
-      - name: Publicar en GHCR y mover :main
+      # Firma el digest antes de mover `:main`, así el servidor nunca ve un `:main` sin firma, y comprueba la firma
+      # como el servidor. `:main` es una copia exacta del manifiesto (--prefer-index=false): el mismo digest que
+      # `:<commit>`, la misma firma.
+      - name: Publicar en GHCR, firmar y mover :main
         if: steps.cambios.outputs.construir == 'yes'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE"
-          docker buildx imagetools create --prefer-index=false --tag "$REPO:main" "$IMAGE"
           digest() { docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -r .digest; }
           commit_digest=$(digest "$IMAGE")
+          cosign sign --yes -a "commit=$COMMIT" "$REPO@$commit_digest"
+          deploy/signature.sh verify "$REPO@$commit_digest" "$COMMIT"
+          docker buildx imagetools create --prefer-index=false --tag "$REPO:main" "$IMAGE"
           main_digest=$(digest "$REPO:main")
           docker logout ghcr.io
           [[ -n $commit_digest && $commit_digest == "$main_digest" ]] ||
             { echo "::error:::main ($main_digest) no quedó en el digest de $COMMIT ($commit_digest)."; exit 1; }
-          echo "Publicada $COMMIT ($commit_digest), también como :main." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Publicada y firmada $COMMIT ($commit_digest), también como :main." | tee -a "$GITHUB_STEP_SUMMARY"
 
   servidor:
     # Solo si `:main` quedó en la imagen de este commit (recién publicada, o ya publicada si se vuelve a correr).

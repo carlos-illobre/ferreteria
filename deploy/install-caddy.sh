@@ -4,9 +4,9 @@
 #   - with CADDY_SITES_DIR (--caddy-sites-dir), in that folder, for a machine whose main Caddyfile already
 #     imports it and must not be touched: `caddy adapt` must then show the domain. A file and import line left
 #     by the default way are removed in the same step.
-# The choice is remembered in ~<APP_NAME>/deploy/caddy-site. It validates the whole configuration and reloads
-# Caddy (no cut for the other sites); if anything fails, every file it touched goes back to how it was. Then
-# checks HTTPS, the health endpoint and the security headers of app.conf.
+# The choice is remembered in DEPLOY_HOME/caddy-site (root's, outside the app user's home; app-user.sh). It
+# validates the whole configuration and reloads Caddy (no cut for the other sites); if anything fails, every file
+# it touched goes back to how it was. Then checks HTTPS, the health endpoint and the security headers of app.conf.
 # shellcheck shell=bash
 
 # Saves the files about to change (or that they did not exist), so that restore_files puts them back.
@@ -31,7 +31,7 @@ restore_files() {
 
 # The folder given, or the one remembered from an earlier run; empty for the default way.
 caddy_sites_dir() {
-  local remembered=$APP_HOME/deploy/caddy-site
+  local remembered=$DEPLOY_HOME/caddy-site
   if [[ -n ${CADDY_SITES_DIR:-} ]]; then
     [[ $CADDY_SITES_DIR == /* && -d $CADDY_SITES_DIR ]] || fail "--caddy-sites-dir: una carpeta que exista, con su ruta completa."
     [[ ${CADDY_SITES_DIR%/} != "$(dirname "$CADDYFILE")" ]] || fail "--caddy-sites-dir: otra carpeta que la del Caddyfile principal (sin el parámetro, el sitio va ahí)."
@@ -75,7 +75,7 @@ install_caddy_site() {
   fi
   if caddy validate --config "$CADDYFILE" --adapter caddyfile >"$log" 2>&1 && systemctl reload caddy; then
     rm -rf "$SAVED" "$log"
-    printf '%s\n' "$site" >"$APP_HOME/deploy/caddy-site"
+    printf '%s\n' "$site" >"$DEPLOY_HOME/caddy-site"
     return
   fi
   restore_files

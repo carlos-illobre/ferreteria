@@ -1,5 +1,5 @@
 # The deploy (ADR-0032 §5), generic: install-common.sh fills in the app name from app.conf and installs it as
-# the user unit <APP_NAME>-deploy.service, which runs ~/deploy/switch.sh with no arguments (the image :main,
+# the user unit <APP_NAME>-deploy.service, which runs root's copy of switch.sh with no arguments (the image :main,
 # ADR-0041 §6). Started by <APP_NAME>-listen.service on each notice, and once when the user's systemd starts
 # with the machine, after the container (catching up with a merge it missed; not a timer). A start while one
 # runs joins it, so deploys never overlap. It is a oneshot: «inactive (dead)» between deploys is normal.
@@ -10,7 +10,7 @@ After=@APP@.service
 
 [Service]
 Type=oneshot
-ExecStart=%h/deploy/switch.sh
+ExecStart=@DEPLOY_HOME@/switch.sh
 # Pulling the image, copying the database and waiting for its health, with room to roll back.
 TimeoutStartSec=15min
 

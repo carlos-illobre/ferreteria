@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests of deploy/ntfy-listen.sh (ADR-0032 §4), for this app and another one (test-kit.sh), with fake curl
-# (prints the stream in $FAKE/stream and keeps its arguments) and systemctl (keeps each start).
+# (prints the stream in $FAKE/stream and keeps its arguments and the config it reads on stdin) and systemctl
+# (keeps each start).
 # Run: bash deploy/ntfy-listen_test.sh
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
@@ -11,11 +12,13 @@ setup() {
   FAKE=$(mktemp -d)
   export FAKE HOME=$FAKE/home PATH=$FAKE/bin:$PATH
   mkdir -p "$HOME" "$FAKE/bin"
-  printf 'GOOGLE_CLIENT_SECRET=other\nDEPLOY_NTFY_TOPIC=%s\n' "$TOPIC" >"$HOME/env"
+  printf 'GOOGLE_CLIENT_SECRET=other\n' >"$HOME/env"
+  printf '%s\n' "$TOPIC" >"$HOME/ntfy-topic"
   : >"$FAKE/stream"
   cat >"$FAKE/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >>"$FAKE/curl-args"
+[[ " $* " != *" -K - "* ]] || cat >>"$FAKE/curl-config"
 cat "$FAKE/stream"
 EOF
   cat >"$FAKE/bin/systemctl" <<'EOF'
@@ -29,7 +32,7 @@ stream() { printf '%s\n' "$@" >"$FAKE/stream"; }
 count() { if [[ -f $1 ]]; then grep -c . "$1"; else echo 0; fi; }
 starts() { count "$FAKE/starts"; }
 last_id() { cat "$HOME/.local/state/$APP_NAME-listen/last-id" 2>/dev/null || true; }
-url() { tail -1 "$FAKE/curl-args" | awk '{ print $NF }'; }
+url() { sed -n 's/^url = "\(.*\)"$/\1/p' "$FAKE/curl-config" | tail -1; }
 
 test_each_message_starts_the_deploy_and_keeps_its_id() {
   setup
@@ -83,10 +86,23 @@ test_an_oversized_line_is_dropped_whole() {
 
 test_without_a_topic_it_fails_and_reads_nothing() {
   setup
-  printf 'DEPLOY_NTFY_TOPIC=short\n' >"$HOME/env"
+  printf 'short\n' >"$HOME/ntfy-topic"
   local status=0
   bash "$DIR/ntfy-listen.sh" 2>/dev/null || status=$?
-  check "a missing or short topic fails before connecting" "$status $(count "$FAKE/curl-args")" "1 0"
+  check "a short topic fails before connecting" "$status $(count "$FAKE/curl-args")" "1 0"
+  rm "$HOME/ntfy-topic"
+  printf 'DEPLOY_NTFY_TOPIC=%s\n' "$TOPIC" >"$HOME/env"
+  status=0
+  bash "$DIR/ntfy-listen.sh" 2>/dev/null || status=$?
+  check "no topic file: fails, and never reads the topic from env" "$status $(count "$FAKE/curl-args")" "1 0"
+}
+
+test_the_topic_is_never_in_the_command_line() {
+  setup
+  stream '{"id":"msgA","time":2,"event":"message","topic":"t"}'
+  bash "$DIR/ntfy-listen.sh" 2>/dev/null
+  check "curl gets the topic on stdin, not in its arguments (ADR-0032 §4)" \
+    "$(grep -c "$TOPIC" "$FAKE/curl-args" || true) $(grep -c "$TOPIC" "$FAKE/curl-config")" "0 1"
 }
 
 run_tests ntfy-listen.sh

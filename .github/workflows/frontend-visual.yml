@@ -1,13 +1,15 @@
 # Pruebas visuales (ADR-0015): capturas de la aplicación aprobada en tests/visual/__screenshots__/.
 # Si un cambio mueve algo de una pantalla, la prueba falla y el informe (artefactos «informe-visual-N»)
 # muestra la captura guardada, la nueva y la diferencia.
-# Corre en la imagen oficial de Playwright, la misma versión que package.json: así las capturas salen
-# igual en cada corrida. Acciones fijadas por el SHA de su commit.
+# Corre en la imagen oficial de Playwright, la misma versión que package.json, fijada por su digest: así las
+# capturas salen igual en cada corrida. Acciones fijadas por el SHA de su commit. El código de la rama corre con
+# un token que solo puede leer y que no queda guardado en el clon (ADR-0041 §1).
 #
 # Aprobar un cambio de diseño: Actions → «Frontend · pruebas visuales» → «Run workflow», elegir la
 # rama del PR. Regenera las capturas que cambiaron y las sube a esa rama con un commit. Ese commit
 # no vuelve a correr las revisiones (GitHub no lo permite con su token): se ven al próximo push o
-# volviéndolas a correr desde el PR.
+# volviéndolas a correr desde el PR. Las regenera `capturar`, sin permiso de escritura; `subir` solo recibe las
+# capturas y hace el commit.
 name: Frontend · pruebas visuales
 
 on:
@@ -38,6 +40,9 @@ on:
       - ".github/workflows/frontend-*.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # Un push nuevo al mismo PR corta la corrida anterior: solo importa la última.
 concurrency:
   group: visual-${{ github.event_name }}-${{ github.ref }}
@@ -48,13 +53,15 @@ jobs:
   comparar:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     strategy:
       fail-fast: false
       matrix:
         parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -72,22 +79,19 @@ jobs:
           retention-days: 14
 
   # Solo a mano: guarda como aprobado lo que se ve hoy en la rama elegida.
-  actualizar:
+  capturar:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.63.0-noble
-    permissions:
-      contents: write
+    container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     steps:
       - name: Nunca en main
         if: github.ref_name == 'main'
         run: |
           echo "Las capturas se actualizan en la rama del PR; main las recibe al mergearlo."
           exit 1
-      # Sin git, checkout baja los archivos sin historia y no se podría hacer el commit.
-      - name: Git
-        run: command -v git || (apt-get update && apt-get install -y git)
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -96,6 +100,26 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Regenerar las capturas que cambiaron
         run: pnpm test:visual:update
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: capturas
+          path: tests/visual/__screenshots__/
+          retention-days: 1
+
+  # Sin código de la rama: el clon, las capturas de `capturar` y git.
+  subir:
+    needs: capturar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Quitar las capturas de la rama
+        run: rm -rf tests/visual/__screenshots__
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: capturas
+          path: tests/visual/__screenshots__
       - name: Subirlas a la rama
         env:
           BRANCH: ${{ github.ref_name }}
