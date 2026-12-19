@@ -30,7 +30,7 @@ const business = [
 // Without people: they are counted from mockUserRoles.
 export const mockRoles: Omit<Role, "people">[] = [
   {
-    id: "super-admin",
+    id: "superAdmin",
     name: "SuperAdministrador",
     description: fixedRoleTexts.superAdmin,
     permissions: [
@@ -83,10 +83,19 @@ export const mockRoles: Omit<Role, "people">[] = [
 
 // The roles of each authorized account (features/admin/mocks/authorizedUsers.ts), by email.
 export const mockUserRoles: Record<string, string[]> = {
-  "usuario1@ejemplo.com": ["super-admin", "admin", "encargado"],
+  "usuario1@ejemplo.com": ["superAdmin", "admin", "encargado"],
   "usuario2@ejemplo.com": ["mostrador"],
   "usuario3@ejemplo.com": ["deposito", "mostrador"],
 };
 
 export const peopleWith = (roleId: string): number =>
   Object.values(mockUserRoles).filter((roles) => roles.includes(roleId)).length;
+
+// ADR-0047 §2: what an account may do, the permissions of its roles (the sample session's, features/login/mocks).
+export const mockPermissionsOf = (email: string): string[] => [
+  ...new Set(
+    mockRoles
+      .filter(({ id }) => mockUserRoles[email]?.includes(id))
+      .flatMap(({ permissions }) => permissions),
+  ),
+];

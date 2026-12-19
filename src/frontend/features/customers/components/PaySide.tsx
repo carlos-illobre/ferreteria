@@ -1,7 +1,7 @@
 // CU-14 RF-CC-03 RF-CC-05 RF-CC-06 RF-US-22
 import type { ComponentProps, JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Card, CardBody, Empty, Notice } from "@lib/ui/index";
+import { Button, Card, CardBody, Empty } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useAccount } from "../useAccount";
 import { PayForm } from "./PayForm";
@@ -26,12 +26,6 @@ export const PayButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
   );
 };
 
-const Blocked = (): JSX.Element => (
-  <Notice tone="error" icon="ban" isInline iconSize="m">
-    {`Bloqueado desde el ${useAccount().account.value.blockedSince ?? ""}: no puede llevar más a cuenta.`}
-  </Notice>
-);
-
 // «Venderle algo» opens Vender, with «Vender».
 const NothingToCharge = (): JSX.Element => {
   const navigate = useNavigate();
@@ -55,7 +49,8 @@ const chargeOf = (owes: boolean, isBlocked: boolean): Partial<CardProps> => {
   return { title: "Cobrar", foot: <PayButton hasIcon />, footHint: "Se descuenta de lo más viejo primero" };
 };
 
-// Charging, always in sight (only for whoever may charge, hasChargeSide): all or part of the debt; blocked, the customer can still pay. Not blocked and owing nothing: sell them something.
+// Charging, always in sight (only for whoever may charge, hasChargeSide): all or part of the debt; blocked (said above
+// the account, BlockedNotice), the customer can still pay. Not blocked and owing nothing: sell them something.
 export const PaySide = (): JSX.Element => {
   const store = useAccount();
   const isBlocked = store.account.value.customer.isBlocked;
@@ -63,7 +58,6 @@ export const PaySide = (): JSX.Element => {
   return (
     <Card tag="aside" isScroll isPop isFootStacked {...chargeOf(owes, isBlocked)}>
       <CardBody gap="s4" class={styles.body}>
-        {isBlocked && <Blocked />}
         {owes ? <PayForm /> : <NothingToCharge />}
       </CardBody>
     </Card>

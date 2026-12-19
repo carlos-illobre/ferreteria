@@ -1,26 +1,22 @@
-// CU-01 RF-US-01 RF-US-11
+// CU-01 RF-US-01 RF-US-11 RF-US-22
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Button, Card, Help, Icon, Input, LinkButton } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
+import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import { useAdmin } from "../useAdmin";
 import { UserList } from "./UserList";
 import styles from "./UsersCard.module.css";
 
-// CU-19: with roles, each person does what their roles let; before them, everyone could do everything.
+// CU-19: each person does what their roles let; whoever may change them has the key of their row.
 const UsersHelp = (): JSX.Element => (
   <Help title="Los correos autorizados" width={340}>
     <p>Solo pueden entrar las cuentas de Google de esta lista.</p>
-    {useAdmin().roles.length ? (
-      <p>
-        Cada persona hace <b>lo que permiten sus roles</b>. Para cambiarlos, tocá la <b>llave</b> de su
-        renglón. Un correo nuevo entra sin roles.
-      </p>
-    ) : (
-      <p>
-        <b>Todos pueden hacer todo</b>, también agregar o quitar correos.
-      </p>
-    )}
+    <p>
+      Cada persona hace <b>lo que permiten sus roles</b>. Para cambiarlos, tocá la <b>llave</b> de su renglón.
+      Un correo nuevo entra sin roles.
+    </p>
     <p>
       Para quitar a alguien, tocá <b>Quitar el acceso</b> en su renglón: se le cierran las sesiones.
     </p>
@@ -55,31 +51,28 @@ const AddRow = (): JSX.Element => {
   );
 };
 
-// What the people of the list may do: what their roles let (CU-19), or, before roles, everything.
+// What the people of the list may do: what their roles let (CU-19); the link to Roles, for whoever may open it.
 export const AllCan = (): JSX.Element => {
   const navigate = useNavigate();
   return (
     <div class={styles.allCan}>
       <Icon name="users" />
-      {useAdmin().roles.length ? (
+      {canDo(...rolesPermissions.map(({ id }) => id)) ? (
         <span>
           Cada persona hace lo que permiten sus roles. Los roles se arman en{" "}
           <LinkButton onClick={() => navigate("/roles")}>Roles</LinkButton>.
         </span>
       ) : (
-        <span>
-          Todos los de la lista pueden hacer todo: vender, contar, cambiar estos números y agregar o quitar
-          correos.
-        </span>
+        <span>Cada persona hace lo que permiten sus roles.</span>
       )}
     </div>
   );
 };
 
-// Who may sign in; with only the SuperAdministrador's permissions, the list alone (ADR-0047 §3).
+// Who may sign in; adding an account, only with «Autorizar correos» (RF-US-22).
 export const UsersCard = (): JSX.Element => (
   <Card title="Quién puede entrar" help={<UsersHelp />} isPop delay={60} class={styles.users}>
-    {useAdmin().hasParams && <AddRow />}
+    {canDo("users.manage") && <AddRow />}
     <UserList class={styles.list} />
     <AllCan />
   </Card>

@@ -1,7 +1,7 @@
 /* The admin layout: one column under 1240 px. */
 @layer components {
-  /* ADR-0047 §3: only who may sign in, across the screen. */
-  .usersOnly {
+  /* ADR-0047 §3: only the parameters, or only who may sign in, across the screen. */
+  .alone {
     display: grid;
     min-height: 0;
   }

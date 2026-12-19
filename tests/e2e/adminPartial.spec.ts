@@ -1,0 +1,96 @@
+// RF-US-18 RF-US-20 RF-US-22 (ADR-0047 §3, §5): Administración for someone with only part of its permissions, on the
+// real backend. The first invented user makes a role with «Autorizar correos» and «Dar roles» and gives it to the
+// account without roles; that account sees who may sign in without the parameters, may add an account, changes only
+// the common roles of whoever has no Administrador and takes away only the accounts without a fixed role. The role is
+// deleted at the end: the account is left without roles, as permissions.spec.ts needs it.
+import { expect, test, type Page, type Response } from "@playwright/test";
+import { e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
+import { signedIn } from "./signedIn";
+
+const roleName = "Correos de prueba";
+
+const answered = (page: Page, path: string): Promise<Response> =>
+  page.waitForResponse((response) => response.url().endsWith(path) && response.ok());
+
+// The row of an account in the list: the innermost block with its email and its avatar («U1»).
+const rowOf = (page: Page, email: string): ReturnType<Page["locator"]> =>
+  page
+    .locator("div")
+    .filter({ has: page.getByText(email, { exact: true }) })
+    .filter({ has: page.getByText(/^U\d+$/) })
+    .last();
+
+const makeRole = async (page: Page): Promise<void> => {
+  await signedIn(page, "/roles");
+  await page.getByRole("button", { name: "Nuevo rol" }).click();
+  await page.getByLabel("Nombre", { exact: true }).fill(roleName);
+  await page.getByRole("checkbox", { name: /^\s*Autorizar correos/ }).click();
+  await page.getByRole("checkbox", { name: /^\s*Dar roles/ }).click();
+  const isCreated = answered(page, "/api/roles/save");
+  await page.getByRole("button", { name: "Crear el rol" }).click();
+  await isCreated;
+};
+
+const giveRole = async (page: Page): Promise<void> => {
+  await page.goto("/admin");
+  await rowOf(page, e2eNoRolesEmail).getByRole("button", { name: "Cambiar los roles" }).click();
+  await page.getByRole("checkbox", { name: new RegExp(`^\\s*${roleName}`) }).click();
+  const isGiven = answered(page, "/api/admin/giveRole");
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await isGiven;
+};
+
+const deleteRole = async (page: Page): Promise<void> => {
+  await page.goto("/roles");
+  await page.getByRole("button", { name: new RegExp(`^${roleName}`) }).click();
+  await page.getByRole("button", { name: /^Borrar/ }).click();
+  const isDeleted = answered(page, "/api/roles/delete");
+  await page.getByRole("button", { name: "Borrar el rol" }).click();
+  await isDeleted;
+};
+
+test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muestra solo lo que esa persona puede hacer", async ({
+  page,
+  browser,
+}) => {
+  await makeRole(page);
+  await giveRole(page);
+  const other = await (
+    await browser.newContext({ baseURL: String(test.info().project.use.baseURL) })
+  ).newPage();
+  await signedIn(other, "/admin", e2eNoRolesToken);
+
+  await expect(other.getByText("Quién puede entrar")).toBeVisible();
+  await expect(other.getByText("Parámetros", { exact: true })).toHaveCount(0);
+  await expect(other.getByPlaceholder("correo@gmail.com")).toBeVisible();
+  // RF-US-20: the first invented user has the fixed roles: neither their roles nor their access are for this account.
+  const first = rowOf(other, "usuario1@ejemplo.com");
+  await expect(first).toContainText("SuperAdministrador");
+  await expect(first.getByRole("button", { name: "Cambiar los roles" })).toHaveCount(0);
+  await expect(first.getByRole("button", { name: "Quitar el acceso" })).toHaveCount(0);
+  // Without «Darse roles», not one's own either.
+  await expect(rowOf(other, e2eNoRolesEmail)).toContainText(roleName);
+  await expect(rowOf(other, e2eNoRolesEmail).getByRole("button", { name: "Cambiar los roles" })).toHaveCount(
+    0,
+  );
+  // RF-US-18: the second has only a common role: its common roles may change, never a fixed one.
+  const second = rowOf(other, "usuario2@ejemplo.com");
+  await expect(second.getByRole("button", { name: "Quitar el acceso" })).toBeVisible();
+  await second.getByRole("button", { name: "Cambiar los roles" }).click();
+  const sheet = other.getByRole("dialog", { name: "Roles de la persona" });
+  await expect(sheet.getByRole("checkbox", { name: /^\s*Mostrador/ })).toBeVisible();
+  await expect(sheet.getByRole("checkbox", { name: /^\s*Administrador/ })).toHaveCount(0);
+  await expect(sheet.getByRole("checkbox", { name: /^\s*SuperAdministrador/ })).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Cancelar" }).click();
+
+  // RF-US-01: and it may add an account and take it away again.
+  await other.getByPlaceholder("correo@gmail.com").fill("usuario7@ejemplo.com");
+  const isAdded = answered(other, "/api/admin/addUser");
+  await other.getByRole("button", { name: "Agregar", exact: true }).click();
+  await isAdded;
+  const isRemoved = answered(other, "/api/admin/removeUser");
+  await rowOf(other, "usuario7@ejemplo.com").getByRole("button", { name: "Quitar el acceso" }).click();
+  await isRemoved;
+
+  await deleteRole(page);
+});

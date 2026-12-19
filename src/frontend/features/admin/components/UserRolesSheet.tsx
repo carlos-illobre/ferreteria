@@ -10,6 +10,7 @@ import styles from "./UserRoles.module.css";
 
 export interface UserRolesSheetProps {
   user: AuthorizedUser;
+  // The roles the one signed in may give or take to this person (canChangeRole): the others are not drawn.
   roles: RoleChoice[];
   onClose: () => void;
   // The roles the person keeps; they are given and taken one by one (RF-US-27).

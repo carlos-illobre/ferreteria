@@ -1,11 +1,12 @@
 // The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
 // tests and the stores' tests.
 import { mockDelay } from "@lib/dev/mockDelay";
+import { canDo } from "@domain/Access/canDo";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
-import type { AdminData, AuthorizedUser, ParamValues } from "@shared/admin/types";
-import type { UserRoles } from "@shared/roles/types";
-import { adminMockParts } from "./adminMockParts";
+import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import type { RoleChoice, UserRoles } from "@shared/roles/types";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -21,7 +22,7 @@ const withRoles = (user: AuthorizedUser): AuthorizedUser => ({
   roles: [...(mockUserRoles[user.email] ?? [])],
 });
 
-const roleChoices = (): NonNullable<AdminData["roles"]> =>
+const roleChoices = (): RoleChoice[] =>
   [...mockRoles]
     .sort(
       (one, other) =>
@@ -32,10 +33,15 @@ const roleChoices = (): NonNullable<AdminData["roles"]> =>
       fixed ? { id, name, description, fixed } : { id, name, description },
     );
 
-export const getAdminData = async (): Promise<AdminData> => ({
-  ...(adminMockParts.hasParams ? { values: { ...values }, categories: [...expenseCategories] } : {}),
-  users: authorizedUsers.map(withRoles),
-  roles: roleChoices(),
+// ADR-0047 §3: each part only for whoever may see it, as the server sends them (backend/admin/adminParts.ts).
+const exclusive = [...permissionCatalog.exclusive];
+
+export const getAdminData = async (): Promise<AdminParts> => ({
+  ...(canDo("params.edit") ? { values: { ...values }, categories: [...expenseCategories] } : {}),
+  ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...exclusive)
+    ? { users: authorizedUsers.map(withRoles) }
+    : {}),
+  ...(canDo("users.roles", "users.rolesSelf", "roles.manage", ...exclusive) ? { roles: roleChoices() } : {}),
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).
