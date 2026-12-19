@@ -1,6 +1,8 @@
 # Publica el frontend navegable en GitHub Pages (ADR-0011), rama gh-pages:
 # main en la raíz (https://<dueño>.github.io/<repo>/) y cada rama en ramas/<rama>/.
 # Lo último publicado es lo que se ve. Sin servidor: cada api.ts responde con sus mocks/ (ADR-0046).
+# Es la demo pública (RF-US-14): VITE_PUBLIC_DEMO=1 pone la banda «Demo con datos inventados» en cada pantalla,
+# también en las ramas.
 # Acciones fijadas por el SHA de su commit (el comentario dice la versión).
 name: Frontend en GitHub Pages
 
@@ -47,9 +49,10 @@ jobs:
             echo "dir=$dir" >> "$GITHUB_OUTPUT"
             echo "base=/${{ github.event.repository.name }}/$dir/" >> "$GITHUB_OUTPUT"
           fi
-      - name: Build con los datos de prueba
+      - name: Build con los datos de prueba (la demo pública)
         env:
           APP_BASE: ${{ steps.dest.outputs.base }}
+          VITE_PUBLIC_DEMO: "1"
         run: pnpm build:mocks
       - name: Armar lo que se publica
         env:

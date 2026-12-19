@@ -23,6 +23,9 @@
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
+- **Demo pública** (RF-US-14): en la versión de GitHub Pages, cada pantalla lleva arriba la banda «Demo con datos
+  inventados: lo que hagas no se guarda.» con «Empezar de nuevo» (vuelve a P-01 de la demo, sin nada guardado).
+
 ## Componentes comunes
 | Componente | Dónde se usa | Qué hace |
 |---|---|---|
@@ -66,6 +69,10 @@
 - **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop: confirmación + huella.
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 - **Privacidad:** enlace discreto a P-19 (compu: pie de la tarjeta; celular: final de «Conocer más»).
+- **Probar la demo:** enlace discreto junto a «Privacidad» a la demo pública, solo si su dirección está fijada; no
+  aparece dentro de la demo (RF-US-14).
+- **En la demo pública:** «Continuar con Google» (o la huella en el celular) entra de un toque a Vender, sin
+  pedir cuenta (RF-US-14).
 
 ### P-19 Privacidad
 - **Muestra:** sin sesión y sin marco: qué datos se guardan, con quién se comparten, dónde y por cuánto tiempo,
@@ -206,6 +213,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
 | RF-US-08 | P-01 | El ingreso no ofrece manual |
 | RF-US-13 | P-01 → P-19 | «Privacidad» en el ingreso; la página pública con el contacto del servidor |
+| RF-US-14 | P-01 y todas (demo) | «Probar la demo» en el ingreso real; en la demo, entrar de un toque y la banda con «Empezar de nuevo» |
 | RF-LP-01, RF-LP-08 | P-12, P-02 | Subir una lista; buscar en el catálogo |
 | RF-LP-02 a RF-LP-07, RF-LP-09 a RF-LP-12 | P-12 (estados) · sin pantalla | Parsers, IVA, reemplazo de listas, formatos, pesos |
 | RF-LP-13 | P-02, P-03 | «Por cantidad», tal cual lo dice la lista |

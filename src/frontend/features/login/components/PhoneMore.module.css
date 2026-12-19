@@ -70,10 +70,15 @@
     font: 600 15px/1 var(--font-display);
     color: var(--kick);
   }
+  .links {
+    display: flex;
+    justify-content: center;
+    gap: var(--s2);
+    margin-top: 6px;
+  }
   .privacy {
     display: block;
     width: fit-content;
-    margin: 6px auto 0;
     padding: 12px;
     font-size: 14px;
     color: rgba(255, 255, 255, 0.7);

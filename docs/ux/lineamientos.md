@@ -45,7 +45,8 @@
   escala a la ventana) y con los colores de la paleta: escena oscura a la izquierda con la curva, la foto
   del local (`src/frontend/features/login/assets/local.jpg`) entre lo oscuro y lo claro, celular apoyado en la mesa y
   tarjeta «Entrá con tu celular» (QR, 2 pasos, «o», Google, aviso, pie). No se le agregan piezas. El pie
-  termina con el enlace discreto «Privacidad» (RF-US-13).
+  termina con los enlaces discretos «Probar la demo» (solo si la dirección de la demo está fijada, RF-US-14) y
+  «Privacidad» (RF-US-13); con los dos, el pie se ajusta para que todo entre en una línea.
 - **[SI]** Los dos fondos llevan degradado en ángulo: lo oscuro va de abajo a la izquierda (más oscuro) a arriba a la
   derecha (más claro); lo claro, al revés: claro arriba a la izquierda y con más tinta abajo a la derecha.
 - **[SI]** El lienzo ocupa todo el ancho: el sobrante se reparte entre el texto, la escena y la tarjeta,
@@ -73,12 +74,21 @@
   van arriba a la derecha, y las piezas entran de a una.
 - **[OK]** «Conocer más» baja a tarjetas de vidrio sobre la foto: «Para el día a día» (vender, precios, stock) y
   «El celular y la compu» (lector de códigos, fotos de remitos, huella). Sin «?» y solo con lo que el MVP hace.
-  Termina con el enlace discreto «Privacidad» (RF-US-13).
+  Termina con los enlaces discretos «Probar la demo» (RF-US-14, como en la compu) y «Privacidad» (RF-US-13), uno al
+  lado del otro.
 
 ## Privacidad
 - **[OK]** Página de texto en una columna, sobre el fondo de la aplicación, en una tarjeta con el logo; «Volver al
   ingreso» y el sol y la luna arriba. Igual en la compu y en el celular, sin animaciones. Palabras simples y solo lo
   que el MVP hace (RF-US-13).
+
+## Demo pública
+- **[OK]** La banda de la demo (RF-US-14) es la misma pieza que las de «Sin conexión» y «Hay una versión nueva»
+  (`Banner`, tono de la marca, ícono «i»), arriba de todo y sin taparle nada a la pantalla: en el celular la barra
+  de abajo queda libre; en el ingreso y en Privacidad, que no tienen marco, la pantalla ocupa el lugar que queda
+  debajo. El botón «Empezar de nuevo» es chico y común (no principal: no brilla).
+- **[OK]** En el ingreso de la demo no se agregan piezas: se entra con «Continuar con Google» como en el real, de
+  un toque.
 
 ## Datos de prueba
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».

@@ -1,9 +1,9 @@
 // Visual regression tests: screenshots of the approved app (ADR-0015), against the production build in mocks
 // mode (ADR-0046).
 import { defineConfig } from "@playwright/test";
+import { publicDemoPort, visualPort as PORT } from "./publicDemoPort";
 
-// VISUAL_PORT: to run several suites at once on one machine.
-const PORT = Number(process.env["VISUAL_PORT"] ?? 4321);
+// VISUAL_PORT: to run several suites at once on one machine (the public demo takes the next port).
 
 export default defineConfig({
   testDir: ".",
@@ -40,12 +40,26 @@ export default defineConfig({
     { name: "desktop", use: { viewport: { width: 1366, height: 768 } } },
     { name: "phone", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
-  webServer: {
-    command: `pnpm build:mocks && pnpm exec vite preview --port ${PORT} --strictPort`,
-    cwd: "../..",
-    url: `http://localhost:${PORT}`,
-    // Always a fresh build: a server left running could serve an old one.
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  // Always a fresh build: a server left running could serve an old one. Two previews of one project at once need
+  // --bypass-lock.
+  webServer: [
+    {
+      command: `pnpm build:mocks && pnpm exec vite preview --bypass-lock --port ${PORT} --strictPort`,
+      cwd: "../..",
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    // RF-US-14: the GitHub Pages build, with the public demo's flag as frontend-pages.yml sets it, in its own folder.
+    {
+      command:
+        `pnpm build:mocks --outDir ../../dist/public-demo --emptyOutDir && ` +
+        `pnpm exec vite preview --bypass-lock --outDir ../../dist/public-demo --port ${publicDemoPort} --strictPort`,
+      cwd: "../..",
+      env: { VITE_PUBLIC_DEMO: "1" },
+      url: `http://localhost:${publicDemoPort}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });
