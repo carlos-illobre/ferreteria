@@ -30,7 +30,12 @@ const keptCount = async (trx: Transaction<Database>, kind?: DocumentKind): Promi
   return Number(kept);
 };
 
-const keep = async (trx: Transaction<Database>, id: string, { kind, answer }: ExampleAnswer, now: Date) => {
+interface Kept {
+  id: string;
+  now: Date;
+}
+
+const keep = async (trx: Transaction<Database>, { id, now }: Kept, { kind, answer }: ExampleAnswer) => {
   if ((await keptCount(trx, kind)) >= exampleCounts[kind]) return false;
   const { numUpdatedRows } = await trx
     .updateTable("ai_example")
@@ -53,6 +58,6 @@ export const keepExample = async (
   { filesDir, id, now }: { filesDir: string; id: string; now: Date },
   answer: ExampleAnswer,
 ): Promise<void> => {
-  const isKept = await db.transaction().execute((trx) => keep(trx, id, answer, now));
+  const isKept = await db.transaction().execute((trx) => keep(trx, { id, now }, answer));
   if (!isKept) await dropExample(db, filesDir, id);
 };

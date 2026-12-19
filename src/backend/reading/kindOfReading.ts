@@ -4,10 +4,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { DocumentKind } from "@shared/reading/types";
 
-export const kindOfReading = async (
-  db: Kysely<Database>,
-  id: string,
-): Promise<DocumentKind | undefined> => {
+export const kindOfReading = async (db: Kysely<Database>, id: string): Promise<DocumentKind | undefined> => {
   const [reading, example] = await Promise.all([
     db.selectFrom("ai_reading").select("kind").where("id", "=", id).executeTakeFirst(),
     db.selectFrom("ai_example").select("kind").where("id", "=", id).executeTakeFirst(),

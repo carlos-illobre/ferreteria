@@ -16,7 +16,12 @@ export const Examples = ({ detail }: { detail: ExamplesDetail }): JSX.Element =>
       {detail.examples.map((example) => (
         <Disclosure key={example.id} summary={example.title}>
           <div class={styles.example}>
-            <img src={example.photo} alt={`La foto de ${example.title}`} loading="lazy" class={styles.photo} />
+            <img
+              src={example.photo}
+              alt={`La foto de ${example.title}`}
+              loading="lazy"
+              class={styles.photo}
+            />
             <Facts rows={example.facts} />
           </div>
         </Disclosure>

@@ -75,14 +75,25 @@ const SupplierRow = (): JSX.Element => {
   );
 };
 
+// The photo, also when it is typed by hand from it because no AI is chosen (RF-GE-10); by hand without one, none.
+const Photo = ({ note }: { note: DeliveryNote }): JSX.Element | null => {
+  const receive = useReceive();
+  if (receive.isManual.value && !receive.photo.value) return null;
+  return (
+    <>
+      <PhotoFold note={note} />
+      <UnreadNotice />
+    </>
+  );
+};
+
 // Step 2 on the phone: the same as the computer in one column.
 export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
   const { invoice } = note;
   return (
     <>
-      {(!receive.isManual.value || receive.photo.value) && <PhotoFold note={note} />}
-      {receive.photo.value && <UnreadNotice />}
+      <Photo note={note} />
       <SupplierRow />
       {receive.isManual.value && (
         <Field label="Remito" isOptional>

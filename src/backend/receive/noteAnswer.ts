@@ -6,18 +6,34 @@ import type { Database } from "@backend/db/schema";
 import type { ExampleAnswer } from "@backend/reading/keepExample";
 import type { SaveReceiving } from "@shared/receive/types";
 
+type Line = SaveReceiving["lines"][number];
+type Listed = { code: string | null; name: string } | undefined;
+
+// As it was received: a listed product by what was read, else by its name; a new provisional one by the name given,
+// else by what was read.
+const textOf = (line: Line, product: Listed): string =>
+  product ? line.readText || product.name : (line.provisionalName ?? line.readText);
+
 export const noteAnswer = async (db: Kysely<Database>, receiving: SaveReceiving): Promise<ExampleAnswer> => {
   const ids = receiving.lines.flatMap(({ productId }) => (productId ? [productId] : []));
   const products = new Map(
     // "" keeps the list from being empty when every line is a new provisional product.
-    (await db.selectFrom("product").select(["id", "code", "name"]).where("id", "in", ["", ...ids]).execute()).map(
-      (product) => [product.id, product],
-    ),
+    (
+      await db
+        .selectFrom("product")
+        .select(["id", "code", "name"])
+        .where("id", "in", ["", ...ids])
+        .execute()
+    ).map((product) => [product.id, product]),
   );
   const lines = receiving.lines.map((line) => {
-    const product = line.productId ? products.get(line.productId) : undefined;
-    const text = line.provisionalName ?? (line.readText || product?.name) ?? "";
-    return { code: product?.code ?? null, text, quantity: line.quantity, price: line.price };
+    const product = products.get(line.productId ?? "");
+    return {
+      code: product?.code ?? null,
+      text: textOf(line, product),
+      quantity: line.quantity,
+      price: line.price,
+    };
   });
   const { supplier, number, date, invoice } = receiving;
   return { kind: "deliveryNote", answer: { supplier, number: number || null, date, lines, invoice } };

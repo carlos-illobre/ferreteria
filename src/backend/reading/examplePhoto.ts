@@ -5,4 +5,5 @@ import { join } from "node:path";
 
 export const examplesDir = (filesDir: string): string => join(filesDir, "ai-examples");
 
-export const examplePhoto = (filesDir: string, id: string): string => join(examplesDir(filesDir), `${id}.webp`);
+export const examplePhoto = (filesDir: string, id: string): string =>
+  join(examplesDir(filesDir), `${id}.webp`);

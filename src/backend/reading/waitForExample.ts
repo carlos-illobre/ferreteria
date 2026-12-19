@@ -19,6 +19,9 @@ export const waitForExample = async (c: Context<AppEnv>, kind: DocumentKind): Pr
   await mkdir(examplesDir(filesDir), { recursive: true });
   await copyFile(join(filesDir, name), examplePhoto(filesDir, id));
   await deleteUnusedImages(db, filesDir, [name.replace(/\.webp$/, "")]);
-  await db.insertInto("ai_example").values({ id, kind, answer: null, created_at: now.toISOString() }).execute();
+  await db
+    .insertInto("ai_example")
+    .values({ id, kind, answer: null, created_at: now.toISOString() })
+    .execute();
   return id;
 };

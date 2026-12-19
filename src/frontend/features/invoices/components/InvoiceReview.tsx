@@ -64,15 +64,9 @@ const Paid = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => {
   );
 };
 
-// On top: what was read, to check; or, by hand, why (the month's AI cap), the photo to type it from, or what to do.
-interface TopProps {
-  isManual: boolean | undefined;
-  photo: Blob | null | undefined;
-}
-
-const Top = ({ isManual, photo }: TopProps): JSX.Element => {
+// On top: what was read, to check; or, by hand, why (the month's AI cap) or what to do.
+const Top = ({ isManual }: { isManual: boolean | undefined }): JSX.Element => {
   if (isManual && aiSpend.value === "over") return <ReadProblem kind="over" />;
-  if (photo && aiSpend.value === "notChosen") return <UnreadPhoto photo={photo} />;
   return (
     <Notice tone="info" icon={isManual ? "pencil" : "scan-text"} isInline>
       {isManual ? "Cargá los datos de la factura." : "Se leyó la factura. Revisá que esté bien."}
@@ -85,7 +79,11 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
   const { draft, onChange } = props;
   return (
     <Stack>
-      <Top isManual={props.isManual} photo={props.photo} />
+      {props.photo && aiSpend.value === "notChosen" ? (
+        <UnreadPhoto photo={props.photo} />
+      ) : (
+        <Top isManual={props.isManual} />
+      )}
       <div class={styles.fields}>
         <Supplier {...props} />
         <FieldRow>

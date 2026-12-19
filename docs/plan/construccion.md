@@ -323,7 +323,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   (receive, invoices, expenses, sales); los estados de `domain/ReceiptUpload` conectados.
 - **Pruebas:** tope al 80 % y al 100 %, reintento sin pagar dos veces, falla a los 30 s, borrados.
 
-**R2a · Fotos para elegir la IA** (RF-GE-10, ADR-0034 §1) — M · **pendiente**
+**R2a · Fotos para elegir la IA** (RF-GE-10, ADR-0034 §1) — M · **hecha**
 - **Depende de:** R1.
 - **Lee:** ADR-0034, ADR-0026, ADR-0037; RF-GE-07 a RF-GE-10; `src/backend/reading/`, `domain/ReceiptUpload`,
   las pantallas que cargan a mano lo leído (Recepción, Facturas, Ventas en papel, Costos fijos).

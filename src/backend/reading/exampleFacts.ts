@@ -30,7 +30,16 @@ const deliveryNote = (note: DocumentOf<"deliveryNote">): Facts => [
     ),
   ),
   ...(note.invoice
-    ? ([["Factura", joined([text(note.invoice.number), money(note.invoice.total), `vence ${day(note.invoice.dueDate)}`])]] as Facts)
+    ? ([
+        [
+          "Factura",
+          joined([
+            text(note.invoice.number),
+            money(note.invoice.total),
+            `vence ${day(note.invoice.dueDate)}`,
+          ]),
+        ],
+      ] as Facts)
     : []),
 ];
 

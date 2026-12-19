@@ -75,6 +75,21 @@ const StepView = ({ step, spend, onFile, onClear, ...given }: StepViewProps): JS
   );
 };
 
+// What the box gives way to: the month's AI cap used up (RF-GE-08), or the photo not read because no AI is chosen,
+// in sight to type its data (RF-GE-10).
+const instead = (spend: AiSpend, step: Step, onClear: () => void): JSX.Element | null => {
+  if (spend === "over" && step.kind === "idle") return <ReadProblem kind="over" />;
+  if (spend !== "notChosen" || step.kind !== "read") return null;
+  return (
+    <div class={styles.unread}>
+      <UnreadPhoto photo={step.file} />
+      <Button variant="plain" size="sm" icon="x" onClick={onClear}>
+        Sacar la foto
+      </Button>
+    </div>
+  );
+};
+
 // A receipt that is uploaded and read (a photo or a file): its data fills the form by itself, and the
 // user only checks it. Optional: without it, by hand.
 export const ReceiptUpload = (props: ReceiptUploadProps): JSX.Element => {
@@ -91,16 +106,8 @@ export const ReceiptUpload = (props: ReceiptUploadProps): JSX.Element => {
     setStep({ kind: "idle" });
     props.onRemove?.();
   };
-  if (spend === "over" && step.kind === "idle") return <ReadProblem kind="over" />;
-  if (spend === "notChosen" && step.kind === "read")
-    return (
-      <div class={styles.unread}>
-        <UnreadPhoto photo={step.file} />
-        <Button variant="plain" size="sm" icon="x" onClick={clear}>
-          Sacar la foto
-        </Button>
-      </div>
-    );
+  const other = instead(spend, step, clear);
+  if (other) return other;
   if (step.kind === "failed")
     return (
       <ReadProblem

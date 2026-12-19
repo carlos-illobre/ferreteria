@@ -27,7 +27,8 @@ const TITLES = {
 };
 
 // RF-GE-10: with no AI chosen the photo is not read: it is typed by hand looking at it.
-const isTyped = (step: Step): boolean => step.kind === "review" && (!step.read || aiSpend.value === "notChosen");
+const isTyped = (step: Step): boolean =>
+  step.kind === "review" && (!step.read || aiSpend.value === "notChosen");
 
 const titleOf = (step: Step): string => {
   if (step.kind !== "review") return TITLES.camera;
@@ -123,7 +124,14 @@ const useFlow = (today: string, onClose: () => void): Flow => {
     visit.current += 1;
     setStep(firstStep(today));
   };
-  return { step, setStep, read, retry: () => photo.current && read(photo.current), photo: photo.current, end };
+  return {
+    step,
+    setStep,
+    read,
+    retry: () => photo.current && read(photo.current),
+    photo: photo.current,
+    end,
+  };
 };
 
 // «Fotografiar una factura»: the photo, its reading and the review; saved to be paid or already paid.

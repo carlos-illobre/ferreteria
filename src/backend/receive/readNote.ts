@@ -32,13 +32,11 @@ const invoiceOf = ({ invoice }: DeliveryNoteReading): DeliveryNote["invoice"] =>
   return { number: invoice.number, total: invoice.total, dueDate: invoice.dueDate };
 };
 
-export const readNote = async (c: Context<AppEnv>): Promise<PhotoReading<DeliveryNote>> => {
-  const { readingId, document, spend } = await readPhoto(c, "deliveryNote");
-  if (!document) return { readingId, document, spend };
+const noteOf = async (c: Context<AppEnv>, document: DeliveryNoteReading): Promise<DeliveryNote> => {
   const supplier = await supplierNamed(c.var.db, document.supplier);
   const now = c.var.clock();
   const today = businessDay(now);
-  const note: DeliveryNote = {
+  return {
     supplier: supplier?.name ?? "",
     number: document.number ?? "",
     date: document.date ?? today,
@@ -46,5 +44,9 @@ export const readNote = async (c: Context<AppEnv>): Promise<PhotoReading<Deliver
     lines: linkedLines(document.lines, await linkFacts(c, supplier)),
     invoice: invoiceOf(document),
   };
-  return { readingId, document: note, spend };
+};
+
+export const readNote = async (c: Context<AppEnv>): Promise<PhotoReading<DeliveryNote>> => {
+  const { readingId, document, spend } = await readPhoto(c, "deliveryNote");
+  return { readingId, document: document && (await noteOf(c, document)), spend };
 };

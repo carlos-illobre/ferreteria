@@ -32,12 +32,9 @@ const Problem = ({ paper }: { paper: Paper }): JSX.Element | null => {
   return aiSpend.value === "over" && paper.photo.value === "none" ? <ReadProblem kind="over" /> : null;
 };
 
-// The page while it is read; then folded, saying how many sales were read. Not read (no AI chosen), the photo in
-// sight to type the sales from it.
-export const PaperPhoto = ({ paper }: { paper: Paper }): JSX.Element | null => {
+// The page while it is read; then folded, saying how many sales were read.
+const ReadPage = ({ paper }: { paper: Paper }): JSX.Element | null => {
   const page = paper.page.value;
-  const file = paper.file.value;
-  if (paper.photo.value === "unread" && file) return <UnreadPhoto photo={file} />;
   if (paper.photo.value === "failed" || !page) return <Problem paper={paper} />;
   if (paper.photo.value === "reading")
     return (
@@ -54,4 +51,10 @@ export const PaperPhoto = ({ paper }: { paper: Paper }): JSX.Element | null => {
       <Notebook page={page} />
     </Disclosure>
   );
+};
+
+// Not read (no AI chosen, RF-GE-10): the photo in sight, to type the sales from it.
+export const PaperPhoto = ({ paper }: { paper: Paper }): JSX.Element | null => {
+  const file = paper.file.value;
+  return paper.photo.value === "unread" && file ? <UnreadPhoto photo={file} /> : <ReadPage paper={paper} />;
 };

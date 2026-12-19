@@ -26,6 +26,9 @@ export const addCost = async (c: Context<AppEnv>, cost: AddCost): Promise<FixedC
     })
     .execute();
   const { category, name, paidOn, amount, isRecurring, receiptName } = cost;
-  await confirmReading(c, cost.reading, () => ({ kind: "receipt", answer: { name, category, amount, paidOn } }));
+  await confirmReading(c, cost.reading, () => ({
+    kind: "receipt",
+    answer: { name, category, amount, paidOn },
+  }));
   return { id, category, name, paidOn, amount, isRecurring, receiptName };
 };

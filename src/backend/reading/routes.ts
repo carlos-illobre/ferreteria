@@ -40,5 +40,7 @@ export const routes = new Hono<AppEnv>()
       .where("answer", "is not", null)
       .executeTakeFirst();
     if (!kept) throw new ApiError(404, "file_not_found", "The example does not exist.");
-    return c.body(await readFile(examplePhoto(c.var.filesDir, kept.id)), 200, { "Content-Type": "image/webp" });
+    return c.body(await readFile(examplePhoto(c.var.filesDir, kept.id)), 200, {
+      "Content-Type": "image/webp",
+    });
   });
