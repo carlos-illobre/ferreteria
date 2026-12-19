@@ -1,5 +1,6 @@
 // Anomalías (CU-03, RF-AN-01, RF-AN-02, RF-LP-02): the screen, how many are open (the menu's badge), an anomaly
-// resolved or reviewed, and a new parser asked for a sheet no parser reads.
+// resolved or reviewed, a new parser asked for a sheet no parser reads and, without the automatic request, its sample
+// (RNF-31).
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -8,6 +9,7 @@ import { validBody } from "@backend/app/validBody";
 import { askParserSchema, resolveAnomalySchema } from "@shared/anomalies/schemas";
 import { anomaliesScreen } from "./anomaliesScreen";
 import { askParser } from "./askParser";
+import { parserSample } from "./parserSample";
 import { resolveAnomaly } from "./resolveAnomaly";
 
 export const routes = new Hono<AppEnv>()
@@ -20,4 +22,7 @@ export const routes = new Hono<AppEnv>()
   )
   .post("/askParser", allow("anomalies.resolve"), async (c) =>
     c.json(await askParser(c, await validBody(c, askParserSchema))),
+  )
+  .get("/sample/:id", allow("anomalies.resolve"), async (c) =>
+    c.json(await parserSample(c, c.req.param("id"))),
   );

@@ -117,3 +117,8 @@ export interface AnomalyResolved {
 export interface ParserAsked {
   request: ParserRequest;
 }
+
+// GET /api/anomalies/sample/:id: the issue's text, to download when it could not be opened (RF-LP-02, RNF-31).
+export interface ParserSample {
+  text: string;
+}

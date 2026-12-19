@@ -539,7 +539,7 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
   con la bandera (banda, un toque a Vender, «Empezar de nuevo»); recorrido `publicDemo.spec.ts` (el enlace en el
   build de producción con la dirección fijada).
 
-**M2 · Parser nuevo sin pedido automático** (RF-LP-02, RNF-31) — S · pendiente
+**M2 · Parser nuevo sin pedido automático** (RF-LP-02, RNF-31) — S · hecha
 - **Lee:** RF-LP-02, RNF-31; ADR-0025 §3; `src/backend/anomalies/` (`askParser.ts`, `parserIssue.ts`,
   `anonymizeSheet.ts`), `app/githubIssues.ts`, `features/anomalies/`.
 - **Dueña de:** cuando abrir el pedido falla (`parser_request_not_configured` o `parser_request_failed`), la

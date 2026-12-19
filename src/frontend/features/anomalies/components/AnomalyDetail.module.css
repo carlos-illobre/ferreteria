@@ -23,6 +23,12 @@
   .note {
     margin: 1em 0;
   }
+  /* Without the automatic request: the notice, and the sample's button under it. */
+  .sample {
+    display: grid;
+    gap: var(--s3);
+    justify-items: start;
+  }
   /* The parser's notice swaps in when its state changes. */
   .swap {
     animation: swap-in 420ms var(--ease) backwards;
