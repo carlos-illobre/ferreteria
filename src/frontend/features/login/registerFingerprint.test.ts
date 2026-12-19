@@ -41,6 +41,11 @@ describe("registering the fingerprint", () => {
     [failure(400), "No se pudo registrar la huella. Probá de nuevo."],
     [failure(401), "No se pudo registrar la huella. Probá de nuevo."],
     [failure(401, "session_expired"), "Para registrar tu huella, entrá de nuevo con Google en este celular."],
+    // RF-US-33 (audit S1 SRV-1): Google more than 10 minutes ago is no fresh proof.
+    [
+      failure(403, "fresh_sign_in_needed"),
+      "Para registrar tu huella, entrá de nuevo con Google en este celular.",
+    ],
   ])("CU-01: when it fails (%s) it says why and the sheet stays", async (error, text) => {
     vi.mocked(api.saveFingerprint).mockRejectedValueOnce(error);
     expect(await register()).toBe(false);
