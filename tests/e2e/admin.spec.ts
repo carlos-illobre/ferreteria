@@ -26,10 +26,13 @@ test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", asy
   await page.getByRole("button", { name: "Agregar", exact: true }).click();
   await isAdded;
   await page.reload();
-  // The newest account is the last one.
   await expect(page.getByText(email)).toBeVisible();
+  // Its row, the innermost block with the email and the button: CONTACT_EMAIL's account (the anchor, RF-US-21)
+  // is authorized at start with the same fixed clock, so the order of the two newest is not known.
+  const remove = page.getByRole("button", { name: "Quitar el acceso" });
+  const row = page.locator("div").filter({ hasText: email }).filter({ has: remove }).last();
   const isRemoved = saved(page, "removeUser");
-  await page.getByRole("button", { name: "Quitar el acceso" }).last().click();
+  await row.getByRole("button", { name: "Quitar el acceso" }).click();
   await isRemoved;
   await page.reload();
   // The own row, the innermost block holding the button that can't be used: the side menu shows the same
