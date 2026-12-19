@@ -46,6 +46,8 @@ export const anomalyDataSchemas = {
     invoicePrice: pesos,
   }),
   readingCorrected: v.object({ receivingId: id }),
+  // How many were kept (the examples themselves are read from their table, and go when the provider is chosen).
+  aiExamples: v.object({ examples: v.number() }),
 } satisfies Record<AnomalyType, v.GenericSchema>;
 
 export type AnomalyData<T extends AnomalyType> = v.InferOutput<(typeof anomalyDataSchemas)[T]>;

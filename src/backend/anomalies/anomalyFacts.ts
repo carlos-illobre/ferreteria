@@ -1,15 +1,19 @@
 // CU-03: what the anomalies' data names and the screen shows by name: the products (and the suggested one of a
-// provisional product, RF-CO-08) and the parser asked for each sheet (RF-LP-02).
+// provisional product, RF-CO-08), the parser asked for each sheet (RF-LP-02) and the examples for the AI test
+// (RF-GE-10).
 import type { Kysely } from "kysely";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import type { ParserRequest } from "@shared/lists/types";
+import type { ShownExample } from "@shared/anomalies/types";
+import { shownExamples } from "@backend/reading/shownExamples";
 import type { ProductFacts } from "./anomalyLook";
 
 export interface FactsLookup {
   products: Map<string, ProductFacts>;
   requests: Map<string, ParserRequest>;
+  examples: ShownExample[];
 }
 
 // The ids the data name in a field (productId, suggestedId, sheetId), once each.
@@ -50,4 +54,5 @@ const requestsOf = async (db: Kysely<Database>, ids: string[]): Promise<Map<stri
 export const anomalyFacts = async (db: Kysely<Database>, datas: unknown[]): Promise<FactsLookup> => ({
   products: await productsOf(db, idsOf(datas, ["productId", "suggestedId"])),
   requests: await requestsOf(db, idsOf(datas, ["sheetId"])),
+  examples: await shownExamples(db),
 });

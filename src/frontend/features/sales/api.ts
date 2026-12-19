@@ -45,10 +45,11 @@ export const reopenCash = (day: string, key: string): Promise<{ day: string }> =
 // The real photo is not drawn while it is read: an empty page does.
 export const notebookPreview = (): NotebookPage => ({ head: "", day: null, lines: [] });
 
-// ADR-0034: the photo shrunk and read; each line linked to the catalog and the customers.
+// ADR-0034: the photo shrunk and read; each line linked to the catalog and the customers. Not read (no AI chosen,
+// RF-GE-10): an empty page, which the seller types by hand.
 export const readNotebookPage = async (photo: Blob): Promise<ReadNotebook> => {
   const { readingId, document } = await readPhoto<NotebookPage>("/api/sales/readNotebook", photo);
-  return { ...document, readingId };
+  return { ...(document ?? notebookPreview()), readingId };
 };
 
 export const savePaperSales = (body: PaperSales, key: string): Promise<{ saleIds: string[] }> =>

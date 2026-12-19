@@ -12,6 +12,7 @@ import type { Database } from "./schema";
 const tables: Record<keyof Database, true> = {
   account_imputation: true,
   account_payment: true,
+  ai_example: true,
   ai_reading: true,
   anomaly: true,
   authorized_user: true,

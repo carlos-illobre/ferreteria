@@ -62,6 +62,9 @@ agentes antes que recursos.
    | El agente, mientras trabaja | Las pruebas del archivo que tocó; las visuales solo de la pantalla que cambió (`-g <pantalla>`) | Instantáneo |
    | `pnpm check` (`pnpm test`, que falla si queda código sin probar) | Reglas, casos de uso, stores, seguridad, parsers y base | Segundos |
    | GitHub Actions en cada PR, trabajos en paralelo (salvo un cambio que es solo documentación, ADR-0041 §1) | Pruebas visuales y recorridos completos | Minutos, mientras se revisa el PR |
+
+   En «Revisión», las pruebas de `pnpm test` corren en dos partes a la vez; el 100 % se exige sobre la
+   cobertura de las dos juntas, con el mismo `vitest.config.ts` (ADR-0041 §1).
 7. **Los `mocks/` en el build real, solo para el celular de muestra:** el celular del ingreso en la
    computadora es la aplicación misma dentro de un marco (`?demo=1`, lineamientos «Ingreso en la
    computadora»). En el build que habla con el backend, cada módulo con su gemelo en `mocks/` se usa a

@@ -1,7 +1,8 @@
-// CU-18 RF-GE-08 RF-GE-09, ADR-0034 §5–6, ADR-0026 §2: what a feature's route that reads a document photo
-// calls. Over the month's cap nothing is read (409); otherwise the abandoned photos go, the photo (the body,
-// WebP) is kept until the reading is confirmed or discarded, and every paid reading is recorded. A retry with
-// the same Idempotency-Key gets the first answer without paying again.
+// CU-18 RF-GE-08 RF-GE-09 RF-GE-10, ADR-0034 §1 and §5–6, ADR-0026 §2: what a feature's route that reads a document
+// photo calls. Over the month's cap nothing is read (409); otherwise the abandoned photos go, the photo (the body,
+// WebP) is kept until the reading is confirmed or discarded, and every paid reading is recorded. With no provider
+// chosen nothing is read nor paid: the photo waits to be an example, without a document. A retry with the same
+// Idempotency-Key gets the first answer without paying again.
 import type { Context } from "hono";
 import { ApiError } from "@backend/app/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -14,6 +15,7 @@ import type { DocumentOf } from "./documentSchemas";
 import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 import { monthSpend } from "./monthSpend";
 import { readDocument, type DocumentRead } from "./readDocument";
+import { waitForExample } from "./waitForExample";
 
 interface Paid {
   kind: DocumentKind;
@@ -40,9 +42,10 @@ export const readPhoto = async <K extends DocumentKind>(
   kind: K,
 ): Promise<PhotoReading<DocumentOf<K>>> => {
   const { db, filesDir } = c.var;
-  if ((await monthSpend(db, c.var.clock())) === "over")
-    throw new ApiError(409, "ai_cap_reached", "This month's AI spending cap is used up.");
+  const spend = await monthSpend(db, c.var.clock());
+  if (spend === "over") throw new ApiError(409, "ai_cap_reached", "This month's AI spending cap is used up.");
   await deleteAbandoned(db, filesDir, c.var.clock());
+  if (spend === "notChosen") return { readingId: await waitForExample(c, kind), document: null, spend };
   const hash = (await saveFile(c, ["webp"])).replace(/\.webp$/, "");
   const image = new Uint8Array(await c.req.arrayBuffer());
   const read = await readDocument(kind, image).catch(async (error: unknown) => {

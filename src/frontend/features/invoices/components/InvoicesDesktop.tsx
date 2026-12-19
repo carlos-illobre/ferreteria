@@ -1,6 +1,7 @@
 // CU-15 RF-CO-04 RF-RE-03
 import type { JSX } from "preact";
 import { Columns, Help, Toolbar, type ViewChoice } from "@lib/ui/index";
+import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import { useShown } from "../useShown";
 import { InvoiceFilters } from "./InvoiceFilters";
 import { InvoicesBoard } from "./InvoicesBoard";
@@ -16,13 +17,20 @@ const InvoicesHelp = (): JSX.Element => (
       Las facturas de lo que se compra para vender: es el <b>costo de la mercadería</b>. Los costos fijos
       (alquiler, sueldos, servicios, impuestos) van en <b>Costos fijos</b>.
     </p>
+    {isUnread() ? (
+      <p>
+        A cada factura se le saca una <b>foto</b>. Las fotos todavía no se leen solas: el proveedor, el
+        número, el total y el vencimiento se cargan mirando la foto.
+      </p>
+    ) : (
+      <p>
+        Las facturas no se tipean: se les saca una <b>foto</b>, la aplicación lee el proveedor, el número, el
+        total y el vencimiento, y vos revisás que esté bien.
+      </p>
+    )}
     <p>
-      Las facturas no se tipean: se les saca una <b>foto</b>, la aplicación lee el proveedor, el número, el
-      total y el vencimiento, y vos revisás que esté bien.
-    </p>
-    <p>
-      La factura que viene con la mercadería se lee al <b>recibirla</b>, en Recepción, y aparece acá sola. Las
-      que llegan aparte se fotografían desde acá.
+      La factura que viene con la mercadería se carga al <b>recibirla</b>, en Recepción, y aparece acá sola.
+      Las que llegan aparte se fotografían desde acá.
     </p>
     <p>
       Una factura anotada como «Todavía no» queda en <b>Para pagar</b> hasta que la pagues: ese día tocá{" "}

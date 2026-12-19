@@ -1,8 +1,9 @@
 // POST /api/sales/paper (CU-10, RF-VE-05; ADR-0022 §5): the sales noted on paper on one day are written with
 // that day and no time, marked as paper sales, at the price noted (no surcharge nor rounding: it is what was
 // charged). Each one takes its products out of the stock (CU-08) and is listed in Anomalías as informative, in
-// one transaction; then the reading of the notebook page is ended, so its photo is deleted (RF-GE-07), and every
-// device hears that the products changed (ADR-0029 §3).
+// one transaction; then the reading of the notebook page is ended, so its photo is deleted (RF-GE-07), or, typed by
+// hand from it while no AI is chosen, kept as an example (RF-GE-10); and every device hears that the products
+// changed (ADR-0029 §3).
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -12,12 +13,13 @@ import { moveStock } from "@backend/app/moveStock";
 import { newId } from "@backend/app/newId";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
-import { endReading } from "@backend/reading/endReading";
+import { confirmReading } from "@backend/reading/confirmReading";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { PaperSaleInput, PaperSales } from "@shared/sales/types";
 import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
 import { formatMoney } from "@shared/money/formatMoney";
+import { pageAnswer } from "./pageAnswer";
 import { paperFacts } from "./paperFacts";
 
 interface Origin {
@@ -73,7 +75,7 @@ export const savePaperSales = async (
   c: Context<AppEnv>,
   paper: PaperSales,
 ): Promise<{ saleIds: string[] }> => {
-  const { db, filesDir } = c.var;
+  const { db } = c.var;
   const now = c.var.clock();
   const costs = await paperFacts(db, paper, now);
   const common = { day: paper.day, userId: c.var.session.userId, now, costs };
@@ -86,7 +88,7 @@ export const savePaperSales = async (
     }
     return ids;
   });
-  if (paper.reading) await endReading(db, filesDir, paper.reading);
+  await confirmReading(c, paper.reading, () => pageAnswer(db, paper));
   events.sendAll("catalogChanged", { version: await catalogVersion(db) });
   return { saleIds };
 };
