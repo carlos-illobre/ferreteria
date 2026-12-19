@@ -7,6 +7,9 @@ import type { Anomaly, AnomalyKind } from "@shared/anomalies/types";
 export type AnomalyKindFilter = AnomalyKind | "all";
 // Days back the list reaches: «all», today (0), since yesterday (1), the last 7 days.
 export type AnomalySinceFilter = "all" | "0" | "1" | "7";
+// RF-LP-02, RNF-31: why a new parser could not be asked automatically (no token on the server, or GitHub not
+// answering); the anomaly then offers its sample to download. Only on this screen: nothing is saved.
+export type NoAutoRequest = "notConfigured" | "failed";
 
 export interface Anomalies extends Selection<Anomaly> {
   items: Signal<Anomaly[]>;
@@ -14,6 +17,8 @@ export interface Anomalies extends Selection<Anomaly> {
   since: Signal<AnomalySinceFilter>;
   isDoneShown: Signal<boolean>;
   shown: ReadonlySignal<Anomaly[]>;
+  // By anomaly id.
+  noAutoRequest: Signal<Record<string, NoAutoRequest>>;
 }
 
 const isKindShown = (anomaly: Anomaly, kind: AnomalyKindFilter): boolean =>
@@ -41,5 +46,7 @@ export const createAnomalies = (items: Anomaly[], isPhone: boolean): Anomalies =
       isShown(anomaly, { kind: kind.value, since: since.value, isDoneShown: isDoneShown.value }),
     ),
   );
-  return { items: all, kind, since, isDoneShown, shown, ...createSelection(shown, items[0]?.id ?? null) };
+  const noAutoRequest = signal<Record<string, NoAutoRequest>>({});
+  const selection = createSelection(shown, items[0]?.id ?? null);
+  return { items: all, kind, since, isDoneShown, shown, noAutoRequest, ...selection };
 };
