@@ -1,7 +1,7 @@
 # Plan de construcción
 
 - **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2 (prueba de proveedores de IA), la
-  parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P4),
+  parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P6, S1),
   propuesta y sin aprobar. Cada tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
   pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
@@ -525,17 +525,23 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 ### Ampliación del MVP: roles y permisos
 
 Pedida por el responsable (CU-19, RF-US-03, RF-US-15 a RF-US-30, [permisos.md](../requerimientos/permisos.md),
-ADR-0047). Empieza cuando el responsable aprueba ADR-0047 y estas tarjetas. **Paralelización:**
-D5 corre desde el primer día; P2 y P3 corren a la vez después de P1 (P2 toca los `routes.ts` de las funcionalidades
-y `app/`; P3, solo `roles/` y `admin/`); P4 va al final porque toca las pantallas de todas. No se paraleliza más:
-las cuatro tocan la misma sesión y la misma prueba de seguridad.
+ADR-0047). Sigue el proceso de una ampliación (Constitución 2.4): el análisis y el diseño ya están; empieza
+cuando el responsable aprueba ADR-0047 y estas tarjetas, y termina con la auditoría de seguridad (S1).
+**Paralelización:** D5 corre desde el primer día, a la vez que P1. Después de P1 corren a la vez P2 (los
+`routes.ts` de las funcionalidades y `app/`), P3 (solo `roles/` y `admin/`) y P5 (solo `roles/onStart.ts` y
+`deploy/`). P6 espera a P2, porque agrega la confirmación al `allow` de P2, y corre a la vez que P3. P4 va al
+final porque toca las pantallas de todas. No se paraleliza más: comparten la misma sesión y la misma prueba de
+seguridad.
 
 ```mermaid
 graph LR
   D5 --> P3
-  P1 --> P2 --> P4
-  P1 --> P3 --> P4
+  D5 --> P6
   D5 --> P4
+  P1 --> P2 --> P6 --> P4
+  P1 --> P3 --> P4
+  P1 --> P5 --> S1
+  P4 --> S1
 ```
 
 **D5 · Diseño: Roles, roles en Administración y avisos sin permiso** (RF-US-16 a RF-US-18, RF-US-20, RF-US-22,
@@ -561,7 +567,7 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
   100 % y `README.md` en inglés para el agente de otro proyecto: qué hace, las funciones, cómo enchufarlo paso a
   paso, las tablas y las pruebas que pide); el alias `@modules`; la regla de ESLint que le prohíbe importar la
   aplicación; el glob de migraciones del módulo en el migrador y en el chequeo; `AccessTables` en `db/schema.ts`;
-  `src/modules` en la cobertura; un `src/shared/<feature>/permissions.ts` por funcionalidad con sus permisos de
+  `src/modules` en la cobertura; la migración `<ts>_roles_fixed.ts` (crea los dos roles fijos, ADR-0047 §6); un `src/shared/<feature>/permissions.ts` por funcionalidad con sus permisos de
   permisos.md (también «Necesita» y los exclusivos) y `src/shared/roles/permissionCatalog.ts`, que los junta por glob con
   `buildCatalog` (el servidor no arranca si el catálogo no cierra); las reglas nuevas en `src/CONVENTIONS.md` (capa `src/modules`, glosario: Rol → `role`, Permiso →
   `permission`, Permisos que necesita → `needs`, SuperAdministrador → `superAdmin`, Administrador → `admin`, Rol fijo → `fixedRole`, Permiso exclusivo →
@@ -574,31 +580,49 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
   (40, 200, 100 roles, 50 por persona), roles fijos no se borran, SuperAdministrador no se cambia,
   Administrador solo con `fixed.editAdmin`, rol fijo con su `givePermission`, rol común según a quién (`users.roles`, `users.rolesSelf`, `fixed.rolesOfAdmin`), quitarse el
   propio SuperAdministrador (403), cuenta con rol fijo solo con `fixed.removeAccount`, `whoCanGrant`, borrar un rol se
-  lo quita a quienes lo tenían.
+  lo quita a quienes lo tenían; la migración deja los dos roles fijos y, corrida otra vez, no cambia nada.
 - **Listo cuando:** un agente puede enchufar el módulo en otro proyecto leyendo solo su `README.md`.
 
-**P2 · Permisos en todas las rutas y en el tiempo real** (RF-US-19, RF-US-21, RF-US-24, ADR-0047 §3, §4 y §6) — L ·
+**P2 · Permisos en todas las rutas y en el tiempo real** (RF-US-19, RF-US-24, RF-US-31, ADR-0047 §3, §4 y §6) — L ·
 pendiente
 - **Depende de:** P1.
-- **Lee:** ADR-0047, 0030, 0031; permisos.md; `src/backend/app/` (`server.ts`, `security.test.ts`, `events.ts`),
-  `src/shared/events/`, cada `src/backend/<f>/routes.ts`.
+- **Lee:** ADR-0047, 0030, 0031; permisos.md; `src/backend/app/` (`server.ts`, `security.test.ts`, `events.ts`,
+  `sessionEnded.ts`), `src/shared/events/`, cada `src/backend/<f>/routes.ts`.
 - **Dueña de:** `app/access.ts` (`allow`, `c.var.permissions`, `AccessError` → `{ code, message }`); el primer
   manejador `allow` en cada ruta de cada `routes.ts`, según permisos.md; la prueba de seguridad que falla si una ruta
   no lo declara y prueba el 403 sin roles; Administración armada por partes según permisos; `permissions` en
   `GET /api/login/account`; el permiso de cada evento y `permissionsChanged`; quitar un correo quita sus roles;
-  la migración `<ts>_roles_fixed.ts` (crea los dos roles fijos);
-  `deploy/app-setup.sh` con las filas de `superAdmin` y `admin`; quitar una cuenta con rol fijo pide
-  `fixed.removeAccount`; la confirmación reciente (ADR-0047 §8: `confirm` en los exclusivos, `session.confirmed_until`,
-  las rutas de huella y Google con `prompt=login`); el ancla (ADR-0047 §9: `roles/onStart.ts` con
-  `CONTACT_EMAIL`, el registro sin el correo; el paso a paso de `deploy/oracle/README.md` ya está escrito); los datos inventados (primer usuario con los dos roles fijos y un rol inventado con todo el
-  negocio, segundo con un rol chico); `RF-US-03` en los comentarios que lo
-  citan.
+  quitar una cuenta con rol fijo pide `fixed.removeAccount`; los datos inventados (primer usuario con los dos
+  roles fijos y un rol inventado con todo el negocio, segundo con un rol chico); `RF-US-03` en los comentarios
+  que lo citan.
 - **Pruebas:** seguridad por ruta; lo protegido no se manda (Administración); un permiso quitado rige en el pedido
-  siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; ancla al arrancar (correo nuevo, quitado, ya
-  SuperAdministrador, sin nadie con Administrador, otro SuperAdministrador que se conserva, valor que no es un
-  correo, ajuste vacío con tres correos: el más viejo queda con los dos roles fijos y los otros sin roles); cada ruta con permiso exclusivo
-  sin prueba reciente da 403 `confirm_needed` (y un exclusivo sin `confirm` hace fallar la prueba); prueba vencida,
-  de otra sesión o de otra cuenta de Google.
+  siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; una cuenta dada
+  de baja (RF-US-31) no conserva permisos en ninguna sesión.
+
+**P5 · Ancla del SuperAdministrador** (RF-US-21, RF-US-30, ADR-0047 §9) — S · pendiente
+- **Depende de:** P1.
+- **Lee:** ADR-0047 §6 y §9; `src/backend/app/main.ts` (las tareas al arrancar); `deploy/app-setup.sh`,
+  `deploy/oracle/README.md`.
+- **Dueña de:** `src/backend/roles/onStart.ts` (al arrancar, `CONTACT_EMAIL` queda autorizado y con los dos roles
+  fijos, sin quitarle nada a nadie); `deploy/app-setup.sh` con las filas de `superAdmin` y `admin` para el primer
+  correo; el registro del arranque sin el correo (el paso a paso de `deploy/oracle/README.md` ya está escrito).
+- **Pruebas:** ancla al arrancar (correo nuevo, quitado, ya SuperAdministrador, sin nadie con Administrador, otro
+  SuperAdministrador que se conserva, valor que no es un correo, ajuste vacío con tres correos: el más viejo queda
+  con los dos roles fijos y los otros sin roles); el registro no muestra el correo; las pruebas de `deploy/`
+  (también como usuario sin root).
+
+**P6 · Confirmación reciente** (RF-US-29, ADR-0047 §8) — M · pendiente
+- **Depende de:** P2, D5.
+- **Lee:** ADR-0047 §8, ADR-0031; `src/backend/login/`, `app/access.ts`; `src/frontend/lib/http/`, el pedido de
+  confirmar que diseñó D5.
+- **Dueña de:** `confirm` en los permisos exclusivos y su control en `allow` (403 `confirm_needed`);
+  `session.confirmed_until` (migración propia); las rutas de confirmar con huella y con Google (`prompt=login`);
+  en el cliente, el pedido de confirmar conectado en `lib/http`: ante `confirm_needed` pide la huella o Google y
+  repite el pedido, sin que cada pantalla lo maneje.
+- **Pruebas:** cada ruta con permiso exclusivo sin prueba reciente da 403 `confirm_needed` (y un exclusivo sin
+  `confirm` hace fallar la prueba); prueba vencida, de otra sesión o de otra cuenta de Google; el cliente repite
+  el pedido después de confirmar y no lo repite si la persona cancela; recorrido completo «dar Administrador a
+  alguien» con la confirmación.
 
 **P3 · Pantalla Roles y roles por persona conectadas** (RF-US-16 a RF-US-18, RF-US-20, RF-US-25 a RF-US-28) — M · pendiente
 - **Depende de:** P1, D5.
@@ -616,7 +640,7 @@ pendiente
   alguien».
 
 **P4 · Pantallas según los permisos** (RF-US-07, RF-US-22, RF-US-23, RF-US-24) — M · pendiente
-- **Depende de:** P2, P3, D5.
+- **Depende de:** P3, P6, D5.
 - **Lee:** ADR-0047 §4–5; permisos.md; `app/session.ts`, el menú y las rutas de `app/`; los componentes de cada
   pantalla con acciones protegidas.
 - **Dueña de:** permisos de la sesión en `app/session.ts` y su recarga con `permissionsChanged`; el menú y la
@@ -624,6 +648,16 @@ pendiente
   dibujar (un `can` por acción, nada copiado entre pantallas).
 - **Pruebas:** stores con permisos parciales; recorridos completos «entrar sin roles» y «perder un permiso con la
   pantalla abierta»; las visuales de siempre (primer usuario inventado, con todo el negocio) sin cambios.
+
+**S1 · Auditoría de seguridad de roles y permisos** (Constitución 2.4.4) — M · pendiente
+- **Depende de:** P4, P5.
+- **Lee:** ADR-0047, permisos.md, CU-19 y el código que agregaron o cambiaron P1 a P6 (sus PR lo listan).
+- **Cómo:** tres agentes que no construyeron la ampliación, uno por área, a la vez: servidor (`src/modules/access/`,
+  `allow` en cada ruta, eventos, confirmación reciente, ancla), pantallas (lo que el cliente guarda y muestra según
+  los permisos) y despliegue (`deploy/app-setup.sh`, `CONTACT_EMAIL`). Cada uno entrega sus hallazgos con
+  gravedad y cómo reproducirlos.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el
+  responsable lo aceptó de forma explícita.
 
 ## Acciones del responsable
 
