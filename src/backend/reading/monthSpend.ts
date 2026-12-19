@@ -1,12 +1,15 @@
 // RF-GE-08 RNF-23, ADR-0034 §6: the business month's AI spending against Administración's cap (aiMax, US$):
-// from 80 % the photo box says so; at 100 % photos are no longer read. A cap of 0 reads none.
+// from 80 % the photo box says so; at 100 % photos are no longer read. A cap of 0 reads none. With no provider
+// chosen nothing is read nor spent (RF-GE-10).
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
 import type { AiSpend } from "@shared/reading/types";
+import { isReaderChosen } from "./reader";
 
 export const monthSpend = async (db: Kysely<Database>, now: Date): Promise<AiSpend> => {
+  if (!isReaderChosen()) return "notChosen";
   const { aiMax } = await readParams(db);
   const { spent } = await db
     .selectFrom("ai_reading")
