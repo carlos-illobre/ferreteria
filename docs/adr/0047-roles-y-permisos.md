@@ -1,6 +1,6 @@
 # ADR-0047 — Roles y permisos: módulo reutilizable `src/modules/access/`, permiso declarado en cada ruta y verificado en el servidor
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Fecha:** 2026-12-19
 - **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-30, CU-19,
   [permisos.md](../requerimientos/permisos.md); RNF-26; ADR-0008, ADR-0020, ADR-0022, ADR-0028, ADR-0029, ADR-0030,
@@ -51,7 +51,7 @@
                                how to plug it in step by step, the tables, the tests the host must have
      shared/                   plain TypeScript for server and screens (no Preact, DOM nor Node)
        types.ts                PermissionId, PermissionDeclaration (id, group, name, explanation, needs, exclusive),
-                               PermissionCatalog, Role, RoleRow
+                               PermissionGroup, PermissionCatalog, Role
        buildCatalog.ts         buildCatalog(declarations): the catalogue with its groups and the closure of «needs»;
                                throws on an unknown id in needs, a repeated id or a cycle
        withNeeds.ts            withNeeds(catalog, ids): the ids plus everything they need (the precomputed closure)
@@ -61,18 +61,22 @@
                                isExclusiveOnly (its permissions are the catalogue's exclusive ones),
                                cannotRemoveFromSelf, initialPermissions
      server/
-       tables.ts               AccessTables (Kysely types of its three tables)
-       permissionsOf.ts        permissionsOf(db, userId, catalog): Promise<Set<PermissionId>>
-       createAllow.ts          createAllow({ catalog, dbOf, userIdOf }) → allow(id), allow.anyOf(...ids),
+       tables.ts               AccessTables (Kysely types of its three tables), AccessMigration
+       accessSetup.ts          AccessSetup: the catalogue, the fixed roles, the rules (which host permission each
+                               rule about roles asks for) and the limits; Actor (user id and permissions)
+       permissionsOf.ts        permissionsOf(db, userId, setup): Promise<Set<PermissionId>>
+       createAllow.ts          createAllow({ setup, dbOf, userIdOf }) → allow(id), allow.anyOf(...ids),
                                allow.signedIn, isAllowGuard(handler) (for the host's route test)
        saveRole.ts deleteRole.ts listRoles.ts giveRole.ts takeRole.ts removeUserRoles.ts
-       createFixedRoles.ts     createFixedRoles(db, fixedRoles), grantFixedRoles(db, userId): for the host's migration
-       canRemoveAccount.ts     canRemoveAccount(db, actor, userId): asks for the host's «remove an account with a
-                               fixed role» permission when the user holds one
-       whoCanGrant.ts          whoCanGrant(db, catalog, permission): the roles that have it and the ids of the users
-                               who can give those roles (the host turns ids into names)
-       accessError.ts          AccessError(status, code, message), mapped by the host to its own errors
-     migrations/<yyyymmddhhmm>_access_<what>.ts
+                               (the writes take the host's open transaction, the setup and the actor)
+       createFixedRoles.ts     createFixedRoles(db, { fixedRoles, now }): for the host's migration
+       grantFixedRoles.ts      grantFixedRoles(db, fixedRoles, userId): every fixed role to one user
+       canRemoveAccount.ts     canRemoveAccount(db, setup, { actor, userId }): whether the actor has the host's
+                               «remove an account» permission, the one for a fixed role when the user holds one
+       whoCanGrant.ts          whoCanGrant(db, setup, { permission, askerId }): the roles that have it and the ids
+                               of the users who can give those roles to the asker (the host turns ids into names)
+       accessError.ts          AccessError(status, { code, message, permission? }): the host answers that body
+     migrations/<yyyymmddhhmm>_access_<what>.ts   up(db, tableEnd): the host passes how its engine ends a table
    ```
    - **Límite de importaciones (ESLint):** `src/modules/access/**` importa solo de sí mismo, `kysely`, `hono` y
      `valibot`; nunca `@backend`, `@shared`, `@frontend` ni otro `src/modules/*`. El backend importa
@@ -190,7 +194,9 @@
      `src/modules/*`, debajo de todas: `shared` y `frontend` → `@modules/access/shared`; `backend` →
      `@modules/access/*`; el módulo → nada de la aplicación.
    - **Migraciones:** hoy viven solo en `src/backend/db/migrations/`. El migrador suma por glob
-     `src/modules/*/migrations/*.ts`; el chequeo de migraciones (`tools/checks/migrations.mjs`) las revisa igual.
+     `src/modules/*/migrations/*.ts` y les pasa cómo termina una tabla en su motor (`strictTable()` de `dialect.ts`),
+     para que el módulo no escriba SQL de un motor; el chequeo de migraciones (`tools/checks/migrations.mjs`) las
+     revisa igual.
    - **Tipos de las tablas:** hoy van en `db/tables/<owner>.ts`. `db/schema.ts` suma `AccessTables` del módulo;
      `migrate.test.ts` las lista como a las demás.
    - Las rutas del módulo **no** se registran por glob: la aplicación las monta en su `src/backend/roles/routes.ts`
