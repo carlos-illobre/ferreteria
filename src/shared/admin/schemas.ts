@@ -15,7 +15,7 @@ const fitsE4 = (value: number): boolean => Number.isSafeInteger(toE4(value));
 // RF-CF-02: the parameters changed, by id, in their own unit; each at least its catalogue minimum (CU-02).
 export const saveParamsSchema = v.object({
   values: v.pipe(
-    v.record(v.picklist(paramIds), v.pipe(v.number(), v.check(fitsE4))),
+    v.record(v.picklist(paramIds), v.pipe(v.number(), v.minValue(-1e9), v.maxValue(1e9), v.check(fitsE4))),
     v.check((values) =>
       Object.entries(values).every(([id, value]) => isParamInRange(catalog[id as ParamId], value)),
     ),
@@ -33,4 +33,4 @@ export const addCategorySchema = v.object({
   position: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000)),
 });
 
-export const removeCategorySchema = v.object({ name: v.string() });
+export const removeCategorySchema = v.object({ name: v.pipe(v.string(), v.maxLength(60)) });

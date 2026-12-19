@@ -35,8 +35,8 @@ describe("recurring fixed costs (daily task)", () => {
   it("ADR-0037 §2: this month's is created to confirm, once however many times it runs", async () => {
     const app = await testApp();
     await add(app, { month: "2026-11" });
-    await dailyTask({ db: app.db, clock: december });
-    await dailyTask({ db: app.db, clock: december });
+    await dailyTask({ db: app.db, filesDir: app.filesDir, clock: december });
+    await dailyTask({ db: app.db, filesDir: app.filesDir, clock: december });
     expect(await toConfirm(app)).toEqual([
       { name: "Seguro", amount_cents: 4_800_000, month: "2026-12", paid_day: null, is_recurring: 1 },
     ]);
@@ -45,13 +45,13 @@ describe("recurring fixed costs (daily task)", () => {
   it("ADR-0037 §2: after months without use only this month's is created, with the latest month's amount", async () => {
     const app = await testApp();
     await add(app, { month: "2026-09", amount: 40000 });
-    await dailyTask({ db: app.db, clock: at("2026-10-10T15:00:00.000Z") });
+    await dailyTask({ db: app.db, filesDir: app.filesDir, clock: at("2026-10-10T15:00:00.000Z") });
     await app.db
       .updateTable("fixed_cost")
       .set({ amount_cents: 4_500_000 })
       .where("month", "=", "2026-10")
       .execute();
-    await dailyTask({ db: app.db, clock: december });
+    await dailyTask({ db: app.db, filesDir: app.filesDir, clock: december });
     expect(await toConfirm(app)).toEqual([
       { name: "Seguro", amount_cents: 4_500_000, month: "2026-10", paid_day: null, is_recurring: 1 },
       { name: "Seguro", amount_cents: 4_500_000, month: "2026-12", paid_day: null, is_recurring: 1 },
@@ -62,7 +62,7 @@ describe("recurring fixed costs (daily task)", () => {
     const app = await testApp();
     await add(app, { month: "2026-11", isRecurring: false });
     await add(app, { month: "2026-12" });
-    await dailyTask({ db: app.db, clock: december });
+    await dailyTask({ db: app.db, filesDir: app.filesDir, clock: december });
     expect(await toConfirm(app)).toEqual([]);
   });
 });

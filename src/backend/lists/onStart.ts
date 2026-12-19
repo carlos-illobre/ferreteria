@@ -5,7 +5,7 @@
 // guess would move every price by the VAT. A sheet whose parser was asked for, once its issue is closed (the parser
 // was delivered) and still no parser reads it, says «El lector nuevo no la reconoce» and the issue gets a comment
 // (RF-LP-04, ADR-0025 §3); without GitHub it is tried at the next start. Sheet files no sheet names (a question never
-// answered) are deleted.
+// answered) are deleted. One that can no longer be read within the limits is dropped (dropUnreadable, RNF-29).
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely, Selectable } from "kysely";
@@ -20,6 +20,7 @@ import type { SheetBook } from "@backend/app/readBook";
 import type { ParserContract } from "./parserContract";
 import { readBook } from "@backend/app/readBook";
 import { recognizeSheet } from "./recognizeSheet";
+import { dropUnreadable } from "./dropUnreadable";
 import type { SheetFacts } from "./replaceSheet";
 import { sheetSizes } from "./sheetSizes";
 
@@ -113,11 +114,7 @@ const tellNotRecognized = async ({ db }: StartContext, { id, issue }: { id: stri
 const isAwaitingParser = (pending: Pending): pending is Pending & { parser_issue_number: number } =>
   pending.parser_request_state === "waiting" && pending.parser_issue_number !== null;
 
-const retry = async (start: StartContext, pending: Pending): Promise<void> => {
-  const book = readBook(
-    await readFile(join(start.filesDir, `${pending.file_hash}.${pending.file_kind}`)),
-    pending.file_kind,
-  );
+const tryParsers = async (start: StartContext, pending: Pending, book: SheetBook): Promise<void> => {
   const recognized = recognizeSheet(book, pending.file_name);
   if (recognized.kind === "one") await importPending(start, { pending, book, parser: recognized.parser });
   if (recognized.kind === "two") await reject(start, { pending, book, parserIds: recognized.parserIds });
@@ -125,6 +122,12 @@ const retry = async (start: StartContext, pending: Pending): Promise<void> => {
     await tellNotRecognized(start, { id: pending.id, issue: pending.parser_issue_number }).catch(
       () => undefined,
     );
+};
+
+const retry = async (start: StartContext, pending: Pending): Promise<void> => {
+  const file = await readFile(join(start.filesDir, `${pending.file_hash}.${pending.file_kind}`));
+  const book = await readBook(file, pending.file_kind).catch(() => null);
+  await (book ? tryParsers(start, pending, book) : dropUnreadable(start, pending.id));
 };
 
 const sheetFile = /^[0-9a-f]{64}\.(xlsx|xls|csv)$/;

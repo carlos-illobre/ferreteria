@@ -21,7 +21,7 @@ export const waitingVat = async (db: Kysely<Database>, filesDir: string): Promis
   const parser = parsers.find(({ id }) => id === waiting?.parser_id);
   if (!waiting || !parser) return null;
   const upload = `${waiting.file_hash}.${waiting.file_kind}`;
-  const book = readBook(await readFile(join(filesDir, upload)), waiting.file_kind);
+  const book = await readBook(await readFile(join(filesDir, upload)), waiting.file_kind);
   const list = parser.parse(book, waiting.file_name);
   return vatQuestion(db, { parserId: parser.id, list, fileName: waiting.file_name, upload });
 };

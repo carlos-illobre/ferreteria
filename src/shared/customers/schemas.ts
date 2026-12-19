@@ -1,8 +1,9 @@
 // The contract of Clientes y cuenta corriente (CU-14, RF-CC-01, RF-CC-03, RF-CC-05, RF-CC-06; ADR-0028 §3): what
 // the client sends, checked by the server.
 import * as v from "valibot";
+import { idSchema } from "../bounds/idSchema";
 
-const customerIdSchema = v.pipe(v.string(), v.nonEmpty());
+const customerIdSchema = v.pipe(idSchema, v.nonEmpty());
 
 // RF-CC-03: the ways a customer pays the account.
 export const accountPaymentMethods = ["cash", "mp", "transfer"] as const;

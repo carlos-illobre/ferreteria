@@ -5,10 +5,10 @@ import * as v from "valibot";
 // RF-US-05, RF-US-09: the kind of device decides how long the session lasts and whether it locks each day.
 export const deviceSchema = v.picklist(["phone", "computer"]);
 
-const base64url = v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]+$/));
-const transportsSchema = v.array(
-  v.picklist(["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"]),
-);
+// RNF-29: a passkey's attestation with its certificates (Windows Hello signs with the TPM) fits easily.
+const base64url = v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]+$/), v.maxLength(16_384));
+const transports = ["ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"] as const;
+const transportsSchema = v.pipe(v.array(v.picklist(transports)), v.maxLength(transports.length));
 const credentialFields = {
   id: base64url,
   rawId: base64url,

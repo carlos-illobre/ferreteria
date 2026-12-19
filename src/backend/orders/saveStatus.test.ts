@@ -41,7 +41,11 @@ describe("the state of an order (POST /api/orders/status)", () => {
     const app = await ordersApp();
     const { id } = await erpaDraft(app);
     await postSend(app, id, "2026-12-10");
-    await dailyTask({ db: app.db, clock: () => new Date("2026-12-16T15:00:00.000Z") });
+    await dailyTask({
+      db: app.db,
+      filesDir: app.filesDir,
+      clock: () => new Date("2026-12-16T15:00:00.000Z"),
+    });
     await postStatus(app, { orderId: id, from: "sent", to: "cancelled" });
     const anomalies = await app.db.selectFrom("anomaly").select(["type", "closed_at"]).execute();
     expect(anomalies).toEqual([{ type: "lateOrder", closed_at: "2026-12-16T15:00:00.000Z" }]);

@@ -11,7 +11,7 @@ import { saveFile } from "@backend/app/saveFile";
 import type { DocumentKind, PhotoReading } from "@shared/reading/types";
 import { deleteAbandoned } from "./deleteAbandoned";
 import type { DocumentOf } from "./documentSchemas";
-import { forgetPhoto } from "./forgetPhoto";
+import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 import { monthSpend } from "./monthSpend";
 import { readDocument, type DocumentRead } from "./readDocument";
 
@@ -46,13 +46,13 @@ export const readPhoto = async <K extends DocumentKind>(
   const hash = (await saveFile(c, ["webp"])).replace(/\.webp$/, "");
   const image = new Uint8Array(await c.req.arrayBuffer());
   const read = await readDocument(kind, image).catch(async (error: unknown) => {
-    await forgetPhoto(db, filesDir, hash);
+    await deleteUnusedImages(db, filesDir, [hash]);
     throw error;
   });
   const { document } = read;
   const readingId = await record(c, { kind, hash: document && hash, bytes: image.byteLength, read });
   if (!document) {
-    await forgetPhoto(db, filesDir, hash);
+    await deleteUnusedImages(db, filesDir, [hash]);
     throw new ApiError(502, "reading_failed", "The photo could not be read.");
   }
   return { readingId, document, spend: await monthSpend(db, c.var.clock()) };
