@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { CameraView, grabFrame, ShutterRow, Stack } from "@lib/ui/index";
+import { isUnread, SAVING_PHOTO } from "@domain/ReceiptUpload/aiSpend";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera, type Camera } from "@domain/CameraSample/useCamera";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
@@ -23,9 +24,12 @@ const shootWith = (camera: Camera, onPhoto: (photo: Blob) => void): void => {
   void grabFrame(live).then(onPhoto);
 };
 
+// RF-GE-10: with no AI chosen the photo only goes to the server, to type from it.
+const takenHint = (): string => (isUnread() ? SAVING_PHOTO : "Leyendo la factura…");
+
 const Viewfinder = ({ camera, isTaken }: { camera: Camera; isTaken: boolean }): JSX.Element => {
   if (camera.problem) return <CameraBlocked problem={camera.problem} onRetry={camera.retry} />;
-  const hint = isTaken ? "Leyendo la factura…" : "Encuadrá la factura entera, de frente";
+  const hint = isTaken ? takenHint() : "Encuadrá la factura entera, de frente";
   return (
     <div class={`${styles.cam} ${isTaken ? styles.isTaken : ""}`}>
       <CameraView

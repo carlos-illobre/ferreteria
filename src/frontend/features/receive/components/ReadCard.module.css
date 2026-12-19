@@ -13,6 +13,10 @@
     gap: 6px;
     padding: var(--s3) var(--s5) 0;
   }
+  /* RF-GE-10: typed by hand from the photo beside. */
+  .unread {
+    margin: var(--s3) var(--s5) 0;
+  }
   .foot {
     display: flex;
     align-items: center;

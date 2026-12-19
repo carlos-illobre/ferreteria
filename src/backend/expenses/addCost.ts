@@ -1,17 +1,18 @@
 // RF-RE-03 RF-GE-07: a fixed cost paid (taxes too), in one of Administración's categories, in the month of the day
 // it was paid; a recurring one is created again each month (daily/fixedCosts.ts). The reading of its receipt is
-// ended, so its photo is deleted (ADR-0026 §2).
+// ended, so its photo is deleted (ADR-0026 §2), or kept as an example with what was saved while no AI is chosen
+// (RF-GE-10).
 import { costCategories } from "@backend/app/costCategories";
 import type { Context } from "hono";
 import { ApiError } from "@backend/app/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { newId } from "@backend/app/newId";
-import { endReading } from "@backend/reading/endReading";
+import { confirmReading } from "@backend/reading/confirmReading";
 import type { AddCost, FixedCost } from "@shared/expenses/types";
 import { toCents } from "@shared/units/toCents";
 
 export const addCost = async (c: Context<AppEnv>, cost: AddCost): Promise<FixedCost> => {
-  const { db, filesDir } = c.var;
+  const { db } = c.var;
   if (!(await costCategories(db)).includes(cost.category))
     throw new ApiError(400, "unknown_category", "The category is not one of Administración's.");
   const now = c.var.clock();
@@ -24,7 +25,10 @@ export const addCost = async (c: Context<AppEnv>, cost: AddCost): Promise<FixedC
       ...{ recurring_from_id: null, receipt_name: cost.receiptName, created_at: now.toISOString() },
     })
     .execute();
-  if (cost.reading) await endReading(db, filesDir, cost.reading);
   const { category, name, paidOn, amount, isRecurring, receiptName } = cost;
+  await confirmReading(c, cost.reading, () => ({
+    kind: "receipt",
+    answer: { name, category, amount, paidOn },
+  }));
   return { id, category, name, paidOn, amount, isRecurring, receiptName };
 };

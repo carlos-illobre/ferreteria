@@ -2,7 +2,7 @@
 
 **Objetivo:** que un error, un corte o una versión nueva nunca hagan perder lo cargado.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-GE-01 a RF-GE-09.
+**Requisitos:** RF-GE-01 a RF-GE-10.
 **Dependencias:** ninguna dura; CU-01 (blanda: sesión).
 **Entrega para otros CU:** los estados de error, el aviso de versión nueva, el aviso de la cámara que no se
 puede usar y las reglas de lectura de fotos que usan CU-10, CU-13 y CU-15.
@@ -31,6 +31,9 @@ usando otra aplicación»; en la laptop ofrece además «Usar el celular».
    dos veces) y «Cargar a mano».
 3. Salir sin confirmar descarta la lectura. La foto se borra al confirmar o descartar; las abandonadas,
    a los 7 días, sin aviso.
+4. Mientras no hay proveedor de IA elegido, la foto no se lee: la pantalla abre su formulario a mano con la foto a
+   la vista y el aviso «Las fotos todavía no se leen solas: cargá los datos mirando la foto.». Al confirmar, la foto
+   queda como ejemplo para la prueba (RF-GE-10).
 
 ## Parámetros
 Tope de gasto mensual en IA.

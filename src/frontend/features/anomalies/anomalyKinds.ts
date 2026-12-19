@@ -19,4 +19,6 @@ export const anomalyKinds: Record<AnomalyKind, KindLook> = {
   provisional: { label: "Provisorio", icon: "package-plus", tile: "muted", pill: "outline" },
   cash: { label: "Caja", icon: "wallet", ...urgent },
   order: { label: "Pedido", icon: "truck", ...urgent },
+  // RF-GE-10: the photos for the AI test, to check.
+  photos: { label: "Fotos", icon: "camera", tile: "muted", pill: "outline" },
 };

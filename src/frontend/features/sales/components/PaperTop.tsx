@@ -8,13 +8,17 @@ import type { Paper } from "../createPaper";
 import { readPhoto } from "../paperReading";
 import { useSales } from "../useSales";
 import text from "@lib/theme/text.module.css";
+import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import styles from "./PaperDialog.module.css";
 
 const PaperHelp = (): JSX.Element => (
   <Help title="Ventas en papel">
     Para cargar juntas todas las ventas que se anotaron a mano en un día (por ejemplo, cuando se cortó
-    internet). Con la foto de la hoja se leen todas; si no, se cargan a mano, una por renglón. Quedan marcadas
-    «En papel» y anotadas en Anomalías como aviso.
+    internet).{" "}
+    {isUnread()
+      ? "Se cargan a mano, una por renglón, mirando la foto de la hoja si la hay."
+      : "Con la foto de la hoja se leen todas; si no, se cargan a mano, una por renglón."}{" "}
+    Quedan marcadas «En papel» y anotadas en Anomalías como aviso.
   </Help>
 );
 

@@ -1,7 +1,8 @@
 // ADR-0032 §4–6, ADR-0041 §6, src/CONVENTIONS.md «deploy/»: the deploy and CI scripts pass `shellcheck -x`, and
 // the install's templates, checks and file steps, ntfy-listen.sh, install-caddy.sh, switch.sh (with a real
 // database, through the host's python3) and signature.sh, each for this app and another one (deploy/test-kit.sh),
-// tools/ci/changes.mjs (with real git repositories) and tools/ci/url-dependencies.mjs pass their tests. A missing
+// tools/ci/changes.mjs (with real git repositories), tools/ci/url-dependencies.mjs and tools/ci/image-sha.mjs pass
+// their tests. A missing
 // tool fails in CI; elsewhere the step is skipped with a notice.
 import { spawnSync } from "node:child_process";
 import { filesUnder, report } from "./files.mjs";
@@ -16,6 +17,11 @@ const steps = [
     name: "pruebas de tools/ci/changes.mjs",
     tools: ["git"],
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/changes.test.mjs"],
+  },
+  {
+    name: "pruebas de tools/ci/image-sha.mjs",
+    tools: [],
+    run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/image-sha.test.mjs"],
   },
   {
     name: "pruebas de tools/ci/url-dependencies.mjs",
