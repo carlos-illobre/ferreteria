@@ -1,0 +1,1 @@
+import{Kn as e}from"./index-wcr8G5vp.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

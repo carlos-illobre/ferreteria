@@ -1,0 +1,1 @@
+import{Cr as e,dr as t,rr as n}from"./index-wcr8G5vp.js";var r=r=>t(e,{children:[t(n,{variant:`primary`,size:`lg`,isBlock:!0,icon:r.mainIcon,isBusy:!!r.isBusy,isDisabled:!!r.isDisabled,onClick:r.onMain,children:t(`span`,{children:r.mainLabel})}),t(n,{variant:`plain`,size:r.isWide?`md`:`sm`,isBlock:!!r.isWide,onClick:r.onOther,children:r.otherLabel})]});export{r as t};
