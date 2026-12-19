@@ -11,6 +11,8 @@ interface Sent {
   headers?: Record<string, string>;
   body?: BodyInit | null;
   keepalive?: boolean;
+  // RF-US-29: the actions that go after this one, kept with it if it waits for a confirmation.
+  after?: PendingAction[];
 }
 
 // RNF-20: a screen's data (GET) and a save (POST), from asking to the answer.
@@ -78,18 +80,19 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
   return (await response.json()) as T;
 };
 
-// RF-US-29: a JSON action the server keeps until the person confirms who acts, to hand to confirmAgain.
-const pendingOf = (path: string, { body, headers }: Sent): PendingAction | null => {
+// RF-US-29: a JSON action the server keeps until the person confirms who acts, with the ones that go after it, to
+// hand to confirmAgain.
+const pendingOf = (path: string, { body, headers, after = [] }: Sent): PendingAction[] | null => {
   const key = headers?.["Idempotency-Key"];
-  return typeof body === "string" && key ? { path, body, key } : null;
+  return typeof body === "string" && key ? [{ path, body, key }, ...after] : null;
 };
 
 // RF-US-29: whether the person confirmed who acts; null when there was nobody to ask (a file, before the app
 // says how).
 const confirmAnswer = async (path: string, sent: Sent): Promise<boolean | null> => {
-  const action = pendingOf(path, sent);
+  const actions = pendingOf(path, sent);
   const ask = httpSettings.confirmAgain;
-  return action && ask ? Boolean(await ask(action)) : null;
+  return actions && ask ? Boolean(await ask(actions)) : null;
 };
 
 // Confirmed, the same request goes again; cancelled, it fails as «cancelled»: nothing was done, nothing failed.
@@ -115,6 +118,21 @@ const failed = async <T>(path: string, sent: Sent, response: Response): Promise<
   throw error;
 };
 
+const postAction = <T>(action: PendingAction, after: PendingAction[] = []): Promise<T> =>
+  request<T>(action.path, {
+    method: "POST",
+    body: action.body,
+    keepalive: isHidden(),
+    headers: { "Content-Type": "application/json", "Idempotency-Key": action.key },
+    after,
+  });
+
+// One action of a series: where it goes and its intention.
+export interface PostStep<B> {
+  path: string;
+  body: B;
+}
+
 // An action carries an Idempotency-Key: the same key on a retry makes the server do it once (ADR-0028 §6), so
 // a caller that retries passes the key it used the first time.
 export const http = {
@@ -122,12 +140,27 @@ export const http = {
   get: <T>(path: string): Promise<T> => request<T>(path, { method: "GET" }),
   // What the user does: POST /api/<feature>/<action> with the intention, as JSON.
   post: <T>(path: string, body: unknown, key: string = crypto.randomUUID()): Promise<T> =>
-    request<T>(path, {
-      method: "POST",
-      body: JSON.stringify(body),
-      keepalive: isHidden(),
-      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
-    }),
+    postAction<T>({ path, body: JSON.stringify(body), key }),
+  // Several actions in turn, each once the one before is saved (onSaved says which). One that waits for a
+  // confirmation (RF-US-29) keeps those after it too: on the computer the page goes to confirm, and they all go again
+  // when it comes back (again).
+  postEach: async <B>(steps: PostStep<B>[], onSaved: (body: B) => void): Promise<void> => {
+    const sent = steps.map(({ path, body }) => ({
+      body,
+      action: { path, body: JSON.stringify(body), key: crypto.randomUUID() },
+    }));
+    for (const [index, { body, action }] of sent.entries()) {
+      await postAction(
+        action,
+        sent.slice(index + 1).map((next) => next.action),
+      );
+      onSaved(body);
+    }
+  },
+  // RF-US-29: actions kept while the person confirmed who acts, in turn, as they were sent (the same body and key).
+  again: async (actions: PendingAction[]): Promise<void> => {
+    for (const [index, action] of actions.entries()) await postAction(action, actions.slice(index + 1));
+  },
   // A file (an image already shrunk by lib/image, a sheet), as the raw body with its own type (ADR-0026).
   upload: <T>(path: string, file: Blob, key: string = crypto.randomUUID()): Promise<T> =>
     request<T>(path, {

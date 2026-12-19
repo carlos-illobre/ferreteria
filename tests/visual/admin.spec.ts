@@ -83,7 +83,7 @@ test.describe("states", () => {
 
 // RF-US-29: a change of power asks to confirm who makes it over the screen: the fingerprint on the phone, Google on
 // the computer. Back from Google (?google=<result>, as the server sends the browser back): asking again (not
-// confirmed), ready to save, or another account.
+// confirmed), ready to save, or another account. Only for a change this tab kept before going (audit UI-7).
 const confirmStates = [
   ["notConfirmed", "admin-confirm"],
   ["confirmed", "admin-confirm-ready"],
@@ -93,6 +93,14 @@ const confirmStates = [
 for (const [result, name] of confirmStates) {
   test(`confirm a change of power: ${result}`, async ({ page }) => {
     test.skip(isPhone() && result !== "notConfirmed");
+    await page.addInitScript(() => {
+      const kept = {
+        path: "/api/admin/giveRole",
+        body: '{"email":"usuario2@ejemplo.com","roleId":"admin"}',
+        key: "k",
+      };
+      sessionStorage.setItem("/|powerAction", JSON.stringify([kept]));
+    });
     await open(page, `/admin?google=${result}`, { ready: "Quién puede entrar" });
     await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
     await shot(page, name);

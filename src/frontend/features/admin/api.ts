@@ -2,7 +2,6 @@
 // same exports.
 import { http } from "@lib/http/http";
 import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
-import type { UserRoles } from "@shared/roles/types";
 
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
@@ -25,10 +24,18 @@ export const addCategory = (name: string, position: number): Promise<string[]> =
 export const removeCategory = (name: string): Promise<string[]> =>
   http.post("/api/admin/removeCategory", { name });
 
-// CU-19 RF-US-18 RF-US-27: one role of one person at a time, so two people changing them never undo each other;
-// each answers the person's roles.
-export const giveRole = (email: string, roleId: string): Promise<UserRoles> =>
-  http.post("/api/admin/giveRole", { email, roleId });
-
-export const takeRole = (email: string, roleId: string): Promise<UserRoles> =>
-  http.post("/api/admin/takeRole", { email, roleId });
+// CU-19 RF-US-18 RF-US-27: the roles of one person, one role at a time and in the order given, so two people changing
+// them never undo each other; onSaved says each role once saved. RF-US-29: one that waits for a confirmation keeps
+// the ones after it, so on the computer they all go once back from Google.
+export const saveRoleSteps = (
+  email: string,
+  steps: { roleId: string; isGiven: boolean }[],
+  onSaved: (roleId: string) => void,
+): Promise<void> =>
+  http.postEach(
+    steps.map(({ roleId, isGiven }) => ({
+      path: isGiven ? "/api/admin/giveRole" : "/api/admin/takeRole",
+      body: { email, roleId },
+    })),
+    ({ roleId }) => onSaved(roleId),
+  );
