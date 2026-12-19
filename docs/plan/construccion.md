@@ -524,7 +524,7 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 
 ### Ampliación del MVP: roles y permisos
 
-Pedida por el responsable (CU-19, RF-US-03, RF-US-15 a RF-US-28, [permisos.md](../requerimientos/permisos.md),
+Pedida por el responsable (CU-19, RF-US-03, RF-US-15 a RF-US-30, [permisos.md](../requerimientos/permisos.md),
 ADR-0047). Empieza cuando el responsable aprueba ADR-0047 y estas tarjetas. **Paralelización:**
 D5 corre desde el primer día; P2 y P3 corren a la vez después de P1 (P2 toca los `routes.ts` de las funcionalidades
 y `app/`; P3, solo `roles/` y `admin/`); P4 va al final porque toca las pantallas de todas. No se paraleliza más:
@@ -545,7 +545,8 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
   `docs/ux/lineamientos.md`, CU-19, permisos.md; `features/admin/`.
 - **Dueña de:** `features/roles/` con datos de prueba (pantalla P-20, en «Más» después de Administración; sin
   `api.ts` real; nombre y descripción; permisos que se marcan con los que necesitan; los dos roles fijos
-  (SuperAdministrador sin acciones, Administrador solo con su permiso); límites; el aviso «Alguien cambió este
+  (SuperAdministrador sin acciones, Administrador solo con su permiso); límites; el pedido de confirmar con huella o
+  Google; el aviso de recuperación activa; el aviso «Alguien cambió este
   rol…»), los roles por persona en `features/admin/components/` (cada rol con su permiso; Administración con solo
   la lista para quien tiene solo los permisos del SuperAdministrador) y su ayuda «?», las piezas de los avisos «Todavía no tenés permisos…» y «No tenés
   permiso para ver esta pantalla.», con los roles y las personas que pueden darlo (RF-US-28), en `app/frame/`.
@@ -571,7 +572,7 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
   `needs`), un exclusivo en otro rol (400), `needs` (sumados al leer,
   `needs_permission` al guardar), nombre repetido sin importar mayúsculas, versión vieja (`role_changed`), límites
   (40, 200, 100 roles, 50 por persona), roles fijos no se borran, SuperAdministrador no se cambia,
-  Administrador solo con `fixed.editAdmin`, cada rol con su `givePermission` (también sobre uno mismo), quitarse el
+  Administrador solo con `fixed.editAdmin`, rol fijo con su `givePermission`, rol común según a quién (`users.roles`, `users.rolesSelf`, `fixed.rolesOfAdmin`), quitarse el
   propio SuperAdministrador (403), cuenta con rol fijo solo con `fixed.removeAccount`, `whoCanGrant`, borrar un rol se
   lo quita a quienes lo tenían.
 - **Listo cuando:** un agente puede enchufar el módulo en otro proyecto leyendo solo su `README.md`.
@@ -587,12 +588,17 @@ pendiente
   `GET /api/login/account`; el permiso de cada evento y `permissionsChanged`; quitar un correo quita sus roles;
   la migración `<ts>_roles_first_admins.ts` (crea los dos roles fijos y se los da al correo activo más viejo);
   `deploy/app-setup.sh` con las filas de `superAdmin` y `admin`; quitar una cuenta con rol fijo pide
-  `fixed.removeAccount`; los datos inventados (primer usuario con los dos roles fijos y un rol inventado con todo el
+  `fixed.removeAccount`; la confirmación reciente (ADR-0047 §8: `confirm` en los exclusivos, `session.confirmed_until`,
+  las rutas de huella y Google con `prompt=login`); la recuperación (ADR-0047 §9: `roles/onStart.ts` con
+  `SUPERADMIN_EMAIL`, el registro sin el correo, `isRecoveryOn`); los datos inventados (primer usuario con los dos roles fijos y un rol inventado con todo el
   negocio, segundo con un rol chico); `RF-US-03` en los comentarios que lo
   citan.
 - **Pruebas:** seguridad por ruta; lo protegido no se manda (Administración); un permiso quitado rige en el pedido
   siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; migración con
-  tres correos (el más viejo queda con los dos roles fijos, los otros sin roles).
+  tres correos (el más viejo queda con los dos roles fijos, los otros sin roles); cada ruta con permiso exclusivo
+  sin prueba reciente da 403 `confirm_needed` (y un exclusivo sin `confirm` hace fallar la prueba); prueba vencida,
+  de otra sesión o de otra cuenta de Google; recuperación con el correo nuevo, uno quitado y uno ya
+  SuperAdministrador, y con un valor que no es un correo.
 
 **P3 · Pantalla Roles y roles por persona conectadas** (RF-US-16 a RF-US-18, RF-US-20, RF-US-25 a RF-US-28) — M · pendiente
 - **Depende de:** P1, D5.
@@ -604,8 +610,9 @@ pendiente
   `authorized_user`, ADR-0047 §3); el texto de la página de privacidad (RF-US-13) que suma los roles.
 - **Pruebas:** receta; nombre repetido, límites, rol cambiado por otra persona mientras se editaba (409), roles
   fijos (sin borrar; Administrador sin `fixed.editAdmin`, 403), permisos sin lo que necesitan (400), dar o quitar
-  Administrador o SuperAdministrador sin su permiso exclusivo (403), quitarse el propio SuperAdministrador (403),
-  darse un rol no fijo a uno mismo, borrar un rol con personas; recorrido completo «crear un rol y dárselo a
+  Administrador o SuperAdministrador sin su permiso exclusivo (403), roles de otro Administrador sin
+  `fixed.rolesOfAdmin` (403), roles propios sin `users.rolesSelf` (403), quitarse el propio SuperAdministrador (403),
+  darse un rol no fijo con `users.rolesSelf`, borrar un rol con personas; recorrido completo «crear un rol y dárselo a
   alguien».
 
 **P4 · Pantallas según los permisos** (RF-US-07, RF-US-22, RF-US-23, RF-US-24) — M · pendiente

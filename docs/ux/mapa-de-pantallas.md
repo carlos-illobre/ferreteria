@@ -233,6 +233,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-21 | Sin pantalla | El correo de la instalación tiene SuperAdministrador y Administrador |
 | RF-US-22, RF-US-23, RF-US-28 | Todas | Menú y acciones según permisos; avisos «No tenés permiso…» y «Todavía no tenés permisos…», con los roles y las personas que lo dan |
 | RF-US-26, RF-US-27 | P-20, P-16 | Límites; «Alguien cambió este rol mientras lo editabas…» |
+| RF-US-29 | P-16, P-20 | «Para este cambio confirmá que sos vos.»: huella en el celular, Google en la compu |
+| RF-US-30 | P-16 · sin pantalla | Aviso «La recuperación del SuperAdministrador sigue activa…»; el ajuste del servidor |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
@@ -301,5 +303,6 @@ de cómo está y cómo quedaría antes de construirlo (RNF-02).
 - **Roles y permisos** (CU-19, ampliación del MVP): la pantalla nueva Roles (P-20); los roles de cada persona en
   la lista de correos de Administración (P-16), con su ayuda «?» sin «Todos pueden hacer todo»; el aviso «Todavía
   no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién
-  lo da (RF-US-28); y cómo queda
+  lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella o Google (RF-US-29); el aviso de
+  recuperación activa en Administración (RF-US-30); y cómo queda
   cada pantalla sin las acciones que la persona no puede hacer.

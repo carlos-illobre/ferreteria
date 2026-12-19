@@ -4,7 +4,8 @@ Los permisos fijos de RF-US-15, agrupados por pantalla. El **id** es el nombre e
 y lo que declara cada pedido al servidor, [ADR-0047](../adr/0047-roles-y-permisos.md)); el **nombre** y **qué deja
 hacer** son los textos que muestra la pantalla Roles, tal cual; la **pantalla** es el grupo en el que los muestra.
 Los marcados **exclusivo** son solo del rol SuperAdministrador, que tiene esos y ningún otro; ningún otro rol puede
-tenerlos (RF-US-17). El rol Administrador empieza con los marcados **Administrador**. En el código, cada funcionalidad declara los suyos en un archivo de
+tenerlos (RF-US-17). El rol Administrador empieza con los marcados **Administrador**. Todo lo exclusivo pide confirmar en el dispositivo
+justo antes (RF-US-29). En el código, cada funcionalidad declara los suyos en un archivo de
 su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ellos.
 
 **Necesita:** los permisos que se marcan solos al marcar este, y que no se pueden desmarcar mientras este siga
@@ -37,7 +38,9 @@ muestran: quien tiene esos permisos los ve ahí.
 | Sugerencias (P-18) | `feedback.manage` | Sugerencias | Ver los reportes de errores y mejoras y marcarlos hechos o descartados. | — | — | CU-17 |
 | Administración (P-16) | `params.edit` | Parámetros | Cambiar los parámetros de todos y las categorías de costos fijos. | — | Administrador | CU-02 |
 | | `users.manage` | Autorizar correos | Agregar correos que pueden entrar y quitar los de quienes no tienen un rol fijo. | — | Administrador | CU-01 |
-| | `users.roles` | Dar roles | Dar y quitar a cualquier persona, también a uno mismo, los roles que no son fijos. | — | Administrador | CU-19 |
+| | `users.roles` | Dar roles | Dar y quitar los roles que no son fijos a otras personas que no tienen Administrador. | — | Administrador | CU-19 |
+| | `users.rolesSelf` | Darse roles | Darse y quitarse a uno mismo los roles que no son fijos. | — | Administrador | CU-19 |
+| | `fixed.rolesOfAdmin` | Roles de un Administrador | Dar y quitar los roles que no son fijos a otra persona que tiene Administrador. | — | exclusivo | CU-19 |
 | | `fixed.giveAdmin` | Dar o quitar Administrador | Dar o quitar el rol Administrador a cualquier persona, también a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.giveSuperAdmin` | Dar o quitar SuperAdministrador | Dar el rol SuperAdministrador a otra persona, o quitárselo; nunca a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio). | — | exclusivo | CU-01 |
@@ -60,6 +63,6 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | La cantidad de anomalías abiertas del menú | `anomalies.view` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
-| La lista de correos de Administración, con los roles de cada uno | `users.manage`, `users.roles` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |
-| La lista de roles en Administración | `users.roles`, `roles.manage` o un permiso exclusivo |
+| La lista de correos de Administración, con los roles de cada uno | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |
+| La lista de roles en Administración | `users.roles`, `users.rolesSelf`, `roles.manage` o un permiso exclusivo |
 | Quién puede dar un permiso que falta: los roles que lo tienen y el nombre de quienes pueden darlos (RF-US-28) | Cualquiera que entra |

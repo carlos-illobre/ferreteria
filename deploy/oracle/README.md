@@ -402,6 +402,23 @@ sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from a
 sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = null where email = ?" <correo>
 ```
 
+### Recuperar el SuperAdministrador
+
+Si se pierde o roban la cuenta de Google que tiene el rol SuperAdministrador (RF-US-30, ADR-0047 §9), desde
+[tu terminal](#tu-terminal-por-ssh):
+
+1. Abrir la configuración: `sudo nano /home/ferrebress/env`.
+2. Ir al final de `SUPERADMIN_EMAIL=` y escribir el correo de Google que va a ser SuperAdministrador (sin espacios
+   ni comillas). Guardar con Ctrl+O y Enter; salir con Ctrl+X.
+3. Reiniciar: `fb systemctl --user restart ferrebress` (el prefijo `fb`, en [Operar](#operar)).
+4. Ver que se aplicó: `fb podman logs --tail 50 ferrebress` tiene que mostrar «SUPERADMIN_EMAIL aplicado» (sin el
+   correo). Ese correo ya puede entrar, con SuperAdministrador y Administrador; las demás cuentas ya no son
+   SuperAdministrador.
+5. **Borrar el correo y reiniciar otra vez:** volver a abrir el archivo, dejar la línea como `SUPERADMIN_EMAIL=`,
+   guardar, salir y reiniciar. Si queda, cada reinicio lo vuelve a aplicar, y Administración se lo avisa al
+   SuperAdministrador.
+6. `clear` y `exit`. Después, desde la aplicación, quitarle los roles o la cuenta a la cuenta robada.
+
 ### Si se renombra el repositorio
 
 Las imágenes nuevas se publican en `ghcr.io/<dueño>/<nombre nuevo>`, un paquete que nace privado, y `switch.sh`

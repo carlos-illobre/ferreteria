@@ -2,7 +2,7 @@
 
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-19
-- **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-28, CU-19,
+- **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-30, CU-19,
   [permisos.md](../requerimientos/permisos.md); RNF-26; ADR-0008, ADR-0020, ADR-0022, ADR-0028, ADR-0029, ADR-0030,
   ADR-0031, ADR-0043, ADR-0046
 
@@ -106,7 +106,8 @@
        que el catálogo marca `exclusive: true`. Nadie lo edita (`editPermission: null`). Un permiso exclusivo nuevo
        ya es suyo sin migrar.
      - **`admin`** (Administrador): filas en `role_permission` como cualquier rol, cargadas por esa migración con
-       sus `initialPermissions` (`params.edit`, `users.manage`, `roles.manage`, `users.roles`). Solo lo edita quien
+       sus `initialPermissions` (`params.edit`, `users.manage`, `roles.manage`, `users.roles`,
+       `users.rolesSelf`). Solo lo edita quien
        tiene su `editPermission` (`fixed.editAdmin`), con la misma `saveRole` y la misma versión.
      - **Exclusivos:** `saveRole` rechaza un permiso `exclusive` en cualquier rol (400 `exclusive_permission`),
        también en `admin`. `buildCatalog` rechaza un permiso exclusivo con `needs` o que otro necesite.
@@ -119,8 +120,10 @@
      - `saveRole` y `deleteRole` de un rol no fijo piden `roles.manage`; editar `admin`, `fixed.editAdmin`. Editar un
        rol que uno tiene está permitido: quien tiene «Roles» y «Dar roles» puede crearse cualquier rol no fijo y
        dárselo, así que prohibirlo no protegería nada.
-     - `giveRole` y `takeRole` piden el `givePermission` del rol: `users.roles` para los no fijos, `fixed.giveAdmin`
-       para `admin`, `fixed.giveSuperAdmin` para `superAdmin`. Valen también sobre uno mismo.
+     - `giveRole` y `takeRole` de un rol fijo piden su `givePermission` (`fixed.giveAdmin`, `fixed.giveSuperAdmin`),
+       también sobre uno mismo. De un rol común, según a quién (`commonRolePermission(actor, target)`): a uno mismo,
+       `users.rolesSelf`; a otra persona con `admin`, `fixed.rolesOfAdmin`; a cualquier otra, `users.roles`. La
+       aplicación declara esas tres claves al conectar el módulo.
      - **La única regla fija de roles:** `takeRole` rechaza quitarse el propio `superAdmin` (403 `own_super_admin`,
        `cannotRemoveFromSelf`). Con `removeUser`, que rechaza el correo propio (RF-US-11), y con
        `fixed.giveSuperAdmin` exclusivo, siempre queda un SuperAdministrador (RF-US-20).
@@ -192,8 +195,40 @@
      (un `GET` por pantalla y un `POST` por acción, ADR-0028), que llama a las operaciones del módulo. Así el
      módulo no depende de `featureModules` ni de `AppEnv`.
 
+8. **Confirmación reciente (RF-US-29, encaja en ADR-0031):**
+   - Un permiso puede declarar `confirm: true`; en Ferrebress, todos los exclusivos. `allow` de una ruta con un
+     permiso así pide además una **prueba reciente atada a la sesión**: la columna nueva `session.confirmed_until`
+     (instante) tiene que ser futura; si no, 403 `confirm_needed`. La pantalla hace la confirmación y repite el
+     pedido, como con la sesión vencida (ADR-0031 §6).
+   - **Celular:** la huella con la passkey de siempre (SimpleWebAuthn, verificación del usuario obligatoria, ADR-0031
+     §3): `POST /api/login/confirm/options` y `POST /api/login/confirm/fingerprint`, con sesión, verifican una firma
+     de una passkey del mismo usuario sobre un desafío nuevo.
+   - **Compu:** el flujo OIDC de siempre (ADR-0031 §1) con `prompt=login` y `max_age=0`, desde
+     `GET /api/login/google?confirm=1`: la vuelta acepta solo si el `auth_time` del token es de este minuto y el
+     correo es el de la sesión; vuelve a la pantalla con `?google=confirmed`, y la pantalla guarda lo que se iba a
+     hacer en `sessionValue` para ofrecerlo de nuevo.
+   - Con la confirmación, el servidor fija `confirmed_until` = ahora + 5 minutos en **esa** sesión, no en las demás
+     del usuario. Una cookie robada no tiene cómo conseguirla sin la huella o la cuenta de Google.
+   - **Prueba:** la de seguridad, para cada ruta cuyo permiso tiene `confirm`, pide 403 `confirm_needed` con el
+     permiso y sin la prueba, y 200 con la prueba; otra prueba falla si un permiso exclusivo no tiene `confirm`.
+   - El módulo no conoce la sesión: recibe `confirmedUntilOf(c)` al conectarse, igual que `userIdOf`.
+9. **Recuperación del SuperAdministrador (RF-US-30):**
+   - Ajuste nuevo `SUPERADMIN_EMAIL` en `deploy/env.example`, vacío; lo escribe el responsable en el `env` del
+     servidor desde su terminal ([`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador)).
+   - `src/backend/roles/onStart.ts` (tarea al arrancar, ADR-0020): si el ajuste tiene un correo válido, en una
+     transacción lo autoriza si no está (o lo vuelve a activar), le da `superAdmin` y `admin` (`grantFixedRoles`) y
+     le quita `superAdmin` a todas las demás cuentas. No toca nada más de las tablas de roles y permisos. Avisa
+     `permissionsChanged` a quienes cambiaron.
+   - El registro del servidor dice «SUPERADMIN_EMAIL aplicado: N cuentas perdieron SuperAdministrador», sin el
+     correo. Un valor que no es un correo se registra como error y no se aplica; el servidor arranca igual.
+   - Mientras el ajuste tenga un valor, `GET /api/admin/admin` le manda `isRecoveryOn: true` a quien tiene un
+     permiso exclusivo, y Administración muestra el aviso de RF-US-30. Como cada arranque lo vuelve a aplicar, el
+     procedimiento termina borrando el valor y reiniciando.
+
 ## Justificación
-- **Seguridad (1):** el permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
+- **Seguridad (1):** los cambios de poder piden la huella o Google justo antes, así que una sesión robada no
+  alcanza; si se pierde la cuenta del SuperAdministrador, el ajuste del servidor la recupera sin tocar la base a
+  mano. El permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
   impide olvidarlo; lo protegido no viaja al dispositivo; los eventos se filtran al mandarlos. Los roles fijos solo
   los da y los quita un SuperAdministrador, que no puede quitarse el suyo: siempre queda uno. El SuperAdministrador
   tiene lo mínimo; el día a día lo hace el Administrador. Se recomienda (no se exige) tener dos cuentas con
@@ -209,6 +244,8 @@
 
 ## Lo que se pierde
 - Una consulta más por pedido.
+- Un paso más (huella o Google) en cada cambio de poder; en la compu, una ida y vuelta a Google.
+- La recuperación pide entrar al servidor y reiniciarlo dos veces.
 - Tres reglas de `src/CONVENTIONS.md` se amplían (dependencias, migraciones, tipos de las tablas).
 - Las pantallas no se reutilizan: otro proyecto dibuja las suyas con las funciones del módulo.
 - Los costos no tienen permiso propio: Vender calcula el precio en el dispositivo a partir del costo
