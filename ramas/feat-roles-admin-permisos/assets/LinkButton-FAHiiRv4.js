@@ -1,0 +1,1 @@
+import{Tr as e}from"./index-wlmc7lLC.js";var t={link:`_link_4f9xp_2`},n=({children:n,class:r=``,onClick:i})=>e(`button`,{type:`button`,class:`${t.link} ${r}`,onClick:i,children:n});export{n as t};

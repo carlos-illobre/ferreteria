@@ -1,0 +1,1 @@
+import{Lr as e,Tr as t,_r as n}from"./index-wlmc7lLC.js";var r=r=>t(e,{children:[t(n,{variant:`primary`,size:`lg`,isBlock:!0,icon:r.mainIcon,isBusy:!!r.isBusy,isDisabled:!!r.isDisabled,onClick:r.onMain,children:t(`span`,{children:r.mainLabel})}),t(n,{variant:`plain`,size:r.isWide?`md`:`sm`,isBlock:!!r.isWide,onClick:r.onOther,children:r.otherLabel})]});export{r as t};

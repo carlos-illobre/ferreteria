@@ -1,0 +1,1 @@
+import{In as e,Lr as t,Sr as n,Tr as r}from"./index-wlmc7lLC.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>n(a)?r(`span`,{class:i.isNegative,children:e(a)}):r(t,{children:e(a)});export{a as t};
