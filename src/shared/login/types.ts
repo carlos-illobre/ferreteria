@@ -20,6 +20,10 @@ export interface SignedInAccount extends Account {
 // many failed attempts from this address (ADR-0031 §8), or anything else (cancelled, a forged answer).
 export type GoogleResult = "in" | "denied" | "limited" | "failed";
 
+// RF-US-29 (ADR-0047 §8): how confirming with Google ended, back on the screen that asked (?google=<result>): this
+// session may make changes of power now; Google came back with another account; or it could not confirm.
+export type GoogleConfirmResult = "confirmed" | "otherAccount" | "notConfirmed";
+
 // RF-US-02 (ADR-0031 §4): the computer's new code, for its QR; the secret only this computer keeps; how many
 // seconds it lasts.
 export interface ComputerCode {

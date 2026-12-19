@@ -1,7 +1,8 @@
 // The harness of the Google tests (ADR-0046): Google replaced by an invented token endpoint (no network), and the
-// whole sign-in as the browser does it: the start, Google's redirect back with a code, the return.
+// whole sign-in as the browser does it: the start, Google's redirect back with a code, the return. Also confirming a
+// change of power with Google (RF-US-29), from the test's own session.
 import { vi } from "vitest";
-import type { TestApp } from "@backend/app/testApp";
+import { testSessionCookie, type TestApp } from "@backend/app/testApp";
 
 export interface GoogleSignIn {
   // Who Google says signed in.
@@ -14,6 +15,14 @@ export interface GoogleSignIn {
   state?: string;
   nonce?: string;
   hasStartCookie?: boolean;
+  // When Google asked for the account, in seconds (the ID token's auth_time); none by default.
+  authTime?: number | undefined;
+}
+
+// Confirming: the screen to go back to, and whether the browser still carries the test's session.
+export interface GoogleConfirm extends GoogleSignIn {
+  back?: string;
+  hasSession?: boolean;
 }
 
 export interface GoogleRun {
@@ -39,6 +48,7 @@ const idToken = (run: GoogleSignIn, nonce: string): string => {
     nonce: run.nonce ?? nonce,
     iat: now,
     exp: now + 3600,
+    ...(run.authTime === undefined ? {} : { auth_time: run.authTime }),
   };
   return `${encoded({ alg: "RS256", kid: "made-up" })}.${encoded(claims)}.c2lnbmF0dXJl`;
 };
@@ -84,6 +94,27 @@ export const signInWithGoogle = async (app: TestApp, run: GoogleSignIn): Promise
   const callback = await app.request(
     `/api/login/google/callback?code=made-up-code&state=${state}`,
     fromBrowser(run, startCookie),
+  );
+  return { start, authorization, callback, tokenRequests };
+};
+
+const cookieOf = (start: Response): string => start.headers.getSetCookie().join("").replace(/;.*/, "");
+
+// What the browser carries back: the start's cookie and, unless it lost it, the session.
+const returnCookie = (start: Response, run: GoogleConfirm): string =>
+  [cookieOf(start), ...(run.hasSession === false ? [] : [testSessionCookie])].join("; ");
+
+export const confirmWithGoogle = async (app: TestApp, run: GoogleConfirm): Promise<GoogleRun> => {
+  let nonce = "";
+  const tokenRequests = fakeGoogle(run, () => nonce);
+  const back = encodeURIComponent(run.back ?? "/admin");
+  const start = await app.request(`/api/login/google?confirm=1&back=${back}`, fromBrowser(run, ""));
+  const authorization = new URL(start.headers.get("Location") ?? "about:blank");
+  nonce = authorization.searchParams.get("nonce") ?? "";
+  const state = run.state ?? authorization.searchParams.get("state");
+  const callback = await app.request(
+    `/api/login/google/callback?code=made-up-code&state=${state}`,
+    fromBrowser(run, returnCookie(start, run)),
   );
   return { start, authorization, callback, tokenRequests };
 };
