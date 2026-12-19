@@ -1,0 +1,1 @@
+import{Er as e,Rr as t,vr as n}from"./index-CCQ7mFJa.js";var r=r=>e(t,{children:[e(n,{variant:`primary`,size:`lg`,isBlock:!0,icon:r.mainIcon,isBusy:!!r.isBusy,isDisabled:!!r.isDisabled,onClick:r.onMain,children:e(`span`,{children:r.mainLabel})}),e(n,{variant:`plain`,size:r.isWide?`md`:`sm`,isBlock:!!r.isWide,onClick:r.onOther,children:r.otherLabel})]});export{r as t};
