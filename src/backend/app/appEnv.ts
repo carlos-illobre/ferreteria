@@ -1,11 +1,15 @@
 // What every request handler finds in its context (ADR-0028): the database, the clock, the folder of the
 // stored files (ADR-0026 §6), where to record a metric (ADR-0024 §2) and, on the routes of routes.ts, who is
-// asking (ADR-0031 §2).
+// asking (ADR-0031 §2). And how the request arrived (ADR-0043 §3): through the proxy's socket, which only the shared
+// Caddy can open, or over TCP (development, tests) from that peer address; startServer sets it per connection.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { Clock } from "./clock";
 
+export type Peer = { via: "socket" } | { via: "tcp"; address: string | undefined };
+
 export interface AppEnv {
+  Bindings: { peer?: Peer };
   Variables: {
     db: Kysely<Database>;
     clock: Clock;

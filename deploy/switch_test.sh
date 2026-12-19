@@ -32,7 +32,8 @@ printf '%s\trefs/heads/main\n' "$MAIN"
 EOF
   cat >"$FAKE/bin/curl" <<'EOF'
 #!/usr/bin/env bash
-[[ ${*: -1} == "http://127.0.0.1:3100$FAKE_HEALTH" ]] || exit 22
+# Only the health endpoint on the app's socket (ADR-0043 §3).
+[[ $* == *"--unix-socket /run/$FAKE_APP-web/http.sock http://localhost$FAKE_HEALTH" ]] || exit 22
 running=$(cat "$FAKE/running")
 [[ -n $running ]] || exit 7
 grep -qx "$running" "$FAKE/broken" 2>/dev/null && exit 22
@@ -99,7 +100,7 @@ setup() {
   export FAKE HOME=$FAKE/home PATH=$FAKE/bin:$PATH FAKE_APP=$APP_NAME FAKE_HEALTH=$APP_HEALTH_PATH \
     FAKE_FIELD=$APP_VERSION_FIELD FAKE_DB=$FAKE/home/data/$APP_DB_FILE
   mkdir -p "$HOME/.config/containers/systemd"
-  printf 'Image=%s@sha256:%s\nPublishPort=127.0.0.1:3100:%s\n' "$REPO" "$OLD" "$APP_INTERNAL_PORT" >"$(quadlet)"
+  printf 'Image=%s@sha256:%s\nVolume=/run/%s-web:/run/web\n' "$REPO" "$OLD" "$APP_NAME" >"$(quadlet)"
   echo "$OLD" >"$FAKE/running"
   printf '%s\n%s\n' "$OLD" "$MAIN" >"$FAKE/published"
   echo "$MAIN" >"$FAKE/main"
@@ -207,6 +208,15 @@ test_refuses_bad_targets() {
   status=0
   bash "$DIR/switch.sh" "$OLD" "$MAIN" >/dev/null 2>&1 || status=$?
   check "more than one argument is refused" "$status" 1
+}
+
+test_a_quadlet_without_the_socket_is_refused() {
+  setup
+  sed -i 's#^Volume=.*#PublishPort=127.0.0.1:3100:3000#' "$(quadlet)"
+  local status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "an older Quadlet (a port, no socket): fails before pulling, nothing changes" \
+    "$status $(grep -c pull "$FAKE/calls" || true) $(image_line)" "1 0 $REPO@sha256:$OLD"
 }
 
 test_copies_the_database_before_switching() {

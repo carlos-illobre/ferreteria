@@ -19,6 +19,10 @@ anonimizadas en los *issues* (ADR-0025).
 | | Actualizar a mano al correr `deploy/oracle/install.sh` | Sin temporizadores | Las vulnerabilidades quedan abiertas semanas, hasta que alguien se acuerde |
 | Dependencias | **Dependabot solo de seguridad** + versiones exactas y `pnpm-lock.yaml` | Avisa con un PR solo cuando hay un problema | — |
 | | Dependabot de todas las versiones | Todo al día | Muchos PRs sin valor |
+| Cómo llega Caddy a la aplicación | **Socket Unix en una carpeta de un grupo propio (`<app>-web`), cuyo único miembro es Caddy** | Ningún otro proceso de la máquina se conecta: no saltea Caddy ni escribe `X-Forwarded-For`; sin puertos que choquen; sin secretos | Un grupo por aplicación; Caddy se reinicia una vez al sumarse a cada grupo; solo en la misma máquina |
+| | Puerto en `127.0.0.1` | Lo más común; sin grupos ni reinicios | Cualquier proceso local se conecta, saltea los topes de Caddy y falsifica `X-Forwarded-For` para esquivar el límite de intentos (auditoría de seguridad, hallazgo L2) |
+| | Encabezado secreto que pone Caddy y verifica el backend | Sirve también entre máquinas | Un secreto más que guardar y rotar; el puerto sigue abierto a los procesos locales |
+| | Caddy en el grupo propio del usuario de la aplicación | Sin grupo nuevo | Le da a Caddy lo que sea legible por ese grupo |
 | CSRF | **Cookie `SameSite=Lax` + chequeo de `Origin` en cada `POST`** | Dos líneas; sin tokens | — |
 | | Tokens CSRF | Clásico | Código en cada formulario |
 
@@ -31,8 +35,8 @@ anonimizadas en los *issues* (ADR-0025).
    - Firewall (Oracle y el de la máquina): hacia internet, solo 22, 80 y 443, más lo que usa el acceso
      privado de administración. Las reglas **se agregan sin reemplazar** las existentes; después de cada
      cambio se prueban las dos aplicaciones.
-   - Ferrebress no abre puertos hacia afuera: su contenedor escucha solo en `127.0.0.1`, y el aviso de
-     despliegue es una conexión saliente.
+   - Ferrebress no abre ningún puerto, ni siquiera en `127.0.0.1`: su contenedor escucha en un socket Unix que
+     solo abren su usuario y Caddy (§3), y el aviso de despliegue es una conexión saliente.
    - Contenedor sin privilegios ni capacidades, usuario `node`, con topes (ADR-0032); su imagen no trae con qué
      instalar programas (npm, corepack, yarn, apk) y solo despliega firmada por `deploy.yml` en `main`
      (ADR-0041 §6). Los scripts que corre root nunca escriben dentro de la carpeta del usuario de la aplicación
@@ -50,8 +54,16 @@ anonimizadas en los *issues* (ADR-0025).
      dentro de un celular, CU-01),
      `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(self)`
      (el resto de los permisos, apagados);
-   - IP del cliente: Caddy es el borde y pone la suya; el backend la toma solo del encabezado que manda
-     Caddy (proxy de confianza: `127.0.0.1`), nunca de lo que diga el cliente;
+   - **Caddy llega a la aplicación por un socket Unix**, `/run/ferrebress-web/http.sock`, nunca por un puerto:
+     la carpeta es del usuario `ferrebress` y del grupo `ferrebress-web` (`2710`, setgid), el socket `660`, y el
+     único miembro del grupo es el usuario de Caddy, que no entra al grupo `ferrebress` ni a su carpeta (no lee
+     la base, `env` ni las copias). Ningún otro proceso de la máquina se conecta. Es la estrategia de todas las
+     aplicaciones hechas con `deploy/` (`deploy/README.md`, «Cómo se conecta Caddy con cada aplicación:
+     socket»);
+   - IP del cliente: Caddy es el borde y pone la suya en `X-Forwarded-For`; el backend toma ese encabezado
+     **solo en lo que llega por el socket**, que solo Caddy abre (`src/backend/login/clientIp.ts`). Por TCP
+     (desarrollo, pruebas) usa la dirección de la conexión, nunca ese encabezado: así un proceso local no
+     esquiva el límite de intentos de ingreso inventando direcciones;
    - `/api/events` con `flush_interval -1`, para que los eventos de SSE salgan enseguida (ADR-0030);
    - tamaño máximo del cuerpo por ruta y tipo: fotos 5 MB y planillas 20 MB, solo en las rutas que las reciben
      (una prueba del backend compara esas listas con las rutas que suben el tope); el resto, 100 KB.
@@ -95,6 +107,10 @@ anonimizadas en los *issues* (ADR-0025).
 ## Lo que se pierde
 - `unattended-upgrades` agrega un temporizador del sistema operativo.
 - El límite de intentos se reinicia al desplegar.
+- Caddy se reinicia una vez por aplicación, para tomar el grupo de su socket: un corte de segundos para todos los
+  sitios de la máquina.
+- El socket sirve solo en la misma máquina: un Caddy en otra necesitaría otra defensa (por ejemplo, el
+  encabezado secreto).
 - Leer una planilla arranca un proceso: unas décimas de segundo más por importación.
 
 ## Se revisa si

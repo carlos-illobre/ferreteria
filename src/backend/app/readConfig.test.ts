@@ -7,10 +7,16 @@ describe("readConfig", () => {
     expect(readConfig({})).toEqual({
       host: "127.0.0.1",
       port: 3001,
+      socket: undefined,
       dbFile: ".data/ferrebress.db",
       staticDir: "dist/frontend",
       version: "dev",
     });
+  });
+
+  it("ADR-0043 §3: in the container it listens on the socket only Caddy can open", () => {
+    expect(readConfig({ LISTEN_SOCKET: "/run/web/http.sock" }).socket).toBe("/run/web/http.sock");
+    expect(readConfig({ LISTEN_SOCKET: "" }).socket).toBeUndefined();
   });
 
   it("ADR-0041 §6: the container sets where it listens, its files and the deployed commit", () => {
@@ -24,6 +30,7 @@ describe("readConfig", () => {
     expect(readConfig(env)).toEqual({
       host: "0.0.0.0",
       port: 8080,
+      socket: undefined,
       dbFile: "/data/f.db",
       staticDir: "/app/web",
       version: "abc123",

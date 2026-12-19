@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Installs or restores the app of app.conf on a shared Ubuntu machine (ADR-0032 §2–3, §6; ADR-0043 §1–3;
 # ADR-0045), generic: rootless Podman under its own user, the Quadlet, the env file, the automatic deploy, the
-# Caddy site and, if deploy/app-setup.sh exists, the app's own steps. Idempotent: run it again to repair,
+# socket Caddy reaches the app on (no port), the Caddy site and, if deploy/app-setup.sh exists, the app's own steps. Idempotent: run it again to repair,
 # restore or bring the server's scripts and units up to date. It only adds: it touches no other user, container
 # or site, and never rewrites the main Caddyfile: by default it appends one import line; with --caddy-sites-dir
 # it leaves it alone, but for removing that line if an earlier run added it (install-caddy.sh). A provider's
 # install.sh calls it after its own steps. Root never writes inside the app user's home itself (as_app,
 # app-user.sh). Run from a clone of the repository:
-#   sudo deploy/install-common.sh --domain <name> --port <local port> [--commit <sha of main>] \
+#   sudo deploy/install-common.sh --domain <name> [--commit <sha of main>] \
 #     [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>] [<options of app-setup.sh>]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
@@ -15,18 +15,20 @@ DEPLOY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$DEPLOY_DIR/app-user.sh"
 
 CADDYFILE=/etc/caddy/Caddyfile
+TMPFILES=/etc/tmpfiles.d
 CADDY_SITES_DIR=""
 COMMIT=""
 APP_SETUP=$DEPLOY_DIR/app-setup.sh
 # Any other --option value pair belongs to app-setup.sh, the app's own install steps (if it has any).
 APP_ARGS=()
-usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
+usage() { fail "Uso: sudo $0 --domain <nombre> [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
 parse_args() {
   while [[ $# -gt 0 ]]; do
     [[ $# -ge 2 ]] || usage
     case $1 in
       --domain) DOMAIN=${2,,} ;;
-      --port) PORT=$2 ;;
+      # Caddy reaches the app on its socket since ADR-0043 §3: no port to choose, and none kept as a fallback.
+      --port) fail "--port ya no existe: Caddy llega a la aplicación por su socket (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). Sacalo del comando." ;;
       --commit) COMMIT=$2 ;;
       --caddyfile) CADDYFILE=$2 ;;
       --caddy-sites-dir) CADDY_SITES_DIR=$2 ;;
@@ -41,9 +43,6 @@ preflight() {
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
   check_app_conf
   [[ ${DOMAIN:-} =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || usage
-  if [[ ! ${PORT:-} =~ ^[0-9]+$ ]] || ((PORT < 1024 || PORT > 65535)); then
-    fail "--port: un puerto libre entre 1024 y 65535"
-  fi
   [[ -z $COMMIT || $COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "--commit: el SHA completo de 40 caracteres"
   if [[ -f $APP_SETUP ]]; then
     "$APP_SETUP" check "${APP_ARGS[@]}"
@@ -54,9 +53,9 @@ preflight() {
     fail "Hace falta el Caddy compartido como servicio de systemd «caddy»."
   fi
   [[ -f $CADDYFILE ]] || fail "No existe $CADDYFILE (pasá --caddyfile)."
-  # Taken by someone else unless it is this same installation's port.
-  if [[ -n $(ss -Hltn "sport = :$PORT") && $(app_port 2>/dev/null) != "$PORT" ]]; then
-    fail "El puerto $PORT ya lo usa otro programa: elegí otro."
+  # The socket's folder, if it exists, is this installation's: never a link, never another user's.
+  if [[ -L $APP_SOCKET_DIR ]] || [[ -e $APP_SOCKET_DIR && $(stat -c %U "$APP_SOCKET_DIR") != "$APP_USER" ]]; then
+    fail "$APP_SOCKET_DIR ya existe y no es de $APP_USER: otra aplicación con el mismo nombre?"
   fi
 }
 
@@ -138,6 +137,25 @@ fill_files() {
   chmod 600 "$env" "$topic"
 }
 
+# The socket's folder (ADR-0043 §3): /run/<app>-web, the app user's, group <app>-web, 2710 and setgid, so the socket
+# the container creates there belongs to that group and Caddy, its only member, can open it; nobody else can,
+# and the group reaches nothing else of the app (its home stays 700). systemd-tmpfiles makes it again on each boot,
+# before any user service. Caddy's user, the one its running process has, joins the group; the running Caddy only
+# gets it once it starts again (install_caddy_site).
+prepare_socket() {
+  local caddy_user conf=$TMPFILES/$APP_WEB_GROUP.conf
+  getent group "$APP_WEB_GROUP" >/dev/null || groupadd --system "$APP_WEB_GROUP"
+  caddy_user=$(ps -o user:32= -p "$(systemctl show -p MainPID --value caddy)" | tr -d ' ')
+  [[ -n $caddy_user ]] || fail "No encuentro el proceso de Caddy (systemctl show caddy)."
+  if [[ $caddy_user != root ]] && ! id -nG "$caddy_user" | tr ' ' '\n' | grep -qxF "$APP_WEB_GROUP"; then
+    usermod -aG "$APP_WEB_GROUP" "$caddy_user"
+    echo "$caddy_user (Caddy) quedó en el grupo $APP_WEB_GROUP: es lo único que le da, abrir $APP_SOCKET."
+  fi
+  printf '# %s (deploy/install-common.sh): the folder of its socket, which only Caddy opens (ADR-0043 §3).\nd %s 2710 %s %s -\n' \
+    "$APP_NAME" "$APP_SOCKET_DIR" "$APP_USER" "$APP_WEB_GROUP" >"$conf"
+  systemd-tmpfiles --create "$conf"
+}
+
 prepare_files() {
   as_app bash -euo pipefail -c "$(declare -f fill_files); fill_files" <"$DEPLOY_DIR/env.example"
 }
@@ -169,7 +187,7 @@ start_container() {
   as_app systemctl --user daemon-reload
   as_app systemctl --user reset-failed "$APP_NAME.service" 2>/dev/null || true
   as_app systemctl --user restart "$APP_NAME.service"
-  wait_health "$PORT"
+  wait_health
 }
 
 # The server's copies of switch.sh, signature.sh, ntfy-listen.sh and app.conf, root's and read-only for the user,
@@ -247,7 +265,7 @@ report_host() {
     echo "AVISO: unattended-upgrades instala más que los parches de seguridad (ADR-0043 §2)."
   fi
   overhead=$(ps -u "$APP_USER" -o rss=,comm= | awk '$2 ~ /^(conmon|slirp4netns|pasta|rootlessport|catatonit)/ { kb += $1 } END { printf "%d", kb / 1024 }')
-  echo "host.engineOverhead = $overhead MB (conmon, red y puerto de Podman; anotalo, ADR-0045)"
+  echo "host.engineOverhead = $overhead MB (conmon y red de Podman; anotalo, ADR-0045)"
 }
 
 source "$DEPLOY_DIR/install-caddy.sh"
@@ -260,6 +278,7 @@ main() {
   check_podman
   create_user
   quiet_user_podman
+  prepare_socket
   prepare_files
   install_scripts
   pull_image

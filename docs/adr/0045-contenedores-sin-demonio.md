@@ -19,7 +19,7 @@ proceso de Ferrebress (60–70 MB, ADR-0019) y se repetiría con cada aplicació
 | 2–3. Batería, datos, velocidad | Igual | Igual | Igual | Igual |
 | 4. Agentes | Un solo motor en la máquina; opciones de `docker run` en un script | Un archivo declarativo (`deploy/app.container`) que se lee entero; mismos comandos que Docker; misma imagen. Dos motores en la máquina mientras la otra aplicación siga con Docker | Una unidad de systemd; sin imagen: volver atrás es guardar dos versiones del build | Un motor; configuración compartida entre aplicaciones |
 | 5. Disco | Imagen + almacenamiento del usuario | Igual (la misma imagen) | Sin imagen: el build y Node por usuario | Imágenes compartidas |
-| 6. Memoria | **247 MB medidos** por aplicación | Por contenedor, `conmon`, red sin root (`slirp4netns` o `pasta`) y reenvío del puerto (`rootlessport`): **11 MB medidos** al instalar | Nada extra | Un demonio para todas |
+| 6. Memoria | **247 MB medidos** por aplicación | Por contenedor, `conmon` y red sin root (`slirp4netns` o `pasta`), solo para la salida a internet: **11 MB medidos** al instalar con el reenvío de un puerto (`rootlessport`), que con el socket de Caddy (ADR-0043 §3) ya no corre | Nada extra | Un demonio para todas |
 | 7. CPU | El demonio despierta poco | Nada residente | Nada extra | Igual |
 
 ## Decisión
@@ -27,6 +27,12 @@ proceso de Ferrebress (60–70 MB, ADR-0019) y se repetiría con cada aplicació
    archivo **Quadlet**, la plantilla `deploy/app.container` completada con `deploy/app.conf`, que systemd convierte en un servicio del usuario
    `ferrebress`, con la imagen de GHCR fijada por digest y las protecciones y topes de ADR-0032. Al
    instalar se mide y se anota `host.engineOverhead`.
+   Lo que entra no pasa por la red sin root: Caddy escribe directo en el socket Unix del contenedor (ADR-0043
+   §3), sin el reenvío de puertos de Podman (`rootlessport`, que copia cada pedido entre la máquina y el
+   contenedor). Se espera menos memoria y algo menos de latencia por pedido; la salida a internet sigue por
+   `slirp4netns` o `pasta`. Al pasar del puerto al socket se miden, antes y después, `host.engineOverhead` y el
+   tiempo de respuesta de `/api/health` a través de Caddy (`deploy/oracle/README.md`, pedido al agente), y se
+   anotan acá.
 2. **Registros con tope propio** de unos 30 MB en total, sin usar el journald de la máquina (Ferrebress
    compartiría su presupuesto, hasta el 10 % del disco y 4 GB como mucho, y podría desplazar los registros
    de otras aplicaciones): `LogDriver=k8s-file` y `PodmanArgs=--log-opt max-size=30mb` (Podman achica el

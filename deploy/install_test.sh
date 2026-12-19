@@ -14,7 +14,7 @@ source "$(dirname "$0")/test-kit.sh"
 rendered() {
   DIR=$DIR bash -euo pipefail -c '
     source "$DIR/app-user.sh"
-    DEPLOY_DIR=$DIR IMAGE=ghcr.io/owner/repo@sha256:abc PORT=3100 DOMAIN=app.test
+    DEPLOY_DIR=$DIR IMAGE=ghcr.io/owner/repo@sha256:abc DOMAIN=app.test
     render "$1"' _ "$1"
 }
 
@@ -27,7 +27,7 @@ conf_status() {
 test_app_conf_is_valid_and_a_bad_value_is_refused() {
   check "app.conf passes its own checks" "$(conf_status "$DIR")" 0
   local copy
-  for bad in APP_NAME=Tienda_1 APP_HEALTH_PATH=salud "APP_DB_FILE=../x.db" APP_MEMORY=768 "APP_INTERNAL_PORT=80#"; do
+  for bad in APP_NAME=Tienda_1 APP_HEALTH_PATH=salud "APP_DB_FILE=../x.db" APP_MEMORY=768 "APP_IMAGE_UID=10#"; do
     copy=$(deploy_copy "$bad")
     check "refused: $bad" "$(conf_status "$copy")" 1
     rm -rf "$copy"
@@ -45,11 +45,11 @@ test_every_placeholder_is_filled() {
 test_the_quadlet_takes_app_conf() {
   local quadlet
   quadlet=$(rendered app.container)
-  check "Quadlet: name, image, ports, data, user, caps" \
+  check "Quadlet: name, image, socket, data, user, caps, and no port (ADR-0043 §3)" \
     "$(grep -cxF -e "ContainerName=$APP_NAME" -e "Image=ghcr.io/owner/repo@sha256:abc" \
-      -e "PublishPort=127.0.0.1:3100:$APP_INTERNAL_PORT" -e "Volume=%h/data:$APP_DATA_DIR" \
-      -e "UserNS=keep-id:uid=$APP_IMAGE_UID,gid=$APP_IMAGE_UID" <<<"$quadlet") $(grep -c -- "--memory=$APP_MEMORY --memory-swap=$APP_MEMORY" <<<"$quadlet")" \
-    "5 1"
+      -e "Volume=/run/$APP_NAME-web:/run/web" -e "Environment=LISTEN_SOCKET=/run/web/http.sock" \
+      -e "Volume=%h/data:$APP_DATA_DIR" -e "UserNS=keep-id:uid=$APP_IMAGE_UID,gid=$APP_IMAGE_UID" <<<"$quadlet") $(grep -c -- "--memory=$APP_MEMORY --memory-swap=$APP_MEMORY" <<<"$quadlet") $(grep -c PublishPort <<<"$quadlet" || true)" \
+    "6 1 0"
 }
 
 test_the_units_take_the_app_name() {
@@ -119,7 +119,7 @@ EOF
 install_files() {
   PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
     source "$DIR/install-common.sh"
-    APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home PORT=3100
+    APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home
     prepare_files
     install_scripts
     start_container
@@ -176,6 +176,64 @@ test_data_and_backups_are_closed() {
   check "data/ and backups/ 700, their files 600" \
     "$(stat -c %a "$FAKE_HOME/data" "$FAKE_HOME/data/photos" "$FAKE_HOME/backups" "$FAKE_HOME/data/photos/a.webp" | tr '\n' ' ')" \
     "700 700 700 600 "
+}
+
+# prepare_socket with fakes for what it changes on the machine: groupadd, usermod and systemd-tmpfiles note their
+# calls; Caddy's process runs as caddy-user, which is in the group only if $FAKE/member exists.
+socket_machine() {
+  FAKE=$(mktemp -d)
+  export FAKE
+  mkdir -p "$FAKE/bin" "$FAKE/tmpfiles"
+  local tool
+  for tool in groupadd usermod systemd-tmpfiles; do
+    cat >"$FAKE/bin/$tool" <<EOF
+#!/usr/bin/env bash
+echo "$tool \$*" >>"\$FAKE/calls"
+EOF
+  done
+  cat >"$FAKE/bin/getent" <<'EOF'
+#!/usr/bin/env bash
+[[ -f $FAKE/group ]] && echo "$2:x:1500:"
+EOF
+  cat >"$FAKE/bin/systemctl" <<'EOF'
+#!/usr/bin/env bash
+echo 4242
+EOF
+  cat >"$FAKE/bin/ps" <<'EOF'
+#!/usr/bin/env bash
+[[ $* == *"-p 4242" ]] && cat "$FAKE/caddy-user"
+EOF
+  cat >"$FAKE/bin/id" <<EOF
+#!/usr/bin/env bash
+echo "caddy-user\$([[ ! -f \$FAKE/member ]] || echo " $APP_NAME-web")"
+EOF
+  echo "  caddy-user" >"$FAKE/caddy-user"
+  chmod +x "$FAKE/bin/"*
+}
+
+prepare_socket_here() {
+  PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
+    source "$DIR/install-common.sh"
+    TMPFILES=$FAKE/tmpfiles
+    prepare_socket' >/dev/null 2>&1
+}
+
+test_the_socket_folder_and_caddy_group() {
+  socket_machine
+  prepare_socket_here
+  check "a new install: the group, Caddy's user in it, the folder 2710 setgid of the app and its group, created now" \
+    "$(tr '\n' '|' <"$FAKE/calls")$(grep -v '^#' "$FAKE/tmpfiles/$APP_NAME-web.conf")" \
+    "groupadd --system $APP_NAME-web|usermod -aG $APP_NAME-web caddy-user|systemd-tmpfiles --create $FAKE/tmpfiles/$APP_NAME-web.conf|d /run/$APP_NAME-web 2710 $APP_NAME $APP_NAME-web -"
+  : >"$FAKE/calls"
+  touch "$FAKE/group" "$FAKE/member"
+  prepare_socket_here
+  check "again: nothing more but the folder checked" "$(cat "$FAKE/calls")" \
+    "systemd-tmpfiles --create $FAKE/tmpfiles/$APP_NAME-web.conf"
+  : >"$FAKE/calls"
+  rm "$FAKE/member"
+  echo root >"$FAKE/caddy-user"
+  prepare_socket_here
+  check "a Caddy running as root opens any socket: it joins no group" "$(grep -c usermod "$FAKE/calls" || true)" 0
 }
 
 run_tests install_test.sh

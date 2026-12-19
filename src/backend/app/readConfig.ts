@@ -12,6 +12,9 @@ const defaults = {
 export interface ServerConfig {
   host: string;
   port: number;
+  // LISTEN_SOCKET: a Unix socket to listen on instead of HOST and PORT, the one only the shared Caddy can open
+  // (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»; ADR-0043 §3). Unset: TCP.
+  socket: string | undefined;
   dbFile: string;
   staticDir: string;
   version: string;
@@ -22,6 +25,7 @@ export const readConfig = (env: Record<string, string | undefined>): ServerConfi
   return {
     host: value("HOST"),
     port: Number(value("PORT")),
+    socket: env.LISTEN_SOCKET || undefined,
     dbFile: value("DB_FILE"),
     staticDir: value("STATIC_DIR"),
     version: value("VERSION"),

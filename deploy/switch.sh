@@ -38,10 +38,11 @@ fail() {
   exit 1
 }
 
-# The version the health endpoint reports on the loopback (ADR-0041 §6), empty if it does not answer.
+# The version the health endpoint reports on the app's socket (ADR-0041 §6, ADR-0043 §3), empty if it does not
+# answer.
 running_version() {
   local body
-  body=$(curl -fs --max-time 5 "http://127.0.0.1:$PORT$APP_HEALTH_PATH") || return 0
+  body=$(curl -fs --max-time 5 --unix-socket "$SOCKET" "http://localhost$APP_HEALTH_PATH") || return 0
   [[ $body =~ \"$APP_VERSION_FIELD\":\"([^\"]*)\" ]] && echo "${BASH_REMATCH[1]}"
   return 0
 }
@@ -180,7 +181,9 @@ main() {
   flock -w 900 9 || fail "Hay otro despliegue en curso."
   REPO=$(sed -n 's/^Image=\(.*\)@.*/\1/p' "$QUADLET")
   [[ $REPO =~ ^ghcr\.io/[a-z0-9-]+/[a-z0-9._-]+$ ]] || fail "La línea Image= de $QUADLET no es una imagen de GHCR fijada por digest."
-  PORT=$(sed -n 's/^PublishPort=127\.0\.0\.1:\([0-9]*\):.*/\1/p' "$QUADLET")
+  # The socket's folder on the machine is the one the Quadlet mounts at /run/web (app.container).
+  SOCKET=$(sed -n 's#^Volume=\(/run/[a-z0-9-]*\):/run/web$#\1#p' "$QUADLET")/http.sock
+  [[ $SOCKET != /http.sock ]] || fail "$QUADLET no monta la carpeta del socket en /run/web: volvé a correr el instalador."
   local commit digest
   if [[ $# -eq 1 ]]; then
     commit=$1

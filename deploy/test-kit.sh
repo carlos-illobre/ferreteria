@@ -1,6 +1,6 @@
 # Shared by the deploy tests (deploy/*_test.sh): `check`, a copy of deploy/ with other app.conf values, and the
 # runner, which runs every test_ function twice: against deploy/ as it is and against a copy for another app
-# (another name, internal port, health endpoint and database), so the generic scripts take every name from
+# (another name, image uid, health endpoint and database), so the generic scripts take every name from
 # app.conf (deploy/README.md, «Usar esta carpeta en otro proyecto»). The tests read DIR and app.conf's values.
 # shellcheck shell=bash source-path=SCRIPTDIR
 KIT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -48,7 +48,7 @@ run_in() {
 run_tests() {
   local other
   run_in "$KIT_DIR"
-  other=$(deploy_copy APP_NAME=tienda APP_INTERNAL_PORT=8080 APP_HEALTH_PATH=/salud APP_VERSION_FIELD=commit \
+  other=$(deploy_copy APP_NAME=tienda APP_IMAGE_UID=1001 APP_HEALTH_PATH=/salud APP_VERSION_FIELD=commit \
     APP_DB_FILE=datos/tienda.sqlite "APP_SECURITY_HEADERS=\"strict-transport-security x-frame-options\"")
   run_in "$other"
   rm -rf "$other"

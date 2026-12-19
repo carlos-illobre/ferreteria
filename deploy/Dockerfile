@@ -53,8 +53,10 @@ ENV NODE_ENV=production \
   STATIC_DIR=/app/dist/frontend \
   VERSION=${VERSION}
 USER node
+# PORT for running the image by hand; deployed, the Quadlet sets LISTEN_SOCKET and the app listens only there
+# (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»).
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
-  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/api/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  CMD ["node", "-e", "const s = process.env.LISTEN_SOCKET; require('node:http').get({ ...(s ? { socketPath: s } : { port: process.env.PORT }), path: '/api/health' }, (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "dist/backend/main.js"]

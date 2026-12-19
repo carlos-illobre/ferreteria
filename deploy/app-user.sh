@@ -10,6 +10,14 @@ APP_HOME=/home/$APP_USER
 # Root's (755, files read-only for the user), outside the user's home: switch.sh, signature.sh, ntfy-listen.sh,
 # app.conf and where the Caddy site went.
 DEPLOY_HOME=/usr/local/lib/$APP_NAME-deploy
+# How the shared Caddy reaches the app (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»;
+# ADR-0043 §3): a Unix socket in a folder of /run that is the app user's, of the group <APP_NAME>-web (2710 and
+# setgid: the socket the container creates inside belongs to that group, 660), whose only member is Caddy's user.
+# No port: no other local process can connect, so the app trusts X-Forwarded-For only there.
+# shellcheck disable=SC2034 # used by the scripts that source this file
+APP_WEB_GROUP=$APP_NAME-web
+APP_SOCKET_DIR=/run/$APP_NAME-web
+APP_SOCKET=$APP_SOCKET_DIR/http.sock
 
 fail() {
   echo "ERROR: $*" >&2
@@ -34,28 +42,22 @@ write_as_app() {
   as_app sh -c 'umask 077 && cat >"$1.new" && mv -f "$1.new" "$1"' _ "$1"
 }
 
-# The instance answers on the loopback with its version (ADR-0041 §6); waits up to two minutes.
+# The instance answers on its socket with its version (ADR-0041 §6); waits up to two minutes.
 wait_health() {
-  local port=$1
   for _ in $(seq 60); do
-    curl -fs "http://127.0.0.1:$port$APP_HEALTH_PATH" && echo && return 0
+    curl -fs --unix-socket "$APP_SOCKET" "http://localhost$APP_HEALTH_PATH" && echo && return 0
     sleep 2
   done
   as_app podman logs --tail 30 "$APP_NAME" >&2 || true
-  fail "$APP_NAME no respondió en 127.0.0.1:$port$APP_HEALTH_PATH"
+  fail "$APP_NAME no respondió en $APP_SOCKET ($APP_HEALTH_PATH)"
 }
 
-# The local port, read from the installed Quadlet.
-app_port() {
-  sed -n 's/^PublishPort=127\.0\.0\.1:\([0-9]*\):.*/\1/p' "$APP_HOME/.config/containers/systemd/$APP_NAME.container"
-}
-
-# A template of deploy/ (app.container, the units, site.caddy) with its placeholders filled: app.conf's values
-# and the install's own (image, local port, domain). install-common.sh checked their shape: no # nor &.
+# A template of deploy/ (app.container, the units, site.caddy) with its placeholders filled: app.conf's values,
+# the socket's and the install's own (image, domain). install-common.sh checked their shape: no # nor &.
 render() {
-  sed -e "s#@APP@#$APP_NAME#g" -e "s#@INTERNAL_PORT@#$APP_INTERNAL_PORT#g" -e "s#@DATA_DIR@#$APP_DATA_DIR#g" \
-    -e "s#@IMAGE_UID@#$APP_IMAGE_UID#g" -e "s#@MEMORY@#$APP_MEMORY#g" -e "s#@CPUS@#$APP_CPUS#g" \
-    -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@PORT@#${PORT:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" \
+  sed -e "s#@APP@#$APP_NAME#g" -e "s#@DATA_DIR@#$APP_DATA_DIR#g" -e "s#@SOCKET_DIR@#$APP_SOCKET_DIR#g" \
+    -e "s#@SOCKET@#$APP_SOCKET#g" -e "s#@IMAGE_UID@#$APP_IMAGE_UID#g" -e "s#@MEMORY@#$APP_MEMORY#g" \
+    -e "s#@CPUS@#$APP_CPUS#g" -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" \
     -e "s#@DEPLOY_HOME@#$DEPLOY_HOME#g" "$DEPLOY_DIR/$1"
 }
 
@@ -63,7 +65,6 @@ render() {
 check_app_conf() {
   local bad=()
   [[ ${APP_NAME:-} =~ ^[a-z][a-z0-9-]{0,30}$ ]] || bad+=(APP_NAME)
-  [[ ${APP_INTERNAL_PORT:-} =~ ^[0-9]{1,5}$ ]] || bad+=(APP_INTERNAL_PORT)
   [[ ${APP_HEALTH_PATH:-} =~ ^/[A-Za-z0-9/._-]*$ ]] || bad+=(APP_HEALTH_PATH)
   [[ ${APP_VERSION_FIELD:-} =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || bad+=(APP_VERSION_FIELD)
   [[ ${APP_DATA_DIR:-} =~ ^/[A-Za-z0-9/._-]+$ ]] || bad+=(APP_DATA_DIR)
