@@ -1,14 +1,16 @@
-# Despliegue (ADR-0032, ADR-0041 §6, ADR-0043): cuando la revisión de `main` termina bien, compara el commit con
-# el de la imagen publicada `:main`, la que corre el servidor (solo si este workflow la firmó). Si cambió algún
-# archivo de la imagen (tools/ci/changes.mjs, con las reglas de .dockerignore), la construye en un runner ARM64 de
-# GitHub, la publica en GHCR etiquetada con el commit, la firma con cosign sin claves (la identidad de este
-# workflow en `main`, deploy/signature.sh), mueve `:main` a ese mismo digest, avisa al servidor por su tema
-# secreto de ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Si no cambió (solo documentación, pruebas o
-# herramientas), no construye ni avisa: el servidor sigue con su versión. Acciones de terceros fijadas por el SHA
-# de su commit (el comentario dice la versión). Genérico: lo propio de la aplicación (tope de la imagen, ruta y
-# campo de salud, nombre) sale de deploy/app.conf. No sabe de proveedores: el tema y la dirección son secretos
-# del ambiente «pruebas» (DEPLOY_NTFY_TOPIC, DEPLOY_URL; deploy/oracle/README.md, A5), así que no aparecen en el
-# repositorio ni en los registros públicos de las corridas.
+# Despliegue (ADR-0032, ADR-0041 §6, ADR-0043): cuando la revisión de `main` termina bien (toda la corrida, también
+# su trabajo `imagen`, que construyó la imagen al lado de la revisión: imagen.yml), compara el commit con el de la
+# imagen publicada `:main`, la que corre el servidor (solo si este workflow la firmó). Si cambió algún archivo de
+# la imagen (tools/ci/changes.mjs, con las reglas de .dockerignore), toma la imagen del artefacto «imagen» de esa
+# corrida (si su etiqueta dice ese commit), la publica en GHCR etiquetada con el commit, la firma con cosign sin
+# claves (la identidad de este workflow en `main`, deploy/signature.sh), mueve `:main` a ese mismo digest, avisa
+# al servidor por su tema secreto de ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Si no
+# cambió (solo documentación, pruebas o herramientas), no publica ni avisa: el servidor sigue con su versión. Si
+# la revisión falló, no corre: la imagen construida queda sin publicar en el artefacto, que se borra en un día.
+# Acciones de terceros fijadas por el SHA de su commit (el comentario dice la versión). Genérico: lo propio de la
+# aplicación (ruta y campo de salud, nombre) sale de deploy/app.conf. No sabe de proveedores: el tema y la
+# dirección son secretos del ambiente «pruebas» (DEPLOY_NTFY_TOPIC, DEPLOY_URL; deploy/oracle/README.md, A5), así
+# que no aparecen en el repositorio ni en los registros públicos de las corridas.
 name: Despliegue
 
 on:
@@ -34,9 +36,11 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04-arm
-    # id-token: el certificado de un solo uso con el que cosign firma (Sigstore); ningún secreto.
+    # id-token: el certificado de un solo uso con el que cosign firma (Sigstore); ningún secreto. actions: leer el
+    # artefacto «imagen» de la corrida de la revisión.
     permissions:
       contents: read
+      actions: read
       packages: write
       id-token: write
     outputs:
@@ -61,7 +65,6 @@ jobs:
           {
             echo "REPO=ghcr.io/${GITHUB_REPOSITORY,,}"
             echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${COMMIT}"
-            echo "MAX_IMAGE_BYTES=$APP_MAX_IMAGE_BYTES"
           } >> "$GITHUB_ENV"
           { echo "app=$APP_NAME"; echo "salud=$APP_HEALTH_PATH"; echo "campo=$APP_VERSION_FIELD"; } >> "$GITHUB_OUTPUT"
       # cosign fijado por su SHA-256, el mismo que usa el servidor.
@@ -70,13 +73,13 @@ jobs:
           deploy/signature.sh install "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       # Sin `:main` (la primera vez), si no se puede leer o si no tiene la firma de este workflow en main para su
-      # commit, construye: ante la duda, todo cambió. La etiqueta del commit cuenta solo con esa firma.
+      # commit, publica: ante la duda, todo cambió. La etiqueta del commit cuenta solo con esa firma.
       - name: ¿Cambió la imagen?
         id: cambios
         run: |
           published=$(tools/ci/main-image-commit.sh)
           if [[ $published == "$COMMIT" ]]; then
-            echo "La imagen :main ya es $COMMIT, firmada: no construye y vuelve a avisar al servidor."
+            echo "La imagen :main ya es $COMMIT, firmada: no la publica de nuevo y vuelve a avisar al servidor."
             echo "avisar=yes" >> "$GITHUB_OUTPUT"
           elif [[ -n $published ]] && git merge-base --is-ancestor "$COMMIT" "$published" 2>/dev/null; then
             echo "::notice title=Sin imagen nueva::Ya está publicada una versión más nueva ($published)."
@@ -84,43 +87,31 @@ jobs:
             echo "::notice title=Sin imagen nueva::No cambió ningún archivo de la imagen: el servidor sigue en $published."
             echo "Sin imagen nueva: el servidor sigue en \`$published\`." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "construir=yes" >> "$GITHUB_OUTPUT"
+            echo "publicar=yes" >> "$GITHUB_OUTPUT"
             echo "avisar=yes" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.cambios.outputs.construir == 'yes'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      # VERSION es el commit: el Dockerfile lo pone en el entorno (/api/health) y en la etiqueta
-      # org.opencontainers.image.revision (lo que leen este workflow y switch.sh).
-      # PUBLIC_DEMO_URL: la demo pública de GitHub Pages de este repositorio, para «Probar la demo» del ingreso
-      # (RF-US-14); sale del repositorio, no está escrita en ningún archivo.
-      - name: Construir
-        if: steps.cambios.outputs.construir == 'yes'
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      # La imagen que construyó imagen.yml en la corrida de la revisión que disparó este despliegue (ya comprobó
+      # su peso); solo si su etiqueta org.opencontainers.image.revision es este commit.
+      - name: Bajar la imagen
+        if: steps.cambios.outputs.publicar == 'yes'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          context: .
-          file: deploy/Dockerfile
-          platforms: linux/arm64
-          build-args: |
-            VERSION=${{ env.COMMIT }}
-            PUBLIC_DEMO_URL=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          tags: ${{ env.IMAGE }}
-          load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      # image.bytes: lo que ocupa desplegada (su sistema de archivos), igual con cualquier motor.
-      - name: Peso de la imagen
-        if: steps.cambios.outputs.construir == 'yes'
+          name: imagen
+          path: ${{ runner.temp }}/imagen
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Cargar la imagen
+        if: steps.cambios.outputs.publicar == 'yes'
         run: |
-          kb=$(docker run --rm --network none --user 0 --entrypoint du "$IMAGE" -skx /)
-          bytes=$(( ${kb%%[[:space:]]*} * 1024 ))
-          echo "image.bytes = $bytes (tope $MAX_IMAGE_BYTES)" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$bytes" -le "$MAX_IMAGE_BYTES"
+          docker load -i "$RUNNER_TEMP/imagen/imagen.tar"
+          revision=$(docker image inspect "$IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
+          [[ $revision == "$COMMIT" ]] ||
+            { echo "::error::La imagen del artefacto dice el commit «$revision», no $COMMIT."; exit 1; }
       # Firma el digest antes de mover `:main`, así el servidor nunca ve un `:main` sin firma, y comprueba la firma
       # como el servidor. `:main` es una copia exacta del manifiesto (--prefer-index=false): el mismo digest que
       # `:<commit>`, la misma firma.
       - name: Publicar en GHCR, firmar y mover :main
-        if: steps.cambios.outputs.construir == 'yes'
+        if: steps.cambios.outputs.publicar == 'yes'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

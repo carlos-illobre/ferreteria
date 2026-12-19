@@ -7,7 +7,12 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 // Files that change the image without entering the build context.
-const imageDefiners = new Set(["deploy/Dockerfile", ".dockerignore", ".github/workflows/deploy.yml"]);
+const imageDefiners = new Set([
+  "deploy/Dockerfile",
+  ".dockerignore",
+  ".github/workflows/imagen.yml",
+  ".github/workflows/deploy.yml",
+]);
 const codeDirs = ["src/", "tests/", "tools/", "deploy/", ".github/"];
 
 // Documentation nothing runs: proceso-sdd/ (no tool reads it, Constitución 9.2), and Markdown outside the code

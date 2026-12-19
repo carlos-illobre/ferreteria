@@ -37,10 +37,15 @@ anterior (se actualizan al abrir, ADR-0036).
      no entero: las pruebas leen `docs/analisis/muestras`). Ante cualquier duda (sin commit base, un
      commit que no está por un *force push*, un patrón de `.dockerignore` que no sabe leer, un error de git)
      responde «código».
-   - «Revisión» tiene siempre sus dos trabajos, `cambios` y `revisar`, y termina en éxito o error (sin
-     `paths-ignore`: un chequeo obligatorio salteado dejaría el PR esperando, y el despliegue espera la
-     revisión). Con solo documentación, `revisar` corre formato, `pnpm checks` (enlaces, cabeceras…) y
-     secretos; saltea lint, tipos, auditoría, pruebas, build y peso. «Recorridos completos» saltea su
+   - «Revisión» reparte `pnpm check` en trabajos que corren a la vez después de `cambios` (lint, tipos,
+     formato, chequeos propios, secretos y dependencias, build y peso, y las pruebas en dos partes), así que
+     dura lo del más largo. Su trabajo final, `revisar`, es el que dice «la revisión pasó»: corre aunque otro
+     falle, falla si alguno falló o se cortó, y junta los resultados y la cobertura de las dos partes de las
+     pruebas para exigir el 100 % de `vitest.config.ts` sobre el total (cada parte sola no lo mide: no cubre
+     todo). Termina siempre en éxito o error (sin `paths-ignore`: un chequeo obligatorio salteado dejaría el
+     PR esperando, y el despliegue espera la revisión). Con solo documentación corren formato, `pnpm checks`
+     (enlaces, cabeceras…) y secretos; se saltean lint, tipos, auditoría, pruebas, build y peso, y `revisar`
+     acepta esos salteados. «Recorridos completos» saltea su
      trabajo `recorrer`. Un PR compara su base con el commit de merge; un push a `main` compara el `main`
      anterior y además el commit de la imagen `:main` (punto 6): un commit de documentación que sigue a uno
      de código todavía no desplegado corre la revisión completa. Cada push a `main` tiene su corrida, que
@@ -69,12 +74,19 @@ anterior (se actualizan al abrir, ADR-0036).
      `switch.sh` sin correr la imagen; cuenta solo si la firma (abajo) nombra ese commit. La imagen final no
      trae con qué instalar programas (npm, npx, corepack, yarn, apk); `tini`, con su versión fijada.
    - **Archivos de la imagen:** los que entran al build según `.dockerignore` (su lista de permitidos con
-     exclusiones), más `deploy/Dockerfile`, `.dockerignore` y `deploy.yml`. `.dockerignore` es la única
-     fuente de esa lista.
-   - `deploy.yml` corre con `workflow_run` **solo cuando la revisión de `main` terminó bien**, en un
-     runner **ARM nativo** de GitHub; acciones de terceros **fijadas por el SHA de su commit**; permisos
-     del `GITHUB_TOKEN` limitados a `contents: read`, `packages: write` e `id-token: write` (solo para firmar);
-     caché de build de GitHub Actions (`type=gha`).
+     exclusiones), más `deploy/Dockerfile`, `.dockerignore`, `imagen.yml` y `deploy.yml`. `.dockerignore` es
+     la única fuente de esa lista.
+   - **Construir al lado de la revisión:** en cada push a `main`, «Revisión» llama a `imagen.yml`, que
+     construye la imagen en un runner **ARM nativo** de GitHub mientras corren los demás trabajos, comprueba
+     su peso y la deja en el artefacto `imagen` de esa corrida (se borra en un día). Solo lee: no publica, no
+     firma ni avisa. Si esa construcción falla, la corrida de la revisión falla. Caché de build de GitHub
+     Actions (`type=gha`).
+   - `deploy.yml` corre con `workflow_run` **solo cuando toda la corrida de la revisión de `main` terminó
+     bien** (también su trabajo `imagen`), en un runner **ARM nativo**; acciones de terceros **fijadas por el
+     SHA de su commit**; permisos del `GITHUB_TOKEN` limitados a `contents: read`, `actions: read` (bajar el
+     artefacto de esa corrida), `packages: write` e `id-token: write` (solo para firmar). Publica la imagen del
+     artefacto solo si su etiqueta `org.opencontainers.image.revision` es ese commit. Si la revisión falla, no
+     corre: nada se publica ni se despliega.
    - **Firma:** cada imagen publicada se firma con **cosign sin claves** (Sigstore: un certificado de un solo
      uso para la identidad del workflow,
      `https://github.com/<dueño>/<repositorio>/.github/workflows/deploy.yml@refs/heads/main`, registrado en el
@@ -88,11 +100,11 @@ anterior (se actualizan al abrir, ADR-0036).
      `main` anterior, porque pueden venir varios commits de documentación después de uno de código), solo si
      `:main` tiene esa firma para ese commit (`tools/ci/main-image-commit.sh`); si no, la trata como si no
      existiera:
-     - si cambió un archivo de la imagen (o no hay `:main`, o no se puede leer): construye, publica en GHCR
+     - si cambió un archivo de la imagen (o no hay `:main`, o no se puede leer): publica en GHCR la del artefacto,
        `:<commit>`, mueve `:main` al **mismo digest** (copia exacta del manifiesto), avisa al servidor por
        su tema secreto de ntfy y espera que `/api/health` informe el commit (ADR-0032 §4);
-     - si no cambió: no construye ni avisa; el resumen de la corrida dice en qué commit sigue el servidor;
-     - si `:main` ya es ese commit, firmado (se volvió a correr): vuelve a avisar y a esperar, sin construir;
+     - si no cambió: no publica ni avisa; el resumen de la corrida dice en qué commit sigue el servidor;
+     - si `:main` ya es ese commit, firmado (se volvió a correr): vuelve a avisar y a esperar, sin publicar;
      - si `:main` es un commit posterior: no hace nada (nunca mueve `:main` hacia atrás).
      En la VPS la baja Podman (ADR-0045).
    - Las pruebas y dónde corre cada una: ADR-0046.
