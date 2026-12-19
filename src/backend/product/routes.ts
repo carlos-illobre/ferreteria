@@ -2,6 +2,7 @@
 // that is known of it, where it is and its minimum, a write-off and the % chosen (from Productos too). Its barcode
 // and its photo go through Productos's.
 import { Hono } from "hono";
+import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { validBody } from "@backend/app/validBody";
 import { markupSchema, stockPlaceSchema, writeOffSchema } from "@shared/product/schemas";
@@ -11,7 +12,15 @@ import { saveStockPlace } from "./saveStockPlace";
 import { writeOffUnits } from "./writeOffUnits";
 
 export const routes = new Hono<AppEnv>()
-  .get("/file", async (c) => c.json(await productFileData(c.var.db, c.var.clock(), c.req.query("id") ?? "")))
-  .post("/place", async (c) => c.json(await saveStockPlace(c, await validBody(c, stockPlaceSchema))))
-  .post("/writeOff", async (c) => c.json(await writeOffUnits(c, await validBody(c, writeOffSchema))))
-  .post("/markup", async (c) => c.json(await saveMarkup(c, await validBody(c, markupSchema))));
+  .get("/file", allow("products.view"), async (c) =>
+    c.json(await productFileData(c.var.db, c.var.clock(), c.req.query("id") ?? "")),
+  )
+  .post("/place", allow("products.edit"), async (c) =>
+    c.json(await saveStockPlace(c, await validBody(c, stockPlaceSchema))),
+  )
+  .post("/writeOff", allow("products.edit"), async (c) =>
+    c.json(await writeOffUnits(c, await validBody(c, writeOffSchema))),
+  )
+  .post("/markup", allow("products.edit"), async (c) =>
+    c.json(await saveMarkup(c, await validBody(c, markupSchema))),
+  );

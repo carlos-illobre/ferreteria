@@ -1,47 +1,78 @@
-// The security test (ADR-0046, ADR-0043 §4–5): it walks every route of every <feature>/routes.ts, so a new
-// route is covered without writing anything: 401 without session, 403 from another site, 413 with too much
-// body. The probe stands for the features until the first one exists.
-import { Hono } from "hono";
+// The security test (ADR-0046, ADR-0043 §4–5, ADR-0047 §3): it walks every route of every <feature>/routes.ts, so
+// a new route is covered without writing anything: it starts with an allow guard, someone without roles gets 403
+// on every route that asks for a permission, and only what anyone signed in may do skips one (RF-US-22); 401
+// without session, 403 from another site, 413 with too much body.
 import { describe, expect, it } from "vitest";
-import type { AppEnv } from "./appEnv";
+import { allow, isAllowGuard } from "./access";
 import { featureModules } from "./featureModules";
+import { featureRoutes, type FeatureRoute } from "./featureRoutes";
 import { isRead } from "./isRead";
+import { holdOnly } from "./permissionFixtures";
 import { testApp } from "./testApp";
 
-const probe = new Hono<AppEnv>().get("/screen", (c) => c.json({})).post("/action", (c) => c.json({}));
-const modules = { ...featureModules.routes, "../probe/routes.ts": { routes: probe } };
-
-const routes = Object.entries(modules).flatMap(([file, { routes }]) =>
-  routes.routes
-    .filter((route) => route.method !== "ALL")
-    .map((route) => ({ method: route.method, path: `/api/${file.split("/")[1]}${route.path}` })),
-);
+const routes = featureRoutes(featureModules.routes);
 const actions = routes.filter((route) => !isRead(route.method));
-const name = ({ method, path }: { method: string; path: string }): string => `${method} ${path}`;
+const guarded = routes.filter((route) => route.first !== allow.signedIn);
+const name = ({ method, path }: FeatureRoute): string => `${method} ${path}`;
+const each = (list: FeatureRoute[]): (readonly [string, FeatureRoute])[] =>
+  list.map((route) => [name(route), route] as const);
+
+// RF-US-22, permisos.md «Sin permiso»: signing out, the fingerprint, the phone as the computer's reader or camera,
+// Configuración and the header's report button.
+const forAnyone = [
+  "GET /api/login/account",
+  "POST /api/login/fingerprint/new",
+  "POST /api/login/fingerprint/save",
+  "POST /api/login/signOut",
+  "GET /api/settings/preferences",
+  "POST /api/settings/preferences",
+  "POST /api/feedback/shot",
+  "POST /api/feedback/send",
+  "POST /api/catalog/scan",
+  "POST /api/catalog/phoneScan",
+];
 
 describe("security of every route", () => {
-  it.each(routes.map((route) => [name(route), route] as const))(
-    "ADR-0043 §4: %s without session answers 401",
+  it.each(each(routes))("ADR-0047 §3: %s starts with an allow guard", (_, { first }) => {
+    expect(isAllowGuard(first)).toBe(true);
+  });
+
+  it("RF-US-22: only what anyone who signs in may do needs no permission", () => {
+    const open = routes.filter((route) => route.first === allow.signedIn).map(name);
+    expect(open.sort()).toEqual([...forAnyone].sort());
+  });
+
+  it.each(each(guarded))(
+    "RF-US-19: %s without roles answers 403 no_permission",
     async (_, { method, path }) => {
-      const { request } = await testApp({ routes: modules });
-      expect((await request(path, { method, headers: { Cookie: "" } })).status).toBe(401);
+      const test = await testApp();
+      await holdOnly(test, []);
+      const response = await test.request(path, { method });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({
+        code: "no_permission",
+        message: "This needs a permission you do not have.",
+        permission: expect.any(String),
+      });
     },
   );
 
-  it.each(actions.map((route) => [name(route), route] as const))(
-    "ADR-0043 §4: %s from another site answers 403",
-    async (_, { method, path }) => {
-      const { request } = await testApp({ routes: modules });
-      for (const origin of ["https://other.example", "", "null"]) {
-        expect((await request(path, { method, headers: { Origin: origin } })).status).toBe(403);
-      }
-    },
-  );
+  it.each(each(routes))("ADR-0043 §4: %s without session answers 401", async (_, { method, path }) => {
+    const { request } = await testApp();
+    expect((await request(path, { method, headers: { Cookie: "" } })).status).toBe(401);
+  });
 
-  it.each(actions.map((route) => [name(route), route] as const))(
+  it.each(each(actions))("ADR-0043 §4: %s from another site answers 403", async (_, { method, path }) => {
+    const { request } = await testApp();
+    for (const origin of ["https://other.example", "", "null"]) {
+      expect((await request(path, { method, headers: { Origin: origin } })).status).toBe(403);
+    }
+  });
+
+  it.each(each(actions))(
     "ADR-0043 §5: %s with more than 100 KB of body answers 413",
     async (_, { method, path }) => {
-      const { request } = await testApp({ routes: modules });
+      const { request } = await testApp();
       const body = JSON.stringify({ text: "x".repeat(100 * 1024) });
       expect((await request(path, { method, body })).status).toBe(413);
     },

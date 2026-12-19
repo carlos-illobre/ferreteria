@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { featureModules } from "./featureModules";
+import { featureRoutes } from "./featureRoutes";
 import { fileKinds } from "./fileKinds";
 import { isRead } from "./isRead";
 import { testApp } from "./testApp";
@@ -21,11 +22,7 @@ const pathsIn = (matcher: string): string[][] => {
     .map((line) => line.trim().split(/\s+/).slice(1).sort());
 };
 
-const actions = Object.entries(featureModules.routes).flatMap(([file, { routes }]) =>
-  routes.routes
-    .filter((route) => route.method !== "ALL" && !isRead(route.method))
-    .map((route) => ({ method: route.method, path: `/api/${file.split("/")[1]}${route.path}` })),
-);
+const actions = featureRoutes(featureModules.routes).filter((route) => !isRead(route.method));
 
 // The kinds whose limit each route raises the body to (saveFile, phonePhoto): every read of a kind's maxBytes
 // is noted for the request in flight.
