@@ -16,7 +16,7 @@ para poder trazarlo del requerimiento al código y a la prueba.
 
 ## Artículo 2 — Fases y roles
 
-2.1. Orden de las fases: **análisis** (rol Business Analyst) → **casos de uso** → **UI/UX**
+2.1. Orden de las fases de un **proyecto que empieza**: **análisis** (rol Business Analyst) → **casos de uso** → **UI/UX**
 (diseño de las pantallas) → **diseño arquitectónico de UI** → **planificación** → **construcción del frontend** →
 **arquitectura general** → **planificación** → **construcción**. El responsable explica las dos
 últimas al llegar a ellas.
@@ -59,6 +59,19 @@ responsable aprueba.
 2.2. No se escribe código de la aplicación hasta cerrar la fase de análisis.
 2.3. Las decisiones técnicas que surjan antes de la arquitectura general se registran como ADR de
 tipo OK; esa fase las revisa.
+2.4. Una **ampliación** (una funcionalidad nueva que el responsable pide sobre la aplicación ya construida)
+sigue estas fases, en orden: **análisis** → **diseño** → **planificación** → **construcción** → **auditoría de
+seguridad**.
+2.4.1. El **análisis** escribe los requerimientos y los casos de uso, y el responsable aprueba cada uno con su
+tipo (artículo 3).
+2.4.2. El **diseño** registra cada decisión técnica en un ADR que el responsable aprueba. El diseño de las
+pantallas nuevas o cambiadas es una tarea del plan, con sus capturas (2.1.2 y 2.1.3).
+2.4.3. La **planificación** sigue 2.1.4 y 2.1.5: tarjetas en el plan de construcción, con lo que lee cada
+tarea, de qué es dueña, de cuáles depende y cuándo está lista. La construcción empieza cuando el responsable
+aprueba el ADR y las tarjetas.
+2.4.4. La **auditoría de seguridad** la hacen agentes que no construyeron la ampliación, uno por área (servidor,
+pantallas, despliegue), sobre el código que la ampliación agregó o cambió. Cada hallazgo se corrige en una
+tarea propia o el responsable lo acepta de forma explícita. La ampliación termina cuando el responsable lo dice.
 
 ## Artículo 3 — Tipos de respuesta: SI, OK y NO
 
