@@ -2,7 +2,9 @@
 
 Los permisos fijos de RF-US-15, agrupados por pantalla. El **id** es el nombre en el código (lo que guarda la base
 y lo que declara cada pedido al servidor, [ADR-0047](../adr/0047-roles-y-permisos.md)); el **nombre** y **qué deja
-hacer** son los textos que muestra la pantalla Roles, tal cual. El SuperAdministrador los tiene todos (RF-US-17).
+hacer** son los textos que muestra la pantalla Roles, tal cual; la **pantalla** es el grupo en el que los muestra.
+El SuperAdministrador los tiene todos (RF-US-17). En el código, cada funcionalidad declara los suyos en un archivo de
+su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ellos.
 
 **Necesita:** los permisos que se marcan solos al marcar este, y que no se pueden desmarcar mientras este siga
 marcado (RF-US-16). Una pantalla aparece en el menú si la persona tiene al menos uno de sus permisos. Los costos (precio de lista,
@@ -56,3 +58,4 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Administración | `users.manage` o `users.roles` |
 | La lista de roles en Administración | `users.roles` o `roles.manage` |
+| Quién puede dar un permiso que falta: los roles que lo tienen y el nombre de quienes pueden darlos (RF-US-28) | Cualquiera que entra |

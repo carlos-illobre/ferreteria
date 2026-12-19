@@ -7,7 +7,7 @@
   Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente; al
   escanearlo con el celular, este pide la huella y la laptop queda logueada. La laptop también
   ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
-- **RF-US-03** `[SI?]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-25).
+- **RF-US-03** `[SI?]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-28).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
@@ -50,9 +50,9 @@
   define el sistema, cada uno con su nombre, una explicación de una línea en palabras simples y los permisos que
   necesita (por ejemplo, «Cambiar productos» necesita «Ver productos»); no se crean, no se renombran ni se borran
   desde la aplicación. La lista está en [permisos.md](permisos.md).
-- **RF-US-16** `[SI?]` **Roles.** Un rol es un nombre con un grupo de permisos. En la pantalla **Roles** se crean
-  roles, se les cambia el nombre, se les suman o sacan permisos y se borran. El nombre es obligatorio y no se
-  repite (sin importar mayúsculas). Un rol puede quedar sin permisos.
+- **RF-US-16** `[SI?]` **Roles.** Un rol es un nombre, una descripción opcional y un grupo de permisos. En la
+  pantalla **Roles** se crean roles, se les cambia el nombre o la descripción, se les suman o sacan permisos y se
+  borran. El nombre es obligatorio y no se repite (sin importar mayúsculas). Un rol puede quedar sin permisos.
   `[OK?]` **Permisos que se necesitan:** al marcar un permiso se marcan también los que necesita. Un permiso que
   necesita otro permiso marcado no se puede desmarcar: queda marcado, con «Lo necesita «…»», hasta desmarcar el
   que lo necesita.
@@ -82,14 +82,26 @@
   cualquiera que entra, sin permisos: salir, registrar la huella, conectar el celular, sus preferencias
   (Configuración) y reportar un error o una mejora con el botón de la cabecera.
 - **RF-US-23** `[OK?]` **Sin roles.** Una cuenta autorizada sin roles entra igual y ve, en vez de Vender: «Todavía
-  no tenés permisos. Pedile a quien maneja el sistema que te dé un rol.», con el menú reducido a lo que puede
-  cualquiera (RF-US-22).
+  no tenés permisos.», con quién se los puede dar (RF-US-28) y el menú reducido a lo que puede cualquiera
+  (RF-US-22).
 - **RF-US-24** `[SI?]` **Los cambios valen enseguida.** Al sacarle un rol a alguien, o un permiso a un rol, esa
   persona deja de poder hacerlo desde su siguiente acción, aunque tenga la pantalla abierta; sus pantallas abiertas
   se actualizan solas (el menú y los botones cambian sin volver a entrar). Lo mismo al darle un permiso.
 - **RF-US-25** `[OK?]` **Avisos antes de perder permisos.** Borrar un rol que tienen personas avisa cuántas lo
   tienen («2 personas tienen este rol: lo pierden.»); al borrarlo, lo pierden. Quitar un correo le quita sus roles:
   si se lo vuelve a autorizar, entra sin roles.
+- **RF-US-26** `[OK?]` **Límites.** Como mucho 100 roles en el sistema y 50 roles por persona; el nombre de un rol,
+  hasta 40 letras, y su descripción, hasta 200. Al llegar a un límite, la pantalla lo dice («Llegaste al máximo de
+  100 roles: borrá uno que no se use.») y no deja seguir.
+- **RF-US-27** `[OK?]` **Dos personas cambiando el mismo rol.** Si alguien guarda un rol que otra persona cambió
+  mientras lo editaba, no se pisa: se avisa «Alguien cambió este rol mientras lo editabas. Mirá cómo quedó y volvé
+  a hacer tu cambio.» y se muestra el rol como quedó. Lo mismo al borrarlo. Dar o quitar roles a una persona se
+  guarda rol por rol, así dos personas que lo hacen a la vez no se pisan.
+- **RF-US-28** `[OK?]` **El aviso «sin permiso» dice quién lo da.** Cuando a alguien le falta un permiso (una
+  pantalla que no puede abrir, o la cuenta sin roles), el aviso nombra los roles que tienen ese permiso y las
+  personas que pueden darle esos roles, por su nombre y nunca por su correo: «Para ver Reportes hace falta el rol
+  Gerencia. Te lo pueden dar: Ana Pérez, Juan Gómez.». El nombre es el de su cuenta de Google; quien todavía no
+  entró nunca no aparece. A la cuenta sin roles le nombra quiénes pueden darle un rol.
 
 **Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**, para que si se
 pierde el acceso a una cuenta de Google quede la otra.

@@ -4,21 +4,24 @@
 aplicación, sin programar.
 **Actores:** quien tiene el permiso de cada acción (RF-US-19); cualquier usuario, para lo que no pide permiso.
 **Requisitos:** RF-US-03, RF-US-15, RF-US-16, RF-US-17, RF-US-18, RF-US-19, RF-US-20, RF-US-21, RF-US-22,
-RF-US-23, RF-US-24, RF-US-25; catálogo en [permisos.md](../requerimientos/permisos.md).
+RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28; catálogo en [permisos.md](../requerimientos/permisos.md).
 **Dependencias:** CU-01 (dura: usuarios autorizados y sesión).
 
 ## Flujo principal — crear un rol (pantalla Roles, permiso «Roles»)
 1. El usuario abre **Roles** (en «Más»). Ve los roles con cuántas personas tiene cada uno; SuperAdministrador
    primero, marcado «Tiene todos los permisos», sin acciones. Los roles que tiene el propio usuario se ven, sin
    acciones: «Tenés este rol: no lo podés cambiar» (RF-US-20).
-2. Toca «Nuevo rol», escribe el nombre y marca los permisos, agrupados por pantalla, cada uno con su explicación.
+2. Toca «Nuevo rol», escribe el nombre (hasta 40 letras) y, si quiere, una descripción (hasta 200), y marca los permisos, agrupados por pantalla, cada uno con su explicación.
    Al marcar uno, se marcan solos los que necesita; esos no se pueden desmarcar mientras el que los necesita siga
    marcado («Lo necesita «Cambiar productos»»).
 3. Lo guarda. El rol aparece en la lista y ya se puede dar a las personas.
 
 ## Flujo — cambiar un rol
 1. En Roles, abre un rol que no sea SuperAdministrador ni uno que tenga el propio usuario.
-2. Cambia el nombre o marca y desmarca permisos (con los que se necesitan, como al crear), y guarda.
+2. Cambia el nombre, la descripción o marca y desmarca permisos (con los que se necesitan, como al crear), y
+   guarda.
+   - Si otra persona cambió o borró el rol mientras lo editaba: «Alguien cambió este rol mientras lo editabas. Mirá
+     cómo quedó y volvé a hacer tu cambio.», con el rol como quedó (RF-US-27).
 3. Quienes tienen ese rol ganan o pierden esos permisos desde su siguiente acción; sus pantallas abiertas se
    actualizan solas (RF-US-24).
 
@@ -35,13 +38,14 @@ RF-US-23, RF-US-24, RF-US-25; catálogo en [permisos.md](../requerimientos/permi
 
 ## Flujo — entrar sin roles
 1. Una persona con su correo autorizado y sin roles entra como siempre (CU-01).
-2. Ve «Todavía no tenés permisos. Pedile a quien maneja el sistema que te dé un rol.» y, en el menú, solo lo que
-   puede cualquiera (RF-US-22, RF-US-23).
+2. Ve «Todavía no tenés permisos.», con el nombre de quienes pueden darle un rol (RF-US-28), y en el menú solo lo
+   que puede cualquiera (RF-US-22, RF-US-23).
 3. Cuando le dan un rol, la pantalla se actualiza sola y aparece lo que ahora puede hacer.
 
 ## Flujo alternativo — pantalla sin permiso
 Si alguien llega a una pantalla que no puede abrir (dirección guardada, permiso quitado mientras la miraba), ve «No
-tenés permiso para ver esta pantalla.» y el menú con lo que sí puede abrir. Lo cargado en una venta en curso no se
+tenés permiso para ver esta pantalla.», qué roles tienen ese permiso y el nombre de quienes pueden dárselo
+(RF-US-28), y el menú con lo que sí puede abrir. Lo cargado en una venta en curso no se
 pierde: queda guardado en el dispositivo como al actualizar la versión (RF-GE-04).
 
 ## Reglas
@@ -53,6 +57,8 @@ pierde: queda guardado en el dispositivo como al actualizar la versión (RF-GE-0
 - Como nadie se quita SuperAdministrador a sí mismo, quien se lo quita a otro lo sigue teniendo: siempre queda uno.
 - Se recomienda tener al menos dos cuentas con SuperAdministrador, por si se pierde una; el sistema no lo exige.
 - El nombre de un rol es obligatorio, no se repite (sin importar mayúsculas) y no puede ser «SuperAdministrador».
+- Límites: 100 roles, 50 roles por persona, nombre de 40 letras y descripción de 200 (RF-US-26).
+- Un cambio sobre un rol que otra persona acaba de cambiar no se guarda: se avisa (RF-US-27).
 - Un correo nuevo se autoriza sin roles; quitar un correo le quita sus roles.
 - El servidor decide: cada pedido verifica su permiso, y lo que una persona no puede ver no se le manda.
 - Pendiente: quién cambió qué roles y permisos lo va a guardar el módulo de auditoría, un desarrollo aparte.

@@ -2,7 +2,7 @@
 
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-19
-- **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-25, CU-19,
+- **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-28, CU-19,
   [permisos.md](../requerimientos/permisos.md); RNF-26; ADR-0008, ADR-0020, ADR-0022, ADR-0028, ADR-0029, ADR-0030,
   ADR-0031, ADR-0043, ADR-0046
 
@@ -31,6 +31,11 @@
 | Dónde se declara el permiso | **En la ruta, como primer manejador:** `.post("/charge", allow("sell.charge"), …)` | Se ve en la misma línea; la prueba lo encuentra recorriendo las rutas | Una palabra más por ruta |
 | | Un mapa aparte ruta → permiso | Todo junto | Dos lugares que se desincronizan |
 | | Dentro de cada operación | Cerca de la regla | Fácil de olvidar; no se puede verificar sin correr cada caso |
+| Dónde se declaran los permisos | **Un archivo por funcionalidad, juntados por glob y verificados al arrancar** | Un permiso nuevo no toca un archivo común; otro proyecto escribe solo los suyos; un error de `needs` no llega a correr | Un glob más |
+| | Un único archivo con todos | Se ve todo junto | Archivo común que todas las tareas tocan (choques en paralelo) |
+| Dos personas con el mismo rol | **Versión del rol: se guarda solo si nadie lo cambió** | Nadie pisa sin saberlo; una condición en el `update` | La segunda persona vuelve a hacer su cambio |
+| | Gana el último | Nada que hacer | Se pierde un cambio sin aviso |
+| | Bloquear el rol mientras se edita | Nadie choca | Bloqueos que quedan colgados; contra RNF-28 (temporizadores para soltarlos) |
 | Cuándo se leen los permisos | **En cada pedido, de la base** | Un permiso quitado rige en el pedido siguiente (RF-US-24) | Una consulta por pedido (microsegundos en SQLite, como la sesión) |
 | | Guardados en la sesión | Sin consulta | Quitar un permiso no rige hasta volver a entrar |
 | SuperAdministrador | **Fila fija en `role`, sin filas de permisos: «todos» se calcula con el catálogo** | Un permiso nuevo del código ya es suyo sin migrar nada (RF-US-17) | Un caso especial en una función |
@@ -45,8 +50,12 @@
      README.md                 for an AI agent of ANOTHER project (English): what it does, the functions to call,
                                how to plug it in step by step, the tables, the tests the host must have
      shared/                   plain TypeScript for server and screens (no Preact, DOM nor Node)
-       types.ts                PermissionId, PermissionCatalog (id, name, explanation, group, needs), Role, RoleRow
-       withNeeds.ts            withNeeds(catalog, ids): the ids plus everything they need, recursively
+       types.ts                PermissionId, PermissionDeclaration (id, group, name, explanation, needs),
+                               PermissionCatalog, Role, RoleRow
+       buildCatalog.ts         buildCatalog(declarations): the catalogue with its groups and the closure of «needs»;
+                               throws on an unknown id in needs, a repeated id or a cycle
+       withNeeds.ts            withNeeds(catalog, ids): the ids plus everything they need (the precomputed closure)
+       roleSchemas.ts          Valibot schemas with the limits (name ≤ 40, description ≤ 200)
        can.ts                  can(permissions, id), canAny(permissions, ids)
        superAdmin.ts           superAdminRoleId = "superAdmin", superAdminName = "SuperAdministrador"
      server/
@@ -54,7 +63,9 @@
        permissionsOf.ts        permissionsOf(db, userId, catalog): Promise<Set<PermissionId>>
        createAllow.ts          createAllow({ catalog, dbOf, userIdOf }) → allow(id), allow.anyOf(...ids),
                                allow.signedIn, isAllowGuard(handler) (for the host's route test)
-       saveRole.ts deleteRole.ts listRoles.ts setUserRoles.ts removeUserRoles.ts grantSuperAdmin.ts
+       saveRole.ts deleteRole.ts listRoles.ts giveRole.ts takeRole.ts removeUserRoles.ts grantSuperAdmin.ts
+       whoCanGrant.ts          whoCanGrant(db, catalog, permission): the roles that have it and the ids of the users
+                               who can give those roles (the host turns ids into names)
        accessError.ts          AccessError(status, code, message), mapped by the host to its own errors
      migrations/<yyyymmddhhmm>_access_<what>.ts
    ```
@@ -62,17 +73,23 @@
      `valibot`; nunca `@backend`, `@shared`, `@frontend` ni otro `src/modules/*`. El backend importa
      `@modules/access/server/*` y `@modules/access/shared/*`; `src/shared` y el frontend, solo
      `@modules/access/shared/*`.
-   - **El catálogo es de la aplicación:** `src/shared/roles/permissionCatalog.ts` (como `paramCatalog`) lista los
-     permisos de [permisos.md](../requerimientos/permisos.md) con su id, nombre, explicación, grupo (pantalla) y
-     `needs`. El módulo lo recibe como argumento; no tiene permisos propios. Una prueba del módulo verifica que todo
-     `needs` exista en el catálogo y que no haya ciclos.
+   - **Cada funcionalidad declara sus permisos** en `src/shared/<feature>/permissions.ts`
+     (`export const permissions: PermissionDeclaration[]`), con id, grupo (la pantalla), nombre, explicación y
+     `needs`, como en [permisos.md](../requerimientos/permisos.md). `src/shared/roles/permissionCatalog.ts` los junta
+     por glob (`import.meta.glob`, como las rutas) y llama a `buildCatalog`: un permiso nuevo es una línea en el
+     archivo de su funcionalidad, sin tocar un archivo común. El módulo no tiene permisos propios; otro proyecto solo
+     escribe sus archivos de permisos.
+   - **El catálogo se verifica al arrancar:** `buildCatalog` calcula una vez la clausura de `needs` y lanza un error
+     si algo no cierra (un `needs` que no existe, un id repetido, un ciclo); el servidor no arranca. Una prueba de
+     Ferrebress (`permissionCatalog.test.ts`) hace lo mismo en `pnpm check`, y las del módulo prueban cada error.
    - **Pruebas del módulo al 100 %** (`vitest.config.ts` suma `src/modules`), sin la base ni las rutas de
      Ferrebress: una base SQLite en memoria con sus migraciones y una tabla de usuarios inventada.
    - **Sin interruptor de encendido:** un proyecto que no quiere roles no lo enchufa (YAGNI).
 2. **Modelo de datos** (migraciones del módulo, reglas de ADR-0022: solo `text` e `integer`, tablas estrictas,
    sin SQL crudo):
    - `role`: `id` (UUID v7, o `superAdmin`), `name`, `name_key` (nombre en minúsculas y sin acentos, único: el
-     nombre no se repite sin importar mayúsculas, RF-US-16), `created_at`.
+     nombre no se repite sin importar mayúsculas, RF-US-16), `description` (texto, vacío si no tiene), `version`
+     (entero que sube en cada cambio), `created_at`.
    - `role_permission`: `role_id`, `permission` (el id del catálogo); clave (`role_id`, `permission`).
    - `user_role`: `user_id`, `role_id`; clave (`user_id`, `role_id`). `user_id` es texto sin clave foránea a la
      tabla de usuarios, que es de cada aplicación.
@@ -85,16 +102,32 @@
      `needs_permission`): la pantalla nunca lo manda, porque marca solos los que se necesitan y no deja desmarcarlos
      (RF-US-16).
    - **Lo propio no se cambia por el permiso mismo:** `saveRole` y `deleteRole` reciben quién actúa y rechazan un
-     rol que esa persona tiene (403 `own_role`); `setUserRoles` rechaza los roles propios (403 `own_roles`). Es lo
-     que dicen los permisos «Roles» y «Dar roles», no una excepción para nadie (RF-US-20). `setUserRoles` recibe
-     los permisos de quien actúa: sumar o sacar `superAdmin` pide `users.superAdmin` (403 `no_permission`); el
+     rol que esa persona tiene (403 `own_role`); `giveRole` y `takeRole` rechazan los roles propios (403 `own_roles`). Es lo
+     que dicen los permisos «Roles» y «Dar roles», no una excepción para nadie (RF-US-20). `giveRole` y `takeRole`
+     reciben los permisos de quien actúa: sumar o sacar `superAdmin` pide `users.superAdmin` (403 `no_permission`); el
      resto, `users.roles`.
    - Borrar un rol borra sus `role_permission` y `user_role` en la misma transacción (RF-US-25).
+   - **Dos personas con el mismo rol (RF-US-27):** la pantalla manda la `version` con la que abrió el rol.
+     `saveRole` y `deleteRole` cambian el rol solo si sigue en esa versión (cambio de estado condicionado, ADR-0022
+     §5: `where version = <la leída>`, `version + 1`); 0 filas tocadas: 409 `role_changed` y la pantalla muestra el
+     aviso con el rol como quedó. Sin bloqueos de filas.
+   - **Dar y quitar roles a una persona** es una acción por rol (`giveRole`, `takeRole`), idempotente: dos personas
+     que lo hacen a la vez no se pisan y no hace falta versión.
+   - **Límites (RF-US-26):** nombre ≤ 40 y descripción ≤ 200 en los esquemas (`roleSchemas.ts`, 400
+     `invalid_body`); como mucho 100 roles (`saveRole` de uno nuevo, 409 `too_many_roles`) y 50 roles por persona
+     (`giveRole`, 409 `too_many_user_roles`). Son opciones del módulo con esos valores por defecto; no se exponen
+     en Administración porque no le sirven a nadie del negocio (RF-CF-03).
 3. **El servidor es la autoridad:**
    - Toda ruta de `routes.ts` lleva como **primer manejador** `allow("<id>")`, `allow.anyOf(...)` (los datos que
      comparten pantallas, permisos.md «Lo que comparten varias pantallas») o `allow.signedIn` (lo que puede
      cualquiera, RF-US-22). `publicRoutes.ts` es lo público, sin sesión (ADR-0031). Sin el permiso: 403
-     `{ code: "no_permission" }`.
+     `{ code: "no_permission", message, permission }`.
+   - **Quién lo da (RF-US-28):** `GET /api/roles/grant?permission=<id>` (`allow.signedIn`) devuelve los roles que
+     tienen ese permiso y el **nombre** de quienes pueden darlos (`whoCanGrant`), sin la persona que pregunta y
+     nunca el correo. El nombre es el de la cuenta de Google: el ingreso pide también el alcance `profile` (no
+     sensible, como `openid` y `email`, ADR-0031 §1) y guarda `name` en una columna nueva de `authorized_user` en
+     cada ingreso con Google; sin nombre todavía, la persona no se nombra. La página de privacidad suma el nombre
+     (RF-US-13).
    - `allow` lee los permisos de la base **en cada pedido** y los deja en `c.var.permissions`: un rol o permiso
      quitado rige desde el pedido siguiente (RF-US-24). `src/backend/app/access.ts` es el único archivo que conecta
      el módulo (`createAllow` con el catálogo, `c.var.db` y `c.var.session.userId`) y exporta `allow`.
