@@ -11,7 +11,8 @@
   «¿Sos vos en esa compu?» (con el título «Confirmá la compu»). Con «Sí, soy yo» pide la huella y la laptop queda logueada; con «No, cancelar» la
   laptop no entra. Así, un código que otra persona hace llegar al celular (por mensaje o en otra pantalla) no le
   abre a esa persona la sesión sin que el dueño del celular lo note. La laptop también ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
-- **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30).
+- **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32 y
+  RF-US-33).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
@@ -35,8 +36,8 @@
   simples qué datos guarda el sistema, con quién los comparte, dónde y por cuánto tiempo, qué cookies usa y a quién
   pedir ver o borrar los datos; describe solo lo que el sistema hace y muestra la fecha de su último cambio. Se llega
   desde un enlace discreto «Privacidad» en el ingreso (compu y celular). El correo de contacto no está en el código:
-  es un ajuste del servidor (`CONTACT_EMAIL`), que también es el ancla del SuperAdministrador (RF-US-30); sin él, la
-  página dice que se consulte en persona en el local. Google
+  es un ajuste del servidor (`CONTACT_EMAIL`), que no da ningún rol (el ancla del SuperAdministrador es otro correo,
+  RF-US-30); sin él, la página dice que se consulte en persona en el local. Google
   la pide para publicar el ingreso con Google (RF-US-01).
 - **RF-US-14** `[OK]` **Demo pública:** la versión de GitHub Pages (ADR-0015) es una demo con los datos inventados,
   sin servidor ni Google, para que cualquiera vea cómo se usa. En su ingreso se entra de un toque, con «Continuar
@@ -54,7 +55,8 @@
   celular, al abrir la aplicación o a mitad de una tarea. Una sesión que solo terminó (se cerró Chrome en la compu,
   el celular pide la huella del día, pasaron sus días) no borra nada: la sesión siguiente no baja el catálogo
   entero otra vez (RNF-13). Solo el dispositivo que tiene esa sesión se entera de que la cuenta se quitó; nadie más
-  puede preguntar si un correo tiene acceso.
+  puede preguntar si un correo tiene acceso. Si en el dispositivo entra otra cuenta, se borra lo que guardaba la
+  anterior.
 
 ## Roles y permisos
 
@@ -90,17 +92,22 @@
   - cada rol fijo: su propio permiso exclusivo.
 - **RF-US-19** `[SI]` **El permiso manda, no el rol.** Cada acción de cada pantalla la puede hacer cualquiera que
   tenga un rol con el permiso de esa acción. Las reglas de roles son permisos, salvo las de RF-US-20. El sistema lo
-  verifica siempre: lo que alguien no tiene permiso de ver no le llega a su dispositivo, aunque no se muestre.
+  verifica siempre: lo que alguien no tiene permiso de ver no le llega a su dispositivo, aunque no se muestre; tampoco sus
+  archivos (fotos leídas, capturas de Sugerencias, planillas), que piden el permiso de la pantalla que los muestra.
 - **RF-US-20** `[SI]` **Siempre queda un SuperAdministrador.** Nadie se quita a sí mismo el rol SuperAdministrador
   (sí los demás roles propios, con su permiso), y nadie quita su propio correo (RF-US-11). Quitarle
   SuperAdministrador a otra persona, o quitar la cuenta de alguien que tiene un rol fijo, pide permisos exclusivos:
   solo puede hacerlo otro SuperAdministrador, que lo sigue siendo.
 - **RF-US-21** `[SI]` **Al instalar y al arrancar.** El correo cargado al instalar (RF-US-01) tiene los dos roles
-  fijos; conviene que sea el mismo de `CONTACT_EMAIL`. Al arrancar, el servidor revisa el **ancla**: el correo del ajuste `CONTACT_EMAIL` (el mismo que muestra
-  Privacidad, RF-US-13). Si tiene un correo válido, ese correo queda autorizado (o vuelve a estarlo) y con
-  SuperAdministrador; si nadie tiene Administrador, también ese. No le quita nada a nadie. Si después de eso nadie
-  tiene SuperAdministrador (el ajuste está vacío), el correo autorizado más viejo recibe los dos roles fijos. Al actualizar un sistema que ya tenía
-  correos, los demás quedan sin roles. Un correo nuevo se autoriza sin roles.
+  fijos; la instalación lo pide dos veces y no sigue si no coinciden o si no es un correo que el sistema acepta.
+  Conviene que sea el mismo del ancla. Al arrancar, el servidor revisa el **ancla**: el correo del ajuste
+  `OWNER_EMAIL`, la cuenta de Google del responsable, que no se muestra en ninguna pantalla (es otro ajuste que el
+  correo de Privacidad, RF-US-13). Si tiene un correo válido, ese correo queda autorizado (o vuelve a estarlo) y con
+  SuperAdministrador; si ninguna cuenta activa tiene Administrador, también ese. No le quita nada a nadie y nunca le
+  da un rol fijo a otra cuenta: sin el ajuste, si nadie tiene SuperAdministrador, el servidor lo registra como error.
+  Cuando le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta (sin el correo) y
+  le llega un aviso al teléfono del responsable. Al actualizar un sistema que ya tenía correos, los demás quedan sin
+  roles. Un correo nuevo se autoriza sin roles.
 - **RF-US-22** `[OK]` **Lo que no se puede, no se ve.** El menú muestra solo las pantallas que la persona puede
   abrir, y en cada pantalla no aparecen las acciones que no puede hacer. Si llega a una pantalla que no puede abrir
   (por ejemplo, desde una dirección guardada), ve «No tenés permiso para ver esta pantalla.». Lo que puede hacer
@@ -111,7 +118,9 @@
   (RF-US-22).
 - **RF-US-24** `[SI]` **Los cambios valen enseguida.** Al sacarle un rol a alguien, o un permiso a un rol, esa
   persona deja de poder hacerlo desde su siguiente acción, aunque tenga la pantalla abierta; sus pantallas abiertas
-  se actualizan solas (el menú y los botones cambian sin volver a entrar). Lo mismo al darle un permiso.
+  se actualizan solas (el menú y los botones cambian sin volver a entrar, y lo que ya no puede ver sale de la
+  pantalla). Lo mismo al darle un permiso. Su dispositivo borra lo que guardaba y ya no puede ver (la copia del
+  catálogo, con costos y stock; la venta en curso sin «Vender»).
 - **RF-US-25** `[OK]` **Avisos antes de perder permisos.** Borrar un rol que tienen personas avisa cuántas lo
   tienen («2 personas tienen este rol: lo pierden.»); al borrarlo, lo pierden. Quitar un correo le quita sus roles:
   si se lo vuelve a autorizar, entra sin roles.
@@ -132,12 +141,20 @@
   quitar la cuenta de alguien con un rol fijo, [permisos.md](permisos.md)) pide confirmar justo antes: en el celular, la huella otra vez; en la
   compu, entrar otra vez con Google. La confirmación vale unos minutos y solo en ese dispositivo; con una sesión
   robada no alcanza.
-- **RF-US-30** `[SI]` **Recuperar el SuperAdministrador con el ancla (RF-US-21).** La cuenta de `CONTACT_EMAIL`
+- **RF-US-30** `[SI]` **Recuperar el SuperAdministrador con el ancla (RF-US-21).** La cuenta de `OWNER_EMAIL`
   siempre vuelve a ser SuperAdministrador al reiniciar el servidor:
   - **Si roban otra cuenta con SuperAdministrador:** aunque el ladrón le quite el rol al ancla, reiniciar el servidor
     se lo devuelve; después, desde la aplicación, se le quitan los roles y la cuenta a la robada.
-  - **Si roban la cuenta del ancla:** el responsable cambia `CONTACT_EMAIL` por otra cuenta de Google suya, reinicia
-    y, desde la aplicación, quita la cuenta robada. Cambia también el correo que muestra Privacidad.
+  - **Si roban la cuenta del ancla:** desde su terminal, el responsable quita la cuenta robada con sus roles,
+    sesiones y huellas, cambia `OWNER_EMAIL` por otra cuenta de Google suya y reinicia. Privacidad no cambia.
+- **RF-US-32** `[SI]` **Nadie da más permisos de los que tiene.** Solo se le suma a un rol un permiso que uno
+  mismo tiene, y solo se da un rol (a otra persona o a uno mismo) si uno tiene todos sus permisos. Sacar permisos y
+  quitar roles no tiene ese límite. El SuperAdministrador no tiene el límite. Roles y Administración ofrecen solo
+  lo que la persona puede dar.
+- **RF-US-33** `[SI]` **Una huella nueva pide prueba reciente.** Registrar una huella se puede justo después de
+  entrar con Google (en los 10 minutos siguientes) o con la confirmación de RF-US-29 hecha. Una huella registrada
+  después de la última confirmación de esa sesión (o de su ingreso) no sirve para confirmar en ella; así, con una
+  sesión robada no se registra una huella para confirmar cambios de poder.
 
   Paso a paso: [`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador).
 
@@ -145,9 +162,8 @@
 (RF-US-30) es menos grave perder una, pero recuperarla pide entrar al servidor y reiniciarlo; con dos, la otra
 sigue trabajando mientras tanto.
 
-**El ancla es una cuenta de Google con la que el responsable entra.** Su correo es público en Privacidad, así que es
-un blanco conocido para engaños (correos falsos que piden la contraseña); la confirmación de RF-US-29 lo hace
-menos grave.
+**El ancla es una cuenta de Google con la que el responsable entra**, nunca un buzón compartido. Su correo no se
+muestra en ninguna pantalla; el de Privacidad es otro y no da ningún rol.
 
 **Pendiente:** quién cambió qué roles y permisos, y cuándo, lo va a guardar el módulo de auditoría, que es un
 desarrollo aparte (RNF-25).

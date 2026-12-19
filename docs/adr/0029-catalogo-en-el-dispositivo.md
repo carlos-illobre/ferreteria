@@ -34,8 +34,9 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
    se reemplazó): no puede decir qué cambió. Al «Salir», el dispositivo borra su copia (tiene costos y stock:
    RNF-29), y la sesión siguiente la baja entera. También la borra cuando el servidor le dice que la cuenta de su
    sesión se quitó (401 `account_removed` o el evento `accountRemoved`, ADR-0031 §5; RF-US-31). Una sesión que solo
-   terminó (Chrome cerrado, la huella del día, sus días cumplidos) la deja: borrarla ahí bajaría el catálogo entero
-   cada día en cada dispositivo (RNF-13).
+   terminó (Chrome cerrado, la huella del día, sus días cumplidos) la deja si vuelve a entrar la misma cuenta:
+   borrarla ahí bajaría el catálogo entero cada día en cada dispositivo (RNF-13). Si entra otra cuenta, o la cuenta
+   pierde todos los permisos del catálogo, la borra ([ADR-0047](0047-roles-y-permisos.md) §4).
 5. La búsqueda recorre en memoria el arreglo ya normalizado (5–10 ms con 50.000 productos).
 6. **El servidor es la autoridad:** al cobrar recalcula el precio; si el del dispositivo quedó viejo,
    responde «el precio cambió» con el nuevo, no cobra, y la pantalla lo muestra para volver a confirmar

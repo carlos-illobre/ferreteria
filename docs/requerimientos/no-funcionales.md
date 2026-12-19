@@ -108,7 +108,8 @@ depende de él.
   guardados en el servidor propio.
 - **RNF-29** `[OK]` **Lo que queda en el navegador:** al «Salir» se borran del navegador la venta en curso
   (con su cliente y su deuda) y la copia del catálogo del dispositivo (con costos y stock); la sesión siguiente
-  la baja entera otra vez (ADR-0029 §4). Lo mismo cuando se quita la cuenta de la sesión (RF-US-31). Las respuestas de la API no se guardan en la caché del navegador. Un
+  la baja entera otra vez (ADR-0029 §4). Lo mismo cuando se quita la cuenta de la sesión (RF-US-31), cuando entra otra cuenta en el dispositivo y, con lo
+  que la cuenta ya no puede ver, cuando pierde un permiso (RF-US-24). Las respuestas de la API no se guardan en la caché del navegador. Un
   enlace con `?p=` que no es una dirección propia de la aplicación abre el ingreso, nunca una página en blanco
   (ADR-0043 §9).
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se

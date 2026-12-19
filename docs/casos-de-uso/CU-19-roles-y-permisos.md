@@ -4,7 +4,7 @@
 aplicación, sin programar.
 **Actores:** quien tiene el permiso de cada acción (RF-US-19); cualquier usuario, para lo que no pide permiso.
 **Requisitos:** RF-US-03, RF-US-15, RF-US-16, RF-US-17, RF-US-18, RF-US-19, RF-US-20, RF-US-21, RF-US-22,
-RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30; catálogo en [permisos.md](../requerimientos/permisos.md).
+RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, RF-US-32, RF-US-33; catálogo en [permisos.md](../requerimientos/permisos.md).
 **Dependencias:** CU-01 (dura: usuarios autorizados y sesión).
 
 ## Flujo principal — crear un rol (pantalla Roles, permiso «Roles»)
@@ -13,7 +13,7 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30; 
    (RF-US-17).
 2. Toca «Nuevo rol», escribe el nombre (hasta 40 letras) y, si quiere, una descripción (hasta 200), y marca los
    permisos, agrupados por pantalla, cada uno con su explicación. Los permisos exclusivos del SuperAdministrador no
-   se ofrecen.
+   se ofrecen, ni los que el usuario no tiene (RF-US-32).
    Al marcar uno, se marcan solos los que necesita; esos no se pueden desmarcar mientras el que los necesita siga
    marcado («Lo necesita «Cambiar productos»»).
 3. Lo guarda. El rol aparece en la lista y ya se puede dar a las personas.
@@ -40,6 +40,9 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30; 
    - roles comunes propios: «Darse roles»;
    - roles comunes de otra persona con Administrador: «Roles de un Administrador» (exclusivo);
    - cada rol fijo: «Dar o quitar Administrador» y «Dar o quitar SuperAdministrador» (exclusivos).
+
+   Además, solo da un rol si tiene todos sus permisos; quitar no tiene ese límite, y el SuperAdministrador tampoco
+   (RF-US-32).
 3. En su propio renglón, SuperAdministrador se ve pero no se puede desmarcar (RF-US-20).
 
 ## Flujo — confirmar un cambio de poder (RF-US-29)
@@ -47,19 +50,27 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30; 
    Administrador, cambia el rol Administrador o quita la cuenta de alguien con un rol fijo.
 2. Antes de guardar, el sistema pide confirmar: «Para este cambio confirmá que sos vos.». En el celular pide la
    huella; en la compu, entrar otra vez con Google (vuelve a la misma pantalla, con el cambio listo para confirmar).
-3. Con la confirmación hecha, el cambio se guarda. Durante unos minutos, otros cambios de poder en ese dispositivo
-   no la vuelven a pedir.
+3. Con la confirmación hecha, se guardan todos los pasos del cambio (por ejemplo, varios roles en un mismo
+   guardado), y recién entonces se ve «Listo: se guardó el cambio». Durante unos minutos, otros cambios de poder en
+   ese dispositivo no la vuelven a pedir.
 - Si cancela o la huella no coincide, no cambia nada.
-- Entrar con Google con otra cuenta no confirma: tiene que ser la misma de la sesión.
+- Entrar con Google con otra cuenta no confirma: tiene que ser la misma de la sesión, y la confirmación tiene que
+  haberla pedido la aplicación en esa sesión (un enlace no la arranca).
+- Una huella registrada después de la última confirmación de la sesión (o de su ingreso) no confirma (RF-US-33).
+- La hoja de roles avisa antes de guardar que se va a pedir confirmar, también al cambiar los roles comunes de un
+  Administrador.
 
 ## Flujo — recuperar el SuperAdministrador (RF-US-30)
-El ancla es la cuenta de `CONTACT_EMAIL`, que al arrancar el servidor siempre vuelve a tener SuperAdministrador.
+El ancla es la cuenta de `OWNER_EMAIL`, que al arrancar el servidor siempre vuelve a tener SuperAdministrador. No se
+muestra en ninguna pantalla; el correo de Privacidad es otro y no da ningún rol.
 - **Roban otra cuenta con SuperAdministrador:** el responsable reinicia el servidor desde su terminal; el ancla
   recupera el rol si se lo habían quitado. Entra con el ancla y quita los roles y la cuenta robada.
-- **Roban la cuenta del ancla:** el responsable cambia `CONTACT_EMAIL` por otra cuenta de Google suya y reinicia;
-  esa cuenta queda autorizada y con SuperAdministrador. Entra con ella y quita la cuenta robada. Privacidad muestra
-  el correo nuevo.
-- El registro del servidor dice que el ancla se aplicó, sin mostrar el correo.
+- **Roban la cuenta del ancla:** desde su terminal, el responsable quita la cuenta robada con sus roles, sesiones y
+  huellas, cambia `OWNER_EMAIL` por otra cuenta de Google suya y reinicia; esa cuenta queda autorizada y con
+  SuperAdministrador.
+- Cuando el ancla le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta, sin
+  mostrar el correo, y le llega un aviso al teléfono del responsable. Sin ancla, el servidor no le da los roles fijos
+  a ninguna otra cuenta.
 
 ## Flujo — entrar sin roles
 1. Una persona con su correo autorizado y sin roles entra como siempre (CU-01).
@@ -86,12 +97,15 @@ pierde: queda guardado en el dispositivo como al actualizar la versión (RF-GE-0
   a otro: siempre queda uno (RF-US-20).
 - Se recomienda tener al menos dos cuentas con SuperAdministrador, por si se pierde el acceso a una; el sistema no
   lo exige.
+- Nadie da más permisos de los que tiene: no suma a un rol un permiso que no tiene ni da un rol con un permiso que
+  no tiene; el SuperAdministrador no tiene ese límite (RF-US-32).
 - El nombre de un rol es obligatorio, no se repite (sin importar mayúsculas) y no puede ser el de un rol fijo.
 - Límites: 100 roles, 50 roles por persona, nombre de 40 letras y descripción de 200 (RF-US-26).
 - Un cambio sobre un rol que otra persona acaba de cambiar no se guarda: se avisa (RF-US-27).
 - Lo que pide un permiso exclusivo pide confirmar en el dispositivo justo antes (RF-US-29).
 - Un correo nuevo se autoriza sin roles; quitar un correo le quita sus roles.
-- El servidor decide: cada pedido verifica su permiso, y lo que una persona no puede ver no se le manda.
+- El servidor decide: cada pedido verifica su permiso, y lo que una persona no puede ver no se le manda; tampoco
+  sus archivos. El dispositivo borra lo que guardaba y la persona ya no puede ver (RF-US-24).
 - Pendiente: quién cambió qué roles y permisos lo va a guardar el módulo de auditoría, un desarrollo aparte.
 
 ## Anomalías que genera

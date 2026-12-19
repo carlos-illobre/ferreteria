@@ -5,7 +5,8 @@ y lo que declara cada pedido al servidor, [ADR-0047](../adr/0047-roles-y-permiso
 hacer** son los textos que muestra la pantalla Roles, tal cual; la **pantalla** es el grupo en el que los muestra.
 Los marcados **exclusivo** son solo del rol SuperAdministrador, que tiene esos y ningún otro; ningún otro rol puede
 tenerlos (RF-US-17). El rol Administrador empieza con los marcados **Administrador**. Todo lo exclusivo pide confirmar en el dispositivo
-justo antes (RF-US-29). En el código, cada funcionalidad declara los suyos en un archivo de
+justo antes (RF-US-29). Nadie suma a un rol un permiso que no tiene ni da un rol con un permiso que no tiene,
+salvo el SuperAdministrador (RF-US-32). En el código, cada funcionalidad declara los suyos en un archivo de
 su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ellos.
 
 **Necesita:** los permisos que se marcan solos al marcar este, y que no se pueden desmarcar mientras este siga
@@ -49,8 +50,8 @@ muestran: quien tiene esos permisos los ve ahí.
 
 ## Sin permiso
 
-Lo que puede cualquiera que entra (RF-US-22): entrar y salir, registrar la huella, conectar el celular como lector o
-cámara de la compu, Configuración (sus preferencias) y el botón de reportar de la cabecera.
+Lo que puede cualquiera que entra (RF-US-22): entrar y salir, registrar la huella (con prueba reciente, RF-US-33),
+conectar el celular como lector o cámara de la compu, Configuración (sus preferencias) y el botón de reportar de la cabecera.
 
 ## Lo que comparten varias pantallas
 
@@ -65,4 +66,5 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Administración, con los roles de cada uno | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |
 | La lista de roles en Administración | `users.roles`, `users.rolesSelf`, `roles.manage` o un permiso exclusivo |
+| Un archivo guardado (foto leída, captura de Sugerencias, planilla, foto de producto, logo de cliente) | El permiso de la pantalla que lo muestra |
 | Quién puede dar un permiso que falta: los roles que lo tienen y el nombre de quienes pueden darlos (RF-US-28) | Cualquiera que entra |
