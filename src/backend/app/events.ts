@@ -4,6 +4,7 @@
 // lost. Presence (§3): each open or close tells the user's channels whether a phone and a computer are connected.
 // A channel lives only as long as its session (ADR-0043 §4): «Salir» and quitar un correo close it at once (close());
 // each keep-alive checks the session again, so a phone locked at 23:59 or a session that expired closes it too.
+// An account taken away hears it on the channel (RF-US-31): EventSource cannot read the code of a 401.
 import type { Context } from "hono";
 import { getCookie } from "hono/cookie";
 import { streamSSE } from "hono/streaming";
@@ -25,9 +26,11 @@ interface Channel {
 const keepAliveMs = 50_000;
 const channels = new Map<string, Set<Channel>>();
 
+const eventText = <K extends keyof ServerEvents>(name: K, data: ServerEvents[K]): string =>
+  `data: ${JSON.stringify({ name, data })}\n\n`;
+
 const send = <K extends keyof ServerEvents>(userId: string, name: K, data: ServerEvents[K]): void => {
-  for (const channel of channels.get(userId) ?? [])
-    channel.write(`data: ${JSON.stringify({ name, data })}\n\n`);
+  for (const channel of channels.get(userId) ?? []) channel.write(eventText(name, data));
 };
 
 const sendAll = <K extends keyof ServerEvents>(name: K, data: ServerEvents[K]): void => {
@@ -73,4 +76,11 @@ const stream = (c: Context<AppEnv>): Response =>
     if (own.size === 0) channels.delete(userId);
   });
 
-export const events = { stream, send, sendAll, close };
+// RF-US-31: the channel of a session whose account was taken away says so and ends; the browser's next try (the
+// channel closed by close() or a keep-alive comes back here) hears it again until the app leaves.
+const removed = (c: Context<AppEnv>): Response =>
+  streamSSE(c, async (sse) => {
+    await sse.write(eventText("accountRemoved", {}));
+  });
+
+export const events = { stream, removed, send, sendAll, close };

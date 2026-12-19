@@ -48,6 +48,13 @@
   «Privacidad» (compu: pie de la tarjeta; celular: final de «Conocer más»), solo si la dirección de la demo se fijó
   al construir la imagen (sale del repositorio: `https://<dueño>.github.io/<repo>/`); dentro de la demo no se
   muestra.
+- **RF-US-31** `[OK]` **Cuenta quitada, dispositivo limpio.** Si a alguien le quitan el correo mientras tiene la
+  aplicación abierta en un dispositivo, o la abre después con la sesión que tenía, ese dispositivo borra la copia del
+  catálogo (con costos y stock) y la venta en curso, como al «Salir», y muestra el ingreso: en la compu y en el
+  celular, al abrir la aplicación o a mitad de una tarea. Una sesión que solo terminó (se cerró Chrome en la compu,
+  el celular pide la huella del día, pasaron sus días) no borra nada: la sesión siguiente no baja el catálogo
+  entero otra vez (RNF-13). Solo el dispositivo que tiene esa sesión se entera de que la cuenta se quitó; nadie más
+  puede preguntar si un correo tiene acceso.
 
 ## Roles y permisos
 

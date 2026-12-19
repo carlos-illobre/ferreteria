@@ -49,7 +49,7 @@ const addOther = async ({ db }: TestApp): Promise<void> => {
 const asOther = { headers: { Cookie: `${sessionCookie}=other-token` } };
 const users = async ({ request }: TestApp, init?: RequestInit): Promise<unknown> =>
   ((await (await request("/api/admin/admin", init)).json()) as { users: unknown }).users;
-const countOf = async ({ db }: TestApp, table: "session" | "passkey" | "login_code"): Promise<number> =>
+const countOf = async ({ db }: TestApp, table: "passkey" | "login_code"): Promise<number> =>
   (await db.selectFrom(table).select("user_id").where("user_id", "=", "other").execute()).length;
 
 describe("who may sign in", () => {
@@ -103,16 +103,18 @@ describe("who may sign in", () => {
     expect(row).toEqual({ removed_at: now });
   });
 
-  it("CU-01: removing an account closes its sessions and deletes its passkeys and QR codes", async () => {
+  it("CU-01, RF-US-31: removing an account ends its sessions, kept to tell why, and deletes its passkeys and QR codes", async () => {
     const app = await testApp();
     await addOther(app);
     expect(await users(app, asOther)).toHaveLength(2);
     await app.request("/api/admin/removeUser", post("other@example.com"));
-    expect([
-      await countOf(app, "session"),
-      await countOf(app, "passkey"),
-      await countOf(app, "login_code"),
-    ]).toEqual([0, 0, 0]);
+    const sessions = await app.db
+      .selectFrom("session")
+      .select(["expires_at", "unlocked_until"])
+      .where("user_id", "=", "other")
+      .execute();
+    expect(sessions).toEqual([{ expires_at: now, unlocked_until: now }]);
+    expect([await countOf(app, "passkey"), await countOf(app, "login_code")]).toEqual([0, 0]);
     expect((await app.request("/api/admin/admin", asOther)).status).toBe(401);
   });
 

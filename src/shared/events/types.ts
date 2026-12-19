@@ -4,6 +4,8 @@ export interface ServerEvents {
   // «Celular conectado» on the computer (ADR-0030 §3): the user's phone has the channel open; on the phone, the
   // computer it works for (RF-US-06).
   presence: { isPhoneConnected: boolean; isComputerConnected: boolean };
+  // RF-US-31: this session's account was taken away; the device forgets what it kept and opens Ingreso.
+  accountRemoved: Record<string, never>;
   // ADR-0029 §3: product rows changed; a visible screen with a finder asks for what changed since its version.
   catalogChanged: { version: number };
   // RF-US-06, ADR-0030 §2: a code the user's phone read, for the screen open on their computer.

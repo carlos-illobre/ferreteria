@@ -1,6 +1,7 @@
 // The event channel (ADR-0030; RF-US-06, CU-06): what one device sends reaches the open screens of the same
 // user and nobody else's; a phone with the channel open is «celular conectado»; a quiet channel is kept alive while
-// its session lasts: «Salir», quitar un correo and the phone's daily lock close it (ADR-0043 §4).
+// its session lasts: «Salir», quitar un correo and the phone's daily lock close it (ADR-0043 §4); an account taken
+// away hears it there (RF-US-31).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { events } from "./events";
 import { addSession, eventText as event, openChannel, type Channel } from "./eventsFixtures";
@@ -125,6 +126,21 @@ describe("events", () => {
     expect(await theirs.next()).toBe(presence(false));
     await test.request("/api/admin/removeUser", postJson({ email: "other@example.com" }));
     expect(await theirs.ended()).toBe(true);
+  });
+
+  it("RF-US-31: the channel of an account taken away opens again only to say so, then ends", async () => {
+    const test = await testApp();
+    const theirCookie = await addSession(test, "computer", await addUser(test));
+    await test.request("/api/admin/removeUser", postJson({ email: "other@example.com" }));
+    const theirs = await open(test, theirCookie);
+    expect(await theirs.next()).toBe(event("accountRemoved", {}));
+    expect(await theirs.ended()).toBe(true);
+  });
+
+  it("RF-US-31: a channel whose session expired does not open (401)", async () => {
+    const test = await testApp();
+    test.setNow("2026-12-23T15:00:00.000Z");
+    expect((await test.request("/api/events")).status).toBe(401);
   });
 
   it("ADR-0043 §4, RF-US-09: at the next keep-alive, a phone locked at 23:59 has its channel closed", async () => {

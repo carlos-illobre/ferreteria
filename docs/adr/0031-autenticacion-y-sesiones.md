@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-09 a RF-US-13, CU-01; RNF-16, RNF-19, RNF-24
+- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-09 a RF-US-13, RF-US-31, CU-01; RNF-16, RNF-19, RNF-24, RNF-29
 
 ## Contexto
 Identidad de Google, huella con passkeys y QR para entrar en la laptop (RF-US-01, RF-US-02). En el
@@ -66,9 +66,20 @@ subdominio gratuito de **DuckDNS** (RNF-24).
       estar en otra red: el celular puede estar con datos móviles;
    3. el servidor liga el código al usuario y avisa a la laptop por su canal (ADR-0030);
    4. la laptop canjea el id + su secreto por la sesión. El código no se puede usar dos veces.
-5. **Quitar un correo** borra sus sesiones y sus passkeys. El servidor rechaza quitar el propio correo
-   (RF-US-11).
-6. **Sesión vencida** (401): la pantalla queda como está y el ingreso se abre encima (huella en el
+5. **Quitar un correo** termina sus sesiones y borra sus passkeys. El servidor rechaza quitar el propio correo
+   (RF-US-11). Las sesiones no se borran: quedan vencidas (vencen y se bloquean en ese instante), para que cada
+   dispositivo de esa cuenta se entere al volver a pedir algo (RF-US-31):
+   - un pedido con la cookie de una sesión cuyo usuario está quitado recibe **401 `account_removed`**; una sesión
+     vencida, bloqueada, inexistente o sin cookie sigue recibiendo **401 `session_expired`**. Solo lo sabe quien tiene
+     el token de esa sesión: sin él no se puede preguntar por ninguna cuenta;
+   - el canal de eventos (ADR-0030) no puede leer el código de un 401: a esa sesión le abre un canal que manda
+     `accountRemoved` y termina. Quitar el correo cierra sus canales abiertos al instante, y el navegador, al
+     reconectarse, recibe ese evento;
+   - con cualquiera de los dos, el dispositivo borra lo que borra «Salir» (la venta en curso y la copia del catálogo,
+     RNF-29) y, después, abre el ingreso; no pide entrar encima de la pantalla (paso 6), porque esa cuenta ya no
+     entra;
+   - si el correo se vuelve a autorizar, esas sesiones siguen vencidas y responden `session_expired`.
+6. **Sesión vencida** (401 `session_expired`): la pantalla queda como está y el ingreso se abre encima (huella en el
    celular, QR en la laptop); al entrar, se repite el pedido que falló (RF-US-10).
 7. **Preferencias** (animaciones, paleta y modo claro u oscuro) se guardan por usuario en la base y llegan
    con la sesión; el dispositivo guarda una copia en `localStorage` para dibujar el primer cuadro sin
@@ -101,6 +112,9 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 - Depender de Google para el primer ingreso de cada dispositivo (RF-US-01).
 - Si se pierde el celular, la laptop entra con Google hasta registrar la huella en el nuevo.
 - El riesgo de DuckDNS hasta tener dominio propio.
+- **Una cuenta quitada solo limpia los dispositivos que todavía tienen su cookie** (RF-US-31). Una compu cuyo Chrome
+  se cerró ya no la tiene: su copia del catálogo queda hasta el próximo «Salir» en ese navegador. Las filas de sesión
+  de las cuentas quitadas quedan en la base (unas pocas por cuenta).
 - **El tipo de dispositivo lo dice la pantalla** (`?device=` al ir a Google). No da nada por sí solo: pasado el día
   del ingreso con Google, la sesión de celular sirve solo si se pone la huella (passkey con verificación del
   usuario), y aprobar el QR también la pide. Pero una laptop con lector propio (Windows Hello, Touch ID) que dice

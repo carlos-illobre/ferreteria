@@ -8,8 +8,12 @@ import process from "node:process";
 import { createServer } from "vite";
 
 const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = process.env;
+const { E2E_REMOVED_TOKEN, E2E_REMOVED_PHONE_TOKEN, E2E_EXPIRED_TOKEN } = process.env;
 const now = new Date(E2E_NOW);
 const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+const monthLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+const dayEnd = new Date(`${now.toISOString().slice(0, 10)}T23:59:59.999-03:00`).toISOString();
+const minuteAgo = new Date(now.getTime() - 60 * 1000).toISOString();
 
 // The backend's modules as `pnpm dev:full` loads them (their globs and aliases need Vite).
 const vite = await createServer({
@@ -25,39 +29,31 @@ const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");
 await seedFile(dbFile, now);
 
 // ADR-0031 §2: the sessions as the sign-in leaves them (only the token's hash), for the first invented user: on the
-// computer, and on the phone unlocked until 23:59 of the day in Argentina (RF-US-09); and the second invented user's
-// phone, the same way, with no fingerprint ever (RF-US-02: it registers one from the notice).
+// computer, and on the phone unlocked until 23:59 of the day in Argentina (RF-US-09); the second invented user's
+// phone, the same way, with no fingerprint ever (RF-US-02: it registers one from the notice); the third user's
+// computer and phone, whose account a test takes away (RF-US-31); and a computer session of the first user that
+// expired a minute ago.
 const { openDatabase } = await load("/src/backend/db/dialect.ts");
 const { hashToken } = await load("/src/backend/app/hashToken.ts");
 const { commonIds } = await load("/src/backend/db/seed/commonIds.ts");
+const session = (token, user, device, expiresAt, unlockedUntil = expiresAt) => ({
+  token_hash: hashToken(token),
+  user_id: commonIds.users[user],
+  device,
+  expires_at: expiresAt,
+  unlocked_until: unlockedUntil,
+  created_at: now.toISOString(),
+});
 const db = openDatabase(dbFile);
 await db
   .insertInto("session")
   .values([
-    {
-      token_hash: hashToken(E2E_TOKEN),
-      user_id: commonIds.users[0],
-      device: "computer",
-      expires_at: weekLater,
-      unlocked_until: weekLater,
-      created_at: now.toISOString(),
-    },
-    {
-      token_hash: hashToken(E2E_PHONE_TOKEN),
-      user_id: commonIds.users[0],
-      device: "phone",
-      expires_at: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      unlocked_until: new Date(`${now.toISOString().slice(0, 10)}T23:59:59.999-03:00`).toISOString(),
-      created_at: now.toISOString(),
-    },
-    {
-      token_hash: hashToken(E2E_BARE_PHONE_TOKEN),
-      user_id: commonIds.users[1],
-      device: "phone",
-      expires_at: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      unlocked_until: new Date(`${now.toISOString().slice(0, 10)}T23:59:59.999-03:00`).toISOString(),
-      created_at: now.toISOString(),
-    },
+    session(E2E_TOKEN, 0, "computer", weekLater),
+    session(E2E_PHONE_TOKEN, 0, "phone", monthLater, dayEnd),
+    session(E2E_BARE_PHONE_TOKEN, 1, "phone", monthLater, dayEnd),
+    session(E2E_REMOVED_TOKEN, 2, "computer", weekLater),
+    session(E2E_REMOVED_PHONE_TOKEN, 2, "phone", monthLater, dayEnd),
+    session(E2E_EXPIRED_TOKEN, 0, "computer", minuteAgo),
   ])
   .execute();
 await db.destroy();

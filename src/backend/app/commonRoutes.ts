@@ -1,11 +1,21 @@
 // The routes of the common services, with session and ahead of no-store (an endless stream, and files with cache
 // headers of their own): the event channel (ADR-0030) and the stored files (ADR-0026 §6).
 import { Hono } from "hono";
+import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./appEnv";
+import { ApiError } from "./apiError";
 import { events } from "./events";
 import { serveFile } from "./serveFile";
 import { sessionCheck } from "./sessionCheck";
 
+// RF-US-31: an EventSource cannot read a 401's code, so an account taken away gets a channel that tells it.
+const channelSession = createMiddleware<AppEnv>((c, next) =>
+  sessionCheck(c, next).catch((error: unknown) => {
+    if (error instanceof ApiError && error.code === "account_removed") return events.removed(c);
+    throw error;
+  }),
+);
+
 export const commonRoutes = new Hono<AppEnv>()
-  .get("/events", sessionCheck, events.stream)
+  .get("/events", channelSession, events.stream)
   .get("/files/:name", sessionCheck, serveFile);

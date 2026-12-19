@@ -25,6 +25,15 @@ const kindOf = (status: number, method: Sent["method"]): HttpErrorKind => {
   return method === "GET" ? "loadFailed" : "saveFailed";
 };
 
+// RF-US-31: the session's account was taken away; signing in again would not bring it back.
+const ACCOUNT_REMOVED = "account_removed";
+
+// Failures the app answers itself, whatever request met them: a new version (RF-GE-04), an account taken away.
+const tellApp = (kind: HttpErrorKind, code: string | null): void => {
+  if (kind === "oldVersion") httpSettings.onOldVersion();
+  if (code === ACCOUNT_REMOVED) httpSettings.onAccountRemoved?.();
+};
+
 // The server answers `{ code, message }`; a proxy in between (a 502 page) may not.
 const failure = async (response: Response, method: Sent["method"]): Promise<HttpError> => {
   const sent: unknown = await response.json().catch(() => null);
@@ -32,7 +41,7 @@ const failure = async (response: Response, method: Sent["method"]): Promise<Http
     Pick<HttpErrorProps, "code" | "message">
   >;
   const kind = kindOf(response.status, method);
-  if (kind === "oldVersion") httpSettings.onOldVersion();
+  tellApp(kind, code);
   return new HttpError({ kind, status: response.status, code, message });
 };
 
@@ -68,11 +77,12 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
 };
 
 // RF-US-10: an expired session asks to sign in again over the screen, then the same request goes again (with
-// the same Idempotency-Key); what was loaded is not lost.
+// the same Idempotency-Key); what was loaded is not lost. Not for an account taken away (RF-US-31).
 const failed = async <T>(path: string, sent: Sent, response: Response): Promise<T> => {
-  const isAgain = response.status === 401 && (await httpSettings.signInAgain?.(path));
-  if (isAgain) return request<T>(path, sent);
-  throw await failure(response, sent.method);
+  const error = await failure(response, sent.method);
+  const canAgain = error.kind === "sessionExpired" && error.code !== ACCOUNT_REMOVED;
+  if (canAgain && (await httpSettings.signInAgain?.(path))) return request<T>(path, sent);
+  throw error;
 };
 
 // An action carries an Idempotency-Key: the same key on a retry makes the server do it once (ADR-0028 §6), so
