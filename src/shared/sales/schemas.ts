@@ -1,25 +1,26 @@
 // The contract of Ventas del día y caja (CU-10, RF-VE-05, RF-VE-08, RF-VE-09, RF-VE-13; ADR-0028 §3): what the
 // client sends, checked by the server. Amounts in pesos.
 import * as v from "valibot";
+import { idSchema } from "../bounds/idSchema";
 import { isoDaySchema } from "../dates/isoDaySchema";
 import { readingUsedSchema } from "../reading/readingUsedSchema";
 import { paymentMethodIds } from "../sell/schemas";
 
-const idSchema = v.pipe(v.string(), v.nonEmpty());
+const nonEmptyId = v.pipe(idSchema, v.nonEmpty());
 const reasonSchema = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(500));
 const amountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1e9));
 // RF-VE-07: decimals for fractional products, in thousandths at most (quantity_milli).
 const quantitySchema = v.pipe(v.number(), v.gtValue(0), v.maxValue(1e6));
 
 // RF-VE-08: the whole sale is voided, with its reason.
-export const voidSaleSchema = v.object({ saleId: idSchema, reason: reasonSchema });
+export const voidSaleSchema = v.object({ saleId: nonEmptyId, reason: reasonSchema });
 
 // RF-VE-08: some products come back, each line with how much of it.
 export const returnSaleSchema = v.object({
-  saleId: idSchema,
+  saleId: nonEmptyId,
   reason: reasonSchema,
   lines: v.pipe(
-    v.array(v.object({ lineId: idSchema, quantity: quantitySchema })),
+    v.array(v.object({ lineId: nonEmptyId, quantity: quantitySchema })),
     v.minLength(1),
     v.maxLength(500),
     // Each line once.
@@ -47,7 +48,7 @@ export const closeCashSchema = v.object({
 export const reopenCashSchema = v.object({ day: isoDaySchema });
 
 const paperLineSchema = v.object({
-  productId: idSchema,
+  productId: nonEmptyId,
   quantity: quantitySchema,
   // RF-VE-05: the unit price noted on paper is kept.
   price: v.pipe(amountSchema, v.gtValue(0)),
@@ -57,7 +58,7 @@ const paperSaleSchema = v.object({
   lines: v.pipe(v.array(paperLineSchema), v.minLength(1), v.maxLength(100)),
   paymentMethod: v.picklist(paymentMethodIds),
   invoiceType: v.picklist(["A", "B"]),
-  customerId: v.nullable(idSchema),
+  customerId: v.nullable(nonEmptyId),
 });
 
 // RF-VE-05: the paper sales of one day, and the reading of the notebook page they came from (if any).
