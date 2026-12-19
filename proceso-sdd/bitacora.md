@@ -652,3 +652,18 @@ Las entradas no hablan del producto, solo del proceso.
   frenó fue el aviso de «app no verificada» que yo había puesto por error. Lección: un ambiente de pruebas se
   configura igual que producción; y ante un mensaje ambiguo («voy a configurar… porque sino no estoy
   probando»), confirmar la lectura antes de actuar y anotar.
+
+## Entrada 40 — Roles y permisos: el sistema no impone reglas de negocio sobre los permisos
+
+- **Decisión de proceso:** el dueño amplía el MVP con roles y permisos y con el registro de quién hizo qué. Pide
+  que el código quede separado para reusarlo en otros proyectos y fácil de leer para un agente.
+- **Corrección:** yo había dejado un rol Dueño fijo y roles armados de entrada; quiere roles creados desde una
+  pantalla y solo los permisos fijos en el código. Después definió él los roles por defecto (Encargado, Gerente,
+  Administrador y SuperAdministrador, este último ni editable ni borrable).
+- **Corrección:** propuse reglas fijas del sistema («nadie da un permiso que no tiene», «solo un
+  SuperAdministrador da ese rol»). Respondió que esas reglas no las define el sistema sino el SuperAdministrador,
+  dando o quitando permisos desde la pantalla. Lección: en control de acceso, preferir que la política sea
+  configurable mediante permisos antes que reglas duras en el código; si hay un riesgo, ofrecerlo como permiso
+  aparte que el SuperAdministrador decide a quién dar.
+- **Le gustó:** las recomendaciones de varios roles por persona y de que solo la cuenta del dueño quede como
+  SuperAdministrador al actualizar.
