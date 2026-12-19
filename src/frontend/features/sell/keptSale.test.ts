@@ -1,12 +1,12 @@
 // The sale in progress survives a reload, «Actualizar» to a new version included (RF-GE-04, ADR-0041 §3), and
-// Vender opens with the product another screen sent to it (RF-US-07).
+// Vender opens with the product another screen sent to it (RF-US-07); «Salir» forgets it (RNF-29).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionValue } from "@lib/storage/sessionValue";
 import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import { customers } from "@domain/mocks/customers";
 import type { SaleLine } from "@shared/sell/types";
-import { keepSale, keptSale, type KeptSale } from "./keptSale";
+import { forgetKeptSale, keepSale, keptSale, type KeptSale } from "./keptSale";
 import { loadSell } from "./loadSell";
 
 const replaceState = vi.fn();
@@ -29,6 +29,7 @@ beforeEach(() => {
   vi.stubGlobal("sessionStorage", {
     getItem: (key: string) => stored.get(key) ?? null,
     setItem: (key: string, value: string) => stored.set(key, value),
+    removeItem: (key: string) => stored.delete(key),
   });
   openAt("http://localhost/sell");
 });
@@ -70,6 +71,13 @@ describe("the sale kept on the device", () => {
       customers[0],
       "debit",
     ]);
+  });
+
+  it("RNF-29: after «Salir», whoever signs in next in the tab gets a sale of their own", async () => {
+    sessionValue.write("ferrebress-sale", JSON.stringify(kept));
+    forgetKeptSale();
+    expect(keptSale()).toBeNull();
+    expect((await loadSell()).lines.value).toHaveLength(4);
   });
 
   it("ADR-0029: on a page just opened, the device's catalog is read before placing the lines", async () => {

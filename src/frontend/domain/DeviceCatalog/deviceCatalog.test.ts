@@ -109,3 +109,34 @@ describe("the first download (ADR-0029 §4, RF-LP-19)", () => {
     expect(idsOf(device.deviceRows.value)).toEqual([first.id]);
   });
 });
+
+describe("«Salir» (RNF-29)", () => {
+  it("RNF-29: the device forgets its copy, and the next session downloads it all again (ADR-0029 §4)", async () => {
+    const { api, db, device } = await fresh();
+    vi.mocked(db.readCatalog).mockResolvedValueOnce({ version: 4, rows: [first] });
+    await device.syncCatalog();
+    await device.forgetCatalog();
+    expect(db.deleteCatalog).toHaveBeenCalledOnce();
+    vi.mocked(db.readCatalog).mockResolvedValueOnce(null);
+    vi.mocked(api.getFull).mockResolvedValueOnce({ version: 6, rows: [second] });
+    await device.syncCatalog();
+    expect(idsOf(device.deviceRows.value)).toEqual([second.id]);
+  });
+
+  it("RNF-29: a sync still running ends first, so it cannot write the copy back", async () => {
+    const { db, device } = await fresh();
+    vi.mocked(db.readCatalog).mockResolvedValueOnce(null);
+    const order: string[] = [];
+    vi.mocked(db.writeCatalog).mockImplementationOnce(async () => void order.push("write"));
+    vi.mocked(db.deleteCatalog).mockImplementationOnce(async () => void order.push("delete"));
+    void device.syncCatalog();
+    await device.forgetCatalog();
+    expect(order).toEqual(["write", "delete"]);
+  });
+
+  it("RNF-29: without storage there is nothing to forget, and nothing breaks", async () => {
+    const { db, device } = await fresh();
+    vi.mocked(db.deleteCatalog).mockRejectedValueOnce(new Error("no storage"));
+    await expect(device.forgetCatalog()).resolves.toBeUndefined();
+  });
+});

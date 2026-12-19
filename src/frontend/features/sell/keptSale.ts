@@ -31,3 +31,6 @@ export const keepSale = (sell: Sell): (() => void) =>
     };
     sessionValue.write(KEY, JSON.stringify(kept));
   });
+
+// RNF-29 «Salir»: the sale, with its customer and their debt, does not open for whoever signs in next in this tab.
+export const forgetKeptSale = (): void => sessionValue.write(KEY, null);

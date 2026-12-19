@@ -6,7 +6,9 @@ import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { HttpError } from "@lib/http/HttpError";
 import { useViewport } from "@lib/ui/useViewport/useViewport";
+import { forgetCatalog } from "@domain/DeviceCatalog/deviceCatalog";
 import { deleteSession, getAccount, isSessionSimulated } from "@features/login/api";
+import { forgetKeptSale } from "@features/sell/keptSale";
 import type { Account } from "@shared/login/types";
 import { findScreen } from "./findScreen";
 
@@ -44,8 +46,13 @@ const load = async (): Promise<void> => {
   }
 };
 
-// «Salir»: the session ends on the server too; without connection, the screen leaves all the same.
-const signOut = (): void => void deleteSession().catch(() => undefined);
+// «Salir»: the session ends on the server too; without connection, the screen leaves all the same. RNF-29: what
+// the user left in the browser (the sale in progress, the catalog with its costs) goes with it.
+const signOut = (): void => {
+  forgetKeptSale();
+  void forgetCatalog();
+  void deleteSession().catch(() => undefined);
+};
 
 export const session = {
   // Read in a render, it redraws once the user arrives.
