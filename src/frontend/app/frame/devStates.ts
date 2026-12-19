@@ -2,8 +2,8 @@
 import { showFailure } from "@lib/ui/index";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { loadFailure } from "@lib/store/loadFailure";
-import { adminMockParts } from "@features/admin/mocks/adminMockParts";
-import { mockUserRoles } from "@domain/mocks/roles";
+import { myPermissions } from "@domain/Access/myPermissions";
+import { mockPermissionsOf, mockUserRoles } from "@domain/mocks/roles";
 import { frameAlerts } from "./frameAlerts";
 
 // Development only (AppFrame imports it under import.meta.env.DEV): the mocks never fail, so
@@ -22,8 +22,8 @@ const flaky = (): (() => Promise<boolean>) => {
 const people = ["Ana Pérez", "Juan Gómez"];
 
 // RF-US-22 RF-US-23 RF-US-28 RF-US-29 (CU-19): the notices without permission, with invented names (the sample user
-// may do everything, so its menu stays whole), the confirmation of a change of power, and Administración with only
-// the SuperAdministrador's permissions.
+// may do everything, so its menu stays whole), the confirmation of a change of power, and the sample user with only
+// the SuperAdministrador (its menu, Administración and Roles as that role sees them).
 const roleStates: Record<string, () => void> = {
   "sin-permiso": () => {
     frameAlerts.lacking.value = { kind: "screen", roles: ["Encargado"], people };
@@ -38,8 +38,8 @@ const roleStates: Record<string, () => void> = {
   "confirmar-listo": () => (frameAlerts.powerConfirm.value = "ready"),
   "confirmar-otra-cuenta": () => (frameAlerts.powerConfirm.value = "otherAccount"),
   "solo-superadmin": () => {
-    adminMockParts.hasParams = false;
-    mockUserRoles["usuario1@ejemplo.com"] = ["super-admin"];
+    mockUserRoles["usuario1@ejemplo.com"] = ["superAdmin"];
+    myPermissions.value = new Set(mockPermissionsOf("usuario1@ejemplo.com"));
   },
 };
 
