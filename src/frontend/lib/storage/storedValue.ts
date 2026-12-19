@@ -14,8 +14,11 @@ export interface StoredValue {
   forgetAll: () => void;
 }
 
-// A Storage lists its keys as its own properties.
-const ownKeys = (storage: Storage): string[] => Object.keys(storage).filter((key) => key.startsWith(PREFIX));
+// Through key(), which every Storage has (the browser's and memoryStorage's); a missing one reads "null", never ours.
+const ownKeys = (storage: Storage): string[] =>
+  Array.from({ length: storage.length }, (_, index) => String(storage.key(index))).filter((key) =>
+    key.startsWith(PREFIX),
+  );
 
 export const storedValue = (area: () => Storage): StoredValue => ({
   read: (key) => {

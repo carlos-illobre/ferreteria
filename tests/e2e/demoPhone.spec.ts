@@ -26,7 +26,8 @@ const expectSellingSample = async (page: Page, asked: string[]): Promise<void> =
   await expect(phone.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
   expect(asked).toEqual([]);
   // The sale it sells stays in the frame: the real Vender of this tab never opens it (RF-GE-04 keeps a sale here).
-  expect(await page.evaluate(() => sessionStorage.getItem("ferrebress-sale"))).toBeNull();
+  // The app's keys carry the build's prefix, its folder and "|" (lib/storage/storedValue.ts).
+  expect(await page.evaluate(() => sessionStorage.getItem("/|ferrebress-sale"))).toBeNull();
 };
 
 test("CU-01: sin sesión, el celular de muestra vende solo con datos inventados, sin pedirle nada al servidor", async ({
