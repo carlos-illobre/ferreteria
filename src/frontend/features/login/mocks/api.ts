@@ -2,7 +2,7 @@
 // tests and the stores' tests.
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
-import type { Account, CodeStep, CodeWait, Device, GoogleResult } from "@shared/login/types";
+import type { Account, CodeComputer, CodeStep, CodeWait, Device, GoogleResult } from "@shared/login/types";
 import type { ComputerQr } from "../computerQr";
 import { qrSample } from "./qrSample";
 
@@ -61,10 +61,17 @@ export const saveFingerprint = fingerprint;
 // RF-US-09: the fingerprint of the day.
 export const saveFingerprintSignIn = fingerprint;
 
-// RF-US-02 on the phone: no camera opens; the sample code is read after a moment, and once the fingerprint is put
-// the computer goes in.
+// RF-US-02 on the phone: no camera opens; the sample code is read after a moment and tells which computer asked for
+// it (on another network with /?network=other, to see it in the previews); once the fingerprint is put the computer
+// goes in.
 export const isCodeSimulated: boolean = true;
-export const saveCodeRead: (code: string) => Promise<void> = async () => mockDelay(1500);
+export const saveCodeRead: (code: string) => Promise<CodeComputer> = async () =>
+  mockDelay(1500, {
+    browser: "Chrome",
+    system: "Windows",
+    askedAt: "10:00",
+    isSameNetwork: new URLSearchParams(globalThis.location?.search).get("network") !== "other",
+  });
 export const saveCodeApproval: (code: string) => Promise<void> = async () => mockDelay(1600);
 
 // «Salir».

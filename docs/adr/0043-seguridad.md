@@ -58,7 +58,7 @@ anonimizadas en los *issues* (ADR-0025).
 4. **Cookies:** `__Host-session`, `HttpOnly`, `Secure`, `SameSite=Lax`; cada `POST` verifica que `Origin`
    sea el propio dominio.
 5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso
-   limitados por IP en memoria de la instancia; archivos subidos verificados por su contenido (WebP,
+   limitados por IP en memoria de la instancia; códigos vivos del QR, como mucho 10 por red (ADR-0031 §4); archivos subidos verificados por su contenido (WebP,
    planillas) y servidos con su tipo fijo. Una planilla se lee dentro de topes (RNF-30): la .xlsx se
    descomprime primero para medirla, con zlib cortando al pasar el tope (los tamaños que declara un zip
    pueden mentir); después SheetJS corre en un **proceso aparte** (`node -e`), sin variables de entorno

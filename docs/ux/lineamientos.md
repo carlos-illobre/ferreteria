@@ -306,8 +306,9 @@
 - **[OK]** Anomalías se filtran por tipo y por fecha (Hoy, Desde ayer, Últimos 7 días); en el celular,
   «Ver revisadas» las suma a la lista (CU-03).
 - **[OK]** Ingreso, primera vez en el celular: después de Google se ofrece «Registrar la huella» o «Ahora no»
-  (CU-01). Al escanear el código de la compu, el celular dice «Código leído» y pide la huella antes de que la
-  compu entre (RF-US-02).
+  (CU-01). Al escanear el código de la compu, el celular titula «Confirmá la compu» y muestra «¿Sos vos en esa compu?» con el navegador, el
+  sistema, la hora y la red de la compu (otra red, en el color de urgente), y «Sí, soy yo» o «No, cancelar»; con
+  «Sí, soy yo» dice «Código leído» y pide la huella antes de que la compu entre (RF-US-02).
 
 ## Requisitos en las pantallas (III)
 - **[OK]** Administración tiene todos los parámetros de RF-CF-04, en siete grupos de nombre corto (Precios,

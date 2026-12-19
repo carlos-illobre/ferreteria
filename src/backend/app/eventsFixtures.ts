@@ -7,6 +7,8 @@ import type { TestApp } from "./testApp";
 
 export interface Channel {
   next: () => Promise<string>;
+  // The server ended the channel.
+  ended: () => Promise<true>;
   close: () => Promise<void>;
 }
 
@@ -36,7 +38,16 @@ export const openChannel = async (
   const response = await app.request("/api/events", { headers });
   const reader = (response.body as ReadableStream<Uint8Array>).getReader();
   const decoder = new TextDecoder();
-  return { next: async () => decoder.decode((await reader.read()).value), close: () => reader.cancel() };
+  // What the channel still had to say is skipped.
+  const ended = async (): Promise<true> => {
+    while (!(await reader.read()).done);
+    return true;
+  };
+  return {
+    next: async () => decoder.decode((await reader.read()).value),
+    ended,
+    close: () => reader.cancel(),
+  };
 };
 
 export const eventText = (name: string, data: unknown): string =>

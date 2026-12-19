@@ -2,14 +2,23 @@
 // send() reaches every open channel of the same user and nobody else's; sendAll() every open channel (ADR-0029
 // §3, «el catálogo cambió»). The channels live in this process's memory (§5): one sent during a deploy may be
 // lost. Presence (§3): each open or close tells the user's channels whether a phone and a computer are connected.
+// A channel lives only as long as its session (ADR-0043 §4): «Salir» and quitar un correo close it at once (close());
+// each keep-alive checks the session again, so a phone locked at 23:59 or a session that expired closes it too.
 import type { Context } from "hono";
+import { getCookie } from "hono/cookie";
 import { streamSSE } from "hono/streaming";
 import type { ServerEvents } from "@shared/events/types";
 import type { AppEnv } from "./appEnv";
+import { findSession } from "./findSession";
+import { hashToken } from "./hashToken";
+import { sessionCookie } from "./sessionCookie";
 
 interface Channel {
   device: AppEnv["Variables"]["session"]["device"];
+  // The hash of the session's token: «Salir» closes only that device's channel.
+  sessionHash: string;
   write: (text: string) => void;
+  close: () => void;
 }
 
 // Without traffic the mobile network or a proxy drops an idle connection (§1).
@@ -33,19 +42,35 @@ const tellPresence = (userId: string, own: Set<Channel>): void => {
   });
 };
 
+// The channels of a user, or only those of one of their sessions, end.
+const close = (userId: string, sessionHash?: string): void => {
+  for (const channel of channels.get(userId) ?? [])
+    if (!sessionHash || channel.sessionHash === sessionHash) channel.close();
+};
+
+// The keep-alive goes only while the session still lets this device in.
+const keepAlive = async (c: Context<AppEnv>, channel: Channel): Promise<void> => {
+  if (await findSession(c)) channel.write(": keep-alive\n\n");
+  else channel.close();
+};
+
 const stream = (c: Context<AppEnv>): Response =>
   streamSSE(c, async (sse) => {
     const { userId, device } = c.var.session;
     const own = channels.get(userId) ?? new Set<Channel>();
-    const channel: Channel = { device, write: (text) => void sse.write(text) };
+    // The session check let the request in, so the cookie is there.
+    const sessionHash = hashToken(String(getCookie(c, sessionCookie)));
+    const write = (text: string): void => void sse.write(text);
+    const channel: Channel = { device, sessionHash, write, close: () => sse.abort() };
+    const ended = new Promise<void>((resolve) => sse.onAbort(resolve));
     channels.set(userId, own.add(channel));
     tellPresence(userId, own);
-    const keepAlive = setInterval(() => channel.write(": keep-alive\n\n"), keepAliveMs);
-    await new Promise<void>((closed) => sse.onAbort(closed));
-    clearInterval(keepAlive);
+    const timer = setInterval(() => void keepAlive(c, channel), keepAliveMs);
+    await ended;
+    clearInterval(timer);
     own.delete(channel);
     tellPresence(userId, own);
     if (own.size === 0) channels.delete(userId);
   });
 
-export const events = { stream, send, sendAll };
+export const events = { stream, send, sendAll, close };

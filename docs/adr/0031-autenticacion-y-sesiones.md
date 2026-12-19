@@ -52,9 +52,18 @@ subdominio gratuito de **DuckDNS** (RNF-24).
    celular; verificación del usuario obligatoria. La parte del cliente se carga solo en el ingreso.
 4. **QR de la laptop:**
    1. la laptop pide un código: un id público (va en el QR) y un secreto que **solo la laptop** conoce;
-      vale 60 s y se renueva; el QR se dibuja con `uqr` (MIT, unos KB), cargado solo en el ingreso;
-   2. el celular lo lee con el lector de la aplicación (ADR-0035), muestra «¿Entrar en la computadora?» y
-      pide la huella;
+      vale 60 s y se renueva; el QR se dibuja con `uqr` (MIT, unos KB), cargado solo en el ingreso. El
+      servidor guarda con el código el navegador y el sistema que dice el `User-Agent` de la laptop, la hora y
+      su red (la IP; en IPv6, su mitad `/64`). Una red tiene **como mucho 10 códigos vivos** (las pocas
+      compus del local, cada una con el suyo) y todas juntas, 1000: nadie sin sesión agota los códigos de
+      los demás;
+   2. el celular lo lee con el lector de la aplicación (ADR-0035) y el servidor le dice qué compu lo pidió:
+      navegador, sistema, hora y si está en la misma red que el celular. El celular lo muestra con «¿Sos vos
+      en esa compu?» y, con «Sí, soy yo», pide la huella (RF-US-02). Es la defensa contra el código reenviado
+      (*QRLjacking*: alguien abre el ingreso en su propia compu y le hace llegar el QR al usuario). El
+      `User-Agent` lo escribe la compu: es una pista, no una prueba; la hora y la red las ve el servidor. El
+      lugar no se muestra: saberlo por la IP exige un servicio de terceros. La aprobación no se rechaza por
+      estar en otra red: el celular puede estar con datos móviles;
    3. el servidor liga el código al usuario y avisa a la laptop por su canal (ADR-0030);
    4. la laptop canjea el id + su secreto por la sesión. El código no se puede usar dos veces.
 5. **Quitar un correo** borra sus sesiones y sus passkeys. El servidor rechaza quitar el propio correo
@@ -64,7 +73,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 7. **Preferencias** (animaciones, paleta y modo claro u oscuro) se guardan por usuario en la base y llegan
    con la sesión; el dispositivo guarda una copia en `localStorage` para dibujar el primer cuadro sin
    esperar la red (RF-CF-01, RNF-21).
-8. Límite de intentos en las rutas de ingreso.
+8. Límite de intentos en las rutas de ingreso, por IP (los fallidos), y de códigos vivos del QR por red (paso 4.1).
 9. **Dominio:** subdominio **DuckDNS** en el MVP. Se pasa a un dominio propio si Google no lo acepta, si
    DuckDNS se cae una vez dentro de la ventana de servicio, o antes de pasar a producción.
 10. **Privacidad pública** (RF-US-13): Google pide una página de inicio (el ingreso) y una política de privacidad
@@ -82,7 +91,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 
 ## Justificación
 - **Seguridad:** sesiones revocables; la huella no sale del celular; el QR no sirve sin el secreto de la
-  laptop.
+  laptop, y el celular muestra qué compu lo pidió antes de la huella.
 - **Datos y velocidad:** sin scripts de terceros; las librerías del ingreso se bajan solo en el ingreso.
 - **Agentes y KISS:** tres librerías chicas y conocidas; todo en `src/backend/login/` y
   `features/login`.
@@ -92,3 +101,10 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 - Depender de Google para el primer ingreso de cada dispositivo (RF-US-01).
 - Si se pierde el celular, la laptop entra con Google hasta registrar la huella en el nuevo.
 - El riesgo de DuckDNS hasta tener dominio propio.
+- **El tipo de dispositivo lo dice la pantalla** (`?device=` al ir a Google). No da nada por sí solo: pasado el día
+  del ingreso con Google, la sesión de celular sirve solo si se pone la huella (passkey con verificación del
+  usuario), y aprobar el QR también la pide. Pero una laptop con lector propio (Windows Hello, Touch ID) que dice
+  ser celular puede registrar su passkey y quedar como un celular: 30 días con la huella de cada día, en vez de 7
+  sin bloqueo, y aprobar el QR de otra compu. Ninguna señal de la passkey separa un celular de esa laptop (las
+  passkeys se sincronizan entre dispositivos, y la atestación no lo distingue); se acepta: esa laptop pide una
+  verificación biométrica o un PIN por día, más que una compu común.

@@ -17,7 +17,9 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 
 ## Flujo principal — entrar en la laptop
 1. La pantalla de login muestra un QR de un solo uso que vale 60 s y se renueva solo.
-2. El usuario lo escanea con el celular (ya logueado) y pone la huella.
+2. El usuario lo escanea con el celular (ya logueado); el celular muestra qué compu lo pidió (navegador,
+   sistema, hora y si está en su misma red) y pregunta «¿Sos vos en esa compu?». Con «Sí, soy yo», pone la
+   huella; con «No, cancelar», la compu no entra.
 3. La laptop queda logueada con ese usuario hasta que se cierra Chrome (como mucho 7 días), sin
    bloqueo por inactividad.
 - Alternativa: "Continuar con Google" también en la laptop.

@@ -1,0 +1,16 @@
+/* RF-US-02: the computer that asked for the code read, in a sunken box under «¿Sos vos en esa compu?». */
+@layer components {
+  .computer {
+    justify-self: stretch;
+    margin-top: var(--s2);
+    padding: var(--s4) var(--s5);
+    border-radius: var(--radius);
+    background: var(--sunken);
+    text-align: left;
+    color: var(--ink);
+  }
+  /* Another network than the phone's: worth a second look. */
+  .isElsewhere {
+    color: var(--urgent-text);
+  }
+}

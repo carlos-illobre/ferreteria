@@ -21,6 +21,16 @@ export interface ComputerCode {
   seconds: number;
 }
 
+// RF-US-02 (ADR-0031 §4): the computer that asked for the code the phone read, for its owner to check it is theirs
+// before the fingerprint: its browser and system as the computer says them (null: unknown), when it asked, on the
+// shop's clock («10:42»), and whether it is on the same network as the phone.
+export interface CodeComputer {
+  browser: string | null;
+  system: string | null;
+  askedAt: string;
+  isSameNetwork: boolean;
+}
+
 // Where the computer's code is: the phone read it, its owner approved it with the fingerprint, or it no longer
 // serves (it expired, or this computer asked for another one).
 export type CodeStep = "read" | "approved" | "expired";
