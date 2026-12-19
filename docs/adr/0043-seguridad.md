@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28; ADR-0021, ADR-0025, ADR-0028,
+- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28, RNF-29; ADR-0021, ADR-0025, ADR-0028,
   ADR-0031, ADR-0032
 
 ## Contexto
@@ -55,7 +55,14 @@ anonimizadas en los *issues* (ADR-0025).
    sea el propio dominio.
 5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso
    limitados por IP en memoria de la instancia; archivos subidos verificados por su contenido (WebP,
-   planillas) y servidos con su tipo fijo.
+   planillas) y servidos con su tipo fijo. Una planilla se lee dentro de topes (RNF-29): la .xlsx se
+   descomprime primero para medirla, con zlib cortando al pasar el tope (los tamaños que declara un zip
+   pueden mentir); después SheetJS corre en un **proceso aparte** (`node -e`), sin variables de entorno
+   (sin secretos), con su propio tope de memoria y un tiempo máximo, de a una planilla por vez. Proceso y
+   no *worker thread*: un *worker* que se queda sin memoria puede tirar abajo todo el servidor. El tiempo
+   máximo es un temporizador a propósito: nada más corta una lectura que no termina. Todo cuerpo se
+   valida con topes (`src/shared/bounds`), y una prueba recorre todos los esquemas de pedidos y falla si
+   un texto, un número o una lista no tiene tope (`app/boundedBodies.test.ts`).
 6. **Repositorio público:** *secret scanning* y *push protection* de GitHub activados; ningún dato real
    en *issues* ni en pruebas.
 7. **Dependencias:** versiones exactas, lockfile, Dependabot solo de seguridad; cada dependencia nueva se
@@ -74,6 +81,7 @@ anonimizadas en los *issues* (ADR-0025).
 ## Lo que se pierde
 - `unattended-upgrades` agrega un temporizador del sistema operativo.
 - El límite de intentos se reinicia al desplegar.
+- Leer una planilla arranca un proceso: unas décimas de segundo más por importación.
 
 ## Se revisa si
 Un aviso de seguridad de Dependabot queda sin resolver más de una semana.

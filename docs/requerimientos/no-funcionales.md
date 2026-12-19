@@ -88,7 +88,10 @@ depende de él.
     copia fuera de Oracle) se define **al terminar el MVP**, antes de pasar a producción.
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
-    procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026).
+    procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026). El navegador no las guarda
+    en su caché: solo guarda las fotos de productos y los logos de clientes.
+  - Un archivo guardado se borra solo cuando ya no lo usa nada: una foto de producto, un logo, una
+    captura de Sugerencias y una foto de documento pueden ser el mismo archivo (ADR-0026 §6).
   - Planillas: **solo la última de cada proveedor** (la nueva reemplaza a la anterior) y las pendientes
     (RF-LP-18, ADR-0025).
   - Fotos de productos: guardadas para ocupar poco (ADR-0026).
@@ -132,6 +135,15 @@ depende de él.
   Ferrebress no consume CPU (nada corre sin pedidos) y ocupa ≤ 80 MB de memoria; con la carga normal,
   ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
   aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
+  Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
+- **RNF-29** `[OK]` **Entradas acotadas:** nada que mande un cliente puede trabar el servidor, llenarle la
+  memoria ni guardar datos sin tope (ADR-0043 §5).
+  - Planillas: una .xlsx se descomprime primero para medirla; no puede pasar de **50 MB** descomprimida ni de
+    **100 veces** su tamaño. Se lee aparte del servidor, con **256 MB** de memoria, **30 s** y como mucho
+    **100.000 filas** por hoja, de a una por vez. La que no se puede leer así se rechaza y no queda guardada;
+    una pendiente que deja de poder leerse se descarta sola al arrancar y su anomalía se cierra.
+  - Cuerpos de los pedidos: todo texto tiene largo máximo, todo número un mínimo y un máximo finitos y toda
+    lista un máximo de elementos.
 
 ## RNF-20 — Supuestos medidos
 
