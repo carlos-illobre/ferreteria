@@ -687,3 +687,15 @@ Las entradas no hablan del producto, solo del proceso.
   adelantar pedazos de una funcionalidad pendiente dentro de otra.
 - **Le gustó:** que cada permiso declare de cuáles depende y se marquen solos.
 - **Le gustó:** que le marque los huecos del diseño cuando lo pide («¿le ves alguna falacia?»).
+
+## Entrada 43 — Roles: SuperAdministrador mínimo y Administrador
+
+- **Corrección (cambio de opinión del dueño):** el SuperAdministrador ya no puede hacer todo; tiene solo lo
+  mínimo para arrancar: dar y quitar los roles Administrador y SuperAdministrador y editar el rol Administrador.
+  El Administrador administra el sistema (Administración, Roles y asignar los roles comunes) pero no da roles
+  Administrador ni SuperAdministrador. Al instalar, la única cuenta tiene los dos. Nadie se quita su propio
+  SuperAdministrador y solo un SuperAdministrador se lo quita a otro. Lección: separar «quien da el poder» de
+  «quien usa el sistema», y el poder del dueño en el negocio sale de roles comunes, no del rol fijo.
+- **Le gustó:** comparar con la implementación de ferrebress y tomar cuatro ideas (permisos declarados por cada
+  parte, aviso de edición simultánea, topes, «Sin permiso» dice quién lo da) sin traer sus reglas fijas.
+- **Decisión de proceso:** el dueño pidió consultar ferrebress en esta ocasión; fuera de eso sigue sin consultarse.
