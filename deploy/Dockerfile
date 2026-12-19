@@ -8,7 +8,7 @@ ARG NODE_IMAGE=node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a1
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 RUN corepack enable
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 # RF-US-14: the public demo's address, for «Probar la demo» on Ingreso (deploy.yml derives it from the repository).
@@ -21,7 +21,7 @@ RUN VITE_PUBLIC_DEMO_URL="$PUBLIC_DEMO_URL" pnpm build
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 RUN corepack enable
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 RUN pnpm install --prod --frozen-lockfile \
   && cd node_modules/.pnpm \
   && rm -rf better-sqlite3@*/node_modules/better-sqlite3/deps better-sqlite3@*/node_modules/better-sqlite3/src \
