@@ -709,3 +709,13 @@ Las entradas no hablan del producto, solo del proceso.
 - **Decisión de proceso:** su regla «un Administrador no le asigna roles a otro» se expresó como permiso, y se
   sumó «darse roles a uno mismo» como permiso aparte que decide el SuperAdministrador. Cuando una regla del
   dueño cierra solo parte de un riesgo, decirle qué parte queda abierta y ofrecer el complemento como permiso.
+
+## Entrada 45 — El SuperAdministrador fijo es CONTACT_EMAIL
+
+- **Decisión de proceso:** el dueño eligió usar el correo de contacto ya cargado (`CONTACT_EMAIL`) como
+  SuperAdministrador asegurado en cada arranque, sin quitarle el rol a nadie, en vez de una variable nueva.
+  Aceptó las contras (es público en Privacidad, tiene que ser una cuenta con la que entra). Prefiere reusar un
+  dato que ya existe antes que sumar configuración.
+- **Corrección:** mi primera versión de la recuperación (quitar el rol a todos los demás y después borrar la
+  línea) tenía una contra que no se entendió; con un ejemplo concreto quedó clara. Lección: explicar las
+  desventajas con un caso paso a paso desde el principio.
