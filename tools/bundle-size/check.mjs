@@ -1,7 +1,8 @@
 // ADR-0006: the first load (frame + entry screen) must stay under 100 KB of gzipped JS.
-// Reads the built index.html and adds up the JS it loads right away (entry and modulepreload).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+// Reads the built index.html and adds up the JS it loads right away (entry and modulepreload). The mocks of the
+// sample phone (app/demo/demoMocks.ts, ADR-0046 §7) come in a file of their own, never in that first load.
+import { readdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const LIMIT = 100 * 1024;
@@ -16,6 +17,11 @@ const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
 for (const { file, size } of sizes) console.log(`${kb(size)}  ${file}`);
 console.log(`Primera carga: ${kb(total)} gzip (límite ${kb(LIMIT)})`);
+const isDemoMocks = (file) => /^demoMocks-.*\.js$/.test(basename(file));
+if (!readdirSync(join(dist, "assets")).some(isDemoMocks) || files.some(isDemoMocks)) {
+  console.error("Los datos inventados del celular de muestra tienen que venir aparte, fuera de la primera carga.");
+  process.exit(1);
+}
 if (total > LIMIT) {
   console.error("La primera carga pasa el límite del ADR-0006.");
   process.exit(1);
