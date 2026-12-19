@@ -1,0 +1,98 @@
+// RNF-29 RF-US-24 (ADR-0047 §3; S1 UI-1, UI-2): what the device keeps and what the screen shows follow who is in
+// and what they may do now.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
+import { sessionValue } from "@lib/storage/sessionValue";
+import type { PermissionId } from "@modules/access/shared/types";
+import type { SignedInAccount } from "@shared/login/types";
+import { followAccount } from "./followAccount";
+import { screenReload } from "./screenReload";
+
+vi.mock("@domain/DeviceCatalog/deviceCatalog", () => ({ catalogReader: vi.fn(async () => undefined) }));
+
+const SALE = "ferrebress-sale";
+const seller: PermissionId[] = ["sell.charge", "products.view"];
+
+const account = (email: string, permissions: PermissionId[]): SignedInAccount => ({
+  account: { name: "Usuario de prueba", email, initials: "UP" },
+  fingerprint: null,
+  permissions,
+});
+
+const storage = (): Storage => {
+  const stored = new Map<string, string>();
+  return {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => void stored.set(key, value),
+    removeItem: (key: string) => void stored.delete(key),
+  } as Storage;
+};
+
+const nobody = { email: "", permissions: null };
+const first = "usuario1@ejemplo.com";
+const second = "usuario2@ejemplo.com";
+
+beforeEach(() => {
+  vi.stubGlobal("localStorage", storage());
+  vi.stubGlobal("sessionStorage", storage());
+  sessionValue.write(SALE, "{}");
+  screenReload.value = 0;
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe("followAccount", () => {
+  it("RNF-29: the first account on a device keeps what it has and the screen stays", () => {
+    followAccount(nobody, account(first, seller));
+    expect(catalogReader).toHaveBeenCalledWith(true, false);
+    expect(sessionValue.read(SALE)).toBe("{}");
+    expect(screenReload.value).toBe(0);
+  });
+
+  it("S1 UI-1 RNF-29: another account on a device someone else used last forgets the catalog and the sale", () => {
+    followAccount(nobody, account(first, seller));
+    followAccount(nobody, account(second, seller));
+    expect(catalogReader).toHaveBeenLastCalledWith(true, true);
+    expect(sessionValue.read(SALE)).toBeNull();
+    expect(screenReload.value).toBe(0);
+  });
+
+  it("S1 UI-1 RNF-29: the same account again, with the page opened anew, keeps them", () => {
+    followAccount(nobody, account(first, seller));
+    followAccount(nobody, account(first, seller));
+    expect(catalogReader).toHaveBeenLastCalledWith(true, false);
+    expect(sessionValue.read(SALE)).toBe("{}");
+  });
+
+  it("S1 UI-2 RF-US-10: another account signing in over the screen forgets them and opens the screen again", () => {
+    followAccount(nobody, account(first, seller));
+    followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
+    expect(catalogReader).toHaveBeenLastCalledWith(true, true);
+    expect(sessionValue.read(SALE)).toBeNull();
+    expect(screenReload.value).toBe(1);
+  });
+
+  it("S1 UI-1 RF-US-24: without «Vender» nor any finder the sale and the catalog go", () => {
+    followAccount(nobody, account(first, seller));
+    followAccount({ email: first, permissions: new Set(seller) }, account(first, ["reports.view"]));
+    expect(catalogReader).toHaveBeenLastCalledWith(false, false);
+    expect(sessionValue.read(SALE)).toBeNull();
+    expect(screenReload.value).toBe(1);
+  });
+
+  it("S1 UI-2 RF-US-24: a change of permissions opens the screen again; the same ones do not", () => {
+    followAccount(nobody, account(first, seller));
+    followAccount({ email: first, permissions: new Set(seller) }, account(first, [...seller].reverse()));
+    expect(screenReload.value).toBe(0);
+    followAccount(
+      { email: first, permissions: new Set(seller) },
+      account(first, ["sell.charge", "count.save"]),
+    );
+    expect(screenReload.value).toBe(1);
+    followAccount({ email: first, permissions: new Set(seller) }, account(first, ["sell.charge"]));
+    expect(screenReload.value).toBe(2);
+    expect(sessionValue.read(SALE)).toBe("{}");
+  });
+});

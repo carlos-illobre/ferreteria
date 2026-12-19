@@ -12,11 +12,11 @@ import styles from "./SessionLayer.module.css";
 
 const KEEP = "Lo que estabas haciendo queda como está.";
 
-// The gate goes, and the requests that were waiting go again (app/signInAgain.ts). Whoever came in may be someone
-// else (another phone approved the code): the frame shows who.
-const signedIn = (): void => {
+// The gate goes once the account is known, and the requests that were waiting go again (app/signInAgain.ts). Whoever
+// came in may be someone else (another phone approved the code): the frame shows who, and what waited is dropped.
+const signedIn = async (): Promise<void> => {
+  await session.load();
   frameAlerts.isSessionExpired.value = false;
-  void session.load();
   showToast({ text: "Listo: entraste de nuevo", isOk: true, icon: "fingerprint" });
 };
 
@@ -24,7 +24,7 @@ const clock = (left: number): string => `${Math.floor(left / 60)}:${String(left 
 
 // The computer: the phone reads its code and its owner puts the fingerprint (RF-US-02), as in Ingreso.
 const SessionQr = (): JSX.Element => {
-  const qr = useComputerCode(signedIn);
+  const qr = useComputerCode(() => void signedIn());
   return (
     <div class={styles.card}>
       <span class={styles.badge}>
@@ -61,7 +61,7 @@ const SessionFingerprint = (): JSX.Element => {
     setIsBusy(true);
     const outcome = await fingerprintSignIn();
     setIsBusy(false);
-    if (outcome === "in") signedIn();
+    if (outcome === "in") await signedIn();
     if (outcome === "google") await getGoogleSignIn("phone");
   };
   return (
