@@ -84,6 +84,19 @@ fi
 exec $real "\$@"
 EOF
   done
+  # CI runs this unprivileged: there install's owner flags (always root, for root's own files) are dropped.
+  mv "$FAKE/bin/install" "$FAKE/bin/install-logged"
+  cat >"$FAKE/bin/install" <<'EOF'
+#!/usr/bin/env bash
+args=()
+while (($#)); do
+  case $1 in
+    -o | -g) [[ $EUID != 0 ]] || args+=("$1" "$2"); shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+exec "$FAKE/bin/install-logged" "${args[@]}"
+EOF
   cat >"$FAKE/bin/runuser" <<'EOF'
 #!/usr/bin/env bash
 while [[ $1 != -- ]]; do shift; done

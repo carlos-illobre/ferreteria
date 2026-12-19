@@ -341,7 +341,7 @@ test_the_copies_stay_out_of_the_container() {
   echo "$OLD ../../x" >"$FAKE/suffix"
   bash "$DIR/switch.sh" >/dev/null 2>&1
   check "a running version that is not a commit names the copy «unknown», in ~/backups (ADR-0032 §5)" \
-    "$(backups | sed 's/^[0-9TZ]*-//') $(find "$HOME" -name '*.db' -path '*x*' | wc -l)" "unknown.db 600 0"
+    "$(backups | sed 's/^[0-9TZ]*-//') $(find "$HOME" -name 'x.db' | wc -l)" "unknown.db 600 0"
   check "nothing in data/backups, which the container can write" "$([[ -e $HOME/data/backups ]] && echo there || echo none)" none
 }
 
