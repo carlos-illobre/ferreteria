@@ -820,7 +820,7 @@ ADR-0047 §4 y §5) — M · pendiente
 - **Pruebas:** una por hallazgo, como dice S1.
 - **Listo cuando:** el responsable aprobó las capturas de los textos que cambian.
 
-**S1e · Cada archivo pide el permiso de su pantalla** (SRV-5, UI-5; RF-US-19, RF-US-24, ADR-0047 §3) — M · pendiente
+**S1e · Cada archivo pide el permiso de su pantalla** (SRV-5, UI-5; RF-US-19, RF-US-24, ADR-0047 §3) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §3; RF-US-19, RF-US-24; permisos.md; `src/backend/files/`, `src/backend/app/commonRoutes.ts` y
   `serveFile.ts`, y cada punto que guarda un archivo (capturas de Sugerencias, fotos leídas, planillas, fotos de
