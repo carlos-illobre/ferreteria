@@ -37,6 +37,16 @@ describe("GET /api/roles/roles", () => {
     expect(roles[2]).toMatchObject({ description: "", permissions: ["sell.charge", "products.view"] });
   });
 
+  it("ADR-0047 §2: a common role someone with Administrador holds is marked; the fixed ones never", async () => {
+    const roles = await listedRoles(await testApp());
+    expect(roles.map(({ name, isHeldByAdmin }) => [name, isHeldByAdmin])).toEqual([
+      ["SuperAdministrador", undefined],
+      ["Administrador", undefined],
+      ["Mostrador", undefined],
+      ["Todo el negocio", true],
+    ]);
+  });
+
   it("ADR-0047 §3: with only «Roles» the screen opens", async () => {
     const app = await testApp();
     await holdOnly(app, ["roles.manage"]);

@@ -2,8 +2,11 @@
 // not repeat, the limits hold, a role someone else changed meanwhile is not overwritten, a permission goes with what
 // it needs, the Administrador changes only with its own permission and whoever holds the role is told.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { confirmedNow } from "@backend/app/confirmFixtures";
+import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleEdit } from "@shared/roles/types";
 import { roleNamed } from "./rolesFixtures";
 
@@ -85,5 +88,47 @@ describe("POST /api/roles/save", () => {
   it("RF-US-17: no role has a permission of the SuperAdministrador: 400", async () => {
     const response = await save(await testApp(), { permissions: ["fixed.giveAdmin"] });
     expect(await codeOf(response)).toEqual([400, "exclusive_permission"]);
+  });
+
+  it("SRV-2 ADR-0047 §2: «Roles» alone does not turn the role one holds into everything: 403, nothing changes", async () => {
+    const app = await testApp();
+    await holdOnly(app, ["roles.manage"]);
+    // The role holding only «Roles», with a name of its own.
+    await app.db
+      .updateTable("role")
+      .set({ name: "Encargado", name_key: "encargado" })
+      .where("name", "like", "Solo %")
+      .execute();
+    const mine = await roleNamed(app, "Encargado");
+    const everything = permissionCatalog.permissions
+      .map(({ id }) => id)
+      .filter((id) => !permissionCatalog.exclusive.has(id));
+    const response = await save(app, {
+      id: mine.id,
+      version: mine.version,
+      name: mine.name,
+      permissions: everything,
+    });
+    expect(await codeOf(response)).toEqual([403, "not_own_permission"]);
+    expect(await roleNamed(app, "Encargado")).toEqual(mine);
+    expect(
+      (await app.request("/api/admin/addUser", postJson({ email: "usuario9@ejemplo.com" }))).status,
+    ).toBe(403);
+  });
+
+  it("SRV-2 ADR-0047 §2: a new role holds only what its maker holds", async () => {
+    const app = await testApp();
+    await holdOnly(app, ["roles.manage", "sales.view"]);
+    expect(await codeOf(await save(app, { permissions: ["sales.view"] }))).toEqual([200, undefined]);
+    expect(await codeOf(await save(app, { name: "Otra" }))).toEqual([403, "not_own_permission"]);
+  });
+
+  it("SRV-2 RF-US-29: the SuperAdministrador is not limited, once it confirmed who acts", async () => {
+    const app = await testApp();
+    await holdOnly(app, ["roles.manage"]);
+    await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
+    expect(await codeOf(await save(app, { permissions: ["params.edit"] }))).toEqual([403, "confirm_needed"]);
+    await confirmedNow(app);
+    expect(await codeOf(await save(app, { permissions: ["params.edit"] }))).toEqual([200, undefined]);
   });
 });

@@ -97,12 +97,37 @@ export const actor = (userId: string, permissions: string[]): Actor => ({
   permissions: new Set(permissions),
 });
 
-// Runs an operation that writes inside a transaction, as the host does.
-export const inWrite = <T>(
+// Makes the database say what the actor holds, as the host's guard read it (the module reads who acts again): their
+// common permissions in a role of their own («as-<user>», replaced on each call), and the exclusive-only «owner» if
+// any is exclusive.
+export const holdAsActor = async (
+  db: Kysely<AccessTables>,
+  { userId, permissions }: Actor,
+): Promise<void> => {
+  const { exclusive } = testSetup().catalog;
+  const common = [...permissions].filter((id) => !exclusive.has(id));
+  const own = `as-${userId}`;
+  await db.deleteFrom("user_role").where("role_id", "=", own).execute();
+  await db.deleteFrom("role_permission").where("role_id", "=", own).execute();
+  await db.deleteFrom("role").where("id", "=", own).execute();
+  await addTestRole(db, own, common);
+  const roles = [own, ...(common.length < permissions.size ? ["owner"] : [])];
+  await db
+    .insertInto("user_role")
+    .values(roles.map((role_id) => ({ user_id: userId, role_id })))
+    .onConflict((conflict) => conflict.doNothing())
+    .execute();
+};
+
+// Runs an operation that writes inside a transaction, as the host does, by someone who holds what they act with.
+export const inWrite = async <T>(
   db: Kysely<AccessTables>,
   who: Actor,
   operation: (write: AccessWrite) => Promise<T>,
-): Promise<T> => db.transaction().execute((trx) => operation({ db: trx, setup: testSetup(), actor: who }));
+): Promise<T> => {
+  await holdAsActor(db, who);
+  return db.transaction().execute((trx) => operation({ db: trx, setup: testSetup(), actor: who }));
+};
 
 export const giveDirect = async (
   db: Kysely<AccessTables>,

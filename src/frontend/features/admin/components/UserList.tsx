@@ -38,7 +38,7 @@ const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
 
 // RF-US-18 RF-US-22: the roles of the person that the one signed in may give or take; none, no key.
 const changeableOf = (user: AuthorizedUser, roles: RoleChoice[] | null): RoleChoice[] =>
-  roles?.filter(({ id }) => canChangeRole(user, id)) ?? [];
+  roles?.filter((role) => canChangeRole(user, role)) ?? [];
 
 // CU-19: the person's roles, to change, and their access, to take away: each only for whoever may.
 const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }): JSX.Element => (

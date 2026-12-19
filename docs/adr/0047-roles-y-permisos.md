@@ -133,6 +133,10 @@
        un permiso que quien actúa no tiene (el mismo error). Cuenta lo que necesita cada permiso (`withNeeds`). Quien
        tiene `superAdmin` no tiene este límite. Sacar permisos de un rol y quitar roles tampoco lo tienen. Sin esta
        regla, «Roles» solo o «Darse roles» solo alcanzarían para tener todos los permisos que no son exclusivos.
+     - **Los roles comunes de un Administrador (RF-US-32):** `saveRole` y `deleteRole` de un rol común que tiene
+       alguien con `admin` piden también `fixed.rolesOfAdmin`, el mismo permiso que cambiar los roles comunes de esa
+       persona (403 `no_permission`, o `confirm_needed` antes de confirmar, como todo exclusivo). Sacarle permisos
+       también es un cambio. Sin esta regla, «Roles» cambiaría por un camino indirecto lo que puede un Administrador.
      - **La regla fija de quitar roles:** `takeRole` rechaza quitarse el propio `superAdmin` (403 `own_super_admin`,
        `cannotRemoveFromSelf`). Con `removeUser`, que rechaza el correo propio (RF-US-11), y con
        `fixed.giveSuperAdmin` exclusivo, siempre queda un SuperAdministrador (RF-US-20).
@@ -201,7 +205,8 @@
    menú y elige la primera pantalla con `can` sobre los permisos de la sesión (RF-US-07, RF-US-22, RF-US-23). Una
    acción sin permiso no se dibuja (no se apaga): menos ruido para quien no la usa (Constitución 7.2). Antes de que
    llegue la cuenta no se dibuja ninguna acción. Roles y Administración ofrecen solo los permisos y los roles que la
-   persona puede dar (RF-US-32).
+   persona puede dar (RF-US-32); un rol común que tiene un Administrador se ve solo para leer, con el motivo, para
+   quien no tiene «Roles de un Administrador».
 6. **Instalación y actualización (RF-US-21):** una migración de Ferrebress (`<ts>_roles_fixed.ts`) crea los dos
    roles fijos (`createFixedRoles`). `deploy/app-setup.sh` sigue insertando el primer correo de `--email` y le da
    sus filas en `user_role` con `superAdmin` y `admin`: en la instalación el servidor ya arrancó cuando se inserta

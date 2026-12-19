@@ -1,10 +1,13 @@
 // Deletes a common role (RF-US-16, RF-US-25, RF-US-27, ADR-0047 §2): asks for the rules' manageRoles, never a
 // fixed role (409 role_fixed), and only at the version the screen saw (409 role_changed). Whoever held it loses
-// it in the same transaction; they are returned, since the change reaches them.
+// it in the same transaction; they are returned, since the change reaches them. Who acts is read inside that
+// transaction (currentActor). One someone with the holder role has asks for that holder's permission too.
 import type { RoleDeletion } from "../shared/roleSchemas";
 import { AccessError } from "./accessError";
 import type { AccessWrite } from "./accessWrite";
+import { currentActor } from "./currentActor";
 import { holdersOf } from "./holdersOf";
+import { requireHolderRoleChange } from "./requireHolderRoleChange";
 import { requirePermission } from "./requirePermission";
 import { roleFixed } from "./roleFixed";
 import { storedRole } from "./storedRole";
@@ -17,7 +20,9 @@ export const deleteRole = async (write: AccessWrite, { id, version }: RoleDeleti
   const { db, setup } = write;
   await storedRole(db, id);
   if (setup.fixedRoles.some((fixed) => fixed.id === id)) throw roleFixed();
-  requirePermission(write.actor, setup.rules.manageRoles);
+  const actor = await currentActor(db, setup, write.actor);
+  requirePermission(actor, setup.rules.manageRoles);
+  await requireHolderRoleChange(db, setup, { actor, roleId: id });
   const userIds = await holdersOf(db, id);
   await db.deleteFrom("role_permission").where("role_id", "=", id).execute();
   await db.deleteFrom("user_role").where("role_id", "=", id).execute();

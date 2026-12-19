@@ -5,7 +5,8 @@ import { accessTestDb, actor, addTestRole, giveDirect, inWrite, refusal, testSet
 import { listRoles } from "./listRoles";
 import { saveRole, type NewRoleStamp } from "./saveRole";
 
-const manager = actor("u1", ["roles.manage"]);
+// Nobody adds what they lack (SRV-2): the one managing roles holds what the cases add.
+const manager = actor("u1", ["roles.manage", "notes.view", "notes.edit", "notes.publish"]);
 const stamp: NewRoleStamp = { id: "r-new", createdAt: "2026-12-19T13:00:00.000Z" };
 const draft = (change: Partial<RoleDraft> = {}): RoleDraft => ({
   id: null,
@@ -77,7 +78,8 @@ describe("saveRole: a new role", () => {
 
   it("RF-US-26: at most 100 roles in the system, the fixed ones included", async () => {
     const db = await accessTestDb();
-    for (let n = 0; n < 98; n += 1) await addTestRole(db, `r${String(n)}`, []);
+    // With the two fixed roles and the one that holds what the manager has (accessFixtures).
+    for (let n = 0; n < 97; n += 1) await addTestRole(db, `r${String(n)}`, []);
     expect(await refusal(inWrite(db, manager, (w) => saveRole(w, draft(), stamp)))).toMatchObject({
       status: 409,
       code: "too_many_roles",

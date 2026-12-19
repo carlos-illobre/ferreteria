@@ -1,7 +1,7 @@
 // Who may create or change a role (RF-US-16, RF-US-17, ADR-0047 §2): a new or common role asks for the rules'
 // manageRoles; a fixed one keeps its name and description (409 role_fixed) and asks for its editPermission, and one
-// without (the SuperAdministrador) changes for nobody. Changing a role one holds is allowed: whoever may manage
-// roles and give them could make any common role and give it to themselves anyway.
+// without (the SuperAdministrador) changes for nobody. Changing a role one holds is allowed: saveRole lets nobody add
+// a permission they lack (requireDelegable), so it grants them nothing new.
 import type { FixedRole } from "../shared/fixedRoles";
 import type { RoleDraft } from "../shared/roleSchemas";
 import type { AccessSetup, Actor } from "./accessSetup";

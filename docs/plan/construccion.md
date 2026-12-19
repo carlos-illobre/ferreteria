@@ -759,7 +759,7 @@ ni los casos de uso: si hace falta un cambio de la especificación que la tarjet
   aprobó las capturas.
 
 **S1b · Nadie da más permisos de los que tiene** (SRV-2, SRV-3, SRV-4, SRV-10; RF-US-20, RF-US-25, RF-US-32,
-ADR-0047 §2 y §3) — M · pendiente
+ADR-0047 §2 y §3) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §2 y §3; RF-US-18, RF-US-20, RF-US-25, RF-US-32; permisos.md; `src/modules/access/` (y su
   `README.md`), `src/backend/roles/`, `src/backend/admin/`; `features/roles/`, `features/admin/`.

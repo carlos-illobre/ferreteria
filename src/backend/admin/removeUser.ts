@@ -10,9 +10,9 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@backend/app/apiError";
 import { events } from "@backend/app/events";
 import type { Database } from "@backend/db/schema";
+import { AccessError } from "@modules/access/server/accessError";
 import { canRemoveAccount } from "@modules/access/server/canRemoveAccount";
 import { removeUserRoles } from "@modules/access/server/removeUserRoles";
-import { requirePermission } from "@modules/access/server/requirePermission";
 import type { AuthorizedUser, UserEmail } from "@shared/admin/types";
 import { usersOf } from "./usersOf";
 
@@ -43,7 +43,11 @@ export const removeUser = async (c: Context<AppEnv>, { email }: UserEmail): Prom
     const actor = { userId: session.userId, permissions };
     const reader: Kysely<Database> = trx;
     if (!(await canRemoveAccount(reader, accessSetup, { actor, userId: removed.id })))
-      requirePermission(actor, permissions.has("users.manage") ? "fixed.removeAccount" : "users.manage");
+      throw new AccessError(403, {
+        code: "no_permission",
+        message: "This needs a permission you do not have.",
+        permission: permissions.has("users.manage") ? "fixed.removeAccount" : "users.manage",
+      });
     await endAccess(trx, removed.id, clock().toISOString());
     return removed.id;
   });
