@@ -5,7 +5,7 @@ import type { ComponentChildren, JSX } from "preact";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "18 de diciembre de 2026";
+const updated = "19 de diciembre de 2026";
 
 export interface PrivacyTextProps {
   // From the server's CONTACT_EMAIL; null: none; undefined: still asking.
@@ -34,8 +34,12 @@ const WhatIsKept = (): JSX.Element => (
   <Part title="Qué datos se guardan">
     <ul>
       <li>
-        <b>Tu correo de Google</b>, solo para saber quién entra. De tu cuenta de Google no se pide nada más:
-        ni contactos, ni fotos, ni archivos.
+        <b>Tu correo y tu nombre de Google</b>: el correo, para saber quién entra; el nombre, para decirles a
+        los demás a quién pedirle un permiso que les falta. De tu cuenta de Google no se pide nada más: ni
+        contactos, ni fotos, ni archivos.
+      </li>
+      <li>
+        <b>Tus roles</b>: qué podés ver y hacer en el sistema.
       </li>
       <li>
         <b>Tus sesiones</b>: si entraste desde el celular o la compu, y hasta cuándo vale la sesión.
@@ -88,8 +92,8 @@ const WhereAndHowLong = (): JSX.Element => (
       </li>
       <li>La sesión dura hasta 30 días en el celular y hasta 7 días en la compu.</li>
       <li>
-        Si a alguien le quitan el permiso, ya no puede entrar y se borran sus sesiones y su llave de acceso.
-        Su correo queda junto a lo que hizo, por ejemplo una venta.
+        Si a alguien le quitan el permiso, ya no puede entrar y se borran sus sesiones, su llave de acceso y
+        sus roles. Su correo queda junto a lo que hizo, por ejemplo una venta.
       </li>
     </ul>
   </Part>

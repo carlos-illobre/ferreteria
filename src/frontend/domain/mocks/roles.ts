@@ -1,6 +1,7 @@
 // CU-19: invented roles and who has each, shared by the mocks of Roles and Administración, so a role made in one
 // shows in the other while the page is open. Invented data (ADR-0047 §6): the first account has the two fixed roles
 // and one with the whole business; the others, smaller ones.
+import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import type { Role } from "@shared/roles/types";
 
 const business = [
@@ -31,7 +32,7 @@ export const mockRoles: Omit<Role, "people">[] = [
   {
     id: "super-admin",
     name: "SuperAdministrador",
-    desc: "Da y quita los roles del sistema, cambia el rol Administrador y quita las cuentas que tienen un rol del sistema.",
+    description: fixedRoleTexts.superAdmin,
     permissions: [
       "fixed.rolesOfAdmin",
       "fixed.giveAdmin",
@@ -45,7 +46,7 @@ export const mockRoles: Omit<Role, "people">[] = [
   {
     id: "admin",
     name: "Administrador",
-    desc: "Administra el sistema: parámetros, correos y roles. No incluye vender ni la caja.",
+    description: fixedRoleTexts.admin,
     permissions: ["params.edit", "users.manage", "users.roles", "users.rolesSelf", "roles.manage"],
     version: 1,
     fixed: "admin",
@@ -53,14 +54,14 @@ export const mockRoles: Omit<Role, "people">[] = [
   {
     id: "encargado",
     name: "Encargado",
-    desc: "Todo el negocio: vender, caja, mercadería, clientes y reportes.",
+    description: "Todo el negocio: vender, caja, mercadería, clientes y reportes.",
     permissions: business,
     version: 1,
   },
   {
     id: "mostrador",
     name: "Mostrador",
-    desc: "Vender, cobrar cuentas y abrir y cerrar la caja.",
+    description: "Vender, cobrar cuentas y abrir y cerrar la caja.",
     permissions: [
       "sell.charge",
       "products.view",
@@ -74,7 +75,7 @@ export const mockRoles: Omit<Role, "people">[] = [
   {
     id: "deposito",
     name: "Depósito",
-    desc: "Recibir mercadería, contar stock y armar pedidos.",
+    description: "Recibir mercadería, contar stock y armar pedidos.",
     permissions: ["products.view", "products.edit", "count.save", "receive.save", "orders.manage"],
     version: 1,
   },

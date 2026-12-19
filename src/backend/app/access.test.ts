@@ -23,10 +23,10 @@ describe("the permissions of each request", () => {
     const test = await testApp();
     await holdOnly(test, ["customers.charge", "sales.void"]);
     expect(await permissionsOf(test.request)).toEqual([
-      "customers.view",
-      "customers.charge",
       "sales.view",
       "sales.void",
+      "customers.view",
+      "customers.charge",
     ]);
   });
 

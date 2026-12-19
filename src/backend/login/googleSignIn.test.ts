@@ -19,7 +19,7 @@ const sessions = async ({
     .execute();
 
 describe("the start", () => {
-  it("RF-US-01: sends the browser to Google with PKCE, state and nonce, for the email only", async () => {
+  it("RF-US-01, RF-US-28: sends the browser to Google with PKCE, state and nonce, for the email and the name", async () => {
     const { authorization } = await signInWithGoogle(await testApp(), { email: "user@example.com" });
     expect(authorization.origin + authorization.pathname).toBe(
       "https://accounts.google.com/o/oauth2/v2/auth",
@@ -28,7 +28,7 @@ describe("the start", () => {
       client_id: "made-up-client.apps.googleusercontent.com",
       redirect_uri: "http://localhost/api/login/google/callback",
       response_type: "code",
-      scope: "openid email",
+      scope: "openid email profile",
       code_challenge_method: "S256",
     });
     for (const check of ["state", "nonce", "code_challenge"])
@@ -140,5 +140,26 @@ describe("the return", () => {
     await signInWithGoogle(app, { email: "user@example.com" });
     const user = await app.db.selectFrom("authorized_user").select("last_seen_at").executeTakeFirst();
     expect(user?.last_seen_at).toBe("2026-12-16T15:00:00.000Z");
+  });
+
+  it.each([
+    ["the name of the profile, trimmed", { name: "  Usuario de prueba  " }, "Usuario de prueba"],
+    ["at most 100 letters", { name: "a".repeat(120) }, "a".repeat(100)],
+    ["nothing without a name", {}, null],
+    ["nothing with an empty one", { name: " " }, null],
+    ["nothing with one that is not a text", { name: 7 }, null],
+  ])("RF-US-28: signing in keeps %s", async (_, profile, kept) => {
+    const app = await testApp();
+    await signInWithGoogle(app, { email: "user@example.com", ...profile });
+    const user = await app.db.selectFrom("authorized_user").select("name").executeTakeFirst();
+    expect(user?.name).toBe(kept);
+  });
+
+  it("RF-US-28: a profile without a name keeps the one kept before", async () => {
+    const app = await testApp();
+    await signInWithGoogle(app, { email: "user@example.com", name: "Usuario de prueba" });
+    await signInWithGoogle(app, { email: "user@example.com" });
+    const user = await app.db.selectFrom("authorized_user").select("name").executeTakeFirst();
+    expect(user?.name).toBe("Usuario de prueba");
   });
 });

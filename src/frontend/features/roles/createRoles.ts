@@ -1,16 +1,17 @@
 // CU-19 RF-US-16 RF-US-17 RF-US-26 RF-US-27: the store of Roles: every role (the two fixed ones first), the one
 // open and what is being edited of it.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import type { PermissionGroup, Role, RoleEdit, RolesData } from "@shared/roles/types";
-import { permissionMarks, type PermissionMarks } from "./permissionMarks";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { roleLimits } from "@shared/roles/roleLimits";
+import type { Role, RoleEdit, RolesData } from "@shared/roles/types";
+import { permissionMarks, type PermissionMarks } from "./permissionMarks";
 
 // The open «role» while a new one is being made.
 export const NEW_ROLE = "new";
 
 export interface Roles {
   roles: Signal<Role[]>;
-  groups: PermissionGroup[];
+  // What can be marked, from the catalogue every feature declares (@shared/roles/permissionCatalog).
   marks: PermissionMarks;
   // The fixed ones first, then the rest by name.
   listed: ReadonlySignal<Role[]>;
@@ -36,16 +37,28 @@ const byListOrder = (one: Role, other: Role): number =>
   (one.fixed ? fixedOrder[one.fixed] : 2) - (other.fixed ? fixedOrder[other.fixed] : 2) ||
   one.name.localeCompare(other.name, "es");
 
-export const newDraft = (): RoleEdit => ({ id: null, name: "", desc: "", permissions: [], version: 0 });
+export const newDraft = (): RoleEdit => ({
+  id: null,
+  name: "",
+  description: "",
+  permissions: [],
+  version: 0,
+});
 
 export const draftOf = (role: Role | null): RoleEdit =>
   role
-    ? { id: role.id, name: role.name, desc: role.desc, permissions: role.permissions, version: role.version }
+    ? {
+        id: role.id,
+        name: role.name,
+        description: role.description,
+        permissions: role.permissions,
+        version: role.version,
+      }
     : newDraft();
 
 const isSameDraft = (one: RoleEdit, other: RoleEdit): boolean =>
   one.name === other.name &&
-  one.desc === other.desc &&
+  one.description === other.description &&
   one.permissions.length === other.permissions.length &&
   one.permissions.every((id) => other.permissions.includes(id));
 
@@ -54,15 +67,14 @@ export const firstOpen = (roles: Role[]): string =>
   ([...roles].sort(byListOrder).find((role) => !role.fixed) ?? roles.find((role) => role.fixed === "admin"))
     ?.id ?? NEW_ROLE;
 
-export const createRoles = ({ roles, groups }: RolesData): Roles => {
+export const createRoles = ({ roles }: RolesData): Roles => {
   const all = signal(roles);
   const openId = signal(firstOpen(roles));
   const opened = computed(() => all.value.find((role) => role.id === openId.value) ?? null);
   const draft = signal(draftOf(opened.value));
   return {
     roles: all,
-    groups,
-    marks: permissionMarks(groups),
+    marks: permissionMarks(permissionCatalog),
     listed: computed(() => [...all.value].sort(byListOrder)),
     openId,
     isPageOpen: signal(false),

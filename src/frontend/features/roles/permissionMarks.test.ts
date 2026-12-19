@@ -1,9 +1,10 @@
 // CU-19 RF-US-16 RF-US-17: what marking or unmarking a permission does to a role.
 import { describe, expect, it } from "vitest";
-import { permissionGroups } from "./mocks/permissionGroups";
+import { buildCatalog } from "@modules/access/shared/buildCatalog";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { permissionMarks } from "./permissionMarks";
 
-const marks = permissionMarks(permissionGroups);
+const marks = permissionMarks(permissionCatalog);
 
 describe("the permissions of a role", () => {
   it("RF-US-16: marking one marks what it needs", () => {
@@ -23,8 +24,8 @@ describe("the permissions of a role", () => {
     expect(marks.unmark(fewer, "sales.view")).toEqual([]);
   });
 
-  it("ADR-0047 §2: an id the catalog does not have brings nothing with it", () => {
-    expect(marks.mark([], "gone.permission")).toEqual(["gone.permission"]);
+  it("ADR-0047 §2: an id the catalogue no longer has is dropped: it would grant nothing", () => {
+    expect(marks.mark(["gone.permission"], "sell.charge")).toEqual(["sell.charge"]);
   });
 
   it("RF-US-17: the SuperAdministrador's permissions are never offered", () => {
@@ -33,15 +34,32 @@ describe("the permissions of a role", () => {
     expect(offered).not.toContain("fixed.editAdmin");
     expect(offered).toContain("roles.manage");
     expect(offered).toHaveLength(25);
+    expect(marks.offered.map(({ name }) => name)).toEqual([
+      "Vender",
+      "Productos y ficha",
+      "Planillas e Historial",
+      "Inventario",
+      "Recepción",
+      "Pedidos",
+      "Facturas",
+      "Ventas del día y caja",
+      "Clientes",
+      "Costos fijos",
+      "Reportes",
+      "Anomalías",
+      "Sugerencias",
+      "Administración",
+      "Roles",
+    ]);
+    expect(marks.all).toHaveLength(30);
   });
 
   it("RF-US-17: a screen with only exclusive permissions is not offered", () => {
-    const only = permissionMarks([
-      {
-        name: "Solo del sistema",
-        permissions: [{ id: "x", name: "X", desc: "", needs: [], isExclusive: true }],
-      },
-    ]);
+    const only = permissionMarks(
+      buildCatalog([
+        { id: "x", group: "Solo del sistema", name: "X", explanation: "", needs: [], exclusive: true },
+      ]),
+    );
     expect(only.offered).toEqual([]);
   });
 });

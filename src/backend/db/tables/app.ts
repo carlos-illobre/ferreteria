@@ -6,6 +6,8 @@ export interface AppTables {
   authorized_user: {
     id: string;
     email: string;
+    // Its Google profile's name, from the last sign-in with Google (RF-US-28); null until then.
+    name: string | null;
     created_at: string;
     // «Hoy, 09:02» in Administración; null: never signed in.
     last_seen_at: string | null;

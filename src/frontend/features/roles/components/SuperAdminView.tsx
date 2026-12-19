@@ -8,19 +8,18 @@ import styles from "./RoleEditor.module.css";
 
 // The SuperAdministrador: what it lets do, to read; nothing to change.
 export const SuperAdminView = ({ role }: { role: Role }): JSX.Element => {
-  const all = useRoles().groups.flatMap((group) => group.permissions);
-  const own = all.filter(({ id }) => role.permissions.includes(id));
+  const own = useRoles().marks.all.filter(({ id }) => role.permissions.includes(id));
   return (
     <>
       <FixedRoleNote role={role} />
-      <p class={styles.about}>{role.desc}</p>
+      <p class={styles.about}>{role.description}</p>
       <ul class={styles.own}>
         {own.map((permission) => (
           <li key={permission.id}>
             <Icon name="check" size="s" />
             <span>
               <b>{permission.name}</b>
-              <span>{permission.desc}</span>
+              <span>{permission.explanation}</span>
             </span>
           </li>
         ))}

@@ -8,6 +8,28 @@ const files = import.meta.glob<{ permissions: PermissionDeclaration[] }>("../*/p
   eager: true,
 });
 
+// The screens in the order of the menu, as Roles groups them (permisos.md, checked by its test); Roles' own file
+// is the last.
+const menuOrder = [
+  "../sell/permissions.ts",
+  "../product/permissions.ts",
+  "../lists/permissions.ts",
+  "../count/permissions.ts",
+  "../receive/permissions.ts",
+  "../orders/permissions.ts",
+  "../invoices/permissions.ts",
+  "../sales/permissions.ts",
+  "../customers/permissions.ts",
+  "../expenses/permissions.ts",
+  "../reports/permissions.ts",
+  "../anomalies/permissions.ts",
+  "../feedback/permissions.ts",
+  "../admin/permissions.ts",
+  "./permissions.ts",
+];
+
 export const permissionCatalog: PermissionCatalog = buildCatalog(
-  Object.values(files).flatMap(({ permissions }) => permissions),
+  Object.entries(files)
+    .sort(([one], [other]) => menuOrder.indexOf(one) - menuOrder.indexOf(other))
+    .flatMap(([, { permissions }]) => permissions),
 );

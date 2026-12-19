@@ -1,0 +1,43 @@
+// CU-19 RF-US-18, RF-US-20, RF-US-24, RF-US-26, RF-US-27: gives or takes one role of one person with the access
+// module's giveRole and takeRole, which ask for the permission of each case (a fixed role, one's own, an
+// Administrador's, anyone else's) and refuse taking one's own SuperAdministrador. The person is told once it
+// changed, so their open screens redraw; it answers their roles as they are now.
+import type { Context } from "hono";
+import { accessSetup } from "@backend/app/access";
+import type { AppEnv } from "@backend/app/appEnv";
+import { ApiError } from "@backend/app/apiError";
+import { tellPermissionsChanged } from "@backend/app/tellPermissionsChanged";
+import { giveRole } from "@modules/access/server/giveRole";
+import { rolesOfUser } from "@modules/access/server/rolesOfUser";
+import { takeRole } from "@modules/access/server/takeRole";
+import type { UserRole, UserRoles } from "@shared/roles/types";
+
+export type UserRoleChange = "give" | "take";
+
+const userIdOf = async (c: Context<AppEnv>, email: string): Promise<string> => {
+  const user = await c.var.db
+    .selectFrom("authorized_user")
+    .select("id")
+    .where("email", "=", email)
+    .where("removed_at", "is", null)
+    .executeTakeFirst();
+  if (!user) throw new ApiError(404, "user_not_found", "Nobody with that email may sign in.");
+  return user.id;
+};
+
+export const changeUserRole = async (
+  c: Context<AppEnv>,
+  { email, roleId }: UserRole,
+  change: UserRoleChange,
+): Promise<UserRoles> => {
+  const { db, session, permissions } = c.var;
+  const userId = await userIdOf(c, email);
+  const actor = { userId: session.userId, permissions };
+  const operation = change === "give" ? giveRole : takeRole;
+  const isChanged = await db.transaction().execute((trx) => {
+    const write = { db: trx, setup: accessSetup, actor };
+    return operation(write, { userId, roleId });
+  });
+  if (isChanged) await tellPermissionsChanged([userId]);
+  return { roles: (await rolesOfUser(db, userId)).sort() };
+};

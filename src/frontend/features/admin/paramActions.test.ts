@@ -14,6 +14,7 @@ import { AdminContext, type AdminStore } from "./AdminContext";
 import * as api from "./api";
 import { createAdmin } from "./createAdmin";
 import { paramActions } from "./paramActions";
+import { userRoleActions } from "./userRoleActions";
 import { useAdmin } from "./useAdmin";
 
 vi.mock("./mocks/api", { spy: true });
@@ -23,7 +24,7 @@ const initials = Object.fromEntries(
 ) as ParamValues;
 const loaded = async (): Promise<AdminStore> => {
   const admin = createAdmin(await api.getAdminData());
-  return { ...admin, ...paramActions(admin), ...accessActions(admin) };
+  return { ...admin, ...paramActions(admin), ...accessActions(admin), ...userRoleActions(admin) };
 };
 const cellOf = (store: AdminStore, id: ParamCell["id"]): ParamCell =>
   store.cells.find((cell) => cell.id === id) as ParamCell;

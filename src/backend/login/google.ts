@@ -1,5 +1,5 @@
 // Google by the OpenID Connect code flow, on the server (ADR-0031 §1, RF-US-01): openid-client with PKCE, state
-// and nonce; only the scopes openid and email. The client id and secret come from the server's env (A6, never in
+// and nonce; only the scopes openid, email and profile (the name, for RF-US-28; none of them sensitive). The client id and secret come from the server's env (A6, never in
 // the repository). Google's endpoints are fixed, so nothing is fetched to start; the ID token comes straight from
 // Google's token endpoint over TLS, where OIDC needs no signature check.
 import {
@@ -37,7 +37,7 @@ const start = async (redirectUri: string): Promise<{ url: URL; checks: GoogleChe
   const checks = { state: randomState(), nonce: randomNonce(), verifier: randomPKCECodeVerifier() };
   const url = buildAuthorizationUrl(configOf(), {
     redirect_uri: redirectUri,
-    scope: "openid email",
+    scope: "openid email profile",
     code_challenge: await calculatePKCECodeChallenge(checks.verifier),
     code_challenge_method: "S256",
     state: checks.state,
@@ -47,9 +47,18 @@ const start = async (redirectUri: string): Promise<{ url: URL; checks: GoogleChe
   return { url, checks };
 };
 
-// The verified email of whoever came back from Google; undefined if Google did not verify it. Throws when the
-// answer does not match the checks (forged, replayed, cancelled).
-const emailOf = async (currentUrl: URL, checks: GoogleChecks): Promise<string | undefined> => {
+// Who came back from Google: the verified email and, when the profile has one, the name (at most 100 letters);
+// undefined if Google did not verify the email. Throws when the answer does not match the checks (forged,
+// replayed, cancelled).
+export interface GoogleAccount {
+  email: string;
+  name: string | null;
+}
+
+const nameOf = (name: unknown): string | null =>
+  typeof name === "string" && name.trim() !== "" ? name.trim().slice(0, 100) : null;
+
+const accountOf = async (currentUrl: URL, checks: GoogleChecks): Promise<GoogleAccount | undefined> => {
   const tokens = await authorizationCodeGrant(configOf(), currentUrl, {
     pkceCodeVerifier: checks.verifier,
     expectedState: checks.state,
@@ -58,8 +67,8 @@ const emailOf = async (currentUrl: URL, checks: GoogleChecks): Promise<string | 
   });
   const claims = tokens.claims();
   return claims?.["email_verified"] === true && typeof claims["email"] === "string"
-    ? claims["email"].toLowerCase()
+    ? { email: claims["email"].toLowerCase(), name: nameOf(claims["name"]) }
     : undefined;
 };
 
-export const google = { start, emailOf };
+export const google = { start, accountOf };
