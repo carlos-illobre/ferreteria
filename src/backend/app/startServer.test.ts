@@ -1,5 +1,8 @@
-// Starting an instance (ADR-0041 §2): migrate, run the features' start tasks, then serve over HTTP.
-import { mkdtempSync } from "node:fs";
+// Starting an instance (ADR-0041 §2): migrate, run the features' start tasks, then serve over HTTP, on TCP or on
+// the Unix socket only the shared Caddy can open (ADR-0043 §3).
+import { request } from "node:http";
+import { mkdtempSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,13 +11,16 @@ import type { FeatureModules } from "./featureModules";
 import { startServer } from "./startServer";
 
 const dataFile = (): string => join(mkdtempSync(join(tmpdir(), "ferrebress-")), "data", "ferrebress.db");
-const config = (dbFile: string) => ({
+const config = (dbFile: string, socket?: string) => ({
   host: "127.0.0.1",
   port: 0,
+  socket,
   dbFile,
   staticDir: tmpdir(),
   version: "abc123",
 });
+
+const noModules: FeatureModules = { routes: {}, publicRoutes: {}, onStart: {} };
 
 describe("startServer", () => {
   afterEach(() => {
@@ -43,15 +49,45 @@ describe("startServer", () => {
     await server.close();
   });
 
+  it("ADR-0043 §3: on a socket it replaces a stale one, lets its group connect (660) and serves there", async () => {
+    const socket = join(mkdtempSync(join(tmpdir(), "ferrebress-socket-")), "http.sock");
+    // A socket a killed run left behind: the path exists, nobody serves it.
+    const stale = createServer().listen(socket);
+    await new Promise((listening) => stale.once("listening", listening));
+    stale.unref();
+    const server = await startServer(config(dataFile(), socket), noModules, () => new Date());
+    const body = await new Promise<string>((answered) => {
+      request({ socketPath: socket, path: "/api/health" }, (response) => {
+        response.setEncoding("utf8");
+        response.on("data", answered);
+      }).end();
+    });
+    expect([server.port, statSync(socket).mode & 0o777, body]).toEqual([
+      undefined,
+      0o660,
+      '{"version":"abc123"}',
+    ]);
+    await server.close();
+  });
+
+  it("ADR-0043 §3: a file that is not a socket is never removed: the start fails", async () => {
+    const socket = join(mkdtempSync(join(tmpdir(), "ferrebress-socket-")), "http.sock");
+    writeFileSync(socket, "kept");
+    await expect(startServer(config(dataFile(), socket), noModules, () => new Date())).rejects.toThrow(
+      "EADDRINUSE",
+    );
+    expect(statSync(socket).isFile()).toBe(true);
+  });
+
   it("ADR-0041 §6, ADR-0024 §3: the built entry serves /api/health with the deployed commit, keeps the rest closed and records a SIGTERM as an orderly stop", async () => {
     const dbFile = dataFile();
     vi.stubEnv("PORT", "0");
     vi.stubEnv("DB_FILE", dbFile);
     vi.stubEnv("VERSION", "abc123");
     const { mainServer } = await import("./main");
-    const response = await fetch(`http://127.0.0.1:${mainServer.port}/api/health`);
+    const response = await fetch(`http://127.0.0.1:${String(mainServer.port)}/api/health`);
     expect(await response.json()).toEqual({ version: "abc123" });
-    expect((await fetch(`http://127.0.0.1:${mainServer.port}/api/sales/day`)).status).toBe(401);
+    expect((await fetch(`http://127.0.0.1:${String(mainServer.port)}/api/sales/day`)).status).toBe(401);
     process.emit("SIGTERM");
     const db = openDatabase(dbFile);
     await vi.waitFor(async () =>

@@ -6,7 +6,11 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { attempts } from "./attempts";
 
 const from = (ip: string, at: string): Context<AppEnv> =>
-  ({ req: { header: () => ip }, var: { clock: () => new Date(at) } }) as unknown as Context<AppEnv>;
+  ({
+    env: { peer: { via: "socket" } },
+    req: { header: () => ip },
+    var: { clock: () => new Date(at) },
+  }) as unknown as Context<AppEnv>;
 
 it("ADR-0043 §5: old addresses are forgotten, the counting ones are not", () => {
   for (let index = 0; index < 10; index += 1) attempts.fail(from("192.0.2.200", "2026-12-16T15:10:00.000Z"));

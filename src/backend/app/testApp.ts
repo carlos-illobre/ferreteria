@@ -1,5 +1,6 @@
 // The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
-// clock and request() signed in as a made-up user, with the headers the client always sends.
+// clock and request() signed in as a made-up user, with the headers the client always sends, arriving as through
+// Caddy's socket.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -95,6 +96,8 @@ export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> =>
     userId,
     filesDir,
     setNow: (instant) => (now = instant),
-    request: async (path, init = {}) => app.request(path, { ...init, headers: defaultHeaders(init) }),
+    // As in production: through Caddy's socket, so X-Forwarded-For is the client's address.
+    request: async (path, init = {}) =>
+      app.request(path, { ...init, headers: defaultHeaders(init) }, { peer: { via: "socket" } }),
   };
 };

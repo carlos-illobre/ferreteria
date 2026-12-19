@@ -9,7 +9,7 @@
 La VPS **ya existe** (RNF-24): Oracle Ampere A1 (ARM64), 2 OCPU, 12 GB de memoria sin swap, unos 190 GB
 de disco, Ubuntu 24.04 LTS, capa gratuita, IP pública reservada. Es **compartida** con otra aplicación y
 tiene su convención: cada aplicación corre con **su propio usuario de Linux y su propio motor de
-contenedores sin root**, en un puerto local, detrás de un **Caddy compartido** que da HTTPS a todas. El
+contenedores sin root**, detrás de un **Caddy compartido** que da HTTPS a todas. El
 acceso de administración es privado; SSH, con **un solo usuario** administrador, clave y segundo factor.
 Restauración a mano con el script de instalación, sin vigías (RNF-16); temporizadores solo como último
 recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos segundos. Supuestos
@@ -24,7 +24,7 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 | | Se construye en la VPS | Sin registro | Compila en la máquina compartida en horario de uso |
 | Archivos del frontend | **Los sirve la propia instancia** (dentro de la imagen, ya comprimidos) | Caddy solo hace de proxy; cada versión trae sus archivos | Node sirve archivos estáticos (pocos y cacheados por el *service worker*) |
 | | Caddy desde una carpeta del usuario | Algo más eficiente | Caddy lee archivos de otro usuario; archivos e instancia se pueden desfasar |
-| Instancias | **Una, mientras sea ambiente de pruebas** | Un contenedor, un puerto, un `upstream`; la mitad de memoria | Cada despliegue corta unos segundos |
+| Instancias | **Una, mientras sea ambiente de pruebas** | Un contenedor, un socket, un `upstream`; la mitad de memoria | Cada despliegue corta unos segundos |
 | | Dos alternadas | Sin corte | Hace falta recién en producción (ADR-0021) |
 | Disparo | **Aviso por un tema secreto de ntfy**: el servidor mantiene una conexión saliente y despliega cuando llega un mensaje | Ninguna entrada nueva al servidor (nada que atacar desde internet); llega enseguida; los avisos perdidos se recuperan al reconectar; quien sepa el tema solo puede volver a desplegar lo que ya está en `main` | Depende de ntfy.sh para enterarse; un proceso chico residente (la conexión) |
 | | Webhook firmado (HMAC) a un verificador detrás de Caddy | Nada residente; sin terceros | Una puerta abierta a internet que hay que blindar (firma, repetición, tamaño, inundación) |
@@ -37,9 +37,9 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 1. **Carpeta `deploy/`:** todo lo del despliegue vive en `deploy/`; lo propio de un proveedor, en
    `deploy/<proveedor>/` con su `README.md`. Cambiar de proveedor es **agregar** una carpeta. Ningún
    secreto ni dato que identifique la máquina (IP, nombres de host, dominio, usuarios de administración,
-   puertos de otras aplicaciones): se pasan al instalar. **Lo genérico se separa de lo propio de la
+   otras aplicaciones): se pasan al instalar. **Lo genérico se separa de lo propio de la
    aplicación** (Constitución 12.8): los scripts, las plantillas del contenedor y de las unidades y los
-   workflows toman de `deploy/app.conf` el nombre, el puerto interno, la salud, la carpeta de datos, la base,
+   workflows toman de `deploy/app.conf` el nombre, el usuario de la imagen, la salud, la carpeta de datos, la base,
    los topes y las cabeceras, así otra aplicación de la misma máquina copia la carpeta y edita solo lo suyo.
    Qué archivo es cada cosa y la tabla de genérico y propio: `deploy/README.md`.
 2. **Usuario `ferrebress`** sin contraseña ni SSH, con el motor sin root (ADR-0045) y `linger` activado
@@ -47,7 +47,9 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
    (base, fotos y planillas; carpeta 700, base 600) y `env` (secretos, 600).
 3. **Un contenedor** `ferrebress`, servicio de systemd del usuario, con topes para no molestar a la otra
    aplicación:
-   - puerto publicado solo en `127.0.0.1`; `data/` montada; `EnvironmentFile` con `env`;
+   - **ningún puerto publicado:** escucha en un socket Unix, `/run/ferrebress-web/http.sock`, que solo abren su
+     usuario y Caddy (ADR-0043 §3; la estrategia de todas las aplicaciones de la máquina, en `deploy/README.md`,
+     «Cómo se conecta Caddy con cada aplicación: socket»); `data/` montada; `EnvironmentFile` con `env`;
    - `Restart=on-failure`: actúa solo cuando el proceso termina con error (no es un temporizador) y evita
      que una excepción no prevista deje el local sin sistema hasta que el responsable se entere;
    - 1 CPU y 768 MB de memoria (la base y Node usan unos 150 MB; la máquina no tiene swap);
@@ -123,9 +125,13 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
      operación que tocan `data/`;
    - completan **solo los valores vacíos** de `env` y nunca pisan los que existen; los secretos nuevos
      salen de `openssl rand` sin mostrarse; los archivos se escriben con `install -m 600`;
-   - el dominio, los puertos y el primer correo autorizado se pasan como parámetros;
+   - el dominio y el primer correo autorizado se pasan como parámetros; no hay puerto que elegir;
+   - crean el grupo `ferrebress-web`, suman a él el usuario de Caddy y la carpeta del socket en `/run`
+     (`systemd-tmpfiles`, también en cada arranque);
    - escriben el bloque de Caddy, corren `caddy validate` y recién entonces `caddy reload` (sin corte para
-     la otra aplicación);
+     la otra aplicación). Solo la primera vez, si el Caddy que corre no tiene todavía el grupo del socket, lo
+     reinician en lugar de recargarlo (un proceso toma sus grupos al arrancar): un corte de segundos para todos
+     los sitios, aceptado por el responsable;
    - bajan la imagen `:main` (o la de `--commit`), firmada como en el punto 5, crean la base vacía con las
      migraciones si no existe y arrancan;
    - terminan verificando `/api/health` y las cabeceras de seguridad (ADR-0043) desde afuera, y anotan la
@@ -154,13 +160,15 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 - **Disponibilidad:** el proceso se reinicia solo; la instalación y la restauración son el mismo script.
 - **Agentes y KISS:** un solo patrón en la máquina; nada corre por reloj; lo único residente propio es la
   conexión del aviso (un `curl` y un `bash`); lo del proveedor está separado y a la vista.
-- **Convivencia (RNF-27):** usuario, motor, puertos, archivos y bloque de Caddy propios; topes de CPU,
+- **Convivencia (RNF-27):** usuario, motor, socket, archivos y bloque de Caddy propios, sin puertos que choquen; topes de CPU,
   memoria y registros.
 - **Costo:** cero; la máquina ya existe.
 
 ## Lo que se pierde
 - El contenedor suma una capa frente a correr Node directo.
 - Mientras sea ambiente de pruebas, cada despliegue corta unos segundos.
+- La primera instalación de cada aplicación reinicia Caddy una vez: todos los sitios de la máquina se cortan
+  unos segundos.
 - Un script propio de escucha (unas decenas de líneas) y una conexión siempre abierta.
 - **Dependencia de ntfy.sh, solo para la disponibilidad del despliegue, nunca para su integridad:** si ntfy
   se cae o pierde un aviso, el servidor no se entera hasta el próximo merge o el próximo arranque (o un

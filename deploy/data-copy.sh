@@ -46,9 +46,8 @@ db.close()' "$DATA/$APP_DB_FILE" "$DATA/$COPY"
 
 # The data in place goes aside (data.before-<date>), never deleted.
 import_data() {
-  local port aside
+  local aside
   [[ -f $ARCHIVE ]] || fail "No existe $ARCHIVE."
-  port=$(app_port)
   aside=$DATA.before-$(date +%Y%m%d-%H%M%S)
   as_app systemctl --user stop "$APP_NAME.service"
   as_app mv "$DATA" "$aside"
@@ -56,7 +55,7 @@ import_data() {
   as_app tar -xzf - -C "$DATA" --no-same-owner --no-same-permissions <"$ARCHIVE"
   as_app find -P "$DATA" -type d -exec chmod 700 {} + -o -type f -exec chmod 600 {} +
   as_app systemctl --user start "$APP_NAME.service"
-  wait_health "$port"
+  wait_health
   echo "Importada. Los datos anteriores quedaron en $aside."
 }
 

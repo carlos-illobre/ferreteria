@@ -2,9 +2,11 @@
 # Tests of deploy/install-caddy.sh (ADR-0032 §6), for this app and another one (test-kit.sh): install_caddy_site
 # in its two ways, next to the main Caddyfile and in a sites folder the Caddyfile imports, and verify_site
 # wherever Caddy listens. Fake caddy (adapt shows $FAKE/adapted if it exists, else the domain of each imported
-# site; validate fails if $FAKE/reject exists), systemctl and curl (answers only app.conf's health endpoint at the
-# address in $FAKE/answers, empty for the public one, with the headers in $FAKE/headers: app.conf's
-# APP_SECURITY_HEADERS). Run: bash deploy/install-caddy_test.sh
+# site; validate fails if $FAKE/reject exists), systemctl (a restart fails once if $FAKE/restart-fails exists),
+# ps and getent (the running Caddy has the app's group unless $FAKE/no-group exists; runs as root if
+# $FAKE/as-root exists) and curl (answers only app.conf's health endpoint at the address in $FAKE/answers, empty
+# for the public one, with the headers in $FAKE/headers: app.conf's APP_SECURITY_HEADERS).
+# Run: bash deploy/install-caddy_test.sh
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 source "$(dirname "$0")/test-kit.sh"
@@ -29,7 +31,21 @@ esac
 EOF
   cat >"$FAKE/bin/systemctl" <<'EOF'
 #!/usr/bin/env bash
+[[ $1 != show ]] || exec echo 4242
 echo "$*" >>"$FAKE/reloads"
+[[ $1 != restart || ! -f $FAKE/restart-fails ]] || { rm "$FAKE/restart-fails"; exit 1; }
+EOF
+  cat >"$FAKE/bin/getent" <<'EOF'
+#!/usr/bin/env bash
+echo "$2:x:1500:"
+EOF
+  cat >"$FAKE/bin/ps" <<'EOF'
+#!/usr/bin/env bash
+[[ $* == *"-p 4242" ]] || exit 1
+case $2 in
+  euid=) if [[ -f $FAKE/as-root ]]; then echo "    0"; else echo "  998"; fi ;;
+  egid=,supgid=) if [[ -f $FAKE/no-group ]]; then echo "  998 998"; else echo "  998 998,1500"; fi ;;
+esac
 EOF
   cat >"$FAKE/bin/curl" <<'EOF'
 #!/usr/bin/env bash
@@ -56,8 +72,8 @@ install_site() {
   CADDY_SITES_DIR=${1:-} DIR=$DIR DOMAIN=$DOMAIN bash -euo pipefail -c '
     source "$DIR/app-user.sh"
     source "$DIR/install-caddy.sh"
-    DEPLOY_HOME=$FAKE/deploy-home DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile PORT=3100
-    install_caddy_site' >/dev/null 2>&1
+    DEPLOY_HOME=$FAKE/deploy-home DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile
+    install_caddy_site' >"$FAKE/out" 2>&1
 }
 
 # verify_site as install-common.sh runs it; prints its exit status and its messages.
@@ -93,7 +109,8 @@ test_a_sites_folder_leaves_the_caddyfile_alone() {
   check "sites folder: site there, Caddyfile untouched, reload" \
     "$(exists "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy") $(cat "$FAKE/reloads")" \
     "yes $before no reload caddy"
-  check "the site has the domain and the port" "$(grep -c "^$DOMAIN {\$\|127.0.0.1:3100" "$FAKE/etc/sites/$APP_NAME.caddy")" 3
+  check "the site has the domain and the app's socket" \
+    "$(grep -c "^$DOMAIN {\$\|reverse_proxy unix//run/$APP_NAME-web/http.sock" "$FAKE/etc/sites/$APP_NAME.caddy")" 3
   install_site
   check "a re-run without the parameter keeps the folder" \
     "$(exists "$FAKE/etc/$APP_NAME.caddy") $(caddyfile) $(wc -l <"$FAKE/reloads")" "no $before 2"
@@ -126,7 +143,7 @@ test_a_site_moved_by_hand_into_the_folder_is_rewritten_in_place() {
   before=$(caddyfile)
   install_site "$FAKE/etc/sites" || status=$?
   check "moved by hand: rewritten there, Caddyfile untouched, nothing next to it" \
-    "$status $(grep -c '127.0.0.1:3100' "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy")" \
+    "$status $(grep -c "unix//run/$APP_NAME-web/http.sock" "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy")" \
     "0 2 $before no"
   check "and remembered" "$(cat "$FAKE/deploy-home/caddy-site")" "$FAKE/etc/sites/$APP_NAME.caddy"
 }
@@ -137,11 +154,11 @@ test_a_rejected_configuration_puts_everything_back() {
   printf 'import %s/*\n' "$FAKE/etc/sites" >>"$FAKE/etc/Caddyfile"
   local before status=0
   before=$(caddyfile)
-  touch "$FAKE/reject"
+  touch "$FAKE/reject" "$FAKE/no-group"
   install_site "$FAKE/etc/sites" || status=$?
-  check "rejected: fails; old site, import line and Caddyfile as they were" \
-    "$status $(exists "$FAKE/etc/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/sites/$APP_NAME.caddy")" \
-    "1 yes $before no"
+  check "rejected: fails; old site, import line and Caddyfile as they were; no restart even without the group" \
+    "$status $(exists "$FAKE/etc/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/sites/$APP_NAME.caddy") $(tail -1 "$FAKE/reloads")" \
+    "1 yes $before no reload caddy"
 }
 
 test_the_caddyfile_folder_is_not_a_sites_folder() {
@@ -194,6 +211,31 @@ test_moving_to_a_sites_folder_drops_the_comment_of_an_older_template_name() {
   install_site "$FAKE/etc/sites"
   check "the old comment and import go, the rest of the Caddyfile stays" \
     "$(grep -c "$APP_NAME" "$FAKE/etc/Caddyfile") $(grep -c 'Do not touch\|other.test' "$FAKE/etc/Caddyfile")" "0 2"
+}
+
+test_caddy_restarts_once_only_to_take_the_new_group() {
+  setup
+  touch "$FAKE/no-group"
+  install_site
+  check "the running Caddy lacks the group: one restart instead of the reload, and it says so" \
+    "$(cat "$FAKE/reloads") $(grep -c "reiniciado una sola vez.*$APP_NAME-web" "$FAKE/out")" "restart caddy 1"
+  rm "$FAKE/no-group"
+  install_site
+  check "once it has it, only reloads" "$(tail -1 "$FAKE/reloads")" "reload caddy"
+  touch "$FAKE/no-group" "$FAKE/as-root"
+  install_site
+  check "a Caddy running as root opens any socket: reload" "$(tail -1 "$FAKE/reloads")" "reload caddy"
+}
+
+test_a_failed_restart_puts_everything_back_and_starts_caddy_again() {
+  setup
+  local before status=0
+  before=$(caddyfile)
+  touch "$FAKE/no-group" "$FAKE/restart-fails"
+  install_site || status=$?
+  check "restart fails: fails; Caddyfile and site as they were; Caddy started again with them" \
+    "$status $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy") $(tr '\n' ' ' <"$FAKE/reloads")" \
+    "1 $before no restart caddy restart caddy "
 }
 
 run_tests install-caddy.sh

@@ -8,7 +8,7 @@ proveedor es sumar una carpeta cuyo `install.sh` hace lo propio de ese proveedor
 `install-common.sh` con los mismos parámetros.
 
 **Repositorio público:** acá nunca se escribe un secreto ni nada que identifique la máquina (IP, nombres de
-host, dominio, carpetas, usuarios de administración, otras aplicaciones o sus puertos). Todo eso se pasa al
+host, dominio, carpetas, usuarios de administración, otras aplicaciones). Todo eso se pasa al
 instalar o vive en el servidor (`env`). Los comentarios citan ADR de este repositorio (`docs/adr/`).
 
 ## Archivos: genérico y propio de la aplicación
@@ -21,13 +21,13 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `Dockerfile` | La imagen, construida en GitHub para ARM64 y publicada en GHCR con el commit y como `:main` (ADR-0041 §6); el commit va también en la etiqueta `org.opencontainers.image.revision`; la imagen final no trae con qué instalar programas (npm, corepack, yarn, apk) | Propio |
 | `../.dockerignore` | Lo único que entra al build (lista de permitidos); también decide qué cambios construyen imagen | Propio |
 | `env.example` | Los nombres de la configuración y los secretos, nunca sus valores; todos llegan al contenedor (el tema de ntfy no va acá) | Propio |
-| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@PORT@` se completan al instalar | Propio |
+| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
 | `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email`, el primer correo autorizado) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
-| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, Quadlet, `env` y el tema, imagen firmada, despliegue automático, `app-setup.sh`, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
-| `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración y verifica HTTPS, salud y cabeceras | Genérico |
-| `app-user.sh` | Lo usan los scripts: lee `app.conf`, el usuario de la aplicación, la carpeta de root del despliegue, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
-| `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): topes, protecciones, registros | Genérico |
+| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, despliegue automático, `app-setup.sh`, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
+| `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
+| `app-user.sh` | Lo usan los scripts: lee `app.conf`, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
+| `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
 | `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh <commit>` para volver atrás; solo una imagen firmada | Genérico |
 | `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
@@ -46,7 +46,6 @@ cada uno antes de cambiar nada, y el servidor guarda una copia de root en `/usr/
 | Clave | Para qué |
 | --- | --- |
 | `APP_NAME` | Un solo nombre para todo: usuario de Linux, contenedor, servicios `<nombre>.service`, `<nombre>-listen.service` y `<nombre>-deploy.service`, sitio `<nombre>.caddy` y carpetas de estado |
-| `APP_INTERNAL_PORT` | El puerto en que escucha la aplicación dentro del contenedor |
 | `APP_HEALTH_PATH`, `APP_VERSION_FIELD` | La ruta de salud y el campo del JSON que dice el commit exacto |
 | `APP_DATA_DIR` | La carpeta del contenedor con todo el estado; se monta `~<nombre>/data` |
 | `APP_IMAGE_UID` | El uid con que corre la imagen, mapeado al usuario de la aplicación |
@@ -67,7 +66,10 @@ Con `<app>` = `APP_NAME`:
   de la base, 700, fuera del contenedor), `env` (600, lo recibe el contenedor), `ntfy-topic` (el tema, 600, no lo
   recibe) y su Quadlet en `~/.config/containers/systemd/<app>.container`. Todo lo de esa carpeta lo escribe el
   usuario, nunca root: el usuario podría cambiar cualquier ruta por un enlace a un archivo del sistema.
-- Servicio `<app>.service` de ese usuario, generado por Quadlet; publicado solo en `127.0.0.1:<puerto>`.
+- Servicio `<app>.service` de ese usuario, generado por Quadlet; sin ningún puerto: escucha en el socket
+  `/run/<app>-web/http.sock` ([abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)).
+- El grupo `<app>-web`, cuyo único miembro es el usuario de Caddy, y `/etc/tmpfiles.d/<app>-web.conf`, que crea
+  la carpeta del socket en cada arranque de la máquina.
 - El sitio `<app>.caddy`: junto al Caddyfile principal más una línea `import` agregada al final, o, con
   `--caddy-sites-dir`, en una carpeta de sitios que el Caddyfile principal ya importa, que entonces no se toca
   (se comprueba con `caddy adapt`). Dónde quedó: `/usr/local/lib/<app>-deploy/caddy-site`, que reusa la próxima
@@ -88,7 +90,10 @@ Con `<app>` = `APP_NAME`:
 - Bash, `set -euo pipefail`, idempotentes, no interactivos; pasan `shellcheck -x`.
 - Solo agregan: nunca reemplazan la configuración principal de Caddy, ni vacían reglas del firewall, ni tocan
   otros usuarios, contenedores o servicios. El Caddyfile principal recibe como mucho una línea `import` (ninguna
-  con `--caddy-sites-dir`), y todo archivo tocado vuelve atrás si `caddy validate` falla.
+  con `--caddy-sites-dir`), y todo archivo tocado vuelve atrás si `caddy validate` falla o Caddy no recarga.
+- Caddy se **recarga**, nunca se reinicia, salvo una vez por aplicación: cuando su usuario entra al grupo del
+  socket ([abajo](#el-grupo-nuevo-y-el-reinicio-de-caddy)). Sumar el usuario de Caddy a un grupo es lo único
+  que estos scripts cambian de él.
 - Ningún nombre de la aplicación escrito en un script genérico: sale de `app.conf`.
 - Mensajes al responsable en castellano; comentarios en inglés, solo el porqué, con el ADR que siguen.
 - Nada corre por reloj (RNF-28): el healthcheck de Podman está apagado (`--no-healthcheck`); systemd reinicia el
@@ -126,7 +131,7 @@ Con `<app>` = `APP_NAME`:
    la base si `APP_DB_FILE` no está vacío (`VACUUM INTO` con el `python3` de la máquina, en
    `~/backups/<hora UTC>-<commit anterior>.db`, 600, las últimas 5; el commit, solo si tiene forma de commit, si
    no `unknown`); escribe
-   `Image=<imagen>@<digest>`, reinicia y espera hasta 2 minutos exactamente el commit; si no llega, vuelven el
+   `Image=<imagen>@<digest>`, reinicia y espera hasta 2 minutos exactamente el commit en la salud, por el socket; si no llega, vuelven el
    `Image=` anterior y la copia de la base, y falla. Al final borra todas las imágenes menos la actual y la
    anterior. Con un commit (`sudo deploy/switch.sh <commit>`): la imagen de ese commit, también firmada; nada si
    la salud ya lo informa.
@@ -139,6 +144,112 @@ hexadecimales de `openssl`, nunca mostrados por los scripts (si una instalación
 instalador lo pasa a su archivo). En GitHub es el secreto `DEPLOY_NTFY_TOPIC`. ntfy decide solo cuándo se entera
 el servidor de una versión, nunca qué despliega.
 
+## Cómo se conecta Caddy con cada aplicación: socket
+
+Escrito para un agente que prepara una aplicación **nueva** en esta máquina: es la estrategia de todas las
+aplicaciones hechas con esta carpeta (ADR-0043 §1 y §3). Nada de esto va en `app.conf`: todo sale de `APP_NAME`
+(`app-user.sh`). Con `<app>` = `APP_NAME`.
+
+### Por qué un socket y no un puerto
+
+- **Cerrado a los demás procesos de la máquina.** Un puerto en `127.0.0.1` lo abre cualquier programa de
+  cualquier usuario: así saltea Caddy (sus topes de tamaño y sus cabeceras) y puede mandar `X-Forwarded-For` con
+  la dirección que quiera, por ejemplo para esquivar el límite de intentos de ingreso. Un socket Unix es un
+  archivo con permisos: solo lo abren el usuario de la aplicación y Caddy.
+- **Sin choques de puertos:** no hay puerto que elegir, anotar ni cuidar entre aplicaciones.
+- **Sin secreto entre Caddy y la aplicación:** quién es el proxy lo dicen los permisos del archivo, no un
+  encabezado secreto que haya que guardar y rotar.
+
+### Qué queda en la máquina
+
+| Qué | Dónde | Dueño, grupo y permisos |
+| --- | --- | --- |
+| El grupo `<app>-web` | `/etc/group` | Su único miembro es el usuario con que corre Caddy |
+| La carpeta del socket | `/run/<app>-web/`; la crea `systemd-tmpfiles` en cada arranque con `/etc/tmpfiles.d/<app>-web.conf` (en `/run`: un socket viejo no sobrevive a un reinicio de la máquina) | `<app>`, grupo `<app>-web`, `2710`: el dueño entra y escribe; el grupo solo la atraviesa, sin listarla; el bit setgid hace que lo creado adentro sea del grupo |
+| El socket | `/run/<app>-web/http.sock`; dentro del contenedor, `/run/web/http.sock` (`LISTEN_SOCKET`) | `<app>`, grupo `<app>-web`, `660` |
+
+**Menor privilegio:** Caddy no entra al grupo propio del usuario de la aplicación, y la carpeta de ese usuario
+sigue en `700`: el grupo `<app>-web` le da solo abrir el socket. No lee `data/`, `env`, `ntfy-topic` ni
+`backups/`. Los demás usuarios no llegan ni a la carpeta.
+
+### El Quadlet
+
+En `app.container`, sin `PublishPort`:
+
+```ini
+Volume=/run/<app>-web:/run/web
+Environment=LISTEN_SOCKET=/run/web/http.sock
+UserNS=keep-id:uid=<APP_IMAGE_UID>,gid=<APP_IMAGE_UID>
+```
+
+`UserNS=keep-id` hace que el usuario de la imagen sea, en la máquina, el usuario de la aplicación: el socket es
+suyo y no de un uid subordinado. El grupo `<app>-web` no existe dentro del contenedor (ahí se ve como `nogroup`),
+pero el núcleo igual se lo pone al socket por el setgid de la carpeta. Comprobado con Podman 4.9 sin root, con
+`--read-only`, `--umask=0077` y sin capacidades: el socket queda `srw-rw---- <app> <app>-web`, un miembro del
+grupo se conecta y otro usuario recibe «Permission denied».
+
+### La línea de Caddy
+
+En `site.caddy`, `reverse_proxy unix/@SOCKET@`, que el instalador completa como
+`reverse_proxy unix//run/<app>-web/http.sock`. Caddy pone en `X-Forwarded-For` la dirección del cliente e ignora
+la que manda el cliente (no tiene `trusted_proxies`).
+
+### El grupo nuevo y el reinicio de Caddy
+
+Un proceso toma sus grupos al arrancar: recargar Caddy no le da uno nuevo. La primera instalación de cada
+aplicación suma el usuario de Caddy a `<app>-web` y, solo si el Caddy que corre todavía no tiene ese grupo (lo
+mira en su proceso), lo **reinicia una vez** en lugar de recargarlo: todos los sitios de la máquina se cortan unos
+segundos. El instalador lo dice («Caddy: reiniciado una sola vez…»). Las instalaciones siguientes solo recargan.
+Si el reinicio falla, los archivos vuelven a como estaban y Caddy arranca otra vez con ellos. Si Caddy corre
+como root, no hace falta grupo ni reinicio.
+
+**En otra máquina, avisar al responsable antes de instalar:** el reinicio corta todos los sitios que sirve
+Caddy, no solo el de la aplicación nueva. Elegir con él un momento de poco uso.
+
+### Probarlo a mano
+
+```sh
+sudo ls -la /run/<app>-web/                     # srw-rw---- <app> <app>-web ... http.sock (como root)
+sudo curl -s --unix-socket /run/<app>-web/http.sock http://localhost<APP_HEALTH_PATH>   # la salud, sin Caddy
+sudo -u nobody curl -s --unix-socket /run/<app>-web/http.sock http://localhost/; echo $?   # 7: otro usuario no entra
+grep Groups /proc/$(systemctl show -p MainPID --value caddy)/status   # el Caddy que corre: incluye el gid de <app>-web
+getent group <app>-web                          # ese gid y el usuario de Caddy
+curl -s https://<subdominio><APP_HEALTH_PATH>   # a través de Caddy; un 502 es que Caddy no llega al socket
+```
+
+`sudo -u <usuario de Caddy> curl …` toma los grupos de `/etc/group` en ese momento: dice si el usuario ya tiene
+el grupo, no si el Caddy que corre lo tomó (eso lo dice `/proc/<pid>/status`).
+
+### Lo que tiene que hacer la aplicación
+
+- Con `LISTEN_SOCKET` definida, escuchar en esa ruta y en ningún puerto; sin ella, en su puerto de siempre
+  (desarrollo, pruebas, e2e).
+- Antes de escuchar, borrar lo que haya en esa ruta **solo si es un socket** (lo deja un proceso que murió sin
+  cerrar); cualquier otra cosa hace fallar el arranque.
+- Después de escuchar, poner `660` explícito: el contenedor corre con `umask 0077`, que lo dejaría `600`, y
+  Caddy no entraría.
+- Confiar en `X-Forwarded-For` (la última dirección, la que escribe Caddy) **solo** en lo que llega por el
+  socket; por TCP, usar la dirección de la conexión, nunca ese encabezado.
+- En Ferrebress: `src/backend/app/startServer.ts` y `src/backend/login/clientIp.ts`, con sus pruebas.
+
+### Límites
+
+- **Solo en la misma máquina:** Caddy y la aplicación comparten el sistema de archivos. Una aplicación en otra
+  máquina necesita otra estrategia.
+- **Una plataforma que no puede escuchar en un socket Unix** queda fuera de esta plantilla: necesitaría un
+  `PublishPort=127.0.0.1:<puerto>:<puerto>` hecho a mano y entonces no puede confiar en `X-Forwarded-For` sin
+  otra defensa (por ejemplo, un encabezado secreto que ponga Caddy). La mayoría de los servidores web (Node,
+  Python, Go, Ruby, PHP-FPM) pueden.
+- **La salida a internet** (APIs, ntfy) sigue por la red sin root de Podman (`slirp4netns` o `pasta`).
+
+### Rendimiento
+
+Lo que entra ya no pasa por el reenvío de puertos de Podman sin root (`rootlessport`, un proceso por contenedor
+que copia cada pedido entre la máquina y el contenedor): Caddy escribe directo en el socket. Se espera algo
+menos de memoria (`rootlessport` deja de contar en `host.engineOverhead`) y algo menos de latencia por pedido; la
+salida a internet no cambia. La medición, antes y después, está en el pedido al agente de
+[oracle/README.md](oracle/README.md#si-la-instalación-la-hace-un-agente).
+
 ## Usar esta carpeta en otro proyecto
 
 Para un agente que tiene que desplegar una aplicación nueva en la misma máquina «basándose en `deploy/` de
@@ -148,7 +259,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 
 - **Salud:** un `GET` HTTP (por ejemplo `/api/health`) que responde 200 con un JSON cuyo campo de versión es
   **exactamente** el commit de la imagen (40 caracteres), sin depender de servicios externos.
-- **Un puerto:** escucha en un solo puerto dentro del contenedor, en `0.0.0.0`.
+- **Un socket:** con `LISTEN_SOCKET` definida, escucha en ese socket Unix y en ningún puerto; confía en
+  `X-Forwarded-For` solo ahí ([lo que tiene que hacer](#lo-que-tiene-que-hacer-la-aplicación)).
 - **Un solo lugar para el estado:** todo lo que escribe va en una carpeta (`APP_DATA_DIR`); el resto del
   contenedor es de solo lectura. Si usa SQLite, la base está ahí.
 - **Configuración solo por variables de entorno**, leídas de `env` (`EnvironmentFile`); ningún secreto en la
@@ -203,7 +315,9 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 
 1. Lo de los puntos 1 a 3, mergeado a `main`.
 2. Esperar que «Despliegue» publique la primera imagen; dejar público el paquete.
-3. Revisar las convenciones de la máquina (lista de abajo) y elegir el puerto libre.
+3. Revisar las convenciones de la máquina (lista de abajo). Si Caddy ya sirve otros sitios en uso, avisar al
+   responsable que la primera instalación reinicia Caddy una vez ([por qué](#el-grupo-nuevo-y-el-reinicio-de-caddy))
+   y elegir con él el momento.
 4. Instalar ([oracle/README.md](oracle/README.md#3-instalar)): si da «Listo», probar también las otras
    aplicaciones de la máquina.
 5. Conectar GitHub con el servidor (ambiente y secretos) y volver a correr «Despliegue».
@@ -222,7 +336,10 @@ Si uno no lo cubre el instalador, se frena y se resuelve antes de correrlo.
       haya.
 - [ ] **Archivos que no se tocan:** los que lo dicen en su encabezado y las reglas escritas en la máquina (un
       `README` en `/etc/caddy`, en la carpeta de sitios o en la carpeta de administración).
-- [ ] **Tabla de puertos:** si la máquina tiene una, elegir ahí un puerto libre (`sudo ss -ltn`) y anotarlo.
+- [ ] **Tabla de puertos:** la aplicación no usa puerto. Si la máquina tiene una tabla, anotarla ahí con su
+      socket (`/run/<app>-web/http.sock`) en vez de un puerto.
+- [ ] **El usuario de Caddy** y si corre como root: `ps -o user= -p $(systemctl show -p MainPID --value caddy)`.
+      Con un usuario propio, la primera instalación lo suma al grupo `<app>-web` y reinicia Caddy una vez.
 - [ ] **Motor de contenedores de las otras aplicaciones** (Docker, Podman) y sus usuarios y rangos de
       `/etc/subuid`: esta carpeta usa Podman sin root y convive sin tocarlos.
 - [ ] **Dónde viven los clones** de los repositorios (una carpeta común, la del administrador…).
@@ -231,7 +348,10 @@ Si uno no lo cubre el instalador, se frena y se resuelve antes de correrlo.
 ### Pruebas
 
 `bash deploy/<x>_test.sh` corre cada suite dos veces: con `app.conf` como está y con una copia para otra
-aplicación (`tienda`: otro nombre, puerto interno, ruta y campo de salud, base y cabeceras; `test-kit.sh`). Usan
-programas falsos (`podman`, `systemctl`, `caddy`, `curl`, `git`, `cosign`, `runuser`) y una base SQLite real; no
-tocan la máquina.
+aplicación (`tienda`: otro nombre, uid de la imagen, ruta y campo de salud, base y cabeceras; `test-kit.sh`).
+Usan programas falsos (`podman`, `systemctl`, `caddy`, `curl`, `git`, `cosign`, `runuser`, `ps`, `getent`,
+`groupadd`, `usermod`, `systemd-tmpfiles`) y una base SQLite real; no tocan la máquina. Pasan como root y como
+un usuario sin privilegios (así las corre GitHub):
+`sudo setpriv --reuid=nobody --regid=nogroup --clear-groups env HOME=/tmp TMPDIR=/tmp bash deploy/<x>_test.sh`
+desde una copia del repositorio que ese usuario pueda leer.
 Lo que solo se comprueba instalando de verdad: Podman, systemd, Caddy, el firewall, GHCR, Sigstore y ntfy.

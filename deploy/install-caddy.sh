@@ -5,8 +5,10 @@
 #     imports it and must not be touched: `caddy adapt` must then show the domain. A file and import line left
 #     by the default way are removed in the same step.
 # The choice is remembered in DEPLOY_HOME/caddy-site (root's, outside the app user's home; app-user.sh). It
-# validates the whole configuration and reloads Caddy (no cut for the other sites); if anything fails, every file
-# it touched goes back to how it was. Then checks HTTPS, the health endpoint and the security headers of app.conf.
+# validates the whole configuration and reloads Caddy (no cut for the other sites); only if the running Caddy
+# lacks the app's group <APP_NAME>-web, the one that opens its socket (a process gets a new group only when it
+# starts), it restarts Caddy instead, once: every site on the machine is cut for a moment. If anything fails,
+# every file it touched goes back to how it was. Then checks HTTPS, the health endpoint and the security headers of app.conf.
 # shellcheck shell=bash
 
 # Saves the files about to change (or that they did not exist), so that restore_files puts them back.
@@ -60,8 +62,16 @@ place_site() {
   rm -f "$rendered"
 }
 
+# Whether the running Caddy can open the app's socket: as root, or with the group among its own.
+caddy_has_group() {
+  local pid gid
+  pid=$(systemctl show -p MainPID --value caddy)
+  gid=$(getent group "$APP_WEB_GROUP" | cut -d: -f3)
+  [[ $(ps -o euid= -p "$pid" | tr -d ' ') == 0 ]] || ps -o egid=,supgid= -p "$pid" | tr -s ' ,' '\n' | grep -qxF "$gid"
+}
+
 install_caddy_site() {
-  local sites_dir site log adapted
+  local sites_dir site log adapted action=reload
   sites_dir=$(caddy_sites_dir) || exit 1
   site=${sites_dir:-$(dirname "$CADDYFILE")}/$APP_NAME.caddy
   log=$(mktemp)
@@ -73,15 +83,25 @@ install_caddy_site() {
     rm -f "$log"
     fail "Caddy no ve $site: el Caddyfile principal ($CADDYFILE) tiene que importar $sites_dir (por ejemplo, import $sites_dir/*). Nada quedó cambiado."
   fi
-  if caddy validate --config "$CADDYFILE" --adapter caddyfile >"$log" 2>&1 && systemctl reload caddy; then
-    rm -rf "$SAVED" "$log"
+  caddy_has_group || action=restart
+  if ! caddy validate --config "$CADDYFILE" --adapter caddyfile >"$log" 2>&1; then
+    restore_files
+    tail -5 "$log" >&2
+    rm -f "$log"
+    fail "Caddy rechazó la configuración; $CADDYFILE y $site quedaron como estaban."
+  fi
+  rm -f "$log"
+  if systemctl "$action" caddy; then
+    rm -rf "$SAVED"
     printf '%s\n' "$site" >"$DEPLOY_HOME/caddy-site"
+    [[ $action == reload ]] ||
+      echo "Caddy: reiniciado una sola vez (no recargado) para que tome el grupo $APP_WEB_GROUP; los otros sitios se cortaron un momento."
     return
   fi
   restore_files
-  tail -5 "$log" >&2
-  rm -f "$log"
-  fail "Caddy rechazó la configuración; $CADDYFILE y $site quedaron como estaban."
+  # A failed restart leaves Caddy stopped: it starts again with the files as they were.
+  [[ $action == reload ]] || systemctl restart caddy || true
+  fail "Caddy no pudo hacer $action (journalctl -u caddy); $CADDYFILE y $site quedaron como estaban."
 }
 
 # The addresses Caddy listens on for HTTPS, from `caddy adapt`: a `default_bind` or a site's `bind` show up in

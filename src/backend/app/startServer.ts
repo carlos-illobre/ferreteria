@@ -1,12 +1,21 @@
 // Starting an instance (ADR-0041 §2): migrate first, then the features' start tasks, then serve. A failed
 // migration stops the start, so the deploy goes back to the previous version. Closing writes the metrics and
-// records the orderly stop first (ADR-0024 §3).
-import { mkdirSync } from "node:fs";
+// records the orderly stop first (ADR-0024 §3). It serves on the Unix socket of LISTEN_SOCKET, the one only the
+// shared Caddy can open (ADR-0043 §3), or else over TCP (development, tests); each request carries which.
+import { chmodSync, lstatSync, mkdirSync, rmSync } from "node:fs";
+import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
-import { serve } from "@hono/node-server";
+import {
+  createAdaptorServer,
+  type Http2Bindings,
+  type HttpBindings,
+  type ServerType,
+} from "@hono/node-server";
+import type { Hono } from "hono";
 import { openDatabase } from "@backend/db/dialect";
 import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
+import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
 import type { FeatureModules } from "./featureModules";
 import { startMetrics } from "./metrics";
@@ -14,9 +23,35 @@ import type { ServerConfig } from "./readConfig";
 import { createServer } from "./server";
 
 export interface RunningServer {
-  port: number;
+  // The TCP port; none on a socket.
+  port: number | undefined;
   close: () => Promise<void>;
 }
+
+// The peer of each request (ADR-0043 §3): on the socket, the proxy; over TCP, that connection's address.
+const fetchOf =
+  (app: Hono<AppEnv>, socket: string | undefined) =>
+  (request: Request, { incoming }: HttpBindings | Http2Bindings): Response | Promise<Response> =>
+    app.fetch(request, {
+      peer: socket === undefined ? { via: "tcp", address: incoming.socket.remoteAddress } : { via: "socket" },
+    });
+
+// A socket left by a run that did not stop in order goes first (anything else there makes listen fail). Once
+// listening, its owner and its group may connect (660): the process's umask (0077) would leave it to the owner.
+const listen = (server: ServerType, config: ServerConfig): Promise<number | undefined> =>
+  new Promise((listening, failed) => {
+    const { socket } = config;
+    server.once("error", failed);
+    if (socket === undefined) {
+      server.listen(config.port, config.host, () => listening((server.address() as AddressInfo).port));
+      return;
+    }
+    if (lstatSync(socket, { throwIfNoEntry: false })?.isSocket()) rmSync(socket);
+    server.listen(socket, () => {
+      chmodSync(socket, 0o660);
+      listening(undefined);
+    });
+  });
 
 export const startServer = async (
   config: ServerConfig,
@@ -39,12 +74,9 @@ export const startServer = async (
     modules,
     metrics,
   });
-  return new Promise((resolve) => {
-    const server = serve({ fetch: app.fetch, hostname: config.host, port: config.port }, ({ port }) => {
-      console.log(`Ferrebress: http://${config.host}:${port}`);
-      const closeServer = (): Promise<void> =>
-        new Promise((closed) => server.close(() => closed(db.destroy())));
-      resolve({ port, close: () => metrics.stop().then(closeServer) });
-    });
-  });
+  const server = createAdaptorServer({ fetch: fetchOf(app, config.socket) });
+  const port = await listen(server, config);
+  console.log(`Ferrebress: ${config.socket ?? `http://${config.host}:${String(port)}`}`);
+  const closeServer = (): Promise<void> => new Promise((closed) => server.close(() => closed(db.destroy())));
+  return { port, close: () => metrics.stop().then(closeServer) };
 };

@@ -11,7 +11,6 @@ Nada de la máquina se escribe en el repositorio. En los comandos se reemplaza:
 | Marca | Qué es |
 | --- | --- |
 | `<subdominio>` | El nombre completo del sitio, por ejemplo `mi-negocio.duckdns.org` |
-| `<puerto>` | El puerto local libre elegido para el contenedor (solo escucha en `127.0.0.1`) |
 | `<correo>` | El primer correo autorizado a entrar a Ferrebress |
 | `<carpeta de sitios>` | La carpeta de sitios que importa el Caddyfile principal, si la máquina la usa |
 | `<usuario admin>`, `<host>` | El usuario con el que entrás por SSH y la dirección de la máquina |
@@ -41,12 +40,13 @@ Varios pasos los hacés **vos**, en tu propia terminal, porque muestran o cargan
 3. **Paquete público en GHCR** (A4), después de que «Despliegue» publicó la primera imagen: en GitHub, en el
    repositorio, *Packages* (columna derecha) → el paquete → *Package settings* → *Change visibility* →
    *Public*. Se comprueba con el comando de [Esperar la imagen](#2-esperar-la-imagen): da `200`.
-4. **Puerto libre:** `sudo ss -ltn` muestra los usados; elegí uno que no aparezca (por ejemplo entre 3000 y
-   3999). Si la máquina tiene una tabla de puertos, anotalo ahí.
+4. **Sin puerto:** Ferrebress no usa ningún puerto de la máquina; Caddy le habla por un socket
+   ([deploy/README.md](../README.md#cómo-se-conecta-caddy-con-cada-aplicación-socket)). Si la máquina tiene una
+   tabla de puertos, anotala ahí con su socket, `/run/ferrebress-web/http.sock`.
 5. **Convenciones de la máquina:** recorrer la lista de
    [deploy/README.md](../README.md#6-antes-de-instalar-convenciones-de-la-máquina) (si el Caddyfile se toca o
    hay carpeta de sitios, `default_bind`, ufw o iptables, archivos que no se tocan, tabla de puertos, motor de
-   las otras aplicaciones, dónde viven los clones). Cambian qué parámetros se pasan.
+   las otras aplicaciones, dónde viven los clones, el usuario de Caddy). Cambian qué parámetros se pasan.
 6. **El clon**, en la carpeta donde viven los clones de la máquina:
    `git clone https://github.com/<dueño>/<repositorio>.git <clon>`.
 
@@ -79,11 +79,12 @@ Por SSH, con tu usuario administrador, cuando [la imagen está](#2-esperar-la-im
 
 ```sh
 git -C <clon> pull
-sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --port <puerto> --email <correo> \
+sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> \
   --caddy-sites-dir <carpeta de sitios>
 ```
 
-Sin carpeta de sitios (el Caddyfile principal se puede tocar), sin `--caddy-sites-dir`. Otras opciones, para
+No lleva `--port`: Caddy llega a Ferrebress por su socket, y el instalador frena si se lo pasa. Sin carpeta
+de sitios (el Caddyfile principal se puede tocar), sin `--caddy-sites-dir`. Otras opciones, para
 casos raros: `--commit <commit>` (una imagen que no es `:main`) y `--caddyfile <ruta>` (otro Caddyfile que
 `/etc/caddy/Caddyfile`).
 
@@ -96,7 +97,7 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
    inserta cada regla antes del `REJECT` de la imagen de Oracle, en vivo y en `/etc/iptables/rules.v4` (guarda
    `rules.v4.before-ferrebress`). No borra ni reordena ninguna regla.
 2. **Revisa** que todo esté (sudo, `app.conf`, parámetros, correo, Caddy como servicio `caddy`, el Caddyfile,
-   el puerto libre) antes de cambiar nada más.
+   que `/run/ferrebress-web` no sea de otro usuario) antes de cambiar nada más.
 3. **Paquetes:** Podman (4.4 o más), `uidmap`, `slirp4netns`, `git`, `openssl`, `curl` y `python3`, si faltan.
    Si instaló Podman, apaga el socket, el servicio y el temporizador de actualización de Podman de root, que no
    se usan (ADR-0045 §1 y §3). Además **cosign** en `/usr/local/bin/cosign`: lo baja de las *releases* de
@@ -105,26 +106,34 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
 4. **Usuario `ferrebress`:** de sistema, sin contraseña, sin SSH ni shell; rangos de ids propios; `linger`; un
    agregado de systemd solo para su usuario para que valgan los topes de CPU y memoria. En su systemd apaga
    `podman.socket` y `podman-auto-update.timer`.
-5. **Archivos**, todos escritos como el usuario `ferrebress`, nunca como root: `data/` y `backups/` 700 con
+5. **El socket** (ADR-0043 §3): crea el grupo `ferrebress-web`, suma a él el usuario con que corre Caddy (su
+   único miembro; no entra al grupo `ferrebress` ni a su carpeta) y escribe `/etc/tmpfiles.d/ferrebress-web.conf`,
+   que crea ya y en cada arranque `/run/ferrebress-web/` (de `ferrebress`, grupo `ferrebress-web`, `2710`). Ahí
+   el contenedor crea `http.sock` (`660`): lo abren solo `ferrebress` y Caddy.
+6. **Archivos**, todos escritos como el usuario `ferrebress`, nunca como root: `data/` y `backups/` 700 con
    archivos 600; `env` 600 con los nombres de `env.example`, sin pisar valores; el tema de ntfy en `ntfy-topic`
    (600), fuera de `env` para que el contenedor no lo reciba: se genera sin mostrarse si no estaba, o se pasa
    ahí desde `env` si una instalación anterior lo dejó en `env`.
-6. **Imagen:** la de `:main` (o la de `--commit`; si `:main` todavía no existe, la del último commit de `main`),
-   fijada por su digest y **solo si la firmó «Despliegue» en `main`** para ese commit; instala el Quadlet, arranca
-   el servicio y espera la salud. La base se crea con las
+7. **Imagen:** la de `:main` (o la de `--commit`; si `:main` todavía no existe, la del último commit de `main`),
+   fijada por su digest y **solo si la firmó «Despliegue» en `main`** para ese commit; instala el Quadlet (sin
+   puerto, con la carpeta del socket), arranca el servicio y espera la salud por el socket. La base se crea con las
    migraciones al arrancar.
-7. **Despliegue automático:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf` a
+8. **Despliegue automático:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf` a
    `/usr/local/lib/ferrebress-deploy/` (de root, solo lectura para el usuario, fuera de su carpeta; borra
    `/home/ferrebress/deploy/`, donde los dejaba una instalación anterior) e instala y activa `ferrebress-listen.service` (escucha el aviso con
    una conexión saliente; no abre ningún puerto) y `ferrebress-deploy.service` (corre `switch.sh`; también una
    vez al arrancar la máquina). Si la máquina lo permite, suma el aislamiento con espacios de nombres; si no, lo
    avisa.
-8. **Primer correo autorizado** (`app-setup.sh`): solo si todavía no hay ninguno; muestra los autorizados.
-9. **Caddy:** escribe `ferrebress.caddy` en la carpeta de sitios (o junto al Caddyfile principal más una línea
-   `import` al final), corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se
-   cortan). Si Caddy lo rechaza, todo lo que tocó vuelve a como estaba. La elección queda en
+9. **Primer correo autorizado** (`app-setup.sh`): solo si todavía no hay ninguno; muestra los autorizados.
+10. **Caddy:** escribe `ferrebress.caddy` (con `reverse_proxy unix//run/ferrebress-web/http.sock`) en la carpeta
+   de sitios (o junto al Caddyfile principal más una línea `import` al final), corre `caddy validate` y recién
+   entonces `systemctl reload caddy` (los otros sitios no se cortan). **Una sola vez**, si el Caddy que corre
+   todavía no tiene el grupo `ferrebress-web` (la primera instalación con socket), hace `systemctl restart caddy`
+   en lugar del reload, porque un proceso toma sus grupos al arrancar: **todos los sitios de la máquina se cortan
+   unos segundos**, y lo dice («Caddy: reiniciado una sola vez…»). Si Caddy lo rechaza o no vuelve, todo lo que
+   tocó vuelve a como estaba (y, si había reiniciado, Caddy arranca de nuevo así). La elección queda en
    `/usr/local/lib/ferrebress-deploy/caddy-site` y la próxima instalación la reusa.
-10. **Verifica** HTTPS, la salud y las cabeceras de seguridad a través de Caddy: en las direcciones donde Caddy
+11. **Verifica** HTTPS, la salud y las cabeceras de seguridad a través de Caddy: en las direcciones donde Caddy
     escucha (las de `caddy adapt`, por ejemplo por un `default_bind`), después en `127.0.0.1` y por último por la
     dirección pública. Avisa si los parches automáticos no están como pide ADR-0043 §2 y muestra
     `host.engineOverhead`.
@@ -133,11 +142,13 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
 
 ```
 HTTPS, salud y cabeceras de seguridad: bien (<dirección donde escucha Caddy>).
-host.engineOverhead = <n> MB (conmon, red y puerto de Podman; anotalo, ADR-0045)
+host.engineOverhead = <n> MB (conmon y red de Podman; anotalo, ADR-0045)
 Listo: https://<subdominio>
 ```
 
 - Las líneas que empiezan con `AVISO:` no frenan la instalación, pero cada una dice qué falta; leerlas.
+- La primera vez con socket aparece antes `Caddy: reiniciado una sola vez (no recargado) para que tome el grupo
+  ferrebress-web; …`: es lo esperado, y no vuelve a pasar.
 - **Anotar `host.engineOverhead`** en la tabla de aplicaciones o de puertos de la máquina, junto a Ferrebress.
   Si pasa de 50 MB se revisa ADR-0045.
 - Los servicios del usuario (`fb` está en [Operar](#operar)):
@@ -153,6 +164,19 @@ Listo: https://<subdominio>
   curl -s https://<subdominio>/api/health      # {"version":"<commit de main>"}
   curl -sI https://<subdominio>/               # strict-transport-security, content-security-policy, …
   ```
+
+### Pasar una instalación con puerto al socket
+
+Una instalación hecha cuando Ferrebress publicaba un puerto en `127.0.0.1` pasa al socket volviendo a correr el
+instalador **sin `--port`**, con los demás parámetros iguales, después de que «Despliegue» terminó el merge que
+trajo el socket. Hasta entonces la versión nueva sigue escuchando en el puerto viejo (sin `LISTEN_SOCKET`), y el
+límite de intentos de ingreso cuenta a todos como una sola dirección: conviene no demorarlo. El instalador:
+
+- reescribe el Quadlet sin `PublishPort` y con la carpeta del socket, y reinicia el contenedor: desde ahí hasta
+  que Caddy toma el sitio nuevo (unos segundos), Ferrebress responde 502;
+- reescribe `ferrebress.caddy` con `reverse_proxy unix//run/ferrebress-web/http.sock` y reinicia Caddy una sola
+  vez (por el grupo nuevo): los otros sitios se cortan unos segundos;
+- deja libre el puerto viejo. No toca ninguna tabla de puertos de la máquina: esa fila se cambia a mano.
 
 ### Acciones recomendadas (ADR-0043 §1; el instalador no las hace)
 
@@ -279,20 +303,36 @@ Pegarle este pedido, con las marcas reemplazadas:
 ```text
 Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clon>/deploy/oracle/install.sh.
 1. Primero leé <clon>/deploy/oracle/install.sh, firewall.sh, <clon>/deploy/install-common.sh,
-   install-caddy.sh, app-user.sh, app-setup.sh y app.conf, y <clon>/deploy/oracle/README.md.
+   install-caddy.sh, app-user.sh, app-setup.sh y app.conf, y <clon>/deploy/oracle/README.md y
+   <clon>/deploy/README.md («Cómo se conecta Caddy con cada aplicación: socket»).
 2. Comprobá solo con comandos de lectura las convenciones de la máquina de
    <clon>/deploy/README.md («Antes de instalar: convenciones de la máquina»): Caddyfile principal o carpeta
    de sitios, default_bind, ufw o iptables, archivos marcados «no tocar», tabla de puertos, motor de las
-   otras aplicaciones, dónde viven los clones. No supongas ninguna.
+   otras aplicaciones, dónde viven los clones, el usuario con que corre Caddy. No supongas ninguna.
 3. Comprobá que la imagen :main existe (README de oracle, «Esperar la imagen»).
-4. Contame qué va a cambiar en la máquina y el comando exacto que vas a correr, y FRENÁ: no corras el
-   instalador hasta que te diga que sí.
-5. Nunca muestres /home/ferrebress/env ni ningún secreto, ni me pidas que te los pase.
-6. Si algo falla, mostrame el error con el comando que lo dio y frená; no improvises un arreglo.
-7. Al terminar, informá: que el Caddyfile principal no cambió (o la única línea que cambió), dónde quedó el
-   sitio, la versión que da https://<subdominio>/api/health, que las otras aplicaciones siguen respondiendo,
-   el estado de ferrebress-listen y ferrebress-deploy (este último inactive (dead) es normal), los AVISO del
-   instalador y el host.engineOverhead.
+4. Si Ferrebress ya está instalada, medí ANTES de instalar, y anotalo:
+   - host.engineOverhead: ps -u ferrebress -o rss=,comm= (la suma de conmon, slirp4netns o pasta,
+     rootlessport y catatonit, en MB);
+   - el tiempo de respuesta de la salud a través de Caddy, 50 veces, la mediana y el más lento:
+     for i in $(seq 50); do curl -s -o /dev/null -w '%{time_total}\n' https://<subdominio>/api/health; done | sort -n | awk '{t[NR]=$1} END {print "mediana", t[int(NR/2)+1], "máximo", t[NR]}'
+     (si desde la máquina no llega por la IP pública, agregá --resolve <subdominio>:443:<dirección donde
+     escucha Caddy>, la de «caddy adapt», y usá la misma forma después).
+5. Contame qué va a cambiar en la máquina y el comando exacto que vas a correr, y FRENÁ: no corras el
+   instalador hasta que te diga que sí. Decime si Caddy va a reiniciarse una vez (el Caddy que corre no tiene
+   el grupo ferrebress-web: grep Groups /proc/$(systemctl show -p MainPID --value caddy)/status contra
+   getent group ferrebress-web) y qué otros sitios sirve, porque se cortan unos segundos.
+6. Nunca muestres /home/ferrebress/env ni ningún secreto, ni me pidas que te los pase.
+7. Si algo falla, mostrame el error con el comando que lo dio y frená; no improvises un arreglo.
+8. Al terminar, informá: que el Caddyfile principal no cambió (o la única línea que cambió), dónde quedó el
+   sitio y su línea reverse_proxy, si Caddy se recargó o se reinició, la versión que da
+   https://<subdominio>/api/health, que las otras aplicaciones siguen respondiendo, el estado de
+   ferrebress-listen y ferrebress-deploy (este último inactive (dead) es normal), los AVISO del instalador,
+   que el Quadlet ya no tiene PublishPort y que el puerto viejo ya no escucha (sudo ss -ltn), los permisos de
+   /run/ferrebress-web y su socket (sudo ls -la /run/ferrebress-web), que otro usuario no entra
+   (sudo -u nobody curl -s --unix-socket /run/ferrebress-web/http.sock http://localhost/; echo $? da 7), y
+   las mismas dos mediciones del paso 4 DESPUÉS, al lado de las de antes.
+9. Si la máquina tiene una tabla de puertos, decime qué fila cambiar: Ferrebress deja su puerto y pasa a
+   «socket /run/ferrebress-web/http.sock». No la edites sin que te diga que sí.
 ```
 
 ## Problemas conocidos
@@ -303,6 +343,9 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
 | «falló solo esta verificación: Caddy no sirve https://…» | La verificación no llegó a Caddy. Caddy puede escuchar en una sola dirección (`default_bind`): el instalador ya la toma de `caddy adapt` y prueba ahí, en `127.0.0.1` y por la IP pública | El contenedor y el sitio quedaron instalados. Probar desde afuera con `curl -sI https://<subdominio>/api/health`; si no responde, ver que el subdominio apunte a la máquina, que 80 y 443 estén abiertos y `sudo journalctl -u caddy -n 50` |
 | Hay un `ferrebress.caddy` junto al Caddyfile principal y una línea `import …/ferrebress.caddy` en él, en una máquina con carpeta de sitios | Una instalación anterior corrió sin `--caddy-sites-dir` | Volver a correr con `--caddy-sites-dir <carpeta de sitios>`: escribe el sitio en la carpeta y borra el archivo viejo, la línea `import` y su comentario, todo validado; si Caddy rechaza, todo vuelve a como estaba |
 | Se corrió el instalador por error (otros parámetros, o sin la carpeta de sitios) | — | Lo que pudo cambiar: reglas de 80 y 443 (solo si estaban cerradas; copia en `rules.v4.before-ferrebress`), paquetes, el usuario `ferrebress` y sus archivos, el contenedor, las dos unidades y el sitio de Caddy (y, sin carpeta de sitios, una línea `import` al final del Caddyfile). No toca otros usuarios, contenedores ni sitios. Es seguro volver a correrlo con los parámetros correctos: deja todo como corresponde. Si no había que instalar, ver [Sacar Ferrebress](#sacar-ferrebress-de-la-máquina) |
+| «--port ya no existe: Caddy llega a la aplicación por su socket…» | El comando es de antes del socket | Correrlo igual, sin `--port` |
+| El sitio responde 502 después de instalar | Caddy no llega al socket: el Caddy que corre no tiene el grupo `ferrebress-web`, o el contenedor no arrancó | `sudo ls -la /run/ferrebress-web` (tiene que estar `http.sock`, `srw-rw----`, grupo `ferrebress-web`); `grep Groups /proc/$(systemctl show -p MainPID --value caddy)/status` contra `getent group ferrebress-web`. Si falta el grupo, volver a correr el instalador: reinicia Caddy una vez. Si falta el socket, `fb podman logs --tail 50 ferrebress` |
+| «/run/ferrebress-web ya existe y no es de ferrebress» | Otra cosa usa esa carpeta | No instalar: ver de quién es (`ls -ld /run/ferrebress-web`) y consultarlo |
 | Un comando con un commit, un tema o un ID falla sin explicar por qué | El identificador se completó o se escribió a mano | Copiarlo de donde sale (GitHub, la salida del comando, la consola de Google) y volver a pegarlo entero |
 | «Hubo un despliegue hace menos de un minuto» | `switch.sh` no cambia de versión dos veces en 60 s | Esperar un minuto y repetir |
 | «… no tiene la firma de .github/workflows/deploy.yml@refs/heads/main para el commit …» | Esa imagen no la publicó «Despliegue» en `main` (alguien movió `:main` o publicó en GHCR desde otra rama o workflow), o es de antes de que se firmaran las imágenes, o el servidor no llegó a Sigstore | No se desplegó nada: sigue la versión que estaba. Ver en *Actions* que la última corrida de «Despliegue» esté en verde y diga «Publicada y firmada»; si está, volver a correrla. Si `:main` la movió otro workflow, es un incidente: revisar quién empuja a GHCR. Para volver atrás, solo sirven las imágenes publicadas desde que se firman |
@@ -317,7 +360,8 @@ fb systemctl --user status ferrebress --no-pager   # estado
 fb systemctl --user restart ferrebress             # reiniciar (después de cambiar env)
 fb podman logs --tail 100 ferrebress               # registros (tope propio de 30 MB, ADR-0045 §2)
 fb podman stats --no-stream ferrebress             # CPU y memoria
-ps -u ferrebress -o rss=,comm=                     # host.engineOverhead: conmon, slirp4netns, rootlessport
+ps -u ferrebress -o rss=,comm=                     # host.engineOverhead: conmon, slirp4netns o pasta
+sudo curl -s --unix-socket /run/ferrebress-web/http.sock http://localhost/api/health   # la salud, sin Caddy
 sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # storage.used
 ```
 
@@ -356,7 +400,7 @@ Si se filtró: borrarlo, volver a instalar (genera otro) y repetir los pasos 1 y
 
 ```sh
 sudo rm /home/ferrebress/ntfy-topic
-sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --port <puerto> --email <correo> \
+sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> \
   --caddy-sites-dir <carpeta de sitios>
 ```
 
@@ -482,6 +526,8 @@ sudo cat /usr/local/lib/ferrebress-deploy/caddy-site   # dónde está el sitio: 
 # y, si está junto al Caddyfile principal, su línea «import …/ferrebress.caddy» y el comentario de arriba; después:
 sudo systemctl reload caddy
 sudo rm /etc/systemd/system/user@$(id -u ferrebress).service.d/ferrebress.conf
+sudo rm /etc/tmpfiles.d/ferrebress-web.conf && sudo rm -r /run/ferrebress-web
+sudo gpasswd -d <usuario de Caddy> ferrebress-web && sudo groupdel ferrebress-web   # Caddy lo suelta al reiniciarse
 sudo userdel -r ferrebress        # borra su carpeta: la base, las fotos y las copias
 sudo rm -r /usr/local/lib/ferrebress-deploy       # cosign (/usr/local/bin/cosign) queda si otra aplicación lo usa
 ```
