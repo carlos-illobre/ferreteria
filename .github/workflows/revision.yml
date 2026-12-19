@@ -196,7 +196,8 @@ jobs:
   # Solo en main: la imagen se construye al lado de la revisión y queda en un artefacto de esta corrida, sin
   # publicar. «Despliegue» la publica, la firma y avisa al servidor solo si toda esta corrida terminó bien.
   imagen:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # TEMPORARY: also on this PR, to measure the build beside the review. Removed before merging.
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.head_ref == 'ci/despliegue-mas-rapido'
     permissions:
       contents: read
     uses: ./.github/workflows/imagen.yml
