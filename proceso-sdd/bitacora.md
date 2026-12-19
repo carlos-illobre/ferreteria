@@ -667,3 +667,11 @@ Las entradas no hablan del producto, solo del proceso.
   aparte que el SuperAdministrador decide a quién dar.
 - **Le gustó:** las recomendaciones de varios roles por persona y de que solo la cuenta del dueño quede como
   SuperAdministrador al actualizar.
+
+## Entrada 41 — Roles: cada acción la decide solo el permiso
+
+- **Corrección:** el dueño simplificó: nada de roles por defecto salvo SuperAdministrador (todo, ni editable ni
+  borrable); nadie puede cambiarse sus propios roles. Y aclaró que cualquier acción, también las de la pantalla
+  Roles, la hace quien tenga un rol con ese permiso, sea o no SuperAdministrador. Lección: no tratar al
+  administrador como caso especial en las acciones; un solo mecanismo (rol → permisos) para todo, y diseñar
+  solo la parte que pidió (auditoría queda para después).
