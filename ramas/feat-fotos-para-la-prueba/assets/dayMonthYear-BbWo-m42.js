@@ -1,0 +1,1 @@
+import{rr as e}from"./index-DAFKL5sl.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

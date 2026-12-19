@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-fotos-para-la-prueba/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

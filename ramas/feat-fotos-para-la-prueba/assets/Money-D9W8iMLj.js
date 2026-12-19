@@ -1,0 +1,1 @@
+import{Nn as e,Pr as t,Sr as n,yr as r}from"./index-DAFKL5sl.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>r(a)?n(`span`,{class:i.isNegative,children:e(a)}):n(t,{children:e(a)});export{a as t};
