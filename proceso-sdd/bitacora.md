@@ -752,3 +752,13 @@ Las entradas no hablan del producto, solo del proceso.
   de pedirle 20 fotos y una planilla de respuestas que no tenía.
 - **Decisión de proceso:** a partir de eso pidió una regla inamovible (RNF-31, SI): toda función con IA tiene un
   camino manual para cuando la IA no está configurada o falla, y ninguna función nueva con IA se aprueba sin él.
+
+## Entrada 50 — La auditoría de seguridad de Roles y el correo propio para los roles fijos
+
+- **Le gustó:** que la auditoría la hicieran tres agentes que no construyeron Roles, uno por área, con cada
+  hallazgo reproducido y una propuesta por hallazgo: corregir en una tarea propia o aceptar con su motivo.
+  Aprobó las seis tareas de corrección tal como se propusieron.
+- **Corrección:** el agente recomendó seguir usando un solo correo para el contacto de Privacidad y para los roles
+  fijos, escrito dos veces al instalar y con aviso al celular. El dueño eligió la alternativa más segura, dos
+  correos separados: el que recibe los roles fijos no se muestra en ningún lado.
+- **Decisión de proceso:** nadie da más permisos de los que tiene (SuperAdministrador no tiene ese límite).
