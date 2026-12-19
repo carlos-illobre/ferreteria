@@ -4,7 +4,7 @@ import { computed, signal, type ReadonlySignal, type Signal } from "@preact/sign
 import { paramGroups } from "@shared/admin/paramGroups";
 import { isParamValueValid } from "@shared/admin/paramValue";
 import { paramCatalog } from "@shared/admin/paramCatalog";
-import type { AdminData, AuthorizedUser, ParamCell, ParamId, ParamValues } from "@shared/admin/types";
+import type { AdminParts, AuthorizedUser, ParamCell, ParamId, ParamValues } from "@shared/admin/types";
 import type { RoleChoice } from "@shared/roles/types";
 import { paramText } from "./paramText";
 
@@ -20,10 +20,11 @@ export interface Admin {
   idleNote: Signal<string>;
   categories: Signal<string[]>;
   users: Signal<AuthorizedUser[]>;
-  // CU-19 RF-US-18: the roles that can be given; empty while the server does not send them.
-  roles: RoleChoice[];
-  // ADR-0047 §3: whoever may not change the parameters gets only who may sign in.
+  // CU-19 RF-US-18: the roles that can be given; null for whoever may not see them (ADR-0047 §3).
+  roles: RoleChoice[] | null;
+  // ADR-0047 §3: each part only for whoever may see it: the parameters and who may sign in.
   hasParams: boolean;
+  hasUsers: boolean;
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
   changed: ReadonlySignal<ParamCell[]>;
   invalid: ReadonlySignal<ParamCell[]>;
@@ -48,7 +49,7 @@ const initialValues = Object.fromEntries(
 ) as ParamValues;
 
 // CU-02: every parameter with its value and its initial one; changes wait for «Guardar cambios».
-export const createAdmin = (data: AdminData): Admin => {
+export const createAdmin = (data: AdminParts): Admin => {
   const values = data.values ?? initialValues;
   const store = {
     cells,
@@ -58,9 +59,10 @@ export const createAdmin = (data: AdminData): Admin => {
     isSaving: signal(false),
     idleNote: signal("Sin cambios"),
     categories: signal(data.categories ?? []),
-    users: signal(data.users),
-    roles: data.roles ?? [],
+    users: signal(data.users ?? []),
+    roles: data.roles ?? null,
     hasParams: Boolean(data.values),
+    hasUsers: Boolean(data.users),
   } as Admin;
   const isValid = (cell: ParamCell): boolean => isParamValueValid(cell, store.typed.value[cell.id]);
   store.invalid = computed(() => cells.filter((cell) => !isValid(cell)));

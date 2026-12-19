@@ -1,12 +1,13 @@
-// CU-19 RF-US-16 RF-US-17 RF-US-27
+// CU-19 RF-US-16 RF-US-17 RF-US-22 RF-US-27
 import type { JSX } from "preact";
 import { Notice } from "@lib/ui/index";
 import type { Role } from "@shared/roles/types";
+import { canEditRole } from "../canEditRole";
 import { useRoles } from "../useRoles";
 import { FixedRoleNote } from "./FixedRoleNote";
 import { PermissionChecks } from "./PermissionChecks";
 import { RoleFields } from "./RoleFields";
-import { SuperAdminView } from "./SuperAdminView";
+import { RoleView } from "./RoleView";
 import styles from "./RoleEditor.module.css";
 
 // RF-US-27: what was being changed was not saved; the role shows as it is now.
@@ -27,12 +28,12 @@ const Head = ({ role }: { role: Role | null }): JSX.Element =>
     <RoleFields />
   );
 
-// The open role: its name and description (fixed ones keep theirs) and its permissions; the SuperAdministrador,
-// only to read.
+// The open role: its name and description (fixed ones keep theirs) and its permissions; one the person may not
+// change (the SuperAdministrador, for everyone), only to read.
 export const RoleBody = (): JSX.Element => {
   const store = useRoles();
   const role = store.opened.value;
-  if (role?.fixed === "superAdmin") return <SuperAdminView role={role} />;
+  if (role && !canEditRole(role)) return <RoleView role={role} />;
   return (
     <>
       {store.wasChanged.value && <ChangedNotice />}

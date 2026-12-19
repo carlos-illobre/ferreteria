@@ -1,12 +1,14 @@
-// CU-19 RF-US-16 RF-US-26
+// CU-19 RF-US-16 RF-US-22 RF-US-26
 import type { JSX } from "preact";
 import { HeadActions } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { useRoles } from "../useRoles";
 
-// «Nuevo rol» among the header's buttons, with a «?» on how roles work; at the limit it goes away (RF-US-26).
+// «Nuevo rol» among the header's buttons, with a «?» on how roles work; at the limit it goes away (RF-US-26), and
+// without «Roles» it is not drawn (RF-US-22).
 export const RolesHeadActions = (): JSX.Element | null => {
   const store = useRoles();
-  if (store.isAtMax.value) return null;
+  if (store.isAtMax.value || !canDo("roles.manage")) return null;
   return (
     <HeadActions
       actions={[{ label: "Nuevo rol", icon: "plus", isMain: true, onClick: store.startNew }]}

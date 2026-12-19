@@ -1,5 +1,5 @@
 // CU-19 Roles (/roles): the approved look of the screen, its layers and its states.
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -7,9 +7,24 @@ import { shot } from "./shot";
 const openRoles = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/roles", { mode, ready: "SuperAdministrador" });
 
+// The phone's page of a role slides in a frame after it is drawn (lib/ui Page, useEnter): until then it stands off
+// the screen, still, so a click would scroll its list blindly and Playwright would retry with another scroll each
+// time. Acting once it is all in sight keeps the list where the click leaves it.
+const pageIn = async (page: Page, title: string): Promise<void> => {
+  if (isPhone()) await expect(page.getByRole("dialog", { name: title })).toBeInViewport({ ratio: 1 });
+};
+
 // A role of the list: beside it on the computer, in its page on the phone.
-const openRole = (page: Page, name: string): Promise<void> =>
-  page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+const openRole = async (page: Page, name: string): Promise<void> => {
+  await page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await pageIn(page, name);
+};
+
+// «Nuevo rol»: beside the list on the computer, in its page on the phone.
+const startNew = async (page: Page): Promise<void> => {
+  await page.getByRole("button", { name: "Nuevo rol" }).click();
+  await pageIn(page, "Nuevo rol");
+};
 
 const mark = (page: Page, name: string): Promise<void> =>
   page.getByRole("checkbox", { name: new RegExp(`^\\s*${name}`) }).click();
@@ -42,14 +57,14 @@ test.describe("states", () => {
 
   // RF-US-16: a new role; marking a permission marks what it needs, which stays marked.
   test("new with needs", async ({ page }) => {
-    await page.getByRole("button", { name: "Nuevo rol" }).click();
+    await startNew(page);
     await mark(page, "Cambiar clientes");
     await shot(page, "roles-new");
   });
 
   // RF-US-16: the name is not repeated.
   test("name repeated", async ({ page }) => {
-    await page.getByRole("button", { name: "Nuevo rol" }).click();
+    await startNew(page);
     await page.getByLabel("Nombre", { exact: true }).fill("mostrador");
     await page.getByRole("button", { name: "Crear el rol" }).click();
     await page.getByText("Ya hay un rol «Mostrador»: elegí otro nombre.").waitFor();
