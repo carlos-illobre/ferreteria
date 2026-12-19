@@ -3,6 +3,7 @@
 // the app opens Ingreso, at the site's address. Never personal data in the code (docs/ux/lineamientos.md): the user
 // comes from the server.
 import { signal } from "@preact/signals";
+import { isTopPage } from "@lib/frame/isTopPage";
 import { HttpError } from "@lib/http/HttpError";
 import { useViewport } from "@lib/ui/useViewport/useViewport";
 import { deleteSession, getAccount, isSessionSimulated } from "@features/login/api";
@@ -15,7 +16,7 @@ const SELL = `${import.meta.env.BASE_URL}sell`;
 
 // Out: no session. The sample phone of the computer's Ingreso is the app in a frame: it stays where it is.
 const isOut = (error: unknown): boolean =>
-  error instanceof HttpError && error.kind === "sessionExpired" && window.self === window.top;
+  error instanceof HttpError && error.kind === "sessionExpired" && isTopPage();
 
 // RF-US-07: the computer's Ingreso with a session goes on to Vender, replacing the address. Not back from Google
 // (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
