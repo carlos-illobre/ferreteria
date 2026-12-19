@@ -1,0 +1,1 @@
+import{Cr as e,Er as t,Ln as n,Rr as r}from"./index-NgXieBu2.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>e(a)?t(`span`,{class:i.isNegative,children:n(a)}):t(r,{children:n(a)});export{a as t};

@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/docs-s1-correcciones/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
