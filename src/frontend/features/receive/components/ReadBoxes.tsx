@@ -3,6 +3,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { Help, Input, MiniStat, Pill, Stack } from "@lib/ui/index";
 import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
+import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { dayMonthYear } from "@shared/dates/dayMonthYear";
 import type { DeliveryNote } from "@shared/receive/types";
@@ -39,7 +40,11 @@ const InvoiceBox = ({ invoice }: { invoice: NonNullable<DeliveryNote["invoice"]>
       <>
         Factura{" "}
         <Help title="La factura">
-          <p>Si la factura vino con la mercadería, se lee de la misma foto: número, total y vencimiento.</p>
+          <p>
+            {isUnread()
+              ? "Si la factura vino con la mercadería, cargá su número, total y vencimiento mirando la misma foto."
+              : "Si la factura vino con la mercadería, se lee de la misma foto: número, total y vencimiento."}
+          </p>
           <p>
             Al confirmar, pasa sola a <b>Facturas</b>, para pagar. Si no vino, se fotografía después desde
             Facturas.

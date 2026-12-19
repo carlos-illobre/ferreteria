@@ -2,7 +2,7 @@
 
 - **Estado:** Aprobado
 - **Fecha:** 2026-12-19
-- **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-30, CU-19,
+- **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-30, RF-US-32, RF-US-33, CU-19,
   [permisos.md](../requerimientos/permisos.md); RNF-26; ADR-0008, ADR-0020, ADR-0022, ADR-0028, ADR-0029, ADR-0030,
   ADR-0031, ADR-0043, ADR-0046
 
@@ -13,7 +13,8 @@
   **Administrador**, que administra el sistema y cuyos permisos cambia solo quien tiene «Cambiar el rol
   Administrador». Las reglas de roles se expresan como permisos (RF-US-19): quien tiene «Dar roles» se da también a
   sí mismo roles no fijos (confirmado por el responsable). Las únicas reglas fijas son que nadie se quita su propio
-  SuperAdministrador ni su propio correo (RF-US-11, RF-US-20). Cada permiso declara los que necesita (RF-US-15).
+  SuperAdministrador ni su propio correo (RF-US-11, RF-US-20) y que nadie da más permisos de los que tiene
+  (RF-US-32). Cada permiso declara los que necesita (RF-US-15).
 - El responsable quiere el mecanismo **separado del producto**, para que el agente de otro proyecto lo tome como
   base leyendo solo su carpeta (Constitución 12.8).
 - Hoy toda ruta de `routes.ts` pide solo la sesión (ADR-0031 §2); la prueba de seguridad ya recorre todas las
@@ -122,15 +123,25 @@
      (RF-US-16).
    - **Cada regla de roles es un permiso** (RF-US-19), que la operación recibe junto con quién actúa:
      - `saveRole` y `deleteRole` de un rol no fijo piden `roles.manage`; editar `admin`, `fixed.editAdmin`. Editar un
-       rol que uno tiene está permitido: quien tiene «Roles» y «Dar roles» puede crearse cualquier rol no fijo y
-       dárselo, así que prohibirlo no protegería nada.
+       rol que uno tiene está permitido, con el límite de abajo.
      - `giveRole` y `takeRole` de un rol fijo piden su `givePermission` (`fixed.giveAdmin`, `fixed.giveSuperAdmin`),
        también sobre uno mismo. De un rol común, según a quién (`commonRolePermission(actor, target)`): a uno mismo,
        `users.rolesSelf`; a otra persona con `admin`, `fixed.rolesOfAdmin`; a cualquier otra, `users.roles`. La
        aplicación declara esas tres claves al conectar el módulo.
-     - **La única regla fija de roles:** `takeRole` rechaza quitarse el propio `superAdmin` (403 `own_super_admin`,
+     - **Nadie da más permisos de los que tiene (RF-US-32):** `saveRole` rechaza sumar a un rol un permiso que quien
+       actúa no tiene (403 `not_own_permission`), y `giveRole` rechaza dar un rol, a otra persona o a uno mismo, con
+       un permiso que quien actúa no tiene (el mismo error). Cuenta lo que necesita cada permiso (`withNeeds`). Quien
+       tiene `superAdmin` no tiene este límite. Sacar permisos de un rol y quitar roles tampoco lo tienen. Sin esta
+       regla, «Roles» solo o «Darse roles» solo alcanzarían para tener todos los permisos que no son exclusivos.
+     - **La regla fija de quitar roles:** `takeRole` rechaza quitarse el propio `superAdmin` (403 `own_super_admin`,
        `cannotRemoveFromSelf`). Con `removeUser`, que rechaza el correo propio (RF-US-11), y con
        `fixed.giveSuperAdmin` exclusivo, siempre queda un SuperAdministrador (RF-US-20).
+     - **Los controles van dentro de la transacción que escribe:** cada operación de roles (`saveRole`,
+       `deleteRole`, `giveRole`, `takeRole`, `removeUserRoles` y `canRemoveAccount` al quitar una cuenta) vuelve a
+       leer los permisos de quien actúa (`permissionsOf` con la transacción), la persona y si su cuenta sigue
+       activa, en la misma transacción que escribe, no en el `allow` de antes. Así dos SuperAdministradores que se
+       quitan el rol a la vez no dejan ninguno, y un rol dado mientras se quita la cuenta no queda (RF-US-20,
+       RF-US-25).
      - `removeUser` de alguien sin rol fijo pide `users.manage`; de alguien con un rol fijo, `fixed.removeAccount`
        (`canRemoveAccount`, 403 `no_permission`).
    - Borrar un rol borra sus `role_permission` y `user_role` en la misma transacción (RF-US-25).
@@ -166,6 +177,11 @@
      roles con `users.roles` o un permiso exclusivo), no las manda para que la pantalla las esconda. Cada caso tiene su prueba.
    - `removeUser` sigue rechazando el correo propio (RF-US-11). Quitar un correo llama a `removeUserRoles` en la
      misma transacción.
+   - **Cada archivo pide el permiso de su pantalla:** `GET /api/files/:name` busca de qué funcionalidad es el archivo
+     y pide su permiso, no solo la sesión: las capturas de Sugerencias, `feedback.manage`; cada foto leída, el permiso
+     de la pantalla que la leyó; las planillas, `lists.import`; las fotos de productos, los del catálogo
+     (`catalogReaders`); los logos de clientes, los de clientes. Un archivo que no es de ninguna funcionalidad
+     responde 404. Así, el nombre de un archivo visto una vez no sirve después de perder el permiso (RF-US-24).
 4. **Tiempo real (ADR-0030):**
    - Cada evento de `ServerEvents` declara el permiso que pide para recibirlo, o ninguno; `events.send` y
      `events.sendAll` leen los permisos del destinatario al mandar, no al abrir el canal. `catalogChanged` pide los
@@ -176,14 +192,24 @@
      si ya no puede abrirla, «No tenés permiso para ver esta pantalla.».
    - Un canal no deja pasar nada que el pedido de su pantalla no dejaría: si el destinatario perdió el permiso,
      el evento no sale.
+   - **El dispositivo olvida lo que ya no puede ver:** con `permissionsChanged`, al «Salir», al vencer la sesión y
+     al entrar otra cuenta, el dispositivo borra la copia del catálogo (ADR-0029) y todo lo que guarda cuyo permiso
+     la cuenta que queda ya no tiene (por ejemplo, la venta en curso sin `sell.charge`); la copia de otra cuenta se
+     borra. Si los permisos cambiaron, la pantalla abierta vuelve a cargar lo que el servidor manda ahora; si entró
+     otra cuenta encima, vuelve a cargar y no repite los pedidos que esperaban.
 5. **Pantallas:** `src/frontend/features/roles/` (P-20) y los roles en `features/admin/` (P-16); `app/` filtra el
    menú y elige la primera pantalla con `can` sobre los permisos de la sesión (RF-US-07, RF-US-22, RF-US-23). Una
-   acción sin permiso no se dibuja (no se apaga): menos ruido para quien no la usa (Constitución 7.2).
+   acción sin permiso no se dibuja (no se apaga): menos ruido para quien no la usa (Constitución 7.2). Antes de que
+   llegue la cuenta no se dibuja ninguna acción. Roles y Administración ofrecen solo los permisos y los roles que la
+   persona puede dar (RF-US-32).
 6. **Instalación y actualización (RF-US-21):** una migración de Ferrebress (`<ts>_roles_fixed.ts`) crea los dos
    roles fijos (`createFixedRoles`). `deploy/app-setup.sh` sigue insertando el primer correo de `--email` y le da
    sus filas en `user_role` con `superAdmin` y `admin`: en la instalación el servidor ya arrancó cuando se inserta
-   el correo, y `CONTACT_EMAIL` todavía no está cargado (el responsable lo completa después en el `env`). Por eso
-   los dos valores quedan separados; el README pide que sean el mismo correo. Al actualizar, no hace falta una
+   el correo, y `OWNER_EMAIL` todavía no está cargado (el responsable lo completa después en el `env`). Por eso
+   los dos valores quedan separados; el README pide que sean el mismo correo. El instalador pide el correo dos
+   veces y no sigue si no coinciden o si la aplicación lo rechazaría (la misma regla de correo que la
+   aplicación); si ya hay cuentas y ese correo no está, lo dice y no agrega nada. `app-setup.sh` cuenta, como el
+   §9, solo las cuentas activas. Al actualizar, no hace falta una
    migración que elija a alguien: lo resuelve la tarea al arrancar del §9. Los datos inventados
    (`db/seed/common.ts`) dan al primer usuario (el de los recorridos completos y la demo pública, RF-US-14) los dos
    roles fijos y un rol inventado con todos los permisos del negocio, y al segundo un rol inventado con pocos, para
@@ -217,40 +243,53 @@
    - **Celular:** la huella con la passkey de siempre (SimpleWebAuthn, verificación del usuario obligatoria, ADR-0031
      §3): `POST /api/login/confirm/options` y `POST /api/login/confirm/fingerprint`, con sesión, verifican una firma
      de una passkey del mismo usuario sobre un desafío nuevo.
-   - **Compu:** el flujo OIDC de siempre (ADR-0031 §1) con `prompt=login` y `max_age=0`, desde
-     `GET /api/login/google?confirm=1&back=<ruta>`: la vuelta acepta solo si el `auth_time` del token es de este
-     minuto y el correo es el de la sesión; vuelve a `<ruta>` con `?google=confirmed`, `otherAccount` o
-     `notConfirmed`. La pantalla guarda lo que se iba a hacer en `sessionValue` y, confirmado, lo ofrece con
-     «Guardar el cambio»: repite el pedido y vuelve a cargar la pantalla.
+   - **Compu:** el flujo OIDC de siempre (ADR-0031 §1) con `prompt=login` y `max_age=0`, que la pantalla arranca
+     con la ruta a la que vuelve (`back`): la vuelta acepta solo si el `auth_time` del token es de este minuto y el
+     correo es el de la sesión; vuelve a `<ruta>` con `?google=confirmed`, `otherAccount` o `notConfirmed`. La
+     pantalla guarda en `sessionValue` todos los pasos que faltaban de lo que se iba a hacer (por ejemplo, varios
+     roles en un mismo guardado) y, confirmado, los ofrece con «Guardar el cambio»: los repite todos y vuelve a
+     cargar la pantalla. Sin nada guardado, `?google=confirmed` no muestra nada.
+   - **El aviso dice la verdad:** «Listo: se guardó el cambio» sale solo después de que el servidor guardó. Un
+     segundo pedido de confirmar mientras hay uno abierto espera al primero (o se suma a él), no lo deja colgado. La
+     hoja de roles avisa que se va a pedir confirmar en todo cambio que pide un permiso exclusivo, también los roles
+     comunes de un Administrador.
+   - **La confirmación con Google queda atada a la sesión que la arrancó:** la arranca un pedido de la aplicación
+     con esa sesión, no un enlace (un enlace de otro sitio no puede arrancarla); el estado de la ida a Google queda
+     atado a la sesión, sirve una vez y vence en pocos minutos. La vuelta no confirma un estado de otra sesión, ya
+     usado o vencido.
+   - **Una huella nueva pide prueba reciente (RF-US-33):** registrar una passkey pide que la sesión haya salido de
+     un ingreso con Google hace menos de 10 minutos, o que esté confirmada; sin eso, 403 y no se registra nada. Así,
+     con una sesión robada no se registra una huella para confirmarla.
    - Con la confirmación, el servidor fija `confirmed_until` = ahora + 5 minutos en **esa** sesión, no en las demás
      del usuario. Una cookie robada no tiene cómo conseguirla sin la huella o la cuenta de Google.
    - **Prueba:** la de seguridad, para cada ruta cuyo permiso tiene `confirm`, pide 403 `confirm_needed` con el
      permiso y sin la prueba, y 200 con la prueba; otra prueba falla si un permiso exclusivo no tiene `confirm`.
    - El módulo no conoce la sesión: recibe `isConfirmedOf(c)` al conectarse, igual que `userIdOf`.
-9. **Ancla del SuperAdministrador (RF-US-21, RF-US-30):** `CONTACT_EMAIL`, el ajuste que ya usa Privacidad
-   (ADR-0031 §10), es también la cuenta que siempre vuelve a ser SuperAdministrador. Sin ajuste nuevo.
-   - `src/backend/roles/onStart.ts` (tarea al arrancar, ADR-0020), en una transacción:
-     1. si `CONTACT_EMAIL` es un correo válido: lo autoriza si no está (o lo vuelve a activar) y le da
-        `superAdmin` si no lo tiene; si nadie tiene `admin`, también `admin`;
-     2. si después nadie tiene `superAdmin` (ajuste vacío, primera actualización): el correo activo más viejo
-        recibe `superAdmin` y `admin`.
-
-     **No le quita nada a nadie** y no toca nada más de las tablas de roles. Avisa `permissionsChanged` a quien
-     cambió.
-   - El registro del servidor dice qué hizo («ancla: SuperAdministrador devuelto»), nunca el correo. Un valor que
-     no es un correo se registra como error, sin el valor, y el servidor arranca igual.
+9. **Ancla del SuperAdministrador (RF-US-21, RF-US-30):** `OWNER_EMAIL`, un ajuste del `env` del servidor, es la
+   cuenta de Google del responsable que siempre vuelve a ser SuperAdministrador. Nunca se muestra en ninguna
+   pantalla. Es otro ajuste que `CONTACT_EMAIL`, el correo público de Privacidad (ADR-0031 §10), que no da ningún
+   rol: así el contacto puede ser un buzón compartido del local sin dar poder a quien lo lee.
+   - `src/backend/roles/onStart.ts` (tarea al arrancar, ADR-0020), en una transacción: si `OWNER_EMAIL` es un correo
+     válido, lo autoriza si no está (o lo vuelve a activar) y le da `superAdmin` si no lo tiene; si ninguna cuenta
+     activa tiene `admin`, también `admin`. **No le quita nada a nadie**, no toca nada más de las tablas de roles y
+     nunca le da un rol a otra cuenta: sin `OWNER_EMAIL` válido, si ninguna cuenta activa tiene `superAdmin`, lo
+     registra como error y no da nada. Cuenta solo las cuentas activas, igual que `app-setup.sh` (§6). No manda
+     `permissionsChanged`: al arrancar no hay nadie conectado.
+   - **Registro y aviso:** cuando da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué
+     cuenta (su id, si es nueva y si entró alguna vez), nunca el correo, y manda un aviso al teléfono del
+     responsable por el tema de ntfy que el servidor ya tiene (ADR-0032), sin secreto nuevo. Un valor que no es un
+     correo se registra como error, sin el valor, y el servidor arranca igual.
    - **Recuperación:** si roban otra cuenta con `superAdmin`, reiniciar le devuelve el rol al ancla y el ancla
-     quita lo robado desde la aplicación; si roban el ancla, se cambia `CONTACT_EMAIL` por otra cuenta del
-     responsable y se reinicia ([`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador)).
-   - **Lo que se acepta (decisión del responsable):** el correo del ancla es público en Privacidad, así que es un
-     blanco conocido de engaños; la confirmación del §8 lo hace menos grave, porque una sesión robada no alcanza
-     para los cambios de poder. Tiene que ser una cuenta de Google con la que el responsable entra, y cambiarla
-     cambia también el correo de Privacidad.
+     quita lo robado desde la aplicación; si roban el ancla, el responsable quita con `sql.sh` la cuenta robada con
+     sus roles, sesiones y passkeys, cambia `OWNER_EMAIL` por otra cuenta suya y reinicia
+     ([`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador)). Desactivar una
+     cuenta con `sql.sh` le borra también sus filas de `user_role`.
 
 ## Justificación
 - **Seguridad (1):** los cambios de poder piden la huella o Google justo antes, así que una sesión robada no
-  alcanza; si se pierde o roban una cuenta con SuperAdministrador, el ancla (`CONTACT_EMAIL`) lo recupera con un
-  reinicio, sin tocar la base a mano. El permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
+  alcanza; si se pierde o roban una cuenta con SuperAdministrador, el ancla (`OWNER_EMAIL`, que no se muestra en ninguna
+  pantalla) lo recupera con un reinicio. Nadie da más permisos de los que tiene, y los controles de roles corren
+  dentro de la transacción que escribe. El permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
   impide olvidarlo; lo protegido no viaja al dispositivo; los eventos se filtran al mandarlos. Los roles fijos solo
   los da y los quita un SuperAdministrador, que no puede quitarse el suyo: siempre queda uno. El SuperAdministrador
   tiene lo mínimo; el día a día lo hace el Administrador. Se recomienda (no se exige) tener dos cuentas con
@@ -261,15 +300,20 @@
 - **Agentes (4):** el permiso de una ruta se lee en la misma línea; el mecanismo, en una carpeta con su README;
   la prueba lo verifica sola.
 - **Disco, memoria, CPU (5–7):** tres tablas chicas; nada en memoria entre pedidos.
-- **KISS:** «¿tiene este permiso?» no necesita un motor de políticas; las reglas de roles son permisos, con una
-  sola regla fija (no quitarse el propio SuperAdministrador).
+- **KISS:** «¿tiene este permiso?» no necesita un motor de políticas; las reglas de roles son permisos, con dos
+  reglas fijas (no quitarse el propio SuperAdministrador y no dar más de lo que uno tiene).
 
 ## Lo que se pierde
 - Una consulta más por pedido.
 - Un paso más (huella o Google) en cada cambio de poder; en la compu, una ida y vuelta a Google.
-- La recuperación pide entrar al servidor y reiniciarlo.
-- El correo del ancla es público (Privacidad): blanco conocido de engaños, atenuado por la confirmación del §8.
-- El correo de la instalación (`--email`) y el ancla (`CONTACT_EMAIL`) son dos valores; deberían ser el mismo.
+- La recuperación pide entrar al servidor y reiniciarlo; si roban el ancla, también quitar la cuenta robada con
+  `sql.sh`.
+- Un ajuste más en el `env` (`OWNER_EMAIL`), aparte de `CONTACT_EMAIL`. El correo de la instalación (`--email`) y el
+  ancla (`OWNER_EMAIL`) son dos valores; deberían ser el mismo.
+- Sin `OWNER_EMAIL` y sin ningún SuperAdministrador activo, nadie lo recibe solo: hay que cargar el ajuste y
+  reiniciar.
+- Registrar una huella pasados los 10 minutos del ingreso con Google pide confirmar antes.
+- Quien arma roles o los da no puede pasar permisos que no tiene, aunque solo los quiera para otra persona.
 - Tres reglas de `src/CONVENTIONS.md` se amplían (dependencias, migraciones, tipos de las tablas).
 - Las pantallas no se reutilizan: otro proyecto dibuja las suyas con las funciones del módulo.
 - Los costos no tienen permiso propio: Vender calcula el precio en el dispositivo a partir del costo

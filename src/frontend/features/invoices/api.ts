@@ -17,10 +17,11 @@ export const getInvoicesData = (): Promise<InvoicesData> => http.get("/api/invoi
 // ADR-0035: the device's camera; mocks mode simulates one pointed at an invoice.
 export const invoiceCameraSample = (): CameraSample | null => null;
 
-// ADR-0034: the photo shrunk and read; the supplier comes as the one of the list it names, or null.
+// ADR-0034: the photo shrunk and read; the supplier comes as the one of the list it names, or null. Not read (no AI
+// chosen, RF-GE-10): every field empty, to type them.
 export const readInvoice = async (photo: Blob): Promise<ReadInvoice> => {
   const { readingId, document } = await readPhoto<InvoiceReading>("/api/invoices/read", photo);
-  return { ...document, readingId };
+  return { ...(document ?? { supplier: null, number: null, total: null, dueDate: null }), readingId };
 };
 
 export const addInvoice = (invoice: AddInvoice, key: string): Promise<SupplierInvoice> =>

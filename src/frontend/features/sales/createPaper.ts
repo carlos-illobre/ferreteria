@@ -34,8 +34,9 @@ export interface PaperReading {
 export interface Paper {
   date: Signal<string>;
   sales: Signal<PaperSale[]>;
-  // failed: the reading broke or did not answer (RF-GE-09).
-  photo: Signal<"none" | "reading" | "read" | "failed">;
+  // failed: the reading broke or did not answer (RF-GE-09); unread: no AI is chosen, so the photo stays in sight to
+  // type the sales from it (RF-GE-10).
+  photo: Signal<"none" | "reading" | "read" | "failed" | "unread">;
   // The notebook page, once photographed; and the photo itself, for «Reintentar».
   page: Signal<NotebookPage | null>;
   file: Signal<Blob | null>;

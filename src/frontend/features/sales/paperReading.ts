@@ -1,6 +1,7 @@
-// CU-10 RF-VE-05 RF-GE-07 RF-GE-09 CU-18
-import type { PaperSales } from "@shared/sales/types";
+// CU-10 RF-VE-05 RF-GE-07 RF-GE-09 RF-GE-10 CU-18
+import type { PaperSales, ReadNotebook } from "@shared/sales/types";
 import type { Customer } from "@shared/sell/types";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { discardReading, notebookPreview, readNotebookPage } from "./api";
 import { readSale, type Paper, type PaperSale } from "./createPaper";
 import { parseAmount } from "./parseAmount";
@@ -20,7 +21,26 @@ export const discardPaperReading = (paper: Paper): void => {
 
 // The photo of the notebook page fills the sheet: the empty sales give way to the ones read, and the page's day
 // becomes the sheet's. A reading that fails leaves «No se pudo leer la foto» and the sheet as it was (RF-GE-09);
-// without a photo, «Reintentar» reads the last one again.
+// without a photo, «Reintentar» reads the last one again. With no AI chosen nothing is read: the sheet stays as it was,
+// to type it with the photo in sight, which waits to be an example (RF-GE-10).
+const unread = (paper: Paper, readingId: string | null): void => {
+  if (readingId) paper.reading.value = { readingId, read: readText(paper.sales.value) };
+  paper.photo.value = "unread";
+};
+
+const fill = (paper: Paper, customers: Customer[], page: ReadNotebook): void => {
+  const invoiceOf = (id: string | null): "A" | "B" => customers.find((c) => c.id === id)?.invoiceType ?? "B";
+  paper.sales.value = [
+    ...paper.sales.value.filter((sale) => !isEmpty(sale)),
+    ...page.lines.map((line) => readSale(line, invoiceOf(line.customerId))),
+  ];
+  const { readingId, ...read } = page;
+  paper.page.value = read;
+  if (read.day) paper.date.value = read.day;
+  if (readingId) paper.reading.value = { readingId, read: readText(paper.sales.value) };
+  paper.photo.value = "read";
+};
+
 export const readPhoto = async (paper: Paper, customers: Customer[], photo?: Blob): Promise<void> => {
   const file = photo ?? (paper.file.value as Blob);
   paper.file.value = file;
@@ -32,16 +52,8 @@ export const readPhoto = async (paper: Paper, customers: Customer[], photo?: Blo
     return;
   }
   discardPaperReading(paper);
-  const invoiceOf = (id: string | null): "A" | "B" => customers.find((c) => c.id === id)?.invoiceType ?? "B";
-  paper.sales.value = [
-    ...paper.sales.value.filter((sale) => !isEmpty(sale)),
-    ...page.lines.map((line) => readSale(line, invoiceOf(line.customerId))),
-  ];
-  const { readingId, ...read } = page;
-  paper.page.value = read;
-  if (read.day) paper.date.value = read.day;
-  if (readingId) paper.reading.value = { readingId, read: readText(paper.sales.value) };
-  paper.photo.value = "read";
+  if (aiSpend.value === "notChosen") unread(paper, page.readingId);
+  else fill(paper, customers, page);
 };
 
 // RF-VE-05: the sales with a product, as the server takes them (paperCheck already said nothing is missing).

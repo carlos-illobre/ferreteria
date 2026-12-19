@@ -7,7 +7,7 @@ import type { IconName } from "../Icon/Icon";
 export interface DecisionButtonsProps {
   // The suggested way: the main button.
   mainLabel: string;
-  // The other way: a quiet button under it.
+  // The other way: a quiet button under it ("": none).
   otherLabel: string;
   mainIcon?: IconName | undefined;
   // The phone's page: the quiet one is as wide as the main one, and a bit bigger.
@@ -33,13 +33,15 @@ export const DecisionButtons = (props: DecisionButtonsProps): JSX.Element => (
     >
       <span>{props.mainLabel}</span>
     </Button>
-    <Button
-      variant="plain"
-      size={props.isWide ? "md" : "sm"}
-      isBlock={Boolean(props.isWide)}
-      onClick={props.onOther}
-    >
-      {props.otherLabel}
-    </Button>
+    {props.otherLabel && (
+      <Button
+        variant="plain"
+        size={props.isWide ? "md" : "sm"}
+        isBlock={Boolean(props.isWide)}
+        onClick={props.onOther}
+      >
+        {props.otherLabel}
+      </Button>
+    )}
   </>
 );

@@ -1,9 +1,10 @@
-// CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09 RF-US-22
+// CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09 RF-GE-10 RF-US-22
 import type { JSX } from "preact";
 import { Button, Disclosure, Field, Input, Notice, Pill } from "@lib/ui/index";
 import { countText } from "@lib/format/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
+import { UnreadNotice } from "@domain/ReceiptUpload/UnreadNotice";
 import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { dayMonth } from "@shared/dates/dayMonth";
@@ -19,7 +20,10 @@ import styles from "./ReceivePhone.module.css";
 const PhotoFold = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
   return (
-    <Disclosure summary="La foto" value={`${receive.supplier.value} · ${note.number}`}>
+    <Disclosure
+      summary="La foto"
+      value={[receive.supplier.value, note.number].filter(Boolean).join(" · ") || "Tocá para verla"}
+    >
       <PhotoDesk isZoomable />
       <div class={styles.photoTools}>
         <Button variant="plain" size="sm" icon="zoom-in" onClick={() => (receive.isZoomed.value = true)}>
@@ -71,13 +75,25 @@ const SupplierRow = (): JSX.Element => {
   );
 };
 
+// The photo, also when it is typed by hand from it because no AI is chosen (RF-GE-10); by hand without one, none.
+const Photo = ({ note }: { note: DeliveryNote }): JSX.Element | null => {
+  const receive = useReceive();
+  if (receive.isManual.value && !receive.photo.value) return null;
+  return (
+    <>
+      <PhotoFold note={note} />
+      <UnreadNotice />
+    </>
+  );
+};
+
 // Step 2 on the phone: the same as the computer in one column.
 export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
   const { invoice } = note;
   return (
     <>
-      {!receive.isManual.value && <PhotoFold note={note} />}
+      <Photo note={note} />
       <SupplierRow />
       {receive.isManual.value && (
         <Field label="Remito" isOptional>
