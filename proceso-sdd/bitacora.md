@@ -719,3 +719,13 @@ Las entradas no hablan del producto, solo del proceso.
 - **Corrección:** mi primera versión de la recuperación (quitar el rol a todos los demás y después borrar la
   línea) tenía una contra que no se entendió; con un ejemplo concreto quedó clara. Lección: explicar las
   desventajas con un caso paso a paso desde el principio.
+
+## Entrada 46 — PRs mergeados con la revisión en rojo
+
+- **Arrepentimiento (mío):** el arreglo del deploy (#189) se mergeó con la revisión de GitHub en rojo: una prueba
+  del instalador solo pasaba como root y el agente la corrió como root. `main` quedó en rojo y el deploy dejó de
+  correr sin que nadie lo notara hasta revisar. Además, dos PRs en paralelo usaron el mismo número de requisito
+  (RNF-29) y se mergearon antes de renumerar.
+- **Lección:** en la lista ordenada de acciones del dueño, poner junto a cada PR si su revisión de GitHub está en
+  verde, y no ofrecerlo para mergear hasta que lo esté. Los agentes en paralelo que agregan requisitos tienen que
+  reservar números distintos desde el brief. Las pruebas de scripts se corren también sin root, como en GitHub.
