@@ -16,5 +16,6 @@ export const permissions: PermissionDeclaration[] = [
     explanation: "Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo).",
     needs: [],
     exclusive: true,
+    confirm: true,
   },
 ];

@@ -12,6 +12,7 @@ const appWith = async (): Promise<{ app: Hono<AccessEnv>; db: Awaited<ReturnType
     setup: testSetup(),
     dbOf: () => db,
     userIdOf: (c) => c.req.header("user") ?? "",
+    isConfirmedOf: () => false,
   });
   const app = new Hono<AccessEnv>()
     .get("/view", allow("notes.view"), (c) => c.json([...c.var.permissions].sort()))
@@ -73,6 +74,7 @@ describe("createAllow", () => {
         throw new Error("unused");
       },
       userIdOf: () => "u1",
+      isConfirmedOf: () => false,
     });
     expect([allow("notes.view"), allow.anyOf("notes.view"), allow.signedIn].map(isAllowGuard)).toEqual([
       true,
@@ -89,8 +91,23 @@ describe("createAllow", () => {
         throw new Error("unused");
       },
       userIdOf: () => "u1",
+      isConfirmedOf: () => false,
     });
     expect(() => allow("notes.typo")).toThrow("Route guard names unknown permission notes.typo.");
     expect(() => allow.anyOf("notes.view", "notes.typo")).toThrow("notes.typo");
+  });
+
+  it("ADR-0047 §8: guardIds says which permissions a guard names", () => {
+    const { allow, guardIds } = createAllow<AccessEnv>({
+      setup: testSetup(),
+      dbOf: () => {
+        throw new Error("unused");
+      },
+      userIdOf: () => "u1",
+      isConfirmedOf: () => false,
+    });
+    expect(guardIds(allow.anyOf("notes.view", "people.manage"))).toEqual(["notes.view", "people.manage"]);
+    expect(guardIds(allow.signedIn)).toEqual([]);
+    expect(guardIds(() => undefined)).toBeUndefined();
   });
 });

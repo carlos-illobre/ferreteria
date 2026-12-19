@@ -2,11 +2,13 @@
 // for data several screens share, allow.signedIn for what anyone signed in may do. Each reads the user's
 // permissions from the database on every request (RF-US-24), leaves them in c.var.permissions and refuses with
 // 403 no_permission. An id the catalogue lacks throws when the route is declared, so a typo never starts.
-// isAllowGuard lets the host's route test check that every route starts with one.
+// isAllowGuard lets the host's route test check that every route starts with one, and guardIds which permissions it
+// names. An action uses a permission marked confirm only once the session proved who acts (confirmGate.ts).
 import type { Context, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Kysely } from "kysely";
 import { canAny } from "../shared/can";
+import { askedToConfirm, confirmNeeded, pendingOf } from "./confirmGate";
 import type { PermissionId } from "../shared/types";
 import type { AccessSetup } from "./accessSetup";
 import { permissionsOf } from "./permissionsOf";
@@ -21,6 +23,8 @@ export interface AllowOptions<E extends AccessEnv> {
   setup: AccessSetup;
   dbOf: (c: Context<E>) => Kysely<AccessTables>;
   userIdOf: (c: Context<E>) => string;
+  // Whether this session proved who acts a moment ago (RF-US-29: the fingerprint, or Google again).
+  isConfirmedOf: (c: Context<E>) => boolean;
 }
 
 export interface Allow<E extends AccessEnv> {
@@ -32,26 +36,47 @@ export interface Allow<E extends AccessEnv> {
 export interface AllowKit<E extends AccessEnv> {
   allow: Allow<E>;
   isAllowGuard: (handler: unknown) => boolean;
+  // The permissions a guard names (none for signedIn); undefined for anything that is not a guard.
+  guardIds: (handler: unknown) => readonly PermissionId[] | undefined;
 }
 
-export const createAllow = <E extends AccessEnv>({ setup, dbOf, userIdOf }: AllowOptions<E>): AllowKit<E> => {
-  const guards = new WeakSet<object>();
+interface Refused {
+  userId: string;
+  usable: ReadonlySet<PermissionId>;
+  pending: ReadonlySet<PermissionId>;
+}
+
+// None of the route's permissions is usable: one held but pending asks to confirm; otherwise 403 no_permission.
+const refuse = ({ userId, usable, pending }: Refused, ids: readonly PermissionId[]): void => {
+  const held = ids.find((id) => pending.has(id));
+  if (held !== undefined) throw confirmNeeded(held);
+  requirePermission({ userId, permissions: usable }, ids[0] as PermissionId);
+};
+
+export const createAllow = <E extends AccessEnv>(options: AllowOptions<E>): AllowKit<E> => {
+  const { setup, dbOf, userIdOf, isConfirmedOf } = options;
+  const guards = new WeakMap<object, readonly PermissionId[]>();
   const guard = (ids: readonly PermissionId[]): MiddlewareHandler<E> => {
     const unknown = ids.find((id) => !setup.catalog.closure.has(id));
     if (unknown !== undefined) throw new Error(`Route guard names unknown permission ${unknown}.`);
     const handler = createMiddleware<E>(async (c, next) => {
-      const permissions = await permissionsOf(dbOf(c), userIdOf(c), setup);
-      c.set("permissions", permissions);
-      if (ids.length > 0 && !canAny(permissions, ids))
-        requirePermission({ userId: userIdOf(c), permissions }, ids[0] as PermissionId);
+      const held = await permissionsOf(dbOf(c), userIdOf(c), setup);
+      const pending = pendingOf(c, { held, catalog: setup.catalog, isConfirmed: isConfirmedOf(c) });
+      const usable = new Set([...held].filter((id) => !pending.has(id)));
+      c.set("permissions", usable);
+      if (ids.length > 0 && !canAny(usable, ids)) refuse({ userId: userIdOf(c), usable, pending }, ids);
       await next();
+      const asked = askedToConfirm(c.error, pending);
+      if (asked) throw asked;
     });
-    guards.add(handler);
+    guards.set(handler, ids);
     return handler;
   };
   const allow = Object.assign((id: PermissionId) => guard([id]), {
     anyOf: (...ids: PermissionId[]) => guard(ids),
     signedIn: guard([]),
   });
-  return { allow, isAllowGuard: (handler) => typeof handler === "function" && guards.has(handler) };
+  const guardIds = (handler: unknown): readonly PermissionId[] | undefined =>
+    typeof handler === "function" ? guards.get(handler) : undefined;
+  return { allow, isAllowGuard: (handler) => guardIds(handler) !== undefined, guardIds };
 };
