@@ -40,7 +40,7 @@ describe("the roles of a person", () => {
 
   it("RF-US-18: one's own roles say so", async () => {
     const store = await loaded();
-    store.saveUserRoles("usuario1@ejemplo.com", ["super-admin", "admin"]);
+    store.saveUserRoles("usuario1@ejemplo.com", ["superAdmin", "admin"]);
     expect(lastToast()?.text).toBe("Se guardaron tus roles");
   });
 

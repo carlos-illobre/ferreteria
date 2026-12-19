@@ -1,28 +1,53 @@
 // The store of Administración with the parts the server sends (CU-19, ADR-0047 §3): the parameters only to whoever
-// may change them; the roles once the server sends them.
-import { describe, expect, it } from "vitest";
+// may change them, who may sign in only to whoever may see them, and the roles only to whoever may give them.
+import { afterEach, describe, expect, it } from "vitest";
+import { myPermissions } from "@domain/Access/myPermissions";
 import { createAdmin } from "./createAdmin";
 import * as api from "./api";
 
+afterEach(() => (myPermissions.value = null));
+
+const partsFor = async (permissions: string[]): Promise<ReturnType<typeof createAdmin>> => {
+  myPermissions.value = new Set(permissions);
+  return createAdmin(await api.getAdminData());
+};
+
 describe("the parts of Administración", () => {
-  it("ADR-0047 §3: with the parameters and the roles, both are there", async () => {
+  it("ADR-0047 §3: with every permission, the parameters, who may sign in and the roles", async () => {
     const admin = createAdmin(await api.getAdminData());
     expect(admin.hasParams).toBe(true);
-    expect(admin.roles.map(({ name }) => name)).toEqual([
+    expect(admin.hasUsers).toBe(true);
+    expect(admin.roles?.map(({ name }) => name)).toEqual([
       "SuperAdministrador",
       "Administrador",
       "Depósito",
       "Encargado",
       "Mostrador",
     ]);
-    expect(admin.users.value[0]?.roles).toEqual(["super-admin", "admin", "encargado"]);
+    expect(admin.users.value[0]?.roles).toEqual(["superAdmin", "admin", "encargado"]);
   });
 
-  it("ADR-0047 §3 RF-US-18: without the parameters, who may sign in alone; without roles, none to give", () => {
-    const admin = createAdmin({ users: [{ email: "usuario1@ejemplo.com", lastSeen: "Hoy, 09:02" }] });
+  it("ADR-0047 §3 RF-US-17: the SuperAdministrador's permissions, who may sign in and the roles, no parameters", async () => {
+    const admin = await partsFor(["fixed.giveAdmin", "fixed.giveSuperAdmin", "fixed.removeAccount"]);
     expect(admin.hasParams).toBe(false);
     expect(admin.categories.value).toEqual([]);
-    expect(admin.roles).toEqual([]);
+    expect(admin.hasUsers).toBe(true);
+    expect(admin.roles).not.toBeNull();
     expect(admin.invalid.value).toEqual([]);
+  });
+
+  it("ADR-0047 §3: only «Parámetros», the parameters alone", async () => {
+    const admin = await partsFor(["params.edit"]);
+    expect(admin.hasParams).toBe(true);
+    expect(admin.hasUsers).toBe(false);
+    expect(admin.users.value).toEqual([]);
+    expect(admin.roles).toBeNull();
+  });
+
+  it("ADR-0047 §3 RF-US-18: only «Autorizar correos», who may sign in without the roles to give", async () => {
+    const admin = await partsFor(["users.manage"]);
+    expect(admin.hasParams).toBe(false);
+    expect(admin.hasUsers).toBe(true);
+    expect(admin.roles).toBeNull();
   });
 });
