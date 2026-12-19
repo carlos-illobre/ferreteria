@@ -1,0 +1,1 @@
+import{Ar as e,ur as t,vr as n}from"./index-D4G_l-8j.js";var r=r=>n(e,{children:[n(t,{variant:`primary`,size:`lg`,isBlock:!0,icon:r.mainIcon,isBusy:!!r.isBusy,isDisabled:!!r.isDisabled,onClick:r.onMain,children:n(`span`,{children:r.mainLabel})}),n(t,{variant:`plain`,size:r.isWide?`md`:`sm`,isBlock:!!r.isWide,onClick:r.onOther,children:r.otherLabel})]});export{r as t};

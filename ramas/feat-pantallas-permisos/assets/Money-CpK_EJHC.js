@@ -1,0 +1,1 @@
+import{Ar as e,hr as t,kn as n,vr as r}from"./index-D4G_l-8j.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>t(a)?r(`span`,{class:i.isNegative,children:n(a)}):r(e,{children:n(a)});export{a as t};

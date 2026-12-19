@@ -1,0 +1,1 @@
+import{$n as e}from"./index-D4G_l-8j.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
