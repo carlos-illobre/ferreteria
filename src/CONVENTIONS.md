@@ -152,7 +152,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Requests: `GET /api/<feature>/<screen>` returns the screen's `XData`; `POST /api/<feature>/<action>` takes the
   user's intent (ADR-0028). Bodies are validated with `await validBody(c, xSchema)` (`app/validBody.ts`, 400
   `invalid_body`) against the Valibot schemas of `src/shared/<feature>/schemas.ts`; `types.ts` takes their types
-  with `InferOutput`. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
+  with `InferOutput`. Every text has a maximum length, every number a finite minimum and maximum and every list a
+  maximum (RNF-30; `@shared/bounds`: `idSchema`, `boundedText`); `app/boundedBodies.test.ts` walks them all. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
 - Uploads: one `POST /api/<feature>/<thing>` per file that answers `{ file: await saveFile(c, ["webp"]) }`; the
   action then names the files it uses (feedback: `shot`, then `send`).
 - Every request goes through, in order: health (`/api/health`), frontend files, body ≤ 100 KB, `X-Api-Version`

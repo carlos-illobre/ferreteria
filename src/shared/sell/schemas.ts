@@ -1,6 +1,7 @@
 // The contract of Vender (CU-09, CU-07, RF-VE-02..07, RF-PR-05, RF-PR-13; ADR-0028 §3): what the client sends,
 // checked by the server.
 import * as v from "valibot";
+import { idSchema } from "../bounds/idSchema";
 
 // An amount in pesos the *_e4 columns keep as a safe integer (ADR-0023).
 const amountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1e9));
@@ -9,7 +10,7 @@ const percentSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(10_000));
 // A line as the device priced it: its intent (quantity, markup or price by hand, the supplier's discount)
 // and the unit price it showed, which the server checks against its own (RF-PR-13).
 const chargeLineSchema = v.object({
-  productId: v.string(),
+  productId: idSchema,
   // RF-VE-07: decimals for fractional products, in thousandths at most (quantity_milli).
   quantity: v.pipe(v.number(), v.gtValue(0), v.maxValue(1e6)),
   markup: v.nullable(percentSchema),
@@ -32,7 +33,7 @@ export const chargeSaleSchema = v.object({
   paymentMethod: v.picklist(paymentMethodIds),
   invoiceType: v.picklist(["A", "B"]),
   // null: «Cliente de mostrador» (RF-VE-03).
-  customerId: v.nullable(v.string()),
+  customerId: v.nullable(idSchema),
   // RF-PR-13: the server's signed approval of these prices, from checkPrices; without it, a price that changed
   // since then charges nothing.
   approval: v.optional(v.pipe(v.string(), v.maxLength(20_000))),

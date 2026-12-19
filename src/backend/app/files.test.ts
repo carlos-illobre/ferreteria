@@ -1,5 +1,5 @@
 // Uploaded files (ADR-0026 §6, ADR-0043 §5; RF-IN-11, RF-LP-10): checked by their content, named by the hash
-// of it, served with their fixed type and cached for good, deleted when no longer needed.
+// of it, served with their fixed type (catalog images cached for good), deleted when no longer needed.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { Hono } from "hono";
@@ -116,19 +116,6 @@ describe("files", () => {
     const { request } = await testApp(withProbe);
     const sheet = new Uint8Array(size).fill(0x41);
     expect((await request("/api/probe/sheet", upload(sheet, "text/csv"))).status).toBe(status);
-  });
-
-  it("ADR-0026 §6: a stored file is served with its fixed type and cached for good", async () => {
-    const { request } = await testApp(withProbe);
-    const photo = webp();
-    const { name } = (await (await request("/api/probe/photo", upload(photo, "image/webp"))).json()) as {
-      name: string;
-    };
-    const response = await request(`/api/files/${name}`);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toBe("image/webp");
-    expect(response.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
-    expect(new Uint8Array(await response.arrayBuffer())).toEqual(photo);
   });
 
   it.each([

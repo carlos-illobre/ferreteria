@@ -7,9 +7,9 @@ import { erpa } from "./erpa";
 
 const samples = "docs/analisis/muestras";
 
-const readBook = (file: string): SheetBook => readSheets(readFileSync(`${samples}/${file}`), "xlsx");
+const readBook = (file: string): Promise<SheetBook> => readSheets(readFileSync(`${samples}/${file}`), "xlsx");
 
-const sample = readBook("Lista ERPA.xlsx");
+const sample = await readBook("Lista ERPA.xlsx");
 const header = sample[0]?.rows[0] ?? [];
 const fixture = (rows: (string | number | null)[][]): SheetBook => [
   { name: "Principal", rows: [header, ...rows] },
@@ -26,10 +26,10 @@ describe("erpa", () => {
     expect(erpa.parse(sample, "Lista ERPA.xlsx").supplier).toBe("ERPA");
   });
 
-  it("CU-05 RF-LP-03: does not recognize the other samples", () => {
-    expect(erpa.recognize(readBook("Lista 3GE 26-08-26.xlsx"), "Lista 3GE 26-08-26.xlsx")).toBe(false);
+  it("CU-05 RF-LP-03: does not recognize the other samples", async () => {
+    expect(erpa.recognize(await readBook("Lista 3GE 26-08-26.xlsx"), "Lista 3GE 26-08-26.xlsx")).toBe(false);
     const ixnova = "lista_precios_ixnova_14-8-2026.xlsx";
-    expect(erpa.recognize(readBook(ixnova), ixnova)).toBe(false);
+    expect(erpa.recognize(await readBook(ixnova), ixnova)).toBe(false);
     expect(erpa.recognize([{ name: "Vacía", rows: [] }], "x.csv")).toBe(false);
   });
 

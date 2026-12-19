@@ -9,9 +9,10 @@ import { migrationFiles } from "@backend/db/migrationFiles";
 import { dailyTask } from "./storageMetrics";
 
 it("RNF-20 storage.used, db.growthPerMonth: the share of the disk in use and the size of the database", async () => {
-  const db = openDatabase(join(mkdtempSync(join(tmpdir(), "ferrebress-")), "ferrebress.db"));
+  const dir = mkdtempSync(join(tmpdir(), "ferrebress-"));
+  const db = openDatabase(join(dir, "ferrebress.db"));
   await migrate(db, migrationFiles);
-  await dailyTask({ db, clock: () => new Date("2026-12-16T15:00:00.000Z") });
+  await dailyTask({ db, filesDir: dir, clock: () => new Date("2026-12-16T15:00:00.000Z") });
   const rows = await db
     .selectFrom("metric_hour")
     .select(["name", "hour", "count", "max"])

@@ -3,7 +3,7 @@
 // corrected what was read. Ending one already ended changes nothing (a retried action).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
-import { forgetPhoto } from "./forgetPhoto";
+import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 
 export interface EndedReading {
   readingId: string;
@@ -26,5 +26,5 @@ export const endReading = async (
     .set({ file_hash: null, is_corrected: isCorrected ? 1 : 0 })
     .where("id", "=", readingId)
     .execute();
-  await forgetPhoto(db, filesDir, reading.file_hash);
+  await deleteUnusedImages(db, filesDir, [reading.file_hash]);
 };

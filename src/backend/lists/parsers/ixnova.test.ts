@@ -8,9 +8,9 @@ import { ixnova } from "./ixnova";
 const samples = "docs/analisis/muestras";
 const fileName = "lista_precios_ixnova_14-8-2026.xlsx";
 
-const load = (name: string): SheetBook => readBook(readFileSync(`${samples}/${name}`), "xlsx");
+const load = (name: string): Promise<SheetBook> => readBook(readFileSync(`${samples}/${name}`), "xlsx");
 
-const sample = load(fileName);
+const sample = await load(fileName);
 const list = ixnova.parse(sample, fileName);
 const product = (code: string): (typeof list.products)[number] | undefined =>
   list.products.find((item) => item.code === code);
@@ -21,10 +21,10 @@ const book = (rows: (string | number | null)[][]): SheetBook => [
 ];
 
 describe("ixnova", () => {
-  it("RF-LP-03: recognizes its sample and not the other suppliers' lists", () => {
+  it("RF-LP-03: recognizes its sample and not the other suppliers' lists", async () => {
     expect(ixnova.recognize(sample, fileName)).toBe(true);
-    expect(ixnova.recognize(load("Lista ERPA.xlsx"), "Lista ERPA.xlsx")).toBe(false);
-    expect(ixnova.recognize(load("Lista 3GE 26-08-26.xlsx"), "Lista 3GE 26-08-26.xlsx")).toBe(false);
+    expect(ixnova.recognize(await load("Lista ERPA.xlsx"), "Lista ERPA.xlsx")).toBe(false);
+    expect(ixnova.recognize(await load("Lista 3GE 26-08-26.xlsx"), "Lista 3GE 26-08-26.xlsx")).toBe(false);
   });
 
   it("CU-05 control table: 4.109 products; 0020250/1 · FIXNOVA ADHESIVOS · 2.759,44 · without VAT · 21 %", () => {

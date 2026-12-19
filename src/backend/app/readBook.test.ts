@@ -1,0 +1,64 @@
+// RNF-30, ADR-0043 §5: a supplier's sheet is read within its limits. A zip that unpacks past them (a decompression
+// bomb) is refused before SheetJS sees it, and the reading runs apart, with its own memory cap and time limit.
+import { utils, write } from "xlsx";
+import { describe, expect, it } from "vitest";
+import { readBook } from "./readBook";
+import { sheetLimits } from "./sheetLimits";
+import { zipBomb } from "./zipBomb";
+
+const xlsxOf = (rows: (string | number)[][], compression = false): Uint8Array => {
+  const book = utils.book_new();
+  utils.book_append_sheet(book, utils.aoa_to_sheet(rows), "Hoja1");
+  return new Uint8Array(write(book, { type: "buffer", bookType: "xlsx", compression }) as Buffer);
+};
+const rows = [
+  ["Código", "Precio"],
+  ["A1", 12.5],
+];
+const csv = new TextEncoder().encode("Código,Precio\nA1,12.5\nA2,13");
+
+const refused = async (reading: Promise<unknown>): Promise<void> => {
+  await expect(reading).rejects.toMatchObject({ status: 422, code: "sheet_unreadable" });
+};
+
+describe("readBook", () => {
+  it.each([
+    ["stored", false],
+    ["deflated", true],
+  ])("RF-LP-10: an .xlsx with its files %s is read", async (_, compression) => {
+    expect(await readBook(xlsxOf(rows, compression), "xlsx")).toEqual([{ name: "Hoja1", rows }]);
+  });
+
+  it("RNF-30: an .xlsx that unpacks to more than 100 times its size is refused", async () => {
+    const file = zipBomb();
+    expect(file.byteLength).toBeLessThan(50_000);
+    await refused(readBook(file, "xlsx"));
+  });
+
+  it("RNF-30: an .xlsx that unpacks past the size limit is refused, even without compression", async () => {
+    await refused(readBook(xlsxOf(rows), "xlsx", { ...sheetLimits, unzippedBytes: 100 }));
+  });
+
+  it.each([
+    ["no zip directory", new Uint8Array(64).fill(0x50, 0, 1)],
+    ["a broken entry", xlsxOf(rows).map((byte, at) => (at === 3 ? 0 : byte))],
+  ])("RNF-30: an .xlsx with %s is refused", async (_, file) => {
+    await refused(readBook(file, "xlsx"));
+  });
+
+  it("RNF-30: a reading that needs more memory than its cap is refused", async () => {
+    const wide = new TextEncoder().encode(Array.from({ length: 2000 }, () => "1,".repeat(500)).join("\n"));
+    const capped = { ...sheetLimits, heapMb: 32 };
+    expect(await readBook(csv, "csv", capped)).toHaveLength(1);
+    await refused(readBook(wide, "csv", capped));
+  });
+
+  it("RNF-30: a reading that takes longer than its limit is stopped", async () => {
+    await refused(readBook(csv, "csv", { ...sheetLimits, timeoutMs: 1 }));
+  });
+
+  it("RNF-30: a sheet with more rows than the limit is refused", async () => {
+    expect(await readBook(csv, "csv", { ...sheetLimits, rows: 3 })).toHaveLength(1);
+    await refused(readBook(csv, "csv", { ...sheetLimits, rows: 2 }));
+  });
+});

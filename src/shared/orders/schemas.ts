@@ -1,6 +1,7 @@
 // The contract of Pedidos (CU-12, RF-CO-01, RF-CO-05, RF-CO-06; ADR-0028 §3): what the client sends, checked by the
 // server.
 import * as v from "valibot";
+import { idSchema } from "../bounds/idSchema";
 import { isoDaySchema } from "../dates/isoDaySchema";
 import type { OrderStatus } from "./types";
 
@@ -12,17 +13,17 @@ const discountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(100));
 const quantitySchema = v.pipe(v.number(), v.minValue(0.001), v.maxValue(1_000_000));
 
 const lineSchema = v.object({
-  productId: v.pipe(v.string(), v.nonEmpty()),
+  productId: v.pipe(idSchema, v.nonEmpty()),
   quantity: quantitySchema,
   // RF-CO-05: its own discount; null takes the order's.
   discount: v.nullable(discountSchema),
 });
 
 // CU-12: the supplier's draft, or a new one.
-export const newOrderSchema = v.object({ supplier: v.pipe(v.string(), v.nonEmpty()) });
+export const newOrderSchema = v.object({ supplier: v.pipe(v.string(), v.nonEmpty(), v.maxLength(200)) });
 
 // RF-LP-15: a product of the catalog, to its supplier's draft.
-export const addToDraftSchema = v.object({ productId: v.pipe(v.string(), v.nonEmpty()) });
+export const addToDraftSchema = v.object({ productId: v.pipe(idSchema, v.nonEmpty()) });
 
 // CU-12: what a draft holds while it is put together; a product is in it once.
 export const saveDraftSchema = v.object({

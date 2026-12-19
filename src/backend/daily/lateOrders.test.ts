@@ -31,7 +31,7 @@ const withOrder = async (status: OrderStatus, expectedDay: string): Promise<Test
   return app;
 };
 const runOn = (app: TestApp, instant: string): Promise<void> =>
-  dailyTask({ db: app.db, clock: () => new Date(instant) });
+  dailyTask({ db: app.db, filesDir: app.filesDir, clock: () => new Date(instant) });
 const anomalies = ({ db }: TestApp) =>
   db.selectFrom("anomaly").select(["type", "subject", "data", "origin_id", "user_id", "day"]).execute();
 

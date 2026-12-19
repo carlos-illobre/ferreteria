@@ -43,7 +43,13 @@ fotos de remitos y facturas se guardan **solo hasta procesarlas** (RNF-01). Supu
    se borra al sacarlo.
 4. **Planillas:** solo la última por proveedor y las pendientes (ADR-0025).
 5. **Capturas de Sugerencias:** se guardan mientras exista el reporte.
-6. Archivos en el disco de la VPS, con **nombre = hash del contenido** y caché permanente en el navegador.
+6. Archivos en el disco de la VPS, con **nombre = hash del contenido**. Como dos usos pueden ser el mismo
+   archivo, se borra solo cuando ninguna tabla lo nombra (producto, cliente, captura, lectura;
+   `app/imagesInUse.ts`). Caché permanente en el navegador solo para las fotos de productos y los logos;
+   lo demás (fotos de documentos, capturas, planillas) se sirve con `no-store`, para que no quede en una
+   computadora compartida después de «Salir» (RNF-01).
+7. **Subidas sin usar:** una imagen subida que ninguna fila nombra (una foto que nunca se guardó) se borra
+   con las tareas diarias (ADR-0037) si tiene más de un día; el día deja llegar la acción que la usa.
 
 ## Justificación
 - **Batería y datos:** una foto de documento sube unos 250 KB en vez de 3 MB; las listas bajan

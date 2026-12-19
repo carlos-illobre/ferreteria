@@ -1,11 +1,13 @@
 // Importing a list against the real server with made-up parsers (CU-04 steps 2–5, RF-LP-01, RF-LP-03, RF-LP-07).
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { zipBomb } from "@backend/app/zipBomb";
 import type { ParserContract } from "./parserContract";
 import {
   firstRows as first,
   listed,
   listsApp,
   secondRows as second,
+  postJson,
   sheetOf,
   testParser,
   type ListsApp,
@@ -128,5 +130,18 @@ describe("importing a list (CU-04)", () => {
     app.setNow("2026-12-17T15:00:00.000Z");
     await app.importSheet(sheetOf("erpa", [["Z1", "Otro", 10]]));
     expect((await listed(app)).lastImport).toMatchObject({ newCount: 1, goneCount: 3, averageChange: 0 });
+  });
+
+  it("RNF-30: a sheet that unpacks past the limits answers 422 and nothing is kept", async () => {
+    const app = await listsApp();
+    const { file } = (await (await app.upload(zipBomb())).json()) as { file: string };
+    const response = await app.request(
+      "/api/lists/import",
+      postJson({ file, fileName: "x.xlsx", isWithVat: null }),
+    );
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ code: "sheet_unreadable" });
+    expect(await app.db.selectFrom("supplier_sheet").select("id").execute()).toEqual([]);
+    expect(await app.db.selectFrom("anomaly").select("id").execute()).toEqual([]);
   });
 });
