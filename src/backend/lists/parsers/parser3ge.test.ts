@@ -8,9 +8,9 @@ import { parser3ge } from "./parser3ge";
 
 const fileName = "Lista 3GE 26-08-26.xlsx";
 
-const readBook = (path: URL): SheetBook => readSheets(readFileSync(path), "xlsx");
+const readBook = (path: URL): Promise<SheetBook> => readSheets(readFileSync(path), "xlsx");
 
-const sample = readBook(new URL(`../../../../docs/analisis/muestras/${fileName}`, import.meta.url));
+const sample = await readBook(new URL(`../../../../docs/analisis/muestras/${fileName}`, import.meta.url));
 const header = ["Código", "Descripción", "Precio Unitario", "Bulto", "Precio Bulto"];
 const book = (rows: (string | number | null)[][]): SheetBook => [{ name: "Lista", rows: [header, ...rows] }];
 

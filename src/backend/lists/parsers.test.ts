@@ -45,8 +45,8 @@ describe("the registered parsers (CU-05)", () => {
     });
   });
 
-  it("RF-LP-02: one sample, one parser", () => {
-    const book = readBook(readFileSync(`${samples}/Lista ERPA.xlsx`), "xlsx");
+  it("RF-LP-02: one sample, one parser", async () => {
+    const book = await readBook(readFileSync(`${samples}/Lista ERPA.xlsx`), "xlsx");
     expect(parsers.filter((parser) => parser.recognize(book, "Lista ERPA.xlsx")).map(({ id }) => id)).toEqual(
       ["erpa"],
     );
@@ -54,7 +54,7 @@ describe("the registered parsers (CU-05)", () => {
 });
 
 describe("readBook (RF-LP-10)", () => {
-  it("RF-LP-10: a CSV in UTF-8 or in Windows-1252 keeps its accents", () => {
+  it("RF-LP-10: a CSV in UTF-8 or in Windows-1252 keeps its accents", async () => {
     const utf8 = new TextEncoder().encode("Código,Precio\nA1,12.5");
     const windows = new Uint8Array([...utf8.slice(0, 1), 0xf3, ...utf8.slice(3)]);
     const expected = [
@@ -66,7 +66,7 @@ describe("readBook (RF-LP-10)", () => {
         ],
       },
     ];
-    expect(readBook(utf8, "csv")).toEqual(expected);
-    expect(readBook(windows, "csv")).toEqual(expected);
+    expect(await readBook(utf8, "csv")).toEqual(expected);
+    expect(await readBook(windows, "csv")).toEqual(expected);
   });
 });
