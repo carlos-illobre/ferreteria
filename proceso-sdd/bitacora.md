@@ -729,3 +729,9 @@ Las entradas no hablan del producto, solo del proceso.
 - **Lección:** en la lista ordenada de acciones del dueño, poner junto a cada PR si su revisión de GitHub está en
   verde, y no ofrecerlo para mergear hasta que lo esté. Los agentes en paralelo que agregan requisitos tienen que
   reservar números distintos desde el brief. Las pruebas de scripts se corren también sin root, como en GitHub.
+
+## Entrada 47 — Límite aceptado del ingreso
+
+- **Decisión de proceso:** el dueño aceptó que una compu con lector de huella propio pueda funcionar como
+  celular (sesión de 30 días con huella diaria y aprobar QR), porque no hay forma confiable de distinguirla y
+  igual hace falta la cuenta autorizada y la huella. Aceptó un riesgo chico y bien explicado sin pedir más trabajo.
