@@ -1,5 +1,6 @@
 // RF-US-10 (S1 UI-2): another account signing in over an expired session, on the real backend: the screen opens again
 // for whoever is in now, and what the one before had asked is not repeated in the new one's name.
+// First in the run: the computer codes a network may hold at once run out by the end (login/computerCodes.ts).
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { e2eNoRolesToken, e2ePhoneToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
