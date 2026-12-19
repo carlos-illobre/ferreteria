@@ -97,6 +97,7 @@ describe("the 20 examples", () => {
       what: "6 remitos, 6 facturas, 4 hojas del cuaderno y 4 comprobantes",
       who: "Ferrebress",
       fix: "Marcar revisada",
+      alt: "",
       review: null,
     });
     const shown = shownOf(anomaly);

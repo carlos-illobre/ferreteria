@@ -15,7 +15,8 @@ const aiExamples: Look = ({ examples }) =>
       what: examples.length
         ? "6 remitos, 6 facturas, 4 hojas del cuaderno y 4 comprobantes"
         : "Ya se eligió la IA: las fotos se borraron",
-      alt: "Ver el gasto en IA",
+      // Only «Marcar revisada»: there is no operation to go to.
+      alt: "",
       origin: "/admin",
     },
     examples.length ? { type: "examples", note: NOTE, examples } : null,

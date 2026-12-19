@@ -10,6 +10,7 @@ import { useSales } from "../useSales";
 import type { Paper } from "../createPaper";
 import { Notebook } from "./Notebook";
 import text from "@lib/theme/text.module.css";
+import { isUnread, SAVING_PHOTO } from "@domain/ReceiptUpload/aiSpend";
 import styles from "./PaperDialog.module.css";
 
 // «Cargar a mano»: the sheet stays as it is and its first product takes the cursor.
@@ -40,7 +41,7 @@ const ReadPage = ({ paper }: { paper: Paper }): JSX.Element | null => {
     return (
       <div class={styles.photoRow}>
         <Notebook page={page} isReading isShort />
-        <span class={text.quiet}>Leyendo la hoja…</span>
+        <span class={text.quiet}>{isUnread() ? SAVING_PHOTO : "Leyendo la hoja…"}</span>
       </div>
     );
   return (

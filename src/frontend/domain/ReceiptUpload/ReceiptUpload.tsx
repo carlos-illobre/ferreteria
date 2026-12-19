@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Icon, Tile } from "@lib/ui/index";
-import { aiSpend, type AiSpend } from "./aiSpend";
+import { aiSpend, SAVING_PHOTO, type AiSpend } from "./aiSpend";
 import { ReadProblem } from "./ReadProblem";
 import { ReceiptIdle } from "./ReceiptIdle";
 import { ReceiptText } from "./ReceiptText";
@@ -54,7 +54,7 @@ const StepView = ({ step, spend, onFile, onClear, ...given }: StepViewProps): JS
     return (
       <>
         <Tile icon="scan-text" tone="action" class={styles.pulse} />
-        <ReceiptText title={props.readingText} note={step.file.name} />
+        <ReceiptText title={spend === "notChosen" ? SAVING_PHOTO : props.readingText} note={step.file.name} />
       </>
     );
   return (

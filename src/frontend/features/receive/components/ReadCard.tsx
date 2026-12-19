@@ -5,6 +5,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { UnreadNotice } from "@domain/ReceiptUpload/UnreadNotice";
 import text from "@lib/theme/text.module.css";
+import { isUnread, SAVING_PHOTO } from "@domain/ReceiptUpload/aiSpend";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { totalText } from "../receiveTexts";
@@ -23,9 +24,21 @@ const TITLES = {
   done: "Recibido",
 };
 
-const ReadHelp = (): JSX.Element => (
-  <Help title="Revisar lo leído" width={360}>
-    <p>La foto se lee sola: proveedor, número, fecha y cada renglón.</p>
+// RF-GE-10: with no AI chosen, what the photo says is typed looking at it.
+const READ_HELP = {
+  read: { title: "Revisar lo leído", how: "La foto se lee sola: proveedor, número, fecha y cada renglón." },
+  unread: {
+    title: "Cargar los datos",
+    how: "Las fotos todavía no se leen solas: cargá proveedor, número, fecha y cada renglón mirando la foto.",
+  },
+};
+
+const titleOf = (step: keyof typeof TITLES): string =>
+  step === "reading" && isUnread() ? SAVING_PHOTO : TITLES[step];
+
+const ReadHelp = ({ help }: { help: (typeof READ_HELP)["read"] }): JSX.Element => (
+  <Help title={help.title} width={360}>
+    <p>{help.how}</p>
     <p>
       Cada renglón se busca en las listas y en el <b>pedido abierto</b> de ese proveedor.
     </p>
@@ -104,8 +117,8 @@ export const ReadCard = (): JSX.Element => {
   const title = receive.isManual.value && receive.step.value === "verify" ? "Cargar a mano" : null;
   const head = (
     <>
-      <h2 class={`${text.section} ${styles.title}`}>{title ?? TITLES[receive.step.value]}</h2>
-      <ReadHelp />
+      <h2 class={`${text.section} ${styles.title}`}>{title ?? titleOf(receive.step.value)}</h2>
+      <ReadHelp help={READ_HELP[isUnread() ? "unread" : "read"]} />
     </>
   );
   return (

@@ -87,7 +87,7 @@ export interface Anomaly {
   daysAgo: number;
   who: string;
   detail: AnomalyDetail | null;
-  // The two ways to resolve it: the suggested one and the other.
+  // The two ways to resolve it: the suggested one and the other ("": only the suggested one).
   fix: string;
   alt: string;
   // The app path of the operation it comes from.
