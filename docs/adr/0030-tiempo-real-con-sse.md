@@ -24,7 +24,8 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
    mantiene vivo: sin él, la red móvil o el proxy cortan la conexión inactiva. Caddy lo pasa sin buffer
    (ADR-0043). El canal dura lo que dura su sesión: «Salir» cierra el de ese dispositivo y quitar un correo, todos
    los de ese usuario, al instante; antes de cada comentario el servidor vuelve a revisar la sesión, así que el
-   bloqueo del celular a las 23:59 o una sesión vencida lo cierran en menos de 50 s.
+   bloqueo del celular a las 23:59 o una sesión vencida lo cierran en menos de 50 s. A una sesión cuya cuenta se
+   quitó, el canal le manda `accountRemoved` y termina (ADR-0031 §5, RF-US-31).
 2. Para mandar (escaneo, foto), el celular hace un `POST` común; el servidor lo reenvía a las laptops del
    **mismo usuario** con el canal abierto; la pantalla abierta decide si lo usa.
 3. **Presencia:** «celular conectado» = el celular del usuario tiene el canal abierto.
