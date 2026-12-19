@@ -1,6 +1,6 @@
 # Plan de construcción
 
-- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2 (prueba de proveedores de IA), la
+- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores), la
   parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P6, S1),
   aprobada y en construcción. Cada tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
@@ -81,7 +81,7 @@ sola a la cobertura al conectarse: nadie edita la configuración.
 |---|---|
 | Base | B0 → B1 → B2 → B3 · B4 · B5 · B6 · B7 · B8 (rebanada modelo) |
 | Diseño (desde el día 1) | D1 · D2 · D3 · D4 |
-| Comunes (al terminar su base) | E1 · E2 · E3 · R1 · R2 · V5a · V5b · V5c |
+| Comunes (al terminar su base) | E1 · E2 · E3 · R1 · R2a · R2b · V5a · V5b · V5c |
 | Despliegue (desde B1) | I1 → I2 → I3 |
 | Ola 1 | V1 · V3 · V4 · V6, después V2 · repaso K1 |
 | Ola 2 | V6b · V8 · V9 · V10 · V11 · V15 · repaso K2 |
@@ -323,9 +323,23 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   (receive, invoices, expenses, sales); los estados de `domain/ReceiptUpload` conectados.
 - **Pruebas:** tope al 80 % y al 100 %, reintento sin pagar dos veces, falla a los 30 s, borrados.
 
-**R2 · Prueba de proveedores de IA y lector elegido** (ADR-0034 §1) — M · **pendiente**
-- **Depende de:** R1 y la acción del responsable A8.
-- **Dueña de:** `tools/ai-benchmark/` y el lector real en `src/backend/reading/`.
+**R2a · Fotos para elegir la IA** (RF-GE-10, ADR-0034 §1) — M · **pendiente**
+- **Depende de:** R1.
+- **Lee:** ADR-0034, ADR-0026, ADR-0037; RF-GE-07 a RF-GE-10; `src/backend/reading/`, `domain/ReceiptUpload`,
+  las pantallas que cargan a mano lo leído (Recepción, Facturas, Ventas en papel, Costos fijos).
+- **Dueña de:** el lector «sin elegir» (las fotos no se leen y la pantalla abre el formulario a mano con la
+  foto a la vista; el texto de ese aviso se aprueba con capturas antes del PR); guardar el ejemplo al
+  confirmar, con su tipo y lo confirmado, hasta completar la mezcla; la carpeta de ejemplos fuera de la
+  limpieza de fotos; la anomalía «Ya están las fotos para la prueba de IA» con las 20 respuestas para
+  revisar; el borrado de los ejemplos al elegir.
+- **Pruebas:** sin lector elegido no se paga ninguna lectura; confirmar guarda el ejemplo y descartar no; un
+  tipo completo no guarda más; la anomalía se abre con el ejemplo número 20 y se cierra al elegir; la
+  limpieza diaria no borra ejemplos; los ejemplos no se sirven a nadie sin el permiso de Anomalías.
+
+**R2b · Prueba de proveedores de IA y lector elegido** (ADR-0034 §1) — M · **pendiente**
+- **Depende de:** R2a con los 20 ejemplos juntados y revisados, y la acción del responsable A8.
+- **Dueña de:** `tools/ai-benchmark/` (corre en el servidor sobre la carpeta de ejemplos, con las claves de
+  los candidatos pasadas solo a esa corrida) y el lector real en `src/backend/reading/`.
 - **Listo cuando:** el PR trae la tabla de resultados; el responsable eligió con esos números.
 
 **V5a · V5b · V5c · Parsers 3GE, ERPA e IXNOVA** (CU-05) — S cada uno · **hechas**
@@ -671,7 +685,7 @@ hecha
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio) y cargarlo en `env` | V7 (solo para el issue real) |
-| A8 | Juntar las 20 fotos y la planilla de respuestas (quedan en su máquina), abrir las cuentas de los candidatos; después, la clave del elegido en `env` | R2 |
+| A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 
 ## Cómo se verifica un cambio
