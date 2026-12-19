@@ -18,6 +18,7 @@ const expected: ColumnKinds<AppTables> = {
     expires_at: "text",
     unlocked_until: "text",
     created_at: "text",
+    confirmed_until: "text null",
   },
   idempotency: {
     user_id: "text",

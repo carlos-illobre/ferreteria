@@ -1,10 +1,12 @@
 // Idempotency-Key (ADR-0028 §6): an action retried with the same key gets the first answer, without
 // running again, for 24 h. The key is reserved before running, so a retry that arrives while the first try
-// still runs gets 409 instead of a second sale. A server failure frees the key for the next retry. The key is bound
-// to its user, method and path: the same key on another action is refused (422), never answered with another
-// action's answer.
+// still runs gets 409 instead of a second sale. A server failure frees the key for the next retry, and so does a
+// refusal that asks to confirm who acts (RF-US-29): nothing ran, and the same request goes again once confirmed.
+// The key is bound to its user, method and path: the same key on another action is refused (422), never answered
+// with another action's answer.
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
+import { AccessError } from "@modules/access/server/accessError";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "./apiError";
 import { isRead } from "./isRead";
@@ -50,9 +52,12 @@ const replay = async (c: Context<AppEnv>, key: string): Promise<Response> => {
   return new Response(saved.body, { status: saved.status, headers: { "Content-Type": "application/json" } });
 };
 
+const isConfirmNeeded = (error: Error | undefined): boolean =>
+  error instanceof AccessError && error.refusal.code === "confirm_needed";
+
 const settle = async (c: Context<AppEnv>, key: string): Promise<void> => {
   const { db, session } = c.var;
-  if (c.res.status >= 500) {
+  if (c.res.status >= 500 || isConfirmNeeded(c.error)) {
     await db.deleteFrom("idempotency").where("user_id", "=", session.userId).where("key", "=", key).execute();
     return;
   }

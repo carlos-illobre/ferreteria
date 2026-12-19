@@ -33,6 +33,7 @@ export const startSession = async (c: Context<AppEnv>, userId: string, device: D
         expires_at: expiresAt.toISOString(),
         unlocked_until: unlockedUntil.toISOString(),
         created_at: now.toISOString(),
+        confirmed_until: null,
       })
       .execute();
     await trx

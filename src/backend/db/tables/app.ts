@@ -20,6 +20,8 @@ export interface AppTables {
     expires_at: string;
     unlocked_until: string;
     created_at: string;
+    // RF-US-29: changes of power are allowed until then, in this session only; null: never confirmed.
+    confirmed_until: string | null;
   };
   // status and body stay null while the first request with the key is still running. request is the method and
   // path the key was used for («POST /api/sell/sell»); null only in answers saved before it was kept.

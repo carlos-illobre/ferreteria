@@ -1,7 +1,9 @@
 // Removing an account and its roles (RF-US-20, RF-US-25, RF-US-31; ADR-0047 §2, §3): it takes the roles away,
 // so authorized again the account enters without any, and none of its sessions keeps a permission; an account with
-// a fixed role is removed only with fixed.removeAccount, any other only with users.manage.
+// a fixed role is removed only with fixed.removeAccount, right after confirming who acts (RF-US-29), any other only
+// with users.manage.
 import { describe, expect, it } from "vitest";
+import { confirmedNow } from "@backend/app/confirmFixtures";
 import { hashToken } from "@backend/app/hashToken";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
@@ -56,6 +58,7 @@ describe("removing an account and its roles", () => {
   it("RF-US-25: removing an account takes its roles; authorized again, it enters without any", async () => {
     const app = await testApp();
     await addOther(app, ["admin", commonIds.roles.business]);
+    await confirmedNow(app);
     expect((await app.request("/api/admin/removeUser", remove)).status).toBe(200);
     expect(await rolesOfOther(app)).toEqual([]);
     await app.request("/api/admin/addUser", remove);
@@ -93,14 +96,52 @@ describe("removing an account and its roles", () => {
     const app = await testApp();
     await addOther(app, ["admin"]);
     await onlySuperAdmin(app);
+    await confirmedNow(app);
     expect((await app.request("/api/admin/removeUser", remove)).status).toBe(200);
     expect(await emails(app)).toEqual(["user@example.com"]);
+  });
+
+  it.each([
+    ["only the SuperAdministrador", onlySuperAdmin],
+    ["the SuperAdministrador and the Administrador", async (): Promise<void> => undefined],
+  ])(
+    "RF-US-29: with %s, an account with a fixed role asks to confirm first, and nothing changes",
+    async (_, hold) => {
+      const app = await testApp();
+      await addOther(app, ["admin"]);
+      await hold(app);
+      const response = await app.request("/api/admin/removeUser", remove);
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({
+        code: "confirm_needed",
+        message: "Confirm who you are to do this.",
+        permission: "fixed.removeAccount",
+      });
+      expect(await rolesOfOther(app)).toEqual(["admin"]);
+    },
+  );
+
+  it("RF-US-29: an account without a fixed role needs no confirmation", async () => {
+    const app = await testApp();
+    await addOther(app, [commonIds.roles.business]);
+    expect((await app.request("/api/admin/removeUser", remove)).status).toBe(200);
+  });
+
+  it("RF-US-29: the confirmation lasts 5 minutes; then it asks again", async () => {
+    const app = await testApp();
+    await addOther(app, ["admin"]);
+    await confirmedNow(app);
+    app.setNow("2026-12-16T15:05:00.000Z");
+    expect(await (await app.request("/api/admin/removeUser", remove)).json()).toMatchObject({
+      code: "confirm_needed",
+    });
   });
 
   it("RF-US-20: the SuperAdministrador alone does not remove an account without a fixed role (403 users.manage)", async () => {
     const app = await testApp();
     await addOther(app, [commonIds.roles.business]);
     await onlySuperAdmin(app);
+    await confirmedNow(app);
     const response = await app.request("/api/admin/removeUser", remove);
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({ code: "no_permission", permission: "users.manage" });
