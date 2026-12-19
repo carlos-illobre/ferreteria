@@ -1,0 +1,1 @@
+import{br as e,hn as t}from"./index-jB_3fIZE.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
