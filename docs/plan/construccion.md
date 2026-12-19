@@ -624,7 +624,7 @@ hecha
   el pedido después de confirmar y no lo repite si la persona cancela; recorrido completo «dar Administrador a
   alguien» con la confirmación.
 
-**P3 · Pantalla Roles y roles por persona conectadas** (RF-US-16 a RF-US-18, RF-US-20, RF-US-25 a RF-US-28) — M · pendiente
+**P3 · Pantalla Roles y roles por persona conectadas** (RF-US-16 a RF-US-18, RF-US-20, RF-US-25 a RF-US-28) — M · hecha
 - **Depende de:** P1, D5.
 - **Lee:** CU-19; ADR-0047 §1–3 y §5; receta de una rebanada; `features/roles/`, `features/admin/`.
 - **Dueña de:** `src/backend/roles/` (`GET /api/roles/roles`, guardar y borrar roles con el módulo),
