@@ -1,4 +1,4 @@
-// The server's common answers (ADR-0028, ADR-0041): health, one error format, API version and ETag.
+// The server's common answers (ADR-0028, ADR-0041): health, one error format, API version and no browser cache.
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { apiVersion } from "@shared/api-version";
@@ -63,13 +63,13 @@ describe("server", () => {
     expect(response.status).toBe(status);
   });
 
-  it("ADR-0028 §5: a screen read again with nothing changed answers 304 without a body", async () => {
+  it.each([
+    ["a screen", {}, 200],
+    ["a request without session", { Cookie: "" }, 401],
+  ])("RNF-29: %s is never kept in the browser's cache", async (_, headers, status) => {
     const { request } = await testApp(withProbe);
-    const first = await request("/api/probe/screen");
-    const etag = first.headers.get("ETag") ?? "";
-    expect(etag).not.toBe("");
-    const again = await request("/api/probe/screen", { headers: { "If-None-Match": etag } });
-    expect(again.status).toBe(304);
-    expect(await again.text()).toBe("");
+    const response = await request("/api/probe/screen", { headers });
+    expect(response.status).toBe(status);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
   });
 });

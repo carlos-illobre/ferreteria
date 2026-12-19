@@ -46,10 +46,10 @@ describe("http.get (ADR-0028 §2: one request per screen)", () => {
     expect(sent().headers["X-Api-Version"]).toBe("7");
   });
 
-  it("ADR-0028 §5: revalidates every time, so an unchanged answer (304, ETag) reuses the browser's copy", async () => {
+  it("RNF-29: no answer is kept in the browser's cache", async () => {
     json({});
     await http.get("/api/sell/sell");
-    expect(sent().init.cache).toBe("no-cache");
+    expect(sent().init.cache).toBe("no-store");
   });
 
   it("RF-GE-01: a server error is «no se pudo cargar», with the server's code and message", async () => {
