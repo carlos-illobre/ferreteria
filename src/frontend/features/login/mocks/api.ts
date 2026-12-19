@@ -2,14 +2,24 @@
 // tests and the stores' tests.
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
-import type { Account, CodeComputer, CodeStep, CodeWait, Device, GoogleResult } from "@shared/login/types";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import type {
+  CodeComputer,
+  CodeStep,
+  CodeWait,
+  Device,
+  GoogleResult,
+  SignedInAccount,
+} from "@shared/login/types";
 import type { ComputerQr } from "../computerQr";
 import { qrSample } from "./qrSample";
 
-// The invented user of the previews; never personal data (docs/ux/lineamientos.md).
-export const getAccount = async (): Promise<Account> => ({
+// The invented user of the previews; never personal data (docs/ux/lineamientos.md). Like the first invented user of
+// the common data, it may do everything (ADR-0047 §6).
+export const getAccount = async (): Promise<SignedInAccount> => ({
   account: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
   fingerprint: { registeredOn: "02/12" },
+  permissions: permissionCatalog.permissions.map(({ id }) => id),
 });
 
 // The sample user is always signed in: the computer's Ingreso does not go on to Vender, or it could not be seen.
@@ -89,3 +99,6 @@ export const deleteSession = async (): Promise<void> => undefined;
 
 // RF-US-31: the invented account is never taken away.
 export const listenAccountRemoved: (listener: () => void) => () => void = () => () => undefined;
+
+// RF-US-24: nobody changes the invented account's roles.
+export const listenPermissionsChanged: (listener: () => void) => () => void = () => () => undefined;

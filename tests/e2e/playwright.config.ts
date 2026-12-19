@@ -5,6 +5,8 @@ import {
   e2eBarePhoneToken,
   e2eDemoUrl,
   e2eExpiredToken,
+  e2eNoRolesEmail,
+  e2eNoRolesToken,
   e2eNow,
   e2ePhoneToken,
   e2ePort,
@@ -47,6 +49,8 @@ export default defineConfig({
       E2E_REMOVED_TOKEN: e2eRemovedToken,
       E2E_REMOVED_PHONE_TOKEN: e2eRemovedPhoneToken,
       E2E_EXPIRED_TOKEN: e2eExpiredToken,
+      E2E_NO_ROLES_TOKEN: e2eNoRolesToken,
+      E2E_NO_ROLES_EMAIL: e2eNoRolesEmail,
       E2E_PORT: String(e2ePort),
       // RF-US-13: an invented contact for Privacidad.
       CONTACT_EMAIL: "consultas@ejemplo.com",

@@ -13,6 +13,7 @@ import { HistoryContext, type HistoryStore } from "./HistoryContext";
 import { historyActions } from "./historyActions";
 import { useHistory } from "./useHistory";
 import { useOpenProduct } from "./components/useOpenProduct";
+import { myPermissions } from "@domain/Access/myPermissions";
 
 vi.mock("./mocks/api", { spy: true });
 const navigate = vi.fn();
@@ -109,11 +110,21 @@ describe("choosing another import (P-12b)", () => {
   );
 });
 
-describe("a product's screen (RF-LP-08)", () => {
+describe("a product's screen (RF-LP-08, RF-US-22)", () => {
+  afterEach(() => {
+    myPermissions.value = null;
+  });
+
   it("RF-LP-08: a product of the catalog opens its screen; one without it does nothing", () => {
     const open = runHook(useOpenProduct);
-    open({ name: "Llave", code: "PZA AJ P6", before: 1, now: 2, productId: "p3" });
-    open({ name: "Pinza", code: "PZA UN 8", before: 1, now: 2 });
+    open({ name: "Llave", code: "PZA AJ P6", before: 1, now: 2, productId: "p3" })?.();
+    expect(open({ name: "Pinza", code: "PZA UN 8", before: 1, now: 2 })).toBeNull();
     expect(navigate.mock.calls).toEqual([["/product/p3"]]);
+  });
+
+  it("RF-US-22: without seeing the products, no product opens", () => {
+    myPermissions.value = new Set(["lists.import"]);
+    const open = runHook(useOpenProduct);
+    expect(open({ name: "Llave", code: "PZA AJ P6", before: 1, now: 2, productId: "p3" })).toBeNull();
   });
 });

@@ -1,8 +1,9 @@
-// CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09
+// CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09 RF-US-22
 import type { JSX } from "preact";
 import { Button, Disclosure, Field, Input, Notice, Pill } from "@lib/ui/index";
 import { countText } from "@lib/format/countText";
 import { useNavigate } from "@lib/router/useNavigate";
+import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { dayMonth } from "@shared/dates/dayMonth";
@@ -46,9 +47,11 @@ const OrderRow = (): JSX.Element => {
       <span class={`${text.quiet} ${styles.grow}`}>
         Pedido {order.id} <Pill tone="outline">{ORDER_STATUS[order.status]}</Pill>
       </span>
-      <Button variant="plain" size="sm" onClick={() => navigate(`/order/${order.id}`)}>
-        Ver el pedido
-      </Button>
+      {canDo("orders.manage") && (
+        <Button variant="plain" size="sm" onClick={() => navigate(`/order/${order.id}`)}>
+          Ver el pedido
+        </Button>
+      )}
     </div>
   );
 };

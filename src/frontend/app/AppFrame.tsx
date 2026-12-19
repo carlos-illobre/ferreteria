@@ -1,6 +1,7 @@
 // Every route renders inside the frame: side menu on the desktop, bottom bar on the phone (ADR-0009);
 // the entry (CU-01) goes without it. In the public demo every screen carries its band (RF-US-14).
 import type { ComponentChildren, JSX } from "preact";
+import { useEffect } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { screenTitle, ToastStack, Tooltips, useViewport } from "@lib/ui/index";
 import { LinkedPhoneLayer } from "@domain/LinkedPhone/LinkedPhoneLayer";
@@ -13,6 +14,7 @@ import { PhoneFrame } from "./frame/PhoneFrame";
 import { PublicDemoStage } from "./frame/PublicDemoStage";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
 import { screens, type ScreenRoute } from "./screens";
+import { session } from "./session";
 
 export interface AppFrameProps {
   children: ComponentChildren;
@@ -49,6 +51,11 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   // RF-US-10: the sign-in goes over a framed screen; the entry is already one. RF-US-06: signed in, the linked
   // phone is known and the phone scans for the computer whenever it asks; CU-13: and takes the delivery note's photo.
   const isPhone = useViewport().isPhone.value;
+  const isFrameless = Boolean(findScreen(path)?.isFrameless);
+  // RF-US-07: a framed screen needs who is in and what they may do, also right after signing in on this page.
+  useEffect(() => {
+    if (!isFrameless) session.ensureLoaded();
+  }, [isFrameless]);
   const framed = (
     <>
       {frame}
@@ -60,7 +67,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   );
   return (
     <>
-      {findScreen(path)?.isFrameless ? <PublicDemoStage>{children}</PublicDemoStage> : framed}
+      {isFrameless ? <PublicDemoStage>{children}</PublicDemoStage> : framed}
       <ToastStack />
       <Tooltips />
     </>

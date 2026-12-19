@@ -1,6 +1,7 @@
-// CU-06 RF-PR-01 RF-PR-02 RF-PR-03 RF-PR-04 RF-LP-13
+// CU-06 RF-PR-01 RF-PR-02 RF-PR-03 RF-PR-04 RF-LP-13 RF-US-22
 import type { JSX } from "preact";
 import { Help } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { ProductMarkup } from "@domain/ProductDetail/ProductMarkup";
 import { ProductMore } from "@domain/ProductDetail/ProductMore";
 import { ProductPriceHero } from "@domain/ProductDetail/ProductPriceHero";
@@ -25,13 +26,13 @@ const FormulaHelp = (): JSX.Element => (
   </Help>
 );
 
-// Sale price and stock, the markup, how the price comes out (open) and «Más datos».
+// Sale price and stock, the markup (chosen with «Cambiar productos»), how the price comes out (open) and «Más datos».
 export const ProductPrice = ({ product }: ProductPriceProps): JSX.Element => {
   const { markup, price, markups, pick } = useMarkup(product);
   return (
     <>
       <ProductPriceHero product={product} price={price} help={<FormulaHelp />} />
-      <ProductMarkup markups={markups} value={markup} onChange={pick} />
+      {canDo("products.edit") && <ProductMarkup markups={markups} value={markup} onChange={pick} />}
       <ProductPricing product={product} markup={markup} lineDiscount={null} />
       <ProductMore product={product} />
     </>

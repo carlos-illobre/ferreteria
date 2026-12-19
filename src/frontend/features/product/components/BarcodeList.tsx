@@ -1,7 +1,8 @@
-// CU-07 RF-VE-10
+// CU-07 RF-VE-10 RF-US-22
 import type { JSX } from "preact";
 import text from "@lib/theme/text.module.css";
 import { Button, GroupHead, Help, Icon, useViewport } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { barcodeGroups } from "@domain/BarcodeText/barcodeGroups";
 import { useProductRecord } from "../useProductRecord";
 import styles from "./card.module.css";
@@ -32,9 +33,11 @@ export const BarcodeList = (): JSX.Element => {
             <span class={text.quieter}>{isFromList ? "de la lista" : "asociado"}</span>
           </div>
         ))}
-        <Button variant="plain" size="sm" icon="plus" onClick={() => (record.isAssociating.value = true)}>
-          Asociar otro código
-        </Button>
+        {canDo("products.edit") && (
+          <Button variant="plain" size="sm" icon="plus" onClick={() => (record.isAssociating.value = true)}>
+            Asociar otro código
+          </Button>
+        )}
       </div>
     </>
   );

@@ -1,12 +1,14 @@
 // RNF-06: tapping a line on the phone opens the same as on the computer: the markup, the formula, the
-// manual price, «Sacar», the product's data (its name) and «Actualizar el código de barras».
+// manual price, «Sacar», the product's data (its name) and «Actualizar el código de barras» (with «Cambiar
+// productos», RF-US-22).
 import type { JSX } from "preact";
 import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { PriceFormula } from "@domain/PriceFormula/PriceFormula";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { useSell } from "../useSell";
 import { LineSheetManual } from "./LineSheetManual";
 import text from "@lib/theme/text.module.css";
@@ -49,8 +51,7 @@ const LineSheetHead = ({ line }: { line: SaleLine }): JSX.Element => {
       <Thumb
         src={product.photoUrl}
         size="sm"
-        {...photoLabels(product)}
-        onClick={() => (sell.photoId.value = product.id)}
+        {...photoTap(product, () => (sell.photoId.value = product.id))}
       />
       <span class={text.grow}>
         <button type="button" class={styles.name} onClick={() => (sell.detailId.value = product.id)}>
@@ -89,15 +90,17 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
       <Stack>
         <LineSheetHead line={line} />
         {line.manualPrice === null ? <LinePricing line={line} /> : <LineSheetManual line={line} />}
-        <Button
-          variant="soft"
-          size="sm"
-          icon="barcode"
-          class={styles.barcode}
-          onClick={() => (sell.barcodeId.value = line.productId)}
-        >
-          Actualizar el código de barras
-        </Button>
+        {canDo("products.edit") && (
+          <Button
+            variant="soft"
+            size="sm"
+            icon="barcode"
+            class={styles.barcode}
+            onClick={() => (sell.barcodeId.value = line.productId)}
+          >
+            Actualizar el código de barras
+          </Button>
+        )}
       </Stack>
     </Overlay>
   );

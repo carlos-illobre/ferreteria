@@ -5,6 +5,7 @@ import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@lib/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
+import { myPermissions } from "@domain/Access/myPermissions";
 import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { ListsContext, type ListsStore } from "./ListsContext";
@@ -92,6 +93,15 @@ describe("a list's state and its file", () => {
     const store = await loaded();
     store.tellState(list);
     expect(lastToast()?.text).toBe(text);
+  });
+
+  it("RF-US-22: without «Ver anomalías» it says why, without «Ver»", async () => {
+    const store = await loaded();
+    myPermissions.value = new Set(["lists.import"]);
+    store.tellState(pending({ parserRequest: { on: "07/12", state: "notRecognized" } }));
+    myPermissions.value = null;
+    expect(lastToast()?.text).toBe("El lector nuevo no la reconoce: sigue en Anomalías");
+    expect(lastToast()?.action).toBeUndefined();
   });
 
   it("CU-04: a list in force says nothing", async () => {

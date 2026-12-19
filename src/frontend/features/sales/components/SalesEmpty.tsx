@@ -1,7 +1,8 @@
-// CU-10 RF-VE-13
+// CU-10 RF-VE-13 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Button, Empty } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { useSales } from "../useSales";
 import text from "@lib/theme/text.module.css";
 
@@ -17,9 +18,11 @@ export const SalesEmpty = (): JSX.Element => {
   return (
     <Empty icon="receipt-text" title="Todavía no hay ventas hoy">
       <div class={text.quiet}>Las ventas aparecen acá apenas se cobran.</div>
-      <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
-        Ir a vender
-      </Button>
+      {canDo("sell.charge") && (
+        <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
+          Ir a vender
+        </Button>
+      )}
     </Empty>
   );
 };

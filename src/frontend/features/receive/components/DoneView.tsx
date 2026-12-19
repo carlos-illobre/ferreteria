@@ -1,15 +1,17 @@
-// CU-13 CU-15 RF-CO-04 RF-CO-06
+// CU-13 CU-15 RF-CO-04 RF-CO-06 RF-US-22
 import type { JSX } from "preact";
 import { Button, Empty, LinkButton, useViewport } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@lib/theme/text.module.css";
+import { canDo } from "@domain/Access/canDo";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import { useReceive } from "../useReceive";
 import { doneText } from "../receiveTexts";
 import styles from "./DoneView.module.css";
 
-// RF-CO-04: the invoice that came with the goods is already in Facturas, to be paid.
+// RF-CO-04: the invoice that came with the goods is already in Facturas, to be paid; a link with «Facturas de
+// proveedores».
 const InvoiceLine = (): JSX.Element | null => {
   const invoice = useReceive().note.value?.invoice;
   const navigate = useNavigate();
@@ -17,7 +19,11 @@ const InvoiceLine = (): JSX.Element | null => {
   return (
     <div class={text.quiet}>
       {`La factura ${invoice.number} pasó a `}
-      <LinkButton onClick={() => navigate("/invoices")}>Facturas</LinkButton>
+      {canDo("invoices.manage") ? (
+        <LinkButton onClick={() => navigate("/invoices")}>Facturas</LinkButton>
+      ) : (
+        "Facturas"
+      )}
       {`, para pagar antes del ${dayMonth(invoice.dueDate)}`}
     </div>
   );

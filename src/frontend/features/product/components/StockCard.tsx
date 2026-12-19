@@ -1,8 +1,9 @@
-// CU-07 CU-08 RF-IN-02 RF-IN-07 RF-IN-08
+// CU-07 CU-08 RF-IN-02 RF-IN-07 RF-IN-08 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@lib/theme/text.module.css";
 import { Button, Card, CardBody, Help, Notice, Pill } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { isBelowMinStock } from "@shared/catalog/isBelowMinStock";
 import { useProductRecord } from "../useProductRecord";
 import { StockGrid } from "./StockGrid";
@@ -41,10 +42,40 @@ export const BelowMin = (): JSX.Element | null => {
   );
 };
 
-// How many there are, the minimum, where it is and when it was counted; count it or write units off.
-export const StockCard = (): JSX.Element => {
+// Count it (Inventario, «Contar stock») or write units off («Cambiar productos»).
+const StockActions = (): JSX.Element => {
   const record = useProductRecord();
   const navigate = useNavigate();
+  return (
+    <div class={styles.row}>
+      {canDo("count.save") && (
+        <Button
+          variant="soft"
+          size="sm"
+          icon="clipboard-check"
+          class={text.grow}
+          onClick={() => navigate("/count")}
+        >
+          Contar
+        </Button>
+      )}
+      {canDo("products.edit") && (
+        <Button
+          variant="plain"
+          size="sm"
+          icon="package-minus"
+          class={text.grow}
+          onClick={() => (record.isWritingOff.value = true)}
+        >
+          Dar de baja
+        </Button>
+      )}
+    </div>
+  );
+};
+
+// How many there are, the minimum, where it is and when it was counted; count it or write units off.
+export const StockCard = (): JSX.Element => {
   const help = (
     <>
       <StateLabel />
@@ -56,26 +87,7 @@ export const StockCard = (): JSX.Element => {
       <CardBody isScroll>
         <StockGrid isFull />
         <BelowMin />
-        <div class={styles.row}>
-          <Button
-            variant="soft"
-            size="sm"
-            icon="clipboard-check"
-            class={text.grow}
-            onClick={() => navigate("/count")}
-          >
-            Contar
-          </Button>
-          <Button
-            variant="plain"
-            size="sm"
-            icon="package-minus"
-            class={text.grow}
-            onClick={() => (record.isWritingOff.value = true)}
-          >
-            Dar de baja
-          </Button>
-        </div>
+        <StockActions />
       </CardBody>
     </Card>
   );

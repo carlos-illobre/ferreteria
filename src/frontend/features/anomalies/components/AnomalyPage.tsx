@@ -1,8 +1,9 @@
-// CU-03 RF-AN-01 RF-AN-02
+// CU-03 RF-AN-01 RF-AN-02 RF-US-22
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Card, CardBody, Icon, Input, LinkButton, Page } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import type { Anomaly } from "@shared/anomalies/types";
 import { anomalyKinds } from "../anomalyKinds";
 import { useAnomalies } from "../useAnomalies";
@@ -41,14 +42,16 @@ const Body = (props: {
     {props.anomaly.review ? (
       <p class={styles.comment}>{props.anomaly.review.comment}</p>
     ) : (
-      <Input
-        rows={3}
-        value={props.comment}
-        placeholder={
-          needsComment(props.anomaly) ? "Comentario para marcarla revisada" : "Comentario (opcional)"
-        }
-        onInput={props.onComment}
-      />
+      canDo("anomalies.resolve") && (
+        <Input
+          rows={3}
+          value={props.comment}
+          placeholder={
+            needsComment(props.anomaly) ? "Comentario para marcarla revisada" : "Comentario (opcional)"
+          }
+          onInput={props.onComment}
+        />
+      )
     )}
   </>
 );
@@ -64,9 +67,11 @@ export const AnomalyPage = (): JSX.Element | null => {
     store.pageId.value = null;
     setComment("");
   };
-  const foot = anomaly.review ? undefined : (
-    <ResolveButtons anomaly={anomaly} comment={comment} onDone={close} />
-  );
+  // RF-US-22: resolving it asks for «Resolver anomalías».
+  const foot =
+    anomaly.review || !canDo("anomalies.resolve") ? undefined : (
+      <ResolveButtons anomaly={anomaly} comment={comment} onDone={close} />
+    );
   return (
     <Page
       title={anomalyKinds[anomaly.kind].label}

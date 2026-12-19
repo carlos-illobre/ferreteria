@@ -28,6 +28,9 @@ export default defineConfig({
         "src/frontend/lib/storage/**/*.ts",
         "src/frontend/lib/ui/Toast/sendWithUndo.ts",
         "src/frontend/app/frame/frameAlerts.ts",
+        // RF-US-22: what the person may open and do, from the session's permissions.
+        "src/frontend/domain/Access/**/*.ts",
+        "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking}.ts",
         "src/frontend/app/frame/createReportOpening.ts",
         "src/frontend/lib/image/captureMarks.ts",
         // What any screen changes of a product, and a product to its supplier's order.

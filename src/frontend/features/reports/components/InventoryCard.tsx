@@ -1,6 +1,7 @@
-// CU-16 CU-11 RF-RE-02
+// CU-16 CU-11 RF-RE-02 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
+import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@shared/money/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { Button, CountUp, Help, Meter, Stack, useViewport } from "@lib/ui/index";
@@ -23,8 +24,10 @@ const Share = ({ value }: { value: number }): JSX.Element => (
   </b>
 );
 
-const CountButton = (): JSX.Element => {
+// Inventario, with «Contar stock».
+const CountButton = (): JSX.Element | null => {
   const navigate = useNavigate();
+  if (!canDo("count.save")) return null;
   return (
     <Button variant="plain" size="sm" onClick={() => navigate("/count")}>
       Contar

@@ -48,9 +48,9 @@ export const DesktopFrame = ({ screenId, tabId, title, back, children }: FramePr
         <Header title={title} back={back} />
         <FrameTabs screenId={screenId} tabId={tabId} />
         <section key={screenId} class={`${styles.screen} ${enter}`}>
-          <ScreenLoadFailed>
-            <ScreenLacking>{children}</ScreenLacking>
-          </ScreenLoadFailed>
+          <ScreenLacking screenId={screenId}>
+            <ScreenLoadFailed>{children}</ScreenLoadFailed>
+          </ScreenLacking>
         </section>
       </div>
     </div>

@@ -1,12 +1,13 @@
-// The secondary sections go inside «Más» (docs/ux/lineamientos.md).
+// The secondary sections go inside «Más» (docs/ux/lineamientos.md); only what the person may open (RF-US-22).
 import type { JSX } from "preact";
 import isoDark from "@domain/Brand/isotipo-chico-oscuro.svg";
 import iso from "@domain/Brand/isotipo-chico.svg";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import logo from "@domain/Brand/logo.svg";
 import { Button, Icon } from "@lib/ui/index";
-import { menu } from "../menu";
+import type { MenuSection } from "../menu";
 import { sectionOf } from "../sectionOf";
+import { shownMenu } from "../shownMenu";
 import { useGo } from "../useGo";
 import { MoreButton } from "./MoreButton";
 import { SideItem } from "./SideItem";
@@ -19,9 +20,6 @@ export interface SidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
 }
-
-const main = menu.filter((section) => !section.isMore);
-const more = menu.filter((section) => section.isMore);
 
 const Brand = ({ isCollapsed, onToggle }: Omit<SidebarProps, "screenId">): JSX.Element => {
   const label = isCollapsed ? "Agrandar el menú" : "Minimizar el menú";
@@ -49,8 +47,11 @@ export const Sidebar = ({ screenId, isCollapsed, onToggle }: SidebarProps): JSX.
   const go = useGo();
   // Expanded, the menu already shows the names: tooltips only when collapsed.
   const [collapsedClass, tips] = isCollapsed ? [styles.isCollapsed, "on"] : ["", "off"];
-  const item = (section: (typeof menu)[number]): JSX.Element => (
-    <SideItem key={section.id} section={section} isActive={section === active} onGo={go} />
+  const sections = shownMenu();
+  const main = sections.filter((section) => !section.isMore);
+  const more = sections.filter((section) => section.isMore);
+  const item = (section: MenuSection): JSX.Element => (
+    <SideItem key={section.id} section={section} isActive={section.id === active?.id} onGo={go} />
   );
   return (
     <nav class={`${styles.sidebar} ${collapsedClass}`} aria-label="Menú" data-tips={tips}>

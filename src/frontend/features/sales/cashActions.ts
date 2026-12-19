@@ -1,4 +1,5 @@
-// CU-10 RF-VE-09 RF-VE-13 RNF-08 RF-GE-05
+// CU-10 RF-VE-09 RF-VE-13 RNF-08 RF-GE-05 RF-US-22
+import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@shared/money/formatMoney";
 // The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
 import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
@@ -60,7 +61,7 @@ const closeCash = (sales: Sales, close: CashClose, onSee: () => void): void => {
     text: "Caja cerrada · la diferencia quedó en Anomalías",
     icon: "triangle-alert",
     ...undo,
-    action: { label: "Ver", onClick: onSee },
+    ...(canDo("anomalies.view") && { action: { label: "Ver", onClick: onSee } }),
   });
 };
 

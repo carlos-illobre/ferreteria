@@ -1,5 +1,6 @@
-// CU-14 RF-CC-02 RF-CC-03 RF-CC-04 RF-CC-06
+// CU-14 RF-CC-02 RF-CC-03 RF-CC-04 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
+import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@shared/money/formatMoney";
 import { useNavigate } from "@lib/router/useNavigate";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@lib/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, takenTotal } from "../accountText";
 import type { AccountView } from "../createAccount";
+import { hasChargeSide } from "../hasChargeSide";
 import { useAccount } from "../useAccount";
 import { PhoneLines, PhonePayments } from "./PhoneAccountList";
 import text from "@lib/theme/text.module.css";
@@ -58,9 +60,11 @@ const AllPaid = (): JSX.Element => {
     <Card>
       <Empty icon="circle-check" title="Está al día">
         <div class={text.quiet}>No debe nada.</div>
-        <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
-          Venderle algo
-        </Button>
+        {canDo("sell.charge") && (
+          <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
+            Venderle algo
+          </Button>
+        )}
       </Empty>
     </Card>
   );
@@ -95,17 +99,19 @@ export const CustomerPhone = (): JSX.Element => {
         onChange={(view) => (store.view.value = view)}
       />
       <List />
-      <ActionBar>
-        <Button
-          variant="primary"
-          size="lg"
-          isBlock
-          isDisabled={!store.debt.value}
-          onClick={() => (store.isPaying.value = true)}
-        >
-          Cobrar
-        </Button>
-      </ActionBar>
+      {hasChargeSide() && (
+        <ActionBar>
+          <Button
+            variant="primary"
+            size="lg"
+            isBlock
+            isDisabled={!store.debt.value}
+            onClick={() => (store.isPaying.value = true)}
+          >
+            Cobrar
+          </Button>
+        </ActionBar>
+      )}
     </Stack>
   );
 };

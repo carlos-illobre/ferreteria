@@ -5,18 +5,19 @@ import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
 import type {
-  Account,
   CodeComputer,
   CodeStep,
   CodeWait,
   ComputerCode,
   Device,
   GoogleResult,
+  SignedInAccount,
 } from "@shared/login/types";
 import type { ComputerQr } from "./computerQr";
 import { qrPath } from "./qrPath";
 
-export const getAccount = (): Promise<Account> => http.get("/api/login/account");
+// ADR-0047 §4: with what the person may do now.
+export const getAccount = (): Promise<SignedInAccount> => http.get("/api/login/account");
 
 // RF-US-07: a session is the server's; only the mocks' is always there.
 export const isSessionSimulated: boolean = false;
@@ -74,6 +75,11 @@ export const deleteSession = async (): Promise<void> => {
 // account_removed: lib/http). Returns the function that stops listening.
 export const listenAccountRemoved = (listener: () => void): (() => void) =>
   listenServerEvent("accountRemoved", listener);
+
+// RF-US-24 (ADR-0047 §4): the event channel says this user's roles, or a role's permissions, changed: the account is
+// asked again. Returns the function that stops listening.
+export const listenPermissionsChanged = (listener: () => void): (() => void) =>
+  listenServerEvent("permissionsChanged", listener);
 
 // RF-US-02 on the computer (ADR-0031 §4): a new one-time code, drawn as its QR.
 export const saveComputerCode = async (): Promise<ComputerQr> => {

@@ -1,7 +1,8 @@
-// CU-03 RF-AN-02 RF-AN-03 RF-LP-02 RF-LP-04
+// CU-03 RF-AN-02 RF-AN-03 RF-LP-02 RF-LP-04 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Facts, GoRow, Money } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import type { AnomalyDetail as Detail } from "@shared/anomalies/types";
 import { ParserRequestNotice } from "./ParserRequestNotice";
 import text from "@lib/theme/text.module.css";
@@ -33,15 +34,19 @@ const Parser = ({ detail }: { detail: Of<"parser"> }): JSX.Element => (
   </>
 );
 
-// The product the provisional one looks like; choosing another goes to Productos.
+// The product the provisional one looks like; choosing another goes to Productos («Ver productos»).
 const Match = ({ detail }: { detail: Of<"match"> }): JSX.Element => {
   const navigate = useNavigate();
   return (
     <>
       <p class={`${text.quiet} ${styles.note}`}>{detail.note}</p>
-      <GoRow icon="package" detail={detail.detail} onClick={() => navigate("/catalog")}>
+      {canDo("products.view") ? (
+        <GoRow icon="package" detail={detail.detail} onClick={() => navigate("/catalog")}>
+          <span class={text.row}>{detail.name}</span>
+        </GoRow>
+      ) : (
         <span class={text.row}>{detail.name}</span>
-      </GoRow>
+      )}
     </>
   );
 };

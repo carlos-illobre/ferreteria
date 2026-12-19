@@ -1,12 +1,15 @@
-// CU-14 RF-CC-01 RF-CC-06
+// CU-14 RF-CC-01 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
 import { HeadActions } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { useAccount } from "../useAccount";
 
-// The screen's actions next to the title: editing the customer and blocking (or unblocking) it.
-export const AccountHeadActions = (): JSX.Element => {
+// The screen's actions next to the title: editing the customer and blocking (or unblocking) it, with «Cambiar
+// clientes».
+export const AccountHeadActions = (): JSX.Element | null => {
   const account = useAccount();
   const isBlocked = account.account.value.customer.isBlocked;
+  if (!canDo("customers.edit")) return null;
   return (
     <HeadActions
       actions={[

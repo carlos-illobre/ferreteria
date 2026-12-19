@@ -1,6 +1,7 @@
-// CU-04 alternative flows, RF-LP-02, RF-LP-04: a file no parser could take says why, with «Ver» to open it in
-// Anomalías.
+// CU-04 alternative flows, RF-LP-02, RF-LP-04, RF-US-22: a file no parser could take says why, with «Ver» to open
+// it in Anomalías for whoever may see them.
 import { showToast } from "@lib/ui/Toast/showToast";
+import { canDo } from "@domain/Access/canDo";
 import type { ParserRequest, SupplierList } from "@shared/lists/types";
 import { listStageOf, type ListStage } from "./listStage";
 
@@ -16,5 +17,7 @@ const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
 
 export const tellState = (list: SupplierList, openAnomalies: () => void): void => {
   const text = stateNotes[listStageOf(list)]?.(list);
-  if (text) showToast({ text, icon: "triangle-alert", action: { label: "Ver", onClick: openAnomalies } });
+  if (!text) return;
+  const see = canDo("anomalies.view") && { action: { label: "Ver", onClick: openAnomalies } };
+  showToast({ text, icon: "triangle-alert", ...see });
 };

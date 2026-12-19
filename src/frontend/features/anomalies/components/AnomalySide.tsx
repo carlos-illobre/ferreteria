@@ -1,8 +1,9 @@
-// CU-03 RF-AN-01 RF-AN-02
+// CU-03 RF-AN-01 RF-AN-02 RF-US-22
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Card, CardBody, Disclosure, Empty, Facts, Field, Input, LinkButton } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyDetail } from "./AnomalyDetail";
@@ -52,8 +53,10 @@ const Comment = (props: {
 );
 
 // The open anomaly; a new one pops in.
+// RF-US-22: resolving it, and its comment, ask for «Resolver anomalías»; how it was resolved, anyone who sees it.
 const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
   const [comment, setComment] = useState("");
+  const canResolve = canDo("anomalies.resolve");
   return (
     <Card
       tag="aside"
@@ -61,13 +64,13 @@ const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
       isPop
       isFootStacked
       isFootLoose
-      foot={<ResolveButtons anomaly={anomaly} comment={comment} />}
+      foot={(canResolve || anomaly.review) && <ResolveButtons anomaly={anomaly} comment={comment} />}
     >
       <CardBody gap="s4">
         <AnomalyHead anomaly={anomaly} />
         <AnomalyDetail detail={anomaly.detail} />
         <Origin anomaly={anomaly} />
-        <Comment anomaly={anomaly} value={comment} onInput={setComment} />
+        {(canResolve || anomaly.review) && <Comment anomaly={anomaly} value={comment} onInput={setComment} />}
       </CardBody>
     </Card>
   );

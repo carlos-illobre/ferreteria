@@ -1,9 +1,9 @@
-// CU-19 RF-US-16 RF-US-25 RF-US-27: Roles against the backend (ADR-0028); mocks/api.ts has the same exports. A save
+// CU-19 RF-US-16 RF-US-25 RF-US-27 RF-US-28: Roles against the backend (ADR-0028); mocks/api.ts has the same exports. A save
 // or a delete over a role someone else changed meanwhile (409 role_changed) or deleted (404 role_not_found) ends in
 // the role as it is now, read again.
 import { HttpError } from "@lib/http/HttpError";
 import { http } from "@lib/http/http";
-import type { Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
+import type { GrantAsk, Granters, Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
 
 export const getRolesData = (): Promise<RolesData> => http.get("/api/roles/roles");
 
@@ -35,3 +35,7 @@ export const deleteRole = async (role: Role): Promise<RoleSaved> => {
     return asItIsNow(role.id, error);
   }
 };
+
+// RF-US-28 RF-US-23: who can give the one asking a missing permission (without one, a role at all), by name.
+export const getGranters = ({ permission }: GrantAsk): Promise<Granters> =>
+  http.get(permission ? `/api/roles/grant?permission=${encodeURIComponent(permission)}` : "/api/roles/grant");

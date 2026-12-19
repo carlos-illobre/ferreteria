@@ -1,6 +1,7 @@
-// CU-14 RF-CC-01 RF-CC-02
+// CU-14 RF-CC-01 RF-CC-02 RF-US-22
 import type { JSX } from "preact";
 import { Button, Empty } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { useCustomers } from "../useCustomers";
 import text from "@lib/theme/text.module.css";
 
@@ -16,7 +17,7 @@ export const CustomersEmpty = (): JSX.Element => {
     );
   return (
     <Empty icon="search-x" title={query ? `No hay ningún «${query}»` : "No hay clientes con ese filtro"}>
-      {query && (
+      {query && canDo("customers.edit") && (
         <Button variant="soft" size="sm" icon="user-plus" onClick={() => (customers.isAdding.value = true)}>
           Cargarlo como cliente
         </Button>

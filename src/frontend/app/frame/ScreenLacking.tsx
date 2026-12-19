@@ -3,9 +3,11 @@ import type { ComponentChildren, JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { Empty, Icon, useScreenTitle } from "@lib/ui/index";
 import { findScreen } from "../findScreen";
-import { frameAlerts, type Lacking } from "./frameAlerts";
+import { screens } from "../screens";
+import type { Lacking } from "./frameAlerts";
 import { grantTexts } from "./grantTexts";
 import styles from "./ScreenLacking.module.css";
+import { useLacking } from "./useLacking";
 
 // RF-US-24: when the permission arrives the screen changes by itself.
 const BY_ITSELF = "Cuando te lo den, esta pantalla cambia sola.";
@@ -28,7 +30,7 @@ const NoPermission = ({ lacking }: { lacking: Extract<Lacking, { kind: "screen" 
         badgeMotion="pop"
         isEntering
       >
-        <p class={styles.need}>{grantTexts.need(screen, lacking.roles)}</p>
+        {lacking.roles && <p class={styles.need}>{grantTexts.need(screen, lacking.roles)}</p>}
         <p class={styles.who}>{grantTexts.who(lacking.people)}</p>
         <p class={styles.later}>{BY_ITSELF}</p>
       </Empty>
@@ -60,9 +62,19 @@ const NoRoles = ({ people }: { people: string[] }): JSX.Element => {
   );
 };
 
-// What the frame shows instead of the screen while a permission is missing.
-export const ScreenLacking = ({ children }: { children: ComponentChildren }): JSX.Element => {
-  const lacking = frameAlerts.lacking.value;
+export interface ScreenLackingProps {
+  screenId: string;
+  children: ComponentChildren;
+}
+
+// A screen opened from a list asks what its list does.
+const entryOf = (screenId: string): string => screens.find(({ id }) => id === screenId)?.parent ?? screenId;
+
+// What the frame shows instead of the screen while a permission is missing: the screen goes, and comes back by
+// itself, loading again, once the permission arrives (RF-US-24). The notice names who can give it once the server
+// says (RF-US-28).
+export const ScreenLacking = ({ screenId, children }: ScreenLackingProps): JSX.Element => {
+  const lacking = useLacking(entryOf(screenId));
   if (!lacking) return <>{children}</>;
   return lacking.kind === "screen" ? <NoPermission lacking={lacking} /> : <NoRoles people={lacking.people} />;
 };

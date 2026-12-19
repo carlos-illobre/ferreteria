@@ -1,7 +1,8 @@
-// CU-10 RF-VE-09 RF-VE-13
+// CU-10 RF-VE-09 RF-VE-13 RF-US-22
 import type { JSX } from "preact";
 import { Button, type IconName } from "@lib/ui/index";
 import type { SalesDay } from "@shared/sales/types";
+import { hasCashButton } from "../hasCashButton";
 import type { SalesStore } from "../SalesContext";
 import { useSales } from "../useSales";
 
@@ -30,8 +31,9 @@ const lookOf = (sales: SalesStore, { opening, close, sales: list }: SalesDay): L
 
 // The cash register's button: open it, close it (once there are sales) or see how it was closed. The
 // phone's bar says it without the icon.
-export const CashButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
+export const CashButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element | null => {
   const sales = useSales();
+  if (!hasCashButton(sales.day.value)) return null;
   const { label, icon, ...look } = lookOf(sales, sales.day.value);
   return (
     <Button size="lg" isBlock icon={hasIcon ? icon : undefined} {...look}>

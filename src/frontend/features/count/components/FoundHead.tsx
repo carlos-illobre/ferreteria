@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Thumb } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
 import styles from "./Found.module.css";
@@ -21,8 +21,7 @@ export const FoundHead = ({ product, end }: FoundHeadProps): JSX.Element => {
       <Thumb
         src={product.photoUrl}
         class={styles.thumb}
-        {...photoLabels(product)}
-        onClick={() => (count.photoId.value = product.id)}
+        {...photoTap(product, () => (count.photoId.value = product.id))}
       />
       <div class={text.grow}>
         <div class={text.row}>{product.name}</div>

@@ -1,7 +1,7 @@
 // CU-13 RF-CO-08 RF-IN-11
 import type { JSX } from "preact";
 import { Icon, Thumb } from "@lib/ui/index";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import type { Product } from "@shared/sell/types";
 import { useReceive } from "../useReceive";
 import styles from "./LineThumb.module.css";
@@ -19,8 +19,7 @@ export const LineThumb = ({ product }: { product: Product | undefined }): JSX.El
     <Thumb
       src={product.photoUrl}
       size="sm"
-      {...photoLabels(product)}
-      onClick={() => (receive.photoId.value = product.id)}
+      {...photoTap(product, () => (receive.photoId.value = product.id))}
     />
   );
 };
