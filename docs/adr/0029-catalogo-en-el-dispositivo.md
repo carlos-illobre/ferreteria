@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-VE-01, RF-LP-08, RF-LP-19, RF-PR-13, CU-06; RNF-10, RNF-11, RNF-13, RNF-14, RNF-26, RNF-29
+- **Requerimientos relacionados:** RF-VE-01, RF-LP-08, RF-LP-19, RF-PR-13, RF-US-31, CU-06; RNF-10, RNF-11, RNF-13, RNF-14, RNF-26, RNF-29
 
 ## Contexto
 El buscador aprobado (`domain/ProductFinder`) busca en el cliente mientras se escribe, y Vender calcula el
@@ -32,7 +32,10 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
    se corta, vuelve a empezar desde cero al volver la conexión o al reabrir (RF-LP-19). También baja el
    catálogo entero cuando el servidor tiene una versión menor que la guardada en el dispositivo (su base
    se reemplazó): no puede decir qué cambió. Al «Salir», el dispositivo borra su copia (tiene costos y stock:
-   RNF-29), y la sesión siguiente la baja entera.
+   RNF-29), y la sesión siguiente la baja entera. También la borra cuando el servidor le dice que la cuenta de su
+   sesión se quitó (401 `account_removed` o el evento `accountRemoved`, ADR-0031 §5; RF-US-31). Una sesión que solo
+   terminó (Chrome cerrado, la huella del día, sus días cumplidos) la deja: borrarla ahí bajaría el catálogo entero
+   cada día en cada dispositivo (RNF-13).
 5. La búsqueda recorre en memoria el arreglo ya normalizado (5–10 ms con 50.000 productos).
 6. **El servidor es la autoridad:** al cobrar recalcula el precio; si el del dispositivo quedó viejo,
    responde «el precio cambió» con el nuevo, no cobra, y la pantalla lo muestra para volver a confirmar
@@ -46,8 +49,10 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
   `domain/` y una ruta en el backend.
 
 ## Lo que se pierde
-- Primera descarga de 1–3 MB por dispositivo (con wifi, RNF-13), repetida después de cada «Salir», y memoria
-  del celular.
+- Primera descarga de 1–3 MB por dispositivo (con wifi, RNF-13), repetida después de cada «Salir» o de quitar la
+  cuenta, y memoria del celular.
+- La copia queda en un dispositivo que ya no tiene la cookie de una cuenta quitada (una compu con Chrome cerrado,
+  ADR-0031 «Lo que se pierde») hasta el próximo «Salir» en ese navegador.
 - Unos segundos en que un dispositivo puede ver un precio o stock anterior (lo corrige el servidor).
 
 ## Se revisa si

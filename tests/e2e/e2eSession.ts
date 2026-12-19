@@ -11,6 +11,11 @@ export const e2ePhoneToken = "e2e-made-up-phone-token";
 // The second invented user's phone, just signed in with Google: it never registers a fingerprint before the test
 // that needs a phone without one (the first user's phone gets one in several tests).
 export const e2eBarePhoneToken = "e2e-made-up-bare-phone-token";
+// RF-US-31: the third invented user's computer and phone, open while their account is taken away (no other test
+// uses that user); and a session of the first user that already expired.
+export const e2eRemovedToken = "e2e-made-up-removed-computer-token";
+export const e2eRemovedPhoneToken = "e2e-made-up-removed-phone-token";
+export const e2eExpiredToken = "e2e-made-up-expired-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

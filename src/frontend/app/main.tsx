@@ -17,6 +17,8 @@ import { signInAgain } from "./signInAgain";
 httpSettings.apiVersion = apiVersion;
 // RF-US-10: an expired session in the middle of a task: the sign-in over the screen, then the same request again.
 httpSettings.signInAgain = signInAgain;
+// RF-US-31: an account taken away: the device forgets what it kept and opens Ingreso.
+httpSettings.onAccountRemoved = () => void session.leaveRemoved();
 restoreDeepLink();
 
 const start = (): void => {

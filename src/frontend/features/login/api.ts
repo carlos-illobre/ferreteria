@@ -1,5 +1,6 @@
 // CU-01 RF-US-01 RF-US-02 RF-US-09: Ingreso against the backend (ADR-0031); mocks/api.ts has the same exports. The
 // passkey part of the browser (SimpleWebAuthn) is fetched only when the fingerprint is used.
+import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
@@ -50,6 +51,11 @@ export const saveFingerprintSignIn = async (): Promise<void> => {
 export const deleteSession = async (): Promise<void> => {
   await http.post("/api/login/signOut", {});
 };
+
+// RF-US-31: the event channel says this session's account was taken away (a request hears it as 401
+// account_removed: lib/http). Returns the function that stops listening.
+export const listenAccountRemoved = (listener: () => void): (() => void) =>
+  listenServerEvent("accountRemoved", listener);
 
 // RF-US-02 on the computer (ADR-0031 §4): a new one-time code, drawn as its QR.
 export const saveComputerCode = async (): Promise<ComputerQr> => {

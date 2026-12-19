@@ -352,8 +352,8 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 **V3 · Administración** (CU-02: RF-CF-02 a RF-CF-04; CU-01: RF-US-11) — M · **hecha**
 - **Depende de:** B8, D4.
 - **Lee:** CU-02; `configuracion.md`; RF-US-11; `features/admin/`.
-- **Dueña de:** `backend/admin/`, `shared/admin/`, `features/admin/`. Quitar un correo borra sus sesiones y
-  passkeys; nadie quita el propio.
+- **Dueña de:** `backend/admin/`, `shared/admin/`, `features/admin/`. Quitar un correo termina sus sesiones
+  (RF-US-31) y borra sus passkeys; nadie quita el propio.
 
 **V4 · Planillas e Historial de precios** (CU-04) — L · **hecha**
 - **Depende de:** B8, D4.
