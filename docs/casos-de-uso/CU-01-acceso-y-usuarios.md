@@ -1,8 +1,8 @@
 # CU-01 — Acceso y usuarios
 
 **Objetivo:** que solo las personas autorizadas entren al sistema, rápido y sin contraseñas.
-**Actores:** cualquier usuario.
-**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-07, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12, RF-US-13, RF-US-14.
+**Actores:** cualquier usuario; para autorizar correos, quien tiene el permiso «Autorizar correos» (CU-19).
+**Requisitos:** RF-US-01, RF-US-02, RF-US-05, RF-US-07, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12, RF-US-13, RF-US-14.
 **Dependencias:** ninguna.
 
 ## Dónde está el ingreso
@@ -24,15 +24,16 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 
 ## Flujo — autorizar usuarios
 1. El correo del primer usuario se carga al instalar.
-2. Cualquier usuario agrega o quita correos autorizados. Quitar un correo cierra sus sesiones y borra
-   sus huellas. Nadie puede quitar su propio correo.
+2. Quien tiene el permiso «Autorizar correos» agrega o quita correos autorizados. Un correo nuevo entra sin roles
+   (CU-19). Quitar un correo cierra sus sesiones, borra sus huellas y le quita sus roles. Nadie puede quitar su
+   propio correo.
 
 ## Flujo — primer día
-1. El responsable instala el sistema con el correo del primer usuario.
+1. El responsable instala el sistema con el correo del primer usuario, que es SuperAdministrador (RF-US-21).
 2. En cada dispositivo se instala la aplicación desde el menú de Chrome (la aplicación no lo ofrece).
 3. El primer usuario entra en el celular con Google y registra la huella; después entra en la laptop
    con el QR.
-4. Autoriza los correos de los demás, que entran igual.
+4. Autoriza los correos de los demás, que entran igual, y les da sus roles (CU-19).
 
 ## Flujo alternativo — sesión vencida a mitad de una tarea
 La pantalla queda como está y se pide entrar encima (huella en el celular, QR en la laptop); lo cargado
@@ -52,5 +53,5 @@ no se pierde.
    guardó en el navegador y vuelve al ingreso de la demo.
 
 ## Reglas
-- MVP: todos los usuarios pueden ver y hacer todo (sin roles).
+- Lo que cada usuario puede ver y hacer lo deciden sus roles (CU-19).
 - El ingreso no ofrece manual de usuario.

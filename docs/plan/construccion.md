@@ -1,14 +1,16 @@
 # Plan de construcción
 
-- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2 (prueba de proveedores de IA) y la
-  parte de K4 que espera el despliegue automático andando (A5). Cada tarjeta dice si está hecha.
+- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2 (prueba de proveedores de IA), la
+  parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P4),
+  propuesta y sin aprobar. Cada tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
   pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
   el despliegue en el único ambiente (pruebas, RNF-18).
 - **Marco:** ADR-0019 a ADR-0046, `src/CONVENTIONS.md`. El frontend ya está hecho con datos de prueba
   ([plan del frontend](construccion-frontend.md)); sus «Reglas que siguen vigentes» rigen también acá.
 - **Fuera del MVP:** producción con dos instancias y despliegue sin corte, respaldos, observabilidad y
-  alertas, roles y permisos, auditoría, trabajo sin conexión, pantalla de indicadores, notificaciones push.
+  alertas, auditoría (también la de los cambios de roles y permisos), trabajo sin conexión, pantalla de
+  indicadores, notificaciones push.
 
 ## Cómo está armado
 
@@ -519,6 +521,89 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 - **Pruebas:** `publicDemo.test.ts`, `storedValue.test.ts` y `phoneSignIn.test.ts`; visuales `publicDemo.spec.ts` contra un segundo build
   con la bandera (banda, un toque a Vender, «Empezar de nuevo»); recorrido `publicDemo.spec.ts` (el enlace en el
   build de producción con la dirección fijada).
+
+### Ampliación del MVP: roles y permisos
+
+Pedida por el responsable (CU-19, RF-US-03, RF-US-15 a RF-US-25, [permisos.md](../requerimientos/permisos.md),
+ADR-0047). Empieza cuando el responsable aprueba ADR-0047 y estas tarjetas. **Paralelización:**
+D5 corre desde el primer día; P2 y P3 corren a la vez después de P1 (P2 toca los `routes.ts` de las funcionalidades
+y `app/`; P3, solo `roles/` y `admin/`); P4 va al final porque toca las pantallas de todas. No se paraleliza más:
+las cuatro tocan la misma sesión y la misma prueba de seguridad.
+
+```mermaid
+graph LR
+  D5 --> P3
+  P1 --> P2 --> P4
+  P1 --> P3 --> P4
+  D5 --> P4
+```
+
+**D5 · Diseño: Roles, roles en Administración y avisos sin permiso** (RF-US-16 a RF-US-18, RF-US-20, RF-US-22,
+RF-US-23, RF-US-25) — M · pendiente
+- **Depende de:** aprobación del responsable.
+- **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20, «Cambios pendientes de diseño»),
+  `docs/ux/lineamientos.md`, CU-19, permisos.md; `features/admin/`.
+- **Dueña de:** `features/roles/` con datos de prueba (pantalla P-20, en «Más» después de Administración; sin
+  `api.ts` real; permisos que se marcan con los que necesitan; roles propios sin acciones), los roles por persona
+  en `features/admin/components/` y su ayuda «?», las piezas de los avisos «Todavía no tenés permisos…» y «No tenés
+  permiso para ver esta pantalla.» en `app/frame/`.
+- **Listo cuando:** el responsable aprueba las capturas (computadora y celular, claro y oscuro) y las visuales
+  nuevas están en `tests/visual/`.
+
+**P1 · Módulo de acceso** (ADR-0047 §1, §2 y §7) — L · pendiente
+- **Depende de:** aprobación de ADR-0047.
+- **Lee:** ADR-0047, 0020, 0022, 0046; `src/CONVENTIONS.md` «Layout», «Backend» y «Database»; `eslint.config.js`,
+  `vitest.config.ts`, `src/backend/db/migrate.ts`, `db/schema.ts`, `tools/checks/migrations.mjs`.
+- **Dueña de:** `src/modules/access/` entero (shared, server, migraciones con la fila `superAdmin`, pruebas al
+  100 % y `README.md` en inglés para el agente de otro proyecto: qué hace, las funciones, cómo enchufarlo paso a
+  paso, las tablas y las pruebas que pide); el alias `@modules`; la regla de ESLint que le prohíbe importar la
+  aplicación; el glob de migraciones del módulo en el migrador y en el chequeo; `AccessTables` en `db/schema.ts`;
+  `src/modules` en la cobertura; `src/shared/roles/permissionCatalog.ts` con los permisos de permisos.md (también
+  «Necesita»); las reglas nuevas en `src/CONVENTIONS.md` (capa `src/modules`, glosario: Rol → `role`, Permiso →
+  `permission`, Permisos que necesita → `needs`, SuperAdministrador → `superAdmin`, Catálogo de permisos →
+  `permissionCatalog`); los enlaces a ADR-0047 en ADR-0008, ADR-0020, ADR-0030 y ADR-0031 una vez aprobado.
+- **Pruebas:** del módulo, sin Ferrebress: unión de roles, SuperAdministrador con un permiso recién sumado al
+  catálogo, id viejo ignorado, `needs` (sumados al leer, `needs_permission` al guardar, sin ciclos), nombre repetido
+  sin importar mayúsculas, SuperAdministrador no se cambia ni se borra, `own_role` y `own_roles`, borrar un rol se
+  lo quita a quienes lo tenían.
+- **Listo cuando:** un agente puede enchufar el módulo en otro proyecto leyendo solo su `README.md`.
+
+**P2 · Permisos en todas las rutas y en el tiempo real** (RF-US-19, RF-US-21, RF-US-24, ADR-0047 §3, §4 y §6) — L ·
+pendiente
+- **Depende de:** P1.
+- **Lee:** ADR-0047, 0030, 0031; permisos.md; `src/backend/app/` (`server.ts`, `security.test.ts`, `events.ts`),
+  `src/shared/events/`, cada `src/backend/<f>/routes.ts`.
+- **Dueña de:** `app/access.ts` (`allow`, `c.var.permissions`, `AccessError` → `{ code, message }`); el primer
+  manejador `allow` en cada ruta de cada `routes.ts`, según permisos.md; la prueba de seguridad que falla si una ruta
+  no lo declara y prueba el 403 sin roles; Administración armada por partes según permisos; `permissions` en
+  `GET /api/login/account`; el permiso de cada evento y `permissionsChanged`; quitar un correo quita sus roles;
+  la migración `<ts>_roles_first_superadmin.ts`; `deploy/app-setup.sh` con la fila de `superAdmin`; los datos
+  inventados (primer usuario SuperAdministrador, segundo con un rol chico); `RF-US-03` en los comentarios que lo
+  citan.
+- **Pruebas:** seguridad por ruta; lo protegido no se manda (Administración); un permiso quitado rige en el pedido
+  siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; migración con
+  tres correos (el más viejo queda SuperAdministrador).
+
+**P3 · Pantalla Roles y roles por persona conectadas** (RF-US-16 a RF-US-18, RF-US-20, RF-US-25) — M · pendiente
+- **Depende de:** P1, D5.
+- **Lee:** CU-19; ADR-0047 §1–3 y §5; receta de una rebanada; `features/roles/`, `features/admin/`.
+- **Dueña de:** `src/backend/roles/` (`GET /api/roles/roles`, guardar y borrar roles con el módulo),
+  `src/shared/roles/` (esquemas y tipos), `features/roles/api.ts`; en `backend/admin/`, dar y quitar roles
+  (`users.roles`; SuperAdministrador, `users.superAdmin`) con `setUserRoles`; el texto de la página de privacidad (RF-US-13) que suma los roles.
+- **Pruebas:** receta; nombre repetido, SuperAdministrador fijo, permisos sin lo que necesitan (400), cambiar o
+  borrar un rol propio (403), cambiar los roles propios (403), dar o quitar SuperAdministrador sin `users.superAdmin` (403), borrar un rol con
+  personas; recorrido completo
+  «crear un rol y dárselo a alguien».
+
+**P4 · Pantallas según los permisos** (RF-US-07, RF-US-22, RF-US-23, RF-US-24) — M · pendiente
+- **Depende de:** P2, P3, D5.
+- **Lee:** ADR-0047 §4–5; permisos.md; `app/session.ts`, el menú y las rutas de `app/`; los componentes de cada
+  pantalla con acciones protegidas.
+- **Dueña de:** permisos de la sesión en `app/session.ts` y su recarga con `permissionsChanged`; el menú y la
+  primera pantalla según permisos; los avisos de D5 conectados; en cada pantalla, las acciones sin permiso sin
+  dibujar (un `can` por acción, nada copiado entre pantallas).
+- **Pruebas:** stores con permisos parciales; recorridos completos «entrar sin roles» y «perder un permiso con la
+  pantalla abierta»; las visuales de siempre (SuperAdministrador) sin cambios.
 
 ## Acciones del responsable
 

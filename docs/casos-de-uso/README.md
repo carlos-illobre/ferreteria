@@ -11,7 +11,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 
 | CU | Nombre | Requisitos | Depende de (dura) | Depende de (blanda) |
 |---|---|---|---|---|
-| [CU-01](CU-01-acceso-y-usuarios.md) | Acceso y usuarios | US-01, 02, 03, 05, 08 a 12 | — | — |
+| [CU-01](CU-01-acceso-y-usuarios.md) | Acceso y usuarios | US-01, 02, 05, 08 a 14 | — | — |
 | [CU-02](CU-02-parametros-y-preferencias.md) | Parámetros y preferencias | CF-01 a 04 | — | CU-01 |
 | [CU-03](CU-03-anomalias.md) | Anomalías | AN-01 a 03 | — | CU-01, CU-02 |
 | [CU-04](CU-04-importacion-de-listas.md) | Importación de listas (core) | LP-01 a 07, 09, 10, 12, 14, 18 | CU-03 | CU-02 |
@@ -29,6 +29,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-16](CU-16-reportes.md) | Reportes y panel | RE-01, 02, 04, 05 | — | CU-09 a CU-15 |
 | [CU-17](CU-17-errores-y-mejoras.md) | Sugerencias | EM-01 a 03 | — | CU-01 |
 | [CU-18](CU-18-comportamiento-comun.md) | Comportamiento común | GE-01 a 09 | — | CU-01 |
+| [CU-19](CU-19-roles-y-permisos.md) | Roles y permisos (ampliación del MVP) | US-03, 15 a 25 | CU-01 | Todos (cada uno declara sus permisos) |
 
 - **Dura:** el CU necesita el código o los datos del otro para funcionar.
 - **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de
@@ -66,6 +67,7 @@ graph LR
   CU11 -.-> CU16
   CU01 -.-> CU17[CU-17 Sugerencias]
   CU01 -.-> CU18[CU-18 Comportamiento común]
+  CU01 --> CU19[CU-19 Roles y permisos]
 ```
 Línea continua: dependencia dura. Punteada: blanda.
 
@@ -81,6 +83,7 @@ Según las dependencias duras. Dentro de una ola, los CU se pueden hacer en para
 | 4 | CU-09, CU-11, CU-12 |
 | 5 | CU-10, CU-13, CU-14 |
 | 6 | CU-16 |
+| Ampliación | CU-19, sobre la aplicación ya construida |
 
 **Condición previa al paralelismo:** el **modelo de datos común** (producto, lista, movimiento de stock,
 venta, pedido, anomalía, parámetro) lo deja completo la tarea B2 del

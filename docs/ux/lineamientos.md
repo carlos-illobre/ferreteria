@@ -174,8 +174,9 @@
   «Marcar hecho» como acción principal.
 
 ## Usuarios
-- **[SI]** Sin roles (RF-US-03): nada de «Vendedor», «Administrador» o «Dueño», ni pantallas o avisos de permiso.
-  La lista de quién entra son solo correos; los textos dicen «alguien del negocio», no «el administrador».
+- **[SI?]** Roles y permisos (CU-19): los roles los crea quien maneja el sistema; el único que trae es
+  «SuperAdministrador». Lo que alguien no puede hacer no se muestra (RF-US-22): sin botones apagados ni candados.
+  Los textos de los avisos dicen «quien maneja el sistema», no el nombre de un rol.
 - **[OK]** Los grupos de parámetros (Precios, Ventas y cobro…) son fichas dentro de la tarjeta de parámetros,
   no una columna aparte que parezca un segundo menú.
 
