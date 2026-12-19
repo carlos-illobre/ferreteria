@@ -1,6 +1,7 @@
-// CU-19 RF-US-17 RF-US-26
+// CU-19 RF-US-17 RF-US-22 RF-US-26
 import type { JSX } from "preact";
 import { Button, Empty, List, Notice, useViewport } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { roleLimits } from "@shared/roles/roleLimits";
 import { useRoles } from "../useRoles";
 import { RoleItem } from "./RoleItem";
@@ -26,15 +27,16 @@ const FirstRole = (): JSX.Element => {
   );
 };
 
-// RF-US-26: at the limit «Nuevo rol» goes away and the list says why.
+// RF-US-26: at the limit «Nuevo rol» goes away and the list says why (to whoever may make one, RF-US-22).
 export const AtMaxNotice = (): JSX.Element | null =>
-  useRoles().isAtMax.value ? (
+  useRoles().isAtMax.value && canDo("roles.manage") ? (
     <Notice tone="urgent" icon="circle-alert" isInline>
       {`Llegaste al máximo de ${roleLimits.roles} roles: borrá uno que no se use.`}
     </Notice>
   ) : null;
 
-// Every role, the fixed ones first; on the computer the open one is marked, on the phone each opens its page.
+// Every role, the fixed ones first; on the computer the open one is marked, on the phone each opens its page. With
+// only the fixed ones, whoever may make roles is invited to make the first.
 export const RoleList = ({ class: className }: { class?: string | undefined }): JSX.Element => {
   const store = useRoles();
   const isPhone = useViewport().isPhone.value;
@@ -57,7 +59,7 @@ export const RoleList = ({ class: className }: { class?: string | undefined }): 
           />
         ))}
       </List>
-      {isOnlyFixed && <FirstRole />}
+      {isOnlyFixed && canDo("roles.manage") && <FirstRole />}
     </>
   );
 };
