@@ -258,9 +258,8 @@
      atado a la sesión, sirve una vez y vence en pocos minutos. La vuelta no confirma un estado de otra sesión, ya
      usado o vencido.
    - **Una huella nueva pide prueba reciente (RF-US-33):** registrar una passkey pide que la sesión haya salido de
-     un ingreso con Google hace menos de 10 minutos, o que esté confirmada; sin eso, 403 y no se registra nada.
-     `confirm/fingerprint` no acepta una passkey registrada después de la última confirmación de la sesión (o de su
-     creación, si nunca se confirmó): una huella agregada con una sesión robada no sirve para confirmarla.
+     un ingreso con Google hace menos de 10 minutos, o que esté confirmada; sin eso, 403 y no se registra nada. Así,
+     con una sesión robada no se registra una huella para confirmarla.
    - Con la confirmación, el servidor fija `confirmed_until` = ahora + 5 minutos en **esa** sesión, no en las demás
      del usuario. Una cookie robada no tiene cómo conseguirla sin la huella o la cuenta de Google.
    - **Prueba:** la de seguridad, para cada ruta cuyo permiso tiene `confirm`, pide 403 `confirm_needed` con el
@@ -313,8 +312,7 @@
   ancla (`OWNER_EMAIL`) son dos valores; deberían ser el mismo.
 - Sin `OWNER_EMAIL` y sin ningún SuperAdministrador activo, nadie lo recibe solo: hay que cargar el ajuste y
   reiniciar.
-- Registrar una huella pasados los 10 minutos del ingreso con Google pide confirmar antes. La huella registrada en
-  una sesión no confirma cambios de poder en esa misma sesión: para eso se sale y se entra otra vez con Google.
+- Registrar una huella pasados los 10 minutos del ingreso con Google pide confirmar antes.
 - Quien arma roles o los da no puede pasar permisos que no tiene, aunque solo los quiera para otra persona.
 - Tres reglas de `src/CONVENTIONS.md` se amplían (dependencias, migraciones, tipos de las tablas).
 - Las pantallas no se reutilizan: otro proyecto dibuja las suyas con las funciones del módulo.

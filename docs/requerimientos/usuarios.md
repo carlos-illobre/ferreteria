@@ -152,9 +152,8 @@
   quitar roles no tiene ese límite. El SuperAdministrador no tiene el límite. Roles y Administración ofrecen solo
   lo que la persona puede dar.
 - **RF-US-33** `[SI]` **Una huella nueva pide prueba reciente.** Registrar una huella se puede justo después de
-  entrar con Google (en los 10 minutos siguientes) o con la confirmación de RF-US-29 hecha. Una huella registrada
-  después de la última confirmación de esa sesión (o de su ingreso) no sirve para confirmar en ella; así, con una
-  sesión robada no se registra una huella para confirmar cambios de poder.
+  entrar con Google (en los 10 minutos siguientes) o con la confirmación de RF-US-29 hecha. Así, con una sesión
+  robada no se registra una huella para confirmar cambios de poder.
 
   Paso a paso: [`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador).
 

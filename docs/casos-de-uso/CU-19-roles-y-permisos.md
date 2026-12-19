@@ -56,7 +56,8 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
 - Si cancela o la huella no coincide, no cambia nada.
 - Entrar con Google con otra cuenta no confirma: tiene que ser la misma de la sesión, y la confirmación tiene que
   haberla pedido la aplicación en esa sesión (un enlace no la arranca).
-- Una huella registrada después de la última confirmación de la sesión (o de su ingreso) no confirma (RF-US-33).
+- Registrar una huella nueva pide prueba reciente (RF-US-33): con una sesión robada no se registra una huella para
+  confirmar.
 - La hoja de roles avisa antes de guardar que se va a pedir confirmar, también al cambiar los roles comunes de un
   Administrador.
 

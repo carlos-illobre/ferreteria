@@ -748,13 +748,12 @@ ni los casos de uso: si hace falta un cambio de la especificación que la tarjet
 - **Cómo:**
   - **SRV-1** (con solo la cookie de un celular desbloqueado se registra una passkey propia y con ella se
     confirma): registrar una passkey pide prueba reciente: la sesión salió de un ingreso con Google hace menos de
-    10 minutos, o está confirmada. `confirm/fingerprint` no acepta una passkey registrada después de la última
-    confirmación de la sesión (o de su creación, si nunca se confirmó).
+    10 minutos, o está confirmada.
   - **SRV-6** (un enlace de otro sitio arranca la confirmación con Google y confirma la sesión que lleva el
     navegador): la confirmación con Google solo termina si la arrancó la aplicación desde esa misma sesión; el
     estado queda atado a la sesión, sirve una vez y vence pronto. Un enlace de otro sitio no la arranca.
 - **Pruebas:** una por hallazgo, como dice S1. Además: una sesión recién creada por Google registra la huella; una
-  sesión vieja sin confirmar, no (403); una passkey más nueva que la prueba de la sesión no confirma; la vuelta de
+  sesión vieja sin confirmar, no (403); la vuelta de
   Google con un estado de otra sesión, ya usado o vencido no confirma.
 - **Listo cuando:** el recorrido de SRV-1 falla en el primer paso; si algo cambia en pantalla, el responsable
   aprobó las capturas.
