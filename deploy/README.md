@@ -35,9 +35,9 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina | Genérico |
 | `oracle/install.sh`, `oracle/firewall.sh` | Lo propio de Oracle (abre 80 y 443 en el firewall de su imagen, ufw o iptables) y después `install-common.sh` | Genérico para Oracle |
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
-| `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, sin publicar; lee `app.conf` | Genérico |
-| `../.github/workflows/deploy.yml` | «Despliegue»: si la revisión pasó, publica la imagen del artefacto, la firma, avisa y espera la salud; lee `app.conf` | Genérico |
-| `../.github/workflows/revision.yml` (trabajo `cambios`), `../tools/ci/` | Decide qué corre un cambio: `changes.mjs` (documentación o código; si cambió la imagen), `docs-only.sh`, `main-image-commit.sh` (el commit de `:main`, solo si está firmada); `url-dependencies.mjs` audita las dependencias instaladas desde una dirección | Genérico; las carpetas de código de `changes.mjs` se ajustan si el proyecto tiene otra estructura |
+| `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, con su SHA-256 en el registro del trabajo, sin publicar; lee `app.conf` | Genérico |
+| `../.github/workflows/deploy.yml` | «Despliegue»: si la revisión pasó, publica la imagen del artefacto (solo con el SHA-256 de ese registro, `tools/ci/image-sha.mjs`), la firma, avisa y espera la salud; lee `app.conf` | Genérico |
+| `../.github/workflows/revision.yml` (trabajo `cambios`), `../tools/ci/` | Decide qué corre un cambio: `changes.mjs` (documentación o código; si cambió la imagen), `docs-only.sh`, `main-image-commit.sh` (el commit de `:main`, solo si está firmada); `url-dependencies.mjs` audita las dependencias instaladas desde una dirección; `image-sha.mjs` compara la imagen bajada con el SHA-256 del registro que la construyó | Genérico; las carpetas de código de `changes.mjs` se ajustan si el proyecto tiene otra estructura |
 
 ## app.conf
 
@@ -104,11 +104,13 @@ Con `<app>` = `APP_NAME`:
 
 1. En cada push a `main`, «Revisión» construye la imagen al lado de los chequeos (`.github/workflows/imagen.yml`,
    en un runner ARM64, solo lectura): comprueba su peso y la deja en el artefacto `imagen` de la corrida, sin
-   publicarla. `.github/workflows/deploy.yml` corre cuando toda esa corrida termina bien (si la revisión falla,
+   publicarla, con el SHA-256 del archivo en el registro de ese trabajo. `.github/workflows/deploy.yml` corre cuando toda esa corrida termina bien (si la revisión falla,
    nada se publica ni se despliega): el trabajo `imagen` compara el
    commit con el de la imagen publicada `:main` (`tools/ci/main-image-commit.sh`, `tools/ci/changes.mjs`). Solo
    si cambió un archivo de la imagen (según `.dockerignore`, más `deploy/Dockerfile`, `.dockerignore`,
-   `imagen.yml` y `deploy.yml`) baja el artefacto (solo si la etiqueta de la imagen dice ese commit), publica
+   `imagen.yml` y `deploy.yml`) baja el artefacto y lo usa solo si su SHA-256 es el que dice el registro del
+   trabajo que lo construyó (`tools/ci/image-sha.mjs`: cualquier trabajo de la corrida podría reemplazar el
+   artefacto, ninguno escribe el registro de otro) y su etiqueta dice ese commit; publica
    `ghcr.io/<dueño>/<repositorio>:<commit>`, la firma con cosign sin claves
    (`cosign sign -a commit=<commit>`: un certificado de un solo uso de Sigstore para la identidad de
    `deploy.yml` en `refs/heads/main`, con el permiso `id-token: write` y ningún secreto), comprueba la firma como
@@ -289,7 +291,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
    `DB_FILE`; si no, borrarlo o reescribirlo.
 5. Cambiar los ADR citados en los comentarios por los del proyecto nuevo, o borrar las citas.
 6. Agregar a `pnpm checks` (o lo que use el proyecto) el `shellcheck -x` de `deploy/` y `tools/ci/` y las pruebas
-   `deploy/*_test.sh` y `tools/ci/changes.test.mjs` (`tools/checks/deploy.mjs` lo hace acá).
+   `deploy/*_test.sh`, `tools/ci/changes.test.mjs` y `tools/ci/image-sha.test.mjs` (`tools/checks/deploy.mjs` lo hace
+   acá).
 
 ### 3. Workflows
 

@@ -78,15 +78,19 @@ anterior (se actualizan al abrir, ADR-0036).
      la única fuente de esa lista.
    - **Construir al lado de la revisión:** en cada push a `main`, «Revisión» llama a `imagen.yml`, que
      construye la imagen en un runner **ARM nativo** de GitHub mientras corren los demás trabajos, comprueba
-     su peso y la deja en el artefacto `imagen` de esa corrida (se borra en un día). Solo lee: no publica, no
-     firma ni avisa. Si esa construcción falla, la corrida de la revisión falla. Caché de build de GitHub
+     su peso y la deja en el artefacto `imagen` de esa corrida (se borra en un día), con el SHA-256 del archivo
+     impreso en el registro de ese trabajo, en un paso propio. Solo lee: no publica, no firma ni avisa. Si esa construcción falla, la corrida de la revisión falla. Caché de build de GitHub
      Actions (`type=gha`).
    - `deploy.yml` corre con `workflow_run` **solo cuando toda la corrida de la revisión de `main` terminó
      bien** (también su trabajo `imagen`), en un runner **ARM nativo**; acciones de terceros **fijadas por el
      SHA de su commit**; permisos del `GITHUB_TOKEN` limitados a `contents: read`, `actions: read` (bajar el
-     artefacto de esa corrida), `packages: write` e `id-token: write` (solo para firmar). Publica la imagen del
-     artefacto solo si su etiqueta `org.opencontainers.image.revision` es ese commit. Si la revisión falla, no
-     corre: nada se publica ni se despliega.
+     artefacto de esa corrida y el registro de su trabajo `imagen / construir`), `packages: write` e
+     `id-token: write` (solo para firmar). Cualquier trabajo de la corrida podría reemplazar el artefacto (por
+     ejemplo, una dependencia de desarrollo comprometida), pero ninguno escribe el registro de otro: publica la
+     imagen solo si el SHA-256 del archivo bajado es el único que ese registro dice
+     (`tools/ci/image-sha.mjs`, probado en `pnpm checks`). Que su etiqueta `org.opencontainers.image.revision`
+     sea ese commit es una comprobación más, no una protección. Si la revisión falla, no corre: nada se publica
+     ni se despliega.
    - **Firma:** cada imagen publicada se firma con **cosign sin claves** (Sigstore: un certificado de un solo
      uso para la identidad del workflow,
      `https://github.com/<dueño>/<repositorio>/.github/workflows/deploy.yml@refs/heads/main`, registrado en el
