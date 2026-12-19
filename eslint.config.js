@@ -1,5 +1,5 @@
 // Enforces src/CONVENTIONS.md: limits, exports and folder dependencies (ADR-0008, ADR-0012, ADR-0020,
-// ADR-0022 §7).
+// ADR-0022 §7, ADR-0047 §1).
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
@@ -8,6 +8,33 @@ const noImport = (groups, message) => ["error", { patterns: [{ group: groups, me
 // Backend: never the frontend; another top folder only through @backend and only a common one (app, db,
 // daily, reading); raw SQL and the drivers only in db/. A relative import that climbs out of the file's
 // top folder is caught by depth, since ESLint replaces (not merges) no-restricted-imports per file.
+// A reusable module's server and migrations are only for the backend: the rest imports its shared/ alone.
+const moduleServer = ["@modules/*/server/*", "@modules/*/migrations/*", "**/modules/*/server/*"];
+
+// ADR-0047 §1: a module under src/modules knows nothing of the application nor of another module. It imports
+// itself (relative, never above its folder), kysely (no raw SQL), hono and valibot; its shared/, only itself and
+// valibot, since the screens load it. Its tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
+const moduleImports = ({ isShared, isTest }) => [
+  "error",
+  {
+    paths: isTest
+      ? []
+      : [{ name: "kysely", importNames: ["sql"], message: "A module writes no raw SQL (ADR-0047 §2)." }],
+    patterns: [
+      {
+        regex: isShared
+          ? "^(?!\\./[^/]+$|valibot$)"
+          : `^(?!\\.{1,2}/|(kysely|hono|valibot${isTest ? "|vitest|better-sqlite3" : ""})(/|$))`,
+        message: isShared
+          ? "A module's shared/ imports only itself and valibot (ADR-0047 §1)."
+          : "A module imports only itself, kysely, hono and valibot (ADR-0047 §1).",
+      },
+      { regex: "^(\\.\\./){2}", message: "A module never imports above its own folder (ADR-0047 §1)." },
+    ],
+  },
+];
+const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/accessFixtures.ts"];
+
 const backendFrontend = [
   "@lib/*",
   "@domain/*",
@@ -31,6 +58,10 @@ const backendImports = ({ depth, isDb }) => [
         ],
     patterns: [
       { group: backendFrontend, message: "The backend never imports the frontend (ADR-0020)." },
+      {
+        regex: "^@modules/[^/]+/(?!(server|shared)/)",
+        message: "The backend imports a module's server/ and shared/ only (ADR-0047 §1).",
+      },
       {
         regex: "^@backend/(?!(app|db|daily|reading)/)",
         message:
@@ -120,8 +151,9 @@ export default tseslint.config(
           "preact",
           "preact/*",
           "@preact/*",
+          ...moduleServer,
         ],
-        "shared is plain TypeScript for frontend and backend: no UI, no Preact.",
+        "shared is plain TypeScript for frontend and backend: no UI, no Preact, no module server.",
       ),
     },
   },
@@ -143,6 +175,7 @@ export default tseslint.config(
           "**/shared/**",
           "**/backend/**",
           "@backend/*",
+          ...moduleServer,
         ],
         "lib is product-agnostic: it cannot import domain, app, features, shared (but @shared/dates and @shared/money) or backend.",
       ),
@@ -152,8 +185,16 @@ export default tseslint.config(
     files: ["src/frontend/domain/**"],
     rules: {
       "no-restricted-imports": noImport(
-        ["@app/*", "@features/*", "**/app/**", "**/features/**", "**/backend/**", "@backend/*"],
-        "domain imports only from @lib, @shared and itself (ADR-0012).",
+        [
+          "@app/*",
+          "@features/*",
+          "**/app/**",
+          "**/features/**",
+          "**/backend/**",
+          "@backend/*",
+          ...moduleServer,
+        ],
+        "domain imports only from @lib, @shared, a module's shared/ and itself (ADR-0012, ADR-0047).",
       ),
     },
   },
@@ -161,8 +202,8 @@ export default tseslint.config(
     files: ["src/frontend/app/**"],
     rules: {
       "no-restricted-imports": noImport(
-        ["**/backend/**", "@backend/*"],
-        "The frontend never imports the backend: it talks to it through api.ts.",
+        ["**/backend/**", "@backend/*", ...moduleServer],
+        "The frontend never imports the backend nor a module's server: it talks to them through api.ts.",
       ),
     },
   },
@@ -170,12 +211,25 @@ export default tseslint.config(
     files: ["src/frontend/features/**"],
     rules: {
       "no-restricted-imports": noImport(
-        ["@app/*", "@features/*", "**/backend/**", "@backend/*"],
-        "A feature imports only from @lib, @domain, @shared and its own folder (relative).",
+        ["@app/*", "@features/*", "**/backend/**", "@backend/*", ...moduleServer],
+        "A feature imports only from @lib, @domain, @shared, a module's shared/ and its own folder (relative).",
       ),
     },
   },
   ...backendDepths,
+  {
+    files: ["src/modules/**/*.ts"],
+    rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: false }) },
+  },
+  {
+    files: ["src/modules/*/shared/*.ts"],
+    ignores: moduleTests,
+    rules: { "no-restricted-imports": moduleImports({ isShared: true, isTest: false }) },
+  },
+  {
+    files: moduleTests,
+    rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true }) },
+  },
   {
     // A test is a table of cases inside describe(): the function limit would only split the table.
     files: ["src/**/*.test.ts"],
