@@ -36,5 +36,6 @@
   | Diferencia en el cierre de caja | RF-VE-09 |
   | Venta diferida (informativa) | RF-VE-05 |
   | Lectura de foto corregida por el empleado | RF-AN-03 |
+  | Ya están las fotos para la prueba de IA (se cierra sola al elegir el proveedor) | RF-GE-10 |
   | Lista con muchas filas que no se pudieron leer | RF-AN-03 |
   | Pedido atrasado | RF-CO-06 |

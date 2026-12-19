@@ -30,10 +30,17 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
 Vale para remitos y facturas (RF-CO-02, RF-CO-04), hojas del cuaderno (RF-VE-05) y comprobantes de
 costos fijos (RF-RE-03).
 - **RF-GE-07** `[OK]` Salir de la pantalla sin confirmar la lectura la descarta: no queda una lectura a
-  medio verificar para retomar. La foto se borra al confirmar o descartar la lectura (RNF-01); las
+  medio verificar para retomar. La foto se borra al confirmar o descartar la lectura (RNF-01), salvo la que
+  se guarda como ejemplo (RF-GE-10); las
   abandonadas se borran a los 7 días, sin aviso. La pantalla no dice que la foto queda guardada.
 - **RF-GE-08** `[OK]` **Tope de gasto** (RNF-23): al 80 % del tope del mes, el recuadro de la foto avisa
   «Se usó el 80 % del gasto en IA del mes»; al 100 %, dice que este mes las fotos no se leen y abre el
   formulario para cargar a mano.
 - **RF-GE-09** `[OK]` Si la lectura no responde en 30 s o falla, se muestra «No se pudo leer la foto» con
   «Reintentar» (no se paga dos veces) y «Cargar a mano».
+- **RF-GE-10** `[OK?]` **Fotos para elegir la IA** (ADR-0034 §1): mientras no hay un proveedor de IA elegido,
+  las fotos no se leen: la pantalla muestra la foto junto al formulario para cargar a mano. Al confirmar, el
+  servidor guarda la foto con lo confirmado como **ejemplo para la prueba**, hasta juntar 6 remitos, 6
+  facturas, 4 hojas del cuaderno y 4 comprobantes; las de un tipo que ya está completo se borran como
+  siempre. Con los 20, abre la anomalía «Ya están las fotos para la prueba de IA». Los ejemplos nunca salen
+  del servidor salvo hacia los proveedores que se prueban, y se borran al elegir el proveedor.
