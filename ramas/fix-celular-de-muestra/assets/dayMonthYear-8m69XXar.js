@@ -1,0 +1,1 @@
+import{Gn as e}from"./index-D8gkjp_2.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
