@@ -745,3 +745,10 @@ Las entradas no hablan del producto, solo del proceso.
 - **Corrección:** el agente propuso empezar a construir roles sin un plan aprobado. El dueño le recordó que
   antes de construir va la planificación con tareas, como en el resto de la aplicación, y que la auditoría de
   seguridad cierra cada ampliación.
+
+## Entrada 49 — Camino manual para todo lo que usa IA
+
+- **Le gustó:** juntar las fotos para elegir la IA con el uso, cargando a mano mientras no hay proveedor, en vez
+  de pedirle 20 fotos y una planilla de respuestas que no tenía.
+- **Decisión de proceso:** a partir de eso pidió una regla inamovible (RNF-31, SI): toda función con IA tiene un
+  camino manual para cuando la IA no está configurada o falla, y ninguna función nueva con IA se aprueba sin él.
