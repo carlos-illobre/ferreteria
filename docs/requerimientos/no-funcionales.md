@@ -103,6 +103,11 @@ depende de él.
 - **RNF-22** `[OK]` Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se pueden mandar
   al proveedor de IA. Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
   guardados en el servidor propio.
+- **RNF-29** `[OK]` **Lo que queda en el navegador:** al «Salir» se borran del navegador la venta en curso
+  (con su cliente y su deuda) y la copia del catálogo del dispositivo (con costos y stock); la sesión siguiente
+  la baja entera otra vez (ADR-0029 §4). Las respuestas de la API no se guardan en la caché del navegador. Un
+  enlace con `?p=` que no es una dirección propia de la aplicación abre el ingreso, nunca una página en blanco
+  (ADR-0043 §9).
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
   avisa; al 100 % la foto no se lee y se carga a mano (RF-GE-08).
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
