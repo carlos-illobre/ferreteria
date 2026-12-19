@@ -51,7 +51,8 @@ subdominio gratuito de **DuckDNS** (RNF-24).
      verificación del usuario) y queda desbloqueada hasta las 23:59.
    - **Laptop:** cookie sin vencimiento (se borra al cerrar Chrome) y como mucho 7 días en el servidor.
 3. **Passkeys con SimpleWebAuthn:** la huella se registra después del primer ingreso con Google en el
-   celular; verificación del usuario obligatoria. La parte del cliente se carga solo en el ingreso.
+   celular, con prueba reciente (ingreso con Google en los últimos 10 minutos o sesión confirmada, [ADR-0047](0047-roles-y-permisos.md)
+   §8, RF-US-33); verificación del usuario obligatoria. La parte del cliente se carga solo en el ingreso.
 4. **QR de la laptop:**
    1. la laptop pide un código: un id público (va en el QR) y un secreto que **solo la laptop** conoce;
       vale 60 s y se renueva; el QR se dibuja con `uqr` (MIT, unos KB), cargado solo en el ingreso. El
@@ -95,7 +96,8 @@ subdominio gratuito de **DuckDNS** (RNF-24).
     hechas con JavaScript; no hace falta dibujarla en el servidor). El texto vive en el código, con la fecha de su
     último cambio. El **correo de contacto** no va en el repositorio (es público): es `CONTACT_EMAIL` del `env` del
     servidor, que la página pide a `GET /api/privacy/contact`, sin sesión; vacío, la página manda a consultar en el
-    local.
+    local. No da ningún rol: el ancla del SuperAdministrador es otro ajuste, `OWNER_EMAIL`, que no se muestra
+    ([ADR-0047](0047-roles-y-permisos.md) §9).
 11. **El ingreso es la dirección del sitio** (`/`), la página de inicio que Google muestra al pedir permiso. Sin
     sesión, toda pantalla con marco manda ahí; la vuelta de Google llega a `/?google=<resultado>`. En la compu, con
     sesión, el ingreso pasa a Vender y reemplaza la dirección (RF-US-07); en el celular se queda, porque ahí el

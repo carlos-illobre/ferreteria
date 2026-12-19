@@ -1,8 +1,8 @@
 # Plan de construcción
 
 - **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores), la
-  parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P6, S1),
-  aprobada y en construcción. Cada tarjeta dice si está hecha.
+  parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P6, S1 y sus
+  correcciones S1a a S1f), aprobada y en construcción. Cada tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
   pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
   el despliegue en el único ambiente (pruebas, RNF-18).
@@ -551,15 +551,23 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 
 ### Ampliación del MVP: roles y permisos
 
-Pedida por el responsable (CU-19, RF-US-03, RF-US-15 a RF-US-30, [permisos.md](../requerimientos/permisos.md),
-ADR-0047). Sigue el proceso de una ampliación (Constitución 2.4): el análisis y el diseño ya están; empieza
-cuando el responsable aprueba ADR-0047 y estas tarjetas, y termina con la auditoría de seguridad (S1).
+Pedida por el responsable (CU-19, RF-US-03, RF-US-15 a RF-US-30, RF-US-32, RF-US-33,
+[permisos.md](../requerimientos/permisos.md), ADR-0047). Sigue el proceso de una ampliación (Constitución 2.4): el
+análisis y el diseño ya están; empieza cuando el responsable aprueba ADR-0047 y estas tarjetas, y termina con la
+auditoría de seguridad (S1) y sus correcciones (S1a a S1f).
 **Paralelización:** D5 corre desde el primer día, a la vez que P1. Después de P1 corren a la vez P2 (los
 `routes.ts` de las funcionalidades y `app/`), P3 (solo `roles/` y `admin/`) y P5 (solo `roles/onStart.ts` y
 `deploy/`). P6 espera a P2, porque agrega la confirmación al `allow` de P2, y corre a la vez que P3. P4a espera
 a P2 y D5 y corre a la vez que P3 y P6: toca las pantallas del negocio, `app/session.ts` y el menú; de `roles/` usa solo
 `GET /api/roles/grant`, y no toca `admin/`, `lib/http` ni el pedido de confirmar. P4b va al final porque junta lo de P3, P4a y P6 en
 Roles y Administración. No se paraleliza más: comparten la misma sesión y la misma prueba de seguridad.
+Las seis correcciones de S1 (S1a a S1f) corren a la vez, cada una en su área: S1a en `backend/login/`, S1b en
+`modules/access/`, `backend/roles/` (menos `onStart.ts`) y `backend/admin/`, S1c en `app/` del cliente (sesión y
+marco) y el catálogo del dispositivo, S1d en el pedido de confirmar del cliente, S1e en `backend/files/` y los
+puntos que suben archivos, y S1f en `deploy/` y `roles/onStart.ts`. Dos comparten archivos del cliente: en la hoja
+de roles de Administración, S1b decide qué roles se ofrecen y S1d, el aviso y los pasos de confirmar; si S1a cambia
+cómo arranca la confirmación con Google, toca solo esa llamada del pedido de confirmar. La que llega segunda
+mergea `main` antes de su PR.
 
 ```mermaid
 graph LR
@@ -571,6 +579,12 @@ graph LR
   P1 --> P3 --> P4b
   P1 --> P5 --> S1
   P4b --> S1
+  S1 --> S1a
+  S1 --> S1b
+  S1 --> S1c
+  S1 --> S1d
+  S1 --> S1e
+  S1 --> S1f
 ```
 
 **D5 · Diseño: Roles, roles en Administración y avisos sin permiso** (RF-US-16 a RF-US-18, RF-US-20, RF-US-22,
@@ -632,7 +646,7 @@ hecha
 - **Depende de:** P1.
 - **Lee:** ADR-0047 §6 y §9; `src/backend/app/main.ts` (las tareas al arrancar); `deploy/app-setup.sh`,
   `deploy/oracle/README.md`.
-- **Dueña de:** `src/backend/roles/onStart.ts` (al arrancar, `CONTACT_EMAIL` queda autorizado y con los dos roles
+- **Dueña de:** `src/backend/roles/onStart.ts` (al arrancar, el ancla de ADR-0047 §9 queda autorizada y con los dos roles
   fijos, sin quitarle nada a nadie); `deploy/app-setup.sh` con las filas de `superAdmin` y `admin` para el primer
   correo; el registro del arranque sin el correo (el paso a paso de `deploy/oracle/README.md` ya está escrito).
 - **Pruebas:** ancla al arrancar (correo nuevo, quitado, ya SuperAdministrador, sin nadie con Administrador, otro
@@ -697,15 +711,159 @@ hecha
   una persona que tiene solo parte de sus permisos; las capturas del aviso de cliente bloqueado («actual» y «con
   cambios», claro y oscuro, compu y celular) aprobadas antes del PR.
 
-**S1 · Auditoría de seguridad de roles y permisos** (Constitución 2.4.4) — M · pendiente
+**S1 · Auditoría de seguridad de roles y permisos** (Constitución 2.4.4) — M · hecha
 - **Depende de:** P4b, P5.
 - **Lee:** ADR-0047, permisos.md, CU-19 y el código que agregaron o cambiaron P1 a P6 (sus PR lo listan).
 - **Cómo:** tres agentes que no construyeron la ampliación, uno por área, a la vez: servidor (`src/modules/access/`,
   `allow` en cada ruta, eventos, confirmación reciente, ancla), pantallas (lo que el cliente guarda y muestra según
-  los permisos) y despliegue (`deploy/app-setup.sh`, `CONTACT_EMAIL`). Cada uno entrega sus hallazgos con
-  gravedad y cómo reproducirlos.
+  los permisos) y despliegue (`deploy/app-setup.sh`, el ancla). Cada uno entrega sus hallazgos con gravedad y cómo
+  reproducirlos: `SRV-n` (servidor), `UI-n` (pantallas) y `DEP-n` (despliegue).
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el
   responsable lo aceptó de forma explícita.
+- **Lo que se decidió:** los hallazgos se corrigen en S1a a S1f y, el de la imagen del despliegue (DEP-6), en el
+  PR #209, que endurece el flujo del despliegue. El responsable acepta estos, sin tarea:
+  - **SRV-7, UI-9** (una confirmación vale 5 minutos para varias acciones): es el diseño de RF-US-29 y ADR-0047 §8.
+  - **SRV-8, UI-4, UI-11** (`GET /api/roles/grant` nombra roles y personas a cualquiera que entra; «Darse roles»
+    ve la lista de correos): es el diseño de RF-US-28 y de permisos.md.
+  - **SRV-9** (nombres de rol con letras que imitan a un rol fijo): solo puede hacerlo quien ya crea roles.
+  - **DEP-7** (volver a una imagen firmada más vieja): pide poder mover la imagen publicada.
+  - **DEP-10** (la regla de rama del ambiente `pruebas` no limita `workflow_run`): el límite es el `if:` del
+    despliegue, y es correcto.
+  - **DEP-11** (restaurar una copia de la base): restaura también los roles que tenía.
+  - **UI-10** (los enlaces de Anomalías y Sugerencias a la operación no miran el permiso de esa pantalla): la
+    pantalla de destino muestra igual el aviso «sin permiso».
+  - **DEP-12** (el agente de los parsers): sus puntos quedan en la ampliación siguiente
+    ([ampliaciones.md](ampliaciones.md)).
+
+Cada corrección: una prueba permanente reproduce cada hallazgo de su tarjeta (falla sin el arreglo y pasa con él) y
+cita el id del hallazgo y el requisito o la sección del ADR que protege. Ninguna cambia ADR-0047, los requerimientos
+ni los casos de uso: si hace falta un cambio de la especificación que la tarjeta no dice, para y avisa.
+
+**S1a · Una huella nueva pide prueba reciente** (SRV-1, SRV-6; RF-US-29, RF-US-33, ADR-0047 §8) — M · pendiente
+- **Depende de:** S1.
+- **Lee:** ADR-0047 §8, ADR-0031 §1 a §3; RF-US-29, RF-US-33; `src/backend/login/` (registrar la huella,
+  `confirm/*`, `googleConfirm.ts`), `app/access.ts`.
+- **Dueña de:** `src/backend/login/` y su migración si hace falta; en el cliente, solo la llamada que arranca la
+  confirmación con Google y el paso de entrar otra vez con Google antes de registrar la huella, si hace falta.
+- **Cómo:**
+  - **SRV-1** (con solo la cookie de un celular desbloqueado se registra una passkey propia y con ella se
+    confirma): registrar una passkey pide prueba reciente: la sesión salió de un ingreso con Google hace menos de
+    10 minutos, o está confirmada.
+  - **SRV-6** (un enlace de otro sitio arranca la confirmación con Google y confirma la sesión que lleva el
+    navegador): la confirmación con Google solo termina si la arrancó la aplicación desde esa misma sesión; el
+    estado queda atado a la sesión, sirve una vez y vence pronto. Un enlace de otro sitio no la arranca.
+- **Pruebas:** una por hallazgo, como dice S1. Además: una sesión recién creada por Google registra la huella; una
+  sesión vieja sin confirmar, no (403); la vuelta de
+  Google con un estado de otra sesión, ya usado o vencido no confirma.
+- **Listo cuando:** el recorrido de SRV-1 falla en el primer paso; si algo cambia en pantalla, el responsable
+  aprobó las capturas.
+
+**S1b · Nadie da más permisos de los que tiene** (SRV-2, SRV-3, SRV-4, SRV-10; RF-US-20, RF-US-25, RF-US-32,
+ADR-0047 §2 y §3) — M · pendiente
+- **Depende de:** S1.
+- **Lee:** ADR-0047 §2 y §3; RF-US-18, RF-US-20, RF-US-25, RF-US-32; permisos.md; `src/modules/access/` (y su
+  `README.md`), `src/backend/roles/`, `src/backend/admin/`; `features/roles/`, `features/admin/`.
+- **Dueña de:** `src/modules/access/`, `src/backend/roles/` (menos `onStart.ts`), en `src/backend/admin/` dar y quitar
+  roles y quitar cuentas; en `features/roles/` y `features/admin/`, qué permisos y qué roles se ofrecen.
+- **Cómo:**
+  - **SRV-2** («Roles» solo, o «Darse roles» solo, alcanzan para tener todos los permisos que no son exclusivos):
+    nadie suma a un rol un permiso que no tiene, y nadie da un rol (a otro o a sí mismo) con un permiso que no
+    tiene (RF-US-32). Quitar no tiene ese límite. El SuperAdministrador no lo tiene.
+  - **SRV-3** (dos SuperAdministradores que se quitan el rol a la vez dejan ninguno) y **SRV-4** (un rol dado
+    mientras se quita la cuenta queda y vuelve al autorizarla otra vez): los permisos de quien actúa, la persona y
+    su estado se leen dentro de la misma transacción que escribe.
+  - **SRV-10**, del lado del código: los comentarios y el `README.md` del módulo dicen lo mismo que ADR-0047.
+  - Las pantallas no ofrecen lo que el servidor rechaza: la hoja de roles y el editor de un rol no ofrecen los
+    permisos ni los roles que van más allá de los propios.
+- **Pruebas:** una por hallazgo, como dice S1. Además: el SuperAdministrador da cualquier rol; quitar un permiso o un
+  rol no tiene el límite; las pantallas con permisos parciales no ofrecen lo que no se puede dar.
+- **Listo cuando:** ninguno de los recorridos de SRV-2 a SRV-4 funciona; si algo cambia en pantalla, el responsable
+  aprobó las capturas.
+
+**S1c · El dispositivo olvida lo que ya no puede ver** (UI-1, UI-2, UI-12; RF-US-24, RF-US-31, RNF-29, ADR-0029 §4,
+ADR-0047 §4 y §5) — M · pendiente
+- **Depende de:** S1.
+- **Lee:** ADR-0047 §4 y §5, ADR-0029 §4; RF-US-24, RF-US-31, RNF-29; `app/session.ts`, `app/App.tsx`, `app/frame/`
+  (`SessionLayer.tsx`, `ScreenLacking.tsx`), `domain/DeviceCatalog/`, `domain/Access/canDo.ts`, la venta en curso
+  guardada.
+- **Dueña de:** `app/session.ts`, `app/App.tsx`, `app/frame/SessionLayer.tsx` y `ScreenLacking.tsx`,
+  `domain/DeviceCatalog/`, `domain/Access/`, lo que cada store guarda en el dispositivo.
+- **Cómo:**
+  - **UI-1** (la copia del catálogo, con costos y stock, queda en el dispositivo después de perder sus permisos):
+    con `permissionsChanged`, al «Salir», al vencer la sesión o al entrar otra cuenta, el dispositivo borra la copia
+    del catálogo y todo lo guardado cuyo permiso la cuenta que queda ya no tiene. La copia de otra cuenta se borra.
+  - **UI-2** (lo protegido que ya está en pantalla queda después de perder parte de los permisos, o al entrar otra
+    persona encima): si cambian los permisos, la pantalla abierta vuelve a cargar lo que el servidor manda ahora; si
+    entra otra cuenta encima, la pantalla vuelve a cargar y no se repiten los pedidos que esperaban.
+  - **UI-12** (antes de que llegue la cuenta se dibujan todas las acciones): antes de que llegue la cuenta no se
+    dibuja ninguna acción.
+- **Pruebas:** una por hallazgo, como dice S1 (recorridos completos: el catálogo del dispositivo vacío después de
+  perder el rol; la tarjeta de correos de Administración se va al perder «Autorizar correos»). Además: la misma cuenta
+  que vuelve a entrar después de cerrar Chrome no baja el catálogo otra vez (RNF-13).
+- **Listo cuando:** ningún dato protegido queda en el dispositivo ni en pantalla después de perder su permiso; si
+  algo visible cambia, el responsable aprobó las capturas.
+
+**S1d · La confirmación dice la verdad** (UI-3, UI-6, UI-7, UI-8, UI-13; RF-US-29, CU-19) — S · pendiente
+- **Depende de:** S1.
+- **Lee:** ADR-0047 §8; RF-US-29; CU-19 «Flujo — confirmar un cambio de poder»; `lib/http` (el pedido de confirmar),
+  `app/confirmAgain.ts`, `app/confirmReturn.ts`, `app/frame/ConfirmLayer.tsx`, `app/frame/useFingerprintConfirm.ts`,
+  `features/admin/` (la hoja de roles y `userRoleActions.ts`).
+- **Dueña de:** esos archivos del pedido de confirmar; en la hoja de roles, el aviso de confirmar y los pasos que
+  se repiten.
+- **Cómo:**
+  - **UI-6** («Listo: se guardó el cambio» antes de guardar): el aviso sale solo después de que el servidor guardó.
+  - **UI-7** (`?google=confirmed` sin nada pendiente dice «se guardó»): sin nada pendiente, no muestra nada.
+  - **UI-3** (varios roles en un guardado: después de confirmar se pierden los pasos que seguían): después de
+    confirmar se repiten todos los pasos pendientes.
+  - **UI-8** (un segundo pedido de confirmar deja colgado el primero): espera al primero o se suma a él.
+  - **UI-13** (la hoja de roles no avisa que cambiar los roles comunes de un Administrador pide confirmar): lo avisa.
+- **Pruebas:** una por hallazgo, como dice S1.
+- **Listo cuando:** el responsable aprobó las capturas de los textos que cambian.
+
+**S1e · Cada archivo pide el permiso de su pantalla** (SRV-5, UI-5; RF-US-19, RF-US-24, ADR-0047 §3) — M · pendiente
+- **Depende de:** S1.
+- **Lee:** ADR-0047 §3; RF-US-19, RF-US-24; permisos.md; `src/backend/files/`, `src/backend/app/commonRoutes.ts` y
+  `serveFile.ts`, y cada punto que guarda un archivo (capturas de Sugerencias, fotos leídas, planillas, fotos de
+  productos, logos de clientes).
+- **Dueña de:** `src/backend/files/`, `serveFile.ts` y su ruta, una migración propia si hace falta guardar de qué
+  funcionalidad es cada archivo, y en cada punto que sube un archivo, solo la línea que lo registra.
+- **Cómo:** **SRV-5 y UI-5** (`/api/files/:name` pide solo la sesión: un archivo visto una vez sigue a mano después
+  de perder el permiso): el servidor busca de qué funcionalidad es el archivo y pide su permiso (las capturas,
+  `feedback.manage`; cada foto leída, el permiso de la pantalla que la leyó; las planillas, `lists.import`; las
+  fotos de productos, los del catálogo; los logos, los de clientes). Un archivo que no es de nadie responde 404. La
+  pantalla no cambia.
+- **Pruebas:** una por hallazgo, como dice S1; además, cada tipo de archivo con y sin su permiso.
+- **Listo cuando:** una cuenta sin el permiso de la pantalla dueña recibe 403 o 404 por cada tipo de archivo.
+
+**S1f · Los roles fijos van a un correo propio** (DEP-1, DEP-2, DEP-3, DEP-4, DEP-5, DEP-8, DEP-9, DEP-13; RF-US-13,
+RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · pendiente
+- **Depende de:** S1. En producción, además, A10.
+- **Lee:** ADR-0047 §6 y §9, ADR-0031 §10, ADR-0032; RF-US-13, RF-US-21, RF-US-30; `src/backend/roles/onStart.ts`,
+  `src/backend/privacy/`, la regla de correo de `src/shared/admin/schemas.ts`; `deploy/` (`app-setup.sh`, los
+  scripts de instalación, `env.example`, `oracle/README.md`).
+- **Dueña de:** `src/backend/roles/onStart.ts`, `deploy/` y la regla de correo que comparten la aplicación y el
+  instalador.
+- **Cómo:**
+  - **DEP-1 y DEP-2** (el correo público de Privacidad recibe SuperAdministrador, también con un error de tipeo o si
+    es un buzón compartido): el ancla es `OWNER_EMAIL`, nunca se muestra; `CONTACT_EMAIL` queda solo para
+    Privacidad. Al dar un rol fijo a una cuenta que no lo tenía, el registro dice qué cuenta (su id, si es nueva y si
+    entró alguna vez) y avisa al teléfono del responsable por el tema de ntfy que el servidor ya tiene (sin secreto
+    nuevo).
+  - **DEP-3 y DEP-4** (recuperar un ancla robada es una carrera; desactivar una cuenta por SQL deja sus roles y el
+    arranque se los da a la cuenta más vieja): el ancla nunca recurre a «la cuenta más vieja» y cuenta solo las
+    cuentas activas, igual que `app-setup.sh`. El README desactiva una cuenta y cambia el correo del ancla con
+    `sql.sh` sin dejar filas viejas en `user_role`, y quita la cuenta robada antes de reiniciar.
+  - **DEP-5** (el README le pide a root editar `env` dentro de la carpeta del usuario de la aplicación): `env` se
+    edita sin que root escriba dentro de esa carpeta.
+  - **DEP-8** (`app-setup.sh --email` acepta correos que la aplicación rechaza, y con otro correo no dice que no
+    hizo nada): el instalador pide el correo dos veces, no sigue si no coinciden o si la aplicación lo rechazaría, y
+    avisa cuando ya hay cuentas y no lo agrega.
+  - **DEP-9** (el registro del ancla no dice qué cuenta cambió): como en DEP-1.
+  - **DEP-13** (el despliegue automático puede reiniciar el contenedor a mitad de la instalación): la aplicación
+    queda instalada antes de arrancar el despliegue automático.
+  - `deploy/` sigue siendo una base limpia que sirve para otra aplicación.
+- **Pruebas:** una por hallazgo, como dice S1; las pruebas de `deploy/`, también como usuario sin root.
+- **Listo cuando:** las pruebas están en verde y el README dice el paso de A10.
 
 ## Acciones del responsable
 
@@ -720,6 +878,7 @@ hecha
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio) y cargarlo en `env` | V7 (solo para el issue real) |
 | A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
+| A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) |
 
 ## Cómo se verifica un cambio
 

@@ -12,7 +12,7 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 ## Flujo principal — entrar en el celular
 1. El usuario abre el sistema y elige "Continuar con Google".
 2. El sistema verifica que el correo esté autorizado; si no, rechaza el acceso.
-3. La primera vez, ofrece registrar la huella; después la pide la primera vez de cada día. A los 30
+3. La primera vez, ofrece registrar la huella (justo después de entrar con Google, RF-US-33); después la pide la primera vez de cada día. A los 30
    días se entra otra vez con Google.
 
 ## Flujo principal — entrar en la laptop
@@ -33,8 +33,9 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
    propio correo.
 
 ## Flujo — primer día
-1. El responsable instala el sistema con el correo del primer usuario, que tiene los roles SuperAdministrador y
-   Administrador (RF-US-21), y después carga el mismo correo en `CONTACT_EMAIL`, el ancla (RF-US-30).
+1. El responsable instala el sistema con el correo del primer usuario (lo escribe dos veces), que tiene los roles
+   SuperAdministrador y Administrador (RF-US-21), y después carga el mismo correo en `OWNER_EMAIL`, el ancla
+   (RF-US-30). El correo de Privacidad (`CONTACT_EMAIL`) es aparte y no da ningún rol.
 2. En cada dispositivo se instala la aplicación desde el menú de Chrome (la aplicación no lo ofrece).
 3. El primer usuario entra en el celular con Google y registra la huella; después entra en la laptop
    con el QR.
