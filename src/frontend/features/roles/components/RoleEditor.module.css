@@ -1,0 +1,113 @@
+/* CU-19: the open role: its head, fields, notes and foot. */
+@layer components {
+  .editor {
+    min-height: 0;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-width: 0;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--s4);
+    align-items: start;
+  }
+  .left {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--urgent-text);
+  }
+  .about {
+    margin: 0;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .changed {
+    animation: changed-in 420ms var(--spring) both;
+  }
+  .own {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .own li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: var(--s3);
+    padding: 12px var(--s3);
+    border-radius: 14px;
+    background: var(--sunken);
+  }
+  .own li > svg {
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand-text);
+  }
+  .own li > span {
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-2);
+  }
+  .own b {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .advice {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .foot {
+    padding: var(--s3) var(--s5);
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    border-top: 1px solid var(--rule);
+    background: var(--sunken);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+  .grow {
+    flex: 1;
+  }
+  @media (max-width: 899px) {
+    .fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .foot {
+      padding: 0;
+      border: 0;
+      background: none;
+      width: 100%;
+    }
+  }
+  @keyframes changed-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+}

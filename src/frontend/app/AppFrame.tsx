@@ -6,6 +6,7 @@ import { screenTitle, ToastStack, Tooltips, useViewport } from "@lib/ui/index";
 import { LinkedPhoneLayer } from "@domain/LinkedPhone/LinkedPhoneLayer";
 import { PhotoForComputer } from "@features/receive/components/PhotoForComputer";
 import { findScreen } from "./findScreen";
+import { LazyConfirmLayer } from "./frame/LazyConfirmLayer";
 import { DesktopFrame } from "./frame/DesktopFrame";
 import type { FrameProps } from "./frame/frameProps";
 import { PhoneFrame } from "./frame/PhoneFrame";
@@ -52,6 +53,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
     <>
       {frame}
       <LazySessionLayer />
+      <LazyConfirmLayer />
       <LinkedPhoneLayer />
       {isPhone && <PhotoForComputer />}
     </>

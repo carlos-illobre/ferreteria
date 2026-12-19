@@ -1,5 +1,6 @@
 // The parameters of Administración and who may sign in (CU-02, RF-CF-02..04, RF-US-01).
 import type { InferOutput } from "valibot";
+import type { RoleChoice } from "../roles/types";
 import type { paramCatalog } from "./paramCatalog";
 import type { addCategorySchema, removeCategorySchema, saveParamsSchema, userEmailSchema } from "./schemas";
 
@@ -34,6 +35,8 @@ export interface AuthorizedUser {
   lastSeen: string;
   // The one signed in: nobody can take their own access away (RF-US-11).
   isYou?: boolean;
+  // RF-US-18: the ids of the person's roles, when the server sends them (CU-19).
+  roles?: string[];
 }
 
 // The id of a parameter of the catalogue (RF-CF-04).
@@ -44,11 +47,14 @@ export type ParamValues = Record<ParamId, number>;
 
 // GET /api/admin/admin: what Administración shows; the groups themselves are in paramGroups.ts.
 export interface AdminData {
-  // The values in use, in each parameter's unit: the changed ones and the catalogue's initial values.
-  values: ParamValues;
-  // RF-RE-03: the categories of fixed costs, in their order.
-  categories: string[];
+  // The values in use, in each parameter's unit: the changed ones and the catalogue's initial values. Left out for
+  // whoever may not change them (ADR-0047 §3): Administración then shows only who may sign in.
+  values?: ParamValues;
+  // RF-RE-03: the categories of fixed costs, in their order; left out with the values.
+  categories?: string[];
   users: AuthorizedUser[];
+  // RF-US-18: the roles that can be given, the fixed ones first, when the server sends them (CU-19).
+  roles?: RoleChoice[];
 }
 
 // GET /api/admin/admin as the server builds it: only the parts the person may see (ADR-0047 §3); someone who may

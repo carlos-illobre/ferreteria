@@ -1,0 +1,105 @@
+// CU-19 RF-US-16 RF-US-25
+import type { JSX } from "preact";
+import { countText } from "@lib/format/countText";
+import { Button, useViewport } from "@lib/ui/index";
+import type { Role } from "@shared/roles/types";
+import { firstOpen } from "../createRoles";
+import { useRoles } from "../useRoles";
+import text from "@lib/theme/text.module.css";
+import styles from "./RoleEditor.module.css";
+
+const Note = (): JSX.Element => {
+  const store = useRoles();
+  const people = store.opened.value?.people ?? 0;
+  const note = store.isDirty.value
+    ? "Cambios sin guardar"
+    : people
+      ? `Lo tienen ${countText(people, "persona")}`
+      : "Nadie lo tiene";
+  return <span class={`${text.quiet} ${text.grow}`}>{note}</span>;
+};
+
+// A new role: leave it or make it.
+const NewFoot = (): JSX.Element => {
+  const store = useRoles();
+  const leave = (): void => {
+    store.open(firstOpen(store.roles.value));
+    store.isPageOpen.value = false;
+  };
+  return (
+    <div class={styles.foot}>
+      <span class={text.grow} />
+      <Button variant="plain" onClick={leave}>
+        Cancelar
+      </Button>
+      <Button variant="primary" icon="plus" isBusy={store.isSaving.value} onClick={() => void store.save()}>
+        Crear el rol
+      </Button>
+    </div>
+  );
+};
+
+// The phone: small «Borrar» and «Descartar», «Guardar» across the rest.
+const PhoneFoot = ({ role }: { role: Role }): JSX.Element => {
+  const store = useRoles();
+  const isDirty = store.isDirty.value;
+  return (
+    <div class={styles.foot}>
+      {!role.fixed && (
+        <Button variant="danger" icon="trash-2" isIcon label="Borrar el rol" onClick={store.askDelete} />
+      )}
+      <Button
+        variant="plain"
+        isIcon
+        icon="rotate-ccw"
+        label="Descartar los cambios"
+        isDisabled={!isDirty}
+        onClick={store.discard}
+      />
+      <Button
+        variant="primary"
+        isDisabled={!isDirty}
+        isBusy={store.isSaving.value}
+        class={styles.grow}
+        onClick={() => void store.save()}
+      >
+        Guardar
+      </Button>
+    </div>
+  );
+};
+
+const DesktopFoot = ({ role }: { role: Role }): JSX.Element => {
+  const store = useRoles();
+  const isDirty = store.isDirty.value;
+  return (
+    <div class={styles.foot}>
+      {!role.fixed && (
+        <Button variant="danger" icon="trash-2" onClick={store.askDelete}>
+          Borrar
+        </Button>
+      )}
+      <Note />
+      <Button variant="plain" isDisabled={!isDirty} onClick={store.discard}>
+        Descartar
+      </Button>
+      <Button
+        variant="primary"
+        isDisabled={!isDirty}
+        isBusy={store.isSaving.value}
+        onClick={() => void store.save()}
+      >
+        Guardar cambios
+      </Button>
+    </div>
+  );
+};
+
+// The open role: delete it (not a fixed one), discard what changed or save it; the SuperAdministrador, nothing.
+export const RoleFoot = (): JSX.Element | null => {
+  const role = useRoles().opened.value;
+  const isPhone = useViewport().isPhone.value;
+  if (!role) return <NewFoot />;
+  if (role.fixed === "superAdmin") return null;
+  return isPhone ? <PhoneFoot role={role} /> : <DesktopFoot role={role} />;
+};

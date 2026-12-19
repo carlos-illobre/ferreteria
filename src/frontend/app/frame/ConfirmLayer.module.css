@@ -1,0 +1,43 @@
+/* RF-US-29: confirming a change of power. Computer: a card with Google; phone: a sheet with the fingerprint. */
+@layer components {
+  .card {
+    display: grid;
+    justify-items: stretch;
+    gap: var(--s3);
+    width: 440px;
+    padding: var(--s8) var(--s8) var(--s6);
+  }
+  .card > :first-child {
+    padding-bottom: var(--s2);
+  }
+  .sub {
+    margin: 0;
+    max-width: 360px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  /* Google's button is placed for Ingreso: here it goes in the flow, across the card. */
+  .google {
+    position: relative;
+    height: 60px;
+  }
+  .google > button {
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s2);
+  }
+  .sheet {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s2) var(--pad) calc(var(--s5) + var(--home-bar));
+  }
+  .sheet > div {
+    padding-bottom: var(--s4);
+  }
+}
