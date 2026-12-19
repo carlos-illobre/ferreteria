@@ -675,3 +675,15 @@ Las entradas no hablan del producto, solo del proceso.
   Roles, la hace quien tenga un rol con ese permiso, sea o no SuperAdministrador. Lección: no tratar al
   administrador como caso especial en las acciones; un solo mecanismo (rol → permisos) para todo, y diseñar
   solo la parte que pidió (auditoría queda para después).
+
+## Entrada 42 — Roles: los riesgos se cierran con permisos, no con reglas
+
+- **Corrección:** ante los huecos que marqué (escalar permisos editando un rol propio, quedarse sin
+  SuperAdministrador), el dueño los resolvió con permisos: «editar roles» solo vale para roles que uno no tiene,
+  y «Dar o quitar el rol SuperAdministrador» es un permiso aparte. La pérdida de una cuenta se cubre con dos
+  SuperAdministradores, no con un comando de emergencia. Lección: proponer primero la solución como permiso
+  configurable; una regla dura solo si no hay forma de expresarlo con permisos.
+- **Corrección:** el aviso de cambios sensibles es parte del módulo de auditoría que ya había pedido; no
+  adelantar pedazos de una funcionalidad pendiente dentro de otra.
+- **Le gustó:** que cada permiso declare de cuáles depende y se marquen solos.
+- **Le gustó:** que le marque los huecos del diseño cuando lo pide («¿le ves alguna falacia?»).
