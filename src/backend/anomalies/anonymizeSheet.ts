@@ -1,10 +1,11 @@
 // ADR-0025 §3, RF-LP-02, RF-LP-17, Constitución 11.1: the sample of a sheet no parser reads, safe for a public
 // issue and with the sheet's real structure. The notes that speak of the list, the column headers and the product
 // rows stay; every number changes for another of the same format; contact data and every other text become
-// invented values of the same form (sampleText). At most 50 rows a sheet.
+// invented values of the same form (sampleText); the sheets' names, as sampleName says. At most 50 rows a sheet.
 import type { SheetBook, SheetCell } from "@backend/app/readBook";
 import { sampleDigits } from "./sampleDigits";
 import { sampleInventor, type SampleInventor } from "./sampleInventor";
+import { sampleName } from "./sampleName";
 import { sampleText, type TextPlace } from "./sampleText";
 
 export const SAMPLE_ROWS = 50;
@@ -65,7 +66,7 @@ const sampleRows = (rows: Row[], inventor: SampleInventor, random: () => number)
   const titles = rows[header] ?? [];
   const cellOf = (keep: (text: string, column: number) => string) => (cell: SheetCell, column: number) =>
     isText(cell) ? keep(cell, column) : changed(cell, inventor, random);
-  const kept = (text: string): string => sampleText.withPieces(text, inventor);
+  const kept = (text: string): string => sampleText.kept(text, inventor);
   const invented = (place: TextPlace) => (text: string) => sampleText.invented(text, place, inventor);
   const note = (text: string): string => (sampleText.isListNote(text) ? kept(text) : invented("note")(text));
   // Without headers every column counts; with them, a text under no header may be anything.
@@ -82,7 +83,7 @@ const sampleRows = (rows: Row[], inventor: SampleInventor, random: () => number)
 export const anonymizeSheet = (book: SheetBook, random: () => number = Math.random): SheetBook => {
   const inventor = sampleInventor(random);
   return book.map(({ name, rows }) => ({
-    name,
+    name: sampleName(name, inventor),
     rows: sampleRows(rows.slice(0, SAMPLE_ROWS), inventor, random),
   }));
 };

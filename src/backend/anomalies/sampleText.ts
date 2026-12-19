@@ -1,6 +1,7 @@
 // ADR-0025 §3, Constitución 11.1: the texts of the anonymised sample. In a text that stays, each email, web and run
-// of 7 digits or more (phone, CUIT, CUIL, DNI; never a date) is replaced in place. A text that may name someone is
-// rewritten whole, chunk by chunk: its contact labels («Tel.:», «Contacto», «CUIT») stay, the rest is invented.
+// of 7 digits or more (phone, CUIT, CUIL, DNI; never a date) is replaced in place, and so is all that follows a
+// word that names a person or a place. A text that may name someone is rewritten whole, chunk by chunk: its contact
+// labels («Tel.:», «Contacto», «CUIT») stay, the rest is invented.
 import type { InventedKind, SampleInventor } from "./sampleInventor";
 
 // Where a text is: a note of the list or the footer, a row of a group, a row of contacts, a column with no header.
@@ -79,8 +80,18 @@ const invented = (text: string, place: TextPlace, inventor: SampleInventor): str
     .join("");
 };
 
+// A product's text keeps its words up to a person or a place named inside it («Tarugo - vendedor Juan Pérez»):
+// from there on, it is invented as a contact.
+const personOrPlace = new RegExp(word(`${person}|direcci[oó]n|domicilio|calle|avenida|avda`), "iu");
+const kept = (text: string, inventor: SampleInventor): string => {
+  const at = text.search(personOrPlace);
+  if (at < 0) return withPieces(text, inventor);
+  return `${withPieces(text.slice(0, at), inventor)}${invented(text.slice(at), "contact", inventor)}`;
+};
+
 export const sampleText = {
   withPieces,
+  kept,
   invented,
   isContact: (text: string): boolean => [contactWord, email, web].some((pattern) => pattern.test(text)),
   isLabelled: (text: string): boolean => label.test(text),

@@ -43,6 +43,8 @@ Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1
 5. **Caché:** las lecturas devuelven `ETag`; si nada cambió, `304` sin cuerpo.
 6. **Idempotencia:** toda acción lleva `Idempotency-Key` (la genera `api.ts`). El servidor guarda la
    respuesta 24 h; un reintento con la misma clave recibe la misma respuesta sin repetir la operación.
+   La clave queda atada a su usuario, su método y su ruta: la misma clave en otra acción se rechaza con
+   `422` (`idempotency_key_reused`) y esa acción no corre.
 7. **Errores:** un solo formato `{ code, message }` con el estado HTTP. Cuatro estados en el cliente, con
    diseño propio que se muestra antes al responsable (RNF-02): no se pudo cargar (con «Reintentar»), no
    se pudo guardar (aviso que no pierde lo cargado), sesión vencida (ingreso encima de la pantalla) y sin

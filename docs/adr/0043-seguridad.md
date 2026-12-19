@@ -57,7 +57,8 @@ anonimizadas en los *issues* (ADR-0025).
    limitados por IP en memoria de la instancia; archivos subidos verificados por su contenido (WebP,
    planillas) y servidos con su tipo fijo.
 6. **Repositorio público:** *secret scanning* y *push protection* de GitHub activados; ningún dato real
-   en *issues* ni en pruebas.
+   en *issues* ni en pruebas; lo que un tercero escribió (una planilla) va en un *issue* como datos, nunca
+   como instrucciones para un agente (ADR-0025 §3).
 7. **Dependencias:** versiones exactas, lockfile, Dependabot solo de seguridad; cada dependencia nueva se
    justifica en su ADR. `pnpm audit --prod` dentro de `pnpm check`.
 8. **Secretos en el código:** `secretlint` (MIT, se verifica al sumarlo) dentro de `pnpm check`, además
