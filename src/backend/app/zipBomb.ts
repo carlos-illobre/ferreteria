@@ -1,4 +1,4 @@
-// RNF-29: the tests' decompression bomb: a .xlsx of a few KB whose one file unpacks to 5 MB (over 100 times its size).
+// RNF-30: the tests' decompression bomb: a .xlsx of a few KB whose one file unpacks to 5 MB (over 100 times its size).
 import { CFB } from "xlsx";
 
 export const zipBomb = (): Uint8Array => {

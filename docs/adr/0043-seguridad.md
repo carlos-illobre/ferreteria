@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28, RNF-29; ADR-0021, ADR-0025, ADR-0028,
+- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28, RNF-29, RNF-30; ADR-0021, ADR-0025, ADR-0028,
   ADR-0031, ADR-0032
 
 ## Contexto
@@ -59,7 +59,7 @@ anonimizadas en los *issues* (ADR-0025).
    sea el propio dominio.
 5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso
    limitados por IP en memoria de la instancia; archivos subidos verificados por su contenido (WebP,
-   planillas) y servidos con su tipo fijo. Una planilla se lee dentro de topes (RNF-29): la .xlsx se
+   planillas) y servidos con su tipo fijo. Una planilla se lee dentro de topes (RNF-30): la .xlsx se
    descomprime primero para medirla, con zlib cortando al pasar el tope (los tamaños que declara un zip
    pueden mentir); después SheetJS corre en un **proceso aparte** (`node -e`), sin variables de entorno
    (sin secretos), con su propio tope de memoria y un tiempo máximo, de a una planilla por vez. Proceso y

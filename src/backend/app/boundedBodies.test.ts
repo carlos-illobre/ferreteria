@@ -1,4 +1,4 @@
-// RNF-29, ADR-0028 §3: like the security test with the routes, this walks every request schema of src/shared, so a
+// RNF-30, ADR-0028 §3: like the security test with the routes, this walks every request schema of src/shared, so a
 // new field is covered without writing anything: every text, number and list a client sends is bounded. A number
 // with no upper bound lets 1e999 (Infinity) or 1e300 through and becomes a 500; a text or a list with none can store
 // up to the body cap in one row.
@@ -83,19 +83,19 @@ const schemas = Object.entries(modules).flatMap(([file, exports]) =>
     .map(([name, schema]) => [`${file.replace("../../shared/", "")} ${name}`, schema as Node] as const),
 );
 
-describe("bounded request bodies (RNF-29)", () => {
-  it("RNF-29: the walk finds the request schemas", () => {
+describe("bounded request bodies (RNF-30)", () => {
+  it("RNF-30: the walk finds the request schemas", () => {
     expect(schemas.length).toBeGreaterThan(40);
   });
 
-  it.each(schemas)("RNF-29: %s bounds every text, number and list", (name, schema) => {
+  it.each(schemas)("RNF-30: %s bounds every text, number and list", (name, schema) => {
     expect(unbounded(schema, name)).toEqual([]);
   });
 
   it.each([
     ["an amount of 1e999 (Infinity)", { amount: "1e999" }],
     ["a name of 201 characters", { name: '"' + "x".repeat(201) + '"' }],
-  ])("RNF-29: a fixed cost with %s is refused with 400, not a 500", async (_, change) => {
+  ])("RNF-30: a fixed cost with %s is refused with 400, not a 500", async (_, change) => {
     const fields = {
       category: '"Servicios"',
       name: '"Luz"',

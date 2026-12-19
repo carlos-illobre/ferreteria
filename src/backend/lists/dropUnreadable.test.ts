@@ -1,4 +1,4 @@
-// RNF-29: at start, a pending sheet that can no longer be read within the limits is not read again at every start.
+// RNF-30: at start, a pending sheet that can no longer be read within the limits is not read again at every start.
 import { createHash } from "node:crypto";
 import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,8 +7,8 @@ import { zipBomb } from "@backend/app/zipBomb";
 import { onStart } from "./onStart";
 import { listed, listsApp, sheetOf } from "./testLists";
 
-describe("a pending sheet that can no longer be read (RNF-29)", () => {
-  it("RNF-29: it leaves Planillas by itself, its anomaly closes and its file is deleted", async () => {
+describe("a pending sheet that can no longer be read (RNF-30)", () => {
+  it("RNF-30: it leaves Planillas by itself, its anomaly closes and its file is deleted", async () => {
     const app = await listsApp();
     await app.importSheet(sheetOf("bulonera", [["B1", "Bulón 1/4", 10]]), { fileName: "Bulonera.xlsx" });
     const bomb = zipBomb();

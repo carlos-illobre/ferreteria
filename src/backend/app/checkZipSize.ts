@@ -1,4 +1,4 @@
-// RNF-29, ADR-0043 §5: before an .xlsx is read, every file in its zip is really unpacked (the sizes a zip declares
+// RNF-30, ADR-0043 §5: before an .xlsx is read, every file in its zip is really unpacked (the sizes a zip declares
 // can lie), off the event loop and stopping at the limit, so a decompression bomb never reaches SheetJS. Throws on
 // a zip over the limit or broken; readBook answers either as an unreadable sheet.
 import { promisify } from "node:util";
