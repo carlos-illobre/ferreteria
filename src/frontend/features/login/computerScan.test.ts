@@ -1,5 +1,6 @@
-// The phone lets the computer in (RF-US-02; ADR-0031 §4 steps 2–3): it reads the computer's code, the fingerprint
-// approves it, and the sheet closes; why the computer did not go in, in a toast. Against the mocks, no page.
+// The phone lets the computer in (RF-US-02; ADR-0031 §4 steps 2–3): it reads the computer's code, shows which computer
+// asked for it, its owner says it is theirs, the fingerprint approves it, and the sheet closes; why the computer did not
+// go in, in a toast. Against the mocks, no page.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { toastList } from "@lib/ui/Toast/toastList";
@@ -27,12 +28,28 @@ afterEach(() => {
   toastList.value = [];
 });
 
+// The code read; its owner says the computer that asked for it is theirs.
+const confirmed = async (): Promise<ReturnType<typeof scanning>> => {
+  const hook = scanning();
+  await vi.advanceTimersByTimeAsync(1500);
+  hook.latest().confirm();
+  return hook;
+};
+
 describe("letting the computer in", () => {
-  it("RF-US-02: the code is read, then the fingerprint approves it and the computer goes in", async () => {
+  it("RF-US-02: the code is read, its owner checks the computer, then the fingerprint approves it and it goes in", async () => {
     const hook = scanning();
     expect(api.saveCodeRead).toHaveBeenCalledWith("a-code-read-on-the-computer");
     await vi.advanceTimersByTimeAsync(1500);
-    expect(hook.latest().isRead).toBe(true);
+    expect(hook.latest()).toMatchObject({
+      step: "check",
+      computer: { browser: "Chrome", system: "Windows", askedAt: "10:00", isSameNetwork: true },
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(api.saveCodeApproval).not.toHaveBeenCalled();
+    hook.latest().confirm();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hook.latest().step).toBe("fingerprint");
     expect(closed).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1600);
     expect(api.saveCodeApproval).toHaveBeenCalledWith("a-code-read-on-the-computer");
@@ -51,8 +68,8 @@ describe("letting the computer in", () => {
 
   it("RF-US-09: a fingerprint the user cancelled says nothing; the sheet closes", async () => {
     vi.mocked(api.saveCodeApproval).mockRejectedValueOnce(new DOMException("Cancelled", "NotAllowedError"));
-    scanning();
-    await vi.advanceTimersByTimeAsync(1600);
+    await confirmed();
+    await vi.advanceTimersByTimeAsync(0);
     expect(toastList.value).toEqual([]);
     expect(closed).toHaveBeenCalledTimes(1);
   });
@@ -83,7 +100,7 @@ describe("why the computer did not go in", () => {
     const hook = scanning();
     await vi.advanceTimersByTimeAsync(0);
     expect(lastToast()).toBe(text);
-    expect(hook.latest().isRead).toBe(false);
+    expect(hook.latest().step).toBe("aim");
     expect(closed).toHaveBeenCalledTimes(1);
   });
 
@@ -101,8 +118,8 @@ describe("why the computer did not go in", () => {
     ],
   ])("RF-US-09: approving with %s", async (_, error, text) => {
     vi.mocked(api.saveCodeApproval).mockRejectedValueOnce(error);
-    scanning();
-    await vi.advanceTimersByTimeAsync(1500);
+    await confirmed();
+    await vi.advanceTimersByTimeAsync(0);
     expect(lastToast()).toBe(text);
     expect(closed).toHaveBeenCalledTimes(1);
   });

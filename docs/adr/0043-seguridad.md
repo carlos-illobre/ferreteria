@@ -54,7 +54,7 @@ anonimizadas en los *issues* (ADR-0025).
 4. **Cookies:** `__Host-session`, `HttpOnly`, `Secure`, `SameSite=Lax`; cada `POST` verifica que `Origin`
    sea el propio dominio.
 5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso
-   limitados por IP en memoria de la instancia; archivos subidos verificados por su contenido (WebP,
+   limitados por IP en memoria de la instancia; códigos vivos del QR, como mucho 10 por red (ADR-0031 §4); archivos subidos verificados por su contenido (WebP,
    planillas) y servidos con su tipo fijo.
 6. **Repositorio público:** *secret scanning* y *push protection* de GitHub activados; ningún dato real
    en *issues* ni en pruebas.

@@ -62,9 +62,26 @@ test.describe("states", () => {
     await shot(page, "login-read", { mask: countdown(page) });
   });
 
+  // RF-US-02: which computer asked for the code read, before the fingerprint.
+  test("computer to check (phone)", async ({ page }) => {
+    test.skip(!isPhone());
+    await scanSheet(page);
+    await page.getByText("¿Sos vos en esa compu?").waitFor();
+    await shot(page, "login-scan-check");
+  });
+
+  test("computer on another network (phone)", async ({ page }) => {
+    test.skip(!isPhone());
+    await openLogin(page, "light", "/?network=other");
+    await scanSheet(page);
+    await page.getByText("Otra, no la del celular").waitFor();
+    await shot(page, "login-scan-elsewhere");
+  });
+
   test("code read (phone)", async ({ page }) => {
     test.skip(!isPhone());
     await scanSheet(page);
+    await page.getByRole("button", { name: "Sí, soy yo" }).click();
     await page.getByText("Código leído").waitFor();
     await freeze(page);
     await shot(page, "login-scan-read");

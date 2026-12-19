@@ -139,17 +139,4 @@ describe("limits", () => {
     const response = await w.ask(path, phone(body, w.ip));
     expect(await codeOf(response)).toEqual([400, "invalid_body"]);
   });
-
-  it("ADR-0043 §5: past 1000 live codes nobody gets another until some expire", async () => {
-    const w = await world();
-    let status = 200;
-    for (let index = 0; index < 1001 && status === 200; index += 1)
-      status = (await w.ask("new", computer({}, w.ip))).status;
-    expect(status).toBe(429);
-    w.app.setNow("2026-12-16T15:05:00.000Z");
-    expect((await w.ask("new", computer({}, w.ip))).status).toBe(200);
-    // The rest of the file finds the memory empty again.
-    w.app.setNow("2026-12-16T15:10:00.000Z");
-    await w.ask("new", computer({}, w.ip));
-  });
 });

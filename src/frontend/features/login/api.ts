@@ -3,7 +3,15 @@
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
-import type { Account, CodeStep, CodeWait, ComputerCode, Device, GoogleResult } from "@shared/login/types";
+import type {
+  Account,
+  CodeComputer,
+  CodeStep,
+  CodeWait,
+  ComputerCode,
+  Device,
+  GoogleResult,
+} from "@shared/login/types";
 import type { ComputerQr } from "./computerQr";
 import { qrPath } from "./qrPath";
 
@@ -78,10 +86,9 @@ export const saveComputerSignIn = async (secret: string): Promise<void> => {
 // RF-US-02 on the phone: its own camera reads the computer's code (ADR-0035).
 export const isCodeSimulated: boolean = false;
 
-// The computer's code it read. 401: this phone has no session (it signs in first).
-export const saveCodeRead = async (code: string): Promise<void> => {
-  await http.post("/api/login/qr/read", { code });
-};
+// The computer's code it read: which computer asked for it. 401: this phone has no session (it signs in first).
+export const saveCodeRead = async (code: string): Promise<CodeComputer> =>
+  (await http.post<{ computer: CodeComputer }>("/api/login/qr/read", { code })).computer;
 
 // ADR-0031 §4: a fresh fingerprint answers the challenge the server keeps with the code read, and approves it (it
 // also unlocks this phone for the day): the computer goes in. 409: this phone has no fingerprint registered.

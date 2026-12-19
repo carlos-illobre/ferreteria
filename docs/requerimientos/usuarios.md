@@ -5,8 +5,11 @@
   (sin roles, RF-US-03).
 - **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector).
   Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente; al
-  escanearlo con el celular, este pide la huella y la laptop queda logueada. La laptop también
-  ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
+  escanearlo con el celular, este muestra **qué compu lo pidió** (navegador, sistema, la hora en que lo pidió y si
+  está en la misma red que el celular; el lugar no, porque saberlo exige un servicio de terceros) y pregunta
+  «¿Sos vos en esa compu?». Con «Sí, soy yo» pide la huella y la laptop queda logueada; con «No, cancelar» la
+  laptop no entra. Así, un código que otra persona hace llegar al celular (por mensaje o en otra pantalla) no le
+  abre a esa persona la sesión sin que el dueño del celular lo note. La laptop también ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho

@@ -2,19 +2,33 @@
 // (a deploy in between only shows a new code). A code is a public id, in the QR, and a secret only the computer that
 // asked for it has; only their hashes are kept. It lasts 60 s to be read and, once read, 60 s more for the
 // fingerprint, which signs a challenge kept with the code; expiry compares instants, nothing is scheduled. The computer waits on its own request, without
-// session, which learns only the steps of its own code.
+// session, which learns only the steps of its own code. The phone that reads it learns which computer asked
+// (ADR-0031 §4 step 2), so that its owner checks it is theirs before the fingerprint.
 import { randomBytes } from "node:crypto";
 import { ApiError } from "@backend/app/apiError";
 import { hashToken } from "@backend/app/hashToken";
-import type { CodeStep, CodeWait } from "@shared/login/types";
+import { shopClock } from "@backend/app/shopClock";
+import type { CodeComputer, CodeStep, CodeWait } from "@shared/login/types";
+import { computerOf } from "./computerOf";
 
 export const codeSeconds = 60;
-// Past this many live codes nobody gets a new one until some expire: the memory stays bounded.
+// ADR-0043 §5: a network holds at most this many live codes (a shop's few computers, each renewing its own), so
+// nobody without session can use up the codes of everyone; past maxCodes in all, nobody gets a new one until some
+// expire: the memory stays bounded.
+const maxPerNetwork = 10;
 const maxCodes = 1000;
+
+// The computer that asks for a code: its network (clientNetwork.ts) and its User-Agent.
+interface CodeAsker {
+  network: string;
+  userAgent: string;
+}
 
 interface Code {
   secretHash: string;
   until: number;
+  network: string;
+  computer: Omit<CodeComputer, "isSameNetwork">;
   // The phone session (its token's hash) that read it: only that one approves it.
   readBy: string | null;
   // The challenge the phone that read it must sign to approve it (ADR-0031 §4): used once, it expires with the code.
@@ -53,6 +67,13 @@ const live = (code: Code | undefined, now: Date): Code | undefined =>
 const gone = (): ApiError =>
   new ApiError(410, "code_expired", "The code no longer serves: scan the new one.");
 
+const tooMany = (): ApiError => new ApiError(429, "too_many_codes", "Too many codes: wait a while.");
+
+const checkRoom = (network: string): void => {
+  const ofNetwork = [...codes.values()].filter((code) => code.network === network).length;
+  if (codes.size >= maxCodes || ofNetwork >= maxPerNetwork) throw tooMany();
+};
+
 // The phone session that read a code, now.
 export interface CodeReader {
   code: string;
@@ -68,13 +89,15 @@ const readOf = ({ code, sessionHash, now }: CodeReader): Code => {
 };
 
 export const computerCodes = {
-  issue: (now: Date): { code: string; secret: string } => {
+  issue: (now: Date, { network, userAgent }: CodeAsker): { code: string; secret: string } => {
     prune(now.getTime());
-    if (codes.size >= maxCodes) throw new ApiError(429, "too_many_codes", "Too many codes: wait a while.");
+    checkRoom(network);
     const code = randomBytes(16).toString("base64url");
     const secret = randomBytes(32).toString("base64url");
     const entry = {
       secretHash: hashToken(secret),
+      network,
+      computer: { ...computerOf(userAgent), askedAt: shopClock(now) },
       readBy: null,
       challenge: null,
       userId: null,
@@ -83,13 +106,15 @@ export const computerCodes = {
     codes.set(hashToken(code), { ...entry, until: now.getTime() + codeSeconds * 1000 });
     return { code, secret };
   },
-  // The phone's session reads it: from now on only that session approves it, within 60 s.
-  read: (code: string, sessionHash: string, now: Date): void => {
+  // The phone's session reads it: from now on only that session approves it, within 60 s. It learns which
+  // computer asked for it.
+  read: ({ code, sessionHash, now }: CodeReader, network: string): CodeComputer => {
     const entry = live(codes.get(hashToken(code)), now);
     if (!entry || (entry.readBy ?? sessionHash) !== sessionHash || entry.userId) throw gone();
     entry.readBy = sessionHash;
     entry.until = now.getTime() + codeSeconds * 1000;
     tell(entry, "read");
+    return { ...entry.computer, isSameNetwork: entry.network === network };
   },
   // The challenge for the fingerprint that approves it, given only to the phone session that read it.
   ask: (reader: CodeReader, challenge: string): void => {

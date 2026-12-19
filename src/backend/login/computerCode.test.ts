@@ -5,7 +5,7 @@ import * as webauthn from "@simplewebauthn/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionCookie } from "@backend/app/sessionCookie";
 import type { ComputerCode } from "@shared/login/types";
-import { approve, codeOf, computer, enter, read, wait, world } from "./testCode";
+import { approve, codeOf, computer, enter, phone, read, wait, world } from "./testCode";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 // The phone's fingerprint is accepted (the checks it goes through are @simplewebauthn/server's).
@@ -26,7 +26,9 @@ describe("entering the computer with the phone", () => {
       seconds: 60,
     });
     const first = wait(w, "new");
-    expect(await (await read(w)).json()).toEqual({ isRead: true });
+    expect(await (await read(w)).json()).toEqual({
+      computer: { browser: null, system: null, askedAt: "12:00", isSameNetwork: true },
+    });
     expect(await first).toBe("read");
     const second = wait(w, "read");
     expect(await (await approve(w)).json()).toEqual({ isApproved: true });
@@ -70,6 +72,30 @@ describe("entering the computer with the phone", () => {
     expect(await wait(w, "new", "made-up-secret-of-no-code-at-all-0123456789")).toBe("expired");
     // Nor about a step its own code never reached.
     expect(await wait(w, "read", other.secret)).toBe("expired");
+  });
+});
+
+describe("which computer asked (QRLjacking)", () => {
+  const windowsChrome =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+
+  it("RF-US-02: the phone learns the browser, the system and the time the computer asked, and that it is on its network", async () => {
+    const w = await world();
+    w.app.setNow("2026-12-16T15:42:10.000Z");
+    const init = {
+      ...computer({}, w.ip),
+      headers: { Cookie: "", "X-Forwarded-For": w.ip, "User-Agent": windowsChrome },
+    };
+    const code = (await (await w.ask("new", init)).json()) as ComputerCode;
+    expect(await (await read({ ...w, code })).json()).toEqual({
+      computer: { browser: "Chrome", system: "Windows", askedAt: "12:42", isSameNetwork: true },
+    });
+  });
+
+  it("RF-US-02: a computer on another network is told as such", async () => {
+    const w = await world();
+    const elsewhere = phone({ code: w.code.code }, "203.0.113.9");
+    expect(await (await read(w, elsewhere)).json()).toMatchObject({ computer: { isSameNetwork: false } });
   });
 });
 

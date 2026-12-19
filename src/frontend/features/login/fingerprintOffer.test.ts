@@ -14,10 +14,11 @@ vi.mock("./mocks/api", { spy: true });
 const noFingerprint = new HttpError({ kind: "saveFailed", status: 409, code: "no_fingerprint", message: "" });
 const notice = async (): Promise<NonNullable<(typeof toastList.value)[number]["action"]>> => {
   vi.mocked(api.saveCodeApproval).mockRejectedValueOnce(noFingerprint);
-  testHook(() => useComputerScan(() => undefined))
-    .latest()
-    .read("a-code-read-on-the-computer");
+  const hook = testHook(() => useComputerScan(() => undefined));
+  hook.latest().read("a-code-read-on-the-computer");
   await vi.advanceTimersByTimeAsync(1500);
+  hook.latest().confirm();
+  await vi.advanceTimersByTimeAsync(0);
   const toast = toastList.value.at(-1);
   expect(toast).toMatchObject({
     text: "Para hacer entrar a la compu, primero registrá tu huella en este celular.",
