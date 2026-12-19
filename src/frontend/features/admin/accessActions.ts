@@ -41,13 +41,23 @@ const takeUser = (store: Admin, email: string): void => {
   const index = store.users.value.findIndex((user) => user.email === email);
   const user = store.users.value[index];
   if (!user || user.isYou) return;
+  const putBack = (): void => {
+    store.users.value = insertAt(store.users.value, index, user);
+  };
   store.users.value = store.users.value.filter((other) => other !== user);
-  void saveOrRetry(() => removeUser(email), userTexts);
-  showToast({
+  const hide = showToast({
     text: `Se quitó a ${email}`,
     onUndo: () => {
-      store.users.value = insertAt(store.users.value, index, user);
+      putBack();
       void saveOrRetry(() => addUser(email), userTexts);
+    },
+  });
+  // RF-US-29: removing an account with a fixed role asks to confirm who acts; not confirmed, it never happened.
+  void saveOrRetry(() => removeUser(email), {
+    ...userTexts,
+    revert: () => {
+      hide();
+      putBack();
     },
   });
 };

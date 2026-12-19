@@ -84,24 +84,34 @@ const pendingOf = (path: string, { body, headers }: Sent): PendingAction | null 
   return typeof body === "string" && key ? { path, body, key } : null;
 };
 
-// Whether the request may go again: once signed in (RF-US-10, not for an account taken away, RF-US-31) or once
-// the person confirmed who acts (RF-US-29). Cancelling either leaves the failure.
-const confirmedAgain = async (path: string, sent: Sent): Promise<boolean> => {
+// RF-US-29: whether the person confirmed who acts; null when there was nobody to ask (a file, before the app
+// says how).
+const confirmAnswer = async (path: string, sent: Sent): Promise<boolean | null> => {
   const action = pendingOf(path, sent);
-  return Boolean(action && (await httpSettings.confirmAgain?.(action)));
+  const ask = httpSettings.confirmAgain;
+  return action && ask ? Boolean(await ask(action)) : null;
 };
 
-const isAgain = async (path: string, sent: Sent, error: HttpError): Promise<boolean> => {
-  if (error.kind === "sessionExpired" && error.code !== ACCOUNT_REMOVED)
-    return Boolean(await httpSettings.signInAgain?.(path));
-  return error.code === CONFIRM_NEEDED && confirmedAgain(path, sent);
+// Confirmed, the same request goes again; cancelled, it fails as «cancelled»: nothing was done, nothing failed.
+const afterConfirm = async <T>(path: string, sent: Sent, error: HttpError): Promise<T> => {
+  const answer = await confirmAnswer(path, sent);
+  if (answer) return request<T>(path, sent);
+  if (answer === null) throw error;
+  throw new HttpError({ kind: "cancelled", status: error.status, code: error.code, message: error.message });
 };
+
+// RF-US-10: signing in again over the screen, but not for an account taken away (RF-US-31).
+const signedInAgain = async (path: string, error: HttpError): Promise<boolean> =>
+  error.kind === "sessionExpired" &&
+  error.code !== ACCOUNT_REMOVED &&
+  Boolean(await httpSettings.signInAgain?.(path));
 
 // An expired session asks to sign in again over the screen, a change of power to confirm who acts; then the same
 // request goes again (with the same Idempotency-Key): what was loaded is not lost.
 const failed = async <T>(path: string, sent: Sent, response: Response): Promise<T> => {
   const error = await failure(response, sent.method);
-  if (await isAgain(path, sent, error)) return request<T>(path, sent);
+  if (error.code === CONFIRM_NEEDED) return afterConfirm<T>(path, sent, error);
+  if (await signedInAgain(path, error)) return request<T>(path, sent);
   throw error;
 };
 

@@ -1,6 +1,6 @@
 // RF-US-29 (ADR-0047 §8) from the app's side, with the real HTTP client on a fake fetch: a change of power the
 // server keeps opens the confirmation over the screen; confirmed, the same action goes again; cancelled, it fails as
-// a save and is not repeated.
+// cancelled (not as a save) and is not repeated.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http } from "@lib/http/http";
 import { httpSettings } from "@lib/http/httpSettings";
@@ -35,11 +35,11 @@ describe("confirming a change of power", () => {
     expect(fakeFetch).toHaveBeenCalledTimes(2);
   });
 
-  it("RF-US-29: cancelled, the gate goes and the action fails without going again", async () => {
+  it("RF-US-29: cancelled, the gate goes and the action fails as cancelled, without going again", async () => {
     const saving = http.post("/api/admin/removeUser", { email: "usuario2@ejemplo.com" });
     await asked();
     answerConfirm(false);
-    await expect(saving).rejects.toMatchObject({ kind: "saveFailed", code: "confirm_needed" });
+    await expect(saving).rejects.toMatchObject({ kind: "cancelled", code: "confirm_needed" });
     expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 });

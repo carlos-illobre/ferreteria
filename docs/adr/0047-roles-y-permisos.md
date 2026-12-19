@@ -212,6 +212,8 @@
      Administrador); quien hace lo mismo con permisos comunes no confirma nada. Esa respuesta libera la
      `Idempotency-Key`: no se hizo nada. La pantalla hace la confirmación y repite el pedido, como con la sesión
      vencida (ADR-0031 §6): `lib/http` lo pide con `httpSettings.confirmAgain`, sin que cada pantalla lo maneje.
+     Si la persona cancela, el pedido falla como `cancelled`: no se hizo nada ni falló nada, así que solo se ve
+     «No se hizo el cambio» y `saveOrRetry` y `sendWithUndo` vuelven la pantalla a como estaba, sin aviso.
    - **Celular:** la huella con la passkey de siempre (SimpleWebAuthn, verificación del usuario obligatoria, ADR-0031
      §3): `POST /api/login/confirm/options` y `POST /api/login/confirm/fingerprint`, con sesión, verifican una firma
      de una passkey del mismo usuario sobre un desafío nuevo.

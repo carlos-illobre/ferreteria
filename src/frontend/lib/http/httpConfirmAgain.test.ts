@@ -42,11 +42,11 @@ describe("confirming who acts (RF-US-29)", () => {
     expect(again).toEqual(first);
   });
 
-  it("RF-US-29: cancelled, the action is not repeated and fails as a save", async () => {
+  it("RF-US-29: cancelled, the action is not repeated and fails as cancelled, not as a save", async () => {
     httpSettings.confirmAgain = async () => false;
     confirmNeeded();
     const error = await failureOf(http.post("/api/roles/give", {}));
-    expect(error).toMatchObject({ kind: "saveFailed", status: 403, code: "confirm_needed" });
+    expect(error).toMatchObject({ kind: "cancelled", status: 403, code: "confirm_needed" });
     expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 
