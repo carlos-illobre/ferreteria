@@ -1,6 +1,7 @@
 // The end of a reading (RF-GE-07, ADR-0026 §2, ADR-0024): confirmed or discarded, its photo is deleted and its
 // small record stays; the same photo read twice is kept while one of its readings waits.
 import { describe, expect, it } from "vitest";
+import { holdOnly } from "@backend/app/permissionFixtures";
 import { endReading } from "./endReading";
 import { hashOf, testReading, webpPhoto, type ReadingApp } from "./testReading";
 
@@ -21,6 +22,27 @@ const recordOf = (app: ReadingApp, id: string) =>
     .executeTakeFirst();
 
 describe("endReading", () => {
+  it("ADR-0047 §3: only whoever may use the screen that read a photo discards it", async () => {
+    const app = await testReading();
+    const { readingId } = (await (await app.read(webpPhoto(1), { kind: "invoice" })).json()) as {
+      readingId: string;
+    };
+    await holdOnly(app, ["receive.save"]);
+    const refused = await discard(app, { readingId });
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: "no_permission", permission: "invoices.manage" });
+    expect(app.files()).toHaveLength(1);
+    await holdOnly(app, ["invoices.manage"]);
+    expect((await discard(app, { readingId })).status).toBe(200);
+    expect(app.files()).toEqual([]);
+  });
+
+  it("RF-GE-07: discarding a reading that does not exist changes nothing", async () => {
+    const app = await testReading();
+    const missing = await discard(app, { readingId: "00000000-0000-7000-8000-000000000999" });
+    expect(await missing.json()).toEqual({});
+  });
+
   it("RF-GE-07 ADR-0024: confirming deletes the photo and records that the employee corrected the reading", async () => {
     const app = await testReading();
     const readingId = await readingOf(app, 1);

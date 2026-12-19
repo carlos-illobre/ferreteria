@@ -43,10 +43,18 @@ src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both si
 src/shared/money/                                      money as every screen and every server text writes it:
                                                        formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
+src/modules/<module>/{shared,server,migrations}/       reusable modules that know nothing of Ferrebress (access: roles
+                                                       and permissions, ADR-0047), each with its README.md
+src/shared/<feature>/permissions.ts                    the feature's permissions (`permissions: PermissionDeclaration[]`,
+                                                       as in docs/requerimientos/permisos.md), joined by glob in
+                                                       `@shared/roles/permissionCatalog`
 ```
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
-`src/backend/`).
-Imports: `shared` → nothing (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
+`src/backend/`), `@modules`.
+Imports: `src/modules/*` is the lowest layer: a module imports only itself (never above its folder), `kysely` (no
+`sql`), `hono` and `valibot`; its `shared/`, only itself and `valibot`. `shared` and `frontend` → a module's
+`shared/` only; `backend` → its `shared/` and `server/`.
+`shared` → nothing else (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
 `@shared/dates` and `@shared/money` (generic ISO-day functions that `shared` rules also need, and money texts the
@@ -189,12 +197,14 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - All queries through Kysely, written in the operation that needs them (no repositories). `sql`,
   `better-sqlite3` and `pg` only in `db/`; SQLite specifics only in `dialect.ts`, each marked
   `// non-portable: <PostgreSQL equivalent>` (ESLint).
-- Migrations: Kysely's schema builder; name `<yyyymmddhhmm>_<feature>_<what>.ts`; they export `up` only; column
+- Migrations: Kysely's schema builder; name `<yyyymmddhhmm>_<feature>_<what>.ts` (a module's: `<module>_<what>`, in
+  `src/modules/<module>/migrations/`, joined by `db/migrationFiles.ts`, which passes them `strictTable()` as their
+  `tableEnd`); they export `up` only; column
   types only `"text"` and `"integer"`; every table `.modifyEnd(strictTable())`; no `REAL`, autoincrement, rowid nor
   raw SQL (`pnpm checks`). They run at start, all pending ones in one transaction. A merged migration never
   changes: a new one fixes it. From production on, only migrations that add (tables, columns with a default,
   indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts` (`common.ts` for
-  what every feature uses); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
+  what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
   No database defaults: every insert writes every column.
 - Column names carry their unit (ADR-0023): `amount_cents` (totals, payments, cash), `list_price_e4` (ten-thousandths
   of a peso: list, unit and offer prices, costs), `markup_e2` (hundredths of a percent: markups, VAT, discounts,
@@ -312,3 +322,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
 | Indicador (métrica) | metric |
 | Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |
+| Rol / Permiso / Permisos que necesita | role / permission / `needs` |
+| Rol fijo / SuperAdministrador / Administrador | `fixedRole` (`FixedRole`) / `superAdmin` / `admin` |
+| Permiso exclusivo (solo del SuperAdministrador) | `exclusive` |
+| Catálogo de permisos | `permissionCatalog` (`buildCatalog`) |

@@ -4,6 +4,7 @@
 import { Hono } from "hono";
 import * as v from "valibot";
 import { ApiError } from "@backend/app/apiError";
+import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { validBody } from "@backend/app/validBody";
 import { isoDaySchema } from "@shared/dates/isoDaySchema";
@@ -32,12 +33,26 @@ const dayOf = (date: string | undefined): string => {
 };
 
 export const routes = new Hono<AppEnv>()
-  .get("/sales", async (c) => c.json(await salesScreen(c)))
-  .get("/day", async (c) => c.json(await salesDay(c.var.db, c.var.clock(), dayOf(c.req.query("date")))))
-  .post("/void", async (c) => c.json(await voidSale(c, await validBody(c, voidSaleSchema))))
-  .post("/return", async (c) => c.json(await returnSale(c, await validBody(c, returnSaleSchema))))
-  .post("/open", async (c) => c.json(await openCash(c, await validBody(c, openCashSchema))))
-  .post("/close", async (c) => c.json(await closeCash(c, await validBody(c, closeCashSchema))))
-  .post("/reopen", async (c) => c.json(await reopenCash(c, await validBody(c, reopenCashSchema))))
-  .post("/readNotebook", async (c) => c.json(await readNotebook(c)))
-  .post("/paper", async (c) => c.json(await savePaperSales(c, await validBody(c, paperSalesSchema))));
+  .get("/sales", allow("sales.view"), async (c) => c.json(await salesScreen(c)))
+  .get("/day", allow("sales.view"), async (c) =>
+    c.json(await salesDay(c.var.db, c.var.clock(), dayOf(c.req.query("date")))),
+  )
+  .post("/void", allow("sales.void"), async (c) =>
+    c.json(await voidSale(c, await validBody(c, voidSaleSchema))),
+  )
+  .post("/return", allow("sales.void"), async (c) =>
+    c.json(await returnSale(c, await validBody(c, returnSaleSchema))),
+  )
+  .post("/open", allow("cash.manage"), async (c) =>
+    c.json(await openCash(c, await validBody(c, openCashSchema))),
+  )
+  .post("/close", allow("cash.manage"), async (c) =>
+    c.json(await closeCash(c, await validBody(c, closeCashSchema))),
+  )
+  .post("/reopen", allow("cash.manage"), async (c) =>
+    c.json(await reopenCash(c, await validBody(c, reopenCashSchema))),
+  )
+  .post("/readNotebook", allow("sales.paper"), async (c) => c.json(await readNotebook(c)))
+  .post("/paper", allow("sales.paper"), async (c) =>
+    c.json(await savePaperSales(c, await validBody(c, paperSalesSchema))),
+  );

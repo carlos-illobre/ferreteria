@@ -5,11 +5,18 @@
 // A channel lives only as long as its session (ADR-0043 §4): «Salir» and quitar un correo close it at once (close());
 // each keep-alive checks the session again, so a phone locked at 23:59 or a session that expired closes it too.
 // An account taken away hears it on the channel (RF-US-31): EventSource cannot read the code of a 401.
+// An event that asks for a permission (eventPermissions) reaches a user only if they hold it when it is sent, read
+// then and not when the channel opened (ADR-0047 §4, RF-US-24); send() resolves once it went, or did not.
 import type { Context } from "hono";
 import { getCookie } from "hono/cookie";
 import { streamSSE } from "hono/streaming";
+import { permissionsOf } from "@modules/access/server/permissionsOf";
+import { canAny } from "@modules/access/shared/can";
+import type { PermissionId } from "@modules/access/shared/types";
 import type { ServerEvents } from "@shared/events/types";
+import { accessSetup } from "./access";
 import type { AppEnv } from "./appEnv";
+import { eventPermissions } from "./eventPermissions";
 import { findSession } from "./findSession";
 import { hashToken } from "./hashToken";
 import { sessionCookie } from "./sessionCookie";
@@ -20,6 +27,8 @@ interface Channel {
   sessionHash: string;
   write: (text: string) => void;
   close: () => void;
+  // The user's permissions as they are now.
+  permissions: () => Promise<ReadonlySet<PermissionId>>;
 }
 
 // Without traffic the mobile network or a proxy drops an idle connection (§1).
@@ -29,12 +38,27 @@ const channels = new Map<string, Set<Channel>>();
 const eventText = <K extends keyof ServerEvents>(name: K, data: ServerEvents[K]): string =>
   `data: ${JSON.stringify({ name, data })}\n\n`;
 
-const send = <K extends keyof ServerEvents>(userId: string, name: K, data: ServerEvents[K]): void => {
-  for (const channel of channels.get(userId) ?? []) channel.write(eventText(name, data));
+// A failure reading the permissions is logged: nobody waits for an event, and the event does not go.
+const send = async <K extends keyof ServerEvents>(
+  userId: string,
+  name: K,
+  data: ServerEvents[K],
+): Promise<void> => {
+  const own = [...(channels.get(userId) ?? [])];
+  const [first] = own;
+  const needed = eventPermissions[name];
+  const deliver = (): void => own.forEach((channel) => channel.write(eventText(name, data)));
+  if (!first || needed.length === 0) return deliver();
+  await first.permissions().then(
+    (permissions) => {
+      if (canAny(permissions, needed)) deliver();
+    },
+    (error: unknown) => console.error(error),
+  );
 };
 
-const sendAll = <K extends keyof ServerEvents>(name: K, data: ServerEvents[K]): void => {
-  for (const userId of channels.keys()) send(userId, name, data);
+const sendAll = async <K extends keyof ServerEvents>(name: K, data: ServerEvents[K]): Promise<void> => {
+  await Promise.all([...channels.keys()].map((userId) => send(userId, name, data)));
 };
 
 const tellPresence = (userId: string, own: Set<Channel>): void => {
@@ -64,7 +88,9 @@ const stream = (c: Context<AppEnv>): Response =>
     // The session check let the request in, so the cookie is there.
     const sessionHash = hashToken(String(getCookie(c, sessionCookie)));
     const write = (text: string): void => void sse.write(text);
-    const channel: Channel = { device, sessionHash, write, close: () => sse.abort() };
+    const permissions = (): Promise<ReadonlySet<PermissionId>> =>
+      permissionsOf(c.var.db, userId, accessSetup);
+    const channel: Channel = { device, sessionHash, write, close: () => sse.abort(), permissions };
     const ended = new Promise<void>((resolve) => sse.onAbort(resolve));
     channels.set(userId, own.add(channel));
     tellPresence(userId, own);

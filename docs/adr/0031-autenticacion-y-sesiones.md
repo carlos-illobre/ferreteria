@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-09 a RF-US-13, RF-US-31, CU-01; RNF-16, RNF-19, RNF-24, RNF-29
+- **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-09 a RF-US-13, RF-US-31, CU-01; RNF-16, RNF-19, RNF-24, RNF-29; [ADR-0047](0047-roles-y-permisos.md)
 
 ## Contexto
 Identidad de Google, huella con passkeys y QR para entrar en la laptop (RF-US-01, RF-US-02). En el
@@ -44,7 +44,9 @@ subdominio gratuito de **DuckDNS** (RNF-24).
      Con solo `openid` y `email` (alcances no sensibles) publicarla no pasa por la revisión de Google; verificar
      la marca es opcional y gratis. Paso a paso: `deploy/oracle/README.md` (A6).
 2. **Sesión:** 32 bytes al azar en una cookie `HttpOnly`, `Secure`, `SameSite=Lax` (nombre y prefijo en
-   ADR-0043); en la base, su hash, el usuario, el tipo de dispositivo y hasta cuándo vale.
+   ADR-0043); en la base, su hash, el usuario, el tipo de dispositivo y hasta cuándo vale. Qué puede hacer la
+   sesión lo dicen los roles de su usuario, leídos en cada pedido; los cambios de poder piden además confirmar
+   con la huella o con Google justo antes (`session.confirmed_until`, [ADR-0047](0047-roles-y-permisos.md) §3 y §8).
    - **Celular:** la sesión dura 30 días; cada día **la primera vez pide la huella** (passkey con
      verificación del usuario) y queda desbloqueada hasta las 23:59.
    - **Laptop:** cookie sin vencimiento (se borra al cerrar Chrome) y como mucho 7 días en el servidor.

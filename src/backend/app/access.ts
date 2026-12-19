@@ -1,0 +1,50 @@
+// Where Ferrebress plugs in the access module (ADR-0047 §2, §3): its catalogue, its two fixed roles, which of
+// its permissions the rules about roles ask for (RF-US-17, RF-US-18, RF-US-20, permisos.md) and the routes' guard.
+import { createAllow } from "@modules/access/server/createAllow";
+import { defaultAccessLimits } from "@modules/access/server/defaultAccessLimits";
+import type { AccessSetup } from "@modules/access/server/accessSetup";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import type { AppEnv } from "./appEnv";
+
+export const accessSetup: AccessSetup = {
+  catalog: permissionCatalog,
+  fixedRoles: [
+    // SuperAdministrador: only the catalogue's exclusive permissions; nobody changes it nor takes it from themselves.
+    {
+      id: "superAdmin",
+      name: "SuperAdministrador",
+      givePermission: "fixed.giveSuperAdmin",
+      editPermission: null,
+      isExclusiveOnly: true,
+      cannotRemoveFromSelf: true,
+      initialPermissions: [],
+    },
+    // Administrador: runs the system; starts with all of Administración and Roles, none of the business.
+    {
+      id: "admin",
+      name: "Administrador",
+      givePermission: "fixed.giveAdmin",
+      editPermission: "fixed.editAdmin",
+      isExclusiveOnly: false,
+      cannotRemoveFromSelf: false,
+      initialPermissions: ["params.edit", "users.manage", "roles.manage", "users.roles", "users.rolesSelf"],
+    },
+  ],
+  rules: {
+    manageRoles: "roles.manage",
+    giveOwnRoles: "users.rolesSelf",
+    giveRolesOfHolder: { roleId: "admin", permission: "fixed.rolesOfAdmin" },
+    giveRoles: "users.roles",
+    removeAccount: "users.manage",
+    removeFixedAccount: "fixed.removeAccount",
+  },
+  limits: defaultAccessLimits,
+};
+
+// The guard every route of routes.ts starts with (ADR-0047 §3): it reads the user's permissions on every request
+// (RF-US-24) and leaves them in c.var.permissions. isAllowGuard is for the security test.
+export const { allow, isAllowGuard } = createAllow<AppEnv>({
+  setup: accessSetup,
+  dbOf: (c) => c.var.db,
+  userIdOf: (c) => c.var.session.userId,
+});

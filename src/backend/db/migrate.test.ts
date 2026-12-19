@@ -46,6 +46,8 @@ const tables: Record<keyof Database, true> = {
   receiving: true,
   receiving_line: true,
   recount: true,
+  role: true,
+  role_permission: true,
   sale: true,
   sale_line: true,
   sale_return: true,
@@ -57,6 +59,7 @@ const tables: Record<keyof Database, true> = {
   supplier_invoice: true,
   supplier_sheet: true,
   user_preference: true,
+  user_role: true,
 };
 
 const migrated = async (): Promise<Kysely<Database>> => {

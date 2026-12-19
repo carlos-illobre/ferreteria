@@ -6,6 +6,9 @@ export interface ServerEvents {
   presence: { isPhoneConnected: boolean; isComputerConnected: boolean };
   // RF-US-31: this session's account was taken away; the device forgets what it kept and opens Ingreso.
   accountRemoved: Record<string, never>;
+  // RF-US-24, ADR-0047 §4: this user's roles, or the permissions of one of them, changed; the screen asks for its
+  // account again and redraws.
+  permissionsChanged: Record<string, never>;
   // ADR-0029 §3: product rows changed; a visible screen with a finder asks for what changed since its version.
   catalogChanged: { version: number };
   // RF-US-06, ADR-0030 §2: a code the user's phone read, for the screen open on their computer.

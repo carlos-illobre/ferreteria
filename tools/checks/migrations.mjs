@@ -1,5 +1,6 @@
-// ADR-0022 §3 and §7: migrations are named <yyyymmddhhmm>_<feature>_<what>.ts and use only the allowed
-// column types (text, integer); no raw SQL, REAL, autoincrement or rowid (non-portable code is in dialect.ts).
+// ADR-0022 §3 and §7: migrations, the app's and each reusable module's (ADR-0047 §7), are named
+// <yyyymmddhhmm>_<feature>_<what>.ts and use only the allowed column types (text, integer); no raw SQL, REAL,
+// autoincrement or rowid (non-portable code is in dialect.ts).
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { filesUnder, report } from "./files.mjs";
@@ -21,7 +22,7 @@ const problems = (file) => {
   ].map((problem) => `${file}: ${problem}`);
 };
 
-const migrations = filesUnder(["src/backend/db/migrations"], [".ts"]).filter(
-  (file) => !file.endsWith(".test.ts"),
+const migrations = filesUnder(["src/backend/db/migrations", "src/modules"], [".ts"]).filter(
+  (file) => /[/\\]migrations[/\\]/.test(file) && !file.endsWith(".test.ts"),
 );
 report("Migración", migrations.flatMap(problems));

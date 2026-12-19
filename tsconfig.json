@@ -22,7 +22,8 @@
       "@domain/*": ["./src/frontend/domain/*"],
       "@app/*": ["./src/frontend/app/*"],
       "@features/*": ["./src/frontend/features/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@modules/*": ["./src/modules/*"]
     }
   },
   "include": ["src"],

@@ -57,6 +57,10 @@ export interface AdminData {
   roles?: RoleChoice[];
 }
 
+// GET /api/admin/admin as the server builds it: only the parts the person may see (ADR-0047 §3); someone who may
+// see everything gets the whole AdminData.
+export type AdminParts = Partial<AdminData>;
+
 export type SaveParams = InferOutput<typeof saveParamsSchema>;
 export type UserEmail = InferOutput<typeof userEmailSchema>;
 export type AddCategory = InferOutput<typeof addCategorySchema>;

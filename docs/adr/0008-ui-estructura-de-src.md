@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (diseño de UI)
 - **Fecha:** 2026-12-13
-- **Requerimientos relacionados:** CU-01 a CU-17; Constitución art. 12
+- **Requerimientos relacionados:** CU-01 a CU-17; Constitución art. 12; [ADR-0047](0047-roles-y-permisos.md)
 
 ## Contexto
 Todo el código va en `src/`, separado de la documentación y del despliegue. `src/` tiene frontend y
@@ -44,6 +44,9 @@ src/
   `features`, `domain` ni `shared`; `app` importa de `lib`, `domain`, `features` y `shared`; una
   funcionalidad importa de `lib`, `domain` y `shared`, nunca de otra funcionalidad. Lo que dos
   funcionalidades comparten sube a `lib` (si es genérico) o a `domain` (si conoce el negocio).
+- **Módulos reutilizables** (`src/modules/<módulo>/`, alias `@modules`, [ADR-0047](0047-roles-y-permisos.md) §7): debajo de todas las
+  capas y sin saber nada de Ferrebress. `shared` y `frontend` importan solo su `shared/`; `backend`, también su
+  `server/`; el módulo no importa nada de la aplicación ni de otro módulo.
 - **Reglas del negocio:** nunca dentro de un componente. Las que usan los dos lados, en
   `shared/<feature>/`; el reparto entre `shared` y `backend` está en ADR-0019. El backend las aplica de
   verdad.

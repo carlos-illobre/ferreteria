@@ -1,6 +1,6 @@
 // Vitest (ADR-0046): everything that is not a browser test. The frontend runs in mocks mode; coverage must be 100 %
-// of the backend, the shared rules, the HTTP client, the screens' stores and rules (every feature's .ts) and the
-// pieces listed, the requests (api.ts) and the mocks aside: the end-to-end tests cover those.
+// of the backend, the reusable modules, the shared rules, the HTTP client, the screens' stores and rules (every
+// feature's .ts) and the pieces listed, the requests (api.ts) and the mocks aside: the end-to-end tests cover those.
 import { defineConfig } from "vitest/config";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
 import viteConfig from "./vite.config.ts";
@@ -19,6 +19,8 @@ export default defineConfig({
       include: [
         "src/backend/**/*.ts",
         "src/shared/**/*.ts",
+        // ADR-0047 §1: the reusable modules, tested on their own.
+        "src/modules/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
         // E1: the common states (RF-GE-01 to RF-GE-05) and the screens' stores.
         "src/frontend/lib/store/**/*.ts",

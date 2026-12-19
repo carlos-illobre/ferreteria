@@ -1,6 +1,7 @@
-// What Ingreso exchanges with the client (CU-01, ADR-0031): who is signed in and their fingerprint, and how a
-// sign-in with Google ended.
+// What Ingreso exchanges with the client (CU-01, ADR-0031): who is signed in, their fingerprint and permissions
+// (ADR-0047 §4), and how a sign-in with Google ended.
 import type { InferOutput } from "valibot";
+import type { PermissionId } from "@modules/access/shared/types";
 import type { Settings } from "../settings/types";
 import type { codeWaitSchema, deviceSchema } from "./schemas";
 
@@ -8,6 +9,12 @@ export type Device = InferOutput<typeof deviceSchema>;
 
 // The signed-in user as the frame and Configuración show them (CU-02).
 export type Account = Pick<Settings, "account" | "fingerprint">;
+
+// GET /api/login/account: the account and what it may do now, in the catalogue's order (ADR-0047 §4); the screens
+// ask again on «permissionsChanged».
+export interface SignedInAccount extends Account {
+  permissions: PermissionId[];
+}
 
 // How the return from Google ended, in ?google= of Ingreso (/): in, an account nobody authorized (CU-01 step 2), too
 // many failed attempts from this address (ADR-0031 §8), or anything else (cancelled, a forged answer).

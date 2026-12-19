@@ -1,0 +1,120 @@
+# Access module: roles and permissions
+
+For the AI agent of **another project** that wants roles and permissions. Read only this folder: the module knows
+nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules/access/` as it is.
+
+## What it does
+
+- **Permissions are fixed in code.** Each feature of the host declares its own (`PermissionDeclaration`: id, group,
+  name, explanation, `needs`, `exclusive`). `buildCatalog` joins them once and computes what each one needs,
+  directly or through another.
+- **Roles are made in the app.** A role is a name, a description and a set of permissions; a person may hold
+  several and can do whatever any of them allows. Someone without roles can do only what the host leaves open.
+- **Fixed roles** are declared by the host and never deleted nor renamed. One may be *exclusive-only*: it has, without
+  stored rows, every permission the catalogue marks `exclusive`, and no other role may store those (a «super admin»
+  that only hands out power). Another may start with `initialPermissions` and change only with its `editPermission`.
+- **Every rule about roles is a permission** the host names (`AccessRules`). The one fixed rule: nobody takes a
+  `cannotRemoveFromSelf` role from themselves, so one always remains.
+- **The server is the authority.** Permissions are read from the database on every request, so a role taken away
+  applies from the next one. Every route declares its permission as its first handler.
+- It does not draw screens: the host draws them with `can` and the operations below.
+
+## Files and functions
+
+```
+shared/   plain TypeScript (valibot only): the screens may import it
+  types.ts          PermissionId, PermissionDeclaration, PermissionGroup, PermissionCatalog, Role
+  buildCatalog.ts   buildCatalog(declarations) → PermissionCatalog; throws on an unknown id in needs, a repeated id,
+                    a cycle, an exclusive permission with needs or needed by another
+  withNeeds.ts      withNeeds(catalog, ids) → the ids plus what they need, without ids the catalogue lacks
+  can.ts            can(permissions, id), canAny(permissions, ids)
+  fixedRoles.ts     FixedRole: id, name, givePermission, editPermission (null: nobody), isExclusiveOnly,
+                    cannotRemoveFromSelf, initialPermissions
+  roleSchemas.ts    roleDraftSchema (name ≤ 40, description ≤ 200; a new role: id null, version 0),
+                    roleDeletionSchema
+server/   kysely and hono; only the host's backend imports it
+  tables.ts         AccessTables (Kysely types), AccessMigration
+  accessSetup.ts    AccessSetup { catalog, fixedRoles, rules, limits }, AccessRules, AccessLimits, Actor
+  defaultAccessLimits.ts   100 roles, 50 per person
+  accessWrite.ts    AccessWrite { db: Transaction, setup, actor }: what every operation that writes gets
+  accessError.ts    AccessError(status, refusal): refusal is the answer's body { code, message, permission? }
+  createAllow.ts    createAllow({ setup, dbOf, userIdOf }) → { allow, isAllowGuard }
+  permissionsOf.ts  permissionsOf(db, userId, setup) → Set of permissions
+  listRoles.ts      listRoles(db, setup) → Role[] (fixed first, then by name)
+  saveRole.ts       saveRole(write, draft, { id, createdAt }) → { id, version, userIds }
+  deleteRole.ts     deleteRole(write, { id, version }) → { userIds }
+  giveRole.ts       giveRole(write, { userId, roleId }) → whether it changed
+  takeRole.ts       takeRole(write, { userId, roleId }) → whether it changed
+  removeUserRoles.ts   removeUserRoles(trx, userId): when the host removes an account
+  canRemoveAccount.ts  canRemoveAccount(db, setup, { actor, userId }) → boolean
+  whoCanGrant.ts    whoCanGrant(db, setup, { permission, askerId }) → { roles, userIds } (not the asker)
+  createFixedRoles.ts  createFixedRoles(db, { fixedRoles, now }): for the host's migration; never touches a role
+                       that exists
+  grantFixedRoles.ts   grantFixedRoles(db, fixedRoles, userId): every fixed role to one user (the install)
+  accessFixtures.ts    the module's own test helpers (in-memory SQLite, an invented host)
+migrations/<yyyymmddhhmm>_access_<what>.ts   export up(db, tableEnd)
+```
+
+What each operation asks for (`AccessRules`, refusals as `AccessError`):
+
+| Operation | Asks for | Refuses with |
+|---|---|---|
+| `saveRole` of a new or common role | `manageRoles` | 403 `no_permission`; 400 `unknown_permission`, `exclusive_permission`, `needs_permission`; 409 `role_name_taken` (case and accents ignored), `too_many_roles`, `role_changed` (version is not the one read); 404 `role_not_found` |
+| `saveRole` of a fixed role | its `editPermission`; name and description stay | 409 `role_fixed` (also when `editPermission` is null) |
+| `deleteRole` | `manageRoles`; never a fixed role | 403, 404, 409 `role_fixed`, `role_changed` |
+| `giveRole`, `takeRole` of a fixed role | its `givePermission`, also on oneself | 403; 404; 409 `too_many_user_roles`; 403 `own_super_admin` (taking a `cannotRemoveFromSelf` role from oneself) |
+| `giveRole`, `takeRole` of a common role | to oneself `giveOwnRoles`; to someone holding `giveRolesOfHolder.roleId`, its permission; to anyone else `giveRoles` | same |
+| `canRemoveAccount` | `removeFixedAccount` if the user holds a fixed role, else `removeAccount` | — (boolean) |
+
+Every operation that writes runs inside the host's transaction (`db.transaction().execute((trx) => …)`), so it
+commits or rolls back with the host's own writes. `saveRole`, `deleteRole` change a role only at the `version` the
+screen read (a conditioned update: no row touched means someone changed it first). `giveRole` and `takeRole` are one
+role per call and idempotent. The returned `userIds` are the people the change reaches: tell their open screens.
+
+## Plugging it in, step by step
+
+1. **Path alias** `@modules` → `src/modules` in the TypeScript and bundler configs. The host's backend imports
+   `@modules/access/server/*` and `@modules/access/shared/*`; its screens and shared code, only `shared/*`.
+2. **Lint rule:** the module imports only itself (never above its folder), `kysely` without `sql`, `hono` and
+   `valibot`; `shared/`, only itself and `valibot`; its tests also `vitest` and `better-sqlite3`.
+3. **Migrations:** the host's migrator loads `src/modules/*/migrations/*.ts` next to its own, keyed by file name, and
+   calls each `up(db, tableEnd)` with how its engine ends a `CREATE TABLE`: SQLite `` sql`strict` ``, PostgreSQL
+   `` sql`` ``. Merge `AccessTables` into the host's database type.
+4. **Permissions:** one file per feature (`export const permissions: PermissionDeclaration[]`), joined by glob and
+   passed to `buildCatalog` at start: a catalogue that does not close throws and the server does not start.
+5. **Setup:** one file of the host builds `AccessSetup`: the catalogue, its fixed roles, its `rules` and
+   `defaultAccessLimits` (or its own).
+6. **Fixed roles:** a migration of the host calls `createFixedRoles(db, { fixedRoles, now })`. The install gives the
+   first account every fixed role (`grantFixedRoles` or the same rows by script).
+7. **Routes:** `const { allow, isAllowGuard } = createAllow({ setup, dbOf: (c) => c.var.db, userIdOf: (c) =>
+   c.var.session.userId })`. Every route starts with `allow("x.y")`, `allow.anyOf("a", "b")` (data several screens
+   share) or `allow.signedIn` (anyone signed in); the handler finds `c.var.permissions` (the host's context type
+   must declare it, `AccessEnv`). A guard naming an id the catalogue lacks throws when declared.
+8. **Errors:** the host's error handler answers an `AccessError` with `c.json(error.refusal, error.status)`.
+9. **Screens and API:** the host mounts its own routes that call `listRoles`, `saveRole`, `deleteRole`, `giveRole`,
+   `takeRole` and `whoCanGrant` (turning user ids into names), sends the user's permissions with their account and
+   draws only what `can` allows. Removing an account: check `canRemoveAccount` and call `removeUserRoles` in the same
+   transaction.
+
+## Tables
+
+| Table | Columns | Notes |
+|---|---|---|
+| `role` | `id`, `name`, `name_key` (unique), `description`, `version`, `created_at` | id: a host UUID or a fixed role's key; `name_key`: lowercase without accents |
+| `role_permission` | `role_id`, `permission` | key (`role_id`, `permission`); none for an exclusive-only role |
+| `user_role` | `user_id`, `role_id` | key (`user_id`, `role_id`), the index read on every request; `user_id` has no foreign key: the users table is the host's |
+
+Text and integer columns only, no raw SQL, no database defaults.
+
+## Tests
+
+The module's own tests (`*.test.ts` here) run without the host, on an in-memory SQLite database with only these
+migrations and an invented host. The host must have:
+
+- a test that builds its catalogue (`buildCatalog` with its glob), and one that its permissions match its
+  specification;
+- a route test that walks every route and fails if one does not start with an `allow` guard (`isAllowGuard`), and
+  that a user without roles gets 403 on every route with a permission;
+- its fixed-roles migration: both roles exist, with their initial permissions;
+- that what a screen may not see is not sent (build the answer by parts, with `can`);
+- that a permission taken away applies on the next request, and that removing an account removes its roles.

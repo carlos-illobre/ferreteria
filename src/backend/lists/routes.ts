@@ -1,6 +1,7 @@
 // Planillas (CU-04, P-12; ADR-0025, ADR-0028): the screen, a sheet's upload (.xlsx, .xls or .csv up to 20 MB,
 // RF-LP-10) and its import, with the answer to the VAT question when the parser does not know it (RF-LP-06).
 import { Hono } from "hono";
+import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { saveFile } from "@backend/app/saveFile";
 import { validBody } from "@backend/app/validBody";
@@ -9,6 +10,12 @@ import { importSheet } from "./importSheet";
 import { listsData } from "./listsData";
 
 export const routes = new Hono<AppEnv>()
-  .get("/lists", async (c) => c.json(await listsData(c.var.db, c.var.filesDir, c.var.clock())))
-  .post("/sheet", async (c) => c.json({ file: await saveFile(c, ["xlsx", "xls", "csv"]) }))
-  .post("/import", async (c) => c.json(await importSheet(c, await validBody(c, importSheetSchema))));
+  .get("/lists", allow("lists.import"), async (c) =>
+    c.json(await listsData(c.var.db, c.var.filesDir, c.var.clock())),
+  )
+  .post("/sheet", allow("lists.import"), async (c) =>
+    c.json({ file: await saveFile(c, ["xlsx", "xls", "csv"]) }),
+  )
+  .post("/import", allow("lists.import"), async (c) =>
+    c.json(await importSheet(c, await validBody(c, importSheetSchema))),
+  );

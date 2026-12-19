@@ -2,11 +2,11 @@
 
 - **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2 (prueba de proveedores de IA), la
   parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P6, S1),
-  propuesta y sin aprobar. Cada tarjeta dice si está hecha.
+  aprobada y en construcción. Cada tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
   pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
   el despliegue en el único ambiente (pruebas, RNF-18).
-- **Marco:** ADR-0019 a ADR-0046, `src/CONVENTIONS.md`. El frontend ya está hecho con datos de prueba
+- **Marco:** ADR-0019 a ADR-0047, `src/CONVENTIONS.md`. El frontend ya está hecho con datos de prueba
   ([plan del frontend](construccion-frontend.md)); sus «Reglas que siguen vigentes» rigen también acá.
 - **Fuera del MVP:** producción con dos instancias y despliegue sin corte, respaldos, observabilidad y
   alertas, auditoría (también la de los cambios de roles y permisos), trabajo sin conexión, pantalla de
@@ -559,7 +559,7 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
 - **Listo cuando:** el responsable aprueba las capturas (computadora y celular, claro y oscuro) y las visuales
   nuevas están en `tests/visual/`.
 
-**P1 · Módulo de acceso** (ADR-0047 §1, §2 y §7) — L · pendiente
+**P1 · Módulo de acceso** (ADR-0047 §1, §2 y §7) — L · hecha
 - **Depende de:** aprobación de ADR-0047.
 - **Lee:** ADR-0047, 0020, 0022, 0046; `src/CONVENTIONS.md` «Layout», «Backend» y «Database»; `eslint.config.js`,
   `vitest.config.ts`, `src/backend/db/migrate.ts`, `db/schema.ts`, `tools/checks/migrations.mjs`.
@@ -584,7 +584,7 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
 - **Listo cuando:** un agente puede enchufar el módulo en otro proyecto leyendo solo su `README.md`.
 
 **P2 · Permisos en todas las rutas y en el tiempo real** (RF-US-19, RF-US-24, RF-US-31, ADR-0047 §3, §4 y §6) — L ·
-pendiente
+hecha
 - **Depende de:** P1.
 - **Lee:** ADR-0047, 0030, 0031; permisos.md; `src/backend/app/` (`server.ts`, `security.test.ts`, `events.ts`,
   `sessionEnded.ts`), `src/shared/events/`, cada `src/backend/<f>/routes.ts`.
@@ -599,7 +599,7 @@ pendiente
   siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; una cuenta dada
   de baja (RF-US-31) no conserva permisos en ninguna sesión.
 
-**P5 · Ancla del SuperAdministrador** (RF-US-21, RF-US-30, ADR-0047 §9) — S · pendiente
+**P5 · Ancla del SuperAdministrador** (RF-US-21, RF-US-30, ADR-0047 §9) — S · hecha
 - **Depende de:** P1.
 - **Lee:** ADR-0047 §6 y §9; `src/backend/app/main.ts` (las tareas al arrancar); `deploy/app-setup.sh`,
   `deploy/oracle/README.md`.

@@ -6,7 +6,13 @@ const dir = (path: string): string => new URL(path, import.meta.url).pathname;
 
 export default defineConfig({
   publicDir: false,
-  resolve: { alias: { "@backend": dir("./src/backend"), "@shared": dir("./src/shared") } },
+  resolve: {
+    alias: {
+      "@backend": dir("./src/backend"),
+      "@shared": dir("./src/shared"),
+      "@modules": dir("./src/modules"),
+    },
+  },
   build: {
     ssr: "src/backend/app/main.ts",
     target: "node22",
