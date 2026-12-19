@@ -699,3 +699,13 @@ Las entradas no hablan del producto, solo del proceso.
 - **Le gustó:** comparar con la implementación de ferrebress y tomar cuatro ideas (permisos declarados por cada
   parte, aviso de edición simultánea, topes, «Sin permiso» dice quién lo da) sin traer sus reglas fijas.
 - **Decisión de proceso:** el dueño pidió consultar ferrebress en esta ocasión; fuera de eso sigue sin consultarse.
+
+## Entrada 44 — Roles: recuperación por el archivo de configuración y Administradores acotados
+
+- **Corrección:** propuse un comando de emergencia en el VPS para recuperar el SuperAdministrador; el dueño
+  prefirió una línea en el archivo de configuración del servidor más un reinicio, que es como ya se cargan los
+  demás datos sensibles. Lección: reusar el mecanismo de operación que ya existe antes de inventar uno nuevo.
+- **Le gustó:** pedir otra vez la huella o el ingreso con Google para los cambios de poder.
+- **Decisión de proceso:** su regla «un Administrador no le asigna roles a otro» se expresó como permiso, y se
+  sumó «darse roles a uno mismo» como permiso aparte que decide el SuperAdministrador. Cuando una regla del
+  dueño cierra solo parte de un riesgo, decirle qué parte queda abierta y ofrecer el complemento como permiso.
