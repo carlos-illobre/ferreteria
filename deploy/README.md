@@ -198,9 +198,6 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 - *Secret scanning* y *push protection* activados (repositorio público).
 - **Token de los workflows, solo lectura por defecto:** *Settings* → *Actions* → *General* → *Workflow
   permissions* → *Read repository contents and packages permissions*. Cada workflow pide lo que necesita.
-- **`main` protegida** (*Settings* → *Rules* → *Rulesets* → *New branch ruleset*, rama `main`: *Require a pull
-  request before merging*): así ningún token, tampoco el de un workflow, empuja directo a `main`, que es lo único
-  que `deploy.yml` firma.
 
 ### 5. Orden de la primera vez
 
