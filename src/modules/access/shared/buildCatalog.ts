@@ -48,5 +48,6 @@ export const buildCatalog = (declarations: readonly PermissionDeclaration[]): Pe
     groups: groupsOf(declarations),
     closure: new Map(declarations.map(({ id }) => [id, closureOf(id, map, [])])),
     exclusive: new Set(declarations.filter((declaration) => declaration.exclusive).map(({ id }) => id)),
+    confirm: new Set(declarations.filter((declaration) => declaration.confirm).map(({ id }) => id)),
   };
 };

@@ -21,9 +21,10 @@ export interface SendWithUndo {
 
 // RF-GE-05: if it fails, it stays in memory, in a notice that does not close by itself, until «Reintentar».
 // «Reintentar» sends it with the same key.
-const sendNow = ({ send, failedText, savedText }: SendWithUndo): Promise<void> => {
+// RF-US-29: not confirming who acts puts the screen back, as «Deshacer» would.
+const sendNow = ({ send, undo, failedText, savedText }: SendWithUndo): Promise<void> => {
   const key = crypto.randomUUID();
-  return saveOrRetry(() => send(key), { text: failedText, retriedText: savedText });
+  return saveOrRetry(() => send(key), { text: failedText, retriedText: savedText, revert: undo });
 };
 
 // The screen already shows the result; the request waits for «Deshacer» and goes out after 5 s, or at once

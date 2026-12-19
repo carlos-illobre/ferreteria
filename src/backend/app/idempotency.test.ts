@@ -1,7 +1,9 @@
 // Idempotency-Key (ADR-0028 §6): an action retried on a shaky network runs once.
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import { allow } from "./access";
 import type { AppEnv } from "./appEnv";
+import { confirmedNow } from "./confirmFixtures";
 import { testApp } from "./testApp";
 
 // A made-up action that counts how many times it really ran.
@@ -20,6 +22,10 @@ const probeWith = (state: { runs: number; fail?: boolean; wait?: Promise<void> }
     .post("/refund", (c) => {
       state.runs += 1;
       return c.json({ refunded: true });
+    })
+    .post("/power", allow("fixed.giveAdmin"), (c) => {
+      state.runs += 1;
+      return c.json({ given: true });
     });
 const withProbe = (probe: Hono<AppEnv>): Parameters<typeof testApp>[0] => ({
   routes: { "../probe/routes.ts": { routes: probe } },
@@ -92,5 +98,16 @@ describe("idempotency", () => {
     expect(await refund.json()).toMatchObject({ code: "idempotency_key_reused" });
     expect(state.runs).toBe(1);
     expect(await (await request("/api/probe/charge", charge("k1"))).json()).toEqual({ run: 1 });
+  });
+
+  it("RF-US-29: a refusal that asks to confirm frees the key: once confirmed, the same request runs", async () => {
+    const state = { runs: 0 };
+    const app = await testApp(withProbe(probeWith(state)));
+    const first = await app.request("/api/probe/power", charge("k9"));
+    expect(await first.json()).toMatchObject({ code: "confirm_needed" });
+    await confirmedNow(app);
+    const again = await app.request("/api/probe/power", charge("k9"));
+    expect(await again.json()).toEqual({ given: true });
+    expect(state.runs).toBe(1);
   });
 });

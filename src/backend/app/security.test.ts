@@ -1,9 +1,12 @@
 // The security test (ADR-0046, ADR-0043 §4–5, ADR-0047 §3): it walks every route of every <feature>/routes.ts, so
 // a new route is covered without writing anything: it starts with an allow guard, someone without roles gets 403
-// on every route that asks for a permission, and only what anyone signed in may do skips one (RF-US-22); 401
+// on every route that asks for a permission, and only what anyone signed in may do skips one (RF-US-22); an action
+// with a permission marked confirm answers 403 confirm_needed until the session confirmed who acts (RF-US-29); 401
 // without session, 403 from another site, 413 with too much body.
 import { describe, expect, it } from "vitest";
-import { allow, isAllowGuard } from "./access";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { allow, guardIds, isAllowGuard } from "./access";
+import { confirmedNow } from "./confirmFixtures";
 import { featureModules } from "./featureModules";
 import { featureRoutes, type FeatureRoute } from "./featureRoutes";
 import { isRead } from "./isRead";
@@ -13,6 +16,10 @@ import { testApp } from "./testApp";
 const routes = featureRoutes(featureModules.routes);
 const actions = routes.filter((route) => !isRead(route.method));
 const guarded = routes.filter((route) => route.first !== allow.signedIn);
+// The actions whose guard lets in a permission that asks to confirm (ADR-0047 §8).
+const confirming = actions.filter((route) =>
+  (guardIds(route.first) ?? []).some((id) => permissionCatalog.confirm.has(id)),
+);
 const name = ({ method, path }: FeatureRoute): string => `${method} ${path}`;
 const each = (list: FeatureRoute[]): (readonly [string, FeatureRoute])[] =>
   list.map((route) => [name(route), route] as const);
@@ -24,6 +31,8 @@ const forAnyone = [
   "POST /api/login/fingerprint/new",
   "POST /api/login/fingerprint/save",
   "POST /api/login/signOut",
+  "POST /api/login/confirm/options",
+  "POST /api/login/confirm/fingerprint",
   "GET /api/settings/preferences",
   "POST /api/settings/preferences",
   "POST /api/feedback/shot",
@@ -55,6 +64,25 @@ describe("security of every route", () => {
         message: "This needs a permission you do not have.",
         permission: expect.any(String),
       });
+    },
+  );
+
+  it("ADR-0047 §8: some action asks to confirm (the list below is not empty)", () => {
+    expect(confirming.map(name)).toContain("POST /api/admin/removeUser");
+  });
+
+  it.each(each(confirming))(
+    "RF-US-29: %s with only the SuperAdministrador answers 403 confirm_needed until confirmed",
+    async (_, { method, path }) => {
+      const test = await testApp();
+      await holdOnly(test, []);
+      await test.db.insertInto("user_role").values({ user_id: test.userId, role_id: "superAdmin" }).execute();
+      const response = await test.request(path, { method });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ code: "confirm_needed", permission: expect.any(String) });
+      await confirmedNow(test);
+      const confirmed = await test.request(path, { method });
+      expect(await confirmed.json()).not.toMatchObject({ code: "confirm_needed" });
     },
   );
 

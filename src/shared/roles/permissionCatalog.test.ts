@@ -71,4 +71,8 @@ describe("permissionCatalog", () => {
       .map(({ id }) => id);
     expect([...permissionCatalog.exclusive].sort()).toEqual(exclusive.sort());
   });
+
+  it("RF-US-29: every exclusive one asks to confirm who acts, and no other does", () => {
+    expect([...permissionCatalog.confirm].sort()).toEqual([...permissionCatalog.exclusive].sort());
+  });
 });

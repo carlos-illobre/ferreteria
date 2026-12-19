@@ -25,6 +25,7 @@ export const addPhone = async (
       expires_at: "2027-01-15T15:00:00.000Z",
       unlocked_until: unlockedUntil,
       created_at: "2026-12-16T15:00:00.000Z",
+      confirmed_until: null,
     })
     .execute();
 };

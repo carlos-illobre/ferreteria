@@ -56,7 +56,12 @@ describe("session", () => {
   it("ADR-0031 §2: the routes see who asks", async () => {
     const { request, userId } = await testApp(withProbe);
     const response = await request("/api/probe/screen");
-    expect(await response.json()).toEqual({ userId, email: "user@example.com", device: "computer" });
+    expect(await response.json()).toEqual({
+      userId,
+      email: "user@example.com",
+      device: "computer",
+      isConfirmed: false,
+    });
   });
 
   it.each([

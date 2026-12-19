@@ -1,10 +1,12 @@
-// The app: the router with every screen inside the frame (ADR-0009), and the dev gallery in development.
+// The app: the router with every screen inside the frame (ADR-0009), and the dev gallery in development. A change
+// made away from the screen opens it again (screenReload, RF-US-29).
 import type { JSX } from "preact";
 import { lazy, LocationProvider, Route, Router } from "preact-iso";
 import { AppFrame } from "./AppFrame";
 import { routePath } from "./routePath";
 import { screens } from "./screens";
 import { NotReadyScreen } from "./NotReadyScreen";
+import { screenReload } from "./screenReload";
 
 // Dev only: the gallery of lib/ui pieces, without a menu entry; the production build drops it.
 const devRoutes = import.meta.env.DEV
@@ -20,7 +22,7 @@ const devRoutes = import.meta.env.DEV
 export const App = (): JSX.Element => (
   <LocationProvider>
     <AppFrame>
-      <Router>
+      <Router key={screenReload.value}>
         {screens.map(({ id, path, Screen }) => (
           <Route key={id} path={routePath(path)} component={Screen} />
         ))}

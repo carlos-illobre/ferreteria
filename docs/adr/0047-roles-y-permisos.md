@@ -204,22 +204,29 @@
      módulo no depende de `featureModules` ni de `AppEnv`.
 
 8. **Confirmación reciente (RF-US-29, encaja en ADR-0031):**
-   - Un permiso puede declarar `confirm: true`; en Ferrebress, todos los exclusivos. `allow` de una ruta con un
-     permiso así pide además una **prueba reciente atada a la sesión**: la columna nueva `session.confirmed_until`
-     (instante) tiene que ser futura; si no, 403 `confirm_needed`. La pantalla hace la confirmación y repite el
-     pedido, como con la sesión vencida (ADR-0031 §6).
+   - Un permiso puede declarar `confirm: true`; en Ferrebress, todos los exclusivos. Una **acción** (nunca una
+     lectura) usa un permiso así solo con una **prueba reciente atada a la sesión**: la columna nueva
+     `session.confirmed_until` (instante) tiene que ser futura. Sin ella, `allow` deja esos permisos fuera de
+     `c.var.permissions` y responde 403 `confirm_needed` cuando la ruta o la operación pide uno de ellos (también
+     dentro de `allow.anyOf`, solo cuando el caso concreto lo usa, como quitar una cuenta con rol fijo o dar
+     Administrador); quien hace lo mismo con permisos comunes no confirma nada. Esa respuesta libera la
+     `Idempotency-Key`: no se hizo nada. La pantalla hace la confirmación y repite el pedido, como con la sesión
+     vencida (ADR-0031 §6): `lib/http` lo pide con `httpSettings.confirmAgain`, sin que cada pantalla lo maneje.
+     Si la persona cancela, el pedido falla como `cancelled`: no se hizo nada ni falló nada, así que solo se ve
+     «No se hizo el cambio» y `saveOrRetry` y `sendWithUndo` vuelven la pantalla a como estaba, sin aviso.
    - **Celular:** la huella con la passkey de siempre (SimpleWebAuthn, verificación del usuario obligatoria, ADR-0031
      §3): `POST /api/login/confirm/options` y `POST /api/login/confirm/fingerprint`, con sesión, verifican una firma
      de una passkey del mismo usuario sobre un desafío nuevo.
    - **Compu:** el flujo OIDC de siempre (ADR-0031 §1) con `prompt=login` y `max_age=0`, desde
-     `GET /api/login/google?confirm=1`: la vuelta acepta solo si el `auth_time` del token es de este minuto y el
-     correo es el de la sesión; vuelve a la pantalla con `?google=confirmed`, y la pantalla guarda lo que se iba a
-     hacer en `sessionValue` para ofrecerlo de nuevo.
+     `GET /api/login/google?confirm=1&back=<ruta>`: la vuelta acepta solo si el `auth_time` del token es de este
+     minuto y el correo es el de la sesión; vuelve a `<ruta>` con `?google=confirmed`, `otherAccount` o
+     `notConfirmed`. La pantalla guarda lo que se iba a hacer en `sessionValue` y, confirmado, lo ofrece con
+     «Guardar el cambio»: repite el pedido y vuelve a cargar la pantalla.
    - Con la confirmación, el servidor fija `confirmed_until` = ahora + 5 minutos en **esa** sesión, no en las demás
      del usuario. Una cookie robada no tiene cómo conseguirla sin la huella o la cuenta de Google.
    - **Prueba:** la de seguridad, para cada ruta cuyo permiso tiene `confirm`, pide 403 `confirm_needed` con el
      permiso y sin la prueba, y 200 con la prueba; otra prueba falla si un permiso exclusivo no tiene `confirm`.
-   - El módulo no conoce la sesión: recibe `confirmedUntilOf(c)` al conectarse, igual que `userIdOf`.
+   - El módulo no conoce la sesión: recibe `isConfirmedOf(c)` al conectarse, igual que `userIdOf`.
 9. **Ancla del SuperAdministrador (RF-US-21, RF-US-30):** `CONTACT_EMAIL`, el ajuste que ya usa Privacidad
    (ADR-0031 §10), es también la cuenta que siempre vuelve a ser SuperAdministrador. Sin ajuste nuevo.
    - `src/backend/roles/onStart.ts` (tarea al arrancar, ADR-0020), en una transacción:

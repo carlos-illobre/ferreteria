@@ -22,7 +22,7 @@ const declare = (id: string, needs: string[] = [], exclusive = false): Permissio
   name: id,
   explanation: `Lets you ${id}.`,
   needs,
-  ...(exclusive ? { exclusive: true } : {}),
+  ...(exclusive ? { exclusive: true, confirm: true } : {}),
 });
 
 export const testDeclarations: PermissionDeclaration[] = [

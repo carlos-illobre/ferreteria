@@ -42,9 +42,11 @@ export const accessSetup: AccessSetup = {
 };
 
 // The guard every route of routes.ts starts with (ADR-0047 §3): it reads the user's permissions on every request
-// (RF-US-24) and leaves them in c.var.permissions. isAllowGuard is for the security test.
-export const { allow, isAllowGuard } = createAllow<AppEnv>({
+// (RF-US-24) and leaves them in c.var.permissions; an action uses a permission marked confirm only after the session
+// confirmed who acts (RF-US-29, ADR-0047 §8). isAllowGuard and guardIds are for the security test.
+export const { allow, isAllowGuard, guardIds } = createAllow<AppEnv>({
   setup: accessSetup,
   dbOf: (c) => c.var.db,
   userIdOf: (c) => c.var.session.userId,
+  isConfirmedOf: (c) => c.var.session.isConfirmed,
 });

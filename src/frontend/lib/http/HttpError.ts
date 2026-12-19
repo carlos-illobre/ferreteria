@@ -1,7 +1,9 @@
 // A failed request, typed by what the user sees (ADR-0028 §7; RF-GE-01 to RF-GE-04, RF-US-10): the screen
-// could not load, an action could not be saved, the session expired, there is no connection, or the server
-// no longer accepts this version of the app.
-export type HttpErrorKind = "loadFailed" | "saveFailed" | "sessionExpired" | "offline" | "oldVersion";
+// could not load, an action could not be saved, the session expired, there is no connection, the server
+// no longer accepts this version of the app, or the person chose not to confirm who acts (RF-US-29): nothing was
+// done and nothing failed, so the screen only goes back to how it was.
+export type HttpErrorKind =
+  "loadFailed" | "saveFailed" | "sessionExpired" | "offline" | "oldVersion" | "cancelled";
 
 export interface HttpErrorProps {
   kind: HttpErrorKind;

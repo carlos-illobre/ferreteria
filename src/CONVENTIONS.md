@@ -131,7 +131,9 @@ of its requirement.
   (`@lib/store/runHook`). A store's `.ts` imports toasts from their files (`@lib/ui/Toast/showToast`,
   `saveWithUndo`, `saveOrRetry`, `showFailure`): `lib/ui/index` loads every component, which needs a page.
 - A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A change already on
-  screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it.
+  screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
+  confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and
+  `saveOrRetry` (and `sendWithUndo`, with its `undo`) puts the screen back without any notice.
 - What a screen changes of a product (barcode, photo, %, place and minimum, write-off) goes through
   `domain/ProductEdits` (`productEdits(products)` for a list, its requests in `productEditsApi.ts`), never a copy
   in the feature's `api.ts`. The linked phone is `useLinkedPhone()` (`domain/LinkedPhone`; `ScanDialog` reads it
@@ -309,6 +311,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Usuario autorizado | authorizedUser |
 | Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |
 | Sesión / Volver a entrar (sesión vencida) | session / signInAgain |
+| Confirmar antes de un cambio de poder / Confirmación reciente | `confirm` (permiso), `confirm_needed`, `confirmAgain` / `session.confirmed_until`, `isConfirmed` |
 | Código QR para entrar en la compu | computerCode (`login_code`) |
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
