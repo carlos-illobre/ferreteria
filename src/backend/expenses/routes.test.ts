@@ -32,7 +32,7 @@ const withRecurring = async (): Promise<{ app: TestApp; id: string }> => {
   await post(app, "add", {
     body: { ...cost, name: "Agua", paidOn: "2026-11-20", amount: 21300, isRecurring: true },
   });
-  await dailyTask({ db: app.db, clock: () => new Date("2026-12-16T15:00:00.000Z") });
+  await dailyTask({ db: app.db, filesDir: app.filesDir, clock: () => new Date("2026-12-16T15:00:00.000Z") });
   const [line] = (await screen(app)).recurring;
   return { app, id: line?.id ?? "" };
 };

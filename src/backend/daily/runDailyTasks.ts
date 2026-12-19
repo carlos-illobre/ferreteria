@@ -2,30 +2,27 @@
 // answered; no timer. The conditional insert in daily_run picks who runs them, so with two instances they still
 // run once. If one fails it is logged and the day is released, so the next request runs them again (they are
 // idempotent).
-import type { Kysely } from "kysely";
 import type { MiddlewareHandler } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
-import type { Clock } from "@backend/app/clock";
-import type { Database } from "@backend/db/schema";
+import type { StartContext } from "@backend/app/featureModules";
 
-export type DailyTask = (run: { db: Kysely<Database>; clock: Clock }) => Promise<void>;
+// Like a start task, it gets the database, the clock and the folder of the stored files.
+export type DailyTask = (run: StartContext) => Promise<void>;
 export type DailyTasks = Record<string, { dailyTask: DailyTask }>;
 
-interface DayRun {
-  db: Kysely<Database>;
-  clock: Clock;
+interface DayRun extends StartContext {
   day: string;
 }
 
-const runDay = async ({ db, clock, day }: DayRun, tasks: DailyTasks): Promise<void> => {
+const runDay = async ({ db, clock, filesDir, day }: DayRun, tasks: DailyTasks): Promise<void> => {
   const { numInsertedOrUpdatedRows } = await db
     .insertInto("daily_run")
     .values({ day, started_at: clock().toISOString() })
     .onConflict((conflict) => conflict.column("day").doNothing())
     .executeTakeFirstOrThrow();
   if (numInsertedOrUpdatedRows === 0n) return;
-  for (const { dailyTask } of Object.values(tasks)) await dailyTask({ db, clock });
+  for (const { dailyTask } of Object.values(tasks)) await dailyTask({ db, clock, filesDir });
 };
 
 export const runDailyTasks = (tasks: DailyTasks): MiddlewareHandler<AppEnv> => {
@@ -33,7 +30,12 @@ export const runDailyTasks = (tasks: DailyTasks): MiddlewareHandler<AppEnv> => {
   let handledDay = "";
   return async (c, next) => {
     await next();
-    const run = { db: c.var.db, clock: c.var.clock, day: businessDay(c.var.clock()) };
+    const run = {
+      db: c.var.db,
+      clock: c.var.clock,
+      filesDir: c.var.filesDir,
+      day: businessDay(c.var.clock()),
+    };
     if (run.day === handledDay) return;
     handledDay = run.day;
     void runDay(run, tasks).catch(async (error: unknown) => {
