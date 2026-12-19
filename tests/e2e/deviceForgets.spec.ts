@@ -1,7 +1,7 @@
-// RNF-29 RF-US-24 (ADR-0047 §3; S1 UI-1, UI-2): the device forgets what the person may no longer see, on the real
-// backend: a role taken away takes the device's catalog (costs and stock) with it, also after reloading; another
-// account on a device someone else used finds neither their catalog nor their sale; and a permission taken away while
-// a screen is open loads that screen again without what it showed.
+// RNF-29 RF-US-24 RNF-13 (ADR-0047 §4; S1 UI-1, UI-2): the device forgets what the person may no longer see, on the
+// real backend: a role taken away takes the device's catalog (costs and stock) with it, also after reloading; the
+// same account signing in again keeps its catalog, another one finds neither the catalog nor the sale of the one
+// before; and a permission taken away while a screen is open loads that screen again without what it showed.
 import { expect, test, type Browser, type Page, type Response } from "@playwright/test";
 import { e2eBarePhoneToken, e2eNoRolesEmail, e2eNoRolesToken, e2ePhoneToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
@@ -66,7 +66,7 @@ test("S1 UI-1 RNF-29: a quien le quitan el rol se le borra el catálogo del disp
   expect(asked).toEqual([]);
 });
 
-test("S1 UI-1 RNF-29: otra cuenta en un celular que usó otra persona no encuentra su catálogo ni su venta", async ({
+test("S1 UI-1 RNF-29 RNF-13: la misma cuenta vuelve a entrar con su catálogo; otra no encuentra ni el catálogo ni la venta", async ({
   browser,
 }) => {
   const phone = await (await phoneContext(browser)).newPage();
@@ -78,7 +78,18 @@ test("S1 UI-1 RNF-29: otra cuenta en un celular que usó otra persona no encuent
     .click();
   await expect.poll(() => keptLines(phone)).toBe(1);
   await expect.poll(() => catalogDbs(phone)).toContain(CATALOG);
-  // That session ends (the phone's new day) and someone else signs in on the same phone.
+  // That session ends (the phone's new day): the same account signs in again and only asks what changed.
+  await phone.context().clearCookies();
+  const full: string[] = [];
+  phone.on(
+    "request",
+    (request) => void (request.url().endsWith("/api/catalog/full") && full.push(request.url())),
+  );
+  const caughtUp = phone.waitForResponse((response) => response.url().includes("/api/catalog/changes?"));
+  await signedIn(phone, "/sell", e2ePhoneToken);
+  await caughtUp;
+  expect([full, await keptLines(phone)]).toEqual([[], 1]);
+  // Someone else signs in on the same phone.
   await phone.context().clearCookies();
   const downloaded = phone.waitForResponse((response) => response.url().endsWith("/api/catalog/full"));
   await signedIn(phone, "/sell", e2eBarePhoneToken);
