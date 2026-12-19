@@ -113,7 +113,8 @@ of its requirement.
 - `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`; a failure is an `HttpError` with its `kind`); a
   photo or capture goes through `@lib/image` first (`shrinkImage(blob, imageSizes.x)`, ADR-0026 §1). `mocks/api.ts`
   keeps the same exports (`app/apiMocksMatch.ts`) and is used only in mocks mode (visual tests, `pnpm dev`, store
-  tests); `api.ts` never re-exports it.
+  tests) and, in the real build, in the sample phone's frame of the computer's Ingreso (`app/demo/`, ADR-0046 §7);
+  `api.ts` never re-exports it.
 - The menu's counts (open anomalies, orders awaiting goods) load once after the session (`app/menuCounts.ts`);
   the screens that change them update `openAnomalyCount` (`domain/Anomaly`).
 - Store tests (`features/<f>/<name>.test.ts`, Node, no page): `vi.mock("./mocks/api", { spy: true })`, then

@@ -62,6 +62,15 @@ agentes antes que recursos.
    | El agente, mientras trabaja | Las pruebas del archivo que tocó; las visuales solo de la pantalla que cambió (`-g <pantalla>`) | Instantáneo |
    | `pnpm check` (`pnpm test`, que falla si queda código sin probar) | Reglas, casos de uso, stores, seguridad, parsers y base | Segundos |
    | GitHub Actions en cada PR, trabajos en paralelo (salvo un cambio que es solo documentación, ADR-0041 §1) | Pruebas visuales y recorridos completos | Minutos, mientras se revisa el PR |
+7. **Los `mocks/` en el build real, solo para el celular de muestra:** el celular del ingreso en la
+   computadora es la aplicación misma dentro de un marco (`?demo=1`, lineamientos «Ingreso en la
+   computadora»). En el build que habla con el backend, cada módulo con su gemelo en `mocks/` se usa a
+   través de un conmutador (`tools/vite/demoMocks.ts`, `app/demo/`): responde el módulo real, salvo dentro de
+   ese marco, que antes de arrancar carga aparte todos los `mocks/` y los pone en su lugar. `?demo=1` vale solo
+   en un marco de una página del mismo sitio; ahí la aplicación no le pide nada al servidor (`/api/` responde
+   como sin conexión y los eventos no se abren) y lo que guarda en el dispositivo queda en memoria del marco.
+   Los `mocks/` no entran en la primera carga; el service worker los guarda como cualquier archivo del build
+   (ADR-0036). Lo prueba `tests/e2e/demoPhone.spec.ts`.
 
 ## Justificación
 - **Seguridad:** la prueba que recorre todas las rutas cubre sola cada ruta nueva; los casos de uso

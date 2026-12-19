@@ -1,5 +1,6 @@
 import preact from "@preact/preset-vite";
 import { defineConfig } from "vite";
+import { demoMocks } from "./tools/vite/demoMocks.ts";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
 import { serviceWorker } from "./tools/vite/serviceWorker.ts";
 
@@ -8,13 +9,14 @@ const dir = (path: string): string => new URL(path, import.meta.url).pathname;
 // The browser app lives in src/frontend; src/backend will have its own build (ADR-0008).
 // APP_BASE: the folder where GitHub Pages serves this build (ADR-0011); "/" locally.
 // --mode mocks (pnpm dev, pnpm build:mocks): each api.ts answers from its mocks/ (ADR-0046); any other mode
-// talks to the backend.
+// talks to the backend, but for the sample phone of the computer's Ingreso, which runs on the mocks (demoMocks).
 export default defineConfig({
   root: dir("./src/frontend"),
   base: process.env["APP_BASE"] ?? "/",
   plugins: [
     preact(),
     { ...mocksMode(), apply: (_, { mode }) => mode === "mocks" },
+    { ...demoMocks(dir("./src/frontend")), apply: (_, { mode }) => mode !== "mocks" },
     serviceWorker(dir("./src/frontend/sw.ts")),
   ],
   resolve: {
