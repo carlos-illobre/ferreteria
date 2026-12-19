@@ -3,12 +3,24 @@
 // in again when the session expired (RF-US-10): resolves true once the user is in again, so the request is
 // repeated, or false when that request is not one to repeat; and what it does when the session's account was taken
 // away (RF-US-31: 401 account_removed), which no sign-in over the screen brings back. The app sets them once at startup.
+
+// An action the server refused until the person confirms who acts (403 confirm_needed), as it was sent: the same
+// body and Idempotency-Key repeat it, also after the page went away to confirm and came back.
+export interface PendingAction {
+  path: string;
+  body: string;
+  key: string;
+}
+
 export interface HttpSettings {
   apiVersion: number;
   // Any request answered 426, a load or a save: the app shows «Hay una versión nueva».
   onOldVersion: () => void;
   signInAgain: ((path: string) => Promise<boolean>) | null;
   onAccountRemoved: (() => void) | null;
+  // RF-US-29: asks the person to confirm who acts; resolves true once they did, so the action is repeated, or false
+  // when they cancelled it.
+  confirmAgain: ((action: PendingAction) => Promise<boolean>) | null;
 }
 
 export const httpSettings: HttpSettings = {
@@ -16,4 +28,5 @@ export const httpSettings: HttpSettings = {
   onOldVersion: () => undefined,
   signInAgain: null,
   onAccountRemoved: null,
+  confirmAgain: null,
 };

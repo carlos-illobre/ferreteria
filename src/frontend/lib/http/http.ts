@@ -4,7 +4,7 @@
 // outages it sees.
 import { HttpError, type HttpErrorKind, type HttpErrorProps } from "./HttpError";
 import { httpMetrics } from "./httpMetrics";
-import { httpSettings } from "./httpSettings";
+import { httpSettings, type PendingAction } from "./httpSettings";
 
 interface Sent {
   method: "GET" | "POST";
@@ -27,6 +27,8 @@ const kindOf = (status: number, method: Sent["method"]): HttpErrorKind => {
 
 // RF-US-31: the session's account was taken away; signing in again would not bring it back.
 const ACCOUNT_REMOVED = "account_removed";
+// RF-US-29: a change of power waits until the person confirms who acts.
+const CONFIRM_NEEDED = "confirm_needed";
 
 // Failures the app answers itself, whatever request met them: a new version (RF-GE-04), an account taken away.
 const tellApp = (kind: HttpErrorKind, code: string | null): void => {
@@ -76,12 +78,30 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
   return (await response.json()) as T;
 };
 
-// RF-US-10: an expired session asks to sign in again over the screen, then the same request goes again (with
-// the same Idempotency-Key); what was loaded is not lost. Not for an account taken away (RF-US-31).
+// RF-US-29: a JSON action the server keeps until the person confirms who acts, to hand to confirmAgain.
+const pendingOf = (path: string, { body, headers }: Sent): PendingAction | null => {
+  const key = headers?.["Idempotency-Key"];
+  return typeof body === "string" && key ? { path, body, key } : null;
+};
+
+// Whether the request may go again: once signed in (RF-US-10, not for an account taken away, RF-US-31) or once
+// the person confirmed who acts (RF-US-29). Cancelling either leaves the failure.
+const confirmedAgain = async (path: string, sent: Sent): Promise<boolean> => {
+  const action = pendingOf(path, sent);
+  return Boolean(action && (await httpSettings.confirmAgain?.(action)));
+};
+
+const isAgain = async (path: string, sent: Sent, error: HttpError): Promise<boolean> => {
+  if (error.kind === "sessionExpired" && error.code !== ACCOUNT_REMOVED)
+    return Boolean(await httpSettings.signInAgain?.(path));
+  return error.code === CONFIRM_NEEDED && confirmedAgain(path, sent);
+};
+
+// An expired session asks to sign in again over the screen, a change of power to confirm who acts; then the same
+// request goes again (with the same Idempotency-Key): what was loaded is not lost.
 const failed = async <T>(path: string, sent: Sent, response: Response): Promise<T> => {
   const error = await failure(response, sent.method);
-  const canAgain = error.kind === "sessionExpired" && error.code !== ACCOUNT_REMOVED;
-  if (canAgain && (await httpSettings.signInAgain?.(path))) return request<T>(path, sent);
+  if (await isAgain(path, sent, error)) return request<T>(path, sent);
   throw error;
 };
 

@@ -11,6 +11,8 @@ import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
+import { confirmAgain } from "./confirmAgain";
+import { readConfirmReturn } from "./confirmReturn";
 import { signInAgain } from "./signInAgain";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
@@ -19,7 +21,10 @@ httpSettings.apiVersion = apiVersion;
 httpSettings.signInAgain = signInAgain;
 // RF-US-31: an account taken away: the device forgets what it kept and opens Ingreso.
 httpSettings.onAccountRemoved = () => void session.leaveRemoved();
+// RF-US-29: a change of power asks to confirm who acts over the screen, then goes again; back from Google, it is ready.
+httpSettings.confirmAgain = confirmAgain;
 restoreDeepLink();
+readConfirmReturn();
 
 const start = (): void => {
   // CU-01: who is signed in; without a session, Ingreso. Then the menu's numbers.

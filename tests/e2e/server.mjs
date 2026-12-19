@@ -43,6 +43,7 @@ const session = (token, user, device, expiresAt, unlockedUntil = expiresAt) => (
   expires_at: expiresAt,
   unlocked_until: unlockedUntil,
   created_at: now.toISOString(),
+  confirmed_until: null,
 });
 const db = openDatabase(dbFile);
 await db
@@ -55,6 +56,20 @@ await db
     session(E2E_REMOVED_PHONE_TOKEN, 2, "phone", monthLater, dayEnd),
     session(E2E_EXPIRED_TOKEN, 0, "computer", minuteAgo),
   ])
+  .execute();
+// RF-US-29: a fourth invented account holding Administrador, which a test removes after confirming with the
+// fingerprint (no other test uses it).
+await db
+  .insertInto("authorized_user")
+  .values({
+    id: "00000000-0000-7000-8000-000000000904",
+    email: "usuario4@ejemplo.com",
+    created_at: now.toISOString(),
+  })
+  .execute();
+await db
+  .insertInto("user_role")
+  .values({ user_id: "00000000-0000-7000-8000-000000000904", role_id: "admin" })
   .execute();
 await db.destroy();
 
