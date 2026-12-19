@@ -1,0 +1,1 @@
+import{Kn as e}from"./index-Co1k71CU.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
