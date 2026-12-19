@@ -25,10 +25,40 @@ const read = async (file: string): Promise<{ users: number; products: number; st
 };
 
 describe("seedFile", () => {
-  it("RF-US-03: a new file gets the three invented users, the suppliers' products and their counts", async () => {
+  it("plan B2: a new file gets the three invented users, the suppliers' products and their counts", async () => {
     const file = newFile();
     await seedFile(file, clock);
     expect(await read(file)).toEqual({ users: 3, products: 10, stock: [7000, 3000, 0, 12000, 85500] });
+  });
+
+  it("RF-US-03, ADR-0047 §6: the first user has both fixed roles and all the business, the others «Mostrador»", async () => {
+    const file = newFile();
+    await seedFile(file, clock);
+    const db = openDatabase(file);
+    const held = await db.selectFrom("user_role").select(["user_id", "role_id"]).orderBy("role_id").execute();
+    const counter = await db
+      .selectFrom("role_permission")
+      .select("permission")
+      .where("role_id", "=", commonIds.roles.counter)
+      .orderBy("permission")
+      .execute();
+    const business = await db
+      .selectFrom("role_permission")
+      .select("permission")
+      .where("role_id", "=", commonIds.roles.business)
+      .execute();
+    await db.destroy();
+    const [first, second, third] = commonIds.users;
+    expect(held).toEqual([
+      { user_id: first, role_id: commonIds.roles.business },
+      { user_id: second, role_id: commonIds.roles.counter },
+      { user_id: third, role_id: commonIds.roles.counter },
+      { user_id: first, role_id: "admin" },
+      { user_id: first, role_id: "superAdmin" },
+    ]);
+    expect(counter.map(({ permission }) => permission)).toEqual(["products.view", "sell.charge"]);
+    expect(business.map(({ permission }) => permission)).toHaveLength(20);
+    expect(business.map(({ permission }) => permission)).not.toContain("params.edit");
   });
 
   it("plan B2: a file that already has users is left as it is", async () => {

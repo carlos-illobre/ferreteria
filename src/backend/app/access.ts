@@ -1,8 +1,10 @@
-// Where Ferrebress plugs in the access module (ADR-0047 §2, §3): its catalogue, its two fixed roles and which of
-// its permissions the rules about roles ask for (RF-US-17, RF-US-18, RF-US-20, permisos.md).
+// Where Ferrebress plugs in the access module (ADR-0047 §2, §3): its catalogue, its two fixed roles, which of
+// its permissions the rules about roles ask for (RF-US-17, RF-US-18, RF-US-20, permisos.md) and the routes' guard.
+import { createAllow } from "@modules/access/server/createAllow";
 import { defaultAccessLimits } from "@modules/access/server/defaultAccessLimits";
 import type { AccessSetup } from "@modules/access/server/accessSetup";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import type { AppEnv } from "./appEnv";
 
 export const accessSetup: AccessSetup = {
   catalog: permissionCatalog,
@@ -38,3 +40,11 @@ export const accessSetup: AccessSetup = {
   },
   limits: defaultAccessLimits,
 };
+
+// The guard every route of routes.ts starts with (ADR-0047 §3): it reads the user's permissions on every request
+// (RF-US-24) and leaves them in c.var.permissions. isAllowGuard is for the security test.
+export const { allow, isAllowGuard } = createAllow<AppEnv>({
+  setup: accessSetup,
+  dbOf: (c) => c.var.db,
+  userIdOf: (c) => c.var.session.userId,
+});

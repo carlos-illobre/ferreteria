@@ -1,11 +1,12 @@
-// The common invented data (plan B2): three users, three suppliers and eight products, some counted. Every
-// feature's seed adds what it needs on top. No real people: invented emails only.
+// The common invented data (plan B2): three users with their roles, three suppliers and eight products, some
+// counted. Every feature's seed adds what it needs on top. No real people: invented emails only.
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { productSearchText } from "@shared/catalog/productSearchText";
 import { toE4 } from "@shared/units/toE4";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
+import { commonRoles } from "./commonRoles";
 import { commonProducts, type SeedProduct } from "./commonProducts";
 
 type Row<Table extends keyof Database> = Insertable<Database[Table]>;
@@ -59,6 +60,7 @@ export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => 
     created_at: now,
   }));
   await db.insertInto("authorized_user").values(users).execute();
+  await commonRoles(db, now, { everything: [commonIds.users[0]], counter: commonIds.users.slice(1) });
   const suppliers = Object.entries(commonIds.suppliers).map(([key, id]) => ({
     id,
     name: supplierNames[key as keyof typeof supplierNames],

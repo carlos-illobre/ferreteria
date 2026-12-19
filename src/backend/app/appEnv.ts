@@ -1,8 +1,10 @@
 // What every request handler finds in its context (ADR-0028): the database, the clock, the folder of the
 // stored files (ADR-0026 §6), where to record a metric (ADR-0024 §2) and, on the routes of routes.ts, who is
-// asking (ADR-0031 §2). And how the request arrived (ADR-0043 §3): through the proxy's socket, which only the shared
-// Caddy can open, or over TCP (development, tests) from that peer address; startServer sets it per connection.
+// asking (ADR-0031 §2) and what they may do (ADR-0047 §3). And how the request arrived (ADR-0043 §3): through the
+// proxy's socket, which only the shared Caddy can open, or over TCP (development, tests) from that peer address;
+// startServer sets it per connection.
 import type { Kysely } from "kysely";
+import type { PermissionId } from "@modules/access/shared/types";
 import type { Database } from "@backend/db/schema";
 import type { Clock } from "./clock";
 
@@ -19,5 +21,7 @@ export interface AppEnv {
     // A sample of an RNF-20 indicator for the hour in course (catalog.bytes on each import, time.photoRead).
     recordMetric: (name: string, value: number) => void;
     session: { userId: string; email: string; device: Database["session"]["device"] };
+    // What the user may do, read on this request by the route's allow guard (ADR-0047 §3, RF-US-24).
+    permissions: ReadonlySet<PermissionId>;
   };
 }
