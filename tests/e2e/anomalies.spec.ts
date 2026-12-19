@@ -1,5 +1,7 @@
-// CU-03 RF-AN-01 RF-AN-02 RF-VE-09: in Anomalías against the real backend, resolve one in one tap and mark another
-// reviewed with a comment (sent once its «Deshacer» goes by; reviewed after reloading); amounts compared as money.
+// CU-03 RF-AN-01 RF-AN-02 RF-VE-09 RF-LP-02 RNF-31: in Anomalías against the real backend, resolve one in one tap and
+// mark another reviewed with a comment (sent once its «Deshacer» goes by; reviewed after reloading); amounts compared
+// as money; a sheet no parser reads, asked for on a server without the GitHub token, offers its sample to download.
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -46,4 +48,38 @@ test("RF-VE-09 RF-AN-01: la diferencia de caja muestra lo esperado y lo contado 
   const side = page.getByRole("complementary");
   await expect(side.getByText("$ 184.000", { exact: true })).toBeVisible();
   await expect(side.getByText("$ 182.000", { exact: true })).toBeVisible();
+});
+
+// An invented supplier's sheet that no parser reads, with its contact data.
+const unknownSheet = {
+  name: "Lista Bulonera Los Tilos.csv",
+  mimeType: "text/csv",
+  buffer: Buffer.from(
+    "Vendedor: Juana Pérez;Tel. 011 4567-8910;ventas@buloneralostilos.com.ar\nCódigo;Detalle;Importe\nBL-1;Bulón 1/4 x 2;1.234,50\n",
+  ),
+};
+
+test("RNF-31 RF-LP-02: sin el pedido automático, bajar la muestra de la planilla", async ({ page }) => {
+  await signedIn(page, "/lists");
+  await page.getByText("Importaciones anteriores").waitFor();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir archivo" }).click();
+  const imported = page.waitForResponse((response) => response.url().endsWith("/api/lists/import"));
+  await (await chooser).setFiles(unknownSheet);
+  await imported;
+  await page.goto("/anomalies");
+  await page.getByText("Lista Bulonera Los Tilos.csv").first().click();
+  const side = page.getByRole("complementary");
+  await side.getByRole("button", { name: "Pedir el lector nuevo" }).click();
+  await expect(side.getByText("El pedido automático no está configurado.")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await side.getByRole("button", { name: "Bajar la muestra" }).click();
+  const text = await readFile(await (await download).path(), "utf8");
+  expect(text).toContain("src/backend/lists/parserContract.ts");
+  expect(text).toContain('"Bulón 1/4 x 2"');
+  for (const real of ["Los Tilos", "Juana", "4567-8910", "buloneralostilos", "1.234,50"])
+    expect(text).not.toContain(real);
+  await page.reload();
+  await page.getByText("Lista Bulonera Los Tilos.csv").first().click();
+  await expect(side.getByRole("button", { name: "Pedir el lector nuevo" })).toBeVisible();
 });

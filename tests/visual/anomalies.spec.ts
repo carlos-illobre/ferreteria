@@ -1,4 +1,4 @@
-// CU-03 RF-AN-02 RF-LP-02 RF-LP-04 Anomalías (/anomalies): the approved look of the screen, its layers and its states.
+// CU-03 RF-AN-02 RF-LP-02 RF-LP-04 RNF-31 Anomalías (/anomalies): the approved look of the screen, its layers and its states.
 import { test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
@@ -64,6 +64,14 @@ test.describe("states", () => {
   test("sheet: not recognised", async ({ page }) => {
     await openRow(page, "Precios Bulonera Oeste.xls");
     await shot(page, "anomalies-parser-not-recognized");
+  });
+
+  // RNF-31: the request could not be opened (the mocks' server has no token): the sample to download instead.
+  test("sheet: no automatic request", async ({ page }) => {
+    await openRow(page, "Precios Bulonera Oeste.xls");
+    await page.getByRole("button", { name: "Pedir el lector otra vez" }).click();
+    await page.getByText("El pedido automático no está configurado.").waitFor();
+    await shot(page, "anomalies-parser-sample");
   });
 
   // RF-LP-04: closed by itself when the new parser imported the sheet.

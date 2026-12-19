@@ -50,4 +50,12 @@ describe("the repository's issues (ADR-0025 §4)", () => {
       code: "parser_request_failed",
     });
   });
+
+  it("RNF-31: GitHub not answering (no connection, too slow) answers 502 too", async () => {
+    const down = vi.fn<typeof fetch>(async () => Promise.reject(new TypeError("fetch failed")));
+    await expect(githubIssues.open(issue, issueTarget(env, down))).rejects.toMatchObject({
+      status: 502,
+      code: "parser_request_failed",
+    });
+  });
 });
