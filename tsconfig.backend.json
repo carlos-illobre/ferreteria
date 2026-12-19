@@ -17,8 +17,9 @@
     "types": ["node", "vite/client"],
     "paths": {
       "@backend/*": ["./src/backend/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@modules/*": ["./src/modules/*"]
     }
   },
-  "include": ["src/backend", "src/shared"]
+  "include": ["src/backend", "src/shared", "src/modules"]
 }

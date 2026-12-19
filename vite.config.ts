@@ -26,6 +26,7 @@ export default defineConfig({
       "@app": dir("./src/frontend/app"),
       "@features": dir("./src/frontend/features"),
       "@shared": dir("./src/shared"),
+      "@modules": dir("./src/modules"),
     },
   },
   build: { target: "chrome120", cssCodeSplit: true, outDir: dir("./dist/frontend"), emptyOutDir: true },

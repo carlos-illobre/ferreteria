@@ -1,0 +1,81 @@
+// Changing a fixed role (RF-US-17, ADR-0047 §2): the exclusive-only one changes for nobody; the other keeps its
+// name and description and changes its permissions only with its edit permission.
+import { describe, expect, it } from "vitest";
+import type { RoleDraft } from "../shared/roleSchemas";
+import { accessTestDb, actor, addTestRole, giveDirect, inWrite, refusal, testSetup } from "./accessFixtures";
+import { listRoles } from "./listRoles";
+import { saveRole, type NewRoleStamp } from "./saveRole";
+
+const manager = actor("u1", ["roles.manage"]);
+const stamp: NewRoleStamp = { id: "r-new", createdAt: "2026-12-19T13:00:00.000Z" };
+const draft = (change: Partial<RoleDraft>): RoleDraft => ({
+  id: null,
+  version: 0,
+  name: "Caja",
+  description: "",
+  permissions: ["notes.view"],
+  ...change,
+});
+
+describe("authorizeRoleChange", () => {
+  it("RF-US-17: the exclusive-only fixed role changes for nobody", async () => {
+    const db = await accessTestDb();
+    const everything = actor("u1", ["roles.manage", "fixed.editBoss"]);
+    expect(
+      await refusal(
+        inWrite(db, everything, (w) =>
+          saveRole(w, draft({ id: "owner", version: 1, name: "Owner", permissions: [] }), stamp),
+        ),
+      ),
+    ).toMatchObject({
+      status: 409,
+      code: "role_fixed",
+    });
+  });
+
+  it("RF-US-17: the other fixed role changes its permissions only with its edit permission", async () => {
+    const db = await accessTestDb();
+    const boss = draft({ id: "boss", version: 1, name: "Boss", permissions: ["notes.view"] });
+    expect(await refusal(inWrite(db, manager, (w) => saveRole(w, boss, stamp)))).toMatchObject({
+      status: 403,
+      code: "no_permission",
+      permission: "fixed.editBoss",
+    });
+    const editor = actor("u1", ["fixed.editBoss"]);
+    await expect(inWrite(db, editor, (w) => saveRole(w, boss, stamp))).resolves.toMatchObject({ version: 2 });
+    expect((await listRoles(db, testSetup())).find(({ id }) => id === "boss")?.permissions).toEqual([
+      "notes.view",
+    ]);
+  });
+
+  it("RF-US-17: a fixed role keeps its name and description, and never stores an exclusive permission", async () => {
+    const db = await accessTestDb();
+    const editor = actor("u1", ["fixed.editBoss"]);
+    const boss = draft({ id: "boss", version: 1, name: "Boss" });
+    for (const change of [{ name: "Jefe" }, { description: "Otro" }])
+      expect(
+        await refusal(inWrite(db, editor, (w) => saveRole(w, { ...boss, ...change }, stamp))),
+      ).toMatchObject({
+        status: 409,
+        code: "role_fixed",
+      });
+    expect(
+      await refusal(
+        inWrite(db, editor, (w) => saveRole(w, { ...boss, permissions: ["fixed.giveBoss"] }, stamp)),
+      ),
+    ).toMatchObject({
+      status: 400,
+      code: "exclusive_permission",
+    });
+  });
+  it("ADR-0047 §2: changing a role one holds is allowed", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "mine", ["roles.manage"]);
+    await giveDirect(db, "u1", ["mine"]);
+    await expect(
+      inWrite(db, manager, (w) =>
+        saveRole(w, draft({ id: "mine", version: 1, permissions: ["roles.manage", "notes.view"] }), stamp),
+      ),
+    ).resolves.toMatchObject({ userIds: ["u1"] });
+  });
+});

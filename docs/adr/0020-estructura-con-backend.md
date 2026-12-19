@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** Constitución art. 12; ADR-0008, ADR-0019
+- **Requerimientos relacionados:** Constitución art. 12; ADR-0008, ADR-0019, [ADR-0047](0047-roles-y-permisos.md)
 
 ## Contexto
 `src/backend/` sigue la regla de dependencias de ADR-0008. Falta cómo se organiza adentro, cómo importa
@@ -30,6 +30,8 @@ src/backend/
 ```
 - Un solo paquete. Alias `@shared` y `@backend`. `backend` importa de `shared`, nunca de `frontend`. Una
   funcionalidad del backend no importa de otra: lo común sube a `app/` o `db/`, o a un módulo común declarado en `src/CONVENTIONS.md` (`reading/`, ADR-0034; `daily/`, ADR-0037). ESLint lo verifica.
+- `backend` importa también los módulos reutilizables (`@modules/<módulo>/server` y `shared`); sus migraciones y
+  los tipos de sus tablas entran al migrador y a `db/schema.ts` como los de una funcionalidad ([ADR-0047](0047-roles-y-permisos.md) §7).
 - Los límites de `src/CONVENTIONS.md` (complejidad, largo, parámetros) rigen también en el backend.
 - Build: Vite compila `src/backend/app/main.ts` a `dist/backend/main.js`; las dependencias nativas quedan
   externas.
