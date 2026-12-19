@@ -22,9 +22,9 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `../.dockerignore` | Lo único que entra al build (lista de permitidos); también decide qué cambios construyen imagen | Propio |
 | `env.example` | Los nombres de la configuración y los secretos, nunca sus valores; todos llegan al contenedor (el tema de ntfy no va acá) | Propio |
 | `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
-| `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email` y `--email-again`, el correo del dueño dos veces, que va a `OWNER_EMAIL`) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
+| `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email` y `--email-again`, el primer correo autorizado, dos veces) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
-| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, los ajustes de `app-setup.sh`, imagen firmada, sus pasos, despliegue automático y avisos, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
+| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático y avisos, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
 | `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
 | `app-user.sh` | Lo usan los scripts: lee `app.conf`, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
@@ -311,9 +311,9 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 3. Escribir `deploy/Dockerfile`, `.dockerignore` (lista de permitidos), `deploy/env.example` y
    `deploy/site.caddy` (cabeceras y CSP de esa aplicación; que coincidan con `APP_SECURITY_HEADERS`; los topes
    de tamaño, solo en las rutas que reciben archivos, con una prueba que los compare con ellas).
-4. `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus cuatro órdenes
-   (`check`, antes de cambiar nada; `settings`, sus valores en `env` como el usuario de la aplicación, antes de que
-   arranque el contenedor; `start`, cuando responde y antes del despliegue automático; `exclusions`). `deploy/sql.sh`: dejarlo si la imagen es Node con `better-sqlite3` y
+4. `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
+   (`check`, antes de cambiar nada; `start`, cuando el contenedor responde y antes del despliegue automático;
+   `exclusions`). `deploy/sql.sh`: dejarlo si la imagen es Node con `better-sqlite3` y
    `DB_FILE`; si no, borrarlo o reescribirlo.
 5. Cambiar los ADR citados en los comentarios por los del proyecto nuevo, o borrar las citas.
 6. Agregar a `pnpm checks` (o lo que use el proyecto) el `shellcheck -x` de `deploy/` y `tools/ci/` y las pruebas

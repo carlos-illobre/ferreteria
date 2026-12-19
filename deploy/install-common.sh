@@ -253,11 +253,6 @@ quiet_user_podman() {
   done
 }
 
-# The app's own settings in env, before the container starts with them (app-setup.sh, if it exists).
-app_settings() {
-  [[ ! -f $APP_SETUP ]] || "$APP_SETUP" settings "${APP_ARGS[@]}"
-}
-
 # The app's own steps once it answers (app-setup.sh, if it exists), with its own options.
 app_setup() {
   [[ ! -f $APP_SETUP ]] || "$APP_SETUP" start "${APP_ARGS[@]}"
@@ -289,7 +284,6 @@ main() {
   quiet_user_podman
   prepare_socket
   prepare_files
-  app_settings
   install_scripts
   pull_image
   start_container

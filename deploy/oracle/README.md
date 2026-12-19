@@ -11,7 +11,7 @@ Nada de la máquina se escribe en el repositorio. En los comandos se reemplaza:
 | Marca | Qué es |
 | --- | --- |
 | `<subdominio>` | El nombre completo del sitio, por ejemplo `mi-negocio.duckdns.org` |
-| `<correo>` | El correo de la cuenta de Google personal del dueño: la primera que entra y la que conserva los roles fijos (`OWNER_EMAIL`) |
+| `<correo>` | El correo de la cuenta de Google personal del dueño: el primero autorizado a entrar y el que conserva los roles fijos (`OWNER_EMAIL`) |
 | `<carpeta de sitios>` | La carpeta de sitios que importa el Caddyfile principal, si la máquina la usa |
 | `<usuario admin>`, `<host>` | El usuario con el que entrás por SSH y la dirección de la máquina |
 | `<dueño>/<repositorio>` | El repositorio en GitHub, tal como aparece en su dirección |
@@ -84,9 +84,10 @@ sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --em
 ```
 
 El correo va **dos veces, escrito a mano cada vez** (no copiado de una a la otra): si no son iguales, o si
-Ferrebress no lo tomaría como correo, el instalador frena antes de cambiar nada. Queda en `OWNER_EMAIL` del `env`
-y no lo muestra ninguna pantalla. Si `OWNER_EMAIL` ya tiene otro correo, frena: para cambiarlo,
-[Cambiar el correo del dueño](#cambiar-el-correo-del-dueño). No lleva `--port`: Caddy llega a Ferrebress por su socket, y el instalador frena si se lo pasa. Sin carpeta
+Ferrebress no lo tomaría como correo, el instalador frena antes de cambiar nada. Después va también en
+`OWNER_EMAIL` ([A6, paso 7](#5-ingreso-con-google-a6)).
+
+No lleva `--port`: Caddy llega a Ferrebress por su socket, y el instalador frena si se lo pasa. Sin carpeta
 de sitios (el Caddyfile principal se puede tocar), sin `--caddy-sites-dir`. Otras opciones, para
 casos raros: `--commit <commit>` (una imagen que no es `:main`) y `--caddyfile <ruta>` (otro Caddyfile que
 `/etc/caddy/Caddyfile`).
@@ -116,16 +117,15 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
 6. **Archivos**, todos escritos como el usuario `ferrebress`, nunca como root: `data/` y `backups/` 700 con
    archivos 600; `env` 600 con los nombres de `env.example`, sin pisar valores; el tema de ntfy en `ntfy-topic`
    (600), fuera de `env` para que el contenedor no lo reciba: se genera sin mostrarse si no estaba, o se pasa
-   ahí desde `env` si una instalación anterior lo dejó en `env`. Si `OWNER_EMAIL=` está vacío, le pone el
-   `--email` (`app-setup.sh`, también como `ferrebress`).
+   ahí desde `env` si una instalación anterior lo dejó en `env`.
 7. **Imagen:** la de `:main` (o la de `--commit`; si `:main` todavía no existe, la del último commit de `main`),
    fijada por su digest y **solo si la firmó «Despliegue» en `main`** para ese commit; instala el Quadlet (sin
    puerto, con la carpeta del socket), arranca el servicio y espera la salud por el socket. La base se crea con las
    migraciones al arrancar.
-8. **Cuenta del dueño** (`app-setup.sh`): al arrancar, Ferrebress autoriza el correo de `OWNER_EMAIL` y le da
-   SuperAdministrador (y Administrador si nadie lo tiene); el instalador comprueba que quedó así (si no, frena) y
-   muestra los autorizados. Va antes del despliegue automático, así un aviso pendiente no reinicia el contenedor
-   en medio.
+8. **Primer correo autorizado** (`app-setup.sh`): solo si todavía no hay ninguno, con SuperAdministrador y
+   Administrador mientras ninguna cuenta activa tenga SuperAdministrador; si ya había cuentas y ese correo no
+   está, lo dice (`AVISO: --email no se agregó…`) y no agrega nada. Muestra los autorizados. Va antes del
+   despliegue automático, así un aviso pendiente no reinicia el contenedor en medio.
 9. **Despliegue automático y avisos:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `notice.sh` y
    `app.conf` a `/usr/local/lib/ferrebress-deploy/` (de root, solo lectura para el usuario, fuera de su carpeta;
    borra `/home/ferrebress/deploy/`, donde los dejaba una instalación anterior) e instala y activa
@@ -149,8 +149,6 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
 ### Cómo termina bien
 
 ```
-Cuenta del dueño: activa y con SuperAdministrador.
-…
 HTTPS, salud y cabeceras de seguridad: bien (<dirección donde escucha Caddy>).
 host.engineOverhead = <n> MB (conmon y red de Podman; anotalo, ADR-0045)
 Listo: https://<subdominio>
@@ -260,8 +258,9 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    ```
    Con las flechas, ir al final de `GOOGLE_CLIENT_ID=` y pegar el *Client ID*; después al final de
    `GOOGLE_CLIENT_SECRET=` y pegar el *Client secret*; al final de `CONTACT_EMAIL=`, el correo que Privacidad
-   muestra para pedir los datos (puede ser uno del negocio: no da ningún rol). `OWNER_EMAIL` ya lo cargó el
-   instalador: no se toca acá. Sin espacios ni comillas. Guardar con Ctrl+O y Enter; salir con Ctrl+X (recién ahí
+   muestra para pedir los datos (puede ser uno del negocio: no da ningún rol); al final de `OWNER_EMAIL=`, el mismo
+   correo del `--email` (la cuenta del dueño, que nunca se muestra:
+   [abajo](#recuperar-el-superadministrador)). Sin espacios ni comillas. Guardar con Ctrl+O y Enter; salir con Ctrl+X (recién ahí
    se guarda en el servidor). Reiniciar y cerrar:
    ```sh
    sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress) systemctl --user restart ferrebress
@@ -330,10 +329,9 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
      for i in $(seq 50); do curl -s -o /dev/null -w '%{time_total}\n' https://<subdominio>/api/health; done | sort -n | awk '{t[NR]=$1} END {print "mediana", t[int(NR/2)+1], "máximo", t[NR]}'
      (si desde la máquina no llega por la IP pública, agregá --resolve <subdominio>:443:<dirección donde
      escucha Caddy>, la de «caddy adapt», y usá la misma forma después).
-5. El correo del dueño va dos veces (--email y --email-again): usá los dos que te escribo, cada uno donde va,
-   sin copiar uno en el otro; si no son iguales, decímelo y no corras nada. Si OWNER_EMAIL ya tiene un valor,
-   comparalo sin mostrarlo (sudo runuser -u ferrebress -- grep -c "^OWNER_EMAIL=<correo>$" /home/ferrebress/env
-   da 1) y, si es otro, frená.
+5. El primer correo va dos veces (--email y --email-again): usá los dos que te escribo, cada uno donde va,
+   sin copiar uno en el otro; si no son iguales, decímelo y no corras nada. Nunca toques /home/ferrebress/env:
+   OWNER_EMAIL y los demás valores los cargo yo.
 6. Contame qué va a cambiar en la máquina y el comando exacto que vas a correr, y FRENÁ: no corras el
    instalador hasta que te diga que sí. Decime si Caddy va a reiniciarse una vez (el Caddy que corre no tiene
    el grupo ferrebress-web: grep Groups /proc/$(systemctl show -p MainPID --value caddy)/status contra
@@ -341,7 +339,7 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
 7. Nunca muestres /home/ferrebress/env, /home/ferrebress/ntfy-topic ni ningún secreto, ni me pidas que te los
    pases.
 8. Si algo falla, mostrame el error con el comando que lo dio y frená; no improvises un arreglo.
-9. Al terminar, informá: la línea «Cuenta del dueño: …» del instalador; la línea «Ancla:» de los registros
+9. Al terminar, informá: los AVISO de app-setup.sh (sin los correos); la línea «Ancla:» de los registros
    (sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress)
    podman logs --tail 100 ferrebress | grep Ancla), que nunca trae el correo; el estado de
    ferrebress-notice.path (active (waiting)) y su última corrida (sudo journalctl --user-unit
@@ -368,8 +366,8 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
 | «--port ya no existe: Caddy llega a la aplicación por su socket…» | El comando es de antes del socket | Correrlo igual, sin `--port` |
 | «Ferrebress pide --email <correo del dueño> --email-again <el mismo correo>…» | El comando es de antes de pedir el correo dos veces | Agregar `--email-again <correo>`, escrito a mano |
 | «--email y --email-again no son el mismo correo.» o «--email: la aplicación no lo toma como correo…» | Un error al escribirlo | Escribirlo bien las dos veces. No cambió nada |
-| «OWNER_EMAIL ya tiene otro correo…» | El `--email` no es el dueño que tiene el servidor | Si el dueño es otro, [Cambiar el correo del dueño](#cambiar-el-correo-del-dueño); si no, correrlo con el correo de `OWNER_EMAIL` |
-| «La cuenta del dueño no quedó con SuperAdministrador…» | Ferrebress no tomó `OWNER_EMAIL` al arrancar | `fb podman logs --tail 50 ferrebress \| grep Ancla` dice por qué; corregir `OWNER_EMAIL` ([Operar](#operar)) y volver a correr el instalador |
+| «AVISO: --email no se agregó: ya había usuarios autorizados…» | La base ya tiene cuentas: el `--email` solo sirve la primera vez | Nada, si es el mismo dueño de siempre. Otro correo se autoriza desde Administración; el dueño se cambia con [Cambiar el correo del dueño](#cambiar-el-correo-del-dueño) |
+| La línea «Ancla: sin OWNER_EMAIL y ninguna cuenta activa tiene SuperAdministrador…» en los registros | Falta `OWNER_EMAIL` en `env` o no es un correo | Cargarlo ([A6, paso 7](#5-ingreso-con-google-a6)) y reiniciar |
 | El sitio responde 502 después de instalar | Caddy no llega al socket: el Caddy que corre no tiene el grupo `ferrebress-web`, o el contenedor no arrancó | `sudo ls -la /run/ferrebress-web` (tiene que estar `http.sock`, `srw-rw----`, grupo `ferrebress-web`); `grep Groups /proc/$(systemctl show -p MainPID --value caddy)/status` contra `getent group ferrebress-web`. Si falta el grupo, volver a correr el instalador: reinicia Caddy una vez. Si falta el socket, `fb podman logs --tail 50 ferrebress` |
 | «/run/ferrebress-web ya existe y no es de ferrebress» | Otra cosa usa esa carpeta | No instalar: ver de quién es (`ls -ld /run/ferrebress-web`) y consultarlo |
 | Un comando con un commit, un tema o un ID falla sin explicar por qué | El identificador se completó o se escribió a mano | Copiarlo de donde sale (GitHub, la salida del comando, la consola de Google) y volver a pegarlo entero |
@@ -501,8 +499,18 @@ autorizada y con SuperAdministrador (y Administrador si nadie lo tiene), sin qui
 ADR-0047 §9). Ninguna otra cuenta recibe nunca un rol fijo así. Quitarle el rol o la cuenta desde la aplicación
 dura hasta el próximo arranque. Desde [tu terminal](#tu-terminal-por-ssh):
 
+- **Cargarlo la primera vez (A10)**, también en un servidor instalado antes de que existiera: el mismo correo del
+  `--email` de la instalación, como en [A6, paso 7](#5-ingreso-con-google-a6):
+  1. `SUDO_EDITOR=nano sudo -u ferrebress -e /home/ferrebress/env`; si no hay una línea `OWNER_EMAIL=`, volver a
+     correr antes el instalador con los mismos parámetros, que la agrega vacía.
+  2. Al final de `OWNER_EMAIL=`, escribir el correo (sin espacios ni comillas); guardar con Ctrl+O y Enter, salir
+     con Ctrl+X.
+  3. Reiniciar: `fb systemctl --user restart ferrebress` (el prefijo `fb`, en [Operar](#operar)).
+  4. `fb podman logs --tail 50 ferrebress | grep Ancla` dice `Ancla: cuenta <número> (ya autorizada, ya entró):
+     sin cambios.` Si dice que dio un rol, llega además el [aviso al teléfono](#avisos-en-el-teléfono).
+
 - **Si roban otra cuenta con SuperAdministrador:**
-  1. Reiniciar: `fb systemctl --user restart ferrebress` (el prefijo `fb`, en [Operar](#operar)).
+  1. Reiniciar: `fb systemctl --user restart ferrebress`.
   2. Entrar a la aplicación con la cuenta del dueño y, en Administración, quitarle los roles y la cuenta a la robada.
 - **Si roban la cuenta del dueño:** [Cambiar el correo del dueño](#cambiar-el-correo-del-dueño) por otra cuenta
   de Google tuya. La robada se desactiva en la base antes de reiniciar, así el ladrón no tiene tiempo de sacarle

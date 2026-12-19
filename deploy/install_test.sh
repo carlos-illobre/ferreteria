@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Tests of what the install fills in before touching the machine (ADR-0032 §3, §6), for this app and another one
 # (test-kit.sh): check_app_conf accepts app.conf and refuses a bad value; render fills every placeholder of the
-# Quadlet, the units and the Caddy site from app.conf; app-setup.sh check takes only its own options (the owner's
-# email twice), settings writes OWNER_EMAIL as the app's user and never replaces another one, and start finds the
-# owner with SuperAdministrador (on a database file, through sql.sh's own script). And its file
+# Quadlet, the units and the Caddy site from app.conf; app-setup.sh check takes only its own options (the first
+# email twice), and start gives the first email both fixed roles while no active account has SuperAdministrador
+# (on a database file, through sql.sh's own script). And its file
 # steps (install-common.sh's functions, in a fake home): what they leave, and that root itself never writes,
 # changes or deletes a path inside the app's home: a fake runuser marks what runs as the app's user, and fake
 # install, chown, chmod, find, mv, rm, sed, tee, cp, mkdir and ln note any other call that names such a path.
@@ -64,9 +64,9 @@ test_the_units_take_the_app_name() {
 
 test_the_app_steps_run_before_the_deploy_listener() {
   local order
-  order=$(bash -c 'source "$1/install-common.sh"; declare -f main' _ "$DIR" | grep -oE '^ +(prepare_files|app_settings|start_container|app_setup|install_deploy);$' | tr -d ' ;' | tr '\n' ' ')
-  check "DEP-13: settings before the container, the app's steps before the listener" "$order" \
-    "prepare_files app_settings start_container app_setup install_deploy "
+  order=$(bash -c 'source "$1/install-common.sh"; declare -f main' _ "$DIR" | grep -oE '^ +(start_container|app_setup|install_deploy);$' | tr -d ' ;' | tr '\n' ' ')
+  check "DEP-13: the app's steps run before the deploy listener starts" "$order" \
+    "start_container app_setup install_deploy "
 }
 
 test_app_setup_takes_only_its_options() {
@@ -83,39 +83,8 @@ test_app_setup_takes_only_its_options() {
   done
 }
 
-# app-setup.sh settings on the fake machine, with the app's home there.
-settings_here() {
-  local copy status=0
-  copy=$(deploy_copy)
-  sed -i "s#^APP_HOME=.*#APP_HOME=$FAKE_HOME#" "$copy/app-user.sh"
-  PATH=$FAKE/bin:$PATH bash "$copy/app-setup.sh" settings --email "$1" --email-again "$1" >/dev/null 2>&1 || status=$?
-  rm -rf "$copy"
-  echo "$status"
-}
-
-test_app_setup_settings_writes_the_owner_email_as_the_app_user() {
-  [[ -f $DIR/app-setup.sh ]] || return 0
-  machine
-  printf 'CONTACT_EMAIL=consultas@ejemplo.com\nOWNER_EMAIL=\n' >"$FAKE_HOME/env"
-  chmod 600 "$FAKE_HOME/env"
-  check "S1f: the owner's email goes in OWNER_EMAIL, lowercase, not in CONTACT_EMAIL" \
-    "$(settings_here Usuario1@Ejemplo.com) $(tr '\n' ' ' <"$FAKE_HOME/env")$(stat -c %a "$FAKE_HOME/env")" \
-    "0 CONTACT_EMAIL=consultas@ejemplo.com OWNER_EMAIL=usuario1@ejemplo.com 600"
-  check "DEP-5: written by the app's user, never by root" "$(cat "$FAKE/root-in-home" 2>/dev/null)" ""
-  check "run again with the same email, nothing changes" \
-    "$(settings_here usuario1@ejemplo.com) $(grep -c '^OWNER_EMAIL=usuario1@ejemplo.com$' "$FAKE_HOME/env")" "0 1"
-  check "DEP-8: another email is refused, never ignored nor replaced" \
-    "$(settings_here usuario2@ejemplo.com) $(grep -c '^OWNER_EMAIL=usuario1@ejemplo.com$' "$FAKE_HOME/env")" "1 1"
-}
-
 # app-setup.sh start on a copy whose sql.sh runs sql.sh's own script on a database file, through the repository's
 # better-sqlite3 (no container): the tables the statements use, as the server's migrations leave them.
-setup_start() {
-  local copy=$1
-  shift
-  DB_FILE=$copy/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$copy/app-setup.sh" start "$@" >/dev/null
-}
-
 sql_on() {
   DB_FILE=$1/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$1/sql.sh" "${@:2}"
 }
@@ -142,23 +111,43 @@ roles_of_users() {
     left join user_role on user_id = authorized_user.id order by email, role_id) group by email" | tr '\n' ' '
 }
 
-start_status() {
-  local status=0
-  setup_start "$1" --email usuario1@ejemplo.com --email-again usuario1@ejemplo.com 2>/dev/null || status=$?
-  echo "$status"
+# app-setup.sh start on that copy with the first email given twice; what it printed.
+setup_start() {
+  DB_FILE=$1/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$1/app-setup.sh" start --email "$2" --email-again "$2"
 }
 
-test_app_setup_start_finds_the_owner_with_superadmin() {
+test_app_setup_start_gives_the_first_email_both_fixed_roles() {
   [[ -f $DIR/app-setup.sh ]] || return 0
   local copy
   copy=$(setup_copy)
-  sql_on "$copy" "insert into authorized_user values ('u1', 'usuario1@ejemplo.com', 'x', null, null)" >/dev/null
-  check "RF-US-21: the server did not give the owner SuperAdministrador: the install says so" "$(start_status "$copy")" 1
-  sql_on "$copy" "insert into user_role values ('u1', 'superAdmin')" >/dev/null
-  check "with it, the install ends well and adds no role itself" "$(start_status "$copy") $(roles_of_users "$copy")" \
+  setup_start "$copy" Usuario1@Ejemplo.com >/dev/null
+  check "RF-US-21: the first email, authorized with SuperAdministrador and Administrador" \
+    "$(roles_of_users "$copy")" '{"email":"usuario1@ejemplo.com","roles":"admin,superAdmin"} '
+  sql_on "$copy" "delete from user_role where role_id = 'admin'" >/dev/null
+  check "run again, it adds no one, gives no role and says nothing" \
+    "$(setup_start "$copy" usuario1@ejemplo.com | grep -c AVISO || true) $(roles_of_users "$copy")" \
     '0 {"email":"usuario1@ejemplo.com","roles":"superAdmin"} '
+  check "DEP-8: with another email it adds no one, and says so" \
+    "$(setup_start "$copy" usuario2@ejemplo.com | grep -c 'AVISO: --email no se agregó') $(roles_of_users "$copy")" \
+    '1 {"email":"usuario1@ejemplo.com","roles":"superAdmin"} '
+  sql_on "$copy" "delete from user_role" >/dev/null
+  setup_start "$copy" usuario1@ejemplo.com >/dev/null
+  check "an install cut before the roles gets them when run again" \
+    "$(roles_of_users "$copy")" '{"email":"usuario1@ejemplo.com","roles":"admin,superAdmin"} '
+  rm -rf "$copy"
+}
+
+test_app_setup_start_counts_only_active_accounts() {
+  [[ -f $DIR/app-setup.sh ]] || return 0
+  local copy
+  copy=$(setup_copy)
+  setup_start "$copy" usuario1@ejemplo.com >/dev/null
   sql_on "$copy" "update authorized_user set removed_at = 'x'" >/dev/null
-  check "DEP-4: a removed account's leftover row does not count" "$(start_status "$copy")" 1
+  sql_on "$copy" "insert into authorized_user values ('u2', 'usuario2@ejemplo.com', 'x', null, null)" >/dev/null
+  setup_start "$copy" usuario2@ejemplo.com >/dev/null
+  check "DEP-4: a removed account's leftover SuperAdministrador does not stop the active first email from getting both" \
+    "$(roles_of_users "$copy")" \
+    '{"email":"usuario1@ejemplo.com","roles":"admin,superAdmin"} {"email":"usuario2@ejemplo.com","roles":"admin,superAdmin"} '
   rm -rf "$copy"
 }
 
