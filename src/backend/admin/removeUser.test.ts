@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hashToken } from "@backend/app/hashToken";
 import { sessionCookie } from "@backend/app/sessionCookie";
 import { holdOnly } from "@backend/app/permissionFixtures";
+import { commonIds } from "@backend/db/seed/commonIds";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
 const now = "2026-12-16T15:00:00.000Z";
@@ -53,13 +54,16 @@ const users = async ({ request }: TestApp, init?: RequestInit): Promise<unknown>
 const countOf = async ({ db }: TestApp, table: "passkey" | "login_code"): Promise<number> =>
   (await db.selectFrom(table).select("user_id").where("user_id", "=", "other").execute()).length;
 
+// The test's user: both fixed roles and «Todo el negocio» (ADR-0047 §6), by id.
+const mine = [commonIds.roles.business, "admin", "superAdmin"];
+
 describe("who may sign in", () => {
-  it("RF-US-01: every authorized account, oldest first, with when it was last seen; the one asking is marked", async () => {
+  it("RF-US-01, RF-US-18: every authorized account, oldest first, with when it was last seen and its roles; the one asking is marked", async () => {
     const app = await testApp();
     await addOther(app);
     expect(await users(app)).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", isYou: true },
-      { email: "other@example.com", lastSeen: "Ayer, 17:25" },
+      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isYou: true },
+      { email: "other@example.com", lastSeen: "Ayer, 17:25", roles: [] },
     ]);
   });
 
@@ -68,8 +72,8 @@ describe("who may sign in", () => {
     app.setNow("2026-12-16T15:30:00.000Z");
     const response = await app.request("/api/admin/addUser", post("  Nuevo@Example.com "));
     expect(await response.json()).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", isYou: true },
-      { email: "nuevo@example.com", lastSeen: "Nunca entró" },
+      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isYou: true },
+      { email: "nuevo@example.com", lastSeen: "Nunca entró", roles: [] },
     ]);
   });
 
@@ -94,7 +98,7 @@ describe("who may sign in", () => {
     await addOther(app);
     const response = await app.request("/api/admin/removeUser", post("other@example.com"));
     expect(await response.json()).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", isYou: true },
+      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isYou: true },
     ]);
     const row = await app.db
       .selectFrom("authorized_user")
@@ -143,7 +147,11 @@ describe("who may sign in", () => {
     await addOther(app);
     await app.request("/api/admin/removeUser", post("other@example.com"));
     await app.request("/api/admin/addUser", post("other@example.com"));
-    expect(await users(app)).toContainEqual({ email: "other@example.com", lastSeen: "Ayer, 17:25" });
+    expect(await users(app)).toContainEqual({
+      email: "other@example.com",
+      lastSeen: "Ayer, 17:25",
+      roles: [],
+    });
   });
 
   it("ADR-0028 §6: repeated with the same Idempotency-Key, it is done once", async () => {

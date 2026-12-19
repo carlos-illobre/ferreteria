@@ -1,5 +1,6 @@
-// CU-02: what Administración shows, by parts (ADR-0047 §3): the values in use and the categories of fixed costs,
-// and who may sign in, each only to whoever may see it (adminParts).
+// CU-02, CU-19: what Administración shows, by parts (ADR-0047 §3): the values in use and the categories of fixed
+// costs, who may sign in with their roles, and the roles that can be given, each only to whoever may see it
+// (adminParts).
 import type { Context } from "hono";
 import { costCategories } from "@backend/app/costCategories";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -7,6 +8,7 @@ import { canAny } from "@modules/access/shared/can";
 import type { AdminParts } from "@shared/admin/types";
 import { adminParts } from "./adminParts";
 import { paramValues } from "./paramValues";
+import { roleChoicesOf } from "./roleChoicesOf";
 import { usersOf } from "./usersOf";
 
 export const adminOf = async (c: Context<AppEnv>): Promise<AdminParts> => {
@@ -15,5 +17,6 @@ export const adminOf = async (c: Context<AppEnv>): Promise<AdminParts> => {
     ? { values: await paramValues(db), categories: await costCategories(db) }
     : {};
   const users = canAny(permissions, adminParts.users) ? { users: await usersOf(c) } : {};
-  return { ...params, ...users };
+  const roles = canAny(permissions, adminParts.roles) ? { roles: await roleChoicesOf(db) } : {};
+  return { ...params, ...users, ...roles };
 };
