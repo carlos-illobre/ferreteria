@@ -60,4 +60,28 @@ describe("endReading", () => {
     await discard(app, { readingId: second });
     expect(app.files()).toEqual([]);
   });
+
+  it("RNF-01 ADR-0026 §2: a document photo that is also a capture of Sugerencias stays when its reading ends", async () => {
+    const app = await testReading();
+    const photo = webpPhoto(2);
+    const shot = (await (
+      await app.request("/api/feedback/shot", {
+        method: "POST",
+        body: photo,
+        headers: { "Content-Type": "image/webp" },
+      })
+    ).json()) as { file: string };
+    const report = {
+      kind: "idea",
+      message: "Una idea",
+      from: "Vender",
+      fromPath: "/vender",
+      shots: [{ name: "Vender", file: shot.file }],
+    };
+    expect(
+      (await app.request("/api/feedback/send", { method: "POST", body: JSON.stringify(report) })).status,
+    ).toBe(200);
+    await discard(app, { readingId: await readingOf(app, 2) });
+    expect(app.files()).toEqual([shot.file]);
+  });
 });

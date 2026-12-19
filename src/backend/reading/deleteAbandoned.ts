@@ -2,7 +2,7 @@
 // with each new document photo (no timer), without notice; their small record stays.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
-import { forgetPhoto } from "./forgetPhoto";
+import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 
 const keptMs = 7 * 24 * 60 * 60 * 1000;
 
@@ -22,5 +22,5 @@ export const deleteAbandoned = async (db: Kysely<Database>, filesDir: string, no
     .where("created_at", "<", before)
     .execute();
   for (const hash of new Set(abandoned.map((reading) => reading.file_hash)))
-    await forgetPhoto(db, filesDir, hash);
+    await deleteUnusedImages(db, filesDir, [hash]);
 };
