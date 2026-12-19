@@ -253,10 +253,11 @@
      segundo pedido de confirmar mientras hay uno abierto espera al primero (o se suma a él), no lo deja colgado. La
      hoja de roles avisa que se va a pedir confirmar en todo cambio que pide un permiso exclusivo, también los roles
      comunes de un Administrador.
-   - **La confirmación con Google queda atada a la sesión que la arrancó:** la arranca un pedido de la aplicación
-     con esa sesión, no un enlace (un enlace de otro sitio no puede arrancarla); el estado de la ida a Google queda
-     atado a la sesión, sirve una vez y vence en pocos minutos. La vuelta no confirma un estado de otra sesión, ya
-     usado o vencido.
+   - **La confirmación con Google queda atada a la sesión que la arrancó:** la arranca la aplicación con esa sesión,
+     `POST /api/login/confirm/google {back}`, que responde `{url}` (la dirección de Google); no un enlace (un enlace
+     de otro sitio no puede arrancarla). El estado de la ida a Google, con la sesión que la arrancó, queda en la
+     cookie `__Host-googleConfirm`: sirve una vez y vence a los 10 minutos. La vuelta no confirma un estado de otra
+     sesión, ya usado o vencido.
    - **Una huella nueva pide prueba reciente (RF-US-33):** registrar una passkey pide que la sesión haya salido de
      un ingreso con Google hace menos de 10 minutos, o que esté confirmada; sin eso, 403 y no se registra nada. Así,
      con una sesión robada no se registra una huella para confirmarla.

@@ -22,14 +22,14 @@ const clientData = (type: string, challenge: string): Buffer =>
   Buffer.from(JSON.stringify({ type, challenge, origin, crossOrigin: false }));
 
 // The public key as COSE (EC2, P-256, ES256).
-const coseOf = (jwk: { x?: string; y?: string }): Uint8Array =>
+const coseOf = (jwk: { x: string; y: string }): Uint8Array =>
   isoCBOR.encode(
     new Map<number, number | Uint8Array>([
       [1, 2],
       [3, -7],
       [-1, 1],
-      [-2, new Uint8Array(Buffer.from(jwk.x ?? "", "base64url"))],
-      [-3, new Uint8Array(Buffer.from(jwk.y ?? "", "base64url"))],
+      [-2, new Uint8Array(Buffer.from(jwk.x, "base64url"))],
+      [-3, new Uint8Array(Buffer.from(jwk.y, "base64url"))],
     ]),
   );
 
@@ -56,7 +56,8 @@ export const softAuthenticator = (): SoftAuthenticator => {
   const register = (challenge: string): object => {
     const idLength = Buffer.alloc(2);
     idLength.writeUInt16BE(id.length);
-    const cose = coseOf(publicKey.export({ format: "jwk" }));
+    // A P-256 public key always has both coordinates.
+    const cose = coseOf(publicKey.export({ format: "jwk" }) as { x: string; y: string });
     const head = [sha256(rpId), Buffer.from([withCredential]), counterOf(counter), Buffer.alloc(16)];
     const authData = Buffer.concat([...head, idLength, id, cose]);
     const response = { clientDataJSON: b64u(clientData("webauthn.create", challenge)) };
