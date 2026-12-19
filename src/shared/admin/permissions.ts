@@ -38,6 +38,7 @@ export const permissions: PermissionDeclaration[] = [
     explanation: "Dar y quitar los roles que no son fijos a otra persona que tiene Administrador.",
     needs: [],
     exclusive: true,
+    confirm: true,
   },
   {
     id: "fixed.giveAdmin",
@@ -46,6 +47,7 @@ export const permissions: PermissionDeclaration[] = [
     explanation: "Dar o quitar el rol Administrador a cualquier persona, también a uno mismo.",
     needs: [],
     exclusive: true,
+    confirm: true,
   },
   {
     id: "fixed.giveSuperAdmin",
@@ -54,6 +56,7 @@ export const permissions: PermissionDeclaration[] = [
     explanation: "Dar el rol SuperAdministrador a otra persona, o quitárselo; nunca a uno mismo.",
     needs: [],
     exclusive: true,
+    confirm: true,
   },
   {
     id: "fixed.removeAccount",
@@ -63,5 +66,6 @@ export const permissions: PermissionDeclaration[] = [
       "Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio).",
     needs: [],
     exclusive: true,
+    confirm: true,
   },
 ];

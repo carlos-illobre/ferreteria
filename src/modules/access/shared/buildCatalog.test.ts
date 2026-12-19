@@ -38,6 +38,11 @@ describe("buildCatalog", () => {
     ]);
   });
 
+  it("RF-US-29: the permissions that ask to confirm who acts are known apart", () => {
+    const catalog = buildCatalog([plain("a"), { ...plain("b"), confirm: true }]);
+    expect([...catalog.confirm]).toEqual(["b"]);
+  });
+
   it.each([
     ["an unknown id in needs", [plain("a", ["b"])], "Permission a needs unknown b."],
     ["a repeated id", [plain("a"), plain("a")], "Permission a is declared twice."],

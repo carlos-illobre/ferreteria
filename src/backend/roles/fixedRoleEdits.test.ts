@@ -2,6 +2,7 @@
 // permissions only with «Cambiar el rol Administrador», and keeps its name; nobody changes the SuperAdministrador;
 // whoever holds a changed role is told; a save repeated with the same key is done once.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { confirmedNow } from "@backend/app/confirmFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
@@ -33,11 +34,13 @@ describe("the fixed roles in Roles", () => {
     expect(await response.json()).toMatchObject({ code: "no_permission", permission: "fixed.editAdmin" });
   });
 
-  it("RF-US-17, RF-US-24: with it, its permissions change and whoever holds it is told", async () => {
+  it("RF-US-17, RF-US-24, RF-US-29: with it and a recent confirmation, its permissions change and whoever holds it is told", async () => {
     const app = await testApp();
     await holdOnlySuperAdmin(app);
     await addPerson(app, { id: "other", roles: ["admin"] });
     const told = toldUsers();
+    expect(await (await save(app, withSales)).json()).toMatchObject({ code: "confirm_needed" });
+    await confirmedNow(app);
     expect((await save(app, withSales)).status).toBe(200);
     expect((await roleNamed(app, "Administrador")).permissions).toEqual([
       "sales.view",

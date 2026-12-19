@@ -80,3 +80,21 @@ test.describe("states", () => {
     await shot(page, "admin-email-invalid");
   });
 });
+
+// RF-US-29: a change of power asks to confirm who makes it over the screen: the fingerprint on the phone, Google on
+// the computer. Back from Google (?google=<result>, as the server sends the browser back): asking again (not
+// confirmed), ready to save, or another account.
+const confirmStates = [
+  ["notConfirmed", "admin-confirm"],
+  ["confirmed", "admin-confirm-ready"],
+  ["otherAccount", "admin-confirm-other-account"],
+] as const;
+
+for (const [result, name] of confirmStates) {
+  test(`confirm a change of power: ${result}`, async ({ page }) => {
+    test.skip(isPhone() && result !== "notConfirmed");
+    await open(page, `/admin?google=${result}`, { ready: "Quién puede entrar" });
+    await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
+    await shot(page, name);
+  });
+}

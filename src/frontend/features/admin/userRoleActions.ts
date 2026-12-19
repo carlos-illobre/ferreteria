@@ -13,10 +13,28 @@ export interface UserRoleActions {
 
 const texts = { text: "No se pudieron guardar los roles", retriedText: "Se guardaron los roles" };
 
+interface Change {
+  email: string;
+  taken: string[];
+  given: string[];
+  // The roles saved so far, step by step.
+  saved: string[];
+}
+
 // Taken first: at the limit of roles per person, taking one makes room for another (RF-US-26).
-const changeEach = async (email: string, taken: string[], given: string[]): Promise<void> => {
-  for (const roleId of taken) await takeRole(email, roleId);
-  for (const roleId of given) await giveRole(email, roleId);
+const changeEach = async (change: Change): Promise<void> => {
+  for (const roleId of change.taken) {
+    await takeRole(change.email, roleId);
+    change.saved = change.saved.filter((id) => id !== roleId);
+  }
+  for (const roleId of change.given) {
+    await giveRole(change.email, roleId);
+    change.saved = [...change.saved, roleId];
+  }
+};
+
+const showRoles = (store: Admin, email: string, roles: string[]): void => {
+  store.users.value = store.users.value.map((one) => (one.email === email ? { ...one, roles } : one));
 };
 
 const saveUserRoles = (store: Admin, email: string, roles: string[]): void => {
@@ -25,11 +43,20 @@ const saveUserRoles = (store: Admin, email: string, roles: string[]): void => {
   const had = user.roles ?? [];
   const taken = had.filter((id) => !roles.includes(id));
   const given = roles.filter((id) => !had.includes(id));
-  store.users.value = store.users.value.map((one) => (one === user ? { ...one, roles } : one));
-  void saveOrRetry(() => changeEach(email, taken, given), texts);
-  showToast({
+  const change = { email, taken, given, saved: had };
+  showRoles(store, email, roles);
+  const hide = showToast({
     text: user.isYou ? "Se guardaron tus roles" : `Se guardaron los roles de ${email}`,
     isOk: true,
+  });
+  // RF-US-29: giving or taking a fixed role asks to confirm who acts; not confirmed, the screen shows what was
+  // saved before it.
+  void saveOrRetry(() => changeEach(change), {
+    ...texts,
+    revert: () => {
+      hide();
+      showRoles(store, email, change.saved);
+    },
   });
 };
 

@@ -640,7 +640,7 @@ hecha
   con los dos roles fijos y los otros sin roles); el registro no muestra el correo; las pruebas de `deploy/`
   (también como usuario sin root).
 
-**P6 · Confirmación reciente** (RF-US-29, ADR-0047 §8) — M · pendiente
+**P6 · Confirmación reciente** (RF-US-29, ADR-0047 §8) — M · hecha
 - **Depende de:** P2, D5.
 - **Lee:** ADR-0047 §8, ADR-0031; `src/backend/login/`, `app/access.ts`; `src/frontend/lib/http/`, el pedido de
   confirmar que diseñó D5.

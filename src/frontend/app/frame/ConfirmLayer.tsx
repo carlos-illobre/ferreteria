@@ -1,22 +1,23 @@
 // RF-US-29 RF-US-02
 import type { JSX } from "preact";
+import { useState } from "preact/hooks";
 import { Button, Empty, Gate, Notice, showToast, useViewport } from "@lib/ui/index";
+import { getGoogleConfirm } from "@features/login/api";
 import { GoogleButton } from "@features/login/components/GoogleButton";
+import { answerConfirm } from "../confirmAgain";
+import { repeatPendingAction } from "../confirmReturn";
 import { session } from "../session";
 import { frameAlerts } from "./frameAlerts";
+import { useFingerprintConfirm } from "./useFingerprintConfirm";
 import styles from "./ConfirmLayer.module.css";
 
 const ASK = "Para este cambio confirmá que sos vos.";
 const BY_GOOGLE = "Entrá otra vez con tu cuenta de Google: volvés a esta pantalla con el cambio listo.";
 
+// The change waiting is not made (lib/http answers it as a save that failed).
 const cancel = (): void => {
-  frameAlerts.powerConfirm.value = null;
+  answerConfirm(false);
   showToast({ text: "No se hizo el cambio", icon: "undo-2" });
-};
-
-const confirmed = (): void => {
-  frameAlerts.powerConfirm.value = null;
-  showToast({ text: "Listo: se guardó el cambio", isOk: true, icon: "shield-check" });
 };
 
 // Back from Google with the change ready: one more touch saves it.
@@ -29,7 +30,7 @@ const Ready = (): JSX.Element => (
       <Button variant="plain" onClick={cancel}>
         Cancelar
       </Button>
-      <Button variant="primary" icon="check" onClick={confirmed}>
+      <Button variant="primary" icon="check" onClick={() => void repeatPendingAction()}>
         Guardar el cambio
       </Button>
     </div>
@@ -39,6 +40,11 @@ const Ready = (): JSX.Element => (
 // The computer: Google again, the same account; it comes back to this screen with the change ready.
 const ByGoogle = (): JSX.Element => {
   const state = frameAlerts.powerConfirm.value;
+  const [isBusy, setIsBusy] = useState(false);
+  const toGoogle = (): void => {
+    setIsBusy(true);
+    void getGoogleConfirm(location.pathname);
+  };
   if (state === "ready") return <Ready />;
   return (
     <div class={styles.card}>
@@ -51,7 +57,7 @@ const ByGoogle = (): JSX.Element => {
         </Notice>
       )}
       <div class={styles.google}>
-        <GoogleButton look="blue" isBusy={false} onClick={() => (frameAlerts.powerConfirm.value = "ready")} />
+        <GoogleButton look="blue" isBusy={isBusy} onClick={toGoogle} />
       </div>
       <Button variant="plain" onClick={cancel}>
         Cancelar
@@ -61,19 +67,29 @@ const ByGoogle = (): JSX.Element => {
 };
 
 // The phone: the fingerprint again.
-const ByFingerprint = (): JSX.Element => (
-  <div class={styles.sheet}>
-    <Empty icon="fingerprint" iconSize="xl" title="Confirmá que sos vos" badgeMotion="pulse" isEntering>
-      <p class={styles.sub}>{`${ASK} Poné la huella: con una sesión robada no alcanza.`}</p>
-    </Empty>
-    <Button variant="primary" size="lg" isBlock icon="fingerprint" onClick={confirmed}>
-      Confirmar con la huella
-    </Button>
-    <Button variant="plain" size="lg" isBlock onClick={cancel}>
-      Cancelar
-    </Button>
-  </div>
-);
+const ByFingerprint = (): JSX.Element => {
+  const fingerprint = useFingerprintConfirm();
+  return (
+    <div class={styles.sheet}>
+      <Empty icon="fingerprint" iconSize="xl" title="Confirmá que sos vos" badgeMotion="pulse" isEntering>
+        <p class={styles.sub}>{`${ASK} Poné la huella: con una sesión robada no alcanza.`}</p>
+      </Empty>
+      <Button
+        variant="primary"
+        size="lg"
+        isBlock
+        icon="fingerprint"
+        isBusy={fingerprint.isBusy}
+        onClick={fingerprint.confirm}
+      >
+        Confirmar con la huella
+      </Button>
+      <Button variant="plain" size="lg" isBlock onClick={cancel}>
+        Cancelar
+      </Button>
+    </div>
+  );
+};
 
 // RF-US-29: before a change of power (a fixed role, the roles of an Administrador, the rol Administrador, an account
 // with a fixed role) the device asks who makes it; cancelling changes nothing.

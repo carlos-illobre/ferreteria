@@ -25,6 +25,7 @@ export const addSession = async (
     .values({
       ...{ token_hash: hashToken(token), user_id: userId, device, expires_at: until, unlocked_until: until },
       created_at: "2026-12-16T15:00:00.000Z",
+      confirmed_until: null,
     })
     .execute();
   return { Cookie: `${sessionCookie}=${token}` };

@@ -48,6 +48,24 @@ export const saveFingerprintSignIn = async (): Promise<void> => {
   await http.post("/api/login/fingerprint/unlock", await startAuthentication({ optionsJSON }));
 };
 
+// RF-US-29 (ADR-0047 §8): the fingerprint again before a change of power confirms this session; throws if it was
+// cancelled or refused (409 no_fingerprint: this phone has none registered).
+export const saveFingerprintConfirm = async (): Promise<void> => {
+  const { startAuthentication } = await import("@simplewebauthn/browser");
+  const optionsJSON = await http.post<Parameters<typeof startAuthentication>[0]["optionsJSON"]>(
+    "/api/login/confirm/options",
+    {},
+  );
+  await http.post("/api/login/confirm/fingerprint", await startAuthentication({ optionsJSON }));
+};
+
+// RF-US-29 on the computer: Google asks for the account again and the browser comes back to `back`, the screen that
+// asked, with ?google=<GoogleConfirmResult>: this never resolves.
+export const getGoogleConfirm = async (back: string): Promise<never> => {
+  location.assign(`/api/login/google?confirm=1&back=${encodeURIComponent(back)}`);
+  return new Promise(() => undefined);
+};
+
 // «Salir»: the session ends on the server too.
 export const deleteSession = async (): Promise<void> => {
   await http.post("/api/login/signOut", {});

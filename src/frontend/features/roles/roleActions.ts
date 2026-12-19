@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-25 RF-US-27: what Roles does: open a role or a new one, edit it, save it and delete it. A save
 // over a role someone else changed meanwhile is not made: the role shows as it is now, with the notice.
-import { showFailure } from "@lib/ui/Toast/showFailure";
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { showToast } from "@lib/ui/Toast/showToast";
 import type { Role, RoleSaved } from "@shared/roles/types";
 import { deleteRole, saveRole } from "./api";
@@ -52,36 +52,31 @@ const afterSave = (store: Roles, answer: RoleSaved): void => {
   showToast({ text: `Se guardó el rol «${answer.role.name}»`, isOk: true });
 };
 
-// Whether it answered; a failure offers «Reintentar» and what is typed stays on screen (RF-GE-02).
 const attempt = async (
   store: Roles,
   call: () => Promise<RoleSaved>,
   done: (answer: RoleSaved) => void,
-): Promise<boolean> => {
+): Promise<void> => {
   store.isSaving.value = true;
   try {
     done(await call());
-    return true;
-  } catch {
-    return false;
   } finally {
     store.isSaving.value = false;
   }
 };
 
-const withRetry = async (
+// A failure offers «Reintentar» and what is typed stays on screen (RF-GE-02); not confirming who acts (changing
+// the Administrador, RF-US-29) only leaves it there.
+const withRetry = (
   store: Roles,
   call: () => Promise<RoleSaved>,
   done: (answer: RoleSaved) => void,
-): Promise<void> => {
-  if (await attempt(store, call, done)) return;
-  showFailure({
+): Promise<void> =>
+  saveOrRetry(() => attempt(store, call, done), {
     text: "No se pudo guardar el rol",
     retriedText: "Se guardó el rol",
     isClosable: true,
-    onRetry: () => attempt(store, call, done),
   });
-};
 
 const save = async (store: Roles): Promise<void> => {
   const draft = {

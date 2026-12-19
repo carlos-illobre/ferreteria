@@ -6,7 +6,7 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
 ## What it does
 
 - **Permissions are fixed in code.** Each feature of the host declares its own (`PermissionDeclaration`: id, group,
-  name, explanation, `needs`, `exclusive`). `buildCatalog` joins them once and computes what each one needs,
+  name, explanation, `needs`, `exclusive`, `confirm`). `buildCatalog` joins them once and computes what each one needs,
   directly or through another.
 - **Roles are made in the app.** A role is a name, a description and a set of permissions; a person may hold
   several and can do whatever any of them allows. Someone without roles can do only what the host leaves open.
@@ -17,6 +17,10 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
   `cannotRemoveFromSelf` role from themselves, so one always remains.
 - **The server is the authority.** Permissions are read from the database on every request, so a role taken away
   applies from the next one. Every route declares its permission as its first handler.
+- **Changes of power ask for a recent proof.** A permission marked `confirm` is used by an action (never a read)
+  only while the host says the session is confirmed (`isConfirmedOf`). Otherwise it is left out of
+  `c.var.permissions`, and `allow` answers 403 `confirm_needed` when the route, or the case the operation checks
+  inside it, needs it; with a common permission nothing is asked. The host proves who acts and repeats the request.
 - It does not draw screens: the host draws them with `can` and the operations below.
 
 ## Files and functions
@@ -38,7 +42,8 @@ server/   kysely and hono; only the host's backend imports it
   defaultAccessLimits.ts   100 roles, 50 per person
   accessWrite.ts    AccessWrite { db: Transaction, setup, actor }: what every operation that writes gets
   accessError.ts    AccessError(status, refusal): refusal is the answer's body { code, message, permission? }
-  createAllow.ts    createAllow({ setup, dbOf, userIdOf }) → { allow, isAllowGuard }
+  createAllow.ts    createAllow({ setup, dbOf, userIdOf, isConfirmedOf }) → { allow, isAllowGuard, guardIds }
+  confirmGate.ts    pendingOf, confirmNeeded, askedToConfirm: the permissions waiting for a confirmation
   permissionsOf.ts  permissionsOf(db, userId, setup) → Set of permissions
   listRoles.ts      listRoles(db, setup) → Role[] (fixed first, then by name)
   saveRole.ts       saveRole(write, draft, { id, createdAt }) → { id, version, userIds }
@@ -86,10 +91,11 @@ role per call and idempotent. The returned `userIds` are the people the change r
    `defaultAccessLimits` (or its own).
 6. **Fixed roles:** a migration of the host calls `createFixedRoles(db, { fixedRoles, now })`. The install gives the
    first account every fixed role (`grantFixedRoles` or the same rows by script).
-7. **Routes:** `const { allow, isAllowGuard } = createAllow({ setup, dbOf: (c) => c.var.db, userIdOf: (c) =>
-   c.var.session.userId })`. Every route starts with `allow("x.y")`, `allow.anyOf("a", "b")` (data several screens
+7. **Routes:** `const { allow, isAllowGuard, guardIds } = createAllow({ setup, dbOf: (c) => c.var.db, userIdOf: (c)
+   => c.var.session.userId, isConfirmedOf: (c) => c.var.session.isConfirmed })`. Every route starts with `allow("x.y")`, `allow.anyOf("a", "b")` (data several screens
    share) or `allow.signedIn` (anyone signed in); the handler finds `c.var.permissions` (the host's context type
-   must declare it, `AccessEnv`). A guard naming an id the catalogue lacks throws when declared.
+   must declare it, `AccessEnv`). A guard naming an id the catalogue lacks throws when declared. `guardIds(handler)` gives a guard's ids, for the
+   host's security test. On `confirm_needed` the host asks for a fresh proof, stores it in the session and repeats.
 8. **Errors:** the host's error handler answers an `AccessError` with `c.json(error.refusal, error.status)`.
 9. **Screens and API:** the host mounts its own routes that call `listRoles`, `saveRole`, `deleteRole`, `giveRole`,
    `takeRole` and `whoCanGrant` (turning user ids into names), sends the user's permissions with their account and

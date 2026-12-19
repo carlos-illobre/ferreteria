@@ -20,8 +20,10 @@ export interface AppEnv {
     maxBodyBytes: number;
     // A sample of an RNF-20 indicator for the hour in course (catalog.bytes on each import, time.photoRead).
     recordMetric: (name: string, value: number) => void;
-    session: { userId: string; email: string; device: Database["session"]["device"] };
-    // What the user may do, read on this request by the route's allow guard (ADR-0047 §3, RF-US-24).
+    // isConfirmed: the session proved who acts a moment ago, so it may make changes of power (RF-US-29).
+    session: { userId: string; email: string; device: Database["session"]["device"]; isConfirmed: boolean };
+    // What the user may do on this request, read by the route's allow guard (ADR-0047 §3, RF-US-24); on an action,
+    // without the permissions that wait for a confirmation (§8).
     permissions: ReadonlySet<PermissionId>;
   };
 }

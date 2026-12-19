@@ -2,6 +2,7 @@
 // one role per request, each case with its permission; nobody takes their own SuperAdministrador; the person is
 // told and the answer is their roles.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { confirmedNow } from "@backend/app/confirmFixtures";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
@@ -54,6 +55,17 @@ describe("the roles of a person", () => {
       403,
       expect.objectContaining({ code: "no_permission", permission }),
     ]);
+  });
+
+  it("RF-US-29: giving Administrador asks to confirm who acts first; then it is given", async () => {
+    const app = await testApp();
+    const email = await addPerson(app, { id: "other" });
+    expect(await refusal(await change(app)("giveRole", email, "admin"))).toEqual([
+      403,
+      expect.objectContaining({ code: "confirm_needed", permission: "fixed.giveAdmin" }),
+    ]);
+    await confirmedNow(app);
+    expect(await (await change(app)("giveRole", email, "admin")).json()).toEqual({ roles: ["admin"] });
   });
 
   it("RF-US-18: the common roles of another Administrador need «Roles de un Administrador»: 403", async () => {

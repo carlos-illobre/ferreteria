@@ -2,6 +2,7 @@
 // when the page is hidden, and kept in a notice that does not close by itself when they fail (ADR-0027 §3–4,
 // RF-GE-05, RNF-08).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { httpFailure } from "@lib/http/httpFailure";
 import { sendWithUndo, type SendWithUndo } from "./sendWithUndo";
 import { toastList } from "./toastList";
 import { waitingSends } from "./waitingSends";
@@ -87,5 +88,22 @@ describe("no se pudo guardar (RF-GE-05)", () => {
     const keys = send.mock.calls.map(([key]) => key);
     expect(new Set(keys).size).toBe(1);
     expect(keys).toHaveLength(3);
+  });
+
+  it("RF-US-29: not confirming who acts puts the screen back, as «Deshacer», and says nothing", async () => {
+    send.mockRejectedValueOnce(httpFailure("cancelled"));
+    sendWithUndo(charge);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(undo).toHaveBeenCalledOnce();
+    expect(texts()).toEqual([]);
+  });
+
+  it("RF-US-29: «Reintentar» not confirmed leaves the notice as it is", async () => {
+    send.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(httpFailure("cancelled"));
+    sendWithUndo(charge);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await last()?.failure?.onRetry()).toBe(false);
+    expect(texts()).toEqual(["No se pudo guardar el cobro de $ 95.000"]);
+    expect(undo).not.toHaveBeenCalled();
   });
 });

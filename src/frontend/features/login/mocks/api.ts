@@ -65,6 +65,16 @@ const fingerprint = async (): Promise<void> => {
   if (failure) throw failure;
 };
 
+// RF-US-29: the fingerprint again before a change of power (/?fingerprint=… shows its failures too).
+export const saveFingerprintConfirm: () => Promise<void> = fingerprint;
+
+// RF-US-29 on the computer: Google said it is the same account; back on the same screen.
+export const getGoogleConfirm: (back: string) => Promise<never> = async (back) => {
+  await mockDelay(900);
+  location.assign(`${back}?google=confirmed`);
+  return new Promise(() => undefined);
+};
+
 // CU-01: the fingerprint of this phone, registered the first time.
 export const saveFingerprint = fingerprint;
 

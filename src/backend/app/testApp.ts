@@ -40,6 +40,8 @@ export interface TestAppOptions extends Partial<FeatureModules> {
 // Wednesday 16 Dec 2026, 12:00 in Argentina.
 const testNow = "2026-12-16T15:00:00.000Z";
 const testToken = "made-up-session-token";
+// The cookie request() sends by default, for a test that writes its own Cookie header.
+export const testSessionCookie = `${sessionCookie}=${testToken}`;
 
 const signIn = async (db: Kysely<Database>, now: string): Promise<string> => {
   const userId = newId(new Date(now));
@@ -57,6 +59,7 @@ const signIn = async (db: Kysely<Database>, now: string): Promise<string> => {
       expires_at: until,
       unlocked_until: until,
       created_at: now,
+      confirmed_until: null,
     })
     .execute();
   await commonRoles(db, now, { everything: [userId], counter: [] });
@@ -66,7 +69,7 @@ const signIn = async (db: Kysely<Database>, now: string): Promise<string> => {
 const defaultHeaders = (init: RequestInit): Headers => {
   const headers = new Headers(init.headers);
   const defaults: [string, string][] = [
-    ["Cookie", `${sessionCookie}=${testToken}`],
+    ["Cookie", testSessionCookie],
     ["Origin", "http://localhost"],
     ["X-Api-Version", String(apiVersion)],
     ["Idempotency-Key", crypto.randomUUID()],

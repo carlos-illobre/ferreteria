@@ -1,7 +1,9 @@
 // Google by the OpenID Connect code flow, on the server (ADR-0031 §1, RF-US-01): openid-client with PKCE, state
-// and nonce; only the scopes openid, email and profile (the name, for RF-US-28; none of them sensitive). The client id and secret come from the server's env (A6, never in
-// the repository). Google's endpoints are fixed, so nothing is fetched to start; the ID token comes straight from
-// Google's token endpoint over TLS, where OIDC needs no signature check.
+// and nonce; only the scopes openid, email and profile (the name, for RF-US-28; none of them sensitive). To confirm
+// a change of power (RF-US-29, ADR-0047 §8) Google asks for the account again (prompt=login, max_age=0) and the
+// return is accepted only if that happened just now. The client id and secret come from the server's env (A6,
+// never in the repository). Google's endpoints are fixed, so nothing is fetched to start; the ID token comes
+// straight from Google's token endpoint over TLS, where OIDC needs no signature check.
 import {
   authorizationCodeGrant,
   buildAuthorizationUrl,
@@ -33,7 +35,15 @@ const configOf = (): Configuration => {
   return new Configuration(server, id, secret);
 };
 
-const start = async (redirectUri: string): Promise<{ url: URL; checks: GoogleChecks }> => {
+// How far auth_time may be from now: «de este minuto».
+const freshMs = 60 * 1000;
+
+const prompts = { signIn: { prompt: "select_account" }, confirm: { prompt: "login", max_age: "0" } };
+
+const start = async (
+  redirectUri: string,
+  purpose: keyof typeof prompts = "signIn",
+): Promise<{ url: URL; checks: GoogleChecks }> => {
   const checks = { state: randomState(), nonce: randomNonce(), verifier: randomPKCECodeVerifier() };
   const url = buildAuthorizationUrl(configOf(), {
     redirect_uri: redirectUri,
@@ -42,14 +52,31 @@ const start = async (redirectUri: string): Promise<{ url: URL; checks: GoogleChe
     code_challenge_method: "S256",
     state: checks.state,
     nonce: checks.nonce,
-    prompt: "select_account",
+    ...prompts[purpose],
   });
   return { url, checks };
 };
 
+type Claims = ReturnType<Awaited<ReturnType<typeof authorizationCodeGrant>>["claims"]>;
+
+// Throws when the answer does not match the checks (forged, replayed, cancelled).
+const claimsOf = async (currentUrl: URL, checks: GoogleChecks): Promise<Claims> => {
+  const tokens = await authorizationCodeGrant(configOf(), currentUrl, {
+    pkceCodeVerifier: checks.verifier,
+    expectedState: checks.state,
+    expectedNonce: checks.nonce,
+    idTokenExpected: true,
+  });
+  return tokens.claims();
+};
+
+const verifiedEmail = (claims: Claims): string | undefined =>
+  claims?.["email_verified"] === true && typeof claims["email"] === "string"
+    ? claims["email"].toLowerCase()
+    : undefined;
+
 // Who came back from Google: the verified email and, when the profile has one, the name (at most 100 letters);
-// undefined if Google did not verify the email. Throws when the answer does not match the checks (forged,
-// replayed, cancelled).
+// undefined if Google did not verify the email.
 export interface GoogleAccount {
   email: string;
   name: string | null;
@@ -59,16 +86,21 @@ const nameOf = (name: unknown): string | null =>
   typeof name === "string" && name.trim() !== "" ? name.trim().slice(0, 100) : null;
 
 const accountOf = async (currentUrl: URL, checks: GoogleChecks): Promise<GoogleAccount | undefined> => {
-  const tokens = await authorizationCodeGrant(configOf(), currentUrl, {
-    pkceCodeVerifier: checks.verifier,
-    expectedState: checks.state,
-    expectedNonce: checks.nonce,
-    idTokenExpected: true,
-  });
-  const claims = tokens.claims();
-  return claims?.["email_verified"] === true && typeof claims["email"] === "string"
-    ? { email: claims["email"].toLowerCase(), name: nameOf(claims["name"]) }
-    : undefined;
+  const claims = await claimsOf(currentUrl, checks);
+  const email = verifiedEmail(claims);
+  return email ? { email, name: nameOf(claims?.["name"]) } : undefined;
 };
 
-export const google = { start, accountOf };
+// The verified email, only if Google asked for the account just now (auth_time within a minute of now).
+const freshEmailOf = async (
+  currentUrl: URL,
+  checks: GoogleChecks,
+  now: Date,
+): Promise<string | undefined> => {
+  const claims = await claimsOf(currentUrl, checks);
+  const at = claims?.auth_time;
+  const isFresh = typeof at === "number" && Math.abs(now.getTime() - at * 1000) <= freshMs;
+  return isFresh ? verifiedEmail(claims) : undefined;
+};
+
+export const google = { start, accountOf, freshEmailOf };
