@@ -36,8 +36,9 @@
   sin servidor ni Google, para que cualquiera vea cómo se usa. En su ingreso se entra de un toque, con «Continuar
   con Google» (o la huella en el celular), sin pedir ninguna cuenta y directo a Vender. Cada pantalla de la demo
   (compu y celular, también las de las ramas) lleva arriba la banda «Demo con datos inventados: lo que hagas no se
-  guarda.» con «Empezar de nuevo», que borra lo que la demo guardó en el navegador y vuelve a su ingreso; el celular
-  de muestra del ingreso no la lleva. El ingreso real muestra el enlace discreto «Probar la demo» junto a
+  guarda.» (en el celular, más corta: «Demo: no se guarda nada») con «Empezar de nuevo», que borra lo que la demo
+  guardó en el navegador, solo lo suyo (no lo de otros sitios de la misma dirección), y vuelve a su ingreso; el
+  celular de muestra del ingreso no la lleva. El ingreso real muestra el enlace discreto «Probar la demo» junto a
   «Privacidad» (compu: pie de la tarjeta; celular: final de «Conocer más»), solo si la dirección de la demo se fijó
   al construir la imagen (sale del repositorio: `https://<dueño>.github.io/<repo>/`); dentro de la demo no se
   muestra.

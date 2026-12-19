@@ -24,7 +24,8 @@
   **celular conectado como lector** (RF-US-06).
 
 - **Demo pública** (RF-US-14): en la versión de GitHub Pages, cada pantalla lleva arriba la banda «Demo con datos
-  inventados: lo que hagas no se guarda.» con «Empezar de nuevo» (vuelve a P-01 de la demo, sin nada guardado).
+  inventados: lo que hagas no se guarda.» (celular: «Demo: no se guarda nada») con «Empezar de nuevo» (vuelve a P-01
+  de la demo, sin nada guardado).
 
 ## Componentes comunes
 | Componente | Dónde se usa | Qué hace |

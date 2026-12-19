@@ -1,7 +1,9 @@
 // RF-US-14: the public demo is on only in the GitHub Pages build and only in the page itself (not in the sample
 // phone's frame); «Probar la demo» shows only with its address set at build time and never inside the demo;
-// «Empezar de nuevo» forgets what the demo kept and goes back to its Ingreso.
+// «Empezar de nuevo» forgets what the demo kept (only its own keys, lib/storage) and goes back to its Ingreso.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { localValue } from "@lib/storage/localValue";
+import { sessionValue } from "@lib/storage/sessionValue";
 import { publicDemo } from "./publicDemo";
 
 afterEach(() => {
@@ -46,27 +48,14 @@ describe("«Probar la demo»", () => {
 });
 
 describe("«Empezar de nuevo»", () => {
-  const stubPage = (storage: () => void): ReturnType<typeof vi.fn> => {
+  it("RF-US-14: forgets only this app's keys in both storages and opens the demo's Ingreso", () => {
+    const local = vi.spyOn(localValue, "forgetAll").mockImplementation(() => undefined);
+    const session = vi.spyOn(sessionValue, "forgetAll").mockImplementation(() => undefined);
     const assign = vi.fn();
-    vi.stubGlobal("localStorage", { clear: storage });
-    vi.stubGlobal("sessionStorage", { clear: storage });
     vi.stubGlobal("location", { assign });
-    return assign;
-  };
-
-  it("RF-US-14: forgets what the demo kept in the browser and opens its Ingreso", () => {
-    const clear = vi.fn();
-    const assign = stubPage(clear);
     publicDemo.restart();
-    expect(clear).toHaveBeenCalledTimes(2);
+    expect([local.mock.calls.length, session.mock.calls.length]).toEqual([1, 1]);
     expect(assign).toHaveBeenCalledWith("/");
-  });
-
-  it("RF-US-14: with the storage blocked, it still opens Ingreso", () => {
-    const assign = stubPage(() => {
-      throw new Error("blocked");
-    });
-    publicDemo.restart();
-    expect(assign).toHaveBeenCalledWith("/");
+    vi.restoreAllMocks();
   });
 });

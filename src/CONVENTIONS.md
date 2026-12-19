@@ -26,6 +26,8 @@ src/frontend/lib/ui/index.ts                           the only re-export file (
 src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (percent, plurals, search words)
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
 src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings)
+src/frontend/lib/storage/                              the only way into the browser's storage: localValue, sessionValue
+                                                       (every key under the build's prefix; ESLint forbids the globals)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
 src/frontend/lib/dev/                                  development-only plumbing: mock delay, kept mock
 src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)

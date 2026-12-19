@@ -1,6 +1,7 @@
 // The sale in progress survives a reload, «Actualizar» to a new version included (RF-GE-04, ADR-0041 §3), and
 // Vender opens with the product another screen sent to it (RF-US-07).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sessionValue } from "@lib/storage/sessionValue";
 import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import { customers } from "@domain/mocks/customers";
@@ -61,7 +62,7 @@ describe("the sale kept on the device", () => {
   });
 
   it("RF-GE-04: after a reload the kept sale comes back; a line of a product gone is dropped", async () => {
-    sessionStorage.setItem("ferrebress-sale", JSON.stringify(kept));
+    sessionValue.write("ferrebress-sale", JSON.stringify(kept));
     const store = await loadSell();
     expect(store.lines.value).toEqual([kept.lines[0]]);
     expect([store.invoice.value, store.customer.value, store.paymentId.value]).toEqual([
@@ -72,7 +73,7 @@ describe("the sale kept on the device", () => {
   });
 
   it("ADR-0029: on a page just opened, the device's catalog is read before placing the lines", async () => {
-    sessionStorage.setItem("ferrebress-sale", JSON.stringify(kept));
+    sessionValue.write("ferrebress-sale", JSON.stringify(kept));
     deviceRows.value = [];
     expect((await loadSell()).lines.value).toEqual([kept.lines[0]]);
   });

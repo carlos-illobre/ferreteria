@@ -512,9 +512,11 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
   `deploy.yml`, `deploy/Dockerfile`.
 - **Dueña de:** `features/login/publicDemo.ts` (los dos valores del build: `VITE_PUBLIC_DEMO`,
   `VITE_PUBLIC_DEMO_URL`), `PublicDemoLink`, `app/frame/PublicDemoBanner` y `PublicDemoStage`; la variable en
-  `frontend-pages.yml` y el argumento `PUBLIC_DEMO_URL` de la imagen (`deploy.yml` lo arma desde el repositorio).
+  `frontend-pages.yml` y el argumento `PUBLIC_DEMO_URL` de la imagen (`deploy.yml` lo arma desde el repositorio);
+  `lib/storage` (`localValue`, `sessionValue`: toda clave lleva el prefijo del build, y ESLint no deja usar
+  `localStorage` ni `sessionStorage` en otro lado, así «Empezar de nuevo» borra solo lo de la aplicación).
 - **Fuera:** datos que se mantienen entre pantallas y recorrido guiado.
-- **Pruebas:** `publicDemo.test.ts` y `phoneSignIn.test.ts`; visuales `publicDemo.spec.ts` contra un segundo build
+- **Pruebas:** `publicDemo.test.ts`, `storedValue.test.ts` y `phoneSignIn.test.ts`; visuales `publicDemo.spec.ts` contra un segundo build
   con la bandera (banda, un toque a Vender, «Empezar de nuevo»); recorrido `publicDemo.spec.ts` (el enlace en el
   build de producción con la dirección fijada).
 

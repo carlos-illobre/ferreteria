@@ -8,8 +8,9 @@ import { shot } from "./shot";
 
 test.use({ baseURL: `http://localhost:${publicDemoPort}` });
 
+// The demo's band: «Demo con datos inventados: …» on the computer, «Demo: no se guarda nada» on the phone.
 const band = (page: Page): Locator =>
-  page.getByRole("status").filter({ hasText: "Demo con datos inventados" });
+  page.getByRole("status").filter({ has: page.getByRole("button", { name: "Empezar de nuevo" }) });
 const ingreso = (): string => (isPhone() ? "Iniciá sesión" : "Entrá con tu celular");
 
 // The computer's countdown moves every second: its ring and its seconds are masked.
@@ -35,8 +36,7 @@ test("RF-US-14: Ingreso carries the band over the approved screen", async ({ pag
   if (!isPhone()) await page.frameLocator("iframe").getByText("Lo que lleva").first().waitFor();
   await expect(band(page)).toBeVisible();
   // The sample phone on the computer's table is the app in a frame: not the demo, no band.
-  if (!isPhone())
-    await expect(page.frameLocator("iframe").getByText("Demo con datos inventados")).toHaveCount(0);
+  if (!isPhone()) await expect(page.frameLocator("iframe").getByText(/^Demo/)).toHaveCount(0);
   await shot(page, "public-demo-login", { mask: isPhone() ? [] : countdown(page) });
 });
 
@@ -57,18 +57,31 @@ test("RF-US-14: «Probar la demo» is not shown inside the demo", async ({ page 
   await expect(page.getByRole("link", { name: "Probar la demo" })).toHaveCount(0);
 });
 
-test("RF-US-14: «Empezar de nuevo» forgets what the demo kept and goes back to Ingreso", async ({ page }) => {
+test("RF-US-14: «Empezar de nuevo» forgets only what the demo kept and goes back to Ingreso", async ({
+  page,
+}) => {
   await open(page, "/sell", { ready: "Lo que lleva" });
+  // Another site of the same origin (github.io) keeps its own keys: they stay.
+  await page.evaluate(() => {
+    localStorage.setItem("other-site", "theirs");
+    sessionStorage.setItem("other-site", "theirs");
+  });
   // What a visitor leaves behind: the dark mode (kept on the device) and the sale in progress (this tab's).
   await page.getByRole("banner").getByRole("button", { name: "Modo oscuro" }).click();
   await page.locator('html[data-theme="dark"]').waitFor({ state: "attached" });
   await oneMore(page);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("ui-mode"))).toBe("dark");
-  await expect.poll(() => page.evaluate(() => sessionStorage.length)).toBeGreaterThan(0);
+  const own = (): Promise<string[]> =>
+    page.evaluate(() =>
+      [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((key) => key.startsWith("/|")),
+    );
+  await expect.poll(own).toEqual(expect.arrayContaining(["/|ui-mode", "/|ferrebress-sale"]));
   await band(page).getByRole("button", { name: "Empezar de nuevo" }).click();
   await page.getByText(ingreso()).first().waitFor();
   expect(new URL(page.url()).pathname).toBe("/");
-  expect(await page.evaluate(() => localStorage.getItem("ui-mode"))).toBeNull();
-  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  // Only the visual tests' own setting, written again by open() on the new load.
+  expect(await own()).toEqual(["/|ui-motion"]);
+  expect(
+    await page.evaluate(() => [localStorage.getItem("other-site"), sessionStorage.getItem("other-site")]),
+  ).toEqual(["theirs", "theirs"]);
   await page.locator('html[data-theme="light"]').waitFor({ state: "attached" });
 });

@@ -22,7 +22,8 @@ export const open = async (
   { mode = "light", ready }: OpenOptions = {},
 ): Promise<void> => {
   await page.clock.setFixedTime(NOW);
-  await page.addInitScript(() => localStorage.setItem("ui-motion", "off"));
+  // The app keeps its keys under the build's prefix, its folder and "|" (lib/storage/storedValue.ts).
+  await page.addInitScript(() => localStorage.setItem("/|ui-motion", "off"));
   await page.emulateMedia({ colorScheme: mode });
   await page.goto(path);
   if (ready) await page.getByText(ready).first().waitFor();

@@ -1,6 +1,7 @@
 // RF-GE-04, ADR-0041 §3: the sale in progress is kept on the device while it changes (sessionStorage: this tab
 // only), so «Actualizar» to a new version, or any reload, opens Vender with it.
 import { effect } from "@preact/signals";
+import { sessionValue } from "@lib/storage/sessionValue";
 import type { Customer, InvoiceType, PaymentMethodId, SaleLine } from "@shared/sell/types";
 import type { Sell } from "./createSell";
 
@@ -15,7 +16,7 @@ const KEY = "ferrebress-sale";
 
 // null: nothing was kept in this tab.
 export const keptSale = (): KeptSale | null => {
-  const kept = sessionStorage.getItem(KEY);
+  const kept = sessionValue.read(KEY);
   return kept === null ? null : (JSON.parse(kept) as KeptSale);
 };
 
@@ -28,5 +29,5 @@ export const keepSale = (sell: Sell): (() => void) =>
       customer: sell.customer.value,
       paymentId: sell.paymentId.value,
     };
-    sessionStorage.setItem(KEY, JSON.stringify(kept));
+    sessionValue.write(KEY, JSON.stringify(kept));
   });

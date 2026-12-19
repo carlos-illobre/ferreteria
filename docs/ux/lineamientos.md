@@ -86,7 +86,9 @@
 - **[OK]** La banda de la demo (RF-US-14) es la misma pieza que las de «Sin conexión» y «Hay una versión nueva»
   (`Banner`, tono de la marca, ícono «i»), arriba de todo y sin taparle nada a la pantalla: en el celular la barra
   de abajo queda libre; en el ingreso y en Privacidad, que no tienen marco, la pantalla ocupa el lugar que queda
-  debajo. El botón «Empezar de nuevo» es chico y común (no principal: no brilla).
+  debajo. El botón «Empezar de nuevo» es chico y común (no principal: no brilla). En la compu dice «Demo con datos
+  inventados: lo que hagas no se guarda.»; en el celular, más corto para que entre en una o dos líneas: «Demo: no se
+  guarda nada».
 - **[OK]** En el ingreso de la demo no se agregan piezas: se entra con «Continuar con Google» como en el real, de
   un toque.
 
