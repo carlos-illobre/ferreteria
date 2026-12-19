@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { ActionBar, Button, Stack } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
+import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import type { ReceiveStep } from "../createReceive";
 import type { ReceiveStore } from "../ReceiveContext";
 import { useReceive } from "../useReceive";
@@ -46,7 +47,7 @@ const MainAction = (): JSX.Element => {
         isBusy={receive.isShooting.value}
         onClick={actions[step]}
       >
-        {LABELS[step]}
+        {step === "reading" && isUnread() ? "Guardando…" : LABELS[step]}
       </Button>
     </ActionBar>
   );

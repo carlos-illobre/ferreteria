@@ -15,6 +15,7 @@ const expected: ColumnKinds<ReadingTables> = {
     created_at: "text",
     day: "text",
   },
+  ai_example: { id: "text", kind: "text", answer: "text null", created_at: "text" },
 };
 
 it("ADR-0022 §6: the tables of the reading with AI match the database the migrations leave", async () => {

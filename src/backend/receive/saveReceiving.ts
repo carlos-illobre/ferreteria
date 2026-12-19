@@ -2,7 +2,7 @@
 // delivery note confirmed, in one transaction: its lines recorded, the stock added (CU-08), the order moved on, the
 // anomalies opened and the invoice that came with it handed to Facturas. The stock and the order change catalog
 // rows, so every device hears of the new version once it commits (ADR-0029 §3); the reading's photo goes then too
-// (RF-GE-07).
+// (RF-GE-07), or, typed by hand from it while no AI is chosen, stays as an example (RF-GE-10).
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -11,8 +11,9 @@ import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
 import { events } from "@backend/app/events";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
-import { endReading } from "@backend/reading/endReading";
+import { confirmReading } from "@backend/reading/confirmReading";
 import type { ReceivingSaved, SaveReceiving } from "@shared/receive/types";
+import { noteAnswer } from "./noteAnswer";
 import { enterStock, recordReceiving } from "./recordReceiving";
 import { openOrderOf } from "./openOrders";
 import { awaitedLines } from "./orderLines";
@@ -82,6 +83,6 @@ export const saveReceiving = async (
   const given = { receiving, receivingId: newId(now), userId: c.var.session.userId, now };
   const { version, ...saved } = await c.var.db.transaction().execute((trx) => receive(trx, given));
   events.sendAll("catalogChanged", { version });
-  if (receiving.reading) await endReading(c.var.db, c.var.filesDir, receiving.reading);
+  await confirmReading(c, receiving.reading, () => noteAnswer(c.var.db, receiving));
   return saved;
 };

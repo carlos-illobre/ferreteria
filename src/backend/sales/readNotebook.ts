@@ -1,7 +1,8 @@
 // POST /api/sales/readNotebook (CU-10, CU-18, RF-VE-05; ADR-0034): the photo of a notebook page of paper sales,
 // read. Each line is linked to the one product of the catalog that has every word read (none or several: the
 // seller picks it) and to the customer it names (without case nor accents, one name inside the other). The
-// page's day is kept only within the days back of Administración.
+// page's day is kept only within the days back of Administración. Not read (no provider chosen, RF-GE-10): without
+// a document.
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -67,6 +68,7 @@ const dayInReach = async (db: Db, day: string | null, now: Date): Promise<string
 export const readNotebook = async (c: Context<AppEnv>): Promise<PhotoReading<NotebookPage>> => {
   const { db } = c.var;
   const { readingId, document, spend } = await readPhoto(c, "notebook");
+  if (!document) return { readingId, document, spend };
   const customers = await db.selectFrom("customer").select(["id", "name"]).orderBy("name").execute();
   const lines = [];
   for (const line of document.lines) lines.push(await lineOf(db, line, customers));

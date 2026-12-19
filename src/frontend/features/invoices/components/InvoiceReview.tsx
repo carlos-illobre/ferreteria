@@ -1,8 +1,9 @@
-// CU-15 RF-CO-04
+// CU-15 RF-CO-04 RF-GE-10
 import type { JSX } from "preact";
 import { DateField, Field, FieldRow, Input, MoneyInput, Notice, Segmented, Stack } from "@lib/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
+import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { useInvoices } from "../useInvoices";
 import type { InvoiceDraft } from "./invoiceDraft";
@@ -10,8 +11,10 @@ import styles from "./InvoiceReview.module.css";
 
 export interface InvoiceReviewProps {
   draft: InvoiceDraft;
-  // Filled by hand (RF-GE-08, RF-GE-09): nothing was read.
+  // Filled by hand (RF-GE-08 to RF-GE-10): nothing was read.
   isManual?: boolean;
+  // The photo taken, in sight while it is typed by hand because no AI is chosen (RF-GE-10).
+  photo?: Blob | null;
   onChange: (draft: InvoiceDraft) => void;
 }
 
@@ -76,7 +79,11 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
   const { draft, onChange } = props;
   return (
     <Stack>
-      <Top isManual={props.isManual} />
+      {props.photo && aiSpend.value === "notChosen" ? (
+        <UnreadPhoto photo={props.photo} />
+      ) : (
+        <Top isManual={props.isManual} />
+      )}
       <div class={styles.fields}>
         <Supplier {...props} />
         <FieldRow>

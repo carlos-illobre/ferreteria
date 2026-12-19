@@ -3,8 +3,9 @@ import type { InferOutput } from "valibot";
 import type { ParserRequest } from "../lists/types";
 import type { askParserSchema, resolveAnomalySchema } from "./schemas";
 
-// The chip it is filtered by: a price, a sheet, the stock, a provisional product, the cash or an order.
-export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash" | "order";
+// The chip it is filtered by: a price, a sheet, the stock, a provisional product, the cash, an order or the photos
+// for the AI test.
+export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash" | "order" | "photos";
 
 // Every anomaly the MVP registers (RF-AN-03), with the use case that detects it.
 export type AnomalyType =
@@ -44,17 +45,30 @@ export type AnomalyType =
   // CU-13, RF-CO-09: the invoice brings other prices than the order.
   | "invoicePrice"
   // CU-13: the employee corrected what was read from a photo.
-  | "readingCorrected";
+  | "readingCorrected"
+  // CU-18, RF-GE-10: the 20 examples for the AI test are kept (closes by itself once the provider is chosen).
+  | "aiExamples";
 
 // One of the two values compared, with its label. A number is an amount in pesos, which the screen writes as
 // every screen writes money (below zero, with the minus sign and in red: CU-16); a text, anything else («9 un.»).
 export type ComparedValue = [label: string, value: string | number];
 
-// What the anomaly shows to decide: two values side by side, an unread sheet, or a suggested product.
+// RF-GE-10: an example for the AI test as the owner checks it: its photo's address, «Remito 2» and what was
+// confirmed, in words.
+export interface ShownExample {
+  id: string;
+  photo: string;
+  title: string;
+  facts: [string, string][];
+}
+
+// What the anomaly shows to decide: two values side by side, an unread sheet, a suggested product, or the examples
+// for the AI test.
 export type AnomalyDetail =
   | { type: "compare"; expected: ComparedValue; found: ComparedValue; note?: string }
   | { type: "parser"; note: string; facts: [string, string][]; request?: ParserRequest }
-  | { type: "match"; note: string; name: string; detail: string };
+  | { type: "match"; note: string; name: string; detail: string }
+  | { type: "examples"; note: string; examples: ShownExample[] };
 
 export interface AnomalyReview {
   // «Revisada el martes».
@@ -73,7 +87,7 @@ export interface Anomaly {
   daysAgo: number;
   who: string;
   detail: AnomalyDetail | null;
-  // The two ways to resolve it: the suggested one and the other.
+  // The two ways to resolve it: the suggested one and the other ("": only the suggested one).
   fix: string;
   alt: string;
   // The app path of the operation it comes from.

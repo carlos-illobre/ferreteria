@@ -234,7 +234,9 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-22, RF-US-23, RF-US-28 | Todas | Menú y acciones según permisos; avisos «No tenés permiso…» y «Todavía no tenés permisos…», con los roles y las personas que lo dan |
 | RF-US-26, RF-US-27 | P-20, P-16 | Límites; «Alguien cambió este rol mientras lo editabas…» |
 | RF-US-29 | P-16, P-20 | «Para este cambio confirmá que sos vos.»: huella en el celular, Google en la compu |
-| RF-US-30 | Sin pantalla | El ancla `CONTACT_EMAIL` vuelve a ser SuperAdministrador al arrancar |
+| RF-US-30 | Sin pantalla | El ancla `OWNER_EMAIL` vuelve a ser SuperAdministrador al arrancar; no se muestra en ninguna pantalla |
+| RF-US-32 | P-20, P-16 | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
+| RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |

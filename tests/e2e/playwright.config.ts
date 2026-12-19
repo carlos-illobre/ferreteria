@@ -52,6 +52,8 @@ export default defineConfig({
       E2E_NO_ROLES_TOKEN: e2eNoRolesToken,
       E2E_NO_ROLES_EMAIL: e2eNoRolesEmail,
       E2E_PORT: String(e2ePort),
+      // RF-GE-10: the photos are read by the invented reader, as if a provider were chosen.
+      AI_READER: "invented",
       // RF-US-13: an invented contact for Privacidad.
       CONTACT_EMAIL: "consultas@ejemplo.com",
       // RF-US-14: read by the build, like the image's in deploy.yml: «Probar la demo» on Ingreso.

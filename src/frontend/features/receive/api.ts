@@ -28,10 +28,20 @@ export const deliveryPaper = (): DeliveryPhoto | null => null;
 // ADR-0035: the phone's own camera; mocks mode simulates one.
 export const receiveCameraSample = (): CameraSample | null => null;
 
-// ADR-0034: the photo shrunk and read; what it says comes linked to the catalog and the open order.
+// ADR-0034: the photo shrunk and read; what it says comes linked to the catalog and the open order. Not read (no AI
+// chosen, RF-GE-10): an empty note, which the screen types by hand.
+const unreadNote: DeliveryNote = {
+  supplier: "",
+  number: "",
+  date: "",
+  takenAt: "",
+  lines: [],
+  invoice: null,
+};
+
 export const readDeliveryNote = async (photo: Blob): Promise<ReadDeliveryNote> => {
   const { readingId, document } = await readPhoto<DeliveryNote>("/api/receive/read", photo);
-  return { ...document, readingId };
+  return { ...(document ?? unreadNote), readingId };
 };
 
 // CU-13 step 4: sent once «Deshacer» is gone (ADR-0027 §3); «Reintentar» sends it with the same key.
