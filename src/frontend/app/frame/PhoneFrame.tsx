@@ -11,6 +11,7 @@ import type { FrameProps } from "./frameProps";
 import { FrameBanners } from "./FrameBanners";
 import { FrameTabs } from "./FrameTabs";
 import { HeaderButtons } from "./HeaderButtons";
+import { ScreenLacking } from "./ScreenLacking";
 import { ScreenLoadFailed } from "./ScreenLoadFailed";
 import { useScreenEnter } from "./useScreenEnter";
 import styles from "./PhoneFrame.module.css";
@@ -40,7 +41,9 @@ export const PhoneFrame = ({ screenId, tabId, title, back, children }: FrameProp
           </header>
           {!back && <FrameTabs screenId={screenId} tabId={tabId} />}
           <section key={screenId} class={`${styles.screen} ${fade}`}>
-            <ScreenLoadFailed>{children}</ScreenLoadFailed>
+            <ScreenLoadFailed>
+              <ScreenLacking>{children}</ScreenLacking>
+            </ScreenLoadFailed>
           </section>
         </div>
       </div>

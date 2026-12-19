@@ -1,0 +1,53 @@
+// CU-19: the mock backend of Roles (ADR-0046), answered in memory for pnpm dev, the previews, the visual tests and
+// the store's tests. «Depósito» is changed by someone else the first time it is saved or deleted (RF-US-27).
+import { mockDelay } from "@lib/dev/mockDelay";
+import { mockRoles, mockUserRoles, peopleWith } from "@domain/mocks/roles";
+import type { Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
+import { permissionGroups } from "./permissionGroups";
+
+const withPeople = (role: Omit<Role, "people">): Role => ({ ...role, people: peopleWith(role.id) });
+
+let isOtherEditDone = false;
+
+// Someone else adds «Facturas de proveedores» to «Depósito» while the screen has it open.
+const otherEdit = (): void => {
+  const deposit = mockRoles.find((role) => role.id === "deposito");
+  if (isOtherEditDone || !deposit) return;
+  isOtherEditDone = true;
+  deposit.desc = "Recibir mercadería y sus facturas, contar stock y armar pedidos.";
+  deposit.permissions = [...deposit.permissions, "invoices.manage"];
+  deposit.version += 1;
+};
+
+const current = (id: string | null): Omit<Role, "people"> | undefined =>
+  mockRoles.find((role) => role.id === id);
+
+const idOf = (name: string): string =>
+  `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${mockRoles.length + 1}`;
+
+export const getRolesData = async (): Promise<RolesData> => ({
+  roles: mockRoles.map(withPeople),
+  groups: permissionGroups,
+});
+
+export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
+  if (edit.id === "deposito") otherEdit();
+  const role = current(edit.id);
+  if (edit.id && (!role || role.version !== edit.version))
+    return mockDelay(500, { isChanged: true, role: role ? withPeople(role) : null });
+  const saved = { ...role, ...edit, id: edit.id ?? idOf(edit.name), version: edit.version + 1 };
+  if (role) Object.assign(role, saved);
+  else mockRoles.push(saved);
+  return mockDelay(500, { isChanged: false, role: withPeople(saved) });
+};
+
+// RF-US-25: whoever had it loses it.
+export const deleteRole = async (id: string, version: number): Promise<RoleSaved> => {
+  if (id === "deposito") otherEdit();
+  const role = current(id);
+  if (!role || role.version !== version)
+    return mockDelay(500, { isChanged: true, role: role ? withPeople(role) : null });
+  mockRoles.splice(mockRoles.indexOf(role), 1);
+  Object.values(mockUserRoles).forEach((roles) => roles.includes(id) && roles.splice(roles.indexOf(id), 1));
+  return mockDelay(400, { isChanged: false, role: withPeople(role) });
+};

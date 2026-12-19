@@ -1,5 +1,10 @@
 /* The admin layout: one column under 1240 px. */
 @layer components {
+  /* ADR-0047 §3: only who may sign in, across the screen. */
+  .usersOnly {
+    display: grid;
+    min-height: 0;
+  }
   @media (max-width: 1240px) {
     .adm.adm {
       grid-template-columns: minmax(0, 1fr);

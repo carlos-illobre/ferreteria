@@ -9,6 +9,7 @@ import type { FrameProps } from "./frameProps";
 import { FrameBanners } from "./FrameBanners";
 import { FrameTabs } from "./FrameTabs";
 import { HeaderButtons } from "./HeaderButtons";
+import { ScreenLacking } from "./ScreenLacking";
 import { ScreenLoadFailed } from "./ScreenLoadFailed";
 import { Sidebar } from "./Sidebar";
 import { useScreenEnter } from "./useScreenEnter";
@@ -47,7 +48,9 @@ export const DesktopFrame = ({ screenId, tabId, title, back, children }: FramePr
         <Header title={title} back={back} />
         <FrameTabs screenId={screenId} tabId={tabId} />
         <section key={screenId} class={`${styles.screen} ${enter}`}>
-          <ScreenLoadFailed>{children}</ScreenLoadFailed>
+          <ScreenLoadFailed>
+            <ScreenLacking>{children}</ScreenLacking>
+          </ScreenLoadFailed>
         </section>
       </div>
     </div>

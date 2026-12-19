@@ -1,0 +1,30 @@
+/* CU-19: Roles on the computer (the list and the open role) and the phone's bar. */
+@layer components {
+  .roles {
+    min-height: 0;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    min-height: 0;
+  }
+  .items {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .tip {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: var(--s2);
+    padding: 0 var(--s2);
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .grow {
+    flex: 1;
+  }
+}

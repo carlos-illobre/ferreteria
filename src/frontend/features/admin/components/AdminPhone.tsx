@@ -1,4 +1,4 @@
-// CU-02 RF-CF-02 RF-US-01
+// CU-02 RF-CF-02 RF-US-01 CU-19
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
@@ -43,9 +43,18 @@ const Bar = ({ onAdd }: { onAdd: () => void }): JSX.Element => {
   );
 };
 
+// ADR-0047 §3: without the parameters, who may sign in alone.
+const UsersOnly = (): JSX.Element => (
+  <Stack>
+    <UserList />
+    <AllCan />
+  </Stack>
+);
+
 // The phone: no group tabs; each group is a card with its title, one under the other.
 export const AdminPhone = (): JSX.Element => {
   const [isAdding, setIsAdding] = useState(false);
+  if (!useAdmin().hasParams) return <UsersOnly />;
   return (
     <Stack>
       <div class={styles.groups}>
