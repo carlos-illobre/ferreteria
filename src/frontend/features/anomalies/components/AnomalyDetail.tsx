@@ -1,9 +1,10 @@
-// CU-03 RF-AN-02 RF-AN-03 RF-LP-02 RF-LP-04 RF-US-22
+// CU-03 RF-AN-02 RF-AN-03 RF-LP-02 RF-LP-04 RF-US-22 RF-GE-10
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Facts, GoRow, Money } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import type { AnomalyDetail as Detail } from "@shared/anomalies/types";
+import { Examples } from "./Examples";
 import { ParserRequestNotice } from "./ParserRequestNotice";
 import text from "@lib/theme/text.module.css";
 import styles from "./AnomalyDetail.module.css";
@@ -51,7 +52,7 @@ const Match = ({ detail }: { detail: Of<"match"> }): JSX.Element => {
   );
 };
 
-const views = { compare: Compare, parser: Parser, match: Match } as const;
+const views = { compare: Compare, parser: Parser, match: Match, examples: Examples } as const;
 
 // What the anomaly shows to decide, by its kind of detail.
 export const AnomalyDetail = ({ detail }: { detail: Detail | null }): JSX.Element | null => {

@@ -1,6 +1,7 @@
-// CU-10 RF-VE-05 RF-GE-07 RF-GE-09 CU-18
+// CU-10 RF-VE-05 RF-GE-07 RF-GE-09 RF-GE-10 CU-18
 import type { PaperSales } from "@shared/sales/types";
 import type { Customer } from "@shared/sell/types";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { discardReading, notebookPreview, readNotebookPage } from "./api";
 import { readSale, type Paper, type PaperSale } from "./createPaper";
 import { parseAmount } from "./parseAmount";
@@ -20,7 +21,13 @@ export const discardPaperReading = (paper: Paper): void => {
 
 // The photo of the notebook page fills the sheet: the empty sales give way to the ones read, and the page's day
 // becomes the sheet's. A reading that fails leaves «No se pudo leer la foto» and the sheet as it was (RF-GE-09);
-// without a photo, «Reintentar» reads the last one again.
+// without a photo, «Reintentar» reads the last one again. With no AI chosen nothing is read: the sheet stays as it was,
+// to type it with the photo in sight, which waits to be an example (RF-GE-10).
+const unread = (paper: Paper, readingId: string | null): void => {
+  if (readingId) paper.reading.value = { readingId, read: readText(paper.sales.value) };
+  paper.photo.value = "unread";
+};
+
 export const readPhoto = async (paper: Paper, customers: Customer[], photo?: Blob): Promise<void> => {
   const file = photo ?? (paper.file.value as Blob);
   paper.file.value = file;
@@ -32,6 +39,7 @@ export const readPhoto = async (paper: Paper, customers: Customer[], photo?: Blo
     return;
   }
   discardPaperReading(paper);
+  if (aiSpend.value === "notChosen") return unread(paper, page.readingId);
   const invoiceOf = (id: string | null): "A" | "B" => customers.find((c) => c.id === id)?.invoiceType ?? "B";
   paper.sales.value = [
     ...paper.sales.value.filter((sale) => !isEmpty(sale)),

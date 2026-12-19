@@ -1,12 +1,13 @@
-// CU-13 CU-15 CU-18 RF-CO-02 RF-CO-04 RF-RE-03 RF-GE-07 RF-GE-08 RF-GE-09 (Constitución 6: the data comes
-// from the receipt, not typed)
+// CU-13 CU-15 CU-18 RF-CO-02 RF-CO-04 RF-RE-03 RF-GE-07 RF-GE-08 RF-GE-09 RF-GE-10 (Constitución 6: the data
+// comes from the receipt, not typed)
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Icon, Tile, useViewport } from "@lib/ui/index";
+import { Button, Icon, Tile } from "@lib/ui/index";
 import { aiSpend, type AiSpend } from "./aiSpend";
-import { PickFile } from "./PickFile";
 import { ReadProblem } from "./ReadProblem";
-import { SpendNear } from "./SpendNear";
+import { ReceiptIdle } from "./ReceiptIdle";
+import { ReceiptText } from "./ReceiptText";
+import { UnreadPhoto } from "./UnreadPhoto";
 import styles from "./ReceiptUpload.module.css";
 
 export interface ReceiptUploadProps {
@@ -17,7 +18,8 @@ export interface ReceiptUploadProps {
   onRemove?: () => void;
   // «Cargar a mano» after a failure: the box goes back to the start; the screen takes the user to its form.
   onManual?: () => void;
-  // The month's AI spending (RF-GE-08); by default, the current one.
+  // The month's AI spending (RF-GE-08), or no AI chosen (RF-GE-10: the photo stays in sight, not read); by
+  // default, the current one.
   spend?: AiSpend;
   title?: string;
   hint?: string;
@@ -27,46 +29,6 @@ export interface ReceiptUploadProps {
 }
 
 type Step = { kind: "idle" } | { kind: "reading" | "read" | "failed"; file: File };
-
-interface TextProps {
-  title: string;
-  note: string;
-}
-
-const Text = ({ title, note }: TextProps): JSX.Element => (
-  <span class={styles.grow}>
-    <span class={styles.title}>{title}</span>
-    <br />
-    <span class={styles.quieter}>{note}</span>
-  </span>
-);
-
-interface IdleProps {
-  title: string;
-  hint: string;
-  spend: AiSpend;
-  onFile: (file: File) => void;
-}
-
-const Idle = ({ title, hint, spend, onFile }: IdleProps): JSX.Element => (
-  <>
-    <Tile icon="receipt-text" tone="muted" />
-    <span class={styles.grow}>
-      <Text title={title} note={hint} />
-      <SpendNear spend={spend} class={styles.near} />
-    </span>
-    <PickFile accept="image/*" isCamera variant="soft" onFile={onFile}>
-      <Icon name="camera" size="s" />
-      Sacarle una foto
-    </PickFile>
-    {!useViewport().isPhone.value && (
-      <PickFile accept="image/*" variant="plain" onFile={onFile}>
-        <Icon name="upload" size="s" />
-        Subir un archivo
-      </PickFile>
-    )}
-  </>
-);
 
 interface StepViewProps extends ReceiptUploadProps {
   step: Step;
@@ -87,18 +49,18 @@ const DEFAULTS = {
 const StepView = ({ step, spend, onFile, onClear, ...given }: StepViewProps): JSX.Element => {
   const props = { ...DEFAULTS, ...given };
   if (step.kind === "idle")
-    return <Idle title={props.title} hint={props.hint} spend={spend} onFile={onFile} />;
+    return <ReceiptIdle title={props.title} hint={props.hint} spend={spend} onFile={onFile} />;
   if (step.kind === "reading")
     return (
       <>
         <Tile icon="scan-text" tone="action" class={styles.pulse} />
-        <Text title={props.readingText} note={step.file.name} />
+        <ReceiptText title={props.readingText} note={step.file.name} />
       </>
     );
   return (
     <>
       <Tile icon="check" tone="success" class={styles.pop} />
-      <Text title={props.readText} note={step.file.name} />
+      <ReceiptText title={props.readText} note={step.file.name} />
       <Button
         variant="plain"
         size="sm"
@@ -130,6 +92,15 @@ export const ReceiptUpload = (props: ReceiptUploadProps): JSX.Element => {
     props.onRemove?.();
   };
   if (spend === "over" && step.kind === "idle") return <ReadProblem kind="over" />;
+  if (spend === "notChosen" && step.kind === "read")
+    return (
+      <div class={styles.unread}>
+        <UnreadPhoto photo={step.file} />
+        <Button variant="plain" size="sm" icon="x" onClick={clear}>
+          Sacar la foto
+        </Button>
+      </div>
+    );
   if (step.kind === "failed")
     return (
       <ReadProblem

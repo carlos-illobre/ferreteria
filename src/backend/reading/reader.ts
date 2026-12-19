@@ -19,3 +19,8 @@ export interface Reader {
 export const reader: Reader = {
   read: async (kind) => ({ output: inventedDocuments[kind], costUsdE6: 1000 }),
 };
+
+// RF-GE-10, ADR-0034 §1: no provider is chosen yet, so no photo is read: each one is typed by hand and kept as an
+// example for the test. AI_READER=invented (the backend's tests, or `pnpm dev:full` when asked) reads with the
+// invented reader above, as if one were chosen.
+export const isReaderChosen = (): boolean => process.env["AI_READER"] === "invented";

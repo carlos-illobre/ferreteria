@@ -1,6 +1,8 @@
 // RF-GE-07, ADR-0026 §2: POST /api/reading/discard: the user left the screen without confirming the reading,
-// so its photo is deleted; only with the permission of the screen that read it (ADR-0047 §3). Confirming is the
-// feature's save action, which calls endReading itself.
+// so its photo is deleted (a photo waiting to be an example too, RF-GE-10); only with the permission of the screen
+// that read it (ADR-0047 §3). Confirming is the feature's save action, which calls confirmReading itself.
+// RF-GE-10: GET /api/reading/example/<id>: the photo of a kept example, only to whoever sees Anomalías.
+import { readFile } from "node:fs/promises";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { allow } from "@backend/app/access";
@@ -8,27 +10,35 @@ import { ApiError } from "@backend/app/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import { discardReadingSchema } from "@shared/reading/discardReadingSchema";
+import { dropExample } from "./dropExample";
 import { endReading } from "./endReading";
+import { examplePhoto } from "./examplePhoto";
+import { kindOfReading } from "./kindOfReading";
 import { readerPermissions } from "./readerPermissions";
 
-export const routes = new Hono<AppEnv>().post(
-  "/discard",
-  allow.anyOf(...Object.values(readerPermissions)),
-  async (c) => {
+export const routes = new Hono<AppEnv>()
+  .post("/discard", allow.anyOf(...Object.values(readerPermissions)), async (c) => {
     const body = v.safeParse(discardReadingSchema, await c.req.json().catch(() => null));
     if (!body.success) throw new ApiError(400, "invalid_body", "The reading to discard is missing.");
     const { readingId } = body.output;
-    const reading = await c.var.db
-      .selectFrom("ai_reading")
-      .select("kind")
-      .where("id", "=", readingId)
-      .executeTakeFirst();
-    if (reading)
+    const kind = await kindOfReading(c.var.db, readingId);
+    if (kind)
       requirePermission(
         { userId: c.var.session.userId, permissions: c.var.permissions },
-        readerPermissions[reading.kind],
+        readerPermissions[kind],
       );
     await endReading(c.var.db, c.var.filesDir, { readingId, isCorrected: false });
+    await dropExample(c.var.db, c.var.filesDir, readingId);
     return c.json({});
-  },
-);
+  })
+  .get("/example/:id", allow("anomalies.view"), async (c) => {
+    const id = c.req.param("id");
+    const kept = await c.var.db
+      .selectFrom("ai_example")
+      .select("id")
+      .where("id", "=", id)
+      .where("answer", "is not", null)
+      .executeTakeFirst();
+    if (!kept) throw new ApiError(404, "file_not_found", "The example does not exist.");
+    return c.body(await readFile(examplePhoto(c.var.filesDir, kept.id)), 200, { "Content-Type": "image/webp" });
+  });

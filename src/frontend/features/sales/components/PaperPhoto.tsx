@@ -1,9 +1,10 @@
-// CU-10 RF-VE-05 RF-GE-08 RF-GE-09
+// CU-10 RF-VE-05 RF-GE-08 RF-GE-09 RF-GE-10
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Disclosure } from "@lib/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
+import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";
 import { readPhoto } from "../paperReading";
 import { useSales } from "../useSales";
 import type { Paper } from "../createPaper";
@@ -31,9 +32,12 @@ const Problem = ({ paper }: { paper: Paper }): JSX.Element | null => {
   return aiSpend.value === "over" && paper.photo.value === "none" ? <ReadProblem kind="over" /> : null;
 };
 
-// The page while it is read; then folded, saying how many sales were read.
+// The page while it is read; then folded, saying how many sales were read. Not read (no AI chosen), the photo in
+// sight to type the sales from it.
 export const PaperPhoto = ({ paper }: { paper: Paper }): JSX.Element | null => {
   const page = paper.page.value;
+  const file = paper.file.value;
+  if (paper.photo.value === "unread" && file) return <UnreadPhoto photo={file} />;
   if (paper.photo.value === "failed" || !page) return <Problem paper={paper} />;
   if (paper.photo.value === "reading")
     return (

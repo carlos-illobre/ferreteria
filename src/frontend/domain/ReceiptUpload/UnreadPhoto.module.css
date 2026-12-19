@@ -1,0 +1,43 @@
+/* RF-GE-10: the photo not read, in sight above its form; a tap enlarges it. */
+@layer components {
+  .unread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+  }
+  .photo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-height: 220px;
+    padding: var(--s2);
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--sunken-2);
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: max-height 320ms var(--ease);
+  }
+  .photo img {
+    max-width: 100%;
+    max-height: 204px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-1);
+    transition: max-height 320ms var(--ease);
+    animation: in 420ms var(--ease) both;
+  }
+  .isBig {
+    max-height: 1600px;
+    cursor: zoom-out;
+  }
+  .isBig img {
+    max-height: 1584px;
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+}

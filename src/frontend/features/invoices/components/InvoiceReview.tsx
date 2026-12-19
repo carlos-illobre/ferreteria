@@ -1,8 +1,9 @@
-// CU-15 RF-CO-04
+// CU-15 RF-CO-04 RF-GE-10
 import type { JSX } from "preact";
 import { DateField, Field, FieldRow, Input, MoneyInput, Notice, Segmented, Stack } from "@lib/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
+import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { useInvoices } from "../useInvoices";
 import type { InvoiceDraft } from "./invoiceDraft";
@@ -10,8 +11,10 @@ import styles from "./InvoiceReview.module.css";
 
 export interface InvoiceReviewProps {
   draft: InvoiceDraft;
-  // Filled by hand (RF-GE-08, RF-GE-09): nothing was read.
+  // Filled by hand (RF-GE-08 to RF-GE-10): nothing was read.
   isManual?: boolean;
+  // The photo taken, in sight while it is typed by hand because no AI is chosen (RF-GE-10).
+  photo?: Blob | null;
   onChange: (draft: InvoiceDraft) => void;
 }
 
@@ -61,9 +64,15 @@ const Paid = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => {
   );
 };
 
-// On top: what was read, to check; or, by hand, why (the month's AI cap) or what to do.
-const Top = ({ isManual }: { isManual: boolean | undefined }): JSX.Element => {
+// On top: what was read, to check; or, by hand, why (the month's AI cap), the photo to type it from, or what to do.
+interface TopProps {
+  isManual: boolean | undefined;
+  photo: Blob | null | undefined;
+}
+
+const Top = ({ isManual, photo }: TopProps): JSX.Element => {
   if (isManual && aiSpend.value === "over") return <ReadProblem kind="over" />;
+  if (photo && aiSpend.value === "notChosen") return <UnreadPhoto photo={photo} />;
   return (
     <Notice tone="info" icon={isManual ? "pencil" : "scan-text"} isInline>
       {isManual ? "Cargá los datos de la factura." : "Se leyó la factura. Revisá que esté bien."}
@@ -76,7 +85,7 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
   const { draft, onChange } = props;
   return (
     <Stack>
-      <Top isManual={props.isManual} />
+      <Top isManual={props.isManual} photo={props.photo} />
       <div class={styles.fields}>
         <Supplier {...props} />
         <FieldRow>

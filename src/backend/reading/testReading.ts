@@ -1,12 +1,16 @@
 // The harness of the reading tests (ADR-0046): a made-up feature route that reads a photo with readPhoto, as
-// the features' read routes will, made-up WebP photos and the files left on disk.
+// the features' read routes will, made-up WebP photos and the files left on disk. Whoever imports it reads with the
+// invented reader, as if a provider were chosen (reader.ts); a test of no provider chosen unsets AI_READER.
 import { createHash } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { Hono } from "hono";
+import { vi } from "vitest";
 import type { AppEnv } from "@backend/app/appEnv";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { DocumentKind } from "@shared/reading/types";
 import { readPhoto } from "./readPhoto";
+
+vi.stubEnv("AI_READER", "invented");
 
 export interface ReadingApp extends TestApp {
   // POST of a photo to the made-up read route; the key, to retry.
