@@ -340,6 +340,8 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Depende de:** R2a con los 20 ejemplos juntados y revisados, y la acción del responsable A8.
 - **Dueña de:** `tools/ai-benchmark/` (corre en el servidor sobre la carpeta de ejemplos, con las claves de
   los candidatos pasadas solo a esa corrida) y el lector real en `src/backend/reading/`.
+- **Sin clave** (RF-GE-11): el lector real, sin su clave en `env`, deja las fotos sin leer y la pantalla abre
+  la carga a mano con su aviso; prueba que no se paga ni se guarda ningún ejemplo.
 - **Listo cuando:** el PR trae la tabla de resultados; el responsable eligió con esos números.
 
 **V5a · V5b · V5c · Parsers 3GE, ERPA e IXNOVA** (CU-05) — S cada uno · **hechas**
@@ -536,6 +538,16 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 - **Pruebas:** `publicDemo.test.ts`, `storedValue.test.ts` y `phoneSignIn.test.ts`; visuales `publicDemo.spec.ts` contra un segundo build
   con la bandera (banda, un toque a Vender, «Empezar de nuevo»); recorrido `publicDemo.spec.ts` (el enlace en el
   build de producción con la dirección fijada).
+
+**M2 · Parser nuevo sin pedido automático** (RF-LP-02, RNF-31) — S · pendiente
+- **Lee:** RF-LP-02, RNF-31; ADR-0025 §3; `src/backend/anomalies/` (`askParser.ts`, `parserIssue.ts`,
+  `anonymizeSheet.ts`), `app/githubIssues.ts`, `features/anomalies/`.
+- **Dueña de:** cuando abrir el pedido falla (`parser_request_not_configured` o `parser_request_failed`), la
+  anomalía lo dice y ofrece «Bajar la muestra»: un archivo con el mismo texto del *issue* (muestra anonimizada y
+  contrato), pedido con el permiso de Anomalías y sin guardar nada. El texto y el botón se aprueban con capturas
+  antes del PR.
+- **Pruebas:** sin token y con GitHub caído la anomalía ofrece bajar la muestra; el archivo es el mismo texto
+  que el *issue*, sin ningún dato real; la planilla sigue pendiente.
 
 ### Ampliación del MVP: roles y permisos
 
