@@ -17,6 +17,7 @@ import {
 } from "@lib/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, takenTotal } from "../accountText";
 import type { AccountView } from "../createAccount";
+import { hasChargeSide } from "../hasChargeSide";
 import { useAccount } from "../useAccount";
 import { PhoneLines, PhonePayments } from "./PhoneAccountList";
 import text from "@lib/theme/text.module.css";
@@ -98,7 +99,7 @@ export const CustomerPhone = (): JSX.Element => {
         onChange={(view) => (store.view.value = view)}
       />
       <List />
-      {canDo("customers.charge") && (
+      {hasChargeSide() && (
         <ActionBar>
           <Button
             variant="primary"

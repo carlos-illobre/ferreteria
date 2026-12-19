@@ -48,14 +48,14 @@ const NothingToCharge = (): JSX.Element => {
 };
 
 // The card's title and foot: charging has «Cobrar» and its hint, except for a blocked customer; with
-// nothing owed and not blocked there is nothing to charge; without «Cobrar cuentas», nothing to charge with.
+// nothing owed and not blocked there is nothing to charge.
 const chargeOf = (owes: boolean, isBlocked: boolean): Partial<CardProps> => {
-  if ((!owes && !isBlocked) || !canDo("customers.charge")) return {};
+  if (!owes && !isBlocked) return {};
   if (isBlocked) return { foot: <PayButton hasIcon /> };
   return { title: "Cobrar", foot: <PayButton hasIcon />, footHint: "Se descuenta de lo más viejo primero" };
 };
 
-// Charging, always in sight: all or part of the debt; blocked, the customer can still pay. Not blocked and owing nothing: sell them something.
+// Charging, always in sight (only for whoever may charge, hasChargeSide): all or part of the debt; blocked, the customer can still pay. Not blocked and owing nothing: sell them something.
 export const PaySide = (): JSX.Element => {
   const store = useAccount();
   const isBlocked = store.account.value.customer.isBlocked;
@@ -64,7 +64,7 @@ export const PaySide = (): JSX.Element => {
     <Card tag="aside" isScroll isPop isFootStacked {...chargeOf(owes, isBlocked)}>
       <CardBody gap="s4" class={styles.body}>
         {isBlocked && <Blocked />}
-        {owes ? canDo("customers.charge") && <PayForm /> : <NothingToCharge />}
+        {owes ? <PayForm /> : <NothingToCharge />}
       </CardBody>
     </Card>
   );

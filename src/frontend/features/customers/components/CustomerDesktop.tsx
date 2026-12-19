@@ -1,8 +1,9 @@
-// CU-14 RF-CC-02 RF-CC-04
+// CU-14 RF-CC-02 RF-CC-04 RF-US-22
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Columns, Empty, Help, Segmented, Table, Toolbar } from "@lib/ui/index";
 import type { AccountView } from "../createAccount";
+import { hasChargeSide } from "../hasChargeSide";
 import { useAccount } from "../useAccount";
 import { DebtCards } from "./DebtCards";
 import { OwedTable } from "./OwedTable";
@@ -48,9 +49,10 @@ const List = (): JSX.Element => {
   return <Table columns={[]} empty={allPaid} />;
 };
 
-// What the customer owes and what they paid on the left; charging, always in sight on the right.
+// What the customer owes and what they paid on the left; charging, always in sight on the right, for whoever may
+// charge (without it, the account takes the whole width).
 export const CustomerDesktop = (): JSX.Element => (
-  <Columns side={<PaySide />} mainRows="auto auto minmax(0, 1fr)">
+  <Columns side={hasChargeSide() && <PaySide />} mainRows="auto auto minmax(0, 1fr)">
     <DebtCards />
     <Tools />
     <List />

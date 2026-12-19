@@ -7,6 +7,7 @@ export interface ColumnsProps {
   // The main column. With mainRows it goes in a grid of those rows, 12 px apart (.cat-left…), one column
   // that never grows past it.
   children: ComponentChildren;
+  // Nothing (null, false): the main column takes the whole width.
   side: ComponentChildren;
   // The side column's width (a length, clamp() included); without it, the class may set --columns-side
   // (a width that changes with the window); 360px by default.
@@ -29,8 +30,16 @@ const Main = ({ children, mainRows }: Pick<ColumnsProps, "children" | "mainRows"
   );
 };
 
-const classOf = ({ gap = "s6", isSideFirst, class: className = "" }: ColumnsProps): string =>
-  `${styles.columns} ${styles[gap] ?? ""} ${isSideFirst ? styles.isSideFirst : ""} ${className}`;
+// Without a side, the main column alone; else the side on its side.
+const layoutOf = ({ side, isSideFirst }: ColumnsProps): string | undefined => {
+  if (side === null || side === false) return styles.isAlone;
+  return isSideFirst ? styles.isSideFirst : undefined;
+};
+
+const classOf = (props: ColumnsProps): string => {
+  const { gap = "s6", class: className = "" } = props;
+  return `${styles.columns} ${styles[gap] ?? ""} ${layoutOf(props) ?? ""} ${className}`;
+};
 
 export const Columns = (props: ColumnsProps): JSX.Element => {
   const { children, side, sideWidth, mainRows, isSideFirst } = props;

@@ -1,4 +1,4 @@
-// The store of Cliente (CU-14, RF-CC-03, RF-CC-04, RF-CC-05; ADR-0046 «Stores del frontend», ADR-0027 §3): the debt
+// The store of Cliente (CU-14, RF-CC-03, RF-CC-04, RF-CC-05, RF-US-22; ADR-0046 «Stores del frontend», ADR-0027 §3): the debt
 // at today's prices, and charging all or part of it with «Deshacer» and «Reintentar».
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +13,8 @@ import { AccountContext } from "./AccountContext";
 import { failures, keysOf, loaded, retried } from "./accountTestStore";
 import * as api from "./api";
 import { useAccount } from "./useAccount";
+import { hasChargeSide } from "./hasChargeSide";
+import { myPermissions } from "@domain/Access/myPermissions";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -116,4 +118,17 @@ describe("charging (RF-CC-03, RF-CC-05)", () => {
       ]).toEqual([2, 1]);
     },
   );
+});
+
+describe("the charging column (RF-CC-03, RF-US-22)", () => {
+  afterEach(() => {
+    myPermissions.value = null;
+  });
+
+  it("RF-US-22: sin «Cobrar cuentas» no hay columna para cobrar y la cuenta ocupa todo el ancho; con el permiso, sí", () => {
+    myPermissions.value = new Set(["customers.view"]);
+    expect(hasChargeSide()).toBe(false);
+    myPermissions.value = new Set(["customers.view", "customers.charge"]);
+    expect(hasChargeSide()).toBe(true);
+  });
 });
