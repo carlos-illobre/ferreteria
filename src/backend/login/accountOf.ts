@@ -1,9 +1,11 @@
 // The signed-in user as the frame and Configuración show them (CU-01, CU-02): the name and initials come from
-// the email, the only thing kept about a person (RNF-22); the fingerprint, from their last passkey.
+// the email, the only thing kept about a person (RNF-22); the fingerprint, from their last passkey; what they may
+// do, as the route's guard read it on this request (ADR-0047 §4, RF-US-24).
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
-import type { Account } from "@shared/login/types";
+import type { SignedInAccount } from "@shared/login/types";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 
 // «ana.perez@…» → «Ana Perez», «AP»; «ana@…» → «Ana», «AN».
 const personOf = (email: string): { name: string; initials: string } => {
@@ -16,8 +18,8 @@ const personOf = (email: string): { name: string; initials: string } => {
   return { name, initials: initials.toUpperCase() };
 };
 
-export const accountOf = async (c: Context<AppEnv>): Promise<Account> => {
-  const { db, session } = c.var;
+export const accountOf = async (c: Context<AppEnv>): Promise<SignedInAccount> => {
+  const { db, session, permissions } = c.var;
   const passkey = await db
     .selectFrom("passkey")
     .select("created_at")
@@ -30,5 +32,6 @@ export const accountOf = async (c: Context<AppEnv>): Promise<Account> => {
   return {
     account: { email: session.email, ...personOf(session.email) },
     fingerprint: registeredOn ? { registeredOn } : null,
+    permissions: permissionCatalog.permissions.map(({ id }) => id).filter((id) => permissions.has(id)),
   };
 };
