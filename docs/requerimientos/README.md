@@ -23,6 +23,7 @@ Un requisito que depende de una pregunta abierta la cita como `→ Q-NN`.
 | RE — Reportes y costos fijos | [reportes.md](reportes.md) |
 | AN — Anomalías | [anomalias.md](anomalias.md) |
 | US — Usuarios y acceso | [usuarios.md](usuarios.md) |
+| US — Anexo: catálogo de permisos | [permisos.md](permisos.md) |
 | CF — Configuración y Administración | [configuracion.md](configuracion.md) |
 | EM — Sugerencias (errores y mejoras) | [errores-y-mejoras.md](errores-y-mejoras.md) |
 | GE — Comportamiento común (errores, conexión, versiones, cámara, lectura con IA) | [general.md](general.md) |

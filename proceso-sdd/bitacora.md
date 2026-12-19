@@ -687,3 +687,35 @@ Las entradas no hablan del producto, solo del proceso.
   adelantar pedazos de una funcionalidad pendiente dentro de otra.
 - **Le gustó:** que cada permiso declare de cuáles depende y se marquen solos.
 - **Le gustó:** que le marque los huecos del diseño cuando lo pide («¿le ves alguna falacia?»).
+
+## Entrada 43 — Roles: SuperAdministrador mínimo y Administrador
+
+- **Corrección (cambio de opinión del dueño):** el SuperAdministrador ya no puede hacer todo; tiene solo lo
+  mínimo para arrancar: dar y quitar los roles Administrador y SuperAdministrador y editar el rol Administrador.
+  El Administrador administra el sistema (Administración, Roles y asignar los roles comunes) pero no da roles
+  Administrador ni SuperAdministrador. Al instalar, la única cuenta tiene los dos. Nadie se quita su propio
+  SuperAdministrador y solo un SuperAdministrador se lo quita a otro. Lección: separar «quien da el poder» de
+  «quien usa el sistema», y el poder del dueño en el negocio sale de roles comunes, no del rol fijo.
+- **Le gustó:** comparar con la implementación de ferrebress y tomar cuatro ideas (permisos declarados por cada
+  parte, aviso de edición simultánea, topes, «Sin permiso» dice quién lo da) sin traer sus reglas fijas.
+- **Decisión de proceso:** el dueño pidió consultar ferrebress en esta ocasión; fuera de eso sigue sin consultarse.
+
+## Entrada 44 — Roles: recuperación por el archivo de configuración y Administradores acotados
+
+- **Corrección:** propuse un comando de emergencia en el VPS para recuperar el SuperAdministrador; el dueño
+  prefirió una línea en el archivo de configuración del servidor más un reinicio, que es como ya se cargan los
+  demás datos sensibles. Lección: reusar el mecanismo de operación que ya existe antes de inventar uno nuevo.
+- **Le gustó:** pedir otra vez la huella o el ingreso con Google para los cambios de poder.
+- **Decisión de proceso:** su regla «un Administrador no le asigna roles a otro» se expresó como permiso, y se
+  sumó «darse roles a uno mismo» como permiso aparte que decide el SuperAdministrador. Cuando una regla del
+  dueño cierra solo parte de un riesgo, decirle qué parte queda abierta y ofrecer el complemento como permiso.
+
+## Entrada 45 — El SuperAdministrador fijo es CONTACT_EMAIL
+
+- **Decisión de proceso:** el dueño eligió usar el correo de contacto ya cargado (`CONTACT_EMAIL`) como
+  SuperAdministrador asegurado en cada arranque, sin quitarle el rol a nadie, en vez de una variable nueva.
+  Aceptó las contras (es público en Privacidad, tiene que ser una cuenta con la que entra). Prefiere reusar un
+  dato que ya existe antes que sumar configuración.
+- **Corrección:** mi primera versión de la recuperación (quitar el rol a todos los demás y después borrar la
+  línea) tenía una contra que no se entendió; con un ejemplo concreto quedó clara. Lección: explicar las
+  desventajas con un caso paso a paso desde el principio.

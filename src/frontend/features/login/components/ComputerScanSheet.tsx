@@ -86,7 +86,7 @@ export const ComputerScanSheet = ({ onClose }: ComputerScanSheetProps): JSX.Elem
   const scan = useComputerScan(onClose);
   return (
     <Overlay
-      title="Apuntá al código"
+      title={scan.step === "check" ? "Confirmá la compu" : "Apuntá al código"}
       icon="qr-code"
       foot={<Foot scan={scan} onClose={onClose} />}
       isFootStacked={scan.step === "check"}

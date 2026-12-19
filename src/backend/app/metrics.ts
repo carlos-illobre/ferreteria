@@ -1,6 +1,7 @@
 // The server's measures of the RNF-20 assumptions (ADR-0024 §2–4), with no timer: every API request but the
-// health check is measured (time.server by route, devices.concurrent, the device's samples in X-Metrics and
-// data.cellularPerMonth); the first one of a new hour writes the ended hour to metric_hour, after answering.
+// health check is measured (time.server by route; with a session, devices.concurrent, the device's samples in
+// X-Metrics and data.cellularPerMonth); the first one of a new hour writes the ended hour to metric_hour, after
+// answering.
 // Starting records a run and a crash before it; stopping writes the hour in course and records the stop.
 import type { MiddlewareHandler } from "hono";
 import { routePath } from "hono/route";
@@ -88,10 +89,12 @@ export const startMetrics = async ({
       c.set("recordMetric", hours.record);
       await next();
       hours.record(`time.server ${c.req.method} ${routePath(c, -1)}`, performance.now() - started);
-      await recordDevice(hours, c);
-      // Absent on the sign-in routes.
+      // Absent on the sign-in routes and without a valid session: nobody signed out records a device's samples.
       const session: AppEnv["Variables"]["session"] | undefined = c.var.session;
-      if (session) countDevice(`${session.userId} ${session.device}`, now);
+      if (session) {
+        await recordDevice(hours, c);
+        countDevice(`${session.userId} ${session.device}`, now);
+      }
       hours.answered();
       touch(now);
       if (ended.length > 0) void writeMetricHours(db, ended).catch(logFailure);

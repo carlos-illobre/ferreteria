@@ -174,8 +174,9 @@
   «Marcar hecho» como acción principal.
 
 ## Usuarios
-- **[SI]** Sin roles (RF-US-03): nada de «Vendedor», «Administrador» o «Dueño», ni pantallas o avisos de permiso.
-  La lista de quién entra son solo correos; los textos dicen «alguien del negocio», no «el administrador».
+- **[SI?]** Roles y permisos (CU-19): los roles los crea quien maneja el sistema; los únicos que trae son
+  «SuperAdministrador» y «Administrador». Lo que alguien no puede hacer no se muestra (RF-US-22): sin botones apagados ni candados.
+  Los textos de los avisos dicen «quien maneja el sistema», no el nombre de un rol.
 - **[OK]** Los grupos de parámetros (Precios, Ventas y cobro…) son fichas dentro de la tarjeta de parámetros,
   no una columna aparte que parezca un segundo menú.
 
@@ -305,7 +306,7 @@
 - **[OK]** Anomalías se filtran por tipo y por fecha (Hoy, Desde ayer, Últimos 7 días); en el celular,
   «Ver revisadas» las suma a la lista (CU-03).
 - **[OK]** Ingreso, primera vez en el celular: después de Google se ofrece «Registrar la huella» o «Ahora no»
-  (CU-01). Al escanear el código de la compu, el celular muestra «¿Sos vos en esa compu?» con el navegador, el
+  (CU-01). Al escanear el código de la compu, el celular titula «Confirmá la compu» y muestra «¿Sos vos en esa compu?» con el navegador, el
   sistema, la hora y la red de la compu (otra red, en el color de urgente), y «Sí, soy yo» o «No, cancelar»; con
   «Sí, soy yo» dice «Código leído» y pide la huella antes de que la compu entre (RF-US-02).
 

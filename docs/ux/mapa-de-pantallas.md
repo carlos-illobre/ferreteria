@@ -19,9 +19,13 @@
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
-  Anomalías · Administración · Configuración · Sugerencias.
+  Anomalías · Administración · Roles · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
+
+- **Permisos** (RF-US-22): el menú muestra solo las pantallas que la persona puede abrir (con al menos uno de sus
+  permisos, [permisos.md](../requerimientos/permisos.md)) y cada pantalla, solo las acciones que puede hacer. Sin
+  roles, la primera pantalla es el aviso «Todavía no tenés permisos…» (RF-US-23).
 
 - **Demo pública** (RF-US-14): en la versión de GitHub Pages, cada pantalla lleva arriba la banda «Demo con datos
   inventados: lo que hagas no se guarda.» (celular: «Demo: no se guarda nada») con «Empezar de nuevo» (vuelve a P-01
@@ -59,10 +63,11 @@
 | P-13b | Facturas de proveedores | Mercadería | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
 | P-15 | Anomalías | Más | CU-03 |
-| P-16 | Administración | Más | CU-02, CU-01 |
+| P-16 | Administración | Más | CU-02, CU-01, CU-19 |
 | P-17 | Configuración | Más | CU-02 |
 | P-18 | Sugerencias | Más | CU-17 |
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
+| P-20 | Roles | Más | CU-19 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
@@ -180,8 +185,22 @@
 - **Acciones:** abrir la operación de origen · marcar revisada con comentario.
 
 ### P-16 Administración
-- **Muestra:** parámetros agrupados por módulo con valor actual e inicial; usuarios autorizados.
-- **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados.
+- **Muestra:** parámetros agrupados por módulo con valor actual e inicial; usuarios autorizados, cada uno con sus
+  roles. Cada parte, solo con su permiso (parámetros, correos, roles); con solo los permisos del SuperAdministrador,
+  únicamente la lista de correos con sus roles.
+- **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados (el de alguien con un rol
+  fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
+  con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
+
+### P-20 Roles
+- **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
+  sin acciones, y Administrador, que se cambia solo con «Cambiar el rol Administrador». Al abrir un rol, su nombre y los permisos agrupados por pantalla, cada uno con su
+  explicación ([permisos.md](../requerimientos/permisos.md)).
+- **Acciones:** nuevo rol · cambiar el nombre o la descripción · marcar o desmarcar permisos (al marcar uno se marcan los que
+  necesita; esos quedan fijos con «Lo necesita «…»») · borrar (con aviso si alguien lo tiene, RF-US-25).
+- **Estados:** solo los roles fijos (invita a crear el primer rol) · nombre repetido o vacío · rol fijo (sin
+  acciones, o solo los permisos del Administrador) · rol sin permisos · máximo
+  de roles alcanzado (RF-US-26) · alguien cambió el rol mientras se editaba (RF-US-27).
 
 ### P-17 Configuración
 - **Muestra:** preferencias del usuario (MVP: animaciones activadas).
@@ -199,7 +218,7 @@
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -208,7 +227,14 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 |---|---|---|
 | RF-US-01 | P-01 | «Continuar con Google»; caso «Cuenta no autorizada» |
 | RF-US-02 | P-01 | Celular: huella; compu: QR que se renueva; al escanearlo, el celular pide la huella; primera vez: «Registrar la huella» |
-| RF-US-03 | P-16 | «Quién puede entrar»: todos pueden todo |
+| RF-US-03, RF-US-15 a RF-US-17, RF-US-25 | P-20 | Roles con sus permisos y los que necesitan; los dos roles fijos; aviso al borrar |
+| RF-US-18, RF-US-20 | P-16 | Roles de cada persona en la lista de correos, cada uno con su permiso; SuperAdministrador propio no se desmarca |
+| RF-US-19, RF-US-24 | Todas · sin pantalla | El servidor verifica cada pedido; las pantallas abiertas se actualizan solas |
+| RF-US-21 | Sin pantalla | El correo de la instalación tiene SuperAdministrador y Administrador |
+| RF-US-22, RF-US-23, RF-US-28 | Todas | Menú y acciones según permisos; avisos «No tenés permiso…» y «Todavía no tenés permisos…», con los roles y las personas que lo dan |
+| RF-US-26, RF-US-27 | P-20, P-16 | Límites; «Alguien cambió este rol mientras lo editabas…» |
+| RF-US-29 | P-16, P-20 | «Para este cambio confirmá que sos vos.»: huella en el celular, Google en la compu |
+| RF-US-30 | Sin pantalla | El ancla `CONTACT_EMAIL` vuelve a ser SuperAdministrador al arrancar |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
@@ -274,4 +300,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 Requisitos que cambian pantallas aprobadas. Cada uno se diseña y se muestra al responsable con capturas
 de cómo está y cómo quedaría antes de construirlo (RNF-02).
 
-No hay cambios pendientes.
+- **Roles y permisos** (CU-19, ampliación del MVP): la pantalla nueva Roles (P-20); los roles de cada persona en
+  la lista de correos de Administración (P-16), con su ayuda «?» sin «Todos pueden hacer todo»; el aviso «Todavía
+  no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién
+  lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella o Google (RF-US-29); y cómo queda
+  cada pantalla sin las acciones que la persona no puede hacer.

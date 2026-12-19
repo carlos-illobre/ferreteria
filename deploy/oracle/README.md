@@ -99,17 +99,23 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
    el puerto libre) antes de cambiar nada más.
 3. **Paquetes:** Podman (4.4 o más), `uidmap`, `slirp4netns`, `git`, `openssl`, `curl` y `python3`, si faltan.
    Si instaló Podman, apaga el socket, el servicio y el temporizador de actualización de Podman de root, que no
-   se usan (ADR-0045 §1 y §3).
+   se usan (ADR-0045 §1 y §3). Además **cosign** en `/usr/local/bin/cosign`: lo baja de las *releases* de
+   Sigstore en GitHub, en la versión fijada en `deploy/signature.sh`, y lo instala solo si su SHA-256 es el
+   fijado (si no, frena). Con él se comprueba la firma de cada imagen; no usa claves, tokens ni secretos.
 4. **Usuario `ferrebress`:** de sistema, sin contraseña, sin SSH ni shell; rangos de ids propios; `linger`; un
    agregado de systemd solo para su usuario para que valgan los topes de CPU y memoria. En su systemd apaga
    `podman.socket` y `podman-auto-update.timer`.
-5. **Archivos:** `data/` 700 con archivos 600; `env` 600 con los nombres de `env.example`, sin pisar valores;
-   `DEPLOY_NTFY_TOPIC` se genera sin mostrarse si no estaba.
+5. **Archivos**, todos escritos como el usuario `ferrebress`, nunca como root: `data/` y `backups/` 700 con
+   archivos 600; `env` 600 con los nombres de `env.example`, sin pisar valores; el tema de ntfy en `ntfy-topic`
+   (600), fuera de `env` para que el contenedor no lo reciba: se genera sin mostrarse si no estaba, o se pasa
+   ahí desde `env` si una instalación anterior lo dejó en `env`.
 6. **Imagen:** la de `:main` (o la de `--commit`; si `:main` todavía no existe, la del último commit de `main`),
-   fijada por su digest; instala el Quadlet, arranca el servicio y espera la salud. La base se crea con las
+   fijada por su digest y **solo si la firmó «Despliegue» en `main`** para ese commit; instala el Quadlet, arranca
+   el servicio y espera la salud. La base se crea con las
    migraciones al arrancar.
-7. **Despliegue automático:** copia `switch.sh`, `ntfy-listen.sh` y `app.conf` a `/home/ferrebress/deploy/`
-   (de root, solo lectura para el usuario) e instala y activa `ferrebress-listen.service` (escucha el aviso con
+7. **Despliegue automático:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf` a
+   `/usr/local/lib/ferrebress-deploy/` (de root, solo lectura para el usuario, fuera de su carpeta; borra
+   `/home/ferrebress/deploy/`, donde los dejaba una instalación anterior) e instala y activa `ferrebress-listen.service` (escucha el aviso con
    una conexión saliente; no abre ningún puerto) y `ferrebress-deploy.service` (corre `switch.sh`; también una
    vez al arrancar la máquina). Si la máquina lo permite, suma el aislamiento con espacios de nombres; si no, lo
    avisa.
@@ -117,7 +123,7 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
 9. **Caddy:** escribe `ferrebress.caddy` en la carpeta de sitios (o junto al Caddyfile principal más una línea
    `import` al final), corre `caddy validate` y recién entonces `systemctl reload caddy` (los otros sitios no se
    cortan). Si Caddy lo rechaza, todo lo que tocó vuelve a como estaba. La elección queda en
-   `/home/ferrebress/deploy/caddy-site` y la próxima instalación la reusa.
+   `/usr/local/lib/ferrebress-deploy/caddy-site` y la próxima instalación la reusa.
 10. **Verifica** HTTPS, la salud y las cabeceras de seguridad a través de Caddy: en las direcciones donde Caddy
     escucha (las de `caddy adapt`, por ejemplo por un `default_bind`), después en `127.0.0.1` y por último por la
     dirección pública. Avisa si los parches automáticos no están como pide ADR-0043 §2 y muestra
@@ -169,7 +175,7 @@ Una sola vez, para que cada merge se despliegue solo.
 
 1. **Leer el tema**, en [tu terminal](#tu-terminal-por-ssh). Es el único comando que lo muestra:
    ```sh
-   sudo sed -n 's/^DEPLOY_NTFY_TOPIC=//p' /home/ferrebress/env
+   sudo cat /home/ferrebress/ntfy-topic
    ```
    Copiá la línea que aparece (64 letras y números) y después `clear` y `exit`.
 2. **Crear el ambiente** en GitHub, en el repositorio: *Settings* → *Environments* (menú izquierdo) → *New
@@ -217,7 +223,9 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    sudo nano /home/ferrebress/env
    ```
    Con las flechas, ir al final de `GOOGLE_CLIENT_ID=` y pegar el *Client ID*; después al final de
-   `GOOGLE_CLIENT_SECRET=` y pegar el *Client secret*. Sin espacios ni comillas. Guardar con Ctrl+O y Enter;
+   `GOOGLE_CLIENT_SECRET=` y pegar el *Client secret*; al final de `CONTACT_EMAIL=`, el mismo correo del
+   `--email` (es el de Privacidad y el ancla del SuperAdministrador, [abajo](#recuperar-el-superadministrador)). Sin
+   espacios ni comillas. Guardar con Ctrl+O y Enter;
    salir con Ctrl+X. Reiniciar y cerrar:
    ```sh
    sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress) systemctl --user restart ferrebress
@@ -259,7 +267,7 @@ lado.
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
 | --- | --- | --- |
-| Tema de ntfy (`DEPLOY_NTFY_TOPIC`) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto; nunca elegir otra | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
+| Tema de ntfy (`ntfy-topic`; en GitHub, `DEPLOY_NTFY_TOPIC`) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto; nunca elegir otra | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
 | Secreto de Google (`GOOGLE_CLIENT_SECRET`) | Hacerse pasar por Ferrebress ante Google | Alto: en ese cliente → *Add secret*, cargar el nuevo y borrar el viejo |
 | Token de GitHub (`GITHUB_ISSUES_TOKEN`) | Leer y escribir *issues* del repositorio | Alto: en GitHub, *Revoke* y generar otro |
 
@@ -297,6 +305,7 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
 | Se corrió el instalador por error (otros parámetros, o sin la carpeta de sitios) | — | Lo que pudo cambiar: reglas de 80 y 443 (solo si estaban cerradas; copia en `rules.v4.before-ferrebress`), paquetes, el usuario `ferrebress` y sus archivos, el contenedor, las dos unidades y el sitio de Caddy (y, sin carpeta de sitios, una línea `import` al final del Caddyfile). No toca otros usuarios, contenedores ni sitios. Es seguro volver a correrlo con los parámetros correctos: deja todo como corresponde. Si no había que instalar, ver [Sacar Ferrebress](#sacar-ferrebress-de-la-máquina) |
 | Un comando con un commit, un tema o un ID falla sin explicar por qué | El identificador se completó o se escribió a mano | Copiarlo de donde sale (GitHub, la salida del comando, la consola de Google) y volver a pegarlo entero |
 | «Hubo un despliegue hace menos de un minuto» | `switch.sh` no cambia de versión dos veces en 60 s | Esperar un minuto y repetir |
+| «… no tiene la firma de .github/workflows/deploy.yml@refs/heads/main para el commit …» | Esa imagen no la publicó «Despliegue» en `main` (alguien movió `:main` o publicó en GHCR desde otra rama o workflow), o es de antes de que se firmaran las imágenes, o el servidor no llegó a Sigstore | No se desplegó nada: sigue la versión que estaba. Ver en *Actions* que la última corrida de «Despliegue» esté en verde y diga «Publicada y firmada»; si está, volver a correrla. Si `:main` la movió otro workflow, es un incidente: revisar quién empuja a GHCR. Para volver atrás, solo sirven las imágenes publicadas desde que se firman |
 
 ## Operar
 
@@ -346,7 +355,7 @@ Si se filtró: borrarlo, volver a instalar (genera otro) y repetir los pasos 1 y
 [A5](#4-conectar-github-con-el-servidor-a5) con el valor nuevo:
 
 ```sh
-sudo sed -i '/^DEPLOY_NTFY_TOPIC=/d' /home/ferrebress/env
+sudo rm /home/ferrebress/ntfy-topic
 sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --port <puerto> --email <correo> \
   --caddy-sites-dir <carpeta de sitios>
 ```
@@ -369,19 +378,22 @@ git. Después de una migración que borra o cambia columnas, la versión vieja p
 ### Copias de la base
 
 Antes de cada cambio de versión, `switch.sh` deja una copia consistente en
-`/home/ferrebress/data/backups/<fecha UTC>-<commit que estaba>.db` (600; las últimas 5). Nunca salen del
-servidor y no son respaldos: se pierden con la máquina (RNF-01). Restaurar una:
+`/home/ferrebress/backups/<fecha UTC>-<commit que estaba>.db` (600; las últimas 5), fuera de `data/`, así el
+contenedor no las puede tocar. Nunca salen del servidor y no son respaldos: se pierden con la máquina
+(RNF-01). Restaurar una, siempre con `fb` (como el usuario `ferrebress`, nunca como root: así un enlace que haya
+dejado el contenedor en `data/` no puede hacer que root copie otro archivo):
 
 ```sh
-sudo ls /home/ferrebress/data/backups/                             # elegir la copia
+sudo ls /home/ferrebress/backups/                                   # elegir la copia
 fb systemctl --user stop ferrebress
-sudo install -m 600 -o ferrebress -g ferrebress /home/ferrebress/data/backups/<copia>.db /home/ferrebress/data/ferrebress.db
-sudo rm -f /home/ferrebress/data/ferrebress.db-wal /home/ferrebress/data/ferrebress.db-shm
+fb install -m 600 /home/ferrebress/backups/<copia>.db /home/ferrebress/data/ferrebress.db
+fb rm -f /home/ferrebress/data/ferrebress.db-wal /home/ferrebress/data/ferrebress.db-shm
 fb systemctl --user start ferrebress
 ```
 
 Lo escrito después de esa copia se pierde. Si la copia es de antes de una migración, desplegar también la
-versión que estaba (el commit del nombre) con `switch.sh <commit>`.
+versión que estaba (el commit del nombre) con `switch.sh <commit>`. Las copias que una versión anterior dejó en
+`/home/ferrebress/data/backups/` siguen ahí hasta que se borran (`fb rm -r /home/ferrebress/data/backups`).
 
 ### Base de datos (lo que no tiene pantalla, ADR-0032 §8)
 
@@ -401,6 +413,24 @@ sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from a
 # Volver a activarlo (por ejemplo, si no queda nadie que pueda entrar):
 sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = null where email = ?" <correo>
 ```
+
+### Recuperar el SuperAdministrador
+
+`CONTACT_EMAIL` (el correo de Privacidad) es también el **ancla**: en cada arranque, esa cuenta queda autorizada y
+con el rol SuperAdministrador, sin quitarle nada a nadie (RF-US-30, ADR-0047 §9). Tiene que ser una cuenta de Google
+con la que entrás, y conviene que sea la misma del `--email` de la instalación. Desde [tu terminal](#tu-terminal-por-ssh):
+
+- **Si roban otra cuenta con SuperAdministrador:**
+  1. Reiniciar: `fb systemctl --user restart ferrebress` (el prefijo `fb`, en [Operar](#operar)).
+  2. Entrar a la aplicación con la cuenta del ancla y, en Administración, quitarle los roles y la cuenta a la robada.
+- **Si roban la cuenta del ancla:**
+  1. `sudo nano /home/ferrebress/env`, cambiar el correo de `CONTACT_EMAIL=` por otra cuenta de Google tuya (sin
+     espacios ni comillas), guardar con Ctrl+O y Enter, salir con Ctrl+X.
+  2. Reiniciar: `fb systemctl --user restart ferrebress`.
+  3. Entrar con la cuenta nueva y, en Administración, quitar la cuenta robada. Privacidad muestra el correo nuevo.
+- Ver que se aplicó: `fb podman logs --tail 50 ferrebress` muestra la línea del ancla (sin el correo); si el valor
+  no es un correo, muestra un error y el servidor arranca igual.
+- `clear` y `exit`.
 
 ### Si se renombra el repositorio
 
@@ -448,11 +478,12 @@ rm ~/ferrebress-datos.tar.gz                                        # en las dos
 fb systemctl --user disable --now ferrebress-listen ferrebress-deploy
 fb systemctl --user stop ferrebress
 sudo loginctl disable-linger ferrebress
-sudo cat /home/ferrebress/deploy/caddy-site       # dónde está el sitio: borrar ese archivo
+sudo cat /usr/local/lib/ferrebress-deploy/caddy-site   # dónde está el sitio: borrar ese archivo
 # y, si está junto al Caddyfile principal, su línea «import …/ferrebress.caddy» y el comentario de arriba; después:
 sudo systemctl reload caddy
 sudo rm /etc/systemd/system/user@$(id -u ferrebress).service.d/ferrebress.conf
-sudo userdel -r ferrebress        # borra su carpeta: la base y las fotos
+sudo userdel -r ferrebress        # borra su carpeta: la base, las fotos y las copias
+sudo rm -r /usr/local/lib/ferrebress-deploy       # cosign (/usr/local/bin/cosign) queda si otra aplicación lo usa
 ```
 
 Las reglas de 80 y 443 quedan: las usa el Caddy compartido.

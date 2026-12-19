@@ -22,6 +22,7 @@ const expected: ColumnKinds<AppTables> = {
   idempotency: {
     user_id: "text",
     key: "text",
+    request: "text null",
     status: "integer null",
     body: "text null",
     created_at: "text",

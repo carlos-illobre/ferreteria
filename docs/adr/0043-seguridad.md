@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28; ADR-0021, ADR-0025, ADR-0028,
+- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28, RNF-29; ADR-0021, ADR-0025, ADR-0028,
   ADR-0031, ADR-0032
 
 ## Contexto
@@ -33,7 +33,10 @@ anonimizadas en los *issues* (ADR-0025).
      cambio se prueban las dos aplicaciones.
    - Ferrebress no abre puertos hacia afuera: su contenedor escucha solo en `127.0.0.1`, y el aviso de
      despliegue es una conexión saliente.
-   - Contenedor sin privilegios ni capacidades, usuario `node`, con topes (ADR-0032).
+   - Contenedor sin privilegios ni capacidades, usuario `node`, con topes (ADR-0032); su imagen no trae con qué
+     instalar programas (npm, corepack, yarn, apk) y solo despliega firmada por `deploy.yml` en `main`
+     (ADR-0041 §6). Los scripts que corre root nunca escriben dentro de la carpeta del usuario de la aplicación
+     (ADR-0032 §6).
    - **Acciones recomendadas al responsable** (no las hace el script): que el servicio de impresión (`cupsd`) deje de escuchar en
      todas las interfaces o se desactive, y desactivar los servicios que no se usan (`ModemManager`;
      `iscsid` si no hay volúmenes iSCSI conectados).
@@ -50,18 +53,29 @@ anonimizadas en los *issues* (ADR-0025).
    - IP del cliente: Caddy es el borde y pone la suya; el backend la toma solo del encabezado que manda
      Caddy (proxy de confianza: `127.0.0.1`), nunca de lo que diga el cliente;
    - `/api/events` con `flush_interval -1`, para que los eventos de SSE salgan enseguida (ADR-0030);
-   - tamaño máximo del cuerpo por ruta: fotos 5 MB, planillas 20 MB, el resto 100 KB.
+   - tamaño máximo del cuerpo por ruta y tipo: fotos 5 MB y planillas 20 MB, solo en las rutas que las reciben
+     (una prueba del backend compara esas listas con las rutas que suben el tope); el resto, 100 KB.
 4. **Cookies:** `__Host-session`, `HttpOnly`, `Secure`, `SameSite=Lax`; cada `POST` verifica que `Origin`
    sea el propio dominio.
 5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso
    limitados por IP en memoria de la instancia; códigos vivos del QR, como mucho 10 por red (ADR-0031 §4); archivos subidos verificados por su contenido (WebP,
    planillas) y servidos con su tipo fijo.
 6. **Repositorio público:** *secret scanning* y *push protection* de GitHub activados; ningún dato real
-   en *issues* ni en pruebas.
+   en *issues* ni en pruebas; lo que un tercero escribió (una planilla) va en un *issue* como datos, nunca
+   como instrucciones para un agente (ADR-0025 §3).
 7. **Dependencias:** versiones exactas, lockfile, Dependabot solo de seguridad; cada dependencia nueva se
-   justifica en su ADR. `pnpm audit --prod` dentro de `pnpm check`.
+   justifica en su ADR. `pnpm audit --prod` dentro de `pnpm check`. Una dependencia instalada desde una dirección
+   en vez del registro de npm (SheetJS, ADR-0025) no la ven ni `pnpm audit` ni Dependabot: la audita
+   `tools/ci/url-dependencies.mjs`, que pregunta por su nombre y versión a la misma base de avisos, dentro de
+   `pnpm audit:prod`.
 8. **Secretos en el código:** `secretlint` (MIT, se verifica al sumarlo) dentro de `pnpm check`, además
    del *push protection* de GitHub.
+
+9. **Lo que queda en el navegador** (RNF-29): al «Salir», la venta en curso y la copia del catálogo se borran
+   (`src/frontend/app/session.ts`); la API responde `Cache-Control: private, no-store`
+   (`src/backend/app/noStore.ts`), salvo el canal de eventos y los archivos, que tienen sus propias cabeceras;
+   `?p=` (ADR-0011) solo acepta direcciones propias de la aplicación (`src/frontend/app/restoreDeepLink.ts`):
+   otra cosa abre el ingreso.
 
 ## Justificación
 - **Seguridad** (criterio 1): el temporizador de `unattended-upgrades` se justifica (RNF-28) porque las

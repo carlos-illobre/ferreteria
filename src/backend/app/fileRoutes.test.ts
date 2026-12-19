@@ -1,0 +1,70 @@
+// ADR-0043 §3 and §5: Caddy's body limits per route (deploy/site.caddy) name exactly the routes whose backend
+// takes a file: it walks every action of every <feature>/routes.ts, so a new photo or sheet route that is missing
+// in Caddy (or a route that no longer takes one) fails here. A route takes a kind when it raises the body's
+// limit to that kind's (saveFile, phonePhoto); every other route stays at 100 KB.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { featureModules } from "./featureModules";
+import { fileKinds } from "./fileKinds";
+import { isRead } from "./isRead";
+import { testApp } from "./testApp";
+
+const site = readFileSync(new URL("../../../deploy/site.caddy", import.meta.url), "utf8").split("\n");
+
+// The path lines inside a matcher's block, in order.
+const pathsIn = (matcher: string): string[][] => {
+  const start = site.findIndex((line) => line.trim() === `@${matcher} {`);
+  const end = site.findIndex((line, index) => index > start && line === "\t}");
+  return site
+    .slice(start, end)
+    .filter((line) => line.trim().startsWith("path "))
+    .map((line) => line.trim().split(/\s+/).slice(1).sort());
+};
+
+const actions = Object.entries(featureModules.routes).flatMap(([file, { routes }]) =>
+  routes.routes
+    .filter((route) => route.method !== "ALL" && !isRead(route.method))
+    .map((route) => ({ method: route.method, path: `/api/${file.split("/")[1]}${route.path}` })),
+);
+
+// The kinds whose limit each route raises the body to (saveFile, phonePhoto): every read of a kind's maxBytes
+// is noted for the request in flight.
+const raised = new Map<string, Set<string>>();
+let inFlight = "";
+for (const kind of Object.values(fileKinds)) {
+  const { maxBytes } = kind;
+  Object.defineProperty(kind, "maxBytes", {
+    get: () => {
+      raised.get(inFlight)?.add(kind.contentType);
+      return maxBytes;
+    },
+  });
+}
+
+// Each request on its own app: one may close the session (Salir).
+const routesRaisingTo = async (contentType: string): Promise<string[]> => {
+  for (const { method, path } of actions) {
+    const { request } = await testApp();
+    inFlight = path;
+    raised.set(path, new Set());
+    await request(path, { method, body: new Uint8Array(16), headers: { "Content-Type": contentType } });
+  }
+  return actions
+    .map(({ path }) => path)
+    .filter((path) => raised.get(path)?.has(contentType))
+    .sort();
+};
+
+describe("Caddy's body limits per route", () => {
+  it("ADR-0043 §3: the 5 MiB of a photo, only on the routes that take one", async () => {
+    const [photo] = pathsIn("photo");
+    expect(photo).toEqual(await routesRaisingTo(fileKinds.webp.contentType));
+    expect(pathsIn("other")[0]).toEqual(photo);
+  });
+
+  it("ADR-0043 §3: the 20 MiB of a sheet, only on the routes that take one", async () => {
+    const [sheet] = pathsIn("sheet");
+    expect(sheet).toEqual(await routesRaisingTo(fileKinds.csv.contentType));
+    expect(pathsIn("other")[1]).toEqual(sheet);
+  });
+});

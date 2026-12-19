@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-GE-01 a RF-GE-05, RF-US-10; RNF-11, RNF-13, RNF-14, RNF-17, RNF-27; ADR-0008, ADR-0019, ADR-0020,
+- **Requerimientos relacionados:** RF-GE-01 a RF-GE-05, RF-US-10; RNF-11, RNF-13, RNF-14, RNF-17, RNF-27, RNF-29; ADR-0008, ADR-0019, ADR-0020,
   ADR-0027
 
 ## Contexto
@@ -40,9 +40,14 @@ Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1
    contra el esquema salvo en formularios donde ya hace falta.
 4. **Compresión:** el proxy comprime las respuestas con **zstd** (Chrome lo acepta) o gzip; los archivos
    estáticos van ya comprimidos con brotli desde el build.
-5. **Caché:** las lecturas devuelven `ETag`; si nada cambió, `304` sin cuerpo.
+5. **Caché:** ninguna respuesta de la API se guarda en el navegador (`Cache-Control: private, no-store`,
+   RNF-29): tienen costos, clientes y deudas, y quedarían en el disco después de «Salir». El catálogo, lo único
+   grande, ya vive en el dispositivo y baja solo lo que cambió (ADR-0029); las demás lecturas son JSON chico y
+   comprimido.
 6. **Idempotencia:** toda acción lleva `Idempotency-Key` (la genera `api.ts`). El servidor guarda la
    respuesta 24 h; un reintento con la misma clave recibe la misma respuesta sin repetir la operación.
+   La clave queda atada a su usuario, su método y su ruta: la misma clave en otra acción se rechaza con
+   `422` (`idempotency_key_reused`) y esa acción no corre.
 7. **Errores:** un solo formato `{ code, message }` con el estado HTTP. Cuatro estados en el cliente, con
    diseño propio que se muestra antes al responsable (RNF-02): no se pudo cargar (con «Reintentar»), no
    se pudo guardar (aviso que no pierde lo cargado), sesión vencida (ingreso encima de la pantalla) y sin
@@ -52,7 +57,7 @@ Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1
    versión de la aplicación y las métricas de ADR-0024; los `api.ts` cambian solo su cuerpo.
 
 ## Justificación
-- **Datos y velocidad:** un viaje por pantalla; JSON comprimido y `304`; ninguna librería nueva en el
+- **Datos y velocidad:** un viaje por pantalla; JSON comprimido; ninguna librería nueva en el
   cliente. Comprimir gasta CPU del servidor a cambio de datos móviles: datos (criterio 2) va antes que
   CPU (7).
 - **Agentes:** un caso de uso = su `routes.ts`, sus esquemas y sus tipos, con los mismos nombres que la

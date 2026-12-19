@@ -25,6 +25,12 @@ anterior (se actualizan al abrir, ADR-0036).
 1. **Workflows:** revisión, pruebas visuales y publicación de cada rama en GitHub Pages con los datos
    inventados del frontend (ADR-0011, ADR-0015, ADR-0016); la revisión incluye el backend. `deploy.yml`
    (punto 6) despliega y no sabe de proveedores. GitHub avisa por correo si uno falla.
+   - **Permisos:** cada workflow declara los suyos, lo mínimo, y cada `actions/checkout` que no empuja lleva
+     `persist-credentials: false`. Un trabajo que corre código de la rama (dependencias, plugins, build,
+     pruebas) **nunca tiene permiso de escritura**: lo que haya que publicar o empujar (el sitio de GitHub
+     Pages, las capturas aprobadas) pasa como artefacto a otro trabajo, sin código de la rama, que es el único
+     con `contents: write`. Acciones fijadas por el SHA de su commit; imágenes de contenedor (la de
+     Playwright), por su digest; `pnpm` por su hash en `packageManager`.
    - **Un cambio que es solo documentación no prueba ni despliega.** Lo decide `tools/ci/changes.mjs`
      (pruebas en `pnpm checks`) comparando dos commits: es documentación todo lo de `proceso-sdd/` y los
      `.md` fuera de `src/`, `tests/`, `tools/`, `deploy/` y `.github/`; todo lo demás es código (`docs/`
@@ -60,20 +66,33 @@ anterior (se actualizan al abrir, ADR-0036).
      `VERSION=<commit>` al construir y `/api/health` la informa; `HEALTHCHECK` propio; incluye el build de
      Vite (frontend ya comprimido y backend en un archivo, ADR-0020).
      El commit va también en la etiqueta `org.opencontainers.image.revision`, la que leen el workflow y
-     `switch.sh` sin correr la imagen.
+     `switch.sh` sin correr la imagen; cuenta solo si la firma (abajo) nombra ese commit. La imagen final no
+     trae con qué instalar programas (npm, npx, corepack, yarn, apk); `tini`, con su versión fijada.
    - **Archivos de la imagen:** los que entran al build según `.dockerignore` (su lista de permitidos con
      exclusiones), más `deploy/Dockerfile`, `.dockerignore` y `deploy.yml`. `.dockerignore` es la única
      fuente de esa lista.
    - `deploy.yml` corre con `workflow_run` **solo cuando la revisión de `main` terminó bien**, en un
      runner **ARM nativo** de GitHub; acciones de terceros **fijadas por el SHA de su commit**; permisos
-     del `GITHUB_TOKEN` limitados a `contents: read` y `packages: write`; caché de build de GitHub Actions
-     (`type=gha`). Compara el commit con el de la imagen **`:main`** (la que corre el servidor; no con el
-     `main` anterior, porque pueden venir varios commits de documentación después de uno de código):
+     del `GITHUB_TOKEN` limitados a `contents: read`, `packages: write` e `id-token: write` (solo para firmar);
+     caché de build de GitHub Actions (`type=gha`).
+   - **Firma:** cada imagen publicada se firma con **cosign sin claves** (Sigstore: un certificado de un solo
+     uso para la identidad del workflow,
+     `https://github.com/<dueño>/<repositorio>/.github/workflows/deploy.yml@refs/heads/main`, registrado en el
+     registro público de Sigstore) con la anotación `commit=<commit>`, antes de mover `:main`; el workflow la
+     comprueba enseguida como lo hará el servidor (`deploy/signature.sh`). Ningún secreto: el certificado sale
+     del token OIDC de la corrida. El permiso de escribir en GHCR es de todo el repositorio, así que cualquier
+     workflow de cualquier rama puede publicar y mover `:main`; solo `deploy.yml` en `main` firma, y el servidor
+     solo despliega lo firmado (ADR-0032 §5). El mismo cosign, fijado por su SHA-256, en el workflow y en el
+     servidor.
+   - `deploy.yml` compara el commit con el de la imagen **`:main`** (la que corre el servidor; no con el
+     `main` anterior, porque pueden venir varios commits de documentación después de uno de código), solo si
+     `:main` tiene esa firma para ese commit (`tools/ci/main-image-commit.sh`); si no, la trata como si no
+     existiera:
      - si cambió un archivo de la imagen (o no hay `:main`, o no se puede leer): construye, publica en GHCR
        `:<commit>`, mueve `:main` al **mismo digest** (copia exacta del manifiesto), avisa al servidor por
        su tema secreto de ntfy y espera que `/api/health` informe el commit (ADR-0032 §4);
      - si no cambió: no construye ni avisa; el resumen de la corrida dice en qué commit sigue el servidor;
-     - si `:main` ya es ese commit (se volvió a correr): vuelve a avisar y a esperar, sin construir;
+     - si `:main` ya es ese commit, firmado (se volvió a correr): vuelve a avisar y a esperar, sin construir;
      - si `:main` es un commit posterior: no hace nada (nunca mueve `:main` hacia atrás).
      En la VPS la baja Podman (ADR-0045).
    - Las pruebas y dónde corre cada una: ADR-0046.

@@ -56,7 +56,7 @@ const signedInPhone = async (browser: Browser): Promise<Page> => {
 const scan = async (phone: Page, code: string): Promise<void> => {
   await phone.evaluate((read) => (globalThis.e2eCode = read), code);
   await phone.getByRole("button", { name: /^Escanear código QR/ }).click();
-  const check = phone.getByRole("dialog", { name: "Apuntá al código" });
+  const check = phone.getByRole("dialog", { name: "Confirmá la compu" });
   await expect(check.getByText("¿Sos vos en esa compu?")).toBeVisible();
   await expect(check.getByText("Chrome", { exact: true })).toBeVisible();
   await expect(check.getByText("La del celular")).toBeVisible();
@@ -84,7 +84,7 @@ test("RF-US-02: si no es su compu, «No, cancelar» la deja afuera", async ({ pa
   await phone.evaluate((read) => (globalThis.e2eCode = read), await code);
   await phone.getByRole("button", { name: /^Escanear código QR/ }).click();
   await phone.getByRole("button", { name: "No, cancelar" }).click();
-  await expect(phone.getByRole("dialog", { name: "Apuntá al código" })).toBeHidden();
+  await expect(phone.getByRole("dialog", { name: "Confirmá la compu" })).toBeHidden();
   await expect(page.getByText("Esperando la huella")).toBeVisible();
   await expect(page).not.toHaveURL(/\/sell$/);
   await phone.context().close();

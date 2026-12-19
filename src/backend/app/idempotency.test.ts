@@ -6,12 +6,21 @@ import { testApp } from "./testApp";
 
 // A made-up action that counts how many times it really ran.
 const probeWith = (state: { runs: number; fail?: boolean; wait?: Promise<void> }): Hono<AppEnv> =>
-  new Hono<AppEnv>().post("/charge", async (c) => {
-    state.runs += 1;
-    await state.wait;
-    if (state.fail) throw new Error("database locked");
-    return c.json({ run: state.runs }, 201);
-  });
+  new Hono<AppEnv>()
+    .post("/charge", async (c) => {
+      state.runs += 1;
+      await state.wait;
+      if (state.fail) throw new Error("database locked");
+      return c.json({ run: state.runs }, 201);
+    })
+    .put("/charge", (c) => {
+      state.runs += 1;
+      return c.json({ run: state.runs });
+    })
+    .post("/refund", (c) => {
+      state.runs += 1;
+      return c.json({ refunded: true });
+    });
 const withProbe = (probe: Hono<AppEnv>): Parameters<typeof testApp>[0] => ({
   routes: { "../probe/routes.ts": { routes: probe } },
 });
@@ -71,5 +80,17 @@ describe("idempotency", () => {
     expect(await (await request("/api/probe/charge", charge("k1"))).json()).toEqual({ run: 1 });
     setNow("2026-12-17T15:00:00.001Z");
     expect(await (await request("/api/probe/charge", charge("k1"))).json()).toEqual({ run: 2 });
+  });
+
+  it("ADR-0028 §6: a key already used for another action or method is refused, and that action does not run", async () => {
+    const state = { runs: 0 };
+    const { request } = await testApp(withProbe(probeWith(state)));
+    await request("/api/probe/charge", charge("k1"));
+    const refund = await request("/api/probe/refund", charge("k1"));
+    const put = await request("/api/probe/charge", { ...charge("k1"), method: "PUT" });
+    expect([refund.status, put.status]).toEqual([422, 422]);
+    expect(await refund.json()).toMatchObject({ code: "idempotency_key_reused" });
+    expect(state.runs).toBe(1);
+    expect(await (await request("/api/probe/charge", charge("k1"))).json()).toEqual({ run: 1 });
   });
 });

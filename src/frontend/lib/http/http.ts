@@ -52,8 +52,8 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
     method,
     body,
     keepalive: Boolean(keepalive),
-    // GET asks again every time: an unchanged answer comes back as 304 and the browser reuses its copy.
-    cache: "no-cache",
+    // RNF-29: the browser's cache keeps no answer (the server says no-store too).
+    cache: "no-store",
     headers: { ...commonHeaders(), ...headers },
   }).catch((error: unknown) => {
     httpMetrics.failed(Date.now());

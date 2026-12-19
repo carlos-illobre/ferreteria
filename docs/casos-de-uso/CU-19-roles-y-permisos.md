@@ -1,0 +1,101 @@
+# CU-19 — Roles y permisos
+
+**Objetivo:** que cada persona vea y haga solo lo que le toca, y que quien maneja el sistema lo decida desde la
+aplicación, sin programar.
+**Actores:** quien tiene el permiso de cada acción (RF-US-19); cualquier usuario, para lo que no pide permiso.
+**Requisitos:** RF-US-03, RF-US-15, RF-US-16, RF-US-17, RF-US-18, RF-US-19, RF-US-20, RF-US-21, RF-US-22,
+RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30; catálogo en [permisos.md](../requerimientos/permisos.md).
+**Dependencias:** CU-01 (dura: usuarios autorizados y sesión).
+
+## Flujo principal — crear un rol (pantalla Roles, permiso «Roles»)
+1. El usuario abre **Roles** (en «Más»). Ve los roles con cuántas personas tiene cada uno; primero los dos fijos:
+   SuperAdministrador, sin acciones, y Administrador, que solo cambia quien tiene «Cambiar el rol Administrador»
+   (RF-US-17).
+2. Toca «Nuevo rol», escribe el nombre (hasta 40 letras) y, si quiere, una descripción (hasta 200), y marca los
+   permisos, agrupados por pantalla, cada uno con su explicación. Los permisos exclusivos del SuperAdministrador no
+   se ofrecen.
+   Al marcar uno, se marcan solos los que necesita; esos no se pueden desmarcar mientras el que los necesita siga
+   marcado («Lo necesita «Cambiar productos»»).
+3. Lo guarda. El rol aparece en la lista y ya se puede dar a las personas.
+
+## Flujo — cambiar un rol
+1. En Roles, abre un rol que no sea fijo (o Administrador, con «Cambiar el rol Administrador»).
+2. Cambia el nombre, la descripción o marca y desmarca permisos (con los que se necesitan, como al crear), y
+   guarda.
+   - Si otra persona cambió o borró el rol mientras lo editaba: «Alguien cambió este rol mientras lo editabas. Mirá
+     cómo quedó y volvé a hacer tu cambio.», con el rol como quedó (RF-US-27).
+3. Quienes tienen ese rol ganan o pierden esos permisos desde su siguiente acción; sus pantallas abiertas se
+   actualizan solas (RF-US-24).
+
+## Flujo — borrar un rol
+1. En Roles, toca «Borrar» en un rol que no sea fijo.
+2. Si alguien lo tiene, el aviso dice cuántas personas lo pierden; confirma.
+3. El rol desaparece y quienes lo tenían pierden sus permisos (RF-US-25).
+
+## Flujo — dar o quitar roles a una persona (Administración, permiso «Dar roles»)
+1. En la lista de correos de Administración, cada renglón muestra los roles de esa persona.
+2. El usuario toca los roles de una persona (también los suyos), marca o desmarca roles y confirma. Solo puede
+   marcar o desmarcar lo que su permiso alcanza (RF-US-18):
+   - roles comunes de otra persona sin Administrador: «Dar roles»;
+   - roles comunes propios: «Darse roles»;
+   - roles comunes de otra persona con Administrador: «Roles de un Administrador» (exclusivo);
+   - cada rol fijo: «Dar o quitar Administrador» y «Dar o quitar SuperAdministrador» (exclusivos).
+3. En su propio renglón, SuperAdministrador se ve pero no se puede desmarcar (RF-US-20).
+
+## Flujo — confirmar un cambio de poder (RF-US-29)
+1. El usuario hace algo que pide un permiso exclusivo: da o quita un rol fijo, cambia los roles comunes de un
+   Administrador, cambia el rol Administrador o quita la cuenta de alguien con un rol fijo.
+2. Antes de guardar, el sistema pide confirmar: «Para este cambio confirmá que sos vos.». En el celular pide la
+   huella; en la compu, entrar otra vez con Google (vuelve a la misma pantalla, con el cambio listo para confirmar).
+3. Con la confirmación hecha, el cambio se guarda. Durante unos minutos, otros cambios de poder en ese dispositivo
+   no la vuelven a pedir.
+- Si cancela o la huella no coincide, no cambia nada.
+- Entrar con Google con otra cuenta no confirma: tiene que ser la misma de la sesión.
+
+## Flujo — recuperar el SuperAdministrador (RF-US-30)
+El ancla es la cuenta de `CONTACT_EMAIL`, que al arrancar el servidor siempre vuelve a tener SuperAdministrador.
+- **Roban otra cuenta con SuperAdministrador:** el responsable reinicia el servidor desde su terminal; el ancla
+  recupera el rol si se lo habían quitado. Entra con el ancla y quita los roles y la cuenta robada.
+- **Roban la cuenta del ancla:** el responsable cambia `CONTACT_EMAIL` por otra cuenta de Google suya y reinicia;
+  esa cuenta queda autorizada y con SuperAdministrador. Entra con ella y quita la cuenta robada. Privacidad muestra
+  el correo nuevo.
+- El registro del servidor dice que el ancla se aplicó, sin mostrar el correo.
+
+## Flujo — entrar sin roles
+1. Una persona con su correo autorizado y sin roles entra como siempre (CU-01).
+2. Ve «Todavía no tenés permisos.», con el nombre de quienes pueden darle un rol (RF-US-28), y en el menú solo lo
+   que puede cualquiera (RF-US-22, RF-US-23).
+3. Cuando le dan un rol, la pantalla se actualiza sola y aparece lo que ahora puede hacer.
+
+## Flujo alternativo — pantalla sin permiso
+Si alguien llega a una pantalla que no puede abrir (dirección guardada, permiso quitado mientras la miraba), ve «No
+tenés permiso para ver esta pantalla.», qué roles tienen ese permiso y el nombre de quienes pueden dárselo
+(RF-US-28), y el menú con lo que sí puede abrir. Lo cargado en una venta en curso no se
+pierde: queda guardado en el dispositivo como al actualizar la versión (RF-GE-04).
+
+## Reglas
+- Dos roles fijos: SuperAdministrador (solo los permisos exclusivos; nadie lo cambia ni lo borra) y Administrador
+  (no se borra; sus permisos solo los cambia quien tiene «Cambiar el rol Administrador»). Ningún otro rol tiene un
+  permiso exclusivo.
+- Las reglas de roles son permisos: «Roles» alcanza a los roles que no son fijos; «Dar roles», a los roles comunes
+  de otras personas sin Administrador; «Darse roles», a los propios (el Administrador empieza con él); «Roles de un
+  Administrador», a los de otro Administrador; cada rol fijo tiene su permiso exclusivo para darlo y quitarlo. Quitar la cuenta de alguien con un rol fijo pide «Quitar
+  cuentas con rol fijo».
+- Un permiso marcado lleva marcados los que necesita ([permisos.md](../requerimientos/permisos.md), «Necesita»).
+- Nadie se quita SuperAdministrador a sí mismo ni quita su propio correo, y solo un SuperAdministrador se lo quita
+  a otro: siempre queda uno (RF-US-20).
+- Se recomienda tener al menos dos cuentas con SuperAdministrador, por si se pierde el acceso a una; el sistema no
+  lo exige.
+- El nombre de un rol es obligatorio, no se repite (sin importar mayúsculas) y no puede ser el de un rol fijo.
+- Límites: 100 roles, 50 roles por persona, nombre de 40 letras y descripción de 200 (RF-US-26).
+- Un cambio sobre un rol que otra persona acaba de cambiar no se guarda: se avisa (RF-US-27).
+- Lo que pide un permiso exclusivo pide confirmar en el dispositivo justo antes (RF-US-29).
+- Un correo nuevo se autoriza sin roles; quitar un correo le quita sus roles.
+- El servidor decide: cada pedido verifica su permiso, y lo que una persona no puede ver no se le manda.
+- Pendiente: quién cambió qué roles y permisos lo va a guardar el módulo de auditoría, un desarrollo aparte.
+
+## Anomalías que genera
+Ninguna.
+
+## Parámetros
+Ninguno.

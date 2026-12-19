@@ -21,10 +21,12 @@ export interface AppTables {
     unlocked_until: string;
     created_at: string;
   };
-  // status and body stay null while the first request with the key is still running.
+  // status and body stay null while the first request with the key is still running. request is the method and
+  // path the key was used for («POST /api/sell/sell»); null only in answers saved before it was kept.
   idempotency: {
     user_id: string;
     key: string;
+    request: string | null;
     status: number | null;
     body: string | null;
     created_at: string;

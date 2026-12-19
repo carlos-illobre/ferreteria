@@ -27,7 +27,7 @@ const readGzip = async (response: Response, onProgress: (percent: number) => voi
 // http's own GET cannot tell the progress: this one asks with the same contract version.
 export const getFull = async (onProgress: (percent: number) => void): Promise<FullCatalog> => {
   const response = await fetch("/api/catalog/full", {
-    cache: "no-cache",
+    cache: "no-store",
     headers: { "X-Api-Version": String(httpSettings.apiVersion) },
   });
   if (!response.ok)

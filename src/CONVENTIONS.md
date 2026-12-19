@@ -156,10 +156,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Uploads: one `POST /api/<feature>/<thing>` per file that answers `{ file: await saveFile(c, ["webp"]) }`; the
   action then names the files it uses (feedback: `shot`, then `send`).
 - Every request goes through, in order: health (`/api/health`), frontend files, body ≤ 100 KB, `X-Api-Version`
-  (426), `Origin` = own host on anything but GET (403), public routes, `__Host-session` (401),
-  `Idempotency-Key` on actions (400 without it, saved answer for 24 h, 409 while the first try runs), `ETag`/304
-  on GET, feature routes. Errors: `throw new ApiError(status, code, message)` → `{ code, message }`; anything
-  else is a 500 answered in `answerError.ts` (no try/catch in the features).
+  (426), `Origin` = own host on anything but GET (403), `Cache-Control: private, no-store` on every answer but the
+  event channel and the files (RNF-29), public routes, `__Host-session` (401), `Idempotency-Key` on actions (400
+  without it, saved answer for 24 h, 409 while the first try runs), feature routes. Errors:
+  `throw new ApiError(status, code, message)` → `{ code, message }`; anything else is a 500 answered in
+  `answerError.ts` (no try/catch in the features).
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
   (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
   `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,
@@ -177,11 +178,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   health, data, database, caps, headers) lives in `deploy/app.conf`, the Caddy site, the Dockerfile, `env.example`
   and `app-setup.sh`; no generic script names the app (`deploy/README.md`, «Usar esta carpeta en otro proyecto»).
   Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass `shellcheck -x` (`pnpm checks`, with the
-  tests of the install, `install-caddy.sh`, `ntfy-listen.sh` and `switch.sh`, each also run for another app,
-  `deploy/test-kit.sh`); `tools/ci/` (what a range of
-  commits changed, for the workflows) too, its classifier tested with `node --test`; on the shared machine
-  they only add (a Caddy site imported, firewall rules inserted), never replace nor touch other users,
-  containers or services (`deploy/README.md`).
+  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh` and `signature.sh`, each also run for
+  another app, `deploy/test-kit.sh`); `tools/ci/` (what a range of commits changed, for the workflows; the audit
+  of dependencies installed from an address) too, tested with `node --test`; on the shared machine they only add
+  (a Caddy site imported, firewall rules inserted), never replace nor touch other users, containers or services,
+  and root never writes inside the app user's home itself (`as_app`, `write_as_app`; `deploy/README.md`).
 
 ### Database
 - All queries through Kysely, written in the operation that needs them (no repositories). `sql`,

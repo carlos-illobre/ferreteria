@@ -29,8 +29,14 @@ RUN pnpm install --prod --frozen-lockfile \
   && find . -path "*/better-sqlite3/prebuilds/*" ! -name "linuxmusl-*" -delete
 
 FROM ${NODE_IMAGE}
-# tini as PID 1 forwards SIGTERM, so `podman stop` ends Node at once instead of waiting for SIGKILL.
-RUN apk add --no-cache tini && mkdir /data && chown node:node /data
+# tini as PID 1 forwards SIGTERM, so `podman stop` ends Node at once instead of waiting for SIGKILL; pinned to the
+# version of the base's Alpine (update it with the base). Then everything that only installs software goes (npm,
+# npx, corepack, yarn, apk): after an intrusion there is less to work with (ADR-0043 §1).
+RUN apk add --no-cache tini=0.19.0-r3 \
+  && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+    /sbin/apk /etc/apk /lib/apk /usr/share/apk /var/cache/apk /usr/lib/libapk.so* \
+  && mkdir /data && chown node:node /data
 WORKDIR /app
 # Root-owned and read-only for the process; only /data (the mounted volume: base, photos) is writable.
 COPY --from=deps /app/node_modules ./node_modules

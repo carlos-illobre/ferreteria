@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Tests of deploy/switch.sh (ADR-0032 §5, ADR-0041 §2, §4 and §6) with fake podman, systemctl, git and curl and a
-# real SQLite database, for this app and another one (test-kit.sh): an image's digest is sha256:<its commit>; the
-# tag :main is the commit in main (none if the file is empty), its label that commit or the one in label;
-# ghcr-down makes every pull fail and offline git. The instance «runs» the commit of the digest in the Quadlet's
+# Tests of deploy/switch.sh (ADR-0032 §5, ADR-0041 §2, §4 and §6) with fake podman, systemctl, git, curl and
+# cosign and a real SQLite database, for this app and another one (test-kit.sh): an image's digest is
+# sha256:<its commit>; the tag :main is the commit in main (none if the file is empty), its label that commit or
+# the one in label; ghcr-down makes every pull fail and offline git. cosign finds a signature for a digest and a
+# commit in each line of signed, «<digest> <commit> <certificate identity>», and matches the identity with
+# signature.sh's own pattern (grep -P, the same syntax as Go's). The instance «runs» the commit of the digest in the Quadlet's
 # Image= line and answers only at app.conf's health endpoint; it fails its health if that commit is in broken,
 # reports it with the suffix in suffix (commit and suffix), and «migrates» the database (a new table) when the
 # commit in migrates starts. Run: bash deploy/switch_test.sh
@@ -13,6 +15,7 @@ REPO=ghcr.io/owner/ferreteria
 OLD=$(printf 'a%.0s' {1..40})
 MAIN=$(printf 'b%.0s' {1..40})
 OTHER=$(printf 'c%.0s' {1..40})
+IDENTITY=https://github.com/owner/ferreteria/.github/workflows/deploy.yml@refs/heads/main
 
 # The fakes read and write the state of the fake machine in $FAKE.
 fakes() {
@@ -64,9 +67,32 @@ case $1 in
   *) exit 0 ;;
 esac
 EOF
+  cat >"$FAKE/bin/cosign" <<'EOF'
+#!/usr/bin/env bash
+echo "cosign $*" >>"$FAKE/calls"
+[[ $1 == verify ]] || exit 1
+image=${*: -1:1} commit="" identity="" issuer=""
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -a) commit=${2#commit=} ;;
+    --certificate-identity-regexp) identity=$2 ;;
+    --certificate-oidc-issuer) issuer=$2 ;;
+  esac
+  shift
+done
+[[ $issuer == https://token.actions.githubusercontent.com ]] || exit 1
+while read -r digest signed san; do
+  [[ $digest == "${image#*@}" && $signed == "$commit" ]] && grep -qP "$identity" <<<"$san" && exit 0
+done <"$FAKE/signed"
+echo "Error: no matching signatures" >&2
+exit 10
+EOF
   printf '#!/usr/bin/env bash\n' >"$FAKE/bin/sleep"
   chmod +x "$FAKE/bin/"*
 }
+
+# deploy.yml on main of this repository signed that commit's image.
+sign() { printf 'sha256:%s %s %s\n' "$1" "${2:-$1}" "${3:-$IDENTITY}" >>"$FAKE/signed"; }
 
 setup() {
   FAKE=$(mktemp -d)
@@ -79,6 +105,9 @@ setup() {
   echo "$MAIN" >"$FAKE/main"
   printf 'id1 sha256:%s\nid2 sha256:%s\nid3 sha256:%s\n' "$OTHER" "$OLD" "$MAIN" >"$FAKE/images"
   : >"$FAKE/calls"
+  : >"$FAKE/signed"
+  sign "$OLD"
+  sign "$MAIN"
   mkdir -p "$(dirname "$FAKE_DB")"
   python3 -I -c 'import sqlite3, sys
 db = sqlite3.connect(sys.argv[1])
@@ -89,7 +118,7 @@ db.commit()' "$FAKE_DB"
 }
 
 tables() { python3 -I -c 'import sqlite3, sys; print(" ".join(r[0] for r in sqlite3.connect(sys.argv[1]).execute("select name from sqlite_master where type = \"table\" order by name")))' "$1"; }
-backups() { find "$HOME/data/backups" -name '*.db' -printf '%f %m\n' 2>/dev/null | sort; }
+backups() { find "$HOME/backups" -name '*.db' -printf '%f %m\n' 2>/dev/null | sort; }
 
 quadlet() { echo "$HOME/.config/containers/systemd/$APP_NAME.container"; }
 image_line() { sed -n 's/^Image=//p' "$(quadlet)"; }
@@ -184,15 +213,15 @@ test_copies_the_database_before_switching() {
   setup
   bash "$DIR/switch.sh" >/dev/null 2>&1
   local copy
-  copy=$(find "$HOME/data/backups" -name "*-$OLD.db")
+  copy=$(find "$HOME/backups" -name "*-$OLD.db")
   check "a copy named after the old commit, 600" "$(backups | sed 's/^[0-9TZ]*-//')" "$OLD.db 600"
   check "the copy is the database" "$(tables "$copy")" "sale"
 }
 
 test_keeps_the_last_five_copies() {
   setup
-  mkdir -p "$HOME/data/backups"
-  for day in 01 02 03 04 05 06; do touch "$HOME/data/backups/200001${day}T000000Z-old.db"; done
+  mkdir -p "$HOME/backups"
+  for day in 01 02 03 04 05 06; do touch "$HOME/backups/200001${day}T000000Z-old.db"; done
   bash "$DIR/switch.sh" >/dev/null 2>&1
   check "five copies, the oldest ones gone" "$(backups | wc -l) $(backups | head -1 | cut -c1-16)" "5 20000103T000000Z"
   check "the new copy is kept" "$(backups | grep -c "$OLD")" 1
@@ -243,6 +272,77 @@ test_without_a_database_it_switches_without_a_copy() {
   check "no APP_DB_FILE, unhealthy: back to the previous image, database untouched" \
     "$status $(image_line) $(tables "$FAKE_DB")" "1 $REPO@sha256:$OLD sale"
   rm -rf "$copy"
+}
+
+test_deploys_only_what_deploy_yml_on_main_signed() {
+  setup
+  : >"$FAKE/signed"
+  sign "$OLD"
+  local status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "an unsigned :main: fails, nothing restarted, no copy (ADR-0041 §6)" \
+    "$status $(grep -c systemctl "$FAKE/calls" || true) $(backups | wc -l) $(image_line)" "1 0 0 $REPO@sha256:$OLD"
+  local san
+  for san in "${IDENTITY%@*}@refs/heads/feature" "${IDENTITY/deploy.yml/other.yml}" \
+    "${IDENTITY/ferreteria/ferreteria-copy}" "${IDENTITY/owner/other}" "${IDENTITY%main}MAIN" "$IDENTITY-x"; do
+    rm -rf "$FAKE"
+    setup
+    : >"$FAKE/signed"
+    sign "$MAIN" "$MAIN" "$san"
+    status=0
+    bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+    check "signed by ${san#https://github.com/}: refused" "$status $(image_line)" "1 $REPO@sha256:$OLD"
+  done
+  rm -rf "$FAKE"
+  setup
+  : >"$FAKE/signed"
+  sign "$MAIN" "$MAIN" "${IDENTITY/owner\/ferreteria/Owner/Ferreteria}"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "the repository's name in GitHub's case: deployed" "$status $(image_line)" "0 $REPO@sha256:$MAIN"
+}
+
+test_the_label_counts_only_if_the_signature_names_that_commit() {
+  setup
+  : >"$FAKE/signed"
+  sign "$MAIN" "$OTHER"
+  local status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "a signature for another commit than the label: refused" "$status $(image_line)" "1 $REPO@sha256:$OLD"
+}
+
+test_a_commit_given_by_hand_must_be_signed_too() {
+  setup
+  echo "$MAIN" >"$FAKE/running"
+  sed -i "s/sha256:$OLD/sha256:$MAIN/" "$(quadlet)"
+  : >"$FAKE/signed"
+  local status=0
+  bash "$DIR/switch.sh" "$OLD" >/dev/null 2>&1 || status=$?
+  check "switch.sh <commit> without its signature: refused, nothing restarted" \
+    "$status $(grep -c systemctl "$FAKE/calls" || true) $(image_line)" "1 0 $REPO@sha256:$MAIN"
+  rm -rf "$FAKE"
+  setup
+  : >"$FAKE/main"
+  : >"$FAKE/signed"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "no :main yet and main's image unsigned: refused" "$status $(image_line)" "1 $REPO@sha256:$OLD"
+}
+
+test_the_running_image_is_not_checked_again() {
+  setup
+  echo "$OLD" >"$FAKE/main"
+  bash "$DIR/switch.sh" >/dev/null 2>&1
+  check "same digest: no signature check (a boot needs no Sigstore)" "$(grep -c '^cosign' "$FAKE/calls" || true)" 0
+}
+
+test_the_copies_stay_out_of_the_container() {
+  setup
+  echo "$OLD ../../x" >"$FAKE/suffix"
+  bash "$DIR/switch.sh" >/dev/null 2>&1
+  check "a running version that is not a commit names the copy «unknown», in ~/backups (ADR-0032 §5)" \
+    "$(backups | sed 's/^[0-9TZ]*-//') $(find "$HOME" -name '*.db' -path '*x*' | wc -l)" "unknown.db 600 0"
+  check "nothing in data/backups, which the container can write" "$([[ -e $HOME/data/backups ]] && echo there || echo none)" none
 }
 
 run_tests switch.sh

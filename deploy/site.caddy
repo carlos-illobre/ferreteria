@@ -15,11 +15,28 @@
 		-Server
 	}
 
-	# Body size per kind (ADR-0043 §5), the same as the backend checks again: photos (WebP) 5 MiB, sheets
-	# 20 MiB, anything else 100 KiB. The matchers exclude each other, so one limit applies.
-	@photo header_regexp Content-Type ^image/webp
-	@sheet header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
-	@other not header_regexp Content-Type ^(image/webp|text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+	# Body size per route and kind (ADR-0043 §3, §5), the same as the backend checks again: photos (WebP) 5 MiB and
+	# sheets 20 MiB, only on the routes that take them (the routes that call saveFile or take a photo to read; a
+	# backend test keeps these lists equal to them), anything else 100 KiB. The matchers exclude each other, so
+	# one limit applies.
+	@photo {
+		path /api/catalog/photo /api/customers/logo /api/feedback/shot /api/receive/phonePhoto /api/receive/read /api/expenses/read /api/invoices/read /api/sales/readNotebook
+		header_regexp Content-Type ^image/webp
+	}
+	@sheet {
+		path /api/lists/sheet
+		header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+	}
+	@other {
+		not {
+			path /api/catalog/photo /api/customers/logo /api/feedback/shot /api/receive/phonePhoto /api/receive/read /api/expenses/read /api/invoices/read /api/sales/readNotebook
+			header_regexp Content-Type ^image/webp
+		}
+		not {
+			path /api/lists/sheet
+			header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+		}
+	}
 	request_body @photo {
 		max_size 5MiB
 	}
