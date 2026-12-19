@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-US-02, RF-US-04, RF-US-06, CU-06, CU-13; RNF-14
+- **Requerimientos relacionados:** RF-US-02, RF-US-04, RF-US-06, CU-06, CU-13; RNF-14; [ADR-0047](0047-roles-y-permisos.md)
 
 ## Contexto
 El servidor tiene que avisar sin que nadie pregunte: el código que el celular escaneó para la laptop
@@ -32,6 +32,8 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
 4. El QR del ingreso usa un canal propio, sin sesión, ligado al código de un solo uso (ADR-0031).
 5. Los mensajes viven en memoria del proceso: uno enviado durante un despliegue se puede perder y el
    usuario escanea otra vez.
+6. **Permisos:** cada evento declara el permiso que pide y sale solo si el destinatario lo tiene al mandarlo;
+   `permissionsChanged` avisa a quien le cambiaron los permisos ([ADR-0047](0047-roles-y-permisos.md) §4).
 
 ## Justificación
 - **Batería y datos:** nada abierto con la pantalla apagada; ningún pedido periódico.
