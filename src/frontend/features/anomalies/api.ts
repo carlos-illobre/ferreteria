@@ -6,6 +6,7 @@ import type {
   AnomalyResolved,
   OpenAnomalies,
   ParserAsked,
+  ParserSample,
   ResolveAnomaly,
 } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
@@ -24,3 +25,13 @@ export const resolveAnomaly = (resolution: ResolveAnomaly, key?: string): Promis
 // RF-LP-02: the server opens the issue with the anonymised sample (ADR-0025 §3); it takes a moment.
 export const askParser = async (id: string): Promise<ParserRequest> =>
   (await http.post<ParserAsked>("/api/anomalies/askParser", { id })).request;
+
+// RF-LP-02, RNF-31: without the automatic request, the request's text (anonymised sample and contract) as a file.
+export const getParserSample = async (id: string): Promise<void> => {
+  const { text } = await http.get<ParserSample>(`/api/anomalies/sample/${encodeURIComponent(id)}`);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+  link.download = "muestra-lector-nuevo.md";
+  link.click();
+  URL.revokeObjectURL(link.href);
+};

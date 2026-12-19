@@ -1,14 +1,13 @@
 // CU-03 RF-AN-02 RF-LP-02: what the user does in Anomalías. A resolution shows at once and is sent once «Deshacer»
-// is gone (ADR-0027 §3); asking for a parser waits for the server and, if it could not, says so with «Reintentar».
+// is gone (ADR-0027 §3); asking for a parser goes in parserRequestActions.
 // The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
 import type { Anomaly, ResolveAnomaly } from "@shared/anomalies/types";
 import { replaceById } from "@shared/arrays/replaceById";
-import { askParser, resolveAnomaly } from "./api";
+import { resolveAnomaly } from "./api";
 import type { Anomalies, AnomalyKindFilter, AnomalySinceFilter } from "./createAnomalies";
+import { askOrRetry, downloadSample, isAskingParser } from "./parserRequestActions";
 
 type Way = ResolveAnomaly["way"];
 
@@ -23,6 +22,8 @@ export interface AnomaliesActions {
   link: (anomaly: Anomaly, product: { id: string; name: string }, comment: string) => void;
   // The suggested way; asking for a new parser leaves it open until the parser arrives (RF-LP-02, RF-LP-04).
   fix: (anomaly: Anomaly, comment: string) => Promise<void>;
+  // RF-LP-02, RNF-31: «Bajar la muestra» when the new parser could not be asked automatically.
+  downloadSample: (id: string) => Promise<void>;
 }
 
 // The menu's badge follows the open ones.
@@ -60,32 +61,6 @@ const resolve = (store: Anomalies, anomaly: Anomaly, resolution: Resolution): vo
   });
 };
 
-type ParserAnomaly = Anomaly & { detail: Extract<Anomaly["detail"], { type: "parser" }> };
-
-// RF-LP-02: a sheet no parser reads is resolved by asking for one; one two parsers read is only marked reviewed.
-const isAskingParser = (anomaly: Anomaly): anomaly is ParserAnomaly =>
-  anomaly.detail?.type === "parser" && anomaly.fix !== "Marcar revisada";
-
-// RF-LP-02: true once asked; the anomaly stays open with «Lector pedido» and the day.
-const ask = async (store: Anomalies, anomaly: ParserAnomaly): Promise<boolean> => {
-  const request = await askParser(anomaly.id).catch(() => null);
-  if (!request) return false;
-  store.items.value = replaceById(store.items.value, anomaly.id, { detail: { ...anomaly.detail, request } });
-  showToast({ text: "Se pidió el lector nuevo: la planilla se importa sola cuando esté", isOk: true });
-  return true;
-};
-
-// RF-GE-02: nothing on screen is lost (it stays as it was), so the notice can be closed.
-const askOrRetry = async (store: Anomalies, anomaly: ParserAnomaly): Promise<void> => {
-  if (await ask(store, anomaly)) return;
-  showFailure({
-    text: "No se pudo pedir el lector nuevo",
-    retriedText: "Se pidió el lector nuevo",
-    isClosable: true,
-    onRetry: () => ask(store, anomaly),
-  });
-};
-
 export const anomaliesActions = (store: Anomalies): AnomaliesActions => ({
   pickKind: (kind) => (store.kind.value = kind),
   pickSince: (since) => (store.since.value = since),
@@ -101,4 +76,5 @@ export const anomaliesActions = (store: Anomalies): AnomaliesActions => ({
     if (isAskingParser(anomaly)) return askOrRetry(store, anomaly);
     resolve(store, anomaly, { way: "main", comment });
   },
+  downloadSample,
 });

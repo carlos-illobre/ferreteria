@@ -68,7 +68,7 @@ const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
     >
       <CardBody gap="s4">
         <AnomalyHead anomaly={anomaly} />
-        <AnomalyDetail detail={anomaly.detail} />
+        <AnomalyDetail anomaly={anomaly} />
         <Origin anomaly={anomaly} />
         {(canResolve || anomaly.review) && <Comment anomaly={anomaly} value={comment} onInput={setComment} />}
       </CardBody>

@@ -1,7 +1,8 @@
-// Asking for a new parser from Anomalías (CU-03, RF-AN-02, RF-LP-02, RF-GE-02; ADR-0046 «Stores del frontend»): it
-// waits for the server; failing (no connection, no token on the server) it says so and the anomaly stays as it was.
+// Asking for a new parser from Anomalías (CU-03, RF-AN-02, RF-LP-02, RF-GE-02, RNF-31; ADR-0046 «Stores del
+// frontend»): it waits for the server; failing it says so and the anomaly stays as it was; without the automatic
+// request (no token on the server, GitHub down) the anomaly offers its sample to download.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HttpErrorKind } from "@lib/http/HttpError";
+import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { toastList } from "@lib/ui/Toast/toastList";
@@ -37,23 +38,20 @@ describe("asking for a new parser (RF-LP-02)", () => {
     expect(api.resolveAnomaly).not.toHaveBeenCalled();
   });
 
-  it.each(failures)(
-    "RF-GE-02: «%s» (or no token on the server) says so, closable, with «Reintentar»",
-    async (kind) => {
-      vi.mocked(api.askParser)
-        .mockRejectedValueOnce(httpFailure(kind))
-        .mockResolvedValueOnce({ on: "16/12", state: "waiting" });
-      const store = await loaded();
-      await store.fix(byId(store, "a2"), "");
-      expect(lastToast()).toMatchObject({
-        text: "No se pudo pedir el lector nuevo",
-        failure: { isClosable: true },
-      });
-      expect(byId(store, "a2").detail).not.toHaveProperty("request");
-      expect(await lastToast()?.failure?.onRetry()).toBe(true);
-      expect(byId(store, "a2").detail).toHaveProperty("request", { on: "16/12", state: "waiting" });
-    },
-  );
+  it.each(failures)("RF-GE-02: «%s» says so, closable, with «Reintentar»", async (kind) => {
+    vi.mocked(api.askParser)
+      .mockRejectedValueOnce(httpFailure(kind))
+      .mockResolvedValueOnce({ on: "16/12", state: "waiting" });
+    const store = await loaded();
+    await store.fix(byId(store, "a2"), "");
+    expect(lastToast()).toMatchObject({
+      text: "No se pudo pedir el lector nuevo",
+      failure: { isClosable: true },
+    });
+    expect(byId(store, "a2").detail).not.toHaveProperty("request");
+    expect(await lastToast()?.failure?.onRetry()).toBe(true);
+    expect(byId(store, "a2").detail).toHaveProperty("request", { on: "16/12", state: "waiting" });
+  });
 
   it("RF-LP-02: one two parsers read is only marked reviewed, with its comment", async () => {
     const store = await loaded();
@@ -62,5 +60,50 @@ describe("asking for a new parser (RF-LP-02)", () => {
     await store.fix(twoParsers, "Se corrigió un lector");
     expect(api.askParser).not.toHaveBeenCalled();
     expect(byId(store, "two").review?.comment).toBe("Se corrigió un lector");
+  });
+});
+
+const unopened = (code: string, status: number): HttpError =>
+  new HttpError({ kind: "saveFailed", status, code, message: "" });
+
+describe("without the automatic request (RNF-31)", () => {
+  it.each([
+    ["parser_request_not_configured", 503, "notConfigured"],
+    ["parser_request_failed", 502, "failed"],
+  ] as const)("RF-LP-02: «%s» offers «Bajar la muestra»; nothing else changes", async (code, status, why) => {
+    vi.mocked(api.askParser).mockRejectedValueOnce(unopened(code, status));
+    const store = await loaded();
+    await store.fix(byId(store, "a2"), "");
+    expect(store.noAutoRequest.value).toEqual({ a2: why });
+    expect(byId(store, "a2")).toMatchObject({ review: null });
+    expect(byId(store, "a2").detail).not.toHaveProperty("request");
+    const toast = lastToast();
+    expect(toast).toMatchObject({
+      text: "No se pudo pedir el lector nuevo",
+      action: { label: "Bajar la muestra" },
+    });
+    expect(toast?.failure).toBeUndefined();
+    toast?.action?.onClick();
+    expect(api.getParserSample).toHaveBeenCalledExactlyOnceWith("a2");
+  });
+
+  it("RF-LP-02: once GitHub answers again, asking clears the sample's notice", async () => {
+    vi.mocked(api.askParser)
+      .mockRejectedValueOnce(unopened("parser_request_failed", 502))
+      .mockResolvedValueOnce({ on: "16/12", state: "waiting" });
+    const store = await loaded();
+    await store.fix(byId(store, "a2"), "");
+    await store.fix(byId(store, "a2"), "");
+    expect(store.noAutoRequest.value).toEqual({});
+    expect(byId(store, "a2").detail).toHaveProperty("request.state", "waiting");
+  });
+
+  it.each(failures)("RF-GE-02: the sample not downloaded («%s») says so, with «Reintentar»", async (kind) => {
+    vi.mocked(api.getParserSample).mockRejectedValueOnce(httpFailure(kind));
+    const store = await loaded();
+    await store.downloadSample("a2");
+    expect(lastToast()).toMatchObject({ text: "No se pudo bajar la muestra", failure: { isClosable: true } });
+    expect(await lastToast()?.failure?.onRetry()).toBe(true);
+    expect(api.getParserSample).toHaveBeenCalledTimes(2);
   });
 });

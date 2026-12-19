@@ -25,17 +25,22 @@ export const issueTarget = (env: Record<string, string | undefined>, fetcher: ty
 };
 
 const call = async (target: IssueTarget, path: string, body?: unknown): Promise<unknown> => {
-  const response = await target.fetch(`https://api.github.com/repos/${target.repository}/issues${path}`, {
-    method: body === undefined ? "GET" : "POST",
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${target.token}`,
-      "Content-Type": "application/json",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    signal: AbortSignal.timeout(30_000),
-  });
+  const response = await target
+    .fetch(`https://api.github.com/repos/${target.repository}/issues${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${target.token}`,
+        "Content-Type": "application/json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      signal: AbortSignal.timeout(30_000),
+    })
+    .catch(() => {
+      // No answer in time, or no way to reach it: GitHub is down for the server (RNF-31).
+      throw new ApiError(502, "parser_request_failed", "GitHub did not answer.");
+    });
   if (!response.ok) throw new ApiError(502, "parser_request_failed", `GitHub answered ${response.status}.`);
   return response.json();
 };
