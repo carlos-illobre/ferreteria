@@ -1,5 +1,5 @@
 // Every route renders inside the frame: side menu on the desktop, bottom bar on the phone (ADR-0009);
-// the entry (CU-01) goes without it.
+// the entry (CU-01) goes without it. In the public demo every screen carries its band (RF-US-14).
 import type { ComponentChildren, JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { screenTitle, ToastStack, Tooltips, useViewport } from "@lib/ui/index";
@@ -9,6 +9,7 @@ import { findScreen } from "./findScreen";
 import { DesktopFrame } from "./frame/DesktopFrame";
 import type { FrameProps } from "./frame/frameProps";
 import { PhoneFrame } from "./frame/PhoneFrame";
+import { PublicDemoStage } from "./frame/PublicDemoStage";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
 import { screens, type ScreenRoute } from "./screens";
 
@@ -57,7 +58,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   );
   return (
     <>
-      {findScreen(path)?.isFrameless ? children : framed}
+      {findScreen(path)?.isFrameless ? <PublicDemoStage>{children}</PublicDemoStage> : framed}
       <ToastStack />
       <Tooltips />
     </>

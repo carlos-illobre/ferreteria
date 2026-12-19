@@ -26,6 +26,8 @@ src/frontend/lib/ui/index.ts                           the only re-export file (
 src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (percent, plurals, search words)
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
 src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings)
+src/frontend/lib/storage/                              the only way into the browser's storage: localValue, sessionValue
+                                                       (every key under the build's prefix; ESLint forbids the globals)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
 src/frontend/lib/dev/                                  development-only plumbing: mock delay, kept mock
 src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)
@@ -90,6 +92,9 @@ reachable from the UI that have their own design. Only drive the UI (no hooks in
 They run in CI on every PR, next to the review; nobody waits for them. Locally, don't run the whole suite:
 only when a change is meant to touch how something looks, run the screens it touches
 (`pnpm test:visual -g <screen>`, seconds). If CI fails, its «informe-visual» artifact has the diffs.
+The public demo (RF-US-14) is a build-time flag of the GitHub Pages build only (`VITE_PUBLIC_DEMO=1`,
+`features/login/publicDemo.ts`): `tests/visual/publicDemo.spec.ts` runs against a second build with it, on
+`VISUAL_PORT + 1`; every other spec, `pnpm dev` and the stores' tests run without it.
 
 ## Comments
 English, only the why, one line when possible. First line of each screen: requirement ids

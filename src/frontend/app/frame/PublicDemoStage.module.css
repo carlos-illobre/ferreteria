@@ -1,0 +1,16 @@
+/* RF-US-14: the band on top, the screen under it. The screens without a frame fill the window (position: fixed);
+   the transform makes the stage their window, so they fill only what is left under the band. */
+@layer components {
+  .page {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    transform: translateZ(0);
+  }
+}

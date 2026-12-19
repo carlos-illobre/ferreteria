@@ -1,4 +1,4 @@
-// CU-01 RF-US-01 RF-US-09
+// CU-01 RF-US-01 RF-US-09 RF-US-14
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { showToast } from "@lib/ui/Toast/showToast";
@@ -7,6 +7,7 @@ import { getGoogleSignIn } from "../api";
 import { fingerprintMark } from "../fingerprintMark";
 import { fingerprintSignIn } from "../fingerprintSignIn";
 import { googleResult } from "../googleResult";
+import { publicDemo } from "../publicDemo";
 import { signInNotice } from "../signInNotice";
 import { useEnterApp } from "../useEnterApp";
 
@@ -28,17 +29,20 @@ const deny = (): void => {
   });
 };
 
+// CU-01 «la primera vez»: a phone without its fingerprint is offered to register it; never in the public demo.
+const offersFingerprint = (): boolean => !fingerprintMark.isHere() && !publicDemo.isOn();
+
 // The phone's ways in (CU-01): Google or the fingerprint of the day (RF-US-09); back from Google, the first time
 // on this phone it offers to register the fingerprint; an account nobody authorized, a failed return or too many
 // attempts are told so. «Escanear código
-// QR» lets the computer in.
+// QR» lets the computer in. In the public demo, Google goes straight in: one tap (RF-US-14).
 export const usePhoneSignIn = (): PhoneSignIn => {
   const enter = useEnterApp();
   const { query } = useLocation();
   const [busy, setBusy] = useState<PhoneWay | null>(null);
   const [sheet, setSheet] = useState<PhoneSignIn["sheet"]>(null);
   const afterGoogle = (result: GoogleResult | null): void => {
-    if (result === "in") return fingerprintMark.isHere() ? enter() : setSheet("fingerprint");
+    if (result === "in") return offersFingerprint() ? setSheet("fingerprint") : enter();
     if (result === "denied") return deny();
     if (result) signInNotice(result);
   };

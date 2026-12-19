@@ -195,6 +195,7 @@
     font-size: 15px;
   }
   .lock {
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -211,6 +212,15 @@
     width: 1px;
     height: 26px;
     background: var(--border);
+  }
+  /* RF-US-14: with «Probar la demo» next to «Privacidad», the foot tightens to keep everything on one line. */
+  .foot:has(.links > a + a) {
+    gap: var(--s4);
+  }
+  .links {
+    display: flex;
+    gap: var(--s4);
+    white-space: nowrap;
   }
   .privacy {
     color: var(--text-2);

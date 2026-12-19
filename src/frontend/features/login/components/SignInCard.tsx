@@ -1,4 +1,4 @@
-// CU-01 RF-US-13
+// CU-01 RF-US-13 RF-US-14
 // «Entrá con tu celular»: the computer's code, its two steps and its countdown; Google as the alternative.
 import type { JSX } from "preact";
 import logo from "@domain/Brand/logo.svg";
@@ -10,6 +10,7 @@ import { showToast } from "@lib/ui/index";
 import { useEnterApp } from "../useEnterApp";
 import { useComputerCode } from "./useComputerCode";
 import { useDesktopSignIn } from "./useDesktopSignIn";
+import { PublicDemoLink } from "./PublicDemoLink";
 import styles from "./SignInCard.module.css";
 
 const RING = 97.39;
@@ -47,10 +48,13 @@ const Foot = (): JSX.Element => (
     <img class={styles.onLight} src={logo} alt="Ferrebress" />
     <img class={styles.onDark} src={logoDark} alt="" />
     <span class={styles.rule} />
-    {/* RF-US-13: public, without a session. */}
-    <a class={styles.privacy} href={`${import.meta.env.BASE_URL}privacidad`}>
-      Privacidad
-    </a>
+    <span class={styles.links}>
+      <PublicDemoLink class={styles.privacy} />
+      {/* RF-US-13: public, without a session. */}
+      <a class={styles.privacy} href={`${import.meta.env.BASE_URL}privacidad`}>
+        Privacidad
+      </a>
+    </span>
   </div>
 );
 

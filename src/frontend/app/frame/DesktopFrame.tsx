@@ -2,6 +2,7 @@
 // always-visible buttons, the section's tabs and the screen.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
+import { sessionValue } from "@lib/storage/sessionValue";
 import { Slot } from "@lib/ui/index";
 import { BackLink } from "./BackLink";
 import type { FrameProps } from "./frameProps";
@@ -32,10 +33,10 @@ const Header = ({ title, back }: Pick<FrameProps, "title" | "back">): JSX.Elemen
 );
 
 export const DesktopFrame = ({ screenId, tabId, title, back, children }: FrameProps): JSX.Element => {
-  const [isCollapsed, setIsCollapsed] = useState(sessionStorage.getItem(KEY) === "1");
+  const [isCollapsed, setIsCollapsed] = useState(sessionValue.read(KEY) === "1");
   const enter = useScreenEnter(screenId, styles.enters ?? "", true);
   const toggle = (): void => {
-    sessionStorage.setItem(KEY, isCollapsed ? "0" : "1");
+    sessionValue.write(KEY, isCollapsed ? "0" : "1");
     setIsCollapsed(!isCollapsed);
   };
   return (

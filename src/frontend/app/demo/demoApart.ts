@@ -1,7 +1,7 @@
 // lineamientos «Ingreso en la computadora» [SI]: the sample phone's frame (demoFrame.ts) never reaches the server,
 // nor leaves anything of the sample in the device's storage, which it shares with the page around it (the sale it
 // sells would otherwise open in the real Vender of that tab). Loaded apart with the mocks (demoMocks.ts).
-import { memoryStorage } from "@lib/storage/memoryStorage";
+import { keepStorageApart } from "@lib/storage/keepStorageApart";
 
 const pathOf = (input: RequestInfo | URL): string =>
   new URL(input instanceof Request ? input.url : String(input), location.href).pathname;
@@ -19,15 +19,8 @@ const cutServer = (): void => {
   } as unknown as typeof EventSource;
 };
 
-// What the sample writes lasts only for the frame; it starts reading what the device has (mode, palette, motion).
-const keepApart = (): void => {
-  const local = memoryStorage(localStorage);
-  const session = memoryStorage(sessionStorage);
-  Object.defineProperty(window, "localStorage", { value: local, configurable: true });
-  Object.defineProperty(window, "sessionStorage", { value: session, configurable: true });
-};
-
 export const demoApart = (): void => {
   cutServer();
-  keepApart();
+  // What the sample writes lasts only for the frame; it starts reading what the device has (mode, palette, motion).
+  keepStorageApart();
 };

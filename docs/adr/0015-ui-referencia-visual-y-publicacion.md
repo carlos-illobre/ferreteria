@@ -22,6 +22,8 @@ versión de cada pantalla (maqueta) obligaría a hacer cada cambio dos veces.
 - **Publicación:** cada push publica el frontend navegable, con sus datos inventados, en GitHub Pages:
   `main` en la raíz y cada rama en `ramas/<rama>/`; `app/` lleva a la raíz. Al recargar una pantalla
   interna se vuelve a la misma pantalla. Cada PR de construcción trae el link a su versión publicada.
+  Lo publicado es también la **demo pública** (RF-US-14): el build lleva `VITE_PUBLIC_DEMO=1`
+  (`frontend-pages.yml`), que agrega la banda de la demo; `pnpm dev` y las pruebas no lo llevan.
 
 ## Justificación
 - **Agentes y KISS:** cada pantalla existe una sola vez; nada de código de prueba en la aplicación.

@@ -1,7 +1,7 @@
 # The Ferrebress image (ADR-0032, ADR-0041 §6, ADR-0045): built in GitHub on a native ARM64 runner, run by
 # rootless Podman. Node 22 LTS (ADR-0019) on Alpine, the smallest base that serves: better-sqlite3 ships
 # a prebuilt linuxmusl-arm64 binary (ADR-0021), so nothing compiles. Build from the repository root:
-#   docker build -f deploy/Dockerfile --build-arg VERSION=<commit> .
+#   docker build -f deploy/Dockerfile --build-arg VERSION=<commit> [--build-arg PUBLIC_DEMO_URL=<address>] .
 # Base pinned by the digest of its multi-arch index; update the tag and digest together.
 ARG NODE_IMAGE=node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
 
@@ -11,7 +11,10 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build
+# RF-US-14: the public demo's address, for «Probar la demo» on Ingreso (deploy.yml derives it from the repository).
+# Empty: no link. Read only by the frontend's build, so the same arguments give the same image.
+ARG PUBLIC_DEMO_URL=""
+RUN VITE_PUBLIC_DEMO_URL="$PUBLIC_DEMO_URL" pnpm build
 
 # Only what runs: production dependencies, without what nothing loads at run time: better-sqlite3's
 # sources and its non-musl binaries, and TypeScript (an optional peer of Valibot, only for types).

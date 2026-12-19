@@ -92,6 +92,19 @@ export default tseslint.config(
       "@typescript-eslint/consistent-type-imports": "error",
     },
   },
+  // RF-US-14: the browser's storage only through lib/storage (localValue, sessionValue), so every key carries the
+  // build's prefix and «Empezar de nuevo» forgets them all and nothing else.
+  {
+    files: ["src/frontend/**/*.{ts,tsx}"],
+    ignores: ["src/frontend/lib/storage/**", "src/**/*.test.ts", "src/frontend/features/login/testSignIn.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "localStorage", message: "Use localValue (@lib/storage/localValue)." },
+        { name: "sessionStorage", message: "Use sessionValue (@lib/storage/sessionValue)." },
+      ],
+    },
+  },
   {
     files: ["src/shared/**"],
     rules: {

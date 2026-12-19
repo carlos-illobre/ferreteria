@@ -1,8 +1,10 @@
-// The bands at the top of the frame, over the header (desktop) or the whole screen (phone).
+// The bands at the top of the frame, over the header (desktop) or the whole screen (phone): the public demo's
+// (RF-US-14), the connection and a new version.
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Banner, Button } from "@lib/ui/index";
 import { frameAlerts } from "./frameAlerts";
+import { PublicDemoBanner } from "./PublicDemoBanner";
 
 const BACK_MS = 2600;
 
@@ -60,6 +62,7 @@ const VersionBanner = (): JSX.Element => (
 
 export const FrameBanners = (): JSX.Element => (
   <>
+    <PublicDemoBanner />
     <ConnectionBanner />
     <VersionBanner />
   </>

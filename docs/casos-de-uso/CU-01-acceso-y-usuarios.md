@@ -2,7 +2,7 @@
 
 **Objetivo:** que solo las personas autorizadas entren al sistema, rápido y sin contraseñas.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-07, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12, RF-US-13.
+**Requisitos:** RF-US-01, RF-US-02, RF-US-03, RF-US-05, RF-US-07, RF-US-08, RF-US-09, RF-US-10, RF-US-11, RF-US-12, RF-US-13, RF-US-14.
 **Dependencias:** ninguna.
 
 ## Dónde está el ingreso
@@ -43,6 +43,13 @@ no se pierde.
    final de «Conocer más»).
 2. El sistema muestra qué datos guarda y para qué, y a quién pedir verlos o borrarlos (RF-US-13).
 3. «Volver al ingreso» vuelve a la pantalla de ingreso.
+
+## Flujo — probar la demo
+1. Desde el ingreso, la persona toca «Probar la demo» (junto a «Privacidad»; solo si la dirección de la demo está
+   fijada) y llega al ingreso de la demo pública, con datos inventados (RF-US-14).
+2. Toca «Continuar con Google» (o la huella en el celular) y entra a Vender sin que se le pida ninguna cuenta.
+3. Recorre la aplicación; la banda de arriba recuerda que nada se guarda. «Empezar de nuevo» borra lo que la demo
+   guardó en el navegador y vuelve al ingreso de la demo.
 
 ## Reglas
 - MVP: todos los usuarios pueden ver y hacer todo (sin roles).

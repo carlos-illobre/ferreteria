@@ -1,7 +1,7 @@
 // End-to-end tests (ADR-0046): the production build of the app against the real backend (tests/e2e/server.mjs),
 // with the invented data, a fixed clock and a signed-in session. Chromium only (RNF-04), on the computer.
 import { defineConfig } from "@playwright/test";
-import { e2eBarePhoneToken, e2eNow, e2ePhoneToken, e2ePort, e2eToken } from "./e2eSession";
+import { e2eBarePhoneToken, e2eDemoUrl, e2eNow, e2ePhoneToken, e2ePort, e2eToken } from "./e2eSession";
 
 export default defineConfig({
   testDir: ".",
@@ -37,6 +37,8 @@ export default defineConfig({
       E2E_PORT: String(e2ePort),
       // RF-US-13: an invented contact for Privacidad.
       CONTACT_EMAIL: "consultas@ejemplo.com",
+      // RF-US-14: read by the build, like the image's in deploy.yml: «Probar la demo» on Ingreso.
+      VITE_PUBLIC_DEMO_URL: e2eDemoUrl,
     },
     reuseExistingServer: false,
     timeout: 180_000,

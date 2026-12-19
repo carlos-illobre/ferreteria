@@ -1,7 +1,8 @@
-// CU-01 RF-US-13
+// CU-01 RF-US-13 RF-US-14
 // «Conocer más»: what Ferrebress does, for whoever does not know it yet.
 import type { JSX } from "preact";
 import { Icon, type IconName } from "@lib/ui/index";
+import { PublicDemoLink } from "./PublicDemoLink";
 import styles from "./PhoneMore.module.css";
 
 type Feature = [IconName, string, string];
@@ -50,9 +51,12 @@ export const PhoneMore = ({ onBack }: PhoneMoreProps): JSX.Element => (
       <Icon name="chevron-up" size="s" />
       Volver a entrar
     </button>
-    {/* RF-US-13: public, without a session. */}
-    <a class={styles.privacy} href={`${import.meta.env.BASE_URL}privacidad`}>
-      Privacidad
-    </a>
+    <div class={styles.links}>
+      <PublicDemoLink class={styles.privacy} />
+      {/* RF-US-13: public, without a session. */}
+      <a class={styles.privacy} href={`${import.meta.env.BASE_URL}privacidad`}>
+        Privacidad
+      </a>
+    </div>
   </section>
 );

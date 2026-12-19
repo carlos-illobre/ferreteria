@@ -22,6 +22,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
   toastList.value = [];
 });
@@ -37,6 +38,15 @@ describe("back from Google", () => {
   it("RF-US-07: on a phone that has its fingerprint, it goes in to Vender", async () => {
     fingerprintMark.set();
     const hook = testHook(usePhoneSignIn, { google: "in" });
+    await settle();
+    expect(hook.latest().sheet).toBeNull();
+    expect(hook.route).toHaveBeenCalledWith("/sell");
+  });
+
+  it("RF-US-14: in the public demo, Google goes straight to Vender, without offering the fingerprint", async () => {
+    vi.stubEnv("VITE_PUBLIC_DEMO", "1");
+    const hook = testHook(usePhoneSignIn);
+    hook.latest().signIn("google");
     await settle();
     expect(hook.latest().sheet).toBeNull();
     expect(hook.route).toHaveBeenCalledWith("/sell");
