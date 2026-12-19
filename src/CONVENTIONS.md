@@ -156,10 +156,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Uploads: one `POST /api/<feature>/<thing>` per file that answers `{ file: await saveFile(c, ["webp"]) }`; the
   action then names the files it uses (feedback: `shot`, then `send`).
 - Every request goes through, in order: health (`/api/health`), frontend files, body ≤ 100 KB, `X-Api-Version`
-  (426), `Origin` = own host on anything but GET (403), public routes, `__Host-session` (401),
-  `Idempotency-Key` on actions (400 without it, saved answer for 24 h, 409 while the first try runs), `ETag`/304
-  on GET, feature routes. Errors: `throw new ApiError(status, code, message)` → `{ code, message }`; anything
-  else is a 500 answered in `answerError.ts` (no try/catch in the features).
+  (426), `Origin` = own host on anything but GET (403), `Cache-Control: private, no-store` on every answer but the
+  event channel and the files (RNF-29), public routes, `__Host-session` (401), `Idempotency-Key` on actions (400
+  without it, saved answer for 24 h, 409 while the first try runs), feature routes. Errors:
+  `throw new ApiError(status, code, message)` → `{ code, message }`; anything else is a 500 answered in
+  `answerError.ts` (no try/catch in the features).
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
   (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
   `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,

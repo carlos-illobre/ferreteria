@@ -33,11 +33,13 @@ describe("server metrics", () => {
     const { db, request, setNow } = await testApp(withProbe);
     await request("/api/probe/screen");
     await request("/api/probe/screen");
-    // Only the daily task's storage samples so far.
-    expect(Object.keys(await hourRows(db, "2026-12-16T15")).sort()).toEqual([
-      "db.growthPerMonth",
-      "storage.used",
-    ]);
+    // Only the daily task's storage samples so far (the task runs after the answer, ADR-0037).
+    await vi.waitFor(async () =>
+      expect(Object.keys(await hourRows(db, "2026-12-16T15")).sort()).toEqual([
+        "db.growthPerMonth",
+        "storage.used",
+      ]),
+    );
     setNow("2026-12-16T16:05:00.000Z");
     await request("/api/probe/screen");
     await written(db, "2026-12-16T15");

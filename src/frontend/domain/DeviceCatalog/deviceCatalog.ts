@@ -5,7 +5,7 @@ import { signal } from "@preact/signals";
 import type { CatalogChanges, CatalogRow } from "@shared/catalog/types";
 import type { CatalogPrep } from "../ProductFinder/catalogPrep";
 import { getChanges, getFull, whenOnline } from "./catalogApi";
-import { firstRows, readCatalog, writeCatalog } from "./catalogDb";
+import { deleteCatalog, firstRows, readCatalog, writeCatalog } from "./catalogDb";
 import { mergeRows } from "./mergeRows";
 
 export const deviceRows = signal<CatalogRow[]>(firstRows);
@@ -68,4 +68,12 @@ export const syncCatalog = (): Promise<void> => {
     }
   });
   return running;
+};
+
+// RNF-29 «Salir»: the device forgets its copy of the catalog once any sync running has ended (it would write it
+// back). The rows on screen stay until Ingreso opens; the next session downloads it all again (ADR-0029 §4).
+export const forgetCatalog = async (): Promise<void> => {
+  while (running) await running;
+  version = null;
+  await deleteCatalog().catch(() => undefined);
 };

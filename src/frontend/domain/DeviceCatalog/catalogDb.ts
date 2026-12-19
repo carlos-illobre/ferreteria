@@ -10,9 +10,11 @@ export interface StoredCatalog {
 // What the finders have before the copy is read: nothing on a device (mocks mode: the invented products).
 export const firstRows: CatalogRow[] = [];
 
+const NAME = "ferrebress-catalog";
+
 const openDb = (): Promise<IDBDatabase> =>
   new Promise((resolve, reject) => {
-    const request = indexedDB.open("ferrebress-catalog", 1);
+    const request = indexedDB.open(NAME, 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore("rows", { keyPath: "id" });
       request.result.createObjectStore("meta");
@@ -54,5 +56,17 @@ export const writeCatalog = async (
   await new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error ?? new Error("indexedDB"));
+  });
+};
+
+// RNF-29: the copy holds costs and stock, so it does not outlive the session. The open connection is closed first:
+// it would hold the deletion back. Without storage there is nothing to delete.
+export const deleteCatalog = async (): Promise<void> => {
+  const was = opened;
+  opened = null;
+  (await was?.catch(() => null))?.close();
+  await new Promise<void>((resolve) => {
+    const request = indexedDB.deleteDatabase(NAME);
+    request.onsuccess = request.onerror = request.onblocked = () => resolve();
   });
 };

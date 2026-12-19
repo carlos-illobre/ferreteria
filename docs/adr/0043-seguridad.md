@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28; ADR-0021, ADR-0025, ADR-0028,
+- **Requerimientos relacionados:** RNF-01, RNF-16, RNF-22, RNF-24, RNF-28, RNF-29; ADR-0021, ADR-0025, ADR-0028,
   ADR-0031, ADR-0032
 
 ## Contexto
@@ -63,6 +63,12 @@ anonimizadas en los *issues* (ADR-0025).
    justifica en su ADR. `pnpm audit --prod` dentro de `pnpm check`.
 8. **Secretos en el código:** `secretlint` (MIT, se verifica al sumarlo) dentro de `pnpm check`, además
    del *push protection* de GitHub.
+
+9. **Lo que queda en el navegador** (RNF-29): al «Salir», la venta en curso y la copia del catálogo se borran
+   (`src/frontend/app/session.ts`); la API responde `Cache-Control: private, no-store`
+   (`src/backend/app/noStore.ts`), salvo el canal de eventos y los archivos, que tienen sus propias cabeceras;
+   `?p=` (ADR-0011) solo acepta direcciones propias de la aplicación (`src/frontend/app/restoreDeepLink.ts`):
+   otra cosa abre el ingreso.
 
 ## Justificación
 - **Seguridad** (criterio 1): el temporizador de `unattended-upgrades` se justifica (RNF-28) porque las
