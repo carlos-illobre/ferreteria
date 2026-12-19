@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-catalogo-cuenta-dada-de-baja/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
