@@ -1,0 +1,70 @@
+// Ferrebress's catalogue (RF-US-15, RF-US-17, ADR-0047 §1): it closes (else the server would not start), and it is
+// exactly the table of permisos.md, which is the sum of every feature's permissions.ts.
+import { describe, expect, it } from "vitest";
+import table from "../../../docs/requerimientos/permisos.md?raw";
+import { permissionCatalog } from "./permissionCatalog";
+
+interface Row {
+  group: string;
+  id: string;
+  name: string;
+  explanation: string;
+  needs: string[];
+  fixed: string;
+}
+
+const cells = (line: string): string[] =>
+  line
+    .split("|")
+    .slice(1, -1)
+    .map((cell) => cell.trim());
+
+const unquoted = (cell: string): string => cell.replaceAll("`", "");
+
+// The rows of the catalogue's table (its seven columns); an empty «Pantalla» cell continues the group above.
+const documented = (): Row[] => {
+  const lines = table.split("\n").filter((line) => /^\| [^|]*\| `/.test(line) && cells(line).length === 7);
+  let group = "";
+  return lines.map((line) => {
+    const [screen, id, name, explanation, needs, fixed] = cells(line) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    group = screen === "" ? group : screen.replace(/ \(P-.*\)$/, "");
+    const needIds = needs === "—" ? [] : needs.split(",").map((need) => unquoted(need.trim()));
+    return { group, id: unquoted(id), name, explanation, needs: needIds, fixed };
+  });
+};
+
+describe("permissionCatalog", () => {
+  it("RF-US-15: every permission of permisos.md, with its screen, name, explanation and needs", () => {
+    const declared = permissionCatalog.permissions.map(({ id, group, name, explanation, needs }) => ({
+      group,
+      id,
+      name,
+      explanation,
+      needs: [...needs],
+    }));
+    const rows = documented().map(({ group, id, name, explanation, needs }) => ({
+      group,
+      id,
+      name,
+      explanation,
+      needs,
+    }));
+    expect(rows).toHaveLength(30);
+    const byId = (a: { id: string }, b: { id: string }): number => a.id.localeCompare(b.id);
+    expect(declared.sort(byId)).toEqual(rows.sort(byId));
+  });
+
+  it("RF-US-17: the exclusive ones are the ones permisos.md marks exclusive", () => {
+    const exclusive = documented()
+      .filter(({ fixed }) => fixed === "exclusivo")
+      .map(({ id }) => id);
+    expect([...permissionCatalog.exclusive].sort()).toEqual(exclusive.sort());
+  });
+});
