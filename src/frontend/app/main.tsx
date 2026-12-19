@@ -5,6 +5,7 @@ import { syncPreferences } from "@features/settings/syncPreferences";
 import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
 import { App } from "./App";
+import { demoFrame } from "./demo/demoFrame";
 import { watchFrameAlerts } from "./frame/frameAlerts";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
@@ -17,15 +18,22 @@ httpSettings.apiVersion = apiVersion;
 // RF-US-10: an expired session in the middle of a task: the sign-in over the screen, then the same request again.
 httpSettings.signInAgain = signInAgain;
 restoreDeepLink();
-// CU-01: who is signed in; without a session, Ingreso. Then the menu's numbers.
-void session.load().then(menuCounts.load);
-// ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
-void syncPreferences(theme);
-// RF-GE-03 RF-GE-04 RF-GE-05: the frame follows the connection, the page and the server's version.
-watchFrameAlerts(window);
-const root = document.getElementById("app");
-if (root) render(<App />, root);
-// The screens loaded apart are fetched once the first one is up: moving to them is then immediate.
-requestIdleCallback(preloadScreens);
-// ADR-0036: the frame opens from the service worker's cache, also without network (production build only).
-if (import.meta.env.PROD) void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+
+const start = (): void => {
+  // CU-01: who is signed in; without a session, Ingreso. Then the menu's numbers.
+  void session.load().then(menuCounts.load);
+  // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
+  void syncPreferences(theme);
+  // RF-GE-03 RF-GE-04 RF-GE-05: the frame follows the connection, the page and the server's version.
+  watchFrameAlerts(window);
+  const root = document.getElementById("app");
+  if (root) render(<App />, root);
+  // The screens loaded apart are fetched once the first one is up: moving to them is then immediate.
+  requestIdleCallback(preloadScreens);
+  // ADR-0036: the frame opens from the service worker's cache, also without network (production build only).
+  if (import.meta.env.PROD) void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+};
+
+// The sample phone of the computer's Ingreso starts once its invented data is in place.
+if (demoFrame.isOn) void demoFrame.start().then(start);
+else start();
