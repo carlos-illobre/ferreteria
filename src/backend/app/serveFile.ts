@@ -1,14 +1,30 @@
-// GET /api/files/<name> (ADR-0026 §6, ADR-0043 §5): a stored file with the fixed type of its kind and cached
-// for good, since its name is the hash of its content. Only names saveFile can give are looked up.
+// GET /api/files/<name> (ADR-0026 §6, ADR-0043 §5): a stored file with the fixed type of its kind. A product's
+// photo or a customer's logo is cached for good, since its name is the hash of its content; anything else (a
+// document photo read by the AI, a capture of Sugerencias, a sheet) is not kept by the browser, so it does not
+// stay on a shared computer after «Salir» (RNF-01). Only names saveFile can give are looked up.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Context } from "hono";
+import type { Kysely } from "kysely";
+import type { Database } from "@backend/db/schema";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "./apiError";
 import { fileKinds, type FileKind } from "./fileKinds";
 
 const namePattern = new RegExp(`^[0-9a-f]{64}\\.(${Object.keys(fileKinds).join("|")})$`);
+
+const isCatalogImage = async (db: Kysely<Database>, hash: string): Promise<boolean> => {
+  const [product, customer] = await Promise.all([
+    db
+      .selectFrom("product")
+      .select("id")
+      .where((eb) => eb.or([eb("photo_hash", "=", hash), eb("thumb_hash", "=", hash)]))
+      .executeTakeFirst(),
+    db.selectFrom("customer").select("id").where("logo_hash", "=", hash).executeTakeFirst(),
+  ]);
+  return [product, customer].some((row) => row !== undefined);
+};
 
 export const serveFile = async (c: Context<AppEnv, "/files/:name">): Promise<Response> => {
   const name = c.req.param("name");
@@ -17,6 +33,8 @@ export const serveFile = async (c: Context<AppEnv, "/files/:name">): Promise<Res
   if (!kind || !existsSync(path)) throw new ApiError(404, "file_not_found", "The file does not exist.");
   return c.body(await readFile(path), 200, {
     "Content-Type": fileKinds[kind].contentType,
-    "Cache-Control": "private, max-age=31536000, immutable",
+    "Cache-Control": (await isCatalogImage(c.var.db, name.slice(0, 64)))
+      ? "private, max-age=31536000, immutable"
+      : "no-store",
   });
 };
