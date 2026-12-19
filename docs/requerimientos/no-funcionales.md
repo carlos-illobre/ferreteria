@@ -113,6 +113,14 @@ depende de él.
   (ADR-0043 §9).
 - **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
   avisa; al 100 % la foto no se lee y se carga a mano (RF-GE-08).
+- **RNF-31** `[SI]` **Sin IA, todo sigue andando a mano.** Cada función que usa IA tiene un camino manual
+  que se usa cuando la IA no está configurada (falta su clave o su permiso), no responde, falla o llegó al tope
+  de gasto; la pantalla dice en palabras simples que se hace a mano y nada queda trabado. Una función nueva con
+  IA no se aprueba sin su camino manual. Los de hoy:
+  | Función con IA | Camino manual |
+  |---|---|
+  | Lectura de remitos, facturas, hojas del cuaderno y comprobantes | Cargar a mano con la foto a la vista (RF-GE-08 a RF-GE-11) |
+  | Parser nuevo de una planilla | Bajar la muestra anonimizada y pasársela a quien escriba el parser; la planilla queda pendiente y rigen los precios anteriores (RF-LP-02) |
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
   de DuckDNS del responsable. **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
   al responsable) quedan para después del MVP. Si una decisión necesita un
