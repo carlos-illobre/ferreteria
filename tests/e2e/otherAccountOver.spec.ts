@@ -1,7 +1,7 @@
 // RF-US-10 (S1 UI-2): another account signing in over an expired session, on the real backend: the screen opens again
 // for whoever is in now, and what the one before had asked is not repeated in the new one's name.
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { e2eBarePhoneToken } from "./e2eSession";
+import { e2eNoRolesToken, e2ePhoneToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
 import { signedIn } from "./signedIn";
 
@@ -11,7 +11,7 @@ const nextCode = (page: Page): Promise<string> =>
     .waitForResponse((response) => response.url().endsWith("/api/login/qr/new"))
     .then(async (response) => ((await response.json()) as { code: string }).code);
 
-// The second invented user's phone («Mostrador»), back from Google with its fingerprint registered, on Ingreso.
+// The first invented user's phone, back from Google with its fingerprint registered, on Ingreso.
 const otherPhone = async (browser: Browser): Promise<Page> => {
   const context = await phoneContext(browser);
   const phone = await context.newPage();
@@ -27,7 +27,7 @@ const otherPhone = async (browser: Browser): Promise<Page> => {
       automaticPresenceSimulation: true,
     },
   });
-  await signedIn(phone, "/?google=in", e2eBarePhoneToken);
+  await signedIn(phone, "/?google=in", e2ePhoneToken);
   await phone
     .getByRole("dialog", { name: "Registrá tu huella" })
     .getByRole("button", { name: "Registrar la huella" })
@@ -52,7 +52,7 @@ test("S1 UI-2 RF-US-10: si entra otra cuenta sobre la sesión vencida, la pantal
   browser,
 }) => {
   const phone = await otherPhone(browser);
-  await signedIn(page, "/settings");
+  await signedIn(page, "/settings", e2eNoRolesToken);
   await page.getByText("Cómo se ve").waitFor();
   await page.context().clearCookies();
   const code = nextCode(page);
@@ -65,7 +65,7 @@ test("S1 UI-2 RF-US-10: si entra otra cuenta sobre la sesión vencida, la pantal
   await expect(page.getByRole("dialog", { name: "Se cerró la sesión" })).toBeVisible();
   await scan(phone, await code);
   await expect(page.getByText("Listo: entraste de nuevo")).toBeVisible();
-  await expect(page.getByText("usuario2@ejemplo.com")).toBeVisible();
+  await expect(page.getByText("usuario1@ejemplo.com")).toBeVisible();
   expect(sent).toEqual([401]);
   await phone.context().close();
 });
