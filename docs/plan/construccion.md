@@ -545,7 +545,7 @@ graph LR
 ```
 
 **D5 · Diseño: Roles, roles en Administración y avisos sin permiso** (RF-US-16 a RF-US-18, RF-US-20, RF-US-22,
-RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
+RF-US-23, RF-US-25 a RF-US-28) — M · hecha
 - **Depende de:** aprobación del responsable.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20, «Cambios pendientes de diseño»),
   `docs/ux/lineamientos.md`, CU-19, permisos.md; `features/admin/`.
