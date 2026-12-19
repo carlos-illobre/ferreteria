@@ -11,6 +11,7 @@
 - **Fuera del MVP:** producción con dos instancias y despliegue sin corte, respaldos, observabilidad y
   alertas, auditoría (también la de los cambios de roles y permisos), trabajo sin conexión, pantalla de
   indicadores, notificaciones push.
+- **Ampliaciones pedidas que siguen:** [ampliaciones.md](ampliaciones.md).
 
 ## Cómo está armado
 
