@@ -84,19 +84,21 @@ depende de él.
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
   - `[OK]` Una operación confirmada queda escrita en disco antes de responder (ADR-0021).
-  - **Respaldos: no hay mientras no haya producción.** Cómo se hacen (pérdida máxima, retención, dónde,
-    copia fuera de Oracle) se define **al terminar el MVP**, antes de pasar a producción.
+  - `[SI?]` **Respaldos:** una copia por noche fuera de Oracle, en el Google Drive del responsable, con retención
+    de 7 diarias, 4 semanales y 12 mensuales (RF-CF-05 a RF-CF-15, ADR-0048, propuesto). Pérdida máxima: un día de
+    trabajo.
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
-    procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026). El navegador no las guarda
+    procesarlas**; confirmada o descartada la lectura, se borran del servidor (ADR-0026). `[SI?]` Las que estén en el
+    disco a la hora de una copia quedan en esa copia mientras se guarde (RF-CF-06). El navegador no las guarda
     en su caché: solo guarda las fotos de productos y los logos de clientes.
   - Un archivo guardado se borra solo cuando ya no lo usa nada: una foto de producto, un logo, una
     captura de Sugerencias y una foto de documento pueden ser el mismo archivo (ADR-0026 §6).
   - Planillas: **solo la última de cada proveedor** (la nueva reemplaza a la anterior) y las pendientes
     (RF-LP-18, ADR-0025).
   - Fotos de productos: guardadas para ocupar poco (ADR-0026).
-  - `[OK]` En el MVP todo vive en la VPS de **Oracle Cloud**. *Riesgo aceptado:* si se pierde su disco
-    o la cuenta, se pierden los datos.
+  - `[OK]` En el MVP todo vive en la VPS de **Oracle Cloud**; las copias, en Google Drive (RF-CF-05). *Riesgo
+    aceptado:* si se pierde su disco o la cuenta, se pierde lo hecho desde la última copia.
 
 ## Acceso, privacidad y costos
 - **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día** y la sesión dura 30 días
@@ -123,7 +125,7 @@ depende de él.
   | Lectura de remitos, facturas, hojas del cuaderno y comprobantes | Cargar a mano con la foto a la vista (RF-GE-08 a RF-GE-11) |
   | Parser nuevo de una planilla | Bajar la muestra anonimizada y pasársela a quien escriba el parser; la planilla queda pendiente y rigen los precios anteriores (RF-LP-02) |
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
-  de DuckDNS del responsable. **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
+  de DuckDNS del responsable; `[SI?]` las copias de seguridad, en su Google Drive (RF-CF-05). **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
   al responsable) quedan para después del MVP. Si una decisión necesita un
   servicio pago o de otro proveedor (por ejemplo, para cumplir RNF-16 o RNF-01), **no hay tope de
   costo**, siempre que el ADR lo justifique.

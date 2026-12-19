@@ -72,10 +72,11 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet | Aceptado (arquitectura) |
 | [0046](0046-pruebas.md) | Pruebas: nacen de los requerimientos; el código que no ejercitan se elimina | Aceptado (arquitectura) |
 | [0047](0047-roles-y-permisos.md) | Roles y permisos: módulo reutilizable `src/modules/access/`, permiso declarado en cada ruta y verificado en el servidor | Aprobado |
+| [0048](0048-copias-de-seguridad-en-google-drive.md) | Copias de seguridad fuera del servidor, en Google Drive | Propuesto |
 
 ## Decisiones de arquitectura pendientes
 
 | Decisión | Cuándo | Qué decide | ADR que toca |
 |---|---|---|---|
-| Respaldos y producción | Al terminar el MVP | Pérdida máxima, retención, dónde y copia fuera de Oracle (RNF-01); dos instancias, despliegue sin corte y migraciones solo aditivas en la ventana (RNF-17) | ADR-0021, ADR-0032, ADR-0041 |
+| Respaldos y producción | Al terminar el MVP | Respaldos: propuestos en ADR-0048 (Google Drive). Producción: dos instancias, despliegue sin corte y migraciones solo aditivas en la ventana (RNF-17) | ADR-0021, ADR-0032, ADR-0041, ADR-0048 |
 | Observabilidad y alertas | Después del MVP | Registros consultables, errores del navegador, avisos por correo (RNF-24) | — |

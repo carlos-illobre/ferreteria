@@ -48,6 +48,16 @@ muestran: quien tiene esos permisos los ve ahí.
 | Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a los roles que no son fijos. | — | Administrador | CU-19 |
 | | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo). | — | exclusivo | CU-19 |
 
+## Propuestos (ampliación, todavía sin código)
+
+Pasan a la tabla de arriba, en el lugar indicado, cuando la construcción los declara en su `permissions.ts` (la prueba
+del catálogo compara la tabla con el código).
+
+- **Copias de seguridad** (CU-20, [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)): pantalla
+  Administración (P-16), antes de `fixed.removeAccount`; id `backups.manage`; nombre «Copias de seguridad»; qué deja
+  hacer: «Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar cuántas se
+  guardan.»; necesita: —; **exclusivo** (pide confirmar, RF-US-29).
+
 ## Sin permiso
 
 Lo que puede cualquiera que entra (RF-US-22): entrar y salir, registrar la huella (con prueba reciente, RF-US-33),
@@ -65,6 +75,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Administración, con los roles de cada uno | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |
+| El estado de las copias de seguridad en Administración (cuenta conectada sin el correo, última copia, cuántas se guardan) | `backups.manage` |
 | La lista de roles en Administración | `users.roles`, `users.rolesSelf`, `roles.manage` o un permiso exclusivo |
 | Un archivo guardado (foto leída, captura de Sugerencias, planilla, foto de producto, logo de cliente) | El permiso de la pantalla que lo muestra |
 | Quién puede dar un permiso que falta: los roles que lo tienen y el nombre de quienes pueden darlos (RF-US-28) | Cualquiera que entra |
