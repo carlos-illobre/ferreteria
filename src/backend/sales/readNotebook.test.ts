@@ -18,7 +18,7 @@ const line = (change: Partial<ReadLine>): ReadLine => ({
   ...change,
 });
 
-type Answer = PhotoReading<NotebookPage>;
+type Answer = PhotoReading<NotebookPage> & { document: NotebookPage };
 
 const readWith = async (reading: NotebookReading): Promise<NotebookPage> => {
   vi.spyOn(reader, "read").mockResolvedValueOnce({ output: reading, costUsdE6: 1000 });

@@ -12,10 +12,13 @@ import type { DeliveryNote, ReceiveData, SaveReceiving } from "@shared/receive/t
 
 export { receiveIds };
 
+// A photo read (the tests read with the invented reader, testReading): it always has its document.
+type ReadNote = PhotoReading<DeliveryNote> & { document: DeliveryNote };
+
 export interface ReceiveApp extends TestApp {
   screen: () => Promise<ReceiveData>;
   read: (photo?: Uint8Array) => Promise<Response>;
-  readNote: () => Promise<PhotoReading<DeliveryNote>>;
+  readNote: () => Promise<ReadNote>;
   save: (body: unknown, key?: string) => Promise<Response>;
   files: () => string[];
 }
@@ -35,7 +38,7 @@ export const receiveApp = async (): Promise<ReceiveApp> => {
     ...app,
     screen: async () => (await app.request("/api/receive/receive")).json() as Promise<ReceiveData>,
     read,
-    readNote: async () => (await read()).json() as Promise<PhotoReading<DeliveryNote>>,
+    readNote: async () => (await read()).json() as Promise<ReadNote>,
     save: (body, key) =>
       app.request("/api/receive/save", postJson(body, key ? { "Idempotency-Key": key } : {})),
     files: () => readdirSync(app.filesDir),

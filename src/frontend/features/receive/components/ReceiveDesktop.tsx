@@ -48,11 +48,12 @@ const Shoot = (): JSX.Element => {
   );
 };
 
-// The photo and, beside it, what was read; loaded by hand, only the check.
+// The photo and, beside it, what was read or is typed from it (RF-GE-10); loaded by hand without one, only the
+// check.
 const Body = (): JSX.Element => {
   const receive = useReceive();
   if (receive.step.value === "photo") return <Shoot />;
-  if (receive.isManual.value) return <ReadCard />;
+  if (receive.isManual.value && !receive.photo.value) return <ReadCard />;
   return (
     <Columns side={<PhotoCard />} sideWidth="330px" gap="s5" isSideFirst>
       <ReadCard />
