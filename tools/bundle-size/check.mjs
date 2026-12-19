@@ -19,7 +19,9 @@ for (const { file, size } of sizes) console.log(`${kb(size)}  ${file}`);
 console.log(`Primera carga: ${kb(total)} gzip (límite ${kb(LIMIT)})`);
 const isDemoMocks = (file) => /^demoMocks-.*\.js$/.test(basename(file));
 if (!readdirSync(join(dist, "assets")).some(isDemoMocks) || files.some(isDemoMocks)) {
-  console.error("Los datos inventados del celular de muestra tienen que venir aparte, fuera de la primera carga.");
+  console.error(
+    "Los datos inventados del celular de muestra tienen que venir aparte, fuera de la primera carga.",
+  );
   process.exit(1);
 }
 if (total > LIMIT) {
