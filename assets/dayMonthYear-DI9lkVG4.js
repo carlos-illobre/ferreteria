@@ -1,1 +1,0 @@
-import{Kn as e}from"./index-CZJzPxex.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
