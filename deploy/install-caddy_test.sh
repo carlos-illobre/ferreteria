@@ -13,7 +13,7 @@ setup() {
   FAKE=$(mktemp -d)
   DOMAIN=$APP_NAME.test
   export FAKE PATH=$FAKE/bin:$PATH FAKE_URL=https://$DOMAIN$APP_HEALTH_PATH
-  mkdir -p "$FAKE/bin" "$FAKE/etc/sites" "$FAKE/app/deploy"
+  mkdir -p "$FAKE/bin" "$FAKE/etc/sites" "$FAKE/deploy-home"
   cat >"$FAKE/bin/caddy" <<'EOF'
 #!/usr/bin/env bash
 case $1 in
@@ -56,7 +56,7 @@ install_site() {
   CADDY_SITES_DIR=${1:-} DIR=$DIR DOMAIN=$DOMAIN bash -euo pipefail -c '
     source "$DIR/app-user.sh"
     source "$DIR/install-caddy.sh"
-    APP_HOME=$FAKE/app DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile PORT=3100
+    DEPLOY_HOME=$FAKE/deploy-home DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile PORT=3100
     install_caddy_site' >/dev/null 2>&1
 }
 
@@ -128,7 +128,7 @@ test_a_site_moved_by_hand_into_the_folder_is_rewritten_in_place() {
   check "moved by hand: rewritten there, Caddyfile untouched, nothing next to it" \
     "$status $(grep -c '127.0.0.1:3100' "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy")" \
     "0 2 $before no"
-  check "and remembered" "$(cat "$FAKE/app/deploy/caddy-site")" "$FAKE/etc/sites/$APP_NAME.caddy"
+  check "and remembered" "$(cat "$FAKE/deploy-home/caddy-site")" "$FAKE/etc/sites/$APP_NAME.caddy"
 }
 
 test_a_rejected_configuration_puts_everything_back() {

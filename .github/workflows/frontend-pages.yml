@@ -3,7 +3,9 @@
 # Lo último publicado es lo que se ve. Sin servidor: cada api.ts responde con sus mocks/ (ADR-0046).
 # Es la demo pública (RF-US-14): VITE_PUBLIC_DEMO=1 pone la banda «Demo con datos inventados» en cada pantalla,
 # también en las ramas.
-# Acciones fijadas por el SHA de su commit (el comentario dice la versión).
+# Acciones fijadas por el SHA de su commit (el comentario dice la versión). El código de la rama (dependencias,
+# plugins de Vite) corre en `armar`, que solo puede leer y no guarda el token; `publicar` solo recibe lo armado y
+# es el único con permiso de escritura (ADR-0041 §1).
 name: Frontend en GitHub Pages
 
 on:
@@ -17,8 +19,7 @@ on:
       - ".github/workflows/frontend-pages.yml"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 # Las publicaciones van de a una y ninguna pisa a otra: main lee ramas/ y la vuelve a publicar.
 concurrency:
@@ -26,10 +27,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  armar:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -72,6 +77,22 @@ jobs:
               git archive origin/gh-pages ramas | tar -x -C site
             fi
           fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sitio
+          path: site/
+          retention-days: 1
+
+  publicar:
+    needs: armar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sitio
+          path: site
       - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

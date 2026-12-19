@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
-# The deploy (ADR-0032 §5, ADR-0041 §2, §4 and §6, ADR-0045 §3): copies the database, pins the image of a commit
-# by its digest in the Quadlet's Image= line, restarts the service and waits until its health endpoint reports
-# exactly that commit. If it does not (a failed migration, a crash), it puts back the previous image and the
-# database copy, and fails. Keeps the current and the previous image, and the last 5 database copies.
+# The deploy (ADR-0032 §5, ADR-0041 §2, §4 and §6, ADR-0045 §3): checks the image's signature (signature.sh),
+# copies the database, pins the image of a commit by its digest in the Quadlet's Image= line, restarts the service
+# and waits until its health endpoint reports exactly that commit. If it does not (a failed migration, a crash),
+# it puts back the previous image and the database copy, and fails. Keeps the current and the previous image, and
+# the last 5 database copies in ~/backups, outside the folder the container can write.
 #   No arguments: the image of the tag :main, which deploy.yml moves only when an image file changed; the commit
-#   is its label org.opencontainers.image.revision. If its digest is the one running, it does nothing (no copy,
-#   no restart). <APP_NAME>-deploy.service runs it so on each ntfy notice and once when the machine starts
-#   (catching up with a merge it missed); the request never chooses the image. Before :main exists, the last
-#   commit of main (git ls-remote). If GHCR (and GitHub) cannot be reached, the current version stays and it ends
-#   without error.
-#   sudo deploy/switch.sh <commit>: going back (or forward) by hand, only the admin over SSH.
+#   is its label org.opencontainers.image.revision, which counts only if deploy.yml on main signed that image for
+#   that commit. If its digest is the one running, it does nothing (no copy, no restart, no check).
+#   <APP_NAME>-deploy.service runs it so on each ntfy notice and once when the machine starts (catching up with a
+#   merge it missed); the request never chooses the image. Before :main exists, the last commit of main (git
+#   ls-remote). If GHCR (and GitHub) cannot be reached, the current version stays and it ends without error.
+#   sudo deploy/switch.sh <commit>: going back (or forward) by hand, only the admin over SSH; also signed.
 # Generic: the app's names, health endpoint and database come from app.conf, next to it. It runs as the app's
-# user (install-common.sh copies both to ~<APP_NAME>/deploy/); with sudo it runs that copy as that user. One at
-# a time (flock), and no switch within 60 s of the last one.
+# user (install-common.sh copies it, signature.sh and app.conf to root's /usr/local/lib/<APP_NAME>-deploy/);
+# with sudo it runs that copy as that user. One at a time (flock), and no switch within 60 s of the last one.
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 
 if [[ $(id -u) -eq 0 ]]; then
   source "$(dirname "$0")/app-user.sh"
-  as_app "$APP_HOME/deploy/switch.sh" "$@"
+  as_app "$DEPLOY_HOME/switch.sh" "$@"
   exit
 fi
 source "$(dirname "$0")/app.conf"
@@ -27,7 +28,8 @@ QUADLET=$HOME/.config/containers/systemd/$APP_NAME.container
 STATE=$HOME/.local/state/$APP_NAME-deploy
 # No database in app.conf: no copy before switching, and a rollback only puts back the image.
 DB=${APP_DB_FILE:+$HOME/data/$APP_DB_FILE}
-BACKUPS=$HOME/data/backups
+# Not in data/: the container could swap it for a link or delete the copies.
+BACKUPS=$HOME/backups
 MIN_GAP=60
 KEPT_BACKUPS=5
 
@@ -56,12 +58,14 @@ wait_for() {
 }
 
 # A consistent copy taken while the instance runs (VACUUM INTO, as data-copy.sh); it never leaves the machine.
+# Named after the running commit, which must have a commit's shape: the container says it.
 backup_db() {
-  local file copies
+  local file copies version=unknown
   [[ -n $DB && -f $DB ]] || return 0
+  [[ ! $1 =~ ^[0-9a-f]{40}$ ]] || version=$1
   mkdir -p "$BACKUPS"
   chmod 700 "$BACKUPS"
-  file=$BACKUPS/$(date -u +%Y%m%dT%H%M%SZ)-${1:-unknown}.db
+  file=$BACKUPS/$(date -u +%Y%m%dT%H%M%SZ)-$version.db
   python3 -I -c 'import sqlite3, sys
 db = sqlite3.connect(sys.argv[1], timeout=30)
 db.execute("vacuum into ?", (sys.argv[2],))
@@ -120,8 +124,8 @@ pull_commit() {
   digest_of "$REPO:$1"
 }
 
-# The image of main, into TARGET_COMMIT and TARGET_DIGEST: the tag :main and the commit of its label. Without the
-# tag (before deploy.yml first moves it), the image of the last commit of main.
+# The image of main, into TARGET_COMMIT and TARGET_DIGEST: the tag :main and the commit of its label (main checks
+# its signature). Without the tag (before deploy.yml first moves it), the image of the last commit of main.
 main_image() {
   local commit
   if podman pull -q "$REPO:main" >/dev/null; then
@@ -200,6 +204,8 @@ main() {
     wait_for "" || true
     check_gap
   fi
+  # Anyone who can push to the repository can push to GHCR and move a tag; only deploy.yml on main signs.
+  "$(dirname "$0")/signature.sh" verify "$REPO@$digest" "$commit"
   switch_to "$commit" "$digest"
 }
 

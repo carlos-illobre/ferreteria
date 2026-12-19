@@ -5,12 +5,13 @@
 # restore or bring the server's scripts and units up to date. It only adds: it touches no other user, container
 # or site, and never rewrites the main Caddyfile: by default it appends one import line; with --caddy-sites-dir
 # it leaves it alone, but for removing that line if an earlier run added it (install-caddy.sh). A provider's
-# install.sh calls it after its own steps. Run from a clone of the repository:
+# install.sh calls it after its own steps. Root never writes inside the app user's home itself (as_app,
+# app-user.sh). Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> --port <local port> [--commit <sha of main>] \
 #     [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>] [<options of app-setup.sh>]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
-DEPLOY_DIR=$(cd "$(dirname "$0")" && pwd)
+DEPLOY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$DEPLOY_DIR/app-user.sh"
 
 CADDYFILE=/etc/caddy/Caddyfile
@@ -20,19 +21,21 @@ APP_SETUP=$DEPLOY_DIR/app-setup.sh
 # Any other --option value pair belongs to app-setup.sh, the app's own install steps (if it has any).
 APP_ARGS=()
 usage() { fail "Uso: sudo $0 --domain <nombre> --port <puerto local> [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
-while [[ $# -gt 0 ]]; do
-  [[ $# -ge 2 ]] || usage
-  case $1 in
-    --domain) DOMAIN=${2,,} ;;
-    --port) PORT=$2 ;;
-    --commit) COMMIT=$2 ;;
-    --caddyfile) CADDYFILE=$2 ;;
-    --caddy-sites-dir) CADDY_SITES_DIR=$2 ;;
-    --[a-z]*) APP_ARGS+=("$1" "$2") ;;
-    *) usage ;;
-  esac
-  shift 2
-done
+parse_args() {
+  while [[ $# -gt 0 ]]; do
+    [[ $# -ge 2 ]] || usage
+    case $1 in
+      --domain) DOMAIN=${2,,} ;;
+      --port) PORT=$2 ;;
+      --commit) COMMIT=$2 ;;
+      --caddyfile) CADDYFILE=$2 ;;
+      --caddy-sites-dir) CADDY_SITES_DIR=$2 ;;
+      --[a-z]*) APP_ARGS+=("$1" "$2") ;;
+      *) usage ;;
+    esac
+    shift 2
+  done
+}
 
 preflight() {
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
@@ -70,6 +73,11 @@ install_packages() {
   [[ $had_podman == yes ]] || systemctl disable --now podman.socket podman.service podman-auto-update.timer
 }
 
+# cosign, to check each image's signature (signature.sh): one pinned binary, checked by its SHA-256.
+install_cosign() {
+  "$DEPLOY_DIR/signature.sh" install /usr/local/bin
+}
+
 check_podman() {
   local version
   version=$(podman version --format '{{.Client.Version}}')
@@ -101,13 +109,16 @@ create_user() {
   fail "No arrancó el systemd del usuario $APP_USER."
 }
 
-# data/ 700 with its files 600; env 600 with the names of env.example: empty values are filled (a <random> one
-# with a new secret, never shown), existing values are never touched.
-prepare_files() {
-  install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/data"
-  find "$APP_HOME/data" -type d -exec chmod 700 {} + -o -type f -exec chmod 600 {} +
-  local env=$APP_HOME/env name value
-  [[ -f $env ]] || install -m 600 -o "$APP_USER" -g "$APP_USER" /dev/null "$env"
+# data/ and backups/ 700 with their files 600; env 600 with the names of env.example (read on stdin): empty
+# values are filled (a <random> one with a new secret, never shown), existing values are never touched; the ntfy
+# topic in its own file (600), which the container does not get, taken from env if an older install left it there.
+# Run as the app's user: its home is its own (ADR-0032 §6).
+fill_files() {
+  local env=$HOME/env topic=$HOME/ntfy-topic name value
+  umask 077
+  install -d -m 700 "$HOME/data" "$HOME/backups"
+  find -P "$HOME/data" "$HOME/backups" -type d -exec chmod 700 {} + -o -type f -exec chmod 600 {} +
+  [[ -f $env ]] || : >"$env"
   while IFS='=' read -r name value; do
     [[ $name =~ ^[A-Z][A-Z0-9_]*$ ]] || continue
     grep -q "^$name=." "$env" && continue
@@ -117,15 +128,24 @@ prepare_files() {
     else
       grep -q "^$name=" "$env" || printf '%s=\n' "$name" >>"$env"
     fi
-  done <"$DEPLOY_DIR/env.example"
-  chown "$APP_USER:$APP_USER" "$env"
-  chmod 600 "$env"
+  done
+  if ! grep -qx '[0-9a-f]\{32,64\}' "$topic" 2>/dev/null; then
+    value=$(sed -n 's/^DEPLOY_NTFY_TOPIC=\([0-9a-f]\{32,64\}\)$/\1/p' "$env")
+    printf '%s\n' "${value:-$(openssl rand -hex 32)}" >"$topic.new"
+    mv -f "$topic.new" "$topic"
+  fi
+  sed -i '/^DEPLOY_NTFY_TOPIC=/d' "$env"
+  chmod 600 "$env" "$topic"
+}
+
+prepare_files() {
+  as_app bash -euo pipefail -c "$(declare -f fill_files); fill_files" <"$DEPLOY_DIR/env.example"
 }
 
 # The image of main (the tag :main, ADR-0041 §6) or of --commit, pinned by its digest (ADR-0032 §5). Before
 # deploy.yml first moves :main, the image of the last commit of main.
 pull_image() {
-  local slug image tag
+  local slug image tag commit
   slug=$(git -c safe.directory='*' -C "$DEPLOY_DIR" remote get-url origin | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##')
   [[ $slug =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || fail "El clon no viene de GitHub: no sé de dónde bajar la imagen."
   image=ghcr.io/${slug,,}
@@ -137,39 +157,44 @@ pull_image() {
   as_app podman pull -q "$image:$tag" >/dev/null ||
     fail "No pude bajar $image:$tag: esperá que termine el workflow «Despliegue» y verificá que el paquete sea público (deploy/oracle/README.md, «Esperar la imagen»). No cambió nada de Caddy."
   IMAGE=$image@$(as_app podman image inspect --format '{{.Digest}}' "$image:$tag")
+  commit=$tag
+  [[ $tag != main ]] || commit=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$image:main")
+  as_app "$DEPLOY_HOME/signature.sh" verify "$IMAGE" "$commit"
 }
 
 start_container() {
-  local dir=$APP_HOME/.config/containers/systemd quadlet
-  install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.config" "$APP_HOME/.config/containers" "$dir"
-  quadlet=$(mktemp)
-  render app.container >"$quadlet"
-  install -m 600 -o "$APP_USER" -g "$APP_USER" "$quadlet" "$dir/$APP_NAME.container"
-  rm -f "$quadlet"
+  local dir=$APP_HOME/.config/containers/systemd
+  as_app install -d -m 700 "$APP_HOME/.config" "$APP_HOME/.config/containers" "$dir"
+  render app.container | write_as_app "$dir/$APP_NAME.container"
   as_app systemctl --user daemon-reload
   as_app systemctl --user reset-failed "$APP_NAME.service" 2>/dev/null || true
   as_app systemctl --user restart "$APP_NAME.service"
   wait_health "$PORT"
 }
 
-# The automatic deploy (ADR-0032 §4–5): switch.sh, ntfy-listen.sh and a copy of app.conf in ~<app>/deploy/,
-# root's and read-only for the user; the listener (one outgoing connection, no port) and the deploy service as
+# The server's copies of switch.sh, signature.sh, ntfy-listen.sh and app.conf, root's and read-only for the user,
+# in DEPLOY_HOME, outside the user's home; the folder an older install used inside it goes.
+install_scripts() {
+  install -d -m 755 -o root -g root "$DEPLOY_HOME"
+  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/signature.sh" "$DEPLOY_DIR/ntfy-listen.sh" \
+    "$DEPLOY_HOME/"
+  install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_HOME/"
+  # Root's own files there, so root removes them; rm never follows a link, neither the folder nor inside it.
+  rm -rf -- "$APP_HOME/deploy"
+}
+
+# The automatic deploy (ADR-0032 §4–5): the listener (one outgoing connection, no port) and the deploy service as
 # units of the user, both enabled (the deploy one runs once when the machine starts). The sandboxing that needs
 # user namespaces goes in a drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it).
 install_deploy() {
   local units=$APP_HOME/.config/systemd/user unit
-  install -d -m 755 -o root -g root "$APP_HOME/deploy"
-  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/ntfy-listen.sh" "$APP_HOME/deploy/"
-  install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$APP_HOME/deploy/"
   # The listener's state folder exists before it starts: with ProtectHome=read-only it can only write there.
-  install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.config/systemd" "$units" "$APP_HOME/.local" \
+  as_app install -d -m 700 "$APP_HOME/.config/systemd" "$units" "$APP_HOME/.local" \
     "$APP_HOME/.local/state" "$APP_HOME/.local/state/$APP_NAME-listen"
   for unit in listen deploy; do
-    render "$unit.service" >"$units/$APP_NAME-$unit.service"
-    chown "$APP_USER:$APP_USER" "$units/$APP_NAME-$unit.service"
-    chmod 600 "$units/$APP_NAME-$unit.service"
+    render "$unit.service" | write_as_app "$units/$APP_NAME-$unit.service"
   done
-  grep -q "^DEPLOY_NTFY_TOPIC=[0-9a-f]\{32,64\}$" "$APP_HOME/env" || fail "Falta DEPLOY_NTFY_TOPIC en $APP_HOME/env."
+  as_app grep -qx '[0-9a-f]\{32,64\}' "$APP_HOME/ntfy-topic" || fail "Falta el tema de ntfy en $APP_HOME/ntfy-topic."
   sandbox_listener "$units/$APP_NAME-listen.service.d"
   as_app systemctl --user daemon-reload
   as_app systemctl --user enable "$APP_NAME-deploy.service"
@@ -187,14 +212,12 @@ sandbox_listener() {
   local dropin=$1
   if as_app systemd-run --user --wait --quiet --collect -p PrivateTmp=yes -p ProtectSystem=strict \
     -p ProtectHome=read-only /bin/true 2>/dev/null; then
-    install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$dropin"
+    as_app install -d -m 700 "$dropin"
     printf '%s\n' "# Added by install-common.sh: this machine allows user namespaces in user units." "[Service]" \
       "PrivateTmp=true" "ProtectSystem=strict" "ProtectHome=read-only" \
-      "ReadWritePaths=%h/.local/state/$APP_NAME-listen" >"$dropin/sandbox.conf"
-    chown "$APP_USER:$APP_USER" "$dropin/sandbox.conf"
-    chmod 600 "$dropin/sandbox.conf"
+      "ReadWritePaths=%h/.local/state/$APP_NAME-listen" | write_as_app "$dropin/sandbox.conf"
   else
-    rm -rf "$dropin"
+    as_app rm -rf "$dropin"
     echo "AVISO: esta máquina no deja aislar el aviso de despliegue con espacios de nombres; queda con el resto del aislamiento."
   fi
 }
@@ -229,17 +252,25 @@ report_host() {
 
 source "$DEPLOY_DIR/install-caddy.sh"
 
-preflight
-install_packages
-check_podman
-create_user
-quiet_user_podman
-prepare_files
-pull_image
-start_container
-install_deploy
-app_setup
-install_caddy_site
-verify_site
-report_host
-echo "Listo: https://$DOMAIN"
+main() {
+  parse_args "$@"
+  preflight
+  install_packages
+  install_cosign
+  check_podman
+  create_user
+  quiet_user_podman
+  prepare_files
+  install_scripts
+  pull_image
+  start_container
+  install_deploy
+  app_setup
+  install_caddy_site
+  verify_site
+  report_host
+  echo "Listo: https://$DOMAIN"
+}
+
+# Sourced by its tests: only the functions.
+[[ ${BASH_SOURCE[0]} != "$0" ]] || main "$@"

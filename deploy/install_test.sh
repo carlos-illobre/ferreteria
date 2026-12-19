@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Tests of what the install fills in before touching the machine (ADR-0032 §3, §6), for this app and another one
 # (test-kit.sh): check_app_conf accepts app.conf and refuses a bad value; render fills every placeholder of the
-# Quadlet, the units and the Caddy site from app.conf; app-setup.sh check takes only its own options.
+# Quadlet, the units and the Caddy site from app.conf; app-setup.sh check takes only its own options. And its file
+# steps (install-common.sh's functions, in a fake home): what they leave, and that root itself never writes,
+# changes or deletes a path inside the app's home: a fake runuser marks what runs as the app's user, and fake
+# install, chown, chmod, find, mv, rm, sed, tee, cp, mkdir and ln note any other call that names such a path.
 # Run: bash deploy/install_test.sh
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
@@ -63,6 +66,103 @@ test_app_setup_takes_only_its_options() {
     bash "$DIR/app-setup.sh" check $args >/dev/null 2>&1 || status=$?
     check "app-setup.sh check «$args»" "$status" "$([[ $args == "--email ana@example.com" ]] && echo 0 || echo 1)"
   done
+}
+
+# A fake machine in $FAKE: the app's home, root's deploy folder, and fakes for what reaches the system.
+machine() {
+  FAKE=$(mktemp -d)
+  export FAKE FAKE_HOME=$FAKE/home
+  mkdir -p "$FAKE/bin" "$FAKE_HOME"
+  local tool real
+  for tool in install chown chmod find mv rm sed tee cp mkdir ln; do
+    real=$(command -v "$tool")
+    cat >"$FAKE/bin/$tool" <<EOF
+#!/usr/bin/env bash
+if [[ -z \${AS_APP:-} ]]; then
+  for arg; do [[ \$arg != "\$FAKE_HOME"* ]] || { echo "$tool \$*" >>"\$FAKE/root-in-home"; break; }; done
+fi
+exec $real "\$@"
+EOF
+  done
+  cat >"$FAKE/bin/runuser" <<'EOF'
+#!/usr/bin/env bash
+while [[ $1 != -- ]]; do shift; done
+shift
+AS_APP=yes HOME=$FAKE_HOME exec "$@"
+EOF
+  cat >"$FAKE/bin/systemctl" <<'EOF'
+#!/usr/bin/env bash
+[[ -n ${AS_APP:-} ]] || echo "systemctl $*" >>"$FAKE/root-in-home"
+EOF
+  printf '#!/usr/bin/env bash\necho 1001\n' >"$FAKE/bin/id"
+  printf '#!/usr/bin/env bash\nprintf "%%064d\\n" 7\n' >"$FAKE/bin/openssl"
+  printf '#!/usr/bin/env bash\necho "{}"\n' >"$FAKE/bin/curl"
+  printf '#!/usr/bin/env bash\n' >"$FAKE/bin/sleep"
+  cp "$FAKE/bin/sleep" "$FAKE/bin/systemd-run"
+  chmod +x "$FAKE/bin/"*
+}
+
+# install-common.sh's file steps, in their order, as root runs them (set -e, its variables).
+install_files() {
+  PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
+    source "$DIR/install-common.sh"
+    APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home PORT=3100
+    prepare_files
+    install_scripts
+    start_container
+    install_deploy' >/dev/null 2>&1
+}
+
+topic_of() { printf "$1%.0s" {1..32}; }
+
+test_root_never_touches_the_app_home() {
+  machine
+  mkdir -p "$FAKE_HOME/deploy"
+  local status=0
+  install_files || status=$?
+  check "the install's file steps end well" "$status" 0
+  check "root itself only removes the folder an older install left in the home (ADR-0032 §6)" \
+    "$(cat "$FAKE/root-in-home" 2>/dev/null)" "rm -rf -- $FAKE_HOME/deploy"
+  check "scripts and app.conf in root's folder, outside the home" \
+    "$(find "$FAKE/deploy-home" -type f -printf '%f ' | tr ' ' '\n' | sort | tr '\n' ' ')$([[ ! -e $FAKE_HOME/deploy ]] || echo old-left)" \
+    "app.conf ntfy-listen.sh signature.sh switch.sh "
+  check "the units run root's copies" \
+    "$(grep -h '^ExecStart=' "$FAKE_HOME/.config/systemd/user/$APP_NAME-"*.service | sort | tr '\n' ' ')" \
+    "ExecStart=$FAKE/deploy-home/ntfy-listen.sh ExecStart=$FAKE/deploy-home/switch.sh "
+  check "Quadlet, units and drop-in are there, 600" \
+    "$(find "$FAKE_HOME/.config" -type f | wc -l) $(find "$FAKE_HOME/.config" -type f -printf '%m\n' | sort -u)" "4 600"
+}
+
+test_the_ntfy_topic_leaves_env() {
+  machine
+  printf 'GOOGLE_CLIENT_ID=kept\nDEPLOY_NTFY_TOPIC=%s\n' "$(topic_of ab)" >"$FAKE_HOME/env"
+  install_files
+  check "an older env's topic moves to its own file, which the container does not get (ADR-0032 §4)" \
+    "$(cat "$FAKE_HOME/ntfy-topic") $(grep -c DEPLOY_NTFY_TOPIC "$FAKE_HOME/env" || true)" "$(topic_of ab) 0"
+  check "env keeps its values and gets the missing names; both files 600" \
+    "$(grep -c '^GOOGLE_CLIENT_ID=kept$' "$FAKE_HOME/env") $(grep -c '^CONTACT_EMAIL=$' "$FAKE_HOME/env") $(stat -c %a "$FAKE_HOME/env" "$FAKE_HOME/ntfy-topic" | tr '\n' ' ')" \
+    "1 1 600 600 "
+  rm -rf "$FAKE"
+  machine
+  install_files
+  check "a new install: a new topic, never in env" \
+    "$(cat "$FAKE_HOME/ntfy-topic") $(grep -c DEPLOY_NTFY_TOPIC "$FAKE_HOME/env" || true)" "$(printf '%064d' 7) 0"
+  topic_of cd >"$FAKE_HOME/ntfy-topic"
+  echo >>"$FAKE_HOME/ntfy-topic"
+  install_files
+  check "a topic already in its file is kept" "$(cat "$FAKE_HOME/ntfy-topic")" "$(topic_of cd)"
+}
+
+test_data_and_backups_are_closed() {
+  machine
+  mkdir -p "$FAKE_HOME/data/photos"
+  touch "$FAKE_HOME/data/photos/a.webp"
+  chmod 755 "$FAKE_HOME/data/photos"
+  chmod 644 "$FAKE_HOME/data/photos/a.webp"
+  install_files
+  check "data/ and backups/ 700, their files 600" \
+    "$(stat -c %a "$FAKE_HOME/data" "$FAKE_HOME/data/photos" "$FAKE_HOME/backups" "$FAKE_HOME/data/photos/a.webp" | tr '\n' ' ')" \
+    "700 700 700 600 "
 }
 
 run_tests install_test.sh

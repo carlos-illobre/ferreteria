@@ -1,10 +1,15 @@
 # The Linux user that runs the app (ADR-0032 §2), sourced by the scripts that root runs: the app's settings
-# (app.conf, next to this file), its user's home and `as_app` to run a command as that user with its systemd
-# manager and rootless Podman (ADR-0045).
+# (app.conf, next to this file), its user's home, root's folder for the deploy scripts and `as_app` to run a
+# command as that user with its systemd manager and rootless Podman (ADR-0045). Root never writes, changes or
+# deletes anything inside that home itself (ADR-0032 §6): the user owns it and can swap any path there for a
+# link to a system file, so every such step runs as the user.
 # shellcheck shell=bash source-path=SCRIPTDIR
 source "$(dirname "${BASH_SOURCE[0]}")/app.conf"
 APP_USER=$APP_NAME
 APP_HOME=/home/$APP_USER
+# Root's (755, files read-only for the user), outside the user's home: switch.sh, signature.sh, ntfy-listen.sh,
+# app.conf and where the Caddy site went.
+DEPLOY_HOME=/usr/local/lib/$APP_NAME-deploy
 
 fail() {
   echo "ERROR: $*" >&2
@@ -21,6 +26,12 @@ as_app() {
   uid=$(app_uid)
   runuser -u "$APP_USER" -- env -C "$APP_HOME" XDG_RUNTIME_DIR="/run/user/$uid" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" "$@"
+}
+
+# Stdin into that file of the app's home (600), written by the app's user.
+write_as_app() {
+  # shellcheck disable=SC2016 # expanded by that sh
+  as_app sh -c 'umask 077 && cat >"$1.new" && mv -f "$1.new" "$1"' _ "$1"
 }
 
 # The instance answers on the loopback with its version (ADR-0041 §6); waits up to two minutes.
@@ -44,7 +55,8 @@ app_port() {
 render() {
   sed -e "s#@APP@#$APP_NAME#g" -e "s#@INTERNAL_PORT@#$APP_INTERNAL_PORT#g" -e "s#@DATA_DIR@#$APP_DATA_DIR#g" \
     -e "s#@IMAGE_UID@#$APP_IMAGE_UID#g" -e "s#@MEMORY@#$APP_MEMORY#g" -e "s#@CPUS@#$APP_CPUS#g" \
-    -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@PORT@#${PORT:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" "$DEPLOY_DIR/$1"
+    -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@PORT@#${PORT:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" \
+    -e "s#@DEPLOY_HOME@#$DEPLOY_HOME#g" "$DEPLOY_DIR/$1"
 }
 
 # app.conf goes into sed replacements, file names and unit names: each value must have its expected shape.
