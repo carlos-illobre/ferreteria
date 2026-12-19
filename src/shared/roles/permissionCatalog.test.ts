@@ -61,6 +61,10 @@ describe("permissionCatalog", () => {
     expect(declared.sort(byId)).toEqual(rows.sort(byId));
   });
 
+  it("RF-US-15: Roles groups them by screen in the order of permisos.md, which is the menu's", () => {
+    expect(permissionCatalog.permissions.map(({ id }) => id)).toEqual(documented().map(({ id }) => id));
+  });
+
   it("RF-US-17: the exclusive ones are the ones permisos.md marks exclusive", () => {
     const exclusive = documented()
       .filter(({ fixed }) => fixed === "exclusivo")

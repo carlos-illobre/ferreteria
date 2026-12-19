@@ -7,6 +7,7 @@ const expected: ColumnKinds<AppTables> = {
   authorized_user: {
     id: "text",
     email: "text",
+    name: "text null",
     created_at: "text",
     last_seen_at: "text null",
     removed_at: "text null",

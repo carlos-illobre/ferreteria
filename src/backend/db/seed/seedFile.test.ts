@@ -105,4 +105,22 @@ describe("seedFile", () => {
     expect(sales.length).toBeGreaterThan(0);
     for (const sale of sales) expect(sale.total_cents / 100).toBe(chargeTotal(sumOf(sale.id), 0, 1000).total);
   });
+
+  it("RF-US-28: the invented users have the names of their Google accounts", async () => {
+    const file = newFile();
+    await seedFile(file, clock);
+    const db = openDatabase(file);
+    const users = await db
+      .selectFrom("authorized_user")
+      .select("name")
+      .orderBy("created_at")
+      .orderBy("id")
+      .execute();
+    await db.destroy();
+    expect(users.map(({ name }) => name)).toEqual([
+      "Usuario de prueba 1",
+      "Usuario de prueba 2",
+      "Usuario de prueba 3",
+    ]);
+  });
 });

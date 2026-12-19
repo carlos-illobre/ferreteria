@@ -235,7 +235,7 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    correo); *Application home page* `https://<subdominio>` (el ingreso) y *Application privacy policy link*
    `https://<subdominio>/privacidad` (Google no deja publicar sin las dos); *Authorized domains*: solo
    `<subdominio>`. Sin logo: con logo, Google pide verificar la app. Términos de servicio, vacío. *Save*.
-4. **Data Access:** nada (los alcances `openid` y `email` vienen solos).
+4. **Data Access:** nada (los alcances `openid`, `email` y `profile` vienen solos).
 5. **Clients** → *Create client* → *Application type*: *Web application* → *Name*: `Ferrebress` →
    *Authorized JavaScript origins*: ninguno → *Authorized redirect URIs* → *Add URI* →
    `https://<subdominio>/api/login/google/callback` → *Create*. **No cierres el cuadro** que muestra el *Client
