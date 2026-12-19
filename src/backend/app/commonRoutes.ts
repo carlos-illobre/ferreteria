@@ -1,10 +1,13 @@
 // The routes of the common services, with session and ahead of no-store (an endless stream, and files with cache
-// headers of their own): the event channel (ADR-0030) and the stored files (ADR-0026 §6).
+// headers of their own): the event channel (ADR-0030) and the stored files (ADR-0026 §6), these only to whoever holds
+// the permission of some screen that shows files (ADR-0047 §3); serveFile asks for the one of each file.
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
+import { allow } from "./access";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "./apiError";
 import { events } from "./events";
+import { everyFileReader } from "./fileReaders";
 import { serveFile } from "./serveFile";
 import { sessionCheck } from "./sessionCheck";
 
@@ -18,4 +21,4 @@ const channelSession = createMiddleware<AppEnv>((c, next) =>
 
 export const commonRoutes = new Hono<AppEnv>()
   .get("/events", channelSession, events.stream)
-  .get("/files/:name", sessionCheck, serveFile);
+  .get("/files/:name", sessionCheck, allow.anyOf(...everyFileReader), serveFile);
