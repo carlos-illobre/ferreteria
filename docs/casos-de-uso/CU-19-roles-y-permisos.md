@@ -53,12 +53,13 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30; 
 - Entrar con Google con otra cuenta no confirma: tiene que ser la misma de la sesión.
 
 ## Flujo — recuperar el SuperAdministrador (RF-US-30)
-1. Se perdió o robaron la cuenta de Google del SuperAdministrador. El responsable, desde su terminal en el servidor,
-   escribe un correo en `SUPERADMIN_EMAIL` y reinicia.
-2. Al arrancar, ese correo queda autorizado, con SuperAdministrador y Administrador; las demás cuentas pierden
-   SuperAdministrador. El registro del servidor dice que se aplicó, sin mostrar el correo.
-3. Esa persona entra; Administración le avisa que la recuperación sigue activa. El responsable borra el correo del
-   ajuste y reinicia otra vez. Con sus permisos, quita los roles o la cuenta robada.
+El ancla es la cuenta de `CONTACT_EMAIL`, que al arrancar el servidor siempre vuelve a tener SuperAdministrador.
+- **Roban otra cuenta con SuperAdministrador:** el responsable reinicia el servidor desde su terminal; el ancla
+  recupera el rol si se lo habían quitado. Entra con el ancla y quita los roles y la cuenta robada.
+- **Roban la cuenta del ancla:** el responsable cambia `CONTACT_EMAIL` por otra cuenta de Google suya y reinicia;
+  esa cuenta queda autorizada y con SuperAdministrador. Entra con ella y quita la cuenta robada. Privacidad muestra
+  el correo nuevo.
+- El registro del servidor dice que el ancla se aplicó, sin mostrar el correo.
 
 ## Flujo — entrar sin roles
 1. Una persona con su correo autorizado y sin roles entra como siempre (CU-01).

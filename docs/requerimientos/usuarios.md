@@ -32,7 +32,8 @@
   simples qué datos guarda el sistema, con quién los comparte, dónde y por cuánto tiempo, qué cookies usa y a quién
   pedir ver o borrar los datos; describe solo lo que el sistema hace y muestra la fecha de su último cambio. Se llega
   desde un enlace discreto «Privacidad» en el ingreso (compu y celular). El correo de contacto no está en el código:
-  es un ajuste del servidor (`CONTACT_EMAIL`); sin él, la página dice que se consulte en persona en el local. Google
+  es un ajuste del servidor (`CONTACT_EMAIL`), que también es el ancla del SuperAdministrador (RF-US-30); sin él, la
+  página dice que se consulte en persona en el local. Google
   la pide para publicar el ingreso con Google (RF-US-01).
 - **RF-US-14** `[OK]` **Demo pública:** la versión de GitHub Pages (ADR-0015) es una demo con los datos inventados,
   sin servidor ni Google, para que cualquiera vea cómo se usa. En su ingreso se entra de un toque, con «Continuar
@@ -84,9 +85,12 @@
   (sí los demás roles propios, con su permiso), y nadie quita su propio correo (RF-US-11). Quitarle
   SuperAdministrador a otra persona, o quitar la cuenta de alguien que tiene un rol fijo, pide permisos exclusivos:
   solo puede hacerlo otro SuperAdministrador, que lo sigue siendo.
-- **RF-US-21** `[SI?]` **Al instalar y al actualizar.** El correo cargado al instalar (RF-US-01) tiene los dos roles
-  fijos. Al actualizar un sistema que ya tenía correos, el primero que se cargó recibe los dos y los demás quedan
-  sin roles. Un correo nuevo se autoriza sin roles.
+- **RF-US-21** `[SI?]` **Al instalar y al arrancar.** El correo cargado al instalar (RF-US-01) tiene los dos roles
+  fijos; conviene que sea el mismo de `CONTACT_EMAIL`. Al arrancar, el servidor revisa el **ancla**: el correo del ajuste `CONTACT_EMAIL` (el mismo que muestra
+  Privacidad, RF-US-13). Si tiene un correo válido, ese correo queda autorizado (o vuelve a estarlo) y con
+  SuperAdministrador; si nadie tiene Administrador, también ese. No le quita nada a nadie. Si después de eso nadie
+  tiene SuperAdministrador (el ajuste está vacío), el correo autorizado más viejo recibe los dos roles fijos. Al actualizar un sistema que ya tenía
+  correos, los demás quedan sin roles. Un correo nuevo se autoriza sin roles.
 - **RF-US-22** `[OK?]` **Lo que no se puede, no se ve.** El menú muestra solo las pantallas que la persona puede
   abrir, y en cada pantalla no aparecen las acciones que no puede hacer. Si llega a una pantalla que no puede abrir
   (por ejemplo, desde una dirección guardada), ve «No tenés permiso para ver esta pantalla.». Lo que puede hacer
@@ -118,17 +122,22 @@
   quitar la cuenta de alguien con un rol fijo, [permisos.md](permisos.md)) pide confirmar justo antes: en el celular, la huella otra vez; en la
   compu, entrar otra vez con Google. La confirmación vale unos minutos y solo en ese dispositivo; con una sesión
   robada no alcanza.
-- **RF-US-30** `[SI?]` **Recuperar el SuperAdministrador desde el servidor.** Si se pierde o roban la cuenta de
-  Google del SuperAdministrador, el responsable escribe un correo en el ajuste `SUPERADMIN_EMAIL` del servidor y lo
-  reinicia. Al arrancar, ese correo queda autorizado (si no lo estaba), con SuperAdministrador y Administrador, y
-  todas las demás cuentas pierden SuperAdministrador. Después hay que borrar el correo del ajuste y reiniciar otra
-  vez: mientras siga, cada arranque lo vuelve a aplicar, y Administración se lo avisa al SuperAdministrador
-  («La recuperación del SuperAdministrador sigue activa en el servidor: borrá el correo y reiniciá.»). Paso a paso:
-  [`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador).
+- **RF-US-30** `[SI?]` **Recuperar el SuperAdministrador con el ancla (RF-US-21).** La cuenta de `CONTACT_EMAIL`
+  siempre vuelve a ser SuperAdministrador al reiniciar el servidor:
+  - **Si roban otra cuenta con SuperAdministrador:** aunque el ladrón le quite el rol al ancla, reiniciar el servidor
+    se lo devuelve; después, desde la aplicación, se le quitan los roles y la cuenta a la robada.
+  - **Si roban la cuenta del ancla:** el responsable cambia `CONTACT_EMAIL` por otra cuenta de Google suya, reinicia
+    y, desde la aplicación, quita la cuenta robada. Cambia también el correo que muestra Privacidad.
 
-**Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**: el sistema
-garantiza que siempre quede uno (RF-US-20), pero si se pierde el acceso a esa cuenta de Google, nadie más puede dar
-ni quitar los roles fijos.
+  Paso a paso: [`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador).
+
+**Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**. Con el ancla
+(RF-US-30) es menos grave perder una, pero recuperarla pide entrar al servidor y reiniciarlo; con dos, la otra
+sigue trabajando mientras tanto.
+
+**El ancla es una cuenta de Google con la que el responsable entra.** Su correo es público en Privacidad, así que es
+un blanco conocido para engaños (correos falsos que piden la contraseña); la confirmación de RF-US-29 lo hace
+menos grave.
 
 **Pendiente:** quién cambió qué roles y permisos, y cuándo, lo va a guardar el módulo de auditoría, que es un
 desarrollo aparte (RNF-25).

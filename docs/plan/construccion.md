@@ -546,7 +546,7 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
 - **Dueña de:** `features/roles/` con datos de prueba (pantalla P-20, en «Más» después de Administración; sin
   `api.ts` real; nombre y descripción; permisos que se marcan con los que necesitan; los dos roles fijos
   (SuperAdministrador sin acciones, Administrador solo con su permiso); límites; el pedido de confirmar con huella o
-  Google; el aviso de recuperación activa; el aviso «Alguien cambió este
+  Google; el aviso «Alguien cambió este
   rol…»), los roles por persona en `features/admin/components/` (cada rol con su permiso; Administración con solo
   la lista para quien tiene solo los permisos del SuperAdministrador) y su ayuda «?», las piezas de los avisos «Todavía no tenés permisos…» y «No tenés
   permiso para ver esta pantalla.», con los roles y las personas que pueden darlo (RF-US-28), en `app/frame/`.
@@ -586,19 +586,19 @@ pendiente
   manejador `allow` en cada ruta de cada `routes.ts`, según permisos.md; la prueba de seguridad que falla si una ruta
   no lo declara y prueba el 403 sin roles; Administración armada por partes según permisos; `permissions` en
   `GET /api/login/account`; el permiso de cada evento y `permissionsChanged`; quitar un correo quita sus roles;
-  la migración `<ts>_roles_first_admins.ts` (crea los dos roles fijos y se los da al correo activo más viejo);
+  la migración `<ts>_roles_fixed.ts` (crea los dos roles fijos);
   `deploy/app-setup.sh` con las filas de `superAdmin` y `admin`; quitar una cuenta con rol fijo pide
   `fixed.removeAccount`; la confirmación reciente (ADR-0047 §8: `confirm` en los exclusivos, `session.confirmed_until`,
-  las rutas de huella y Google con `prompt=login`); la recuperación (ADR-0047 §9: `roles/onStart.ts` con
-  `SUPERADMIN_EMAIL`, el registro sin el correo, `isRecoveryOn`); los datos inventados (primer usuario con los dos roles fijos y un rol inventado con todo el
+  las rutas de huella y Google con `prompt=login`); el ancla (ADR-0047 §9: `roles/onStart.ts` con
+  `CONTACT_EMAIL`, el registro sin el correo; el paso a paso de `deploy/oracle/README.md` ya está escrito); los datos inventados (primer usuario con los dos roles fijos y un rol inventado con todo el
   negocio, segundo con un rol chico); `RF-US-03` en los comentarios que lo
   citan.
 - **Pruebas:** seguridad por ruta; lo protegido no se manda (Administración); un permiso quitado rige en el pedido
-  siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; migración con
-  tres correos (el más viejo queda con los dos roles fijos, los otros sin roles); cada ruta con permiso exclusivo
+  siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; ancla al arrancar (correo nuevo, quitado, ya
+  SuperAdministrador, sin nadie con Administrador, otro SuperAdministrador que se conserva, valor que no es un
+  correo, ajuste vacío con tres correos: el más viejo queda con los dos roles fijos y los otros sin roles); cada ruta con permiso exclusivo
   sin prueba reciente da 403 `confirm_needed` (y un exclusivo sin `confirm` hace fallar la prueba); prueba vencida,
-  de otra sesión o de otra cuenta de Google; recuperación con el correo nuevo, uno quitado y uno ya
-  SuperAdministrador, y con un valor que no es un correo.
+  de otra sesión o de otra cuenta de Google.
 
 **P3 · Pantalla Roles y roles por persona conectadas** (RF-US-16 a RF-US-18, RF-US-20, RF-US-25 a RF-US-28) — M · pendiente
 - **Depende de:** P1, D5.

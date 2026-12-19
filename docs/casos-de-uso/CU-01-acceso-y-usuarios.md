@@ -31,7 +31,7 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 
 ## Flujo — primer día
 1. El responsable instala el sistema con el correo del primer usuario, que tiene los roles SuperAdministrador y
-   Administrador (RF-US-21).
+   Administrador (RF-US-21), y después carga el mismo correo en `CONTACT_EMAIL`, el ancla (RF-US-30).
 2. En cada dispositivo se instala la aplicación desde el menú de Chrome (la aplicación no lo ofrece).
 3. El primer usuario entra en el celular con Google y registra la huella; después entra en la laptop
    con el QR.

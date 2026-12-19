@@ -175,10 +175,12 @@
 5. **Pantallas:** `src/frontend/features/roles/` (P-20) y los roles en `features/admin/` (P-16); `app/` filtra el
    menú y elige la primera pantalla con `can` sobre los permisos de la sesión (RF-US-07, RF-US-22, RF-US-23). Una
    acción sin permiso no se dibuja (no se apaga): menos ruido para quien no la usa (Constitución 7.2).
-6. **Instalación y actualización (RF-US-21):** `deploy/app-setup.sh` inserta el primer correo y sus filas en
-   `user_role` con `superAdmin` y `admin`. En un sistema que ya tenía correos, una migración de Ferrebress
-   (`<ts>_roles_first_admins.ts`, en `src/backend/db/migrations/`, porque conoce `authorized_user`) le da los dos al
-   correo activo más viejo (`grantFixedRoles`); los demás quedan sin roles. Los datos inventados
+6. **Instalación y actualización (RF-US-21):** una migración de Ferrebress (`<ts>_roles_fixed.ts`) crea los dos
+   roles fijos (`createFixedRoles`). `deploy/app-setup.sh` sigue insertando el primer correo de `--email` y le da
+   sus filas en `user_role` con `superAdmin` y `admin`: en la instalación el servidor ya arrancó cuando se inserta
+   el correo, y `CONTACT_EMAIL` todavía no está cargado (el responsable lo completa después en el `env`). Por eso
+   los dos valores quedan separados; el README pide que sean el mismo correo. Al actualizar, no hace falta una
+   migración que elija a alguien: lo resuelve la tarea al arrancar del §9. Los datos inventados
    (`db/seed/common.ts`) dan al primer usuario (el de los recorridos completos y la demo pública, RF-US-14) los dos
    roles fijos y un rol inventado con todos los permisos del negocio, y al segundo un rol inventado con pocos, para
    probar lo que no ve. Esos roles inventados son datos de prueba, no roles del sistema.
@@ -212,23 +214,30 @@
    - **Prueba:** la de seguridad, para cada ruta cuyo permiso tiene `confirm`, pide 403 `confirm_needed` con el
      permiso y sin la prueba, y 200 con la prueba; otra prueba falla si un permiso exclusivo no tiene `confirm`.
    - El módulo no conoce la sesión: recibe `confirmedUntilOf(c)` al conectarse, igual que `userIdOf`.
-9. **Recuperación del SuperAdministrador (RF-US-30):**
-   - Ajuste nuevo `SUPERADMIN_EMAIL` en `deploy/env.example`, vacío; lo escribe el responsable en el `env` del
-     servidor desde su terminal ([`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador)).
-   - `src/backend/roles/onStart.ts` (tarea al arrancar, ADR-0020): si el ajuste tiene un correo válido, en una
-     transacción lo autoriza si no está (o lo vuelve a activar), le da `superAdmin` y `admin` (`grantFixedRoles`) y
-     le quita `superAdmin` a todas las demás cuentas. No toca nada más de las tablas de roles y permisos. Avisa
-     `permissionsChanged` a quienes cambiaron.
-   - El registro del servidor dice «SUPERADMIN_EMAIL aplicado: N cuentas perdieron SuperAdministrador», sin el
-     correo. Un valor que no es un correo se registra como error y no se aplica; el servidor arranca igual.
-   - Mientras el ajuste tenga un valor, `GET /api/admin/admin` le manda `isRecoveryOn: true` a quien tiene un
-     permiso exclusivo, y Administración muestra el aviso de RF-US-30. Como cada arranque lo vuelve a aplicar, el
-     procedimiento termina borrando el valor y reiniciando.
+9. **Ancla del SuperAdministrador (RF-US-21, RF-US-30):** `CONTACT_EMAIL`, el ajuste que ya usa Privacidad
+   (ADR-0031 §10), es también la cuenta que siempre vuelve a ser SuperAdministrador. Sin ajuste nuevo.
+   - `src/backend/roles/onStart.ts` (tarea al arrancar, ADR-0020), en una transacción:
+     1. si `CONTACT_EMAIL` es un correo válido: lo autoriza si no está (o lo vuelve a activar) y le da
+        `superAdmin` si no lo tiene; si nadie tiene `admin`, también `admin`;
+     2. si después nadie tiene `superAdmin` (ajuste vacío, primera actualización): el correo activo más viejo
+        recibe `superAdmin` y `admin`.
+
+     **No le quita nada a nadie** y no toca nada más de las tablas de roles. Avisa `permissionsChanged` a quien
+     cambió.
+   - El registro del servidor dice qué hizo («ancla: SuperAdministrador devuelto»), nunca el correo. Un valor que
+     no es un correo se registra como error, sin el valor, y el servidor arranca igual.
+   - **Recuperación:** si roban otra cuenta con `superAdmin`, reiniciar le devuelve el rol al ancla y el ancla
+     quita lo robado desde la aplicación; si roban el ancla, se cambia `CONTACT_EMAIL` por otra cuenta del
+     responsable y se reinicia ([`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador)).
+   - **Lo que se acepta (decisión del responsable):** el correo del ancla es público en Privacidad, así que es un
+     blanco conocido de engaños; la confirmación del §8 lo hace menos grave, porque una sesión robada no alcanza
+     para los cambios de poder. Tiene que ser una cuenta de Google con la que el responsable entra, y cambiarla
+     cambia también el correo de Privacidad.
 
 ## Justificación
 - **Seguridad (1):** los cambios de poder piden la huella o Google justo antes, así que una sesión robada no
-  alcanza; si se pierde la cuenta del SuperAdministrador, el ajuste del servidor la recupera sin tocar la base a
-  mano. El permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
+  alcanza; si se pierde o roban una cuenta con SuperAdministrador, el ancla (`CONTACT_EMAIL`) lo recupera con un
+  reinicio, sin tocar la base a mano. El permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
   impide olvidarlo; lo protegido no viaja al dispositivo; los eventos se filtran al mandarlos. Los roles fijos solo
   los da y los quita un SuperAdministrador, que no puede quitarse el suyo: siempre queda uno. El SuperAdministrador
   tiene lo mínimo; el día a día lo hace el Administrador. Se recomienda (no se exige) tener dos cuentas con
@@ -245,7 +254,9 @@
 ## Lo que se pierde
 - Una consulta más por pedido.
 - Un paso más (huella o Google) en cada cambio de poder; en la compu, una ida y vuelta a Google.
-- La recuperación pide entrar al servidor y reiniciarlo dos veces.
+- La recuperación pide entrar al servidor y reiniciarlo.
+- El correo del ancla es público (Privacidad): blanco conocido de engaños, atenuado por la confirmación del §8.
+- El correo de la instalación (`--email`) y el ancla (`CONTACT_EMAIL`) son dos valores; deberían ser el mismo.
 - Tres reglas de `src/CONVENTIONS.md` se amplían (dependencias, migraciones, tipos de las tablas).
 - Las pantallas no se reutilizan: otro proyecto dibuja las suyas con las funciones del módulo.
 - Los costos no tienen permiso propio: Vender calcula el precio en el dispositivo a partir del costo
