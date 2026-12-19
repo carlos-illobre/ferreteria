@@ -7,14 +7,12 @@ import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 import type { DailyTask } from "./runDailyTasks";
 
 const keptMs = 24 * 60 * 60 * 1000;
-const imageName = /^([0-9a-f]{64})\.webp$/;
+const imageName = /^[0-9a-f]{64}\.webp$/;
 
 export const dailyTask: DailyTask = async ({ db, clock, filesDir }) => {
   const before = clock().getTime() - keptMs;
-  const old: string[] = [];
-  for (const name of await readdir(filesDir)) {
-    const hash = imageName.exec(name)?.[1];
-    if (hash && (await stat(join(filesDir, name))).mtimeMs < before) old.push(hash);
-  }
+  const images = (await readdir(filesDir)).filter((name) => imageName.test(name));
+  const ages = await Promise.all(images.map(async (name) => (await stat(join(filesDir, name))).mtimeMs));
+  const old = images.filter((_, at) => (ages[at] as number) < before).map((name) => name.slice(0, 64));
   await deleteUnusedImages(db, filesDir, old);
 };

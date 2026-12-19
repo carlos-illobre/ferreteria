@@ -40,7 +40,7 @@ describe("readBook", () => {
   });
 
   it.each([
-    ["no zip directory", new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0, 0, 0])],
+    ["no zip directory", new Uint8Array(64).fill(0x50, 0, 1)],
     ["a broken entry", xlsxOf(rows).map((byte, at) => (at === 3 ? 0 : byte))],
   ])("RNF-29: an .xlsx with %s is refused", async (_, file) => {
     await refused(readBook(file, "xlsx"));
