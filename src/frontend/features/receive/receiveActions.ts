@@ -1,8 +1,9 @@
-// CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-05 RF-GE-07 RF-GE-09 RNF-08 RF-US-22 ADR-0030 §2
+// CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-05 RF-GE-07 RF-GE-09 RF-GE-10 RNF-08 RF-US-22 ADR-0030 §2
 import { countText } from "@lib/format/countText";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { canDo } from "@domain/Access/canDo";
+import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { unitsToStock } from "@shared/receive/unitsToStock";
@@ -92,7 +93,8 @@ const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => 
   });
 };
 
-// CU-13 step 2: what the photo said, to check it; a failure leaves «No se pudo leer la foto» (RF-GE-09).
+// CU-13 step 2: what the photo said, to check it; a failure leaves «No se pudo leer la foto» (RF-GE-09). With no AI
+// chosen it is not read: it is typed by hand beside the photo, which waits to be an example (RF-GE-10).
 const reader =
   (receive: Receive) =>
   async (photo = receive.photo.value): Promise<void> => {
@@ -101,6 +103,11 @@ const reader =
     receive.step.value = "reading";
     await readDeliveryNote(photo).then(
       ({ readingId, ...note }) => {
+        if (aiSpend.value === "notChosen") {
+          startManual(receive);
+          receive.readingId.value = readingId;
+          return;
+        }
         receive.note.value = note;
         receive.lines.value = note.lines;
         receive.supplier.value = note.supplier;

@@ -52,6 +52,8 @@ export default defineConfig({
       E2E_NO_ROLES_TOKEN: e2eNoRolesToken,
       E2E_NO_ROLES_EMAIL: e2eNoRolesEmail,
       E2E_PORT: String(e2ePort),
+      // RF-GE-10: the photos are read by the invented reader, as if a provider were chosen.
+      AI_READER: "invented",
       // RF-US-13: an invented contact for Privacidad.
       CONTACT_EMAIL: "consultas@ejemplo.com",
       // RF-US-21: the owner's account, the invented user that already holds both fixed roles: no role changes.

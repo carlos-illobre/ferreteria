@@ -10,6 +10,16 @@
     border: 1.5px dashed var(--border-strong);
     background: var(--sunken);
   }
+  /* RF-GE-10: the photo not read, with the way to take it out at its end. */
+  .unread {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s1);
+  }
+  .unread > :first-child {
+    align-self: stretch;
+  }
   .grow {
     flex: 1;
     min-width: 160px;
