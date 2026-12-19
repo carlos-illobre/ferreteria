@@ -8,10 +8,12 @@
 
 ## Contexto
 - Ampliación del MVP pedida por el responsable: permisos fijos en el código, roles que se arman en la aplicación,
-  varios roles por persona, un único rol fijo (SuperAdministrador, con todos los permisos, también los futuros) y
-  ninguna excepción para él en las acciones (RF-US-19). Cada permiso declara los que necesita (RF-US-15). Los
-  permisos de roles alcanzan solo a otros: «Dar roles», a otras personas; «Roles», a los roles que no tiene quien lo
-  usa (RF-US-20). Nadie quita su propio correo (RF-US-11).
+  varios roles por persona y dos roles fijos (RF-US-17): **SuperAdministrador**, con solo los permisos exclusivos
+  para arrancar (dar o quitar los roles fijos, cambiar el rol Administrador, quitar cuentas con rol fijo), y
+  **Administrador**, que administra el sistema y cuyos permisos cambia solo quien tiene «Cambiar el rol
+  Administrador». Las reglas de roles se expresan como permisos (RF-US-19): quien tiene «Dar roles» se da también a
+  sí mismo roles no fijos (confirmado por el responsable). Las únicas reglas fijas son que nadie se quita su propio
+  SuperAdministrador ni su propio correo (RF-US-11, RF-US-20). Cada permiso declara los que necesita (RF-US-15).
 - El responsable quiere el mecanismo **separado del producto**, para que el agente de otro proyecto lo tome como
   base leyendo solo su carpeta (Constitución 12.8).
 - Hoy toda ruta de `routes.ts` pide solo la sesión (ADR-0031 §2); la prueba de seguridad ya recorre todas las
@@ -19,8 +21,6 @@
   dispositivo (ADR-0029).
 - La auditoría (quién hizo qué) es un desarrollo aparte (RNF-25): registrará también los cambios de roles y
   permisos; este ADR no la diseña.
-- El rol SuperAdministrador se da y se quita a una persona con un permiso propio, `users.superAdmin`; `users.roles`
-  no lo alcanza (RF-US-18). Sus permisos no cambian nunca (RF-US-17).
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
@@ -38,8 +38,8 @@
 | | Bloquear el rol mientras se edita | Nadie choca | Bloqueos que quedan colgados; contra RNF-28 (temporizadores para soltarlos) |
 | Cuándo se leen los permisos | **En cada pedido, de la base** | Un permiso quitado rige en el pedido siguiente (RF-US-24) | Una consulta por pedido (microsegundos en SQLite, como la sesión) |
 | | Guardados en la sesión | Sin consulta | Quitar un permiso no rige hasta volver a entrar |
-| SuperAdministrador | **Fila fija en `role`, sin filas de permisos: «todos» se calcula con el catálogo** | Un permiso nuevo del código ya es suyo sin migrar nada (RF-US-17) | Un caso especial en una función |
-| | Filas de permisos como cualquier rol | Uniforme | Cada permiso nuevo pide una migración; olvidarla lo deja sin él |
+| Roles fijos | **Filas con clave fija en `role`; SuperAdministrador sin filas de permisos (los suyos son los marcados `exclusive` del catálogo); Administrador con filas, como cualquier rol** | Un permiso exclusivo nuevo ya es del SuperAdministrador sin migrar; el Administrador se edita con el mismo código que los demás | Dos claves conocidas por la aplicación |
+| | Reglas en el código («si es SuperAdministrador…») | Sin permisos nuevos | Reglas sueltas que otro proyecto no puede ajustar; contra RF-US-19 |
 | Pantallas | **Quedan en la aplicación**; el módulo da la lógica (`can`, operaciones) | Usan el sistema visual aprobado (ADR-0007) | Otro proyecto dibuja sus pantallas |
 | | Pantallas dentro del módulo | El módulo trae todo | Lo ata a `lib/ui` de Ferrebress: deja de ser reutilizable |
 
@@ -50,20 +50,25 @@
      README.md                 for an AI agent of ANOTHER project (English): what it does, the functions to call,
                                how to plug it in step by step, the tables, the tests the host must have
      shared/                   plain TypeScript for server and screens (no Preact, DOM nor Node)
-       types.ts                PermissionId, PermissionDeclaration (id, group, name, explanation, needs),
+       types.ts                PermissionId, PermissionDeclaration (id, group, name, explanation, needs, exclusive),
                                PermissionCatalog, Role, RoleRow
        buildCatalog.ts         buildCatalog(declarations): the catalogue with its groups and the closure of «needs»;
                                throws on an unknown id in needs, a repeated id or a cycle
        withNeeds.ts            withNeeds(catalog, ids): the ids plus everything they need (the precomputed closure)
        roleSchemas.ts          Valibot schemas with the limits (name ≤ 40, description ≤ 200)
        can.ts                  can(permissions, id), canAny(permissions, ids)
-       superAdmin.ts           superAdminRoleId = "superAdmin", superAdminName = "SuperAdministrador"
+       fixedRoles.ts           FixedRole type: id, name, givePermission, editPermission (null: nobody edits it),
+                               isExclusiveOnly (its permissions are the catalogue's exclusive ones),
+                               cannotRemoveFromSelf, initialPermissions
      server/
        tables.ts               AccessTables (Kysely types of its three tables)
        permissionsOf.ts        permissionsOf(db, userId, catalog): Promise<Set<PermissionId>>
        createAllow.ts          createAllow({ catalog, dbOf, userIdOf }) → allow(id), allow.anyOf(...ids),
                                allow.signedIn, isAllowGuard(handler) (for the host's route test)
-       saveRole.ts deleteRole.ts listRoles.ts giveRole.ts takeRole.ts removeUserRoles.ts grantSuperAdmin.ts
+       saveRole.ts deleteRole.ts listRoles.ts giveRole.ts takeRole.ts removeUserRoles.ts
+       createFixedRoles.ts     createFixedRoles(db, fixedRoles), grantFixedRoles(db, userId): for the host's migration
+       canRemoveAccount.ts     canRemoveAccount(db, actor, userId): asks for the host's «remove an account with a
+                               fixed role» permission when the user holds one
        whoCanGrant.ts          whoCanGrant(db, catalog, permission): the roles that have it and the ids of the users
                                who can give those roles (the host turns ids into names)
        accessError.ts          AccessError(status, code, message), mapped by the host to its own errors
@@ -87,25 +92,40 @@
    - **Sin interruptor de encendido:** un proyecto que no quiere roles no lo enchufa (YAGNI).
 2. **Modelo de datos** (migraciones del módulo, reglas de ADR-0022: solo `text` e `integer`, tablas estrictas,
    sin SQL crudo):
-   - `role`: `id` (UUID v7, o `superAdmin`), `name`, `name_key` (nombre en minúsculas y sin acentos, único: el
+   - `role`: `id` (UUID v7, o la clave de un rol fijo: `superAdmin`, `admin`), `name`, `name_key` (nombre en
+     minúsculas y sin acentos, único: el
      nombre no se repite sin importar mayúsculas, RF-US-16), `description` (texto, vacío si no tiene), `version`
      (entero que sube en cada cambio), `created_at`.
    - `role_permission`: `role_id`, `permission` (el id del catálogo); clave (`role_id`, `permission`).
    - `user_role`: `user_id`, `role_id`; clave (`user_id`, `role_id`). `user_id` es texto sin clave foránea a la
      tabla de usuarios, que es de cada aplicación.
-   - **SuperAdministrador** es la fila `superAdmin` de `role`, creada por la migración, **sin filas en
-     `role_permission`**: `permissionsOf` devuelve el catálogo entero a quien la tiene. `saveRole` y `deleteRole`
-     la rechazan (409 `role_fixed`).
+   - **Roles fijos:** la aplicación los declara al conectar el módulo (`fixedRoles`, en `src/backend/app/access.ts`)
+     y la migración de Ferrebress de §6 crea sus filas (el módulo trae `createFixedRoles` para eso). Ningún rol fijo se borra ni se renombra (`deleteRole`, `saveRole`: 409
+     `role_fixed`).
+     - **`superAdmin`** (SuperAdministrador): **sin filas en `role_permission`**; `permissionsOf` le da los permisos
+       que el catálogo marca `exclusive: true`. Nadie lo edita (`editPermission: null`). Un permiso exclusivo nuevo
+       ya es suyo sin migrar.
+     - **`admin`** (Administrador): filas en `role_permission` como cualquier rol, cargadas por esa migración con
+       sus `initialPermissions` (`params.edit`, `users.manage`, `roles.manage`, `users.roles`). Solo lo edita quien
+       tiene su `editPermission` (`fixed.editAdmin`), con la misma `saveRole` y la misma versión.
+     - **Exclusivos:** `saveRole` rechaza un permiso `exclusive` en cualquier rol (400 `exclusive_permission`),
+       también en `admin`. `buildCatalog` rechaza un permiso exclusivo con `needs` o que otro necesite.
    - `permissionsOf` ignora un id guardado que el catálogo ya no tiene y suma lo que necesitan los que tiene
      (`withNeeds`): si una versión futura agrega una dependencia, rige sin migrar. `saveRole` guarda solo ids del
      catálogo (400 `unknown_permission`) y rechaza un grupo al que le falta algo que necesita (400
      `needs_permission`): la pantalla nunca lo manda, porque marca solos los que se necesitan y no deja desmarcarlos
      (RF-US-16).
-   - **Lo propio no se cambia por el permiso mismo:** `saveRole` y `deleteRole` reciben quién actúa y rechazan un
-     rol que esa persona tiene (403 `own_role`); `giveRole` y `takeRole` rechazan los roles propios (403 `own_roles`). Es lo
-     que dicen los permisos «Roles» y «Dar roles», no una excepción para nadie (RF-US-20). `giveRole` y `takeRole`
-     reciben los permisos de quien actúa: sumar o sacar `superAdmin` pide `users.superAdmin` (403 `no_permission`); el
-     resto, `users.roles`.
+   - **Cada regla de roles es un permiso** (RF-US-19), que la operación recibe junto con quién actúa:
+     - `saveRole` y `deleteRole` de un rol no fijo piden `roles.manage`; editar `admin`, `fixed.editAdmin`. Editar un
+       rol que uno tiene está permitido: quien tiene «Roles» y «Dar roles» puede crearse cualquier rol no fijo y
+       dárselo, así que prohibirlo no protegería nada.
+     - `giveRole` y `takeRole` piden el `givePermission` del rol: `users.roles` para los no fijos, `fixed.giveAdmin`
+       para `admin`, `fixed.giveSuperAdmin` para `superAdmin`. Valen también sobre uno mismo.
+     - **La única regla fija de roles:** `takeRole` rechaza quitarse el propio `superAdmin` (403 `own_super_admin`,
+       `cannotRemoveFromSelf`). Con `removeUser`, que rechaza el correo propio (RF-US-11), y con
+       `fixed.giveSuperAdmin` exclusivo, siempre queda un SuperAdministrador (RF-US-20).
+     - `removeUser` de alguien sin rol fijo pide `users.manage`; de alguien con un rol fijo, `fixed.removeAccount`
+       (`canRemoveAccount`, 403 `no_permission`).
    - Borrar un rol borra sus `role_permission` y `user_role` en la misma transacción (RF-US-25).
    - **Dos personas con el mismo rol (RF-US-27):** la pantalla manda la `version` con la que abrió el rol.
      `saveRole` y `deleteRole` cambian el rol solo si sigue en esa versión (cambio de estado condicionado, ADR-0022
@@ -136,7 +156,7 @@
      403. Una ruta nueva queda cubierta sin escribir nada.
    - **Lo protegido no se manda:** un pedido de pantalla que junta partes con permisos distintos arma solo las
      partes que la persona puede ver (Administración: parámetros con `params.edit`, correos con `users.manage`,
-     roles con `users.roles`), no las manda para que la pantalla las esconda. Cada caso tiene su prueba.
+     roles con `users.roles` o un permiso exclusivo), no las manda para que la pantalla las esconda. Cada caso tiene su prueba.
    - `removeUser` sigue rechazando el correo propio (RF-US-11). Quitar un correo llama a `removeUserRoles` en la
      misma transacción.
 4. **Tiempo real (ADR-0030):**
@@ -152,12 +172,13 @@
 5. **Pantallas:** `src/frontend/features/roles/` (P-20) y los roles en `features/admin/` (P-16); `app/` filtra el
    menú y elige la primera pantalla con `can` sobre los permisos de la sesión (RF-US-07, RF-US-22, RF-US-23). Una
    acción sin permiso no se dibuja (no se apaga): menos ruido para quien no la usa (Constitución 7.2).
-6. **Instalación y actualización (RF-US-21):** `deploy/app-setup.sh` inserta el primer correo y su fila en
-   `user_role` con `superAdmin`. En un sistema que ya tenía correos, una migración de Ferrebress
-   (`<ts>_roles_first_superadmin.ts`, en `src/backend/db/migrations/`, porque conoce `authorized_user`) le da
-   `superAdmin` al correo activo más viejo; los demás quedan sin roles. Los datos inventados (`db/seed/common.ts`)
-   hacen SuperAdministrador al primer usuario (el de los recorridos completos y la demo pública, RF-US-14) y dan al
-   segundo un rol inventado con pocos permisos, para probar lo que no ve.
+6. **Instalación y actualización (RF-US-21):** `deploy/app-setup.sh` inserta el primer correo y sus filas en
+   `user_role` con `superAdmin` y `admin`. En un sistema que ya tenía correos, una migración de Ferrebress
+   (`<ts>_roles_first_admins.ts`, en `src/backend/db/migrations/`, porque conoce `authorized_user`) le da los dos al
+   correo activo más viejo (`grantFixedRoles`); los demás quedan sin roles. Los datos inventados
+   (`db/seed/common.ts`) dan al primer usuario (el de los recorridos completos y la demo pública, RF-US-14) los dos
+   roles fijos y un rol inventado con todos los permisos del negocio, y al segundo un rol inventado con pocos, para
+   probar lo que no ve. Esos roles inventados son datos de prueba, no roles del sistema.
 7. **Encaje con ADR-0008, ADR-0020 y `src/CONVENTIONS.md`.** Tres reglas vigentes no admiten el módulo tal como
    están; se cambian para que siga siendo reutilizable (Constitución 12.6: primero la convención):
    - **Regla de dependencias:** hoy `shared` no importa nada y `backend` solo `shared` y sí mismo. Se suma la capa
@@ -173,8 +194,9 @@
 
 ## Justificación
 - **Seguridad (1):** el permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
-  impide olvidarlo; lo protegido no viaja al dispositivo; los eventos se filtran al mandarlos. Nadie se da permisos
-  a sí mismo: ni cambia sus roles ni edita un rol que tiene. Se recomienda (no se exige) tener dos cuentas con
+  impide olvidarlo; lo protegido no viaja al dispositivo; los eventos se filtran al mandarlos. Los roles fijos solo
+  los da y los quita un SuperAdministrador, que no puede quitarse el suyo: siempre queda uno. El SuperAdministrador
+  tiene lo mínimo; el día a día lo hace el Administrador. Se recomienda (no se exige) tener dos cuentas con
   SuperAdministrador, por si se pierde el acceso a una.
 - **Batería y datos (2):** sin pedidos nuevos en el camino normal; `permissionsChanged` es un aviso chico, solo
   cuando algo cambia.
@@ -182,8 +204,8 @@
 - **Agentes (4):** el permiso de una ruta se lee en la misma línea; el mecanismo, en una carpeta con su README;
   la prueba lo verifica sola.
 - **Disco, memoria, CPU (5–7):** tres tablas chicas; nada en memoria entre pedidos.
-- **KISS:** «¿tiene este permiso?» no necesita un motor de políticas; SuperAdministrador sin filas evita una
-  migración por permiso nuevo.
+- **KISS:** «¿tiene este permiso?» no necesita un motor de políticas; las reglas de roles son permisos, con una
+  sola regla fija (no quitarse el propio SuperAdministrador).
 
 ## Lo que se pierde
 - Una consulta más por pedido.

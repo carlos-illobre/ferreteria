@@ -2,7 +2,8 @@
 
 - **RF-US-01** `[SI]` Login exclusivamente con cuentas Google. El correo del primer usuario se
   carga al instalar; quien tiene el permiso «Autorizar correos» (RF-US-15) autoriza o quita los demás correos
-  desde Administración.
+  desde Administración. Quitar el correo de alguien que tiene un rol fijo pide además un permiso exclusivo del
+  SuperAdministrador (RF-US-20).
 - **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector).
   Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente; al
   escanearlo con el celular, este pide la huella y la laptop queda logueada. La laptop también
@@ -51,31 +52,35 @@
   necesita (por ejemplo, «Cambiar productos» necesita «Ver productos»); no se crean, no se renombran ni se borran
   desde la aplicación. La lista está en [permisos.md](permisos.md).
 - **RF-US-16** `[SI?]` **Roles.** Un rol es un nombre, una descripción opcional y un grupo de permisos. En la
-  pantalla **Roles** se crean roles, se les cambia el nombre o la descripción, se les suman o sacan permisos y se
-  borran. El nombre es obligatorio y no se repite (sin importar mayúsculas). Un rol puede quedar sin permisos.
+  pantalla **Roles** se crean roles, y a los que no son fijos (RF-US-17) se les cambia el nombre o la descripción,
+  se les suman o sacan permisos y se borran. El nombre es obligatorio y no se repite (sin importar mayúsculas). Un rol puede quedar sin permisos.
   `[OK?]` **Permisos que se necesitan:** al marcar un permiso se marcan también los que necesita. Un permiso que
   necesita otro permiso marcado no se puede desmarcar: queda marcado, con «Lo necesita «…»», hasta desmarcar el
   que lo necesita.
-- **RF-US-17** `[SI?]` **SuperAdministrador.** Es el único rol que trae el sistema. Tiene todos los permisos,
-  también los que sume una versión futura. No se renombra, no se le cambian los permisos y no se borra.
+- **RF-US-17** `[SI?]` **Dos roles fijos.** El sistema trae dos roles, que no se borran ni se renombran:
+  - **SuperAdministrador:** tiene solo lo mínimo para arrancar y nadie lo puede cambiar. Sus permisos son los
+    **exclusivos** del catálogo ([permisos.md](permisos.md)): dar o quitar Administrador, dar o quitar
+    SuperAdministrador, cambiar los permisos del rol Administrador y quitar cuentas que tienen un rol fijo. Ningún
+    otro rol puede tener un permiso exclusivo. No incluye las pantallas del negocio ni Administración.
+  - **Administrador:** administra el sistema. Empieza con «Parámetros», «Autorizar correos», «Roles» y «Dar
+    roles»: Administración entera, y crear, cambiar, borrar y dar los roles que no son fijos. No incluye los
+    permisos del negocio (vender, caja, reportes…). Sus permisos solo los cambia quien tiene «Cambiar el rol
+    Administrador», y nunca puede tener un permiso exclusivo.
 - **RF-US-18** `[SI?]` **Varios roles por persona.** Una persona puede tener ninguno, uno o varios roles, y puede
   hacer todo lo que permita cualquiera de ellos. Los roles de cada persona se dan y se quitan en la lista de
-  correos de Administración. El rol SuperAdministrador también se da y se quita a una persona, pero con su propio
-  permiso, «Dar o quitar SuperAdministrador»: «Dar roles» no alcanza a ese rol. Al principio solo lo tiene
-  SuperAdministrador (tiene todos); se le puede sumar a cualquier rol, como cualquier permiso. Lo que nunca cambia
-  son los permisos del rol SuperAdministrador (RF-US-17).
+  correos de Administración. Cada rol fijo se da y se quita con su propio permiso exclusivo; «Dar roles» alcanza
+  solo a los roles que no son fijos, también a los propios (así, en un negocio de una persona, el Administrador se
+  arma un rol para vender y se lo da).
 - **RF-US-19** `[SI?]` **El permiso manda, no el rol.** Cada acción de cada pantalla la puede hacer cualquiera que
-  tenga un rol con el permiso de esa acción, sea o no SuperAdministrador. Vale también para la pantalla Roles y para
-  dar o quitar roles, incluido el de SuperAdministrador (con su permiso, RF-US-18). El sistema lo verifica siempre: lo que alguien no tiene
-  permiso de ver no le llega a su dispositivo, aunque no se muestre.
-- **RF-US-20** `[SI?]` **Los permisos de roles alcanzan solo a otros.** No es una regla aparte: lo dice cada
-  permiso. «Dar roles» y «Dar o quitar SuperAdministrador» dejan dar y quitar roles a otras personas, no a uno
-  mismo. «Roles» deja crear roles, y
-  cambiar y borrar los roles que no tiene quien lo usa: los propios se ven pero no se cambian. Con RF-US-11 (nadie
-  quita su propio correo), quien le saca el rol SuperAdministrador a otro lo sigue teniendo.
-- **RF-US-21** `[SI?]` **Al instalar y al actualizar.** El correo cargado al instalar (RF-US-01) es
-  SuperAdministrador. Al actualizar un sistema que ya tenía correos, el primero que se cargó pasa a ser
-  SuperAdministrador y los demás quedan sin roles. Un correo nuevo se autoriza sin roles.
+  tenga un rol con el permiso de esa acción. Las reglas de roles son permisos, salvo las de RF-US-20. El sistema lo
+  verifica siempre: lo que alguien no tiene permiso de ver no le llega a su dispositivo, aunque no se muestre.
+- **RF-US-20** `[SI?]` **Siempre queda un SuperAdministrador.** Nadie se quita a sí mismo el rol SuperAdministrador
+  (sí los demás roles propios, con su permiso), y nadie quita su propio correo (RF-US-11). Quitarle
+  SuperAdministrador a otra persona, o quitar la cuenta de alguien que tiene un rol fijo, pide permisos exclusivos:
+  solo puede hacerlo otro SuperAdministrador, que lo sigue siendo.
+- **RF-US-21** `[SI?]` **Al instalar y al actualizar.** El correo cargado al instalar (RF-US-01) tiene los dos roles
+  fijos. Al actualizar un sistema que ya tenía correos, el primero que se cargó recibe los dos y los demás quedan
+  sin roles. Un correo nuevo se autoriza sin roles.
 - **RF-US-22** `[OK?]` **Lo que no se puede, no se ve.** El menú muestra solo las pantallas que la persona puede
   abrir, y en cada pantalla no aparecen las acciones que no puede hacer. Si llega a una pantalla que no puede abrir
   (por ejemplo, desde una dirección guardada), ve «No tenés permiso para ver esta pantalla.». Lo que puede hacer
@@ -103,8 +108,9 @@
   Gerencia. Te lo pueden dar: Ana Pérez, Juan Gómez.». El nombre es el de su cuenta de Google; quien todavía no
   entró nunca no aparece. A la cuenta sin roles le nombra quiénes pueden darle un rol.
 
-**Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**, para que si se
-pierde el acceso a una cuenta de Google quede la otra.
+**Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**: el sistema
+garantiza que siempre quede uno (RF-US-20), pero si se pierde el acceso a esa cuenta de Google, nadie más puede dar
+ni quitar los roles fijos.
 
 **Pendiente:** quién cambió qué roles y permisos, y cuándo, lo va a guardar el módulo de auditoría, que es un
 desarrollo aparte (RNF-25).

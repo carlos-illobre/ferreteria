@@ -544,9 +544,10 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20, «Cambios pendientes de diseño»),
   `docs/ux/lineamientos.md`, CU-19, permisos.md; `features/admin/`.
 - **Dueña de:** `features/roles/` con datos de prueba (pantalla P-20, en «Más» después de Administración; sin
-  `api.ts` real; nombre y descripción; permisos que se marcan con los que necesitan; roles propios sin acciones;
-  límites; el aviso «Alguien cambió este rol…»), los roles por persona
-  en `features/admin/components/` y su ayuda «?», las piezas de los avisos «Todavía no tenés permisos…» y «No tenés
+  `api.ts` real; nombre y descripción; permisos que se marcan con los que necesitan; los dos roles fijos
+  (SuperAdministrador sin acciones, Administrador solo con su permiso); límites; el aviso «Alguien cambió este
+  rol…»), los roles por persona en `features/admin/components/` (cada rol con su permiso; Administración con solo
+  la lista para quien tiene solo los permisos del SuperAdministrador) y su ayuda «?», las piezas de los avisos «Todavía no tenés permisos…» y «No tenés
   permiso para ver esta pantalla.», con los roles y las personas que pueden darlo (RF-US-28), en `app/frame/`.
 - **Listo cuando:** el responsable aprueba las capturas (computadora y celular, claro y oscuro) y las visuales
   nuevas están en `tests/visual/`.
@@ -555,19 +556,23 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
 - **Depende de:** aprobación de ADR-0047.
 - **Lee:** ADR-0047, 0020, 0022, 0046; `src/CONVENTIONS.md` «Layout», «Backend» y «Database»; `eslint.config.js`,
   `vitest.config.ts`, `src/backend/db/migrate.ts`, `db/schema.ts`, `tools/checks/migrations.mjs`.
-- **Dueña de:** `src/modules/access/` entero (shared, server, migraciones con la fila `superAdmin`, pruebas al
+- **Dueña de:** `src/modules/access/` entero (shared, server, migraciones, roles fijos declarados por la aplicación, pruebas al
   100 % y `README.md` en inglés para el agente de otro proyecto: qué hace, las funciones, cómo enchufarlo paso a
   paso, las tablas y las pruebas que pide); el alias `@modules`; la regla de ESLint que le prohíbe importar la
   aplicación; el glob de migraciones del módulo en el migrador y en el chequeo; `AccessTables` en `db/schema.ts`;
   `src/modules` en la cobertura; un `src/shared/<feature>/permissions.ts` por funcionalidad con sus permisos de
-  permisos.md (también «Necesita») y `src/shared/roles/permissionCatalog.ts`, que los junta por glob con
+  permisos.md (también «Necesita» y los exclusivos) y `src/shared/roles/permissionCatalog.ts`, que los junta por glob con
   `buildCatalog` (el servidor no arranca si el catálogo no cierra); las reglas nuevas en `src/CONVENTIONS.md` (capa `src/modules`, glosario: Rol → `role`, Permiso →
-  `permission`, Permisos que necesita → `needs`, SuperAdministrador → `superAdmin`, Catálogo de permisos →
+  `permission`, Permisos que necesita → `needs`, SuperAdministrador → `superAdmin`, Administrador → `admin`, Rol fijo → `fixedRole`, Permiso exclusivo →
+  `exclusive`, Catálogo de permisos →
   `permissionCatalog`); los enlaces a ADR-0047 en ADR-0008, ADR-0020, ADR-0030 y ADR-0031 una vez aprobado.
-- **Pruebas:** del módulo, sin Ferrebress: unión de roles, SuperAdministrador con un permiso recién sumado al
-  catálogo, id viejo ignorado, `buildCatalog` (`needs` desconocido, id repetido, ciclo), `needs` (sumados al leer,
+- **Pruebas:** del módulo, sin Ferrebress: unión de roles, SuperAdministrador con un permiso exclusivo recién
+  sumado al catálogo, id viejo ignorado, `buildCatalog` (`needs` desconocido, id repetido, ciclo, exclusivo con
+  `needs`), un exclusivo en otro rol (400), `needs` (sumados al leer,
   `needs_permission` al guardar), nombre repetido sin importar mayúsculas, versión vieja (`role_changed`), límites
-  (40, 200, 100 roles, 50 por persona), SuperAdministrador no se cambia ni se borra, `own_role` y `own_roles`, `whoCanGrant`, borrar un rol se
+  (40, 200, 100 roles, 50 por persona), roles fijos no se borran, SuperAdministrador no se cambia,
+  Administrador solo con `fixed.editAdmin`, cada rol con su `givePermission` (también sobre uno mismo), quitarse el
+  propio SuperAdministrador (403), cuenta con rol fijo solo con `fixed.removeAccount`, `whoCanGrant`, borrar un rol se
   lo quita a quienes lo tenían.
 - **Listo cuando:** un agente puede enchufar el módulo en otro proyecto leyendo solo su `README.md`.
 
@@ -580,26 +585,28 @@ pendiente
   manejador `allow` en cada ruta de cada `routes.ts`, según permisos.md; la prueba de seguridad que falla si una ruta
   no lo declara y prueba el 403 sin roles; Administración armada por partes según permisos; `permissions` en
   `GET /api/login/account`; el permiso de cada evento y `permissionsChanged`; quitar un correo quita sus roles;
-  la migración `<ts>_roles_first_superadmin.ts`; `deploy/app-setup.sh` con la fila de `superAdmin`; los datos
-  inventados (primer usuario SuperAdministrador, segundo con un rol chico); `RF-US-03` en los comentarios que lo
+  la migración `<ts>_roles_first_admins.ts` (crea los dos roles fijos y se los da al correo activo más viejo);
+  `deploy/app-setup.sh` con las filas de `superAdmin` y `admin`; quitar una cuenta con rol fijo pide
+  `fixed.removeAccount`; los datos inventados (primer usuario con los dos roles fijos y un rol inventado con todo el
+  negocio, segundo con un rol chico); `RF-US-03` en los comentarios que lo
   citan.
 - **Pruebas:** seguridad por ruta; lo protegido no se manda (Administración); un permiso quitado rige en el pedido
   siguiente; un evento no llega a quien perdió su permiso; `permissionsChanged` a los alcanzados; migración con
-  tres correos (el más viejo queda SuperAdministrador).
+  tres correos (el más viejo queda con los dos roles fijos, los otros sin roles).
 
 **P3 · Pantalla Roles y roles por persona conectadas** (RF-US-16 a RF-US-18, RF-US-20, RF-US-25 a RF-US-28) — M · pendiente
 - **Depende de:** P1, D5.
 - **Lee:** CU-19; ADR-0047 §1–3 y §5; receta de una rebanada; `features/roles/`, `features/admin/`.
 - **Dueña de:** `src/backend/roles/` (`GET /api/roles/roles`, guardar y borrar roles con el módulo),
   `src/shared/roles/` (esquemas y tipos), `features/roles/api.ts`; en `backend/admin/`, dar y quitar roles
-  (`users.roles`; SuperAdministrador, `users.superAdmin`) con `giveRole` y `takeRole`; `GET /api/roles/grant` (quién
+  con `giveRole` y `takeRole` (cada rol con su permiso); `GET /api/roles/grant` (quién
   da un permiso, RF-US-28) y el nombre de la cuenta de Google (alcance `profile`, columna `name` en
   `authorized_user`, ADR-0047 §3); el texto de la página de privacidad (RF-US-13) que suma los roles.
-- **Pruebas:** receta; nombre repetido, límites, rol cambiado por otra persona mientras se editaba (409),
-  SuperAdministrador fijo, permisos sin lo que necesitan (400), cambiar o
-  borrar un rol propio (403), cambiar los roles propios (403), dar o quitar SuperAdministrador sin `users.superAdmin` (403), borrar un rol con
-  personas; recorrido completo
-  «crear un rol y dárselo a alguien».
+- **Pruebas:** receta; nombre repetido, límites, rol cambiado por otra persona mientras se editaba (409), roles
+  fijos (sin borrar; Administrador sin `fixed.editAdmin`, 403), permisos sin lo que necesitan (400), dar o quitar
+  Administrador o SuperAdministrador sin su permiso exclusivo (403), quitarse el propio SuperAdministrador (403),
+  darse un rol no fijo a uno mismo, borrar un rol con personas; recorrido completo «crear un rol y dárselo a
+  alguien».
 
 **P4 · Pantallas según los permisos** (RF-US-07, RF-US-22, RF-US-23, RF-US-24) — M · pendiente
 - **Depende de:** P2, P3, D5.
@@ -609,7 +616,7 @@ pendiente
   primera pantalla según permisos; los avisos de D5 conectados; en cada pantalla, las acciones sin permiso sin
   dibujar (un `can` por acción, nada copiado entre pantallas).
 - **Pruebas:** stores con permisos parciales; recorridos completos «entrar sin roles» y «perder un permiso con la
-  pantalla abierta»; las visuales de siempre (SuperAdministrador) sin cambios.
+  pantalla abierta»; las visuales de siempre (primer usuario inventado, con todo el negocio) sin cambios.
 
 ## Acciones del responsable
 

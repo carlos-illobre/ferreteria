@@ -24,12 +24,14 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 
 ## Flujo — autorizar usuarios
 1. El correo del primer usuario se carga al instalar.
-2. Quien tiene el permiso «Autorizar correos» agrega o quita correos autorizados. Un correo nuevo entra sin roles
+2. Quien tiene el permiso «Autorizar correos» agrega o quita correos autorizados; quitar el de alguien con un rol
+   fijo pide «Quitar cuentas con rol fijo», exclusivo del SuperAdministrador. Un correo nuevo entra sin roles
    (CU-19). Quitar un correo cierra sus sesiones, borra sus huellas y le quita sus roles. Nadie puede quitar su
    propio correo.
 
 ## Flujo — primer día
-1. El responsable instala el sistema con el correo del primer usuario, que es SuperAdministrador (RF-US-21).
+1. El responsable instala el sistema con el correo del primer usuario, que tiene los roles SuperAdministrador y
+   Administrador (RF-US-21).
 2. En cada dispositivo se instala la aplicación desde el menú de Chrome (la aplicación no lo ofrece).
 3. El primer usuario entra en el celular con Google y registra la huella; después entra en la laptop
    con el QR.

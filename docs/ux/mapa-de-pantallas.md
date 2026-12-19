@@ -186,18 +186,20 @@
 
 ### P-16 Administración
 - **Muestra:** parámetros agrupados por módulo con valor actual e inicial; usuarios autorizados, cada uno con sus
-  roles. Cada parte, solo con su permiso (parámetros, correos, roles).
-- **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados · dar o quitar roles a otra
-  persona (SuperAdministrador, solo con su permiso) (en el renglón propio, los roles se ven pero no se cambian, RF-US-20).
+  roles. Cada parte, solo con su permiso (parámetros, correos, roles); con solo los permisos del SuperAdministrador,
+  únicamente la lista de correos con sus roles.
+- **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados (el de alguien con un rol
+  fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
+  con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
 
 ### P-20 Roles
-- **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; SuperAdministrador primero, «Tiene todos los
-  permisos», sin acciones. Al abrir un rol, su nombre y los permisos agrupados por pantalla, cada uno con su
+- **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
+  sin acciones, y Administrador, que se cambia solo con «Cambiar el rol Administrador». Al abrir un rol, su nombre y los permisos agrupados por pantalla, cada uno con su
   explicación ([permisos.md](../requerimientos/permisos.md)).
 - **Acciones:** nuevo rol · cambiar el nombre o la descripción · marcar o desmarcar permisos (al marcar uno se marcan los que
   necesita; esos quedan fijos con «Lo necesita «…»») · borrar (con aviso si alguien lo tiene, RF-US-25).
-- **Estados:** solo SuperAdministrador (invita a crear el primer rol) · nombre repetido o vacío · rol que tiene la
-  propia persona (se ve sin acciones: «Tenés este rol: no lo podés cambiar», RF-US-20) · rol sin permisos · máximo
+- **Estados:** solo los roles fijos (invita a crear el primer rol) · nombre repetido o vacío · rol fijo (sin
+  acciones, o solo los permisos del Administrador) · rol sin permisos · máximo
   de roles alcanzado (RF-US-26) · alguien cambió el rol mientras se editaba (RF-US-27).
 
 ### P-17 Configuración
@@ -225,10 +227,10 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 |---|---|---|
 | RF-US-01 | P-01 | «Continuar con Google»; caso «Cuenta no autorizada» |
 | RF-US-02 | P-01 | Celular: huella; compu: QR que se renueva; al escanearlo, el celular pide la huella; primera vez: «Registrar la huella» |
-| RF-US-03, RF-US-15 a RF-US-17, RF-US-25 | P-20 | Roles con sus permisos y los que necesitan; SuperAdministrador fijo; aviso al borrar |
-| RF-US-18, RF-US-20 | P-16, P-20 | Roles de cada persona en la lista de correos; el renglón propio y los roles propios no se cambian |
+| RF-US-03, RF-US-15 a RF-US-17, RF-US-25 | P-20 | Roles con sus permisos y los que necesitan; los dos roles fijos; aviso al borrar |
+| RF-US-18, RF-US-20 | P-16 | Roles de cada persona en la lista de correos, cada uno con su permiso; SuperAdministrador propio no se desmarca |
 | RF-US-19, RF-US-24 | Todas · sin pantalla | El servidor verifica cada pedido; las pantallas abiertas se actualizan solas |
-| RF-US-21 | Sin pantalla | El correo de la instalación es SuperAdministrador |
+| RF-US-21 | Sin pantalla | El correo de la instalación tiene SuperAdministrador y Administrador |
 | RF-US-22, RF-US-23, RF-US-28 | Todas | Menú y acciones según permisos; avisos «No tenés permiso…» y «Todavía no tenés permisos…», con los roles y las personas que lo dan |
 | RF-US-26, RF-US-27 | P-20, P-16 | Límites; «Alguien cambió este rol mientras lo editabas…» |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |

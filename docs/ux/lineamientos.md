@@ -174,8 +174,8 @@
   «Marcar hecho» como acción principal.
 
 ## Usuarios
-- **[SI?]** Roles y permisos (CU-19): los roles los crea quien maneja el sistema; el único que trae es
-  «SuperAdministrador». Lo que alguien no puede hacer no se muestra (RF-US-22): sin botones apagados ni candados.
+- **[SI?]** Roles y permisos (CU-19): los roles los crea quien maneja el sistema; los únicos que trae son
+  «SuperAdministrador» y «Administrador». Lo que alguien no puede hacer no se muestra (RF-US-22): sin botones apagados ni candados.
   Los textos de los avisos dicen «quien maneja el sistema», no el nombre de un rol.
 - **[OK]** Los grupos de parámetros (Precios, Ventas y cobro…) son fichas dentro de la tarjeta de parámetros,
   no una columna aparte que parezca un segundo menú.
