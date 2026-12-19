@@ -2,12 +2,12 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Gate, Notice, showToast, useViewport } from "@lib/ui/index";
-import { getGoogleConfirm } from "@features/login/api";
 import { GoogleButton } from "@features/login/components/GoogleButton";
 import { answerConfirm } from "../confirmAgain";
 import { repeatPendingAction } from "../confirmReturn";
 import { session } from "../session";
 import { frameAlerts } from "./frameAlerts";
+import { confirmWithGoogle } from "./confirmWithGoogle";
 import { useFingerprintConfirm } from "./useFingerprintConfirm";
 import styles from "./ConfirmLayer.module.css";
 
@@ -43,7 +43,7 @@ const ByGoogle = (): JSX.Element => {
   const [isBusy, setIsBusy] = useState(false);
   const toGoogle = (): void => {
     setIsBusy(true);
-    void getGoogleConfirm(location.pathname);
+    void confirmWithGoogle().then((isOnItsWay) => setIsBusy(isOnItsWay));
   };
   if (state === "ready") return <Ready />;
   return (

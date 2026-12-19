@@ -4,10 +4,11 @@
 // Google, like the computer.
 import { useState } from "preact/hooks";
 import { HttpError } from "@lib/http/HttpError";
-import { getGoogleConfirm, saveFingerprintConfirm } from "@features/login/api";
+import { saveFingerprintConfirm } from "@features/login/api";
 import { fingerprintFailure, type FingerprintFailure } from "@features/login/fingerprintFailure";
 import { signInNotice, type SignInProblem } from "@features/login/signInNotice";
 import { answerConfirm } from "../confirmAgain";
+import { confirmWithGoogle } from "./confirmWithGoogle";
 
 export interface FingerprintConfirm {
   isBusy: boolean;
@@ -24,7 +25,7 @@ const notices: Record<FingerprintFailure, SignInProblem | null> = {
 
 const failed = (error: unknown): void => {
   if (error instanceof HttpError && error.code === "no_fingerprint") {
-    void getGoogleConfirm(location.pathname);
+    void confirmWithGoogle();
     return;
   }
   const notice = notices[fingerprintFailure(error)];
