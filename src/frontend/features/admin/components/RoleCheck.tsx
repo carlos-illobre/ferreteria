@@ -22,7 +22,7 @@ export const RoleCheck = ({ role, isChecked, keptNote, onChange }: RoleCheckProp
     >
       <span class={styles.texts}>
         <span class={styles.name}>{role.name}</span>
-        {role.desc && <span class={styles.desc}>{role.desc}</span>}
+        {role.description && <span class={styles.desc}>{role.description}</span>}
         {keptNote && <span class={styles.kept}>{keptNote}</span>}
       </span>
     </Check>

@@ -12,7 +12,7 @@ export interface UserRolesSheetProps {
   user: AuthorizedUser;
   roles: RoleChoice[];
   onClose: () => void;
-  // The roles the person keeps; the slice gives and takes them one by one (RF-US-27).
+  // The roles the person keeps; they are given and taken one by one (RF-US-27).
   onSave: (roles: string[]) => void;
 }
 

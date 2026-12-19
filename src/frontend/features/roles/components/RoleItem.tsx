@@ -22,7 +22,8 @@ const tileOf = (role: Role): JSX.Element => {
 const detailOf = (role: Role): string =>
   role.fixed
     ? "Rol del sistema"
-    : role.desc || (role.permissions.length ? countText(role.permissions.length, "permiso") : "Sin permisos");
+    : role.description ||
+      (role.permissions.length ? countText(role.permissions.length, "permiso") : "Sin permisos");
 
 // One role: its name, what it is and how many people have it.
 export const RoleItem = ({ role, isOpen, hasChevron, onOpen }: RoleItemProps): JSX.Element => (

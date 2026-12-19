@@ -15,7 +15,7 @@ const Left = ({ value, max }: { value: string; max: number }): JSX.Element | nul
 // The name (required, not repeated) and an optional description.
 export const RoleFields = (): JSX.Element => {
   const store = useRoles();
-  const { name, desc } = store.draft.value;
+  const { name, description } = store.draft.value;
   const problem = store.nameProblem.value;
   return (
     <div class={styles.fields}>
@@ -35,13 +35,13 @@ export const RoleFields = (): JSX.Element => {
       <Field label="Descripción" for="role-desc" isOptional>
         <Input
           id="role-desc"
-          value={desc}
+          value={description}
           rows={2}
           placeholder="Para qué es, en una línea"
-          maxLength={roleLimits.desc}
-          onInput={store.setDesc}
+          maxLength={roleLimits.description}
+          onInput={store.setDescription}
         />
-        <Left value={desc} max={roleLimits.desc} />
+        <Left value={description} max={roleLimits.description} />
       </Field>
     </div>
   );

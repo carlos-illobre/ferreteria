@@ -1,37 +1,42 @@
-// CU-19 RF-US-16 RF-US-17: what can be marked in a role and what marking it brings: the permissions it needs are
-// marked with it and stay marked while it is; the SuperAdministrador's own are never offered.
-import type { PermissionGroup, PermissionInfo } from "@shared/roles/types";
+// CU-19 RF-US-16 RF-US-17: what can be marked in a role and what marking it brings, from the catalogue: the
+// permissions it needs are marked with it (withNeeds) and stay marked while it is; the SuperAdministrador's own
+// are never offered.
+import type { PermissionCatalog, PermissionDeclaration } from "@modules/access/shared/types";
+import { withNeeds } from "@modules/access/shared/withNeeds";
+
+// The permissions of one screen, under its name.
+export interface OfferedGroup {
+  name: string;
+  permissions: PermissionDeclaration[];
+}
 
 export interface PermissionMarks {
   // The groups with what a role may have (no exclusive permission).
-  offered: PermissionGroup[];
+  offered: OfferedGroup[];
+  // Every permission of the catalogue, also the exclusive ones (the SuperAdministrador shows them).
+  all: readonly PermissionDeclaration[];
+  // An id the catalogue no longer has is dropped: it would grant nothing (ADR-0047 §2).
   mark: (marked: string[], id: string) => string[];
   // A permission another marked one needs stays as it is.
   unmark: (marked: string[], id: string) => string[];
   // The marked permissions that need this one.
-  neededBy: (marked: string[], id: string) => PermissionInfo[];
+  neededBy: (marked: string[], id: string) => PermissionDeclaration[];
 }
 
-const withNeeds = (byId: Map<string, PermissionInfo>, marked: Set<string>, id: string): void => {
-  if (marked.has(id)) return;
-  marked.add(id);
-  byId.get(id)?.needs.forEach((need) => withNeeds(byId, marked, need));
-};
-
-export const permissionMarks = (groups: PermissionGroup[]): PermissionMarks => {
-  const all = groups.flatMap((group) => group.permissions);
+export const permissionMarks = (catalog: PermissionCatalog): PermissionMarks => {
+  const all = catalog.permissions;
   const byId = new Map(all.map((permission) => [permission.id, permission]));
-  const neededBy = (marked: string[], id: string): PermissionInfo[] =>
+  const neededBy = (marked: string[], id: string): PermissionDeclaration[] =>
     all.filter((permission) => marked.includes(permission.id) && permission.needs.includes(id));
   return {
-    offered: groups
-      .map((group) => ({ ...group, permissions: group.permissions.filter((one) => !one.isExclusive) }))
+    offered: catalog.groups
+      .map(({ name, ids }) => ({
+        name,
+        permissions: ids.map((id) => byId.get(id) as PermissionDeclaration).filter((one) => !one.exclusive),
+      }))
       .filter((group) => group.permissions.length > 0),
-    mark: (marked, id) => {
-      const next = new Set(marked);
-      withNeeds(byId, next, id);
-      return [...next];
-    },
+    all,
+    mark: (marked, id) => [...withNeeds(catalog, [...marked, id])],
     unmark: (marked, id) => (neededBy(marked, id).length ? marked : marked.filter((one) => one !== id)),
     neededBy,
   };

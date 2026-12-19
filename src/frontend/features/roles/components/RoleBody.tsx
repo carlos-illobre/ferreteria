@@ -21,7 +21,7 @@ const Head = ({ role }: { role: Role | null }): JSX.Element =>
   role?.fixed ? (
     <>
       <FixedRoleNote role={role} />
-      <p class={styles.about}>{role.desc}</p>
+      <p class={styles.about}>{role.description}</p>
     </>
   ) : (
     <RoleFields />

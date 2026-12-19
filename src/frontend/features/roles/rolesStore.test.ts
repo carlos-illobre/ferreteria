@@ -54,7 +54,7 @@ describe("the list", () => {
     const { roles } = await api.getRolesData();
     expect(firstOpen(roles.filter((role) => role.fixed))).toBe("admin");
     expect(firstOpen([])).toBe(NEW_ROLE);
-    const empty = createRoles({ roles: [], groups: [] });
+    const empty = createRoles({ roles: [] });
     expect(empty.opened.value).toBeNull();
     expect(empty.isDirty.value).toBe(false);
   });
@@ -74,7 +74,7 @@ describe("editing a role", () => {
     const store = await loaded();
     store.open("mostrador");
     expect(store.isDirty.value).toBe(false);
-    store.setDesc("Otra");
+    store.setDescription("Otra");
     expect(store.isDirty.value).toBe(true);
     store.discard();
     store.setName("Caja");
@@ -109,7 +109,7 @@ describe("editing a role", () => {
     const saved: Role = {
       id: "caja",
       name: "Caja",
-      desc: "",
+      description: "",
       permissions: ["cash.manage", "sales.view"],
       people: 0,
       version: 1,
@@ -125,18 +125,18 @@ describe("editing a role", () => {
   it("RF-US-27: a role someone else changed meanwhile shows as it is now, with the notice", async () => {
     const store = await loaded();
     store.toggle("sell.charge", true);
-    const now = { ...roleOf(store, "deposito"), desc: "Cambiado", version: 2 };
+    const now = { ...roleOf(store, "deposito"), description: "Cambiado", version: 2 };
     vi.mocked(api.saveRole).mockResolvedValueOnce({ isChanged: true, role: now });
     await store.save();
     expect(store.wasChanged.value).toBe(true);
-    expect(store.draft.value).toMatchObject({ desc: "Cambiado", version: 2 });
+    expect(store.draft.value).toMatchObject({ description: "Cambiado", version: 2 });
     expect(store.draft.value.permissions).not.toContain("sell.charge");
   });
 
   it("RF-US-27: a role someone else deleted meanwhile goes away, and a notice says so", async () => {
     const store = await loaded();
     store.isPageOpen.value = true;
-    store.setDesc("Otra");
+    store.setDescription("Otra");
     vi.mocked(api.saveRole).mockResolvedValueOnce({ isChanged: true, role: null });
     await store.save();
     expect(names(store)).not.toContain("Depósito");
@@ -147,18 +147,18 @@ describe("editing a role", () => {
 
   it("RF-GE-02: a save that fails stays on screen until «Reintentar»", async () => {
     const store = await loaded();
-    store.setDesc("Otra");
+    store.setDescription("Otra");
     vi.mocked(api.saveRole).mockRejectedValueOnce(httpFailure("saveFailed"));
     await store.save();
     expect(store.isSaving.value).toBe(false);
-    expect(store.draft.value.desc).toBe("Otra");
+    expect(store.draft.value.description).toBe("Otra");
     const failure = lastToast()?.failure;
     expect(lastToast()?.text).toBe("No se pudo guardar el rol");
     vi.mocked(api.saveRole).mockResolvedValueOnce({
       isChanged: false,
-      role: { ...roleOf(store, "deposito"), desc: "Otra" },
+      role: { ...roleOf(store, "deposito"), description: "Otra" },
     });
     expect(await failure?.onRetry()).toBe(true);
-    expect(roleOf(store, "deposito").desc).toBe("Otra");
+    expect(roleOf(store, "deposito").description).toBe("Otra");
   });
 });
