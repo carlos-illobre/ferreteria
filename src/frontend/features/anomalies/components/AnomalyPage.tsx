@@ -35,7 +35,7 @@ const Body = (props: {
     <Card>
       <CardBody>
         <AnomalyHead anomaly={props.anomaly} />
-        <AnomalyDetail detail={props.anomaly.detail} />
+        <AnomalyDetail anomaly={props.anomaly} />
       </CardBody>
     </Card>
     <Meta anomaly={props.anomaly} />

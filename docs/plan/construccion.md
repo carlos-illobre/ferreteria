@@ -539,7 +539,7 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
   con la bandera (banda, un toque a Vender, «Empezar de nuevo»); recorrido `publicDemo.spec.ts` (el enlace en el
   build de producción con la dirección fijada).
 
-**M2 · Parser nuevo sin pedido automático** (RF-LP-02, RNF-31) — S · pendiente
+**M2 · Parser nuevo sin pedido automático** (RF-LP-02, RNF-31) — S · hecha
 - **Lee:** RF-LP-02, RNF-31; ADR-0025 §3; `src/backend/anomalies/` (`askParser.ts`, `parserIssue.ts`,
   `anonymizeSheet.ts`), `app/githubIssues.ts`, `features/anomalies/`.
 - **Dueña de:** cuando abrir el pedido falla (`parser_request_not_configured` o `parser_request_failed`), la
@@ -683,14 +683,19 @@ hecha
   permiso para una pantalla», «Mostrador en el celular» y «perder un permiso con la pantalla abierta»; las visuales de siempre (primer usuario inventado, con
   todo el negocio) sin cambios.
 
-**P4b · Roles y Administración según los permisos** (RF-US-16 a RF-US-18, RF-US-22) — M · pendiente
+**P4b · Roles y Administración según los permisos** (RF-US-16 a RF-US-18, RF-US-22) — M · hecha
 - **Depende de:** P3, P4a, P6.
 - **Lee:** ADR-0047 §4–5; permisos.md; `features/roles/`, `features/admin/`; la sección «Una pantalla nueva con
   permisos» de `src/CONVENTIONS.md`.
 - **Dueña de:** las pantallas Roles y Administración sin dibujar lo que la persona no puede hacer (un `canDo` por
-  acción); `getAdminData` como `AdminParts`.
+  acción); `getAdminData` como `AdminParts`; el aviso «Bloqueado desde…» de un cliente arriba de su cuenta, para
+  cualquiera que abre la página, en la compu y en el celular (`features/customers/`: ya no vive en la columna de
+  cobrar, que no ve quien no tiene «Cobrar cuentas»); la prueba visual «states › new with needs» de
+  `tests/visual/roles.spec.ts` en el celular estable, con su causa real arreglada (sin esperas fijas, umbrales ni
+  reintentos) y 20 corridas seguidas en verde.
 - **Pruebas:** stores de Roles y Administración con permisos parciales; recorrido completo de Administración con
-  una persona que tiene solo parte de sus permisos.
+  una persona que tiene solo parte de sus permisos; las capturas del aviso de cliente bloqueado («actual» y «con
+  cambios», claro y oscuro, compu y celular) aprobadas antes del PR.
 
 **S1 · Auditoría de seguridad de roles y permisos** (Constitución 2.4.4) — M · pendiente
 - **Depende de:** P4b, P5.

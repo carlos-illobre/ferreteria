@@ -1,10 +1,11 @@
 // CU-02 RF-CF-02..04, CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
 // same exports.
 import { http } from "@lib/http/http";
-import type { AdminData, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
 import type { UserRoles } from "@shared/roles/types";
 
-export const getAdminData = (): Promise<AdminData> => http.get("/api/admin/admin");
+// ADR-0047 §3: only the parts the person may see.
+export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
 
 // RF-CF-02: the changed values, applied to every user; it answers every value in use.
 export const saveParams = (values: Partial<ParamValues>): Promise<ParamValues> =>

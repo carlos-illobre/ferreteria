@@ -19,6 +19,7 @@ import { debtNote, invoiceText, lastPaymentAmount, takenTotal } from "../account
 import type { AccountView } from "../createAccount";
 import { hasChargeSide } from "../hasChargeSide";
 import { useAccount } from "../useAccount";
+import { BlockedNotice } from "./BlockedNotice";
 import { PhoneLines, PhonePayments } from "./PhoneAccountList";
 import text from "@lib/theme/text.module.css";
 import styles from "./CustomerPhone.module.css";
@@ -40,14 +41,6 @@ const Note = (): JSX.Element => {
         <>
           <br />
           {`Cuando lo llevó: ${formatMoney(takenTotal(account))} · Último pago: ${lastPaymentAmount(account)}${last ? ` el ${last.date}` : ""}`}
-        </>
-      )}
-      {account.customer.isBlocked && (
-        <>
-          <br />
-          <Pill tone="error" icon="ban">
-            Bloqueado: no lleva a cuenta
-          </Pill>
         </>
       )}
     </>
@@ -81,6 +74,7 @@ export const CustomerPhone = (): JSX.Element => {
   const store = useAccount();
   return (
     <Stack>
+      <BlockedNotice />
       <Card>
         <CardBody>
           <Hero label="Debe hoy" note={<Note />}>

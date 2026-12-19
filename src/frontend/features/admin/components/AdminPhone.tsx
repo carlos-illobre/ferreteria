@@ -1,7 +1,8 @@
-// CU-02 RF-CF-02 RF-US-01 CU-19
+// CU-02 RF-CF-02 RF-US-01 CU-19 RF-US-22
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
@@ -11,15 +12,12 @@ import { AllCan } from "./UsersCard";
 import text from "@lib/theme/text.module.css";
 import styles from "./AdminPhone.module.css";
 
-// Add an account, discard the changes or save them, at hand above the bottom bar.
-const Bar = ({ onAdd }: { onAdd: () => void }): JSX.Element => {
+// Discard the changes or save them.
+const ParamsButtons = (): JSX.Element => {
   const admin = useAdmin();
   const count = admin.changed.value.length;
   return (
-    <ActionBar>
-      <Button variant="soft" size="lg" icon="user-plus" onClick={onAdd}>
-        Agregar
-      </Button>
+    <>
       <Button
         variant="plain"
         size="lg"
@@ -39,39 +37,76 @@ const Bar = ({ onAdd }: { onAdd: () => void }): JSX.Element => {
       >
         Guardar
       </Button>
+    </>
+  );
+};
+
+// Add an account: «Agregar» asks for the address in a sheet; alone, across the bar.
+const AddAccount = ({ isAlone }: { isAlone: boolean }): JSX.Element => {
+  const [isAdding, setIsAdding] = useState(false);
+  return (
+    <>
+      <Button
+        variant="soft"
+        size="lg"
+        icon="user-plus"
+        class={isAlone ? styles.grow : undefined}
+        onClick={() => setIsAdding(true)}
+      >
+        Agregar
+      </Button>
+      {isAdding && <AddUserSheet onClose={() => setIsAdding(false)} />}
+    </>
+  );
+};
+
+// RF-US-01 RF-US-22: adding an account asks for «Autorizar correos».
+const useCanAdd = (): boolean => useAdmin().hasUsers && canDo("users.manage");
+
+// Add an account, discard the changes or save them, at hand above the bottom bar.
+const Bar = (): JSX.Element | null => {
+  const canAdd = useCanAdd();
+  const { hasParams } = useAdmin();
+  if (!canAdd && !hasParams) return null;
+  return (
+    <ActionBar>
+      {canAdd && <AddAccount isAlone={!hasParams} />}
+      {hasParams && <ParamsButtons />}
     </ActionBar>
   );
 };
 
-// ADR-0047 §3: without the parameters, who may sign in alone.
-const UsersOnly = (): JSX.Element => (
-  <Stack>
+// Who may sign in, with what their roles let.
+const Users = ({ hasTitle }: { hasTitle: boolean }): JSX.Element => (
+  <>
+    {hasTitle && <h2 class={`${text.section} ${styles.usersTitle}`}>Quién puede entrar</h2>}
     <UserList />
     <AllCan />
-  </Stack>
+  </>
 );
 
-// The phone: no group tabs; each group is a card with its title, one under the other.
+// Each group of parameters is a card with its title, one under the other.
+const Params = (): JSX.Element => (
+  <div class={styles.groups}>
+    {paramGroups.map((group) => (
+      <div key={group.id}>
+        <h2 class={`${text.section} ${styles.groupTitle}`}>{group.name}</h2>
+        <Card class={styles.card}>
+          <ParamGroupBody group={group} />
+        </Card>
+      </div>
+    ))}
+  </div>
+);
+
+// The phone: no group tabs; the parameters, then who may sign in, each only for whoever may see it (ADR-0047 §3).
 export const AdminPhone = (): JSX.Element => {
-  const [isAdding, setIsAdding] = useState(false);
-  if (!useAdmin().hasParams) return <UsersOnly />;
+  const { hasParams, hasUsers } = useAdmin();
   return (
     <Stack>
-      <div class={styles.groups}>
-        {paramGroups.map((group) => (
-          <div key={group.id}>
-            <h2 class={`${text.section} ${styles.groupTitle}`}>{group.name}</h2>
-            <Card class={styles.card}>
-              <ParamGroupBody group={group} />
-            </Card>
-          </div>
-        ))}
-      </div>
-      <h2 class={`${text.section} ${styles.usersTitle}`}>Quién puede entrar</h2>
-      <UserList />
-      <AllCan />
-      <Bar onAdd={() => setIsAdding(true)} />
-      {isAdding && <AddUserSheet onClose={() => setIsAdding(false)} />}
+      {hasParams && <Params />}
+      {hasUsers && <Users hasTitle={hasParams} />}
+      <Bar />
     </Stack>
   );
 };

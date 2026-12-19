@@ -1,10 +1,11 @@
-// CU-14 RF-CC-02 RF-CC-04 RF-US-22
+// CU-14 RF-CC-02 RF-CC-04 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Columns, Empty, Help, Segmented, Table, Toolbar } from "@lib/ui/index";
 import type { AccountView } from "../createAccount";
 import { hasChargeSide } from "../hasChargeSide";
 import { useAccount } from "../useAccount";
+import { BlockedNotice } from "./BlockedNotice";
 import { DebtCards } from "./DebtCards";
 import { OwedTable } from "./OwedTable";
 import { PaymentsTable } from "./PaymentsTable";
@@ -49,12 +50,19 @@ const List = (): JSX.Element => {
   return <Table columns={[]} empty={allPaid} />;
 };
 
-// What the customer owes and what they paid on the left; charging, always in sight on the right, for whoever may
-// charge (without it, the account takes the whole width).
-export const CustomerDesktop = (): JSX.Element => (
-  <Columns side={hasChargeSide() && <PaySide />} mainRows="auto auto minmax(0, 1fr)">
-    <DebtCards />
-    <Tools />
-    <List />
-  </Columns>
-);
+// What the customer owes and what they paid on the left, under the notice of a blocked one; charging, always in
+// sight on the right, for whoever may charge (without it, the account takes the whole width).
+export const CustomerDesktop = (): JSX.Element => {
+  const isBlocked = useAccount().account.value.customer.isBlocked;
+  return (
+    <Columns
+      side={hasChargeSide() && <PaySide />}
+      mainRows={`${isBlocked ? "auto " : ""}auto auto minmax(0, 1fr)`}
+    >
+      <BlockedNotice />
+      <DebtCards />
+      <Tools />
+      <List />
+    </Columns>
+  );
+};

@@ -1,8 +1,11 @@
-// CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18
+// CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18 RF-US-20 RF-US-22
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Avatar, Button, List, ListItem } from "@lib/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
+import type { RoleChoice } from "@shared/roles/types";
+import { canChangeRole } from "../canChangeRole";
+import { canRemoveUser } from "../canRemoveUser";
 import { useAdmin } from "../useAdmin";
 import { UserRoles } from "./UserRoles";
 import { UserRolesSheet } from "./UserRolesSheet";
@@ -33,10 +36,14 @@ const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
   );
 };
 
-// CU-19: the person's roles, to change; only once the server sends them.
+// RF-US-18 RF-US-22: the roles of the person that the one signed in may give or take; none, no key.
+const changeableOf = (user: AuthorizedUser, roles: RoleChoice[] | null): RoleChoice[] =>
+  roles?.filter(({ id }) => canChangeRole(user, id)) ?? [];
+
+// CU-19: the person's roles, to change, and their access, to take away: each only for whoever may.
 const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }): JSX.Element => (
   <>
-    {user.roles && (
+    {changeableOf(user, useAdmin().roles).length > 0 && (
       <Button
         variant="plain"
         size="sm"
@@ -47,7 +54,7 @@ const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }):
         onClick={onRoles}
       />
     )}
-    <RemoveButton user={user} />
+    {canRemoveUser(user) && <RemoveButton user={user} />}
   </>
 );
 
@@ -81,12 +88,17 @@ export const UserList = ({ class: className }: { class?: string | undefined }): 
           >
             <span class={`${text.row} ${styles.email}`}>{user.email}</span>
             <span class={text.quieter}>{user.isYou ? `Vos · ${user.lastSeen}` : user.lastSeen}</span>
-            <UserRoles user={user} roles={admin.roles} />
+            {admin.roles && <UserRoles user={user} roles={admin.roles} />}
           </ListItem>
         ))}
       </List>
       {editing && (
-        <UserRolesSheet user={editing} roles={admin.roles} onClose={() => setEditing(null)} onSave={save} />
+        <UserRolesSheet
+          user={editing}
+          roles={changeableOf(editing, admin.roles)}
+          onClose={() => setEditing(null)}
+          onSave={save}
+        />
       )}
     </>
   );
