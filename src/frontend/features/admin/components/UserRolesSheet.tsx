@@ -1,0 +1,111 @@
+// CU-19 RF-US-18 RF-US-20 RF-US-26 RF-US-29
+import type { JSX } from "preact";
+import { useState } from "preact/hooks";
+import { Button, GroupHead, Notice, Overlay, OverlayFoot } from "@lib/ui/index";
+import type { AuthorizedUser } from "@shared/admin/types";
+import { roleLimits } from "@shared/roles/roleLimits";
+import type { RoleChoice } from "@shared/roles/types";
+import { RoleCheck } from "./RoleCheck";
+import styles from "./UserRoles.module.css";
+
+export interface UserRolesSheetProps {
+  user: AuthorizedUser;
+  roles: RoleChoice[];
+  onClose: () => void;
+  // The roles the person keeps; the slice gives and takes them one by one (RF-US-27).
+  onSave: (roles: string[]) => void;
+}
+
+const differ = (one: string[], other: string[]): string[] => [
+  ...one.filter((id) => !other.includes(id)),
+  ...other.filter((id) => !one.includes(id)),
+];
+
+// RF-US-20: nobody takes their own SuperAdministrador away.
+const keptNoteOf = (user: AuthorizedUser, role: RoleChoice): string | undefined =>
+  user.isYou && role.fixed === "superAdmin" && user.roles?.includes(role.id)
+    ? "No podés quitarte este rol: así siempre queda alguien que lo tiene."
+    : undefined;
+
+interface GroupProps {
+  title: string;
+  roles: RoleChoice[];
+  sheet: UserRolesSheetProps;
+  picked: string[];
+  onPick: (picked: string[]) => void;
+}
+
+// RF-US-26: at the limit only what the person has shows, to take some away.
+const Group = ({ title, roles, sheet, picked, onPick }: GroupProps): JSX.Element | null => {
+  const shown = roles.filter(({ id }) => picked.length < roleLimits.perPerson || picked.includes(id));
+  if (!shown.length) return null;
+  return (
+    <section class={styles.group}>
+      <GroupHead>{title}</GroupHead>
+      {shown.map((role) => (
+        <RoleCheck
+          key={role.id}
+          role={role}
+          isChecked={picked.includes(role.id)}
+          keptNote={keptNoteOf(sheet.user, role)}
+          onChange={(isOn) => onPick(isOn ? [...picked, role.id] : picked.filter((id) => id !== role.id))}
+        />
+      ))}
+    </section>
+  );
+};
+
+// RF-US-26: at the limit, said first.
+const AtMax = ({ picked }: { picked: string[] }): JSX.Element | null =>
+  picked.length >= roleLimits.perPerson ? (
+    <Notice tone="urgent" icon="circle-alert" isInline>
+      {`Llegó al máximo de ${roleLimits.perPerson} roles: quitale uno para darle otro.`}
+    </Notice>
+  ) : null;
+
+const Foot = (props: { isChanged: boolean; onClose: () => void; onSave: () => void }): JSX.Element => (
+  <OverlayFoot back={{ onClick: props.onClose }}>
+    <Button variant="primary" isDisabled={!props.isChanged} onClick={props.onSave}>
+      Guardar
+    </Button>
+  </OverlayFoot>
+);
+
+// The roles of one person, to tick and untick; a fixed role asks to confirm who does it (RF-US-29).
+export const UserRolesSheet = (props: UserRolesSheetProps): JSX.Element => {
+  const { user, roles, onClose, onSave } = props;
+  const had = user.roles ?? [];
+  const [picked, setPicked] = useState(had);
+  const changed = differ(picked, had);
+  const isPowerChange = roles.some((role) => role.fixed && changed.includes(role.id));
+  const group = (title: string, of: RoleChoice[]): JSX.Element => (
+    <Group title={title} roles={of} sheet={props} picked={picked} onPick={setPicked} />
+  );
+  const foot = <Foot isChanged={changed.length > 0} onClose={onClose} onSave={() => onSave(picked)} />;
+  return (
+    <Overlay
+      title={user.isYou ? "Tus roles" : "Roles de la persona"}
+      subtitle={user.email}
+      icon="key-round"
+      foot={foot}
+      onClose={onClose}
+    >
+      <div class={styles.list}>
+        <AtMax picked={picked} />
+        {group(
+          "Del sistema",
+          roles.filter((role) => role.fixed),
+        )}
+        {group(
+          "Del negocio",
+          roles.filter((role) => !role.fixed),
+        )}
+        {isPowerChange && (
+          <Notice tone="info" icon="shield-check" isInline>
+            Para dar o quitar un rol del sistema te pedimos que confirmes que sos vos.
+          </Notice>
+        )}
+      </div>
+    </Overlay>
+  );
+};

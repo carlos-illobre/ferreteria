@@ -2,6 +2,8 @@
 import { showFailure } from "@lib/ui/index";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { loadFailure } from "@lib/store/loadFailure";
+import { adminMockParts } from "@features/admin/mocks/adminMockParts";
+import { mockUserRoles } from "@domain/mocks/roles";
 import { frameAlerts } from "./frameAlerts";
 
 // Development only (AppFrame imports it under import.meta.env.DEV): the mocks never fail, so
@@ -17,7 +19,32 @@ const flaky = (): (() => Promise<boolean>) => {
   };
 };
 
+const people = ["Ana Pérez", "Juan Gómez"];
+
+// RF-US-22 RF-US-23 RF-US-28 RF-US-29 (CU-19): the notices without permission and the confirmation of a change of
+// power, until their slices connect them (the menu stays whole: its trimming comes with them); and Administración with
+// only the SuperAdministrador's permissions.
+const roleStates: Record<string, () => void> = {
+  "sin-permiso": () => {
+    frameAlerts.lacking.value = { kind: "screen", roles: ["Encargado"], people };
+  },
+  "sin-permiso-varios": () => {
+    frameAlerts.lacking.value = { kind: "screen", roles: ["Encargado", "Gerencia"], people: ["Ana Pérez"] };
+  },
+  "sin-roles": () => {
+    frameAlerts.lacking.value = { kind: "noRoles", people };
+  },
+  confirmar: () => (frameAlerts.powerConfirm.value = "ask"),
+  "confirmar-listo": () => (frameAlerts.powerConfirm.value = "ready"),
+  "confirmar-otra-cuenta": () => (frameAlerts.powerConfirm.value = "otherAccount"),
+  "solo-superadmin": () => {
+    adminMockParts.hasParams = false;
+    mockUserRoles["usuario1@ejemplo.com"] = ["super-admin"];
+  },
+};
+
 const states: Record<string, () => void> = {
+  ...roleStates,
   "sin-conexion": () => (frameAlerts.isOffline.value = true),
   "volvio-la-conexion": () => {
     frameAlerts.isOffline.value = true;

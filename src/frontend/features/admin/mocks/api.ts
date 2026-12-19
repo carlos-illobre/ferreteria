@@ -2,7 +2,9 @@
 // tests and the stores' tests.
 import { mockDelay } from "@lib/dev/mockDelay";
 import { paramCatalog } from "@shared/admin/paramCatalog";
+import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
 import type { AdminData, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import { adminMockParts } from "./adminMockParts";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -12,10 +14,25 @@ let values = Object.fromEntries(
   Object.entries(paramCatalog).map(([id, { initial }]) => [id, initial]),
 ) as ParamValues;
 
+// CU-19: each account with its roles, and the roles that can be given (the ones made in Roles too).
+const withRoles = (user: AuthorizedUser): AuthorizedUser => ({
+  ...user,
+  roles: [...(mockUserRoles[user.email] ?? [])],
+});
+
+const roleChoices = (): NonNullable<AdminData["roles"]> =>
+  [...mockRoles]
+    .sort(
+      (one, other) =>
+        Number(Boolean(other.fixed)) - Number(Boolean(one.fixed)) ||
+        (one.fixed ? 0 : one.name.localeCompare(other.name, "es")),
+    )
+    .map(({ id, name, desc, fixed }) => (fixed ? { id, name, desc, fixed } : { id, name, desc }));
+
 export const getAdminData = async (): Promise<AdminData> => ({
-  values: { ...values },
-  categories: [...expenseCategories],
-  users: [...authorizedUsers],
+  ...(adminMockParts.hasParams ? { values: { ...values }, categories: [...expenseCategories] } : {}),
+  users: authorizedUsers.map(withRoles),
+  roles: roleChoices(),
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).

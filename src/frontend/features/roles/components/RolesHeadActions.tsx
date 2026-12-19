@@ -1,0 +1,30 @@
+// CU-19 RF-US-16 RF-US-26
+import type { JSX } from "preact";
+import { HeadActions } from "@lib/ui/index";
+import { useRoles } from "../useRoles";
+
+// «Nuevo rol» among the header's buttons, with a «?» on how roles work; at the limit it goes away (RF-US-26).
+export const RolesHeadActions = (): JSX.Element | null => {
+  const store = useRoles();
+  if (store.isAtMax.value) return null;
+  return (
+    <HeadActions
+      actions={[{ label: "Nuevo rol", icon: "plus", isMain: true, onClick: store.startNew }]}
+      helpTitle="Los roles"
+      helpLabel="Cómo funcionan los roles"
+      helpWidth={360}
+      help={
+        <>
+          <p>
+            Un <b>rol</b> es un grupo de permisos con un nombre, por ejemplo «Mostrador». Cada persona hace lo
+            que permiten sus roles; se los das en <b>Administración</b>.
+          </p>
+          <p>Al marcar un permiso se marcan solos los que necesita.</p>
+          <p>
+            <b>SuperAdministrador</b> y <b>Administrador</b> son del sistema: no se borran.
+          </p>
+        </>
+      }
+    />
+  );
+};

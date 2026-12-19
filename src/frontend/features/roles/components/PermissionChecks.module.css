@@ -1,0 +1,117 @@
+/* CU-19: the permissions of a role, by screen: two columns on the computer, one on the phone. */
+@layer components {
+  .checks {
+    display: grid;
+    gap: var(--s3);
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s3);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .total,
+  .count {
+    white-space: nowrap;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .groups {
+    columns: 2;
+    column-gap: var(--s5);
+  }
+  .group {
+    break-inside: avoid;
+    padding-bottom: var(--s4);
+  }
+  .head.head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .row {
+    display: block;
+  }
+  .perm.perm {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s3);
+    width: 100%;
+    padding: 10px var(--s3);
+    border-radius: 14px;
+    transition:
+      background-color 180ms var(--ease),
+      box-shadow 180ms var(--ease);
+  }
+  .perm input {
+    margin-top: 2px;
+    transition:
+      background-color 180ms var(--ease),
+      border-color 180ms var(--ease),
+      transform 260ms var(--spring);
+  }
+  .perm input:checked {
+    transform: scale(1.08);
+  }
+  .perm:hover {
+    background: var(--surface-hover);
+  }
+  .isOn {
+    background: var(--brand-soft);
+  }
+  .isOn:hover {
+    background: var(--brand-soft);
+  }
+  /* Needed by another marked one: it stays marked, quieter, and says which (RF-US-16). */
+  .isLocked {
+    cursor: default;
+  }
+  .isLocked input:checked {
+    background: var(--brand-text);
+    border-color: var(--brand-text);
+    opacity: 0.55;
+  }
+  .texts {
+    display: grid;
+    gap: 2px;
+  }
+  .name {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .desc {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .needed {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: var(--brand-text);
+    animation: needed-in 320ms var(--ease) both;
+  }
+  @media (max-width: 899px) {
+    .groups {
+      columns: 1;
+    }
+    .perm.perm {
+      padding: 12px var(--s3);
+    }
+  }
+  @keyframes needed-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

@@ -1,0 +1,19 @@
+/* CU-19: the list of roles: its detail line and the invitation to the first role. */
+@layer components {
+  .detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Only the fixed roles: the list keeps its height and the invitation takes the rest. */
+  .short.short {
+    flex: none;
+  }
+  .first.first {
+    padding: var(--s5) var(--s5) var(--s6);
+  }
+  .first p {
+    margin: 0;
+    max-width: 300px;
+  }
+}

@@ -1,0 +1,68 @@
+/* RF-US-22 RF-US-23: the «sin permiso» notices, in the middle of the screen's place. */
+@layer components {
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+    padding: var(--s6) 0;
+  }
+  .card {
+    width: min(560px, 100%);
+    padding: var(--s8) var(--s8) var(--s6);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-2);
+  }
+  .need {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--ink);
+  }
+  .who {
+    margin: var(--s2) 0 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+    color: var(--brand-text);
+  }
+  .anyone {
+    display: grid;
+    gap: var(--s2);
+    margin: var(--s4) 0 0;
+    padding: var(--s3) var(--s4);
+    list-style: none;
+    border-radius: 16px;
+    background: var(--sunken);
+    text-align: left;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+  .anyone li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: var(--s2);
+    align-items: start;
+  }
+  .anyone svg {
+    margin-top: 2px;
+    color: var(--brand-text);
+  }
+  .later {
+    margin: var(--s4) 0 0;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  @media (max-width: 899px) {
+    .stage {
+      place-items: start stretch;
+      padding: var(--s2) 0;
+    }
+    .card {
+      width: 100%;
+      padding: var(--s6) var(--s5) var(--s5);
+    }
+  }
+}

@@ -37,6 +37,22 @@ test("add an account (phone: a sheet)", async ({ page }) => {
   await shot(page, "admin-add-user");
 });
 
+// CU-19 RF-US-18 RF-US-29: a person's roles; a fixed one asks to confirm who gives it.
+test("roles of a person", async ({ page }) => {
+  await openAdmin(page);
+  await page.getByRole("button", { name: "Cambiar los roles" }).nth(1).click();
+  await page.getByRole("checkbox", { name: /^\s*Administrador/ }).click();
+  await shot(page, "admin-user-roles");
+});
+
+// CU-19 RF-US-20: one's own SuperAdministrador shows, but does not untick.
+test("own roles", async ({ page }) => {
+  await openAdmin(page);
+  await page.getByRole("button", { name: "Cambiar los roles" }).first().click();
+  await page.getByRole("dialog", { name: "Tus roles" }).waitFor();
+  await shot(page, "admin-own-roles");
+});
+
 test.describe("states", () => {
   test.beforeEach(({ page }) => openAdmin(page));
 

@@ -69,6 +69,7 @@ export const menu: MenuSection[] = [
     },
   },
   { id: "admin", name: "Administración", icon: "sliders-horizontal", key: "M", isMore: true },
+  { id: "roles", name: "Roles", icon: "key-round", key: "O", isMore: true },
   { id: "settings", name: "Configuración", icon: "settings", key: "G", isMore: true },
   { id: "feedback", name: "Sugerencias", icon: "message-square-text", key: "B", isMore: true },
 ];

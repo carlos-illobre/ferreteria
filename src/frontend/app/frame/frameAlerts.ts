@@ -8,12 +8,24 @@ import { waitingSends } from "@lib/ui/Toast/waitingSends";
 
 const isOldVersion = (error: unknown): boolean => error instanceof HttpError && error.kind === "oldVersion";
 
-// No connection (RF-GE-03), a new version (RF-GE-04), the screen that could not load (RF-GE-01) and the
-// session that expired (RF-US-10). In development, ?estado= sets them too (devStates.ts).
+// RF-US-22 RF-US-23 RF-US-28: what the screen shows instead when a permission is missing: a screen the person may
+// not open, or an account without roles; with the roles that have it and who can give them, by name.
+export type Lacking =
+  { kind: "screen"; roles: string[]; people: string[] } | { kind: "noRoles"; people: string[] };
+
+// RF-US-29: confirming who makes a change of power: asked, back from Google ready to save, or back with another
+// Google account.
+export type PowerConfirm = "ask" | "ready" | "otherAccount";
+
+// No connection (RF-GE-03), a new version (RF-GE-04), the screen that could not load (RF-GE-01), the
+// session that expired (RF-US-10), a missing permission (RF-US-22) and a change of power to confirm (RF-US-29).
+// In development, ?estado= sets them too (devStates.ts).
 export const frameAlerts = {
   isOffline: signal(false),
   hasNewVersion: signal(false),
   isSessionExpired: signal(false),
+  lacking: signal<Lacking | null>(null),
+  powerConfirm: signal<PowerConfirm | null>(null),
   // How to load the screen again (resolves true once it loaded); null while nothing failed, and for a load
   // the server refused for its version: only «Actualizar» helps then.
   loadRetry: computed(() => {
