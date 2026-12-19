@@ -109,7 +109,7 @@ const takeEmails = async (page: Page): Promise<void> => {
   await openRole(page);
   await page.getByRole("checkbox", { name: /^\s*Autorizar correos/ }).click();
   const isSaved = answered(page, "/api/roles/save");
-  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
   await isSaved;
 };
 

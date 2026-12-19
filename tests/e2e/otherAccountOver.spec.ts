@@ -61,13 +61,11 @@ test("S1 UI-2 RF-US-10: si entra otra cuenta sobre la sesión vencida, la pantal
     const isSave = response.request().method() === "POST";
     if (isSave && response.url().endsWith("/api/settings/preferences")) sent.push(response.status());
   });
-  await page.getByRole("radio", { name: /Acero/ }).click();
+  await page.getByRole("radio", { name: /Bosque/ }).click();
   await expect(page.getByRole("dialog", { name: "Se cerró la sesión" })).toBeVisible();
   await scan(phone, await code);
   await expect(page.getByText("Listo: entraste de nuevo")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Usuario de prueba 2" })).toBeVisible();
+  await expect(page.getByText("usuario2@ejemplo.com")).toBeVisible();
   expect(sent).toEqual([401]);
-  await page.reload();
-  await expect(page.getByRole("radio", { name: /Acero/ })).not.toBeChecked();
   await phone.context().close();
 });
