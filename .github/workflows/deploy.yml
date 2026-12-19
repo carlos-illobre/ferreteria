@@ -2,9 +2,10 @@
 # su trabajo `imagen`, que construyó la imagen al lado de la revisión: imagen.yml), compara el commit con el de la
 # imagen publicada `:main`, la que corre el servidor (solo si este workflow la firmó). Si cambió algún archivo de
 # la imagen (tools/ci/changes.mjs, con las reglas de .dockerignore), toma la imagen del artefacto «imagen» de esa
-# corrida (si su etiqueta dice ese commit), la publica en GHCR etiquetada con el commit, la firma con cosign sin
-# claves (la identidad de este workflow en `main`, deploy/signature.sh), mueve `:main` a ese mismo digest, avisa
-# al servidor por su tema secreto de ntfy y espera que `/api/health` informe ese commit (ADR-0032 §4). Si no
+# corrida (solo si su SHA-256 es el que dejó en su propio registro el trabajo que la construyó), la publica en
+# GHCR etiquetada con el commit, la firma con cosign sin claves (la identidad de este workflow en `main`,
+# deploy/signature.sh), mueve `:main` a ese mismo digest, avisa al servidor por su tema secreto de ntfy y espera
+# que `/api/health` informe ese commit (ADR-0032 §4). Si no
 # cambió (solo documentación, pruebas o herramientas), no publica ni avisa: el servidor sigue con su versión. Si
 # la revisión falló, no corre: la imagen construida queda sin publicar en el artefacto, que se borra en un día.
 # Acciones de terceros fijadas por el SHA de su commit (el comentario dice la versión). Genérico: lo propio de la
@@ -91,7 +92,10 @@ jobs:
             echo "avisar=yes" >> "$GITHUB_OUTPUT"
           fi
       # La imagen que construyó imagen.yml en la corrida de la revisión que disparó este despliegue (ya comprobó
-      # su peso); solo si su etiqueta org.opencontainers.image.revision es este commit.
+      # su peso). El artefacto lo podría haber reemplazado cualquier trabajo de esa corrida, así que solo cuenta
+      # si su SHA-256 es el que imprimió el trabajo `imagen / construir` en su propio registro, que ningún otro
+      # trabajo escribe (lo lee por la API, con actions: read; tools/ci/image-sha.mjs). La etiqueta del commit
+      # es solo una comprobación más, no una protección.
       - name: Bajar la imagen
         if: steps.cambios.outputs.publicar == 'yes'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -100,6 +104,20 @@ jobs:
           path: ${{ runner.temp }}/imagen
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: ¿Es la que se construyó?
+        if: steps.cambios.outputs.publicar == 'yes'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions"
+          auth=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json")
+          job=$(curl -fsS "${auth[@]}" "$api/runs/$RUN_ID/jobs?filter=latest&per_page=100" |
+            jq -r '[.jobs[] | select(.name == "imagen / construir" and .conclusion == "success")] |
+              if length == 1 then .[0].id else empty end')
+          [[ $job =~ ^[0-9]+$ ]] ||
+            { echo "::error::No encontré un único trabajo «imagen / construir» terminado bien en la corrida $RUN_ID."; exit 1; }
+          curl -fsSL "${auth[@]}" "$api/jobs/$job/logs" | node tools/ci/image-sha.mjs "$RUNNER_TEMP/imagen/imagen.tar"
       - name: Cargar la imagen
         if: steps.cambios.outputs.publicar == 'yes'
         run: |

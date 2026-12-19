@@ -1,6 +1,6 @@
 # La imagen de un commit de main (ADR-0032, ADR-0041 §6), construida al lado de la revisión: la llama «Revisión»
 # en cada push a main. La construye en un runner ARM64 de GitHub, comprueba su peso y la deja en el artefacto
-# «imagen» de esa corrida, por un día. No publica, no firma ni avisa a nadie, y su token solo puede leer: eso lo
+# «imagen» de esa corrida, por un día, con su SHA-256 en el registro del trabajo. No publica, no firma ni avisa a nadie, y su token solo puede leer: eso lo
 # hace «Despliegue» (deploy.yml), y solo si toda la corrida de la revisión terminó bien. Acciones de terceros
 # fijadas por el SHA de su commit (el comentario dice la versión). Genérico: lo propio de la aplicación (tope de
 # la imagen) sale de deploy/app.conf.
@@ -8,6 +8,10 @@ name: Imagen
 
 on:
   workflow_call:
+    outputs:
+      sha256:
+        description: El SHA-256 del archivo de la imagen del artefacto «imagen».
+        value: ${{ jobs.construir.outputs.sha256 }}
 
 permissions:
   contents: read
@@ -17,6 +21,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
+    outputs:
+      sha256: ${{ steps.sha.outputs.sha256 }}
     env:
       COMMIT: ${{ github.sha }}
     steps:
@@ -59,6 +65,16 @@ jobs:
           test "$bytes" -le "$MAX_IMAGE_BYTES"
       - name: Guardar
         run: docker save -o "$RUNNER_TEMP/imagen.tar" "$IMAGE"
+      # El SHA-256 del archivo, en el registro de este trabajo (y en su salida): cualquier trabajo de la corrida
+      # podría reemplazar el artefacto, pero nadie más escribe este registro. deploy.yml lo lee de ahí y publica
+      # solo un archivo con ese SHA-256 (tools/ci/image-sha.mjs). Un paso propio, así la línea no se mezcla con
+      # lo que imprime el build.
+      - name: SHA-256 de la imagen
+        id: sha
+        run: |
+          sum=$(sha256sum "$RUNNER_TEMP/imagen.tar" | cut -d' ' -f1)
+          echo "imagen-sha256=$sum"
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: imagen
