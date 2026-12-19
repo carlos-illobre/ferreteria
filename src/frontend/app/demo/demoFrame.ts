@@ -2,8 +2,10 @@
 // in a frame (features/login/demo/DemoPhone.tsx), opened with ?demo=1. There it runs on the invented data of mocks
 // mode, without a session and without asking the server anything. ?demo=1 counts only in a frame of a page of this
 // same site, and it only swaps where the data comes from (demoMocks.ts): it never reaches the real data.
+import { isTopPage } from "@lib/frame/isTopPage";
+
 const isSameSiteFrame = (): boolean => {
-  if (window.self === window.top) return false;
+  if (isTopPage()) return false;
   try {
     return window.parent.location.origin === location.origin;
   } catch {

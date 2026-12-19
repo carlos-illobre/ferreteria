@@ -1,11 +1,11 @@
 // RF-US-14: the public demo, the GitHub Pages build with invented data (ADR-0015). Two build-time values, never
 // literals in the code: VITE_PUBLIC_DEMO=1 (set only by frontend-pages.yml) turns the build into the demo;
 // VITE_PUBLIC_DEMO_URL (deploy.yml, from the repository) is where the real Ingreso sends whoever wants to try it.
+import { isTopPage } from "@lib/frame/isTopPage";
 import { localValue } from "@lib/storage/localValue";
 import { sessionValue } from "@lib/storage/sessionValue";
 
 // The sample phone of the computer's Ingreso is the app in a frame: it is not the demo, it shows no notice.
-const isTopPage = (): boolean => globalThis.top === globalThis.self;
 
 const isDemoBuild = (): boolean => import.meta.env.VITE_PUBLIC_DEMO === "1";
 
