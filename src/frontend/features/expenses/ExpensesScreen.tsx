@@ -1,8 +1,9 @@
-// CU-15 RF-RE-03
+// CU-15 RF-RE-03 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { useLoaded } from "@lib/store/useLoaded";
 import { HeadActions, useStoredView, useViewport } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { getExpensesData } from "./api";
 import { AddCostDialog } from "./components/AddCostDialog";
 import { ExpensesDesktop } from "./components/ExpensesDesktop";
@@ -21,7 +22,7 @@ const Adding = ({ expenses }: { expenses: ExpensesStore }): JSX.Element | null =
 
 // Costos fijos: note the month's fixed costs and taxes paid, and confirm the recurring ones, as a list
 // or as a board («Para confirmar», «Pagados»). The categories are a parameter of Administración (CU-15
-// «Parámetros»): the header takes there.
+// «Parámetros»): the header takes there, for whoever may change them (RF-US-22).
 export const ExpensesScreen = (): JSX.Element | null => {
   const expenses = useLoaded(loadExpenses, [], { isBeforePaint: true });
   const isPhone = useViewport().isPhone.value;
@@ -36,7 +37,7 @@ export const ExpensesScreen = (): JSX.Element | null => {
   };
   return (
     <ExpensesContext.Provider value={expenses}>
-      <HeadActions actions={[categories]} view={stored} />
+      <HeadActions actions={canDo("params.edit") ? [categories] : []} view={stored} />
       {isPhone ? (
         <ExpensesPhone isBoard={stored.view === "board"} />
       ) : (

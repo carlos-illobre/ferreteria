@@ -9,9 +9,10 @@ import { waitingSends } from "@lib/ui/Toast/waitingSends";
 const isOldVersion = (error: unknown): boolean => error instanceof HttpError && error.kind === "oldVersion";
 
 // RF-US-22 RF-US-23 RF-US-28: what the screen shows instead when a permission is missing: a screen the person may
-// not open, or an account without roles; with the roles that have it and who can give them, by name.
+// not open, or an account without roles; with the roles that have it (null: not known) and who can give them, by
+// name.
 export type Lacking =
-  { kind: "screen"; roles: string[]; people: string[] } | { kind: "noRoles"; people: string[] };
+  { kind: "screen"; roles: string[] | null; people: string[] } | { kind: "noRoles"; people: string[] };
 
 // RF-US-29: confirming who makes a change of power: asked, back from Google ready to save, or back with another
 // Google account.
@@ -19,7 +20,8 @@ export type PowerConfirm = "ask" | "ready" | "otherAccount";
 
 // No connection (RF-GE-03), a new version (RF-GE-04), the screen that could not load (RF-GE-01), the
 // session that expired (RF-US-10), a missing permission (RF-US-22) and a change of power to confirm (RF-US-29).
-// In development, ?estado= sets them too (devStates.ts).
+// In development, ?estado= sets them too (devStates.ts); lacking, set, goes over what the permissions say
+// (app/lackingOf.ts).
 export const frameAlerts = {
   isOffline: signal(false),
   hasNewVersion: signal(false),

@@ -3,7 +3,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@lib/ui/Toast/lastToast";
+import { myPermissions } from "@domain/Access/myPermissions";
 import * as api from "./api";
+import { hasCashButton } from "./hasCashButton";
 import { failures, inScreen, loaded, resetEachTest } from "./salesTestStore";
 import { useCashCount, type CashCount } from "./useCashCount";
 
@@ -55,6 +57,18 @@ describe("closing it (RF-VE-09)", () => {
     expect(lastToast()?.text).toBe("Caja cerrada · la diferencia quedó en Anomalías");
     lastToast()?.action?.onClick();
     expect(navigate).toHaveBeenCalledWith("/anomalies");
+  });
+
+  it("RF-US-22: without «Ver anomalías» the close says where the difference went, without «Ver»", async () => {
+    const store = await loaded();
+    myPermissions.value = new Set(["sales.view", "cash.manage"]);
+    store.closeCash(
+      { time: "19:05", by: "x", differences: [{ paymentMethod: "cash", amount: -2000 }] },
+      navigate,
+    );
+    myPermissions.value = null;
+    expect(lastToast()?.text).toBe("Caja cerrada · la diferencia quedó en Anomalías");
+    expect(lastToast()?.action).toBeUndefined();
   });
 
   it("RF-VE-09: everything matched, it says so", async () => {
@@ -117,5 +131,17 @@ describe("«Ver el cierre»", () => {
     const store = await loaded();
     store.showClose();
     expect(lastToast()).toBeUndefined();
+  });
+});
+
+describe("the cash register's button (RF-US-22)", () => {
+  it("RF-US-22: opening and closing it ask for «Caja»; how it was closed, only for seeing the sales", async () => {
+    const { day } = await loaded();
+    const closed = { ...day.value, close: { time: "19:05", by: "Ana", differences: [] } };
+    myPermissions.value = new Set(["sales.view"]);
+    expect([hasCashButton(day.value), hasCashButton(closed)]).toEqual([false, true]);
+    myPermissions.value = new Set(["sales.view", "cash.manage"]);
+    expect([hasCashButton(day.value), hasCashButton(closed)]).toEqual([true, true]);
+    myPermissions.value = null;
   });
 });

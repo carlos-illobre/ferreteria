@@ -21,9 +21,9 @@ const flaky = (): (() => Promise<boolean>) => {
 
 const people = ["Ana Pérez", "Juan Gómez"];
 
-// RF-US-22 RF-US-23 RF-US-28 RF-US-29 (CU-19): the notices without permission and the confirmation of a change of
-// power, until their slices connect them (the menu stays whole: its trimming comes with them); and Administración with
-// only the SuperAdministrador's permissions.
+// RF-US-22 RF-US-23 RF-US-28 RF-US-29 (CU-19): the notices without permission, with invented names (the sample user
+// may do everything, so its menu stays whole), the confirmation of a change of power, and Administración with only
+// the SuperAdministrador's permissions.
 const roleStates: Record<string, () => void> = {
   "sin-permiso": () => {
     frameAlerts.lacking.value = { kind: "screen", roles: ["Encargado"], people };

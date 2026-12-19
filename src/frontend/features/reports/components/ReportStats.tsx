@@ -1,7 +1,8 @@
-// CU-16 RF-RE-02 RF-RE-03 RF-RE-05
+// CU-16 RF-RE-02 RF-RE-03 RF-RE-05 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { CountUp, Stat, Stats, useViewport, type IconName } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { periodResult } from "@shared/reports/periodResult";
 import type { StatDetail } from "../createReports";
 import { useReports } from "../useReports";
@@ -51,7 +52,8 @@ const useValues = (): Record<Card["id"], number> => {
   };
 };
 
-// Sales, estimated profit, fixed costs and the result; each opens its detail (the fixed costs, their screen).
+// Sales, estimated profit, fixed costs and the result; each opens its detail (the fixed costs, their screen, for
+// whoever may open it: RF-US-22).
 export const ReportStats = (): JSX.Element => {
   const { report, detail } = useReports();
   const values = useValues();
@@ -68,7 +70,7 @@ export const ReportStats = (): JSX.Element => {
           class={styles.stat}
           label={card.label}
           note={report.value.changes[card.id]}
-          onClick={() => open(card.id)}
+          {...((card.id !== "fixedCosts" || canDo("expenses.manage")) && { onClick: () => open(card.id) })}
         >
           <CountUp value={values[card.id]} />
         </Stat>

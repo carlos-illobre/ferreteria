@@ -1,16 +1,17 @@
-// CU-07 CU-08 RF-PR-01 RF-IN-07 RF-US-07
+// CU-07 CU-08 RF-PR-01 RF-IN-07 RF-US-07 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@lib/theme/text.module.css";
 import { ActionBar, Button, Card, CardBody, Stack, Thumb } from "@lib/ui/index";
-import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
+import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import { useProductRecord } from "../useProductRecord";
 import { PhoneData } from "./PhoneData";
 import { PhoneHistory } from "./PhoneHistory";
 import { PriceHero } from "./PriceHero";
+import { RecordMarkup } from "./RecordMarkup";
 import { StatusNotice } from "./StatusNotice";
 import { BelowMin } from "./StockCard";
 import { StockGrid } from "./StockGrid";
@@ -23,38 +24,37 @@ const PriceBox = (): JSX.Element => {
     <Card>
       <CardBody>
         <div class={styles.row}>
-          <Thumb
-            src={product.photoUrl}
-            {...photoLabels(product)}
-            onClick={() => (record.isTakingPhoto.value = true)}
-          />
+          <Thumb src={product.photoUrl} {...photoTap(product, () => (record.isTakingPhoto.value = true))} />
           <div class={text.grow}>
             <div class={text.row}>{product.name}</div>
             <div class={text.quieter}>{`${product.brand} · ${product.supplier} · ${product.code}`}</div>
           </div>
         </div>
         <PriceHero hasLabel={false} />
-        <MarkupPicker
-          markups={record.data.settings.markups}
-          value={record.markup.value}
-          onChange={record.setMarkup}
-        />
+        <RecordMarkup />
       </CardBody>
     </Card>
   );
 };
 
-const StockButtons = (): JSX.Element => {
+// Counting opens Inventario («Contar stock»); writing off asks for «Cambiar productos».
+const StockButtons = (): JSX.Element | null => {
   const record = useProductRecord();
   const navigate = useNavigate();
+  const [canCount, canWriteOff] = [canDo("count.save"), canDo("products.edit")];
+  if (!canCount && !canWriteOff) return null;
   return (
     <div class={styles.row}>
-      <Button variant="soft" class={text.grow} onClick={() => navigate("/count")}>
-        Contar
-      </Button>
-      <Button variant="plain" class={text.grow} onClick={() => (record.isWritingOff.value = true)}>
-        Dar de baja
-      </Button>
+      {canCount && (
+        <Button variant="soft" class={text.grow} onClick={() => navigate("/count")}>
+          Contar
+        </Button>
+      )}
+      {canWriteOff && (
+        <Button variant="plain" class={text.grow} onClick={() => (record.isWritingOff.value = true)}>
+          Dar de baja
+        </Button>
+      )}
     </div>
   );
 };
@@ -84,9 +84,11 @@ export const ProductPhone = (): JSX.Element => {
       <PhoneData />
       <PhoneHistory />
       <StockButtons />
-      <ActionBar>
-        <AddToSaleButton productId={product.id} isDisabled={status === "notForSale"} hasIcon={false} />
-      </ActionBar>
+      {canDo("sell.charge") && (
+        <ActionBar>
+          <AddToSaleButton productId={product.id} isDisabled={status === "notForSale"} hasIcon={false} />
+        </ActionBar>
+      )}
     </Stack>
   );
 };

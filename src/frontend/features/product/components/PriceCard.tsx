@@ -1,13 +1,14 @@
-// CU-07 RF-PR-01 RF-PR-02 RF-PR-04 RF-LP-14 RF-US-07
+// CU-07 RF-PR-01 RF-PR-02 RF-PR-04 RF-LP-14 RF-US-07 RF-US-22
 import type { JSX } from "preact";
 import { formatPercent } from "@lib/format/formatPercent";
 import { Card, CardBody, Help } from "@lib/ui/index";
-import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
+import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import { useProductRecord } from "../useProductRecord";
 import { PriceCompare } from "./PriceCompare";
 import { PriceHero } from "./PriceHero";
+import { RecordMarkup } from "./RecordMarkup";
 import { StatusPill } from "./StatusPill";
 
 const PriceHelp = ({ supplier, discount }: { supplier: string; discount: number | null }): JSX.Element => (
@@ -32,7 +33,8 @@ const PriceHelp = ({ supplier, discount }: { supplier: string; discount: number 
 );
 
 // RF-PR-01..05, RF-PR-09: the suggested sale price, its markup, how it comes out, and the prices to
-// compare it with; «Agregar a la venta» at the bottom (not for a product not for sale, RF-LP-14).
+// compare it with; «Agregar a la venta» at the bottom (not for a product not for sale, RF-LP-14). Choosing the % asks
+// for «Cambiar productos»; adding to the sale, for «Vender».
 export const PriceCard = (): JSX.Element => {
   const record = useProductRecord();
   const { product, status } = record.file.value;
@@ -50,15 +52,15 @@ export const PriceCard = (): JSX.Element => {
       isFill
       isPop
       isFootStacked
-      foot={<AddToSaleButton productId={product.id} isDisabled={status === "notForSale"} />}
+      foot={
+        canDo("sell.charge") && (
+          <AddToSaleButton productId={product.id} isDisabled={status === "notForSale"} />
+        )
+      }
     >
       <CardBody isScroll>
         <PriceHero />
-        <MarkupPicker
-          markups={record.data.settings.markups}
-          value={record.markup.value}
-          onChange={record.setMarkup}
-        />
+        <RecordMarkup />
         <ProductPricing
           product={product}
           markup={record.markup.value}

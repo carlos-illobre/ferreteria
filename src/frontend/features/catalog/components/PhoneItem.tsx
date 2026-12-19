@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import text from "@lib/theme/text.module.css";
 import { ListItem, Pill, Thumb } from "@lib/ui/index";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
@@ -25,11 +25,7 @@ export const PhoneItem = ({ product }: PhoneItemProps): JSX.Element => {
   return (
     <ListItem
       lead={
-        <Thumb
-          src={thumbOf(product)}
-          {...photoLabels(product)}
-          onClick={() => (catalog.photoId.value = product.id)}
-        />
+        <Thumb src={thumbOf(product)} {...photoTap(product, () => (catalog.photoId.value = product.id))} />
       }
       end={
         <span class={text.row}>

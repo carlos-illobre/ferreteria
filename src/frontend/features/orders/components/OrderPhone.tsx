@@ -1,8 +1,10 @@
-// CU-12 RF-CO-01 RF-CO-05 RF-IN-07 RF-LP-16
+// CU-12 RF-CO-01 RF-CO-05 RF-IN-07 RF-LP-16 RF-US-22
 import type { JSX } from "preact";
 import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
+import { canDo } from "@domain/Access/canDo";
 import { dayMonth } from "@shared/dates/dayMonth";
+import type { OrderStatus } from "@shared/orders/types";
 import { isAwaited } from "../orderLook";
 import { arrivalText } from "../orderStatusText";
 import { useOrder } from "../useOrder";
@@ -52,16 +54,16 @@ const Terms = (): JSX.Element => {
   );
 };
 
-// The main action in the bar: send it, receive it, or where it is once closed.
-const Bar = (): JSX.Element => {
-  const { status } = useOrder().order.value;
-  return (
-    <ActionBar>
-      {status === "draft" && <SendButton />}
-      {isAwaited(status) && <ReceiveButton hasIcon={false} />}
-      {(status === "received" || status === "cancelled") && <OrderNotice />}
-    </ActionBar>
-  );
+// The main action in the bar: send it, receive it (with «Recibir mercadería»), or where it is once closed.
+const barOf = (status: OrderStatus): JSX.Element | null => {
+  if (status === "draft") return <SendButton />;
+  if (!isAwaited(status)) return <OrderNotice />;
+  return canDo("receive.save") ? <ReceiveButton hasIcon={false} /> : null;
+};
+
+const Bar = (): JSX.Element | null => {
+  const action = barOf(useOrder().order.value.status);
+  return action && <ActionBar>{action}</ActionBar>;
 };
 
 // The phone: the same as the computer in one column; a line is tapped to change it.

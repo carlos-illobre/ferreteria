@@ -1,6 +1,7 @@
 // CU-06
 import type { JSX } from "preact";
 import { useViewport } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { sectionOf } from "../sectionOf";
 import { useGo } from "../useGo";
 import { useSlidingInk } from "@lib/ui/Segmented/useSlidingInk";
@@ -13,10 +14,10 @@ export interface FrameTabsProps {
 }
 
 // The tabs of a section, as a segmented switch: the active one is a filled pill that slides. The active tab
-// also goes back to its list from a screen opened from it (docs/ux/lineamientos.md «Volver»). Without tabs,
-// nothing.
+// also goes back to its list from a screen opened from it (docs/ux/lineamientos.md «Volver»). Only the tabs the
+// person may open (RF-US-22); with fewer than two, nothing.
 export const FrameTabs = ({ screenId, tabId }: FrameTabsProps): JSX.Element | null => {
-  const tabs = sectionOf(tabId)?.tabs ?? [];
+  const tabs = (sectionOf(tabId)?.tabs ?? []).filter((tab) => canDo(...tab.permissions));
   const go = useGo();
   const { box: strip } = useSlidingInk<HTMLDivElement>(tabId, "[aria-selected=true]");
   const look = useViewport().isPhone.value ? styles.phone : styles.desktop;

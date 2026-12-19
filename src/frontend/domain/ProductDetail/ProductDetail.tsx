@@ -1,7 +1,8 @@
-// CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13
+// CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13 RF-US-22
 import type { JSX } from "preact";
 import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import type { Product } from "@shared/sell/types";
+import { canDo } from "../Access/canDo";
 import { ProductHead } from "../ProductHead/ProductHead";
 import { ManualNotice } from "./ManualNotice";
 import { ProductMarkup } from "./ProductMarkup";
@@ -29,12 +30,15 @@ export interface ProductDetailProps {
   onClose: () => void;
 }
 
+// The product's screen opens with «Ver productos».
 const DetailFoot = ({ onOpenCard, onClose }: ProductDetailProps): JSX.Element => (
   <OverlayFoot
     start={
-      <Button variant="plain" icon="external-link" onClick={onOpenCard}>
-        Ver la ficha completa
-      </Button>
+      canDo("products.view") && (
+        <Button variant="plain" icon="external-link" onClick={onOpenCard}>
+          Ver la ficha completa
+        </Button>
+      )
     }
   >
     <Button variant="soft" onClick={onClose}>

@@ -41,9 +41,9 @@ export const PhoneFrame = ({ screenId, tabId, title, back, children }: FrameProp
           </header>
           {!back && <FrameTabs screenId={screenId} tabId={tabId} />}
           <section key={screenId} class={`${styles.screen} ${fade}`}>
-            <ScreenLoadFailed>
-              <ScreenLacking>{children}</ScreenLacking>
-            </ScreenLoadFailed>
+            <ScreenLacking screenId={screenId}>
+              <ScreenLoadFailed>{children}</ScreenLoadFailed>
+            </ScreenLacking>
           </section>
         </div>
       </div>

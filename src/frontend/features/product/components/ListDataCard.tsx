@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import text from "@lib/theme/text.module.css";
 import { Card, CardBody, Facts, Help, Pill, Thumb } from "@lib/ui/index";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import type { ProductFile } from "@shared/catalog/types";
 import { useProductRecord } from "../useProductRecord";
 import { BarcodeList } from "./BarcodeList";
@@ -49,8 +49,7 @@ export const ListDataCard = (): JSX.Element => {
           <Thumb
             src={product.photoUrl}
             size="lg"
-            {...photoLabels(product)}
-            onClick={() => (record.isTakingPhoto.value = true)}
+            {...photoTap(product, () => (record.isTakingPhoto.value = true))}
           />
           <div>
             <div class={text.row}>{product.name}</div>

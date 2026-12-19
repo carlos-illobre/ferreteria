@@ -1,6 +1,7 @@
-// CU-14 RF-CC-01 RF-CC-02 RF-CC-04 RF-CC-06
+// CU-14 RF-CC-01 RF-CC-02 RF-CC-04 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
+import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@shared/money/formatMoney";
 import {
   Bars,
@@ -66,7 +67,7 @@ const DebtHelp = (): JSX.Element => (
 );
 
 // How much the customers owe in all, who owes the most, what came in each month, and who to chase;
-// «Agregar un cliente» at the foot.
+// «Agregar un cliente» at the foot, with «Cambiar clientes».
 export const DebtSide = (): JSX.Element => {
   const customers = useCustomers();
   const summary = debtSummary(customers.customers.value);
@@ -82,7 +83,13 @@ export const DebtSide = (): JSX.Element => {
     </Button>
   );
   return (
-    <Card tag="aside" isScroll isPop isFootStacked foot={add} footHint="Solo hace falta el nombre">
+    <Card
+      tag="aside"
+      isScroll
+      isPop
+      isFootStacked
+      {...(canDo("customers.edit") && { foot: add, footHint: "Solo hace falta el nombre" })}
+    >
       <CardBody gap="s4">
         <Hero
           label="Te deben en total"

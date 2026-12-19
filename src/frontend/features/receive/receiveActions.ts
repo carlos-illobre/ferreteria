@@ -1,7 +1,8 @@
-// CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-05 RF-GE-07 RF-GE-09 RNF-08 ADR-0030 §2
+// CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-05 RF-GE-07 RF-GE-09 RNF-08 RF-US-22 ADR-0030 §2
 import { countText } from "@lib/format/countText";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
 import { showToast } from "@lib/ui/Toast/showToast";
+import { canDo } from "@domain/Access/canDo";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { unitsToStock } from "@shared/receive/unitsToStock";
@@ -78,7 +79,7 @@ const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => 
       text: `Se sumaron ${units} unidades al stock · ${countText(warnings, "aviso")} en Anomalías`,
       isOk: true,
       undoneText: "Se sacaron esas unidades del stock: el remito volvió a revisión",
-      action: { label: "Ver", onClick: () => go("/anomalies") },
+      ...(canDo("anomalies.view") && { action: { label: "Ver", onClick: () => go("/anomalies") } }),
     },
     send: (key) => saveReceiving(receiving, key),
     undo: () => {

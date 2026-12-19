@@ -1,7 +1,8 @@
-// CU-10 RF-VE-09 RF-VE-13
+// CU-10 RF-VE-09 RF-VE-13 RF-US-22
 import type { JSX } from "preact";
 import { Card, CardBody, CountUp, Help, Hero } from "@lib/ui/index";
 import { expectedTotal } from "@shared/sales/cashTotals";
+import { hasCashButton } from "../hasCashButton";
 import { useSales } from "../useSales";
 import { useChange } from "../useChange";
 import { ByMethod } from "./ByMethod";
@@ -30,17 +31,15 @@ const BoxHelp = (): JSX.Element => (
 // The cash register of the day: its state, what should be in it by payment method, the sales by
 // hour and the button to open or close it, which stays in sight while the rest scrolls.
 export const CashBox = (): JSX.Element => {
-  const { sales, opening } = useSales().day.value;
+  const day = useSales().day.value;
+  const { sales, opening } = day;
   const change = useChange();
+  const foot = {
+    foot: <CashButton hasIcon />,
+    footHint: opening ? "Se cierra una vez por día, al terminar" : "Se abre una vez por día, al empezar",
+  };
   return (
-    <Card
-      tag="aside"
-      isFill
-      isPop
-      isFootStacked
-      foot={<CashButton hasIcon />}
-      footHint={opening ? "Se cierra una vez por día, al terminar" : "Se abre una vez por día, al empezar"}
-    >
+    <Card tag="aside" isFill isPop isFootStacked {...(hasCashButton(day) && foot)}>
       <CardBody gap="s4" isScroll class={styles.body}>
         <CashBoxHead />
         <Hero

@@ -1,20 +1,17 @@
-// The main sections at hand; the rest, and «Salir», in «Más».
+// The main sections at hand; the rest, and «Salir», in «Más»; only what the person may open (RF-US-22).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Icon, Menu, type IconName, type MenuItem } from "@lib/ui/index";
 import { firstScreenOf } from "../firstScreenOf";
-import { menu } from "../menu";
 import { sectionOf } from "../sectionOf";
 import { session } from "../session";
+import { shownMenu } from "../shownMenu";
 import { useGo } from "../useGo";
 import styles from "./BottomBar.module.css";
 
 export interface BottomBarProps {
   screenId: string;
 }
-
-const main = menu.filter((section) => !section.isMore);
-const more = menu.filter((section) => section.isMore);
 
 // «Salir»: the session ends (CU-01) and Ingreso opens.
 const leave = (go: (screenId: string) => void): void => {
@@ -46,6 +43,9 @@ export const BottomBar = ({ screenId }: BottomBarProps): JSX.Element => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const active = sectionOf(screenId);
   const go = useGo();
+  const sections = shownMenu();
+  const main = sections.filter((section) => !section.isMore);
+  const more = sections.filter((section) => section.isMore);
   const items: (MenuItem | "separator")[] = [
     ...more.map((section) => ({
       icon: section.icon as IconName,
@@ -64,7 +64,7 @@ export const BottomBar = ({ screenId }: BottomBarProps): JSX.Element => {
           key={section.id}
           icon={section.icon as IconName}
           label={section.short ?? section.name}
-          isActive={section === active}
+          isActive={section.id === active?.id}
           onClick={() => go(firstScreenOf(section))}
           {...(section.count === undefined ? {} : { count: section.count })}
         />

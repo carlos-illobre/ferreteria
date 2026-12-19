@@ -2,20 +2,31 @@
 // starts; without a session (never signed in, the computer's Chrome was closed, the phone's new day, RF-US-09)
 // the app opens Ingreso, at the site's address; an account taken away (RF-US-31) forgets what the device kept first.
 // Never personal data in the code (docs/ux/lineamientos.md): the user
-// comes from the server.
+// comes from the server, with what they may do (ADR-0047 §4), asked again whenever it changes (RF-US-24).
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { HttpError } from "@lib/http/HttpError";
 import { useViewport } from "@lib/ui/useViewport/useViewport";
+import { myPermissions } from "@domain/Access/myPermissions";
+import { canDo } from "@domain/Access/canDo";
 import { forgetCatalog } from "@domain/DeviceCatalog/deviceCatalog";
-import { deleteSession, getAccount, isSessionSimulated, listenAccountRemoved } from "@features/login/api";
+import {
+  deleteSession,
+  getAccount,
+  isSessionSimulated,
+  listenAccountRemoved,
+  listenPermissionsChanged,
+} from "@features/login/api";
 import { forgetKeptSale } from "@features/sell/keptSale";
-import type { Account } from "@shared/login/types";
+import type { Account, SignedInAccount } from "@shared/login/types";
 import { findScreen } from "./findScreen";
+import { homeScreen } from "./homeScreen";
+import { menuCounts } from "./menuCounts";
+import { routePath } from "./routePath";
+import { screens } from "./screens";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
 const LOGIN = import.meta.env.BASE_URL;
-const SELL = `${import.meta.env.BASE_URL}sell`;
 
 // Out: no session. The sample phone of the computer's Ingreso is the app in a frame: it stays where it is. An account
 // taken away leaves by itself (leaveRemoved), once the device forgot what it kept.
@@ -30,8 +41,8 @@ const toIngreso = (): void => {
   if (!findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
 };
 
-// RF-US-07: the computer's Ingreso with a session goes on to Vender, replacing the address. Not back from Google
-// (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
+// RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
+// Google (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
 // computer's code (RF-US-02); not with sample data, always signed in, or Ingreso could not be seen.
 const goesOn = (): boolean =>
   findScreen(location.pathname)?.id === "login" &&
@@ -39,10 +50,16 @@ const goesOn = (): boolean =>
   !useViewport().isPhone.value &&
   !isSessionSimulated;
 
-const goOn = (): void => {
-  if (!goesOn()) return;
-  history.replaceState(null, "", SELL);
-  // The router follows the address on popstate (preact-iso): Vender opens without loading the page again.
+// RF-US-07 RF-US-23: entering at Vender without «Vender» goes on to the first screen the person may open; without
+// any, Vender's place shows «Todavía no tenés permisos.» (app/lackingOf.ts).
+const entersElsewhere = (): boolean => findScreen(location.pathname)?.id === "sell" && !canDo("sell.charge");
+
+const goHome = (): void => {
+  if (!goesOn() && !entersElsewhere()) return;
+  const home = screens.find(({ id }) => id === (homeScreen() ?? "sell"));
+  if (!home || findScreen(location.pathname) === home) return;
+  history.replaceState(null, "", routePath(home.path));
+  // The router follows the address on popstate (preact-iso): the screen opens without loading the page again.
   dispatchEvent(new PopStateEvent("popstate"));
 };
 
@@ -56,14 +73,48 @@ const leaveRemoved = async (): Promise<void> => {
 // One listener, however many times the session loads.
 const onRemoved = (): void => void leaveRemoved();
 
-const load = async (): Promise<void> => {
+const signedIn = (signedInAccount: SignedInAccount): void => {
+  user.value = signedInAccount.account;
+  myPermissions.value = new Set(signedInAccount.permissions);
+};
+
+// RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
+// Hidden, the page has no event channel (ADR-0030 §1): back in sight, it asks once for what it may have missed.
+const reload = async (): Promise<void> => {
   try {
-    user.value = (await getAccount()).account;
-    listenAccountRemoved(onRemoved);
-    goOn();
-  } catch (error) {
-    if (isOut(error)) toIngreso();
+    signedIn(await getAccount());
+    await menuCounts.load();
+  } catch {
+    // Without an answer the screen keeps what it had; the server refuses what it must anyway.
   }
+};
+const onPermissionsChanged = (): void => void reload();
+const onVisible = (): void => {
+  if (document.visibilityState === "visible") void reload();
+};
+
+let loading: Promise<void> | null = null;
+
+const load = (): Promise<void> => {
+  loading = (async () => {
+    try {
+      signedIn(await getAccount());
+      listenAccountRemoved(onRemoved);
+      listenPermissionsChanged(onPermissionsChanged);
+      document.addEventListener("visibilitychange", onVisible);
+      goHome();
+    } catch (error) {
+      loading = null;
+      if (isOut(error)) toIngreso();
+    }
+  })();
+  return loading;
+};
+
+// RF-US-07: someone who signed in on this page (Ingreso: the phone's fingerprint, the computer's code) has no account
+// loaded yet when the first screen opens.
+const ensureLoaded = (): void => {
+  if (!loading) void load();
 };
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same. RNF-29: what
@@ -80,6 +131,7 @@ export const session = {
     return user.value;
   },
   load,
+  ensureLoaded,
   signOut,
   leaveRemoved,
 };

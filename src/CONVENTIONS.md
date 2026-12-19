@@ -244,6 +244,27 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - A write that calls `bumpCatalogVersion` calls `events.sendAll("catalogChanged", { version })` once its transaction
   commits (ADR-0029 §3), never inside it.
 
+## A new screen with permissions («Una pantalla nueva con permisos», ADR-0047)
+What to write, and what catches each omission. Nothing changes in `src/modules/access/`, Roles, Administración or the
+database: Roles shows the catalogue as it is, and a role stores only ids.
+1. **`docs/requerimientos/permisos.md`:** the screen's rows (id, name, what it lets do, `needs`). Missing or different
+   from the code: `shared/roles/permissionCatalog.test.ts`.
+2. **`src/shared/<f>/permissions.ts`:** the same rows as `PermissionDeclaration[]`; found by glob. A `needs` that does
+   not exist, a repeated id or a cycle: `buildCatalog` throws (the server does not start, and the same test fails).
+3. **`allow(...)` first in every route** of `src/backend/<f>/routes.ts` (`allow.anyOf` for what several screens share,
+   `allow.signedIn` for what anyone may do). Missing: `backend/app/security.test.ts` (it also asks 403 without roles).
+4. **An event:** its permission in `backend/app/eventPermissions.ts` (a `Record` of every `ServerEvents` name: the type
+   check fails without it).
+5. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
+   type check fails; an id that is not in the catalogue, or a screen of permisos.md that no entry opens:
+   `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
+   screen opened from a list (`parent`) takes its list's.
+6. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
+   not drawn, never disabled (a domain piece checks its own action once, for every screen). A link or a «Ver» to
+   another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
+   `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a
+   user that lacks it (`tests/e2e/permissions.spec.ts`).
+
 ## Domain glossary (Spanish spec → code)
 | Spec | Code |
 |---|---|
@@ -326,3 +347,5 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 | Rol fijo / SuperAdministrador / Administrador | `fixedRole` (`FixedRole`) / `superAdmin` / `admin` |
 | Permiso exclusivo (solo del SuperAdministrador) | `exclusive` |
 | Catálogo de permisos | `permissionCatalog` (`buildCatalog`) |
+| Los permisos de quien entró / Puede hacerlo / Primera pantalla | `myPermissions` / `canDo` / `homeScreen` |
+| «Sin permiso» / «Sin roles» (avisos) | `Lacking` `screen` / `noRoles` (`lackingOf`) |

@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { List, ListItem, Thumb } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { useCount } from "../useCount";
 import styles from "./Side.module.css";
@@ -26,8 +26,7 @@ export const TodayList = (): JSX.Element => {
               <Thumb
                 src={product.photoUrl}
                 size="sm"
-                {...photoLabels(product)}
-                onClick={() => (count.photoId.value = productId)}
+                {...photoTap(product, () => (count.photoId.value = productId))}
               />
             }
             end={

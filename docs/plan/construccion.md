@@ -556,19 +556,21 @@ ADR-0047). Sigue el proceso de una ampliación (Constitución 2.4): el análisis
 cuando el responsable aprueba ADR-0047 y estas tarjetas, y termina con la auditoría de seguridad (S1).
 **Paralelización:** D5 corre desde el primer día, a la vez que P1. Después de P1 corren a la vez P2 (los
 `routes.ts` de las funcionalidades y `app/`), P3 (solo `roles/` y `admin/`) y P5 (solo `roles/onStart.ts` y
-`deploy/`). P6 espera a P2, porque agrega la confirmación al `allow` de P2, y corre a la vez que P3. P4 va al
-final porque toca las pantallas de todas. No se paraleliza más: comparten la misma sesión y la misma prueba de
-seguridad.
+`deploy/`). P6 espera a P2, porque agrega la confirmación al `allow` de P2, y corre a la vez que P3. P4a espera
+a P2 y D5 y corre a la vez que P3 y P6: toca las pantallas del negocio, `app/session.ts` y el menú; de `roles/` usa solo
+`GET /api/roles/grant`, y no toca `admin/`, `lib/http` ni el pedido de confirmar. P4b va al final porque junta lo de P3, P4a y P6 en
+Roles y Administración. No se paraleliza más: comparten la misma sesión y la misma prueba de seguridad.
 
 ```mermaid
 graph LR
   D5 --> P3
   D5 --> P6
-  D5 --> P4
-  P1 --> P2 --> P6 --> P4
-  P1 --> P3 --> P4
+  D5 --> P4a
+  P1 --> P2 --> P6 --> P4b
+  P2 --> P4a --> P4b
+  P1 --> P3 --> P4b
   P1 --> P5 --> S1
-  P4 --> S1
+  P4b --> S1
 ```
 
 **D5 · Diseño: Roles, roles en Administración y avisos sin permiso** (RF-US-16 a RF-US-18, RF-US-20, RF-US-22,
@@ -666,18 +668,32 @@ hecha
   darse un rol no fijo con `users.rolesSelf`, borrar un rol con personas; recorrido completo «crear un rol y dárselo a
   alguien».
 
-**P4 · Pantallas según los permisos** (RF-US-07, RF-US-22, RF-US-23, RF-US-24) — M · pendiente
-- **Depende de:** P3, P6, D5.
+**P4a · Pantallas del negocio según los permisos** (RF-US-07, RF-US-22, RF-US-23, RF-US-24, RF-US-28) — M · hecha
+- **Depende de:** P2, D5.
 - **Lee:** ADR-0047 §4–5; permisos.md; `app/session.ts`, el menú y las rutas de `app/`; los componentes de cada
-  pantalla con acciones protegidas.
-- **Dueña de:** permisos de la sesión en `app/session.ts` y su recarga con `permissionsChanged`; el menú y la
-  primera pantalla según permisos; los avisos de D5 conectados; en cada pantalla, las acciones sin permiso sin
-  dibujar (un `can` por acción, nada copiado entre pantallas).
-- **Pruebas:** stores con permisos parciales; recorridos completos «entrar sin roles» y «perder un permiso con la
-  pantalla abierta»; las visuales de siempre (primer usuario inventado, con todo el negocio) sin cambios.
+  pantalla del negocio con acciones protegidas.
+- **Dueña de:** permisos de la sesión en `app/session.ts` (`getAccount` con los permisos) y su recarga con
+  `permissionsChanged`; el menú (barra lateral y barra de abajo) y la primera pantalla según permisos; los avisos
+  de D5 conectados («Todavía no tenés permisos.» y «No tenés permiso para ver esta pantalla.», con los roles y las
+  personas que pueden darlo, pedidos a `GET /api/roles/grant`); en cada pantalla
+  del negocio (todas menos `features/roles/` y `features/admin/`), las acciones sin permiso sin dibujar (un `can`
+  por acción, nada copiado entre pantallas); la sección «Una pantalla nueva con permisos» de
+  `src/CONVENTIONS.md`.
+- **Pruebas:** stores con permisos parciales; el menú y su catálogo; recorridos completos «entrar sin roles», «sin
+  permiso para una pantalla», «Mostrador en el celular» y «perder un permiso con la pantalla abierta»; las visuales de siempre (primer usuario inventado, con
+  todo el negocio) sin cambios.
+
+**P4b · Roles y Administración según los permisos** (RF-US-16 a RF-US-18, RF-US-22) — M · pendiente
+- **Depende de:** P3, P4a, P6.
+- **Lee:** ADR-0047 §4–5; permisos.md; `features/roles/`, `features/admin/`; la sección «Una pantalla nueva con
+  permisos» de `src/CONVENTIONS.md`.
+- **Dueña de:** las pantallas Roles y Administración sin dibujar lo que la persona no puede hacer (un `canDo` por
+  acción); `getAdminData` como `AdminParts`.
+- **Pruebas:** stores de Roles y Administración con permisos parciales; recorrido completo de Administración con
+  una persona que tiene solo parte de sus permisos.
 
 **S1 · Auditoría de seguridad de roles y permisos** (Constitución 2.4.4) — M · pendiente
-- **Depende de:** P4, P5.
+- **Depende de:** P4b, P5.
 - **Lee:** ADR-0047, permisos.md, CU-19 y el código que agregaron o cambiaron P1 a P6 (sus PR lo listan).
 - **Cómo:** tres agentes que no construyeron la ampliación, uno por área, a la vez: servidor (`src/modules/access/`,
   `allow` en cada ruta, eventos, confirmación reciente, ancla), pantallas (lo que el cliente guarda y muestra según

@@ -1,8 +1,9 @@
-// CU-06 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-11 RF-LP-17
+// CU-06 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-11 RF-LP-17 RF-US-22
 import type { JSX } from "preact";
 import text from "@lib/theme/text.module.css";
 import { Button, Pill, TableCell, TableRow, Thumb } from "@lib/ui/index";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { canDo } from "@domain/Access/canDo";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
@@ -18,26 +19,24 @@ export interface CatalogRowProps {
 const isOnControl = (event: MouseEvent): boolean =>
   (event.target as Element).closest("button, [role='button']") !== null;
 
-// The photo (a new one, tapping it) with the barcode button under it (RF-VE-10).
+// The photo (a new one, tapping it) with the barcode button under it (RF-VE-10), with «Cambiar productos».
 const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
   const catalog = useCatalog();
   return (
     <span class={styles.photoCol}>
-      <Thumb
-        src={thumbOf(product)}
-        {...photoLabels(product)}
-        onClick={() => (catalog.photoId.value = product.id)}
-      />
-      <Button
-        variant="plain"
-        size="sm"
-        isIcon
-        icon="barcode"
-        class={styles.barcode}
-        label="Actualizar el código de barras"
-        tip="Actualizar el código de barras"
-        onClick={() => (catalog.barcodeId.value = product.id)}
-      />
+      <Thumb src={thumbOf(product)} {...photoTap(product, () => (catalog.photoId.value = product.id))} />
+      {canDo("products.edit") && (
+        <Button
+          variant="plain"
+          size="sm"
+          isIcon
+          icon="barcode"
+          class={styles.barcode}
+          label="Actualizar el código de barras"
+          tip="Actualizar el código de barras"
+          onClick={() => (catalog.barcodeId.value = product.id)}
+        />
+      )}
     </span>
   );
 };

@@ -1,0 +1,83 @@
+// RF-US-22 RF-US-23 (ADR-0047 §5): what someone without a permission sees, on the real backend: an account without
+// roles gets «Todavía no tenés permisos.» instead of Vender and only what anyone may do in the menu; a screen they
+// may not open says so; and «Mostrador» (selling and the products) sees only its screens and none of the products'
+// changes; and someone whose role is taken away while a screen is open sees, right then, that they may not.
+import { expect, test, type Page, type Response } from "@playwright/test";
+import { e2eBarePhoneToken, e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
+import { phoneContext } from "./phoneContext";
+import { signedIn } from "./signedIn";
+
+const menu = (page: Page): ReturnType<Page["getByRole"]> => page.getByRole("navigation", { name: "Menú" });
+
+test("RF-US-23: una cuenta sin roles entra y ve que todavía no tiene permisos, con el menú de lo que puede cualquiera", async ({
+  page,
+}) => {
+  await signedIn(page, "/sell", e2eNoRolesToken);
+  await expect(page.getByText("Todavía no tenés permisos.")).toBeVisible();
+  await expect(page.getByText("Te puede dar un rol: Usuario de prueba 1.")).toBeVisible();
+  await expect(menu(page).getByRole("button", { name: "Vender" })).toHaveCount(0);
+  await menu(page).getByRole("button", { name: "Más" }).click();
+  for (const name of ["Clientes", "Costos fijos", "Reportes", "Anomalías", "Administración", "Roles"]) {
+    await expect(menu(page).getByRole("button", { name })).toHaveCount(0);
+  }
+  await menu(page).getByRole("button", { name: "Configuración" }).click();
+  await expect(page.getByRole("heading", { name: "Configuración" })).toBeVisible();
+});
+
+test("RF-US-22: una pantalla que no puede abrir, desde una dirección guardada, dice que no tiene permiso", async ({
+  page,
+}) => {
+  await signedIn(page, "/reports", e2eNoRolesToken);
+  await expect(page.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
+  await expect(page.getByText("Para ver Reportes hace falta el rol Todo el negocio.")).toBeVisible();
+  await expect(page.getByText("Te lo puede dar: Usuario de prueba 1.")).toBeVisible();
+  await expect(page.getByText("No se pudo cargar")).toHaveCount(0);
+});
+
+test("RF-US-22: «Mostrador» ve Vender y Productos, sin cambiar productos ni sumarlos a un pedido", async ({
+  browser,
+}) => {
+  const phone = await (await phoneContext(browser)).newPage();
+  await signedIn(phone, "/catalog", e2eBarePhoneToken);
+  await expect(menu(phone).getByRole("button")).toHaveText(["Vender", "Listas", "Más"]);
+  await phone
+    .getByText(/^Cable unipolar/)
+    .first()
+    .click();
+  await expect(phone.getByRole("button", { name: "Agregar a la venta" })).toBeVisible();
+  await expect(phone.getByRole("button", { name: /^Sumar al pedido/ })).toHaveCount(0);
+  await expect(phone.getByRole("button", { name: "Actualizar el código de barras" })).toHaveCount(0);
+  await expect(phone.getByRole("radiogroup", { name: "Porcentaje" })).toHaveCount(0);
+});
+
+const answered = (page: Page, path: string): Promise<Response> =>
+  page.waitForResponse((response) => response.url().endsWith(path) && response.ok());
+
+// The first invented user gives or takes «Mostrador» from the account without roles, in Administración.
+const switchCounter = async (page: Page, path: string): Promise<void> => {
+  await page.goto("/admin");
+  const key = page.getByRole("button", { name: "Cambiar los roles" });
+  const row = page.locator("div").filter({ hasText: e2eNoRolesEmail }).filter({ has: key }).last();
+  await row.getByRole("button", { name: "Cambiar los roles" }).click();
+  await page.getByRole("checkbox", { name: /^\s*Mostrador/ }).click();
+  const isSaved = answered(page, path);
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await isSaved;
+};
+
+// Last in the file: the account ends without roles again, as the tests above need it.
+test("RF-US-24: a quien le quitan un rol con la pantalla abierta, la pantalla le dice enseguida que no tiene permiso", async ({
+  page,
+  browser,
+}) => {
+  await signedIn(page, "/admin");
+  await switchCounter(page, "/api/admin/giveRole");
+  const other = await (
+    await browser.newContext({ baseURL: String(test.info().project.use.baseURL) })
+  ).newPage();
+  await signedIn(other, "/catalog", e2eNoRolesToken);
+  await expect(other.getByText("Cable unipolar").first()).toBeVisible();
+  await switchCounter(page, "/api/admin/takeRole");
+  await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
+  await expect(menu(other).getByRole("button", { name: "Listas de precios" })).toHaveCount(0);
+});

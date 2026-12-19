@@ -1,6 +1,7 @@
-// CU-14 RF-CC-01 RF-CC-02 RF-CC-07
+// CU-14 RF-CC-01 RF-CC-02 RF-CC-07 RF-US-22
 import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
+import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@shared/money/formatMoney";
 import {
   ActionBar,
@@ -95,14 +96,16 @@ export const CustomersPhone = (): JSX.Element => {
           inputProps={{ label: "Buscá un cliente" }}
           onInput={customers.search}
         />
-        <Button
-          variant="primary"
-          size="lg"
-          class={styles.add}
-          onClick={() => (customers.isAdding.value = true)}
-        >
-          Agregar un cliente
-        </Button>
+        {canDo("customers.edit") && (
+          <Button
+            variant="primary"
+            size="lg"
+            class={styles.add}
+            onClick={() => (customers.isAdding.value = true)}
+          >
+            Agregar un cliente
+          </Button>
+        )}
       </ActionBar>
     </Stack>
   );

@@ -1,14 +1,15 @@
-// CU-09
+// CU-09 RF-US-22
 // Photo, name, stock and markup of a line. The photo enlarges, the button under it updates the
 // barcode (RF-VE-10) and the name opens the product's data.
 import type { JSX } from "preact";
 import { Button, Thumb } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { LineMarkup } from "./LineMarkup";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import text from "@lib/theme/text.module.css";
 import styles from "./LineProduct.module.css";
 
@@ -37,21 +38,19 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
   return (
     <>
       <span class={styles.photoCol}>
-        <Thumb
-          src={product.photoUrl}
-          {...photoLabels(product)}
-          onClick={() => (sell.photoId.value = product.id)}
-        />
-        <Button
-          variant="plain"
-          size="sm"
-          isIcon
-          class={styles.barcode}
-          label="Actualizar el código de barras"
-          tip="Actualizar el código de barras"
-          icon="barcode"
-          onClick={() => (sell.barcodeId.value = product.id)}
-        />
+        <Thumb src={product.photoUrl} {...photoTap(product, () => (sell.photoId.value = product.id))} />
+        {canDo("products.edit") && (
+          <Button
+            variant="plain"
+            size="sm"
+            isIcon
+            class={styles.barcode}
+            label="Actualizar el código de barras"
+            tip="Actualizar el código de barras"
+            icon="barcode"
+            onClick={() => (sell.barcodeId.value = product.id)}
+          />
+        )}
       </span>
       <span class={styles.nm}>
         <button

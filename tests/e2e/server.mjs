@@ -9,6 +9,7 @@ import { createServer } from "vite";
 
 const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = process.env;
 const { E2E_REMOVED_TOKEN, E2E_REMOVED_PHONE_TOKEN, E2E_EXPIRED_TOKEN } = process.env;
+const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
 const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
 const monthLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -31,20 +32,31 @@ await seedFile(dbFile, now);
 // ADR-0031 §2: the sessions as the sign-in leaves them (only the token's hash), for the first invented user: on the
 // computer, and on the phone unlocked until 23:59 of the day in Argentina (RF-US-09); the second invented user's
 // phone, the same way, with no fingerprint ever (RF-US-02: it registers one from the notice); the third user's
-// computer and phone, whose account a test takes away (RF-US-31); and a computer session of the first user that
-// expired a minute ago.
+// computer and phone, whose account a test takes away (RF-US-31); a computer session of the first user that
+// expired a minute ago; and the computer of an account authorized without roles (RF-US-23), which only its test uses.
 const { openDatabase } = await load("/src/backend/db/dialect.ts");
 const { hashToken } = await load("/src/backend/app/hashToken.ts");
 const { commonIds } = await load("/src/backend/db/seed/commonIds.ts");
+const noRolesId = "00000000-0000-7000-8000-000000000004";
 const session = (token, user, device, expiresAt, unlockedUntil = expiresAt) => ({
   token_hash: hashToken(token),
-  user_id: commonIds.users[user],
+  user_id: commonIds.users[user] ?? noRolesId,
   device,
   expires_at: expiresAt,
   unlocked_until: unlockedUntil,
   created_at: now.toISOString(),
 });
 const db = openDatabase(dbFile);
+await db
+  .insertInto("authorized_user")
+  .values({
+    id: noRolesId,
+    email: E2E_NO_ROLES_EMAIL,
+    created_at: now.toISOString(),
+    last_seen_at: null,
+    removed_at: null,
+  })
+  .execute();
 await db
   .insertInto("session")
   .values([
@@ -54,6 +66,7 @@ await db
     session(E2E_REMOVED_TOKEN, 2, "computer", weekLater),
     session(E2E_REMOVED_PHONE_TOKEN, 2, "phone", monthLater, dayEnd),
     session(E2E_EXPIRED_TOKEN, 0, "computer", minuteAgo),
+    session(E2E_NO_ROLES_TOKEN, 3, "computer", weekLater),
   ])
   .execute();
 await db.destroy();

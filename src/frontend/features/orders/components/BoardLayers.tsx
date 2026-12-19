@@ -1,9 +1,10 @@
-// CU-12 CU-13 RF-CO-01 RF-CO-02
+// CU-12 CU-13 RF-CO-01 RF-CO-02 RF-US-22
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@lib/theme/text.module.css";
 import { Button, CalendarPopover, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { addDays } from "@shared/dates/addDays";
 import { arrivalQuick } from "../arrivalQuick";
 import { markSent } from "../boardMoves";
@@ -39,7 +40,8 @@ const Sending = ({ asked }: { asked: AskedMove }): JSX.Element => {
   );
 };
 
-// → «Recibido» or «Recibido parcial»: only with the photo of the delivery note, in Recepción (RF-CO-02).
+// → «Recibido» or «Recibido parcial»: only with the photo of the delivery note, in Recepción (RF-CO-02), for
+// whoever may receive goods.
 const Receiving = ({ asked }: { asked: AskedMove }): JSX.Element => {
   const orders = useOrders();
   const navigate = useNavigate();
@@ -49,16 +51,18 @@ const Receiving = ({ asked }: { asked: AskedMove }): JSX.Element => {
   };
   const foot = (
     <OverlayFoot back={{ label: "Ahora no", onClick: close }}>
-      <Button
-        variant="soft"
-        icon="camera"
-        onClick={() => {
-          close();
-          navigate("/receive");
-        }}
-      >
-        Sacarle la foto al remito
-      </Button>
+      {canDo("receive.save") && (
+        <Button
+          variant="soft"
+          icon="camera"
+          onClick={() => {
+            close();
+            navigate("/receive");
+          }}
+        >
+          Sacarle la foto al remito
+        </Button>
+      )}
     </OverlayFoot>
   );
   return (

@@ -2,7 +2,7 @@
 // the store's tests. «Depósito» is changed by someone else the first time it is saved or deleted (RF-US-27).
 import { mockDelay } from "@lib/dev/mockDelay";
 import { mockRoles, mockUserRoles, peopleWith } from "@domain/mocks/roles";
-import type { Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
+import type { GrantAsk, Granters, Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
 
 const withPeople = (role: Omit<Role, "people">): Role => ({ ...role, people: peopleWith(role.id) });
 
@@ -47,3 +47,12 @@ export const deleteRole = async ({ id, version }: Role): Promise<RoleSaved> => {
   Object.values(mockUserRoles).forEach((roles) => roles.includes(id) && roles.splice(roles.indexOf(id), 1));
   return mockDelay(400, { isChanged: false, role: withPeople(role) });
 };
+
+// RF-US-28 RF-US-23: the roles that have the permission, and two invented people who can give them.
+export const getGranters = async ({ permission }: GrantAsk): Promise<Granters> =>
+  mockDelay(300, {
+    roles: permission
+      ? mockRoles.filter((role) => role.permissions.includes(permission)).map(({ name }) => name)
+      : [],
+    people: ["Ana Pérez", "Juan Gómez"],
+  });

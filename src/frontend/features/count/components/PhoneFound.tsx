@@ -1,8 +1,9 @@
-// CU-11 RF-IN-04 RF-IN-06 RF-IN-07 RF-IN-10 RF-IN-13
+// CU-11 RF-IN-04 RF-IN-06 RF-IN-07 RF-IN-10 RF-IN-13 RF-US-22
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import { Button, Card, CardBody, Disclosure, Icon, Stack } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
+import { canDo } from "@domain/Access/canDo";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
@@ -15,7 +16,7 @@ import card from "./countCard.module.css";
 import found from "./Found.module.css";
 import styles from "./CountPhone.module.css";
 
-// Where it is and its minimum in one line, with «Cambiar».
+// Where it is and its minimum in one line, with «Cambiar» («Cambiar productos»).
 const Place = ({ product }: { product: Product }): JSX.Element => {
   const count = useCount();
   const place = count.places.value[product.id];
@@ -25,9 +26,11 @@ const Place = ({ product }: { product: Product }): JSX.Element => {
         <Icon name="map-pin" size="s" />
         {` ${place?.location ?? "Sin ubicación"} · ${minText(product, place)}`}
       </span>
-      <Button variant="plain" size="sm" icon="pencil" onClick={() => (count.isPlacing.value = true)}>
-        Cambiar
-      </Button>
+      {canDo("products.edit") && (
+        <Button variant="plain" size="sm" icon="pencil" onClick={() => (count.isPlacing.value = true)}>
+          Cambiar
+        </Button>
+      )}
     </>
   );
 };

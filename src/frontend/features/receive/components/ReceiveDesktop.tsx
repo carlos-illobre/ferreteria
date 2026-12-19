@@ -1,7 +1,8 @@
-// CU-13 CU-18 RF-CO-02 RF-GE-07 RF-GE-09
+// CU-13 CU-18 RF-CO-02 RF-GE-07 RF-GE-09 RF-US-22
 import type { JSX } from "preact";
 import { Columns, HeadActions, type HeadAction } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
+import { canDo } from "@domain/Access/canDo";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
 import { useReceive } from "../useReceive";
@@ -11,10 +12,11 @@ import { ReadCard } from "./ReadCard";
 import { ReceiveSteps } from "./ReceiveSteps";
 import styles from "./ReceiveDesktop.module.css";
 
-// «Ver el pedido» in the header: the open order the delivery note is checked against.
-const OrderButton = (): JSX.Element => {
+// «Ver el pedido» in the header: the open order the delivery note is checked against (with «Pedidos»).
+const OrderButton = (): JSX.Element | null => {
   const order = useReceive().order.value;
   const navigate = useNavigate();
+  if (!canDo("orders.manage")) return null;
   const open: HeadAction = {
     label: "Ver el pedido",
     icon: "clipboard-list",

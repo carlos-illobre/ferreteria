@@ -1,8 +1,9 @@
-// CU-11 RF-IN-06 RF-IN-07 RF-IN-10
+// CU-11 RF-IN-06 RF-IN-07 RF-IN-10 RF-US-22
 import type { JSX } from "preact";
 import { formatDecimal } from "@lib/format/formatDecimal";
 import text from "@lib/theme/text.module.css";
 import { Icon, MiniStat } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";
@@ -11,7 +12,17 @@ import { minText } from "./minText";
 import look from "./countLook.module.css";
 import styles from "./Found.module.css";
 
-// Where it is and its minimum: tapping the box changes them.
+// Where it is and its minimum, without «Cambiar productos»: only to read.
+const PlaceFacts = ({ product }: { product: Product }): JSX.Element => {
+  const place = useCount().places.value[product.id];
+  return (
+    <MiniStat label="Ubicación" note={minText(product, place)} class={styles.loc}>
+      <span class={`${text.row} ${styles.row}`}>{place?.location || "Sin ubicación"}</span>
+    </MiniStat>
+  );
+};
+
+// Where it is and its minimum: tapping the box changes them, with «Cambiar productos».
 const PlaceBox = ({ product }: { product: Product }): JSX.Element => {
   const count = useCount();
   const place = count.places.value[product.id];
@@ -30,6 +41,9 @@ const PlaceBox = ({ product }: { product: Product }): JSX.Element => {
   );
 };
 
+const Place = ({ product }: { product: Product }): JSX.Element =>
+  canDo("products.edit") ? <PlaceBox product={product} /> : <PlaceFacts product={product} />;
+
 // What the system says, where it is, how much it sold and when it was last counted.
 export const FoundFacts = ({ product }: { product: Product }): JSX.Element => {
   const count = useCount();
@@ -42,7 +56,7 @@ export const FoundFacts = ({ product }: { product: Product }): JSX.Element => {
           <StockLabel product={product} />
         </span>
       </MiniStat>
-      <PlaceBox product={product} />
+      <Place product={product} />
       <MiniStat label={`Vendidos en ${days} días`}>
         <span class={`${text.row} ${text.num} ${styles.row}`}>
           {`${formatDecimal(facts?.sold ?? 0)} ${unitLabel(product)}`}

@@ -1,6 +1,7 @@
-// CU-16 RF-RE-01
+// CU-16 RF-RE-01 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
+import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@shared/money/formatMoney";
 import { Bars, Button, Empty, showToast, type BarsItem } from "@lib/ui/index";
 import type { PeriodReport } from "@shared/reports/types";
@@ -26,9 +27,11 @@ const NoSales = (): JSX.Element => {
     <div class={styles.none}>
       <div class={styles.empty}>
         <Empty icon="chart-column" title="Todavía no hay ventas">
-          <Button variant="soft" size="sm" onClick={() => navigate("/sell")}>
-            Hacer la primera
-          </Button>
+          {canDo("sell.charge") && (
+            <Button variant="soft" size="sm" onClick={() => navigate("/sell")}>
+              Hacer la primera
+            </Button>
+          )}
         </Empty>
       </div>
     </div>

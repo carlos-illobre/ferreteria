@@ -1,7 +1,8 @@
-// CU-14 RF-CC-03 RF-CC-05 RF-CC-06
+// CU-14 RF-CC-03 RF-CC-05 RF-CC-06 RF-US-22
 import type { ComponentProps, JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Button, Card, CardBody, Empty, Notice } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { useAccount } from "../useAccount";
 import { PayForm } from "./PayForm";
 import text from "@lib/theme/text.module.css";
@@ -31,22 +32,25 @@ const Blocked = (): JSX.Element => (
   </Notice>
 );
 
+// «Venderle algo» opens Vender, with «Vender».
 const NothingToCharge = (): JSX.Element => {
   const navigate = useNavigate();
   return (
     <Empty icon="circle-check" title="No hay nada para cobrar" class={styles.empty}>
       <div class={text.quiet}>Puede seguir llevando a cuenta.</div>
-      <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
-        Venderle algo
-      </Button>
+      {canDo("sell.charge") && (
+        <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
+          Venderle algo
+        </Button>
+      )}
     </Empty>
   );
 };
 
 // The card's title and foot: charging has «Cobrar» and its hint, except for a blocked customer; with
-// nothing owed and not blocked there is nothing to charge.
+// nothing owed and not blocked there is nothing to charge; without «Cobrar cuentas», nothing to charge with.
 const chargeOf = (owes: boolean, isBlocked: boolean): Partial<CardProps> => {
-  if (!owes && !isBlocked) return {};
+  if ((!owes && !isBlocked) || !canDo("customers.charge")) return {};
   if (isBlocked) return { foot: <PayButton hasIcon /> };
   return { title: "Cobrar", foot: <PayButton hasIcon />, footHint: "Se descuenta de lo más viejo primero" };
 };
@@ -60,7 +64,7 @@ export const PaySide = (): JSX.Element => {
     <Card tag="aside" isScroll isPop isFootStacked {...chargeOf(owes, isBlocked)}>
       <CardBody gap="s4" class={styles.body}>
         {isBlocked && <Blocked />}
-        {owes ? <PayForm /> : <NothingToCharge />}
+        {owes ? canDo("customers.charge") && <PayForm /> : <NothingToCharge />}
       </CardBody>
     </Card>
   );

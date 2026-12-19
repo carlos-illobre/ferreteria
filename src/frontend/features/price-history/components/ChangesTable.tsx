@@ -20,8 +20,7 @@ const Price = ({ value }: { value: number | null }): JSX.Element =>
   value === null ? <span class={text.quieter}>—</span> : <>{formatMoney(value)}</>;
 
 const Row = ({ change }: { change: PriceChange }): JSX.Element => {
-  const open = useOpenProduct();
-  const onClick = change.productId ? () => open(change) : undefined;
+  const onClick = useOpenProduct()(change);
   return (
     <TableRow {...(onClick ? { onClick } : {})}>
       <TableCell>

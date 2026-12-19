@@ -1,6 +1,7 @@
-// CU-06 CU-07 RF-PR-01 RF-PR-02 RF-PR-04 RF-LP-15 RF-US-07
+// CU-06 CU-07 RF-PR-01 RF-PR-02 RF-PR-04 RF-LP-15 RF-US-07 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
+import { canDo } from "@domain/Access/canDo";
 import { formatThousands } from "@shared/money/formatThousands";
 import text from "@lib/theme/text.module.css";
 import { Amount, Button, Card, CardBody, Hero, Page, useFlash } from "@lib/ui/index";
@@ -41,21 +42,28 @@ const PriceCard = ({ product }: { product: Product }): JSX.Element => {
         >
           {price === null ? <span class={text.quiet}>Elegí el %</span> : <Amount value={price} />}
         </Hero>
-        <MarkupPicker markups={markups} value={markup} onChange={pick} />
+        {canDo("products.edit") && <MarkupPicker markups={markups} value={markup} onChange={pick} />}
       </CardBody>
     </Card>
   );
 };
 
-// Leaving for another screen closes the page with the rest of Productos.
-const Foot = ({ product }: { product: Product }): JSX.Element => (
-  <>
-    <AddToSaleButton productId={product.id} hasIcon={false} />
-    <Button variant="plain" isBlock onClick={() => addToOrder({ product, isNamed: true })}>
-      {`Sumar al pedido de ${product.supplier}`}
-    </Button>
-  </>
-);
+// Leaving for another screen closes the page with the rest of Productos. Adding to the sale asks for «Vender»;
+// to the order, for «Pedidos»; without either, no foot.
+const footOf = (product: Product): JSX.Element | null => {
+  const [canSell, canOrder] = [canDo("sell.charge"), canDo("orders.manage")];
+  if (!canSell && !canOrder) return null;
+  return (
+    <>
+      {canSell && <AddToSaleButton productId={product.id} hasIcon={false} />}
+      {canOrder && (
+        <Button variant="plain" isBlock onClick={() => addToOrder({ product, isNamed: true })}>
+          {`Sumar al pedido de ${product.supplier}`}
+        </Button>
+      )}
+    </>
+  );
+};
 
 const Body = ({ product }: { product: Product }): JSX.Element => {
   const navigate = useNavigate();
@@ -92,7 +100,7 @@ export const ProductPage = (): JSX.Element | null => {
     <Page
       title={product.brand}
       back="Productos"
-      foot={<Foot product={product} />}
+      foot={footOf(product)}
       isFootStacked
       isStaggered
       onClose={close}

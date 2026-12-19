@@ -27,18 +27,17 @@ export const PhoneChanges = (): JSX.Element | null => {
   if (!history.rows.value.length) return null;
   return (
     <List key={`${history.openId.value ?? ""}-${history.kind.value}`}>
-      {history.rows.value.map((change) => (
-        <ListItem
-          key={change.code}
-          end={<ChangeCell change={change} />}
-          {...(change.productId ? { onClick: () => open(change) } : {})}
-        >
-          <span class={text.row}>{change.name}</span>
-          <span class={`${text.quieter} ${text.num}`}>
-            <Prices change={change} />
-          </span>
-        </ListItem>
-      ))}
+      {history.rows.value.map((change) => {
+        const onClick = open(change);
+        return (
+          <ListItem key={change.code} end={<ChangeCell change={change} />} {...(onClick ? { onClick } : {})}>
+            <span class={text.row}>{change.name}</span>
+            <span class={`${text.quieter} ${text.num}`}>
+              <Prices change={change} />
+            </span>
+          </ListItem>
+        );
+      })}
     </List>
   );
 };

@@ -1,7 +1,8 @@
-// CU-06 CU-07 RF-VE-10 RF-IN-11 RF-LP-15 RF-US-07
+// CU-06 CU-07 RF-VE-10 RF-IN-11 RF-LP-15 RF-US-07 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Button, CardBody } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import { addToOrder } from "@domain/OrderAdd/addToOrder";
 import { ProductHead } from "@domain/ProductHead/ProductHead";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
@@ -20,18 +21,21 @@ const useOpenFile = (product: Product): (() => void) => {
   return () => navigate(`/product/${product.id}`);
 };
 
+// Adding to the sale asks for «Vender»; to the order, for «Pedidos».
 export const SideFoot = ({ product }: SideProductProps): JSX.Element => (
   <>
-    <AddToSaleButton productId={product.id} />
+    {canDo("sell.charge") && <AddToSaleButton productId={product.id} />}
     <div class={styles.links}>
-      <Button
-        variant="plain"
-        size="sm"
-        icon="clipboard-plus"
-        onClick={() => addToOrder({ product, isNamed: true })}
-      >
-        {`Sumar al pedido de ${product.supplier}`}
-      </Button>
+      {canDo("orders.manage") && (
+        <Button
+          variant="plain"
+          size="sm"
+          icon="clipboard-plus"
+          onClick={() => addToOrder({ product, isNamed: true })}
+        >
+          {`Sumar al pedido de ${product.supplier}`}
+        </Button>
+      )}
       <Button variant="plain" size="sm" icon="external-link" onClick={useOpenFile(product)}>
         Ver la ficha completa
       </Button>

@@ -9,7 +9,7 @@ import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { OldPrice } from "./OldPrice";
-import { photoLabels } from "@domain/ProductPhoto/photoLabels";
+import { photoTap } from "@domain/ProductPhoto/photoTap";
 import text from "@lib/theme/text.module.css";
 
 export interface PhoneLineProps {
@@ -59,8 +59,7 @@ export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
         <Thumb
           src={product.photoUrl}
           size="sm"
-          {...photoLabels(product)}
-          onClick={() => (sell.photoId.value = product.id)}
+          {...photoTap(product, () => (sell.photoId.value = product.id))}
         />
       }
       end={

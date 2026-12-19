@@ -1,6 +1,7 @@
 // Confirming a delivery note (CU-13 step 4, RF-CO-04, RNF-08, ADR-0027): the goods show as received at once and
 // are sent 5 s later; what fails to send stays to retry.
 import { describe, expect, it, vi } from "vitest";
+import { myPermissions } from "@domain/Access/myPermissions";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { httpFailure } from "@lib/http/httpFailure";
 import type { HttpErrorKind } from "@lib/http/HttpError";
@@ -34,6 +35,16 @@ describe("confirming", () => {
       invoice: erpaDeliveryNote.invoice,
       reading: { readingId: "r1", isCorrected: false },
     });
+  });
+
+  it("RF-US-22: without «Ver anomalías» the notice has no «Ver»", async () => {
+    myPermissions.value = new Set(["receive.save"]);
+    const store = await loaded();
+    await read(store);
+    store.confirm(go);
+    expect(lastToast()?.text).toBe("Se sumaron 39 unidades al stock · 3 avisos en Anomalías");
+    expect(lastToast()?.action).toBeUndefined();
+    myPermissions.value = null;
   });
 
   it("RNF-08: «Deshacer» takes the delivery note back to revision and nothing is sent", async () => {

@@ -1,6 +1,7 @@
-// CU-10 RF-VE-05 RF-VE-08
+// CU-10 RF-VE-05 RF-VE-08 RF-US-22
 import type { JSX } from "preact";
 import { Amount, Button, Hero, Notice, Overlay, OverlayFoot, Stack, useViewport } from "@lib/ui/index";
+import { canDo } from "@domain/Access/canDo";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";
@@ -10,7 +11,8 @@ import styles from "./SalesDialog.module.css";
 const Foot = ({ sale }: { sale: DaySale }): JSX.Element => {
   const { layer } = useSales();
   const close = (): void => void (layer.value = null);
-  const start = !sale.voidNote && (
+  // RF-US-22: with «Anular y devolver».
+  const start = !sale.voidNote && canDo("sales.void") && (
     <>
       <Button variant="danger" icon="ban" onClick={() => (layer.value = { kind: "void", saleId: sale.id })}>
         Anular
