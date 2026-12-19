@@ -735,3 +735,13 @@ Las entradas no hablan del producto, solo del proceso.
 - **Decisión de proceso:** el dueño aceptó que una compu con lector de huella propio pueda funcionar como
   celular (sesión de 30 días con huella diaria y aprobar QR), porque no hay forma confiable de distinguirla y
   igual hace falta la cuenta autorizada y la huella. Aceptó un riesgo chico y bien explicado sin pedir más trabajo.
+
+## Entrada 48 — Proceso propio para las ampliaciones
+
+- **Decisión de proceso:** el dueño separó dos procesos. El largo (análisis, casos de uso, UI/UX, diseño de UI,
+  planificación, frontend, arquitectura, planificación, construcción) es para un proyecto que empieza. Cada
+  ampliación sobre la aplicación ya construida sigue uno corto: análisis → diseño → planificación →
+  construcción → auditoría de seguridad. Va a pedir varias ampliaciones más después de roles y permisos.
+- **Corrección:** el agente propuso empezar a construir roles sin un plan aprobado. El dueño le recordó que
+  antes de construir va la planificación con tareas, como en el resto de la aplicación, y que la auditoría de
+  seguridad cierra cada ampliación.
