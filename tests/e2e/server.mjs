@@ -57,15 +57,17 @@ await db
     session(E2E_EXPIRED_TOKEN, 0, "computer", minuteAgo),
   ])
   .execute();
-// RF-US-29: a fourth invented account holding Administrador, which a test removes after confirming with the
-// fingerprint (no other test uses it).
+// RF-US-29: two more invented accounts for the test of the changes of power (no other test uses them): the fourth
+// holds Administrador and is removed; the fifth is given Administrador.
 await db
   .insertInto("authorized_user")
-  .values({
-    id: "00000000-0000-7000-8000-000000000904",
-    email: "usuario4@ejemplo.com",
-    created_at: now.toISOString(),
-  })
+  .values(
+    [4, 5].map((n) => ({
+      id: `00000000-0000-7000-8000-00000000090${n}`,
+      email: `usuario${n}@ejemplo.com`,
+      created_at: now.toISOString(),
+    })),
+  )
   .execute();
 await db
   .insertInto("user_role")
