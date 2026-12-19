@@ -1,0 +1,1 @@
+import{br as e,hn as t}from"./index-C6ruGLDa.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};
