@@ -683,7 +683,7 @@ hecha
   permiso para una pantalla», «Mostrador en el celular» y «perder un permiso con la pantalla abierta»; las visuales de siempre (primer usuario inventado, con
   todo el negocio) sin cambios.
 
-**P4b · Roles y Administración según los permisos** (RF-US-16 a RF-US-18, RF-US-22) — M · pendiente
+**P4b · Roles y Administración según los permisos** (RF-US-16 a RF-US-18, RF-US-22) — M · hecha
 - **Depende de:** P3, P4a, P6.
 - **Lee:** ADR-0047 §4–5; permisos.md; `features/roles/`, `features/admin/`; la sección «Una pantalla nueva con
   permisos» de `src/CONVENTIONS.md`.
