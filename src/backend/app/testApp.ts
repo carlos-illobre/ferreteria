@@ -1,12 +1,13 @@
 // The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
-// clock and request() signed in as a made-up user, with the headers the client always sends, arriving as through
-// Caddy's socket.
+// clock and request() signed in as a made-up user who may do everything (both fixed roles and every permission of the
+// business, ADR-0047 §6), with the headers the client always sends, arriving as through Caddy's socket.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Hono } from "hono";
 import type { Kysely } from "kysely";
 import { openDatabase } from "@backend/db/dialect";
+import { commonRoles } from "@backend/db/seed/commonRoles";
 import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
 import type { Database } from "@backend/db/schema";
@@ -58,6 +59,7 @@ const signIn = async (db: Kysely<Database>, now: string): Promise<string> => {
       created_at: now,
     })
     .execute();
+  await commonRoles(db, now, { everything: [userId], counter: [] });
   return userId;
 };
 

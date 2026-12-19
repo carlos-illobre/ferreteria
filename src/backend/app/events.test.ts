@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { events } from "./events";
 import { addSession, eventText as event, openChannel, type Channel } from "./eventsFixtures";
 import { newId } from "./newId";
+import { holdOnly } from "./permissionFixtures";
 import { postJson } from "./postJson";
 import { testApp, type TestApp } from "./testApp";
 
@@ -52,12 +53,14 @@ describe("events", () => {
     await Promise.all([computer.close(), phone.close(), stranger.close()]);
   });
 
-  it("ADR-0029 §3: «el catálogo cambió» reaches the open screens of every user", async () => {
+  it("ADR-0029 §3: «el catálogo cambió» reaches the open screens of every user who has the catalogue", async () => {
     const test = await testApp();
     const computer = await open(test);
-    const other = await open(test, await addSession(test, "computer", await addUser(test)));
+    const otherUser = await addUser(test);
+    await holdOnly(test, ["count.save"], otherUser);
+    const other = await open(test, await addSession(test, "computer", otherUser));
     expect([await computer.next(), await other.next()]).toEqual([presence(false), presence(false)]);
-    events.sendAll("catalogChanged", { version: 7 });
+    await events.sendAll("catalogChanged", { version: 7 });
     const changed = event("catalogChanged", { version: 7 });
     expect([await computer.next(), await other.next()]).toEqual([changed, changed]);
     await Promise.all([computer.close(), other.close()]);

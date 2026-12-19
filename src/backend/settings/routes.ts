@@ -1,6 +1,7 @@
 // Configuración (CU-02, RF-CF-01; ADR-0031 §7): the signed-in user's preferences. The app asks for them when it
 // starts and keeps a copy on the device for the first frame; null while the user never chose any.
 import { Hono } from "hono";
+import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { validBody } from "@backend/app/validBody";
 import { preferencesSchema } from "@shared/settings/schemas";
@@ -8,7 +9,7 @@ import type { Preferences } from "@shared/settings/types";
 import { savePreferences } from "./savePreferences";
 
 export const routes = new Hono<AppEnv>()
-  .get("/preferences", async (c) => {
+  .get("/preferences", allow.signedIn, async (c) => {
     const row = await c.var.db
       .selectFrom("user_preference")
       .select(["is_motion_on", "palette", "color_mode"])
@@ -19,4 +20,6 @@ export const routes = new Hono<AppEnv>()
       : null;
     return c.json(preferences);
   })
-  .post("/preferences", async (c) => c.json(await savePreferences(c, await validBody(c, preferencesSchema))));
+  .post("/preferences", allow.signedIn, async (c) =>
+    c.json(await savePreferences(c, await validBody(c, preferencesSchema))),
+  );

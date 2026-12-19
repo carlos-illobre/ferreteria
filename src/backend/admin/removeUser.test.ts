@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { hashToken } from "@backend/app/hashToken";
 import { sessionCookie } from "@backend/app/sessionCookie";
+import { holdOnly } from "@backend/app/permissionFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
 const now = "2026-12-16T15:00:00.000Z";
@@ -106,6 +107,7 @@ describe("who may sign in", () => {
   it("CU-01, RF-US-31: removing an account ends its sessions, kept to tell why, and deletes its passkeys and QR codes", async () => {
     const app = await testApp();
     await addOther(app);
+    await holdOnly(app, ["users.manage"], "other");
     expect(await users(app, asOther)).toHaveLength(2);
     await app.request("/api/admin/removeUser", post("other@example.com"));
     const sessions = await app.db

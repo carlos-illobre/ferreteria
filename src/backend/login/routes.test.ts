@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { testApp } from "@backend/app/testApp";
 import type { Account } from "@shared/login/types";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 
 describe("the signed-in account", () => {
   it.each([
@@ -15,6 +16,7 @@ describe("the signed-in account", () => {
     expect(await (await app.request("/api/login/account")).json()).toEqual({
       account: { name, email, initials },
       fingerprint: null,
+      permissions: permissionCatalog.permissions.map(({ id }) => id),
     });
   });
 

@@ -584,7 +584,7 @@ RF-US-23, RF-US-25 a RF-US-28) — M · pendiente
 - **Listo cuando:** un agente puede enchufar el módulo en otro proyecto leyendo solo su `README.md`.
 
 **P2 · Permisos en todas las rutas y en el tiempo real** (RF-US-19, RF-US-24, RF-US-31, ADR-0047 §3, §4 y §6) — L ·
-pendiente
+hecha
 - **Depende de:** P1.
 - **Lee:** ADR-0047, 0030, 0031; permisos.md; `src/backend/app/` (`server.ts`, `security.test.ts`, `events.ts`,
   `sessionEnded.ts`), `src/shared/events/`, cada `src/backend/<f>/routes.ts`.
