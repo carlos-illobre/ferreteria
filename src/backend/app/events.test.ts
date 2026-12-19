@@ -1,9 +1,11 @@
 // The event channel (ADR-0030; RF-US-06, CU-06): what one device sends reaches the open screens of the same
-// user and nobody else's; a phone with the channel open is «celular conectado»; a quiet channel is kept alive.
+// user and nobody else's; a phone with the channel open is «celular conectado»; a quiet channel is kept alive while
+// its session lasts: «Salir», quitar un correo and the phone's daily lock close it (ADR-0043 §4).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { events } from "./events";
 import { addSession, eventText as event, openChannel, type Channel } from "./eventsFixtures";
 import { newId } from "./newId";
+import { postJson } from "./postJson";
 import { testApp, type TestApp } from "./testApp";
 
 const addUser = async (test: TestApp): Promise<string> => {
@@ -98,6 +100,41 @@ describe("events", () => {
     const computer = await open(test);
     expect(await computer.next()).toBe(presence(false));
     await computer.close();
+  });
+
+  it("ADR-0043 §4, CU-01: «Salir» closes that device's channel and leaves the others open", async () => {
+    const test = await testApp();
+    const computer = await open(test);
+    const phoneCookie = await addSession(test, "phone");
+    const phone = await open(test, phoneCookie);
+    expect([await computer.next(), await computer.next(), await phone.next()]).toEqual([
+      presence(false),
+      presence(true),
+      presence(true),
+    ]);
+    await test.request("/api/login/signOut", postJson({}, phoneCookie));
+    expect(await phone.ended()).toBe(true);
+    expect(await computer.next()).toBe(presence(false));
+    await computer.close();
+  });
+
+  it("ADR-0043 §4, CU-01: quitar un correo closes every open channel of that user", async () => {
+    const test = await testApp();
+    const otherUser = await addUser(test);
+    const theirs = await open(test, await addSession(test, "computer", otherUser));
+    expect(await theirs.next()).toBe(presence(false));
+    await test.request("/api/admin/removeUser", postJson({ email: "other@example.com" }));
+    expect(await theirs.ended()).toBe(true);
+  });
+
+  it("ADR-0043 §4, RF-US-09: at the next keep-alive, a phone locked at 23:59 has its channel closed", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const test = await testApp();
+    const phone = await open(test, await addSession(test, "phone"));
+    expect(await phone.next()).toBe(presence(true, false));
+    test.setNow("2026-12-17T03:00:00.000Z");
+    vi.advanceTimersByTime(50_000);
+    expect(await phone.ended()).toBe(true);
   });
 
   it("ADR-0043 §4: the channel does not open without session", async () => {
