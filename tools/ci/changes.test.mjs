@@ -143,7 +143,12 @@ describe("classify", () => {
   });
 
   test("the files that define the build change the image", () => {
-    for (const path of ["deploy/Dockerfile", ".dockerignore", ".github/workflows/deploy.yml"])
+    for (const path of [
+      "deploy/Dockerfile",
+      ".dockerignore",
+      ".github/workflows/imagen.yml",
+      ".github/workflows/deploy.yml",
+    ])
       assert.deepEqual(classify([path], dockerignore), { code: true, image: true }, path);
     assert.deepEqual(classify([".github/workflows/revision.yml"], dockerignore), {
       code: true,

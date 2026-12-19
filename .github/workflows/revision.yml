@@ -1,8 +1,12 @@
 # Revisión automática de todo el proyecto (ADR-0011, ADR-0020, ADR-0041 §1, ADR-0043, ADR-0046): lo mismo que
-# `pnpm check`, un paso por chequeo para ver cuál falló. Corre en cada PR y en cada push a main, sin filtro de
-# carpetas, y siempre termina en éxito o error (nunca queda pendiente). Si el cambio es solo documentación
-# (tools/ci/changes.mjs), corre solo lo que la revisa: formato, chequeos propios (enlaces, cabeceras…) y
-# secretos. Acciones fijadas por el SHA de su commit; el token solo puede leer.
+# `pnpm check`, repartido en trabajos que corren a la vez (su duración es la del más largo). Corre en cada PR y en
+# cada push a main, sin filtro de carpetas, y siempre termina en éxito o error (nunca queda pendiente). El
+# trabajo final `revisar` es el que dice «la revisión pasó»: falla si falló o se cortó cualquiera de los otros, y
+# junta la cobertura de las dos partes de las pruebas para exigir el 100 % sobre el total. Si el cambio es solo
+# documentación (tools/ci/docs-only.sh), corren solo los que la revisan: formato, chequeos propios (enlaces,
+# cabeceras…) y secretos. En un push a main, además, el trabajo `imagen` (imagen.yml) construye la imagen al lado
+# de la revisión, sin publicarla: «Despliegue» la publica solo si toda esta corrida terminó bien. Acciones fijadas
+# por el SHA de su commit; el token solo puede leer.
 name: Revisión
 
 on:
@@ -43,43 +47,156 @@ jobs:
             echo "::notice title=Solo documentación::Corren formato, chequeos propios y secretos; no pruebas ni build."
           fi
 
-  revisar:
+  # Los que no hacen falta con solo documentación se saltean; ante cualquier duda (salida vacía), corren.
+  lint:
     needs: cambios
+    if: needs.cambios.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
-    env:
-      # Ante cualquier duda (salida vacía), la revisión completa.
-      COMPLETA: ${{ needs.cambios.outputs.docs-only != 'true' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: ./.github/actions/preparar
+      - run: pnpm lint
+
+  tipos:
+    needs: cambios
+    if: needs.cambios.outputs.docs-only != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Lint
-        if: env.COMPLETA == 'true'
-        run: pnpm lint
-      - name: Tipos
-        if: env.COMPLETA == 'true'
-        run: pnpm typecheck
-      - name: Formato
-        run: pnpm format:check
-      - name: Chequeos propios (cabeceras, enlaces, migraciones, cobertura sin exclusiones, despliegue)
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      - run: pnpm typecheck
+
+  formato:
+    needs: cambios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      - run: pnpm format:check
+
+  propios:
+    name: chequeos propios
+    needs: cambios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      - name: Cabeceras, enlaces, migraciones, cobertura sin exclusiones, despliegue
         run: pnpm checks
+
+  secretos:
+    name: secretos y dependencias
+    needs: cambios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
       - name: Secretos
         run: pnpm secrets
       - name: Dependencias con vulnerabilidades
-        if: env.COMPLETA == 'true'
+        if: needs.cambios.outputs.docs-only != 'true'
         run: pnpm audit:prod
-      - name: Pruebas y cobertura
-        if: env.COMPLETA == 'true'
-        run: pnpm test
+
+  # Las pruebas de `pnpm test` en dos partes. Cada parte guarda sus resultados y su cobertura sin medirla contra
+  # el tope (una parte sola no cubre todo); `revisar` las junta y exige el 100 % de vitest.config.ts sobre el total.
+  pruebas:
+    name: pruebas (parte ${{ matrix.parte }} de 2)
+    needs: cambios
+    if: needs.cambios.outputs.docs-only != 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      - name: Pruebas y cobertura de esta parte
+        run: >-
+          pnpm exec vitest run --shard=${{ matrix.parte }}/2 --reporter=default --reporter=blob
+          --coverage --coverage.thresholds.100=false --coverage.reporter=json-summary
+          --coverage.reportsDirectory=.vitest/parcial
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pruebas-${{ matrix.parte }}
+          path: .vitest/blob/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    name: build y peso
+    needs: cambios
+    if: needs.cambios.outputs.docs-only != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
       - name: Build
-        if: env.COMPLETA == 'true'
         run: pnpm build
       - name: Peso de la primera carga
-        if: env.COMPLETA == 'true'
         run: pnpm size
+
+  # «La revisión pasó»: el resultado de cada trabajo y la cobertura total. Corre aunque otro falle, para no quedar
+  # salteado (un salteado no frena un merge); solo no corre si se canceló la corrida entera.
+  revisar:
+    needs: [cambios, lint, tipos, formato, propios, secretos, pruebas, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      # Ante cualquier duda (salida vacía), la revisión completa.
+      COMPLETA: ${{ needs.cambios.outputs.docs-only != 'true' }}
+      RESULTADOS: ${{ toJSON(needs) }}
+    steps:
+      # Todos en éxito; con solo documentación, salteados solo los que no la revisan.
+      - name: ¿Pasaron todos?
+        run: |
+          failed=$(jq -r --argjson completa "$COMPLETA" '
+            to_entries[] | select(.value.result != "success")
+            | select($completa or .value.result != "skipped" or (.key | IN("cambios", "formato", "propios", "secretos")))
+            | "\(.key): \(.value.result)"' <<<"$RESULTADOS")
+          if [[ -n $failed ]]; then
+            echo "::error title=La revisión no pasó::$(tr '\n' ' ' <<<"$failed")"
+            exit 1
+          fi
+      - if: env.COMPLETA == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - if: env.COMPLETA == 'true'
+        uses: ./.github/actions/preparar
+      - if: env.COMPLETA == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: pruebas-*
+          path: .vitest/blob
+          merge-multiple: true
+      # Las dos partes, ni una menos: con una sola, la cobertura no llega al 100 % y falla igual.
+      - name: Cobertura total (100 %)
+        if: env.COMPLETA == 'true'
+        run: |
+          [[ $(find .vitest/blob -name 'blob-*.json' | wc -l) == 2 ]] ||
+            { echo "::error::Faltan resultados de alguna parte de las pruebas."; exit 1; }
+          pnpm exec vitest run --merge-reports=.vitest/blob --coverage
+
+  # Solo en main: la imagen se construye al lado de la revisión y queda en un artefacto de esta corrida, sin
+  # publicar. «Despliegue» la publica, la firma y avisa al servidor solo si toda esta corrida terminó bien.
+  imagen:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/imagen.yml
