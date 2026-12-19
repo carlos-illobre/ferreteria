@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Tests of what the install fills in before touching the machine (ADR-0032 §3, §6), for this app and another one
 # (test-kit.sh): check_app_conf accepts app.conf and refuses a bad value; render fills every placeholder of the
-# Quadlet, the units and the Caddy site from app.conf; app-setup.sh check takes only its own options. And its file
+# Quadlet, the units and the Caddy site from app.conf; app-setup.sh check takes only its own options, and start gives
+# the first email both fixed roles (on a database file, through sql.sh's own script). And its file
 # steps (install-common.sh's functions, in a fake home): what they leave, and that root itself never writes,
 # changes or deletes a path inside the app's home: a fake runuser marks what runs as the app's user, and fake
 # install, chown, chmod, find, mv, rm, sed, tee, cp, mkdir and ln note any other call that names such a path.
@@ -66,6 +67,59 @@ test_app_setup_takes_only_its_options() {
     bash "$DIR/app-setup.sh" check $args >/dev/null 2>&1 || status=$?
     check "app-setup.sh check «$args»" "$status" "$([[ $args == "--email ana@example.com" ]] && echo 0 || echo 1)"
   done
+}
+
+# app-setup.sh start on a copy whose sql.sh runs sql.sh's own script on a database file, through the repository's
+# better-sqlite3 (no container): the tables the statements use, as the server's migrations leave them.
+setup_start() {
+  local copy=$1
+  shift
+  DB_FILE=$copy/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$copy/app-setup.sh" start "$@" >/dev/null
+}
+
+sql_on() {
+  DB_FILE=$1/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$1/sql.sh" "${@:2}"
+}
+
+setup_copy() {
+  local copy
+  copy=$(deploy_copy)
+  {
+    echo '#!/usr/bin/env bash'
+    echo 'node - "$@" <<'"'JS'"
+    sed -n "/<<'JS'$/,/^JS$/{/<<'JS'$/d;p}" "$DIR/sql.sh"
+  } >"$copy/sql.sh"
+  sql_on "$copy" "create table authorized_user (id text primary key, email text not null unique,
+    created_at text not null, last_seen_at text, removed_at text) strict" >/dev/null
+  sql_on "$copy" "create table role (id text primary key) strict" >/dev/null
+  sql_on "$copy" "insert into role (id) values ('superAdmin'), ('admin')" >/dev/null
+  sql_on "$copy" "create table user_role (user_id text not null, role_id text not null references role (id),
+    primary key (user_id, role_id)) strict" >/dev/null
+  echo "$copy"
+}
+
+roles_of_users() {
+  sql_on "$1" "select email, group_concat(role_id) as roles from (select email, role_id from authorized_user
+    left join user_role on user_id = authorized_user.id order by email, role_id) group by email" | tr '\n' ' '
+}
+
+test_app_setup_start_gives_the_first_email_both_fixed_roles() {
+  [[ -f $DIR/app-setup.sh ]] || return 0
+  local copy
+  copy=$(setup_copy)
+  setup_start "$copy" --email Usuario1@Ejemplo.com
+  check "RF-US-21: the first email, authorized with SuperAdministrador and Administrador" \
+    "$(roles_of_users "$copy")" '{"email":"usuario1@ejemplo.com","roles":"admin,superAdmin"} '
+  sql_on "$copy" "delete from user_role where role_id = 'admin'" >/dev/null
+  setup_start "$copy" --email usuario1@ejemplo.com
+  setup_start "$copy" --email usuario2@ejemplo.com
+  check "run again, or with another email, it adds no one and gives no role" \
+    "$(roles_of_users "$copy")" '{"email":"usuario1@ejemplo.com","roles":"superAdmin"} '
+  sql_on "$copy" "delete from user_role" >/dev/null
+  setup_start "$copy" --email usuario1@ejemplo.com
+  check "an install cut before the roles gets them when run again" \
+    "$(roles_of_users "$copy")" '{"email":"usuario1@ejemplo.com","roles":"admin,superAdmin"} '
+  rm -rf "$copy"
 }
 
 # A fake machine in $FAKE: the app's home, root's deploy folder, and fakes for what reaches the system.

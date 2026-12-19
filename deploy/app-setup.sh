@@ -4,7 +4,9 @@
 # of its own and data-copy.sh leaves nothing else out.
 #   app-setup.sh check --email <first email>   install-common.sh, before changing anything: the options are valid
 #   app-setup.sh start --email <first email>   install-common.sh, once the container answers: the first
-#                                              authorized email, only while there is none (ADR-0031 §1)
+#                                              authorized email, only while there is none (ADR-0031 §1), with
+#                                              both fixed roles while no one has SuperAdministrador (RF-US-21,
+#                                              ADR-0047 §6); the server's migration already made the roles
 #   app-setup.sh exclusions                    data-copy.sh export: files under data/ that never leave the
 #                                              server, one tar pattern per line (photos of documents, ADR-0026 §2)
 # shellcheck source-path=SCRIPTDIR
@@ -27,6 +29,11 @@ first_email() {
   "$DEPLOY_DIR/sql.sh" "insert into authorized_user (id, email, created_at, last_seen_at, removed_at)
     select ?, ?, ?, null, null where not exists (select 1 from authorized_user)" \
     "$id" "$EMAIL" "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >/dev/null
+  "$DEPLOY_DIR/sql.sh" "insert into user_role (user_id, role_id)
+    select authorized_user.id, role.id from authorized_user, role
+    where authorized_user.email = ? and authorized_user.removed_at is null and role.id in ('superAdmin', 'admin')
+    and not exists (select 1 from user_role where role_id = 'superAdmin')
+    on conflict do nothing" "$EMAIL" >/dev/null
   echo "Usuarios autorizados:"
   "$DEPLOY_DIR/sql.sh" "select email from authorized_user where removed_at is null"
 }
