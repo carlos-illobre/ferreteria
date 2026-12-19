@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-nadie-da-mas/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
