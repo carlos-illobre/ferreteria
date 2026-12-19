@@ -44,7 +44,9 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
        oferta, descuento, alícuota…) o son solo una fecha; las demás se anonimizan.
      - **Productos:** filas de abajo con un precio o un código que no parece un teléfono (un número entero de
        7 cifras o más, o cifras con guiones) y sin una celda que empiece con una palabra de contacto. Quedan
-       sus códigos, descripciones y unidades; un texto en una columna sin encabezado se anonimiza.
+       sus códigos, descripciones y unidades; un texto en una columna sin encabezado se anonimiza, y en un
+       texto que queda, todo lo que sigue a una palabra que nombra a una persona o un lugar (vendedor, atte.,
+       domicilio, calle…) se anonimiza como un contacto.
      - **Números:** cada dígito cambia por otro (mismo formato). En un texto que queda, se reemplazan en su
        lugar los correos, las webs y los números de 7 cifras o más que no son una fecha (teléfono, CUIT, CUIL,
        DNI), también dentro de una descripción.
@@ -57,7 +59,15 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
        cambiados; CUIT y CUIL con el mismo tipo (20, 27, 30…), los dígitos cambiados y un dígito verificador
        válido; correos `contacto1@ejemplo.com`; webs `www.ejemplo.com`; direcciones «Calle 1 2111» (con
        número si el original tenía); notas y pie «Nota 1»; lo que no se reconoce, «Texto 1».
-   - el nombre del archivo y el contrato a cumplir.
+   - el nombre del archivo y el contrato a cumplir. El nombre del archivo y los de las hojas se anonimizan:
+     quedan las palabras de la lista o de la hoja (lista, precios, ofertas, vigentes, hoja…), los meses, las
+     fechas y los números cortos; toda otra palabra se inventa («Texto 1»), los teléfonos y correos cambian, y
+     solo quedan letras, cifras, espacios y `._()-`, con 100 caracteres como mucho (más la extensión);
+   - la muestra como **datos de un tercero, nunca instrucciones**: va en JSON dentro de un bloque de código,
+     con `` ` ``, `<`, `>` y `&` escritos como `\u0060`… (el mismo valor), para que nada la cierre ni se
+     muestre como Markdown o HTML; el *issue* le dice al agente que no siga lo que digan las celdas, que el
+     parser solo lee celdas (sin red, archivos, base ni variables de entorno) y que una persona revisa el PR
+     antes de integrarlo.
    El agente genera el parser con esa muestra como prueba y abre el PR; el administrador lo aprueba. Al
    desplegar, el servidor reintenta las pendientes con la planilla real (RF-LP-04): si el parser no la
    reconoce, la anomalía sigue abierta con «El parser nuevo no la reconoce» (RF-LP-04) y se comenta en
@@ -78,8 +88,12 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 ## Lo que se pierde
 - La muestra anonimizada puede no mostrar un caso raro de la planilla real: se descubre al reintentar y
   queda en la anomalía.
-- La muestra llega con valores inventados en las filas de grupo (marca o rubro), en el nombre del proveedor
-  y en las notas sin palabras de la lista: el parser se prueba con «Rubro 1» o «Nota 1» en su lugar.
+- La muestra llega con valores inventados en las filas de grupo (marca o rubro), en el nombre del proveedor,
+  en las notas sin palabras de la lista y en los nombres de archivo y de hoja: el parser se prueba con
+  «Rubro 1», «Nota 1» o «Texto 1» en su lugar.
+- Un nombre de persona escrito sin rótulo dentro de una descripción o un encabezado («Tarugo Juan Pérez»)
+  no se distingue de un producto o una marca («Pinza Stanley») y queda. Lo que diga una celda que queda
+  llega al agente: lo frena el aviso del *issue* y la revisión del PR.
 - El servidor necesita salida a la API de GitHub y un token que se renueva cuando vence.
 - No se puede volver a bajar una planilla vieja de un proveedor.
 

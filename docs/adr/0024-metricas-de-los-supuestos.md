@@ -41,7 +41,9 @@ indicadores está fuera del MVP: el MVP solo guarda. Medir no puede gastar bater
    `time.save`, `time.appStart`) y suma minutos en pantalla, con cámara y con conexión en tiempo real
    (`battery.proxies`), junto con el tipo de conexión (`navigator.connection`). Guarda las muestras en
    memoria y las manda **dentro del pedido siguiente** en una cabecera `X-Metrics` de menos de 200 bytes.
-   Nunca un pedido propio ni nada en segundo plano.
+   Nunca un pedido propio ni nada en segundo plano. El servidor anota esas muestras, los bytes de
+   `data.cellularPerMonth` y `devices.concurrent` solo en un pedido con sesión válida: quien no ingresó no
+   puede cargar muestras.
 5. Los nombres de los indicadores son los de RNF-20, iguales en el código y en la especificación.
 6. Se guardan para siempre (unas 50.000 filas por año).
 7. **Pantalla futura:** solo lee `metric_hour` y las vistas `kpi_*`; compara con los umbrales de RNF-20.

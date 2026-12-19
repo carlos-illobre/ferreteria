@@ -5,13 +5,17 @@ import { describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "./appEnv";
 import { testApp, type TestApp } from "./testApp";
 
+const open = new Hono<AppEnv>().get("/contact", (c) => c.json({ ok: true }));
 const probe = new Hono<AppEnv>()
   .get("/screen", (c) => c.json({ ok: true }))
   .post("/import", async (c) => {
     c.var.recordMetric("catalog.bytes", 2_500_000);
     return c.json({ imported: true });
   });
-const withProbe = { routes: { "../probe/routes.ts": { routes: probe } } };
+const withProbe = {
+  routes: { "../probe/routes.ts": { routes: probe } },
+  publicRoutes: { "../open/publicRoutes.ts": { publicRoutes: open } },
+};
 
 // The rows of one hour, by name.
 const hourRows = async (db: TestApp["db"], hour: string) => {
@@ -86,6 +90,19 @@ describe("server metrics", () => {
     expect(rows["data.cellularPerMonth"]).toMatchObject({ count: 2, sum: 2 + answerBytes + 11 });
     expect(rows["time.search"]).toBeUndefined();
     expect(rows["made.up"]).toBeUndefined();
+  });
+
+  it("ADR-0024 §4: without a valid session the device's samples and its data count nothing", async () => {
+    const { db, request, setNow } = await testApp(withProbe);
+    const headers = { "X-Metrics": "c=cellular;time.save=999999999", Cookie: "" };
+    expect((await request("/api/open/contact", { headers })).status).toBe(200);
+    expect((await request("/api/probe/screen", { headers })).status).toBe(401);
+    setNow("2026-12-16T16:00:00.000Z");
+    await request("/api/probe/screen");
+    await written(db, "2026-12-16T15");
+    const rows = await hourRows(db, "2026-12-16T15");
+    expect(rows["time.save"]).toBeUndefined();
+    expect(rows["data.cellularPerMonth"]).toBeUndefined();
   });
 
   it("RNF-20 catalog.bytes: a feature records a sample of the hour in course", async () => {
