@@ -26,7 +26,8 @@ const importSample = async (fileName: string, isWithVat: boolean | null): Promis
   return imported.json() as Promise<ImportAnswer>;
 };
 
-describe("the registered parsers (CU-05)", () => {
+// Each imports a whole real list (thousands of products): slower than the default 5 s under a loaded machine.
+describe("the registered parsers (CU-05)", { timeout: 20_000 }, () => {
   it.each([
     ["Lista 3GE 26-08-26.xlsx", "3GE", 2167],
     ["Lista ERPA.xlsx", "ERPA", 729],
