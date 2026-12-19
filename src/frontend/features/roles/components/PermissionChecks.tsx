@@ -1,12 +1,12 @@
 // CU-19 RF-US-15 RF-US-16
 import type { JSX } from "preact";
 import { GroupHead, Notice } from "@lib/ui/index";
-import type { PermissionGroup } from "@shared/roles/types";
+import type { OfferedGroup } from "../permissionMarks";
 import { useRoles } from "../useRoles";
 import { PermissionCheck } from "./PermissionCheck";
 import styles from "./PermissionChecks.module.css";
 
-const Group = ({ group }: { group: PermissionGroup }): JSX.Element => {
+const Group = ({ group }: { group: OfferedGroup }): JSX.Element => {
   const store = useRoles();
   const marked = store.draft.value.permissions;
   const count = group.permissions.filter(({ id }) => marked.includes(id)).length;

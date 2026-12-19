@@ -4,6 +4,7 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
 import type { AdminData, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import type { UserRoles } from "@shared/roles/types";
 import { adminMockParts } from "./adminMockParts";
 import { authorizedUsers } from "./authorizedUsers";
 
@@ -27,7 +28,9 @@ const roleChoices = (): NonNullable<AdminData["roles"]> =>
         Number(Boolean(other.fixed)) - Number(Boolean(one.fixed)) ||
         (one.fixed ? 0 : one.name.localeCompare(other.name, "es")),
     )
-    .map(({ id, name, desc, fixed }) => (fixed ? { id, name, desc, fixed } : { id, name, desc }));
+    .map(({ id, name, description, fixed }) =>
+      fixed ? { id, name, description, fixed } : { id, name, description },
+    );
 
 export const getAdminData = async (): Promise<AdminData> => ({
   ...(adminMockParts.hasParams ? { values: { ...values }, categories: [...expenseCategories] } : {}),
@@ -58,3 +61,17 @@ export const addCategory = async (name: string, position: number): Promise<strin
 
 export const removeCategory = async (name: string): Promise<string[]> =>
   expenseCategories.filter((category) => category !== name);
+
+// CU-19: the roles of the person, kept for Roles to count them.
+const rolesOf = (email: string): string[] => (mockUserRoles[email] ??= []);
+
+export const giveRole = async (email: string, roleId: string): Promise<UserRoles> => {
+  const roles = rolesOf(email);
+  if (!roles.includes(roleId)) roles.push(roleId);
+  return { roles: [...roles] };
+};
+
+export const takeRole = async (email: string, roleId: string): Promise<UserRoles> => {
+  mockUserRoles[email] = rolesOf(email).filter((id) => id !== roleId);
+  return { roles: [...rolesOf(email)] };
+};

@@ -29,7 +29,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
   cuenta como dominio propio). El proxy lo renueva solo.
 - **Passkeys:** el RP ID es el subdominio completo; válido por la misma lista. Si cambia el dominio, las
   passkeys se vuelven a registrar (se entra con Google).
-- **Google:** acepta orígenes y direcciones de vuelta HTTPS en ese subdominio; con `openid` y `email` no
+- **Google:** acepta orígenes y direcciones de vuelta HTTPS en ese subdominio; con `openid`, `email` y `profile` no
   hace falta verificación de Google. A confirmar al configurarlo: si Google exige verificar la propiedad
   del dominio, se usa el registro TXT de DuckDNS; si no alcanza, se compra un dominio.
 - **Confiabilidad:** servicio gratuito de voluntarios. La IP es fija, así que el registro casi nunca
@@ -41,7 +41,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
    - **La app de OAuth de Google va publicada** («In production»), sin usuarios de prueba, también en el
      ambiente de pruebas, para que funcione igual que producción: quién entra lo decide solo esa tabla, los
      correos se manejan en un solo lugar y el modo de prueba admite como mucho 100 usuarios en toda su vida.
-     Con solo `openid` y `email` (alcances no sensibles) publicarla no pasa por la revisión de Google; verificar
+     Con solo `openid`, `email` y `profile` (alcances no sensibles; `profile` da el nombre, ADR-0047 §3) publicarla no pasa por la revisión de Google; verificar
      la marca es opcional y gratis. Paso a paso: `deploy/oracle/README.md` (A6).
 2. **Sesión:** 32 bytes al azar en una cookie `HttpOnly`, `Secure`, `SameSite=Lax` (nombre y prefijo en
    ADR-0043); en la base, su hash, el usuario, el tipo de dispositivo y hasta cuándo vale. Qué puede hacer la

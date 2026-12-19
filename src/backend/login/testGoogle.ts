@@ -7,6 +7,8 @@ import { testSessionCookie, type TestApp } from "@backend/app/testApp";
 export interface GoogleSignIn {
   // Who Google says signed in.
   email: string;
+  // The name of the Google profile; none by default.
+  name?: unknown;
   isVerified?: boolean;
   device?: string;
   // The client's address, as Caddy writes it.
@@ -45,6 +47,7 @@ const idToken = (run: GoogleSignIn, nonce: string): string => {
     sub: "made-up-google-id",
     email: run.email,
     email_verified: run.isVerified ?? true,
+    ...("name" in run ? { name: run.name } : {}),
     nonce: run.nonce ?? nonce,
     iat: now,
     exp: now + 3600,

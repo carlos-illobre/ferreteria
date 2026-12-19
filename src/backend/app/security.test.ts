@@ -25,7 +25,7 @@ const each = (list: FeatureRoute[]): (readonly [string, FeatureRoute])[] =>
   list.map((route) => [name(route), route] as const);
 
 // RF-US-22, permisos.md «Sin permiso»: signing out, the fingerprint, the phone as the computer's reader or camera,
-// Configuración and the header's report button.
+// Configuración, the header's report button and who can give a missing permission (RF-US-28).
 const forAnyone = [
   "GET /api/login/account",
   "POST /api/login/fingerprint/new",
@@ -39,6 +39,7 @@ const forAnyone = [
   "POST /api/feedback/send",
   "POST /api/catalog/scan",
   "POST /api/catalog/phoneScan",
+  "GET /api/roles/grant",
 ];
 
 describe("security of every route", () => {

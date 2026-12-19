@@ -1,7 +1,8 @@
-// CU-02 RF-CF-02..04, CU-01 RF-US-01 RF-US-11: Administración against the backend (ADR-0028); mocks/api.ts has the
+// CU-02 RF-CF-02..04, CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
 // same exports.
 import { http } from "@lib/http/http";
 import type { AdminData, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import type { UserRoles } from "@shared/roles/types";
 
 export const getAdminData = (): Promise<AdminData> => http.get("/api/admin/admin");
 
@@ -22,3 +23,11 @@ export const addCategory = (name: string, position: number): Promise<string[]> =
 
 export const removeCategory = (name: string): Promise<string[]> =>
   http.post("/api/admin/removeCategory", { name });
+
+// CU-19 RF-US-18 RF-US-27: one role of one person at a time, so two people changing them never undo each other;
+// each answers the person's roles.
+export const giveRole = (email: string, roleId: string): Promise<UserRoles> =>
+  http.post("/api/admin/giveRole", { email, roleId });
+
+export const takeRole = (email: string, roleId: string): Promise<UserRoles> =>
+  http.post("/api/admin/takeRole", { email, roleId });

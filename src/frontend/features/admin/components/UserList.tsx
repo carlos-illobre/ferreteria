@@ -1,7 +1,7 @@
 // CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Avatar, Button, List, ListItem, showToast } from "@lib/ui/index";
+import { Avatar, Button, List, ListItem } from "@lib/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
 import { useAdmin } from "../useAdmin";
 import { UserRoles } from "./UserRoles";
@@ -51,7 +51,7 @@ const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }):
   </>
 );
 
-// The person's roles change on screen; the slice saves them one by one (RF-US-27).
+// The person's roles change on screen and are saved one by one (RF-US-27).
 const useRolesSheet = (): [
   AuthorizedUser | null,
   (user: AuthorizedUser | null) => void,
@@ -60,13 +60,8 @@ const useRolesSheet = (): [
   const admin = useAdmin();
   const [user, setUser] = useState<AuthorizedUser | null>(null);
   const save = (roles: string[]): void => {
-    if (!user) return;
-    admin.users.value = admin.users.value.map((one) => (one.email === user.email ? { ...one, roles } : one));
+    if (user) admin.saveUserRoles(user.email, roles);
     setUser(null);
-    showToast({
-      text: user.isYou ? "Se guardaron tus roles" : `Se guardaron los roles de ${user.email}`,
-      isOk: true,
-    });
   };
   return [user, setUser, save];
 };

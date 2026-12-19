@@ -1,8 +1,8 @@
 // Sign in with Google (RF-US-01, CU-01 steps 1–2; ADR-0031 §1): the start sends the browser to Google with what
 // its return must match, kept in a __Host- cookie for 10 minutes (SameSite=Lax, so it comes back with Google's
-// redirect); the return checks it and lets in only a verified, authorized and not removed email. It ends on
-// /?google=<result> (Ingreso), where the screen goes on (GoogleResult). Confirming a change of power goes through the
-// same start and return (googleConfirm.ts, RF-US-29).
+// redirect); the return checks it and lets in only a verified, authorized and not removed email, and keeps the name
+// of its Google profile (RF-US-28). It ends on /?google=<result> (Ingreso), where the screen goes on (GoogleResult).
+// Confirming a change of power goes through the same start and return (googleConfirm.ts, RF-US-29).
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
@@ -11,7 +11,7 @@ import { ApiError } from "@backend/app/apiError";
 import { deviceSchema } from "@shared/login/schemas";
 import type { Device, GoogleResult } from "@shared/login/types";
 import { attempts } from "./attempts";
-import { google, type GoogleChecks } from "./google";
+import { google, type GoogleAccount, type GoogleChecks } from "./google";
 import { confirmKept, finishConfirm, forgetConfirm, isConfirmStart, startConfirm } from "./googleConfirm";
 import { siteOrigin } from "./siteOrigin";
 import { startSession } from "./startSession";
@@ -63,11 +63,17 @@ const currentUrlOf = (c: Context<AppEnv>): URL =>
 const verified = async (
   c: Context<AppEnv>,
   checks: ReturnType<typeof takeChecks>,
-): Promise<{ email: string; device: Device } | undefined> => {
+): Promise<(GoogleAccount & { device: Device }) | undefined> => {
   if (!checks) return undefined;
   const currentUrl = currentUrlOf(c);
-  const email = await google.emailOf(currentUrl, checks).catch(() => undefined);
-  return email ? { email, device: checks.device } : undefined;
+  const account = await google.accountOf(currentUrl, checks).catch(() => undefined);
+  return account ? { ...account, device: checks.device } : undefined;
+};
+
+// RF-US-28: the name as Google has it now; a profile without one keeps the one kept before.
+const keepName = async (c: Context<AppEnv>, userId: string, name: string | null): Promise<void> => {
+  if (name === null) return;
+  await c.var.db.updateTable("authorized_user").set({ name }).where("id", "=", userId).execute();
 };
 
 const failed = (c: Context<AppEnv>, result: GoogleResult): GoogleResult => {
@@ -82,6 +88,7 @@ const resultOf = async (c: Context<AppEnv>): Promise<GoogleResult> => {
   if (!user) return failed(c, "failed");
   const userId = await authorizedUserOf(c, user.email);
   if (!userId) return failed(c, "denied");
+  await keepName(c, userId, user.name);
   await startSession(c, userId, user.device);
   return "in";
 };

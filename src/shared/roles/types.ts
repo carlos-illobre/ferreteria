@@ -1,61 +1,56 @@
-// CU-19 RF-US-15 to RF-US-18: the roles that Roles (P-20) and Administración (P-16) show, and the permissions they
-// group (docs/requerimientos/permisos.md).
+// CU-19 RF-US-15 to RF-US-18, RF-US-28: the roles that Roles (P-20) and Administración (P-16) show, and who can give
+// a missing permission. The permissions themselves come from the catalogue (permissionCatalog), not from the server.
+import type { InferOutput } from "valibot";
+import type { RoleDraft } from "@modules/access/shared/roleSchemas";
+import type { grantAskSchema, userRoleSchema } from "./schemas";
 
-// The two roles the system brings (RF-US-17): never deleted nor renamed.
-export type FixedRole = "superAdmin" | "admin";
-
-// One permission as the screen Roles shows it: its name, its one line and what it needs (RF-US-15, RF-US-16).
-export interface PermissionInfo {
-  id: string;
-  name: string;
-  desc: string;
-  // Marked by itself with this one, and kept marked while this one is (RF-US-16).
-  needs: string[];
-  // Only the SuperAdministrador has it; never offered for another role (RF-US-17).
-  isExclusive?: boolean;
-}
-
-// The permissions of one screen, under its name.
-export interface PermissionGroup {
-  name: string;
-  permissions: PermissionInfo[];
-}
+// The keys of the two roles the system brings (RF-US-17): never deleted nor renamed.
+export type FixedRoleKey = "superAdmin" | "admin";
 
 export interface Role {
   id: string;
   name: string;
-  desc: string;
+  description: string;
+  // With what they need, in the catalogue's order (ADR-0047 §2).
   permissions: string[];
   // How many people have it.
   people: number;
   // What the screen read: a save over a newer one is refused (RF-US-27).
   version: number;
-  fixed?: FixedRole;
+  fixed?: FixedRoleKey;
 }
 
-// What Roles shows: every role, the fixed ones first, and the permissions to choose from.
+// GET /api/roles/roles: every role, the fixed ones first.
 export interface RolesData {
   roles: Role[];
-  groups: PermissionGroup[];
 }
 
 // A role as Administración offers it to give to a person (RF-US-18).
 export interface RoleChoice {
   id: string;
   name: string;
-  desc: string;
-  fixed?: FixedRole;
+  description: string;
+  fixed?: FixedRoleKey;
 }
 
-// What saving or deleting a role answers: done, or someone changed it meanwhile, as it is now (RF-US-27); a
+// What saving or deleting a role ends in: done, or someone changed it meanwhile, as it is now (RF-US-27); a
 // deleted one comes back as null.
 export type RoleSaved = { isChanged: false; role: Role } | { isChanged: true; role: Role | null };
 
-// What Roles sends to save a role: as it was edited, with the version it read; a new one has no id.
-export interface RoleEdit {
-  id: string | null;
-  name: string;
-  desc: string;
-  permissions: string[];
-  version: number;
+// POST /api/roles/save: the role as it was edited, with the version it read; a new one has no id and version 0.
+export type RoleEdit = RoleDraft;
+
+// POST /api/admin/giveRole and /api/admin/takeRole: one role of one person (RF-US-27); they answer that person's
+// roles as they are now.
+export type UserRole = InferOutput<typeof userRoleSchema>;
+export interface UserRoles {
+  roles: string[];
+}
+
+// GET /api/roles/grant (RF-US-28): the roles that have the permission and the names of the people who can give
+// them to the one asking, never their email. Without a permission, who can give them a role at all (RF-US-23).
+export type GrantAsk = InferOutput<typeof grantAskSchema>;
+export interface Granters {
+  roles: string[];
+  people: string[];
 }

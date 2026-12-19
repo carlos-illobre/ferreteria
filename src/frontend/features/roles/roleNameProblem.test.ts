@@ -6,7 +6,7 @@ import { roleNameProblem } from "./roleNameProblem";
 const role = (id: string, name: string, fixed?: Role["fixed"]): Role => ({
   id,
   name,
-  desc: "",
+  description: "",
   permissions: [],
   people: 0,
   version: 1,

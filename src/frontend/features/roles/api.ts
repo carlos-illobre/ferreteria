@@ -1,2 +1,37 @@
-// CU-19: Roles against the mock backend until its slice connects it (docs/plan/construccion.md, P3).
-export { deleteRole, getRolesData, saveRole } from "./mocks/api";
+// CU-19 RF-US-16 RF-US-25 RF-US-27: Roles against the backend (ADR-0028); mocks/api.ts has the same exports. A save
+// or a delete over a role someone else changed meanwhile (409 role_changed) or deleted (404 role_not_found) ends in
+// the role as it is now, read again.
+import { HttpError } from "@lib/http/HttpError";
+import { http } from "@lib/http/http";
+import type { Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
+
+export const getRolesData = (): Promise<RolesData> => http.get("/api/roles/roles");
+
+const isChangedMeanwhile = (error: unknown): boolean =>
+  error instanceof HttpError && (error.code === "role_changed" || error.code === "role_not_found");
+
+// RF-US-27: the role as it is now, or null if it is gone; any other failure is the screen's to say.
+const asItIsNow = async (id: string | null, error: unknown): Promise<RoleSaved> => {
+  if (!isChangedMeanwhile(error)) throw error;
+  const { roles } = await getRolesData();
+  return { isChanged: true, role: roles.find((role) => role.id === id) ?? null };
+};
+
+export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
+  try {
+    const { role } = await http.post<{ role: Role }>("/api/roles/save", edit);
+    return { isChanged: false, role };
+  } catch (error) {
+    return asItIsNow(edit.id, error);
+  }
+};
+
+// RF-US-25: whoever had it loses it.
+export const deleteRole = async (role: Role): Promise<RoleSaved> => {
+  try {
+    await http.post("/api/roles/delete", { id: role.id, version: role.version });
+    return { isChanged: false, role };
+  } catch (error) {
+    return asItIsNow(role.id, error);
+  }
+};

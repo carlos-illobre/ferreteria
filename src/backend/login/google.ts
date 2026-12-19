@@ -1,8 +1,9 @@
 // Google by the OpenID Connect code flow, on the server (ADR-0031 §1, RF-US-01): openid-client with PKCE, state
-// and nonce; only the scopes openid and email. To confirm a change of power (RF-US-29, ADR-0047 §8) Google asks for
-// the account again (prompt=login, max_age=0) and the return is accepted only if that happened just now. The client id and secret come from the server's env (A6, never in
-// the repository). Google's endpoints are fixed, so nothing is fetched to start; the ID token comes straight from
-// Google's token endpoint over TLS, where OIDC needs no signature check.
+// and nonce; only the scopes openid, email and profile (the name, for RF-US-28; none of them sensitive). To confirm
+// a change of power (RF-US-29, ADR-0047 §8) Google asks for the account again (prompt=login, max_age=0) and the
+// return is accepted only if that happened just now. The client id and secret come from the server's env (A6,
+// never in the repository). Google's endpoints are fixed, so nothing is fetched to start; the ID token comes
+// straight from Google's token endpoint over TLS, where OIDC needs no signature check.
 import {
   authorizationCodeGrant,
   buildAuthorizationUrl,
@@ -46,7 +47,7 @@ const start = async (
   const checks = { state: randomState(), nonce: randomNonce(), verifier: randomPKCECodeVerifier() };
   const url = buildAuthorizationUrl(configOf(), {
     redirect_uri: redirectUri,
-    scope: "openid email",
+    scope: "openid email profile",
     code_challenge: await calculatePKCECodeChallenge(checks.verifier),
     code_challenge_method: "S256",
     state: checks.state,
@@ -74,11 +75,23 @@ const verifiedEmail = (claims: Claims): string | undefined =>
     ? claims["email"].toLowerCase()
     : undefined;
 
-// The verified email of whoever came back from Google; undefined if Google did not verify it.
-const emailOf = async (currentUrl: URL, checks: GoogleChecks): Promise<string | undefined> =>
-  verifiedEmail(await claimsOf(currentUrl, checks));
+// Who came back from Google: the verified email and, when the profile has one, the name (at most 100 letters);
+// undefined if Google did not verify the email.
+export interface GoogleAccount {
+  email: string;
+  name: string | null;
+}
 
-// The same, only if Google asked for the account just now (auth_time within a minute of now).
+const nameOf = (name: unknown): string | null =>
+  typeof name === "string" && name.trim() !== "" ? name.trim().slice(0, 100) : null;
+
+const accountOf = async (currentUrl: URL, checks: GoogleChecks): Promise<GoogleAccount | undefined> => {
+  const claims = await claimsOf(currentUrl, checks);
+  const email = verifiedEmail(claims);
+  return email ? { email, name: nameOf(claims?.["name"]) } : undefined;
+};
+
+// The verified email, only if Google asked for the account just now (auth_time within a minute of now).
 const freshEmailOf = async (
   currentUrl: URL,
   checks: GoogleChecks,
@@ -90,4 +103,4 @@ const freshEmailOf = async (
   return isFresh ? verifiedEmail(claims) : undefined;
 };
 
-export const google = { start, emailOf, freshEmailOf };
+export const google = { start, accountOf, freshEmailOf };

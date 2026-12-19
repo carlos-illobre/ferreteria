@@ -11,7 +11,7 @@ export interface RoleActions {
   open: (id: string) => void;
   startNew: () => void;
   setName: (name: string) => void;
-  setDesc: (desc: string) => void;
+  setDescription: (description: string) => void;
   toggle: (id: string, isOn: boolean) => void;
   discard: () => void;
   save: () => Promise<void>;
@@ -87,7 +87,7 @@ const save = async (store: Roles): Promise<void> => {
   const draft = {
     ...store.draft.value,
     name: store.draft.value.name.trim(),
-    desc: store.draft.value.desc.trim(),
+    description: store.draft.value.description.trim(),
   };
   store.nameProblem.value = roleNameProblem(draft.name, draft.id, store.roles.value);
   if (store.nameProblem.value) return;
@@ -112,7 +112,7 @@ const confirmDelete = async (store: Roles): Promise<void> => {
   if (!role) return;
   await withRetry(
     store,
-    () => deleteRole(role.id, role.version),
+    () => deleteRole(role),
     (answer) => afterDelete(store, role, answer),
   );
 };
@@ -128,7 +128,7 @@ export const roleActions = (store: Roles): RoleActions => ({
     store.nameProblem.value = null;
     edit(store, { name });
   },
-  setDesc: (desc) => edit(store, { desc }),
+  setDescription: (description) => edit(store, { description }),
   toggle: (id, isOn) => {
     const { mark, unmark } = store.marks;
     const marked = store.draft.value.permissions;

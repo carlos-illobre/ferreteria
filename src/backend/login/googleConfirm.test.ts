@@ -25,7 +25,7 @@ describe("the start", () => {
     expect(Object.fromEntries(authorization.searchParams)).toMatchObject({
       prompt: "login",
       max_age: "0",
-      scope: "openid email",
+      scope: "openid email profile",
       redirect_uri: "http://localhost/api/login/google/callback",
     });
     expect(start.headers.getSetCookie()).toEqual([

@@ -1,18 +1,18 @@
 // CU-19 RF-US-15 RF-US-16
 import type { JSX } from "preact";
 import { Check } from "@lib/ui/index";
-import type { PermissionInfo } from "@shared/roles/types";
+import type { PermissionDeclaration } from "@modules/access/shared/types";
 import styles from "./PermissionChecks.module.css";
 
 export interface PermissionCheckProps {
-  permission: PermissionInfo;
+  permission: PermissionDeclaration;
   isChecked: boolean;
   // The marked permissions that need this one: it stays marked while they are (RF-US-16).
-  neededBy: PermissionInfo[];
+  neededBy: PermissionDeclaration[];
   onChange: (isOn: boolean) => void;
 }
 
-const names = (needing: PermissionInfo[]): string => {
+const names = (needing: PermissionDeclaration[]): string => {
   const quoted = needing.map(({ name }) => `«${name}»`);
   return quoted.length > 1 ? `${quoted.slice(0, -1).join(", ")} y ${quoted.at(-1) ?? ""}` : (quoted[0] ?? "");
 };
@@ -35,7 +35,7 @@ export const PermissionCheck = ({
       >
         <span class={styles.texts}>
           <span class={styles.name}>{permission.name}</span>
-          <span class={styles.desc}>{permission.desc}</span>
+          <span class={styles.desc}>{permission.explanation}</span>
           {isLocked && (
             <span
               class={styles.needed}

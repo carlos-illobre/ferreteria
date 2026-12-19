@@ -1,4 +1,4 @@
-// The reader of document photos (ADR-0034 §2): invented until the provider is chosen (R2), which replaces this
+// The reader of document photos (ADR-0034 §2): invented until the provider is chosen (R2b), which replaces this
 // file with a fetch to its REST API passing the signal. It answers a fixed document of each kind for a made-up
 // thousandth of a dollar, so the cap, the record and the screens work in tests and development.
 import type { DocumentKind } from "@shared/reading/types";

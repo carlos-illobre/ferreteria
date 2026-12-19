@@ -3,7 +3,6 @@
 import { mockDelay } from "@lib/dev/mockDelay";
 import { mockRoles, mockUserRoles, peopleWith } from "@domain/mocks/roles";
 import type { Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
-import { permissionGroups } from "./permissionGroups";
 
 const withPeople = (role: Omit<Role, "people">): Role => ({ ...role, people: peopleWith(role.id) });
 
@@ -14,7 +13,7 @@ const otherEdit = (): void => {
   const deposit = mockRoles.find((role) => role.id === "deposito");
   if (isOtherEditDone || !deposit) return;
   isOtherEditDone = true;
-  deposit.desc = "Recibir mercadería y sus facturas, contar stock y armar pedidos.";
+  deposit.description = "Recibir mercadería y sus facturas, contar stock y armar pedidos.";
   deposit.permissions = [...deposit.permissions, "invoices.manage"];
   deposit.version += 1;
 };
@@ -25,10 +24,7 @@ const current = (id: string | null): Omit<Role, "people"> | undefined =>
 const idOf = (name: string): string =>
   `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${mockRoles.length + 1}`;
 
-export const getRolesData = async (): Promise<RolesData> => ({
-  roles: mockRoles.map(withPeople),
-  groups: permissionGroups,
-});
+export const getRolesData = async (): Promise<RolesData> => ({ roles: mockRoles.map(withPeople) });
 
 export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
   if (edit.id === "deposito") otherEdit();
@@ -42,7 +38,7 @@ export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
 };
 
 // RF-US-25: whoever had it loses it.
-export const deleteRole = async (id: string, version: number): Promise<RoleSaved> => {
+export const deleteRole = async ({ id, version }: Role): Promise<RoleSaved> => {
   if (id === "deposito") otherEdit();
   const role = current(id);
   if (!role || role.version !== version)

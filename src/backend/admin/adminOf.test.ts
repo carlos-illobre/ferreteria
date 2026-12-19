@@ -14,10 +14,11 @@ const partsFor = async (permissions: PermissionId[] | "superAdmin"): Promise<str
 };
 
 describe("Administración by parts", () => {
-  it("CU-02: whoever may see everything gets the parameters, the categories and the emails", async () => {
+  it("CU-02, CU-19: whoever may see everything gets the parameters, the categories, the emails and the roles", async () => {
     const app = await testApp();
     expect(Object.keys((await (await app.request("/api/admin/admin")).json()) as object).sort()).toEqual([
       "categories",
+      "roles",
       "users",
       "values",
     ]);
@@ -26,9 +27,13 @@ describe("Administración by parts", () => {
   it.each([
     [["params.edit"], ["categories", "values"]],
     [["users.manage"], ["users"]],
-    [["users.roles"], ["users"]],
-    [["users.rolesSelf"], ["users"]],
-    ["superAdmin", ["users"]],
+    [["users.roles"], ["roles", "users"]],
+    [["users.rolesSelf"], ["roles", "users"]],
+    [
+      ["users.manage", "roles.manage"],
+      ["roles", "users"],
+    ],
+    ["superAdmin", ["roles", "users"]],
   ] as const)("ADR-0047 §3: with %j it gets only %j", async (permissions, parts) => {
     expect(await partsFor(permissions === "superAdmin" ? permissions : [...permissions])).toEqual(parts);
   });

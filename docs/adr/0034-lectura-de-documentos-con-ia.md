@@ -25,10 +25,15 @@ comprobante de costo fijo. Las fotos se pueden mandar a un proveedor (RNF-22). T
 ## Decisión
 1. **Prueba antes de elegir** (`tools/ai-benchmark/`, se corre una vez y cuando salga una opción más
    barata):
-   - 20 fotos reales: 6 remitos, 6 facturas, 4 hojas del cuaderno, 4 comprobantes, sacadas con el celular
-     del local y achicadas como en producción (ADR-0026). **No se suben al repositorio** (datos
-     comerciales): quedan en la máquina de quien corre la prueba;
-   - lo correcto de cada foto lo carga el responsable una vez (planilla de respuestas);
+   - 20 fotos reales: 6 remitos, 6 facturas, 4 hojas del cuaderno, 4 comprobantes, **juntadas con el uso**
+     (RF-GE-10): mientras no hay lector elegido, cada foto se carga a mano y, al confirmar, el servidor la
+     guarda achicada como en producción (ADR-0026) junto con lo confirmado, que es su respuesta correcta.
+     Los ejemplos van en su propia carpeta de datos, fuera de las fotos que borra la tarea diaria, y **nunca
+     se suben al repositorio** (datos comerciales);
+   - antes de correr la prueba, el responsable revisa las 20 respuestas desde la anomalía;
+   - la prueba corre **en el servidor**: un comando que el responsable lanza por SSH, con las claves de los
+     candidatos solo para esa corrida (nunca en `env`). Las fotos salen únicamente hacia los proveedores que
+     se prueban (RNF-22). Al elegir, se borran los ejemplos y queda solo la clave del elegido;
    - candidatos: el modelo más barato con visión de cada proveedor, uno o dos modelos abiertos servidos
      por terceros y una combinación OCR + modelo de texto; todos con el mismo pedido y esquema;
    - se mide: aciertos por campo (proveedor, número, fecha, total, vencimiento) y por renglón (código,
@@ -61,7 +66,8 @@ comprobante de costo fijo. Las fotos se pueden mandar a un proveedor (RNF-22). T
 - **Costo:** entre las que leen bien, la más barata, elegida con fotos del local.
 
 ## Lo que se pierde
-- El responsable carga lo correcto de 20 fotos (una vez).
+- Hasta juntar las 20 fotos y elegir, ninguna foto se lee: todo se carga a mano.
+- Lo cargado a mano puede tener errores: el responsable revisa las 20 respuestas antes de la prueba.
 - Depende de internet y del proveedor; sin conexión, la carga es a mano.
 - El precio por lotes no se usa: la lectura vuelve mientras el empleado espera.
 
