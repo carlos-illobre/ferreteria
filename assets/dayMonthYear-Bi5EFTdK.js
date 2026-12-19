@@ -1,1 +1,0 @@
-import{Kn as e}from"./index-Atc16rDn.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
