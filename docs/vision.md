@@ -22,7 +22,8 @@ restando descuentos, sumando un % de ganancia y redondeando hacia arriba.
 | Administrador | Mantiene el sistema, autoriza usuarios, gestiona parsers y parámetros globales. |
 | Dueño | Consulta indicadores del negocio. |
 
-En el MVP los tres usuarios tienen los mismos permisos (RF-US-03).
+Lo que cada uno puede ver y hacer lo deciden los roles que se arman en la pantalla Roles, con permisos fijos
+(RF-US-03, CU-19).
 
 ## Dispositivos
 Laptop con wifi, cámara y Chrome en el mostrador (sin lector de huella), celular Android del
@@ -38,8 +39,9 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
   facturas a pagar.
 - **Clientes:** carga clientes, cobra la deuda a precio actual e imputa pagos parciales.
 - **Control:** anomalías para revisar, reportes de rentabilidad y costos fijos, errores y mejoras.
-- **Acceso y ajustes:** ingreso con Google y huella, Administración para los parámetros de todos y
-  Configuración para las preferencias de cada usuario.
+- **Acceso y ajustes:** ingreso con Google y huella, roles con permisos (ampliación del MVP, en un módulo
+  reutilizable en otras aplicaciones), Administración para los parámetros de todos y Configuración para las
+  preferencias de cada usuario.
 
 ## Fuera del alcance del MVP
 - Integraciones con terceros del negocio: ARCA (no se emiten facturas), proveedores, Mercado Pago,
@@ -51,9 +53,9 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 - Voz; pago con más de un medio en una venta; presupuestos; etiquetas de góndola.
 - Límite de crédito y resumen de deuda para clientes; exportar reportes;
   consultar fotos de remitos (se borran al procesarlas); notificaciones push.
-- **Roles y permisos** y **auditoría total**: módulos reutilizables en otras aplicaciones, separados del
-  código de Ferrebress, que se activan y desactivan con configuración. La auditoría se engancha a un
-  único punto declarado por donde pasan todas las escrituras, sin código mezclado en cada operación.
+- **Auditoría total** (quién hizo qué): módulo reutilizable en otras aplicaciones, separado del código de
+  Ferrebress. Se engancha a un único punto declarado por donde pasan todas las escrituras, sin código mezclado en
+  cada operación.
 - **Observabilidad y alertas:** registros consultables, errores del navegador y avisos por correo al
   responsable. En el MVP solo se escribe el registro del servicio y se miden los supuestos (RNF-20).
 - Pantalla de **indicadores** (KPI) que muestra los supuestos medidos de la arquitectura (RNF-20): en el

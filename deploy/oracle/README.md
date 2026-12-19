@@ -217,7 +217,9 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    sudo nano /home/ferrebress/env
    ```
    Con las flechas, ir al final de `GOOGLE_CLIENT_ID=` y pegar el *Client ID*; después al final de
-   `GOOGLE_CLIENT_SECRET=` y pegar el *Client secret*. Sin espacios ni comillas. Guardar con Ctrl+O y Enter;
+   `GOOGLE_CLIENT_SECRET=` y pegar el *Client secret*; al final de `CONTACT_EMAIL=`, el mismo correo del
+   `--email` (es el de Privacidad y el ancla del SuperAdministrador, [abajo](#recuperar-el-superadministrador)). Sin
+   espacios ni comillas. Guardar con Ctrl+O y Enter;
    salir con Ctrl+X. Reiniciar y cerrar:
    ```sh
    sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress) systemctl --user restart ferrebress
@@ -401,6 +403,24 @@ sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from a
 # Volver a activarlo (por ejemplo, si no queda nadie que pueda entrar):
 sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = null where email = ?" <correo>
 ```
+
+### Recuperar el SuperAdministrador
+
+`CONTACT_EMAIL` (el correo de Privacidad) es también el **ancla**: en cada arranque, esa cuenta queda autorizada y
+con el rol SuperAdministrador, sin quitarle nada a nadie (RF-US-30, ADR-0047 §9). Tiene que ser una cuenta de Google
+con la que entrás, y conviene que sea la misma del `--email` de la instalación. Desde [tu terminal](#tu-terminal-por-ssh):
+
+- **Si roban otra cuenta con SuperAdministrador:**
+  1. Reiniciar: `fb systemctl --user restart ferrebress` (el prefijo `fb`, en [Operar](#operar)).
+  2. Entrar a la aplicación con la cuenta del ancla y, en Administración, quitarle los roles y la cuenta a la robada.
+- **Si roban la cuenta del ancla:**
+  1. `sudo nano /home/ferrebress/env`, cambiar el correo de `CONTACT_EMAIL=` por otra cuenta de Google tuya (sin
+     espacios ni comillas), guardar con Ctrl+O y Enter, salir con Ctrl+X.
+  2. Reiniciar: `fb systemctl --user restart ferrebress`.
+  3. Entrar con la cuenta nueva y, en Administración, quitar la cuenta robada. Privacidad muestra el correo nuevo.
+- Ver que se aplicó: `fb podman logs --tail 50 ferrebress` muestra la línea del ancla (sin el correo); si el valor
+  no es un correo, muestra un error y el servidor arranca igual.
+- `clear` y `exit`.
 
 ### Si se renombra el repositorio
 

@@ -1,20 +1,22 @@
 # US — Usuarios y acceso
 
 - **RF-US-01** `[SI]` Login exclusivamente con cuentas Google. El correo del primer usuario se
-  carga al instalar; cualquier usuario autoriza o quita los demás correos desde una pantalla de usuarios
-  (sin roles, RF-US-03).
+  carga al instalar; quien tiene el permiso «Autorizar correos» (RF-US-15) autoriza o quita los demás correos
+  desde Administración. Quitar el correo de alguien que tiene un rol fijo pide además un permiso exclusivo del
+  SuperAdministrador (RF-US-20).
 - **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector).
   Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente; al
   escanearlo con el celular, este pide la huella y la laptop queda logueada. La laptop también
   ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
-- **RF-US-03** `[SI]` En el MVP hay tres usuarios y todos pueden ver y hacer todo.
+- **RF-US-03** `[SI?]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
 - **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
   barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
-- **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante. En la
-  compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a Vender.
+- **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante; quien no
+  tiene el permiso «Vender» entra a la primera pantalla que puede abrir, en el orden del menú (RF-US-22). En la
+  compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a esa pantalla.
   En la búsqueda de productos (Catálogo), cada resultado tiene **"Agregar a la venta"**, que abre la
   venta con ese producto.
 - **RF-US-08** `[SI]` El MVP **no incluye manual de usuario** ni un botón para abrirlo desde el ingreso. Se
@@ -30,7 +32,8 @@
   simples qué datos guarda el sistema, con quién los comparte, dónde y por cuánto tiempo, qué cookies usa y a quién
   pedir ver o borrar los datos; describe solo lo que el sistema hace y muestra la fecha de su último cambio. Se llega
   desde un enlace discreto «Privacidad» en el ingreso (compu y celular). El correo de contacto no está en el código:
-  es un ajuste del servidor (`CONTACT_EMAIL`); sin él, la página dice que se consulte en persona en el local. Google
+  es un ajuste del servidor (`CONTACT_EMAIL`), que también es el ancla del SuperAdministrador (RF-US-30); sin él, la
+  página dice que se consulte en persona en el local. Google
   la pide para publicar el ingreso con Google (RF-US-01).
 - **RF-US-14** `[OK]` **Demo pública:** la versión de GitHub Pages (ADR-0015) es una demo con los datos inventados,
   sin servidor ni Google, para que cualquiera vea cómo se usa. En su ingreso se entra de un toque, con «Continuar
@@ -42,3 +45,99 @@
   «Privacidad» (compu: pie de la tarjeta; celular: final de «Conocer más»), solo si la dirección de la demo se fijó
   al construir la imagen (sale del repositorio: `https://<dueño>.github.io/<repo>/`); dentro de la demo no se
   muestra.
+
+## Roles y permisos
+
+- **RF-US-15** `[SI?]` **Permisos fijos.** Cada permiso deja hacer una cosa concreta en una o más pantallas. Los
+  define el sistema, cada uno con su nombre, una explicación de una línea en palabras simples y los permisos que
+  necesita (por ejemplo, «Cambiar productos» necesita «Ver productos»); no se crean, no se renombran ni se borran
+  desde la aplicación. La lista está en [permisos.md](permisos.md).
+- **RF-US-16** `[SI?]` **Roles.** Un rol es un nombre, una descripción opcional y un grupo de permisos. En la
+  pantalla **Roles** se crean roles, y a los que no son fijos (RF-US-17) se les cambia el nombre o la descripción,
+  se les suman o sacan permisos y se borran. El nombre es obligatorio y no se repite (sin importar mayúsculas). Un rol puede quedar sin permisos.
+  `[OK?]` **Permisos que se necesitan:** al marcar un permiso se marcan también los que necesita. Un permiso que
+  necesita otro permiso marcado no se puede desmarcar: queda marcado, con «Lo necesita «…»», hasta desmarcar el
+  que lo necesita.
+- **RF-US-17** `[SI?]` **Dos roles fijos.** El sistema trae dos roles, que no se borran ni se renombran:
+  - **SuperAdministrador:** tiene solo lo mínimo para arrancar y nadie lo puede cambiar. Sus permisos son los
+    **exclusivos** del catálogo ([permisos.md](permisos.md)): dar o quitar Administrador, dar o quitar
+    SuperAdministrador, cambiar los roles comunes de alguien que tiene Administrador, cambiar los permisos del rol
+    Administrador y quitar cuentas que tienen un rol fijo. Ningún
+    otro rol puede tener un permiso exclusivo. No incluye las pantallas del negocio ni Administración.
+  - **Administrador:** administra el sistema. Empieza con «Parámetros», «Autorizar correos», «Roles», «Dar roles» y
+    «Darse roles»: Administración entera, y crear, cambiar, borrar y dar los roles que no son fijos. No incluye los
+    permisos del negocio (vender, caja, reportes…). Empieza con «Darse roles» para que en un negocio de una sola
+    persona la cuenta de la instalación pueda armarse un rol para vender y dárselo; el SuperAdministrador se lo
+    puede sacar al rol Administrador, y entonces un Administrador mantiene el sistema sin darse acceso al negocio. Sus permisos solo los cambia quien tiene «Cambiar el rol
+    Administrador», y nunca puede tener un permiso exclusivo.
+- **RF-US-18** `[SI?]` **Varios roles por persona.** Una persona puede tener ninguno, uno o varios roles, y puede
+  hacer todo lo que permita cualquiera de ellos. Los roles de cada persona se dan y se quitan en la lista de
+  correos de Administración, cada caso con su permiso:
+  - los roles comunes (no fijos) de otra persona que no tiene Administrador: «Dar roles»;
+  - los roles comunes propios: «Darse roles», un permiso común que puede tener cualquier rol;
+  - los roles comunes de otra persona que tiene Administrador: «Roles de un Administrador», exclusivo; así un
+    Administrador no cambia los roles de otro;
+  - cada rol fijo: su propio permiso exclusivo.
+- **RF-US-19** `[SI?]` **El permiso manda, no el rol.** Cada acción de cada pantalla la puede hacer cualquiera que
+  tenga un rol con el permiso de esa acción. Las reglas de roles son permisos, salvo las de RF-US-20. El sistema lo
+  verifica siempre: lo que alguien no tiene permiso de ver no le llega a su dispositivo, aunque no se muestre.
+- **RF-US-20** `[SI?]` **Siempre queda un SuperAdministrador.** Nadie se quita a sí mismo el rol SuperAdministrador
+  (sí los demás roles propios, con su permiso), y nadie quita su propio correo (RF-US-11). Quitarle
+  SuperAdministrador a otra persona, o quitar la cuenta de alguien que tiene un rol fijo, pide permisos exclusivos:
+  solo puede hacerlo otro SuperAdministrador, que lo sigue siendo.
+- **RF-US-21** `[SI?]` **Al instalar y al arrancar.** El correo cargado al instalar (RF-US-01) tiene los dos roles
+  fijos; conviene que sea el mismo de `CONTACT_EMAIL`. Al arrancar, el servidor revisa el **ancla**: el correo del ajuste `CONTACT_EMAIL` (el mismo que muestra
+  Privacidad, RF-US-13). Si tiene un correo válido, ese correo queda autorizado (o vuelve a estarlo) y con
+  SuperAdministrador; si nadie tiene Administrador, también ese. No le quita nada a nadie. Si después de eso nadie
+  tiene SuperAdministrador (el ajuste está vacío), el correo autorizado más viejo recibe los dos roles fijos. Al actualizar un sistema que ya tenía
+  correos, los demás quedan sin roles. Un correo nuevo se autoriza sin roles.
+- **RF-US-22** `[OK?]` **Lo que no se puede, no se ve.** El menú muestra solo las pantallas que la persona puede
+  abrir, y en cada pantalla no aparecen las acciones que no puede hacer. Si llega a una pantalla que no puede abrir
+  (por ejemplo, desde una dirección guardada), ve «No tenés permiso para ver esta pantalla.». Lo que puede hacer
+  cualquiera que entra, sin permisos: salir, registrar la huella, conectar el celular, sus preferencias
+  (Configuración) y reportar un error o una mejora con el botón de la cabecera.
+- **RF-US-23** `[OK?]` **Sin roles.** Una cuenta autorizada sin roles entra igual y ve, en vez de Vender: «Todavía
+  no tenés permisos.», con quién se los puede dar (RF-US-28) y el menú reducido a lo que puede cualquiera
+  (RF-US-22).
+- **RF-US-24** `[SI?]` **Los cambios valen enseguida.** Al sacarle un rol a alguien, o un permiso a un rol, esa
+  persona deja de poder hacerlo desde su siguiente acción, aunque tenga la pantalla abierta; sus pantallas abiertas
+  se actualizan solas (el menú y los botones cambian sin volver a entrar). Lo mismo al darle un permiso.
+- **RF-US-25** `[OK?]` **Avisos antes de perder permisos.** Borrar un rol que tienen personas avisa cuántas lo
+  tienen («2 personas tienen este rol: lo pierden.»); al borrarlo, lo pierden. Quitar un correo le quita sus roles:
+  si se lo vuelve a autorizar, entra sin roles.
+- **RF-US-26** `[OK?]` **Límites.** Como mucho 100 roles en el sistema y 50 roles por persona; el nombre de un rol,
+  hasta 40 letras, y su descripción, hasta 200. Al llegar a un límite, la pantalla lo dice («Llegaste al máximo de
+  100 roles: borrá uno que no se use.») y no deja seguir.
+- **RF-US-27** `[OK?]` **Dos personas cambiando el mismo rol.** Si alguien guarda un rol que otra persona cambió
+  mientras lo editaba, no se pisa: se avisa «Alguien cambió este rol mientras lo editabas. Mirá cómo quedó y volvé
+  a hacer tu cambio.» y se muestra el rol como quedó. Lo mismo al borrarlo. Dar o quitar roles a una persona se
+  guarda rol por rol, así dos personas que lo hacen a la vez no se pisan.
+- **RF-US-28** `[OK?]` **El aviso «sin permiso» dice quién lo da.** Cuando a alguien le falta un permiso (una
+  pantalla que no puede abrir, o la cuenta sin roles), el aviso nombra los roles que tienen ese permiso y las
+  personas que pueden darle esos roles, por su nombre y nunca por su correo: «Para ver Reportes hace falta el rol
+  Gerencia. Te lo pueden dar: Ana Pérez, Juan Gómez.». El nombre es el de su cuenta de Google; quien todavía no
+  entró nunca no aparece. A la cuenta sin roles le nombra quiénes pueden darle un rol.
+- **RF-US-29** `[SI?]` **Confirmar antes de los cambios de poder.** Todo lo que pide un permiso exclusivo (dar o
+  quitar Administrador o SuperAdministrador, cambiar los roles de un Administrador, cambiar el rol Administrador y
+  quitar la cuenta de alguien con un rol fijo, [permisos.md](permisos.md)) pide confirmar justo antes: en el celular, la huella otra vez; en la
+  compu, entrar otra vez con Google. La confirmación vale unos minutos y solo en ese dispositivo; con una sesión
+  robada no alcanza.
+- **RF-US-30** `[SI?]` **Recuperar el SuperAdministrador con el ancla (RF-US-21).** La cuenta de `CONTACT_EMAIL`
+  siempre vuelve a ser SuperAdministrador al reiniciar el servidor:
+  - **Si roban otra cuenta con SuperAdministrador:** aunque el ladrón le quite el rol al ancla, reiniciar el servidor
+    se lo devuelve; después, desde la aplicación, se le quitan los roles y la cuenta a la robada.
+  - **Si roban la cuenta del ancla:** el responsable cambia `CONTACT_EMAIL` por otra cuenta de Google suya, reinicia
+    y, desde la aplicación, quita la cuenta robada. Cambia también el correo que muestra Privacidad.
+
+  Paso a paso: [`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador).
+
+**Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**. Con el ancla
+(RF-US-30) es menos grave perder una, pero recuperarla pide entrar al servidor y reiniciarlo; con dos, la otra
+sigue trabajando mientras tanto.
+
+**El ancla es una cuenta de Google con la que el responsable entra.** Su correo es público en Privacidad, así que es
+un blanco conocido para engaños (correos falsos que piden la contraseña); la confirmación de RF-US-29 lo hace
+menos grave.
+
+**Pendiente:** quién cambió qué roles y permisos, y cuándo, lo va a guardar el módulo de auditoría, que es un
+desarrollo aparte (RNF-25).
