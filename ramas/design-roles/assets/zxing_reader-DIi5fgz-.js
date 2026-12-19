@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/design-roles/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
