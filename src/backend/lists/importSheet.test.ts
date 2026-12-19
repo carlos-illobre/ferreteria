@@ -132,7 +132,7 @@ describe("importing a list (CU-04)", () => {
     expect((await listed(app)).lastImport).toMatchObject({ newCount: 1, goneCount: 3, averageChange: 0 });
   });
 
-  it("RNF-29: a sheet that unpacks past the limits answers 422 and nothing is kept", async () => {
+  it("RNF-30: a sheet that unpacks past the limits answers 422 and nothing is kept", async () => {
     const app = await listsApp();
     const { file } = (await (await app.upload(zipBomb())).json()) as { file: string };
     const response = await app.request(

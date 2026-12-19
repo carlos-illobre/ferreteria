@@ -141,7 +141,7 @@ depende de él.
   ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
   aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
   Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
-- **RNF-29** `[OK]` **Entradas acotadas:** nada que mande un cliente puede trabar el servidor, llenarle la
+- **RNF-30** `[OK]` **Entradas acotadas:** nada que mande un cliente puede trabar el servidor, llenarle la
   memoria ni guardar datos sin tope (ADR-0043 §5).
   - Planillas: una .xlsx se descomprime primero para medirla; no puede pasar de **50 MB** descomprimida ni de
     **100 veces** su tamaño. Se lee aparte del servidor, con **256 MB** de memoria, **30 s** y como mucho

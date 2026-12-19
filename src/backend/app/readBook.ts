@@ -2,7 +2,7 @@
 // each sheet by name, its rows as read, an empty cell as null. Every parser gets them (CU-04), and so does the
 // anonymised sample of «Pedir el lector nuevo» (CU-03). A CSV is text: UTF-8 when it is valid UTF-8, else
 // Windows-1252 (what spreadsheets save on Windows), so accents arrive as written.
-// RNF-29, ADR-0043 §5: within sheetLimits. An .xlsx is unpacked first to measure it (checkZipSize); then SheetJS
+// RNF-30, ADR-0043 §5: within sheetLimits. An .xlsx is unpacked first to measure it (checkZipSize); then SheetJS
 // runs in a process of its own, with its own memory cap, no environment (no secrets) and a time limit, one sheet at
 // a time, so a hostile file never blocks the server, takes its memory nor brings it down (a worker thread that runs
 // out of memory can abort the whole process). The time limit is a timer on purpose: nothing else stops a reading

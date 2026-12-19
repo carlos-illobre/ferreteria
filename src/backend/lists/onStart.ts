@@ -5,7 +5,7 @@
 // guess would move every price by the VAT. A sheet whose parser was asked for, once its issue is closed (the parser
 // was delivered) and still no parser reads it, says «El lector nuevo no la reconoce» and the issue gets a comment
 // (RF-LP-04, ADR-0025 §3); without GitHub it is tried at the next start. Sheet files no sheet names (a question never
-// answered) are deleted. One that can no longer be read within the limits is dropped (dropUnreadable, RNF-29).
+// answered) are deleted. One that can no longer be read within the limits is dropped (dropUnreadable, RNF-30).
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely, Selectable } from "kysely";

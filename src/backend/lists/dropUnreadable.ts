@@ -1,4 +1,4 @@
-// RNF-29, RF-LP-04: at start, a pending sheet that can no longer be read within the limits (readBook) leaves
+// RNF-30, RF-LP-04: at start, a pending sheet that can no longer be read within the limits (readBook) leaves
 // Planillas by itself and its anomaly closes, so it is not read again at every start; its file goes with the
 // sheet files no sheet names (onStart).
 import type { StartContext } from "@backend/app/featureModules";
