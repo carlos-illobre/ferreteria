@@ -60,6 +60,9 @@ depende de él.
   **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
   disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
   valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
+  `[OK]` El horario del local es un ajuste de Administración (RF-CF-04) y la ventana sigue a ese horario.
+  `[OK]` **Excepción:** las copias de seguridad corren dentro del horario (unos segundos de lectura de la base, sin
+  frenar las ventas), porque perder las ventas del día pesa más (ADR-0048 §6).
 - **RNF-28** `[SI]` **Primero, eventos; temporizadores solo si no hay alternativa:** una tarea se
   dispara siempre por un evento (un pedido, un arranque, un aviso, una acción del usuario). Un
   temporizador (cron, systemd timers, `setInterval`, bucles con espera) se usa **solo si no existe**
@@ -84,19 +87,25 @@ depende de él.
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
   - `[OK]` Una operación confirmada queda escrita en disco antes de responder (ADR-0021).
-  - **Respaldos: no hay mientras no haya producción.** Cómo se hacen (pérdida máxima, retención, dónde,
-    copia fuera de Oracle) se define **al terminar el MVP**, antes de pasar a producción.
+  - `[SI]` **Respaldos: solo los datos del negocio de la base**, fuera de Oracle, en el Google Drive del
+    responsable, sin copias locales en el servidor: en el horario del local cada N horas más una al cierre, salteando
+    las que no tienen cambios en los datos del negocio, con la frecuencia y la retención de Administración (al
+    principio, cada 2 horas; 8 frecuentes, 7 diarias, 4 semanales, 12 mensuales y una anual por 10 años), probadas
+    solas cada semana con la última y la más vieja (RF-CF-05 a RF-CF-15, RF-CF-18, RF-CF-20, ADR-0048). Pérdida
+    máxima (RPO): lo hecho desde la última copia (2 horas dentro del horario con los valores iniciales, nunca más de
+    8). Las fotos, las planillas y las capturas no van: se vuelven a sacar o a pedir.
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
-    procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026). El navegador no las guarda
+    procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026). No van a los respaldos. El navegador no las guarda
     en su caché: solo guarda las fotos de productos y los logos de clientes.
   - Un archivo guardado se borra solo cuando ya no lo usa nada: una foto de producto, un logo, una
     captura de Sugerencias y una foto de documento pueden ser el mismo archivo (ADR-0026 §6).
   - Planillas: **solo la última de cada proveedor** (la nueva reemplaza a la anterior) y las pendientes
     (RF-LP-18, ADR-0025).
   - Fotos de productos: guardadas para ocupar poco (ADR-0026).
-  - `[OK]` En el MVP todo vive en la VPS de **Oracle Cloud**. *Riesgo aceptado:* si se pierde su disco
-    o la cuenta, se pierden los datos.
+  - `[OK]` En el MVP todo vive en la VPS de **Oracle Cloud**; las copias, en Google Drive (RF-CF-05). *Riesgo
+    aceptado:* si se pierde su disco o la cuenta, se pierde lo hecho desde la última copia y los archivos (fotos,
+    planillas, capturas).
 
 ## Acceso, privacidad y costos
 - **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día** y la sesión dura 30 días
@@ -123,7 +132,7 @@ depende de él.
   | Lectura de remitos, facturas, hojas del cuaderno y comprobantes | Cargar a mano con la foto a la vista (RF-GE-08 a RF-GE-11) |
   | Parser nuevo de una planilla | Bajar la muestra anonimizada y pasársela a quien escriba el parser; la planilla queda pendiente y rigen los precios anteriores (RF-LP-02) |
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
-  de DuckDNS del responsable. **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
+  de DuckDNS del responsable; `[SI]` las copias de seguridad, en su Google Drive (RF-CF-05). **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
   al responsable) quedan para después del MVP. Si una decisión necesita un
   servicio pago o de otro proveedor (por ejemplo, para cumplir RNF-16 o RNF-01), **no hay tope de
   costo**, siempre que el ADR lo justifique.
@@ -131,10 +140,12 @@ depende de él.
   12 GB de memoria sin swap, unos 190 GB de disco, Ubuntu 24.04 LTS, región de Brasil, IP pública
   reservada. Es **compartida** con otra aplicación: cada una con su usuario, su motor de contenedores sin root (Ferrebress: Podman, ADR-0045) y un
   bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
-- **RNF-25** `[SI]` Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
-  auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
-  funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
-  apertura y cierre de caja) guardan el usuario como **dato del negocio**, no como auditoría.
+- **RNF-25** `[SI]` **Auditoría en el MVP:** toda acción en la aplicación queda registrada con quién, qué, cuándo,
+  dónde y por qué (el permiso y el rol que la permitieron), por su propia ampliación
+  ([ampliaciones.md](../plan/ampliaciones.md) 2), enganchada al único punto de escritura (ADR-0023 §7). El detalle
+  está en esa ampliación. Los cinco casos en que la funcionalidad muestra quién hizo algo (precio a mano,
+  Sugerencias, anomalías, movimientos de stock, apertura y cierre de caja) guardan además el usuario como **dato del
+  negocio**.
 
 ## Portabilidad de la base
 - **RNF-26** `[SI]` Todo lo que toca SQLite se escribe para que **pasar a PostgreSQL sea rápido y sin
@@ -185,7 +196,9 @@ siguiente (sin pedidos extra).
 | `time.appStart` | < 1,5 s | Dispositivo | Igual | ADR-0006; ADR-0036 |
 | `time.photoRead` | < 15 s | Servidor | Igual | ADR-0034 |
 | `time.server` | p95 < 0,2 s por ruta | Servidor | Igual | ADR-0019; ADR-0021; ADR-0022 |
+| `bpmn.checkMs` | < 50 ms por diagrama de 512 KB | Servidor, en cada guardado de un diagrama | > 200 ms | ADR-0051 |
 | `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0006 |
+| `js.bpmnEditor` | < 40 KB gzip (editor de diagramas, aparte de la primera carga) | Build (`pnpm size`) | Lo supera (falla el PR) | ADR-0051 |
 | `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR-0028; ADR-0029; ADR-0026 |
 | `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR-0030; ADR-0035 |
 | `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR-0032; ADR-0021 |

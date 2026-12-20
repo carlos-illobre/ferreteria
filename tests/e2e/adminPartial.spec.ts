@@ -62,6 +62,8 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
 
   await expect(other.getByText("Quién puede entrar")).toBeVisible();
   await expect(other.getByText("Parámetros", { exact: true })).toHaveCount(0);
+  // ADR-0047 §9: the notice by permission for the SuperAdministradores does not reach it.
+  await expect(other.getByText("Al arrancar, el sistema")).toHaveCount(0);
   await expect(other.getByPlaceholder("correo@gmail.com")).toBeVisible();
   // RF-US-20: the first invented user has the fixed roles: neither their roles nor their access are for this account.
   const first = rowOf(other, "usuario1@ejemplo.com");

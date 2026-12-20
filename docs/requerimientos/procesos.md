@@ -94,7 +94,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
 ## Permisos, números y registro
 
-- **RF-PN-12** `[SI?]` **Permisos** (RF-US-15). Pasan a [permisos.md](permisos.md), en el grupo «Procesos», cuando la
+- **RF-PN-12** `[SI?]` **Permisos** (RF-US-15), propuestos en [permisos.md](permisos.md); pasan a su tabla cuando la
   construcción los declara:
 
   | Id | Nombre | Qué deja hacer | Necesita | Rol fijo |
@@ -105,7 +105,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
   Ninguno pide confirmar (RF-US-29). La lista y un diagrama se piden con `processes.view`, y el aviso en vivo de
   RF-PN-08 llega solo a quien lo tiene.
-- **RF-PN-13** `[SI?]` **Números en Administración** (RF-CF-03; se suman a RF-CF-04 en la construcción), con mínimo y
+- **RF-PN-13** `[SI?]` **Números en Administración** (RF-CF-03, en la lista de [RF-CF-04](configuracion.md)), con mínimo y
   máximo fijos en el código:
 
   | Número | Inicial | Mínimo | Máximo | Tipo |
@@ -116,7 +116,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
   | Versiones anteriores que se guardan de cada diagrama | 20 | 0 | 50 | Negocio |
 
   - Los de seguridad cambian con la regla de los números de seguridad (permiso exclusivo, confirmación y aviso,
-    ADR-0049, propuesto). El de negocio cambia con «Parámetros».
+    RF-CF-17, [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md)). El de negocio cambia con «Parámetros».
   - Bajar un número no borra nada: rige para lo que se guarde después. Las versiones de más se borran en el guardado
     siguiente de ese diagrama.
   - Con el lugar lleno, guardar dice «Se llenó el lugar de los diagramas. Borrá diagramas que no uses o pedí que se
@@ -168,7 +168,6 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
     visor (sin las pantallas de alrededor), sus pruebas y sus archivos de prueba.
   - La aplicación le da los permisos, los números, el aspecto (variables CSS) y los textos.
 - **RF-PN-21** `[SI?]` **No pesa en el resto de la aplicación:** el editor se carga solo al abrir un diagrama, y la
-  primera carga sigue bajo su límite (RNF-12). Supuestos medidos nuevos (RNF-20; se suman a su tabla en la
-  construcción):
+  primera carga sigue bajo su límite (RNF-12). Supuestos medidos (en la tabla de RNF-20, [no-funcionales.md](no-funcionales.md)):
   - `js.bpmnEditor`: el archivo del editor pesa < 40 KB gzip (`pnpm size`);
   - `bpmn.checkMs`: revisar un diagrama de 512 KB en el servidor tarda < 50 ms; se revisa el diseño si pasa de 200 ms.

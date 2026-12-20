@@ -1,14 +1,63 @@
 # Ampliaciones pedidas
 
-Ampliaciones que el responsable pidió sobre la aplicación ya construida, en el orden en que se hacen. Cada una
-sigue el proceso de una ampliación (Constitución 2.4): análisis → diseño → planificación → construcción →
+Ampliaciones que el responsable pidió sobre la aplicación ya construida. **El orden de la lista es de prioridad, no
+de dependencia ni de secuencia:** una ampliación de más abajo puede empezar cuando haya capacidad libre, siempre que no
+dependa de trabajo sin terminar, no cause retrabajo y no se superponga en archivos ni en tareas con lo que está en
+curso. Cada ítem dice sus dependencias reales. Cada una sigue el proceso de una ampliación (Constitución 2.4): análisis → diseño → planificación → construcción →
 auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas entran al
 [plan de construcción](construccion.md).
 
-## 1. Parsers de planillas generados solos
+## 1. Copias de seguridad de la base en Google Drive
 
-- **Empieza:** al terminar «Roles y permisos» (S1).
-- **Necesita:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
+- **Prioridad:** la más alta: proteger los datos viene antes que todo lo demás.
+- **Dependencias:** CU-19 construido (abajo, «Necesita»). Sus acciones (ajustes, Drive, copias a mano,
+  restauraciones) se registran en la auditoría (ítem 2): si las copias se construyen antes, se enganchan a ella cuando
+  esté.
+- **Análisis y diseño:** [CU-20](../casos-de-uso/CU-20-copias-de-seguridad.md), RF-CF-05 a RF-CF-15 y RF-CF-18 a
+  RF-CF-20 ([configuracion.md](../requerimientos/configuracion.md)), el permiso `backups.manage`
+  ([permisos.md](../requerimientos/permisos.md)) y [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)
+  (aceptado).
+- **Necesita:** CU-19 construido (permiso exclusivo y confirmación); en cada ambiente, el cliente de Google en su
+  propio proyecto de Google Cloud con `drive.file`; las carpetas `copias-de-seguridad/ferrebress/` y
+  `resguardo-produccion/` creadas a mano en el Drive del responsable.
+- **Qué ya existe:** `VACUUM INTO` en `switch.sh` y `data-copy.sh`; las copias de `switch.sh`, que nunca salen de la
+  máquina (ADR-0032 §5); «Avisos por permiso» (ADR-0047 §9).
+- **Qué agrega:** solo los datos del negocio de la base (las tablas técnicas van vacías), comprobada, comprimida y con
+  suma de control, en una carpeta propia de cada aplicación y ambiente en el Drive del responsable, sin copias
+  locales; dentro del horario del local cada N horas (RPO inicial de 2 horas), una copia de cierre todos los días,
+  salteando las que no tienen cambios en los datos del negocio, y a pedido; retención abuelo-padre-hijo con anuales
+  por 10 años y aviso antes de borrar una; prueba automática de restauración después del cierre, con la última copia
+  y la más vieja; avisos de «Avisos por permiso» a todos los que tienen `backups.manage`; restauración y simulacro
+  solo por SSH con `deploy/backup-restore.sh`. Hasta que esté la auditoría (ítem 2), las copias registran sus
+  operaciones pero no quién las pidió.
+- **Primera tarea:** probar con un cliente real el comportamiento de Google en que se apoya el diseño (ADR-0048 §13);
+  si no se comporta así, el ADR vuelve al responsable.
+- **Tareas que se esperan:** la prueba real; el módulo `src/backend/backup/` con `drive/` (copia, comprobaciones,
+  retención, prueba de restauración, temporizador hasta la próxima tarea); `tableKinds.ts` con cada tabla como del
+  negocio o técnica y su prueba; el horario del local como ajuste de Administración; la comparación de la toma con
+  la última copia buena (SHA-256) para saltear las que no tienen cambios; los tipos de aviso de las copias (permiso
+  `backups.manage`, pantalla «Copias de seguridad»); `data/secrets/` para el token; que una base sin sus archivos
+  arranque limpia (filas sin archivo, lecturas y planillas pendientes descartadas); las rutas y la parte de
+  Administración con sus ajustes y su registro (diseño de la pantalla con capturas, Constitución 2.1.2 y 2.1.3);
+  `deploy/backup-restore.sh`, `APP_RESTORE_COMMAND` y `--ambiente` en `deploy/`; la guía de restauración y del
+  simulacro; el texto de Privacidad.
+- **Sin Drive:** si Drive no está conectado o falla, la aplicación sigue andando igual, sin copias nuevas fuera del
+  servidor, y Administración lo dice.
+
+## 2. Auditoría: quién, qué, cuándo, dónde y por qué
+
+- **Qué agrega:** toda acción en la aplicación queda registrada con quién la hizo, qué hizo (antes y después),
+  cuándo, dónde (dispositivo o sesión, y pantalla) y por qué (el permiso y el rol que se la dieron, y la
+  confirmación que usó), enganchada al único punto de escritura (ADR-0023 §7). Las copias de seguridad registran ahí
+  sus acciones (ADR-0048 §11.9).
+- Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
+- **Dependencias:** ninguna para empezar. Las copias de seguridad se enganchan a ella: si las dos están en curso a la
+  vez, se acuerda antes el punto de enganche para no superponerse.
+- **Análisis:** pendiente.
+
+## 3. Parsers de planillas generados solos
+
+- **Dependencias:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
 - **Qué ya existe:** una planilla que ningún parser reconoce queda pendiente con su anomalía; «Pedir el parser
   nuevo» abre un *issue* público con una muestra anonimizada por reglas fijas, sin IA (RF-LP-02, RF-LP-04,
   ADR-0025 §3). La planilla real nunca sale del servidor.
@@ -35,3 +84,77 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 
   Lo peor que logra un texto malicioso es un parser que lee mal: lo frenan la prueba con la planilla real al
   desplegar (RF-LP-04) y la revisión del PR.
+
+## 4. Secretos y ajustes públicos desde Administración
+
+- **Dependencias:** ninguna.
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–5 y §7 (aceptado), RF-CF-16.
+- **Qué agrega:**
+  - cargar desde Administración las claves de IA y el token de GitHub de los *issues*, solo de escritura, en
+    `data/secrets/`, con permiso exclusivo, confirmación, aviso de «Avisos por permiso» a todos los que tienen el
+    permiso de esa pantalla y prueba antes de guardar;
+  - pasar `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` a la tabla de ajustes de la base, editables en Administración, con
+    el valor de `env` solo como inicial.
+- **Qué no toca:** `OWNER_EMAIL` y el cliente de Google del ingreso siguen en `env`, solo por SSH; los secretos de
+  infraestructura siguen fuera de la aplicación.
+
+## 5. Todo número se configura en Administración
+
+- **Dependencias:** toca los ajustes que crean otras ampliaciones (por ejemplo, los de las copias): su inventario
+  incluye los números de las que ya estén construidas, y no se superpone con una que esté creando sus ajustes.
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (aceptado), RF-CF-03, RF-CF-17.
+- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
+  seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
+- **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
+  exclusivo, confirmación y aviso de «Avisos por permiso» a todos los que tienen el permiso que lo cambia.
+  Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
+  `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (inicial 7, entre 1 y 60).
+
+## 6. Diagramas BPMN de los procesos del negocio
+
+- **Prioridad:** media. **Dependencias:** ninguna.
+- **Qué agrega:** una pantalla para crear, editar y borrar diagramas BPMN que representan los procesos del negocio,
+  con los elementos estándar de BPMN.
+- Es un **módulo reutilizable**, separado del código de Ferrebress, como `src/modules/access/` y el de auditoría,
+  para que otro proyecto lo copie ([visión](../vision.md)).
+- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
+- **Puntos para el análisis:**
+  - el formato de intercambio BPMN 2.0 XML;
+  - la licencia de la librería que se elija: bpmn-js, por ejemplo, tiene una licencia propia que pide una marca de
+    agua visible, y hay que revisarla;
+  - el celular tiene todo lo de la computadora: cómo se edita un diagrama en el celular es un punto a analizar;
+  - los permisos para ver y para editar;
+  - que entren en las copias de seguridad;
+  - la auditoría.
+
+## 7. Uso completo con el teclado
+
+- **Prioridad:** media. **Dependencias:** ninguna.
+- **Qué agrega:** solo en la computadora, toda la aplicación se usa con el teclado. Hay dos focos: el normal del
+  navegador, que se mueve con Tab, para las cajas de texto; y un segundo cursor, que se mueve con las flechas y recorre
+  el menú, las grillas, las pestañas y los botones; Enter elige.
+- Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
+- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
+- **Puntos para el análisis:** cómo convive con los atajos de Alt y una letra que ya existen; la accesibilidad
+  (lectores de pantalla, foco visible); es una excepción explícita a que el celular tenga todo lo de la computadora,
+  porque el celular no tiene teclado.
+
+## 8. Atajos de teclado configurables
+
+- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 7: empieza después de su diseño, para no
+  rehacer.
+- **Qué agrega:** solo en la computadora, una pantalla con un atajo para cada acción de la aplicación, con valores por
+  defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.
+- Es un **módulo reutilizable**, separado del código de Ferrebress.
+- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
+- **Puntos para el análisis:** si los atajos son de cada persona o de toda la aplicación; los atajos de Alt y una
+  letra que ya existen; los choques con los atajos del navegador; la misma excepción del celular.
+
+## Ideas a futuro, sin planificar
+
+No son ampliaciones pedidas: quedan anotadas para cuando el responsable las quiera evaluar.
+
+- **Notificaciones del navegador (Web Push)** a los dispositivos de quienes tienen el permiso de cada aviso, para que
+  un aviso (una copia rota, un secreto cambiado) llegue sin abrir la aplicación. Necesita su propia llave (VAPID) y
+  que cada persona lo acepte en su dispositivo. Hoy los avisos se ven recién al abrir la aplicación (ADR-0048 §11.10,
+  ADR-0049).

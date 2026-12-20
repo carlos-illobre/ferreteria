@@ -830,3 +830,31 @@ Las entradas no hablan del producto, solo del proceso.
 - **Corrección:** el agente presentó la lista de ampliaciones como un orden de ejecución. El dueño aclaró que es
   una prioridad: cualquier ampliación se puede empezar cuando haya capacidad libre, siempre que no tenga
   dependencias, no cause retrabajo y no se superponga con otra tarea en curso.
+
+## Entrada 59 — Pedir aprobación solo de lo que cambia el sistema
+- **Corrección:** el agente le pidió al dueño aprobar puntos que no cambian el sistema: un paso que el dueño hace a
+  mano, cuándo pasar a producción, cosas ya decididas o valores iniciales que el administrador cambia. El dueño
+  preguntó dos veces para qué tenía que aprobarlos. Antes de presentar una lista de puntos abiertos, el agente la
+  filtra: queda solo lo que cambia qué se construye o cómo, y cada punto dice qué cambia en el sistema según la
+  respuesta.
+- **Le gustó:** repasar los puntos de a uno, con su justificación, en vez de aprobar una lista larga de una vez.
+
+## Entrada 60 — El dueño recorta lo que no necesita todavía
+- **Corrección:** de las prácticas de empresa grande que propuso el agente para las copias, el dueño rechazó la
+  lista de borrados que se vuelve a aplicar al restaurar («cuando se tenga ese problema se verá») y las copias
+  locales en el servidor; aprobó la prueba de restauración automática. Las buenas prácticas se proponen una por una,
+  con lo que cuesta construirlas, y el dueño elige cuáles valen la pena ahora.
+- **Corrección:** al rechazar una función, el agente revisa qué textos ya aprobados la prometían (Privacidad
+  prometía volver a borrar al restaurar) y los vuelve a presentar.
+
+## Entrada 61 — Auditoría, anomalías y avisos: para qué sirve cada uno
+- **Decisión de proceso:** el dueño definió los tres mecanismos.
+  - **Auditoría:** qué hizo cada usuario; solo acciones, nunca lo que consultó o vio, con sus intentos fallidos del
+    flujo normal.
+  - **Anomalías:** reporte automático de incidencias, errores del sistema y ataques; lo que no debería haber pasado.
+  - **Avisos por permiso:** lo puramente informativo.
+- **Corrección:** el agente había diseñado la auditoría registrando cada fila que cambia en la base, también lo que
+  hace el sistema solo. El dueño la quiere como la historia de lo que hace cada persona: una entrada por acción, y una
+  importación es una sola acción.
+- **Decisión de proceso:** cada módulo transversal (roles, auditoría, anomalías, BPMN, teclado) se diseña aparte y
+  reutilizable, para que un proyecto nuevo pueda copiarlo.

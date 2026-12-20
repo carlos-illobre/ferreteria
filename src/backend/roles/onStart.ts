@@ -2,20 +2,21 @@
 // (a setting of the server's env that no page shows, apart from Privacidad's CONTACT_EMAIL) is authorized (again, if
 // it was removed) and holds SuperAdministrador, and also Administrador when no active account holds it. It never
 // picks another account and takes nothing from anyone. The log says which account (its id, never the email), whether
-// it is new and whether it ever signed in; when the account gets a fixed role it did not have, the owner's phone is
-// told too (S1f, DEP-1, DEP-9). An empty setting, or one that is not an email, changes nothing: logged as an error
-// (without the value) when no active account holds SuperAdministrador; the server starts all the same.
+// it is new and whether it ever signed in (DEP-1, DEP-9); when it got a fixed role it did not have, every
+// SuperAdministrador sees a notice by permission in Administración, never with the email. An empty setting, or one
+// that is not an email, changes nothing: logged as an error (without the value) when no active account holds
+// SuperAdministrador; the server starts all the same.
 import * as v from "valibot";
 import type { Kysely, Transaction } from "kysely";
 import { accessSetup } from "@backend/app/access";
 import type { StartContext } from "@backend/app/featureModules";
 import { newId } from "@backend/app/newId";
+import { openNotice } from "@backend/app/openNotice";
 import type { Database } from "@backend/db/schema";
 import { grantFixedRoles } from "@modules/access/server/grantFixedRoles";
 import type { FixedRole } from "@modules/access/shared/fixedRoles";
 import type { AccessTables } from "@modules/access/server/tables";
 import { userEmailSchema } from "@shared/admin/schemas";
-import { tellOwner } from "./tellOwner";
 
 type Trx = Transaction<Database>;
 
@@ -79,13 +80,17 @@ const grant = async (trx: Trx, roles: readonly FixedRole[], userId: string): Pro
   return roles.map(({ name }) => name);
 };
 
-// The owner's account and the names of the fixed roles it got.
+// The owner's account and the names of the fixed roles it got; a notice for the SuperAdministradores if any.
 const anchor = async (trx: Trx, email: string, now: Date): Promise<{ account: Account; given: string[] }> => {
   const account = await authorize(trx, email, now);
   const given: string[] = [];
   if (!(await holds(trx, account.id, "superAdmin")))
     given.push(...(await grant(trx, superAdmin, account.id)));
   if (!(await isHeld(trx, "admin"))) given.push(...(await grant(trx, admin, account.id)));
+  if (given.length > 0) {
+    const params = { roles: given.join(" y "), hasSignedIn: account.hasSignedIn };
+    await openNotice(trx, { kind: "ownerRoles", params, now });
+  }
   return { account, given };
 };
 
@@ -112,14 +117,9 @@ const logLine = ({ id, state, hasSignedIn }: Account, given: string[]): string =
   return `Ancla: cuenta ${id} (${state}, ${hasSignedIn ? "ya entró" : "nunca entró"}): ${done}.`;
 };
 
-const noticeText = ({ hasSignedIn }: Account, given: string[]): string =>
-  `Al arrancar, el servidor le dio ${given.join(" y ")} a la cuenta del dueño (OWNER_EMAIL)` +
-  `${hasSignedIn ? "" : ", que todavía no entró nunca"}. Si no lo esperabas, revisá Administración.`;
-
 export const onStart = async ({ db, clock }: StartContext): Promise<void> => {
   const email = ownerEmail();
   if (email === null) return withoutOwner(db);
   const { account, given } = await db.transaction().execute((trx) => anchor(trx, email, clock()));
   console.log(logLine(account, given));
-  if (given.length > 0) await tellOwner(noticeText(account, given), clock());
 };

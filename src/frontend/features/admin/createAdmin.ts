@@ -5,6 +5,7 @@ import { paramGroups } from "@shared/admin/paramGroups";
 import { isParamValueValid } from "@shared/admin/paramValue";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { AdminParts, AuthorizedUser, ParamCell, ParamId, ParamValues } from "@shared/admin/types";
+import type { PermissionNotice } from "@shared/notices/types";
 import type { RoleChoice } from "@shared/roles/types";
 import { paramText } from "./paramText";
 
@@ -25,6 +26,8 @@ export interface Admin {
   // ADR-0047 §3: each part only for whoever may see it: the parameters and who may sign in.
   hasParams: boolean;
   hasUsers: boolean;
+  // ADR-0047 §9: the notices by permission the server sent this person (RF-US-21).
+  notices: PermissionNotice[];
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
   changed: ReadonlySignal<ParamCell[]>;
   invalid: ReadonlySignal<ParamCell[]>;
@@ -48,6 +51,14 @@ const initialValues = Object.fromEntries(
   Object.entries(paramCatalog).map(([id, { initial }]) => [id, initial]),
 ) as ParamValues;
 
+// ADR-0047 §3: the parts the server sends only to whoever may see them, empty when left out.
+const partsOf = (data: AdminParts): Pick<Admin, "categories" | "users" | "roles" | "notices"> => ({
+  categories: signal(data.categories ?? []),
+  users: signal(data.users ?? []),
+  roles: data.roles ?? null,
+  notices: data.notices ?? [],
+});
+
 // CU-02: every parameter with its value and its initial one; changes wait for «Guardar cambios».
 export const createAdmin = (data: AdminParts): Admin => {
   const values = data.values ?? initialValues;
@@ -58,9 +69,7 @@ export const createAdmin = (data: AdminParts): Admin => {
     typed: signal(textsOf(cells, values)),
     isSaving: signal(false),
     idleNote: signal("Sin cambios"),
-    categories: signal(data.categories ?? []),
-    users: signal(data.users ?? []),
-    roles: data.roles ?? null,
+    ...partsOf(data),
     hasParams: Boolean(data.values),
     hasUsers: Boolean(data.users),
   } as Admin;

@@ -1,6 +1,7 @@
 // Tables of the common backend: who may enter and their sessions (ADR-0031 §1–2), saved answers of the
-// actions (ADR-0028 §6), the record of the daily tasks (ADR-0037), the hourly metrics (ADR-0024 §2) and the
-// server's starts and stops (ADR-0024 §3). Units in the column names (ADR-0023).
+// actions (ADR-0028 §6), the record of the daily tasks (ADR-0037), the hourly metrics (ADR-0024 §2), the
+// server's starts and stops (ADR-0024 §3) and the notices by permission (ADR-0047 §9). Units in the column names
+// (ADR-0023).
 export interface AppTables {
   // A removed user keeps its row, so what it did still says who (ADR-0023 §6); it can no longer sign in.
   authorized_user: {
@@ -59,5 +60,14 @@ export interface AppTables {
     // Kept to the minute, so a crash is measured from it.
     last_request_at: string;
     stopped_at: string | null;
+  };
+  // Avisos por permiso: who sees it and where comes from its kind (@shared/notices/noticeKinds); it shows until it
+  // is noticeDays old.
+  permission_notice: {
+    id: string;
+    kind: string;
+    // The kind's plain-text parameters, as JSON; never an email.
+    params: string;
+    created_at: string;
   };
 }
