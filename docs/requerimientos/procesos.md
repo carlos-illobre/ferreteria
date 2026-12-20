@@ -8,9 +8,10 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
 ## Qué hace
 
-- **RF-PN-01** `[SI?]` **Pantalla «Procesos»** (en «Más»): la lista de los diagramas, con su nombre, su descripción,
-  quién lo cambió por última vez y cuándo. Desde ahí se abre un diagrama para verlo y, con su permiso (RF-PN-12), se
-  crea, se cambia, se trae de un archivo, se baja y se borra. Sin diagramas, la lista invita a crear el primero.
+- **RF-PN-01** `[SI?]` **Pantalla «Procesos»** (P-22, en «Más»): la lista de los diagramas, con su nombre, su
+  descripción, quién lo cambió por última vez y cuándo. Desde ahí se abre un diagrama para verlo y, con su permiso
+  (RF-PN-12), se crea, se cambia, se trae de un archivo, se baja y se borra. Sin diagramas, la lista invita a crear el
+  primero.
 - **RF-PN-02** `[SI]` **Notación estándar:** BPMN 2.0 de OMG (ISO/IEC 19510). Cada elemento tiene la forma de la norma:
   no hay figuras propias. El editor trae **lo básico** (RF-PN-03); lo que la norma tiene además está en ADR-0051, «Lo que
   falta para BPMN 2.0 completo».

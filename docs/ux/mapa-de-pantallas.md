@@ -68,6 +68,8 @@
 | P-18 | Sugerencias | Más | CU-17 |
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
 | P-20 | Roles | Más | CU-19 |
+| P-21 | Actividad | Más | CU-21 |
+| P-22 | Procesos | Más | CU-22 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
@@ -202,6 +204,25 @@
   acciones, o solo los permisos del Administrador) · rol sin permisos · máximo
   de roles alcanzado (RF-US-26) · alguien cambió el rol mientras se editaba (RF-US-27).
 
+### P-21 Actividad
+- **Muestra:** lo que se hizo, lo más nuevo primero, con el ícono y el tono de su tipo: quién, qué, a quién, cuándo y si
+  se hizo. Al abrir una entrada: Quién, Qué (antes → después de cada campo), A quién o a qué (con «(hoy: …)»), Cuándo,
+  Dónde y Por qué (RF-AU-19). Solo con «Actividad».
+- **Acciones:** filtrar por «Hecho por», «Hecho a», tipo, grupo, fechas y resultado · «Revisar el registro».
+- **Estados:** sin resultados · registro completo · registro cambiado por fuera · secreto o dato personal de un cliente que cambió · destino que cambió de nombre · resumen de lo
+  que cambió el sistema · acción que no se hizo.
+
+### P-22 Procesos
+- **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, con nombre, descripción y quién lo cambió
+  por última vez y cuándo. Al abrir uno: el dibujo entero, para mover y acercar; con «Cambiar procesos», el editor
+  ([procesos.md](../requerimientos/procesos.md), CU-22).
+- **Acciones:** nuevo diagrama · editar (agregar, conectar, nombres, carriles, deshacer y rehacer, guardar) · cambiar
+  nombre · versiones y «Volver a esta versión» · bajar como archivo BPMN, PNG o SVG · traer de un archivo · borrar con
+  Deshacer.
+- **Estados:** sin diagramas · nombre repetido · salir sin guardar · otra persona guardó o borró el diagrama ·
+  archivo rechazado (con los elementos que no dibuja) · tareas de otro tipo convertidas · límite o lugar lleno · sin
+  versiones anteriores.
+
 ### P-17 Configuración
 - **Muestra:** preferencias del usuario (MVP: animaciones activadas).
 - **Acciones:** activar/desactivar.
@@ -218,7 +239,7 @@
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-21 (P-21, P-16) · CU-22 (P-22, P-16).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -237,6 +258,11 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-30 | Sin pantalla | El ancla `OWNER_EMAIL` vuelve a ser SuperAdministrador al arrancar; no se muestra en ninguna pantalla |
 | RF-US-32 | P-20, P-16 | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
+| RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
+| RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
+| RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-22 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
+| RF-PN-13 | P-16 | Números de los diagramas en los parámetros |
+| RF-PN-14, RF-PN-15, RF-PN-19 a RF-PN-21 | Sin pantalla | Registro, copias, revisión del XML en el servidor y módulo aparte |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
@@ -307,3 +333,5 @@ de cómo está y cómo quedaría antes de construirlo (RNF-02).
   no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién
   lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella o Google (RF-US-29); y cómo queda
   cada pantalla sin las acciones que la persona no puede hacer.
+- **Procesos** (CU-22, ampliación): la pantalla nueva Procesos (P-22), con su lista, el visor y el editor en la compu
+  y en el celular; sus números en Administración (P-16).

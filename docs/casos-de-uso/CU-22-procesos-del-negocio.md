@@ -11,7 +11,7 @@ o el permiso de los números de seguridad, para los números (RF-PN-13).
   caso usa los valores por defecto y no registra lo hecho.
 
 ## Flujo principal — crear y dibujar un diagrama (permiso «Cambiar procesos»)
-1. El usuario abre **Procesos** (en «Más») y ve la lista de diagramas: nombre, descripción y quién lo cambió por
+1. El usuario abre **Procesos** (P-22, en «Más») y ve la lista de diagramas: nombre, descripción y quién lo cambió por
    última vez («Cambiado por Usuario de prueba, ayer 17:25»). Sin diagramas: «Todavía no hay diagramas. Dibujá el
    primer proceso del negocio.»
 2. Toca «Nuevo diagrama», escribe el nombre (hasta 80 letras, sin repetir otro) y, si quiere, una descripción (hasta
