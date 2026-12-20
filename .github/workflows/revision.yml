@@ -33,6 +33,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # En un push a main, docs-only.sh lee el commit de la imagen publicada `:main`, que cuenta solo con su firma:
+      # sin cosign (fijado por su SHA-256, deploy/signature.sh) nunca la comprueba y todo cuenta como cambiado.
+      - name: cosign
+        if: github.event_name == 'push'
+        run: |
+          deploy/signature.sh install "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: ¿Solo documentación?
         id: cambios
         env:
@@ -109,8 +116,9 @@ jobs:
 
   # Las pruebas de `pnpm test` en dos partes. Cada parte guarda sus resultados y su cobertura sin medirla contra
   # el tope (una parte sola no cubre todo); `revisar` las junta y exige el 100 % de vitest.config.ts sobre el total.
+  # Sin `matrix` en el nombre: GitHub agrega la parte solo («pruebas (1)»), y salteado se lee «pruebas» (un trabajo
+  # salteado no expande la matriz y mostraría la expresión tal cual).
   pruebas:
-    name: pruebas (parte ${{ matrix.parte }} de 2)
     needs: cambios
     if: needs.cambios.outputs.docs-only != 'true'
     runs-on: ubuntu-latest

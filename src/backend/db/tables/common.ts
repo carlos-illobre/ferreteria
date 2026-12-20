@@ -1,12 +1,11 @@
 // Tables every feature uses (plan B2): suppliers, products and their codes, the stock ledger, anomalies,
-// parameters, files and counters. Units in the column names (ADR-0023); booleans as 0/1 (ADR-0022 §3).
+// parameters and counters. Units in the column names (ADR-0023); booleans as 0/1 (ADR-0022 §3).
 import type { AnomalyType } from "@shared/anomalies/types";
 import type { ProductStatus } from "@shared/catalog/types";
 import type { SaleUnit } from "@shared/sell/types";
 
 export type StockMovementKind = "sale" | "return" | "receiving" | "count" | "writeOff" | "link";
 export type WriteOffReason = "breakage" | "expired" | "ownUse" | "other";
-export type FileKind = "productPhoto" | "productThumb" | "logo" | "document" | "shot" | "sheet";
 
 export interface CommonTables {
   // Declared by the parser that reads its list (RF-LP-03).
@@ -113,14 +112,6 @@ export interface CommonTables {
   fixed_cost_category: {
     name: string;
     position: number;
-  };
-  // A file on disk, named by the hash of its content (ADR-0026 §6).
-  file: {
-    hash: string;
-    kind: FileKind;
-    content_type: string;
-    bytes: number;
-    created_at: string;
   };
   // Correlative numbers (order P-0045) and the catalog version (ADR-0022 §5, ADR-0029 §2).
   counter: {

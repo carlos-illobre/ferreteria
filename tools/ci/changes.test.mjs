@@ -1,9 +1,10 @@
 // Tests of tools/ci/changes.mjs (ADR-0041 §1 and §6) with node:test: the rules on paths, Docker's reading of
-// .dockerignore, and real git ranges in a throwaway repository (renames, deletions, a missing base). Every doubt
-// must answer true. Run: node --test tools/ci/changes.test.mjs (pnpm checks).
+// .dockerignore, real git ranges in a throwaway repository (renames, deletions, a missing base), docs-only.sh on
+// top of it and cosign in the workflows that read the published image. Every doubt must answer true. Run:
+// node --test tools/ci/changes.test.mjs (pnpm checks).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, test } from "node:test";
@@ -247,5 +248,98 @@ describe("changes over git", () => {
     assert.equal(run(docs, code), "code=true\nimage=true\n");
     assert.equal(run("", docs), "code=true\nimage=true\n");
     assert.equal(run(), "code=true\nimage=true\n");
+  });
+});
+
+// docs-only.sh as the workflows run it, in a throwaway repository with a stand-in main-image-commit.sh that prints
+// the commit of the published image (IMAGE_COMMIT; empty: not readable, as without cosign).
+describe("docs-only.sh", () => {
+  const dir = mkdtempSync(join(tmpdir(), "docs-only-"));
+  after(() => rmSync(dir, { recursive: true, force: true }));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+  const git = (...args) =>
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+      cwd: dir,
+      env,
+      encoding: "utf8",
+    }).trim();
+  const commit = (path) => {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), `${path} ${Math.random()}`);
+    git("add", "-A");
+    git("commit", "-q", "-m", path);
+    return git("rev-parse", "HEAD");
+  };
+
+  git("init", "-q", "-b", "main");
+  writeFileSync(join(dir, ".dockerignore"), dockerignore);
+  const imaged = commit("src/backend/a.ts");
+  const bitacora = commit("proceso-sdd/bitacora.md");
+  const untested = commit("src/backend/b.ts");
+  const docsAfterCode = commit("docs/a.md");
+  // Untracked, after the commits: the scripts under test and the stand-in.
+  mkdirSync(join(dir, "tools/ci"), { recursive: true });
+  for (const name of ["docs-only.sh", "changes.mjs"])
+    writeFileSync(join(dir, "tools/ci", name), readFileSync(new URL(`./${name}`, import.meta.url)), {
+      mode: 0o755,
+    });
+  writeFileSync(join(dir, "tools/ci/main-image-commit.sh"), '#!/usr/bin/env bash\necho "$IMAGE_COMMIT"\n', {
+    mode: 0o755,
+  });
+
+  const docsOnly = (vars) =>
+    execFileSync(join(dir, "tools/ci/docs-only.sh"), {
+      cwd: dir,
+      env: { ...env, ...vars },
+      encoding: "utf8",
+    });
+  const push = (before, head, image) =>
+    docsOnly({ EVENT: "push", BEFORE: before, HEAD_SHA: head, IMAGE_COMMIT: image });
+
+  test("ADR-0041 §1: a push to main that only appends proceso-sdd/ is documentation", () => {
+    assert.equal(push(imaged, bitacora, imaged), "docs-only=true\n");
+    assert.equal(
+      docsOnly({ EVENT: "pull_request", PR_BASE: imaged, HEAD_SHA: bitacora }),
+      "docs-only=true\n",
+    );
+  });
+
+  test("ADR-0041 §1: code since the previous main or since the published image never skips", () => {
+    assert.equal(push(bitacora, untested, imaged), "docs-only=false\n");
+    assert.equal(push(untested, docsAfterCode, imaged), "docs-only=false\n");
+    assert.equal(push(imaged, bitacora, ""), "docs-only=false\n");
+    assert.equal(push("", bitacora, imaged), "docs-only=false\n");
+  });
+});
+
+// The jobs that ask docs-only.sh or main-image-commit.sh on a push to main need cosign on the PATH first: without
+// it the image's signature never holds, the image counts as changed and documentation runs everything.
+describe("workflows", () => {
+  const workflows = new URL("../../.github/workflows/", import.meta.url);
+  const jobsOf = (text) =>
+    text
+      .slice(text.indexOf("\njobs:\n"))
+      .split(/\n(?= {2}[\w-]+:\n)/)
+      .slice(1)
+      .map((job) =>
+        job
+          .split("\n")
+          .filter((line) => !line.trim().startsWith("#"))
+          .join("\n"),
+      );
+
+  test("ADR-0041 §6: cosign is installed before the published image is read", () => {
+    let readers = 0;
+    for (const name of readdirSync(workflows).filter((file) => file.endsWith(".yml")))
+      for (const job of jobsOf(readFileSync(new URL(name, workflows), "utf8"))) {
+        const reads = job.search(/tools\/ci\/(docs-only|main-image-commit)\.sh/);
+        if (reads === -1) continue;
+        readers++;
+        const install = job.search(
+          /deploy\/signature\.sh install "\$RUNNER_TEMP\/bin"\n\s+echo "\$RUNNER_TEMP\/bin" >> "\$GITHUB_PATH"/,
+        );
+        assert.ok(install !== -1 && install < reads, `${name}: ${job.split("\n")[0].trim()}`);
+      }
+    assert.equal(readers, 3);
   });
 });
