@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** Constitución 2.1.2, 12.4, 12.8; RNF-02; RF-GE-01 a RF-GE-05, RF-US-14, RF-US-22,
   RF-US-24, RNF-08; ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0013, ADR-0014, ADR-0016,
-  ADR-0046, ADR-0047
+  ADR-0046, ADR-0047, ADR-0052
 
 ## Contexto
 - La Constitución (12.8) pide que lo reutilizable en otros proyectos quede separado de lo propio del producto. El
@@ -24,8 +24,9 @@
   - `@shared/dates` y `@shared/money` los usan también 47 archivos del servidor y las reglas de `src/shared`.
 - Hay 330 capturas aprobadas (`tests/visual/__screenshots__/`), que corren en cada PR. La primera carga mide 73,2 KB
   gzip (límite 100 KB, ADR-0006, `pnpm size`).
-- `src/modules/*` hoy: solo `shared/` (valibot), `server/` (kysely, hono) y `migrations/`; un módulo no conoce a otro;
-  la cobertura de `src/modules/**/*.ts` es 100 %.
+- `src/modules/*` hoy: `shared/` (valibot), `server/` (kysely, hono), `migrations/` y `client/` (TypeScript con el DOM,
+  **sin framework**, que importa solo a sí mismo y a su `shared/`; el primero es el de Anomalías, ADR-0052 §7). Un módulo
+  no conoce a otro; la cobertura de `src/modules/**/*.ts` es 100 %.
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
@@ -113,10 +114,13 @@ createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
   «Agrandar el menú», «Minimizar el menú») quedan en castellano, como los de `lib/ui`.
 
 ### 3. Reglas que cambian (ESLint, alias, cobertura)
-- `client/` importa solo a sí mismo, `preact`, `preact/*`, `@preact/signals`, `preact-iso` y `@modules/es-ar/shared/*`;
-  los `.css` de `client/` usan solo `var(--x)` de `theme/`. Como `client/` tiene subcarpetas, «nunca por encima de su
-  carpeta» se mide por profundidad, como en `src/backend`.
-- `frontend` importa `client/` y `shared/` de un módulo; `backend` y `src/shared`, nunca `client/`.
+- Se usa la carpeta `client/` que ya define `src/CONVENTIONS.md` (ADR-0052), con una excepción solo para `ui-kit`:
+  su `client/` importa también `preact`, `preact/*`, `@preact/signals`, `preact-iso` y `@modules/es-ar/shared/*`. El
+  `client/` de cualquier otro módulo sigue sin framework (solo él, su `shared/` y el DOM). Los `.css` de `client/` usan
+  solo `var(--x)` de `theme/`. Como el `client/` del kit tiene subcarpetas, «nunca por encima de su carpeta» se mide por
+  profundidad, como en `src/backend`.
+- `frontend` importa `client/` y `shared/` de un módulo (ya está en `CONVENTIONS.md`); `backend` y `src/shared`, nunca
+  `client/`.
 - Se quita la excepción `lib → @shared/dates, @shared/money`; la de `localStorage`/`sessionStorage` pasa a
   `src/modules/ui-kit/client/storage/**`.
 - Alias: ninguno nuevo (`@modules`). Requiere Vite (módulos CSS, `import.meta.env.BASE_URL`) y TypeScript estricto.
@@ -159,7 +163,7 @@ hacerlos con pocos PR abiertos.
 
 | # | Paso | Tamaño | Qué prueba que nada cambió |
 |---|---|---|---|
-| 1 | Reglas: ESLint para `client/`, el sentido `ui-kit → es-ar`, cobertura, `CONVENTIONS.md`; sin mover código | S | No cambia `src/` fuera de configuración: capturas, e2e y `pnpm size` iguales |
+| 1 | Reglas: ESLint para el `client/` del kit (Preact), el sentido `ui-kit → es-ar`, cobertura, `CONVENTIONS.md`; sin mover código | S | No cambia `src/` fuera de configuración: capturas, e2e y `pnpm size` iguales |
 | 2 | `es-ar`: mover `money`, `dates`, `lib/format`; ~245 archivos (servidor, `shared`, pantallas); pruebas para lo de `lib/format` que quede sin cubrir al 100 % | M | Pruebas del servidor y de `shared` intactas; las 330 capturas sin cambios |
 | 3 | `ui-kit` base: `theme` (CSS, fuentes, paletas, `fade`), `motion`, `storage`, `store`, `router`; ~280 archivos | M | Las 330 capturas (claro y oscuro, cuatro paletas en Configuración): el orden del CSS no cambia; e2e de preferencias (`preferences.spec.ts`) y de la demo |
 | 4 | `ui-kit/client/ui`: las 79 carpetas, `toastSettings` en lugar de `HttpError`; ~540 archivos | L | Las 330 capturas; `sendWithUndo.test.ts` con un error inventado; e2e de «Deshacer» y «Reintentar» |
@@ -216,6 +220,7 @@ que hoy se exige (§3).
 
 ## Lo que se pierde
 - Un módulo depende de otro (`ui-kit → es-ar`), contra ADR-0047 §1 tal como está escrito.
+- El `client/` del kit usa Preact, a diferencia del de Anomalías: la regla de `client/` tiene una excepción con nombre.
 - El kit no está al 100 % de cobertura unitaria como los otros módulos: sus piezas las prueban las capturas de
   Ferrebress, que no viajan con él.
 - Tres PR grandes de imports (pasos 2 a 4) que chocan con cualquier rama abierta.
