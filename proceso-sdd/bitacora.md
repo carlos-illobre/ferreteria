@@ -830,3 +830,11 @@ Las entradas no hablan del producto, solo del proceso.
 - **Corrección:** el agente presentó la lista de ampliaciones como un orden de ejecución. El dueño aclaró que es
   una prioridad: cualquier ampliación se puede empezar cuando haya capacidad libre, siempre que no tenga
   dependencias, no cause retrabajo y no se superponga con otra tarea en curso.
+
+## Entrada 59 — Pedir aprobación solo de lo que cambia el sistema
+- **Corrección:** el agente le pidió al dueño aprobar puntos que no cambian el sistema: un paso que el dueño hace a
+  mano, cuándo pasar a producción, cosas ya decididas o valores iniciales que el administrador cambia. El dueño
+  preguntó dos veces para qué tenía que aprobarlos. Antes de presentar una lista de puntos abiertos, el agente la
+  filtra: queda solo lo que cambia qué se construye o cómo, y cada punto dice qué cambia en el sistema según la
+  respuesta.
+- **Le gustó:** repasar los puntos de a uno, con su justificación, en vez de aprobar una lista larga de una vez.
