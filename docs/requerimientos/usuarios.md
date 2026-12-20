@@ -106,7 +106,7 @@
   SuperAdministrador; si ninguna cuenta activa tiene Administrador, también ese. No le quita nada a nadie y nunca le
   da un rol fijo a otra cuenta: sin el ajuste, si nadie tiene SuperAdministrador, el servidor lo registra como error.
   Cuando le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta (sin el correo) y
-  le llega un aviso al teléfono del responsable. Al actualizar un sistema que ya tenía correos, los demás quedan sin
+  cada SuperAdministrador ve un aviso en la aplicación, sin el correo. Al actualizar un sistema que ya tenía correos, los demás quedan sin
   roles. Un correo nuevo se autoriza sin roles.
 - **RF-US-22** `[OK]` **Lo que no se puede, no se ve.** El menú muestra solo las pantallas que la persona puede
   abrir, y en cada pantalla no aparecen las acciones que no puede hacer. Si llega a una pantalla que no puede abrir

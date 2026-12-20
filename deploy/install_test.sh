@@ -38,7 +38,7 @@ test_app_conf_is_valid_and_a_bad_value_is_refused() {
 
 test_every_placeholder_is_filled() {
   local file left
-  for file in app.container listen.service deploy.service notice.service notice.path site.caddy; do
+  for file in app.container listen.service deploy.service site.caddy; do
     left=$(rendered "$file" | grep -oE '@[A-Z_]+@' | sort -u | tr '\n' ' ') || true
     check "$file: no placeholder left" "$left" ""
   done
@@ -51,15 +51,13 @@ test_the_quadlet_takes_app_conf() {
     "$(grep -cxF -e "ContainerName=$APP_NAME" -e "Image=ghcr.io/owner/repo@sha256:abc" \
       -e "Volume=/run/$APP_NAME-web:/run/web" -e "Environment=LISTEN_SOCKET=/run/web/http.sock" \
       -e "Volume=%h/data:$APP_DATA_DIR" -e "UserNS=keep-id:uid=$APP_IMAGE_UID,gid=$APP_IMAGE_UID" \
-      -e "Environment=OWNER_NOTICES=$APP_DATA_DIR/notices" <<<"$quadlet") $(grep -c -- "--memory=$APP_MEMORY --memory-swap=$APP_MEMORY" <<<"$quadlet") $(grep -c PublishPort <<<"$quadlet" || true)" \
-    "7 1 0"
+      <<<"$quadlet") $(grep -c -- "--memory=$APP_MEMORY --memory-swap=$APP_MEMORY" <<<"$quadlet") $(grep -c PublishPort <<<"$quadlet" || true)" \
+    "6 1 0"
 }
 
 test_the_units_take_the_app_name() {
   check "deploy unit runs after the app's service" "$(rendered deploy.service | grep -cxF "After=$APP_NAME.service")" 1
   check "listen unit keeps systemd's own @ sets" "$(rendered listen.service | grep -cxF 'SystemCallFilter=@system-service')" 1
-  check "S1f: the notice path unit watches data/notices/ and starts the app's notice service" \
-    "$(rendered notice.path | grep -cxF -e 'PathExistsGlob=%h/data/notices/*.txt' -e "Unit=$APP_NAME-notice.service")" 2
 }
 
 test_the_app_steps_run_before_the_deploy_listener() {
@@ -188,7 +186,7 @@ AS_APP=yes HOME=$FAKE_HOME exec "$@"
 EOF
   cat >"$FAKE/bin/systemctl" <<'EOF'
 #!/usr/bin/env bash
-[[ -n ${AS_APP:-} ]] || echo "systemctl $*" >>"$FAKE/root-in-home"
+if [[ -n ${AS_APP:-} ]]; then echo "$*" >>"$FAKE/app-systemctl"; else echo "systemctl $*" >>"$FAKE/root-in-home"; fi
 EOF
   printf '#!/usr/bin/env bash\necho 1001\n' >"$FAKE/bin/id"
   printf '#!/usr/bin/env bash\nprintf "%%064d\\n" 7\n' >"$FAKE/bin/openssl"
@@ -221,12 +219,28 @@ test_root_never_touches_the_app_home() {
     "$(cat "$FAKE/root-in-home" 2>/dev/null)" "rm -rf -- $FAKE_HOME/deploy"
   check "scripts and app.conf in root's folder, outside the home" \
     "$(find "$FAKE/deploy-home" -type f -printf '%f ' | tr ' ' '\n' | sort | tr '\n' ' ')$([[ ! -e $FAKE_HOME/deploy ]] || echo old-left)" \
-    "app.conf notice.sh ntfy-listen.sh signature.sh switch.sh "
+    "app.conf ntfy-listen.sh signature.sh switch.sh "
   check "the units run root's copies" \
     "$(grep -h '^ExecStart=' "$FAKE_HOME/.config/systemd/user/$APP_NAME-"*.service | sort | tr '\n' ' ')" \
-    "ExecStart=$FAKE/deploy-home/notice.sh ExecStart=$FAKE/deploy-home/ntfy-listen.sh ExecStart=$FAKE/deploy-home/switch.sh "
+    "ExecStart=$FAKE/deploy-home/ntfy-listen.sh ExecStart=$FAKE/deploy-home/switch.sh "
   check "Quadlet, units and drop-in are there, 600" \
-    "$(find "$FAKE_HOME/.config" -type f | wc -l) $(find "$FAKE_HOME/.config" -type f -printf '%m\n' | sort -u)" "6 600"
+    "$(find "$FAKE_HOME/.config" -type f | wc -l) $(find "$FAKE_HOME/.config" -type f -printf '%m\n' | sort -u)" "4 600"
+}
+
+# ADR-0032 §4: the topic only carries deploys; what an older install set up to send notices to it goes.
+test_an_older_install_notices_go() {
+  machine
+  local units=$FAKE_HOME/.config/systemd/user
+  mkdir -p "$units" "$FAKE_HOME/.local/state/$APP_NAME-notice" "$FAKE_HOME/data/notices" "$FAKE/deploy-home"
+  touch "$units/$APP_NAME-notice.path" "$units/$APP_NAME-notice.service" "$FAKE_HOME/data/notices/a.txt" \
+    "$FAKE/deploy-home/notice.sh"
+  install_files
+  check "its units are stopped and disabled by the app's user" \
+    "$(grep -cxF -e "--user disable --now $APP_NAME-notice.path $APP_NAME-notice.service" "$FAKE/app-systemctl")" 1
+  check "its units, script, state and folder are gone; in the home only the app's user removed them" \
+    "$(find "$FAKE" -name '*notice*' | wc -l) $(grep -c notice "$FAKE/root-in-home" || true)" "0 0"
+  install_files
+  check "again, on a machine without them: the same" "$(find "$FAKE" -name '*notice*' | wc -l)" 0
 }
 
 test_the_ntfy_topic_leaves_env() {

@@ -70,8 +70,8 @@ muestra en ninguna pantalla; el correo de Privacidad es otro y no da ningún rol
   huellas, cambia `OWNER_EMAIL` por otra cuenta de Google suya y reinicia; esa cuenta queda autorizada y con
   SuperAdministrador.
 - Cuando el ancla le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta, sin
-  mostrar el correo, y le llega un aviso al teléfono del responsable. Sin ancla, el servidor no le da los roles fijos
-  a ninguna otra cuenta.
+  mostrar el correo, y cada SuperAdministrador ve un aviso en la aplicación, también sin el correo. Sin ancla, el
+  servidor no le da los roles fijos a ninguna otra cuenta.
 
 ## Flujo — entrar sin roles
 1. Una persona con su correo autorizado y sin roles entra como siempre (CU-01).

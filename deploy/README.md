@@ -24,15 +24,14 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
 | `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email` y `--email-again`, el primer correo autorizado, dos veces) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
-| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático y avisos, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
+| `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
 | `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
 | `app-user.sh` | Lo usan los scripts: lee `app.conf`, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
-| `notice.path`, `notice.service`, `notice.sh` | Los avisos al teléfono del dueño: cuando la aplicación deja uno en `data/notices/`, lo mandan al tema de ntfy ([abajo](#avisos-al-teléfono-del-dueño)) | Genérico |
 | `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh <commit>` para volver atrás; solo una imagen firmada | Genérico |
 | `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
-| `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4); un mensaje con título es un aviso, no un despliegue | Genérico |
+| `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina | Genérico |
 | `oracle/install.sh`, `oracle/firewall.sh` | Lo propio de Oracle (abre 80 y 443 en el firewall de su imagen, ufw o iptables) y después `install-common.sh` | Genérico para Oracle |
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
@@ -77,11 +76,11 @@ Con `<app>` = `APP_NAME`:
   (se comprueba con `caddy adapt`). Dónde quedó: `/usr/local/lib/<app>-deploy/caddy-site`, que reusa la próxima
   instalación.
 - El despliegue automático: `/usr/local/lib/<app>-deploy/` (de root, 755, fuera de la carpeta del usuario) con
-  las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `notice.sh` y `app.conf`;
-  `~<app>/.config/systemd/user/` con `<app>-listen.service` y `<app>-deploy.service`, las dos activadas,
-  `<app>-notice.path` (activada y andando) y `<app>-notice.service`, y, si la máquina permite espacios de
-  nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en `~<app>/.local/state/`
-  (`<app>-listen/last-id`, `<app>-deploy/`, `<app>-notice/`).
+  las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf`;
+  `~<app>/.config/systemd/user/` con `<app>-listen.service` y `<app>-deploy.service`, las dos activadas, y, si la
+  máquina permite espacios de nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en
+  `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`). El tema de ntfy lleva solo los avisos de
+  despliegue: si una instalación anterior dejó unidades `<app>-notice.*`, el instalador las apaga y las borra.
 - `cosign` en `/usr/local/bin/`, la versión fijada en `signature.sh` y comprobada por su SHA-256.
 - Un agregado de systemd solo para ese usuario, `/etc/systemd/system/user@<uid>.service.d/<app>.conf`, para que
   valgan los topes de CPU y memoria.
@@ -126,10 +125,9 @@ Con `<app>` = `APP_NAME`:
 2. `ntfy-listen.sh` mantiene `GET https://ntfy.sh/<tema>/json?since=<último id o 12h>`, con la dirección
    pasada a `curl` por su entrada (`-K -`), nunca en sus argumentos, que cualquier usuario de la máquina lee. De
    cada línea (como
-   mucho 4 KiB; las más largas se descartan enteras) lee solo `id` (anclado al principio), `event` y si tiene
-   `title`; por cada `message` sin título corre `systemctl --user start --no-block <app>-deploy.service`, y de
-   todos guarda el id. Un mensaje con título es un [aviso al dueño](#avisos-al-teléfono-del-dueño); el contenido
-   no puede inventar un campo, porque sus comillas llegan escapadas. Termina si no llegan
+   mucho 4 KiB; las más largas se descartan enteras) lee solo `id` (anclado al principio) y `event`; por cada
+   `message` corre `systemctl --user start --no-block <app>-deploy.service`, y de todos guarda el id. El
+   contenido no puede inventar un campo, porque sus comillas llegan escapadas. Termina si no llegan
    datos en 2 minutos (ntfy manda una señal cada 45 s); systemd lo vuelve a arrancar a los 10 s.
 3. `switch.sh` (como `<app>`, con `flock`): baja `:main` y lee su digest y su commit (etiqueta
    `org.opencontainers.image.revision`; sin ella falla); si ese digest es el de `Image=`, no hace nada (ni copia
@@ -147,34 +145,13 @@ Con `<app>` = `APP_NAME`:
    anterior. Con un commit (`sudo deploy/switch.sh <commit>`): la imagen de ese commit, también firmada; nada si
    la salud ya lo informa.
 
-Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `notice.sh` y `app.conf`, las unidades, cosign y el
+Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf`, las unidades, cosign y el
 sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue.
 
 El tema vive en `~<app>/ntfy-topic` (600), no en `env`, así el contenedor no lo recibe: 64 caracteres
 hexadecimales de `openssl`, nunca mostrados por los scripts (si una instalación anterior lo dejó en `env`, el
 instalador lo pasa a su archivo). En GitHub es el secreto `DEPLOY_NTFY_TOPIC`. ntfy decide solo cuándo se entera
 el servidor de una versión, nunca qué despliega.
-
-## Avisos al teléfono del dueño
-
-Para lo que el dueño tiene que saber enseguida aunque nadie mire los registros (Ferrebress: el arranque le dio un
-rol fijo a la cuenta de `OWNER_EMAIL`, que no lo tenía). Usa el mismo tema de ntfy del despliegue: ningún secreto
-nuevo, y el contenedor sigue sin conocer el tema.
-
-1. La aplicación escribe un texto corto (como mucho 500 bytes, sin datos personales: pasa por ntfy.sh) en un
-   archivo propio de `OWNER_NOTICES` (el Quadlet la fija en `<APP_DATA_DIR>/notices`): primero con otro nombre y
-   después lo renombra a `<algo>.txt`, así nunca se manda a medio escribir. Sin esa variable no escribe nada.
-2. `<app>-notice.path` ve el archivo (inotify, sin reloj) y arranca `<app>-notice.service`, que corre
-   `notice.sh` como `<app>`: mueve cada `.txt` fuera del alcance del contenedor, descarta un enlace, algo que no
-   es un archivo o uno de más de 500 bytes sin leerlo, saca los caracteres de control y lo manda a
-   `https://ntfy.sh/<tema>` con el título `<app>`, con la dirección por la entrada de `curl` (nunca en sus
-   argumentos). Lo borra siempre: si ntfy no lo toma, lo dice su registro
-   (`sudo journalctl --user-unit <app>-notice`) y el de la aplicación guarda su propia línea.
-3. El teléfono del dueño lo ve si tiene la aplicación ntfy suscripta a ese tema (paso a paso:
-   [oracle/README.md](oracle/README.md#avisos-en-el-teléfono)). Ahí también aparece un aviso vacío por cada
-   despliegue. `ntfy-listen.sh` saltea los mensajes con título: un aviso nunca despliega.
-
-Una aplicación que no avisa nada no escribe en esa carpeta y las unidades no hacen nada.
 
 ## Cómo se conecta Caddy con cada aplicación: socket
 

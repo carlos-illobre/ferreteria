@@ -846,8 +846,7 @@ RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · hecha
   - **DEP-1 y DEP-2** (el correo público de Privacidad recibe SuperAdministrador, también con un error de tipeo o si
     es un buzón compartido): el ancla es `OWNER_EMAIL`, nunca se muestra; `CONTACT_EMAIL` queda solo para
     Privacidad. Al dar un rol fijo a una cuenta que no lo tenía, el registro dice qué cuenta (su id, si es nueva y si
-    entró alguna vez) y avisa al teléfono del responsable por el tema de ntfy que el servidor ya tiene (sin secreto
-    nuevo).
+    entró alguna vez) y cada SuperAdministrador lo ve en un aviso en la aplicación (ADR-0047 §9).
   - **DEP-3 y DEP-4** (recuperar un ancla robada es una carrera; desactivar una cuenta por SQL deja sus roles y el
     arranque se los da a la cuenta más vieja): el ancla nunca recurre a «la cuenta más vieja» y cuenta solo las
     cuentas activas, igual que `app-setup.sh`. El README desactiva una cuenta y cambia el correo del ancla con

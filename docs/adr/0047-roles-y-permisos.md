@@ -282,8 +282,8 @@
      registra como error y no da nada. Cuenta solo las cuentas activas, igual que `app-setup.sh` (§6). No manda
      `permissionsChanged`: al arrancar no hay nadie conectado.
    - **Registro y aviso:** cuando da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué
-     cuenta (su id, si es nueva y si entró alguna vez), nunca el correo, y manda un aviso al teléfono del
-     responsable por el tema de ntfy que el servidor ya tiene (ADR-0032), sin secreto nuevo. Un valor que no es un
+     cuenta (su id, si es nueva y si entró alguna vez), nunca el correo, y deja un aviso en la aplicación para
+     cada SuperAdministrador, también sin el correo. Un valor que no es un
      correo se registra como error, sin el valor, y el servidor arranca igual.
    - **Recuperación:** si roban otra cuenta con `superAdmin`, reiniciar le devuelve el rol al ancla y el ancla
      quita lo robado desde la aplicación; si roban el ancla, el responsable quita con `sql.sh` la cuenta robada con
