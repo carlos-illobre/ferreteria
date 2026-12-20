@@ -75,6 +75,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0048](0048-copias-de-seguridad-en-google-drive.md) | Copias de seguridad de la base, fuera del servidor, en Google Drive | Aceptado (arquitectura) |
 | [0049](0049-secretos-y-numeros-desde-administracion.md) | Ajustes, secretos y números de la aplicación: qué va en `env`, qué en Administración y con qué resguardos | Aceptado (arquitectura) |
 | [0050](0050-auditoria.md) | Auditoría: módulo reutilizable `src/modules/audit/`, una línea `audit(...)` en cada ruta que cambia algo | Aceptado (arquitectura) |
+| [0053](0053-modulo-de-ingreso.md) | Ingreso y sesiones: módulo reutilizable `src/modules/signin/` | Propuesto |
 
 ## Decisiones de arquitectura pendientes
 
