@@ -1,40 +1,47 @@
-// GET /api/files/<name> (ADR-0026 §6, ADR-0043 §5): a stored file with the fixed type of its kind. A product's
-// photo or a customer's logo is cached for good, since its name is the hash of its content; anything else (a
-// document photo read by the AI, a capture of Sugerencias, a sheet) is not kept by the browser, so it does not
-// stay on a shared computer after «Salir» (RNF-01). Only names saveFile can give are looked up.
+// GET /api/files/<name> (ADR-0026 §6, ADR-0043 §5): a stored file with the fixed type of its kind, only to whoever
+// holds the permission of a screen that shows it (RF-US-19, RF-US-24, ADR-0047 §3; fileReaders.ts); a file no row
+// names is not found. A product's photo or a customer's logo is cached for good, since its name is the hash of its
+// content; anything else (a document photo read by the AI, a capture of Sugerencias, a sheet) is not kept by the
+// browser, so it does not stay on a shared computer after «Salir» (RNF-01). Only names saveFile can give are
+// looked up.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Context } from "hono";
-import type { Kysely } from "kysely";
-import type { Database } from "@backend/db/schema";
+import { canAny } from "@modules/access/shared/can";
+import { requirePermission } from "@modules/access/server/requirePermission";
+import type { PermissionId } from "@modules/access/shared/types";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "./apiError";
 import { fileKinds, type FileKind } from "./fileKinds";
+import { fileReaders } from "./fileReaders";
 
 const namePattern = new RegExp(`^[0-9a-f]{64}\\.(${Object.keys(fileKinds).join("|")})$`);
 
-const isCatalogImage = async (db: Kysely<Database>, hash: string): Promise<boolean> => {
-  const [product, customer] = await Promise.all([
-    db
-      .selectFrom("product")
-      .select("id")
-      .where((eb) => eb.or([eb("photo_hash", "=", hash), eb("thumb_hash", "=", hash)]))
-      .executeTakeFirst(),
-    db.selectFrom("customer").select("id").where("logo_hash", "=", hash).executeTakeFirst(),
-  ]);
-  return [product, customer].some((row) => row !== undefined);
+const notFound = (): ApiError => new ApiError(404, "file_not_found", "The file does not exist.");
+
+// The kind of a stored file by its name; anything else is not found.
+const storedKind = (c: Context<AppEnv>, name: string): FileKind => {
+  const kind = namePattern.exec(name)?.[1] as FileKind | undefined;
+  if (!kind || !existsSync(join(c.var.filesDir, name))) throw notFound();
+  return kind;
+};
+
+// A file nobody owns is not found; one owned by screens the user cannot see answers 403 no_permission.
+const mustRead = (c: Context<AppEnv>, readers: readonly PermissionId[]): void => {
+  if (readers.length === 0) throw notFound();
+  const { permissions } = c.var;
+  if (!canAny(permissions, readers))
+    requirePermission({ userId: c.var.session.userId, permissions }, readers[0] as string);
 };
 
 export const serveFile = async (c: Context<AppEnv, "/files/:name">): Promise<Response> => {
   const name = c.req.param("name");
-  const kind = namePattern.exec(name)?.[1] as FileKind | undefined;
-  const path = join(c.var.filesDir, name);
-  if (!kind || !existsSync(path)) throw new ApiError(404, "file_not_found", "The file does not exist.");
-  return c.body(await readFile(path), 200, {
+  const kind = storedKind(c, name);
+  const { readers, isCatalogImage } = await fileReaders(c.var.db, name.slice(0, 64), kind);
+  mustRead(c, readers);
+  return c.body(await readFile(join(c.var.filesDir, name)), 200, {
     "Content-Type": fileKinds[kind].contentType,
-    "Cache-Control": (await isCatalogImage(c.var.db, name.slice(0, 64)))
-      ? "private, max-age=31536000, immutable"
-      : "no-store",
+    "Cache-Control": isCatalogImage ? "private, max-age=31536000, immutable" : "no-store",
   });
 };
