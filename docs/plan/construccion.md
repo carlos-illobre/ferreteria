@@ -2,7 +2,7 @@
 
 - **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores) y la
   parte de K4 que espera el despliegue automático andando (A5). La ampliación «Roles y permisos» (D5, P1 a P6, S1 y sus
-  correcciones S1a a S1f) está terminada. Las ampliaciones «Copias de seguridad en Google Drive» (C1 a C17, D6 y S2) y «Secretos y ajustes
+  correcciones S1a a S1f) está terminada. Las ampliaciones «Copias de seguridad en Google Drive» (N1, N2, C1 a C17, D6 y S2) y «Secretos y ajustes
   públicos desde Administración» (D7, T1 a T5 y S3) están planificadas: ninguna de sus tarjetas está hecha. Cada
   tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
@@ -63,7 +63,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `lib/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
 | Workflows de GitHub | Uno por propósito: revisión (B0), visuales y publicación (B5), recorridos completos (B8), despliegue (I1, I3) | No tocan los de otro |
 | `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14 y T5, nunca a la vez | — |
-| Avisos por permiso en cualquier pantalla (`NoticePlace`, la suma de tipos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su `src/shared/<f>/noticeKinds.ts` |
+| Avisos por permiso en cualquier pantalla (`NoticePlace`, la lista de grupos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su grupo `src/shared/<f>/<f>NoticeKinds.ts`, sumado con una línea en `shared/notices/noticeKinds.ts` |
 | `data/secrets/` (`backend/app/secretFiles.ts`) | C3 | Solo lo usan (C8, T3, T4) |
 | Tablas del negocio y técnicas (`backend/backup/tableKinds.ts`) | C4 | Una tabla nueva se clasifica en el PR de su migración: una línea |
 | `backend/backup/routes.ts` y `backend/backup/onStart.ts` | C8 y C12 los crean | C16 suma sus rutas; C13 y C14, una línea cada una en `onStart.ts` |
@@ -903,15 +903,15 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
   - **Quién hizo qué:** hasta C17, las rutas llevan solo `allow(...)`. La auditoría registra solo lo que hacen las
     personas en la aplicación: el trabajo del sistema y el de la terminal (la restauración por SSH, `deploy/sql.sh`)
     nunca se auditan; la restauración por SSH deja solo su aviso.
-  - **Avisos:** lo informativo usa ya «Avisos por permiso» (`permission_notice`, `openNotice`,
-    `src/shared/notices/noticeKinds.ts`).
+  - **Avisos:** lo informativo usa ya «Avisos por permiso» (módulo `src/modules/notices/`, ADR-0056):
+    `permission_notice`, `openNotice`, `src/shared/notices/noticeKinds.ts` y el grupo del área.
 
 **Paralelización:**
 - C1 va primero (ADR-0048 §13): nada de lo que depende de Google se construye antes de su resultado.
-- C2 (avisos en cualquier pantalla) y C3 (`data/secrets/`) no dependen de Google y corren desde el primer día. Las
-  usan también los secretos.
-- Con C1 mergeada corren a la vez D6 (solo `features/backup/` y su línea del menú), C4 (`tableKinds.ts`), C5
-  (`src/shared/backup/` y el modelo), C12 (archivos que faltan) y C15 (Privacidad).
+- N1 (el módulo de avisos) y C3 (`data/secrets/`) no dependen de Google y corren desde el primer día. Después N2
+  (Ferrebress pasa al módulo) y después C2 (avisos en cualquier pantalla). C2 y C3 los usan también los secretos.
+- Con C1 mergeada corren a la vez C4 (`tableKinds.ts`), C12 (archivos que faltan) y C15 (Privacidad). Con C1 y C2
+  mergeadas, D6 (solo `features/backup/` y su línea del menú) y C5 (`src/shared/backup/` y el modelo).
 - Después de C5, C6 (horario) y C7 (cliente de Drive), en carpetas distintas. Después de C7, C8 (conectar, dueña de
   `routes.ts`) y C9 (la copia).
 - Después de C9, C10 (retención) y C11 (prueba de restauración) a la vez. Después C13 (temporizador) y C14 (SSH).
@@ -919,17 +919,21 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
 
 | Ola | Tarjetas |
 |---|---|
-| 0 | C1 · C2 · C3 |
-| 1 (C1 mergeada) | D6 · C4 · C5 · C12 · C15 |
-| 2 | C6 · C7 |
-| 3 | C8 · C9 |
-| 4 | C10 · C11 |
-| 5 | C13 · C14 |
-| 6 | C16 |
-| 7 | S2 · C17 (cuando estén la auditoría y las anomalías por permiso) |
+| 0 | C1 · N1 · C3 |
+| 1 (C1 mergeada) | N2 · C4 · C12 · C15 |
+| 2 | C2 |
+| 3 (C1 y C2 mergeadas) | D6 · C5 |
+| 4 | C6 · C7 |
+| 5 | C8 · C9 |
+| 6 | C10 · C11 |
+| 7 | C13 · C14 |
+| 8 | C16 |
+| 9 | S2 · C17 (cuando estén la auditoría y las anomalías por permiso) |
 
 ```mermaid
 graph LR
+  N1 --> N2
+  N2 --> C2
   C1 --> D6
   C2 --> D6
   C1 --> C4
@@ -979,18 +983,61 @@ graph LR
 - **Listo cuando:** el PR trae la tabla de resultados, punto por punto. Si algo no se comporta como dice ADR-0048, el
   ADR vuelve al responsable y no empieza ninguna tarjeta que dependa de C1.
 
-**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4) — S · pendiente
+**N1 · Módulo de avisos, sin uso** (ADR-0056 §2, §3 y §7, ADR-0047 §9) — S · pendiente
 - **Depende de:** aprobación del plan. No espera a C1.
-- **Lee:** ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts` y `openNotice.ts`,
-  `features/admin/components/PermissionNotices.tsx`.
+- **Lee:** ADR-0056, `src/modules/notices/README.md`, `src/modules/access/` (la forma), ADR-0047 §1 y §9;
+  `src/shared/notices/`, `src/backend/app/noticesOf.ts` y `openNotice.ts`.
 - **Dueña de:**
-  - `PermissionNotices` pasa a `domain/PermissionNotices/` (`git mv`), así lo usa cualquier pantalla;
-  - `noticesOf` con un lugar, para que cada pantalla mande solo los suyos;
+  - `src/modules/notices/` (`shared/`, `server/`, `migrations/`) como lo describe su README: `declareNoticeKind`,
+    `buildNoticeKinds`, `noticeDayBounds`, `clampNoticeDays`, `NoticesTables`, `NoticeSetup`, `addNotice`, `listNotices`,
+    `noticesFixtures.ts` y la migración que crea `permission_notice` solo si falta; el README deja de decir «no está
+    separado»;
+  - `moduleTests` de `eslint.config.js`: de `accessFixtures.ts` a `*Fixtures.ts`.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (con un anfitrión inventado, citan ADR-0056 y ADR-0047 §9): un aviso llega solo a quien tiene el permiso
+  de su tipo; con `places`, solo los de esos lugares; se ve hasta los `days` días; más nuevos primero; un tipo que no
+  está y parámetros fuera de forma se saltan; sin tipos visibles no consulta; `addNotice` vuelve atrás con su
+  transacción; `buildNoticeKinds` falla con un id repetido, un permiso o un lugar vacíos; `clampNoticeDays` en sus
+  bordes; la migración no falla si la tabla ya existe. Cobertura del módulo al 100 %.
+
+**N2 · Ferrebress pasa al módulo de avisos** (ADR-0056 §2, §5 y §7, ADR-0047 §9, RF-US-21) — S · pendiente
+- **Depende de:** N1.
+- **Lee:** ADR-0056; `src/modules/notices/README.md`; `src/backend/app/access.ts` y `src/backend/roles/onStart.ts`
+  (cómo se conecta un módulo).
+- **Dueña de:**
+  - `src/shared/notices/noticeKinds.ts`: `buildNoticeKinds(roleNoticeKinds)`; `ownerRoles` pasa a
+    `src/shared/roles/roleNoticeKinds.ts`, sin cambiar su permiso, su lugar ni sus textos;
+  - `src/shared/notices/noticeDays.ts`: el id del ajuste con `noticeDayBounds`; `noticeDaysOf` se va
+    (`clampNoticeDays`);
+  - `src/backend/app/notices.ts` (`noticeSetup` y el paso de la base al tipo del módulo); `openNotice.ts` y
+    `noticesOf.ts` siguen con su nombre y su firma sobre `addNotice` y `listNotices`;
+  - `NoticesTables` en `db/schema.ts`, fuera de `db/tables/app.ts`; la fila de la tabla pasa a
+    `db/tables/notices.test.ts`;
+  - la línea de `src/modules/` en `src/CONVENTIONS.md` suma `notices`.
+- **Pruebas:** quedan sin cambios `noticeKinds.test.ts` (RF-US-21, ADR-0047 §9), `admin/adminOf.test.ts` (ADR-0047 §9,
+  RF-US-21), `roles/onStart.test.ts` (RF-US-21, RF-US-30), `readParams.test.ts` (RF-CF-04) y `migrate.test.ts`
+  (ADR-0022 §6); `noticesOf.test.ts` queda con RF-US-21 y la lectura de `noticeDays` (ADR-0047 §9), lo genérico ya lo
+  prueba el módulo; `tables/notices.test.ts` (ADR-0022 §6); los recorridos y las visuales de Administración sin
+  cambios.
+- **Listo cuando:** nada cambia en pantalla ni en la base, y nada de Ferrebress fuera del pegamento importa
+  `@modules/notices`.
+
+**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · pendiente
+- **Depende de:** N2 de ADR-0056 (Ferrebress ya usa `src/modules/notices/`). No espera a C1.
+- **Lee:** ADR-0056 y `src/modules/notices/README.md`; ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts`
+  y `openNotice.ts`, `features/admin/components/PermissionNotices.tsx`.
+- **Dueña de:**
+  - `PermissionNotices` pasa a `domain/PermissionNotices/` (`git mv`, con su `.module.css`). Recibe `notices` y `place`
+    por props (domain no lee el store de Administración); `AdminDesktop` y `AdminPhone` le pasan `useAdmin().notices`;
+  - el pegamento `noticesOf(db, { permissions, now, places })` pasa los lugares a `listNotices` del módulo (ya filtra
+    por lugar): cada pantalla manda solo los suyos; `adminOf`, los de Administración (`users`, y `aiExamples` cuando
+    exista);
   - los lugares `backups` y `secrets` en `NoticePlace`;
-  - `src/shared/backup/noticeKinds.ts` y `src/shared/secrets/noticeKinds.ts`, vacíos, sumados en `noticeKinds.ts`.
-    Así C5 y T1 llenan cada uno el suyo sin tocar el archivo común.
-- **Pruebas:** las de los avisos de hoy sin cambios (RF-US-21); un aviso de un lugar no sale en otro; las visuales de
-  Administración sin cambios.
+  - `src/shared/backup/backupNoticeKinds.ts` y `src/shared/secrets/secretNoticeKinds.ts` (nombres únicos en `src/`),
+    cada uno un grupo vacío de `declareNoticeKind`, sumados en `buildNoticeKinds(...)` de
+    `src/shared/notices/noticeKinds.ts`. Así C5 y T1 llenan cada uno el suyo sin tocar el archivo común.
+- **Pruebas:** las de los avisos de hoy sin cambios (RF-US-21); en el pegamento, un aviso de un lugar no sale en otro
+  (el filtro ya lo prueba el módulo); las visuales de Administración sin cambios.
 
 **C3 · Carpeta de secretos `data/secrets/`** (RF-CF-16, ADR-0049 §3.2 y §3.6, ADR-0048 §3.3) — S · pendiente
 - **Depende de:** aprobación del plan. No espera a C1: no depende de Google.
@@ -1048,7 +1095,7 @@ RF-US-29) — M · pendiente
     - `backupSettings.ts`: los 17 ajustes de §8, con el inicial de producción y de pruebas según
       `BACKUP_ENVIRONMENT`, mínimo y máximo, guardados en `param`; y los otros números de las copias, declarados
       arriba;
-    - `noticeKinds.ts`: los avisos de §11.10, con `backups.manage` y el lugar `backups`: anual que se borra pronto,
+    - `backupNoticeKinds.ts`: los avisos de §11.10, con `backups.manage` y el lugar `backups`: anual que se borra pronto,
       resguardo mensual o anual, ajuste cambiado (con quién, antes y después), horario del local cambiado, Drive
       conectado o desconectado por una persona, restauración por SSH;
     - `schemas.ts` y `types.ts` de la pantalla y sus acciones;
@@ -1316,8 +1363,8 @@ número nuevo es el tiempo máximo de la prueba de un secreto: un ajuste acotado
 número se configura en Administración».
 
 **Paralelización:**
-- Usa C2 (avisos en cualquier pantalla) y C3 (`data/secrets/`) de las copias, que corren desde el primer día. Nada
-  espera a la prueba de Google (C1).
+- Usa C2 (avisos en cualquier pantalla, después de N1 y N2) y C3 (`data/secrets/`, desde el primer día) de las
+  copias. Nada espera a la prueba de Google (C1).
 - Después de C2 corren a la vez D7 (`features/secrets/` y la tarjeta de datos públicos de Administración, con datos de
   prueba) y T1 (`src/shared/secrets/`).
 - T2 y T3 van en orden: T3 lee el repositorio que T2 pasa a la base.
@@ -1325,15 +1372,19 @@ número se configura en Administración».
 
 | Ola | Tarjetas |
 |---|---|
-| 0 | C2 · C3 (de las copias) |
-| 1 | D7 · T1 |
-| 2 | T2 |
-| 3 | T3 |
-| 4 | T5 · T4 (cuando esté R2b) |
-| 5 | S3 |
+| 0 | N1 · C3 (de las copias) |
+| 1 | N2 (de las copias) |
+| 2 | C2 (de las copias) |
+| 3 | D7 · T1 |
+| 4 | T2 |
+| 5 | T3 |
+| 6 | T5 · T4 (cuando esté R2b) |
+| 7 | S3 |
 
 ```mermaid
 graph LR
+  N1 --> N2
+  N2 --> C2
   C2 --> D7
   C2 --> T1
   D7 --> T2
@@ -1375,7 +1426,7 @@ graph LR
     - `permissions.ts` (exclusivo, con `confirm`) y su fila en permisos.md;
     - el catálogo de secretos (el token de GitHub; la clave de IA la suma T4), cada uno con su archivo, su nombre de
       `env` y su largo máximo;
-    - `noticeKinds.ts` (cargado, reemplazado o borrado: qué secreto y quién, nunca su valor; lugar `secrets`);
+    - `secretNoticeKinds.ts` (cargado, reemplazado o borrado: qué secreto y quién, nunca su valor; lugar `secrets`);
     - `schemas.ts` y `types.ts` de la pantalla;
     - el tiempo máximo de la prueba de un secreto, acotado.
   - El glosario en `src/CONVENTIONS.md`.

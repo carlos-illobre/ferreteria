@@ -172,7 +172,8 @@ tipo en la aplicación.
    queda el pegamento (el lugar en `noticesOf`, `domain/PermissionNotices`, los lugares nuevos y los grupos vacíos).
 
 Dependen: N2 de N1; C2 de N2. N1 no espera a nadie y puede correr con C1 y C3. C2 pasa de «Ola 0» a esperar N1 y N2
-(dos tarjetas chicas); lo que depende de C2 (D6, C5, T1, D7) no cambia de contenido, solo empieza después.
+(dos tarjetas chicas); lo que depende de C2 (D6, C5, T1, D7) no cambia de contenido, solo empieza después. N1, N2
+y C2 están en la [planificación](../plan/construccion.md) de las copias: N1 en la ola 0, N2 en la 1, C2 en la 2.
 
 ### 7. Pruebas
 - **Del módulo** (nuevas, con tipos inventados, citan ADR-0056 y ADR-0047 §9): un aviso llega solo a quien tiene el
