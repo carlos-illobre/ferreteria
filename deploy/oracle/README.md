@@ -251,17 +251,18 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    pierde, en ese mismo cliente → *Add secret* y usar el nuevo.
 6. **Audience** → *Publish app* → *Confirm*. Queda «In production».
 7. **Cargarlos en el servidor**, en [tu terminal](#tu-terminal-por-ssh). `env` se edita siempre **como el
-   usuario `ferrebress`**, nunca como root (`sudo nano` sobre ese archivo puede hacer que root escriba en otro
-   lado si alguien lo cambió por un enlace):
+   usuario `ferrebress`**, nunca como root (`sudo vim` sobre ese archivo puede hacer que root escriba en otro
+   lado si alguien lo cambió por un enlace). `SUDO_EDITOR` dice con qué editor se abre: acá `vim`, pero sirve
+   cualquiera (`nano`, por ejemplo):
    ```sh
-   SUDO_EDITOR=nano sudo -u ferrebress -e /home/ferrebress/env
+   SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env
    ```
-   Con las flechas, ir al final de `GOOGLE_CLIENT_ID=` y pegar el *Client ID*; después al final de
-   `GOOGLE_CLIENT_SECRET=` y pegar el *Client secret*; al final de `CONTACT_EMAIL=`, el correo que Privacidad
-   muestra para pedir los datos (puede ser uno del negocio: no da ningún rol); al final de `OWNER_EMAIL=`, el mismo
-   correo del `--email` (la cuenta del dueño, que nunca se muestra:
-   [abajo](#recuperar-el-superadministrador)). Sin espacios ni comillas. Guardar con Ctrl+O y Enter; salir con Ctrl+X (recién ahí
-   se guarda en el servidor). Reiniciar y cerrar:
+   Con las flechas, ir a la línea `GOOGLE_CLIENT_ID=`, apretar `A` (escribe al final de la línea), pegar el
+   *Client ID* y apretar Esc; igual en `GOOGLE_CLIENT_SECRET=` con el *Client secret*; en `CONTACT_EMAIL=`, el
+   correo que Privacidad muestra para pedir los datos (puede ser uno del negocio: no da ningún rol); en
+   `OWNER_EMAIL=`, el mismo correo del `--email` (la cuenta del dueño, que nunca se muestra:
+   [abajo](#recuperar-el-superadministrador)). Sin espacios ni comillas. Guardar y salir: Esc, `:wq` y Enter
+   (recién ahí se guarda en el servidor; para salir sin guardar, Esc, `:q!` y Enter). Reiniciar y cerrar:
    ```sh
    sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress) systemctl --user restart ferrebress
    clear
@@ -286,8 +287,8 @@ token *fine-grained* que solo pueda hacer eso.
 4. *Permissions* → *Repository permissions* → *Issues*: *Read and write*. Nada más (*Metadata* de lectura se
    agrega solo).
 5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar).
-6. En [tu terminal](#tu-terminal-por-ssh), `SUDO_EDITOR=nano sudo -u ferrebress -e /home/ferrebress/env`: pegar el token al final de
-   `GITHUB_ISSUES_TOKEN=` y escribir `<dueño>/<repositorio>` al final de `GITHUB_ISSUES_REPO=`. Guardar,
+6. En [tu terminal](#tu-terminal-por-ssh), `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env`: pegar el token al final de
+   `GITHUB_ISSUES_TOKEN=` y escribir `<dueño>/<repositorio>` al final de `GITHUB_ISSUES_REPO=`, como en A6. Guardar,
    reiniciar con el mismo comando de A6, `clear` y `exit`.
 7. **Probar:** en Ferrebress, una planilla que no sabe leer → *Pedir el lector nuevo*: aparece un *issue* nuevo
    en el repositorio. Si el token venció, la aplicación dice que no pudo pedirlo: generar otro y repetir el
@@ -389,8 +390,8 @@ sudo curl -s --unix-socket /run/ferrebress-web/http.sock http://localhost/api/he
 sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # storage.used
 ```
 
-- **Configuración y secretos:** `SUDO_EDITOR=nano sudo -u ferrebress -e /home/ferrebress/env` (una línea
-  `NOMBRE=valor`, sin comillas; como el usuario `ferrebress`, nunca `sudo nano`), desde
+- **Configuración y secretos:** `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env` (una línea
+  `NOMBRE=valor`, sin comillas; como el usuario `ferrebress`, nunca `sudo vim`), desde
   [tu terminal](#tu-terminal-por-ssh), y después reiniciar. Nunca se suben al repositorio ni se pegan en un chat.
 
 ### Actualizar la aplicación y actualizar el servidor
@@ -501,10 +502,10 @@ dura hasta el próximo arranque. Desde [tu terminal](#tu-terminal-por-ssh):
 
 - **Cargarlo la primera vez (A10)**, también en un servidor instalado antes de que existiera: el mismo correo del
   `--email` de la instalación, como en [A6, paso 7](#5-ingreso-con-google-a6):
-  1. `SUDO_EDITOR=nano sudo -u ferrebress -e /home/ferrebress/env`; si no hay una línea `OWNER_EMAIL=`, volver a
+  1. `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env`; si no hay una línea `OWNER_EMAIL=`, volver a
      correr antes el instalador con los mismos parámetros, que la agrega vacía.
-  2. Al final de `OWNER_EMAIL=`, escribir el correo (sin espacios ni comillas); guardar con Ctrl+O y Enter, salir
-     con Ctrl+X.
+  2. En la línea `OWNER_EMAIL=`, apretar `A`, escribir el correo (sin espacios ni comillas) y guardar y salir:
+     Esc, `:wq` y Enter.
   3. Reiniciar: `fb systemctl --user restart ferrebress` (el prefijo `fb`, en [Operar](#operar)).
   4. `fb podman logs --tail 50 ferrebress | grep Ancla` dice `Ancla: cuenta <número> (ya autorizada, ya entró):
      sin cambios.` Si dice que dio un rol, llega además el [aviso al teléfono](#avisos-en-el-teléfono).
@@ -526,8 +527,9 @@ dura hasta el próximo arranque. Desde [tu terminal](#tu-terminal-por-ssh):
 Por ejemplo, si roban esa cuenta o se deja de usar. `<correo viejo>` y `<correo nuevo>` son cuentas de Google
 personales (nunca un correo compartido). Desde [tu terminal](#tu-terminal-por-ssh):
 
-1. `SUDO_EDITOR=nano sudo -u ferrebress -e /home/ferrebress/env`, cambiar el correo de `OWNER_EMAIL=` por
-   `<correo nuevo>` (sin espacios ni comillas), guardar con Ctrl+O y Enter, salir con Ctrl+X. Vale desde el próximo arranque.
+1. `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env`, cambiar el correo de `OWNER_EMAIL=` por
+   `<correo nuevo>` (sin espacios ni comillas; en vim, `i` para escribir y Esc al terminar), guardar y salir con
+   Esc, `:wq` y Enter. Vale desde el próximo arranque.
 2. Desactivar la cuenta vieja en la base, con sus roles, sesiones, huellas y códigos (si no fue robada y se la
    quiere conservar sin roles, solo la segunda línea):
    ```sh
