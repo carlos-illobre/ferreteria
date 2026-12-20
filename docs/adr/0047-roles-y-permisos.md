@@ -117,7 +117,7 @@
        ya es suyo sin migrar.
      - **`admin`** (Administrador): filas en `role_permission` como cualquier rol, cargadas por esa migración con
        sus `initialPermissions` (`params.edit`, `users.manage`, `roles.manage`, `users.roles`,
-       `users.rolesSelf`). Solo lo edita quien
+       `users.rolesSelf` y, con ADR-0052, `anomalies.errors`, que otra migración suma al rol que ya existe). Solo lo edita quien
        tiene su `editPermission` (`fixed.editAdmin`), con la misma `saveRole` y la misma versión.
      - **Exclusivos:** `saveRole` rechaza un permiso `exclusive` en cualquier rol (400 `exclusive_permission`),
        también en `admin`. `buildCatalog` rechaza un permiso exclusivo con `needs` o que otro necesite.

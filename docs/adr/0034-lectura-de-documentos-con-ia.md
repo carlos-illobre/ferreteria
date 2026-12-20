@@ -30,7 +30,7 @@ comprobante de costo fijo. Las fotos se pueden mandar a un proveedor (RNF-22). T
      guarda achicada como en producción (ADR-0026) junto con lo confirmado, que es su respuesta correcta.
      Los ejemplos van en su propia carpeta de datos, fuera de las fotos que borra la tarea diaria, y **nunca
      se suben al repositorio** (datos comerciales);
-   - antes de correr la prueba, el responsable revisa las 20 respuestas desde la anomalía;
+   - antes de correr la prueba, el responsable revisa las 20 respuestas en Administración (aviso por permiso, RF-GE-10);
    - la prueba corre **en el servidor**: un comando que el responsable lanza por SSH, con las claves de los
      candidatos solo para esa corrida (nunca en `env`). Las fotos salen únicamente hacia los proveedores que
      se prueban (RNF-22). Al elegir, se borran los ejemplos y queda solo la clave del elegido;
