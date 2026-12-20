@@ -1,13 +1,14 @@
-// RF-US-29 on the phone (ADR-0047 §8): the fingerprint again; confirmed, the change waiting goes again. Cancelled at
+// RF-US-29 on the phone (ADR-0047 §8): the fingerprint again; confirmed, the change waiting goes again, and what made
+// it says once it is saved (or why not): the fingerprint only confirms who acts. Cancelled at
 // the prompt it stays, to try again; refused or failing, it says why; a phone without a fingerprint confirms with
 // Google, like the computer.
 import { useState } from "preact/hooks";
 import { HttpError } from "@lib/http/HttpError";
-import { showToast } from "@lib/ui/Toast/showToast";
-import { getGoogleConfirm, saveFingerprintConfirm } from "@features/login/api";
+import { saveFingerprintConfirm } from "@features/login/api";
 import { fingerprintFailure, type FingerprintFailure } from "@features/login/fingerprintFailure";
 import { signInNotice, type SignInProblem } from "@features/login/signInNotice";
 import { answerConfirm } from "../confirmAgain";
+import { confirmWithGoogle } from "./confirmWithGoogle";
 
 export interface FingerprintConfirm {
   isBusy: boolean;
@@ -24,7 +25,7 @@ const notices: Record<FingerprintFailure, SignInProblem | null> = {
 
 const failed = (error: unknown): void => {
   if (error instanceof HttpError && error.code === "no_fingerprint") {
-    void getGoogleConfirm(location.pathname);
+    void confirmWithGoogle();
     return;
   }
   const notice = notices[fingerprintFailure(error)];
@@ -38,7 +39,6 @@ export const useFingerprintConfirm = (): FingerprintConfirm => {
     try {
       await saveFingerprintConfirm();
       answerConfirm(true);
-      showToast({ text: "Listo: se guardó el cambio", isOk: true, icon: "shield-check" });
     } catch (error) {
       failed(error);
     }

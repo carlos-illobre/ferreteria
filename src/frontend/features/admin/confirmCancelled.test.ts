@@ -41,10 +41,20 @@ describe("not confirming who acts (RF-US-29)", () => {
     const store = await loaded();
     const had = rolesOf(store, "usuario2@ejemplo.com");
     const [taken = "", ...kept] = had;
-    vi.mocked(api.giveRole).mockRejectedValueOnce(httpFailure("cancelled"));
+    vi.mocked(api.saveRoleSteps).mockImplementationOnce(async (_email, steps, onSaved) => {
+      onSaved(steps[0]?.roleId ?? "");
+      throw httpFailure("cancelled");
+    });
     store.saveUserRoles("usuario2@ejemplo.com", [...kept, "admin"]);
     await settled();
-    expect(api.takeRole).toHaveBeenCalledWith("usuario2@ejemplo.com", taken);
+    expect(api.saveRoleSteps).toHaveBeenCalledWith(
+      "usuario2@ejemplo.com",
+      [
+        { roleId: taken, isGiven: false },
+        { roleId: "admin", isGiven: true },
+      ],
+      expect.any(Function),
+    );
     expect(rolesOf(store, "usuario2@ejemplo.com")).toEqual(kept);
     expect(toastList.value).toEqual([]);
   });

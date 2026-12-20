@@ -803,7 +803,7 @@ ADR-0047 §4 y §5) — M · hecha
 - **Listo cuando:** ningún dato protegido queda en el dispositivo ni en pantalla después de perder su permiso; si
   algo visible cambia, el responsable aprobó las capturas.
 
-**S1d · La confirmación dice la verdad** (UI-3, UI-6, UI-7, UI-8, UI-13; RF-US-29, CU-19) — S · pendiente
+**S1d · La confirmación dice la verdad** (UI-3, UI-6, UI-7, UI-8, UI-13; RF-US-29, CU-19) — S · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §8; RF-US-29; CU-19 «Flujo — confirmar un cambio de poder»; `lib/http` (el pedido de confirmar),
   `app/confirmAgain.ts`, `app/confirmReturn.ts`, `app/frame/ConfirmLayer.tsx`, `app/frame/useFingerprintConfirm.ts`,
