@@ -52,3 +52,10 @@ export const codeWaitSchema = v.object({
 
 // RF-US-02 (ADR-0031 §4): the fingerprint that approves the computer's code, answering the challenge kept with it.
 export const approvalSchema = v.object({ ...computerCodeSchema.entries, assertion: authenticationSchema });
+
+// RF-US-29, RNF-29: the screen a Google confirmation goes back to: only a path of the app's own («/admin»,
+// «/roles/x»), never another site.
+export const confirmBackSchema = v.pipe(v.string(), v.maxLength(200), v.regex(/^\/(?:[\w-]+\/)*[\w-]*$/));
+
+// RF-US-29 (ADR-0047 §8): the computer asks this session's Google confirmation, to come back to that screen.
+export const googleConfirmSchema = v.object({ back: confirmBackSchema });

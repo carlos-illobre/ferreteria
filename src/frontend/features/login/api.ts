@@ -59,10 +59,12 @@ export const saveFingerprintConfirm = async (): Promise<void> => {
   await http.post("/api/login/confirm/fingerprint", await startAuthentication({ optionsJSON }));
 };
 
-// RF-US-29 on the computer: Google asks for the account again and the browser comes back to `back`, the screen that
-// asked, with ?google=<GoogleConfirmResult>: this never resolves.
+// RF-US-29 on the computer: this session asks for it (never a plain link: audit S1 SRV-6), Google asks for the
+// account again and the browser comes back to `back`, the screen that asked, with ?google=<GoogleConfirmResult>:
+// this never resolves.
 export const getGoogleConfirm = async (back: string): Promise<never> => {
-  location.assign(`/api/login/google?confirm=1&back=${encodeURIComponent(back)}`);
+  const { url } = await http.post<{ url: string }>("/api/login/confirm/google", { back });
+  location.assign(url);
   return new Promise(() => undefined);
 };
 

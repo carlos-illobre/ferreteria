@@ -7,13 +7,16 @@ import { mockRows } from "./mocks/mockRows";
 vi.mock("./mocks/catalogApi", { spy: true });
 vi.mock("./mocks/catalogDb", { spy: true });
 
+// A page just opened, whose account arrived and may read the catalog (catalogReader.test.ts: who may).
 const fresh = async () => {
   vi.resetModules();
-  return {
+  const page = {
     api: await import("./catalogApi"),
     db: await import("./catalogDb"),
     device: await import("./deviceCatalog"),
   };
+  await page.device.catalogReader(true, false);
+  return page;
 };
 const [first, second] = mockRows as [CatalogRow, CatalogRow];
 const idsOf = (rows: CatalogRow[]): string[] => rows.map(({ id }) => id);

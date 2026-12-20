@@ -12,7 +12,9 @@ describe("deleteRole", () => {
     await addTestRole(db, "cash", ["notes.view"]);
     await giveDirect(db, "u2", ["cash", "boss"]);
     await giveDirect(db, "u3", ["cash"]);
-    expect(await inWrite(db, manager, (w) => deleteRole(w, { id: "cash", version: 1 }))).toEqual({
+    // A boss holds it: deleting it also asks for fixed.rolesOfBoss (ADR-0047 §2).
+    const managerOfBoss = actor("u1", ["roles.manage", "fixed.rolesOfBoss"]);
+    expect(await inWrite(db, managerOfBoss, (w) => deleteRole(w, { id: "cash", version: 1 }))).toEqual({
       userIds: ["u2", "u3"],
     });
     expect(await db.selectFrom("role").select("id").where("id", "=", "cash").execute()).toEqual([]);
@@ -59,5 +61,16 @@ describe("deleteRole", () => {
       status: 404,
       code: "role_not_found",
     });
+  });
+
+  it("SRV-3: a permission lost after the request was let in no longer deletes", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "cash", []);
+    const stale = { db, setup: testSetup(), actor: manager };
+    expect(
+      await refusal(
+        db.transaction().execute((trx) => deleteRole({ ...stale, db: trx }, { id: "cash", version: 1 })),
+      ),
+    ).toMatchObject({ status: 403, code: "no_permission", permission: "roles.manage" });
   });
 });

@@ -1,10 +1,12 @@
-// The SuperAdministrador's anchor at start (RF-US-21, RF-US-30, ADR-0047 §9): the account of CONTACT_EMAIL ends
-// authorized and with SuperAdministrador (and Administrador when no one has it), nothing is taken from anyone, with
-// no anchor the oldest authorized account gets both fixed roles, and the log never shows the email.
-import { readFileSync } from "node:fs";
+// The owner's account at start (RF-US-21, RF-US-30, ADR-0047 §9; S1f): the account of OWNER_EMAIL ends authorized
+// and with SuperAdministrador (and Administrador when no active account has it), nothing is taken from anyone, no
+// other account is ever picked, CONTACT_EMAIL plays no part, the log names the account by its id and never by its
+// email, and a fixed role given leaves a notice for the owner's phone.
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Kysely } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { accessSetup } from "@backend/app/access";
 import { openDatabase } from "@backend/db/dialect";
 import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
@@ -12,14 +14,15 @@ import type { Database } from "@backend/db/schema";
 import { onStart } from "./onStart";
 
 const now = "2026-12-16T15:00:00.000Z";
-const anchorEmail = "usuario1@ejemplo.com";
+const ownerEmail = "usuario1@ejemplo.com";
 
 afterEach(() => vi.unstubAllEnvs());
 
 interface Account {
   email: string;
-  createdAt?: string;
-  removedAt?: string | null;
+  created_at?: string;
+  last_seen_at?: string | null;
+  removed_at?: string | null;
   roles?: string[];
 }
 
@@ -28,9 +31,11 @@ const testDb = async (accounts: Account[]): Promise<Kysely<Database>> => {
   await migrate(db, migrationFiles);
   for (const [index, account] of accounts.entries()) {
     const id = `user-${String(index + 1)}`;
-    const { email, createdAt, removedAt, roles } = { createdAt: now, removedAt: null, roles: [], ...account };
-    const values = { id, email, created_at: createdAt, last_seen_at: null, removed_at: removedAt };
-    await db.insertInto("authorized_user").values(values).execute();
+    const { roles = [], ...user } = { created_at: now, last_seen_at: null, removed_at: null, ...account };
+    await db
+      .insertInto("authorized_user")
+      .values({ id, ...user })
+      .execute();
     for (const role_id of roles) await db.insertInto("user_role").values({ user_id: id, role_id }).execute();
   }
   return db;
@@ -48,119 +53,116 @@ const rolesByEmail = async (db: Kysely<Database>): Promise<Record<string, string
   );
 };
 
-// Runs the start task with CONTACT_EMAIL; what it logged, line by line.
-const start = async (db: Kysely<Database>, contactEmail: string | undefined) => {
-  vi.stubEnv("CONTACT_EMAIL", contactEmail);
+// Runs the start task with OWNER_EMAIL and a folder for the owner's notices; what it logged and left there.
+const start = async (db: Kysely<Database>, owner: string | undefined) => {
+  const notices = mkdtempSync(join(tmpdir(), "n-"));
+  vi.stubEnv("OWNER_EMAIL", owner);
+  vi.stubEnv("OWNER_NOTICES", notices);
   vi.restoreAllMocks();
   const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
   const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
   await onStart({ db, clock: () => new Date(now), filesDir: "" });
-  return { logged: log.mock.calls.map(([line]) => line), errors: error.mock.calls.map(([line]) => line) };
+  const files = readdirSync(notices, { withFileTypes: true }).filter((file) => file.isFile());
+  return {
+    logged: log.mock.calls.map(([line]) => line),
+    errors: error.mock.calls.map(([line]) => line),
+    files: files.map(({ name }) => name),
+    notices: files.map(({ name }) => readFileSync(join(notices, name), "utf8")),
+  };
 };
 
-describe("onStart: the SuperAdministrador's anchor", () => {
-  it("RF-US-21: a new email is authorized with both fixed roles when no one has Administrador; the log has no email", async () => {
+describe("onStart: the owner's account keeps the fixed roles", () => {
+  it("RF-US-21, DEP-1, DEP-9: a new email gets both fixed roles; the log names its id, never the email, and the phone is told", async () => {
     const db = await testDb([{ email: "usuario2@ejemplo.com" }]);
-    const { logged, errors } = await start(db, ` ${anchorEmail.toUpperCase()} `);
+    const { logged, errors, files, notices } = await start(db, ` ${ownerEmail.toUpperCase()} `);
     expect(await rolesByEmail(db)).toEqual({
       "usuario2@ejemplo.com": [],
-      [anchorEmail]: ["admin", "superAdmin"],
+      [ownerEmail]: ["admin", "superAdmin"],
     });
     expect(logged).toEqual([
-      "Ancla: cuenta autorizada; SuperAdministrador devuelto; Administrador dado, porque nadie lo tenía.",
+      expect.stringMatching(
+        /^Ancla: cuenta [0-9a-f-]{36} \(nueva, nunca entró\): SuperAdministrador y Administrador dados\.$/,
+      ),
     ]);
     expect(errors).toEqual([]);
+    expect(files).toEqual([expect.stringMatching(/^[0-9a-f-]{36}\.txt$/)]);
+    expect(notices).toEqual([
+      "Al arrancar, el servidor le dio SuperAdministrador y Administrador a la cuenta del dueño (OWNER_EMAIL), " +
+        "que todavía no entró nunca. Si no lo esperabas, revisá Administración.\n",
+    ]);
   });
 
-  it("RF-US-30: a removed anchor is authorized again and gets SuperAdministrador back; Administrador stays with whoever has it", async () => {
+  it("RF-US-30: a removed owner is authorized again and gets SuperAdministrador back; Administrador stays with whoever has it", async () => {
     const db = await testDb([
-      { email: anchorEmail, removedAt: now },
+      { email: ownerEmail, removed_at: now, last_seen_at: now },
       { email: "usuario2@ejemplo.com", roles: ["admin", "superAdmin"] },
     ]);
-    const { logged } = await start(db, anchorEmail);
+    const { logged, notices } = await start(db, ownerEmail);
     expect(await rolesByEmail(db)).toEqual({
-      [anchorEmail]: ["superAdmin"],
+      [ownerEmail]: ["superAdmin"],
       "usuario2@ejemplo.com": ["admin", "superAdmin"],
     });
-    expect(logged).toEqual(["Ancla: cuenta autorizada; SuperAdministrador devuelto."]);
+    expect(logged).toEqual(["Ancla: cuenta user-1 (vuelta a autorizar, ya entró): SuperAdministrador dado."]);
+    expect(notices).toEqual([
+      "Al arrancar, el servidor le dio SuperAdministrador a la cuenta del dueño (OWNER_EMAIL). " +
+        "Si no lo esperabas, revisá Administración.\n",
+    ]);
   });
 
-  it("RF-US-30: an anchor whose SuperAdministrador was taken gets it back; the other SuperAdministrador keeps it", async () => {
+  it("RF-US-21, DEP-4: Administrador goes to the owner when only a removed account kept its row; started again, nothing changes and nobody is told", async () => {
     const db = await testDb([
-      { email: anchorEmail, roles: ["admin"] },
-      { email: "usuario2@ejemplo.com", roles: ["superAdmin"] },
+      { email: ownerEmail, roles: ["superAdmin"], last_seen_at: now },
+      { email: "usuario2@ejemplo.com", removed_at: now, roles: ["admin"] },
     ]);
-    const { logged } = await start(db, anchorEmail);
+    const { logged } = await start(db, ownerEmail);
     expect(await rolesByEmail(db)).toEqual({
-      [anchorEmail]: ["admin", "superAdmin"],
-      "usuario2@ejemplo.com": ["superAdmin"],
-    });
-    expect(logged).toEqual(["Ancla: SuperAdministrador devuelto."]);
-  });
-
-  it("RF-US-21: an anchor already SuperAdministrador gets Administrador when no authorized account has it; started again, nothing changes", async () => {
-    const db = await testDb([
-      { email: anchorEmail, roles: ["superAdmin"] },
-      { email: "usuario2@ejemplo.com", removedAt: now, roles: ["admin"] },
-    ]);
-    const { logged } = await start(db, anchorEmail);
-    expect(await rolesByEmail(db)).toEqual({
-      [anchorEmail]: ["admin", "superAdmin"],
+      [ownerEmail]: ["admin", "superAdmin"],
       "usuario2@ejemplo.com (quitado)": ["admin"],
     });
-    expect(logged).toEqual(["Ancla: Administrador dado, porque nadie lo tenía."]);
+    expect(logged).toEqual(["Ancla: cuenta user-1 (ya autorizada, ya entró): Administrador dado."]);
     const before = await rolesByEmail(db);
-    expect((await start(db, anchorEmail)).logged).toEqual(["Ancla: sin cambios."]);
+    const again = await start(db, ownerEmail);
+    expect(again.logged).toEqual(["Ancla: cuenta user-1 (ya autorizada, ya entró): sin cambios."]);
+    expect(again.files).toEqual([]);
     expect(await rolesByEmail(db)).toEqual(before);
   });
 
-  it("ADR-0047 §9: a value that is not an email is logged as an error, without the value, and the start goes on", async () => {
+  it("SRV-3, DEP-4: with no OWNER_EMAIL and no active SuperAdministrador, no other account gets a fixed role; it is an error", async () => {
     const db = await testDb([
-      { email: "usuario2@ejemplo.com", createdAt: "2026-12-01T12:00:00.000Z" },
-      { email: "usuario3@ejemplo.com" },
+      {
+        email: ownerEmail,
+        created_at: "2026-11-01T12:00:00.000Z",
+        removed_at: now,
+        roles: ["admin", "superAdmin"],
+      },
+      { email: "usuario2@ejemplo.com", created_at: "2026-12-01T12:00:00.000Z" },
     ]);
-    const { logged, errors } = await start(db, "no-es-un-correo");
-    expect(errors).toEqual(["Ancla: CONTACT_EMAIL no es un correo; no se usó."]);
-    expect(await rolesByEmail(db)).toEqual({
-      "usuario2@ejemplo.com": ["admin", "superAdmin"],
-      "usuario3@ejemplo.com": [],
-    });
-    expect(logged).toEqual(["Ancla: sin ancla, los dos roles fijos para la cuenta autorizada más vieja."]);
+    const before = await rolesByEmail(db);
+    const { logged, errors, files } = await start(db, undefined);
+    expect(await rolesByEmail(db)).toEqual(before);
+    expect(logged).toEqual([]);
+    expect(errors).toEqual([
+      "Ancla: sin OWNER_EMAIL y ninguna cuenta activa tiene SuperAdministrador; cargalo y reiniciá.",
+    ]);
+    expect(files).toEqual([]);
   });
 
-  it("RF-US-21: an empty setting with three emails: the oldest authorized gets both fixed roles, the others none", async () => {
-    const db = await testDb([
-      { email: "usuario1@ejemplo.com", createdAt: "2026-11-01T12:00:00.000Z", removedAt: now },
-      { email: "usuario2@ejemplo.com", createdAt: "2026-12-10T12:00:00.000Z" },
-      { email: "usuario3@ejemplo.com", createdAt: "2026-12-02T12:00:00.000Z" },
-      { email: "usuario4@ejemplo.com", createdAt: "2026-12-05T12:00:00.000Z" },
-    ]);
-    const { errors } = await start(db, "");
-    const after = {
-      "usuario1@ejemplo.com (quitado)": [],
-      "usuario2@ejemplo.com": [],
-      "usuario3@ejemplo.com": ["admin", "superAdmin"],
-      "usuario4@ejemplo.com": [],
-    };
-    expect(await rolesByEmail(db)).toEqual(after);
+  it("DEP-2: CONTACT_EMAIL, the public contact of Privacidad, is never the owner; with an active SuperAdministrador nothing changes", async () => {
+    const db = await testDb([{ email: "usuario2@ejemplo.com", roles: ["superAdmin"] }]);
+    vi.stubEnv("CONTACT_EMAIL", "consultas@ejemplo.com");
+    const { logged, errors } = await start(db, "  ");
+    expect(await rolesByEmail(db)).toEqual({ "usuario2@ejemplo.com": ["superAdmin"] });
+    expect(logged).toEqual(["Ancla: sin OWNER_EMAIL; sin cambios."]);
     expect(errors).toEqual([]);
-    const { logged } = await start(db, undefined);
-    expect(await rolesByEmail(db)).toEqual(after);
-    expect(logged).toEqual(["Ancla: sin cambios."]);
   });
 
-  it("RF-US-21: with no setting and no account yet (before the install's first email), nothing changes", async () => {
-    const db = await testDb([]);
-    const { logged } = await start(db, undefined);
-    expect(await rolesByEmail(db)).toEqual({});
-    expect(logged).toEqual(["Ancla: sin cambios."]);
-  });
-
-  it("RF-US-21: the install gives the first email the same fixed roles the app declares", () => {
-    const script = readFileSync("deploy/app-setup.sh", "utf8");
-    const named = /role\.id in \(([^)]*)\)/.exec(script)?.[1];
-    expect(named?.split(",").map((id) => id.trim().replaceAll("'", ""))).toEqual(
-      accessSetup.fixedRoles.map(({ id }) => id),
-    );
+  it("ADR-0047 §9: a value that is not an email is logged as an error, without the value, and the start goes on", async () => {
+    const db = await testDb([{ email: "usuario2@ejemplo.com" }]);
+    const { errors } = await start(db, "no-es-un-correo");
+    expect(errors).toEqual([
+      "Ancla: OWNER_EMAIL no es un correo; no se usó.",
+      "Ancla: sin OWNER_EMAIL y ninguna cuenta activa tiene SuperAdministrador; cargalo y reiniciá.",
+    ]);
+    expect(await rolesByEmail(db)).toEqual({ "usuario2@ejemplo.com": [] });
   });
 });

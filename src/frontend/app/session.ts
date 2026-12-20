@@ -1,6 +1,7 @@
 // CU-01: who is signed in, for the frame (its name, email and initials). It comes from the server when the app
 // starts; without a session (never signed in, the computer's Chrome was closed, the phone's new day, RF-US-09)
-// the app opens Ingreso, at the site's address; an account taken away (RF-US-31) forgets what the device kept first.
+// the app opens Ingreso, at the site's address; an account taken away (RF-US-31) forgets what the device kept first;
+// another account, or fewer permissions, forget what the one before kept (followAccount).
 // Never personal data in the code (docs/ux/lineamientos.md): the user
 // comes from the server, with what they may do (ADR-0047 §4), asked again whenever it changes (RF-US-24).
 import { signal } from "@preact/signals";
@@ -20,12 +21,16 @@ import {
 import { forgetKeptSale } from "@features/sell/keptSale";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { findScreen } from "./findScreen";
+import { followAccount } from "./followAccount";
 import { homeScreen } from "./homeScreen";
 import { menuCounts } from "./menuCounts";
 import { routePath } from "./routePath";
 import { screens } from "./screens";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
+// Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
+// action shows for a moment and no request goes before the server says what the person may do.
+const isSettled = signal(false);
 const LOGIN = import.meta.env.BASE_URL;
 
 // Out: no session. The sample phone of the computer's Ingreso is the app in a frame: it stays where it is. An account
@@ -74,11 +79,13 @@ const leaveRemoved = async (): Promise<void> => {
 const onRemoved = (): void => void leaveRemoved();
 
 const signedIn = (signedInAccount: SignedInAccount): void => {
+  followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
+// What they may no longer see goes, from the device and from the screen (followAccount).
 // Hidden, the page has no event channel (ADR-0030 §1): back in sight, it asks once for what it may have missed.
 const reload = async (): Promise<void> => {
   try {
@@ -107,6 +114,7 @@ const load = (): Promise<void> => {
       loading = null;
       if (isOut(error)) toIngreso();
     }
+    isSettled.value = true;
   })();
   return loading;
 };
@@ -129,6 +137,10 @@ export const session = {
   // Read in a render, it redraws once the user arrives.
   get user(): Account["account"] {
     return user.value;
+  },
+  // Read in a render, it redraws once the first answer about the account came.
+  get isSettled(): boolean {
+    return isSettled.value;
   },
   load,
   ensureLoaded,

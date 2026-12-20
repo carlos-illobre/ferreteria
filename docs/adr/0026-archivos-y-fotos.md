@@ -45,7 +45,11 @@ fotos de remitos y facturas se guardan **solo hasta procesarlas** (RNF-01). Supu
 5. **Capturas de Sugerencias:** se guardan mientras exista el reporte.
 6. Archivos en el disco de la VPS, con **nombre = hash del contenido**. Como dos usos pueden ser el mismo
    archivo, se borra solo cuando ninguna tabla lo nombra (producto, cliente, captura, lectura;
-   `app/imagesInUse.ts`). Caché permanente en el navegador solo para las fotos de productos y los logos;
+   `app/imagesInUse.ts`). Un archivo se sirve solo a quien tiene el permiso de una pantalla que lo muestra
+   (ADR-0047 §3), según las filas que lo nombran: foto de producto, las pantallas con buscador, Pedidos y Clientes;
+   logo, Clientes y Vender; captura, Sugerencias; foto de documento, la pantalla que la leyó; planilla, Planillas
+   (`app/fileReaders.ts`). Si lo nombran varias, alcanza el permiso de cualquiera; si no lo nombra ninguna, no se
+   encuentra. Caché permanente en el navegador solo para las fotos de productos y los logos;
    lo demás (fotos de documentos, capturas, planillas) se sirve con `no-store`, para que no quede en una
    computadora compartida después de «Salir» (RNF-01).
 7. **Subidas sin usar:** una imagen subida que ninguna fila nombra (una foto que nunca se guardó) se borra

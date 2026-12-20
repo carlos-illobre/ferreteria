@@ -4,7 +4,16 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { mockRoles, mockUserRoles, peopleWith } from "@domain/mocks/roles";
 import type { GrantAsk, Granters, Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
 
-const withPeople = (role: Omit<Role, "people">): Role => ({ ...role, people: peopleWith(role.id) });
+// ADR-0047 §2: a common role someone with Administrador has is marked, as the server does.
+const isHeldByAdmin = (role: Omit<Role, "people">): boolean =>
+  !role.fixed &&
+  Object.values(mockUserRoles).some((roles) => roles.includes("admin") && roles.includes(role.id));
+
+const withPeople = (role: Omit<Role, "people">): Role => ({
+  ...role,
+  people: peopleWith(role.id),
+  ...(isHeldByAdmin(role) ? { isHeldByAdmin: true as const } : {}),
+});
 
 let isOtherEditDone = false;
 

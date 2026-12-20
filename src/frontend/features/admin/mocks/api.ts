@@ -29,8 +29,8 @@ const roleChoices = (): RoleChoice[] =>
         Number(Boolean(other.fixed)) - Number(Boolean(one.fixed)) ||
         (one.fixed ? 0 : one.name.localeCompare(other.name, "es")),
     )
-    .map(({ id, name, description, fixed }) =>
-      fixed ? { id, name, description, fixed } : { id, name, description },
+    .map(({ id, name, description, permissions, fixed }) =>
+      fixed ? { id, name, description, permissions, fixed } : { id, name, description, permissions },
     );
 
 // ADR-0047 §3: each part only for whoever may see it, as the server sends them (backend/admin/adminParts.ts).

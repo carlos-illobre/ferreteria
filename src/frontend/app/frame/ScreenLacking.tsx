@@ -4,6 +4,7 @@ import { useLocation } from "preact-iso";
 import { Empty, Icon, useScreenTitle } from "@lib/ui/index";
 import { findScreen } from "../findScreen";
 import { screens } from "../screens";
+import { session } from "../session";
 import type { Lacking } from "./frameAlerts";
 import { grantTexts } from "./grantTexts";
 import styles from "./ScreenLacking.module.css";
@@ -72,9 +73,10 @@ const entryOf = (screenId: string): string => screens.find(({ id }) => id === sc
 
 // What the frame shows instead of the screen while a permission is missing: the screen goes, and comes back by
 // itself, loading again, once the permission arrives (RF-US-24). The notice names who can give it once the server
-// says (RF-US-28).
-export const ScreenLacking = ({ screenId, children }: ScreenLackingProps): JSX.Element => {
+// says (RF-US-28). Before the account arrives, nothing: the screen would draw actions the person may not have.
+export const ScreenLacking = ({ screenId, children }: ScreenLackingProps): JSX.Element | null => {
   const lacking = useLacking(entryOf(screenId));
+  if (!session.isSettled) return null;
   if (!lacking) return <>{children}</>;
   return lacking.kind === "screen" ? <NoPermission lacking={lacking} /> : <NoRoles people={lacking.people} />;
 };

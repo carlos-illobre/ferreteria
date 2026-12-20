@@ -1,10 +1,12 @@
 // CU-01 «la primera vez» (ADR-0031 §3): the phone's new passkey, kept if it answers the challenge just given, for
-// this site and with the user verified. Only its public key is stored; the fingerprint never leaves the phone.
+// this site and with the user verified, while the session holds a fresh proof (RF-US-33, freshProof.ts). Only its
+// public key is stored; the fingerprint never leaves the phone.
 import type { Context } from "hono";
 import { verifyRegistrationResponse, type RegistrationResponseJSON } from "@simplewebauthn/server";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@backend/app/apiError";
 import { challenges } from "./challenges";
+import { needFreshProof } from "./freshProof";
 import { phoneOnly } from "./phoneOnly";
 import { siteOrigin } from "./siteOrigin";
 
@@ -16,6 +18,7 @@ export const saveFingerprint = async (
   response: RegistrationResponseJSON,
 ): Promise<{ isSaved: true }> => {
   phoneOnly(c);
+  await needFreshProof(c);
   const { db, clock, session } = c.var;
   const expectedChallenge = challenges.take(`register:${session.userId}`, clock());
   if (!expectedChallenge) throw rejected();

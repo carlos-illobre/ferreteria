@@ -27,8 +27,7 @@ test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", asy
   await isAdded;
   await page.reload();
   await expect(page.getByText(email)).toBeVisible();
-  // Its row, the innermost block with the email and the button: CONTACT_EMAIL's account (the anchor, RF-US-21)
-  // is authorized at start with the same fixed clock, so the order of the two newest is not known.
+  // Its row, the innermost block with the email and the button: the list's order is not part of the test.
   const remove = page.getByRole("button", { name: "Quitar el acceso" });
   const row = page.locator("div").filter({ hasText: email }).filter({ has: remove }).last();
   const isRemoved = saved(page, "removeUser");

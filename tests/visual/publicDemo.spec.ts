@@ -78,8 +78,9 @@ test("RF-US-14: «Empezar de nuevo» forgets only what the demo kept and goes ba
   await band(page).getByRole("button", { name: "Empezar de nuevo" }).click();
   await page.getByText(ingreso()).first().waitFor();
   expect(new URL(page.url()).pathname).toBe("/");
-  // Only the visual tests' own setting, written again by open() on the new load.
-  expect(await own()).toEqual(["/|ui-motion"]);
+  // Only what the new load writes again: the visual tests' own setting (open()) and the mark of who was in last
+  // (app/followAccount.ts), the demo's invented account.
+  await expect.poll(async () => (await own()).sort()).toEqual(["/|ferrebress-last-account", "/|ui-motion"]);
   expect(
     await page.evaluate(() => [localStorage.getItem("other-site"), sessionStorage.getItem("other-site")]),
   ).toEqual(["theirs", "theirs"]);
