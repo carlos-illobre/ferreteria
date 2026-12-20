@@ -19,7 +19,7 @@
   (`POST /api/login/confirm/cancelled`) y una línea `audit(...)` en cada ruta que cambia algo, también las del ingreso.
 - ADR-0049 §6 pide que los números de seguridad (ventana de la confirmación, prueba reciente, límites de códigos y
   de intentos) se puedan configurar más adelante desde Administración.
-- Las tarjetas de construcción son G1 a G7 del [plan](../plan/construccion.md#extracción-módulo-de-ingreso).
+- Las tarjetas de construcción son L1 a L7 del [plan](../plan/construccion.md#extracción-módulo-de-ingreso).
 
 ## Nombre
 `src/modules/signin/`. Abarca entrar, desbloquear, confirmar y salir: todo lo que hace y termina una sesión.
@@ -167,13 +167,13 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    clave foránea (la tabla de usuarios es de la aplicación) y su índice por `user_id`, con `ifNotExists()`. En
    Ferrebress las tablas ya existen (las crearon sus migraciones, que no cambian): la del módulo no hace nada. En otro
    proyecto las crea. `SigninTables` sale de `db/tables/app.ts` y `login.ts` y se suma en `db/schema.ts`. Las
-   columnas de la auditoría (`ref`, `confirmed_with`) las agrega la que se construya primero: G2 o la tarjeta de la
+   columnas de la auditoría (`ref`, `confirmed_with`) las agrega la que se construya primero: L2 o la tarjeta de la
    auditoría que toca `session` (§8). Ferrebress conserva la clave foránea de sus tablas a `authorized_user`.
 6. **Pantallas:** no cambia nada en la pantalla, en el celular ni en la compu. Las respuestas (estados, códigos,
    textos, cookies, caminos) son las mismas; las pruebas de punta a punta pasan sin cambios.
-7. **`login_code` se borra** en una tarjeta propia de Ferrebress (G7), como la tabla `file` (#221): una migración
+7. **`login_code` se borra** en una tarjeta propia de Ferrebress (L7), como la tabla `file` (#221): una migración
    que la borra, su línea en `removeUser.ts`, en `db/tables/login.ts` y en las pruebas de las tablas.
-8. **Con la auditoría:** la que se construya primero entre G2 y la tarjeta de la auditoría que toca `session` suma
+8. **Con la auditoría:** la que se construya primero entre L2 y la tarjeta de la auditoría que toca `session` suma
    `session.ref` y `session.confirmed_with`; la otra los encuentra hechos y solo los usa. Las líneas `audit(...)` van
    en las rutas de Ferrebress (`login/routes.ts`, `publicRoutes.ts`), nunca en el módulo.
 
@@ -206,15 +206,15 @@ Cada paso deja todo andando y `pnpm check` en verde. Es una tarjeta del plan.
 
 | # | Paso | Tamaño | Depende de |
 |---|---|---|---|
-| G1 | **Base:** `shared/` (esquemas, tipos, `googleResult`), `tables.ts`, la migración, `SigninError`, `hashToken`, `cookies.ts`; la regla de ESLint con librerías por módulo; `db/schema.ts`, `answerError.ts`; Ferrebress importa los esquemas y tipos del módulo | M | — |
-| G2 | **Sesiones:** `signinSetup.ts`, `createSignin`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`; `app/signin.ts`, `app/clientIp.ts`; `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `removeUser.ts`, las ayudas de prueba y `tests/e2e/server.mjs` | L | G1 |
-| G3 | **Huella:** intentos, desafíos, `fingerprintCheck`, `phoneSession`, prueba reciente, registrar y desbloquear; `softAuthenticator` y `signinFixtures` | M | G2 |
-| G4 | **Google y confirmar:** `google`, entrar, confirmar con Google y con la huella | M | G3 |
-| G5 | **QR de la compu:** `clientNetwork`, `computerOf`, los códigos y sus pasos | M | G3 |
-| G6 | **Navegador y cierre:** `client/passkeyCeremony.ts`; `features/login/api.ts`; README sin «no extraído»; `src/CONVENTIONS.md` (librerías por módulo en `server/` y `client/`) | S | G4, G5 |
-| G7 | **Borrar `login_code`** (Ferrebress, no el módulo) | S | — |
+| L1 | **Base:** `shared/` (esquemas, tipos, `googleResult`), `tables.ts`, la migración, `SigninError`, `hashToken`, `cookies.ts`; la regla de ESLint con librerías por módulo; `db/schema.ts`, `answerError.ts`; Ferrebress importa los esquemas y tipos del módulo | M | — |
+| L2 | **Sesiones:** `signinSetup.ts`, `createSignin`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`; `app/signin.ts`, `app/clientIp.ts`; `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `removeUser.ts`, las ayudas de prueba y `tests/e2e/server.mjs` | L | L1 |
+| L3 | **Huella:** intentos, desafíos, `fingerprintCheck`, `phoneSession`, prueba reciente, registrar y desbloquear; `softAuthenticator` y `signinFixtures` | M | L2 |
+| L4 | **Google y confirmar:** `google`, entrar, confirmar con Google y con la huella | M | L3 |
+| L5 | **QR de la compu:** `clientNetwork`, `computerOf`, los códigos y sus pasos | M | L3 |
+| L6 | **Navegador y cierre:** `client/passkeyCeremony.ts`; `features/login/api.ts`; README sin «no extraído»; `src/CONVENTIONS.md` (librerías por módulo en `server/` y `client/`) | S | L4, L5 |
+| L7 | **Borrar `login_code`** (Ferrebress, no el módulo) | S | — |
 
-**Paralelización:** G7 corre en cualquier momento. G4 y G5 podrían ir a la vez, pero tocan los dos `publicRoutes.ts` y `signinSetup.ts`; conviene en
+**Paralelización:** L7 corre en cualquier momento. L4 y L5 podrían ir a la vez, pero tocan los dos `publicRoutes.ts` y `signinSetup.ts`; conviene en
 fila (Constitución 2.1.5).
 
 ## Pruebas
