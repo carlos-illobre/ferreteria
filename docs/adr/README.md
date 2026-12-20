@@ -76,7 +76,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0049](0049-secretos-y-numeros-desde-administracion.md) | Ajustes, secretos y números de la aplicación: qué va en `env`, qué en Administración y con qué resguardos | Aceptado (arquitectura) |
 | [0050](0050-auditoria.md) | Auditoría: módulo reutilizable `src/modules/audit/`, una línea `audit(...)` en cada ruta que cambia algo | Aceptado (arquitectura) |
 | [0052](0052-anomalias-por-permiso.md) | Anomalías: módulo reutilizable `src/modules/anomalies/`, cada tipo con su permiso y errores inesperados incluidos | Aceptado (arquitectura) |
-| [0053](0053-modulo-de-ingreso.md) | Ingreso y sesiones: módulo reutilizable `src/modules/signin/` | Propuesto |
+| [0053](0053-modulo-de-ingreso.md) | Ingreso y sesiones: módulo reutilizable `src/modules/signin/` | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 

@@ -1,6 +1,6 @@
 # ADR-0053 — Ingreso y sesiones: módulo reutilizable `src/modules/signin/`
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-07, RF-US-09, RF-US-10, RF-US-28, RF-US-29,
   RF-US-31, RF-US-33, CU-01, CU-02; RNF-19, RNF-29, RNF-30; ADR-0021, ADR-0022, ADR-0028, ADR-0030, ADR-0031,
@@ -19,7 +19,7 @@
   (`POST /api/login/confirm/cancelled`) y una línea `audit(...)` en cada ruta que cambia algo, también las del ingreso.
 - ADR-0049 §6 pide que los números de seguridad (ventana de la confirmación, prueba reciente, límites de códigos y
   de intentos) se puedan configurar más adelante desde Administración.
-- **Este ADR es solo diseño:** no mueve código. Las tarjetas de construcción salen después, en el plan.
+- Las tarjetas de construcción son G1 a G7 del [plan](../plan/construccion.md#extracción-módulo-de-ingreso).
 
 ## Nombre
 `src/modules/signin/`. Abarca entrar, desbloquear, confirmar y salir: todo lo que hace y termina una sesión.
@@ -54,20 +54,24 @@ Archivos de hoy que hacen el ingreso y las sesiones, leídos con sus importacion
 | `tests/e2e/` | `server.mjs` (`hashToken`) | Sesiones de los recorridos completos |
 
 **Hallazgo:** la tabla `login_code` no la usa nadie: los códigos de la compu viven en memoria (`computerCodes.ts`).
-Solo `removeUser.ts` le borra filas (punto abierto 4).
+Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
 | Las rutas | **Operaciones del módulo; la aplicación monta sus rutas** (como `access`) | Cada ruta sigue con `allow(...)` primero y suma su `audit(...)` (ADR-0050); la prueba de seguridad no cambia | La aplicación escribe ~15 líneas de montaje |
 | | Subaplicaciones Hono del módulo | Menos pegamento; caminos fijos | No deja poner `audit(...)` por ruta; la aplicación no ve el permiso en la línea |
-| Los usuarios | **De la aplicación; el módulo los pide por funciones** | El módulo no impone una tabla de cuentas; `access` hace lo mismo | Una consulta más por pedido (punto abierto 1) |
+| Los usuarios | **De la aplicación; el módulo los pide por funciones** | El módulo no impone una tabla de cuentas; `access` hace lo mismo | Una consulta más por pedido |
 | | Una tabla de cuentas del módulo | Una sola consulta | Ferrebress partiría `authorized_user` en dos |
 | El estado en memoria | **Dentro de `createSignin(setup)`** | Cada prueba arma uno nuevo sin restos de otra | Hay que crearlo una vez y exportarlo |
 | | Variables del archivo, como hoy | Nada que crear | Las pruebas se separan solo con una IP distinta |
+| La cuenta en cada pedido | **Dos consultas: la sesión y después `accounts.ofUser`** | El contrato no expone tablas de la aplicación | Dos consultas en vez de una (microsegundos en SQLite) |
+| | La aplicación le pasa al módulo su tabla y columnas de usuarios para unirlas | Una consulta | Más tipos y un contrato menos claro |
+| Las tablas que ya existen | **Migración del módulo con `ifNotExists()`; Ferrebress conserva su clave foránea** | Aditiva; no toca las filas | La base de Ferrebress y la de otro proyecto difieren en la clave foránea |
+| | Rehacer `session` y `passkey` sin la clave, copiando las filas | Las dos bases iguales | No es aditiva: fuera del horario del local (ADR-0021 §3) |
 | Los números | **`limitsOf(c)` con `defaultSigninLimits`** | La ampliación de ADR-0049 §6 los saca de la base sin tocar el módulo | Una función en vez de un objeto |
 | | Constantes en cada archivo, como hoy | Nada que pasar | La ampliación tendría que cambiar el módulo |
-| El navegador | **`client/` chico: solo las llamadas de passkey** | La versión de `@simplewebauthn/browser` va con la del servidor | Un `client/` que importa una librería (punto abierto 2) |
+| El navegador | **`client/` chico: solo las llamadas de passkey** | La versión de `@simplewebauthn/browser` va con la del servidor | Un `client/` que importa una librería |
 | | Sin `client/` | Nada nuevo | Cada proyecto copia esas llamadas |
 
 ## Decisión
@@ -114,10 +118,11 @@ Solo `removeUser.ts` le borra filas (punto abierto 4).
      ADR-0050), y antes de entrar no hay cuenta a quien atribuirlo. `invalid_body` sigue abriéndola, porque lo
      responde `validBody` de Ferrebress con los esquemas del módulo. El módulo mantiene sus códigos estables para que
      la aplicación pueda listar alguno.
-   - **Límite de importaciones (ESLint):** el módulo importa solo de sí mismo, `kysely` sin `sql`, `hono`, `valibot`,
-     y además `node:crypto`, `@simplewebauthn/server` y `openid-client` en `server/`; `client/` (la capa que ya
-     admite `src/CONVENTIONS.md`, ADR-0052 §7) de sí mismo, de su `shared/` y de `@simplewebauthn/browser`. La regla
-     de módulos pasa a tener una lista de librerías por módulo.
+   - **Límite de importaciones (ESLint):** `server/` importa solo de sí mismo, `kysely` sin `sql`, `hono`, `valibot`
+     y las librerías que lista su README (`node:crypto`, `@simplewebauthn/server`, `openid-client`); `shared/`, de sí
+     mismo y `valibot`; `client/` (la capa de ADR-0052 §7), de sí mismo, de su `shared/` y lo que permite la regla
+     «el `client/` de un módulo puede usar Preact 11, `@preact/signals` y las librerías que lista su README». Este
+     lista `@simplewebauthn/browser`, que se carga al usarse. Nunca otro módulo.
 2. **El contrato con la aplicación** (`SigninSetup<E extends SigninEnv>`, lo arma un solo archivo de la aplicación,
    como `access.ts`):
    | Campo | Qué da la aplicación | En Ferrebress |
@@ -162,9 +167,15 @@ Solo `removeUser.ts` le borra filas (punto abierto 4).
    clave foránea (la tabla de usuarios es de la aplicación) y su índice por `user_id`, con `ifNotExists()`. En
    Ferrebress las tablas ya existen (las crearon sus migraciones, que no cambian): la del módulo no hace nada. En otro
    proyecto las crea. `SigninTables` sale de `db/tables/app.ts` y `login.ts` y se suma en `db/schema.ts`. Las
-   columnas de la auditoría (`ref`, `confirmed_with`) las agrega una migración del módulo si se extrae antes.
+   columnas de la auditoría (`ref`, `confirmed_with`) las agrega la que se construya primero: G2 o la tarjeta de la
+   auditoría que toca `session` (§8). Ferrebress conserva la clave foránea de sus tablas a `authorized_user`.
 6. **Pantallas:** no cambia nada en la pantalla, en el celular ni en la compu. Las respuestas (estados, códigos,
    textos, cookies, caminos) son las mismas; las pruebas de punta a punta pasan sin cambios.
+7. **`login_code` se borra** en una tarjeta propia de Ferrebress (G7), como la tabla `file` (#221): una migración
+   que la borra, su línea en `removeUser.ts`, en `db/tables/login.ts` y en las pruebas de las tablas.
+8. **Con la auditoría:** la que se construya primero entre G2 y la tarjeta de la auditoría que toca `session` suma
+   `session.ref` y `session.confirmed_with`; la otra los encuentra hechos y solo los usa. Las líneas `audit(...)` van
+   en las rutas de Ferrebress (`login/routes.ts`, `publicRoutes.ts`), nunca en el módulo.
 
 ## Migración
 | Hoy | Después |
@@ -195,14 +206,15 @@ Cada paso deja todo andando y `pnpm check` en verde. Es una tarjeta del plan.
 
 | # | Paso | Tamaño | Depende de |
 |---|---|---|---|
-| 1 | **Base:** `shared/` (esquemas, tipos, `googleResult`), `tables.ts`, la migración, `SigninError`, `hashToken`, `cookies.ts`; la regla de ESLint con librerías por módulo; `db/schema.ts`, `answerError.ts`; Ferrebress importa los esquemas y tipos del módulo | M | — |
-| 2 | **Sesiones:** `signinSetup.ts`, `createSignin`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`; `app/signin.ts`, `app/clientIp.ts`; `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `removeUser.ts`, las ayudas de prueba y `tests/e2e/server.mjs` | L | 1 |
-| 3 | **Huella:** intentos, desafíos, `fingerprintCheck`, `phoneSession`, prueba reciente, registrar y desbloquear; `softAuthenticator` y `signinFixtures` | M | 2 |
-| 4 | **Google y confirmar:** `google`, entrar, confirmar con Google y con la huella | M | 3 |
-| 5 | **QR de la compu:** `clientNetwork`, `computerOf`, los códigos y sus pasos | M | 3 |
-| 6 | **Navegador y cierre:** `client/passkeyCeremony.ts`; `features/login/api.ts`; README sin «no extraído»; `src/CONVENTIONS.md` (librerías por módulo en `server/` y `client/`); este ADR a Aceptado | S | 4, 5 |
+| G1 | **Base:** `shared/` (esquemas, tipos, `googleResult`), `tables.ts`, la migración, `SigninError`, `hashToken`, `cookies.ts`; la regla de ESLint con librerías por módulo; `db/schema.ts`, `answerError.ts`; Ferrebress importa los esquemas y tipos del módulo | M | — |
+| G2 | **Sesiones:** `signinSetup.ts`, `createSignin`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`; `app/signin.ts`, `app/clientIp.ts`; `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `removeUser.ts`, las ayudas de prueba y `tests/e2e/server.mjs` | L | G1 |
+| G3 | **Huella:** intentos, desafíos, `fingerprintCheck`, `phoneSession`, prueba reciente, registrar y desbloquear; `softAuthenticator` y `signinFixtures` | M | G2 |
+| G4 | **Google y confirmar:** `google`, entrar, confirmar con Google y con la huella | M | G3 |
+| G5 | **QR de la compu:** `clientNetwork`, `computerOf`, los códigos y sus pasos | M | G3 |
+| G6 | **Navegador y cierre:** `client/passkeyCeremony.ts`; `features/login/api.ts`; README sin «no extraído»; `src/CONVENTIONS.md` (librerías por módulo en `server/` y `client/`) | S | G4, G5 |
+| G7 | **Borrar `login_code`** (Ferrebress, no el módulo) | S | — |
 
-**Paralelización:** 4 y 5 podrían ir a la vez, pero tocan los dos `publicRoutes.ts` y `signinSetup.ts`; conviene en
+**Paralelización:** G7 corre en cualquier momento. G4 y G5 podrían ir a la vez, pero tocan los dos `publicRoutes.ts` y `signinSetup.ts`; conviene en
 fila (Constitución 2.1.5).
 
 ## Pruebas
@@ -231,31 +243,13 @@ Ningún caso se pierde: cada paso mueve los suyos y la cobertura sigue al 100 %.
   (ADR-0021, producción) habrá que guardarlo en la base. Ya era así (ADR-0031, ADR-0043).
 - **`last_seen_at` sale de la transacción** que crea la sesión (`onSeen` corre después): si falla, queda una sesión
   sin la hora de entrada; nada se ve distinto.
-- **Una consulta más por pedido** (`ofUser` después de la sesión), punto abierto 1.
+- **Una consulta más por pedido** (`ofUser` después de la sesión).
 - **Las tablas de Ferrebress conservan su clave foránea** a `authorized_user`; las de otro proyecto no la tienen.
   Ferrebress nunca borra usuarios (`removed_at`), así que no cambia nada.
-- **La auditoría (ADR-0050)** cambia `session` y las rutas del ingreso. Si se construye antes, este plan mueve también
-  sus columnas; si después, sus columnas van en una migración del módulo y su `audit(...)` en las rutas de Ferrebress.
+- **La auditoría (ADR-0050)** cambia `session` y las rutas del ingreso: lo ordena §8.
 - **Anomalías (ADR-0052):** si se extrae antes de construirlas, `answerError` ya responde `SigninError`; la tarjeta de
   Anomalías decide si lista algún código del ingreso (hoy, ninguno).
 - **Pantallas:** ninguna cambia. Si una prueba visual o de punta a punta cambia, el paso está mal.
-
-## Puntos abiertos
-1. **Una consulta más por pedido.** Recomendado: la sesión y la cuenta en dos consultas (`ofUser`), como `access`
-   no conoce los usuarios. Desventaja: dos consultas en vez de una (microsegundos en SQLite) en cada pedido.
-   Alternativa: la aplicación le dice al módulo su tabla y columnas de usuarios para unirlas en una consulta; más
-   tipos y un contrato menos claro.
-2. **Un `client/` que importa una librería.** `src/CONVENTIONS.md` ya admite `client/` (ADR-0052 §7), pero solo
-   con TypeScript propio. Recomendado: que el de este módulo importe `@simplewebauthn/browser`, cargado al usarse.
-   Desventaja: la regla de `client/` pasa a tener librerías por módulo, como la de `server/`. Alternativa: sin
-   `client/`; el README explica esas llamadas y cada proyecto las escribe (Ferrebress las deja en `api.ts`).
-3. **Las tablas que ya existen.** Recomendado: la migración del módulo con `ifNotExists()`. Desventaja: la base de
-   Ferrebress y la de otro proyecto difieren en la clave foránea. Alternativa: una migración de Ferrebress que
-   rehaga `session` y `passkey` sin ella, copiando las filas; no es aditiva, así que va fuera del horario del local
-   (ADR-0021 §3).
-4. **La tabla `login_code`, que nadie usa.** Recomendado: una tarjeta aparte de Ferrebress que la borre (y su línea
-   en `removeUser.ts` y en `db/tables/login.ts`); no es parte del módulo. Desventaja: una migración que no es aditiva,
-   fuera del horario del local. Alternativa: dejarla vacía para siempre.
 
 ## Justificación
 - **Seguridad (1):** el mismo código y las mismas pruebas, en otra carpeta; los secretos de Google siguen fuera del

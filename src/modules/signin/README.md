@@ -2,7 +2,8 @@
 
 For the AI agent of **another project** that wants sign-in and sessions. **Not extracted yet:** this README describes
 the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`); today the code lives in Ferrebress
-(`src/backend/login/`, the session files of `src/backend/app/`, `src/shared/login/`). Once extracted, read only this
+(`src/backend/login/`, the session files of `src/backend/app/`, `src/shared/login/`), and cards G1 to G7 of
+`docs/plan/construccion.md` move it. Once extracted, read only this
 folder: the module knows nothing of the application it lives in, nor of the access module.
 
 ## What it does
@@ -97,7 +98,8 @@ What `createSignin(setup)` returns:
    and `client/*`.
 2. **Lint rule:** `server/` imports only itself, `kysely` (no `sql`), `hono`, `valibot`, `node:crypto`,
    `@simplewebauthn/server` and `openid-client`; `shared/` only itself and `valibot`; `client/` only itself, its
-   `shared/` and `@simplewebauthn/browser`. Never another module.
+   `shared/`, Preact, `@preact/signals` and `@simplewebauthn/browser` (the libraries this README lists). Never another
+   module.
 3. **Migrations:** the host's migrator loads `src/modules/*/migrations/*.ts` and calls `up(db, tableEnd)` (SQLite
    `` sql`strict` ``, PostgreSQL `` sql`` ``). Merge `SigninTables` into the host's database type.
 4. **Setup:** one file of the host builds `SigninSetup` and exports `signin = createSignin(setup)`.
