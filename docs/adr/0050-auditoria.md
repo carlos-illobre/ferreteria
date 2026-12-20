@@ -186,11 +186,11 @@ src/modules/audit/
 
 ### 4. La entrada
 - Al terminar el manejador, `audit` escribe **una entrada** con lo anotado, el resumen y el resultado: `done`, o
-  `rejected` con el código (`invalid_body`, `not_enough_stock`, `role_changed`…). Si una transacción de la acción ya se
+  `rejected` con el código (`not_enough_stock`, `role_changed`…). Si una transacción de la acción ya se
   confirmó y después falló otra, la entrada dice el error y lo que sí se guardó.
 - **No escribe** (`skip` de la aplicación): sin persona (una cuenta no autorizada que intenta entrar); `401`;
   `403 confirm_needed` (el paso normal antes de confirmar); una respuesta repetida por `Idempotency-Key`; y
-  `403 no_permission`, que Ferrebress manda a Anomalías (§5).
+  los rechazos que la pantalla nunca provoca, que Ferrebress manda a Anomalías (§5).
 - No guarda el cuerpo del pedido: lo que cambió sale de la base.
 - Tablas del módulo (ADR-0022: solo `text` e `integer`, estrictas; JSON como texto):
   - `audit_entry`:
@@ -230,10 +230,11 @@ src/modules/audit/
 
 ### 5. Lo que va a Anomalías
 Ferrebress, no el módulo, abre estas anomalías con el módulo de anomalías (que se diseña aparte, filtrado por un
-permiso por tipo). Las ve el SuperAdministrador:
-- **Pedido sin permiso** (`403 no_permission`): la pantalla nunca lo ofrece. Una por cuenta, tipo y día, con cuántas
-  veces pasó.
-- **Registro cambiado por fuera** (§6).
+permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el SuperAdministrador, con el permiso exclusivo
+`anomalies.security` («Anomalías de seguridad»):
+- **Pedido que la pantalla no ofrece** (`no_permission`, `not_own_permission`, `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission` e `invalid_body`): la pantalla nunca lo ofrece ni lo manda. Una por cuenta, tipo y
+  día, con cuántas veces pasó.
+- **Registro cambiado por fuera de la aplicación** (§6).
 
 ### 6. Se nota si alguien lo cambió
 - **Cadena:** `hash = sha256(prev_hash + JSON canónico de la entrada sin hash + sus cambios en orden)`.

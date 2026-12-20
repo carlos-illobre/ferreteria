@@ -46,12 +46,15 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 
 - **RF-AU-10** `[SI]` Van al registro, como parte del uso normal, con el motivo en palabras y sin lo que se mandó:
   - una confirmación que falla o se cancela (otra cuenta de Google, la huella que no coincide, «Cancelar»);
-  - una acción que una regla del negocio rechaza («No hay stock suficiente», «Datos inválidos»);
+  - una acción que una regla del negocio rechaza («No hay stock suficiente»);
   - un guardado que choca con el de otra persona («Otra persona lo cambió antes», 409).
 - **RF-AU-11** `[SI]` Van a **Anomalías**, no al registro:
-  - un pedido de algo que los permisos de la persona no dejan: la pantalla nunca lo ofrece, así que es sospechoso. Se
-    agrupa por cuenta, tipo y día, y lo ve el SuperAdministrador;
+  - un pedido de algo que los permisos de la persona no dejan, o con datos fuera de los límites (RNF-30): la pantalla
+    nunca lo ofrece ni lo manda, así que es sospechoso («Pedido que la pantalla no ofrece»). Se agrupa por cuenta,
+    tipo y día;
   - el registro cambiado por fuera de la aplicación (RF-AU-13).
+
+  Las dos las ve el SuperAdministrador, con «Anomalías de seguridad» (RF-AN-03, RF-AN-04).
 
 ## Casos que la aplicación ya cubre
 
@@ -66,8 +69,8 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 - **RF-AU-13** `[SI]` **Nadie lo edita ni lo borra desde la aplicación;** solo se borran solas las entradas vencidas
   (RF-AU-15). **Se nota si alguien lo cambió por fuera:** cada entrada guarda una huella (hash) de sí misma y de la
   anterior, en cadena. «Revisar el registro» recorre la cadena y dice si está completa o desde qué entrada no coincide;
-  las tareas del día la revisan entera cada N días (RF-AU-16) y, si no coincide, abren una anomalía para el
-  SuperAdministrador. Cada copia de seguridad guarda el final de la cadena. *Límite:* quien entra al servidor como
+  las tareas del día la revisan entera cada N días (RF-AU-16) y, si no coincide, abren la anomalía «Registro
+  cambiado por fuera de la aplicación», que ve el SuperAdministrador con «Anomalías de seguridad» (RF-AN-04). Cada copia de seguridad guarda el final de la cadena. *Límite:* quien entra al servidor como
   administrador puede rehacer la cadena entera; solo lo muestra compararla con una copia anterior.
 - **RF-AU-14** `[SI]` **Datos personales:**
   - **de clientes y proveedores, sin valores:** sus campos personales (hoy: nombre, descripción, CUIT y logo del

@@ -26,7 +26,7 @@
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
   por ambiente, publicado y hecho a mano (ADR-0031 §1, RNF-18); la aplicación no manda avisos fuera de ella: lo que
   falló o no debió pasar es una **anomalía** (Anomalías, el reporte automático de incidentes, errores y ataques,
-  filtrado por permiso según el tipo: «Anomalías por permiso» (ver el ADR de anomalías)), y lo informativo, **«Avisos por permiso»** (definidos con el
+  filtrado por permiso según el tipo: «Anomalías por permiso» ([ADR-0052](0052-anomalias-por-permiso.md))), y lo informativo, **«Avisos por permiso»** (definidos con el
   aviso del ancla, ADR-0047 §9).
 
 ### Cuánto ocupa y cuánto tarda (estimación; la primera tarea lo mide)
@@ -378,7 +378,7 @@
          fue por la terminal del servidor). Al arrancar, la aplicación abre el aviso de §11.10 y la marca avisada.
     10. **Monitoreo: anomalías y avisos dentro de la aplicación**, para **todos** los que tienen `backups.manage`,
         no solo para quien hizo algo: así los demás ven lo que hace una sesión robada.
-        - **Anomalías** (lo que falló o no debió pasar), tipos de «Anomalías por permiso» (ver el ADR de anomalías) que se ven con
+        - **Anomalías** (lo que falló o no debió pasar), tipos de «Anomalías por permiso» ([ADR-0052](0052-anomalias-por-permiso.md)) que se ven con
           `backups.manage`: una copia que falla (también por la marca o por falta de espacio); cambios sin copiar hace
           más que el umbral (§8); el tamaño de una copia que salta, sobre todo si **achica** (datos perdidos o
           cifrados por un ataque); una copia que desapareció de Drive sin que la aplicación la sacara; Drive
