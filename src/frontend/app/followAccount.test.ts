@@ -5,7 +5,9 @@ import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
 import { sessionValue } from "@lib/storage/sessionValue";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { SignedInAccount } from "@shared/login/types";
+import { answerConfirm, confirmAgain, hasPendingActions } from "./confirmAgain";
 import { followAccount } from "./followAccount";
+import { frameAlerts } from "./frame/frameAlerts";
 import { screenReload } from "./screenReload";
 
 vi.mock("@domain/DeviceCatalog/deviceCatalog", () => ({ catalogReader: vi.fn(async () => undefined) }));
@@ -39,6 +41,7 @@ beforeEach(() => {
   screenReload.value = 0;
 });
 afterEach(() => {
+  answerConfirm(false);
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -94,5 +97,22 @@ describe("followAccount", () => {
     followAccount({ email: first, permissions: new Set(seller) }, account(first, ["sell.charge"]));
     expect(screenReload.value).toBe(2);
     expect(sessionValue.read(SALE)).toBe("{}");
+  });
+
+  it("RF-US-29 (S1 UI-8): a change of power the one before kept for a confirmation is dropped, never made for another", async () => {
+    followAccount(nobody, account(first, seller));
+    const waiting = confirmAgain([{ path: "/api/admin/giveRole", body: "{}", key: "key-1" }]);
+    followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
+    expect(await waiting).toBe(false);
+    expect(hasPendingActions()).toBe(false);
+    expect(frameAlerts.powerConfirm.value).toBeNull();
+  });
+
+  it("RF-US-29: the same account (back from Google) keeps what waits for its confirmation", () => {
+    followAccount(nobody, account(first, seller));
+    void confirmAgain([{ path: "/api/admin/giveRole", body: "{}", key: "key-1" }]);
+    followAccount(nobody, account(first, seller));
+    expect(hasPendingActions()).toBe(true);
+    expect(frameAlerts.powerConfirm.value).toBe("ask");
   });
 });
