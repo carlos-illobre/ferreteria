@@ -4,7 +4,7 @@
 clientes, usuarios, roles) no se pierdan si se pierde el servidor: copias de la base en el Google Drive del
 responsable, probadas solas, que se configuran y se miran desde Administración.
 **Actores:** quien tiene el permiso exclusivo «Copias de seguridad» (`backups.manage`, del SuperAdministrador); el
-sistema, a las horas configuradas; el responsable, por SSH, para restaurar.
+sistema, en el horario del local y al cierre; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
 RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
@@ -22,7 +22,8 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
    compu.
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
-4. Vuelve a Administración: «Listo: Google Drive conectado.» El teléfono del responsable recibe el aviso.
+4. Vuelve a Administración: «Listo: Google Drive conectado.» Todos los que tienen el permiso ven el aviso en
+   Anomalías.
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
@@ -44,51 +45,57 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
    - la próxima copia y la próxima prueba;
    - las últimas operaciones: quién cambió qué, copias, pruebas, alertas y restauraciones;
    - «Hacer una copia ahora» y «Desconectar».
-2. Si la última copia buena es más vieja que el umbral: «La última copia buena es de hace N horas.»
+2. Si hay cambios sin copiar hace más que el umbral: «Hay cambios sin copiar desde hace N horas.»
 
 ## Flujo — hacer una copia ahora
 1. Toca «Hacer una copia ahora» y confirma que es él (RF-US-29).
 2. «Haciendo la copia…»; puede seguir usando la aplicación. Al terminar, el estado muestra la copia nueva.
 - Si ya se está haciendo una: «Ya se está haciendo una copia.»
-- Si falla, el estado dice por qué y el teléfono del responsable recibe el aviso (RF-CF-13).
+- Si falla, el estado dice por qué y queda el aviso para todos los que tienen el permiso (RF-CF-13).
 
 ## Flujo — cambiar los ajustes
-1. En los ajustes de la parte «Copias de seguridad» cambia la hora de la primera copia del día, cada cuántas horas
-   se hace una, cuántas se guardan de cada tipo, los años de las anuales, las copias locales, cada cuántos días se
-   prueba la restauración, el espacio libre mínimo y los umbrales de los avisos, y confirma que es él. Cada valor
-   tiene su mínimo y su máximo («Entre 1 y 24»).
+1. En los ajustes de la parte «Copias de seguridad» cambia cada cuántas horas se hace una copia en el horario del
+   local, si se hace la copia de cierre y cuántos minutos después del cierre, si se saltea una copia cuando no hubo
+   cambios, cuántas se guardan de cada tipo, los años de las anuales, las copias locales, cada cuántos días se prueba
+   la restauración y cuántos minutos después del cierre, el espacio libre mínimo y los umbrales de los avisos, y
+   confirma que es él. Cada valor tiene su mínimo y su máximo («Entre 1 y 8»). El horario del local se cambia en su
+   propio ajuste de Administración.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
-   las copias nuevas: las que ya están siguen el tiempo que tenían. El teléfono del responsable recibe el aviso y el
-   cambio queda en el registro con quién lo hizo.
+   las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
+   quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría.
 
 ## Flujo — desconectar
 1. Toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están quedan.») y confirma
    que es él.
-2. «Google Drive desconectado.» El teléfono del responsable recibe el aviso.
+2. «Google Drive desconectado.» Todos los que tienen el permiso ven el aviso.
 - Si el responsable saca el acceso de Ferrebress desde su cuenta de Google, el sistema se da cuenta en la copia
   siguiente, queda desconectado y avisa igual.
 
 ## Flujo — la copia programada (el sistema)
-1. A la hora que toca, comprueba que la carpeta de Drive es la de esta aplicación y este ambiente y que hay lugar
+1. Dentro del horario del local, cada N horas desde la apertura, y todos los días un rato después del cierre (la
+   copia de cierre, que tiene el día entero). Si nada cambió desde la última copia buena, no la hace y lo anota
+   («Sin cambios desde la copia de las 15:00»), sin aviso.
+2. Comprueba que la carpeta de Drive es la de esta aplicación y este ambiente y que hay lugar
    en el servidor.
-2. Toma la base sin parar el servidor, comprueba que esté sana, la comprime, la sube y comprueba que llegó igual
+3. Toma la base sin parar el servidor, comprueba que esté sana, la comprime, la sube y comprueba que llegó igual
    (suma de control). Guarda también una copia local.
-3. Comprueba que no falte en Drive ninguna copia que debería estar; manda a la papelera de Drive las que sobran
+4. Comprueba que no falte en Drive ninguna copia que debería estar; manda a la papelera de Drive las que sobran
    según la retención.
-4. Si es una copia mensual o anual, avisa al teléfono del responsable para que la copie a mano a
+5. Si es una copia de cierre mensual o anual, deja un aviso para que alguien con el permiso la copie a mano a
    `resguardo-produccion/`.
-5. Si algo falla, no borra nada, lo registra y avisa.
+6. Si algo falla, no borra nada, lo registra y deja un aviso.
 - Si el servidor estaba caído a la hora, la hace al volver.
 
 ## Flujo — la prueba de restauración (el sistema)
-1. Cada N días baja la última copia buena de Drive, comprueba su suma de control, la abre aparte (sin tocar la base
+1. Cada N días, un rato después del cierre y de la copia de cierre, baja la última copia buena de Drive, comprueba su suma de control, la abre aparte (sin tocar la base
    en uso), comprueba que esté sana y que tenga las filas que tenía al copiarla, y la borra.
-2. Si falla o tarda más que el umbral, avisa al teléfono del responsable.
+2. Si falla o tarda más que el umbral, deja un aviso.
 
 ## Flujo — resguardar una copia (el responsable, en Drive)
-1. Le llega «Hay una copia mensual nueva: copiala a resguardo-produccion».
-2. En Drive, sobre esa copia, «Hacer una copia» y la mueve a `copias-de-seguridad/ferrebress/resguardo-produccion/`.
-   Esa copia no la puede borrar el sistema, ni quien le robe el acceso.
+1. En Anomalías ve «Hay una copia mensual nueva: copiala a resguardo-produccion».
+2. En el Drive del responsable, sobre esa copia, «Hacer una copia» y la mueve a
+   `copias-de-seguridad/ferrebress/resguardo-produccion/`. Esa copia no la puede borrar el sistema, ni quien le robe
+   el acceso. Marca el aviso revisado.
 
 ## Restaurar (fuera de la aplicación, por SSH)
 No es un flujo de pantalla: ninguna pantalla ofrece restaurar (RF-CF-14). El responsable, en su terminal, lista las
@@ -106,6 +113,11 @@ Para sumar a la página `/privacidad` en la construcción (el texto vive en el c
 > sin fotos ni planillas) en el Google Drive del responsable del negocio. Las copias se guardan un tiempo y después
 > se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si pedís que se
 > borren tus datos, se borran del sistema y, si alguna vez se restaura una copia, se vuelven a borrar.»
+
+## Avisos
+Todos los avisos de este caso son anomalías que ve **cada** persona con `backups.manage` (no solo quien hizo algo),
+en Anomalías y en la cantidad del menú, en vivo si tiene la aplicación abierta. Se ven recién al abrir la aplicación.
+Una restauración hecha por la terminal deja su aviso al arrancar el servidor.
 
 ## Reglas
 - Drive es solo la copia: ninguna pantalla espera a Google (RF-CF-05).

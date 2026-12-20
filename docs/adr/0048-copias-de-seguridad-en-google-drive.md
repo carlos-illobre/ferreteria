@@ -4,7 +4,8 @@
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18 a RF-CF-20, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
-  RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049
+  RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
+  la ampliación de auditoría ([ampliaciones.md](../plan/ampliaciones.md) 2)
 
 ## Contexto
 - Hoy todo vive en el disco de la VPS (RNF-01): si se pierden la máquina, su disco o la cuenta de Oracle, se
@@ -23,8 +24,8 @@
   fuera de la base (ADR-0049).
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
-  por ambiente, publicado y hecho a mano (ADR-0031 §1, RNF-18); avisos al teléfono por `data/notices/`
-  ([deploy/README.md](../../deploy/README.md#avisos-al-teléfono-del-dueño)).
+  por ambiente, publicado y hecho a mano (ADR-0031 §1, RNF-18); la aplicación no manda avisos fuera de ella: sus
+  avisos son anomalías (CU-03), que hoy ve enteras quien tiene `anomalies.view`.
 
 ### Cuánto ocupa y cuánto tarda (estimación; la primera tarea lo mide)
 | Qué | Valor | De dónde sale |
@@ -53,10 +54,15 @@
 | | Copiar el archivo | Lo más simple | Con WAL puede quedar inconsistente: nunca |
 | Cómo llega la aplicación a su carpeta | **La crea la aplicación y el responsable la mueve una vez** | Comportamiento documentado de `drive.file`; sin scripts de Google en el navegador | Un paso a mano |
 | | Google Picker | Sin mover nada | No documentado que una carpeta elegida deje crear archivos adentro; scripts de Google y CSP más abierta |
-| Quién la dispara a su hora | **Un solo temporizador dentro del servidor, hasta la próxima tarea** | La hora vive en Administración; un `setTimeout` dormido no usa CPU | Un temporizador (justificado en §6) |
+| Cuándo se copia | **En el horario del local, cada N horas, más una al cierre; se saltea si no hubo cambios** | Los datos solo cambian con el local abierto; la del cierre tiene el día entero | Copias mientras se vende (segundos; §6) |
+| | Una vez por día, de madrugada | Fuera del horario | A la madrugada no cambió nada; pierde hasta un día entero |
+| Cómo se sabe si hubo cambios | **Un contador de cambios en la base, que suben disparadores (`TRIGGER`) de las tablas del negocio** | Exacto, sobrevive a reinicios, leerlo no cuesta nada; viaja dentro de la copia | Un disparador por tabla (un chequeo lo exige) |
+| | `PRAGMA data_version` o `total_changes()` | Sin tablas nuevas | Se reinician con el proceso y cuentan también las métricas y el registro de copias |
+| | Fecha del archivo de la base | Lo más simple | Con WAL no dice nada fiable; también cambia con las métricas |
+| Quién la dispara a su hora | **Un solo temporizador dentro del servidor, hasta la próxima tarea** | Las horas viven en Administración; un `setTimeout` dormido no usa CPU | Un temporizador (justificado en §6) |
 | | Temporizador fijo de systemd | Fuera del proceso | No puede seguir un valor de Administración sin que el contenedor escriba unidades de la máquina |
-| | Latido de systemd cada 15 min | La hora en la aplicación | 96 arranques por día para casi nada; otro temporizador en la máquina |
-| | Primer pedido del día (ADR-0037) | Sin reloj | Cae en la ventana de servicio; no sirve para varias por día ni para la prueba de restauración |
+| | Latido de systemd cada 15 min | Las horas en la aplicación | 96 arranques por día para casi nada; otro temporizador en la máquina |
+| | Colgarse de los pedidos (como el primer pedido del día, ADR-0037) | Sin reloj | Al cierre y después no llega ningún pedido: la copia de cierre y la prueba no saldrían hasta el día siguiente |
 | Tipos de copia | **Sueltas en la carpeta del ambiente, el tipo en el nombre** | Retención con un filtro por nombre; quien mira ve todo por fecha | Unas 45 copias juntas |
 | | Subcarpetas por tipo | Separadas a la vista | Mover entre carpetas al cambiar de tipo |
 
@@ -138,7 +144,7 @@
    5. Reconectar usa la carpeta guardada si la ve con su marca correcta; no crea otra.
    - **Desconectar** (mismo permiso, con confirmación) revoca el token, borra el archivo y deja de copiar; lo que
      está en Drive queda. Si Google responde `invalid_grant` (el responsable sacó el acceso), hace lo mismo. Las dos
-     cosas avisan al teléfono.
+     cosas dejan un aviso en la aplicación (§11.10).
 
 4. **Qué lleva una copia y qué pasa al restaurar:**
    - **`<nombre>.db.gz`:** la base tomada con `VACUUM INTO` (consistente, sin parar el servidor) en
@@ -153,7 +159,7 @@
      | Fotos de productos, logos de clientes, fotos de documentos, capturas de Sugerencias | Se vuelven a sacar (decisión del responsable) |
      | Planillas de proveedores | Se vuelven a pedir a los proveedores |
      | Fotos de ejemplo de la prueba de IA | Nunca salen del servidor, salvo hacia los proveedores que se prueban |
-     | Secretos (`env`, `data/secrets/`, `ntfy-topic`) y configuración del servidor | `env` lo vuelve a cargar el instalador; los de `data/secrets/` se cargan de nuevo desde Administración o se reconecta Drive (ADR-0049). Los ajustes públicos (`CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`) están en la base y vuelven con ella |
+     | Secretos (`env`, `data/secrets/`, los del despliegue) y configuración del servidor | `env` lo vuelve a cargar el instalador; los de `data/secrets/` se cargan de nuevo desde Administración o se reconecta Drive (ADR-0049). Los ajustes públicos (`CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`) están en la base y vuelven con ella |
      | Código y parsers | Están en GitHub |
      | Reportes | Salen de la base (ADR-0039) |
      | Registros del servidor y avisos sin mandar | No hacen falta para seguir trabajando |
@@ -174,27 +180,54 @@
    Una copia hecha a mano por el responsable en Drive (`resguardo-<ambiente>/`, §11.6) es la que la aplicación no
    puede borrar.
 
-6. **Cuándo, con un solo temporizador:**
-   - En Administración (§8): la hora de la primera copia del día y cada cuántas horas se hace una; cada cuántos días
-     se hace la prueba de restauración (§10).
+6. **Cuándo: en el horario del local, con un solo temporizador.** Los datos solo cambian con el local abierto
+   (`activity.byHour`, RNF-20: lunes a viernes de 9 a 17): una copia de madrugada no agrega nada.
+   - **El horario del local** (días y horas de apertura y cierre, hora de Argentina) es un ajuste de Administración
+     (RF-CF-04, inicial lunes a viernes de 9 a 17); la ventana de servicio de RNF-16 es ese horario con su margen. Hoy
+     está escrito solo en RNF-16, sin ajuste en el código: esta ampliación lo crea. Las copias lo siguen: no tienen un
+     horario propio.
+   - **Copias frecuentes:** cada N horas desde la apertura, mientras el local está abierto (con 2 horas y de 9 a 17:
+     11, 13 y 15). La pérdida máxima (RPO) es N horas dentro del horario.
+   - **Copia de cierre:** a la hora de cierre más un margen (inicial 15 minutos, para lo que se carga al final), **todos
+     los días**, también los que el local no abre (esos días, a la hora de cierre más tardía del horario). Es la más importante: tiene el día entero. Una frecuente que cae
+     dentro del margen del cierre no se hace.
+   - **Se saltea si no hubo cambios** desde la última copia buena (un domingo, un feriado, una mañana sin ventas):
+     queda en el registro «Sin cambios desde la copia de las 15:00» en `backup_run`, sin aviso. La copia de cierre de todos los días
+     hace que una venta cargada un día cerrado igual quede copiada esa noche.
+   - **Cómo se sabe si hubo cambios:** la tabla `db_change` (una fila, un contador). Cada tabla del negocio tiene
+     disparadores (`AFTER INSERT/UPDATE/DELETE`) que suben el contador en la misma transacción; quedan afuera solo las
+     tablas técnicas que cambian solas (`backup_run`, las métricas, `db_change` y la de auditoría). Un chequeo
+     exige que cada tabla tenga sus disparadores o esté en esa lista, así una tabla nueva no se olvida. Después de
+     `VACUUM INTO`, la aplicación lee el contador **de la copia** y lo guarda en `backup_run`: si el de la base viva
+     es igual al de la última copia buena, no hubo cambios. Leerlo es una consulta de una fila; los disparadores
+     agregan una escritura chica por fila cambiada, dentro de la transacción que ya existe.
+   - **La prueba de restauración** (§10) corre después del cierre: M minutos después de la hora de cierre (inicial
+     60), el día que toca según «cada cuántos días».
    - **Un solo `setTimeout` hasta la próxima tarea que toca** (la próxima copia o la próxima prueba, la que llegue
      antes); al dispararse hace lo que toca y se vuelve a armar. También se arma al arrancar, al terminar una tarea y
-     al cambiar un ajuste. Al arrancar, lo que se pasó de hora (servidor caído o desplegando) se hace enseguida.
-   - **Justificación (RNF-28):** las dos tareas dependen del paso del tiempo hasta horas que elige el responsable, y
-     a esa hora (de noche, o entre pedidos) no ocurre ningún evento. El primer pedido del día (ADR-0037) cae en la
-     ventana de servicio y no sirve para varias copias por día. Un temporizador de systemd no puede seguir un valor
-     de Administración sin que el contenedor escriba unidades de la máquina, y un latido cada 15 minutos hace 96
-     arranques por día para casi nada. Es uno solo, que duerme hasta la hora; nunca uno que pregunta cada tanto.
+     al cambiar un ajuste o el horario. Al arrancar, lo que se pasó de hora (servidor caído o desplegando) se hace
+     enseguida, si hubo cambios.
+   - **Justificación (RNF-28):** la copia de cierre y la prueba de restauración caen cuando el local ya cerró y no
+     llega ningún pedido: no hay evento del que colgarlas, y esperar al primer pedido del día siguiente deja la tarde
+     sin copiar toda la noche. Las frecuentes sí podrían colgarse de los pedidos, pero el temporizador ya hace falta
+     para las otras dos, y un solo mecanismo es más simple que dos. Un temporizador de systemd no puede seguir un
+     valor de Administración sin que el contenedor escriba unidades de la máquina, y un latido cada 15 minutos hace
+     96 arranques por día para casi nada. Es uno solo, que duerme hasta la hora; nunca uno que pregunta cada tanto.
    - Una sola tarea a la vez: `INSERT` condicional en `backup_run` (como `daily_run`, ADR-0037); con dos instancias
      (producción, ADR-0021) la hace una.
-   - **«Hacer una copia ahora»** corre lo mismo, después de responder (tipo `manual`).
-   - Las copias de varias por día duran segundos: no son el mantenimiento pesado que RNF-16 manda fuera de la
-     ventana.
+   - **«Hacer una copia ahora»** corre lo mismo, después de responder (tipo `manual`), aunque no haya cambios.
+   - **Excepción a RNF-16** (aprobada por el responsable): RNF-16 deja el mantenimiento fuera de la ventana de
+     servicio, y las frecuentes y la de cierre corren dentro, mientras se puede estar vendiendo. `VACUUM INTO` lee la
+     base unos segundos sin frenar a quien escribe (WAL); las comprobaciones corren sobre la copia y la compresión y
+     la subida, en segundo plano. Perder las ventas del día pesa más que unos segundos de lectura.
 
-7. **Retención: abuelo-padre-hijo más la anual legal.** Tipo de una copia programada: `anual` si no hay una anual
-   buena de ese año; si no `mensual` (del mes), `semanal` (de la semana, lunes a domingo), `diaria` (del día); si no,
-   `frecuente`. Si falla la del día 1, la siguiente buena toma el tipo. Se guardan las últimas N de cada tipo y las
-   anuales, N años (§8); al terminar cada copia buena (nunca si falló), la aplicación manda a la papelera de Drive las
+7. **Retención: abuelo-padre-hijo más la anual legal.** Tipo de una copia programada: la de cierre es `anual` si no hay
+   una anual buena de ese año; si no `mensual` (del mes), `semanal` (de la semana, lunes a domingo) o `diaria` (del
+   día). Las del horario son `frecuente`. Si la de cierre falla, la siguiente buena toma el tipo; si se saltea por no
+   haber cambios, el tipo pasa a la próxima de cierre que se haga (la del día 1 que no tuvo cambios deja la mensual al
+   día siguiente). Con la copia de cierre apagada, el tipo lo toma la primera copia buena del día.
+   Se guardan las últimas N de cada tipo y
+   las anuales, N años (§8); al terminar cada copia buena (nunca si falló), la aplicación manda a la papelera de Drive las
    que sobran (la papelera las guarda 30 días: un error de la aplicación se deshace desde Drive).
    - **Nunca borra antes de tiempo una anual,** ni la última copia buena, ni nada que no sea suyo, de su
      aplicación y ambiente. Bajar un número de retención rige para las copias que se hagan desde ese momento: las
@@ -202,13 +235,15 @@
    - **Pruebas también hace copias,** con retención corta y sin anuales: así se prueba el camino de producción sin
      juntar años de datos inventados.
 
-8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y aviso al teléfono
-   en cada cambio (RF-CF-17). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
+8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y aviso en la
+   aplicación en cada cambio (RF-CF-17, §11.10). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|
-   | Hora de la primera copia del día (hora de Argentina) | 03:00 | 03:30 | 00:00 | 23:59 |
-   | Cada cuántas horas se hace una copia (la pérdida máxima, RPO) | 6 | 24 | 1 | 24 |
+   | Cada cuántas horas se hace una copia en el horario del local (la pérdida máxima, RPO) | 2 | 8 | 1 | 8 |
+   | Hacer la copia de cierre | Sí | Sí | — | — |
+   | Minutos después del cierre para la copia de cierre | 15 | 15 | 0 | 120 |
+   | Saltear una copia programada si no hubo cambios | Sí | Sí | — | — |
    | Copias frecuentes que se guardan | 8 | 0 | 0 | 48 |
    | Copias diarias que se guardan | 7 | 3 | 1 | 60 |
    | Copias semanales que se guardan | 4 | 1 | 0 | 52 |
@@ -217,11 +252,16 @@
    | Copias hechas a mano que se guardan | 3 | 1 | 0 | 20 |
    | Copias locales en el servidor | 2 | 1 | 0 | 14 |
    | Cada cuántos días se hace la prueba de restauración | 7 | 7 | 1 | 30 |
+   | Minutos después del cierre para la prueba de restauración (después de la copia de cierre) | 60 | 60 | 15 | 600 |
    | Aviso si la prueba de restauración tarda más de (minutos) | 30 | 30 | 5 | 240 |
    | Espacio libre mínimo en el servidor para armar una copia | 10 % | 10 % | 5 % | 50 % |
    | Aviso si una copia cambia de tamaño más que | 50 % | 50 % | 10 % | 500 % |
-   | Aviso si la última copia buena tiene más de (horas) | 12 | 48 | 2 | 72 |
-   - Los máximos y mínimos de seguridad: copias al menos una vez por día, al menos una diaria, anuales al menos 10
+   | Aviso si hay cambios sin copiar hace más de (horas) | 4 | 24 | 1 | 24 |
+   - El horario del local se cambia en su propio ajuste (RF-CF-04) y su cambio también deja aviso a quienes tienen
+     `backups.manage`. La prueba de restauración siempre queda después de la copia de cierre.
+   - Los máximos y mínimos de seguridad: con cambios, al menos una copia cada 8 horas dentro del horario y una cada
+     día (la de cierre corre todos los días aunque el horario quede vacío o se apague la copia de cierre: entonces
+     corre a las 23:00), al menos una diaria, anuales al menos 10
      años en producción, y la prueba al menos una vez por mes. Una sesión robada con el permiso no puede dejar el
      sistema sin copias ni sin las legales.
 
@@ -242,12 +282,12 @@
 10. **Prueba automática de restauración** (cada N días, §8): baja de Drive la última copia buena (no la local),
     comprueba el SHA-256 contra su `.json`, la descomprime en `data/restore-test/`, la abre de solo lectura, corre
     `integrity_check` y `foreign_key_check`, compara la última migración y la cantidad de filas de cada tabla con el
-    `.json`, mide cuánto tardó y borra lo bajado. Si algo falla o tarda más que el umbral, avisa al teléfono. El
-    resultado se ve en Administración. Es la prueba de que una copia sirve: una copia nunca restaurada no es una copia.
+    `.json`, mide cuánto tardó y borra lo bajado. Si algo falla o tarda más que el umbral, deja un aviso en la
+    aplicación (§11.10). El resultado se ve en Administración. Es la prueba de que una copia sirve: una copia nunca restaurada no es una copia.
 
 11. **Prácticas de una empresa que depende de su software:**
-    1. **Pérdida máxima (RPO) y tiempo de recuperación (RTO):** el RPO es «cada cuántas horas» (inicial 6 h en
-       producción, como mucho 24 h). El RTO objetivo es la referencia de RNF-16 (2 horas, `downtime.restore`); la
+    1. **Pérdida máxima (RPO) y tiempo de recuperación (RTO):** el RPO es «cada cuántas horas» dentro del horario del
+       local (inicial 2 h, como mucho 8 h) y, fuera del horario, nada: la copia de cierre tiene el día entero. El RTO objetivo es la referencia de RNF-16 (2 horas, `downtime.restore`); la
        prueba automática mide su parte (bajar y comprobar) y el simulacro a mano, la restauración entera.
     2. **3-2-1:** base viva, copias locales y Drive fuera de Oracle (§5); más una copia que la aplicación no puede
        borrar (punto 6).
@@ -266,11 +306,12 @@
          (nunca se pisa una existente), así que pisar es borrar.
        - La aplicación nunca borra antes de tiempo una anual ni la última buena (§7), y lo que saca va a la papelera
          (30 días).
-       - **Alertas:** una copia que falta sin que la aplicación la haya sacado (§9.5), y la última buena más vieja
-         que el umbral (§8).
+       - **Alertas:** una copia que falta sin que la aplicación la haya sacado (§9.5), y cambios sin copiar hace
+         más que el umbral (§8).
        - **Riesgo que queda:** quien entra al servidor (o a la cuenta de Google) puede borrar todas las copias de Drive
-         y las locales. **Mitigación más barata:** cuando la aplicación hace una copia mensual o anual, avisa al
-         teléfono («Hay una copia mensual nueva: copiala a resguardo-produccion»), y el responsable la copia en Drive
+         y las locales. **Mitigación más barata:** cuando la aplicación hace una copia mensual o anual, deja un
+         aviso en la aplicación («Hay una copia mensual nueva: copiala a resguardo-produccion»), y quien tiene el
+         permiso la copia en Drive, con la cuenta del responsable,
          con «Hacer una copia» a `copias-de-seguridad/<app>/resguardo-<ambiente>/`. Esa copia la crea Drive, no la
          aplicación: con `drive.file` la aplicación no la ve ni la puede borrar (a confirmar en §13). El paso
          siguiente, si se quiere quitar la mano, es un segundo destino con bloqueo de objetos (Backblaze B2 o
@@ -291,15 +332,32 @@
        cinco años para los inscriptos (diez para los no inscriptos). Ferrebress no es la contabilidad del negocio,
        pero sus ventas, compras y pagos son registros de las operaciones: **las anuales se guardan 10 años** (inicial y
        mínimo en producción). El responsable lo confirma con su contador.
-    9. **Registro de las operaciones de copia:** `backup_event` guarda quién (usuario) y cuándo cambió un ajuste (con
-       el valor anterior y el nuevo), conectó o desconectó Drive, pidió una copia a mano; y, sin usuario, cada copia,
-       prueba, alerta y restauración (la escribe el script después de restaurar). Se ve en Administración (las
-       últimas 100). Es una excepción a RNF-25 (sin auditoría en el MVP), como los casos de datos del negocio que ya
-       guardan quién: a confirmar por el responsable.
-    10. **Monitoreo y alertas al teléfono** (sin datos del negocio): copia que falla, última buena vieja, tamaño que
-        salta (sobre todo si **achica**: datos perdidos o cifrados por un ataque), copia que falta en Drive, prueba de
-        restauración que falla o tarda, Drive conectado o desconectado, ajuste cambiado, copia mensual o anual para
-        resguardar.
+    9. **Quién hizo qué, por el módulo de auditoría** (RNF-25, ampliación 2): las acciones sobre las copias quedan en
+       la auditoría como cualquier otra acción, con quién, qué (antes y después), cuándo, dónde y por qué: cambiar un
+       ajuste o el horario del local, conectar o desconectar Drive (también si lo corta Google), pedir una copia a
+       mano, restaurar y cada prueba de restauración que falla. Este módulo no tiene un registro propio.
+       - **`backup_run` no es auditoría:** es el estado de las operaciones (cada copia, prueba y restauración, con
+         su resultado, tamaño, suma de control y contador de cambios) que necesitan la pantalla, la retención y el
+         temporizador. Administración muestra de ahí las últimas operaciones.
+       - **La restauración por SSH** no pasa por un pedido de la aplicación: el script deja en `backup_run` una fila
+         de restauración marcada «sin auditar» (qué copia, la base de antes, cuándo y que fue por la terminal del
+         servidor). Al arrancar, la aplicación la pasa al módulo de auditoría (quién: el acceso por SSH al servidor;
+         por qué: la restauración solo se hace por la terminal, RF-CF-14), la marca auditada y abre el aviso de
+         §11.10.
+    10. **Monitoreo y avisos dentro de la aplicación**, a **todos** los que tienen `backups.manage`, no solo a quien
+        hizo algo: así los demás ven lo que hace una sesión robada. Avisan: copia que falla, cambios sin copiar viejos, tamaño
+        que salta (sobre todo si **achica**: datos perdidos o cifrados por un ataque), copia que falta en Drive, prueba
+        de restauración que falla o tarda, Drive conectado o desconectado, ajuste cambiado (con quién y el valor
+        anterior y el nuevo, también del horario del local), copia mensual o anual para resguardar, restauración hecha.
+        - **Mecanismo: las anomalías** (CU-03, RF-AN-01): tienen estado abierto o revisado, cantidad en el menú,
+          «Marcar revisada» con comentario, cierre solo (por ejemplo, «hay cambios sin copiar desde hace 5 horas» se cierra
+          con la siguiente buena) y llegan en vivo a las pantallas abiertas (ADR-0030). Hoy toda anomalía la ve quien tiene
+          `anomalies.view`; se suma que **cada tipo de anomalía declara el permiso con que se ve** (por defecto
+          `anomalies.view`; las de copias, `backups.manage`). La lista de Anomalías, la cantidad del menú y los eventos
+          en vivo se filtran por ese permiso, y Anomalías aparece en el menú con `anomalies.view` o con cualquier
+          permiso de un tipo. Marcar revisada una de copias pide `backups.manage`. Las mismas reglas sirven para los
+          avisos de secretos y de números de seguridad (ADR-0049).
+        - Sin datos del negocio ni secretos en el texto del aviso.
     11. **Procedimiento escrito y separación de funciones:** la restauración es solo por SSH, por el responsable,
         con la guía (§12); ninguna pantalla restaura, ni con el permiso de las copias. Quien administra las copias en
         la aplicación no puede pisar la base.
@@ -316,8 +374,9 @@
     - `<copia>`: la baja (o toma la local), comprueba el SHA-256, el nombre (capa 4: otra aplicación u otro ambiente
       se rechazan), `integrity_check` y la migración; para el servicio, deja la base de antes al lado
       (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, **vuelve a aplicar las supresiones**
-      (§11.7), arranca, espera la salud, registra la restauración y avisa al teléfono. `data/secrets/` y los archivos
-      no se tocan.
+      (§11.7), deja la restauración en `backup_run` «sin auditar» (§11.9), arranca y espera la salud. `data/secrets/`
+      y los archivos no se tocan. Por SSH no se puede avisar en vivo: al arrancar, la aplicación la pasa a la
+      auditoría y abre el aviso «Se restauró la copia `<nombre>`» para quienes tienen `backups.manage`.
     - `desde-archivo <archivo.db.gz>`: lo mismo con una copia bajada a mano (por ejemplo, desde `resguardo-…/`),
       pasada por `scp`.
     - En una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la cuenta del
@@ -341,7 +400,7 @@
 ## Justificación
 - **Seguridad y resguardo (1):** copias consistentes, comprobadas y probadas fuera de Oracle, varias por día, con
   RPO y RTO declarados; 3-2-1 con un resguardo que la aplicación no puede borrar; `drive.file` limita un token robado
-  a su ambiente; solo la cuenta de `OWNER_EMAIL`; todo cambio con permiso exclusivo, confirmación, aviso y registro;
+  a su ambiente; solo la cuenta de `OWNER_EMAIL`; todo cambio con permiso exclusivo, confirmación, aviso y auditoría;
   límites que no dejan quedarse sin copias; restaurar solo por SSH; supresiones que sobreviven a una restauración.
 - **Batería y datos (2):** nada pasa por los dispositivos.
 - **Velocidad (3):** segundos por copia; ninguna pantalla espera a Google.
@@ -363,8 +422,15 @@
 - Un paso a mano en Drive por ambiente (mover la carpeta) y otro por mes (el resguardo); un proyecto de Google Cloud
   por ambiente.
 - Un temporizador dentro del servidor (§6); si el servidor está caído a la hora, la tarea se hace al volver.
+- **Las copias corren mientras se puede estar vendiendo** (excepción a RNF-16, §6): unos segundos de lectura de la
+  base, sin frenar las ventas.
+- Un disparador por tabla del negocio para el contador de cambios, y un chequeo que lo exige.
 - Depender de Google para las copias fuera del servidor: si corta el acceso, quedan las locales y avisa.
-- Una excepción a RNF-25 (el registro de las operaciones de copia), si el responsable la aprueba.
+- **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso la abre:** una copia rota o una sesión
+  robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
+- **Quién hizo qué con las copias depende de la ampliación de auditoría**, que se construye justo después: hasta
+  entonces, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar la auditoría, las
+  acciones de §11.9 se enganchan a ella.
 - La copia se restaura entera: no hay restauración de un solo dato.
 
 ## Se revisa si
@@ -372,9 +438,13 @@
   passkey del responsable (WebAuthn PRF); dos passkeys y un código de recuperación impreso, guardado fuera del local.
   Las passkeys están atadas al dominio (RP ID, ADR-0031): cambiar de dominio obliga a volver a envolver la llave antes
   de dar de baja el viejo. Las supresiones (`supresiones.json`) y los `.json` se cifran igual.
+- **Idea a futuro, sin planificar: notificaciones del navegador (Web Push)** a los dispositivos de quienes tienen el
+  permiso, para que un aviso llegue sin abrir la aplicación. Necesita su propia llave (VAPID) y que cada persona lo
+  acepte en su dispositivo.
 - **Segundo destino con bloqueo de objetos** (Backblaze B2 o Cloudflare R2): si el resguardo a mano no se hace, o
   pasa a producción con ventas reales; recién ahí se arma la interfaz común a los dos proveedores.
 - La prueba con un cliente real (§13) no se comporta como se describe.
-- La copia comprimida pasa de 500 MB o tarda más de 5 minutos.
+- La copia comprimida pasa de 500 MB o tarda más de 5 minutos, o una copia en el horario frena las ventas
+  (`time.server` sube en los minutos de la copia).
 - Google pone `drive.file` como sensible o restringido.
 - El contador del responsable indica otros plazos de conservación.

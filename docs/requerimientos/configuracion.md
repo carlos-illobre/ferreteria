@@ -26,7 +26,8 @@
   | Categorías de costos fijos | Administración | RF-RE-03 |
   | Usuarios autorizados | Administración | RF-US-01 |
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
-  | Copias de seguridad: hora y frecuencia, copias que se guardan de cada tipo y años de las anuales, copias locales, frecuencia de la prueba de restauración y umbrales de espacio, tamaño y antigüedad (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
+  | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
+  | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales, copias locales, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
 
 ## Copias de seguridad (ampliación, CU-20)
 
@@ -49,11 +50,13 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
 - **RF-CF-08** `[SI?]` **Solo la cuenta del responsable:** se conecta únicamente la cuenta de Google del ancla del
   SuperAdministrador (RF-US-30); cualquier otra se rechaza sin decir cuál es la correcta, y ninguna pantalla muestra
   ese correo. Nadie ve ni escribe el acceso a Drive: lo recibe el servidor directo de Google.
-- **RF-CF-09** `[SI?]` **Cuándo y cuánto se puede perder:** a la hora y cada cuántas horas que se eligen en
-  Administración, como mucho cada 24 horas (al principio, cada 6 horas en producción, desde las 3 de la mañana), y
-  cuando se toca «Hacer una copia ahora». Lo que se puede perder es lo hecho desde la última copia (RPO). El tiempo
-  de recuperación objetivo es el de RNF-16. Una sola copia a la vez; si el servidor estaba caído a la hora, la hace al
-  volver. Además de Drive, el servidor guarda las últimas copias locales para restaurar rápido.
+- **RF-CF-09** `[SI]` **Cuándo y cuánto se puede perder:** dentro del horario del local, cada cuántas horas se
+  elige en Administración (al principio, cada 2; entre 1 y 8), más una **copia de cierre** todos los días, que tiene
+  el día entero, y cuando se toca «Hacer una copia ahora». Una copia programada **se saltea si nada cambió** desde la
+  última buena (un domingo, un feriado). Valores iniciales recomendados: el administrador los cambia. Lo que se puede
+  perder es lo hecho desde la última copia (RPO: «cada cuántas horas» dentro del horario). El tiempo de recuperación
+  objetivo es el de RNF-16. La prueba de restauración corre después del cierre. Una sola copia a la vez; si el
+  servidor estaba caído a la hora, la hace al volver. Además de Drive, el servidor guarda las últimas copias locales para restaurar rápido.
 - **RF-CF-10** `[SI?]` **Retención:** se guardan las últimas N copias de cada tipo (frecuentes, diarias, semanales,
   mensuales, hechas a mano) y una por año durante N años (al principio y como mínimo, 10 en producción, por la
   conservación legal); todo N en Administración, dentro de límites. Las más viejas se borran solas; nunca la última
@@ -65,10 +68,11 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
   tamaño, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
   de cada tipo, cuánto ocupan en Drive, la próxima copia, el registro de las operaciones, «Hacer una copia ahora» y
   «Desconectar».
-- **RF-CF-13** `[SI?]` **Avisos al teléfono del responsable**, sin datos del negocio: al conectar y al desconectar
+- **RF-CF-13** `[SI?]` **Avisos dentro de la aplicación** a **todas** las personas con el permiso de las copias (no
+  solo a quien hizo algo), como anomalías que solo ven ellas, sin datos del negocio: al conectar y al desconectar
   Google Drive (también si lo corta Google), al cambiar un ajuste, cuando una copia falla, cuando su tamaño salta
-  (sobre todo si achica), cuando falta en Drive una copia que el sistema no sacó, cuando la última buena es más vieja
-  que el umbral, cuando la prueba de restauración falla o tarda, y cuando hay una copia mensual o anual nueva para
+  (sobre todo si achica), cuando falta en Drive una copia que el sistema no sacó, cuando hay cambios sin copiar hace
+  más que el umbral, cuando la prueba de restauración falla o tarda, y cuando hay una copia mensual o anual nueva para
   copiar al resguardo.
 - **RF-CF-14** `[SI?]` **Restaurar solo por la terminal:** una copia se restaura solo por SSH, con un script y la
   guía de operación, que comprueban la copia antes de usarla y dejan la base anterior al lado. Ninguna pantalla
@@ -83,9 +87,9 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
 - **RF-CF-19** `[SI?]` **Supresiones que sobreviven a una restauración:** cada supresión de datos personales (por
   ejemplo, borrar un cliente) se anota fuera de la base, sin el dato, y se guarda también en Drive; después de
   restaurar una copia, se vuelve a aplicar todo lo suprimido después de esa copia (Ley 25.326, art. 16).
-- **RF-CF-20** `[SI?]` **Registro de las operaciones de copia:** quién y cuándo cambió un ajuste (con el valor anterior
-  y el nuevo), conectó o desconectó Drive o pidió una copia a mano; y cada copia, prueba, alerta y restauración. Es
-  una excepción a RNF-25.
+- **RF-CF-20** `[SI?]` **Registro de las operaciones de copia:** Administración muestra las últimas copias, pruebas y
+  restauraciones con su resultado. Quién cambió un ajuste, conectó o desconectó Drive, pidió una copia a mano o
+  restauró queda en la auditoría (RNF-25), también la restauración hecha por la terminal.
 
 ## Secretos y números de seguridad (ADR-0049)
 
@@ -96,7 +100,8 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
   - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
     cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`»,
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
-    confirmar justo antes (RF-US-29); cada cambio avisa al teléfono del responsable; se prueban antes de guardarlos.
+    confirmar justo antes (RF-US-29); cada cambio deja un aviso dentro de la aplicación a todas las personas con ese permiso; se prueban antes de
+    guardarlos.
   - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) son ajustes comunes
     de Administración, en la base: entran en las copias.
   - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
@@ -104,4 +109,5 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
 - **RF-CF-17** `[SI?]` **Números de seguridad:** los que protegen el acceso o los datos (la ventana de la
   confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de ingreso, los
   mínimos de las copias de seguridad) tienen mínimo y máximo fijos en el código, así Administración no los puede
-  llevar más allá de un límite seguro, y cambian solo con un permiso exclusivo, confirmación y aviso al teléfono.
+  llevar más allá de un límite seguro, y cambian solo con un permiso exclusivo y confirmación, con un aviso dentro de la aplicación a todas las personas
+  con ese permiso.

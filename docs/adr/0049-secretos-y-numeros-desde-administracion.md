@@ -55,7 +55,9 @@
    2. **Fuera de la base:** cada uno en su archivo de `data/secrets/`, así nunca entra en una copia ni en un registro.
       El servidor lo escribe con un nombre temporal y lo renombra, para no dejarlo a medias.
    3. **Permiso exclusivo con confirmación** (ADR-0047 §8).
-   4. **Aviso al teléfono en cada cambio** (qué secreto, nunca su valor), por `data/notices/` (ADR-0032 §4).
+   4. **Aviso en la aplicación en cada cambio** (cargado, reemplazado o borrado; qué secreto, nunca su valor) a
+      **todos** los que tienen el permiso de esa pantalla de secretos, no solo a quien lo hizo: así los demás ven lo
+      que hace una sesión robada. Es una anomalía que se ve con ese permiso (ADR-0048 §11.10).
    5. **Se valida antes de guardar:** una clave de IA, con un pedido barato al proveedor; el token de GitHub, leyendo
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no
       pasa, no se guarda y se dice por qué.
@@ -65,14 +67,15 @@
    son). `env.example` los conserva **solo como valor inicial**: al arrancar, si la tabla de ajustes no tiene el
    valor, el servidor copia el de `env`; después manda la base, y cambiar `env` ya no hace nada. Así una instalación
    nueva queda lista sin entrar a la aplicación.
-5. **Lo que la aplicación nunca ve queda afuera de ella**, porque Ferrebress no puede ni debe tocarlo: el tema de ntfy
-   del despliegue, los secretos de GitHub Actions y la configuración de TLS y de Caddy.
+5. **Lo que la aplicación nunca ve queda afuera de ella**, porque Ferrebress no puede ni debe tocarlo: el canal del
+   despliegue, los secretos de GitHub Actions y la configuración de TLS y de Caddy.
 6. **Todo número que afecta a la aplicación se configura en Administración** (RF-CF-03), también los horarios y las
    frecuencias.
    - Los **números de seguridad** tienen un mínimo y un máximo **fijos en el código**: Administración no los puede
      llevar más allá de un límite seguro. Ejemplos: la ventana de la confirmación, la de la prueba reciente para
      registrar una huella, los límites de los códigos del QR, los límites de intentos de ingreso.
-   - Un número de seguridad cambia solo con un permiso exclusivo, confirmación y aviso al teléfono.
+   - Un número de seguridad cambia solo con un permiso exclusivo y confirmación, y deja un aviso en la aplicación
+     (con quién, el valor anterior y el nuevo) a todos los que tienen el permiso que lo cambia.
    - Los números del negocio siguen la regla común de los parámetros (permiso «Parámetros», validados con su rango).
    - **Este ADR no cambia los números de hoy.** La ampliación «Todo número se configura en Administración»
      ([ampliaciones.md](../plan/ampliaciones.md)) empieza con un inventario de los números fijos del código, cada uno
@@ -94,11 +97,16 @@
 - Rotar el secreto del cliente de Google del ingreso, o cambiar el ancla, pide SSH.
 - Un secreto del grupo 2 pasa por el navegador de quien lo carga (por HTTPS, sin guardarse en el dispositivo).
 - Una sesión robada y confirmada puede reemplazar una clave del grupo 2 (por ejemplo, la de IA por una suya); el aviso
-  al teléfono lo muestra, pero el cambio ya está hecho hasta que el responsable lo vuelve atrás.
+  en la aplicación lo muestra, pero el cambio ya está hecho hasta que alguien con el permiso lo vuelve atrás.
+- **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso la abre:** un cambio de una sesión
+  robada puede pasar uno o dos días sin que nadie se entere.
 - Después de restaurar en una máquina nueva hay que volver a cargar los secretos del grupo 2 y reconectar Drive.
 - Cada número de seguridad necesita su límite decidido y probado.
 - Un ajuste del grupo 3 que se cambia en `env` después de la primera vez no hace nada: manda la base.
 
 ## Se revisa si
-Un secreto nuevo no encaja en ningún grupo (por ejemplo, uno que se necesita para arrancar pero que se quiere rotar
-seguido), o un secreto del grupo 2 no se puede validar antes de guardarlo.
+- Un secreto nuevo no encaja en ningún grupo (por ejemplo, uno que se necesita para arrancar pero que se quiere rotar
+  seguido), o un secreto del grupo 2 no se puede validar antes de guardarlo.
+- **Idea a futuro, sin planificar:** notificaciones del navegador (Web Push) a los dispositivos de quienes tienen el
+  permiso, para que un aviso llegue sin abrir la aplicación. Necesita su propia llave (VAPID) y que cada persona lo
+  acepte en su dispositivo.

@@ -17,16 +17,21 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   propio proyecto de Google Cloud con `drive.file`; las carpetas `copias-de-seguridad/ferrebress/` y
   `resguardo-produccion/` creadas a mano en el Drive del responsable.
 - **Qué ya existe:** `VACUUM INTO` en `switch.sh` y `data-copy.sh`; las copias de `switch.sh`, que nunca salen de la
-  máquina (ADR-0032 §5); el canal de avisos al teléfono (`data/notices/`).
+  máquina (ADR-0032 §5); las anomalías (CU-03), que hoy se ven enteras con `anomalies.view`.
 - **Qué agrega:** solo la base, comprobada, comprimida y con suma de control, en una carpeta propia de cada
-  aplicación y ambiente en el Drive del responsable, con copias locales; a la hora y con la frecuencia de
-  Administración (RPO inicial de 6 horas) y a pedido; retención abuelo-padre-hijo con anuales por 10 años; prueba
-  automática de restauración; alertas; registro de las operaciones; supresiones que se vuelven a aplicar al
+  aplicación y ambiente en el Drive del responsable, con copias locales; dentro del horario del local cada N horas
+  (RPO inicial de 2 horas), una copia de cierre todos los días, salteando las que no tienen cambios, y a pedido;
+  retención abuelo-padre-hijo con anuales por 10 años; prueba
+  automática de restauración después del cierre; avisos dentro de la aplicación a todos los que tienen
+  `backups.manage`; registro de las operaciones; supresiones que se vuelven a aplicar al
   restaurar; restauración y simulacro solo por SSH con `deploy/backup-restore.sh`.
 - **Primera tarea:** probar con un cliente real el comportamiento de Google en que se apoya el diseño (ADR-0048 §13);
   si no se comporta así, el ADR vuelve al responsable.
 - **Tareas que se esperan:** la prueba real; el módulo `src/backend/backup/` con `drive/` (copia, comprobaciones,
-  retención, prueba de restauración, temporizador hasta la próxima tarea); `data/secrets/` para el token; el
+  retención, prueba de restauración, temporizador hasta la próxima tarea); el horario del local como ajuste de
+  Administración; el contador de cambios `db_change` con sus disparadores y el chequeo que los exige; que cada tipo de
+  anomalía declare con qué permiso se ve (las de copias, con `backups.manage`) y que la lista, la cantidad del menú y
+  los eventos en vivo filtren por ese permiso; `data/secrets/` para el token; el
   registro de supresiones; que una base sin sus archivos arranque limpia (filas sin archivo, lecturas y planillas
   pendientes descartadas); las rutas y la parte de Administración con sus ajustes y su registro (diseño de la
   pantalla con capturas, Constitución 2.1.2 y 2.1.3); `deploy/backup-restore.sh`, `APP_RESTORE_COMMAND` y
@@ -34,9 +39,19 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 - **Sin Drive:** si Drive no está conectado o falla, la aplicación sigue andando igual, guarda sus copias locales y
   Administración lo dice.
 
-## 2. Parsers de planillas generados solos
+## 2. Auditoría: quién, qué, cuándo, dónde y por qué
 
+- **Qué agrega:** toda acción en la aplicación queda registrada con quién la hizo, qué hizo (antes y después),
+  cuándo, dónde (dispositivo o sesión, y pantalla) y por qué (el permiso y el rol que se la dieron, y la
+  confirmación que usó), enganchada al único punto de escritura (ADR-0023 §7). Las copias de seguridad registran ahí
+  sus acciones (ADR-0048 §11.9).
+- Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
 - **Empieza:** al terminar «Copias de seguridad en Google Drive».
+- **Análisis:** pendiente.
+
+## 3. Parsers de planillas generados solos
+
+- **Empieza:** al terminar «Auditoría».
 - **Necesita:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
 - **Qué ya existe:** una planilla que ningún parser reconoce queda pendiente con su anomalía; «Pedir el parser
   nuevo» abre un *issue* público con una muestra anonimizada por reglas fijas, sin IA (RF-LP-02, RF-LP-04,
@@ -65,24 +80,34 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   Lo peor que logra un texto malicioso es un parser que lee mal: lo frenan la prueba con la planilla real al
   desplegar (RF-LP-04) y la revisión del PR.
 
-## 3. Secretos y ajustes públicos desde Administración
+## 4. Secretos y ajustes públicos desde Administración
 
-- **Orden:** a decidir por el responsable, después de las copias de seguridad.
+- **Orden:** cuarta, después de los parsers.
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–5 y §7 (propuesto), RF-CF-16.
 - **Qué agrega:**
   - cargar desde Administración las claves de IA y el token de GitHub de los *issues*, solo de escritura, en
-    `data/secrets/`, con permiso exclusivo, confirmación, aviso al teléfono y prueba antes de guardar;
+    `data/secrets/`, con permiso exclusivo, confirmación, aviso dentro de la aplicación a todos los que tienen el permiso
+    de esa pantalla y prueba antes de guardar;
   - pasar `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` a la tabla de ajustes de la base, editables en Administración, con
     el valor de `env` solo como inicial.
 - **Qué no toca:** `OWNER_EMAIL` y el cliente de Google del ingreso siguen en `env`, solo por SSH; los secretos de
   infraestructura siguen fuera de la aplicación.
 
-## 4. Todo número se configura en Administración
+## 5. Todo número se configura en Administración
 
-- **Orden:** a decidir por el responsable, después de las copias de seguridad.
+- **Orden:** quinta, después de los secretos.
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (propuesto), RF-CF-03, RF-CF-17.
 - **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
   seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
 - **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
-  exclusivo, confirmación y aviso al teléfono. Incluye los que hoy se declaran fuera de Administración (por ejemplo,
+  exclusivo, confirmación y aviso dentro de la aplicación a todos los que tienen el permiso que lo cambia. Incluye los que hoy se declaran fuera de Administración (por ejemplo,
   los límites de roles de ADR-0047 §2).
+
+## Ideas a futuro, sin planificar
+
+No son ampliaciones pedidas: quedan anotadas para cuando el responsable las quiera evaluar.
+
+- **Notificaciones del navegador (Web Push)** a los dispositivos de quienes tienen el permiso de cada aviso, para que
+  un aviso (una copia rota, un secreto cambiado) llegue sin abrir la aplicación. Necesita su propia llave (VAPID) y
+  que cada persona lo acepte en su dispositivo. Hoy los avisos se ven recién al abrir la aplicación (ADR-0048 §11.10,
+  ADR-0049).

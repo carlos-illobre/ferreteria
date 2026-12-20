@@ -60,6 +60,9 @@ depende de él.
   **2 horas** por caída es una **referencia medida** (`downtime.restore`), no un tiempo garantizado. La
   disponibilidad del mes (`uptime.window`) se mide, sin un porcentaje fijo como objetivo. Los dos
   valores se miden (RNF-20) y se ajustan con el uso. Fuera de la ventana se hace el mantenimiento.
+  `[OK]` El horario del local es un ajuste de Administración (RF-CF-04) y la ventana sigue a ese horario.
+  `[OK]` **Excepción:** las copias de seguridad corren dentro del horario (unos segundos de lectura de la base, sin
+  frenar las ventas), porque perder las ventas del día pesa más (ADR-0048 §6).
 - **RNF-28** `[SI]` **Primero, eventos; temporizadores solo si no hay alternativa:** una tarea se
   dispara siempre por un evento (un pedido, un arranque, un aviso, una acción del usuario). Un
   temporizador (cron, systemd timers, `setInterval`, bucles con espera) se usa **solo si no existe**
@@ -85,10 +88,10 @@ depende de él.
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
   - `[OK]` Una operación confirmada queda escrita en disco antes de responder (ADR-0021).
   - `[SI?]` **Respaldos: solo la base**, fuera de Oracle, en el Google Drive del responsable, con copias locales en
-    el servidor, a la hora, con la frecuencia y la retención de Administración (al principio, cada 6 horas; 8
-    frecuentes, 7 diarias, 4 semanales, 12 mensuales y una anual por 10 años), probadas solas cada semana (RF-CF-05 a
-    RF-CF-15, RF-CF-18 a RF-CF-20, ADR-0048, propuesto). Pérdida máxima (RPO): lo hecho desde la última copia (6 horas
-    con los valores iniciales, nunca más de 24). Las fotos, las planillas y las capturas no van: se vuelven a sacar o a
+    el servidor, en el horario del local cada N horas más una al cierre, salteando las que no tienen cambios, con la
+    frecuencia y la retención de Administración (al principio, cada 2 horas; 8 frecuentes, 7 diarias, 4 semanales, 12 mensuales y una anual por 10 años), probadas solas cada semana (RF-CF-05 a
+    RF-CF-15, RF-CF-18 a RF-CF-20, ADR-0048, propuesto). Pérdida máxima (RPO): lo hecho desde la última copia (2 horas
+    dentro del horario con los valores iniciales, nunca más de 8). Las fotos, las planillas y las capturas no van: se vuelven a sacar o a
     pedir.
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
@@ -136,11 +139,12 @@ depende de él.
   12 GB de memoria sin swap, unos 190 GB de disco, Ubuntu 24.04 LTS, región de Brasil, IP pública
   reservada. Es **compartida** con otra aplicación: cada una con su usuario, su motor de contenedores sin root (Ferrebress: Podman, ADR-0045) y un
   bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
-- **RNF-25** `[SI]` Auditoría **fuera del MVP**: ninguna operación guarda quién la hizo ni cuándo con fines de
-  auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
-  funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
-  apertura y cierre de caja) guardan el usuario como **dato del negocio**, no como auditoría.
-  `[SI?]` Excepción propuesta: el registro de las operaciones de copia de seguridad (RF-CF-20, ADR-0048 §11.9).
+- **RNF-25** `[SI]` **Auditoría en el MVP:** toda acción en la aplicación queda registrada con quién, qué, cuándo,
+  dónde y por qué (el permiso y el rol que la permitieron), por su propia ampliación
+  ([ampliaciones.md](../plan/ampliaciones.md) 2), enganchada al único punto de escritura (ADR-0023 §7). El detalle
+  está en esa ampliación. Los cinco casos en que la funcionalidad muestra quién hizo algo (precio a mano,
+  Sugerencias, anomalías, movimientos de stock, apertura y cierre de caja) guardan además el usuario como **dato del
+  negocio**.
 
 ## Portabilidad de la base
 - **RNF-26** `[SI]` Todo lo que toca SQLite se escribe para que **pasar a PostgreSQL sea rápido y sin
