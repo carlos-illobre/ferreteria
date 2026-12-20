@@ -116,8 +116,9 @@ jobs:
 
   # Las pruebas de `pnpm test` en dos partes. Cada parte guarda sus resultados y su cobertura sin medirla contra
   # el tope (una parte sola no cubre todo); `revisar` las junta y exige el 100 % de vitest.config.ts sobre el total.
+  # Sin `matrix` en el nombre: GitHub agrega la parte solo («pruebas (1)»), y salteado se lee «pruebas» (un trabajo
+  # salteado no expande la matriz y mostraría la expresión tal cual).
   pruebas:
-    name: pruebas (parte ${{ matrix.parte }} de 2)
     needs: cambios
     if: needs.cambios.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
