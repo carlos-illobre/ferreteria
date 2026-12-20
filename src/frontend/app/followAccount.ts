@@ -1,7 +1,9 @@
 // RNF-29 RF-US-24 (ADR-0047 §3): what the device keeps and shows follows who is in and what they may do now. Another
 // account (signing in over the screen, or on a device someone else used last) finds nothing of the one before: the
 // catalog and the sale in progress go. A permission lost takes what needed it: the catalog (catalogReaders) and the
-// sale («Vender»). A change of either opens the screen again, so it shows only what the server sends now.
+// sale («Vender»). A change of either opens the screen again, so it shows only what the server sends now. RF-US-29:
+// a change of power waiting for a confirmation was the other account's: it is dropped, never made in the new one's
+// name.
 import { localValue } from "@lib/storage/localValue";
 import { canAny } from "@modules/access/shared/can";
 import type { PermissionId } from "@modules/access/shared/types";
@@ -9,6 +11,7 @@ import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
 import { forgetKeptSale } from "@features/sell/keptSale";
 import { catalogReaders } from "@shared/catalog/catalogReaders";
 import type { SignedInAccount } from "@shared/login/types";
+import { answerConfirm } from "./confirmAgain";
 import { screenReload } from "./screenReload";
 
 // Who was in last on this device, as a mark of their email: it outlives the session, so not the email itself.
@@ -44,10 +47,17 @@ const isSameSet = (one: ReadonlySet<PermissionId>, other: ReadonlySet<Permission
 const changedOnScreen = (before: WhoWasIn, isOther: boolean, now: ReadonlySet<PermissionId>): boolean =>
   before.permissions !== null && (isOther || !isSameSet(before.permissions, now));
 
+// What the one before left waiting: the sale in progress and a change of power to confirm.
+const forgetOther = (): void => {
+  forgetKeptSale();
+  answerConfirm(false);
+};
+
 export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): void => {
   const isOther = wasOnDevice(account.email) || wasOnScreen(before, account.email);
   const now = new Set(permissions);
-  if (isOther || !now.has("sell.charge")) forgetKeptSale();
+  if (isOther) forgetOther();
+  else if (!now.has("sell.charge")) forgetKeptSale();
   void catalogReader(canAny(now, catalogReaders), isOther);
   if (changedOnScreen(before, isOther, now)) screenReload.value += 1;
 };

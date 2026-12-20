@@ -6,7 +6,7 @@ import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
 import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
-import type { RoleChoice, UserRoles } from "@shared/roles/types";
+import type { RoleChoice } from "@shared/roles/types";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -71,13 +71,22 @@ export const removeCategory = async (name: string): Promise<string[]> =>
 // CU-19: the roles of the person, kept for Roles to count them.
 const rolesOf = (email: string): string[] => (mockUserRoles[email] ??= []);
 
-export const giveRole = async (email: string, roleId: string): Promise<UserRoles> => {
+const giveRole = (email: string, roleId: string): void => {
   const roles = rolesOf(email);
   if (!roles.includes(roleId)) roles.push(roleId);
-  return { roles: [...roles] };
 };
 
-export const takeRole = async (email: string, roleId: string): Promise<UserRoles> => {
+const takeRole = (email: string, roleId: string): void => {
   mockUserRoles[email] = rolesOf(email).filter((id) => id !== roleId);
-  return { roles: [...rolesOf(email)] };
+};
+
+export const saveRoleSteps = async (
+  email: string,
+  steps: { roleId: string; isGiven: boolean }[],
+  onSaved: (roleId: string) => void,
+): Promise<void> => {
+  for (const { roleId, isGiven } of steps) {
+    (isGiven ? giveRole : takeRole)(email, roleId);
+    onSaved(roleId);
+  }
 };

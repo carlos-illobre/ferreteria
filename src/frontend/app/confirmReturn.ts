@@ -1,11 +1,13 @@
 // RF-US-29 on the computer (ADR-0047 §8): back from Google on the screen that asked (?google=<result>), the
 // confirmation opens again where it was: confirmed, ready to make the kept change with one touch; another account
-// or not confirmed, asking again. The result leaves the address, so «Actualizar» does not repeat it.
+// or not confirmed, asking again. With nothing kept (a link, Back from Google) nothing opens. The result leaves the
+// address, so «Actualizar» does not repeat it.
 import { http } from "@lib/http/http";
+import { HttpError } from "@lib/http/HttpError";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
 import type { GoogleConfirmResult } from "@shared/login/types";
-import { takePendingAction } from "./confirmAgain";
+import { hasPendingActions, takePendingActions } from "./confirmAgain";
 import { findScreen } from "./findScreen";
 import { frameAlerts, type PowerConfirm } from "./frame/frameAlerts";
 import { screenReload } from "./screenReload";
@@ -18,28 +20,39 @@ const states: Record<GoogleConfirmResult, PowerConfirm> = {
 
 const SAVED = "Listo: se guardó el cambio";
 
+// Only what this tab sent to Google opens again.
+const open = (result: GoogleConfirmResult): void => {
+  if (hasPendingActions()) frameAlerts.powerConfirm.value = states[result];
+};
+
 export const readConfirmReturn = (): void => {
   const url = new URL(location.href);
   const result = url.searchParams.get("google") ?? "";
   if (!Object.hasOwn(states, result) || findScreen(url.pathname)?.isFrameless) return;
-  frameAlerts.powerConfirm.value = states[result as GoogleConfirmResult];
+  open(result as GoogleConfirmResult);
   url.searchParams.delete("google");
   history.replaceState(history.state, "", url);
 };
 
-// «Guardar el cambio»: the kept action goes again, as it was; the screen then loads what changed.
+const isCancelled = (error: unknown): boolean => error instanceof HttpError && error.kind === "cancelled";
+
+// «Guardar el cambio»: the kept actions go again, as they were, in turn; the screen then loads what changed. Not
+// confirmed again (the confirmation ran out and the person cancelled), the gate already said «No se hizo el cambio».
 export const repeatPendingAction = async (): Promise<void> => {
   frameAlerts.powerConfirm.value = null;
-  const action = takePendingAction();
+  const actions = takePendingActions();
   const save = async (): Promise<boolean> => {
-    if (!action) return true;
-    const isSaved = await http.post(action.path, JSON.parse(action.body), action.key).then(
-      () => true,
-      () => false,
-    );
-    if (isSaved) screenReload.value += 1;
-    return isSaved;
+    await http.again(actions);
+    screenReload.value += 1;
+    return true;
   };
-  if (await save()) showToast({ text: SAVED, isOk: true, icon: "shield-check" });
-  else showFailure({ text: "No se pudo guardar el cambio", retriedText: SAVED, onRetry: save });
+  const failed = (error: unknown): void => {
+    if (isCancelled(error)) return;
+    showFailure({
+      text: "No se pudo guardar el cambio",
+      retriedText: SAVED,
+      onRetry: () => save().catch(() => false),
+    });
+  };
+  await save().then(() => showToast({ text: SAVED, isOk: true, icon: "shield-check" }), failed);
 };

@@ -19,8 +19,8 @@ export interface HttpSettings {
   signInAgain: ((path: string) => Promise<boolean>) | null;
   onAccountRemoved: (() => void) | null;
   // RF-US-29: asks the person to confirm who acts; resolves true once they did, so the action is repeated, or false
-  // when they cancelled it.
-  confirmAgain: ((action: PendingAction) => Promise<boolean>) | null;
+  // when they cancelled it. The action refused comes first, then the ones of its series that go after it.
+  confirmAgain: ((actions: PendingAction[]) => Promise<boolean>) | null;
 }
 
 export const httpSettings: HttpSettings = {

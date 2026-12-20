@@ -1,5 +1,6 @@
 // The roles of each person in Administración (CU-19 RF-US-18, RF-US-27; RF-GE-02): they change on screen at once and
-// are saved one role at a time; what fails to save is said, and «Reintentar» saves it.
+// are saved one role at a time, and «Se guardaron» is said once they are; what fails to save is said, and
+// «Reintentar» saves it.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
 import type { HttpErrorKind } from "@lib/http/HttpError";
@@ -18,6 +19,8 @@ const loaded = async (): Promise<Admin & UserRoleActions> => {
 const rolesOf = (store: Admin, email: string): string[] | undefined =>
   store.users.value.find((user) => user.email === email)?.roles;
 const settled = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
+const stepsSent = (): unknown =>
+  vi.mocked(api.saveRoleSteps).mock.calls.map(([email, steps]) => [email, steps]);
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -29,18 +32,35 @@ describe("the roles of a person", () => {
     const store = await loaded();
     store.saveUserRoles("usuario3@ejemplo.com", ["mostrador", "encargado"]);
     expect(rolesOf(store, "usuario3@ejemplo.com")).toEqual(["mostrador", "encargado"]);
-    expect(lastToast()).toMatchObject({ text: "Se guardaron los roles de usuario3@ejemplo.com", isOk: true });
     await settled();
-    expect(api.takeRole).toHaveBeenCalledWith("usuario3@ejemplo.com", "deposito");
-    expect(api.giveRole).toHaveBeenCalledWith("usuario3@ejemplo.com", "encargado");
-    expect(vi.mocked(api.takeRole).mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(api.giveRole).mock.invocationCallOrder[0] ?? 0,
-    );
+    expect(stepsSent()).toEqual([
+      [
+        "usuario3@ejemplo.com",
+        [
+          { roleId: "deposito", isGiven: false },
+          { roleId: "encargado", isGiven: true },
+        ],
+      ],
+    ]);
+    expect(lastToast()).toMatchObject({ text: "Se guardaron los roles de usuario3@ejemplo.com", isOk: true });
+  });
+
+  it("RF-US-29 (audit UI-6): «Se guardaron» shows only once the server saved them", async () => {
+    const store = await loaded();
+    let saved: () => void = () => undefined;
+    vi.mocked(api.saveRoleSteps).mockReturnValueOnce(new Promise((resolve) => (saved = resolve)));
+    store.saveUserRoles("usuario3@ejemplo.com", ["mostrador", "encargado"]);
+    await settled();
+    expect(lastToast()).toBeUndefined();
+    saved();
+    await settled();
+    expect(lastToast()?.text).toBe("Se guardaron los roles de usuario3@ejemplo.com");
   });
 
   it("RF-US-18: one's own roles say so", async () => {
     const store = await loaded();
     store.saveUserRoles("usuario1@ejemplo.com", ["superAdmin", "admin"]);
+    await settled();
     expect(lastToast()?.text).toBe("Se guardaron tus roles");
   });
 
@@ -49,14 +69,13 @@ describe("the roles of a person", () => {
     store.users.value = [{ email: "nuevo@ejemplo.com", lastSeen: "Nunca entró" }];
     store.saveUserRoles("nuevo@ejemplo.com", ["mostrador"]);
     await settled();
-    expect(api.giveRole).toHaveBeenCalledWith("nuevo@ejemplo.com", "mostrador");
-    expect(api.takeRole).not.toHaveBeenCalled();
+    expect(stepsSent()).toEqual([["nuevo@ejemplo.com", [{ roleId: "mostrador", isGiven: true }]]]);
   });
 
   it("CU-19: someone no longer listed changes nothing", async () => {
     const store = await loaded();
     store.saveUserRoles("nadie@ejemplo.com", ["mostrador"]);
-    expect(api.giveRole).not.toHaveBeenCalled();
+    expect(api.saveRoleSteps).not.toHaveBeenCalled();
     expect(lastToast()).toBeUndefined();
   });
 
@@ -67,13 +86,15 @@ describe("the roles of a person", () => {
     ["offline", "admin"],
   ])("RF-GE-02: when it fails (%s) it stays on screen until «Reintentar» saves it", async (kind, roleId) => {
     const store = await loaded();
-    vi.mocked(api.giveRole).mockRejectedValueOnce(httpFailure(kind));
+    vi.mocked(api.saveRoleSteps).mockRejectedValueOnce(httpFailure(kind));
     store.saveUserRoles("usuario2@ejemplo.com", ["mostrador", roleId]);
     await settled();
     expect(rolesOf(store, "usuario2@ejemplo.com")).toEqual(["mostrador", roleId]);
     const failure = lastToast();
     expect(failure?.text).toBe("No se pudieron guardar los roles");
     expect(await failure?.failure?.onRetry()).toBe(true);
-    expect(api.giveRole).toHaveBeenCalledTimes(2);
+    expect(api.saveRoleSteps).toHaveBeenCalledTimes(2);
+    // «Reintentar» says it saved by itself: no second notice.
+    expect(lastToast()).toBe(failure);
   });
 });

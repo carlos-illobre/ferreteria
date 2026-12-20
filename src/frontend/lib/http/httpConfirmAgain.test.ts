@@ -33,11 +33,9 @@ describe("confirming who acts (RF-US-29)", () => {
     confirmNeeded();
     json({ given: true });
     expect(await http.post("/api/roles/give", { roleId: "admin" }, "first-key")).toEqual({ given: true });
-    expect(confirmAgain).toHaveBeenCalledWith({
-      path: "/api/roles/give",
-      body: JSON.stringify({ roleId: "admin" }),
-      key: "first-key",
-    });
+    expect(confirmAgain).toHaveBeenCalledWith([
+      { path: "/api/roles/give", body: JSON.stringify({ roleId: "admin" }), key: "first-key" },
+    ]);
     const [first, again] = fakeFetch.mock.calls.map(([, init]) => init as RequestInit);
     expect(again).toEqual(first);
   });
@@ -71,5 +69,63 @@ describe("confirming who acts (RF-US-29)", () => {
     json({ code: "no_permission", message: "No." }, 403);
     expect(await failureOf(http.post("/api/roles/give", {}))).toMatchObject({ code: "no_permission" });
     expect(confirmAgain).not.toHaveBeenCalled();
+  });
+});
+
+const keyOf = (call: number): string | undefined =>
+  (fakeFetch.mock.calls[call]?.[1]?.headers as Record<string, string> | undefined)?.["Idempotency-Key"];
+const pathsSent = (): string[] => fakeFetch.mock.calls.map(([path]) => String(path));
+
+describe("several actions in turn (RF-US-27, RF-US-29)", () => {
+  const steps = [
+    { path: "/api/admin/takeRole", body: { roleId: "deposito" } },
+    { path: "/api/admin/giveRole", body: { roleId: "admin" } },
+    { path: "/api/admin/giveRole", body: { roleId: "mostrador" } },
+  ];
+
+  it("RF-US-27: each goes once the one before is saved, and says so", async () => {
+    json({ roles: [] });
+    json({ roles: ["admin"] });
+    json({ roles: ["admin", "mostrador"] });
+    const saved: unknown[] = [];
+    await http.postEach(steps, (body) => saved.push(body));
+    expect(pathsSent()).toEqual(steps.map(({ path }) => path));
+    expect(saved).toEqual(steps.map(({ body }) => body));
+  });
+
+  it("RF-US-27: one that fails stops the ones after it", async () => {
+    json({ code: "role_changed", message: "Changed." }, 409);
+    const saved = vi.fn();
+    await expect(http.postEach(steps, saved)).rejects.toMatchObject({ code: "role_changed" });
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    expect(saved).not.toHaveBeenCalled();
+  });
+
+  it("RF-US-29 (audit UI-3): one that waits for a confirmation is kept with every one after it", async () => {
+    const confirmAgain = vi.fn(async () => false);
+    httpSettings.confirmAgain = confirmAgain;
+    json({ roles: [] });
+    confirmNeeded();
+    await expect(http.postEach(steps, () => undefined)).rejects.toMatchObject({ kind: "cancelled" });
+    expect(confirmAgain).toHaveBeenCalledWith([
+      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "admin" }), key: keyOf(1) },
+      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "mostrador" }), key: expect.any(String) },
+    ]);
+  });
+
+  it("RF-US-29 (audit UI-3): kept actions go again in turn, as they were sent, and a confirmation keeps the rest", async () => {
+    const kept = [
+      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "admin" }), key: "key-1" },
+      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "mostrador" }), key: "key-2" },
+    ];
+    const confirmAgain = vi.fn(async () => true);
+    httpSettings.confirmAgain = confirmAgain;
+    json({ roles: ["admin"] });
+    confirmNeeded();
+    json({ roles: ["admin", "mostrador"] });
+    await http.again(kept);
+    expect(pathsSent()).toEqual([kept[0]?.path, kept[1]?.path, kept[1]?.path]);
+    expect([keyOf(0), keyOf(1), keyOf(2)]).toEqual(["key-1", "key-2", "key-2"]);
+    expect(confirmAgain).toHaveBeenCalledWith([kept[1]]);
   });
 });

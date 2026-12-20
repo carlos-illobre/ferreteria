@@ -5,6 +5,7 @@ import { Button, GroupHead, Notice, Overlay, OverlayFoot } from "@lib/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
 import { roleLimits } from "@shared/roles/roleLimits";
 import type { RoleChoice } from "@shared/roles/types";
+import { confirmNoteOf } from "../confirmNoteOf";
 import { RoleCheck } from "./RoleCheck";
 import styles from "./UserRoles.module.css";
 
@@ -72,13 +73,13 @@ const Foot = (props: { isChanged: boolean; onClose: () => void; onSave: () => vo
   </OverlayFoot>
 );
 
-// The roles of one person, to tick and untick; a fixed role asks to confirm who does it (RF-US-29).
+// The roles of one person, to tick and untick; a change of power asks to confirm who does it (RF-US-29).
 export const UserRolesSheet = (props: UserRolesSheetProps): JSX.Element => {
   const { user, roles, onClose, onSave } = props;
   const had = user.roles ?? [];
   const [picked, setPicked] = useState(had);
   const changed = differ(picked, had);
-  const isPowerChange = roles.some((role) => role.fixed && changed.includes(role.id));
+  const confirmNote = confirmNoteOf(user, changed);
   const group = (title: string, of: RoleChoice[]): JSX.Element => (
     <Group title={title} roles={of} sheet={props} picked={picked} onPick={setPicked} />
   );
@@ -101,9 +102,9 @@ export const UserRolesSheet = (props: UserRolesSheetProps): JSX.Element => {
           "Del negocio",
           roles.filter((role) => !role.fixed),
         )}
-        {isPowerChange && (
+        {confirmNote && (
           <Notice tone="info" icon="shield-check" isInline>
-            Para dar o quitar un rol del sistema te pedimos que confirmes que sos vos.
+            {confirmNote}
           </Notice>
         )}
       </div>
