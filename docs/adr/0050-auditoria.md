@@ -326,7 +326,7 @@ bloqueo de la fila de `audit_head`. Sin disparadores ni SQL crudo: pasar de moto
 - Una restauración por SSH no se registra: deja solo su aviso por permiso (ADR-0048).
 - Después de restaurar, el registro vuelve al momento de la copia; lo posterior queda en la base reemplazada, que el
   script conserva.
-- Es la ampliación n.º 2, después de las copias, porque §6 usa sus metadatos.
+- Se construye después de las copias de seguridad, porque §6 usa sus metadatos.
 
 ## Justificación
 - **Agentes (4):** como el permiso, lo que se registra se lee en la línea de la ruta: `allow("…"), audit("…")`. El

@@ -7,44 +7,7 @@ curso. Cada ítem dice sus dependencias reales. Cada una sigue el proceso de una
 auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas entran al
 [plan de construcción](construccion.md).
 
-## 1. Copias de seguridad de la base en Google Drive
-
-- **Prioridad:** la más alta: proteger los datos viene antes que todo lo demás.
-- **Dependencias:** CU-19 construido (abajo, «Necesita»). Lo que hace una persona con las copias (ajustes, Drive,
-  copias a mano) queda en la auditoría (ítem 2) con la línea `audit(...)` de cada ruta: si las copias se construyen
-  antes, la suman cuando esté.
-- **Análisis y diseño:** [CU-20](../casos-de-uso/CU-20-copias-de-seguridad.md), RF-CF-05 a RF-CF-15 y RF-CF-18 a
-  RF-CF-20 ([configuracion.md](../requerimientos/configuracion.md)), el permiso `backups.manage`
-  ([permisos.md](../requerimientos/permisos.md)) y [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)
-  (aceptado).
-- **Necesita:** CU-19 construido (permiso exclusivo y confirmación); en cada ambiente, el cliente de Google en su
-  propio proyecto de Google Cloud con `drive.file`; las carpetas `copias-de-seguridad/ferrebress/` y
-  `resguardo-produccion/` creadas a mano en el Drive del responsable.
-- **Qué ya existe:** `VACUUM INTO` en `switch.sh` y `data-copy.sh`; las copias de `switch.sh`, que nunca salen de la
-  máquina (ADR-0032 §5); «Avisos por permiso» (ADR-0047 §9).
-- **Qué agrega:** solo los datos del negocio de la base (las tablas técnicas van vacías), comprobada, comprimida y con
-  suma de control, en una carpeta propia de cada aplicación y ambiente en el Drive del responsable, sin copias
-  locales; dentro del horario del local cada N horas (RPO inicial de 2 horas), una copia de cierre todos los días,
-  salteando las que no tienen cambios en los datos del negocio, y a pedido; retención abuelo-padre-hijo con anuales
-  por 10 años y aviso antes de borrar una; prueba automática de restauración después del cierre, con la última copia
-  y la más vieja; avisos de «Avisos por permiso» a todos los que tienen `backups.manage`; restauración y simulacro
-  solo por SSH con `deploy/backup-restore.sh`. Hasta que esté la auditoría (ítem 2), las copias registran sus
-  operaciones pero no quién las pidió.
-- **Primera tarea:** probar con un cliente real el comportamiento de Google en que se apoya el diseño (ADR-0048 §13);
-  si no se comporta así, el ADR vuelve al responsable.
-- **Tareas que se esperan:** la prueba real; el módulo `src/backend/backup/` con `drive/` (copia, comprobaciones,
-  retención, prueba de restauración, temporizador hasta la próxima tarea); `tableKinds.ts` con cada tabla como del
-  negocio o técnica y su prueba; el horario del local como ajuste de Administración; la comparación de la toma con
-  la última copia buena (SHA-256) para saltear las que no tienen cambios; los tipos de aviso de las copias (permiso
-  `backups.manage`, pantalla «Copias de seguridad»); `data/secrets/` para el token; que una base sin sus archivos
-  arranque limpia (filas sin archivo, lecturas y planillas pendientes descartadas); las rutas y la parte de
-  Administración con sus ajustes y su registro (diseño de la pantalla con capturas, Constitución 2.1.2 y 2.1.3);
-  `deploy/backup-restore.sh`, `APP_RESTORE_COMMAND` y `--ambiente` en `deploy/`; la guía de restauración y del
-  simulacro; el texto de Privacidad.
-- **Sin Drive:** si Drive no está conectado o falla, la aplicación sigue andando igual, sin copias nuevas fuera del
-  servidor, y Administración lo dice.
-
-## 2. Auditoría: quién, qué, cuándo, dónde y por qué
+## 1. Auditoría: quién, qué, cuándo, dónde y por qué
 
 - **Qué agrega:** cada acción que hace una persona queda registrada con quién, qué (lo que cambió a mano, antes y
   después, y un resumen de lo que hizo cambiar al sistema), a quién o a qué, cuándo, dónde (dispositivo, sesión,
@@ -54,14 +17,14 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   exclusivo `audit.manage`.
 - Es un **módulo reutilizable**, `src/modules/audit/`, separado del código de Ferrebress ([visión](../vision.md)).
 - **Dependencias:** CU-19 construido (permisos y confirmación). Las rutas de las copias de seguridad suman su línea
-  `audit(...)`; los metadatos de cada copia suman la cabeza de la cadena (ADR-0050 §6). Si las dos están en curso a la
-  vez, la tarea de la auditoría hace esos dos cambios en las copias.
+  `audit(...)`; los metadatos de cada copia suman la cabeza de la cadena (ADR-0050 §6). Las copias se construyen
+  antes, detrás de una costura, y esos dos cambios los hace su tarjeta C17 del [plan de construcción](construccion.md).
 - **Análisis y diseño:** [CU-21](../casos-de-uso/CU-21-auditoria.md), RF-AU-01 a RF-AU-22
   ([auditoria.md](../requerimientos/auditoria.md)), el permiso `audit.manage`
   ([permisos.md](../requerimientos/permisos.md)) y [ADR-0050](../adr/0050-auditoria.md) (aceptado). Falta la
   planificación.
 
-## 3. Parsers de planillas generados solos
+## 2. Parsers de planillas generados solos
 
 - **Dependencias:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
 - **Qué ya existe:** una planilla que ningún parser reconoce queda pendiente con su anomalía; «Pedir el parser
@@ -91,23 +54,12 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   Lo peor que logra un texto malicioso es un parser que lee mal: lo frenan la prueba con la planilla real al
   desplegar (RF-LP-04) y la revisión del PR.
 
-## 4. Secretos y ajustes públicos desde Administración
-
-- **Dependencias:** ninguna.
-- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–5 y §7 (aceptado), RF-CF-16.
-- **Qué agrega:**
-  - cargar desde Administración las claves de IA y el token de GitHub de los *issues*, solo de escritura, en
-    `data/secrets/`, con permiso exclusivo, confirmación, aviso de «Avisos por permiso» a todos los que tienen el
-    permiso de esa pantalla y prueba antes de guardar;
-  - pasar `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` a la tabla de ajustes de la base, editables en Administración, con
-    el valor de `env` solo como inicial.
-- **Qué no toca:** `OWNER_EMAIL` y el cliente de Google del ingreso siguen en `env`, solo por SSH; los secretos de
-  infraestructura siguen fuera de la aplicación.
-
-## 5. Todo número se configura en Administración
+## 3. Todo número se configura en Administración
 
 - **Dependencias:** toca los ajustes que crean otras ampliaciones (por ejemplo, los de las copias): su inventario
-  incluye los números de las que ya estén construidas, y no se superpone con una que esté creando sus ajustes.
+  incluye los números de las que ya estén construidas, y no se superpone con una que esté creando sus ajustes. Los de
+  las copias los crean sus tarjetas C5 y C6 y el de los secretos, T1 ([plan de construcción](construccion.md)); los
+  campos de los que no muestra «Copias de seguridad» ni el horario del local son de esta ampliación.
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (aceptado), RF-CF-03, RF-CF-17.
 - **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
   seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
@@ -116,7 +68,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
   `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (inicial 7, entre 1 y 60).
 
-## 6. Diagramas BPMN de los procesos del negocio
+## 4. Diagramas BPMN de los procesos del negocio
 
 - **Prioridad:** media. **Dependencias:** ninguna.
 - **Qué agrega:** una pantalla para crear, editar y borrar diagramas BPMN que representan los procesos del negocio,
@@ -133,7 +85,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   - que entren en las copias de seguridad;
   - la auditoría.
 
-## 7. Uso completo con el teclado
+## 5. Uso completo con el teclado
 
 - **Prioridad:** media. **Dependencias:** ninguna.
 - **Qué agrega:** solo en la computadora, toda la aplicación se usa con el teclado. Hay dos focos: el normal del
@@ -145,9 +97,9 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   (lectores de pantalla, foco visible); es una excepción explícita a que el celular tenga todo lo de la computadora,
   porque el celular no tiene teclado.
 
-## 8. Atajos de teclado configurables
+## 6. Atajos de teclado configurables
 
-- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 7: empieza después de su diseño, para no
+- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 5: empieza después de su diseño, para no
   rehacer.
 - **Qué agrega:** solo en la computadora, una pantalla con un atajo para cada acción de la aplicación, con valores por
   defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.
