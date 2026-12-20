@@ -900,7 +900,9 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
     espera, salvo C17.
   - **Problemas:** las fallas («Anomalías» en ADR-0048 §11.10) pasan por `reportBackupProblem` (C5). Hasta C17 solo
     quedan en `backup_run`: el estado y el registro de «Copias de seguridad» las muestran, y Anomalías no.
-  - **Quién hizo qué:** hasta C17, las rutas llevan solo `allow(...)` y la restauración por SSH queda «sin auditar».
+  - **Quién hizo qué:** hasta C17, las rutas llevan solo `allow(...)`. La auditoría registra solo lo que hacen las
+    personas en la aplicación: el trabajo del sistema y el de la terminal (la restauración por SSH, `deploy/sql.sh`)
+    nunca se auditan; la restauración por SSH deja solo su aviso.
   - **Avisos:** lo informativo usa ya «Avisos por permiso» (`permission_notice`, `openNotice`,
     `src/shared/notices/noticeKinds.ts`).
 
@@ -1053,7 +1055,7 @@ RF-US-29) — M · pendiente
     - los motivos de una falla, en palabras simples (CU-20, «ver el estado»).
   - **El modelo:**
     - la migración de `backup_run` (cada copia, prueba y restauración, con su resultado, tipo, tamaño, sumas de
-      control y si está auditada; una sola a la vez con `INSERT` condicional, como `daily_run`);
+      control y, en una restauración por SSH, si ya abrió su aviso («sin avisar»); una sola a la vez con `INSERT` condicional, como `daily_run`);
     - la conexión con Drive (id de la carpeta, `installId`). No es técnica: vuelve con la copia, así una máquina nueva
       reconecta con la misma carpeta (§3.5, §12);
     - `db/tables/backup.ts` y su línea en `db/schema.ts`;
@@ -1226,7 +1228,7 @@ RF-US-29) — M · pendiente
     - comprueba el nombre (capa 4) y `checkCopy` (C11);
     - rechaza una copia más nueva antes de tocar nada;
     - deja la base de antes al lado y borra `-wal` y `-shm`;
-    - escribe la fila «sin auditar»;
+    - escribe la fila de la restauración, «sin avisar» (no se audita: es trabajo de la terminal);
     - no toca `data/secrets/` ni los archivos.
   - **Al arrancar:** la línea que abre el aviso «Se restauró la copia…».
   - **Las guías:** la de `oracle/README.md` («Restaurar una copia de Drive»), puesta al día con lo construido, y los
@@ -1235,7 +1237,7 @@ RF-US-29) — M · pendiente
 - **Pruebas:**
   - RF-CF-14: cada orden del script contra un Drive inventado; otra aplicación u otro ambiente se rechazan; una copia
     más nueva no toca nada; la base de antes queda al lado;
-  - RF-CF-20: la fila «sin auditar» y el aviso al arrancar;
+  - RF-CF-20: la fila de la restauración y su aviso al arrancar, una sola vez; nada va a la auditoría;
   - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
 
 **C15 · Privacidad: las copias** (RF-US-13, RF-CF-15, CU-20 «Texto para Privacidad») — S · pendiente
@@ -1278,17 +1280,18 @@ RF-US-29) — M · pendiente
 
 **C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · pendiente
 - **Depende de:**
-  - C14 y C16;
+  - C16;
   - el módulo de auditoría construido (ADR-0050; `audit(...)` en las rutas);
   - las anomalías por permiso construidas, con los tipos que se ven con un permiso propio (su paso «los tipos de las
     copias»).
 - **Lee:** ADR-0048 §11.9 y §11.10, ADR-0050 y el de anomalías por permiso, como estén aprobados; `src/backend/backup/`.
 - **Dueña de:**
   - **Auditoría:** `audit(...)` en cada ruta de `backup/routes.ts` que cambia algo; la cabeza de la cadena en el
-    `.json` de cada copia; la fila «sin auditar» de C14, pasada a la auditoría al arrancar, si ADR-0050 la registra.
+    `.json` de cada copia. La restauración por SSH y lo que hace el sistema solo (copias programadas, pruebas,
+    retención) no se auditan.
   - **Anomalías:** los tipos de las copias, vistos y revisados con `backups.manage`, en `src/shared/backup/anomalyKinds.ts`.
     `reportBackupProblem` pasa a abrirlos.
-- **Pruebas:** cada acción de §11.9 queda en la auditoría con quién; cada falla de §11.10 abre su anomalía, que ve solo
+- **Pruebas:** cada acción de una persona de §11.9 queda en la auditoría con quién, y la restauración por SSH no; cada falla de §11.10 abre su anomalía, que ve solo
   quien tiene `backups.manage`; revisarla pide confirmar.
 - **Revisión de seguridad:** la hace el área servidor de la auditoría de seguridad de la ampliación que llegue última
   (auditoría o anomalías).
