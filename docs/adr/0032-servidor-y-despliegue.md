@@ -58,7 +58,9 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
    - registros con tope propio de unos 30 MB (ADR-0045);
    - sin actualización automática del motor (sería un temporizador).
    Dos instancias alternadas: desde producción (ADR-0021).
-4. **Disparo: aviso por un tema secreto de ntfy**, sin ninguna entrada al servidor.
+4. **Disparo: aviso por un tema secreto de ntfy**, sin ninguna entrada al servidor. El tema sirve solo para eso:
+   lleva el aviso de GitHub al servidor y nada más. Los avisos de la aplicación para las personas se muestran
+   dentro de la aplicación (ADR-0047 §9).
    - Cuando la revisión de `main` termina bien y el workflow de despliegue publicó una imagen nueva y movió
      `:main` a ella (ADR-0041 §6), publica un mensaje **vacío** en `https://ntfy.sh/<tema>`. Un merge que no
      cambia ningún archivo de la imagen (por ejemplo, solo documentación) no avisa: el servidor sigue igual. El tema es un secreto
@@ -69,15 +71,9 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
      corre `deploy/ntfy-listen.sh`: **una conexión saliente** a `https://ntfy.sh/<tema>/json`, con la
      dirección pasada a `curl` por su entrada, nunca en la línea de comandos (que cualquier usuario de la
      máquina lee). El servidor no abre ningún puerto ni ruta.
-   - **No lee el contenido**: de cada línea toma solo `id`, `event` y si tiene `title`, con patrones estrictos,
-     y descarta las de más de 4 KiB. Por cada `event` `message` sin título arranca `ferrebress-deploy.service`
-     (`switch.sh` **sin argumentos**); varios avisos juntos arrancan uno solo.
-   - **Avisos al teléfono del dueño**, por el mismo tema (sin secreto nuevo; el contenedor sigue sin conocerlo):
-     la aplicación deja un texto corto en `data/notices/` (`OWNER_NOTICES`); `ferrebress-notice.path` lo ve
-     (inotify, sin reloj) y `deploy/notice.sh` lo manda a `https://ntfy.sh/<tema>` con título y lo borra. El
-     teléfono suscripto al tema lo muestra; el mensaje con título no despliega. Un enlace, algo que no es un
-     archivo o un texto de más de 500 bytes se descarta sin leerlo
-     ([deploy/README.md](../../deploy/README.md#avisos-al-teléfono-del-dueño)).
+   - **No lee el contenido**: de cada línea toma solo `id` y `event`, con patrones estrictos, y descarta las de
+     más de 4 KiB. Por cada `event` `message` arranca `ferrebress-deploy.service` (`switch.sh` **sin
+     argumentos**); varios avisos juntos arrancan uno solo.
    - Guarda el último `id`: al reconectar pide `since=<id>` (la primera vez, `since=12h`), así llegan los
      avisos enviados mientras estaba desconectado (ntfy los guarda 12 h). Si no llegan datos en 2 minutos
      (ntfy manda una señal cada 45 s) corta y systemd lo vuelve a conectar: espera avisos, no pregunta por
@@ -89,7 +85,7 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
      ponerse al día con un merge que no vio. Es un evento, no un temporizador.
    - El workflow espera hasta 10 minutos que `/api/health` informe el commit; si no, queda en rojo y GitHub
      avisa por correo.
-   - Los scripts del servidor (`switch.sh`, `signature.sh`, `ntfy-listen.sh`, `notice.sh`) son copias que deja la
+   - Los scripts del servidor (`switch.sh`, `signature.sh`, `ntfy-listen.sh`) son copias que deja la
      instalación: un cambio en ellos llega al servidor recién al volver a correr la instalación (punto 6), no
      con el despliegue.
 5. **`deploy/switch.sh`** nunca toma el destino del aviso:

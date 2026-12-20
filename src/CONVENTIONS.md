@@ -189,7 +189,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   health, data, database, caps, headers) lives in `deploy/app.conf`, the Caddy site, the Dockerfile, `env.example`
   and `app-setup.sh`; no generic script names the app (`deploy/README.md`, «Usar esta carpeta en otro proyecto»).
   Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass `shellcheck -x` (`pnpm checks`, with the
-  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `notice.sh`, `switch.sh` and `signature.sh`, each also run for
+  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh` and `signature.sh`, each also run for
   another app, `deploy/test-kit.sh`); `tools/ci/` (what a range of commits changed, for the workflows; the audit
   of dependencies installed from an address) too, tested with `node --test`; on the shared machine they only add
   (a Caddy site imported, firewall rules inserted), never replace nor touch other users, containers or services,
@@ -240,6 +240,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
     .executeTakeFirstOrThrow();
   ```
   The PR lists every write that reads before writing and the pattern it uses.
+- Avisos por permiso (ADR-0047 §9): a use case leaves one with `openNotice(db, { kind, params, now })`; its kind,
+  in `@shared/notices/noticeKinds`, says the permission to see it, its place and its text. Administración sends
+  them with `noticesOf`; they stop showing after `noticeDays`, counted on read.
 - Shared by several features in `app/`: `openAnomaliesOf` (the open anomalies, Reportes and the menu),
   `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
   requests' issues: open, closed, comment; RF-LP-04).
@@ -352,3 +355,4 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Catálogo de permisos | `permissionCatalog` (`buildCatalog`) |
 | Los permisos de quien entró / Puede hacerlo / Primera pantalla | `myPermissions` / `canDo` / `homeScreen` |
 | «Sin permiso» / «Sin roles» (avisos) | `Lacking` `screen` / `noRoles` (`lackingOf`) |
+| Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |

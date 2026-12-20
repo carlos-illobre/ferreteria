@@ -16,9 +16,6 @@ Environment=LISTEN_SOCKET=/run/web/http.sock
 # %h is the user's home: data/ (all the app's state, 700) and env (settings and secrets, 600).
 Volume=%h/data:@DATA_DIR@
 EnvironmentFile=%h/env
-# Where the app leaves a notice for the owner's phone, one file each; notice.sh sends it (deploy/README.md, «Avisos
-# al teléfono del dueño»). An app with nothing to say never writes there.
-Environment=OWNER_NOTICES=@DATA_DIR@/notices
 # The image's user mapped to the app's user, so what it writes in data/ belongs to that user.
 UserNS=keep-id:uid=@IMAGE_UID@,gid=@IMAGE_UID@
 NoNewPrivileges=true

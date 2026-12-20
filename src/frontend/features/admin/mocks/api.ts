@@ -5,6 +5,8 @@ import { canDo } from "@domain/Access/canDo";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
 import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import { noticeKinds } from "@shared/notices/noticeKinds";
+import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { authorizedUsers } from "./authorizedUsers";
@@ -36,12 +38,24 @@ const roleChoices = (): RoleChoice[] =>
 // ADR-0047 §3: each part only for whoever may see it, as the server sends them (backend/admin/adminParts.ts).
 const exclusive = [...permissionCatalog.exclusive];
 
+// ADR-0047 §9 RF-US-21: this morning's start gave the sample account SuperAdministrador back.
+const ownerRoles = noticeKinds.ownerRoles;
+const notices: PermissionNotice[] = [
+  {
+    id: "notice-1",
+    place: ownerRoles.place,
+    text: ownerRoles.text({ roles: "SuperAdministrador", hasSignedIn: true }),
+    when: "Hoy, 08:50",
+  },
+];
+
 export const getAdminData = async (): Promise<AdminParts> => ({
   ...(canDo("params.edit") ? { values: { ...values }, categories: [...expenseCategories] } : {}),
   ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...exclusive)
     ? { users: authorizedUsers.map(withRoles) }
     : {}),
   ...(canDo("users.roles", "users.rolesSelf", "roles.manage", ...exclusive) ? { roles: roleChoices() } : {}),
+  ...(canDo(ownerRoles.permission) ? { notices } : {}),
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).
