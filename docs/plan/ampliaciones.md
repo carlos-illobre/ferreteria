@@ -17,7 +17,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   propio proyecto de Google Cloud con `drive.file`; las carpetas `copias-de-seguridad/ferrebress/` y
   `resguardo-produccion/` creadas a mano en el Drive del responsable.
 - **Qué ya existe:** `VACUUM INTO` en `switch.sh` y `data-copy.sh`; las copias de `switch.sh`, que nunca salen de la
-  máquina (ADR-0032 §5); las anomalías (CU-03), que hoy se ven enteras con `anomalies.view`.
+  máquina (ADR-0032 §5); los avisos por permiso en Administración (ADR-0047 §9).
 - **Qué agrega:** solo la base, comprobada, comprimida y con suma de control, en una carpeta propia de cada
   aplicación y ambiente en el Drive del responsable, con copias locales; dentro del horario del local cada N horas
   (RPO inicial de 2 horas), una copia de cierre todos los días, salteando las que no tienen cambios, y a pedido;
@@ -29,9 +29,8 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   si no se comporta así, el ADR vuelve al responsable.
 - **Tareas que se esperan:** la prueba real; el módulo `src/backend/backup/` con `drive/` (copia, comprobaciones,
   retención, prueba de restauración, temporizador hasta la próxima tarea); el horario del local como ajuste de
-  Administración; el contador de cambios `db_change` con sus disparadores y el chequeo que los exige; que cada tipo de
-  anomalía declare con qué permiso se ve (las de copias, con `backups.manage`) y que la lista, la cantidad del menú y
-  los eventos en vivo filtren por ese permiso; `data/secrets/` para el token; el
+  Administración; el contador de cambios `db_change` con sus disparadores y el chequeo que los exige; los tipos de aviso
+  de las copias (permiso `backups.manage`, pantalla «Copias de seguridad»); `data/secrets/` para el token; el
   registro de supresiones; que una base sin sus archivos arranque limpia (filas sin archivo, lecturas y planillas
   pendientes descartadas); las rutas y la parte de Administración con sus ajustes y su registro (diseño de la
   pantalla con capturas, Constitución 2.1.2 y 2.1.3); `deploy/backup-restore.sh`, `APP_RESTORE_COMMAND` y
@@ -102,6 +101,23 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 - **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
   exclusivo, confirmación y aviso dentro de la aplicación a todos los que tienen el permiso que lo cambia. Incluye los que hoy se declaran fuera de Administración (por ejemplo,
   los límites de roles de ADR-0047 §2).
+
+## 6. Diagramas BPMN de los procesos del negocio
+
+- **Orden:** la última, la de menor prioridad.
+- **Qué agrega:** una pantalla para crear, editar y borrar diagramas BPMN que representan los procesos del negocio,
+  con los elementos estándar de BPMN.
+- Es un **módulo reutilizable**, separado del código de Ferrebress, como `src/modules/access/` y el de auditoría,
+  para que otro proyecto lo copie ([visión](../vision.md)).
+- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
+- **Puntos para el análisis:**
+  - el formato de intercambio BPMN 2.0 XML;
+  - la licencia de la librería que se elija: bpmn-js, por ejemplo, tiene una licencia propia que pide una marca de
+    agua visible, y hay que revisarla;
+  - el celular tiene todo lo de la computadora: cómo se edita un diagrama en el celular es un punto a analizar;
+  - los permisos para ver y para editar;
+  - que entren en las copias de seguridad;
+  - la auditoría.
 
 ## Ideas a futuro, sin planificar
 

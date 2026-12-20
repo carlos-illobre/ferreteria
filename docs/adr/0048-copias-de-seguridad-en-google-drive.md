@@ -25,7 +25,7 @@
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
   por ambiente, publicado y hecho a mano (ADR-0031 §1, RNF-18); la aplicación no manda avisos fuera de ella: sus
-  avisos son anomalías (CU-03), que hoy ve enteras quien tiene `anomalies.view`.
+  avisos son los **avisos por permiso en Administración** (definidos con el aviso del ancla, ADR-0047 §9).
 
 ### Cuánto ocupa y cuánto tarda (estimación; la primera tarea lo mide)
 | Qué | Valor | De dónde sale |
@@ -349,14 +349,14 @@
         que salta (sobre todo si **achica**: datos perdidos o cifrados por un ataque), copia que falta en Drive, prueba
         de restauración que falla o tarda, Drive conectado o desconectado, ajuste cambiado (con quién y el valor
         anterior y el nuevo, también del horario del local), copia mensual o anual para resguardar, restauración hecha.
-        - **Mecanismo: las anomalías** (CU-03, RF-AN-01): tienen estado abierto o revisado, cantidad en el menú,
-          «Marcar revisada» con comentario, cierre solo (por ejemplo, «hay cambios sin copiar desde hace 5 horas» se cierra
-          con la siguiente buena) y llegan en vivo a las pantallas abiertas (ADR-0030). Hoy toda anomalía la ve quien tiene
-          `anomalies.view`; se suma que **cada tipo de anomalía declara el permiso con que se ve** (por defecto
-          `anomalies.view`; las de copias, `backups.manage`). La lista de Anomalías, la cantidad del menú y los eventos
-          en vivo se filtran por ese permiso, y Anomalías aparece en el menú con `anomalies.view` o con cualquier
-          permiso de un tipo. Marcar revisada una de copias pide `backups.manage`. Las mismas reglas sirven para los
-          avisos de secretos y de números de seguridad (ADR-0049).
+        - **Mecanismo: los avisos por permiso en Administración** (ADR-0047 §9). Cada uno de estos avisos es un tipo
+          que declara en el código el permiso con que se ve (`backups.manage`) y la pantalla donde aparece («Copias de
+          seguridad» de Administración). Aparece arriba de esa pantalla para **todos** los que tienen el permiso y
+          desaparece solo a los N días (inicial 7, un ajuste con límites), calculado al leer: sin botón y sin
+          temporizador. No se usan las anomalías: el SuperAdministrador solo tiene permisos exclusivos y no las abre, y
+          no se filtran por permiso según el tipo.
+        - Lo que dura más que el aviso lo sigue mostrando el estado de la pantalla (RF-CF-12): la última copia buena,
+          los cambios sin copiar, la última prueba y la última copia mensual o anual para resguardar.
         - Sin datos del negocio ni secretos en el texto del aviso.
     11. **Procedimiento escrito y separación de funciones:** la restauración es solo por SSH, por el responsable,
         con la guía (§12); ninguna pantalla restaura, ni con el permiso de las copias. Quien administra las copias en
@@ -426,8 +426,10 @@
   base, sin frenar las ventas.
 - Un disparador por tabla del negocio para el contador de cambios, y un chequeo que lo exige.
 - Depender de Google para las copias fuera del servidor: si corta el acceso, quedan las locales y avisa.
-- **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso la abre:** una copia rota o una sesión
-  robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
+- **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre la pantalla de las copias:** una
+  copia rota o una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
+  Si nadie la abre en N días, el aviso desaparece sin haberse visto; el estado de la pantalla sigue mostrando la
+  última copia buena y los cambios sin copiar.
 - **Quién hizo qué con las copias depende de la ampliación de auditoría**, que se construye justo después: hasta
   entonces, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar la auditoría, las
   acciones de §11.9 se enganchan a ella.

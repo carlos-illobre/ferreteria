@@ -22,8 +22,8 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
    compu.
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
-4. Vuelve a Administración: «Listo: Google Drive conectado.» Todos los que tienen el permiso ven el aviso en
-   Anomalías.
+4. Vuelve a Administración: «Listo: Google Drive conectado.» Todos los que tienen el permiso ven el aviso
+   arriba de la pantalla «Copias de seguridad».
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
@@ -92,10 +92,11 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
 2. Si falla o tarda más que el umbral, deja un aviso.
 
 ## Flujo — resguardar una copia (el responsable, en Drive)
-1. En Anomalías ve «Hay una copia mensual nueva: copiala a resguardo-produccion».
+1. Arriba de la pantalla «Copias de seguridad» ve «Hay una copia mensual nueva: copiala a resguardo-produccion»;
+   el estado de la pantalla también muestra la última mensual o anual para resguardar.
 2. En el Drive del responsable, sobre esa copia, «Hacer una copia» y la mueve a
    `copias-de-seguridad/ferrebress/resguardo-produccion/`. Esa copia no la puede borrar el sistema, ni quien le robe
-   el acceso. Marca el aviso revisado.
+   el acceso.
 
 ## Restaurar (fuera de la aplicación, por SSH)
 No es un flujo de pantalla: ninguna pantalla ofrece restaurar (RF-CF-14). El responsable, en su terminal, lista las
@@ -115,9 +116,10 @@ Para sumar a la página `/privacidad` en la construcción (el texto vive en el c
 > borren tus datos, se borran del sistema y, si alguna vez se restaura una copia, se vuelven a borrar.»
 
 ## Avisos
-Todos los avisos de este caso son anomalías que ve **cada** persona con `backups.manage` (no solo quien hizo algo),
-en Anomalías y en la cantidad del menú, en vivo si tiene la aplicación abierta. Se ven recién al abrir la aplicación.
-Una restauración hecha por la terminal deja su aviso al arrancar el servidor.
+Todos los avisos de este caso son avisos por permiso en Administración (ADR-0047 §9): aparecen arriba de la pantalla
+«Copias de seguridad» para **cada** persona con `backups.manage` (no solo para quien hizo algo) y desaparecen solos a
+los N días (inicial 7), sin botón. Se ven recién al abrir esa pantalla. Una restauración hecha por la terminal deja su
+aviso al arrancar el servidor.
 
 ## Reglas
 - Drive es solo la copia: ninguna pantalla espera a Google (RF-CF-05).
