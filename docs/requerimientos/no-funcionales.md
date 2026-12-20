@@ -87,12 +87,13 @@ depende de él.
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
   - `[OK]` Una operación confirmada queda escrita en disco antes de responder (ADR-0021).
-  - `[SI?]` **Respaldos: solo la base**, fuera de Oracle, en el Google Drive del responsable, con copias locales en
-    el servidor, en el horario del local cada N horas más una al cierre, salteando las que no tienen cambios, con la
-    frecuencia y la retención de Administración (al principio, cada 2 horas; 8 frecuentes, 7 diarias, 4 semanales, 12 mensuales y una anual por 10 años), probadas solas cada semana (RF-CF-05 a
-    RF-CF-15, RF-CF-18 a RF-CF-20, ADR-0048, propuesto). Pérdida máxima (RPO): lo hecho desde la última copia (2 horas
-    dentro del horario con los valores iniciales, nunca más de 8). Las fotos, las planillas y las capturas no van: se vuelven a sacar o a
-    pedir.
+  - `[SI]` **Respaldos: solo los datos del negocio de la base**, fuera de Oracle, en el Google Drive del
+    responsable, sin copias locales en el servidor: en el horario del local cada N horas más una al cierre, salteando
+    las que no tienen cambios en los datos del negocio, con la frecuencia y la retención de Administración (al
+    principio, cada 2 horas; 8 frecuentes, 7 diarias, 4 semanales, 12 mensuales y una anual por 10 años), probadas
+    solas cada semana con la última y la más vieja (RF-CF-05 a RF-CF-15, RF-CF-18, RF-CF-20, ADR-0048). Pérdida
+    máxima (RPO): lo hecho desde la última copia (2 horas dentro del horario con los valores iniciales, nunca más de
+    8). Las fotos, las planillas y las capturas no van: se vuelven a sacar o a pedir.
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
     procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026). No van a los respaldos. El navegador no las guarda
@@ -131,7 +132,7 @@ depende de él.
   | Lectura de remitos, facturas, hojas del cuaderno y comprobantes | Cargar a mano con la foto a la vista (RF-GE-08 a RF-GE-11) |
   | Parser nuevo de una planilla | Bajar la muestra anonimizada y pasársela a quien escriba el parser; la planilla queda pendiente y rigen los precios anteriores (RF-LP-02) |
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
-  de DuckDNS del responsable; `[SI?]` las copias de seguridad, en su Google Drive (RF-CF-05). **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
+  de DuckDNS del responsable; `[SI]` las copias de seguridad, en su Google Drive (RF-CF-05). **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
   al responsable) quedan para después del MVP. Si una decisión necesita un
   servicio pago o de otro proveedor (por ejemplo, para cumplir RNF-16 o RNF-01), **no hay tope de
   costo**, siempre que el ADR lo justifique.

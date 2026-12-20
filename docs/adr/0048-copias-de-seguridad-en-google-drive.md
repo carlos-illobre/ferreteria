@@ -1,8 +1,8 @@
 # ADR-0048 — Copias de seguridad de la base, fuera del servidor, en Google Drive
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18 a RF-CF-20, CU-20,
+- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
   la ampliación de auditoría ([ampliaciones.md](../plan/ampliaciones.md) 2)
@@ -42,7 +42,7 @@
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Destino | Otro disco en la misma VPS | Sin servicios nuevos; rápido | Se pierde con la máquina o la cuenta de Oracle: no cumple RNF-01 (queda como copia local, §5) |
+| Destino | Otro disco en la misma VPS | Sin servicios nuevos; rápido | Se pierde con la máquina o la cuenta de Oracle: no cumple RNF-01; tampoco se guardan copias locales (decisión del responsable, §5) |
 | | Otra VPS | Control total | Otra máquina que mantener, asegurar y pagar |
 | | Almacenamiento de objetos S3 compatible (Backblaze B2, Cloudflare R2) | API estándar; **bloqueo de objetos** (nadie borra una copia antes de tiempo) | Cuenta, tarjeta y costo nuevos; candidato para un segundo destino (§11, «Se revisa si») |
 | | Google Drive con alcance completo `drive` | La aplicación arma sola el árbol | Alcance restringido: verificación anual con auditoría; un token robado lee y borra **todo** el Drive |
@@ -56,7 +56,7 @@
 | | Google Picker | Sin mover nada | No documentado que una carpeta elegida deje crear archivos adentro; scripts de Google y CSP más abierta |
 | Cuándo se copia | **En el horario del local, cada N horas, más una al cierre; se saltea si no hubo cambios** | Los datos solo cambian con el local abierto; la del cierre tiene el día entero | Copias mientras se vende (segundos; §6) |
 | | Una vez por día, de madrugada | Fuera del horario | A la madrugada no cambió nada; pierde hasta un día entero |
-| Cómo se sabe si hubo cambios | **El SHA-256 de la toma nueva (`VACUUM INTO`, sin comprimir) contra el de la última copia buena** | Sin tablas ni código nuevo en el resto de la aplicación; nunca da «sin cambios» si hubo uno | Una toma cada N horas (segundos); cuenta como cambio cualquier escritura, también las de las tablas técnicas |
+| Cómo se sabe si hubo cambios | **El SHA-256 de la toma nueva (`VACUUM INTO`, sin comprimir) contra el de la última copia buena** | Sin tablas ni código nuevo en el resto de la aplicación; nunca da «sin cambios» si hubo uno; con las técnicas vaciadas (§4), solo cuentan los datos del negocio | Una toma y una compactación cada N horas (segundos); una lista de tablas que mantener |
 | | Contador que suben disparadores (`TRIGGER`) en cada tabla del negocio | Ignora las tablas técnicas | La auditoría (ADR-0050) descarta disparadores y SQL a mano; menos portable (RNF-26); un chequeo para cada tabla nueva |
 | | Huella lógica (filas y `rowid` máximo de cada tabla, o un volcado) | Puede ignorar las tablas técnicas | Más código; filas y `rowid` no ven un `UPDATE` |
 | | `PRAGMA data_version` o `total_changes()` | Sin tablas nuevas | Se reinician con el proceso y cuentan también las métricas y el registro de copias |
@@ -104,7 +104,6 @@
           ├── ferrebress/                             el responsable, una vez por aplicación
           │   ├── produccion/                         la crea el servidor de producción; el responsable la mueve acá
           │   │   ├── marca-ferrebress-produccion.json
-          │   │   ├── ferrebress-produccion-supresiones.json
           │   │   ├── ferrebress-produccion-2026-12-20T0600Z-diaria.db.gz
           │   │   ├── ferrebress-produccion-2026-12-20T0600Z-diaria.json
           │   │   ├── ferrebress-produccion-2026-12-20T1200Z-frecuente.db.gz  (+ .json)
@@ -165,7 +164,18 @@
      | Código y parsers | Están en GitHub |
      | Reportes | Salen de la base (ADR-0039) |
      | Registros del servidor y avisos sin mandar | No hacen falta para seguir trabajando |
-   - Las métricas (ADR-0024) son una tabla de la base y viajan con ella.
+   - **Solo los datos del negocio:** en la toma, antes de comprobarla, la aplicación **vacía** (`DELETE`, sin borrar
+     la tabla) las tablas técnicas y borra sus filas de `sqlite_sequence`, y compacta la toma (`VACUUM`). El esquema
+     queda entero: la base restaurada abre con todas sus tablas y las técnicas empiezan vacías.
+     - Técnicas: las métricas (`metric_hour`), las tareas del día (`daily_run`), los arranques (`server_run`), las
+       sesiones y el estado de ingreso y confirmación (`session`, `login_code`), `idempotency`, `backup_run`, la
+       tabla de «Avisos por permiso» (`permission_notice`) y toda otra que no sea un dato del negocio. No volver a
+       traer sesiones viejas es además más seguro: después de restaurar, todos vuelven a entrar.
+     - **No son técnicas** `kysely_migration` y `kysely_migration_lock`: quedan con sus filas, porque dicen qué
+       migraciones tiene la copia (§12). La auditoría (ampliación 2) es un dato del negocio.
+     - **La lista vive en `src/backend/backup/tableKinds.ts`:** cada tabla está como `business` o `technical`, y
+       `tableKinds.test.ts` falla si una tabla del esquema migrado no está en la lista, así una tabla nueva no se
+       olvida.
    - **Una base restaurada sin sus archivos** (en una máquina nueva) arranca limpia: al arrancar, toda fila que nombra
      un archivo que no está en el disco queda sin él. Un producto o un cliente sin foto se ve como uno que nunca tuvo
      (el lugar de la foto vacío, como hoy), una captura que falta no se muestra, sin errores ni pantallas rotas. Una
@@ -176,11 +186,11 @@
      borra la tarea diaria (ADR-0026 §7).
    - ADR-0026 §2 no cambia: las fotos de documentos siguen sin ir a los respaldos.
 
-5. **Tres lugares (3-2-1):** la base viva; **copias locales** en `data/backup-local/` (las últimas N, §8), para
-   restaurar rápido después de un error de operación sin bajar nada; y Drive, fuera de Oracle. Las copias de
-   `switch.sh` (`~/backups/`, fuera del alcance del contenedor) siguen siendo las de antes de cada cambio de versión.
-   Una copia hecha a mano por el responsable en Drive (`resguardo-<ambiente>/`, §11.6) es la que la aplicación no
-   puede borrar.
+5. **Dónde quedan (3-2-1, dicho como es):** la base viva en el servidor y las copias en Drive, fuera de Oracle; más,
+   si el responsable las hace (recomendado, no lo controla el sistema), las copias a mano en
+   `resguardo-<ambiente>/` (§11.6), que la aplicación no puede borrar. **No hay copias locales en el servidor**
+   (decisión del responsable): restaurar siempre baja la copia de Drive. Las copias de `switch.sh` (`~/backups/`,
+   fuera del alcance del contenedor) siguen siendo las de antes de cada cambio de versión.
 
 6. **Cuándo: en el horario del local, con un solo temporizador.** Los datos solo cambian con el local abierto
    (`activity.byHour`, RNF-20: lunes a viernes de 9 a 17): una copia de madrugada no agrega nada.
@@ -196,18 +206,18 @@
    - **Se saltea si no hubo cambios** desde la última copia buena (un domingo, un feriado, una mañana sin ventas):
      queda en `backup_run` como «Sin cambios desde la copia de las 15:00», sin aviso. La copia de cierre de todos
      los días hace que una venta cargada un día cerrado igual quede copiada esa noche.
-   - **Cómo se sabe si hubo cambios:** cada copia programada empieza igual (`VACUUM INTO`) y calcula el SHA-256 de
-     la toma **sin comprimir**; ese valor queda en `backup_run` y en el `.json`, al lado del SHA-256 del `.db.gz`. Si es
-     igual al de la última copia buena, borra la toma, no sube nada y anota «sin cambios». Cuesta una toma cada N
-     horas: unos segundos.
-     - **Verificado** con el SQLite que usa la aplicación (3.54.1, por better-sqlite3): para el mismo contenido,
-       `VACUUM INTO` da el mismo archivo byte por byte, aun después de un `UPDATE` que no cambia nada, de insertar y
-       borrar una fila, de un checkpoint del WAL y de cerrar y volver a abrir la base; un cambio real da otro
-       archivo. SQLite no lo promete en su documentación: si una versión nueva lo cambiara, el error es hacer una
-       copia de más, nunca saltear una con cambios.
-     - Cualquier escritura cuenta como cambio, también la de las tablas técnicas (métricas por hora, tareas del
-       día, arranques): con el local abierto y gente usando la aplicación, casi nunca se saltea. Se saltea de noche,
-       los días cerrados y en las horas sin uso, que es donde sobraba la copia.
+   - **Cómo se sabe si hubo cambios:** cada copia programada toma la base (`VACUUM INTO`), deja solo los datos del
+     negocio (§4: vacía las técnicas y compacta) y calcula el SHA-256 de esa toma **sin comprimir**; ese valor queda
+     en `backup_run` y en el `.json`, al lado del SHA-256 del `.db.gz`. Si es igual al de la última copia buena,
+     borra la toma, no sube nada y anota «sin cambios». Como la toma no lleva métricas, sesiones ni tareas, un día
+     cerrado en que solo se escribieron métricas no hace copia. Cuesta una toma y una compactación cada N horas:
+     unos segundos.
+     - **Verificado** con el SQLite que usa la aplicación (3.54.1, por better-sqlite3): para los mismos datos del
+       negocio, la toma vaciada y compactada da el mismo archivo byte por byte, aunque entre una y otra cambien las
+       métricas y las sesiones, después de un checkpoint del WAL y de cerrar y volver a abrir la base; un cambio
+       real da otro archivo. Hace falta borrar también las filas de las técnicas en `sqlite_sequence`: si no, el
+       contador de una tabla técnica cambia el archivo. SQLite no promete que el archivo salga igual: si una versión
+       nueva lo cambiara, el error es hacer una copia de más, nunca saltear una con cambios.
    - **La prueba de restauración** (§10) corre después del cierre: M minutos después de la hora de cierre (inicial
      60), el día que toca según «cada cuántos días».
    - **Un solo `setTimeout` hasta la próxima tarea que toca** (la próxima copia o la próxima prueba, la que llegue
@@ -267,10 +277,9 @@
    | Años que se guarda cada copia anual | 10 | 0 | 10 en producción, 0 en pruebas | 30 |
    | Días de aviso antes de borrar una copia anual | 30 | 30 | 7 | 90 |
    | Copias hechas a mano que se guardan | 3 | 1 | 0 | 20 |
-   | Copias locales en el servidor | 2 | 1 | 0 | 14 |
    | Cada cuántos días se hace la prueba de restauración | 7 | 7 | 1 | 30 |
    | Minutos después del cierre para la prueba de restauración (después de la copia de cierre) | 60 | 60 | 15 | 600 |
-   | Aviso si la prueba de restauración tarda más de (minutos) | 30 | 30 | 5 | 240 |
+   | Aviso si la prueba de restauración (las dos copias juntas) tarda más de (minutos) | 30 | 30 | 5 | 240 |
    | Espacio libre mínimo en el servidor para armar una copia | 10 % | 10 % | 5 % | 50 % |
    | Aviso si una copia cambia de tamaño más que | 50 % | 50 % | 10 % | 500 % |
    | Aviso si hay cambios sin copiar hace más de (horas) | 4 | 24 | 1 | 24 |
@@ -284,31 +293,37 @@
 
 9. **Pasos de cada copia:**
    1. Comprueba la marca (capa 3) y el espacio libre (§8).
-   2. Toma la base y calcula su SHA-256; si es igual al de la última copia buena, termina «sin cambios» (§6). Si no,
-      la comprueba (`integrity_check`, `foreign_key_check`), arma el `.json` y comprime.
+   2. Toma la base, vacía las tablas técnicas y compacta (§4), y calcula su SHA-256; si es igual al de la última
+      copia buena, termina «sin cambios» (§6). Si no, la comprueba (`integrity_check`, `foreign_key_check`), arma el `.json` y comprime.
    3. Calcula el SHA-256 del `.db.gz` y lo sube con subida reanudable de la API de Drive v3 por HTTPS (`fetch`, sin el
       SDK de Google; token de acceso solo en memoria). Después lee del archivo en Drive `size`, `md5Checksum` y, si
       está, `sha256Checksum`, y los compara con los del archivo local; si no coinciden, lo manda a la papelera y la
       copia falla. Sube el `.json`.
-   4. Guarda la copia en `data/backup-local/` y borra la que sobra de ahí.
-   5. Lista la carpeta y la compara con las copias que la base registra como guardadas: una que falta sin que la
-      aplicación la haya sacado avisa «Falta una copia en Drive» (§11.6).
-   6. Retención (§7) y, si es de producción, sube `supresiones.json` (§11.7).
+   4. Lista la carpeta y la compara con las copias que la base registra como guardadas: una que falta sin que la
+      aplicación la haya sacado avisa «Falta una copia en Drive» (§11.6). Si `backup_run` está vacío (después de restaurar,
+      porque la toma no lo lleva), primero lo vuelve a armar con la lista de Drive (nombres y `appProperties`).
+   5. Retención (§7).
    - Reintenta tres veces con espera creciente ante errores de red o 5xx; si igual falla, no borra nada, lo registra y
      avisa. La siguiente es la que toca.
 
-10. **Prueba automática de restauración** (cada N días, §8): baja de Drive la última copia buena (no la local),
-    comprueba el SHA-256 contra su `.json`, la descomprime en `data/restore-test/`, la abre de solo lectura, corre
+10. **Prueba automática de restauración** (cada N días, §8): prueba **dos copias**: la última
+    buena y **la más vieja que se guarda** (casi siempre, la anual más vieja); si son la misma, una sola vez. A cada
+    una: la baja de Drive, comprueba el SHA-256 contra su `.json`, la descomprime en `data/restore-test/`, corre
     `integrity_check` y `foreign_key_check`, compara la última migración y la cantidad de filas de cada tabla con el
-    `.json`, mide cuánto tardó y borra lo bajado. Si algo falla o tarda más que el umbral, deja un aviso en la
-    aplicación (§11.10). El resultado se ve en Administración. Es la prueba de que una copia sirve: una copia nunca restaurada no es una copia.
+    `.json` y **corre sobre esa copia temporal las migraciones que le falten hasta el esquema de hoy** (las mismas
+    del arranque, `migrate.ts`). Así se prueba que la copia más vieja todavía se restaura con la aplicación de hoy,
+    después de todos los cambios de esquema desde que se hizo, y una migración que falla con datos viejos se ve
+    antes de una restauración real. Mide cuánto tardaron las dos juntas (el umbral de §8 es para las dos) y borra lo
+    bajado. Si una falla, deja un aviso de «Avisos por permiso» para quienes
+    tienen `backups.manage` que dice cuál y por qué en palabras simples («La copia anual de 2027 no se pudo poner al
+    día con la versión de hoy»); si tardan más que el umbral, otro (§11.10). El resultado se ve en Administración. Es la prueba de que una copia sirve: una copia nunca restaurada no es una copia.
 
 11. **Prácticas de una empresa que depende de su software:**
     1. **Pérdida máxima (RPO) y tiempo de recuperación (RTO):** el RPO es «cada cuántas horas» dentro del horario del
-       local (inicial 2 h, como mucho 8 h) y, fuera del horario, nada: la copia de cierre tiene el día entero. El RTO objetivo es la referencia de RNF-16 (2 horas, `downtime.restore`); la
-       prueba automática mide su parte (bajar y comprobar) y el simulacro a mano, la restauración entera.
-    2. **3-2-1:** base viva, copias locales y Drive fuera de Oracle (§5); más una copia que la aplicación no puede
-       borrar (punto 6).
+       local (inicial 2 h, como mucho 8 h) y, fuera del horario, nada: la copia de cierre tiene el día entero. El RTO objetivo es la
+       referencia de RNF-16 (2 horas, `downtime.restore`); la prueba automática mide su parte (bajar y comprobar) y el simulacro a mano, la restauración entera.
+    2. **3-2-1:** la base viva y Drive fuera de Oracle (§5); más, si el responsable las hace, las copias a mano que la
+       aplicación no puede borrar (punto 6). Sin copias locales (decisión del responsable).
     3. **Copia consistente y comprobada antes de subir:** `VACUUM INTO`, `integrity_check` y `foreign_key_check`
        (§4).
     4. **Suma de control:** SHA-256 guardado en el `.json`, en `appProperties` y en `backup_run`; después de subir, se
@@ -326,8 +341,8 @@
          (30 días).
        - **Alertas:** una copia que falta sin que la aplicación la haya sacado (§9.5), y cambios sin copiar hace
          más que el umbral (§8).
-       - **Riesgo que queda:** quien entra al servidor (o a la cuenta de Google) puede borrar todas las copias de Drive
-         y las locales. **Mitigación más barata:** cuando la aplicación hace una copia mensual o anual, deja un
+       - **Riesgo que queda:** quien entra al servidor (o a la cuenta de Google) puede borrar todas las copias de Drive.
+         **Recomendación al responsable (no la controla el sistema):** cuando la aplicación hace una copia mensual o anual, deja un
          aviso en la aplicación («Hay una copia mensual nueva: copiala a resguardo-produccion»), y quien tiene el
          permiso la copia en Drive, con la cuenta del responsable,
          con «Hacer una copia» a `copias-de-seguridad/<app>/resguardo-<ambiente>/`. Esa copia la crea Drive, no la
@@ -335,14 +350,11 @@
          siguiente, si se quiere quitar la mano, es un segundo destino con bloqueo de objetos (Backblaze B2 o
          Cloudflare R2, centavos por mes para estas copias): «Se revisa si».
     7. **Privacidad y supresión (Ley 25.326, art. 16):** un dato personal suprimido sigue en las copias hasta que
-       vencen. Práctica habitual: un **registro de supresiones fuera de la base**, `data/privacy/deletions.jsonl`
-       (600), con el tipo de registro, su id y el instante, nunca el dato; lo escribe toda supresión de datos
-       personales (borrar un cliente, la supresión que pide el titular de un correo). Se sube a Drive como
-       `<app>-<ambiente>-supresiones.json` en cada copia (un solo archivo que se actualiza, sin retención) y queda
-       fuera de las copias de la base. **Después de cada restauración, el script vuelve a aplicar** las supresiones
-       posteriores a la copia, antes de abrir la aplicación. La prueba automática no las aplica (no toca la base viva).
-       La supresión no corre si una obligación legal manda conservar el dato (art. 16 inc. 5), y las anuales se
-       guardan por las obligaciones del punto 8. Privacidad lo dice (CU-20).
+       vencen, y Privacidad lo dice (CU-20). No hay un registro de supresiones (decisión del responsable: se verá
+       cuando haga falta): **después de restaurar, la guía de restauración pide revisar a mano** los pedidos de
+       supresión hechos después de la fecha de la copia y volver a borrar a esas personas. La supresión no corre si
+       una obligación legal manda conservar el dato (art. 16 inc. 5), y las anuales se guardan por las obligaciones
+       del punto 8.
     8. **Conservación legal (orientación, no asesoramiento legal):** el Código Civil y Comercial, art. 328, pide
        conservar diez años los libros, los registros y la documentación respaldatoria de quien lleva contabilidad
        (art. 320); el Decreto 1397/79, art. 48 (reglamento de la Ley 11.683), pide conservar los comprobantes de las
@@ -388,16 +400,23 @@
     [`deploy/oracle/README.md`](../../deploy/oracle/README.md)). `deploy/backup-restore.sh` corre, dentro del
     contenedor, `APP_RESTORE_COMMAND` (clave nueva de `deploy/app.conf`; Ferrebress:
     `node /app/dist/backend/backupRestore.js`):
-    - `lista`: las copias buenas de Drive y las locales, con fecha, tipo y tamaño.
+    - `lista`: las copias buenas de Drive, con fecha, tipo y tamaño.
     - `probar <copia>`: el simulacro, en una carpeta aparte, con las comprobaciones de §10.
-    - `<copia>`: la baja (o toma la local), comprueba el SHA-256, el nombre (capa 4: otra aplicación u otro ambiente
-      se rechazan), `integrity_check` y la migración; para el servicio, deja la base de antes al lado
-      (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, **vuelve a aplicar las supresiones**
-      (§11.7), deja la restauración en `backup_run` «sin auditar» (§11.9), arranca y espera la salud. `data/secrets/`
+    - `<copia>`: la baja de Drive, comprueba el SHA-256, el nombre (capa 4: otra aplicación u otro ambiente se
+      rechazan), `integrity_check` y la migración (abajo); para el servicio, deja la base de antes al lado
+      (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en `backup_run` «sin auditar» (§11.9), arranca y espera la salud. `data/secrets/`
       y los archivos no se tocan. Por SSH no se puede avisar en vivo: al arrancar, la aplicación la pasa a la
       auditoría y abre el aviso «Se restauró la copia `<nombre>`» para quienes tienen `backups.manage`.
     - `desde-archivo <archivo.db.gz>`: lo mismo con una copia bajada a mano (por ejemplo, desde `resguardo-…/`),
       pasada por `scp`.
+    - **Si cambió el esquema:** las migraciones son solo hacia adelante (ADR-0021 §3).
+      - Una copia **más vieja** que la versión de la aplicación se restaura y la ponen al día las migraciones de
+        siempre al arrancar (`src/backend/db/migrate.ts`, `migrateToLatest`). La prueba automática ya corrió esas
+        migraciones sobre una copia temporal, también sobre la copia más vieja que se guarda (§10).
+      - Una copia **más nueva** (su última migración no la conoce la aplicación instalada) la rechaza el script antes
+        de tocar nada: para restaurarla, primero se despliega una versión que conozca esa migración.
+    - **Después de restaurar, a mano:** revisar los pedidos de supresión de datos hechos después de la fecha de la
+      copia y volver a borrar a esas personas (§11.7).
     - En una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la cuenta del
       responsable y conectar Drive (el mismo proyecto vuelve a ver su carpeta, capa 1); después, `lista` y la copia.
     - Una copia de producción solo la baja el cliente de producción: probarla en pruebas pide bajarla a mano, a
@@ -414,18 +433,18 @@
     en la aplicación y mover la carpeta del ambiente; crear `resguardo-<ambiente>/` a mano.
 
 15. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
-    una supresión se vuelve a aplicar al restaurar (texto en CU-20). Cambiarlo es una tarea de construcción.
+    un dato suprimido puede quedar en ellas hasta que venzan (texto aprobado en CU-20). Cambiarlo es una tarea de construcción.
 
 ## Justificación
 - **Seguridad y resguardo (1):** copias consistentes, comprobadas y probadas fuera de Oracle, varias por día, con
   RPO y RTO declarados; 3-2-1 con un resguardo que la aplicación no puede borrar; `drive.file` limita un token robado
   a su ambiente; solo la cuenta de `OWNER_EMAIL`; todo cambio con permiso exclusivo, confirmación, aviso y auditoría;
-  límites que no dejan quedarse sin copias; restaurar solo por SSH; supresiones que sobreviven a una restauración.
+  límites que no dejan quedarse sin copias; restaurar solo por SSH.
 - **Batería y datos (2):** nada pasa por los dispositivos.
 - **Velocidad (3):** segundos por copia; ninguna pantalla espera a Google.
 - **Agentes (4):** un módulo con una frontera angosta; un archivo por copia; sin SDK de Google ni librerías nuevas.
 - **Disco, memoria, CPU (5–7):** decenas de MB por copia; compresión y subida por partes, sin cargar la base en
-  memoria; dos copias locales.
+  memoria; sin copias en el disco del servidor.
 - **KISS y costo:** solo la base; el espacio ya está pago; sin proveedor genérico hasta tener dos.
 
 ## Lo que se pierde
@@ -434,18 +453,22 @@
 - **Sin cifrado (riesgo aceptado):** quien entra a la cuenta de Google ve todos los datos del negocio (clientes con
   deuda y CUIT, ventas, costos). Mitigaciones: verificación en dos pasos, la carpeta sin compartir, aviso en
   Privacidad.
-- **Quien entra al servidor puede borrar las copias de Drive y las locales:** queda el resguardo a mano, si el
-  responsable lo hizo.
-- Un dato suprimido sigue en las copias hasta que vencen (hasta 10 años en las anuales); se vuelve a suprimir al
-  restaurar.
+- **Quien entra al servidor puede borrar las copias de Drive:** queda el resguardo a mano, si el responsable lo hizo.
+- **Sin copias locales:** toda restauración baja la copia de Drive (segundos a minutos); si Drive no está, no hay
+  copia que restaurar más allá de las de `switch.sh`.
+- **Sin registro de supresiones:** un dato suprimido sigue en las copias hasta que vencen (hasta 10 años en las
+  anuales), y después de restaurar hay que volver a borrar a mano a quienes lo pidieron después de la fecha de la
+  copia; si se olvida, sus datos vuelven a la base.
+- **La copia no lleva las tablas técnicas:** después de restaurar, todos vuelven a entrar, las métricas y los avisos
+  empiezan vacíos y `backup_run` se rearma desde Drive.
 - Un paso a mano en Drive por ambiente (mover la carpeta) y otro por mes (el resguardo); un proyecto de Google Cloud
   por ambiente.
 - Un temporizador dentro del servidor (§6); si el servidor está caído a la hora, la tarea se hace al volver.
 - **Las copias corren mientras se puede estar vendiendo** (excepción a RNF-16, §6): unos segundos de lectura de la
   base, sin frenar las ventas.
-- **Una toma de la base cada N horas aunque no haya cambios** (segundos), para saber si los hubo; y una escritura
-  técnica (métricas) alcanza para que la copia se haga.
-- Depender de Google para las copias fuera del servidor: si corta el acceso, quedan las locales y avisa.
+- **Una toma y una compactación de la base cada N horas aunque no haya cambios** (segundos), para saber si los
+  hubo; y una lista de tablas (negocio o técnica) que mantener, que un chequeo exige.
+- Depender de Google para las copias fuera del servidor: si corta el acceso, no hay copias nuevas fuera del servidor y avisa.
 - **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre la pantalla de las copias:** una
   copia rota o una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
   Si nadie la abre en `noticeDays` días, el aviso desaparece sin haberse visto; el estado de la pantalla sigue mostrando la
@@ -459,7 +482,7 @@
 - **Versión futura con cifrado:** la copia se cifra en el servidor con una llave al azar, guardada envuelta con la
   passkey del responsable (WebAuthn PRF); dos passkeys y un código de recuperación impreso, guardado fuera del local.
   Las passkeys están atadas al dominio (RP ID, ADR-0031): cambiar de dominio obliga a volver a envolver la llave antes
-  de dar de baja el viejo. Las supresiones (`supresiones.json`) y los `.json` se cifran igual.
+  de dar de baja el viejo. Los `.json` se cifran igual.
 - **Idea a futuro, sin planificar: notificaciones del navegador (Web Push)** a los dispositivos de quienes tienen el
   permiso, para que un aviso llegue sin abrir la aplicación. Necesita su propia llave (VAPID) y que cada persona lo
   acepte en su dispositivo.

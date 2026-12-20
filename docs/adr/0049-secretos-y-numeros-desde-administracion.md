@@ -1,6 +1,6 @@
 # ADR-0049 — Ajustes, secretos y números de la aplicación: qué va en `env`, qué en Administración y con qué resguardos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-CF-02, RF-CF-03, RF-CF-04, RF-CF-16, RF-CF-17, RF-US-13, RF-US-29, RF-US-30;
   RNF-01; ADR-0025, ADR-0031, ADR-0032, ADR-0034, ADR-0043, ADR-0047, ADR-0048

@@ -6,7 +6,7 @@ responsable, probadas solas, que se configuran y se miran desde Administración.
 **Actores:** quien tiene el permiso exclusivo «Copias de seguridad» (`backups.manage`, del SuperAdministrador); el
 sistema, en el horario del local y al cierre; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
-RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
+RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 **Dependencias:** CU-19 (dura: permiso exclusivo y confirmación, RF-US-29); CU-02 (blanda: parámetros).
 
@@ -41,9 +41,10 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
      armar la copia», «La base no pasó la revisión»);
    - la última prueba de restauración: cuándo, si salió bien y cuánto tardó;
    - cuántas copias se guardan de cada tipo (frecuentes, diarias, semanales, mensuales, anuales, hechas a mano) y
-     cuánto ocupan en Drive; cuántas locales hay en el servidor;
+     cuánto ocupan en Drive;
    - la próxima copia y la próxima prueba;
-   - las últimas operaciones: quién cambió qué, copias, pruebas, alertas y restauraciones;
+   - las últimas operaciones: copias, pruebas, alertas y restauraciones, con su resultado (quién hizo qué queda en la
+     auditoría);
    - «Hacer una copia ahora» y «Desconectar».
 2. Si hay cambios sin copiar hace más que el umbral: «Hay cambios sin copiar desde hace N horas.»
 
@@ -56,10 +57,10 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
 ## Flujo — cambiar los ajustes
 1. En los ajustes de la parte «Copias de seguridad» cambia cada cuántas horas se hace una copia en el horario del
    local, si se hace la copia de cierre y cuántos minutos después del cierre, si se saltea una copia cuando no hubo
-   cambios, cuántas se guardan de cada tipo, los años de las anuales y los días de aviso antes de borrar una, las
-   copias locales, cada cuántos días se prueba la restauración y cuántos minutos después del cierre, el espacio libre
-   mínimo y los umbrales de los avisos, y confirma que es él. Cada valor tiene su mínimo y su máximo («Entre 1 y 8»). El horario del local se cambia en su
-   propio ajuste de Administración.
+   cambios, cuántas se guardan de cada tipo, los años de las anuales y los días de aviso antes de borrar una, cada
+   cuántos días se prueba la restauración y cuántos minutos después del cierre, el espacio libre mínimo y los
+   umbrales de los avisos, y confirma que es él. Cada valor tiene su mínimo y su máximo («Entre 1 y 8»). El horario
+   del local se cambia en su propio ajuste de Administración.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
    quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría.
@@ -78,7 +79,8 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
 2. Comprueba que la carpeta de Drive es la de esta aplicación y este ambiente y que hay lugar
    en el servidor.
 3. Toma la base sin parar el servidor, comprueba que esté sana, la comprime, la sube y comprueba que llegó igual
-   (suma de control). Guarda también una copia local.
+   (suma de control). La toma lleva solo los datos del negocio: las tablas técnicas (métricas, sesiones, avisos)
+   van vacías, y «sin cambios» se mide sobre esos datos.
 4. Comprueba que no falte en Drive ninguna copia que debería estar; manda a la papelera de Drive las que sobran
    según la retención.
 5. Si es una copia de cierre mensual o anual, deja un aviso para que alguien con el permiso la copie a mano a
@@ -90,11 +92,16 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
 - Si el servidor estaba caído a la hora, la hace al volver.
 
 ## Flujo — la prueba de restauración (el sistema)
-1. Cada N días, un rato después del cierre y de la copia de cierre, baja la última copia buena de Drive, comprueba su suma de control, la abre aparte (sin tocar la base
-   en uso), comprueba que esté sana y que tenga las filas que tenía al copiarla, y la borra.
-2. Si falla o tarda más que el umbral, deja un aviso.
+1. Cada N días, un rato después del cierre y de la copia de cierre, prueba dos copias: la última buena y la más vieja
+   que se guarda (casi siempre, la anual más vieja); si son la misma, una sola vez.
+2. A cada una la baja de Drive, comprueba su suma de control, la abre aparte (sin tocar la base en uso), comprueba
+   que esté sana y que tenga las filas que tenía al copiarla, la pone al día con las migraciones de la versión de
+   hoy y la borra. Así se sabe que hasta la copia más vieja se puede restaurar con la aplicación de hoy.
+3. Si una falla, deja un aviso que dice cuál y por qué («La copia anual de 2027 no se pudo poner al día con la
+   versión de hoy»). Si las dos juntas tardan más que el umbral, otro aviso.
 
 ## Flujo — resguardar una copia (el responsable, en Drive)
+Recomendado al responsable; el sistema solo lo recuerda.
 1. Arriba de la pantalla «Copias de seguridad» ve «Hay una copia mensual nueva: copiala a resguardo-produccion»;
    el estado de la pantalla también muestra la última mensual o anual para resguardar.
 2. En el Drive del responsable, sobre esa copia, «Hacer una copia» y la mueve a
@@ -104,25 +111,28 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
 ## Restaurar (fuera de la aplicación, por SSH)
 No es un flujo de pantalla: ninguna pantalla ofrece restaurar (RF-CF-14). El responsable, en su terminal, lista las
 copias, elige una y la restaura con el script de la guía de operación, que la comprueba, deja la base anterior al
-lado y vuelve a aplicar las supresiones de datos personales hechas después de la copia (RF-CF-19). El simulacro
+lado. Una copia más vieja que la aplicación se pone al día sola al arrancar; una más nueva se rechaza sin tocar
+nada (primero hay que desplegar una versión que la conozca). **Después de restaurar**, el responsable revisa los
+pedidos de supresión de datos hechos después de la fecha de la copia y vuelve a borrar a mano a esas personas.
+Después de restaurar, todos vuelven a entrar (las sesiones no viajan en la copia). El simulacro
 (restaurar aparte, sin tocar la base en uso) se hace igual, recomendado cada 6 meses.
 - **En una máquina nueva** faltan las fotos, las planillas y las capturas: los productos y clientes quedan sin foto
   (como si nunca la hubieran tenido, sin errores); las fotos de documentos que esperaban confirmación se pierden y
   hay que volver a sacarlas; las planillas pendientes se descartan y rigen los precios de la última procesada.
 
 ## Texto para Privacidad (RF-US-13)
-Para sumar a la página `/privacidad` en la construcción (el texto vive en el código):
+Aprobado por el responsable. Para sumar a la página `/privacidad` en la construcción (el texto vive en el código):
 
 > «El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del negocio;
 > sin fotos ni planillas) en el Google Drive del responsable del negocio. Las copias se guardan un tiempo y después
 > se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si pedís que se
-> borren tus datos, se borran del sistema y, si alguna vez se restaura una copia, se vuelven a borrar.»
+> borren tus datos, se borran del sistema; en las copias de seguridad pueden quedar hasta que esas copias venzan.»
 
 ## Avisos
 Todos los avisos de este caso son de «Avisos por permiso» (ADR-0047 §9): aparecen arriba de la pantalla
 «Copias de seguridad» para **cada** persona con `backups.manage` (no solo para quien hizo algo) y desaparecen solos a
-los `noticeDays` días (inicial 7), sin botón. Se ven recién al abrir esa pantalla. Una restauración hecha por la terminal deja su
-aviso al arrancar el servidor.
+los `noticeDays` días (inicial 7), sin botón. Se ven recién al abrir esa pantalla. Una restauración hecha por la
+terminal deja su aviso al arrancar el servidor.
 
 ## Reglas
 - Drive es solo la copia: ninguna pantalla espera a Google (RF-CF-05).
