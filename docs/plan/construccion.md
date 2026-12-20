@@ -739,7 +739,7 @@ Cada corrección: una prueba permanente reproduce cada hallazgo de su tarjeta (f
 cita el id del hallazgo y el requisito o la sección del ADR que protege. Ninguna cambia ADR-0047, los requerimientos
 ni los casos de uso: si hace falta un cambio de la especificación que la tarjeta no dice, para y avisa.
 
-**S1a · Una huella nueva pide prueba reciente** (SRV-1, SRV-6; RF-US-29, RF-US-33, ADR-0047 §8) — M · pendiente
+**S1a · Una huella nueva pide prueba reciente** (SRV-1, SRV-6; RF-US-29, RF-US-33, ADR-0047 §8) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §8, ADR-0031 §1 a §3; RF-US-29, RF-US-33; `src/backend/login/` (registrar la huella,
   `confirm/*`, `googleConfirm.ts`), `app/access.ts`.

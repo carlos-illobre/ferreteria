@@ -53,11 +53,13 @@ export const simulatedCodeRead: (() => void) | null = () => read?.("read");
 // The computer goes in with its approved code.
 export const saveComputerSignIn: (secret: string) => Promise<void> = async () => undefined;
 
-// The fingerprint's failures, to see them in the previews: /?fingerprint=offline|limited|failed.
+// The fingerprint's failures, to see them in the previews: /?fingerprint=offline|limited|failed|fresh (fresh: Google
+// more than 10 minutes ago, so a new fingerprint is not registered, RF-US-33).
 const failures: Record<string, HttpError> = {
   offline: new HttpError({ kind: "offline", status: 0, code: null, message: "offline" }),
   limited: new HttpError({ kind: "saveFailed", status: 429, code: "too_many_attempts", message: "limited" }),
   failed: new HttpError({ kind: "saveFailed", status: 500, code: "server_failure", message: "failed" }),
+  fresh: new HttpError({ kind: "saveFailed", status: 403, code: "fresh_sign_in_needed", message: "fresh" }),
 };
 const fingerprint = async (): Promise<void> => {
   await mockDelay(1100);

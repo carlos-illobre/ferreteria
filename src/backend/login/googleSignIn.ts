@@ -2,7 +2,7 @@
 // its return must match, kept in a __Host- cookie for 10 minutes (SameSite=Lax, so it comes back with Google's
 // redirect); the return checks it and lets in only a verified, authorized and not removed email, and keeps the name
 // of its Google profile (RF-US-28). It ends on /?google=<result> (Ingreso), where the screen goes on (GoogleResult).
-// Confirming a change of power goes through the same start and return (googleConfirm.ts, RF-US-29).
+// Confirming a change of power comes back through the same return (googleConfirm.ts, RF-US-29).
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
@@ -12,22 +12,19 @@ import { deviceSchema } from "@shared/login/schemas";
 import type { Device, GoogleResult } from "@shared/login/types";
 import { attempts } from "./attempts";
 import { google, type GoogleAccount, type GoogleChecks } from "./google";
-import { confirmKept, finishConfirm, forgetConfirm, isConfirmStart, startConfirm } from "./googleConfirm";
-import { siteOrigin } from "./siteOrigin";
+import { googleCallback } from "./googleCallback";
+import { confirmKept, finishConfirm, forgetConfirm } from "./googleConfirm";
 import { startSession } from "./startSession";
 
 const cookie = "__Host-google";
 const cookieOptions = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
 
-const redirectUriOf = (c: Context): string => `${siteOrigin(c).origin}/api/login/google/callback`;
-
 // RF-US-05, RF-US-09: the screen says which device it is; it decides only how long the session lasts.
 export const startGoogle = async (c: Context<AppEnv>): Promise<Response> => {
-  if (isConfirmStart(c)) return startConfirm(c, redirectUriOf(c));
   const device = v.safeParse(deviceSchema, c.req.query("device"));
   if (!device.success) throw new ApiError(400, "invalid_device", "The device must be phone or computer.");
   forgetConfirm(c);
-  const { url, checks } = await google.start(redirectUriOf(c));
+  const { url, checks } = await google.start(googleCallback(c));
   const kept = [device.output, checks.state, checks.nonce, checks.verifier].join(".");
   setCookie(c, cookie, kept, { ...cookieOptions, maxAge: 600 });
   return c.redirect(url.href);
@@ -58,7 +55,7 @@ const authorizedUserOf = async (c: Context<AppEnv>, email: string): Promise<stri
 
 // Who came back from Google, if the answer matches the start and Google verified the email.
 const currentUrlOf = (c: Context<AppEnv>): URL =>
-  new URL(`${redirectUriOf(c)}?${new URL(c.req.url).searchParams}`);
+  new URL(`${googleCallback(c)}?${new URL(c.req.url).searchParams}`);
 
 const verified = async (
   c: Context<AppEnv>,

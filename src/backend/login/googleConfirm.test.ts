@@ -1,7 +1,8 @@
-// Google again before a change of power, on the computer (RF-US-29; ADR-0047 §8, ADR-0031 §1): Google asks for the
-// account again, and the return confirms the browser's session for 5 minutes only if that happened just now and
-// for the session's own email; it goes back to the screen that asked.
+// Google again before a change of power, on the computer (RF-US-29; ADR-0047 §8, ADR-0031 §1): the session asks for
+// it from the app, Google asks for the account again, and the return confirms that session for 5 minutes only if
+// that happened just now and for the session's own email; it goes back to the screen that asked.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { addSession } from "@backend/app/eventsFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { confirmWithGoogle, fakeGoogle, type GoogleConfirm } from "./testGoogle";
 
@@ -30,7 +31,7 @@ describe("the start", () => {
     });
     expect(start.headers.getSetCookie()).toEqual([
       expect.stringMatching(
-        /^__Host-googleConfirm=[\w-]+%7C[\w-]+%7C[\w-]+%7C%2Fadmin; Max-Age=600; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
+        /^__Host-googleConfirm=[\w-]+%7C[\w-]+%7C[\w-]+%7C%2Fadmin%7C[\w-]+; Max-Age=600; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
       ),
     ]);
   });
@@ -40,9 +41,27 @@ describe("the start", () => {
     async (back) => {
       const { start } = await confirmWithGoogle(await testApp(), { ...own, back });
       expect(start.status).toBe(400);
-      expect(await start.json()).toMatchObject({ code: "invalid_back" });
+      expect(await start.json()).toMatchObject({ code: "invalid_body" });
     },
   );
+
+  it("RF-US-29, audit S1 SRV-6: a link from another site cannot start it: only this session, from the app", async () => {
+    const app = await testApp();
+    const asLink = await app.request("/api/login/google?confirm=1&back=/admin", { headers: { Cookie: "" } });
+    expect(asLink.headers.get("Location")).toBeNull();
+    const fromElsewhere = await app.request("/api/login/confirm/google", {
+      method: "POST",
+      body: JSON.stringify({ back: "/admin" }),
+      headers: { "Content-Type": "application/json", Origin: "https://other.example" },
+    });
+    expect(fromElsewhere.status).toBe(403);
+    const withoutSession = await app.request("/api/login/confirm/google", {
+      method: "POST",
+      body: JSON.stringify({ back: "/admin" }),
+      headers: { "Content-Type": "application/json", Cookie: "" },
+    });
+    expect(withoutSession.status).toBe(401);
+  });
 });
 
 describe("the return", () => {
@@ -68,6 +87,25 @@ describe("the return", () => {
     const app = await testApp();
     expect(await backTo(app, { ...own, ip: "198.51.100.30", ...change })).toBe("/admin?google=notConfirmed");
     expect(await confirmedUntil(app)).toBeNull();
+  });
+
+  it("RF-US-29, audit S1 SRV-6: it confirms only the session that started it, never another one", async () => {
+    const app = await testApp();
+    const other = await addSession(app, "computer");
+    const run = { ...own, ip: "198.51.100.32", returnSession: other["Cookie"] ?? "" };
+    expect(await backTo(app, run)).toBe("/admin?google=notConfirmed");
+    expect(await app.db.selectFrom("session").select("confirmed_until").execute()).toEqual([
+      { confirmed_until: null },
+      { confirmed_until: null },
+    ]);
+  });
+
+  it("RF-US-29, audit S1 SRV-6: the start's cookie serves once", async () => {
+    const app = await testApp();
+    const { callback } = await confirmWithGoogle(app, own);
+    expect(callback.headers.getSetCookie()).toContainEqual(
+      expect.stringMatching(/^__Host-googleConfirm=; Max-Age=0/),
+    );
   });
 
   it("ADR-0031 §8: after 10 failures from one address, it does not try", async () => {

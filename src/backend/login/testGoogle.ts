@@ -1,6 +1,6 @@
 // The harness of the Google tests (ADR-0046): Google replaced by an invented token endpoint (no network), and the
 // whole sign-in as the browser does it: the start, Google's redirect back with a code, the return. Also confirming a
-// change of power with Google (RF-US-29), from the test's own session.
+// change of power with Google (RF-US-29), started by the test's own session.
 import { vi } from "vitest";
 import { testSessionCookie, type TestApp } from "@backend/app/testApp";
 
@@ -21,10 +21,12 @@ export interface GoogleSignIn {
   authTime?: number | undefined;
 }
 
-// Confirming: the screen to go back to, and whether the browser still carries the test's session.
+// Confirming: the screen to go back to, and the session the browser carries back: the test's that started it, none,
+// or another one (its Cookie).
 export interface GoogleConfirm extends GoogleSignIn {
   back?: string;
   hasSession?: boolean;
+  returnSession?: string;
 }
 
 export interface GoogleRun {
@@ -105,14 +107,24 @@ const cookieOf = (start: Response): string => start.headers.getSetCookie().join(
 
 // What the browser carries back: the start's cookie and, unless it lost it, the session.
 const returnCookie = (start: Response, run: GoogleConfirm): string =>
-  [cookieOf(start), ...(run.hasSession === false ? [] : [testSessionCookie])].join("; ");
+  [cookieOf(start), ...(run.hasSession === false ? [] : [run.returnSession ?? testSessionCookie])].join("; ");
+
+// The screen asks with the test's session, from the app itself, and gets Google's address.
+const confirmStart = async (
+  app: TestApp,
+  run: GoogleConfirm,
+): Promise<{ start: Response; authorization: URL }> => {
+  const body = JSON.stringify({ back: run.back ?? "/admin" });
+  const headers = { "Content-Type": "application/json", "X-Forwarded-For": run.ip ?? "203.0.113.1" };
+  const start = await app.request("/api/login/confirm/google", { method: "POST", body, headers });
+  const { url } = start.ok ? ((await start.clone().json()) as { url: string }) : { url: "about:blank" };
+  return { start, authorization: new URL(url) };
+};
 
 export const confirmWithGoogle = async (app: TestApp, run: GoogleConfirm): Promise<GoogleRun> => {
   let nonce = "";
   const tokenRequests = fakeGoogle(run, () => nonce);
-  const back = encodeURIComponent(run.back ?? "/admin");
-  const start = await app.request(`/api/login/google?confirm=1&back=${back}`, fromBrowser(run, ""));
-  const authorization = new URL(start.headers.get("Location") ?? "about:blank");
+  const { start, authorization } = await confirmStart(app, run);
   nonce = authorization.searchParams.get("nonce") ?? "";
   const state = run.state ?? authorization.searchParams.get("state");
   const callback = await app.request(
