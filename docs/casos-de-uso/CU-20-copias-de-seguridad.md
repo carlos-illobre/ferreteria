@@ -132,7 +132,7 @@ Aprobado por el responsable. Para sumar a la página `/privacidad` en la constru
 
 ## Anomalías y avisos
 Los ven **cada** persona con `backups.manage`, no solo quien hizo algo. Se ven recién al abrir la aplicación.
-- **Anomalías** (lo que falló o no debió pasar; «Anomalías por permiso» (ver el ADR de anomalías)): una copia que falla, cambios sin copiar hace
+- **Anomalías** (lo que falló o no debió pasar; «Anomalías por permiso» ([ADR-0052](../adr/0052-anomalias-por-permiso.md))): una copia que falla, cambios sin copiar hace
   más que el umbral, un tamaño que salta, una copia que falta en Drive, Drive cortado por Google y la prueba de
   restauración que falla o tarda. Quedan hasta que alguien con el permiso las marca revisadas.
 - **«Avisos por permiso»** (lo informativo, ADR-0047 §9): una copia anual que se borra pronto, el recordatorio

@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-US-01, RF-US-02, RF-US-05, RF-US-07, RF-US-09, RF-US-10, RF-US-28, RF-US-29,
   RF-US-31, RF-US-33, CU-01, CU-02; RNF-19, RNF-29, RNF-30; ADR-0021, ADR-0022, ADR-0028, ADR-0030, ADR-0031,
-  ADR-0043, ADR-0046, ADR-0047, ADR-0049, ADR-0050
+  ADR-0043, ADR-0046, ADR-0047, ADR-0049, ADR-0050, ADR-0052
 
 ## Contexto
 - El responsable quiere separar lo que sirve a otros proyectos (Constitución 12.8), con la forma de
@@ -67,7 +67,7 @@ Solo `removeUser.ts` le borra filas (punto abierto 4).
 | | Variables del archivo, como hoy | Nada que crear | Las pruebas se separan solo con una IP distinta |
 | Los números | **`limitsOf(c)` con `defaultSigninLimits`** | La ampliación de ADR-0049 §6 los saca de la base sin tocar el módulo | Una función en vez de un objeto |
 | | Constantes en cada archivo, como hoy | Nada que pasar | La ampliación tendría que cambiar el módulo |
-| El navegador | **`client/` chico: solo las llamadas de passkey** | La versión de `@simplewebauthn/browser` va con la del servidor | Una carpeta y una regla de importación más (punto abierto 2) |
+| El navegador | **`client/` chico: solo las llamadas de passkey** | La versión de `@simplewebauthn/browser` va con la del servidor | Un `client/` que importa una librería (punto abierto 2) |
 | | Sin `client/` | Nada nuevo | Cada proyecto copia esas llamadas |
 
 ## Decisión
@@ -108,9 +108,16 @@ Solo `removeUser.ts` le borra filas (punto abierto 4).
      `account_removed`, `fingerprint_rejected`, `no_fingerprint`, `fresh_sign_in_needed`, `phone_only`,
      `code_expired`, `too_many_codes`, `too_many_attempts`, `google_not_configured`, `invalid_device`). La aplicación
      lo responde como `{ code, message }` en `answerError.ts`, como a `AccessError`.
+   - **Anomalías (ADR-0052 §6):** como pasan por `answerError`, la aplicación decide qué códigos de rechazo abren
+     `suspiciousRequest`; el módulo no sabe nada de Anomalías. En Ferrebress ninguno del ingreso: una huella
+     rechazada, un código vencido o un intento de más son el flujo normal (los de confirmar van a la auditoría,
+     ADR-0050), y antes de entrar no hay cuenta a quien atribuirlo. `invalid_body` sigue abriéndola, porque lo
+     responde `validBody` de Ferrebress con los esquemas del módulo. El módulo mantiene sus códigos estables para que
+     la aplicación pueda listar alguno.
    - **Límite de importaciones (ESLint):** el módulo importa solo de sí mismo, `kysely` sin `sql`, `hono`, `valibot`,
-     y además `node:crypto`, `@simplewebauthn/server` y `openid-client` en `server/`; `client/` solo de sí mismo y de
-     `@simplewebauthn/browser`. La regla de módulos de ADR-0047 §1 pasa a tener una lista de librerías por módulo.
+     y además `node:crypto`, `@simplewebauthn/server` y `openid-client` en `server/`; `client/` (la capa que ya
+     admite `src/CONVENTIONS.md`, ADR-0052 §7) de sí mismo, de su `shared/` y de `@simplewebauthn/browser`. La regla
+     de módulos pasa a tener una lista de librerías por módulo.
 2. **El contrato con la aplicación** (`SigninSetup<E extends SigninEnv>`, lo arma un solo archivo de la aplicación,
    como `access.ts`):
    | Campo | Qué da la aplicación | En Ferrebress |
@@ -193,7 +200,7 @@ Cada paso deja todo andando y `pnpm check` en verde. Es una tarjeta del plan.
 | 3 | **Huella:** intentos, desafíos, `fingerprintCheck`, `phoneSession`, prueba reciente, registrar y desbloquear; `softAuthenticator` y `signinFixtures` | M | 2 |
 | 4 | **Google y confirmar:** `google`, entrar, confirmar con Google y con la huella | M | 3 |
 | 5 | **QR de la compu:** `clientNetwork`, `computerOf`, los códigos y sus pasos | M | 3 |
-| 6 | **Navegador y cierre:** `client/passkeyCeremony.ts`; `features/login/api.ts`; README sin «no extraído»; `src/CONVENTIONS.md` (capa `client/`, librerías por módulo); este ADR a Aceptado | S | 4, 5 |
+| 6 | **Navegador y cierre:** `client/passkeyCeremony.ts`; `features/login/api.ts`; README sin «no extraído»; `src/CONVENTIONS.md` (librerías por módulo en `server/` y `client/`); este ADR a Aceptado | S | 4, 5 |
 
 **Paralelización:** 4 y 5 podrían ir a la vez, pero tocan los dos `publicRoutes.ts` y `signinSetup.ts`; conviene en
 fila (Constitución 2.1.5).
@@ -229,6 +236,8 @@ Ningún caso se pierde: cada paso mueve los suyos y la cobertura sigue al 100 %.
   Ferrebress nunca borra usuarios (`removed_at`), así que no cambia nada.
 - **La auditoría (ADR-0050)** cambia `session` y las rutas del ingreso. Si se construye antes, este plan mueve también
   sus columnas; si después, sus columnas van en una migración del módulo y su `audit(...)` en las rutas de Ferrebress.
+- **Anomalías (ADR-0052):** si se extrae antes de construirlas, `answerError` ya responde `SigninError`; la tarjeta de
+  Anomalías decide si lista algún código del ingreso (hoy, ninguno).
 - **Pantallas:** ninguna cambia. Si una prueba visual o de punta a punta cambia, el paso está mal.
 
 ## Puntos abiertos
@@ -236,9 +245,10 @@ Ningún caso se pierde: cada paso mueve los suyos y la cobertura sigue al 100 %.
    no conoce los usuarios. Desventaja: dos consultas en vez de una (microsegundos en SQLite) en cada pedido.
    Alternativa: la aplicación le dice al módulo su tabla y columnas de usuarios para unirlas en una consulta; más
    tipos y un contrato menos claro.
-2. **La carpeta `client/`.** Recomendado: sumarla, con solo las llamadas de passkey; el frontend puede importar
-   `@modules/*/client/*` además de `shared/`. Desventaja: una capa y una regla de importación más. Alternativa: sin
-   `client/`; el README explica esas llamadas y cada proyecto las escribe.
+2. **Un `client/` que importa una librería.** `src/CONVENTIONS.md` ya admite `client/` (ADR-0052 §7), pero solo
+   con TypeScript propio. Recomendado: que el de este módulo importe `@simplewebauthn/browser`, cargado al usarse.
+   Desventaja: la regla de `client/` pasa a tener librerías por módulo, como la de `server/`. Alternativa: sin
+   `client/`; el README explica esas llamadas y cada proyecto las escribe (Ferrebress las deja en `api.ts`).
 3. **Las tablas que ya existen.** Recomendado: la migración del módulo con `ifNotExists()`. Desventaja: la base de
    Ferrebress y la de otro proyecto difieren en la clave foránea. Alternativa: una migración de Ferrebress que
    rehaga `session` y `passkey` sin ella, copiando las filas; no es aditiva, así que va fuera del horario del local

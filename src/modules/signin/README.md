@@ -96,8 +96,8 @@ What `createSignin(setup)` returns:
 1. **Path alias** `@modules` → `src/modules`. The backend imports `server/*` and `shared/*`; the screens `shared/*`
    and `client/*`.
 2. **Lint rule:** `server/` imports only itself, `kysely` (no `sql`), `hono`, `valibot`, `node:crypto`,
-   `@simplewebauthn/server` and `openid-client`; `shared/` only itself and `valibot`; `client/` only itself and
-   `@simplewebauthn/browser`. Never another module.
+   `@simplewebauthn/server` and `openid-client`; `shared/` only itself and `valibot`; `client/` only itself, its
+   `shared/` and `@simplewebauthn/browser`. Never another module.
 3. **Migrations:** the host's migrator loads `src/modules/*/migrations/*.ts` and calls `up(db, tableEnd)` (SQLite
    `` sql`strict` ``, PostgreSQL `` sql`` ``). Merge `SigninTables` into the host's database type.
 4. **Setup:** one file of the host builds `SigninSetup` and exports `signin = createSignin(setup)`.
@@ -107,7 +107,9 @@ What `createSignin(setup)` returns:
 6. **Routes:** one per operation, validated with the schemas of `shared/schemas.ts` (400 on a bad body). With the access
    module, every route with session starts with `allow.signedIn`, and `createAllow` gets
    `userIdOf: (c) => c.var.session.userId, isConfirmedOf: (c) => c.var.session.isConfirmed`.
-7. **Errors:** the host's error handler answers a `SigninError` with `c.json({ code, message }, status)`.
+7. **Errors:** the host's error handler answers a `SigninError` with `c.json({ code, message }, status)`. The codes
+   are stable, so the host may treat some as suspicious; the normal flow refuses often (a rejected fingerprint, an
+   expired code), so none is by default.
 8. **Screens:** sign in with a link to the Google start (`?device=phone|computer`); register and put the fingerprint
    with `client/passkeyCeremony.ts`; on 401 `session_expired` sign in over the screen and repeat; on 401
    `account_removed` forget what the device kept; on 403 `confirm_needed` confirm (fingerprint, or `startConfirm` and
