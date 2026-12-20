@@ -801,3 +801,10 @@ Las entradas no hablan del producto, solo del proceso.
   máquina.
 - **Arrepentimiento:** no se frenó antes a preguntar para qué se usaba ntfy; el uso se extendió de a poco, una tarea
   a la vez, sin que nadie lo decidiera de una.
+
+## Entrada 55 — Las copias siguen el horario de atención, y lo decide el administrador
+- **Corrección:** el agente había propuesto copias de madrugada; el dueño señaló que la ferretería atiende de 9 a 17
+  y que los datos solo cambian en ese horario, así que copiar fuera de esa franja no tiene sentido.
+- **Corrección:** el agente volvió a proponer un horario fijo para aprobar; el dueño recordó que eso lo decide el
+  administrador desde Administración. Toda propuesta de horario o frecuencia se presenta como valor inicial de un
+  ajuste, no como una decisión del dueño.
