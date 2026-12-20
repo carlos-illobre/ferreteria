@@ -1,14 +1,18 @@
 # Ampliaciones pedidas
 
-Ampliaciones que el responsable pidió sobre la aplicación ya construida, en el orden en que se hacen. Cada una
-sigue el proceso de una ampliación (Constitución 2.4): análisis → diseño → planificación → construcción →
+Ampliaciones que el responsable pidió sobre la aplicación ya construida. **El orden de la lista es de prioridad, no
+de dependencia ni de secuencia:** una ampliación de más abajo puede empezar cuando haya capacidad libre, siempre que no
+dependa de trabajo sin terminar, no cause retrabajo y no se superponga en archivos ni en tareas con lo que está en
+curso. Cada ítem dice sus dependencias reales. Cada una sigue el proceso de una ampliación (Constitución 2.4): análisis → diseño → planificación → construcción →
 auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas entran al
 [plan de construcción](construccion.md).
 
 ## 1. Copias de seguridad de la base en Google Drive
 
-- **Va primero:** proteger los datos viene antes de automatizar los parsers, que además esperan el token de GitHub
-  (A7).
+- **Prioridad:** la más alta: proteger los datos viene antes que todo lo demás.
+- **Dependencias:** CU-19 construido (abajo, «Necesita»). Sus acciones (ajustes, Drive, copias a mano,
+  restauraciones) se registran en la auditoría (ítem 2): si las copias se construyen antes, se enganchan a ella cuando
+  esté.
 - **Análisis y diseño:** [CU-20](../casos-de-uso/CU-20-copias-de-seguridad.md), RF-CF-05 a RF-CF-15 y RF-CF-18 a
   RF-CF-20 ([configuracion.md](../requerimientos/configuracion.md)), el permiso `backups.manage`
   ([permisos.md](../requerimientos/permisos.md)) y [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)
@@ -45,13 +49,13 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   confirmación que usó), enganchada al único punto de escritura (ADR-0023 §7). Las copias de seguridad registran ahí
   sus acciones (ADR-0048 §11.9).
 - Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
-- **Empieza:** al terminar «Copias de seguridad en Google Drive».
+- **Dependencias:** ninguna para empezar. Las copias de seguridad se enganchan a ella: si las dos están en curso a la
+  vez, se acuerda antes el punto de enganche para no superponerse.
 - **Análisis:** pendiente.
 
 ## 3. Parsers de planillas generados solos
 
-- **Empieza:** al terminar «Auditoría».
-- **Necesita:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
+- **Dependencias:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
 - **Qué ya existe:** una planilla que ningún parser reconoce queda pendiente con su anomalía; «Pedir el parser
   nuevo» abre un *issue* público con una muestra anonimizada por reglas fijas, sin IA (RF-LP-02, RF-LP-04,
   ADR-0025 §3). La planilla real nunca sale del servidor.
@@ -81,12 +85,12 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 
 ## 4. Secretos y ajustes públicos desde Administración
 
-- **Orden:** cuarta, después de los parsers.
+- **Dependencias:** ninguna.
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–5 y §7 (propuesto), RF-CF-16.
 - **Qué agrega:**
   - cargar desde Administración las claves de IA y el token de GitHub de los *issues*, solo de escritura, en
-    `data/secrets/`, con permiso exclusivo, confirmación, aviso dentro de la aplicación a todos los que tienen el permiso
-    de esa pantalla y prueba antes de guardar;
+    `data/secrets/`, con permiso exclusivo, confirmación, aviso por permiso en Administración a todos los que tienen el
+    permiso de esa pantalla y prueba antes de guardar;
   - pasar `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` a la tabla de ajustes de la base, editables en Administración, con
     el valor de `env` solo como inicial.
 - **Qué no toca:** `OWNER_EMAIL` y el cliente de Google del ingreso siguen en `env`, solo por SSH; los secretos de
@@ -94,17 +98,18 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 
 ## 5. Todo número se configura en Administración
 
-- **Orden:** quinta, después de los secretos.
+- **Dependencias:** toca los ajustes que crean otras ampliaciones (por ejemplo, los de las copias): su inventario
+  incluye los números de las que ya estén construidas, y no se superpone con una que esté creando sus ajustes.
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (propuesto), RF-CF-03, RF-CF-17.
 - **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
   seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
 - **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
-  exclusivo, confirmación y aviso dentro de la aplicación a todos los que tienen el permiso que lo cambia. Incluye los que hoy se declaran fuera de Administración (por ejemplo,
-  los límites de roles de ADR-0047 §2).
+  exclusivo, confirmación y aviso por permiso en Administración a todos los que tienen el permiso que lo cambia.
+  Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2).
 
 ## 6. Diagramas BPMN de los procesos del negocio
 
-- **Orden:** la última, la de menor prioridad.
+- **Prioridad:** media. **Dependencias:** ninguna.
 - **Qué agrega:** una pantalla para crear, editar y borrar diagramas BPMN que representan los procesos del negocio,
   con los elementos estándar de BPMN.
 - Es un **módulo reutilizable**, separado del código de Ferrebress, como `src/modules/access/` y el de auditoría,
@@ -118,6 +123,29 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   - los permisos para ver y para editar;
   - que entren en las copias de seguridad;
   - la auditoría.
+
+## 7. Uso completo con el teclado
+
+- **Prioridad:** media. **Dependencias:** ninguna.
+- **Qué agrega:** solo en la computadora, toda la aplicación se usa con el teclado. Hay dos focos: el normal del
+  navegador, que se mueve con Tab, para las cajas de texto; y un segundo cursor, que se mueve con las flechas y recorre
+  el menú, las grillas, las pestañas y los botones; Enter elige.
+- Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
+- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
+- **Puntos para el análisis:** cómo convive con los atajos de Alt y una letra que ya existen; la accesibilidad
+  (lectores de pantalla, foco visible); es una excepción explícita a que el celular tenga todo lo de la computadora,
+  porque el celular no tiene teclado.
+
+## 8. Atajos de teclado configurables
+
+- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 7: empieza después de su diseño, para no
+  rehacer.
+- **Qué agrega:** solo en la computadora, una pantalla con un atajo para cada acción de la aplicación, con valores por
+  defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.
+- Es un **módulo reutilizable**, separado del código de Ferrebress.
+- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
+- **Puntos para el análisis:** si los atajos son de cada persona o de toda la aplicación; los atajos de Alt y una
+  letra que ya existen; los choques con los atajos del navegador; la misma excepción del celular.
 
 ## Ideas a futuro, sin planificar
 

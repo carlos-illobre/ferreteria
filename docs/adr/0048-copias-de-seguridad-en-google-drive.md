@@ -430,8 +430,8 @@
   copia rota o una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
   Si nadie la abre en N días, el aviso desaparece sin haberse visto; el estado de la pantalla sigue mostrando la
   última copia buena y los cambios sin copiar.
-- **Quién hizo qué con las copias depende de la ampliación de auditoría**, que se construye justo después: hasta
-  entonces, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar la auditoría, las
+- **Quién hizo qué con las copias depende de la ampliación de auditoría:** hasta que esté
+  construida, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar la auditoría, las
   acciones de §11.9 se enganchan a ella.
 - La copia se restaura entera: no hay restauración de un solo dato.
 
