@@ -63,6 +63,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (aceptado), RF-CF-03, RF-CF-17.
 - **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
   seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
+- **Inventario:** [inventario-de-numeros.md](../analisis/inventario-de-numeros.md), con sus puntos abiertos Q-120 a Q-125.
 - **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
   exclusivo, confirmación y aviso de «Avisos por permiso» a todos los que tienen el permiso que lo cambia.
   Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
