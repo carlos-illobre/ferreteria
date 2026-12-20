@@ -816,3 +816,12 @@ Las entradas no hablan del producto, solo del proceso.
   que se proponía para las copias.
 - **Arrepentimiento:** algo que la visión nombraba como importante quedó en «fuera del MVP» sin que el agente lo
   volviera a traer cuando se diseñaban funciones que lo necesitaban (roles, copias, secretos).
+
+## Entrada 57 — Los módulos se piensan para el próximo proyecto
+- **Decisión de proceso:** el dueño pidió que la auditoría se diseñe como módulo aparte, igual que roles, para que
+  en un proyecto nuevo pueda decirle al agente «basate en este proyecto». Lo mismo para una ampliación nueva, la de
+  menor prioridad: una pantalla para crear, editar y borrar diagramas BPMN de los procesos del negocio, con
+  elementos estándar.
+- **Le gustó:** el módulo de roles con su README escrito para el agente de otro proyecto; lo toma como modelo.
+- **Decisión de proceso:** los avisos de la aplicación van por permiso, arriba de la pantalla de Administración que
+  corresponde, y se van solos; el dueño aprobó la propuesta genérica en vez de una solución para un solo caso.
