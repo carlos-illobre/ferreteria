@@ -836,7 +836,7 @@ ADR-0047 §4 y §5) — M · pendiente
 - **Listo cuando:** una cuenta sin el permiso de la pantalla dueña recibe 403 o 404 por cada tipo de archivo.
 
 **S1f · Los roles fijos van a un correo propio** (DEP-1, DEP-2, DEP-3, DEP-4, DEP-5, DEP-8, DEP-9, DEP-13; RF-US-13,
-RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · pendiente
+RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · hecha
 - **Depende de:** S1. En producción, además, A10.
 - **Lee:** ADR-0047 §6 y §9, ADR-0031 §10, ADR-0032; RF-US-13, RF-US-21, RF-US-30; `src/backend/roles/onStart.ts`,
   `src/backend/privacy/`, la regla de correo de `src/shared/admin/schemas.ts`; `deploy/` (`app-setup.sh`, los

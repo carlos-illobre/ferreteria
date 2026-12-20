@@ -189,7 +189,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   health, data, database, caps, headers) lives in `deploy/app.conf`, the Caddy site, the Dockerfile, `env.example`
   and `app-setup.sh`; no generic script names the app (`deploy/README.md`, «Usar esta carpeta en otro proyecto»).
   Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass `shellcheck -x` (`pnpm checks`, with the
-  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh` and `signature.sh`, each also run for
+  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `notice.sh`, `switch.sh` and `signature.sh`, each also run for
   another app, `deploy/test-kit.sh`); `tools/ci/` (what a range of commits changed, for the workflows; the audit
   of dependencies installed from an address) too, tested with `node --test`; on the shared machine they only add
   (a Caddy site imported, firewall rules inserted), never replace nor touch other users, containers or services,
