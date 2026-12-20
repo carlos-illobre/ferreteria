@@ -33,6 +33,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # En un push a main, docs-only.sh lee el commit de la imagen publicada `:main`, que cuenta solo con su firma:
+      # sin cosign (fijado por su SHA-256, deploy/signature.sh) nunca la comprueba y todo cuenta como cambiado.
+      - name: cosign
+        if: github.event_name == 'push'
+        run: |
+          deploy/signature.sh install "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: ¿Solo documentación?
         id: cambios
         env:
