@@ -72,6 +72,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet | Aceptado (arquitectura) |
 | [0046](0046-pruebas.md) | Pruebas: nacen de los requerimientos; el código que no ejercitan se elimina | Aceptado (arquitectura) |
 | [0047](0047-roles-y-permisos.md) | Roles y permisos: módulo reutilizable `src/modules/access/`, permiso declarado en cada ruta y verificado en el servidor | Aprobado |
+| [0051](0051-diagramas-bpmn.md) | Diagramas BPMN: módulo reutilizable `src/modules/bpmn/` sobre bpmn-js, con el XML en la base | Propuesto |
 
 ## Decisiones de arquitectura pendientes
 
