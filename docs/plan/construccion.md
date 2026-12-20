@@ -1992,9 +1992,11 @@ pendiente
   - `aiExamples` pasa a un aviso por permiso para quien tiene `params.edit`, en el lugar nuevo `aiExamples` de
     Administración (`src/shared/reading/readingNoticeKinds.ts`); `GET /api/reading/example/:id` pide `params.edit`;
   - la sección de los ejemplos en Administración, como la diseñó D9 (`Examples.tsx` sale de Anomalías);
-  - las filas que ya hay de esos tres tipos, como responda el responsable (→ Q-120);
+  - una migración borra las filas que ya hay de esos tres tipos (la única base es la de pruebas, RNF-18); si las 20
+    fotos ya están, el aviso se abre una vez al arrancar;
   - la fila A8 de «Acciones del responsable» dice «el aviso» en lugar de «la anomalía».
-- **Pruebas:** RF-VE-08: anular y devolver no abren nada; RF-VE-05: las ventas en papel, tampoco; RF-GE-10: con las 20
+- **Pruebas:** la migración deja la base sin filas de esos tres tipos y, corrida otra vez, no cambia nada; con las 20
+  fotos ya cargadas, el aviso se abre una sola vez; RF-VE-08: anular y devolver no abren nada; RF-VE-05: las ventas en papel, tampoco; RF-GE-10: con las 20
   fotos, el aviso para quien tiene `params.edit` y la sección en Administración; la foto de un ejemplo sin
   `params.edit` (403); las visuales de D9.
 
