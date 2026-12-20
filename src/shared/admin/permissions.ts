@@ -35,7 +35,8 @@ export const permissions: PermissionDeclaration[] = [
     id: "fixed.rolesOfAdmin",
     group: "Administración",
     name: "Roles de un Administrador",
-    explanation: "Dar y quitar los roles que no son fijos a otra persona que tiene Administrador.",
+    explanation:
+      "Dar y quitar los roles que no son fijos a otra persona que tiene Administrador, y cambiar o borrar un rol que no es fijo si lo tiene alguien con Administrador.",
     needs: [],
     exclusive: true,
     confirm: true,
