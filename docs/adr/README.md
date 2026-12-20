@@ -72,7 +72,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0045](0045-contenedores-sin-demonio.md) | Contenedores sin demonio: Podman sin root con Quadlet | Aceptado (arquitectura) |
 | [0046](0046-pruebas.md) | Pruebas: nacen de los requerimientos; el código que no ejercitan se elimina | Aceptado (arquitectura) |
 | [0047](0047-roles-y-permisos.md) | Roles y permisos: módulo reutilizable `src/modules/access/`, permiso declarado en cada ruta y verificado en el servidor | Aprobado |
-| [0048](0048-copias-de-seguridad-en-google-drive.md) | Copias de seguridad fuera del servidor, en Google Drive | Propuesto |
+| [0048](0048-copias-de-seguridad-en-google-drive.md) | Copias de seguridad de la base, fuera del servidor, en Google Drive | Propuesto |
 | [0049](0049-secretos-y-numeros-desde-administracion.md) | Secretos y números de la aplicación desde Administración, con resguardos | Propuesto |
 
 ## Decisiones de arquitectura pendientes

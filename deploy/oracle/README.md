@@ -589,7 +589,7 @@ falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
 | Se cae el proceso | systemd lo vuelve a arrancar solo (`Restart=on-failure`) |
 | Se reinicia la máquina | El servicio arranca con ella (`linger`) y se pone al día con `:main` |
 | Se cuelga la máquina | Reiniciarla desde la consola de Oracle |
-| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
+| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no estén las copias de seguridad (ADR-0048, propuesto): con ellas se recupera la base desde Google Drive; las fotos, las planillas y las capturas, no (RNF-01) |
 
 ### Mudar los datos a otra máquina
 

@@ -84,14 +84,15 @@ depende de él.
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
   - `[OK]` Una operación confirmada queda escrita en disco antes de responder (ADR-0021).
-  - `[SI?]` **Respaldos:** copias fuera de Oracle, en el Google Drive del responsable, a la hora, con la frecuencia y
-    la retención de Administración (al principio, una por noche; 7 diarias, 4 semanales y 12 mensuales) (RF-CF-05 a
-    RF-CF-15, ADR-0048, propuesto). Pérdida máxima: lo hecho desde la última copia (un día con los valores
-    iniciales).
+  - `[SI?]` **Respaldos: solo la base**, fuera de Oracle, en el Google Drive del responsable, con copias locales en
+    el servidor, a la hora, con la frecuencia y la retención de Administración (al principio, cada 6 horas; 8
+    frecuentes, 7 diarias, 4 semanales, 12 mensuales y una anual por 10 años), probadas solas cada semana (RF-CF-05 a
+    RF-CF-15, RF-CF-18 a RF-CF-20, ADR-0048, propuesto). Pérdida máxima (RPO): lo hecho desde la última copia (6 horas
+    con los valores iniciales, nunca más de 24). Las fotos, las planillas y las capturas no van: se vuelven a sacar o a
+    pedir.
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
-    procesarlas**; confirmada o descartada la lectura, se borran del servidor (ADR-0026). `[SI?]` Las que estén en el
-    disco a la hora de una copia quedan en esa copia mientras se guarde (RF-CF-06). El navegador no las guarda
+    procesarlas**; confirmada o descartada la lectura, se borran (ADR-0026). No van a los respaldos. El navegador no las guarda
     en su caché: solo guarda las fotos de productos y los logos de clientes.
   - Un archivo guardado se borra solo cuando ya no lo usa nada: una foto de producto, un logo, una
     captura de Sugerencias y una foto de documento pueden ser el mismo archivo (ADR-0026 §6).
@@ -99,7 +100,8 @@ depende de él.
     (RF-LP-18, ADR-0025).
   - Fotos de productos: guardadas para ocupar poco (ADR-0026).
   - `[OK]` En el MVP todo vive en la VPS de **Oracle Cloud**; las copias, en Google Drive (RF-CF-05). *Riesgo
-    aceptado:* si se pierde su disco o la cuenta, se pierde lo hecho desde la última copia.
+    aceptado:* si se pierde su disco o la cuenta, se pierde lo hecho desde la última copia y los archivos (fotos,
+    planillas, capturas).
 
 ## Acceso, privacidad y costos
 - **RNF-19** `[OK]` Sesiones: en el celular, la huella **una vez por día** y la sesión dura 30 días
@@ -138,6 +140,7 @@ depende de él.
   auditoría; el diseño deja agregarla después sin rehacer (ADR-0023). Los cinco casos en que la
   funcionalidad muestra quién hizo algo (precio a mano, Sugerencias, anomalías, movimientos de stock,
   apertura y cierre de caja) guardan el usuario como **dato del negocio**, no como auditoría.
+  `[SI?]` Excepción propuesta: el registro de las operaciones de copia de seguridad (RF-CF-20, ADR-0048 §11.9).
 
 ## Portabilidad de la base
 - **RNF-26** `[SI]` Todo lo que toca SQLite se escribe para que **pasar a PostgreSQL sea rápido y sin

@@ -1,15 +1,18 @@
 # CU-20 — Copias de seguridad
 
-**Objetivo:** que los datos del negocio no se pierdan si se pierde el servidor: copias en el Google Drive del
-responsable, a la hora y con la frecuencia que se eligen, que se configuran y se miran desde Administración.
+**Objetivo:** que los datos propios del negocio (ventas, caja, cuentas corrientes, pedidos, stock, precios,
+clientes, usuarios, roles) no se pierdan si se pierde el servidor: copias de la base en el Google Drive del
+responsable, probadas solas, que se configuran y se miran desde Administración.
 **Actores:** quien tiene el permiso exclusivo «Copias de seguridad» (`backups.manage`, del SuperAdministrador); el
-sistema, cada noche; el responsable, por SSH, para restaurar.
+sistema, a las horas configuradas; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
-RF-CF-15; los parámetros de retención en RF-CF-04; diseño en [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
+RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
+[ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 **Dependencias:** CU-19 (dura: permiso exclusivo y confirmación, RF-US-29); CU-02 (blanda: parámetros).
 
 ## Antes, una sola vez (el responsable, fuera de la aplicación)
-1. En su Google Drive crea `copias-de-seguridad/` y, adentro, `ferrebress/`. No las comparte con nadie.
+1. En su Google Drive crea `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`. No las
+   comparte con nadie.
 2. El cliente de Google del ambiente (el del ingreso, uno por ambiente y en su propio proyecto de Google Cloud)
    suma el alcance `drive.file` (paso a paso en la guía de operación del servidor).
 
@@ -19,8 +22,7 @@ RF-CF-15; los parámetros de retención en RF-CF-04; diseño en [ADR-0048](../ad
    compu.
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
-4. Vuelve a Administración: «Listo: Google Drive conectado.» El teléfono del responsable recibe «Ferrebress
-   `<ambiente>`: se conectó Google Drive».
+4. Vuelve a Administración: «Listo: Google Drive conectado.» El teléfono del responsable recibe el aviso.
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
@@ -35,10 +37,12 @@ RF-CF-15; los parámetros de retención en RF-CF-04; diseño en [ADR-0048](../ad
    - «Conectado a la cuenta de Google del responsable» (sin el correo, RF-CF-08);
    - la última copia: cuándo, cuánto pesa y si salió bien; si falló, por qué en palabras simples («No se pudo
      llegar a Google Drive», «La carpeta de Drive no es la de este sistema», «No hay lugar en el servidor para
-     armar la copia»);
-   - cuántas copias se guardan de cada tipo (frecuentes, diarias, semanales, mensuales, hechas a mano) y cuánto
-     ocupan en Drive;
-   - cuándo es la próxima copia;
+     armar la copia», «La base no pasó la revisión»);
+   - la última prueba de restauración: cuándo, si salió bien y cuánto tardó;
+   - cuántas copias se guardan de cada tipo (frecuentes, diarias, semanales, mensuales, anuales, hechas a mano) y
+     cuánto ocupan en Drive; cuántas locales hay en el servidor;
+   - la próxima copia y la próxima prueba;
+   - las últimas operaciones: quién cambió qué, copias, pruebas, alertas y restauraciones;
    - «Hacer una copia ahora» y «Desconectar».
 2. Si la última copia buena es más vieja que el umbral: «La última copia buena es de hace N horas.»
 
@@ -50,41 +54,58 @@ RF-CF-15; los parámetros de retención en RF-CF-04; diseño en [ADR-0048](../ad
 
 ## Flujo — cambiar los ajustes
 1. En los ajustes de la parte «Copias de seguridad» cambia la hora de la primera copia del día, cada cuántas horas
-   se hace una, cuántas se guardan de cada tipo, el espacio libre mínimo del servidor y los umbrales de los avisos,
-   y confirma que es él. Cada valor tiene su mínimo y su máximo («Entre 1 y 60»); las diarias son como mínimo 1.
-2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva; desde la copia siguiente, las que
-   sobran se borran solas. El teléfono del responsable recibe el aviso del cambio.
+   se hace una, cuántas se guardan de cada tipo, los años de las anuales, las copias locales, cada cuántos días se
+   prueba la restauración, el espacio libre mínimo y los umbrales de los avisos, y confirma que es él. Cada valor
+   tiene su mínimo y su máximo («Entre 1 y 24»).
+2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
+   las copias nuevas: las que ya están siguen el tiempo que tenían. El teléfono del responsable recibe el aviso y el
+   cambio queda en el registro con quién lo hizo.
 
 ## Flujo — desconectar
-1. Toca «Desconectar», confirma la pregunta («Se dejan de hacer copias. Las que están en Drive quedan.») y confirma
+1. Toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están quedan.») y confirma
    que es él.
 2. «Google Drive desconectado.» El teléfono del responsable recibe el aviso.
 - Si el responsable saca el acceso de Ferrebress desde su cuenta de Google, el sistema se da cuenta en la copia
   siguiente, queda desconectado y avisa igual.
 
 ## Flujo — la copia programada (el sistema)
-1. A la hora que toca (al principio, las 3 de la mañana de Argentina), comprueba que la carpeta de Drive es la de
-   esta aplicación y este ambiente.
-2. Sube los archivos (fotos, planillas, capturas) que todavía no están en Drive y, después, la base con la lista de
-   los archivos que nombra; comprueba que todo llegó entero. La primera vez sube todos los archivos y puede tardar
-   horas.
-3. Borra las copias que sobran según la retención, y los archivos que ya no nombra ninguna copia guardada.
-4. Si algo falla, no borra nada, lo registra y avisa al teléfono del responsable.
-- Si el servidor estaba caído a la hora de la copia, la hace al volver.
+1. A la hora que toca, comprueba que la carpeta de Drive es la de esta aplicación y este ambiente y que hay lugar
+   en el servidor.
+2. Toma la base sin parar el servidor, comprueba que esté sana, la comprime, la sube y comprueba que llegó igual
+   (suma de control). Guarda también una copia local.
+3. Comprueba que no falte en Drive ninguna copia que debería estar; manda a la papelera de Drive las que sobran
+   según la retención.
+4. Si es una copia mensual o anual, avisa al teléfono del responsable para que la copie a mano a
+   `resguardo-produccion/`.
+5. Si algo falla, no borra nada, lo registra y avisa.
+- Si el servidor estaba caído a la hora, la hace al volver.
+
+## Flujo — la prueba de restauración (el sistema)
+1. Cada N días baja la última copia buena de Drive, comprueba su suma de control, la abre aparte (sin tocar la base
+   en uso), comprueba que esté sana y que tenga las filas que tenía al copiarla, y la borra.
+2. Si falla o tarda más que el umbral, avisa al teléfono del responsable.
+
+## Flujo — resguardar una copia (el responsable, en Drive)
+1. Le llega «Hay una copia mensual nueva: copiala a resguardo-produccion».
+2. En Drive, sobre esa copia, «Hacer una copia» y la mueve a `copias-de-seguridad/ferrebress/resguardo-produccion/`.
+   Esa copia no la puede borrar el sistema, ni quien le robe el acceso.
 
 ## Restaurar (fuera de la aplicación, por SSH)
-No es un flujo de pantalla: ninguna pantalla ofrece restaurar (RF-CF-14). En una máquina nueva, el responsable
-instala con el cliente de Google del mismo ambiente, conecta Google Drive desde Administración y, por la terminal,
-elige la copia y la restaura con el script de la guía de operación del servidor, que baja la copia y sus archivos y
-comprueba que estén enteros. Si la aplicación no puede llegar a Drive, baja la copia y la carpeta de archivos a su
-compu y se las pasa al mismo script.
+No es un flujo de pantalla: ninguna pantalla ofrece restaurar (RF-CF-14). El responsable, en su terminal, lista las
+copias, elige una y la restaura con el script de la guía de operación, que la comprueba, deja la base anterior al
+lado y vuelve a aplicar las supresiones de datos personales hechas después de la copia (RF-CF-19). El simulacro
+(restaurar aparte, sin tocar la base en uso) se hace igual, recomendado cada 6 meses.
+- **En una máquina nueva** faltan las fotos, las planillas y las capturas: los productos y clientes quedan sin foto
+  (como si nunca la hubieran tenido, sin errores); las fotos de documentos que esperaban confirmación se pierden y
+  hay que volver a sacarlas; las planillas pendientes se descartan y rigen los precios de la última procesada.
 
-## Texto propuesto para Privacidad (RF-US-13)
+## Texto para Privacidad (RF-US-13)
 Para sumar a la página `/privacidad` en la construcción (el texto vive en el código):
 
-> «El sistema guarda copias de seguridad de sus datos (clientes, ventas, precios y las fotos y planillas cargadas)
-> en el Google Drive del responsable del negocio. Cada copia se guarda un tiempo (con los valores iniciales, hasta
-> 12 meses) y después se borra sola.»
+> «El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del negocio;
+> sin fotos ni planillas) en el Google Drive del responsable del negocio. Las copias se guardan un tiempo y después
+> se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si pedís que se
+> borren tus datos, se borran del sistema y, si alguna vez se restaura una copia, se vuelven a borrar.»
 
 ## Reglas
 - Drive es solo la copia: ninguna pantalla espera a Google (RF-CF-05).

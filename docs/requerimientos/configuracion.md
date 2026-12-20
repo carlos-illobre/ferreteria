@@ -26,48 +26,66 @@
   | Categorías de costos fijos | Administración | RF-RE-03 |
   | Usuarios autorizados | Administración | RF-US-01 |
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
-  | Hora y frecuencia de las copias de seguridad, copias que se guardan de cada tipo y umbrales de espacio y tamaño (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10 |
+  | Copias de seguridad: hora y frecuencia, copias que se guardan de cada tipo y años de las anuales, copias locales, frecuencia de la prueba de restauración y umbrales de espacio, tamaño y antigüedad (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
 
 ## Copias de seguridad (ampliación, CU-20)
 
 Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño técnico:
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 
-- **RF-CF-05** `[SI?]` **Copia fuera del servidor:** el sistema hace copias de seguridad en el Google Drive del
-  responsable. Drive es solo la copia: la aplicación trabaja siempre con sus datos en el servidor y ninguna pantalla
-  depende de Google para funcionar.
-- **RF-CF-06** `[OK?]` **Qué lleva una copia:** la base; las fotos de documentos (facturas,
-  remitos, comprobantes, hojas del cuaderno); las planillas de proveedores, procesadas y pendientes; las capturas
-  de Sugerencias; las fotos de productos y los logos de clientes. Cada archivo se sube una sola vez y lo comparten
-  todas las copias que lo nombran: cada copia sube solo la base y los archivos nuevos, y está completa.
-- **RF-CF-07** `[SI?]` **Qué no lleva:** las fotos de ejemplo de la prueba de IA (nunca salen del servidor, salvo
-  hacia los proveedores de IA que se prueban); los secretos y la configuración del servidor, incluido el acceso a
-  Drive (los rearma la instalación); el código y los parsers (están en GitHub); los reportes (salen de la base);
-  los registros del servidor.
+- **RF-CF-05** `[SI?]` **Copia de la base fuera del servidor:** el sistema hace copias de seguridad de la base en el
+  Google Drive del responsable, con las prácticas de una empresa que depende de su software para operar y tiene
+  obligaciones legales (ADR-0048 §11), salvo el cifrado (RF-CF-15). Drive es solo la copia: la aplicación trabaja
+  siempre con la base del servidor y ninguna pantalla depende de Google.
+- **RF-CF-06** `[SI?]` **Qué lleva:** solo la base, con todos los datos propios del negocio (ventas, caja, cuentas
+  corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios, roles y demás datos operativos),
+  tomada de forma consistente y comprobada antes de subirla, con una suma de control que se verifica después de
+  subirla.
+- **RF-CF-07** `[SI?]` **Qué no lleva:** fotos (productos, logos, documentos), planillas y capturas de Sugerencias,
+  porque se vuelven a sacar o a pedir; las fotos de ejemplo de la prueba de IA; los secretos y la configuración del
+  servidor; el código y los parsers; los reportes; los registros. **Al restaurar en una máquina nueva**, lo que nombra
+  un archivo que falta queda sin él y se ve como si nunca lo hubiera tenido, sin errores; las lecturas de documentos
+  que esperaban confirmación se pierden y las planillas pendientes se descartan.
 - **RF-CF-08** `[SI?]` **Solo la cuenta del responsable:** se conecta únicamente la cuenta de Google del ancla del
   SuperAdministrador (RF-US-30); cualquier otra se rechaza sin decir cuál es la correcta, y ninguna pantalla muestra
   ese correo. Nadie ve ni escribe el acceso a Drive: lo recibe el servidor directo de Google.
-- **RF-CF-09** `[OK?]` **Cuándo:** a la hora y con la frecuencia que se eligen en Administración (al principio, una
-  por noche, fuera de la ventana de servicio, RNF-16), y cuando se toca «Hacer una copia ahora». Una sola copia a la
-  vez. Si el servidor estaba caído a la hora de una copia, la hace al volver.
-- **RF-CF-10** `[OK?]` **Retención:** se guardan las últimas N copias de cada tipo (frecuentes, diarias, semanales,
-  mensuales, hechas a mano), con N en Administración (RF-CF-04), dentro de límites; las más viejas se borran solas,
-  y nunca quedan menos de una diaria. El ambiente de pruebas también hace copias, con su retención corta.
+- **RF-CF-09** `[SI?]` **Cuándo y cuánto se puede perder:** a la hora y cada cuántas horas que se eligen en
+  Administración, como mucho cada 24 horas (al principio, cada 6 horas en producción, desde las 3 de la mañana), y
+  cuando se toca «Hacer una copia ahora». Lo que se puede perder es lo hecho desde la última copia (RPO). El tiempo
+  de recuperación objetivo es el de RNF-16. Una sola copia a la vez; si el servidor estaba caído a la hora, la hace al
+  volver. Además de Drive, el servidor guarda las últimas copias locales para restaurar rápido.
+- **RF-CF-10** `[SI?]` **Retención:** se guardan las últimas N copias de cada tipo (frecuentes, diarias, semanales,
+  mensuales, hechas a mano) y una por año durante N años (al principio y como mínimo, 10 en producción, por la
+  conservación legal); todo N en Administración, dentro de límites. Las más viejas se borran solas; nunca la última
+  buena ni una anual antes de tiempo. Pruebas también hace copias, con retención corta y sin anuales.
 - **RF-CF-11** `[SI?]` **Sin mezclar:** las copias de cada aplicación y de cada ambiente quedan en su propia carpeta
   y no las puede ver ni tocar otra aplicación ni otro ambiente. Antes de subir, el sistema comprueba que la carpeta
   es la suya; si no, no sube y avisa. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
 - **RF-CF-12** `[OK?]` **Estado en Administración:** la cuenta conectada (sin el correo), la última copia (cuándo,
-  tamaño, si salió bien y, si no, por qué en palabras simples), cuántas se guardan de cada tipo, cuánto ocupan en
-  Drive, la próxima copia, «Hacer una copia ahora» y «Desconectar». Avisa si la última copia buena es más vieja que
-  el umbral de Administración.
-- **RF-CF-13** `[SI?]` **Avisos al teléfono del responsable:** al conectar y al desconectar Google Drive (también si
-  el acceso lo corta Google), al cambiar un ajuste de las copias, cuando una copia falla, cuando pesa más que su
-  umbral y cuando la última buena es más vieja que el suyo. Los avisos no llevan datos del negocio.
+  tamaño, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
+  de cada tipo, cuánto ocupan en Drive, la próxima copia, el registro de las operaciones, «Hacer una copia ahora» y
+  «Desconectar».
+- **RF-CF-13** `[SI?]` **Avisos al teléfono del responsable**, sin datos del negocio: al conectar y al desconectar
+  Google Drive (también si lo corta Google), al cambiar un ajuste, cuando una copia falla, cuando su tamaño salta
+  (sobre todo si achica), cuando falta en Drive una copia que el sistema no sacó, cuando la última buena es más vieja
+  que el umbral, cuando la prueba de restauración falla o tarda, y cuando hay una copia mensual o anual nueva para
+  copiar al resguardo.
 - **RF-CF-14** `[SI?]` **Restaurar solo por la terminal:** una copia se restaura solo por SSH, con un script y la
-  guía de operación. Ninguna pantalla ofrece restaurar.
+  guía de operación, que comprueban la copia antes de usarla y dejan la base anterior al lado. Ninguna pantalla
+  ofrece restaurar. El simulacro de restauración también es por SSH.
 - **RF-CF-15** `[OK?]` **Sin cifrar en el MVP** (decisión del responsable): quien entre a la cuenta de Google ve los
   datos del negocio. Mitigaciones: verificación en dos pasos en la cuenta, la carpeta sin compartir y el aviso en
-  Privacidad (RF-US-13). El cifrado con la passkey del responsable queda para una versión futura (ADR-0048).
+  Privacidad (RF-US-13). En tránsito, siempre cifrado (HTTPS). El cifrado en reposo con la passkey del responsable
+  queda para una versión futura (ADR-0048).
+- **RF-CF-18** `[SI?]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30) el
+  sistema baja la última copia buena de Drive, comprueba su suma de control, la abre, comprueba que esté sana y que
+  tenga las filas que tenía al copiarla, y avisa si falla o tarda más que el umbral.
+- **RF-CF-19** `[SI?]` **Supresiones que sobreviven a una restauración:** cada supresión de datos personales (por
+  ejemplo, borrar un cliente) se anota fuera de la base, sin el dato, y se guarda también en Drive; después de
+  restaurar una copia, se vuelve a aplicar todo lo suprimido después de esa copia (Ley 25.326, art. 16).
+- **RF-CF-20** `[SI?]` **Registro de las operaciones de copia:** quién y cuándo cambió un ajuste (con el valor anterior
+  y el nuevo), conectó o desconectó Drive o pidió una copia a mano; y cada copia, prueba, alerta y restauración. Es
+  una excepción a RNF-25.
 
 ## Secretos y números de seguridad (ADR-0049)
 
