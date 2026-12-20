@@ -825,3 +825,8 @@ Las entradas no hablan del producto, solo del proceso.
 - **Le gustó:** el módulo de roles con su README escrito para el agente de otro proyecto; lo toma como modelo.
 - **Decisión de proceso:** los avisos de la aplicación van por permiso, arriba de la pantalla de Administración que
   corresponde, y se van solos; el dueño aprobó la propuesta genérica en vez de una solución para un solo caso.
+
+## Entrada 58 — El orden de las ampliaciones es prioridad, no secuencia
+- **Corrección:** el agente presentó la lista de ampliaciones como un orden de ejecución. El dueño aclaró que es
+  una prioridad: cualquier ampliación se puede empezar cuando haya capacidad libre, siempre que no tenga
+  dependencias, no cause retrabajo y no se superponga con otra tarea en curso.
