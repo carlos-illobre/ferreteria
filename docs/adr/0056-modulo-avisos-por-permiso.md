@@ -3,7 +3,7 @@
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-US-21, RF-CF-04; ADR-0021, ADR-0022, ADR-0047 §1 y §9, ADR-0048 §11.10,
-  ADR-0049 §3.4, ADR-0050 §7, ADR-0052 (en diseño)
+  ADR-0049 §3.4, ADR-0050 §7, ADR-0052 §2
 
 ## Contexto
 - Los **avisos por permiso** (ADR-0047 §9) son el mecanismo de la aplicación para contarles algo a las personas: una
@@ -93,7 +93,8 @@ src/modules/notices/
 - **Importaciones (ESLint, la regla de hoy de ADR-0047 §1):** el módulo importa solo de sí mismo, `kysely` (sin `sql`)
   y `valibot`; `shared/`, solo `valibot`. Nunca `@backend`, `@shared`, `@frontend` ni otro `src/modules/*`. Sus pruebas,
   también `vitest` y `better-sqlite3`. La lista de *fixtures* de los módulos en `eslint.config.js` pasa de
-  `accessFixtures.ts` a `*Fixtures.ts`. No hace falta `client/` ni cambiar la convención del frente.
+  `accessFixtures.ts` a `*Fixtures.ts`. No lleva `client/` (la convención lo permite desde ADR-0052 §7, para DOM sin
+  framework): la única pieza de pantalla usa Preact y `lib/ui`, y queda en Ferrebress.
 - **Pruebas del módulo al 100 %**, con un anfitrión inventado: permiso, lugares, días, orden, tipo desconocido,
   parámetros fuera de forma, `buildNoticeKinds` con repetidos y vacíos, `clampNoticeDays` en sus bordes.
 - **PostgreSQL (RNF-26):** solo `text`, comparación de fechas ISO como texto y `where in`; sin SQL crudo.
@@ -135,7 +136,9 @@ tipo en la aplicación.
 ### 4. Dependencias
 - **Módulos:** ninguno. No importa `access` (los permisos son textos) ni `anomalies` ni `audit`. Al revés: `access` no
   sabe de avisos; las anomalías (ADR-0052 §2, `aiExamples`), la auditoría (ADR-0050 §7), las copias y los secretos
-  usan los avisos a través del pegamento de Ferrebress.
+  usan los avisos a través del pegamento de Ferrebress. `aiExamples` (ADR-0052 §2: `params.edit`, lugar `aiExamples`
+  arriba de Administración) entra como un grupo más, `src/shared/reading/readingNoticeKinds.ts`, y su lugar en
+  `NoticePlace`; lo construye la tarjeta de las anomalías que lo saca de Anomalías, después de N2.
 - **Librerías** (ya instaladas): `kysely` (MIT), `valibot` (MIT); en las pruebas, `vitest` (MIT) y `better-sqlite3`
   (MIT). Ninguna nueva.
 
