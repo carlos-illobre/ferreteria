@@ -74,7 +74,6 @@ const expected: ColumnKinds<CommonTables> = {
   },
   param: { id: "text", value_e4: "integer", updated_at: "text" },
   fixed_cost_category: { name: "text", position: "integer" },
-  file: { hash: "text", kind: "text", content_type: "text", bytes: "integer", created_at: "text" },
   counter: { name: "text", value: "integer" },
 };
 
