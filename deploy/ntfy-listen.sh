@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # The deploy notice (ADR-0032 §4): one outgoing connection to the secret ntfy topic in ~/ntfy-topic; for
 # each message it starts <APP_NAME>-deploy.service (switch.sh with no arguments, the image :main). The
-# server opens no port and the message's content is ignored: only its event, its id and whether it has a title are
-# read, with strict patterns, from lines of at most 4 KiB. A message with a title is a notice for the owner's phone
-# (notice.sh), not a deploy: it starts nothing. The last id is kept, so that on reconnecting the notices sent meanwhile
+# server opens no port and the message's content is ignored: only its event and its id are read, with strict
+# patterns, from lines of at most 4 KiB. The last id is kept, so that on reconnecting the notices sent meanwhile
 # arrive (ntfy keeps them 12 h). It ends when the connection does (no data for 2 minutes: ntfy sends a
 # keepalive every 45 s); <APP_NAME>-listen.service starts it again. Run by that unit, as the app's user, from
 # root's copy next to app.conf (install-common.sh). The topic goes to curl on stdin, never in its command line,
@@ -29,18 +28,15 @@ since() {
   if [[ $id =~ ^[A-Za-z0-9]{1,32}$ ]]; then echo "$id"; else echo 12h; fi
 }
 
-# A line of ntfy's JSON stream: {"id":"…","time":…,"event":"message",…,"title":"…",…}. A quote inside the
-# content is always escaped (\"), so the content cannot forge the id at the start of the line, the event field nor
-# a title field.
+# A line of ntfy's JSON stream: {"id":"…","time":…,"event":"message",…}. A quote inside the content is always
+# escaped (\"), so the content cannot forge the id at the start of the line nor the event field.
 on_line() {
   local line=$1
   [[ $line =~ ^\{\"id\":\"([A-Za-z0-9]{1,32})\", ]] || return 0
   local id=${BASH_REMATCH[1]}
   [[ $line =~ ,\"event\":\"message\", ]] || return 0
   # Several notices at once start it once: a start while it is queued or running joins that job.
-  if [[ ! $line =~ ,\"title\": ]]; then
-    systemctl --user start --no-block "$APP_NAME-deploy.service" || echo "No pude arrancar $APP_NAME-deploy.service." >&2
-  fi
+  systemctl --user start --no-block "$APP_NAME-deploy.service" || echo "No pude arrancar $APP_NAME-deploy.service." >&2
   echo "$id" >"$STATE/last-id.new"
   mv -f "$STATE/last-id.new" "$STATE/last-id"
 }

@@ -1,5 +1,6 @@
 // The parameters of Administración and who may sign in (CU-02, RF-CF-02..04, RF-US-01).
 import type { InferOutput } from "valibot";
+import type { PermissionNotice } from "../notices/types";
 import type { RoleChoice } from "../roles/types";
 import type { paramCatalog } from "./paramCatalog";
 import type { addCategorySchema, removeCategorySchema, saveParamsSchema, userEmailSchema } from "./schemas";
@@ -55,6 +56,8 @@ export interface AdminData {
   users: AuthorizedUser[];
   // RF-US-18: the roles that can be given, the fixed ones first, when the server sends them (CU-19).
   roles?: RoleChoice[];
+  // ADR-0047 §9: the notices by permission this person sees (RF-US-21); left out when there is none.
+  notices?: PermissionNotice[];
 }
 
 // GET /api/admin/admin as the server builds it: only the parts the person may see (ADR-0047 §3); someone who may

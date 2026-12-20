@@ -6,9 +6,10 @@
   cabecera y también es una preferencia. `[OK]` Las preferencias (animaciones, paleta y modo) se guardan **por usuario**, en el servidor: son las mismas en la
   laptop y en el celular.
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
-- **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número con significado (precios,
-  porcentajes, umbrales, límites de rendimiento, memoria, disco, uso de IA…) se modifica desde
-  Administración. Solo se exponen los que sean útiles.
+- **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número que afecta a la aplicación (precios,
+  porcentajes, umbrales, límites de rendimiento, memoria, disco, uso de IA, horarios y frecuencias…) se modifica
+  desde Administración. `[SI]` Los números de seguridad tienen mínimo y máximo fijos en el código y cambian solo con
+  los resguardos de RF-CF-17 (ADR-0049).
 - **RF-CF-04** Parámetros:
   | Parámetro | Pantalla | Origen |
   |---|---|---|
@@ -25,3 +26,97 @@
   | Categorías de costos fijos | Administración | RF-RE-03 |
   | Usuarios autorizados | Administración | RF-US-01 |
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
+  | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
+  | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
+
+## Copias de seguridad (ampliación, CU-20)
+
+Diseño técnico:
+[ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
+
+- **RF-CF-05** `[SI]` **Copia de la base fuera del servidor:** el sistema hace copias de seguridad de la base en el
+  Google Drive del responsable, con las prácticas de una empresa que depende de su software para operar y tiene
+  obligaciones legales (ADR-0048 §11), salvo el cifrado (RF-CF-15). Drive es solo la copia: la aplicación trabaja
+  siempre con la base del servidor y ninguna pantalla depende de Google.
+- **RF-CF-06** `[SI]` **Qué lleva:** solo la base, con todos los datos propios del negocio (ventas, caja, cuentas
+  corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios, roles y demás datos operativos),
+  tomada de forma consistente y comprobada antes de subirla, con una suma de control que se verifica después de
+  subirla. Las tablas técnicas (métricas, tareas, sesiones e ingreso, avisos, el estado de las copias) van vacías: una
+  base restaurada tiene todas sus tablas, pero todos vuelven a entrar.
+- **RF-CF-07** `[SI]` **Qué no lleva:** fotos (productos, logos, documentos), planillas y capturas de Sugerencias,
+  porque se vuelven a sacar o a pedir; las fotos de ejemplo de la prueba de IA; los secretos y la configuración del
+  servidor; el código y los parsers; los reportes; los registros. **Al restaurar en una máquina nueva**, lo que nombra
+  un archivo que falta queda sin él y se ve como si nunca lo hubiera tenido, sin errores; las lecturas de documentos
+  que esperaban confirmación se pierden y las planillas pendientes se descartan.
+- **RF-CF-08** `[SI]` **Solo la cuenta del responsable:** se conecta únicamente la cuenta de Google del ancla del
+  SuperAdministrador (RF-US-30); cualquier otra se rechaza sin decir cuál es la correcta, y ninguna pantalla muestra
+  ese correo. Nadie ve ni escribe el acceso a Drive: lo recibe el servidor directo de Google.
+- **RF-CF-09** `[SI]` **Cuándo y cuánto se puede perder:** dentro del horario del local, cada cuántas horas se
+  elige en Administración (al principio, cada 2; entre 1 y 8), más una **copia de cierre** todos los días, que tiene
+  el día entero, y cuando se toca «Hacer una copia ahora». Una copia programada **se saltea si nada cambió** desde la
+  última buena (un domingo, un feriado). Valores iniciales recomendados: el administrador los cambia. Lo que se puede
+  perder es lo hecho desde la última copia (RPO: «cada cuántas horas» dentro del horario). El tiempo de recuperación
+  objetivo es el de RNF-16. La prueba de restauración corre después del cierre. Una sola copia a la vez; si el
+  servidor estaba caído a la hora, la hace al volver. «Sin cambios» quiere decir sin cambios en los datos del
+  negocio: un día cerrado en que solo se escribieron métricas no hace copia. No hay copias locales en el servidor.
+- **RF-CF-10** `[SI]` **Retención:** se guardan las últimas N copias de cada tipo (frecuentes, diarias, semanales,
+  mensuales, hechas a mano) y una por año durante N años (al principio y como mínimo, 10 en producción, por la
+  conservación legal); todo N en Administración, dentro de límites. Las más viejas se borran solas; nunca la última
+  buena ni una anual antes de tiempo. N días antes de borrar una anual (inicial 30, entre 7 y 90), avisa para que, si
+  hace falta, se guarde a mano; la base viva conserva toda la historia, así que se pierde solo la foto de ese día.
+  Pruebas también hace copias, con retención corta y sin anuales.
+- **RF-CF-11** `[SI]` **Sin mezclar:** las copias de cada aplicación y de cada ambiente quedan en su propia carpeta
+  y no las puede ver ni tocar otra aplicación ni otro ambiente. Antes de subir, el sistema comprueba que la carpeta
+  es la suya; si no, no sube y abre una anomalía. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
+- **RF-CF-12** `[OK]` **Estado en Administración:** la cuenta conectada (sin el correo), la última copia (cuándo,
+  tamaño, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
+  de cada tipo, cuánto ocupan en Drive, la próxima copia, el registro de las operaciones, «Hacer una copia ahora» y
+  «Desconectar».
+- **RF-CF-13** `[SI]` **Anomalías y avisos dentro de la aplicación** para **todas** las personas con el permiso de
+  las copias (no solo para quien hizo algo), sin datos del negocio:
+  - **anomalías** («Anomalías por permiso» ([ADR-0052](../adr/0052-anomalias-por-permiso.md))), que quedan hasta que se revisan: cuando una copia falla, cuando hay
+    cambios sin copiar hace más que el umbral, cuando su tamaño salta (sobre todo si achica), cuando falta en Drive
+    una copia que el sistema no sacó, cuando Google corta el acceso a Drive y cuando la prueba de restauración falla
+    o tarda;
+  - **«Avisos por permiso»** (ADR-0047 §9), arriba de la pantalla «Copias de seguridad», que desaparecen solos a los
+    `noticeDays` días: N días antes de borrar una copia anual, cuando hay una copia mensual o anual nueva para
+    copiar al resguardo, al cambiar un ajuste, al conectar o desconectar Drive a mano y después de una restauración
+    por la terminal.
+- **RF-CF-14** `[SI]` **Restaurar solo por la terminal:** una copia se restaura solo por SSH, con un script y la
+  guía de operación, que comprueban la copia antes de usarla y dejan la base anterior al lado. Una copia más vieja
+  que la aplicación se pone al día con las migraciones al arrancar; una más nueva se rechaza. Después de restaurar,
+  la guía pide volver a borrar a mano a quienes pidieron la supresión de sus datos después de la fecha de la copia. Ninguna pantalla
+  ofrece restaurar. El simulacro de restauración también es por SSH.
+- **RF-CF-15** `[OK]` **Sin cifrar en el MVP** (decisión del responsable): quien entre a la cuenta de Google ve los
+  datos del negocio. Mitigaciones: verificación en dos pasos en la cuenta, la carpeta sin compartir y el aviso en
+  Privacidad (RF-US-13). En tránsito, siempre cifrado (HTTPS). El cifrado en reposo con la passkey del responsable
+  queda para una versión futura (ADR-0048).
+- **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
+  después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
+  son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que
+  tenía al copiarla, y la pone al día con las migraciones de hoy, en una copia aparte. Abre una
+  anomalía con cuál falló y por qué, o si las dos juntas tardan más que el umbral.
+- **RF-CF-20** `[SI]` **Registro de las operaciones de copia:** Administración muestra las últimas copias, pruebas y
+  restauraciones con su resultado. Quién cambió un ajuste, conectó o desconectó Drive, pidió una copia a mano o
+  restauró queda en la auditoría (RNF-25), también la restauración hecha por la terminal.
+
+## Secretos y números de seguridad (ADR-0049)
+
+- **RF-CF-16** `[SI]` **Dónde va cada ajuste y cada secreto** (ADR-0049):
+  - **Lo que decide quién puede entrar** (el correo del responsable, que es el ancla, RF-US-30, y el cliente de Google
+    del ingreso) se carga solo por la terminal, en el archivo de configuración del servidor, que la aplicación nunca
+    escribe. Así ni un error ni una sesión robada dejan a todos afuera o cambian el ingreso.
+  - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
+    cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`»,
+    «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
+    confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», arriba de la pantalla de
+    secretos, a todas las personas con ese permiso; se prueban antes de guardarlos.
+  - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) son ajustes comunes
+    de Administración, en la base: entran en las copias.
+  - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
+    HTTPS) queda fuera de la aplicación.
+- **RF-CF-17** `[SI]` **Números de seguridad:** los que protegen el acceso o los datos (la ventana de la
+  confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de ingreso, los
+  mínimos de las copias de seguridad) tienen mínimo y máximo fijos en el código, así Administración no los puede
+  llevar más allá de un límite seguro, y cambian solo con un permiso exclusivo y confirmación, con un aviso de «Avisos por
+  permiso», arriba de la pantalla donde se cambian, a todas las personas con ese permiso.

@@ -53,11 +53,12 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
     «Parámetros», arriba de Administración, y la revisión de las 20 fotos con lo cargado pasa a Administración
     mientras existan.
 
-  **De las copias de seguridad** (CU-20, ADR-0048), con «Copias de seguridad» (exclusivo): una copia que falló; la
-  última copia buena es demasiado vieja; el tamaño de una copia saltó (sobre todo si achicó); una copia desapareció de
-  Drive sin que la aplicación la borrara; Google desconectó Drive; la prueba de restauración falló o tardó demasiado.
-  Lo informativo de las copias (una copia anual que se borra pronto, el recordatorio mensual, un ajuste cambiado,
-  Drive conectado o desconectado por una persona) sigue en los avisos por permiso.
+  **De las copias de seguridad** (CU-20, ADR-0048 §11.10), con «Copias de seguridad» (exclusivo): una copia que
+  falló (también por la marca o por falta de espacio); cambios sin copiar hace más que el umbral; el tamaño de una
+  copia saltó (sobre todo si achicó); una copia desapareció de Drive sin que la aplicación la sacara; Google desconectó
+  Drive; la prueba de restauración falló o tardó. Lo informativo de las copias (una copia anual que se borra pronto,
+  el recordatorio mensual, un ajuste cambiado, Drive conectado o desconectado por una persona, la restauración hecha
+  por SSH) sigue en los avisos por permiso.
 
   **De seguridad**, con «Anomalías de seguridad» (exclusivo, RF-AN-04):
   | Anomalía | Cómo se agrupa |
