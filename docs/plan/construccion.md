@@ -781,7 +781,7 @@ ADR-0047 §2 y §3) — M · hecha
   aprobó las capturas.
 
 **S1c · El dispositivo olvida lo que ya no puede ver** (UI-1, UI-2, UI-12; RF-US-24, RF-US-31, RNF-29, ADR-0029 §4,
-ADR-0047 §4 y §5) — M · pendiente
+ADR-0047 §4 y §5) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §4 y §5, ADR-0029 §4; RF-US-24, RF-US-31, RNF-29; `app/session.ts`, `app/App.tsx`, `app/frame/`
   (`SessionLayer.tsx`, `ScreenLacking.tsx`), `domain/DeviceCatalog/`, `domain/Access/canDo.ts`, la venta en curso
