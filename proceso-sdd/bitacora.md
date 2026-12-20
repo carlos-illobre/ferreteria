@@ -838,3 +838,11 @@ Las entradas no hablan del producto, solo del proceso.
   filtra: queda solo lo que cambia qué se construye o cómo, y cada punto dice qué cambia en el sistema según la
   respuesta.
 - **Le gustó:** repasar los puntos de a uno, con su justificación, en vez de aprobar una lista larga de una vez.
+
+## Entrada 60 — El dueño recorta lo que no necesita todavía
+- **Corrección:** de las prácticas de empresa grande que propuso el agente para las copias, el dueño rechazó la
+  lista de borrados que se vuelve a aplicar al restaurar («cuando se tenga ese problema se verá») y las copias
+  locales en el servidor; aprobó la prueba de restauración automática. Las buenas prácticas se proponen una por una,
+  con lo que cuesta construirlas, y el dueño elige cuáles valen la pena ahora.
+- **Corrección:** al rechazar una función, el agente revisa qué textos ya aprobados la prometían (Privacidad
+  prometía volver a borrar al restaurar) y los vuelve a presentar.
