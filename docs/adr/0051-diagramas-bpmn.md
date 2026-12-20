@@ -5,8 +5,8 @@
 - **Requerimientos relacionados:** RF-PN-01 a RF-PN-21, CU-22; RF-US-15, RF-US-29, RF-CF-03, RF-GE-02, RF-GE-04;
   RNF-06, RNF-08, RNF-09, RNF-12, RNF-13, RNF-15, RNF-20, RNF-26, RNF-27, RNF-30; ADR-0006, ADR-0009, ADR-0014,
   ADR-0022, ADR-0026, ADR-0027, ADR-0028, ADR-0030, ADR-0036, ADR-0043, ADR-0046, ADR-0047,
-  [ADR-0048](0048-copias-de-seguridad-en-google-drive.md), [ADR-0049](0049-secretos-y-numeros-desde-administracion.md);
-  ADR-0050
+  [ADR-0048](0048-copias-de-seguridad-en-google-drive.md), [ADR-0049](0049-secretos-y-numeros-desde-administracion.md),
+  [ADR-0050](0050-auditoria.md), [ADR-0052](0052-anomalias-por-permiso.md)
 
 ## Contexto
 - **El pedido:** el responsable quiere una pantalla para crear, editar y borrar diagramas BPMN de los procesos del
@@ -77,7 +77,7 @@ src/modules/bpmn/
     bpmnError.ts          BpmnError(status, refusal)
     bpmnFixtures.ts       in-memory SQLite for its tests
   migrations/<yyyymmddhhmm>_bpmn_<what>.ts
-  editor/                 Preact 11 and @preact/signals; never the host's components
+  client/                 the browser part, as in ADR-0052; here with Preact 11 and @preact/signals (below)
     rules (.ts, pure)     addNode, appendNext (place to the right, clear of others), connect, moveElements,
                           removeElements, rename, changeKind, laneOps (add, remove, resize, which lane holds a
                           point), routeFlow (right-angle route between two boxes), history (undo/redo),
@@ -94,10 +94,13 @@ src/modules/bpmn/
 - **Dependencias del módulo:**
   - `shared/`: solo sí mismo, `valibot` y `saxen`;
   - `server/`: sí mismo, `shared/` y `kysely` (sin `sql`);
-  - `editor/`: sí mismo, `shared/`, `preact` y `@preact/signals`;
+  - `client/`: sí mismo, `shared/`, `preact` y `@preact/signals`;
   - nunca `@backend`, `@shared`, `@frontend` ni otro `src/modules/*`.
-  - El frontend de la aplicación importa `editor/` y `shared/`; el backend, `server/` y `shared/`. Se amplía la regla
-    de ESLint y `src/CONVENTIONS.md` (hoy un módulo no tiene parte de pantalla).
+  - El frontend de la aplicación importa `client/` y `shared/`; el backend, `server/` y `shared/`, como en cualquier
+    módulo (`src/CONVENTIONS.md`).
+  - **Lo único nuevo:** hoy el `client/` de un módulo es TypeScript con el DOM, sin framework (ADR-0052 §7). El del
+    módulo `bpmn` dibuja un editor y suma `preact` y `@preact/signals`, los mismos que usa la aplicación. La tarea de
+    dependencias amplía esa línea de `src/CONVENTIONS.md` y la regla de ESLint solo para `src/modules/bpmn/client/`.
 - **API del editor:** `<BpmnCanvas model mode="view" | "edit" texts onChange ref />`. El `ref` da `undo`, `redo`,
   `canUndo`, `zoom`, `fit`, `startCreate(kind)`, `addLane`, `load(xml)`, `exportSvg` y `exportPng`.
   - La pantalla de la aplicación dibuja todo lo de alrededor con `lib/ui`: «Guardar», deshacer, acercar, «Agregar» y
@@ -364,7 +367,7 @@ diseño deja agregarlo sin rehacer lo hecho.
   - reglas puras en archivos chicos, con sus pruebas;
   - una tabla de reglas de conexión y un lector de XML con un caso por elemento;
   - sin inyección de dependencias ni eventos implícitos;
-  - una regla nueva de dependencias (la parte `editor/` de un módulo).
+  - una sola regla de dependencias ampliada (Preact en el `client/` de este módulo).
 - **Disco, memoria, CPU (5–7):** dos tablas acotadas por un tope total; nada en memoria entre pedidos; la lectura
   corre solo al guardar.
 - **KISS:** se construye solo lo de RF-PN-03, y el modelo deja lugar para crecer por familias.

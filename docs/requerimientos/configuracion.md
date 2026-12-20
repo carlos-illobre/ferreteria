@@ -75,7 +75,7 @@ Diseño técnico:
   «Desconectar».
 - **RF-CF-13** `[SI]` **Anomalías y avisos dentro de la aplicación** para **todas** las personas con el permiso de
   las copias (no solo para quien hizo algo), sin datos del negocio:
-  - **anomalías** («Anomalías por permiso» (ver el ADR de anomalías)), que quedan hasta que se revisan: cuando una copia falla, cuando hay
+  - **anomalías** («Anomalías por permiso» ([ADR-0052](../adr/0052-anomalias-por-permiso.md))), que quedan hasta que se revisan: cuando una copia falla, cuando hay
     cambios sin copiar hace más que el umbral, cuando su tamaño salta (sobre todo si achica), cuando falta en Drive
     una copia que el sistema no sacó, cuando Google corta el acceso a Drive y cuando la prueba de restauración falla
     o tarda;

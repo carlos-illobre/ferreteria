@@ -20,6 +20,16 @@ this README with the functions, the tables, the adoption steps and the tests the
   - Imported task types (user, service and the rest) become plain tasks.
   - Any other BPMN element makes the import fail, naming it.
 
+## Layout
+
+`shared/`, `server/`, `client/` and `migrations/`, like every module in Ferrebress's `src/CONVENTIONS.md`, plus
+`fixtures/`:
+- `shared/` is plain TypeScript with `valibot` and `saxen`: the model, the XML reader and writer, the checks and the
+  limits;
+- `server/` uses Kysely: the tables and the operations;
+- `client/` is the editor and viewer. Unlike the other modules' `client/` (DOM TypeScript, no framework), this one
+  also imports `preact` and `@preact/signals`. A host on another framework mounts it in a container element.
+
 ## What full BPMN 2.0 still needs
 
 A reference list. **Effort:** small (one task), medium (two or three), large (more). **Room:** whether the design

@@ -76,10 +76,11 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0049](0049-secretos-y-numeros-desde-administracion.md) | Ajustes, secretos y números de la aplicación: qué va en `env`, qué en Administración y con qué resguardos | Aceptado (arquitectura) |
 | [0050](0050-auditoria.md) | Auditoría: módulo reutilizable `src/modules/audit/`, una línea `audit(...)` en cada ruta que cambia algo | Aceptado (arquitectura) |
 | [0051](0051-diagramas-bpmn.md) | Diagramas BPMN: módulo reutilizable `src/modules/bpmn/` con un editor propio en Preact y el XML en la base | Aceptado (arquitectura) |
+| [0052](0052-anomalias-por-permiso.md) | Anomalías: módulo reutilizable `src/modules/anomalies/`, cada tipo con su permiso y errores inesperados incluidos | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 
 | Decisión | Cuándo | Qué decide | ADR que toca |
 |---|---|---|---|
 | Respaldos y producción | Al terminar el MVP | Respaldos: decididos en ADR-0048 (Google Drive), una ampliación. Producción: dos instancias, despliegue sin corte y migraciones solo aditivas en la ventana (RNF-17) | ADR-0021, ADR-0032, ADR-0041, ADR-0048 |
-| Observabilidad y alertas | Después del MVP | Registros consultables, errores del navegador, avisos por correo (RNF-24) | — |
+| Observabilidad y alertas | Después del MVP | Registros consultables y avisos por correo (RNF-24); los errores inesperados del servidor y del navegador ya van a Anomalías | ADR-0052 |

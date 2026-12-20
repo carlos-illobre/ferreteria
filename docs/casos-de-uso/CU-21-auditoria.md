@@ -33,8 +33,8 @@ permiso exclusivo «Actividad» (`audit.manage`, del SuperAdministrador), para v
 - **No se hizo** (RF-AU-10): una confirmación que falla o se cancela, una regla del negocio que rechaza («No hay stock
   suficiente») o un guardado que choca con el de otra persona quedan como «No se hizo», con el motivo. No se guarda lo
   que se mandó.
-- **Sin permiso** (RF-AU-11): no va al registro; abre una anomalía para el SuperAdministrador, una por cuenta, tipo y
-  día.
+- **Sin permiso o con datos que la pantalla nunca manda** (RF-AU-11): no va al registro; abre «Pedido que la pantalla
+  no ofrece» para el SuperAdministrador, una por cuenta, tipo y día.
 - **Lo que no se registra:** lo que la persona solo mira y lo que el sistema hace solo (copias, tareas del día, tareas
   al arrancar), y lo hecho por la terminal del servidor (RF-AU-02, RF-AU-03).
 
@@ -63,8 +63,8 @@ permiso exclusivo «Actividad» (`audit.manage`, del SuperAdministrador), para v
    entradas desde el 3 de enero.»
 - **Alguien lo cambió por fuera:** «Alguien cambió el registro por fuera de la aplicación: la entrada del 5 de marzo a
   las 10:02 no coincide.» El responsable lo compara con una copia de seguridad anterior.
-- **Revisión sola:** cada N días (RF-AU-16) la tarea del día la revisa entera; si no coincide, abre una anomalía para el
-  SuperAdministrador.
+- **Revisión sola:** cada N días (RF-AU-16) la tarea del día la revisa entera; si no coincide, abre «Registro cambiado por
+  fuera de la aplicación» para el SuperAdministrador.
 
 ## Flujo — cambiar cuánto se guarda (Administración, permiso «Actividad»)
 1. En Administración, el usuario cambia «Años que se guarda la actividad» (entre 2 y 10).
@@ -97,10 +97,10 @@ Se suma a la página de Privacidad (RF-US-13):
 - Los cinco casos que ya guardan quién (ADR-0023 §6) y la lista de operaciones de copia siguen en sus pantallas.
 
 ## Anomalías que genera
-- **Pedido sin permiso:** una por cuenta, tipo y día, con cuántas veces pasó.
-- **Registro cambiado por fuera.**
+- **Pedido que la pantalla no ofrece:** una por cuenta, tipo y día, con cuántas veces pasó.
+- **Registro cambiado por fuera de la aplicación.**
 
-Las dos son para el SuperAdministrador (RF-AU-11).
+Las dos son para el SuperAdministrador, con «Anomalías de seguridad» (RF-AU-11, RF-AN-04).
 
 ## Parámetros
 - Años que se guarda: 10, entre 2 y 10.
