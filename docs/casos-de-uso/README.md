@@ -12,7 +12,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | CU | Nombre | Requisitos | Depende de (dura) | Depende de (blanda) |
 |---|---|---|---|---|
 | [CU-01](CU-01-acceso-y-usuarios.md) | Acceso y usuarios | US-01, 02, 05, 08 a 14 | — | — |
-| [CU-02](CU-02-parametros-y-preferencias.md) | Parámetros y preferencias | CF-01 a 04 | — | CU-01 |
+| [CU-02](CU-02-parametros-y-preferencias.md) | Parámetros y preferencias | CF-01 a 04, 16, 17 | — | CU-01 |
 | [CU-03](CU-03-anomalias.md) | Anomalías | AN-01 a 03 | — | CU-01, CU-02 |
 | [CU-04](CU-04-importacion-de-listas.md) | Importación de listas (core) | LP-01 a 07, 09, 10, 12, 14, 18 | CU-03 | CU-02 |
 | [CU-05](CU-05-parsers-iniciales.md) | Parsers de las muestras | LP-11, 13 | CU-04 (contrato) | — |

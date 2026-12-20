@@ -2,7 +2,8 @@
 
 **Objetivo:** que ningún valor con significado esté fijo en el código y que cada usuario ajuste su experiencia.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-CF-01, RF-CF-02, RF-CF-03, RF-CF-04.
+**Requisitos:** RF-CF-01, RF-CF-02, RF-CF-03, RF-CF-04, RF-CF-16, RF-CF-17 (secretos y números de seguridad, ADR-0049;
+sus pantallas son las ampliaciones «Secretos desde Administración» y «Todo número se configura en Administración»).
 **Dependencias:** CU-01 (blanda: se puede desarrollar con un usuario simulado).
 
 ## Flujo — Administración

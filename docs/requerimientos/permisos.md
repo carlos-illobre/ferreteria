@@ -55,8 +55,8 @@ del catálogo compara la tabla con el código).
 
 - **Copias de seguridad** (CU-20, [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)): pantalla
   Administración (P-16), antes de `fixed.removeAccount`; id `backups.manage`; nombre «Copias de seguridad»; qué deja
-  hacer: «Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar cuántas se
-  guardan.»; necesita: —; **exclusivo** (pide confirmar, RF-US-29).
+  hacer: «Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar la hora, la
+  frecuencia y cuántas se guardan.»; necesita: —; **exclusivo** (pide confirmar, RF-US-29).
 
 ## Sin permiso
 

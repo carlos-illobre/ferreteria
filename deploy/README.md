@@ -356,7 +356,9 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 4. Instalar ([oracle/README.md](oracle/README.md#3-instalar)): si da «Listo», probar también las otras
    aplicaciones de la máquina.
 5. Conectar GitHub con el servidor (ambiente y secretos) y volver a correr «Despliegue».
-6. Cargar los secretos propios de la aplicación en `env`, siempre desde la terminal del responsable.
+6. Cargar los secretos propios de la aplicación en `env`, desde la terminal del responsable, nunca por un chat ni
+   por un agente. Los que la aplicación deja cargar desde su pantalla de administración (ADR-0049 de ferreteria), por
+   ahí; el correo del ancla y los de la infraestructura, siempre por la terminal.
 
 ### 6. Antes de instalar: convenciones de la máquina
 

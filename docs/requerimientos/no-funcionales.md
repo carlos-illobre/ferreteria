@@ -84,9 +84,10 @@ depende de él.
 ## Resguardo de los datos
 - **RNF-01** `[SI]` Los datos son muy valiosos y deben estar bien resguardados.
   - `[OK]` Una operación confirmada queda escrita en disco antes de responder (ADR-0021).
-  - `[SI?]` **Respaldos:** una copia por noche fuera de Oracle, en el Google Drive del responsable, con retención
-    de 7 diarias, 4 semanales y 12 mensuales (RF-CF-05 a RF-CF-15, ADR-0048, propuesto). Pérdida máxima: un día de
-    trabajo.
+  - `[SI?]` **Respaldos:** copias fuera de Oracle, en el Google Drive del responsable, a la hora, con la frecuencia y
+    la retención de Administración (al principio, una por noche; 7 diarias, 4 semanales y 12 mensuales) (RF-CF-05 a
+    RF-CF-15, ADR-0048, propuesto). Pérdida máxima: lo hecho desde la última copia (un día con los valores
+    iniciales).
   - `[OK]` Dentro del sistema: ventas, movimientos y precios para siempre.
   - Fotos de remitos y facturas (y las demás fotos de documentos que lee la IA): **solo hasta
     procesarlas**; confirmada o descartada la lectura, se borran del servidor (ADR-0026). `[SI?]` Las que estén en el

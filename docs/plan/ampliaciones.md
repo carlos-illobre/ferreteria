@@ -5,9 +5,36 @@ sigue el proceso de una ampliación (Constitución 2.4): análisis → diseño �
 auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas entran al
 [plan de construcción](construccion.md).
 
-## 1. Parsers de planillas generados solos
+## 1. Copias de seguridad en Google Drive
 
-- **Empieza:** al terminar «Roles y permisos» (S1).
+- **Va primero:** proteger los datos viene antes de automatizar los parsers, que además esperan el token de GitHub
+  (A7).
+- **Análisis y diseño:** [CU-20](../casos-de-uso/CU-20-copias-de-seguridad.md), RF-CF-05 a RF-CF-15
+  ([configuracion.md](../requerimientos/configuracion.md)), el permiso `backups.manage`
+  ([permisos.md](../requerimientos/permisos.md)) y [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)
+  (propuesto).
+- **Necesita:** CU-19 construido (permiso exclusivo y confirmación); en cada ambiente, el cliente de Google en su
+  propio proyecto de Google Cloud con `drive.file`; las carpetas `copias-de-seguridad/ferrebress/` creadas a mano en
+  el Drive del responsable.
+- **Qué ya existe:** `deploy/data-copy.sh` exporta e importa los datos con una copia consistente de la base; las
+  copias de `switch.sh` nunca salen de la máquina (ADR-0032 §5).
+- **Qué agrega:** copias a la hora y con la frecuencia de Administración, y otra a pedido, en una carpeta propia de
+  cada aplicación y ambiente en el Drive del responsable: cada copia sube la base y solo los archivos nuevos, que
+  se guardan una vez por su hash. Retención automática, estado en Administración, avisos al teléfono y restauración
+  solo por SSH con `deploy/backup-restore.sh`.
+- **Primera tarea:** probar con un cliente real el comportamiento de `drive.file` en que se apoya el diseño (ADR-0048
+  §11); si no se comporta así, el ADR vuelve al responsable.
+- **Tareas que se esperan:** la prueba real; el módulo `src/backend/backup/` con `drive/` (copia, archivos por hash,
+  retención, temporizador hasta la próxima copia); `data/secrets/` para el token; las rutas y la parte de
+  Administración con sus ajustes (diseño de la pantalla con capturas, Constitución 2.1.2 y 2.1.3);
+  `deploy/backup-restore.sh`, `APP_RESTORE_COMMAND` y `--ambiente` en `deploy/`; la guía de restauración; el texto
+  de Privacidad; el cambio de ADR-0026 §2.
+- **Sin Drive:** si Drive no está conectado o falla, la aplicación sigue andando igual
+  y Administración lo dice; solo faltan las copias.
+
+## 2. Parsers de planillas generados solos
+
+- **Empieza:** al terminar «Copias de seguridad en Google Drive».
 - **Necesita:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
 - **Qué ya existe:** una planilla que ningún parser reconoce queda pendiente con su anomalía; «Pedir el parser
   nuevo» abre un *issue* público con una muestra anonimizada por reglas fijas, sin IA (RF-LP-02, RF-LP-04,
@@ -36,26 +63,21 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   Lo peor que logra un texto malicioso es un parser que lee mal: lo frenan la prueba con la planilla real al
   desplegar (RF-LP-04) y la revisión del PR.
 
-## 2. Copias de seguridad en Google Drive
+## 3. Secretos desde Administración
 
-- **Orden:** a decidir por el responsable.
-- **Análisis y diseño:** [CU-20](../casos-de-uso/CU-20-copias-de-seguridad.md), RF-CF-05 a RF-CF-15
-  ([configuracion.md](../requerimientos/configuracion.md)), el permiso `backups.manage`
-  ([permisos.md](../requerimientos/permisos.md)) y [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)
-  (propuesto).
-- **Necesita:** CU-19 construido (permiso exclusivo y confirmación); en cada ambiente, el cliente de Google en su
-  propio proyecto de Google Cloud con `drive.file`; las carpetas `copias-de-seguridad/ferrebress/` creadas a mano en
-  el Drive del responsable.
-- **Qué ya existe:** `deploy/data-copy.sh` exporta e importa los datos con una copia consistente de la base; las
-  copias de `switch.sh` nunca salen de la máquina (ADR-0032 §5).
-- **Qué agrega:** una copia por noche y otra a pedido, subidas a una carpeta propia de cada aplicación y ambiente en
-  el Drive del responsable, con retención automática, estado en Administración, avisos al teléfono y restauración
-  solo por SSH con `data-copy.sh import`.
-- **Primera tarea:** probar con un cliente real el comportamiento de `drive.file` en que se apoya el diseño (ADR-0048
-  §11); si no se comporta así, el ADR vuelve al responsable.
-- **Tareas que se esperan:** la prueba real; el módulo `src/backend/backup/` con `drive/`; las rutas y la parte de
-  Administración (diseño de la pantalla con capturas, Constitución 2.1.2 y 2.1.3); el temporizador y
-  `APP_BACKUP_COMMAND` en `deploy/`; los controles de `data-copy.sh import`; la guía de restauración; el texto de
-  Privacidad; el cambio de ADR-0026 §2.
-- **Sin Drive:** si Drive no está conectado o falla, la aplicación sigue andando igual
-  y Administración lo dice; solo faltan las copias.
+- **Orden:** a decidir por el responsable, después de las copias de seguridad.
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–3 (propuesto), RF-CF-16.
+- **Qué agrega:** cargar desde Administración los secretos que usa la aplicación (claves de IA, token de GitHub de
+  los *issues*, cliente de Google del ingreso), solo de escritura, en `data/secrets/`, con permiso exclusivo,
+  confirmación, aviso al teléfono y prueba antes de guardar. `OWNER_EMAIL` y los secretos de infraestructura siguen
+  por la terminal.
+
+## 4. Todo número se configura en Administración
+
+- **Orden:** a decidir por el responsable, después de las copias de seguridad.
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (propuesto), RF-CF-03, RF-CF-17.
+- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
+  seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
+- **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
+  exclusivo, confirmación y aviso al teléfono. Incluye los que hoy se declaran fuera de Administración (por ejemplo,
+  los límites de roles de ADR-0047 §2).

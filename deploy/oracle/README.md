@@ -23,7 +23,7 @@ completa ni se escribe a mano: una letra cambiada da un error que no explica nad
 ## Tu terminal por SSH
 
 Varios pasos los hacés **vos**, en tu propia terminal, porque muestran o cargan secretos
-([por qué](#por-qué-los-secretos-van-solo-por-tu-terminal)).
+([por qué](#por-qué-los-secretos-nunca-pasan-por-un-chat-ni-por-un-agente)).
 
 1. Abrí la terminal: en Mac, *Terminal* (Cmd+Espacio, escribí «Terminal»); en Linux, *Terminal*; en Windows,
    *PowerShell* (menú Inicio, escribí «PowerShell»).
@@ -293,12 +293,17 @@ token *fine-grained* que solo pueda hacer eso.
    en el repositorio. Si el token venció, la aplicación dice que no pudo pedirlo: generar otro y repetir el
    paso 6.
 
-## Por qué los secretos van solo por tu terminal
+## Por qué los secretos nunca pasan por un chat ni por un agente
 
 Un secreto que pasa por un chat, por un agente o por un registro queda copiado ahí: en el historial de la
 conversación, en las notas del agente, en la salida de comandos guardada. Cada copia es una puerta más que no se
-puede cerrar. Por eso se leen y se cargan solo en tu terminal, se borra la pantalla y no se pegan en ningún otro
-lado.
+puede cerrar. Por eso los cargás vos: los de `env`, en tu terminal (se borra la pantalla y no se pegan en ningún
+otro lado); el acceso a Google Drive, desde Administración, donde lo recibe el servidor directo de Google.
+
+Los secretos que usa la aplicación se van a poder cargar también desde Administración, solo de escritura y con
+confirmación y aviso al teléfono (ADR-0049, ampliación «Secretos desde Administración»). Siempre por la terminal:
+`OWNER_EMAIL` (el ancla: una sesión robada no puede moverlo) y lo que la aplicación no usa (el tema de ntfy, los
+secretos de GitHub Actions, HTTPS y Caddy).
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
 | --- | --- | --- |
