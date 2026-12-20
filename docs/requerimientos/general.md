@@ -45,8 +45,10 @@ costos fijos (RF-RE-03).
   pagar»»; mientras la foto sube, «Guardando la foto…»). Al confirmar, el
   servidor guarda la foto con lo confirmado como **ejemplo para la prueba**, hasta juntar 6 remitos, 6
   facturas, 4 hojas del cuaderno y 4 comprobantes; las de un tipo que ya está completo se borran como
-  siempre. Con los 20, abre la anomalía «Ya están las fotos para la prueba de IA», que muestra cada foto con lo
-  cargado para revisarlo; solo se marca revisada. Las fotos de los ejemplos solo las ve quien tiene el permiso de ver Anomalías; nunca salen
+  siempre. Con los 20, deja el aviso por permiso «Ya están las fotos para la prueba de IA» arriba de
+  Administración para quien tiene «Parámetros»; mientras existan, Administración le muestra cada foto con lo cargado
+  para revisarlo (RF-AN-03). Las
+  fotos de los ejemplos solo las ve quien tiene «Parámetros»; nunca salen
   del servidor salvo hacia los proveedores que se prueban, y se borran al elegir el proveedor.
 - **RF-GE-11** `[OK]` **Sin IA configurada** (RNF-31): si, ya elegido el proveedor, falta su clave en el
   servidor, las fotos no se leen y la pantalla abre el formulario para cargar a mano con la foto a la vista,

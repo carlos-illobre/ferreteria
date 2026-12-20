@@ -61,6 +61,15 @@ del catálogo compara la tabla con el código).
   `audit.manage`; nombre «Actividad»; qué deja hacer: «Ver qué hizo cada persona en la aplicación, revisar que nadie
   haya cambiado ese registro y elegir cuántos años se guarda.»; necesita: —; **exclusivo** (ver no pide confirmar;
   cambiar cuántos años se guarda sí, RF-US-29).
+- **Anomalías por permiso** (CU-03, [ADR-0052](../adr/0052-anomalias-por-permiso.md)), pantalla Anomalías (P-15):
+  - `anomalies.view` cambia su texto a «Ver las anomalías del negocio y su detalle.», y `anomalies.resolve` a «Marcar
+    revisadas las del negocio y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector).»;
+  - después de `anomalies.resolve`: id `anomalies.errors`; nombre «Errores de la aplicación»; qué deja hacer: «Ver los
+    errores inesperados del servidor y de las pantallas, y marcarlos revisados.»; necesita: —; rol fijo
+    **Administrador** (una migración se lo suma al rol que ya existe);
+  - después de `anomalies.errors`: id `anomalies.security`; nombre «Anomalías de seguridad»; qué deja hacer: «Ver y
+    revisar las anomalías de seguridad, y cambiar los topes de los reportes de errores.»; necesita: —; **exclusivo**
+    (ver no pide confirmar; revisar y cambiar los topes sí, RF-US-29).
 
 ## Sin permiso
 
@@ -75,7 +84,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 |---|---|
 | El catálogo del dispositivo y sus cambios (buscador) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
 | Los clientes que ofrece Vender, con su deuda | `sell.charge` |
-| La cantidad de anomalías abiertas del menú | `anomalies.view` |
+| La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security` o `backups.manage` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Administración, con los roles de cada uno | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |

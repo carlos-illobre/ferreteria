@@ -56,8 +56,9 @@ empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el si
 - **Auditoría total** (quién hizo qué): módulo reutilizable en otras aplicaciones, separado del código de
   Ferrebress. Se engancha a un único punto declarado por donde pasan todas las escrituras, sin código mezclado en
   cada operación.
-- **Observabilidad y alertas:** registros consultables, errores del navegador y avisos por correo al
-  responsable. En el MVP solo se escribe el registro del servicio y se miden los supuestos (RNF-20).
+- **Observabilidad y alertas:** registros consultables y avisos por correo al responsable. Los errores
+  inesperados del servidor y del navegador ya llegan a Anomalías (RF-AN-05); además se escribe el registro del
+  servicio y se miden los supuestos (RNF-20).
 - Pantalla de **indicadores** (KPI) que muestra los supuestos medidos de la arquitectura (RNF-20): en el
   MVP solo se miden y se guardan.
 
