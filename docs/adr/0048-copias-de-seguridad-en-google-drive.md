@@ -239,6 +239,15 @@
    - **Nunca borra antes de tiempo una anual,** ni la última copia buena, ni nada que no sea suyo, de su
      aplicación y ambiente. Bajar un número de retención rige para las copias que se hagan desde ese momento: las
      que ya están siguen guardadas el tiempo que tenían.
+   - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
+     cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
+     un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:
+     «Dentro de N días se borra la copia anual de `<año>`. Si la necesitás, guardala a mano.» Aunque el aviso
+     desaparezca antes (`noticeDays`), el estado de la pantalla muestra la próxima anual que se borra y cuándo.
+   - **Qué se pierde al borrar una anual:** poco. La base viva guarda toda la historia (ventas, movimientos y precios
+     para siempre, RNF-01), así que lo que se va es solo la foto de ese día: los datos que después se suprimieron a
+     pedido (que de todas formas no deben volver, §11.7) o que se corrigieron a mano. Las ventas del año siguen en la
+     base y en las copias nuevas.
    - **Pruebas también hace copias,** con retención corta y sin anuales: así se prueba el camino de producción sin
      juntar años de datos inventados.
 
@@ -256,6 +265,7 @@
    | Copias semanales que se guardan | 4 | 1 | 0 | 52 |
    | Copias mensuales que se guardan | 12 | 0 | 0 | 120 |
    | Años que se guarda cada copia anual | 10 | 0 | 10 en producción, 0 en pruebas | 30 |
+   | Días de aviso antes de borrar una copia anual | 30 | 30 | 7 | 90 |
    | Copias hechas a mano que se guardan | 3 | 1 | 0 | 20 |
    | Copias locales en el servidor | 2 | 1 | 0 | 14 |
    | Cada cuántos días se hace la prueba de restauración | 7 | 7 | 1 | 30 |
@@ -356,7 +366,8 @@
         hizo algo: así los demás ven lo que hace una sesión robada. Avisan: copia que falla, cambios sin copiar viejos, tamaño
         que salta (sobre todo si **achica**: datos perdidos o cifrados por un ataque), copia que falta en Drive, prueba
         de restauración que falla o tarda, Drive conectado o desconectado, ajuste cambiado (con quién y el valor
-        anterior y el nuevo, también del horario del local), copia mensual o anual para resguardar, restauración hecha.
+        anterior y el nuevo, también del horario del local), copia mensual o anual para resguardar, copia anual que se
+        borra pronto, restauración hecha.
         - **Mecanismo: «Avisos por permiso»** (ADR-0047 §9, tabla `permission_notice`). Cada uno de estos avisos es
           un tipo declarado en `src/shared/notices/noticeKinds.ts` con el permiso con que se ve (`backups.manage`) y
           la pantalla donde aparece («Copias de seguridad» de Administración), y se abre con `openNotice`. Aparece

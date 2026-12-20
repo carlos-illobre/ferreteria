@@ -56,9 +56,9 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
 ## Flujo — cambiar los ajustes
 1. En los ajustes de la parte «Copias de seguridad» cambia cada cuántas horas se hace una copia en el horario del
    local, si se hace la copia de cierre y cuántos minutos después del cierre, si se saltea una copia cuando no hubo
-   cambios, cuántas se guardan de cada tipo, los años de las anuales, las copias locales, cada cuántos días se prueba
-   la restauración y cuántos minutos después del cierre, el espacio libre mínimo y los umbrales de los avisos, y
-   confirma que es él. Cada valor tiene su mínimo y su máximo («Entre 1 y 8»). El horario del local se cambia en su
+   cambios, cuántas se guardan de cada tipo, los años de las anuales y los días de aviso antes de borrar una, las
+   copias locales, cada cuántos días se prueba la restauración y cuántos minutos después del cierre, el espacio libre
+   mínimo y los umbrales de los avisos, y confirma que es él. Cada valor tiene su mínimo y su máximo («Entre 1 y 8»). El horario del local se cambia en su
    propio ajuste de Administración.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
@@ -83,7 +83,10 @@ RF-CF-15, RF-CF-18, RF-CF-19, RF-CF-20; los ajustes en RF-CF-04; diseño en
    según la retención.
 5. Si es una copia de cierre mensual o anual, deja un aviso para que alguien con el permiso la copie a mano a
    `resguardo-produccion/`.
-6. Si algo falla, no borra nada, lo registra y deja un aviso.
+6. Si una copia anual se borra dentro de N días (inicial 30), deja el aviso «Dentro de N días se borra la copia anual
+   de 2027. Si la necesitás, guardala a mano.» (también cuando la copia se saltea por no tener cambios). La base en uso
+   conserva toda la historia: con la anual se pierde solo la foto de ese día.
+7. Si algo falla, no borra nada, lo registra y deja un aviso.
 - Si el servidor estaba caído a la hora, la hace al volver.
 
 ## Flujo — la prueba de restauración (el sistema)

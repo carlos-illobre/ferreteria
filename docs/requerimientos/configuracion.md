@@ -27,7 +27,7 @@
   | Usuarios autorizados | Administración | RF-US-01 |
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
   | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
-  | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales, copias locales, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
+  | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, copias locales, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
 
 ## Copias de seguridad (ampliación, CU-20)
 
@@ -60,7 +60,9 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
 - **RF-CF-10** `[SI?]` **Retención:** se guardan las últimas N copias de cada tipo (frecuentes, diarias, semanales,
   mensuales, hechas a mano) y una por año durante N años (al principio y como mínimo, 10 en producción, por la
   conservación legal); todo N en Administración, dentro de límites. Las más viejas se borran solas; nunca la última
-  buena ni una anual antes de tiempo. Pruebas también hace copias, con retención corta y sin anuales.
+  buena ni una anual antes de tiempo. N días antes de borrar una anual (inicial 30, entre 7 y 90), avisa para que, si
+  hace falta, se guarde a mano; la base viva conserva toda la historia, así que se pierde solo la foto de ese día.
+  Pruebas también hace copias, con retención corta y sin anuales.
 - **RF-CF-11** `[SI?]` **Sin mezclar:** las copias de cada aplicación y de cada ambiente quedan en su propia carpeta
   y no las puede ver ni tocar otra aplicación ni otro ambiente. Antes de subir, el sistema comprueba que la carpeta
   es la suya; si no, no sube y avisa. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
@@ -73,8 +75,8 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
   para ellas, y desaparecen solos a los `noticeDays` días; sin datos del negocio: al conectar y al desconectar
   Google Drive (también si lo corta Google), al cambiar un ajuste, cuando una copia falla, cuando su tamaño salta
   (sobre todo si achica), cuando falta en Drive una copia que el sistema no sacó, cuando hay cambios sin copiar hace
-  más que el umbral, cuando la prueba de restauración falla o tarda, y cuando hay una copia mensual o anual nueva para
-  copiar al resguardo.
+  más que el umbral, cuando la prueba de restauración falla o tarda, cuando hay una copia mensual o anual nueva para
+  copiar al resguardo, y N días antes de borrar una copia anual.
 - **RF-CF-14** `[SI?]` **Restaurar solo por la terminal:** una copia se restaura solo por SSH, con un script y la
   guía de operación, que comprueban la copia antes de usarla y dejan la base anterior al lado. Ninguna pantalla
   ofrece restaurar. El simulacro de restauración también es por SSH.
