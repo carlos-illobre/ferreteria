@@ -37,7 +37,7 @@
 | | Una fila por cambio | Simple | La cadena por fila es más larga; sin «qué acción» |
 | Se nota si lo cambian | **Cadena de hashes con la cabeza en cada copia y revisión semanal** | Sin servicios; detecta una edición o un borrado por fuera de la aplicación | Quien es administrador del servidor puede rehacer la cadena |
 | | Firma con una clave | Más difícil de falsificar | La clave está en el mismo servidor: igual de débil frente al administrador |
-| | Mandar cada entrada afuera (ntfy, Drive) | Fuera del alcance del servidor | Red y costo por acción; datos personales fuera |
+| | Mandar cada entrada afuera (Drive, otro servicio) | Fuera del alcance del servidor | Red y costo por acción; datos personales fuera |
 | Datos personales | **Cifrados con una clave por persona; suprimir borra la clave** | La supresión llega al registro sin romper la cadena | Una tabla de claves y cifrar al guardar |
 | | Guardarlos como están | Simple | La supresión (art. 16) no llega al registro |
 | | Seudónimos con hash | Sin claves | El antes y el después no se pueden leer |
@@ -177,7 +177,8 @@ No guarda el cuerpo de los pedidos: lo que cambió sale de la base, no de lo que
   cabeza, escribe la entrada y sus cambios y guarda la cabeza nueva. Todo en la transacción de la escritura.
 - **Revisión:** `verifyChain` recorre desde el último corte (`pruned_seq`, `pruned_hash`) y dice cuántas revisó o la
   primera que no coincide. «Revisar el registro» (P-21) la corre; las tareas del día la corren entera cada N días
-  (RF-AU-17) y, si no coincide, avisan al teléfono del responsable por `data/notices/` (ADR-0032 §4). Con unas 45.000
+  (RF-AU-17) y, si no coincide, dejan un aviso por permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16), que se va solo a los N días: «Alguien cambió el registro de actividad por fuera de la aplicación. Revisalo en
+  Actividad.». Con unas 45.000
   entradas por año, son menos de 2 s a los 5 años.
 - **Copias:** los metadatos de cada copia (ADR-0048 §4) suman `audit: { seq, hash }`, la cabeza al copiar. Comparar
   una copia vieja con la base dice si alguien rehízo la cadena hacia atrás.
@@ -198,7 +199,8 @@ No guarda el cuerpo de los pedidos: lo que cambió sale de la base, no de lo que
   base, que tiene también las claves.
 
 ### 8. Cuánto se guarda
-- En Administración, como número de seguridad (RF-CF-17, ADR-0049 §6): permiso `audit.manage`, confirmación y aviso.
+- En Administración, como número de seguridad (RF-CF-17, ADR-0049 §6): permiso `audit.manage`, confirmación y un aviso por permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16), que se va solo a los N días («Se cambió cuánto se guarda la actividad: de 5 a 3 años, rige desde el
+  27 de diciembre.»).
   Inicial 5 años, mínimo 2 y máximo 10, fijos en el código (RF-AU-16).
 - **Bajarlo rige a los 7 días:** el parámetro guarda el valor nuevo y desde cuándo rige. Subirlo rige enseguida.
 - La tarea del día llama a `pruneEntries` con lo vencido, de a 1000 entradas por día como mucho (el primer pedido no

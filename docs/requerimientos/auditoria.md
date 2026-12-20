@@ -68,8 +68,9 @@ Diseño: [ADR-0050](../adr/0050-auditoria.md) (propuesto). Todo está pendiente 
 - **RF-AU-13** `[SI?]` **Nadie lo edita ni lo borra desde la aplicación:** no hay acción que cambie o borre una
   entrada; solo se borran las vencidas (RF-AU-16). **Se nota si alguien lo cambió por fuera:** cada entrada guarda una
   huella (hash) de sí misma y de la anterior, en cadena; «Revisar el registro» recorre la cadena y dice si está
-  completo o desde qué entrada no coincide. Las tareas del día la revisan entera cada N días (RF-AU-17) y, si no coincide, avisan
-  al teléfono del responsable. Cada copia de seguridad guarda el final de la cadena en sus datos. *Límite
+  completo o desde qué entrada no coincide. Las tareas del día la revisan entera cada N días (RF-AU-17) y, si no coincide, dejan
+  un aviso arriba de Administración (P-16) para quien tiene «Actividad», que se va solo a los N días (ADR-0047 §9).
+  Cada copia de seguridad guarda el final de la cadena en sus datos. *Límite
   honesto:* quien entra al servidor como administrador puede rehacer la cadena entera; lo detecta solo comparándola
   con una copia anterior.
 - **RF-AU-14** `[SI?]` **Privacidad (Ley 25.326, art. 16):** cuando una persona pide que se borren sus datos (o se
@@ -83,8 +84,8 @@ Diseño: [ADR-0050](../adr/0050-auditoria.md) (propuesto). Todo está pendiente 
   desde otra red. En contra: es dato personal y se conserva tanto como el registro; por eso va cifrada con la clave de
   la persona (RF-AU-14). → Q-112
 - **RF-AU-16** `[SI?]` **Cuánto se guarda:** en Administración, en años. **Inicial 5 años; mínimo 2 y máximo 10, fijos
-  en el código** (es un número de seguridad, RF-CF-17): permiso exclusivo, confirmación y aviso al teléfono del
-  responsable. Bajarlo rige **a los 7 días**, para que un cambio no esperado se pueda deshacer antes de que se borre
+  en el código** (es un número de seguridad, RF-CF-17): permiso exclusivo, confirmación y el mismo aviso en
+  Administración. Bajarlo rige **a los 7 días**, para que un cambio no esperado se pueda deshacer antes de que se borre
   nada. Las entradas vencidas se borran en las tareas del día (ADR-0037), y ese borrado queda registrado con el final
   de lo borrado, para que la cadena siga revisándose. Orientación, no asesoramiento legal:
   - el mínimo de 2 años cubre la prescripción de los reclamos laborales (Ley 20.744, art. 256): el registro muestra

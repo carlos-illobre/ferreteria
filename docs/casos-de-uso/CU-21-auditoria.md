@@ -50,12 +50,13 @@ el registro de supresiones); CU-02 (blanda: parámetros).
    entradas desde el 3 de enero.»
 - **Alguien lo cambió por fuera:** «Alguien cambió el registro por fuera de la aplicación: la entrada del 5 de marzo
   a las 10:02 no coincide.» El responsable lo compara con una copia de seguridad anterior.
-- **Revisión sola:** cada N días (RF-AU-17) las tareas del día lo revisan entero; si no coincide, avisan al teléfono del
-  responsable.
+- **Revisión sola:** cada N días (RF-AU-17) las tareas del día lo revisan entero; si no coincide, dejan un aviso arriba de
+  Administración para quien tiene «Actividad», que se va solo a los N días (ADR-0047 §9).
 
 ## Flujo — cambiar cuánto se guarda (Administración, permiso «Actividad»)
 1. En Administración, el usuario cambia «Años que se guarda la actividad» (entre 2 y 10).
-2. El sistema pide confirmar que es él (RF-US-29) y avisa al teléfono del responsable.
+2. El sistema pide confirmar que es él (RF-US-29) y deja un aviso arriba de Administración para quien tiene
+   «Actividad» (ADR-0047 §9).
 3. Si lo baja: «Se borrará la actividad de más de 3 años a partir del 27 de diciembre.» Hasta esa fecha se puede volver
    atrás sin perder nada (RF-AU-16). Si lo sube, rige enseguida.
 
@@ -74,7 +75,8 @@ el registro de supresiones); CU-02 (blanda: parámetros).
 - Los cinco casos que ya guardan quién (ADR-0023 §6) y la lista de operaciones de copia siguen en sus pantallas.
 
 ## Anomalías que genera
-Ninguna: lo que no coincide avisa al teléfono del responsable.
+Ninguna: lo que no coincide y los cambios de cuánto se guarda dejan un aviso arriba de Administración para quien
+tiene «Actividad» (ADR-0047 §9).
 
 ## Parámetros
 Años que se guarda (5; entre 2 y 10), desde cuántos registros un cambio es masivo (200; entre 50 y 1000) y cada
