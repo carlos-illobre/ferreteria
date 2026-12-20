@@ -149,8 +149,9 @@
     sesiones y huellas, cambia `OWNER_EMAIL` por otra cuenta de Google suya y reinicia. Privacidad no cambia.
 - **RF-US-32** `[SI]` **Nadie da más permisos de los que tiene.** Solo se le suma a un rol un permiso que uno
   mismo tiene, y solo se da un rol (a otra persona o a uno mismo) si uno tiene todos sus permisos. Sacar permisos y
-  quitar roles no tiene ese límite. El SuperAdministrador no tiene el límite. Roles y Administración ofrecen solo
-  lo que la persona puede dar.
+  quitar roles no tiene ese límite. El SuperAdministrador no tiene el límite. Un rol común que tiene alguien con
+  Administrador solo lo cambia (también para sacarle permisos) o lo borra quien puede cambiar los roles de un
+  Administrador. Roles y Administración ofrecen solo lo que la persona puede dar.
 - **RF-US-33** `[SI]` **Una huella nueva pide prueba reciente.** Registrar una huella se puede justo después de
   entrar con Google (en los 10 minutos siguientes) o con la confirmación de RF-US-29 hecha. Así, con una sesión
   robada no se registra una huella para confirmar cambios de poder.

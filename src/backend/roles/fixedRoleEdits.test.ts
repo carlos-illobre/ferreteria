@@ -7,6 +7,7 @@ import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import type { RoleEdit } from "@shared/roles/types";
+import { holdOnly } from "@backend/app/permissionFixtures";
 import { addPerson, holdOnlySuperAdmin, toldUsers } from "@backend/app/roleFixtures";
 import { roleNamed } from "./rolesFixtures";
 
@@ -78,5 +79,27 @@ describe("the fixed roles in Roles", () => {
     expect((await app.db.selectFrom("role").select("id").where("name", "=", "Caja").execute()).length).toBe(
       1,
     );
+  });
+
+  it("ADR-0047 §2: a common role someone with Administrador holds changes or goes only with «Roles de un Administrador», after confirming", async () => {
+    const app = await testApp();
+    await addPerson(app, { id: "other", roles: ["admin", commonIds.roles.counter] });
+    const counter = await roleNamed(app, "Mostrador");
+    const fewer = { ...counter, permissions: [] };
+    await holdOnly(app, ["roles.manage"]);
+    const refused = await save(app, fewer);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: "no_permission", permission: "fixed.rolesOfAdmin" });
+    const deleted = await app.request("/api/roles/delete", postJson({ id: counter.id, version: 1 }));
+    expect(await deleted.json()).toMatchObject({ permission: "fixed.rolesOfAdmin" });
+    await holdOnlySuperAdmin(app);
+    await app.db
+      .insertInto("user_role")
+      .values({ user_id: app.userId, role_id: commonIds.roles.business })
+      .execute();
+    await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "admin" }).execute();
+    expect(await (await save(app, fewer)).json()).toMatchObject({ code: "confirm_needed" });
+    await confirmedNow(app);
+    expect((await save(app, fewer)).status).toBe(200);
   });
 });

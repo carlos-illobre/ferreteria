@@ -1,6 +1,7 @@
 // CU-19: invented roles and who has each, shared by the mocks of Roles and Administración, so a role made in one
 // shows in the other while the page is open. Invented data (ADR-0047 §6): the first account has the two fixed roles
 // and one with the whole business; the others, smaller ones.
+import { sessionValue } from "@lib/storage/sessionValue";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import type { Role } from "@shared/roles/types";
 
@@ -81,9 +82,16 @@ export const mockRoles: Omit<Role, "people">[] = [
   },
 ];
 
+// The sample account's roles. A visual test may start it with others (this tab's «mock-roles», a JSON list) to see
+// what a smaller account sees (ADR-0047 §2: what it may not give, the roles it may not change).
+const sampleRoles = (): string[] => {
+  const kept = sessionValue.read("mock-roles");
+  return kept ? (JSON.parse(kept) as string[]) : ["superAdmin", "admin", "encargado"];
+};
+
 // The roles of each authorized account (features/admin/mocks/authorizedUsers.ts), by email.
 export const mockUserRoles: Record<string, string[]> = {
-  "usuario1@ejemplo.com": ["superAdmin", "admin", "encargado"],
+  "usuario1@ejemplo.com": sampleRoles(),
   "usuario2@ejemplo.com": ["mostrador"],
   "usuario3@ejemplo.com": ["deposito", "mostrador"],
 };

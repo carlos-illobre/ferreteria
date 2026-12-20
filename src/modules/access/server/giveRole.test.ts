@@ -5,6 +5,15 @@ import { giveRole } from "./giveRole";
 import { rolesOfUser } from "./rolesOfUser";
 import { takeRole } from "./takeRole";
 
+// The exclusive-only «owner» acting: every exclusive permission.
+const owners = [
+  "fixed.giveOwner",
+  "fixed.giveBoss",
+  "fixed.rolesOfBoss",
+  "fixed.editBoss",
+  "fixed.removeAccount",
+];
+
 const setUp = async (): Promise<Awaited<ReturnType<typeof accessTestDb>>> => {
   const db = await accessTestDb();
   await addTestRole(db, "cash", ["notes.view"]);
@@ -38,7 +47,8 @@ describe("giveRole and takeRole: who may", () => {
         code: "no_permission",
         permission,
       });
-    const allowed = actor("u1", [permission]);
+    // Giving a role also asks for holding what it grants (SRV-2): the fixed ones, only the owner.
+    const allowed = actor("u1", roleId === "cash" ? [permission, "notes.view"] : owners);
     expect(await inWrite(db, allowed, (w) => giveRole(w, { userId, roleId }))).toBe(true);
     expect(await rolesOfUser(db, userId)).toContain(roleId);
     expect(await inWrite(db, allowed, (w) => takeRole(w, { userId, roleId }))).toBe(true);
@@ -55,7 +65,7 @@ describe("giveRole and takeRole: who may", () => {
       status: 403,
       code: "own_super_admin",
     });
-    expect(await rolesOfUser(db, "u1")).toEqual(["owner"]);
+    expect(await rolesOfUser(db, "u1")).toContain("owner");
   });
 
   it("RF-US-20: another owner may take it, and one may drop one's own other roles", async () => {
@@ -65,12 +75,13 @@ describe("giveRole and takeRole: who may", () => {
     const owner = actor("u1", ["fixed.giveOwner", "people.rolesSelf"]);
     expect(await inWrite(db, owner, (w) => takeRole(w, { userId: "u2", roleId: "owner" }))).toBe(true);
     expect(await inWrite(db, owner, (w) => takeRole(w, { userId: "u1", roleId: "cash" }))).toBe(true);
-    expect(await rolesOfUser(db, "u1")).toEqual(["owner"]);
+    expect(await rolesOfUser(db, "u1")).toContain("owner");
+    expect(await rolesOfUser(db, "u1")).not.toContain("cash");
   });
 });
 
 describe("giveRole and takeRole: what they do", () => {
-  const giver = actor("u1", ["people.roles"]);
+  const giver = actor("u1", ["people.roles", "notes.view"]);
 
   it("RF-US-27: one role per call and idempotent: doing it twice changes nothing the second time", async () => {
     const db = await setUp();

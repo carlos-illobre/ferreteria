@@ -41,7 +41,14 @@ describe("authorizeRoleChange", () => {
       code: "no_permission",
       permission: "fixed.editBoss",
     });
-    const editor = actor("u1", ["fixed.editBoss"]);
+    // Only the owner holds fixed.editBoss, and with it, every exclusive permission (SRV-2: not limited).
+    const editor = actor("u1", [
+      "fixed.giveOwner",
+      "fixed.giveBoss",
+      "fixed.rolesOfBoss",
+      "fixed.editBoss",
+      "fixed.removeAccount",
+    ]);
     await expect(inWrite(db, editor, (w) => saveRole(w, boss, stamp))).resolves.toMatchObject({ version: 2 });
     expect((await listRoles(db, testSetup())).find(({ id }) => id === "boss")?.permissions).toEqual([
       "notes.view",
@@ -68,14 +75,19 @@ describe("authorizeRoleChange", () => {
       code: "exclusive_permission",
     });
   });
-  it("ADR-0047 §2: changing a role one holds is allowed", async () => {
+  it("SRV-2 ADR-0047 §2: a role one holds changes, but gains only what one holds", async () => {
     const db = await accessTestDb();
     await addTestRole(db, "mine", ["roles.manage"]);
     await giveDirect(db, "u1", ["mine"]);
-    await expect(
-      inWrite(db, manager, (w) =>
-        saveRole(w, draft({ id: "mine", version: 1, permissions: ["roles.manage", "notes.view"] }), stamp),
-      ),
-    ).resolves.toMatchObject({ userIds: ["u1"] });
+    const more = draft({ id: "mine", version: 1, permissions: ["roles.manage", "notes.view"] });
+    expect(await refusal(inWrite(db, manager, (w) => saveRole(w, more, stamp)))).toMatchObject({
+      status: 403,
+      code: "not_own_permission",
+      permission: "notes.view",
+    });
+    const holder = actor("u1", ["roles.manage", "notes.view"]);
+    await expect(inWrite(db, holder, (w) => saveRole(w, more, stamp))).resolves.toMatchObject({
+      userIds: ["u1"],
+    });
   });
 });

@@ -1,4 +1,4 @@
-// CU-19 RF-US-15 RF-US-16
+// CU-19 RF-US-15 RF-US-16 (ADR-0047 §2: nobody gives more than they have)
 import type { JSX } from "preact";
 import { Check } from "@lib/ui/index";
 import type { PermissionDeclaration } from "@modules/access/shared/types";
@@ -9,6 +9,8 @@ export interface PermissionCheckProps {
   isChecked: boolean;
   // The marked permissions that need this one: it stays marked while they are (RF-US-16).
   neededBy: PermissionDeclaration[];
+  // The one signed in does not hold it and the role does not have it yet: it cannot be marked (canGive).
+  isOutOfReach: boolean;
   onChange: (isOn: boolean) => void;
 }
 
@@ -17,15 +19,19 @@ const names = (needing: PermissionDeclaration[]): string => {
   return quoted.length > 1 ? `${quoted.slice(0, -1).join(", ")} y ${quoted.at(-1) ?? ""}` : (quoted[0] ?? "");
 };
 
-// One permission with its line; one that another needs says which, and stays marked.
-export const PermissionCheck = ({
-  permission,
-  isChecked,
-  neededBy,
-  onChange,
-}: PermissionCheckProps): JSX.Element => {
-  const isLocked = neededBy.length > 0;
-  // A needed one does not untick: the click is stopped before the box.
+const lockNoteOf = ({ neededBy, isOutOfReach }: PermissionCheckProps): string | null => {
+  if (isOutOfReach) return "No lo tenés, así que no podés darlo";
+  if (!neededBy.length) return null;
+  return `${neededBy.length > 1 ? "Lo necesitan" : "Lo necesita"} ${names(neededBy)}`;
+};
+
+// One permission with its line; one that another needs says which, and stays marked; one out of reach says why,
+// and stays unmarked.
+export const PermissionCheck = (props: PermissionCheckProps): JSX.Element => {
+  const { permission, isChecked, onChange } = props;
+  const lockNote = lockNoteOf(props);
+  const isLocked = lockNote !== null;
+  // A locked one does not change: the click is stopped before the box.
   return (
     <span class={styles.row} onClickCapture={(event) => isLocked && event.preventDefault()}>
       <Check
@@ -36,11 +42,7 @@ export const PermissionCheck = ({
         <span class={styles.texts}>
           <span class={styles.name}>{permission.name}</span>
           <span class={styles.desc}>{permission.explanation}</span>
-          {isLocked && (
-            <span
-              class={styles.needed}
-            >{`${neededBy.length > 1 ? "Lo necesitan" : "Lo necesita"} ${names(neededBy)}`}</span>
-          )}
+          {isLocked && <span class={styles.needed}>{lockNote}</span>}
         </span>
       </Check>
     </span>

@@ -1,13 +1,20 @@
 // Creates or changes a role (RF-US-16, RF-US-26, RF-US-27, ADR-0047 §2). A change applies only if the role is still
 // at the version the screen opened (409 role_changed); its permissions are then replaced. The name never repeats,
-// whatever its case or accents (409 role_name_taken), and the system holds at most limits.roles roles.
+// whatever its case or accents (409 role_name_taken), and the system holds at most limits.roles roles. Nobody adds a
+// permission they do not hold (requireDelegable); a common role an Administrador-like holder has changes only with
+// that holder's permission (requireHolderRoleChange). Who acts is read
+// inside the write's transaction (currentActor).
 import type { RoleDraft } from "../shared/roleSchemas";
 import { AccessError } from "./accessError";
 import type { AccessWrite } from "./accessWrite";
-import { authorizeRoleChange } from "./authorizeRoleChange";
+import { authorizeRoleChange, type RoleChange } from "./authorizeRoleChange";
 import { checkRolePermissions } from "./checkRolePermissions";
+import { currentActor, type CurrentActor } from "./currentActor";
 import { holdersOf } from "./holdersOf";
+import { requireDelegable } from "./requireDelegable";
+import { requireHolderRoleChange } from "./requireHolderRoleChange";
 import { roleNameKey } from "./roleNameKey";
+import { rolePermissions } from "./rolePermissions";
 import { storedRole } from "./storedRole";
 
 // The id and instant of a new role, made by the host (its UUIDs, its clock); unused when changing one.
@@ -89,14 +96,33 @@ const replacePermissions = async (
     .execute();
 };
 
+// Whether this actor may save this draft over what is stored: who may change it, what it may hold, what it adds.
+const authorize = async (
+  { db, setup }: AccessWrite,
+  actor: CurrentActor,
+  change: RoleChange,
+): Promise<void> => {
+  const { stored, draft } = change;
+  authorizeRoleChange(setup, actor, change);
+  if (stored !== null) await requireHolderRoleChange(db, setup, { actor, roleId: stored.id });
+  checkRolePermissions(setup.catalog, draft.permissions);
+  const before = stored === null ? new Set<string>() : await rolePermissions(db, setup, stored.id);
+  requireDelegable(
+    setup,
+    actor,
+    draft.permissions.filter((id) => !before.has(id)),
+  );
+};
+
 export const saveRole = async (
   write: AccessWrite,
   draft: RoleDraft,
   stamp: NewRoleStamp,
 ): Promise<SavedRole> => {
-  const stored = draft.id === null ? null : await storedRole(write.db, draft.id);
-  authorizeRoleChange(write.setup, write.actor, { stored, draft });
-  checkRolePermissions(write.setup.catalog, draft.permissions);
+  const { db, setup } = write;
+  const actor = await currentActor(db, setup, write.actor);
+  const stored = draft.id === null ? null : await storedRole(db, draft.id);
+  await authorize(write, actor, { stored, draft });
   await checkNameFree(write, roleNameKey(draft.name), draft.id);
   const saved =
     stored === null ? await insertRole(write, draft, stamp) : await updateRole(write, draft, stored.id);
