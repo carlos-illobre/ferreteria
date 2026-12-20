@@ -858,3 +858,12 @@ Las entradas no hablan del producto, solo del proceso.
   importación es una sola acción.
 - **Decisión de proceso:** cada módulo transversal (roles, auditoría, anomalías, BPMN, teclado) se diseña aparte y
   reutilizable, para que un proyecto nuevo pueda copiarlo.
+
+## Entrada 62 — Separar en módulos también lo que ya está hecho
+- **Decisión de proceso:** el dueño pidió revisar el código ya construido para encontrar partes que convenga separar en
+  módulos reutilizables, no solo diseñar así las ampliaciones nuevas. Se analizan cuatro ya: ingreso y sesiones,
+  protección de los pedidos al servidor, kit de pantallas y avisos por permiso. Otras partes (números, sugerencias a
+  GitHub, tareas del día, fotos y archivos, avisos en vivo) se separan cuando una ampliación las toque, para no hacer
+  el trabajo dos veces.
+- **Le gustó:** decidir uno por uno con la recomendación primero; aprobó las 20 de anomalías y BPMN tal como venían
+  recomendadas.
