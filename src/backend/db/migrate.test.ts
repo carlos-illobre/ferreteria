@@ -39,6 +39,7 @@ const tables: Record<keyof Database, true> = {
   param: true,
   parser_vat: true,
   passkey: true,
+  permission_notice: true,
   product: true,
   product_barcode: true,
   purchase_order: true,

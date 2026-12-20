@@ -240,6 +240,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
     .executeTakeFirstOrThrow();
   ```
   The PR lists every write that reads before writing and the pattern it uses.
+- Avisos por permiso (ADR-0047 §9): a use case leaves one with `openNotice(db, { kind, params, now })`; its kind,
+  in `@shared/notices/noticeKinds`, says the permission to see it, its place and its text. Administración sends
+  them with `noticesOf`; they stop showing after `noticeDays`, counted on read.
 - Shared by several features in `app/`: `openAnomaliesOf` (the open anomalies, Reportes and the menu),
   `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
   requests' issues: open, closed, comment; RF-LP-04).
@@ -352,3 +355,4 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Catálogo de permisos | `permissionCatalog` (`buildCatalog`) |
 | Los permisos de quien entró / Puede hacerlo / Primera pantalla | `myPermissions` / `canDo` / `homeScreen` |
 | «Sin permiso» / «Sin roles» (avisos) | `Lacking` `screen` / `noRoles` (`lackingOf`) |
+| Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |
