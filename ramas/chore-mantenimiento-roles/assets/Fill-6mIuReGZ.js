@@ -1,0 +1,1 @@
+import{Dr as e,Ir as t,Lr as n,Vr as r,zr as i}from"./index-CDRl6gxv.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return t(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&r(e(i,{children:o}),s)};export{a as t};
