@@ -793,3 +793,11 @@ Las entradas no hablan del producto, solo del proceso.
 - **Decisión de proceso:** el dueño fue preguntando paso a paso (para qué se guardan los secretos, dónde, por qué no
   en el `.env`, qué hay hoy) hasta entender el diseño antes de aprobarlo. Las explicaciones con una tabla corta le
   sirvieron.
+
+## Entrada 54 — ntfy es para el despliegue, los avisos son para los administradores
+- **Corrección:** el agente había ido sumando avisos de la aplicación al teléfono del dueño por el tema de ntfy del
+  despliegue. El dueño aclaró que ntfy estaba pensado solo para comunicar GitHub con la VPS, y que los avisos de
+  seguridad y de operación de la aplicación le corresponden a quien administra (por permiso), no al dueño de la
+  máquina.
+- **Arrepentimiento:** no se frenó antes a preguntar para qué se usaba ntfy; el uso se extendió de a poco, una tarea
+  a la vez, sin que nadie lo decidiera de una.
