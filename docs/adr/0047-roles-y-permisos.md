@@ -20,8 +20,8 @@
 - Hoy toda ruta de `routes.ts` pide solo la sesión (ADR-0031 §2); la prueba de seguridad ya recorre todas las
   rutas (ADR-0046). Las pantallas abiertas reciben eventos por SSE (ADR-0030) y guardan el catálogo en el
   dispositivo (ADR-0029).
-- La auditoría (quién hizo qué) es otro módulo, `src/modules/audit/` (ADR-0050, propuesto): registra también los
-  cambios de roles y permisos, con el permiso y los roles que dejaron hacer cada acción (RF-AU-06, RF-AU-12). Este
+- La auditoría (quién hizo qué) es otro módulo, `src/modules/audit/` (ADR-0050): registra también los
+  cambios de roles y permisos, con el permiso y los roles que dejaron hacer cada acción (RF-AU-08, RF-AU-12). Este
   ADR solo le deja un aviso opcional (§1).
 
 ## Alternativas consideradas
@@ -96,7 +96,7 @@
    - **Pruebas del módulo al 100 %** (`vitest.config.ts` suma `src/modules`), sin la base ni las rutas de
      Ferrebress: una base SQLite en memoria con sus migraciones y una tabla de usuarios inventada.
    - **Sin interruptor de encendido:** un proyecto que no quiere roles no lo enchufa (YAGNI).
-   - **Aviso para la auditoría (ADR-0050 §1):** `AccessSetup.onPermissionUsed(id)`, opcional, lo llaman `allow` y
+   - **Aviso para la auditoría (ADR-0050 §2):** `AccessSetup.onPermissionUsed(id)`, opcional, lo llaman `allow` y
      cada control de una operación con el permiso que dejó pasar. El módulo no sabe qué hace la aplicación con él;
      Ferrebress lo conecta al registro. La confirmación guarda cómo se hizo (`session.confirmed_with`: huella o
      Google, §8).

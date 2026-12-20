@@ -205,10 +205,10 @@
 
 ### P-21 Actividad
 - **Muestra:** lo que se hizo, lo más nuevo primero: quién, qué, cuándo y si se hizo. Al abrir una entrada: Quién, Qué
-  (antes → después de cada campo), Cuándo, Dónde y Por qué (RF-AU-20). Solo con «Actividad».
-- **Acciones:** filtrar por persona o «El sistema», fechas, pantalla, resultado y registro · «Revisar el registro».
-- **Estados:** sin resultados · registro completo · registro cambiado por fuera · persona borrada · secreto que
-  cambió · entrada del sistema · acción que no se hizo.
+  (antes → después de cada campo), Cuándo, Dónde y Por qué (RF-AU-19). Solo con «Actividad».
+- **Acciones:** filtrar por persona, fechas, pantalla, resultado y registro · «Revisar el registro».
+- **Estados:** sin resultados · registro completo · registro cambiado por fuera · secreto que cambió · resumen de lo
+  que cambió el sistema · acción que no se hizo.
 
 ### P-17 Configuración
 - **Muestra:** preferencias del usuario (MVP: animaciones activadas).
@@ -245,8 +245,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-30 | Sin pantalla | El ancla `OWNER_EMAIL` vuelve a ser SuperAdministrador al arrancar; no se muestra en ninguna pantalla |
 | RF-US-32 | P-20, P-16 | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
-| RF-AU-01 a RF-AU-18, RF-AU-21 a RF-AU-23 | Sin pantalla | Cada acción queda registrada en el servidor |
-| RF-AU-19, RF-AU-20 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
+| RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
+| RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
 | RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |

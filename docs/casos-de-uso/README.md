@@ -30,7 +30,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-17](CU-17-errores-y-mejoras.md) | Sugerencias | EM-01 a 03 | — | CU-01 |
 | [CU-18](CU-18-comportamiento-comun.md) | Comportamiento común | GE-01 a 09 | — | CU-01 |
 | [CU-19](CU-19-roles-y-permisos.md) | Roles y permisos (ampliación del MVP) | US-03, 15 a 30 | CU-01 | Todos (cada uno declara sus permisos) |
-| [CU-21](CU-21-auditoria.md) | Auditoría: quién hizo qué (ampliación) | AU-01 a 23 | CU-19, CU-20 | CU-02; todos (cada uno declara sus tablas y acciones) |
+| [CU-21](CU-21-auditoria.md) | Auditoría: quién hizo qué (ampliación) | AU-01 a 22 | CU-19, CU-20 | CU-02, CU-03; todos (cada ruta que cambia algo declara su acción) |
 
 - **Dura:** el CU necesita el código o los datos del otro para funcionar.
 - **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de

@@ -166,4 +166,4 @@ sigue trabajando mientras tanto.
 muestra en ninguna pantalla; el de Privacidad es otro y no da ningún rol.
 
 **Quién cambió qué roles y permisos, y cuándo,** lo guarda el registro de actividad, con los permisos antes y
-después y cómo se confirmó (RF-AU-12, [auditoria.md](auditoria.md)); lo ve quien tiene «Actividad» (RF-AU-19).
+después y cómo se confirmó (RF-AU-12, [auditoria.md](auditoria.md)); lo ve quien tiene «Actividad» (RF-AU-18).

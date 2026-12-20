@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-IN-01, RF-LP-12, RF-RE-04; RNF-25; RF-AU-01, RF-AU-09
+- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-IN-01, RF-LP-12, RF-RE-04; RNF-25; RF-AU-01, RF-AU-12
 
 ## Contexto
 Las listas traen precios con hasta 4 decimales (7.399,9021). El total se redondea hacia arriba a un
@@ -33,10 +33,10 @@ redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0
 6. **Quién, como dato del negocio:** solo cinco casos guardan el usuario (`user_id`) en su tabla: precio
    a mano, reporte de Sugerencias, anomalía, movimiento de stock, apertura y cierre de caja.
 7. **Auditoría:** fuera de esos cinco casos, ninguna tabla del negocio guarda quién hizo la operación. Toda
-   escritura pasa por la conexión de la base, en la transacción del pedido, que conoce la sesión: ahí se engancha el
-   módulo aparte `src/modules/audit/` (ADR-0050, propuesto), con sus propias tablas (`audit_entry`, `audit_change`),
-   sin tocar las del negocio. Los cinco casos siguen siendo datos del negocio; el registro los registra además
-   (RF-AU-09).
+   escritura pasa por la conexión de la base, en la transacción del pedido, que conoce la sesión: ahí toma el antes y
+   el después el módulo aparte `src/modules/audit/` (ADR-0050), con sus propias tablas (`audit_entry`, `audit_change`),
+   sin tocar las del negocio. Cada ruta que cambia algo lo declara en una línea, `audit("…")`, junto a su permiso. Los
+   cinco casos siguen siendo datos del negocio; el registro tiene además la acción de la persona (RF-AU-12).
 
 ## Justificación
 - **Seguridad de los datos:** desaparece el único error dañino (cobrar un múltiplo de más).
