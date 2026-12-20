@@ -165,5 +165,5 @@ sigue trabajando mientras tanto.
 **El ancla es una cuenta de Google con la que el responsable entra**, nunca un buzón compartido. Su correo no se
 muestra en ninguna pantalla; el de Privacidad es otro y no da ningún rol.
 
-**Pendiente:** quién cambió qué roles y permisos, y cuándo, lo va a guardar el módulo de auditoría, que es un
-desarrollo aparte (RNF-25).
+**Quién cambió qué roles y permisos, y cuándo,** lo guarda el registro de actividad, con los permisos antes y
+después y cómo se confirmó (RF-AU-12, [auditoria.md](auditoria.md)); lo ve quien tiene «Actividad» (RF-AU-19).
