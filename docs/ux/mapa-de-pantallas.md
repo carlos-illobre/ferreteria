@@ -204,10 +204,11 @@
   de roles alcanzado (RF-US-26) · alguien cambió el rol mientras se editaba (RF-US-27).
 
 ### P-21 Actividad
-- **Muestra:** lo que se hizo, lo más nuevo primero: quién, qué, cuándo y si se hizo. Al abrir una entrada: Quién, Qué
-  (antes → después de cada campo), Cuándo, Dónde y Por qué (RF-AU-19). Solo con «Actividad».
-- **Acciones:** filtrar por persona, fechas, pantalla, resultado y registro · «Revisar el registro».
-- **Estados:** sin resultados · registro completo · registro cambiado por fuera · secreto que cambió · resumen de lo
+- **Muestra:** lo que se hizo, lo más nuevo primero, con el ícono y el tono de su tipo: quién, qué, a quién, cuándo y si
+  se hizo. Al abrir una entrada: Quién, Qué (antes → después de cada campo), A quién o a qué (con «(hoy: …)»), Cuándo,
+  Dónde y Por qué (RF-AU-19). Solo con «Actividad».
+- **Acciones:** filtrar por «Hecho por», «Hecho a», tipo, grupo, fechas y resultado · «Revisar el registro».
+- **Estados:** sin resultados · registro completo · registro cambiado por fuera · secreto o dato personal de un cliente que cambió · destino que cambió de nombre · resumen de lo
   que cambió el sistema · acción que no se hizo.
 
 ### P-17 Configuración

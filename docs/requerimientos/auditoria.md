@@ -18,13 +18,19 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 - **RF-AU-04** `[SI]` **Quién:** la cuenta que actuó. La entrada guarda su id; la pantalla muestra su nombre y su
   correo actuales.
 - **RF-AU-05** `[SI]` **Qué:**
-  - la acción, en palabras («Cambió el cliente», «Le dio el rol Administrador a…»);
+  - el **tipo de acción**, de un catálogo fijo en el código: cada tipo tiene su frase en palabras, armada con los
+    datos de la entrada («Cambió el precio de Tornillo 6 mm», «Le dio el rol Administrador a…»), su grupo (Catálogo,
+    Caja, Roles…), su ícono y su tono (lo que borra, anula o quita, en rojo; lo que no se hizo, en ámbar);
+  - **a quién o a qué** se hizo (una persona, un rol, un producto, un cliente…), con su nombre en ese momento; una
+    acción puede tocar varios;
   - **lo que la persona cambió a mano** (un precio, un cliente, un rol), con su valor **antes y después**: en un alta,
     lo nuevo; en una baja, lo que se borró; en un cambio, solo los campos que cambiaron;
   - **lo que la acción hizo cambiar al sistema**, como un resumen con cantidades, no cada cambio: «Importó la lista de
     Proveedor X: 3.000 precios y 12 productos nuevos». El detalle vive en los historiales del negocio (precios,
     movimientos de stock);
-  - **los secretos nunca se guardan:** de un campo secreto queda solo que cambió («Se cambió; no se muestra»).
+  - **los secretos nunca se guardan:** de un campo secreto queda solo que cambió («Se cambió; no se muestra»);
+  - **los datos personales de clientes y proveedores tampoco:** de esos campos queda cuál cambió, no su valor («Cambió
+    el CUIT»), y su nombre no se guarda como «a quién» (RF-AU-14).
 - **RF-AU-06** `[SI]` **Cuándo:** la hora del servidor. Si la acción salió del dispositivo antes de llegar (el cobro
   que esperó la conexión, RF-GE-03; lo que se repite después de confirmar, RF-US-29), también la hora del dispositivo,
   marcada «según el dispositivo».
@@ -63,10 +69,15 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
   las tareas del día la revisan entera cada N días (RF-AU-16) y, si no coincide, abren una anomalía para el
   SuperAdministrador. Cada copia de seguridad guarda el final de la cadena. *Límite:* quien entra al servidor como
   administrador puede rehacer la cadena entera; solo lo muestra compararla con una copia anterior.
-- **RF-AU-14** `[SI]` **Datos personales:** el registro los guarda como están (nombres, correos, teléfonos de lo que se
-  cambió y la IP) y se pueden leer hasta que la entrada vence. Una supresión (Ley 25.326, art. 16) no borra lo que la
-  persona hizo: se conserva para proteger derechos e intereses legítimos de terceros (art. 16 inc. 5). Privacidad lo
-  dice (RF-US-13; texto propuesto en CU-21, a aprobar cuando se construya).
+- **RF-AU-14** `[SI]` **Datos personales:**
+  - **de clientes y proveedores, sin valores:** sus campos personales (hoy: nombre, descripción, CUIT y logo del
+    cliente; nombre del proveedor) quedan solo como «cambió». Así, una supresión (Ley 25.326, art. 16) no tiene nada
+    que borrar en el registro. Qué campo es personal lo declara la aplicación por tabla, y una prueba falla si una
+    columna nueva de esas tablas no está clasificada;
+  - **del personal y la IP, como están:** la cuenta de quien actuó (nombre y correo) y la IP se leen hasta que la
+    entrada vence. Una supresión de una cuenta del personal no borra lo que esa persona hizo: se conserva para proteger
+    derechos e intereses legítimos de terceros (art. 16 inc. 5);
+  - Privacidad lo dice (RF-US-13; texto propuesto en CU-21, a aprobar cuando se construya).
 - **RF-AU-15** `[SI]` **Cuánto se guarda:** en Administración, en años. **Inicial 10; entre 2 y 10**, fijos en el
   código (número de seguridad, RF-CF-17: permiso exclusivo y confirmación). Bajarlo **rige a los 7 días** y abre un
   aviso por permiso para quien tiene «Actividad» (ADR-0047 §9), para que un cambio no esperado se pueda deshacer antes
@@ -89,10 +100,12 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
   revisarlo y cambiar sus números. Ver no pide confirmar; cambiar un número sí (RF-US-29). Queda en
   [permisos.md](permisos.md) cuando se construye.
 - **RF-AU-19** `[SI]` **Pantalla «Actividad»** (P-21, en «Más»), igual en el celular y en la compu:
-  - la lista, la más nueva primero, con quién, qué, cuándo y si se hizo; filtros por persona, fechas, pantalla,
-    resultado («Hecho», «No se hizo») y registro (un producto, un cliente, una cuenta);
+  - la lista, la más nueva primero, con el ícono y el tono de cada tipo: quién, qué, a quién, cuándo y si se hizo;
+  - filtros: **«Hecho por»** (la persona), **«Hecho a»** (a quién o a qué), tipo, grupo, fechas y resultado («Hecho»,
+    «No se hizo»);
   - al abrir una entrada: **Quién, Qué** (cada campo con su nombre en palabras, antes → después, montos y cantidades
-    como en el resto de la aplicación; el resumen de lo que cambió el sistema), **Cuándo, Dónde, Por qué**;
+    como en el resto de la aplicación; el resumen de lo que cambió el sistema), **A quién o a qué** (el nombre de
+    entonces y, si cambió, «(hoy: …)»), **Cuándo, Dónde, Por qué**;
   - «Revisar el registro» (RF-AU-13): «El registro está completo: se revisaron 12.345 entradas desde el 3 de enero.» o
     «Alguien cambió el registro por fuera de la aplicación: la entrada del 5 de marzo a las 10:02 no coincide.»;
   - cuánto se guarda se cambia en Administración (P-16).
@@ -101,10 +114,11 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 
 - **RF-AU-20** `[SI]` **Módulo reutilizable** `src/modules/audit/`, como el de roles (ADR-0047): no sabe nada de
   Ferrebress y otro proyecto lo copia leyendo solo su carpeta y su README. Se engancha a **un solo punto**, por donde
-  pasan todas las escrituras (la conexión a la base). Cada ruta que cambia algo declara su acción en una línea, junto a
-  su permiso (`allow(...)`, `audit("Cambió un cliente", …)`), y el código del negocio no tiene nada del registro, salvo
-  el resumen de lo que hizo cambiar al sistema (`auditSummary`). Ferrebress declara, en archivos propios, los nombres en
-  palabras de tablas y campos.
+  pasan todas las escrituras (la conexión a la base). Cada ruta que cambia algo declara su tipo de acción en una línea,
+  junto a su permiso (`allow(...)`, `audit("customers.changed", …)`), y el código del negocio no tiene nada del registro, salvo
+  el resumen de lo que hizo cambiar al sistema (`auditSummary`). Ferrebress declara, en archivos propios al lado de cada
+  funcionalidad, los tipos de acción y los nombres en palabras de tablas y campos. Pruebas: todo tipo usado está
+  declarado, todo tipo declarado se usa y ningún ícono se repite.
 - **RF-AU-21** `[OK]` **Rendimiento:** registrar una acción no se nota (RNF-27). Supuesto medido nuevo
   `audit.bytesPerMonth`: ≤ 3 MB por mes, dentro de lo que crece la base (RNF-27); revisar si pasa de 5 MB.
 - **RF-AU-22** `[SI]` **Portable a PostgreSQL** (RNF-26): solo `text` e `integer`, sin disparadores ni SQL crudo.

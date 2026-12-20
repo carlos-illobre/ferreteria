@@ -36,6 +36,10 @@
 | | Un middleware para todas las rutas | Nada que escribir | Escondido: un agente no ve en la ruta qué se registra ni con qué nombre |
 | | Decoradores o *proxies* | Poco texto | Magia: no se lee en el código; TypeScript sin clases en las rutas |
 | | Una llamada en cada operación | Explícito | Unas 60 operaciones; mezcla el registro con el negocio; fácil de olvidar |
+| Qué nombra la línea | **Un id de un catálogo de tipos** (`audit("prices.changed")`), declarado con su texto, grupo, ícono y tono | Filtros por tipo y grupo; un texto, un ícono y un tono por tipo; la prueba encuentra un id sin declarar o sin uso | Un archivo de tipos por funcionalidad |
+| | Texto suelto en la ruta | Nada que declarar | Sin grupos ni íconos; el mismo texto escrito distinto en dos rutas |
+| Datos personales de clientes y proveedores | **Solo qué campo cambió** | Una supresión no tiene nada que borrar en el registro; sin cifrar | No se ve el valor de antes |
+| | Cifrados con una clave por persona | Se ven hasta la supresión | Claves, cifrado y su vuelta después de restaurar |
 | Qué es una entrada | **Una por acción de una persona (un pedido): lo que cambió a mano, antes y después, y un resumen de lo demás** | Lo que pidió el responsable; chica; se lee como una frase | Lo derivado queda solo en los historiales del negocio |
 | | Una por cada fila que cambia | Todo el detalle | Una lista importada da miles de filas |
 | Cómo sabe el antes y el después | **El *driver* de Kysely, envuelto, en el contexto que abre `audit` (`AsyncLocalStorage`)** | Un solo punto de escritura; lee en la misma transacción | Usa la API de nodos de Kysely (pública, de bajo nivel) |
@@ -48,49 +52,82 @@
 
 ## Decisión
 
-### 1. Una línea por ruta
+### 1. Una línea por ruta, con un tipo del catálogo
 ```ts
-.post("/customers/save", allow("customers.manage"), audit("Cambió un cliente", { edits: ["customer"] }), saveCustomer)
-.post("/lists/import", allow("lists.import"), audit("Importó una lista"), importList)
-.post("/login/confirm/cancelled", allow.signedIn, audit("Canceló la confirmación"), confirmCancelled)
+.post("/customers/save", allow("customers.manage"), audit("customers.changed", { edits: ["customer"] }), saveCustomer)
+.post("/lists/import", allow("lists.import"), audit("lists.imported"), importList)
+.post("/login/confirm/cancelled", allow.signedIn, audit("login.confirmCancelled"), confirmCancelled)
 ```
-- **`audit(action, { edits? })`** es un manejador, como `allow`, y va justo después:
-  - `action` es el texto de la acción en palabras, tal como lo muestra P-21;
-  - `edits` nombra las tablas que la persona cambia **directamente** con esa acción (el registro sobre el que actúa).
-    De esas tablas el módulo guarda el antes y el después (§3). Sin `edits`, la entrada tiene la acción y el resultado.
+- **`audit(type, { edits? })`** es un manejador, como `allow`, y va justo después:
+  - `type` es el id de un **tipo de acción** declarado (§1.1), nunca texto suelto;
+  - `edits` nombra las tablas que la persona cambia **directamente** con esa acción. De esas tablas el módulo guarda
+    el antes y el después (§3) y saca a quién o a qué se hizo (§1.2). Sin `edits`, la entrada tiene el tipo, el
+    resultado y lo que diga `auditSummary`.
 - **El manejador no tiene código del registro.** Lo único explícito en el negocio es el resumen de lo que la acción hizo
   cambiar al sistema, porque solo ese código lo sabe. Es una llamada que se busca por su nombre:
   ```ts
-  auditSummary({ "precios cambiados": 3000, "productos nuevos": 12 }, { about: "Lista de Proveedor X" });
+  auditSummary({ counts: { prices: 3000, newProducts: 12 }, targets: [{ kind: "supplier", id: supplierId }] });
   ```
-  Fuera de una ruta con `audit`, no hace nada (con `strict`, lanza).
+  Puede cambiar el tipo de la entrada cuando el resultado lo decide (`type: "lists.leftPending"`). Fuera de una ruta con
+  `audit`, no hace nada (con `strict`, lanza).
 - **Qué ruta escribe: el método.** Toda ruta que no es `GET` cambia algo (ADR-0028). La prueba de seguridad
   (`app/security.test.ts`), que ya recorre todas las rutas de todos los `routes.ts`, falla si una ruta que no es `GET`
   no tiene un `audit` después de su `allow` (`isAuditGuard`). Un `GET` que hace una acción (las vueltas de Google) lleva
-  su `audit` igual; la prueba lista esos `GET` y falla si alguno lo pierde. Las rutas públicas de entrar (`publicRoutes.ts`)
-  también lo llevan.
+  su `audit` igual; la prueba lista esos `GET` y falla si alguno lo pierde. Las rutas públicas de entrar
+  (`publicRoutes.ts`) también lo llevan.
 - **Lo que no se hizo pasa por la misma línea:** `audit` mira cómo terminó el manejador. Una regla del negocio que
   rechaza, un dato inválido, un `409` o una confirmación que falla quedan como `rejected` con su código. El manejador no
   llama a nada más.
+
+#### 1.1. Catálogo de tipos de acción
+- El módulo define la forma (`AuditTypeDeclaration` en `shared/types.ts`) y `buildAuditCatalog`, que junta las
+  declaraciones al arrancar y lanza si un id o un ícono se repite:
+  - `id` («prices.changed»);
+  - `text(entry)`: la frase en palabras, armada con los datos de la entrada («Cambió el precio de Tornillo 6 mm»,
+    «Importó la lista de Proveedor X: 3.000 precios y 12 productos nuevos»);
+  - `group`: la pantalla o el tema («Catálogo», «Caja», «Roles»…);
+  - `icon`: único por tipo;
+  - `tone`: `destructive` (se muestra en rojo: borrar, anular, quitar) o `plain`. Una entrada `rejected` se muestra en
+    ámbar, sea del tipo que sea.
+- Ferrebress declara los suyos al lado de cada funcionalidad, en `src/shared/<feature>/auditTypes.ts`, juntados por
+  glob como los permisos: la pantalla los usa para el texto, el ícono y los filtros.
+- **Pruebas:**
+  - el tipo de cada `audit(...)` y de cada `auditSummary({ type })` está declarado;
+  - cada tipo declarado lo usa alguna ruta o alguna llamada a `auditSummary`;
+  - cada ícono es de un solo tipo.
+
+#### 1.2. A quién o a qué se hizo
+- Cada entrada guarda sus **destinos** (`audit_target`): lo que la acción tocó, con su tipo (persona, rol, producto,
+  cliente, proveedor…), su id y **su nombre en ese momento**. Una acción puede tener varios: dar un rol tiene a la
+  persona y al rol.
+- **Salen solos de lo que se cambió:** la declaración de cada tabla de `edits` dice qué destinos da una fila
+  (`targetsOf(row)`: `customer` da el cliente; `user_role`, la persona y el rol) y cómo se llaman. `auditSummary` suma
+  los que no salen de una fila (el proveedor de una lista importada).
+- **Nombre personal de alguien de afuera:** el destino de un cliente o un proveedor guarda su tipo y su id, no su
+  nombre (§8). La pantalla muestra su nombre de hoy, o «Cliente borrado».
+- La pantalla muestra el nombre de entonces y, si cambió, «(hoy: <nombre actual>)».
 
 ### 2. Módulo reutilizable
 `src/modules/audit/` no sabe nada de Ferrebress (como `src/modules/access/`, ADR-0047 §1):
 ```
 src/modules/audit/
-  README.md            for the AI agent of ANOTHER project (English): what it does; the route line audit(action, { edits })
-                       next to the permission, and auditSummary as the only call in business code; files and functions;
+  README.md            for the AI agent of ANOTHER project (English): what it does; the route line audit(type, { edits })
+                       next to the permission, and auditSummary as the only call in business code; the type catalogue,
+                       the targets and the personal fields; files and functions;
                        how to adopt it (copy the folder, fill AuditSetup, wrap the dialect, add audit to every route that
                        is not GET, add the route test, run the migrations); the rules it enforces; what the host must do
   shared/              plain TypeScript (valibot only): the screens may import it
-    types.ts           AuditOutcome (done, rejected), AuditWhere, AuditReason, AuditFieldChange, AuditSummary,
-                       AuditEntrySummary, AuditEntryDetail, AuditFilter, ChainCheck
-    auditSchemas.ts    auditFilterSchema (dates, account, route, outcome, table and record; page ≤ 100; texts ≤ 100)
+    types.ts           AuditTypeDeclaration (id, text, group, icon, tone), AuditOutcome (done, rejected), AuditWhere,
+                       AuditReason, AuditTarget, AuditFieldChange, AuditSummary, AuditEntrySummary, AuditEntryDetail,
+                       AuditFilter, ChainCheck
+    buildAuditCatalog.ts   buildAuditCatalog(declarations): throws on a repeated id or icon
+    auditSchemas.ts    auditFilterSchema (dates, done by, done to, type, group, outcome; page ≤ 100; texts ≤ 100)
   server/              kysely, hono, node:crypto and node:async_hooks; only the host's backend imports it
     tables.ts          AuditTables (Kysely types), AuditMigration
-    auditSetup.ts      AuditSetup: tables (TableDeclaration per edited table), whoOf, whereOf, reasonsOf, skip, now,
-                       newId, strict
+    auditSetup.ts      AuditSetup: catalog, tables (TableDeclaration per edited table: key, names, targetsOf, secret,
+                       ignore, personal), whoOf, whereOf, reasonsOf, skip, now, newId, strict
     createAudit.ts     createAudit(setup) → { audit, auditSummary, notePermission, isAuditGuard, auditedDialect }
-    auditGuard.ts      audit(action, { edits }): opens the action's context, runs the handler, writes the entry (§4)
+    auditGuard.ts      audit(type, { edits }): opens the action's context, runs the handler, writes the entry (§4)
     auditedDialect.ts  auditedDialect(dialect) → a Dialect whose driver notes the writes of the open action (§3)
     noteWrite.ts       before and after of one insert, update or delete of an edited table
     sealEntry.ts       writes the entry, its changes and the new chain head in one transaction (§6)
@@ -114,10 +151,14 @@ src/modules/audit/
   - `src/backend/app/audit.ts`: el único archivo que conecta el módulo. Llama a `createAudit`, exporta `audit` y
     `auditSummary`, envuelve el *dialect* en `openDatabase` y arma `whoOf`, `whereOf`, `reasonsOf` (con las funciones de
     `access`) y `skip`.
+  - `src/shared/<feature>/auditTypes.ts`: los tipos de acción de la funcionalidad (§1.1).
   - `src/backend/<feature>/auditTables.ts`, uno por funcionalidad, juntados por glob como los permisos. Declara cada
-    tabla que alguna ruta nombra en `edits`: su clave, el nombre en palabras de la tabla, de cada campo y del registro
-    («el cliente Ferretería Sur»), y sus columnas `secret` (nunca se guardan) e `ignore` (no cuentan como cambio). Una
-    prueba falla si un `edits` nombra una tabla sin declarar.
+    tabla que alguna ruta nombra en `edits`:
+    - su clave y el nombre en palabras de la tabla y de cada campo;
+    - los destinos de una fila (`targetsOf`, §1.2);
+    - sus columnas `secret` (nunca se guardan), `ignore` (no cuentan como cambio) y `personal` (§8).
+
+    Una prueba falla si un `edits` nombra una tabla sin declarar.
   - `src/backend/audit/` (las rutas de P-21 y la tarea del día de §6 y §7), `src/shared/audit/permissions.ts`
     (`audit.manage`) y `src/frontend/features/audit/` (P-21).
 - **Encaje:** el migrador ya junta `src/modules/*/migrations` y `db/schema.ts` suma `AuditTables`, como con `access`
@@ -132,7 +173,9 @@ src/modules/audit/
   - antes de correrla, lee las filas que va a tocar (cambio y baja, con el mismo `where`; alta que choca, por la
     clave);
   - después, las lee por su clave (las altas, por los valores que trae: toda alta trae su id);
-  - anota los campos que cambiaron, sin las columnas `ignore` y con las `secret` como `{ "changed": true }`.
+  - anota los campos que cambiaron, sin las columnas `ignore`; las `secret` y las `personal` (§8), solo como
+    `{ "changed": true }`, sin antes ni después;
+  - saca los destinos de cada fila (`targetsOf`, §1.2).
 
   Todo pasa en la misma transacción de la escritura; lo anotado en una transacción que se revierte se descarta. Las
   escrituras de otras tablas (los renglones, los movimientos, los precios de una lista) pasan sin leer nada: su detalle
@@ -153,15 +196,16 @@ src/modules/audit/
   - `audit_entry`:
     - `id` (UUID v7), `seq` (entero único, el orden de la cadena), `at` (instante del servidor);
     - `user_id`, `session_ref`, `device`, `ip`;
-    - `route` («POST /api/customers/save»), `action` (el texto de `audit`), `device_at` (o nulo);
+    - `route` («POST /api/customers/save»), `type` (el id del catálogo), `type_group`, `device_at` (o nulo);
     - `reasons` (JSON, §4), `outcome`, `outcome_code`;
     - `summary` (JSON de `auditSummary`, o nulo);
     - `prev_hash`, `hash`.
 
-    Índices por `at`, (`user_id`, `at`) y `route`.
-  - `audit_change`: `entry_id`, `position`, `table_name`, `record_key` (JSON de la clave), `record_name`, `kind`
-    (`insert`, `update`, `delete`), `fields` (JSON `{ columna: [antes, después] }`). Índice por
-    (`table_name`, `record_key`).
+    Índices por `at`, (`user_id`, `at`), `type` y `type_group`.
+  - `audit_change`: `entry_id`, `position`, `table_name`, `record_key` (JSON de la clave), `kind` (`insert`,
+    `update`, `delete`), `fields` (JSON `{ columna: [antes, después] }`, o `{ columna: { "changed": true } }`).
+  - `audit_target`: `entry_id`, `kind` («person», «role», «product», «customer»…), `target_id`, `name_then` (nulo para
+    un cliente o un proveedor, §8). Índice por (`kind`, `target_id`): el filtro «Hecho a».
   - `audit_head`: una fila con el último `seq` y su `hash`, y hasta dónde se borró (`pruned_seq`, `pruned_hash`).
 - **Quién** (`whoOf`, al terminar el manejador, así que sirve también para entrar): la cuenta de la sesión. La
   pantalla muestra el nombre y el correo actuales de la cuenta.
@@ -219,10 +263,23 @@ permiso por tipo). Las ve el SuperAdministrador:
   - Como todo lo que hace el sistema, el borrado no se registra.
 
 ### 8. Datos personales
-El registro guarda los datos como están: el antes y el después de lo que se cambió a mano (también nombres, correos y
-teléfonos) y la IP. Se leen hasta que la entrada vence. Una supresión (Ley 25.326, art. 16) borra el dato del negocio,
-no lo que la persona hizo: se conserva para proteger derechos e intereses legítimos de terceros (art. 16 inc. 5).
-Privacidad lo dice (texto propuesto en CU-21).
+- **De la gente de afuera (clientes y proveedores), sin valores.** De sus campos personales la entrada dice **cuál
+  cambió**, no el antes ni el después: «Cambió el CUIT». Su destino no guarda el nombre (§1.2). Los demás campos guardan
+  sus valores.
+- **Qué es personal** lo declara Ferrebress por tabla (`personal` en `auditTables.ts`). Hoy, según el esquema:
+  - `customer`: `name`, `description` (texto libre), `cuit`, `logo_hash` (el logo puede ser una foto);
+  - `supplier`: `name`.
+
+  Los clientes no tienen hoy teléfono, correo, DNI ni dirección: si se suman, se suman a la lista. En una tabla con
+  `personal`, cada columna se clasifica (`personal` o `notPersonal`); una prueba compara con las columnas de la tabla y
+  falla si una nueva no está en ninguna de las dos.
+- **Así se cumple una supresión sin cifrar** (Ley 25.326, art. 16): el registro no tiene nada personal de ese cliente
+  o proveedor, así que no hay nada que borrar. Queda que alguien cambió algo de un cliente con tal id.
+- **Lo que sí se guarda tal cual:** la cuenta de quien actuó (nombre y correo del personal, en `authorized_user`, con
+  su antes y después cuando se cambian) y la IP. Se leen hasta que la entrada vence. Una supresión de una cuenta del
+  personal no borra lo que esa persona hizo: se conserva para proteger derechos e intereses legítimos de terceros
+  (art. 16 inc. 5).
+- Privacidad lo dice (texto propuesto en CU-21).
 
 ### 9. Pantallas (P-21 y P-16)
 - Rutas, todas con `allow("audit.manage")` y sin confirmar:
@@ -233,8 +290,15 @@ Privacidad lo dice (texto propuesto en CU-21).
   Son lecturas: no llevan `audit` y no se registran.
 - El servidor responde con los nombres en palabras de cada tabla, campo, registro y rol, y con los montos y cantidades
   ya formados (`src/shared/money`): la pantalla no conoce tablas.
-- La lista y los filtros son iguales en el celular y en la compu (en el celular, los filtros en una hoja). El detalle
-  muestra Quién, Qué, Cuándo, Dónde y Por qué. Un secreto: «Se cambió; no se muestra».
+- La lista y los filtros son iguales en el celular y en la compu (en el celular, los filtros en una hoja):
+  - **«Hecho por»**: la persona;
+  - **«Hecho a»**: a quién o a qué;
+  - el tipo y el grupo;
+  - las fechas;
+  - el resultado.
+- Cada entrada se muestra con el ícono y el tono de su tipo; las rechazadas, en ámbar.
+- El detalle muestra Quién, Qué, A quién o a qué («Rol Mostrador (hoy: Ventas)»), Cuándo, Dónde y Por qué. Un
+  secreto o un dato personal de un cliente o un proveedor: «Se cambió; no se muestra».
 - Administración (P-16) suma los números de RF-AU-16 a los parámetros, con `audit.manage`.
 - El diseño de las pantallas es una tarea del plan, con sus capturas (Constitución 2.4.2).
 
@@ -267,7 +331,8 @@ bloqueo de la fila de `audit_head`. Sin disparadores ni SQL crudo: pasar de moto
 ## Justificación
 - **Agentes (4):** como el permiso, lo que se registra se lee en la línea de la ruta: `allow("…"), audit("…")`. El
   manejador no tiene código del registro, salvo `auditSummary`, que se encuentra buscándolo. La prueba de las rutas lo
-  verifica sola, como con `allow`. El módulo tiene su README.
+  verifica sola, como con `allow`. Los tipos se declaran al lado de cada funcionalidad, como los permisos, y una prueba
+  encuentra el que falta o sobra. El módulo tiene su README.
 - **Poco invasivo:** una línea por ruta; el antes y el después los toma el único punto de escritura; nada escondido.
 - **Lo que pidió el responsable:** una entrada por acción de una persona, con lo que cambió a mano y una frase para lo
   que hizo el sistema; nada del sistema ni de las lecturas.
@@ -276,6 +341,8 @@ bloqueo de la fila de `audit_head`. Sin disparadores ni SQL crudo: pasar de moto
   - la cadena y la cabeza en las copias muestran un cambio por fuera;
   - los secretos nunca entran;
   - solo el SuperAdministrador lo ve.
+- **Privacidad:** de clientes y proveedores el registro guarda qué cambió, no sus datos; una supresión no tiene nada
+  que borrar ahí.
 - **Batería y datos (2):** el dispositivo suma un encabezado por acción.
 - **Velocidad y CPU (3, 7):** menos de 1 ms por acción; la revisión de la cadena corre cada N días en una tarea que ya
   existe.
@@ -293,8 +360,10 @@ bloqueo de la fila de `audit_head`. Sin disparadores ni SQL crudo: pasar de moto
   las pruebas del módulo lo detectan.
 - `AsyncLocalStorage` es de Node: otro proyecto en otro motor de JavaScript tiene que darle un equivalente.
 - Lo que el administrador del servidor escribe (`sql.sh`, una restauración) no queda, y puede rehacer la cadena.
-- Los datos personales del registro se leen hasta que la entrada vence (hasta 10 años), también después de una
+- De un cliente o un proveedor no se ve el antes ni el después de sus campos personales: solo cuál cambió.
+- Los datos del personal y las IP se leen hasta que la entrada vence (hasta 10 años), también después de una
   supresión.
+- Cada tipo de acción y cada columna nueva de una tabla con datos personales piden su declaración.
 - Al restaurar, el registro vuelve al momento de la copia.
 - `access` suma un aviso opcional (`onPermissionUsed`) y `session`, dos columnas (`ref`, `confirmed_with`).
 
@@ -302,3 +371,8 @@ bloqueo de la fila de `audit_head`. Sin disparadores ni SQL crudo: pasar de moto
 `audit.bytesPerMonth` pasa de 5 MB, la revisión de la cadena tarda más de 10 s, un segundo proyecto necesita algo que
 el módulo no trae (otro motor de JavaScript, registro fuera del servidor), o una ley pide un registro con otras
 reglas.
+
+**Ideas para después** (no se construyen ahora):
+- Actividad que se actualiza sola mientras está abierta (SSE, ADR-0030).
+- La historia de un producto en su ficha, leída del registro (filtro «Hecho a» del producto): una ampliación posible.
+- La marca «vía IA» en las acciones hechas por un agente, que llega con la ampliación del servidor MCP.
