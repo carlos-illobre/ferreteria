@@ -82,4 +82,4 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | Decisión | Cuándo | Qué decide | ADR que toca |
 |---|---|---|---|
 | Respaldos y producción | Al terminar el MVP | Respaldos: decididos en ADR-0048 (Google Drive), una ampliación. Producción: dos instancias, despliegue sin corte y migraciones solo aditivas en la ventana (RNF-17) | ADR-0021, ADR-0032, ADR-0041, ADR-0048 |
-| Observabilidad y alertas | Después del MVP | Registros consultables, errores del navegador, avisos por correo (RNF-24) | — |
+| Observabilidad y alertas | Después del MVP | Registros consultables y avisos por correo (RNF-24); los errores inesperados del servidor y del navegador ya van a Anomalías | ADR-0052 |
