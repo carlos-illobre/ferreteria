@@ -8,6 +8,9 @@ and the phone, light and dark, four palettes. **Not extracted yet:** the code st
 Copy `src/modules/ui-kit/` **and** `src/modules/es-ar/` (the texts of amounts, numbers and days it writes). The kit
 knows nothing of the application it lives in.
 
+**Depends on:** `es-ar`, a leaf module (it depends on no other module). A module may depend only on leaf modules, and
+says which here.
+
 ## What it does
 
 - **Tokens and theme.** Every color, size, radius, shadow and duration is a CSS variable (`theme/tokens.css`); dark
@@ -83,9 +86,10 @@ THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with 
 
 ## Tests
 
-The module's own tests run in Node without the host: `store/`, `storage/`, `ui/Toast/sendWithUndo` and
-`frame/shownSections` (with an invented menu). The pieces have no unit tests: the host keeps their look with
-screenshot tests of its screens (Playwright, light and dark, computer and phone). The host must have:
+Every `.ts` file of the module, hooks included, is at 100 % coverage with its own tests, in Node without the host:
+hooks run with `store/runHook` and the browser's globals faked (`vi.stubGlobal`); the frame's rules with an invented
+menu. The `.tsx` pieces have no unit tests: the host keeps their look with screenshot tests of its screens
+(Playwright, light and dark, computer and phone) and its end-to-end tests. The host must have:
 
 - a screenshot per screen and state, so moving or updating the kit shows any change;
 - a test of its menu with its permissions (what each person sees);

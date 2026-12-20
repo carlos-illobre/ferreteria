@@ -1,6 +1,6 @@
 # ADR-0055 — Kit de pantallas: módulos reutilizables `src/modules/ui-kit/` (piezas, tema, marco) y `src/modules/es-ar/` (textos y días)
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** Constitución 2.1.2, 12.4, 12.8; RNF-02; RF-GE-01 a RF-GE-05, RF-US-14, RF-US-22,
   RF-US-24, RNF-08; ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0013, ADR-0014, ADR-0016,
@@ -31,14 +31,14 @@
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Cuántos módulos | **Dos: `ui-kit` (piezas, tema, estado de pantalla y marco) y `es-ar` (textos de montos, números y días)** | El servidor y las reglas usan `es-ar` sin cargar nada de pantalla; el marco se arma solo con piezas del kit y sus tokens | Un módulo depende de otro (`ui-kit → es-ar`): cambia la regla de ADR-0047 §1 |
+| Cuántos módulos | **Dos: `ui-kit` (piezas, tema, estado de pantalla y marco) y `es-ar` (textos de montos, números y días)** | El servidor y las reglas usan `es-ar` sin cargar nada de pantalla; el marco se arma solo con piezas del kit y sus tokens | `ui-kit` depende de `es-ar`: hace falta la regla del módulo hoja (§1) |
 | | Uno solo, `ui-kit`, con los textos en su `shared/` | Ninguna regla nueva entre módulos | El servidor importaría `@modules/ui-kit/shared/formatMoney`: un nombre que engaña; quien quiere solo los días copia todo el kit |
 | | Tres: `ui-kit`, `app-shell` (el marco) y `es-ar` | Quien no quiere el marco no lo copia | No hay un segundo uso del kit sin marco (12.4); el marco usa los tokens, `Menu`, `Icon`, `Slot`, `useViewport`: dos módulos que siempre van juntos; sin el marco, nada de él se carga igual (no se importa) |
 | Cómo llegan el menú, las pantallas y los permisos al marco | **`createFrame(setup)`, con datos y componentes del anfitrión** (como `createAllow`) | El marco no conoce permisos ni sesión: recibe `canOpen(entry)`; lo de Ferrebress queda en componentes que el anfitrión pasa | Un archivo más del anfitrión que lo arma |
 | | El anfitrión pasa el menú ya filtrado | Más simple | Cambia lo que se ve: hoy las pestañas se filtran sobre la sección completa (`FrameTabs`), aunque la pantalla abierta no se pueda abrir |
 | | Contexto de Preact | Nada que pasar a mano | Escondido; falla en ejecución si falta |
-| Cobertura del kit | **La de hoy: 100 % de `store`, `storage`, `Toast/sendWithUndo.ts` y de lo que se mueve de `app/`; las piezas, por las capturas** | Nada nuevo que probar; las piezas ya tienen su prueba (330 capturas) | Una excepción a «todo módulo al 100 %» |
-| | 100 % de todo `.ts` del kit | Igual que los otros módulos | Unas 40 pruebas nuevas de código que las capturas ya cubren; el paso crece a L |
+| Cobertura del kit | **100 % de todo `.ts` de los dos módulos, ganchos incluidos; los `.tsx`, por las capturas y los recorridos (ADR-0046)** | La regla de siempre: cobertura 100 %, lo que no se prueba se borra, nunca se excluye; el módulo viaja con sus pruebas | Unos 2.100 renglones de `.ts` de `lib/ui` por cubrir (la mitad, el tablero): dos tarjetas de pruebas más |
+| | La de hoy (solo `store`, `storage`, `sendWithUndo`) y las piezas por las capturas | Nada nuevo que probar | Excluye código de un módulo: contra la regla de cobertura |
 
 ## Decisión
 
@@ -60,8 +60,11 @@ src/modules/ui-kit/client/     Preact, browser only: the screens import it, the 
                                shownSections, sectionOf, firstScreenOf, findScreen, types
   THIRD-PARTY.md               Lucide 0.460 (ISC) and the fonts (OFL 1.1), with their notices
 ```
-- **Un solo sentido entre módulos:** `ui-kit` importa `@modules/es-ar/shared/*`; `es-ar` no importa nada; ninguno
-  importa `access` ni Ferrebress. El README del kit dice que se copian los dos.
+- **Regla del módulo hoja (vale para todo módulo):** un módulo puede depender de un **módulo hoja**, uno sin
+  dependencias propias de otros módulos, y lo declara en su README («Depends on»). `es-ar` es hoja: sin otros módulos y
+  sin pantallas. `ui-kit` importa `@modules/es-ar/shared/*` y lo declara; ninguno importa `access` ni Ferrebress.
+  Un módulo hoja que pasa a depender de otro deja de serlo, y quien dependía de él se revisa. ESLint permite a un
+  módulo importar solo los `shared/` de los módulos hoja que declara.
 - **Queda en Ferrebress:** `lib/http` (y su uso en las pantallas), `lib/events`, `lib/image`, `lib/privacy`, `lib/dev`,
   `lib/frame/isTopPage.ts`; de `app/`: `menu.ts` (los datos del menú), `screens.ts` y `routes/`, `AppFrame.tsx` (las capas
   de sesión, confirmación, teléfono vinculado y foto), `shownMenu.ts` (llama a `shownSections` con `canDo`),
@@ -119,7 +122,7 @@ createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
   `@preact/signals`). Nada más del frente: ni `preact-iso`, ni `@lib`, `@domain`, `@app`, `@features`. Vale para todo
   módulo (el editor BPMN de ADR-0051 también la usa); el de Anomalías (ADR-0052) simplemente no usa Preact. La primera
   tarjeta de construcción que crea un `client/` con Preact amplía esa línea de `src/CONVENTIONS.md` y la regla de ESLint.
-- El kit además importa `@modules/es-ar/shared/*` (la única dependencia entre módulos, §1). Los `.css` de `client/` usan
+- El kit además importa `@modules/es-ar/shared/*`, su módulo hoja (§1). Los `.css` de `client/` usan
   solo `var(--x)` de `theme/`. Como el `client/` del kit tiene subcarpetas, «nunca por encima de su carpeta» se mide por
   profundidad, como en `src/backend`.
 - `frontend` importa `client/` y `shared/` de un módulo (ya está en `CONVENTIONS.md`); `backend` y `src/shared`, nunca
@@ -127,9 +130,14 @@ createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
 - Se quita la excepción `lib → @shared/dates, @shared/money`; la de `localStorage`/`sessionStorage` pasa a
   `src/modules/ui-kit/client/storage/**`.
 - Alias: ninguno nuevo (`@modules`). Requiere Vite (módulos CSS, `import.meta.env.BASE_URL`) y TypeScript estricto.
-- Cobertura: `src/modules/**/*.ts` al 100 % salvo `src/modules/ui-kit/client/{ui,theme,motion,frame}/**`, de los
-  que se listan los mismos que hoy (`Toast/sendWithUndo.ts`) más los `.ts` del marco que hoy están al 100 %
-  (`shownSections`, `sectionOf`, `firstScreenOf`, `findScreen`). `store/` y `storage/` siguen al 100 %.
+- Cobertura: `src/modules/**/*.ts` al 100 %, sin excepciones: todo `.ts` de los dos módulos, ganchos incluidos. Los
+  `.tsx` quedan fuera, como hoy los de `src/frontend` (ADR-0046): los cubren las capturas y los recorridos. Como un
+  archivo entra a la cobertura al moverse, sus pruebas se escriben **antes**, en `lib/`, sumando su carpeta a la lista
+  de `vitest.config.ts` (como hoy `lib/store`).
+- **Cómo se prueban los ganchos sin página:** en Node, con `runHook` y los globales del navegador falsos
+  (`vi.stubGlobal` de `document`, `matchMedia`, `requestAnimationFrame`, `Element.animate`), como hoy
+  `listenServerEvent.test.ts`. Si algún gancho no se deja probar así, un entorno DOM de prueba (por ejemplo
+  `happy-dom`) es una librería nueva y va en un PR propio con su licencia (Constitución 8.6).
 
 ### 4. Dependencias y licencias
 | Qué | Usa | Licencia |
@@ -160,18 +168,21 @@ rutas. Ninguna librería nueva.
 | `lib/http`, `lib/events`, `lib/image`, `lib/privacy`, `lib/dev`, `lib/frame` y el resto de `app/frame/` | quedan en Ferrebress |
 
 ### 6. Pasos (cada uno, una tarjeta futura)
-Cada paso mueve archivos con `git mv` y cambia los imports con un reemplazo mecánico; no cambia una línea de lógica
-salvo lo dicho. Van en serie: cada uno toca cientos de imports y choca con cualquier otro PR abierto, así que conviene
-hacerlos con pocos PR abiertos.
+Cada paso que mueve archivos usa `git mv` y cambia los imports con un reemplazo mecánico; no cambia una línea de
+lógica salvo lo dicho. Las pruebas de un archivo llegan antes que él al módulo.
 
-| # | Paso | Tamaño | Qué prueba que nada cambió |
+Las tarjetas son U1 a U7 de [construcción](../plan/construccion.md#extracción-kit-de-pantallas), con sus olas y la
+regla de horario: cada paso que mueve archivos corre sin otro PR abierto sobre `src/frontend`.
+
+| Tarjeta | Paso | Tamaño | Qué prueba que nada cambió |
 |---|---|---|---|
-| 1 | Reglas: el `client/` con Preact 11 y `@preact/signals` en `CONVENTIONS.md` y ESLint, el sentido `ui-kit → es-ar`, cobertura, `CONVENTIONS.md`; sin mover código | S | No cambia `src/` fuera de configuración: capturas, e2e y `pnpm size` iguales |
-| 2 | `es-ar`: mover `money`, `dates`, `lib/format`; ~245 archivos (servidor, `shared`, pantallas); pruebas para lo de `lib/format` que quede sin cubrir al 100 % | M | Pruebas del servidor y de `shared` intactas; las 330 capturas sin cambios |
-| 3 | `ui-kit` base: `theme` (CSS, fuentes, paletas, `fade`), `motion`, `storage`, `store`; ~250 archivos | M | Las 330 capturas (claro y oscuro, cuatro paletas en Configuración): el orden del CSS no cambia; e2e de preferencias (`preferences.spec.ts`) y de la demo |
-| 4 | `ui-kit/client/ui`: las 79 carpetas, `toastSettings` en lugar de `HttpError`; ~540 archivos | L | Las 330 capturas; `sendWithUndo.test.ts` con un error inventado; e2e de «Deshacer» y «Reintentar» |
-| 5 | `ui-kit/client/frame`: `createFrame`, `frameSetup.ts`, `AppFrame` lo usa; pruebas de `shownSections` con un menú inventado | M | Capturas de cada pantalla en computadora y celular (menú, «Más», pestañas, volver); `shownMenu.test.ts` y `homeScreen.test.ts` siguen iguales; e2e `permissions.spec.ts`, `everyScreen.spec.ts` |
-| 6 | Cierre: README de los dos módulos «extraído», `THIRD-PARTY.md`, `TERCEROS.md`, rutas en ADR-0007, 0008, 0012, 0013 y `CONVENTIONS.md` | S | Solo documentos y rutas |
+| U1 | `es-ar`: la regla del módulo hoja; pruebas de `lib/format` al 100 %; mover `money`, `dates`, `lib/format`; ~245 archivos (servidor, `shared`, pantallas) | M | Pruebas del servidor y de `shared` intactas; las 330 capturas sin cambios |
+| U2 | `ui-kit` base: la regla del `client/` con Preact; pruebas de `theme.ts`, `fade.ts`, `palettes.ts`, `isMotionReduced.ts`; mover `theme` (CSS, fuentes, paletas), `motion`, `storage`, `store`; ~250 archivos | M | Las 330 capturas (claro y oscuro, cuatro paletas en Configuración): el orden del CSS no cambia; e2e `preferences.spec.ts` y de la demo |
+| U3 | Pruebas de los `.ts` de las piezas, salvo el tablero: `Toast`, `Overlay`, `Popover`, `Calendar`, `ViewSwitch`, `Segmented`, `CameraView`, `useRowAdded` y los ganchos sueltos (~1.000 renglones); sin mover nada | M | Solo agrega pruebas: capturas y e2e iguales |
+| U4 | Pruebas de los `.ts` del tablero (`Board/`, ~1.100 renglones); sin mover nada | M | Igual que U3 |
+| U5 | Mover `lib/ui` (79 carpetas) a `client/ui`; `toastSettings` en lugar de `HttpError`; ~540 archivos | L (mecánico) | Las 330 capturas; `sendWithUndo.test.ts` con un error inventado; e2e de «Deshacer» y «Reintentar»; la galería `/dev/ui` abierta a mano |
+| U6 | `client/frame`: `createFrame`, `app/frameSetup.ts`, `AppFrame` lo usa; pruebas de `shownSections`, `sectionOf`, `firstScreenOf`, `findScreen`, `useScreenEnter`, `useMoreOpen` | M | Capturas de cada pantalla en computadora y celular (menú, «Más», pestañas, volver); `shownMenu.test.ts` y `homeScreen.test.ts` iguales; e2e `permissions.spec.ts`, `everyScreen.spec.ts` |
+| U7 | Cierre: README de los dos módulos «extraído», `THIRD-PARTY.md`, `TERCEROS.md`, rutas en ADR-0007, 0008, 0012, 0013 y `CONVENTIONS.md` | S | Solo documentos y rutas |
 
 **Qué prueba en cada paso que la pantalla no cambió:**
 - El workflow «Frontend · pruebas visuales» corre las 330 capturas (y la demo pública) en cada PR: tiene que pasar
@@ -190,8 +201,8 @@ hacerlos con pocos PR abiertos.
 - **Fuentes y `url()`:** `fonts.css` usa rutas relativas y se mueve con `fonts/`; la carpeta queda fuera de la raíz de
   Vite (`src/frontend`), como hoy `access`: el build y `pnpm dev` ya sirven `@modules`.
 - **Lo que no tiene captura:** la galería `/dev/ui` (solo desarrollo) y estados que solo se alcanzan con `?estado=`;
-  la galería se abre a mano en el paso 4 para ver que carga.
-- **Conflictos:** los pasos 2 a 4 reescriben cientos de imports; una rama abierta que agregue un import viejo falla en
+  la galería se abre a mano en U5 para ver que carga.
+- **Conflictos:** U1, U2, U5 y U6 reescriben cientos de imports; una rama abierta que agregue un import viejo falla en
   ESLint (la regla nueva lo marca) y se corrige al actualizarla.
 - **Otro módulo que tome una pieza:** si el análisis de los pedidos al servidor (`lib/http`) cambia `HttpError`,
   `toastSettings.isCancelled` es el único punto que lo toca.
@@ -203,12 +214,15 @@ hacerlos con pocos PR abiertos.
 | `lib/store/{createSelection,useLoaded,useStore}.test.ts` | `ui-kit/client/store/` | CU-03, CU-17, RF-GE-01 |
 | `lib/storage/{storedValue,memoryStorage}.test.ts` | `ui-kit/client/storage/` | RF-US-14 |
 | `lib/ui/Toast/sendWithUndo.test.ts` | `ui-kit/client/ui/Toast/`, con un error inventado en lugar de `httpFailure` | RF-GE-05, RF-US-29, RNF-08 |
-| — | `ui-kit/client/frame/shownSections.test.ts`, menú inventado | RF-US-22, RF-US-24 |
+| — | `ui-kit/client/frame/shownSections.test.ts` y las de `sectionOf`, `firstScreenOf`, `findScreen`, `useScreenEnter`, `useMoreOpen`, con un menú inventado | RF-US-22, RF-US-24, CU-06 |
+| — | pruebas nuevas de `lib/format` (U1) | el CU de la pantalla que usa cada función: CU-06 (`foldText`, `hasWords`), CU-11 (`formatDecimal`, `parseDecimal`, `formatPercent` del inventario), CU-12 (`formatPercent` de pedidos), CU-10 (`countText`, `parseMoney`) |
+| — | pruebas nuevas de `theme`, `fade`, `isMotionReduced` (U2) | ADR-0007, ADR-0014, RF-US-14 |
+| — | pruebas nuevas de los `.ts` de las piezas (U3, U4) | las de cada pieza: RF-GE-02, RF-GE-05, RNF-08 (avisos), CU-10, CU-12 (calendario), CU-03, CU-17 (tablero, «Lista \| Tablero»), RF-VE-01, RF-GE-06 (cámara) |
 | `app/{menu,shownMenu,homeScreen}.test.ts` | quedan en Ferrebress (prueban su menú y sus permisos) | RF-US-15, RF-US-22, RF-US-23, RF-US-24, CU-03, CU-12 |
 | `lib/events/listenServerEvent.test.ts`, `lib/http/*`, `lib/image/*` | quedan | — |
 
-Los módulos citan los ids de Ferrebress, como `access`: es de dónde salió cada caso. La cobertura sigue al 100 % de lo
-que hoy se exige (§3).
+Los módulos citan los ids de Ferrebress, como `access`: es de dónde salió cada caso. Cobertura: 100 % de todo `.ts` de
+los dos módulos (§3).
 
 ## Justificación
 - **Reutilización (12.8):** otro proyecto copia dos carpetas y tiene el estilo aprobado entero: tokens, tema claro y
@@ -222,11 +236,10 @@ que hoy se exige (§3).
 - **Una regla, un lugar (12.5):** los textos de montos y días los escriben el servidor y las pantallas desde `es-ar`.
 
 ## Lo que se pierde
-- Un módulo depende de otro (`ui-kit → es-ar`), contra ADR-0047 §1 tal como está escrito.
+- Una regla nueva entre módulos (el módulo hoja); ESLint tiene que leer lo que declara cada README o una lista.
 - El `client/` de un módulo puede usar Preact: un proyecto con otro framework no copia el kit tal cual.
-- El kit no está al 100 % de cobertura unitaria como los otros módulos: sus piezas las prueban las capturas de
-  Ferrebress, que no viajan con él.
-- Tres PR grandes de imports (pasos 2 a 4) que chocan con cualquier rama abierta.
+- Dos tarjetas solo de pruebas (U3, U4), sobre código que las capturas ya cubren.
+- Cuatro PR grandes de imports (U1, U2, U5, U6): mientras están abiertos no corre ningún otro PR sobre `src/frontend`.
 - Las rutas `@lib/ui/index`, `@lib/theme/...` que citan ADR, comentarios y la skill de maquetas cambian.
 - El kit queda atado a Preact y a Vite.
 

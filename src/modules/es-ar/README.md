@@ -8,6 +8,8 @@ server uses it too.
 ## What it does
 
 Plain TypeScript (valibot only), for the screens and the server alike. It knows nothing of the application.
+It is a **leaf module**: it depends on no other module, so another module may depend on it (the kit does). Every file
+is at 100 % coverage.
 
 - **Money:** whole pesos, thousands with dots, a true minus sign: `formatMoney(-500)` → «−$ 500»; `formatThousands`,
   `isNegativeMoney`, `parseMoney` («24.600» → 24600).

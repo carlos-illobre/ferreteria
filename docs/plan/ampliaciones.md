@@ -93,7 +93,8 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   el menú, las grillas, las pestañas y los botones; Enter elige.
 - Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
 - **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
-- **Puntos para el análisis:** cómo convive con los atajos de Alt y una letra que ya existen; la accesibilidad
+- **Puntos para el análisis:** cómo convive con los atajos de Alt y una letra que ya existen (y con la letra `key` de
+  cada sección de `app/menu.ts`, que hoy nada lee); la accesibilidad
   (lectores de pantalla, foco visible); es una excepción explícita a que el celular tenga todo lo de la computadora,
   porque el celular no tiene teclado.
 
