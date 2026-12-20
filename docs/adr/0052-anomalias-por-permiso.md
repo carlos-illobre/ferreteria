@@ -1,6 +1,6 @@
 # ADR-0052 — Anomalías: módulo reutilizable `src/modules/anomalies/`, cada tipo con su permiso y errores inesperados incluidos
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-AN-01 a RF-AN-09, CU-03; RF-US-15, RF-US-17, RF-US-22, RF-US-29, RF-CF-17,
   RF-RE-02, RF-GE-10; RNF-20, RNF-24, RNF-26, RNF-30; ADR-0022, ADR-0028, ADR-0037, ADR-0043, ADR-0047, ADR-0048,
@@ -83,11 +83,17 @@
   Administrador que ya existe (los iniciales solo se ponen al crearlo, ADR-0047 §6).
 
 ### 2. Los tipos y quién los ve
-La lista de RF-AN-03 con su permiso: los del negocio con `anomalies.view` / `anomalies.resolve`; los de las copias con
-`backups.manage` (ADR-0048 §11.10); los de seguridad con `anomalies.security`; los errores con `anomalies.errors`. La
-revisión de los 19 tipos de hoy (cuáles siguen, cuáles pasan a aviso por permiso o solo a la auditoría) es una
-propuesta para el responsable (RF-AN-03). Lo que pasa a aviso por permiso se declara en `src/shared/notices/noticeKinds.ts`
-y deja de abrirse como anomalía.
+La lista de RF-AN-03 con su permiso: los del negocio con `anomalies.view` / `anomalies.resolve` (uno para todos, no
+uno por área); los de las copias con `backups.manage` (ADR-0048 §11.10); los de seguridad con `anomalies.security`; los
+errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tres dejan de abrirse como anomalía:
+- `saleVoided` y `paperSale`: anular, devolver y cargar ventas del cuaderno son acciones del flujo normal; quedan en la
+  auditoría (ADR-0050) y en Ventas del día. Se borran sus declaraciones, sus `*Looks` y quien las abre
+  (`voidSale.ts`, `returnSale.ts`, `savePaperSales.ts`).
+- `aiExamples`: es informativa. Pasa a un **aviso por permiso** (`noticeKinds.aiExamples`, ADR-0047 §9) para quien tiene
+  `params.edit`, arriba de Administración, en un lugar nuevo (`NoticePlace` suma `"aiExamples"`). La revisión de las 20
+  fotos con lo cargado (hoy `Examples.tsx` en Anomalías) pasa a una sección de Administración que se ve con
+  `params.edit` mientras haya ejemplos, y `GET /api/reading/example/:id` pide `params.edit`. Es un cambio de pantalla:
+  sus capturas se aprueban antes de construirlo (Constitución 2.4.2).
 
 ### 3. Lo repetido: episodios con cantidad
 - `repeat: "once"` (lo de hoy): una anomalía por clave para siempre; detectarla otra vez no hace nada. Clave guardada
@@ -147,21 +153,23 @@ y deja de abrirse como anomalía.
   | Reportes de errores de pantalla por sesión y por hora | 20 | 5 | 100 |
   | Errores de pantalla distintos nuevos por día | 50 | 10 | 500 |
   | Tamaño máximo de un reporte | 4 KB | 1 KB | 16 KB |
-- Lo ve `anomalies.errors`, igual que los del servidor. Ni el reporte ni el error guardan quién era: la auditoría
-  (ADR-0050) tiene el pedido fallido de esa persona.
+- Lo ve `anomalies.errors`, igual que los del servidor. Ni el reporte ni el error guardan quién era.
+- **Sin mapas de código:** los marcos se guardan como llegan, con la versión, y se ubican fuera de la aplicación con
+  el código de esa versión.
 
 ### 6. Tipos de seguridad del módulo y de la aplicación
 - **`suspiciousRequest`** (del módulo): «Pedido que la pantalla no ofrece». La aplicación pasa en la configuración
   los códigos de rechazo que sus pantallas nunca provocan; Ferrebress: `no_permission`, `not_own_permission`,
-  `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission` (y `invalid_body`, si el
-  responsable lo acepta, RF-AN-03). `answerError` llama `recordRefusal(db, setup, { userId, where, code, now })`; una
-  por cuenta, tipo y día, con cantidad y las rutas. El pedido rechazado va además a la auditoría (RF-AU-07).
+  `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission` e `invalid_body` (un cuerpo
+  fuera de los límites de RNF-30: las pantallas validan con los mismos esquemas). `answerError` llama
+  `recordRefusal(db, setup, { userId, where, code, now })`; una por cuenta, tipo y día, con cantidad y las rutas. Va
+  solo a Anomalías, no a la auditoría (RF-AU-11).
   `confirm_needed`, los 409 de choque, las reglas del negocio y las confirmaciones fallidas o canceladas van solo a la
   auditoría.
 - **`reportFlood`** (del módulo, §5).
-- **`auditChainBroken`** (de Ferrebress, con la auditoría): «El registro de actividad se cambió por fuera de la
-  aplicación», con la entrada desde la que no coincide; una vez por esa entrada. La abre `verifyChain` en las tareas
-  del día o en «Revisar el registro» (ADR-0050 §6), en lugar del aviso por permiso.
+- **`auditChainBroken`** (de Ferrebress, con la auditoría): «Registro cambiado por fuera de la aplicación», con la
+  entrada desde la que no coincide; una vez por esa entrada. La abre la tarea del día que revisa la cadena entera
+  (ADR-0050 §6, RF-AU-13).
 - Todos con `anomalies.security`.
 
 ### 7. Módulo reutilizable
@@ -227,7 +235,7 @@ src/modules/anomalies/
   disparadores; PostgreSQL responde los conteos como texto y `countOpen` los pasa a número.
 
 ### 8. El pegamento de Ferrebress (fuera del módulo)
-- `src/shared/anomalies/kinds/<área>Kinds.ts` (listas, ventas, stock, compras, lectura), `src/shared/backups/anomalyKinds.ts`
+- `src/shared/anomalies/kinds/<área>Kinds.ts` (listas, ventas, stock, compras, lectura), `src/shared/backup/anomalyKinds.ts`
   y `src/shared/audit/anomalyKinds.ts`: las declaraciones con `declareKind`, sus títulos y textos en castellano y sus
   permisos. `src/shared/anomalies/anomalyCatalog.ts` las junta con `buildKinds` (importación explícita, para no perder
   el tipo de los datos de cada una) y exporta `anomalySeers` y `anomalySeerOf(kind)` para el menú y los botones «Ver».
@@ -241,8 +249,10 @@ src/modules/anomalies/
   nombres de productos), los arreglos de un toque (`anomalyWays.ts`) y `resolveAnomaly.ts`, que usa `markReviewed`.
 - `src/frontend/features/anomalies/`: la pantalla con los chips nuevos («Seguridad», «Copias», «Errores») y
   `src/frontend/app/screenErrors.ts`, que instala el atrapador. Administración suma los tres números de §5.
-- **Auditoría:** `auditDeclarations` de Anomalías declara `anomaly` como `full`, sin contar `occurrences` ni `last_at`
-  como cambio, y la ruta `screenError` y `recordServerError` sin registrar (son del sistema, no acciones).
+- **Auditoría** (ADR-0050): la anomalía que abre una acción de una persona queda en la entrada de esa acción;
+  «Marcar revisada» y los arreglos de un toque son acciones y se registran. La ruta `screenError` va en `skip` (no es
+  una acción de la persona) y lo que abre el sistema solo (errores del servidor, tareas del día) no se registra
+  (RF-AU-02).
 
 ### 9. Cómo se pasa del código de hoy al módulo
 | Hoy | Queda |
@@ -286,6 +296,7 @@ Dependen: 2 de 1; 3, 4 y 5 de 2; 6 de 5; 7 de 3. 4 y 5 pueden ir en paralelo (ar
 
 ## Lo que se pierde
 - Cada tipo nuevo pide decidir su permiso; tipos que hoy ve todo `anomalies.view` dejan de verse sin el permiso nuevo.
+- Las anulaciones y devoluciones dejan de llegar solas a Anomalías: se buscan en la auditoría o en Ventas del día.
 - Revisar una anomalía de seguridad o de las copias pide la huella o Google.
 - Los errores de antes de entrar (la pantalla de ingreso) no se reportan.
 - El frente minificado deja marcos poco legibles: se ubican con la versión.

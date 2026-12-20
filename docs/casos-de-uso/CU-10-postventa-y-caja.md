@@ -20,7 +20,7 @@
   informa lo contado y el sistema registra las diferencias.
 
 ## Anomalías que genera
-Anulación o devolución · venta diferida (informativa) · diferencia en el cierre de caja.
+Diferencia en el cierre de caja. La anulación, la devolución y la venta diferida quedan en la auditoría (RF-AN-03).
 
 ## Parámetros
 Días máximos para cargar ventas diferidas.

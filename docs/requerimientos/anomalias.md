@@ -2,9 +2,8 @@
 
 Una **anomalía** es un reporte automático de incidencias, errores y ataques: lo que no debería haber pasado según lo
 previsto, lo sospechoso, lo que funcionó rompiendo una regla y lo que no funcionó cuando debería. Lo que hizo cada
-persona (también sus intentos fallidos del flujo normal) va a la auditoría (RF-AU-01 a RF-AU-23). Lo solo
-informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../adr/0052-anomalias-por-permiso.md)
-(propuesto); lo marcado `[SI?]` u `[OK?]` está pendiente de confirmar.
+persona (también sus intentos fallidos del flujo normal) va a la auditoría (RF-AU-01 a RF-AU-22). Lo solo
+informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../adr/0052-anomalias-por-permiso.md).
 
 - **RF-AN-01** `[SI]` Pantalla de anomalías donde se listan los eventos extraños. Una anomalía
   nunca bloquea la operación que la origina.
@@ -23,7 +22,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
     del provisorio (RF-CO-08).
   Los botones que solo llevan a la operación («Ver el pedido», «Ver la venta») andan sin comentario; solo
   «Marcar revisada» lo pide.
-- **RF-AN-03** `[SI?]` Tipos de anomalía (cada umbral se configura en Administración). Cada tipo dice con qué permiso
+- **RF-AN-03** `[SI]` Tipos de anomalía (cada umbral se configura en Administración). Cada tipo dice con qué permiso
   se ve y se revisa (RF-AN-04). **Del negocio**, con «Ver anomalías» y «Resolver anomalías». La acción que la abre
   queda también en la auditoría, en la misma entrada que la anomalía:
   | Anomalía | Origen | Acción que queda en la auditoría |
@@ -45,13 +44,12 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Precio facturado distinto del pedido | RF-CO-09 | La recepción |
   | Lectura de foto corregida por el empleado (puede ocultar un faltante o mostrar que la IA lee mal) | RF-AN-03 | Confirmar lo leído, con el antes y el después |
 
-  **Dejan de ser anomalías** (propuesta):
-  - **Anulación o devolución de venta** (RF-VE-08): es una acción permitida, con su motivo; queda solo en la
-    auditoría y en Ventas del día.
-  - **Venta diferida** (RF-VE-05): informativa, es el flujo normal sin conexión; queda solo en la auditoría.
-  - **Ya están las fotos para la prueba de IA** (RF-GE-10): informativa; pasa a aviso por permiso para quien tiene
-    «Parámetros», arriba de Administración, y la revisión de las 20 fotos con lo cargado pasa a Administración
-    mientras existan.
+  **No son anomalías:**
+  - **Anulación o devolución de venta** (RF-VE-08): es una acción permitida, con su motivo; queda en la auditoría y
+    en Ventas del día.
+  - **Venta diferida** (RF-VE-05): es el flujo normal sin conexión; queda en la auditoría y marcada en Ventas del día.
+  - **Ya están las fotos para la prueba de IA** (RF-GE-10): es informativa; es un aviso por permiso para quien tiene
+    «Parámetros», arriba de Administración, que también muestra las 20 fotos con lo cargado mientras existan.
 
   **De las copias de seguridad** (CU-20, ADR-0048 §11.10), con «Copias de seguridad» (exclusivo): una copia que
   falló (también por la marca o por falta de espacio); cambios sin copiar hace más que el umbral; el tamaño de una
@@ -63,17 +61,15 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   **De seguridad**, con «Anomalías de seguridad» (exclusivo, RF-AN-04):
   | Anomalía | Cómo se agrupa |
   |---|---|
-  | El registro de actividad se cambió por fuera de la aplicación (RF-AU-13) | Una por entrada desde la que no coincide |
-  | Pedido que la pantalla no ofrece: algo que los permisos de la persona no dejan y la pantalla nunca muestra | Una por cuenta y día, con cuántas veces y qué pedidos |
+  | Registro cambiado por fuera de la aplicación (RF-AU-13) | Una por entrada desde la que no coincide |
+  | Pedido que la pantalla no ofrece: algo que los permisos de la persona no dejan, o con datos fuera de los límites de RNF-30, que la pantalla nunca manda (RF-AU-11) | Una por cuenta y día, con cuántas veces y qué pedidos |
   | Demasiados reportes de errores desde una cuenta (RF-AN-07) | Una por cuenta y día, con cuántas veces |
 
-  `[OK?]` Un pedido con datos que la pantalla nunca manda (fuera de los límites de RNF-30) también cuenta como
-  «Pedido que la pantalla no ofrece».
   Van a la auditoría, no a las anomalías: las confirmaciones que fallan o se cancelan, los rechazos por una regla del
   negocio y los choques al guardar («Otra persona lo cambió antes»).
 
   **Errores inesperados** (RF-AN-05), con «Errores de la aplicación».
-- **RF-AN-04** `[SI?]` **Cada tipo de anomalía declara en el código el permiso que la ve y el que la revisa.** La
+- **RF-AN-04** `[SI]` **Cada tipo de anomalía declara en el código el permiso que la ve y el que la revisa.** La
   pantalla Anomalías aparece para quien puede ver al menos un tipo, y cada persona ve solo los suyos: en la lista, en
   la cantidad del menú, en «anomalías abiertas» de Reportes (sin ningún tipo visible, ese dato no aparece) y en los
   botones «Ver» de otras pantallas. «Marcar revisada» y los arreglos de un toque piden el permiso de revisar del tipo;
@@ -83,7 +79,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   - «Anomalías de seguridad» (nuevo, exclusivo del SuperAdministrador): ver y revisar las de seguridad y cambiar los
     topes de RF-AN-07. Revisarlas pide confirmar (RF-US-29);
   - «Copias de seguridad» (exclusivo): las de las copias; revisarlas pide confirmar.
-- **RF-AN-05** `[SI?]` **Dos tipos para lo inesperado**, que todo proyecto con el módulo recibe sin escribir nada:
+- **RF-AN-05** `[SI]` **Dos tipos para lo inesperado**, que todo proyecto con el módulo recibe sin escribir nada:
   - «Error inesperado en el servidor»: toda falla sin manejar al atender un pedido, y las de las tareas al arrancar,
     las del día, la lectura de documentos y el canal de eventos;
   - «Error inesperado en la pantalla»: un error sin atrapar en el navegador de una persona que entró, que la página
@@ -94,9 +90,9 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   última. Revisada, si vuelve a pasar se abre otra. Guarda el detalle técnico (la versión, el mensaje, dónde en el
   código) **sin datos personales ni secretos**: nunca lo que mandó la persona, la dirección con sus datos, la sesión ni
   el correo; los correos, números largos y textos entre comillas del mensaje se reemplazan por «…».
-- **RF-AN-06** `[SI?]` Las anomalías que se repiten (los errores, las de seguridad por cuenta y día) muestran cuántas
+- **RF-AN-06** `[SI]` Las anomalías que se repiten (los errores, las de seguridad por cuenta y día) muestran cuántas
   veces pasó y cuándo fue la última. Las demás se abren una sola vez por caso, como siempre.
-- **RF-AN-07** `[SI?]` **Topes de los reportes de la pantalla**, para que no sirvan para inundar: la página manda como
+- **RF-AN-07** `[SI]` **Topes de los reportes de la pantalla**, para que no sirvan para inundar: la página manda como
   mucho 5 por carga y una vez cada error; el servidor los acepta solo con una sesión y los controles de todo pedido, y
   con estos números de seguridad (RF-CF-17), en Administración, con el permiso «Anomalías de seguridad», confirmación y
   aviso:
@@ -107,8 +103,8 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Tamaño máximo de un reporte | 4 KB | 1 KB | 16 KB |
 
   Pasado el tope por hora, el reporte no se guarda y se abre «Demasiados reportes de errores desde una cuenta».
-- **RF-AN-08** `[SI?]` **Módulo reutilizable** `src/modules/anomalies/`, como el de roles (ADR-0047): no sabe nada de
+- **RF-AN-08** `[SI]` **Módulo reutilizable** `src/modules/anomalies/`, como el de roles (ADR-0047): no sabe nada de
   Ferrebress y otro proyecto lo copia leyendo solo su carpeta y su README. Trae el mecanismo (abrir, cerrar, contar,
   listar y revisar por permiso), los errores inesperados del servidor y de la pantalla con sus topes, y los pedidos
   sospechosos. Ferrebress declara en archivos propios sus tipos, textos, permisos y pantallas.
-- **RF-AN-09** `[SI?]` **Portable a PostgreSQL** (RNF-26): solo `text` e `integer`, sin disparadores ni SQL crudo.
+- **RF-AN-09** `[SI]` **Portable a PostgreSQL** (RNF-26): solo `text` e `integer`, sin disparadores ni SQL crudo.

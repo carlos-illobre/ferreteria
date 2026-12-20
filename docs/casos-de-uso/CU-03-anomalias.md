@@ -30,8 +30,8 @@ haber pasado según lo previsto.
 - **Error inesperado en la pantalla:** la página atrapa el error y lo manda sin mostrar nada; el servidor lo acepta
   dentro de los topes (RF-AN-07) y abre o suma a «Error inesperado en la pantalla». Pasado el tope por hora, abre
   «Demasiados reportes de errores desde una cuenta».
-- **Pedido sospechoso:** el servidor rechaza algo que la pantalla nunca ofrece; además de la auditoría, abre o suma a
-  «Pedido que la pantalla no ofrece» de esa cuenta y ese día.
+- **Pedido sospechoso:** el servidor rechaza algo que la pantalla nunca ofrece o nunca manda; no va a la auditoría:
+  abre o suma a «Pedido que la pantalla no ofrece» de esa cuenta y ese día (RF-AU-11).
 - **Revisada y vuelve a pasar:** un tipo que se repite abre una anomalía nueva.
 
 ## Reglas
