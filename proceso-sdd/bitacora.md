@@ -816,3 +816,33 @@ Las entradas no hablan del producto, solo del proceso.
   que se proponía para las copias.
 - **Arrepentimiento:** algo que la visión nombraba como importante quedó en «fuera del MVP» sin que el agente lo
   volviera a traer cuando se diseñaban funciones que lo necesitaban (roles, copias, secretos).
+
+## Entrada 57 — Los módulos se piensan para el próximo proyecto
+- **Decisión de proceso:** el dueño pidió que la auditoría se diseñe como módulo aparte, igual que roles, para que
+  en un proyecto nuevo pueda decirle al agente «basate en este proyecto». Lo mismo para una ampliación nueva, la de
+  menor prioridad: una pantalla para crear, editar y borrar diagramas BPMN de los procesos del negocio, con
+  elementos estándar.
+- **Le gustó:** el módulo de roles con su README escrito para el agente de otro proyecto; lo toma como modelo.
+- **Decisión de proceso:** los avisos de la aplicación van por permiso, arriba de la pantalla de Administración que
+  corresponde, y se van solos; el dueño aprobó la propuesta genérica en vez de una solución para un solo caso.
+
+## Entrada 58 — El orden de las ampliaciones es prioridad, no secuencia
+- **Corrección:** el agente presentó la lista de ampliaciones como un orden de ejecución. El dueño aclaró que es
+  una prioridad: cualquier ampliación se puede empezar cuando haya capacidad libre, siempre que no tenga
+  dependencias, no cause retrabajo y no se superponga con otra tarea en curso.
+
+## Entrada 59 — Pedir aprobación solo de lo que cambia el sistema
+- **Corrección:** el agente le pidió al dueño aprobar puntos que no cambian el sistema: un paso que el dueño hace a
+  mano, cuándo pasar a producción, cosas ya decididas o valores iniciales que el administrador cambia. El dueño
+  preguntó dos veces para qué tenía que aprobarlos. Antes de presentar una lista de puntos abiertos, el agente la
+  filtra: queda solo lo que cambia qué se construye o cómo, y cada punto dice qué cambia en el sistema según la
+  respuesta.
+- **Le gustó:** repasar los puntos de a uno, con su justificación, en vez de aprobar una lista larga de una vez.
+
+## Entrada 60 — El dueño recorta lo que no necesita todavía
+- **Corrección:** de las prácticas de empresa grande que propuso el agente para las copias, el dueño rechazó la
+  lista de borrados que se vuelve a aplicar al restaurar («cuando se tenga ese problema se verá») y las copias
+  locales en el servidor; aprobó la prueba de restauración automática. Las buenas prácticas se proponen una por una,
+  con lo que cuesta construirlas, y el dueño elige cuáles valen la pena ahora.
+- **Corrección:** al rechazar una función, el agente revisa qué textos ya aprobados la prometían (Privacidad
+  prometía volver a borrar al restaurar) y los vuelve a presentar.
