@@ -785,3 +785,11 @@ Las entradas no hablan del producto, solo del proceso.
   buenas prácticas de las empresas grandes que dependen de su software para operar y tienen obligaciones legales.
 - **Le gustó:** que el análisis de espacio mostrara que las fotos eran casi todo el peso; eso le permitió decidir qué
   vale la pena guardar.
+
+## Entrada 53 — Dónde vive cada secreto
+- **Corrección:** el agente repartió la configuración en tres grupos sin decir dónde se guarda cada uno; el dueño lo
+  pidió. Toda propuesta de reparto tiene que decir el lugar físico de cada parte, quién la escribe y si entra en las
+  copias.
+- **Decisión de proceso:** el dueño fue preguntando paso a paso (para qué se guardan los secretos, dónde, por qué no
+  en el `.env`, qué hay hoy) hasta entender el diseño antes de aprobarlo. Las explicaciones con una tabla corta le
+  sirvieron.
