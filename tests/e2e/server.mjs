@@ -86,6 +86,10 @@ await db
   .insertInto("user_role")
   .values({ user_id: "00000000-0000-7000-8000-000000000904", role_id: "admin" })
   .execute();
+// ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
+const { openNotice } = await load("/src/backend/app/openNotice.ts");
+const params = { roles: "SuperAdministrador", hasSignedIn: true };
+await openNotice(db, { kind: "ownerRoles", params, now: new Date(minuteAgo) });
 await db.destroy();
 
 const { startServer } = await load("/src/backend/app/startServer.ts");

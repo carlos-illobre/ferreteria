@@ -287,9 +287,22 @@
      registra como error y no da nada. Cuenta solo las cuentas activas, igual que `app-setup.sh` (§6). No manda
      `permissionsChanged`: al arrancar no hay nadie conectado.
    - **Registro y aviso:** cuando da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué
-     cuenta (su id, si es nueva y si entró alguna vez), nunca el correo, y manda un aviso al teléfono del
-     responsable por el tema de ntfy que el servidor ya tiene (ADR-0032), sin secreto nuevo. Un valor que no es un
-     correo se registra como error, sin el valor, y el servidor arranca igual.
+     cuenta (su id, si es nueva y si entró alguna vez), nunca el correo, y deja un **aviso por permiso** de tipo
+     `ownerRoles` para los SuperAdministradores (en la misma transacción). Un valor que no es un correo se registra
+     como error, sin el valor, y el servidor arranca igual.
+   - **Avisos por permiso** (el mecanismo de la aplicación para avisarles algo a las personas; el ancla es su
+     primer uso): una fila en la tabla `permission_notice` (`id`, `kind`, `params`, `created_at`), que deja
+     `openNotice` (`src/backend/app/`). Cada **tipo** se declara en código, en `src/shared/notices/noticeKinds.ts`:
+     el permiso que hay que tener para verlo, el lugar de Administración donde se muestra y su texto, armado con
+     sus parámetros de texto plano (nunca un correo). `noticesOf` se los manda solo a quien tiene ese permiso,
+     igual que las partes de Administración (§3): a nadie más le llega. Se muestran arriba de su lugar, con la
+     fecha («Hoy, 09:12»), y se dejan de mostrar solos a los `noticeDays` días (7 al empezar, entre 1 y 60; un
+     ajuste guardado en `param`), contados al leer: sin botón, sin ruta y sin temporizador. `ownerRoles` pide
+     `fixed.giveSuperAdmin`, exclusivo, así que lo ven solo los SuperAdministradores, arriba de «Quién puede
+     entrar» (en el celular, primero en la pantalla). Sus textos: «Al arrancar, el sistema le dio
+     SuperAdministrador y Administrador a la cuenta del dueño, que todavía no entró nunca. Si no lo esperabas,
+     revisá esta lista.» y «Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo
+     esperabas, revisá esta lista.».
    - **Recuperación:** si roban otra cuenta con `superAdmin`, reiniciar le devuelve el rol al ancla y el ancla
      quita lo robado desde la aplicación; si roban el ancla, el responsable quita con `sql.sh` la cuenta robada con
      sus roles, sesiones y passkeys, cambia `OWNER_EMAIL` por otra cuenta suya y reinicia

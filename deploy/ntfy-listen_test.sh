@@ -76,16 +76,6 @@ test_the_content_cannot_forge_a_message() {
   check "escaped quotes, garbage and bad ids start nothing" "$(starts) $(last_id)" "0 "
 }
 
-# S1f: the owner's notices (notice.sh) go to the same topic with a title; they are not deploys.
-test_a_notice_with_a_title_starts_no_deploy() {
-  setup
-  stream '{"id":"note1","time":1,"expires":9,"event":"message","topic":"t","title":"x","message":"Al arrancar"}' \
-    '{"id":"fake","time":2,"event":"message","topic":"t","message":"x\",\"title\":\"y"}'
-  bash "$DIR/ntfy-listen.sh" 2>/dev/null
-  check "a titled message starts nothing but is kept as seen; the content cannot forge a title" \
-    "$(starts) $(last_id)" "1 fake"
-}
-
 test_an_oversized_line_is_dropped_whole() {
   setup
   stream "$(printf 'A%.0s' {1..4096})"'{"id":"forged","time":1,"event":"message","topic":"t"}' \

@@ -1,9 +1,11 @@
 // Administración by parts (ADR-0047 §3, RF-US-19, permisos.md): what someone may not see is not sent, not even
 // for the screen to hide it.
 import { describe, expect, it } from "vitest";
+import { openNotice } from "@backend/app/openNotice";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { PermissionId } from "@modules/access/shared/types";
+import type { AdminParts } from "@shared/admin/types";
 
 const partsFor = async (permissions: PermissionId[] | "superAdmin"): Promise<string[]> => {
   const app: TestApp = await testApp();
@@ -36,6 +38,21 @@ describe("Administración by parts", () => {
     ["superAdmin", ["roles", "users"]],
   ] as const)("ADR-0047 §3: with %j it gets only %j", async (permissions, parts) => {
     expect(await partsFor(permissions === "superAdmin" ? permissions : [...permissions])).toEqual(parts);
+  });
+
+  it("ADR-0047 §9, RF-US-21: the notices by permission go to the SuperAdministrador only", async () => {
+    const app: TestApp = await testApp();
+    await openNotice(app.db, {
+      kind: "ownerRoles",
+      params: { roles: "SuperAdministrador", hasSignedIn: true },
+      now: new Date("2026-12-16T15:00:00.000Z"),
+    });
+    await holdOnly(app, []);
+    await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
+    const { notices } = (await (await app.request("/api/admin/admin")).json()) as AdminParts;
+    expect(notices?.map(({ place, when }) => [place, when])).toEqual([["users", "Hoy, 12:00"]]);
+    await holdOnly(app, ["users.manage", "users.roles", "roles.manage", "params.edit"]);
+    expect(await (await app.request("/api/admin/admin")).json()).not.toHaveProperty("notices");
   });
 
   it("RF-US-19: without any permission of Administración, 403 and nothing of it", async () => {

@@ -7,6 +7,7 @@ import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { ParamGroupBody } from "./ParamGroupBody";
+import { PermissionNotices } from "./PermissionNotices";
 import { UserList } from "./UserList";
 import { AllCan } from "./UsersCard";
 import text from "@lib/theme/text.module.css";
@@ -100,10 +101,12 @@ const Params = (): JSX.Element => (
 );
 
 // The phone: no group tabs; the parameters, then who may sign in, each only for whoever may see it (ADR-0047 §3).
+// The notices by permission go first, in sight without scrolling (ADR-0047 §9).
 export const AdminPhone = (): JSX.Element => {
   const { hasParams, hasUsers } = useAdmin();
   return (
     <Stack>
+      <PermissionNotices place="users" />
       {hasParams && <Params />}
       {hasUsers && <Users hasTitle={hasParams} />}
       <Bar />

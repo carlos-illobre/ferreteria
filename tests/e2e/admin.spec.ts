@@ -1,10 +1,21 @@
 // RF-CF-02, RF-US-01, RF-US-11, CU-02: Administración against the real backend: a parameter saved for everyone and
-// an account authorized and removed, still so after reloading.
+// an account authorized and removed, still so after reloading; and the notice by permission of the start (RF-US-21).
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
 const saved = (page: Page, action: string): Promise<Response> =>
   page.waitForResponse((response) => response.url().endsWith(`/api/admin/${action}`) && response.ok());
+
+test("RF-US-21 ADR-0047 §9: el SuperAdministrador ve el aviso del arranque arriba de quién puede entrar", async ({
+  page,
+}) => {
+  await signedIn(page, "/admin");
+  await expect(
+    page.getByText(
+      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo esperabas, revisá esta lista.",
+    ),
+  ).toBeVisible();
+});
 
 test("RF-CF-02: un parámetro guardado sigue ahí al volver a entrar", async ({ page }) => {
   await signedIn(page, "/admin");

@@ -54,7 +54,7 @@
 
 ### 1. Una línea por ruta, con un tipo del catálogo
 ```ts
-.post("/customers/save", allow("customers.manage"), audit("customers.changed", { edits: ["customer"] }), saveCustomer)
+.post("/customers/save", allow("customers.edit"), audit("customers.changed", { edits: ["customer"] }), saveCustomer)
 .post("/lists/import", allow("lists.import"), audit("lists.imported"), importList)
 .post("/login/confirm/cancelled", allow.signedIn, audit("login.confirmCancelled"), confirmCancelled)
 ```

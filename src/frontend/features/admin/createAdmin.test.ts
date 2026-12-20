@@ -1,5 +1,6 @@
 // The store of Administración with the parts the server sends (CU-19, ADR-0047 §3): the parameters only to whoever
-// may change them, who may sign in only to whoever may see them, and the roles only to whoever may give them.
+// may change them, who may sign in only to whoever may see them, the roles only to whoever may give them and the
+// notices by permission only to whoever holds their permission (ADR-0047 §9).
 import { afterEach, describe, expect, it } from "vitest";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { createAdmin } from "./createAdmin";
@@ -34,6 +35,7 @@ describe("the parts of Administración", () => {
     expect(admin.hasUsers).toBe(true);
     expect(admin.roles).not.toBeNull();
     expect(admin.invalid.value).toEqual([]);
+    expect(admin.notices.map(({ place }) => place)).toEqual(["users"]);
   });
 
   it("ADR-0047 §3: only «Parámetros», the parameters alone", async () => {
@@ -42,6 +44,7 @@ describe("the parts of Administración", () => {
     expect(admin.hasUsers).toBe(false);
     expect(admin.users.value).toEqual([]);
     expect(admin.roles).toBeNull();
+    expect(admin.notices).toEqual([]);
   });
 
   it("ADR-0047 §3 RF-US-18: only «Autorizar correos», who may sign in without the roles to give", async () => {

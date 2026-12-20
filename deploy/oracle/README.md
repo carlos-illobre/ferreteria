@@ -23,7 +23,7 @@ completa ni se escribe a mano: una letra cambiada da un error que no explica nad
 ## Tu terminal por SSH
 
 Varios pasos los hacés **vos**, en tu propia terminal, porque muestran o cargan secretos
-([por qué](#por-qué-los-secretos-van-solo-por-tu-terminal)).
+([por qué](#por-qué-los-secretos-nunca-pasan-por-un-chat-ni-por-un-agente)).
 
 1. Abrí la terminal: en Mac, *Terminal* (Cmd+Espacio, escribí «Terminal»); en Linux, *Terminal*; en Windows,
    *PowerShell* (menú Inicio, escribí «PowerShell»).
@@ -126,13 +126,13 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
    Administrador mientras ninguna cuenta activa tenga SuperAdministrador; si ya había cuentas y ese correo no
    está, lo dice (`AVISO: --email no se agregó…`) y no agrega nada. Muestra los autorizados. Va antes del
    despliegue automático, así un aviso pendiente no reinicia el contenedor en medio.
-9. **Despliegue automático y avisos:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `notice.sh` y
+9. **Despliegue automático:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh` y
    `app.conf` a `/usr/local/lib/ferrebress-deploy/` (de root, solo lectura para el usuario, fuera de su carpeta;
    borra `/home/ferrebress/deploy/`, donde los dejaba una instalación anterior) e instala y activa
    `ferrebress-listen.service` (escucha el aviso con una conexión saliente; no abre ningún puerto),
-   `ferrebress-deploy.service` (corre `switch.sh`; también una vez al arrancar la máquina) y `ferrebress-notice.path`
-   (manda al tema los [avisos al teléfono](#avisos-en-el-teléfono); en una instalación nueva, enseguida el de la
-   cuenta del dueño). Si la máquina lo permite, suma el aislamiento con espacios de nombres; si no, lo avisa.
+   y `ferrebress-deploy.service` (corre `switch.sh`; también una vez al arrancar la máquina); apaga y borra las
+   unidades `ferrebress-notice.*` si quedaron de antes. Si la máquina lo permite, suma el aislamiento con
+   espacios de nombres; si no, lo avisa.
 10. **Caddy:** escribe `ferrebress.caddy` (con `reverse_proxy unix//run/ferrebress-web/http.sock`) en la carpeta
    de sitios (o junto al Caddyfile principal más una línea `import` al final), corre `caddy validate` y recién
    entonces `systemctl reload caddy` (los otros sitios no se cortan). **Una sola vez**, si el Caddy que corre
@@ -161,11 +161,11 @@ Listo: https://<subdominio>
   Si pasa de 50 MB se revisa ADR-0045.
 - Los servicios del usuario (`fb` está en [Operar](#operar)):
   ```sh
-  fb systemctl --user status ferrebress ferrebress-listen ferrebress-deploy ferrebress-notice.path --no-pager
+  fb systemctl --user status ferrebress ferrebress-listen ferrebress-deploy --no-pager
   ```
-  `ferrebress` y `ferrebress-listen` quedan `active (running)`, y `ferrebress-notice.path`, `active (waiting)`.
+  `ferrebress` y `ferrebress-listen` quedan `active (running)`.
   `ferrebress-deploy` queda **`inactive (dead)`, y es lo normal**: es un servicio de una sola vez (`oneshot`) que
-  corre solo cuando llega un aviso; su última corrida dice `status=0/SUCCESS`. Lo mismo `ferrebress-notice`.
+  corre solo cuando llega un aviso; su última corrida dice `status=0/SUCCESS`.
 - **Probar también las otras aplicaciones** de la máquina (su salud o su página), y desde afuera (otra
   computadora o el celular con datos):
   ```sh
@@ -294,16 +294,25 @@ token *fine-grained* que solo pueda hacer eso.
    en el repositorio. Si el token venció, la aplicación dice que no pudo pedirlo: generar otro y repetir el
    paso 6.
 
-## Por qué los secretos van solo por tu terminal
+## Por qué los secretos nunca pasan por un chat ni por un agente
 
 Un secreto que pasa por un chat, por un agente o por un registro queda copiado ahí: en el historial de la
 conversación, en las notas del agente, en la salida de comandos guardada. Cada copia es una puerta más que no se
-puede cerrar. Por eso se leen y se cargan solo en tu terminal, se borra la pantalla y no se pegan en ningún otro
-lado.
+puede cerrar. Por eso los cargás vos: los de `env`, en tu terminal (se borra la pantalla y no se pegan en ningún
+otro lado); el acceso a Google Drive, desde Administración, donde lo recibe el servidor directo de Google.
+
+Dónde va cada valor (ADR-0049):
+
+| Qué | Dónde | Cómo se carga |
+| --- | --- | --- |
+| `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
+| Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | Desde Administración, solo de escritura, con confirmación y un aviso de «Avisos por permiso» (el de Drive, al conectar Drive). Hasta que esté esa pantalla, el token de GitHub va en `env` y el archivo manda cuando están los dos |
+| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración, cuando esté esa pantalla; el de `env` queda como valor inicial |
+| Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
 | --- | --- | --- |
-| Tema de ntfy (`ntfy-topic`; en GitHub, `DEPLOY_NTFY_TOPIC`; en la aplicación ntfy del teléfono) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto, nunca elegir otra; leer los [avisos al teléfono](#avisos-en-el-teléfono) y mandar avisos falsos | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
+| Tema de ntfy (`ntfy-topic`; en GitHub, `DEPLOY_NTFY_TOPIC`) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto, nunca elegir otra | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
 | Secreto de Google (`GOOGLE_CLIENT_SECRET`) | Hacerse pasar por Ferrebress ante Google | Alto: en ese cliente → *Add secret*, cargar el nuevo y borrar el viejo |
 | Token de GitHub (`GITHUB_ISSUES_TOKEN`) | Leer y escribir *issues* del repositorio | Alto: en GitHub, *Revoke* y generar otro |
 
@@ -315,9 +324,8 @@ Pegarle este pedido, con las marcas reemplazadas:
 ```text
 Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clon>/deploy/oracle/install.sh.
 1. Primero leé <clon>/deploy/oracle/install.sh, firewall.sh, <clon>/deploy/install-common.sh,
-   install-caddy.sh, app-user.sh, app-setup.sh, notice.sh y app.conf, y <clon>/deploy/oracle/README.md y
-   <clon>/deploy/README.md («Cómo se conecta Caddy con cada aplicación: socket» y «Avisos al teléfono del
-   dueño»).
+   install-caddy.sh, app-user.sh, app-setup.sh y app.conf, y <clon>/deploy/oracle/README.md y
+   <clon>/deploy/README.md («Cómo se conecta Caddy con cada aplicación: socket»).
 2. Comprobá solo con comandos de lectura las convenciones de la máquina de
    <clon>/deploy/README.md («Antes de instalar: convenciones de la máquina»): Caddyfile principal o carpeta
    de sitios, default_bind, ufw o iptables, archivos marcados «no tocar», tabla de puertos, motor de las
@@ -342,9 +350,7 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
 8. Si algo falla, mostrame el error con el comando que lo dio y frená; no improvises un arreglo.
 9. Al terminar, informá: los AVISO de app-setup.sh (sin los correos); la línea «Ancla:» de los registros
    (sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress)
-   podman logs --tail 100 ferrebress | grep Ancla), que nunca trae el correo; el estado de
-   ferrebress-notice.path (active (waiting)) y su última corrida (sudo journalctl --user-unit
-   ferrebress-notice -n 5); que el Caddyfile principal no cambió (o la única línea que cambió), dónde quedó el
+   podman logs --tail 100 ferrebress | grep Ancla), que nunca trae el correo; que el Caddyfile principal no cambió (o la única línea que cambió), dónde quedó el
    sitio y su línea reverse_proxy, si Caddy se recargó o se reinició, la versión que da
    https://<subdominio>/api/health, que las otras aplicaciones siguen respondiendo, el estado de
    ferrebress-listen y ferrebress-deploy (este último inactive (dead) es normal), los AVISO del instalador,
@@ -430,9 +436,6 @@ sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --em
   --caddy-sites-dir <carpeta de sitios>
 ```
 
-Y en el teléfono, en la aplicación ntfy, borrar la suscripción vieja y suscribirse al tema nuevo
-([Avisos en el teléfono](#avisos-en-el-teléfono)).
-
 ### Volver atrás
 
 Con el commit completo (40 caracteres, copiado de GitHub) de una versión que pasó por `main` y tiene imagen
@@ -508,7 +511,7 @@ dura hasta el próximo arranque. Desde [tu terminal](#tu-terminal-por-ssh):
      Esc, `:wq` y Enter.
   3. Reiniciar: `fb systemctl --user restart ferrebress` (el prefijo `fb`, en [Operar](#operar)).
   4. `fb podman logs --tail 50 ferrebress | grep Ancla` dice `Ancla: cuenta <número> (ya autorizada, ya entró):
-     sin cambios.` Si dice que dio un rol, llega además el [aviso al teléfono](#avisos-en-el-teléfono).
+     sin cambios.` Si dice que dio un rol, cada SuperAdministrador lo ve también en un aviso en la aplicación.
 
 - **Si roban otra cuenta con SuperAdministrador:**
   1. Reiniciar: `fb systemctl --user restart ferrebress`.
@@ -517,8 +520,8 @@ dura hasta el próximo arranque. Desde [tu terminal](#tu-terminal-por-ssh):
   de Google tuya. La robada se desactiva en la base antes de reiniciar, así el ladrón no tiene tiempo de sacarle
   el rol a la nueva.
 - Ver qué pasó: `fb podman logs --tail 50 ferrebress | grep Ancla` muestra la cuenta por su número (nunca el
-  correo), si es nueva y si ya entró alguna vez, y qué rol recibió. Si recibió uno, llega también un
-  [aviso al teléfono](#avisos-en-el-teléfono). Si `OWNER_EMAIL` está vacío o no es un correo, muestra un error
+  correo), si es nueva y si ya entró alguna vez, y qué rol recibió. Si recibió uno, cada SuperAdministrador lo ve
+  también en un aviso en la aplicación. Si `OWNER_EMAIL` está vacío o no es un correo, muestra un error
   (cuando nadie tiene SuperAdministrador) y el servidor arranca igual, sin darle un rol fijo a nadie.
 - `clear` y `exit`.
 
@@ -539,28 +542,19 @@ personales (nunca un correo compartido). Desde [tu terminal](#tu-terminal-por-ss
    sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo viejo>
    sudo <clon>/deploy/sql.sh "delete from login_code where user_id = (select id from authorized_user where email = ?)" <correo viejo>
    ```
-3. Reiniciar: `fb systemctl --user restart ferrebress`. Llega el [aviso al teléfono](#avisos-en-el-teléfono) de
-   que la cuenta nueva recibió los roles fijos.
+3. Reiniciar: `fb systemctl --user restart ferrebress`. Cada SuperAdministrador ve en la aplicación el aviso de
+   que la cuenta del dueño recibió los roles fijos.
 4. Entrar con la cuenta nueva y mirar Administración: que la vieja ya no esté y que nadie más tenga un rol fijo
    que no corresponde. Privacidad no cambia (`CONTACT_EMAIL` es otro ajuste).
 5. Desde ahí, en los próximos comandos del instalador, `--email <correo nuevo> --email-again <correo nuevo>`.
 6. `clear` y `exit`.
 
-### Avisos en el teléfono
+### El tema de ntfy no es para el teléfono
 
-Cuando el arranque le da un rol fijo a la cuenta del dueño que no lo tenía (la primera instalación, un cambio de
-`OWNER_EMAIL`, o alguien que se lo había quitado), el servidor manda un aviso al tema de ntfy del despliegue, sin
-el correo: «Al arrancar, el servidor le dio SuperAdministrador a la cuenta del dueño (OWNER_EMAIL)…». Si no lo
-esperabas, entrá y revisá Administración. Para verlo en el teléfono, una sola vez:
-
-1. Instalar la aplicación **ntfy** (Play Store o App Store).
-2. Leer el tema en [tu terminal](#tu-terminal-por-ssh): `sudo cat /home/ferrebress/ntfy-topic`.
-3. En ntfy: **+** → *Topic name*: pegar el tema (64 letras y números) → *Subscribe*. El servidor ya es
-   `ntfy.sh`. `clear` y `exit` en la terminal.
-
-En esa suscripción aparece también un aviso vacío («triggered») en cada despliegue: es GitHub avisando al servidor.
-Si ntfy no tomó un aviso, el servidor lo dice en `sudo journalctl --user-unit ferrebress-notice -n 20`, y la línea
-«Ancla» de los registros de Ferrebress lo guarda igual.
+El tema de ntfy lleva solo el aviso de GitHub al servidor para desplegar: no trae nada para leer. Si el teléfono
+está suscripto a ese tema en la aplicación ntfy, después de poner al día el servidor
+([volver a correr el instalador](#3-instalar)), borrar esa suscripción: en ntfy, mantener apretado el tema →
+*Unsubscribe* (o el ícono de la papelera). Así el tema queda solo en el servidor y en GitHub.
 
 ### Si se renombra el repositorio
 
@@ -586,7 +580,29 @@ falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
 | Se cae el proceso | systemd lo vuelve a arrancar solo (`Restart=on-failure`) |
 | Se reinicia la máquina | El servicio arranca con ella (`linger`) y se pone al día con `:main` |
 | Se cuelga la máquina | Reiniciarla desde la consola de Oracle |
-| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
+| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no estén las copias de seguridad (ADR-0048, una ampliación): con ellas se recupera la base desde Google Drive, siguiendo [Restaurar una copia de Drive](#restaurar-una-copia-de-drive); las fotos, las planillas y las capturas, no (RNF-01) |
+
+### Restaurar una copia de Drive
+
+Cuando estén las copias de seguridad (ADR-0048 §12), por SSH y siempre con la guía a mano:
+
+1. `sudo <clon>/deploy/backup-restore.sh lista` muestra las copias buenas de Drive.
+2. `sudo <clon>/deploy/backup-restore.sh <copia>` la baja, la comprueba, para el servicio, deja la base de antes al
+   lado (`<base>.before-<fecha>`), pone la restaurada y arranca.
+   - Una copia **más vieja** que la aplicación instalada la ponen al día las migraciones al arrancar.
+   - Una copia **más nueva** (con una migración que la aplicación no conoce) se rechaza antes de tocar nada: primero
+     desplegar una versión que conozca esa migración y repetir.
+3. **A mano, después:** revisar los pedidos de supresión de datos que llegaron después de la fecha de la copia (al
+   correo de Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de
+   supresiones: si no se hace, sus datos vuelven a estar en el sistema.
+4. Todos vuelven a entrar (las sesiones no viajan en la copia).
+
+`probar <copia>` hace lo mismo en una carpeta aparte, sin tocar la base en uso: es el simulacro, recomendado cada 6
+meses. `desde-archivo <archivo.db.gz>` restaura una copia bajada a mano, por ejemplo desde `resguardo-produccion/`.
+
+**Recomendación al responsable** (el sistema solo lo recuerda con un aviso): cada mes, copiar en Drive la copia
+mensual a `copias-de-seguridad/ferrebress/resguardo-produccion/` con «Hacer una copia». Esa copia no la puede borrar
+la aplicación ni quien le robe el acceso.
 
 ### Mudar los datos a otra máquina
 
@@ -605,7 +621,7 @@ rm ~/ferrebress-datos.tar.gz                                        # en las dos
 ## Sacar Ferrebress de la máquina
 
 ```sh
-fb systemctl --user disable --now ferrebress-listen ferrebress-deploy ferrebress-notice.path
+fb systemctl --user disable --now ferrebress-listen ferrebress-deploy
 fb systemctl --user stop ferrebress
 sudo loginctl disable-linger ferrebress
 sudo cat /usr/local/lib/ferrebress-deploy/caddy-site   # dónde está el sitio: borrar ese archivo
