@@ -33,8 +33,8 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   si no se comporta así, el ADR vuelve al responsable.
 - **Tareas que se esperan:** la prueba real; el módulo `src/backend/backup/` con `drive/` (copia, comprobaciones,
   retención, prueba de restauración, temporizador hasta la próxima tarea); el horario del local como ajuste de
-  Administración; el contador de cambios `db_change` con sus disparadores y el chequeo que los exige; los tipos de aviso
-  de las copias (permiso `backups.manage`, pantalla «Copias de seguridad»); `data/secrets/` para el token; el
+  Administración; la comparación de la toma con la última copia buena (SHA-256) para saltear las que no tienen cambios;
+  los tipos de aviso de las copias (permiso `backups.manage`, pantalla «Copias de seguridad»); `data/secrets/` para el token; el
   registro de supresiones; que una base sin sus archivos arranque limpia (filas sin archivo, lecturas y planillas
   pendientes descartadas); las rutas y la parte de Administración con sus ajustes y su registro (diseño de la
   pantalla con capturas, Constitución 2.1.2 y 2.1.3); `deploy/backup-restore.sh`, `APP_RESTORE_COMMAND` y

@@ -56,7 +56,9 @@
 | | Google Picker | Sin mover nada | No documentado que una carpeta elegida deje crear archivos adentro; scripts de Google y CSP más abierta |
 | Cuándo se copia | **En el horario del local, cada N horas, más una al cierre; se saltea si no hubo cambios** | Los datos solo cambian con el local abierto; la del cierre tiene el día entero | Copias mientras se vende (segundos; §6) |
 | | Una vez por día, de madrugada | Fuera del horario | A la madrugada no cambió nada; pierde hasta un día entero |
-| Cómo se sabe si hubo cambios | **Un contador de cambios en la base, que suben disparadores (`TRIGGER`) de las tablas del negocio** | Exacto, sobrevive a reinicios, leerlo no cuesta nada; viaja dentro de la copia | Un disparador por tabla (un chequeo lo exige) |
+| Cómo se sabe si hubo cambios | **El SHA-256 de la toma nueva (`VACUUM INTO`, sin comprimir) contra el de la última copia buena** | Sin tablas ni código nuevo en el resto de la aplicación; nunca da «sin cambios» si hubo uno | Una toma cada N horas (segundos); cuenta como cambio cualquier escritura, también las de las tablas técnicas |
+| | Contador que suben disparadores (`TRIGGER`) en cada tabla del negocio | Ignora las tablas técnicas | La auditoría (ADR-0050) descarta disparadores y SQL a mano; menos portable (RNF-26); un chequeo para cada tabla nueva |
+| | Huella lógica (filas y `rowid` máximo de cada tabla, o un volcado) | Puede ignorar las tablas técnicas | Más código; filas y `rowid` no ven un `UPDATE` |
 | | `PRAGMA data_version` o `total_changes()` | Sin tablas nuevas | Se reinician con el proceso y cuentan también las métricas y el registro de copias |
 | | Fecha del archivo de la base | Lo más simple | Con WAL no dice nada fiable; también cambia con las métricas |
 | Quién la dispara a su hora | **Un solo temporizador dentro del servidor, hasta la próxima tarea** | Las horas viven en Administración; un `setTimeout` dormido no usa CPU | Un temporizador (justificado en §6) |
@@ -189,18 +191,23 @@
    - **Copias frecuentes:** cada N horas desde la apertura, mientras el local está abierto (con 2 horas y de 9 a 17:
      11, 13 y 15). La pérdida máxima (RPO) es N horas dentro del horario.
    - **Copia de cierre:** a la hora de cierre más un margen (inicial 15 minutos, para lo que se carga al final), **todos
-     los días**, también los que el local no abre (esos días, a la hora de cierre más tardía del horario). Es la más importante: tiene el día entero. Una frecuente que cae
-     dentro del margen del cierre no se hace.
+     los días**, también los que el local no abre (esos días, a la hora de cierre más tardía del horario). Es la más importante: tiene el día
+     entero. Una frecuente que cae dentro del margen del cierre no se hace.
    - **Se saltea si no hubo cambios** desde la última copia buena (un domingo, un feriado, una mañana sin ventas):
-     queda en el registro «Sin cambios desde la copia de las 15:00» en `backup_run`, sin aviso. La copia de cierre de todos los días
-     hace que una venta cargada un día cerrado igual quede copiada esa noche.
-   - **Cómo se sabe si hubo cambios:** la tabla `db_change` (una fila, un contador). Cada tabla del negocio tiene
-     disparadores (`AFTER INSERT/UPDATE/DELETE`) que suben el contador en la misma transacción; quedan afuera solo las
-     tablas técnicas que cambian solas (`backup_run`, las métricas, `db_change` y la de auditoría). Un chequeo
-     exige que cada tabla tenga sus disparadores o esté en esa lista, así una tabla nueva no se olvida. Después de
-     `VACUUM INTO`, la aplicación lee el contador **de la copia** y lo guarda en `backup_run`: si el de la base viva
-     es igual al de la última copia buena, no hubo cambios. Leerlo es una consulta de una fila; los disparadores
-     agregan una escritura chica por fila cambiada, dentro de la transacción que ya existe.
+     queda en `backup_run` como «Sin cambios desde la copia de las 15:00», sin aviso. La copia de cierre de todos
+     los días hace que una venta cargada un día cerrado igual quede copiada esa noche.
+   - **Cómo se sabe si hubo cambios:** cada copia programada empieza igual (`VACUUM INTO`) y calcula el SHA-256 de
+     la toma **sin comprimir**; ese valor queda en `backup_run` y en el `.json`, al lado del SHA-256 del `.db.gz`. Si es
+     igual al de la última copia buena, borra la toma, no sube nada y anota «sin cambios». Cuesta una toma cada N
+     horas: unos segundos.
+     - **Verificado** con el SQLite que usa la aplicación (3.54.1, por better-sqlite3): para el mismo contenido,
+       `VACUUM INTO` da el mismo archivo byte por byte, aun después de un `UPDATE` que no cambia nada, de insertar y
+       borrar una fila, de un checkpoint del WAL y de cerrar y volver a abrir la base; un cambio real da otro
+       archivo. SQLite no lo promete en su documentación: si una versión nueva lo cambiara, el error es hacer una
+       copia de más, nunca saltear una con cambios.
+     - Cualquier escritura cuenta como cambio, también la de las tablas técnicas (métricas por hora, tareas del
+       día, arranques): con el local abierto y gente usando la aplicación, casi nunca se saltea. Se saltea de noche,
+       los días cerrados y en las horas sin uso, que es donde sobraba la copia.
    - **La prueba de restauración** (§10) corre después del cierre: M minutos después de la hora de cierre (inicial
      60), el día que toca según «cada cuántos días».
    - **Un solo `setTimeout` hasta la próxima tarea que toca** (la próxima copia o la próxima prueba, la que llegue
@@ -267,7 +274,8 @@
 
 9. **Pasos de cada copia:**
    1. Comprueba la marca (capa 3) y el espacio libre (§8).
-   2. Toma la base, la comprueba (`integrity_check`, `foreign_key_check`), arma el `.json` y comprime.
+   2. Toma la base y calcula su SHA-256; si es igual al de la última copia buena, termina «sin cambios» (§6). Si no,
+      la comprueba (`integrity_check`, `foreign_key_check`), arma el `.json` y comprime.
    3. Calcula el SHA-256 del `.db.gz` y lo sube con subida reanudable de la API de Drive v3 por HTTPS (`fetch`, sin el
       SDK de Google; token de acceso solo en memoria). Después lee del archivo en Drive `size`, `md5Checksum` y, si
       está, `sha256Checksum`, y los compara con los del archivo local; si no coinciden, lo manda a la papelera y la
@@ -337,7 +345,7 @@
        ajuste o el horario del local, conectar o desconectar Drive (también si lo corta Google), pedir una copia a
        mano, restaurar y cada prueba de restauración que falla. Este módulo no tiene un registro propio.
        - **`backup_run` no es auditoría:** es el estado de las operaciones (cada copia, prueba y restauración, con
-         su resultado, tamaño, suma de control y contador de cambios) que necesitan la pantalla, la retención y el
+         su resultado, tamaño y sumas de control) que necesitan la pantalla, la retención y el
          temporizador. Administración muestra de ahí las últimas operaciones.
        - **La restauración por SSH** no pasa por un pedido de la aplicación: el script deja en `backup_run` una fila
          de restauración marcada «sin auditar» (qué copia, la base de antes, cuándo y que fue por la terminal del
@@ -424,7 +432,8 @@
 - Un temporizador dentro del servidor (§6); si el servidor está caído a la hora, la tarea se hace al volver.
 - **Las copias corren mientras se puede estar vendiendo** (excepción a RNF-16, §6): unos segundos de lectura de la
   base, sin frenar las ventas.
-- Un disparador por tabla del negocio para el contador de cambios, y un chequeo que lo exige.
+- **Una toma de la base cada N horas aunque no haya cambios** (segundos), para saber si los hubo; y una escritura
+  técnica (métricas) alcanza para que la copia se haga.
 - Depender de Google para las copias fuera del servidor: si corta el acceso, quedan las locales y avisa.
 - **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre la pantalla de las copias:** una
   copia rota o una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
