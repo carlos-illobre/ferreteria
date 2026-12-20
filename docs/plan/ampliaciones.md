@@ -10,9 +10,9 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 ## 1. Copias de seguridad de la base en Google Drive
 
 - **Prioridad:** la más alta: proteger los datos viene antes que todo lo demás.
-- **Dependencias:** CU-19 construido (abajo, «Necesita»). Sus acciones (ajustes, Drive, copias a mano,
-  restauraciones) se registran en la auditoría (ítem 2): si las copias se construyen antes, se enganchan a ella cuando
-  esté.
+- **Dependencias:** CU-19 construido (abajo, «Necesita»). Lo que hace una persona con las copias (ajustes, Drive,
+  copias a mano) queda en la auditoría (ítem 2) con la línea `audit(...)` de cada ruta: si las copias se construyen
+  antes, la suman cuando esté.
 - **Análisis y diseño:** [CU-20](../casos-de-uso/CU-20-copias-de-seguridad.md), RF-CF-05 a RF-CF-15 y RF-CF-18 a
   RF-CF-20 ([configuracion.md](../requerimientos/configuracion.md)), el permiso `backups.manage`
   ([permisos.md](../requerimientos/permisos.md)) y [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)
@@ -46,14 +46,20 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 
 ## 2. Auditoría: quién, qué, cuándo, dónde y por qué
 
-- **Qué agrega:** toda acción en la aplicación queda registrada con quién la hizo, qué hizo (antes y después),
-  cuándo, dónde (dispositivo o sesión, y pantalla) y por qué (el permiso y el rol que se la dieron, y la
-  confirmación que usó), enganchada al único punto de escritura (ADR-0023 §7). Las copias de seguridad registran ahí
-  sus acciones (ADR-0048 §11.9).
-- Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
-- **Dependencias:** ninguna para empezar. Las copias de seguridad se enganchan a ella: si las dos están en curso a la
-  vez, se acuerda antes el punto de enganche para no superponerse.
-- **Análisis:** pendiente.
+- **Qué agrega:** cada acción que hace una persona queda registrada con quién, qué (lo que cambió a mano, antes y
+  después, y un resumen de lo que hizo cambiar al sistema), a quién o a qué, cuándo, dónde (dispositivo, sesión,
+  pantalla e IP) y por qué (el permiso, los roles que lo daban y la confirmación). Ni lecturas ni lo que el sistema
+  hace solo. Cada ruta que cambia algo lo declara en una línea, `audit("<tipo>")`, junto a su permiso; el antes y el
+  después los toma el único punto de escritura (ADR-0023 §7). Pantalla nueva Actividad (P-21), con el permiso
+  exclusivo `audit.manage`.
+- Es un **módulo reutilizable**, `src/modules/audit/`, separado del código de Ferrebress ([visión](../vision.md)).
+- **Dependencias:** CU-19 construido (permisos y confirmación). Las rutas de las copias de seguridad suman su línea
+  `audit(...)`; los metadatos de cada copia suman la cabeza de la cadena (ADR-0050 §6). Si las dos están en curso a la
+  vez, la tarea de la auditoría hace esos dos cambios en las copias.
+- **Análisis y diseño:** [CU-21](../casos-de-uso/CU-21-auditoria.md), RF-AU-01 a RF-AU-22
+  ([auditoria.md](../requerimientos/auditoria.md)), el permiso `audit.manage`
+  ([permisos.md](../requerimientos/permisos.md)) y [ADR-0050](../adr/0050-auditoria.md) (aceptado). Falta la
+  planificación.
 
 ## 3. Parsers de planillas generados solos
 

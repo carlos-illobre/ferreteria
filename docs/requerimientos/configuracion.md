@@ -97,8 +97,9 @@ Diseño técnico:
   tenía al copiarla, y la pone al día con las migraciones de hoy, en una copia aparte. Abre una
   anomalía con cuál falló y por qué, o si las dos juntas tardan más que el umbral.
 - **RF-CF-20** `[SI]` **Registro de las operaciones de copia:** Administración muestra las últimas copias, pruebas y
-  restauraciones con su resultado. Quién cambió un ajuste, conectó o desconectó Drive, pidió una copia a mano o
-  restauró queda en la auditoría (RNF-25), también la restauración hecha por la terminal.
+  restauraciones con su resultado. Quién cambió un ajuste, conectó o desconectó Drive o pidió una copia a mano queda
+  en la auditoría (RNF-25, [auditoria.md](auditoria.md)). Una restauración hecha por la terminal no queda en la
+  auditoría: deja su aviso en Administración (RF-AU-02).
 
 ## Secretos y números de seguridad (ADR-0049)
 
