@@ -26,7 +26,6 @@ knows nothing of the application it lives in.
   `createSelection`, `useStore`, `runHook` for tests.
 - **Browser storage** (`storage/`): `localValue`, `sessionValue`, every key under the build's folder, so sites sharing
   an origin never read each other's; `keepStorageApart` for a page inside another page.
-- **Navigation** (`router/`): `useNavigate`, `routePath`, under the folder the build is served from.
 - **The app frame** (`frame/`): on the computer a side menu (collapsible, secondary sections inside «Más», counts as
   badges), a header with the title, the way back and the screen's buttons, and the section's tabs as a sliding
   segmented switch; on the phone the same header, the tabs, the screen's action bar and a bottom bar whose «Más» opens
@@ -47,7 +46,6 @@ client/   Preact and the browser; only the host's screens import it, never its s
   motion/isMotionReduced.ts
   storage/           localValue, sessionValue, storedValue, memoryStorage, keepStorageApart
   store/             useLoaded, loadFailure, createSelection, useStore, runHook
-  router/            useNavigate(): (path) => void; routePath(path)
   frame/createFrame.ts   createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
   frame/types.ts     MenuSection<T>, MenuTab<T>, FrameScreen, FrameSetup<T>
 THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with their notices
@@ -56,8 +54,9 @@ THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with 
 ## Plugging it in, step by step
 
 1. **Build:** Vite with `@preact/preset-vite` (CSS modules, `import.meta.env.BASE_URL`), TypeScript strict, the alias
-   `@modules` → `src/modules`. Dependencies: `preact`, `@preact/signals`, `preact-iso`; `valibot` for `es-ar`.
-2. **Lint rule:** `client/` imports only itself, `preact`, `preact/*`, `@preact/signals`, `preact-iso` and
+   `@modules` → `src/modules`. Dependencies: `preact` 11 and `@preact/signals`; `valibot` for `es-ar`. Any router: the frame gets
+   `useNavigate` from the host.
+2. **Lint rule:** `client/` imports only itself, `preact`, `preact/*`, `@preact/signals` and
    `@modules/es-ar/shared/*`; the host's server never imports `client/`; `localStorage` and `sessionStorage` only
    inside `client/storage/`.
 3. **Start:** the host's entry imports `client/theme/theme` (it loads every CSS file in its order) and sets
@@ -70,6 +69,7 @@ THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with 
      menu,                 // MenuSection<T>[]: id, name, short?, icon, key, count? (a getter), isMore?, tabs? | T
      screens,              // { id, path, title, parent?, isFrameless? }[]
      canOpen: (entry) => entry.permissions.every((id) => mine.has(id)),   // read while rendering
+     useNavigate,          // () => (path) => void, from the host's router
      brand: { name: "Mi app", mark: { light, dark }, logo: { light, dark } },
      Bands, HeaderButtons, SidebarFoot,   // the host's components (bands, header buttons, the menu's foot)
      moreFoot: () => [{ icon: "log-out", label: "Salir", isDanger: true, onClick: signOut }],

@@ -19,7 +19,7 @@
     `lib/theme`, `lib/motion`, `lib/format`, `lib/storage`, `@shared/dates`, `@shared/money` y, una vez,
     `@lib/http/HttpError` (`Toast/saveOrRetry.ts`, para reconocer «la persona no confirmó», RF-US-29).
   - `lib/theme` importa solo `lib/storage`; `lib/format/countText.ts` importa `@shared/money/formatThousands`.
-  - `lib/store`, `lib/storage`, `lib/motion` y `lib/router` no importan nada fuera de sí y de Preact/`preact-iso`.
+  - `lib/store`, `lib/storage` y `lib/motion` no importan nada fuera de sí y de Preact; `lib/router` usa `preact-iso`.
   - `lib/events` abre `/api/events`: es el canal con el servidor (ADR-0030), no una pieza de pantalla.
   - `@shared/dates` y `@shared/money` los usan también 47 archivos del servidor y las reglas de `src/shared`.
 - Hay 330 capturas aprobadas (`tests/visual/__screenshots__/`), que corren en cada PR. La primera carga mide 73,2 KB
@@ -31,7 +31,7 @@
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Cuántos módulos | **Dos: `ui-kit` (piezas, tema, estado de pantalla, navegación y marco) y `es-ar` (textos de montos, números y días)** | El servidor y las reglas usan `es-ar` sin cargar nada de pantalla; el marco se arma solo con piezas del kit y sus tokens | Un módulo depende de otro (`ui-kit → es-ar`): cambia la regla de ADR-0047 §1 |
+| Cuántos módulos | **Dos: `ui-kit` (piezas, tema, estado de pantalla y marco) y `es-ar` (textos de montos, números y días)** | El servidor y las reglas usan `es-ar` sin cargar nada de pantalla; el marco se arma solo con piezas del kit y sus tokens | Un módulo depende de otro (`ui-kit → es-ar`): cambia la regla de ADR-0047 §1 |
 | | Uno solo, `ui-kit`, con los textos en su `shared/` | Ninguna regla nueva entre módulos | El servidor importaría `@modules/ui-kit/shared/formatMoney`: un nombre que engaña; quien quiere solo los días copia todo el kit |
 | | Tres: `ui-kit`, `app-shell` (el marco) y `es-ar` | Quien no quiere el marco no lo copia | No hay un segundo uso del kit sin marco (12.4); el marco usa los tokens, `Menu`, `Icon`, `Slot`, `useViewport`: dos módulos que siempre van juntos; sin el marco, nada de él se carga igual (no se importa) |
 | Cómo llegan el menú, las pantallas y los permisos al marco | **`createFrame(setup)`, con datos y componentes del anfitrión** (como `createAllow`) | El marco no conoce permisos ni sesión: recibe `canOpen(entry)`; lo de Ferrebress queda en componentes que el anfitrión pasa | Un archivo más del anfitrión que lo arma |
@@ -55,7 +55,6 @@ src/modules/ui-kit/client/     Preact, browser only: the screens import it, the 
   motion/isMotionReduced.ts
   storage/                     localValue, sessionValue, storedValue, memoryStorage, keepStorageApart
   store/                       createSelection, useStore, useLoaded, loadFailure, runHook
-  router/                      useNavigate, routePath (both under the build's folder, ADR-0011)
   frame/                       the app frame (ADR-0009): createFrame, DesktopFrame, PhoneFrame, Sidebar, SideItem,
                                MoreButton, BottomBar, FrameTabs, BackLink, CompactHead, useScreenEnter, useMoreOpen,
                                shownSections, sectionOf, firstScreenOf, findScreen, types
@@ -95,6 +94,7 @@ interface FrameSetup<T> {
   menu: MenuSection<T>[];                       // counts as getters, read while rendering
   screens: FrameScreen[];
   canOpen: (entry: T) => boolean;               // read while rendering: follows the permissions (RF-US-24)
+  useNavigate: () => (path: string) => void;    // the host's router (Ferrebress: lib/router, preact-iso)
   brand: { name: string; mark: Shade; logo: Shade };       // Shade = { light: url; dark: url }
   Bands: ComponentType;                         // the bands over the header (FrameBanners)
   HeaderButtons: ComponentType<{ title: string }>;
@@ -114,9 +114,12 @@ createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
   «Agrandar el menú», «Minimizar el menú») quedan en castellano, como los de `lib/ui`.
 
 ### 3. Reglas que cambian (ESLint, alias, cobertura)
-- Se usa la carpeta `client/` que ya define `src/CONVENTIONS.md` (ADR-0052), con una excepción solo para `ui-kit`:
-  su `client/` importa también `preact`, `preact/*`, `@preact/signals`, `preact-iso` y `@modules/es-ar/shared/*`. El
-  `client/` de cualquier otro módulo sigue sin framework (solo él, su `shared/` y el DOM). Los `.css` de `client/` usan
+- **Regla general del `client/` de un módulo:** TypeScript con el DOM que importa solo a sí mismo y a su `shared/`, y
+  puede usar **Preact 11 y `@preact/signals`**, la pila de pantallas del proyecto (`preact`, `preact/*`,
+  `@preact/signals`). Nada más del frente: ni `preact-iso`, ni `@lib`, `@domain`, `@app`, `@features`. Vale para todo
+  módulo (el editor BPMN de ADR-0051 también la usa); el de Anomalías (ADR-0052) simplemente no usa Preact. La primera
+  tarjeta de construcción que crea un `client/` con Preact amplía esa línea de `src/CONVENTIONS.md` y la regla de ESLint.
+- El kit además importa `@modules/es-ar/shared/*` (la única dependencia entre módulos, §1). Los `.css` de `client/` usan
   solo `var(--x)` de `theme/`. Como el `client/` del kit tiene subcarpetas, «nunca por encima de su carpeta» se mide por
   profundidad, como en `src/backend`.
 - `frontend` importa `client/` y `shared/` de un módulo (ya está en `CONVENTIONS.md`); `backend` y `src/shared`, nunca
@@ -124,7 +127,7 @@ createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
 - Se quita la excepción `lib → @shared/dates, @shared/money`; la de `localStorage`/`sessionStorage` pasa a
   `src/modules/ui-kit/client/storage/**`.
 - Alias: ninguno nuevo (`@modules`). Requiere Vite (módulos CSS, `import.meta.env.BASE_URL`) y TypeScript estricto.
-- Cobertura: `src/modules/**/*.ts` al 100 % salvo `src/modules/ui-kit/client/{ui,theme,motion,router,frame}/**`, de los
+- Cobertura: `src/modules/**/*.ts` al 100 % salvo `src/modules/ui-kit/client/{ui,theme,motion,frame}/**`, de los
   que se listan los mismos que hoy (`Toast/sendWithUndo.ts`) más los `.ts` del marco que hoy están al 100 %
   (`shownSections`, `sectionOf`, `firstScreenOf`, `findScreen`). `store/` y `storage/` siguen al 100 %.
 
@@ -132,7 +135,7 @@ createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
 | Qué | Usa | Licencia |
 |---|---|---|
 | `es-ar` | `valibot` (solo `isoDaySchema`) | MIT |
-| `ui-kit` | `preact` 11, `@preact/signals`, `preact-iso` (router y marco), `es-ar` | MIT |
+| `ui-kit` | `preact` 11, `@preact/signals`, `es-ar` | MIT |
 | Íconos | SVG de Lucide 0.460 copiados (ADR-0013), `client/ui/Icon/iconPaths.ts`, `morePaths.ts`; el de `Calendar/DateField.tsx` | ISC: conservar el aviso |
 | Fuentes | Kanit y Manrope en `client/theme/fonts/` con su `OFL.txt` | SIL OFL 1.1: incluir la licencia, no venderlas solas |
 
@@ -149,7 +152,7 @@ rutas. Ninguna librería nueva.
 | `src/frontend/lib/motion/isMotionReduced.ts` | `src/modules/ui-kit/client/motion/` |
 | `src/frontend/lib/storage/*` | `src/modules/ui-kit/client/storage/` |
 | `src/frontend/lib/store/*` | `src/modules/ui-kit/client/store/` |
-| `src/frontend/lib/router/useNavigate.ts`, `app/routePath.ts` | `src/modules/ui-kit/client/router/` |
+| `src/frontend/lib/router/useNavigate.ts`, `app/routePath.ts` | quedan en Ferrebress (usan `preact-iso`); el marco recibe `useNavigate` en su `setup` |
 | `src/frontend/lib/ui/**` (79 carpetas e `index.ts`) | `src/modules/ui-kit/client/ui/` (+ `Toast/toastSettings.ts`) |
 | `app/frame/{DesktopFrame,PhoneFrame,Sidebar,SideItem,MoreButton,BottomBar,FrameTabs,BackLink,CompactHead}.tsx` y sus `.module.css`, `useScreenEnter.ts`, `useMoreOpen.ts`, `frameProps.ts` | `src/modules/ui-kit/client/frame/` (sin `Brand` fijo ni «Salir»: llegan del `setup`) |
 | `app/{sectionOf,firstScreenOf,findScreen}.ts`, la regla de `app/shownMenu.ts`, los tipos de `app/menu.ts` | `src/modules/ui-kit/client/frame/` (`shownSections`, `types.ts`) |
@@ -163,9 +166,9 @@ hacerlos con pocos PR abiertos.
 
 | # | Paso | Tamaño | Qué prueba que nada cambió |
 |---|---|---|---|
-| 1 | Reglas: ESLint para el `client/` del kit (Preact), el sentido `ui-kit → es-ar`, cobertura, `CONVENTIONS.md`; sin mover código | S | No cambia `src/` fuera de configuración: capturas, e2e y `pnpm size` iguales |
+| 1 | Reglas: el `client/` con Preact 11 y `@preact/signals` en `CONVENTIONS.md` y ESLint, el sentido `ui-kit → es-ar`, cobertura, `CONVENTIONS.md`; sin mover código | S | No cambia `src/` fuera de configuración: capturas, e2e y `pnpm size` iguales |
 | 2 | `es-ar`: mover `money`, `dates`, `lib/format`; ~245 archivos (servidor, `shared`, pantallas); pruebas para lo de `lib/format` que quede sin cubrir al 100 % | M | Pruebas del servidor y de `shared` intactas; las 330 capturas sin cambios |
-| 3 | `ui-kit` base: `theme` (CSS, fuentes, paletas, `fade`), `motion`, `storage`, `store`, `router`; ~280 archivos | M | Las 330 capturas (claro y oscuro, cuatro paletas en Configuración): el orden del CSS no cambia; e2e de preferencias (`preferences.spec.ts`) y de la demo |
+| 3 | `ui-kit` base: `theme` (CSS, fuentes, paletas, `fade`), `motion`, `storage`, `store`; ~250 archivos | M | Las 330 capturas (claro y oscuro, cuatro paletas en Configuración): el orden del CSS no cambia; e2e de preferencias (`preferences.spec.ts`) y de la demo |
 | 4 | `ui-kit/client/ui`: las 79 carpetas, `toastSettings` en lugar de `HttpError`; ~540 archivos | L | Las 330 capturas; `sendWithUndo.test.ts` con un error inventado; e2e de «Deshacer» y «Reintentar» |
 | 5 | `ui-kit/client/frame`: `createFrame`, `frameSetup.ts`, `AppFrame` lo usa; pruebas de `shownSections` con un menú inventado | M | Capturas de cada pantalla en computadora y celular (menú, «Más», pestañas, volver); `shownMenu.test.ts` y `homeScreen.test.ts` siguen iguales; e2e `permissions.spec.ts`, `everyScreen.spec.ts` |
 | 6 | Cierre: README de los dos módulos «extraído», `THIRD-PARTY.md`, `TERCEROS.md`, rutas en ADR-0007, 0008, 0012, 0013 y `CONVENTIONS.md` | S | Solo documentos y rutas |
@@ -220,7 +223,7 @@ que hoy se exige (§3).
 
 ## Lo que se pierde
 - Un módulo depende de otro (`ui-kit → es-ar`), contra ADR-0047 §1 tal como está escrito.
-- El `client/` del kit usa Preact, a diferencia del de Anomalías: la regla de `client/` tiene una excepción con nombre.
+- El `client/` de un módulo puede usar Preact: un proyecto con otro framework no copia el kit tal cual.
 - El kit no está al 100 % de cobertura unitaria como los otros módulos: sus piezas las prueban las capturas de
   Ferrebress, que no viajan con él.
 - Tres PR grandes de imports (pasos 2 a 4) que chocan con cualquier rama abierta.
