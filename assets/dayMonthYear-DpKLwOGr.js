@@ -1,1 +1,0 @@
-import{sr as e}from"./index-CcaFyNdR.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

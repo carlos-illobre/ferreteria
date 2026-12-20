@@ -1,0 +1,1 @@
+import{cr as e}from"./index-kd6Gp_sz.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

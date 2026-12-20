@@ -1,1 +1,0 @@
-import{Br as e,Er as t,Fr as n,Ir as r,Rr as i}from"./index-CcaFyNdR.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(t(i,{children:o}),s)};export{a as t};
