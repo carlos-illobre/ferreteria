@@ -57,6 +57,10 @@ del catálogo compara la tabla con el código).
   Administración (P-16), antes de `fixed.removeAccount`; id `backups.manage`; nombre «Copias de seguridad»; qué deja
   hacer: «Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar sus ajustes
   (cada cuántas horas, copia de cierre, cuántas se guardan, prueba de restauración y avisos).»; necesita: —; **exclusivo** (pide confirmar, RF-US-29).
+- **Actividad** (CU-21, [ADR-0050](../adr/0050-auditoria.md)): pantalla Actividad (P-21, nueva, después de Roles); id
+  `audit.manage`; nombre «Actividad»; qué deja hacer: «Ver qué hizo cada persona en la aplicación, revisar que nadie
+  haya cambiado ese registro y elegir cuántos años se guarda.»; necesita: —; **exclusivo** (ver no pide confirmar;
+  cambiar cuántos años se guarda sí, RF-US-29).
 
 ## Sin permiso
 

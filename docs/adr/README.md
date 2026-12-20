@@ -51,7 +51,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0020](0020-estructura-con-backend.md) | Estructura del backend dentro del repositorio | Aceptado (arquitectura) |
 | [0021](0021-base-de-datos-sqlite.md) | Base de datos SQLite | Aceptado (arquitectura) |
 | [0022](0022-acceso-a-datos-y-migraciones.md) | Acceso a datos con Kysely, portable a PostgreSQL | Aceptado (arquitectura) |
-| [0023](0023-montos-cantidades-fechas-y-stock.md) | Montos, cantidades, fechas, stock y lugar para la auditoría futura | Aceptado (arquitectura) |
+| [0023](0023-montos-cantidades-fechas-y-stock.md) | Montos, cantidades, fechas, stock y punto de enganche de la auditoría | Aceptado (arquitectura) |
 | [0024](0024-metricas-de-los-supuestos.md) | Métricas de los supuestos | Aceptado (arquitectura) |
 | [0025](0025-planillas-y-parsers.md) | Planillas: parsers en código, pedidos por issue y solo la última planilla | Aceptado (arquitectura) |
 | [0026](0026-archivos-y-fotos.md) | Archivos y fotos | Aceptado (arquitectura) |
@@ -74,6 +74,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0047](0047-roles-y-permisos.md) | Roles y permisos: módulo reutilizable `src/modules/access/`, permiso declarado en cada ruta y verificado en el servidor | Aprobado |
 | [0048](0048-copias-de-seguridad-en-google-drive.md) | Copias de seguridad de la base, fuera del servidor, en Google Drive | Aceptado (arquitectura) |
 | [0049](0049-secretos-y-numeros-desde-administracion.md) | Ajustes, secretos y números de la aplicación: qué va en `env`, qué en Administración y con qué resguardos | Aceptado (arquitectura) |
+| [0050](0050-auditoria.md) | Auditoría: módulo reutilizable `src/modules/audit/`, una línea `audit(...)` en cada ruta que cambia algo | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 

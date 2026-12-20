@@ -44,7 +44,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
      cuánto ocupan en Drive;
    - la próxima copia y la próxima prueba;
    - las últimas operaciones: copias, pruebas, alertas y restauraciones, con su resultado (quién hizo qué queda en la
-     auditoría);
+     auditoría, [CU-21](CU-21-auditoria.md));
    - «Hacer una copia ahora» y «Desconectar».
 2. Si hay cambios sin copiar hace más que el umbral: «Hay cambios sin copiar desde hace N horas.»
 
@@ -63,7 +63,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
    del local se cambia en su propio ajuste de Administración.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
-   quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría.
+   quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría
+   ([CU-21](CU-21-auditoria.md)).
 
 ## Flujo — desconectar
 1. Toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están quedan.») y confirma

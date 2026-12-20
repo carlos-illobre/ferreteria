@@ -1,14 +1,14 @@
-# ADR-0023 — Montos, cantidades, fechas, stock y lugar para la auditoría futura
+# ADR-0023 — Montos, cantidades, fechas, stock y punto de enganche de la auditoría
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-IN-01, RF-LP-12, RF-RE-04; RNF-25
+- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-IN-01, RF-LP-12, RF-RE-04; RNF-25; RF-AU-01, RF-AU-12
 
 ## Contexto
 Las listas traen precios con hasta 4 decimales (7.399,9021). El total se redondea hacia arriba a un
 múltiplo ($1000, RF-PR-06): en coma flotante, un total de exactamente 1000 puede dar 1000,0000000001 y
 redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0,2 da
-0,30000000000000004. La auditoría está fuera del MVP pero tiene que poder sumarse sin rehacer nada.
+0,30000000000000004. La auditoría (ADR-0050) se suma sin rehacer nada.
 
 ## Alternativas consideradas
 | Alternativa | A favor | En contra |
@@ -32,9 +32,11 @@ redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0
    que pide la funcionalidad (hora de la venta, fecha del conteo, del pago) son datos del negocio.
 6. **Quién, como dato del negocio:** solo cinco casos guardan el usuario (`user_id`) en su tabla: precio
    a mano, reporte de Sugerencias, anomalía, movimiento de stock, apertura y cierre de caja.
-7. **Auditoría (fuera del MVP):** nada más guarda quién hizo la operación. Toda escritura pasa por la
-   transacción del pedido, que conoce la sesión; la auditoría futura será un módulo aparte enganchado a
-   ese único punto (`audit_log` en su propia tabla), sin tocar las tablas del negocio.
+7. **Auditoría:** fuera de esos cinco casos, ninguna tabla del negocio guarda quién hizo la operación. Toda
+   escritura pasa por la conexión de la base, en la transacción del pedido, que conoce la sesión: ahí toma el antes y
+   el después el módulo aparte `src/modules/audit/` (ADR-0050), con sus propias tablas (`audit_entry`, `audit_change`),
+   sin tocar las del negocio. Cada ruta que cambia algo lo declara en una línea, `audit("…")`, junto a su permiso. Los
+   cinco casos siguen siendo datos del negocio; el registro tiene además la acción de la persona (RF-AU-12).
 
 ## Justificación
 - **Seguridad de los datos:** desaparece el único error dañino (cobrar un múltiplo de más).
