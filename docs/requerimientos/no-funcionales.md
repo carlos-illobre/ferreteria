@@ -197,7 +197,9 @@ siguiente (sin pedidos extra).
 | `time.appStart` | < 1,5 s | Dispositivo | Igual | ADR-0006; ADR-0036 |
 | `time.photoRead` | < 15 s | Servidor | Igual | ADR-0034 |
 | `time.server` | p95 < 0,2 s por ruta | Servidor | Igual | ADR-0019; ADR-0021; ADR-0022 |
+| `bpmn.checkMs` | < 50 ms por diagrama de 512 KB | Servidor, en cada guardado de un diagrama | > 200 ms | ADR-0051 |
 | `js.firstLoad` | < 100 KB gzip | Build (`pnpm size`, ya existe) | Lo supera (falla el PR) | ADR-0006 |
+| `js.bpmnEditor` | < 40 KB gzip (editor de diagramas, aparte de la primera carga) | Build (`pnpm size`) | Lo supera (falla el PR) | ADR-0051 |
 | `data.cellularPerMonth` | < 100 MB por celular | Servidor: bytes de cada sesión, separados por tipo de conexión que informa el dispositivo | > 100 MB | ADR-0028; ADR-0029; ADR-0026 |
 | `battery.proxies` | Sin supuesto numérico | Dispositivo: minutos en pantalla, con cámara encendida y con conexión en tiempo real | Cámara > 60 min/día, o queja del empleado | ADR-0030; ADR-0035 |
 | `uptime.window` | Sin objetivo fijo: se mide en la ventana de servicio | Dispositivo: desde que el servidor dejó de responder hasta que volvió; servidor: arranques sin apagado previo (ADR-0024) | Cae dos meses seguidos | ADR-0032; ADR-0021 |
