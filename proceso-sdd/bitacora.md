@@ -846,3 +846,15 @@ Las entradas no hablan del producto, solo del proceso.
   con lo que cuesta construirlas, y el dueño elige cuáles valen la pena ahora.
 - **Corrección:** al rechazar una función, el agente revisa qué textos ya aprobados la prometían (Privacidad
   prometía volver a borrar al restaurar) y los vuelve a presentar.
+
+## Entrada 61 — Auditoría, anomalías y avisos: para qué sirve cada uno
+- **Decisión de proceso:** el dueño definió los tres mecanismos.
+  - **Auditoría:** qué hizo cada usuario; solo acciones, nunca lo que consultó o vio, con sus intentos fallidos del
+    flujo normal.
+  - **Anomalías:** reporte automático de incidencias, errores del sistema y ataques; lo que no debería haber pasado.
+  - **Avisos por permiso:** lo puramente informativo.
+- **Corrección:** el agente había diseñado la auditoría registrando cada fila que cambia en la base, también lo que
+  hace el sistema solo. El dueño la quiere como la historia de lo que hace cada persona: una entrada por acción, y una
+  importación es una sola acción.
+- **Decisión de proceso:** cada módulo transversal (roles, auditoría, anomalías, BPMN, teclado) se diseña aparte y
+  reutilizable, para que un proyecto nuevo pueda copiarlo.
