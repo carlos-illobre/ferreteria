@@ -56,6 +56,8 @@ export default defineConfig({
       AI_READER: "invented",
       // RF-US-13: an invented contact for Privacidad.
       CONTACT_EMAIL: "consultas@ejemplo.com",
+      // RF-US-21: the owner's account, the invented user that already holds both fixed roles: no role changes.
+      OWNER_EMAIL: "usuario1@ejemplo.com",
       // RF-US-14: read by the build, like the image's in deploy.yml: «Probar la demo» on Ingreso.
       VITE_PUBLIC_DEMO_URL: e2eDemoUrl,
     },

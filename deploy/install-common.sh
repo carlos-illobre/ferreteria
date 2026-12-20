@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs or restores the app of app.conf on a shared Ubuntu machine (ADR-0032 §2–3, §6; ADR-0043 §1–3;
-# ADR-0045), generic: rootless Podman under its own user, the Quadlet, the env file, the automatic deploy, the
-# socket Caddy reaches the app on (no port), the Caddy site and, if deploy/app-setup.sh exists, the app's own steps. Idempotent: run it again to repair,
+# ADR-0045), generic: rootless Podman under its own user, the Quadlet, the env file, the automatic deploy and the
+# owner's notices, the socket Caddy reaches the app on (no port), the Caddy site and, if deploy/app-setup.sh exists,
+# the app's own steps. Idempotent: run it again to repair,
 # restore or bring the server's scripts and units up to date. It only adds: it touches no other user, container
 # or site, and never rewrites the main Caddyfile: by default it appends one import line; with --caddy-sites-dir
 # it leaves it alone, but for removing that line if an earlier run added it (install-caddy.sh). A provider's
@@ -190,12 +191,12 @@ start_container() {
   wait_health
 }
 
-# The server's copies of switch.sh, signature.sh, ntfy-listen.sh and app.conf, root's and read-only for the user,
-# in DEPLOY_HOME, outside the user's home; the folder an older install used inside it goes.
+# The server's copies of switch.sh, signature.sh, ntfy-listen.sh, notice.sh and app.conf, root's and read-only for
+# the user, in DEPLOY_HOME, outside the user's home; the folder an older install used inside it goes.
 install_scripts() {
   install -d -m 755 -o root -g root "$DEPLOY_HOME"
   install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/signature.sh" "$DEPLOY_DIR/ntfy-listen.sh" \
-    "$DEPLOY_HOME/"
+    "$DEPLOY_DIR/notice.sh" "$DEPLOY_HOME/"
   install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_HOME/"
   # Root's own files there, so root removes them; rm never follows a link, neither the folder nor inside it.
   rm -rf -- "$APP_HOME/deploy"
@@ -203,20 +204,23 @@ install_scripts() {
 
 # The automatic deploy (ADR-0032 §4–5): the listener (one outgoing connection, no port) and the deploy service as
 # units of the user, both enabled (the deploy one runs once when the machine starts). The sandboxing that needs
-# user namespaces goes in a drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it).
+# user namespaces goes in a drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it). And the
+# owner's notices (notice.sh), sent to the same topic when the app leaves one in data/notices/: a path unit, enabled
+# and started now, so a notice left by this install's start goes at once.
 install_deploy() {
   local units=$APP_HOME/.config/systemd/user unit
   # The listener's state folder exists before it starts: with ProtectHome=read-only it can only write there.
   as_app install -d -m 700 "$APP_HOME/.config/systemd" "$units" "$APP_HOME/.local" \
     "$APP_HOME/.local/state" "$APP_HOME/.local/state/$APP_NAME-listen"
-  for unit in listen deploy; do
-    render "$unit.service" | write_as_app "$units/$APP_NAME-$unit.service"
+  for unit in listen.service deploy.service notice.service notice.path; do
+    render "$unit" | write_as_app "$units/$APP_NAME-$unit"
   done
   as_app grep -qx '[0-9a-f]\{32,64\}' "$APP_HOME/ntfy-topic" || fail "Falta el tema de ntfy en $APP_HOME/ntfy-topic."
   sandbox_listener "$units/$APP_NAME-listen.service.d"
   as_app systemctl --user daemon-reload
   as_app systemctl --user enable "$APP_NAME-deploy.service"
   as_app systemctl --user enable "$APP_NAME-listen.service"
+  as_app systemctl --user enable --now "$APP_NAME-notice.path"
   as_app systemctl --user restart "$APP_NAME-listen.service"
   sleep 5
   if as_app systemctl --user is-active --quiet "$APP_NAME-listen.service"; then
@@ -283,8 +287,9 @@ main() {
   install_scripts
   pull_image
   start_container
-  install_deploy
+  # Before the deploy listener: a notice it gets would restart the container under app_setup (DEP-13).
   app_setup
+  install_deploy
   install_caddy_site
   verify_site
   report_host

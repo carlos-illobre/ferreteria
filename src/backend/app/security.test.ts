@@ -33,6 +33,7 @@ const forAnyone = [
   "POST /api/login/signOut",
   "POST /api/login/confirm/options",
   "POST /api/login/confirm/fingerprint",
+  "POST /api/login/confirm/google",
   "GET /api/settings/preferences",
   "POST /api/settings/preferences",
   "POST /api/feedback/shot",

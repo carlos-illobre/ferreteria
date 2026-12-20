@@ -739,7 +739,7 @@ Cada corrección: una prueba permanente reproduce cada hallazgo de su tarjeta (f
 cita el id del hallazgo y el requisito o la sección del ADR que protege. Ninguna cambia ADR-0047, los requerimientos
 ni los casos de uso: si hace falta un cambio de la especificación que la tarjeta no dice, para y avisa.
 
-**S1a · Una huella nueva pide prueba reciente** (SRV-1, SRV-6; RF-US-29, RF-US-33, ADR-0047 §8) — M · pendiente
+**S1a · Una huella nueva pide prueba reciente** (SRV-1, SRV-6; RF-US-29, RF-US-33, ADR-0047 §8) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §8, ADR-0031 §1 a §3; RF-US-29, RF-US-33; `src/backend/login/` (registrar la huella,
   `confirm/*`, `googleConfirm.ts`), `app/access.ts`.
@@ -759,7 +759,7 @@ ni los casos de uso: si hace falta un cambio de la especificación que la tarjet
   aprobó las capturas.
 
 **S1b · Nadie da más permisos de los que tiene** (SRV-2, SRV-3, SRV-4, SRV-10; RF-US-20, RF-US-25, RF-US-32,
-ADR-0047 §2 y §3) — M · pendiente
+ADR-0047 §2 y §3) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §2 y §3; RF-US-18, RF-US-20, RF-US-25, RF-US-32; permisos.md; `src/modules/access/` (y su
   `README.md`), `src/backend/roles/`, `src/backend/admin/`; `features/roles/`, `features/admin/`.
@@ -781,7 +781,7 @@ ADR-0047 §2 y §3) — M · pendiente
   aprobó las capturas.
 
 **S1c · El dispositivo olvida lo que ya no puede ver** (UI-1, UI-2, UI-12; RF-US-24, RF-US-31, RNF-29, ADR-0029 §4,
-ADR-0047 §4 y §5) — M · pendiente
+ADR-0047 §4 y §5) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §4 y §5, ADR-0029 §4; RF-US-24, RF-US-31, RNF-29; `app/session.ts`, `app/App.tsx`, `app/frame/`
   (`SessionLayer.tsx`, `ScreenLacking.tsx`), `domain/DeviceCatalog/`, `domain/Access/canDo.ts`, la venta en curso
@@ -820,7 +820,7 @@ ADR-0047 §4 y §5) — M · pendiente
 - **Pruebas:** una por hallazgo, como dice S1.
 - **Listo cuando:** el responsable aprobó las capturas de los textos que cambian.
 
-**S1e · Cada archivo pide el permiso de su pantalla** (SRV-5, UI-5; RF-US-19, RF-US-24, ADR-0047 §3) — M · pendiente
+**S1e · Cada archivo pide el permiso de su pantalla** (SRV-5, UI-5; RF-US-19, RF-US-24, ADR-0047 §3) — M · hecha
 - **Depende de:** S1.
 - **Lee:** ADR-0047 §3; RF-US-19, RF-US-24; permisos.md; `src/backend/files/`, `src/backend/app/commonRoutes.ts` y
   `serveFile.ts`, y cada punto que guarda un archivo (capturas de Sugerencias, fotos leídas, planillas, fotos de
@@ -836,7 +836,7 @@ ADR-0047 §4 y §5) — M · pendiente
 - **Listo cuando:** una cuenta sin el permiso de la pantalla dueña recibe 403 o 404 por cada tipo de archivo.
 
 **S1f · Los roles fijos van a un correo propio** (DEP-1, DEP-2, DEP-3, DEP-4, DEP-5, DEP-8, DEP-9, DEP-13; RF-US-13,
-RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · pendiente
+RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · hecha
 - **Depende de:** S1. En producción, además, A10.
 - **Lee:** ADR-0047 §6 y §9, ADR-0031 §10, ADR-0032; RF-US-13, RF-US-21, RF-US-30; `src/backend/roles/onStart.ts`,
   `src/backend/privacy/`, la regla de correo de `src/shared/admin/schemas.ts`; `deploy/` (`app-setup.sh`, los

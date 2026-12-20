@@ -15,6 +15,8 @@ export interface Role {
   permissions: string[];
   // How many people have it.
   people: number;
+  // Someone with Administrador has it: it changes only with «Roles de un Administrador» (ADR-0047 §2).
+  isHeldByAdmin?: true;
   // What the screen read: a save over a newer one is refused (RF-US-27).
   version: number;
   fixed?: FixedRoleKey;
@@ -30,6 +32,8 @@ export interface RoleChoice {
   id: string;
   name: string;
   description: string;
+  // What it grants, with what they need: it is given only by whoever holds them all (canDelegate).
+  permissions: string[];
   fixed?: FixedRoleKey;
 }
 

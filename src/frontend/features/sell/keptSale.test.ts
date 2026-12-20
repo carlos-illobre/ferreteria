@@ -2,7 +2,7 @@
 // Vender opens with the product another screen sent to it (RF-US-07); «Salir» forgets it (RNF-29).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionValue } from "@lib/storage/sessionValue";
-import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
+import { catalogReader, deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import { customers } from "@domain/mocks/customers";
 import type { SaleLine } from "@shared/sell/types";
@@ -83,6 +83,8 @@ describe("the sale kept on the device", () => {
   it("ADR-0029: on a page just opened, the device's catalog is read before placing the lines", async () => {
     sessionValue.write("ferrebress-sale", JSON.stringify(kept));
     deviceRows.value = [];
+    // The account arrived and may read the catalog (app/session.ts).
+    await catalogReader(true, false);
     expect((await loadSell()).lines.value).toEqual([kept.lines[0]]);
   });
 
