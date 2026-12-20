@@ -1,6 +1,6 @@
 # ADR-0056 — Avisos por permiso: módulo reutilizable `src/modules/notices/`
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-US-21, RF-CF-04; ADR-0021, ADR-0022, ADR-0047 §1 y §9, ADR-0048 §11.10,
   ADR-0049 §3.4, ADR-0050 §7, ADR-0052 §2

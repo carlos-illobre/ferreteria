@@ -1,7 +1,7 @@
 # Notices module: short notices by permission
 
 > **Not extracted yet.** This folder holds only this README: the design is
-> [ADR-0056](../../../docs/adr/0056-modulo-avisos-por-permiso.md) (status «Propuesto»). Today the code lives in
+> [ADR-0056](../../../docs/adr/0056-modulo-avisos-por-permiso.md) (status «Aceptado (arquitectura)»). Today the code lives in
 > `src/shared/notices/` and `src/backend/app/openNotice.ts`, `noticesOf.ts`. When the extraction is done this note goes
 > away and the files below exist.
 
