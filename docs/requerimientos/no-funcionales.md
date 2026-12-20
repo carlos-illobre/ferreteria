@@ -142,7 +142,7 @@ depende de él.
   bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
 - **RNF-25** `[SI]` **Auditoría en el MVP:** toda acción en la aplicación queda registrada con quién, qué, cuándo,
   dónde y por qué (el permiso y el rol que la permitieron), por su propia ampliación
-  ([ampliaciones.md](../plan/ampliaciones.md) 2), enganchada al único punto de escritura (ADR-0023 §7). El detalle
+  ([ampliaciones.md](../plan/ampliaciones.md) 1), enganchada al único punto de escritura (ADR-0023 §7). El detalle
   está en esa ampliación. Los cinco casos en que la funcionalidad muestra quién hizo algo (precio a mano,
   Sugerencias, anomalías, movimientos de stock, apertura y cierre de caja) guardan además el usuario como **dato del
   negocio**.

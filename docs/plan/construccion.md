@@ -2,13 +2,15 @@
 
 - **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores) y la
   parte de K4 que espera el despliegue automático andando (A5). La ampliación «Roles y permisos» (D5, P1 a P6, S1 y sus
-  correcciones S1a a S1f) está terminada. Cada tarjeta dice si está hecha.
+  correcciones S1a a S1f) está terminada. Las ampliaciones «Copias de seguridad en Google Drive» (C1 a C17, D6 y S2) y «Secretos y ajustes
+  públicos desde Administración» (D7, T1 a T5 y S3) están planificadas: ninguna de sus tarjetas está hecha. Cada
+  tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
   pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
   el despliegue en el único ambiente (pruebas, RNF-18).
-- **Marco:** ADR-0019 a ADR-0047, `src/CONVENTIONS.md`. El frontend ya está hecho con datos de prueba
+- **Marco:** ADR-0019 a ADR-0049, `src/CONVENTIONS.md`. El frontend ya está hecho con datos de prueba
   ([plan del frontend](construccion-frontend.md)); sus «Reglas que siguen vigentes» rigen también acá.
-- **Fuera del MVP:** producción con dos instancias y despliegue sin corte, respaldos, observabilidad y
+- **Fuera del MVP:** producción con dos instancias y despliegue sin corte, observabilidad y
   alertas, auditoría (también la de los cambios de roles y permisos), trabajo sin conexión, pantalla de
   indicadores, notificaciones push.
 - **Ampliaciones pedidas que siguen:** [ampliaciones.md](ampliaciones.md).
@@ -60,7 +62,13 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | `app/session.ts` | V1 | Solo lo leen |
 | Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `lib/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
 | Workflows de GitHub | Uno por propósito: revisión (B0), visuales y publicación (B5), recorridos completos (B8), despliegue (I1, I3) | No tocan los de otro |
-| `deploy/` | I1 → I2 → I3, en orden | — |
+| `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14 y T5, nunca a la vez | — |
+| Avisos por permiso en cualquier pantalla (`NoticePlace`, la suma de tipos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su `src/shared/<f>/noticeKinds.ts` |
+| `data/secrets/` (`backend/app/secretFiles.ts`) | C3 | Solo lo usan (C8, T3, T4) |
+| Tablas del negocio y técnicas (`backend/backup/tableKinds.ts`) | C4 | Una tabla nueva se clasifica en el PR de su migración: una línea |
+| `backend/backup/routes.ts` y `backend/backup/onStart.ts` | C8 y C12 los crean | C16 suma sus rutas; C13 y C14, una línea cada una en `onStart.ts` |
+| `features/admin/` en las ampliaciones | C6 (el horario), D7 y T2 (los datos públicos) | Piezas nuevas en archivos nuevos; en `AdminDesktop`, `AdminPhone`, `mocks/api.ts` y `paramGroups.ts`, una línea cada una; la que llega segunda mergea `main` |
+| Menú (`app/menu.ts`), permisos.md, `db/schema.ts`, el glosario de `src/CONVENTIONS.md` en las ampliaciones | — | Una línea por pantalla, permiso, tabla o término; la que llega segunda mergea `main` |
 
 **Modo de datos de prueba** (lo arma B5): en modo `mocks`, un import de `<carpeta>/<nombre>` se resuelve a
 `<carpeta>/mocks/<nombre>.ts` si existe. Lo usan `pnpm dev`, la publicación de cada rama, las pruebas
@@ -866,6 +874,586 @@ RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · hecha
 - **Pruebas:** una por hallazgo, como dice S1; las pruebas de `deploy/`, también como usuario sin root.
 - **Listo cuando:** las pruebas están en verde y el README dice el paso de A10.
 
+### Ampliación: copias de seguridad en Google Drive
+
+Pedida por el responsable (CU-20, RF-CF-04 a RF-CF-15, RF-CF-18, RF-CF-20,
+[permisos.md](../requerimientos/permisos.md) `backups.manage`, [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md);
+`data/secrets/` de [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §3). Sigue el proceso de una
+ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas son la planificación, **pendientes**.
+
+**Todas las tarjetas de esta ampliación:**
+- Las que tienen rutas o pantalla siguen la [receta de una rebanada](#receta-de-una-rebanada) y «Una pantalla nueva con
+  permisos» de `src/CONVENTIONS.md`.
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta. La cobertura queda en 100 %.
+- **Cambio visible:** antes del PR, capturas para que las apruebe el responsable: «actual» y «con cambios» (en una
+  pantalla nueva, solo «con cambios»), claro y oscuro, 1366 × 768 y 390 × 844, escala 2, y un webm de cada animación
+  nueva. El celular tiene todo lo de la computadora.
+- **Números:** todo número es un ajuste acotado (mínimo y máximo en el código). Los de ADR-0048 §8 los crea C5 y se
+  cambian en «Copias de seguridad» (D6, C16). El horario del local lo crea C6, con su campo. Los demás números que
+  agregue una tarjeta (reintentos, tiempos de espera, tamaño de cada parte de la subida, vigencia del estado de
+  conectar) los declara C5 con el inicial y los límites que propone; su campo en pantalla es de la ampliación
+  «Todo número se configura en Administración» ([ampliaciones.md](ampliaciones.md)). Los de seguridad (la vigencia del
+  estado de conectar, la hora de la copia de cierre sin horario) llevan además los resguardos de RF-CF-17 cuando
+  llegue ese campo.
+- **Auditoría y anomalías, detrás de una costura:**
+  - La auditoría (ADR-0050, en diseño) y las anomalías por permiso (en diseño) todavía no existen. Ninguna tarjeta las
+    espera, salvo C17.
+  - **Problemas:** las fallas («Anomalías» en ADR-0048 §11.10) pasan por `reportBackupProblem` (C5). Hasta C17 solo
+    quedan en `backup_run`: el estado y el registro de «Copias de seguridad» las muestran, y Anomalías no.
+  - **Quién hizo qué:** hasta C17, las rutas llevan solo `allow(...)` y la restauración por SSH queda «sin auditar».
+  - **Avisos:** lo informativo usa ya «Avisos por permiso» (`permission_notice`, `openNotice`,
+    `src/shared/notices/noticeKinds.ts`).
+
+**Paralelización:**
+- C1 va primero (ADR-0048 §13): nada de lo que depende de Google se construye antes de su resultado.
+- C2 (avisos en cualquier pantalla) y C3 (`data/secrets/`) no dependen de Google y corren desde el primer día. Las
+  usan también los secretos.
+- Con C1 mergeada corren a la vez D6 (solo `features/backup/` y su línea del menú), C4 (`tableKinds.ts`), C5
+  (`src/shared/backup/` y el modelo), C12 (archivos que faltan) y C15 (Privacidad).
+- Después de C5, C6 (horario) y C7 (cliente de Drive), en carpetas distintas. Después de C7, C8 (conectar, dueña de
+  `routes.ts`) y C9 (la copia).
+- Después de C9, C10 (retención) y C11 (prueba de restauración) a la vez. Después C13 (temporizador) y C14 (SSH).
+- C16 junta todo en la pantalla. No se paraleliza más: comparten la copia y el registro de operaciones.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 | C1 · C2 · C3 |
+| 1 (C1 mergeada) | D6 · C4 · C5 · C12 · C15 |
+| 2 | C6 · C7 |
+| 3 | C8 · C9 |
+| 4 | C10 · C11 |
+| 5 | C13 · C14 |
+| 6 | C16 |
+| 7 | S2 · C17 (cuando estén la auditoría y las anomalías por permiso) |
+
+```mermaid
+graph LR
+  C1 --> D6
+  C2 --> D6
+  C1 --> C4
+  C1 --> C5
+  C2 --> C5
+  C1 --> C12
+  C1 --> C15
+  C5 --> C6
+  C5 --> C7
+  C3 --> C8
+  C7 --> C8
+  C4 --> C9
+  C7 --> C9
+  C9 --> C10
+  C9 --> C11
+  C6 --> C13
+  C11 --> C13
+  C12 --> C13
+  C11 --> C14
+  C12 --> C14
+  D6 --> C16
+  C8 --> C16
+  C10 --> C16
+  C13 --> C16
+  C14 --> S2
+  C15 --> S2
+  C16 --> S2
+  C16 --> C17
+  AUD["Auditoría y anomalías por permiso"] --> C17
+```
+
+**C1 · Prueba con un cliente real de Google** (ADR-0048 §13, RF-CF-05, RF-CF-11) — S · pendiente
+- **Depende de:** aprobación del plan y la parte «antes de C1» de A11.
+- **Lee:** ADR-0048 (sobre todo «Verificación del comportamiento de Google», §2, §3, §9 y §13), ADR-0031 §1;
+  `deploy/oracle/README.md` (§5 y «Tu terminal por SSH»).
+- **Dueña de:** `tools/drive-probe/` (script y `README.md` en castellano con el paso a paso):
+  - corre en el servidor de pruebas, desde la terminal del responsable, con el cliente de `env`;
+  - el secreto, el código y el token no salen de la máquina ni pasan por un agente; el token queda solo en memoria y
+    se revoca al terminar;
+  - la vuelta de Google llega a la sonda por un reenvío de puerto de SSH a una dirección local (`http://localhost:<puerto>/`).
+- **Prueba:** cada punto de §13:
+  - crear la carpeta y la marca; esperar a que el responsable la mueva; subir (40 MB, midiendo el tiempo), listar,
+    bajar, mandar a la papelera y borrar después de moverla;
+  - si Drive informa `sha256Checksum`;
+  - que la sonda no vea la copia que el responsable hizo con «Hacer una copia»;
+  - que el segundo proyecto de A11, con la misma cuenta, no vea la carpeta.
+- **Listo cuando:** el PR trae la tabla de resultados, punto por punto. Si algo no se comporta como dice ADR-0048, el
+  ADR vuelve al responsable y no empieza ninguna tarjeta que dependa de C1.
+
+**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4) — S · pendiente
+- **Depende de:** aprobación del plan. No espera a C1.
+- **Lee:** ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts` y `openNotice.ts`,
+  `features/admin/components/PermissionNotices.tsx`.
+- **Dueña de:**
+  - `PermissionNotices` pasa a `domain/PermissionNotices/` (`git mv`), así lo usa cualquier pantalla;
+  - `noticesOf` con un lugar, para que cada pantalla mande solo los suyos;
+  - los lugares `backups` y `secrets` en `NoticePlace`;
+  - `src/shared/backup/noticeKinds.ts` y `src/shared/secrets/noticeKinds.ts`, vacíos, sumados en `noticeKinds.ts`.
+    Así C5 y T1 llenan cada uno el suyo sin tocar el archivo común.
+- **Pruebas:** las de los avisos de hoy sin cambios (RF-US-21); un aviso de un lugar no sale en otro; las visuales de
+  Administración sin cambios.
+
+**C3 · Carpeta de secretos `data/secrets/`** (RF-CF-16, ADR-0049 §3.2 y §3.6, ADR-0048 §3.3) — S · pendiente
+- **Depende de:** aprobación del plan. No espera a C1: no depende de Google.
+- **Lee:** ADR-0049 §1–3, ADR-0048 §3; `src/backend/app/` (cómo se lee `env`), `deploy/README.md` (permisos de `data/`).
+- **Dueña de:** `src/backend/app/secretFiles.ts`:
+  - escribir un secreto con un nombre temporal y renombrarlo (carpeta 700, archivo 600), leerlo y borrarlo;
+  - leer «el archivo y, si no está, `env`» (§3.6);
+  - un nombre de secreto que no es de la lista no se escribe;
+  - el valor nunca va a un registro, a un error ni a una respuesta.
+  Suma la regla en `src/CONVENTIONS.md` («Backend»).
+- **Pruebas:** escribir y leer; un corte a mitad no deja un archivo a medias; permisos 700 y 600; el archivo manda
+  sobre `env`; sin los dos, no hay secreto; borrar; un nombre fuera de la lista; ningún registro con el valor.
+
+**D6 · Diseño: «Copias de seguridad»** (CU-20, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-20,
+RF-US-29) — M · pendiente
+- **Depende de:** C1 y C2.
+- **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20), `docs/ux/lineamientos.md`, CU-20, ADR-0048
+  §3, §8 y §11.10; `features/roles/` (cómo se armó una pantalla de «Más» con permisos).
+- **Dueña de:** `features/backup/` con datos de prueba, sin `api.ts` real: la pantalla P-21 «Copias de seguridad», en
+  «Más» después de Roles (su línea de `app/menu.ts`, con `backups.manage`). Diseña:
+  - **Estados de la conexión:** sin configurar en el servidor (sin el botón); sin conectar; «Conectar Google Drive»
+    con la confirmación; los textos de vuelta (conectado, otra cuenta, cancelado); «Mové la carpeta…» con su enlace
+    hasta la primera copia buena; «Desconectar» con su pregunta.
+  - **Estado de las copias (RF-CF-12):** la última copia (bien, o mal con cada motivo en palabras simples); haciendo
+    una copia y «Ya se está haciendo una copia»; la última prueba de restauración; cuántas se guardan de cada tipo y
+    cuánto ocupan; la próxima copia y la próxima prueba; la próxima anual que se borra; la última mensual o anual
+    para resguardar; «Hay cambios sin copiar desde hace N horas»; el registro de las operaciones.
+  - **Ajustes de ADR-0048 §8:** cada uno con «Entre … y …».
+  - **Avisos:** arriba de la pantalla (`PermissionNotices`, lugar `backups`).
+  - **Documentos:** suma P-21 al mapa de pantallas y pone «la parte de Administración» de CU-20 como quede aprobada.
+- **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
+  `tests/visual/backup.spec.ts`.
+
+**C4 · Tablas del negocio y técnicas** (RF-CF-06, ADR-0048 §4) — S · pendiente
+- **Depende de:** C1.
+- **Lee:** ADR-0048 §4 y §6; `src/backend/db/migrate.test.ts`, `db/schema.ts`, `db/tables/`.
+- **Dueña de:** `src/backend/backup/tableKinds.ts`, con cada tabla del esquema migrado como `business` o `technical`:
+  - técnicas, las de §4 (`metric_hour`, `daily_run`, `server_run`, `session`, `login_code`, `idempotency`,
+    `backup_run`, `permission_notice`) y toda otra que no sea un dato del negocio;
+  - `kysely_migration` y `kysely_migration_lock`, del negocio.
+  Una tabla que todavía no existe (`backup_run`) se suma con su migración (C5). Suma la regla en `src/CONVENTIONS.md`
+  («Database»: una tabla nueva se clasifica ahí).
+- **Pruebas:** `tableKinds.test.ts` falla si una tabla del esquema migrado no está en la lista, o si la lista nombra una
+  que no existe; las dos de migraciones son del negocio.
+
+**C5 · Contrato y modelo de las copias** (RF-CF-03, RF-CF-04, RF-CF-13, RF-CF-17, RF-US-15, ADR-0048 §2, §8, §9 y
+§11.10) — M · pendiente
+- **Depende de:** C1 y C2.
+- **Lee:** ADR-0048, ADR-0047 §1 y §9; permisos.md; `src/shared/admin/permissions.ts`, `src/shared/notices/`,
+  `src/backend/db/` (migraciones y tablas).
+- **Dueña de:**
+  - **`src/shared/backup/`:**
+    - `permissions.ts` con `backups.manage` (exclusivo, con `confirm`); su fila pasa de «Propuestos» a la tabla de
+      permisos.md;
+    - `backupSettings.ts`: los 17 ajustes de §8, con el inicial de producción y de pruebas según
+      `BACKUP_ENVIRONMENT`, mínimo y máximo, guardados en `param`; y los otros números de las copias, declarados
+      arriba;
+    - `noticeKinds.ts`: los avisos de §11.10, con `backups.manage` y el lugar `backups`: anual que se borra pronto,
+      resguardo mensual o anual, ajuste cambiado (con quién, antes y después), horario del local cambiado, Drive
+      conectado o desconectado por una persona, restauración por SSH;
+    - `schemas.ts` y `types.ts` de la pantalla y sus acciones;
+    - los motivos de una falla, en palabras simples (CU-20, «ver el estado»).
+  - **El modelo:**
+    - la migración de `backup_run` (cada copia, prueba y restauración, con su resultado, tipo, tamaño, sumas de
+      control y si está auditada; una sola a la vez con `INSERT` condicional, como `daily_run`);
+    - la conexión con Drive (id de la carpeta, `installId`). No es técnica: vuelve con la copia, así una máquina nueva
+      reconecta con la misma carpeta (§3.5, §12);
+    - `db/tables/backup.ts` y su línea en `db/schema.ts`;
+    - las tablas nuevas en `tableKinds.ts` (C4 ya mergeada) o en su PR (si no).
+  - **`src/backend/backup/reportBackupProblem.ts`:** la costura de las fallas (arriba).
+  - El glosario de las copias en `src/CONVENTIONS.md`.
+- **Pruebas:**
+  - el catálogo de permisos con `backups.manage` y la tabla de permisos.md;
+  - cada ajuste fuera de sus límites se rechaza, y el inicial cambia con el ambiente;
+  - `noticeKinds` (cada tipo con un permiso que existe, textos sin correos ni datos del negocio);
+  - dos copias a la vez: una sola entra;
+  - `reportBackupProblem` deja el motivo en `backup_run`.
+
+**C6 · Horario del local** (RF-CF-04, RF-CF-09, RNF-16, ADR-0048 §6 y §8) — M · pendiente
+- **Depende de:** C5.
+- **Lee:** ADR-0048 §6 y §8, ADR-0023 §5 (hora de Argentina); `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`,
+  `src/backend/admin/saveParams.ts`, `features/admin/components/` (los parámetros).
+- **Dueña de:**
+  - **`src/shared/shopHours/`:** el horario (días y horas de apertura y cierre; inicial lunes a viernes de 9 a 17),
+    guardado en `param` con sus límites. Responde: si está abierto en un instante, la próxima apertura y el próximo
+    cierre, y la hora de cierre de un día sin apertura (la más tardía del horario).
+  - **El campo en Administración:** un grupo «Horario del local», con el permiso «Parámetros». Va en esta tarjeta y no
+    en «Todo número» porque RF-CF-04 y CU-20 lo ponen en Administración ahora, y las copias lo siguen.
+  - **Al guardarlo:** el aviso «horario del local cambiado» (C5) a quienes tienen `backups.manage`.
+  - El margen de RNF-16 no se crea: todavía no lo usa ningún código.
+- **Pruebas:** RF-CF-04, RF-CF-09: los cálculos en una tabla de casos (local cerrado todo el día, sin ningún día
+  abierto, cambio de día en Argentina); fuera de límites se rechaza; guardar deja el aviso con el valor anterior y el
+  nuevo; el campo en el store de Administración (guardar, error al guardar, sin conexión).
+- **Listo cuando:** el responsable aprobó las capturas del campo antes del PR.
+
+**C7 · Cliente de Google Drive** (RF-CF-05, RF-CF-11, ADR-0048 §1, §2 y §9) — M · pendiente
+- **Depende de:** C5. Usa lo que midió C1.
+- **Lee:** ADR-0048 §1, §2, §9 y la tabla de C1; `src/backend/app/githubIssues.ts` (cómo se pasa `fetch` para las
+  pruebas).
+- **Dueña de:** `src/backend/backup/drive/`, la frontera angosta de §1:
+  - el token de acceso a partir del de refresco (C3), solo en memoria;
+  - crear la carpeta, escribir y leer la marca (capa 3), subir con subida reanudable, leer `size`, `md5Checksum` y
+    `sha256Checksum`, listar con `appProperties`, bajar, mandar a la papelera y el espacio usado;
+  - tres reintentos con espera creciente ante red o 5xx;
+  - cada error de Google como un motivo de C5;
+  - por `fetch`, sin el SDK de Google ni librerías nuevas;
+  - un Drive inventado para las pruebas (`drive/driveFixtures.ts`), que usan C8 a C16.
+- **Pruebas:** cada operación contra el Drive inventado; reintentos y el error que queda después de tres; una suma de
+  control que no coincide; la marca que falta o es de otra aplicación o ambiente; el token nunca en un registro.
+
+**C8 · Conectar y desconectar Google Drive** (RF-CF-08, RF-CF-13, RF-US-29, CU-20 «conectar» y «desconectar», ADR-0048
+§3) — M · pendiente
+- **Depende de:** C3 y C7.
+- **Lee:** ADR-0048 §2 y §3, ADR-0047 §8 y §9, ADR-0031 §1; `src/backend/login/` (la ida y vuelta con Google y su
+  estado atado a la sesión), `src/backend/roles/onStart.ts` (`OWNER_EMAIL`).
+- **Dueña de:** `src/backend/backup/routes.ts` (la crea; C16 suma lo suyo), con `allow("backups.manage")`:
+  - **Conectar:** la ida con el cliente del ingreso, `openid`, `email`, `drive.file`, `access_type=offline` y
+    `prompt=consent`. El estado queda atado a la sesión, sirve una vez y vence (ajuste de seguridad de C5).
+  - **La vuelta:** canjea el código en el servidor y acepta solo si el correo verificado es el de `OWNER_EMAIL`. Si
+    no, revoca lo recibido, no guarda nada y responde «Esa cuenta de Google no es la del responsable…». Guarda el
+    token en `data/secrets/drive-token` (C3).
+  - **La carpeta:** crea la carpeta `<ambiente>` con su descripción y la marca, y guarda su id. Al reconectar, usa la
+    guardada si la ve con su marca.
+  - **Desconectar:** revoca, borra el archivo y deja de copiar. Si Google responde `invalid_grant`, hace lo mismo.
+  - **Avisos y fallas:** el aviso de conectado o desconectado por una persona; el corte de Google va por
+    `reportBackupProblem`.
+  - **Sin configurar:** sin `BACKUP_APP`, `BACKUP_ENVIRONMENT` u `OWNER_EMAIL`, «no configuradas».
+- **Pruebas:** receta. Además:
+  - otra cuenta de Google (nada guardado y lo recibido revocado);
+  - cancelar en Google;
+  - un estado de otra sesión, ya usado o vencido;
+  - sin el permiso (403) y sin confirmar (`confirm_needed`);
+  - reconectar sin crear otra carpeta;
+  - `invalid_grant`;
+  - el aviso a todos los que tienen `backups.manage`;
+  - sin configurar.
+
+**C9 · Hacer una copia** (RF-CF-06, RF-CF-09, RF-CF-11, RF-CF-13, ADR-0048 §4, §6 y §9) — L · pendiente
+- **Depende de:** C4 y C7.
+- **Lee:** ADR-0048 §4, §6 y §9, ADR-0022 §5; `deploy/switch.sh` y `data-copy.sh` (`VACUUM INTO`),
+  `src/backend/db/dialect.ts`.
+- **Dueña de:**
+  - **La toma (`src/backend/db/backupSnapshot.ts`):** `VACUUM INTO` en `data/backup-tmp/`, vaciar las técnicas de
+    `tableKinds` y sus filas de `sqlite_sequence`, `VACUUM`, `integrity_check` y `foreign_key_check`. Lo propio de
+    SQLite va en `db/dialect.ts`, cada sentencia marcada `// non-portable: …`; C11 usa las mismas.
+  - **Los pasos de §9 (`src/backend/backup/`):**
+    - antes: la marca y el espacio libre;
+    - el SHA-256 de la toma sin comprimir: si es el de la última copia buena, «sin cambios» (salvo la manual);
+    - el `.json` de §4, la compresión con `zlib` por partes y la subida;
+    - la comprobación de lo subido: si no coincide, a la papelera y falla;
+    - una sola copia a la vez;
+    - al terminar, siempre borra lo temporal.
+  - **Las fallas, por `reportBackupProblem`:** la copia que falla, el tamaño que salta (sobre todo si achica) y los
+    cambios sin copiar hace más que el umbral.
+  - **`runCopy(kind)`:** la usan el temporizador (C13) y «Hacer una copia ahora» (C16).
+- **Pruebas:**
+  - RF-CF-06: la toma restaurada tiene todas las tablas y las técnicas vacías; para los mismos datos del negocio da el
+    mismo SHA-256 aunque cambien métricas y sesiones; un cambio real da otro.
+  - RF-CF-09: «sin cambios» no sube nada; la manual sube igual; dos a la vez, una entra.
+  - RF-CF-11: una marca ajena no sube y deja el problema.
+  - Además: sin espacio; una base rota no se sube; la suma de control de Drive que no coincide; el tamaño que achica;
+    los temporales borrados también cuando falla.
+
+**C10 · Retención y copias que faltan en Drive** (RF-CF-10, RF-CF-13, ADR-0048 §7, §9.4 y §11.6) — M · pendiente
+- **Depende de:** C9.
+- **Lee:** ADR-0048 §7, §9 y §11.6.
+- **Dueña de:**
+  - **El tipo de cada copia:** `anual`, `mensual`, `semanal`, `diaria` o `frecuente`, con sus pasos: si falla, lo toma
+    la siguiente buena; si no hay cambios, lo toma la próxima de cierre; sin copia de cierre, la primera buena del
+    día.
+  - **La retención:** las últimas N de cada tipo y las anuales N años. Lo que sobra va a la papelera después de cada
+    copia buena. Nunca borra una anual antes de tiempo, ni la última buena, ni nada que no sea suyo. Bajar un número
+    rige para las copias nuevas.
+  - **Lo que falta y lo que hay que rearmar:** comparar Drive con `backup_run`; la copia que falta va por
+    `reportBackupProblem`; si `backup_run` está vacío, lo rearma desde la lista de Drive.
+  - **Los avisos:** la anual que se borra dentro de N días (una sola vez, también en las copias sin cambios) y la
+    mensual o anual nueva para resguardar.
+- **Pruebas:**
+  - RF-CF-10: la retención en una tabla de casos, a lo largo de un año inventado; producción con anuales de 10 años y
+    pruebas sin anuales.
+  - Además: nunca la última buena; bajar un número no borra lo anterior; la copia hecha a mano no se ve; la copia que
+    falta; rearmar después de restaurar; cada aviso una sola vez.
+
+**C11 · Prueba automática de restauración** (RF-CF-18, RF-CF-13, ADR-0048 §10) — M · pendiente
+- **Depende de:** C9.
+- **Lee:** ADR-0048 §10 y §12, ADR-0021 §3; `src/backend/db/migrate.ts`.
+- **Dueña de:**
+  - **`src/backend/backup/restoreTest.ts`:** prueba la última buena y la más vieja que se guarda (una vez si son la
+    misma). A cada una la baja, comprueba el SHA-256, la descomprime en `data/restore-test/` y corre las
+    comprobaciones. Compara la migración y las filas con su `.json` y le corre las migraciones que le faltan. Mide el
+    tiempo de las dos juntas y borra lo bajado.
+  - **`checkCopy`:** la usan también `probar` y la restauración por SSH (C14).
+  - **Las fallas, por `reportBackupProblem`:** cuál falló y por qué, en palabras simples, o que tardaron más que el
+    umbral.
+- **Pruebas:** RF-CF-18: una copia sana; con una suma de control mala; con filas de menos; vieja, con una migración que
+  le falta (se pone al día) o una que falla con sus datos; demasiado lenta; una sola cuando son la misma; nada queda
+  en `data/restore-test/`.
+
+**C12 · Una base sin sus archivos arranca limpia** (RF-CF-07, ADR-0048 §4) — M · pendiente
+- **Depende de:** C1.
+- **Lee:** ADR-0048 §4, ADR-0026 §2, §3 y §7; `src/backend/app/fileReaders.ts`, `imagesInUse.ts`, `deleteFile.ts`;
+  `src/backend/reading/` y `src/backend/lists/` (lo pendiente).
+- **Dueña de:** `src/backend/backup/onStart.ts` (la crea; C13 y C14 le suman una línea cada una) y
+  `missingFiles.ts`. Al arrancar, toda fila que nombra un archivo que no está en el disco queda sin él (fotos de
+  productos, logos, capturas de Sugerencias). Una lectura que esperaba confirmación sin su foto se descarta. Una
+  planilla pendiente sin su archivo se descarta con su anomalía cerrada. Rigen los precios de la última procesada.
+- **Pruebas:** RF-CF-07: cada tipo de archivo que falta; las pantallas que lo muestran se ven como sin foto, sin
+  errores; con todos los archivos, no cambia nada; corrido dos veces, no cambia nada más.
+
+**C13 · El temporizador** (RF-CF-09, RNF-28, ADR-0048 §6) — M · pendiente
+- **Depende de:** C6, C11 y C12.
+- **Lee:** ADR-0048 §6 y §8, ADR-0037; `src/backend/app/clock.ts`.
+- **Dueña de:**
+  - **`src/backend/backup/nextTask.ts`:** la próxima tarea que toca. Las frecuentes van cada N horas desde la
+    apertura, con el local abierto, salvo dentro del margen del cierre. La de cierre va todos los días, a la hora
+    de cierre más el margen (sin horario, a la hora de seguridad de C5). La prueba va M minutos después del cierre,
+    cada N días.
+  - **`src/backend/backup/backupTimer.ts`:** un solo `setTimeout` hasta esa tarea. Se arma al arrancar (su línea en
+    `onStart.ts`), al terminar una tarea y al cambiar un ajuste o el horario. Al arrancar, lo que se pasó de hora se
+    hace enseguida. El comentario dice por qué existe (RNF-28).
+- **Pruebas:** RF-CF-09: `nextTask` en una tabla de casos con el reloj fijo (horario de 9 a 17 con 2 horas, día
+  cerrado, horario vacío, cambio de ajuste, servidor caído a la hora); un solo temporizador armado; nada pregunta cada
+  tanto.
+
+**C14 · Restaurar por SSH** (RF-CF-14, RF-CF-20, ADR-0048 §2, §12 y §14) — M · pendiente
+- **Depende de:** C11 y C12. No toca `deploy/` a la vez que T5.
+- **Lee:** ADR-0048 §2, §11.9, §12 y §14, ADR-0032; `deploy/` (`app.conf`, `app-setup.sh`, `switch.sh`,
+  `data-copy.sh`, `test-kit.sh`, `README.md`, `oracle/README.md` «Restaurar»), `vite.backend.config.ts`.
+- **Dueña de:**
+  - **El script:** `deploy/backup-restore.sh` (`lista`, `probar <copia>`, `<copia>`, `desde-archivo <archivo.db.gz>`)
+    y `APP_RESTORE_COMMAND` en `deploy/app.conf`.
+  - **El instalador:** `--ambiente`, que deja `BACKUP_ENVIRONMENT`, y `BACKUP_APP` desde `APP_NAME`.
+  - **El comando:** `src/backend/backupRestore.ts` y su entrada en el build del backend (una línea).
+  - **Lo que hace al restaurar:**
+    - comprueba el nombre (capa 4) y `checkCopy` (C11);
+    - rechaza una copia más nueva antes de tocar nada;
+    - deja la base de antes al lado y borra `-wal` y `-shm`;
+    - escribe la fila «sin auditar»;
+    - no toca `data/secrets/` ni los archivos.
+  - **Al arrancar:** la línea que abre el aviso «Se restauró la copia…».
+  - **Las guías:** la de `oracle/README.md` («Restaurar una copia de Drive»), puesta al día con lo construido, y los
+    pasos de §14 en `deploy/README.md`.
+  - `deploy/` sigue siendo una base que sirve para otra aplicación.
+- **Pruebas:**
+  - RF-CF-14: cada orden del script contra un Drive inventado; otra aplicación u otro ambiente se rechazan; una copia
+    más nueva no toca nada; la base de antes queda al lado;
+  - RF-CF-20: la fila «sin auditar» y el aviso al arrancar;
+  - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
+
+**C15 · Privacidad: las copias** (RF-US-13, RF-CF-15, CU-20 «Texto para Privacidad») — S · pendiente
+- **Depende de:** C1.
+- **Lee:** CU-20 «Texto para Privacidad», ADR-0048 §15; `features/privacy/`.
+- **Dueña de:** el texto aprobado de CU-20 en la página `/privacidad`.
+- **Pruebas:** la página lo muestra, en la compu y en el celular.
+- **Listo cuando:** el responsable aprobó las capturas antes del PR.
+
+**C16 · «Copias de seguridad» conectada** (RF-CF-12, RF-CF-13, RF-CF-20, RF-US-29, CU-20) — M · pendiente
+- **Depende de:** D6, C8, C10 y C13.
+- **Lee:** CU-20; ADR-0048 §3, §8 y §11.10; la [receta](#receta-de-una-rebanada); `features/backup/`.
+- **Dueña de:**
+  - **El estado y los ajustes:** en `src/backend/backup/routes.ts`, `GET /api/backup/backups` con el estado de
+    RF-CF-12 y los avisos del lugar `backups`. Guardar los ajustes (exclusivo, con confirmación) deja el aviso con
+    quién, antes y después, y vuelve a armar el temporizador.
+  - **«Hacer una copia ahora»:** exclusivo, con confirmación; responde enseguida, corre `runCopy("manual")` después y
+    contesta «Ya se está haciendo una copia» si hay una.
+  - **El evento:** `backupChanged`, con su permiso en `eventPermissions.ts`, así la pantalla se pone al día al terminar
+    una copia.
+  - **El cliente:** `features/backup/api.ts` real y su store.
+  - `db/seed/backup.ts`.
+- **Pruebas:**
+  - receta: guardar cada ajuste fuera de límites, sin el permiso (403) y sin confirmar (`confirm_needed`); la copia a
+    mano mientras corre otra; el aviso a todos los que tienen el permiso;
+  - store: guardar, error al guardar, sesión vencida, sin conexión;
+  - recorrido completo «sin configurar» y «sin conectar», en la compu y en el celular;
+  - las visuales de D6 sin cambios.
+
+**S2 · Auditoría de seguridad de las copias** (Constitución 2.4.4) — M · pendiente
+- **Depende de:** C14, C15 y C16.
+- **Lee:** ADR-0048, CU-20, RF-CF-05 a RF-CF-20 y el código que agregaron o cambiaron C1 a C16 (sus PR lo listan).
+- **Cómo:** como S1, tres agentes que no construyeron la ampliación, a la vez:
+  - **servidor:** conectar y la cuenta del ancla, el token, la marca, la toma, la retención, los límites, las rutas;
+  - **pantallas:** lo que muestra y guarda el dispositivo, sin correo ni secretos;
+  - **despliegue:** `backup-restore.sh`, `--ambiente`, `data/secrets/`.
+  Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
+  aceptó de forma explícita.
+
+**C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · pendiente
+- **Depende de:**
+  - C14 y C16;
+  - el módulo de auditoría construido (ADR-0050; `audit(...)` en las rutas);
+  - las anomalías por permiso construidas, con los tipos que se ven con un permiso propio (su paso «los tipos de las
+    copias»).
+- **Lee:** ADR-0048 §11.9 y §11.10, ADR-0050 y el de anomalías por permiso, como estén aprobados; `src/backend/backup/`.
+- **Dueña de:**
+  - **Auditoría:** `audit(...)` en cada ruta de `backup/routes.ts` que cambia algo; la cabeza de la cadena en el
+    `.json` de cada copia; la fila «sin auditar» de C14, pasada a la auditoría al arrancar, si ADR-0050 la registra.
+  - **Anomalías:** los tipos de las copias, vistos y revisados con `backups.manage`, en `src/shared/backup/anomalyKinds.ts`.
+    `reportBackupProblem` pasa a abrirlos.
+- **Pruebas:** cada acción de §11.9 queda en la auditoría con quién; cada falla de §11.10 abre su anomalía, que ve solo
+  quien tiene `backups.manage`; revisarla pide confirmar.
+- **Revisión de seguridad:** la hace el área servidor de la auditoría de seguridad de la ampliación que llegue última
+  (auditoría o anomalías).
+
+### Ampliación: secretos y ajustes públicos desde Administración
+
+Pedida por el responsable (RF-CF-16, [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–5 y §7).
+Sigue el proceso de una ampliación; estas tarjetas son la planificación, **pendientes**.
+
+**Qué cubre cada grupo de ADR-0049 §1:**
+- **Grupo 1** (`OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`): sigue en `env`, solo por SSH. Ninguna
+  tarjeta lo toca, salvo la guía (T5).
+- **Grupo 2:** el token de GitHub de los *issues* (T3) y la clave de IA (T4) van en `data/secrets/` (C3), desde una
+  pantalla nueva. Llevan los resguardos de §3: solo de escritura, permiso exclusivo con confirmación, prueba antes de
+  guardar y un aviso a todos los que tienen el permiso. El de Drive es de las copias (C8).
+- **Grupo 3:** `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` pasan a la base (T2), con «Parámetros». El valor de `env` se copia
+  una sola vez al arrancar y después manda la base.
+
+**Todas las tarjetas:** las mismas reglas que las de las copias (receta, pruebas que citan su RF o sección del ADR,
+100 % de cobertura, capturas antes del PR en cada cambio visible, el celular con todo lo de la computadora). El único
+número nuevo es el tiempo máximo de la prueba de un secreto: un ajuste acotado que declara T1, con su campo en «Todo
+número se configura en Administración».
+
+**Paralelización:**
+- Usa C2 (avisos en cualquier pantalla) y C3 (`data/secrets/`) de las copias, que corren desde el primer día. Nada
+  espera a la prueba de Google (C1).
+- Después de C2 corren a la vez D7 (`features/secrets/` y la tarjeta de datos públicos de Administración, con datos de
+  prueba) y T1 (`src/shared/secrets/`).
+- T2 y T3 van en orden: T3 lee el repositorio que T2 pasa a la base.
+- T4 espera al lector de IA elegido (R2b). T5 toca `deploy/`: nunca a la vez que C14.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 | C2 · C3 (de las copias) |
+| 1 | D7 · T1 |
+| 2 | T2 |
+| 3 | T3 |
+| 4 | T5 · T4 (cuando esté R2b) |
+| 5 | S3 |
+
+```mermaid
+graph LR
+  C2 --> D7
+  C2 --> T1
+  D7 --> T2
+  C3 --> T3
+  T1 --> T3
+  T2 --> T3
+  T3 --> T4
+  R2b --> T4
+  T2 --> T5
+  T3 --> T5
+  T5 --> S3
+```
+
+**D7 · Diseño: claves de servicios y datos públicos** (RF-CF-16, RF-US-29, ADR-0049 §3 y §4) — M · pendiente
+- **Depende de:** C2.
+- **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16), `docs/ux/lineamientos.md`, ADR-0049; permisos.md;
+  `features/admin/`, `features/roles/`.
+- **Dueña de:**
+  - **`features/secrets/`, con datos de prueba y sin `api.ts` real:** la pantalla P-22 de los secretos, en «Más»
+    después de «Copias de seguridad» (su línea de `app/menu.ts`). Muestra cada secreto con «Cargada el `<fecha>`»,
+    «Reemplazar» y «Borrar», o sin cargar, o «Está en la configuración del servidor» (en `env`, §3.6). Diseña la
+    carga con su confirmación; el rechazo de la prueba con su motivo; el pedido de cargar antes el repositorio; y los
+    avisos arriba (`PermissionNotices`, lugar `secrets`).
+  - **La clave de IA:** el mismo renglón, que aparece cuando haya un proveedor elegido (T4).
+  - **Administración:** en `features/admin/components/`, la tarjeta «Datos públicos» (el correo de Privacidad y el
+    repositorio de los pedidos de lector) con «Parámetros», en un archivo nuevo, con una línea en `AdminDesktop` y
+    `AdminPhone`.
+  - **El permiso:** propone la fila de permisos.md (id `secrets.manage`, nombre, qué deja hacer, exclusivo) junto con
+    las capturas.
+  - Suma P-22 al mapa de pantallas.
+- **Listo cuando:** el responsable aprueba las capturas, el nombre de la pantalla y la fila del permiso, y las visuales
+  nuevas están en `tests/visual/secrets.spec.ts` y en la de Administración.
+
+**T1 · Contrato de los secretos** (RF-CF-16, RF-US-15, ADR-0049 §3) — S · pendiente
+- **Depende de:** C2. La fila del permiso, como la aprueba D7. Si T1 termina antes, su PR espera esa aprobación.
+- **Lee:** ADR-0049, ADR-0047 §1, §8 y §9; `src/shared/notices/`, `src/shared/admin/permissions.ts`.
+- **Dueña de:**
+  - **`src/shared/secrets/`:**
+    - `permissions.ts` (exclusivo, con `confirm`) y su fila en permisos.md;
+    - el catálogo de secretos (el token de GitHub; la clave de IA la suma T4), cada uno con su archivo, su nombre de
+      `env` y su largo máximo;
+    - `noticeKinds.ts` (cargado, reemplazado o borrado: qué secreto y quién, nunca su valor; lugar `secrets`);
+    - `schemas.ts` y `types.ts` de la pantalla;
+    - el tiempo máximo de la prueba de un secreto, acotado.
+  - El glosario en `src/CONVENTIONS.md`.
+- **Pruebas:** el catálogo de permisos con el nuevo; un secreto sin largo máximo no pasa (RNF-30); los textos de los
+  avisos no llevan el valor ni un correo.
+
+**T2 · Ajustes públicos en la base** (RF-CF-16, RF-US-13, RF-LP-02, ADR-0049 §4) — M · pendiente
+- **Depende de:** D7.
+- **Lee:** ADR-0049 §4; `src/backend/admin/`, `src/backend/privacy/publicRoutes.ts`, la regla de correo de
+  `src/shared/admin/schemas.ts`; `features/admin/`.
+- **Dueña de:**
+  - **La tabla:** una tabla de ajustes de texto (migración propia: `param` guarda solo números), su línea en
+    `db/schema.ts` y su clasificación (del negocio) en `tableKinds.ts`, si C4 ya está (si no, la clasifica C4).
+  - **La copia inicial:** `src/backend/admin/onStart.ts`. Si la base no tiene el valor, copia el de `env` una sola vez;
+    después manda la base.
+  - **Guardar:** en `backend/admin/`, con «Parámetros». El correo se valida con la regla de siempre y el repositorio
+    como `dueño/nombre`.
+  - **`app/publicSetting.ts`:** la lectura que usan Privacidad (su línea en `privacy/publicRoutes.ts`) y T3.
+  - **El cliente:** la tarjeta de D7 conectada.
+- **Pruebas:**
+  - receta;
+  - RF-US-13: Privacidad muestra el correo de la base;
+  - ADR-0049 §4: `env` con la tabla vacía se copia; con la tabla llena, `env` no cambia nada; sin los dos, Privacidad
+    dice que se pregunte en el local;
+  - un correo o un repositorio inválidos se rechazan; sin «Parámetros» (403);
+  - store de Administración con la tarjeta.
+
+**T3 · Token de GitHub desde la pantalla de secretos** (RF-CF-16, RF-LP-02, RF-LP-04, RF-US-29, ADR-0049 §3) — M ·
+pendiente
+- **Depende de:** C3, T1 y T2.
+- **Lee:** ADR-0049 §3, ADR-0025 §3–4; `src/backend/app/githubIssues.ts`, `src/backend/anomalies/askParser.ts`,
+  `src/backend/lists/onStart.ts`, `src/backend/app/secretFiles.ts`; `features/secrets/`.
+- **Dueña de:**
+  - **`src/backend/secrets/routes.ts`:** el estado de cada secreto (nunca su valor) y los avisos del lugar `secrets`.
+    Cargar o reemplazar y borrar van con el permiso exclusivo y confirmación. Antes de guardar, prueba el token: lee
+    el repositorio de T2 y su permiso de *issues*. Si no pasa, no guarda y dice por qué. Guardar o borrar deja el
+    aviso a todos los que tienen el permiso.
+  - **`issueTarget`:** lee el token del archivo y, si no está, de `env` (C3), y el repositorio de la base (T2). Lleva
+    una línea en cada uno de sus dos usos.
+  - **El cliente:** `features/secrets/api.ts` real y su store.
+- **Pruebas:**
+  - receta: cargar, reemplazar, borrar; la respuesta nunca trae el valor; sin el permiso (403), sin confirmar
+    (`confirm_needed`);
+  - el token: rechazado por GitHub, sin permiso de *issues*, sin repositorio; GitHub caído (RNF-31);
+  - el archivo manda sobre `env`; el aviso a todos;
+  - pedir el lector con el token cargado desde la pantalla;
+  - store: guardar, error al guardar, sin conexión;
+  - recorrido completo de la pantalla en la compu y en el celular.
+
+**T4 · Clave de IA desde la pantalla de secretos** (RF-CF-16, RF-GE-11, ADR-0049 §3, ADR-0034) — S · pendiente
+- **Depende de:** T3 y R2b (el proveedor elegido y su lector real).
+- **Lee:** ADR-0049 §3, ADR-0034; `src/backend/reading/reader.ts`, `src/backend/secrets/`.
+- **Dueña de:**
+  - la clave del proveedor elegido en el catálogo de T1, con su prueba antes de guardar (un pedido barato al
+    proveedor);
+  - el lector, que la lee del archivo y, si no está, de `env`;
+  - su renglón en la pantalla, como lo diseñó D7.
+- **Pruebas:** como T3 para la clave; sin clave, las fotos quedan sin leer (RF-GE-11).
+
+**T5 · Guía de operación y `env.example`** (RF-CF-16, ADR-0049 §1–4) — S · pendiente
+- **Depende de:** T2 y T3. No toca `deploy/` a la vez que C14.
+- **Lee:** ADR-0049; `deploy/env.example`, `deploy/oracle/README.md` (§5, §6, «Por qué los secretos nunca pasan…»).
+- **Dueña de:**
+  - **`env.example`:** `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` dicen que son solo el valor inicial, y
+    `GITHUB_ISSUES_TOKEN`, que es el respaldo del archivo.
+  - **La guía:** el §6 de la guía del servidor carga el token desde la pantalla de secretos. La tabla «Dónde va cada
+    valor» y A7 quedan como lo construido.
+  - Si la guía tiene pruebas, las de `deploy/`.
+- **Pruebas:** las de `deploy/` (también como usuario sin root); los enlaces de los documentos.
+
+**S3 · Auditoría de seguridad de los secretos** (Constitución 2.4.4) — M · pendiente
+- **Depende de:** T5.
+- **Lee:** ADR-0049, RF-CF-16 y el código que agregaron o cambiaron C3 y T1 a T5.
+- **Cómo:** como S1, tres agentes a la vez:
+  - **servidor:** el valor nunca sale; el permiso exclusivo y la confirmación; la prueba antes de guardar; el
+    renombrado; el archivo sobre `env`; la copia inicial;
+  - **pantallas:** nada del secreto en el dispositivo ni en pantalla;
+  - **despliegue:** permisos de `data/secrets/`; la guía.
+  Si T4 llega después, la revisa un agente que no la construyó, con el área servidor.
+- **Listo cuando:** como S1.
+
 ## Acciones del responsable
 
 | # | Acción | La espera |
@@ -877,9 +1465,12 @@ RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · hecha
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio) y cargarlo en `env` | V7 (solo para el issue real) |
-| A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` | R2b |
+| A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
+| A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
+| A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. Cuando haya producción: su propio proyecto de Google Cloud con su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
+| A13 | Cargar el token de GitHub desde la pantalla de secretos y, una vez cargado, vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
 
 ## Cómo se verifica un cambio
 

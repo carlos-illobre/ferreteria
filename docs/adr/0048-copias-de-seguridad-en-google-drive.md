@@ -5,7 +5,7 @@
 - **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
-  la ampliación de auditoría ([ampliaciones.md](../plan/ampliaciones.md) 2)
+  la ampliación de auditoría ([ampliaciones.md](../plan/ampliaciones.md) 1)
 
 ## Contexto
 - Hoy todo vive en el disco de la VPS (RNF-01): si se pierden la máquina, su disco o la cuenta de Oracle, se
@@ -174,7 +174,7 @@
        tabla de «Avisos por permiso» (`permission_notice`) y toda otra que no sea un dato del negocio. No volver a
        traer sesiones viejas es además más seguro: después de restaurar, todos vuelven a entrar.
      - **No son técnicas** `kysely_migration` y `kysely_migration_lock`: quedan con sus filas, porque dicen qué
-       migraciones tiene la copia (§12). La auditoría (ampliación 2) es un dato del negocio.
+       migraciones tiene la copia (§12). La auditoría (la ampliación de auditoría) es un dato del negocio.
      - **La lista vive en `src/backend/backup/tableKinds.ts`:** cada tabla está como `business` o `technical`, y
        `tableKinds.test.ts` falla si una tabla del esquema migrado no está en la lista, así una tabla nueva no se
        olvida.
@@ -365,7 +365,7 @@
        cinco años para los inscriptos (diez para los no inscriptos). Ferrebress no es la contabilidad del negocio,
        pero sus ventas, compras y pagos son registros de las operaciones: **las anuales se guardan 10 años** (inicial y
        mínimo en producción). El responsable lo confirma con su contador.
-    9. **Quién hizo qué, por el módulo de auditoría** (RNF-25, ampliación 2): las acciones sobre las copias quedan en
+    9. **Quién hizo qué, por el módulo de auditoría** (RNF-25, la ampliación de auditoría): las acciones sobre las copias quedan en
        la auditoría como cualquier otra acción, con quién, qué (antes y después), cuándo, dónde y por qué: cambiar un
        ajuste o el horario del local, conectar o desconectar Drive (también si lo corta Google), pedir una copia a
        mano, restaurar y cada prueba de restauración que falla. Este módulo no tiene un registro propio.
