@@ -66,7 +66,9 @@ test("S1 UI-2 RF-US-10: si entra otra cuenta sobre la sesión vencida, la pantal
   await expect(page.getByRole("dialog", { name: "Se cerró la sesión" })).toBeVisible();
   await scan(phone, await code);
   await expect(page.getByText("Listo: entraste de nuevo")).toBeVisible();
-  await expect(page.getByText("usuario1@ejemplo.com")).toBeVisible();
+  // The frame and the screen, loaded again, are the new account's.
+  await expect(page.getByRole("button", { name: "Usuario1" })).toBeVisible();
+  await expect(page.locator("section").getByText("usuario1@ejemplo.com")).toBeVisible();
   expect(sent).toEqual([401]);
   await phone.context().close();
 });
