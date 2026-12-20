@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/chore-sin-avisos-ntfy/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
