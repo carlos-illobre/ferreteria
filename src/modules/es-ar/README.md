@@ -1,0 +1,29 @@
+# es-ar module: amounts, numbers and days as Argentina writes them
+
+For the AI agent of **another project**. **Not extracted yet:** the code still lives in `src/shared/money/`,
+`src/shared/dates/` and `src/frontend/lib/format/`. The design and the steps are in
+[ADR-0055](../../../docs/adr/0055-kit-de-pantallas.md). It is what `src/modules/ui-kit/` writes with, and the host's
+server uses it too.
+
+## What it does
+
+Plain TypeScript (valibot only), for the screens and the server alike. It knows nothing of the application.
+
+- **Money:** whole pesos, thousands with dots, a true minus sign: `formatMoney(-500)` → «−$ 500»; `formatThousands`,
+  `isNegativeMoney`, `parseMoney` («24.600» → 24600).
+- **Numbers:** decimal comma: `formatDecimal`, `parseDecimal`, `formatPercent` («12,5 %»).
+- **Words:** `countText` («1 factura», «0 facturas»), `foldText` (lowercase, no accents), `hasWords` (search).
+- **Days** are ISO strings («2026-12-14»): they compare as text and travel as they are. `addDays`, `daysBetween`,
+  `dateOf` (noon UTC, so no time zone moves the day), `isoOf`, `dateText`, `dayMonth`, `dayMonthYear`, `weekdayName`,
+  `isoDaySchema` (valibot).
+
+## Files
+
+```
+shared/   one function per file, named like it; tests next to them
+```
+
+## Plugging it in
+
+The alias `@modules` → `src/modules`; anything imports `@modules/es-ar/shared/<name>`. Of the other modules, only the
+kit imports it. Another country or language: a module of its own with the same names.
