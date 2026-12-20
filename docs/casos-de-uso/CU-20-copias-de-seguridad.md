@@ -52,7 +52,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 1. Toca «Hacer una copia ahora» y confirma que es él (RF-US-29).
 2. «Haciendo la copia…»; puede seguir usando la aplicación. Al terminar, el estado muestra la copia nueva.
 - Si ya se está haciendo una: «Ya se está haciendo una copia.»
-- Si falla, el estado dice por qué y queda el aviso para todos los que tienen el permiso (RF-CF-13).
+- Si falla, el estado dice por qué y queda una anomalía para todos los que tienen el permiso (RF-CF-13).
 
 ## Flujo — cambiar los ajustes
 1. En los ajustes de la parte «Copias de seguridad» cambia cada cuántas horas se hace una copia en el horario del
@@ -70,7 +70,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
    que es él.
 2. «Google Drive desconectado.» Todos los que tienen el permiso ven el aviso.
 - Si el responsable saca el acceso de Ferrebress desde su cuenta de Google, el sistema se da cuenta en la copia
-  siguiente, queda desconectado y avisa igual.
+  siguiente, queda desconectado y abre una anomalía «Google cortó el acceso a Drive».
 
 ## Flujo — la copia programada (el sistema)
 1. Dentro del horario del local, cada N horas desde la apertura, y todos los días un rato después del cierre (la
@@ -88,7 +88,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 6. Si una copia anual se borra dentro de N días (inicial 30), deja el aviso «Dentro de N días se borra la copia anual
    de 2027. Si la necesitás, guardala a mano.» (también cuando la copia se saltea por no tener cambios). La base en uso
    conserva toda la historia: con la anual se pierde solo la foto de ese día.
-7. Si algo falla, no borra nada, lo registra y deja un aviso.
+7. Si algo falla, no borra nada, lo registra y abre una anomalía. También abre una si su tamaño salta (sobre todo
+   si achica), si falta en Drive una copia que el sistema no sacó o si hay cambios sin copiar hace más que el umbral.
 - Si el servidor estaba caído a la hora, la hace al volver.
 
 ## Flujo — la prueba de restauración (el sistema)
@@ -97,8 +98,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 2. A cada una la baja de Drive, comprueba su suma de control, la abre aparte (sin tocar la base en uso), comprueba
    que esté sana y que tenga las filas que tenía al copiarla, la pone al día con las migraciones de la versión de
    hoy y la borra. Así se sabe que hasta la copia más vieja se puede restaurar con la aplicación de hoy.
-3. Si una falla, deja un aviso que dice cuál y por qué («La copia anual de 2027 no se pudo poner al día con la
-   versión de hoy»). Si las dos juntas tardan más que el umbral, otro aviso.
+3. Si una falla, abre una anomalía que dice cuál y por qué («La copia anual de 2027 no se pudo poner al día con la
+   versión de hoy»). Si las dos juntas tardan más que el umbral, otra.
 
 ## Flujo — resguardar una copia (el responsable, en Drive)
 Recomendado al responsable; el sistema solo lo recuerda.
@@ -128,11 +129,15 @@ Aprobado por el responsable. Para sumar a la página `/privacidad` en la constru
 > se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si pedís que se
 > borren tus datos, se borran del sistema; en las copias de seguridad pueden quedar hasta que esas copias venzan.»
 
-## Avisos
-Todos los avisos de este caso son de «Avisos por permiso» (ADR-0047 §9): aparecen arriba de la pantalla
-«Copias de seguridad» para **cada** persona con `backups.manage` (no solo para quien hizo algo) y desaparecen solos a
-los `noticeDays` días (inicial 7), sin botón. Se ven recién al abrir esa pantalla. Una restauración hecha por la
-terminal deja su aviso al arrancar el servidor.
+## Anomalías y avisos
+Los ven **cada** persona con `backups.manage`, no solo quien hizo algo. Se ven recién al abrir la aplicación.
+- **Anomalías** (lo que falló o no debió pasar; «Anomalías por permiso» (ver el ADR de anomalías)): una copia que falla, cambios sin copiar hace
+  más que el umbral, un tamaño que salta, una copia que falta en Drive, Drive cortado por Google y la prueba de
+  restauración que falla o tarda. Quedan hasta que alguien con el permiso las marca revisadas.
+- **«Avisos por permiso»** (lo informativo, ADR-0047 §9): una copia anual que se borra pronto, el recordatorio
+  mensual del resguardo, un ajuste cambiado, Drive conectado o desconectado por una persona y la restauración hecha
+  por la terminal (su aviso aparece al arrancar el servidor). Aparecen arriba de la pantalla «Copias de seguridad»
+  y desaparecen solos a los `noticeDays` días (inicial 7), sin botón.
 
 ## Reglas
 - Drive es solo la copia: ninguna pantalla espera a Google (RF-CF-05).

@@ -24,8 +24,10 @@
   fuera de la base (ADR-0049).
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
-  por ambiente, publicado y hecho a mano (ADR-0031 §1, RNF-18); la aplicación no manda avisos fuera de ella: sus
-  avisos son **«Avisos por permiso»** (definidos con el aviso del ancla, ADR-0047 §9).
+  por ambiente, publicado y hecho a mano (ADR-0031 §1, RNF-18); la aplicación no manda avisos fuera de ella: lo que
+  falló o no debió pasar es una **anomalía** (Anomalías, el reporte automático de incidentes, errores y ataques,
+  filtrado por permiso según el tipo: «Anomalías por permiso» (ver el ADR de anomalías)), y lo informativo, **«Avisos por permiso»** (definidos con el
+  aviso del ancla, ADR-0047 §9).
 
 ### Cuánto ocupa y cuánto tarda (estimación; la primera tarea lo mide)
 | Qué | Valor | De dónde sale |
@@ -122,7 +124,7 @@
       copias no están configuradas. La aplicación encuentra su carpeta por su id; el responsable no la renombra.
    3. **Capa 3 — la marca:** al crear su carpeta, la aplicación escribe `marca-<app>-<ambiente>.json`
       (`{ "app", "environment", "installId", "createdAt", "format": 1 }`; `installId` es un UUID v7 guardado en la
-      base). **Antes de cada copia** la lee; si falta o no coincide la aplicación o el ambiente, no sube nada y avisa.
+      base). **Antes de cada copia** la lee; si falta o no coincide la aplicación o el ambiente, no sube nada y abre una anomalía.
       Otro `installId` con la misma aplicación y ambiente (una restauración en otra máquina) se acepta y se registra.
    4. **Capa 4 — el nombre:** `<app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz`, con la hora UTC del comienzo y el
       tipo (`frecuente`, `diaria`, `semanal`, `mensual`, `anual`, `manual`), y su `.json` al lado. Uno que termina en
@@ -144,8 +146,8 @@
       copia buena. Moverla no le quita el acceso: `drive.file` es por archivo, no por lugar.
    5. Reconectar usa la carpeta guardada si la ve con su marca correcta; no crea otra.
    - **Desconectar** (mismo permiso, con confirmación) revoca el token, borra el archivo y deja de copiar; lo que
-     está en Drive queda. Si Google responde `invalid_grant` (el responsable sacó el acceso), hace lo mismo. Las dos
-     cosas dejan un aviso en la aplicación (§11.10).
+     está en Drive queda. Si Google responde `invalid_grant` (el responsable sacó el acceso), hace lo mismo. Desconectar a
+     mano deja un aviso; el corte de Google abre una anomalía (§11.10).
 
 4. **Qué lleva una copia y qué pasa al restaurar:**
    - **`<nombre>.db.gz`:** la base tomada con `VACUUM INTO` (consistente, sin parar el servidor) en
@@ -261,8 +263,8 @@
    - **Pruebas también hace copias,** con retención corta y sin anuales: así se prueba el camino de producción sin
      juntar años de datos inventados.
 
-8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y aviso en la
-   aplicación en cada cambio (RF-CF-17, §11.10). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
+8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y un aviso de «Avisos por
+   permiso» en cada cambio (RF-CF-17, §11.10). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|
@@ -300,11 +302,11 @@
       está, `sha256Checksum`, y los compara con los del archivo local; si no coinciden, lo manda a la papelera y la
       copia falla. Sube el `.json`.
    4. Lista la carpeta y la compara con las copias que la base registra como guardadas: una que falta sin que la
-      aplicación la haya sacado avisa «Falta una copia en Drive» (§11.6). Si `backup_run` está vacío (después de restaurar,
+      aplicación la haya sacado abre la anomalía «Falta una copia en Drive» (§11.6). Si `backup_run` está vacío (después de restaurar,
       porque la toma no lo lleva), primero lo vuelve a armar con la lista de Drive (nombres y `appProperties`).
    5. Retención (§7).
    - Reintenta tres veces con espera creciente ante errores de red o 5xx; si igual falla, no borra nada, lo registra y
-     avisa. La siguiente es la que toca.
+     abre una anomalía. La siguiente es la que toca.
 
 10. **Prueba automática de restauración** (cada N días, §8): prueba **dos copias**: la última
     buena y **la más vieja que se guarda** (casi siempre, la anual más vieja); si son la misma, una sola vez. A cada
@@ -314,9 +316,10 @@
     del arranque, `migrate.ts`). Así se prueba que la copia más vieja todavía se restaura con la aplicación de hoy,
     después de todos los cambios de esquema desde que se hizo, y una migración que falla con datos viejos se ve
     antes de una restauración real. Mide cuánto tardaron las dos juntas (el umbral de §8 es para las dos) y borra lo
-    bajado. Si una falla, deja un aviso de «Avisos por permiso» para quienes
-    tienen `backups.manage` que dice cuál y por qué en palabras simples («La copia anual de 2027 no se pudo poner al
-    día con la versión de hoy»); si tardan más que el umbral, otro (§11.10). El resultado se ve en Administración. Es la prueba de que una copia sirve: una copia nunca restaurada no es una copia.
+    bajado. Si una falla, abre una anomalía para quienes tienen
+    `backups.manage` que dice cuál y por qué en palabras simples («La copia anual de 2027 no se pudo poner al día con
+    la versión de hoy»); si tardan más que el umbral, otra (§11.10). El resultado se ve en Administración. Es la prueba
+    de que una copia sirve: una copia nunca restaurada no es una copia.
 
 11. **Prácticas de una empresa que depende de su software:**
     1. **Pérdida máxima (RPO) y tiempo de recuperación (RTO):** el RPO es «cada cuántas horas» dentro del horario del
@@ -374,21 +377,24 @@
          servidor). Al arrancar, la aplicación la pasa al módulo de auditoría (quién: el acceso por SSH al servidor;
          por qué: la restauración solo se hace por la terminal, RF-CF-14), la marca auditada y abre el aviso de
          §11.10.
-    10. **Monitoreo y avisos dentro de la aplicación**, a **todos** los que tienen `backups.manage`, no solo a quien
-        hizo algo: así los demás ven lo que hace una sesión robada. Avisan: copia que falla, cambios sin copiar viejos, tamaño
-        que salta (sobre todo si **achica**: datos perdidos o cifrados por un ataque), copia que falta en Drive, prueba
-        de restauración que falla o tarda, Drive conectado o desconectado, ajuste cambiado (con quién y el valor
-        anterior y el nuevo, también del horario del local), copia mensual o anual para resguardar, copia anual que se
-        borra pronto, restauración hecha.
-        - **Mecanismo: «Avisos por permiso»** (ADR-0047 §9, tabla `permission_notice`). Cada uno de estos avisos es
-          un tipo declarado en `src/shared/notices/noticeKinds.ts` con el permiso con que se ve (`backups.manage`) y
-          la pantalla donde aparece («Copias de seguridad» de Administración), y se abre con `openNotice`. Aparece
-          arriba de esa pantalla para **todos** los que tienen el permiso y desaparece solo a los `noticeDays` días
-          (inicial 7, entre 1 y 60), calculado al leer: sin botón y sin temporizador. No se usan las anomalías: el SuperAdministrador solo tiene permisos exclusivos y no las abre, y
-          no se filtran por permiso según el tipo.
-        - Lo que dura más que el aviso lo sigue mostrando el estado de la pantalla (RF-CF-12): la última copia buena,
-          los cambios sin copiar, la última prueba y la última copia mensual o anual para resguardar.
-        - Sin datos del negocio ni secretos en el texto del aviso.
+    10. **Monitoreo: anomalías y avisos dentro de la aplicación**, para **todos** los que tienen `backups.manage`,
+        no solo para quien hizo algo: así los demás ven lo que hace una sesión robada.
+        - **Anomalías** (lo que falló o no debió pasar), tipos de «Anomalías por permiso» (ver el ADR de anomalías) que se ven con
+          `backups.manage`: una copia que falla (también por la marca o por falta de espacio); cambios sin copiar hace
+          más que el umbral (§8); el tamaño de una copia que salta, sobre todo si **achica** (datos perdidos o
+          cifrados por un ataque); una copia que desapareció de Drive sin que la aplicación la sacara; Drive
+          desconectado por Google (`invalid_grant`); la prueba de restauración que falla o tarda. Una anomalía queda
+          hasta que alguien con el permiso la marca revisada: no vence sin verse.
+        - **«Avisos por permiso»** (lo informativo; ADR-0047 §9, tabla `permission_notice`, tipos en
+          `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la pantalla «Copias de seguridad»,
+          abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
+          `resguardo-produccion/`; un ajuste cambiado (con quién y el valor anterior y el nuevo, también del horario
+          del local); Drive conectado o desconectado por una persona; la restauración hecha por SSH. Aparecen arriba
+          de esa pantalla y desaparecen solos a los `noticeDays` días (inicial 7, entre 1 y 60), sin botón.
+        - Lo que dura más que un aviso lo sigue mostrando el estado de la pantalla (RF-CF-12): la última copia buena,
+          los cambios sin copiar, la última prueba, la próxima anual que se borra y la última mensual o anual para
+          resguardar.
+        - Sin datos del negocio ni secretos en el texto.
     11. **Procedimiento escrito y separación de funciones:** la restauración es solo por SSH, por el responsable,
         con la guía (§12); ninguna pantalla restaura, ni con el permiso de las copias. Quien administra las copias en
         la aplicación no puede pisar la base.
@@ -468,11 +474,12 @@
   base, sin frenar las ventas.
 - **Una toma y una compactación de la base cada N horas aunque no haya cambios** (segundos), para saber si los
   hubo; y una lista de tablas (negocio o técnica) que mantener, que un chequeo exige.
-- Depender de Google para las copias fuera del servidor: si corta el acceso, no hay copias nuevas fuera del servidor y avisa.
-- **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre la pantalla de las copias:** una
-  copia rota o una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
-  Si nadie la abre en `noticeDays` días, el aviso desaparece sin haberse visto; el estado de la pantalla sigue mostrando la
-  última copia buena y los cambios sin copiar.
+- Depender de Google para las copias fuera del servidor: si corta el acceso, no hay copias nuevas fuera del servidor y
+  abre una anomalía.
+- **Las anomalías y los avisos se ven recién cuando alguien con el permiso abre la aplicación:** una copia rota o
+  una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana). Una anomalía
+  queda hasta que se revisa; un aviso informativo, en cambio, desaparece a los `noticeDays` días aunque nadie lo
+  haya visto.
 - **Quién hizo qué con las copias depende de la ampliación de auditoría:** hasta que esté
   construida, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar la auditoría, las
   acciones de §11.9 se enganchan a ella.

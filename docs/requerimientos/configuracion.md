@@ -67,18 +67,21 @@ Diseño técnico:
   Pruebas también hace copias, con retención corta y sin anuales.
 - **RF-CF-11** `[SI]` **Sin mezclar:** las copias de cada aplicación y de cada ambiente quedan en su propia carpeta
   y no las puede ver ni tocar otra aplicación ni otro ambiente. Antes de subir, el sistema comprueba que la carpeta
-  es la suya; si no, no sube y avisa. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
+  es la suya; si no, no sube y abre una anomalía. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
 - **RF-CF-12** `[OK]` **Estado en Administración:** la cuenta conectada (sin el correo), la última copia (cuándo,
   tamaño, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
   de cada tipo, cuánto ocupan en Drive, la próxima copia, el registro de las operaciones, «Hacer una copia ahora» y
   «Desconectar».
-- **RF-CF-13** `[SI]` **Avisos dentro de la aplicación** a **todas** las personas con el permiso de las copias (no
-  solo a quien hizo algo), con «Avisos por permiso» (ADR-0047 §9): arriba de la pantalla «Copias de seguridad», solo
-  para ellas, y desaparecen solos a los `noticeDays` días; sin datos del negocio: al conectar y al desconectar
-  Google Drive (también si lo corta Google), al cambiar un ajuste, cuando una copia falla, cuando su tamaño salta
-  (sobre todo si achica), cuando falta en Drive una copia que el sistema no sacó, cuando hay cambios sin copiar hace
-  más que el umbral, cuando la prueba de restauración falla o tarda, cuando hay una copia mensual o anual nueva para
-  copiar al resguardo, y N días antes de borrar una copia anual.
+- **RF-CF-13** `[SI]` **Anomalías y avisos dentro de la aplicación** para **todas** las personas con el permiso de
+  las copias (no solo para quien hizo algo), sin datos del negocio:
+  - **anomalías** («Anomalías por permiso» (ver el ADR de anomalías)), que quedan hasta que se revisan: cuando una copia falla, cuando hay
+    cambios sin copiar hace más que el umbral, cuando su tamaño salta (sobre todo si achica), cuando falta en Drive
+    una copia que el sistema no sacó, cuando Google corta el acceso a Drive y cuando la prueba de restauración falla
+    o tarda;
+  - **«Avisos por permiso»** (ADR-0047 §9), arriba de la pantalla «Copias de seguridad», que desaparecen solos a los
+    `noticeDays` días: N días antes de borrar una copia anual, cuando hay una copia mensual o anual nueva para
+    copiar al resguardo, al cambiar un ajuste, al conectar o desconectar Drive a mano y después de una restauración
+    por la terminal.
 - **RF-CF-14** `[SI]` **Restaurar solo por la terminal:** una copia se restaura solo por SSH, con un script y la
   guía de operación, que comprueban la copia antes de usarla y dejan la base anterior al lado. Una copia más vieja
   que la aplicación se pone al día con las migraciones al arrancar; una más nueva se rechaza. Después de restaurar,
@@ -91,8 +94,8 @@ Diseño técnico:
 - **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
   después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
   son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que
-  tenía al copiarla, y la pone al día con las migraciones de hoy, en una copia aparte. Avisa cuál falló y por qué, o
-  si las dos juntas tardan más que el umbral.
+  tenía al copiarla, y la pone al día con las migraciones de hoy, en una copia aparte. Abre una
+  anomalía con cuál falló y por qué, o si las dos juntas tardan más que el umbral.
 - **RF-CF-20** `[SI]` **Registro de las operaciones de copia:** Administración muestra las últimas copias, pruebas y
   restauraciones con su resultado. Quién cambió un ajuste, conectó o desconectó Drive, pidió una copia a mano o
   restauró queda en la auditoría (RNF-25), también la restauración hecha por la terminal.
