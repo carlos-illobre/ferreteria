@@ -150,7 +150,7 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
    | Se cae el proceso | systemd lo vuelve a arrancar (`Restart=on-failure`) |
    | Se reinicia la máquina | El servicio arranca con ella (`linger`) y se pone al día con la imagen `:main` |
    | Se cuelga la máquina | El responsable la reinicia desde la consola de Oracle |
-   | Se pierde la máquina | El responsable crea otra, le asigna la IP reservada y sigue `deploy/oracle/README.md`; **la base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
+   | Se pierde la máquina | El responsable crea otra, le asigna la IP reservada y sigue `deploy/oracle/README.md`; **la base y las fotos se pierden** mientras no estén las copias de la base (ADR-0048, propuesto); con ellas, solo las fotos (RNF-01) |
    El responsable se entera porque los dispositivos muestran «sin conexión» (ADR-0028).
 10. **Capa gratuita:** la mantiene el responsable. Riesgo aceptado: Oracle puede reclamar una máquina
     gratuita que considere ociosa; no se genera carga artificial (sería un temporizador).

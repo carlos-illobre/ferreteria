@@ -23,7 +23,7 @@ completa ni se escribe a mano: una letra cambiada da un error que no explica nad
 ## Tu terminal por SSH
 
 Varios pasos los hacés **vos**, en tu propia terminal, porque muestran o cargan secretos
-([por qué](#por-qué-los-secretos-van-solo-por-tu-terminal)).
+([por qué](#por-qué-los-secretos-nunca-pasan-por-un-chat-ni-por-un-agente)).
 
 1. Abrí la terminal: en Mac, *Terminal* (Cmd+Espacio, escribí «Terminal»); en Linux, *Terminal*; en Windows,
    *PowerShell* (menú Inicio, escribí «PowerShell»).
@@ -294,12 +294,21 @@ token *fine-grained* que solo pueda hacer eso.
    en el repositorio. Si el token venció, la aplicación dice que no pudo pedirlo: generar otro y repetir el
    paso 6.
 
-## Por qué los secretos van solo por tu terminal
+## Por qué los secretos nunca pasan por un chat ni por un agente
 
 Un secreto que pasa por un chat, por un agente o por un registro queda copiado ahí: en el historial de la
 conversación, en las notas del agente, en la salida de comandos guardada. Cada copia es una puerta más que no se
-puede cerrar. Por eso se leen y se cargan solo en tu terminal, se borra la pantalla y no se pegan en ningún otro
-lado.
+puede cerrar. Por eso los cargás vos: los de `env`, en tu terminal (se borra la pantalla y no se pegan en ningún
+otro lado); el acceso a Google Drive, desde Administración, donde lo recibe el servidor directo de Google.
+
+Dónde va cada valor (ADR-0049):
+
+| Qué | Dónde | Cómo se carga |
+| --- | --- | --- |
+| `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
+| Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | Desde Administración, solo de escritura, con confirmación y un aviso de «Avisos por permiso» (el de Drive, al conectar Drive). Hasta que esté esa pantalla, el token de GitHub va en `env` y el archivo manda cuando están los dos |
+| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración, cuando esté esa pantalla; el de `env` queda como valor inicial |
+| Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
 | --- | --- | --- |
@@ -571,7 +580,29 @@ falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
 | Se cae el proceso | systemd lo vuelve a arrancar solo (`Restart=on-failure`) |
 | Se reinicia la máquina | El servicio arranca con ella (`linger`) y se pone al día con `:main` |
 | Se cuelga la máquina | Reiniciarla desde la consola de Oracle |
-| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no haya respaldos (RNF-01) |
+| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no estén las copias de seguridad (ADR-0048, una ampliación): con ellas se recupera la base desde Google Drive, siguiendo [Restaurar una copia de Drive](#restaurar-una-copia-de-drive); las fotos, las planillas y las capturas, no (RNF-01) |
+
+### Restaurar una copia de Drive
+
+Cuando estén las copias de seguridad (ADR-0048 §12), por SSH y siempre con la guía a mano:
+
+1. `sudo <clon>/deploy/backup-restore.sh lista` muestra las copias buenas de Drive.
+2. `sudo <clon>/deploy/backup-restore.sh <copia>` la baja, la comprueba, para el servicio, deja la base de antes al
+   lado (`<base>.before-<fecha>`), pone la restaurada y arranca.
+   - Una copia **más vieja** que la aplicación instalada la ponen al día las migraciones al arrancar.
+   - Una copia **más nueva** (con una migración que la aplicación no conoce) se rechaza antes de tocar nada: primero
+     desplegar una versión que conozca esa migración y repetir.
+3. **A mano, después:** revisar los pedidos de supresión de datos que llegaron después de la fecha de la copia (al
+   correo de Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de
+   supresiones: si no se hace, sus datos vuelven a estar en el sistema.
+4. Todos vuelven a entrar (las sesiones no viajan en la copia).
+
+`probar <copia>` hace lo mismo en una carpeta aparte, sin tocar la base en uso: es el simulacro, recomendado cada 6
+meses. `desde-archivo <archivo.db.gz>` restaura una copia bajada a mano, por ejemplo desde `resguardo-produccion/`.
+
+**Recomendación al responsable** (el sistema solo lo recuerda con un aviso): cada mes, copiar en Drive la copia
+mensual a `copias-de-seguridad/ferrebress/resguardo-produccion/` con «Hacer una copia». Esa copia no la puede borrar
+la aplicación ni quien le robe el acceso.
 
 ### Mudar los datos a otra máquina
 
