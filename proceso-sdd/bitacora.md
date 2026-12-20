@@ -762,3 +762,17 @@ Las entradas no hablan del producto, solo del proceso.
   fijos, escrito dos veces al instalar y con aviso al celular. El dueño eligió la alternativa más segura, dos
   correos separados: el que recibe los roles fijos no se muestra en ningún lado.
 - **Decisión de proceso:** nadie da más permisos de los que tiene (SuperAdministrador no tiene ese límite).
+
+## Entrada 51 — Administración administra todo
+
+- **Decisión de proceso:** desde Administración se tiene que poder administrar toda la aplicación, salvo que eso abra
+  un hueco de seguridad. Por eso se elimina la regla «los secretos nunca se cargan desde una pantalla de
+  Ferrebress»: los secretos que usa la aplicación se cargan desde Administración, con resguardos (no se vuelven a
+  mostrar, quedan fuera de la base y de las copias, piden permiso exclusivo con confirmación y avisan al teléfono).
+- **Decisión de proceso:** todo número que afecta a la aplicación se configura desde Administración, incluidos
+  horarios y frecuencias, que son datos de la aplicación. Los números de seguridad tienen límites fijos en el código.
+- **Corrección:** el agente había propuesto cantidades y horarios fijos para las copias de seguridad; el dueño pidió
+  que se configuren desde Administración.
+- **Le gustó:** que se analice el espacio antes de decidir qué va en las copias, en vez de meter todo.
+- **Decisión de proceso:** el dueño delegó en el agente el orden de las ampliaciones («ponela en el orden que más te
+  guste»).
