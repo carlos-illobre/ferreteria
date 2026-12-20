@@ -300,10 +300,14 @@ conversación, en las notas del agente, en la salida de comandos guardada. Cada 
 puede cerrar. Por eso los cargás vos: los de `env`, en tu terminal (se borra la pantalla y no se pegan en ningún
 otro lado); el acceso a Google Drive, desde Administración, donde lo recibe el servidor directo de Google.
 
-Los secretos que usa la aplicación se van a poder cargar también desde Administración, solo de escritura y con
-confirmación y aviso al teléfono (ADR-0049, ampliación «Secretos desde Administración»). Siempre por la terminal:
-`OWNER_EMAIL` (el ancla: una sesión robada no puede moverlo) y lo que la aplicación no usa (el tema de ntfy, los
-secretos de GitHub Actions, HTTPS y Caddy).
+Dónde va cada valor (ADR-0049):
+
+| Qué | Dónde | Cómo se carga |
+| --- | --- | --- |
+| `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
+| Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | Desde Administración, solo de escritura, con confirmación y aviso al teléfono (el de Drive, al conectar Drive). Hasta que esté esa pantalla, el token de GitHub va en `env` y el archivo manda cuando están los dos |
+| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración, cuando esté esa pantalla; el de `env` queda como valor inicial |
+| Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
 | --- | --- | --- |

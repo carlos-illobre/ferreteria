@@ -65,14 +65,17 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   Lo peor que logra un texto malicioso es un parser que lee mal: lo frenan la prueba con la planilla real al
   desplegar (RF-LP-04) y la revisión del PR.
 
-## 3. Secretos desde Administración
+## 3. Secretos y ajustes públicos desde Administración
 
 - **Orden:** a decidir por el responsable, después de las copias de seguridad.
-- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–3 (propuesto), RF-CF-16.
-- **Qué agrega:** cargar desde Administración los secretos que usa la aplicación (claves de IA, token de GitHub de
-  los *issues*, cliente de Google del ingreso), solo de escritura, en `data/secrets/`, con permiso exclusivo,
-  confirmación, aviso al teléfono y prueba antes de guardar. `OWNER_EMAIL` y los secretos de infraestructura siguen
-  por la terminal.
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–5 y §7 (propuesto), RF-CF-16.
+- **Qué agrega:**
+  - cargar desde Administración las claves de IA y el token de GitHub de los *issues*, solo de escritura, en
+    `data/secrets/`, con permiso exclusivo, confirmación, aviso al teléfono y prueba antes de guardar;
+  - pasar `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` a la tabla de ajustes de la base, editables en Administración, con
+    el valor de `env` solo como inicial.
+- **Qué no toca:** `OWNER_EMAIL` y el cliente de Google del ingreso siguen en `env`, solo por SSH; los secretos de
+  infraestructura siguen fuera de la aplicación.
 
 ## 4. Todo número se configura en Administración
 

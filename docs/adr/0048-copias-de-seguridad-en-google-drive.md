@@ -19,7 +19,7 @@
   desde Administración. El mismo Drive lo usan otros proyectos suyos, cada uno con pruebas y producción: nada se
   mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante, quizás otros proveedores.
 - Todo número que afecta a la aplicación, también horarios y frecuencias, se configura en Administración dentro de
-  límites fijos en el código (RF-CF-03, RF-CF-17, ADR-0049). Los secretos de la aplicación van en `data/secrets/`,
+  límites fijos en el código (RF-CF-03, RF-CF-17, ADR-0049). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
   fuera de la base (ADR-0049).
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
@@ -153,7 +153,7 @@
      | Fotos de productos, logos de clientes, fotos de documentos, capturas de Sugerencias | Se vuelven a sacar (decisión del responsable) |
      | Planillas de proveedores | Se vuelven a pedir a los proveedores |
      | Fotos de ejemplo de la prueba de IA | Nunca salen del servidor, salvo hacia los proveedores que se prueban |
-     | Secretos (`data/secrets/`, `env`, `ntfy-topic`) y configuración | Los rearma la instalación; los de la aplicación se cargan de nuevo (ADR-0049) |
+     | Secretos (`env`, `data/secrets/`, `ntfy-topic`) y configuración del servidor | `env` lo vuelve a cargar el instalador; los de `data/secrets/` se cargan de nuevo desde Administración o se reconecta Drive (ADR-0049). Los ajustes públicos (`CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`) están en la base y vuelven con ella |
      | Código y parsers | Están en GitHub |
      | Reportes | Salen de la base (ADR-0039) |
      | Registros del servidor y avisos sin mandar | No hacen falta para seguir trabajando |

@@ -89,16 +89,16 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
 
 ## Secretos y números de seguridad (ADR-0049)
 
-- **RF-CF-16** `[SI?]` **Secretos desde Administración:** los secretos que usa la aplicación (el acceso a Google Drive,
-  las claves de IA, el token de GitHub, el cliente de Google del ingreso) se cargan desde Administración, con estos
-  resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`», «Reemplazar» y «Borrar»); se guardan fuera
-  de la base, así nunca entran en una copia; piden un permiso exclusivo y confirmar justo antes (RF-US-29); cada
-  cambio avisa al teléfono del responsable; donde se puede, se prueban antes de guardarlos para que un error no deje
-  a todos afuera.
-  - Lo que hace falta para arrancar o para que entre la primera persona (el cliente de Google del ingreso y el correo
-    del responsable) se carga por la terminal al instalar; el cliente se puede reemplazar después desde
-    Administración. **El correo del responsable (el ancla, RF-US-30) solo se cambia por la terminal**: una sesión
-    robada no puede mover el ancla.
+- **RF-CF-16** `[SI?]` **Dónde va cada ajuste y cada secreto** (ADR-0049):
+  - **Lo que decide quién puede entrar** (el correo del responsable, que es el ancla, RF-US-30, y el cliente de Google
+    del ingreso) se carga solo por la terminal, en el archivo de configuración del servidor, que la aplicación nunca
+    escribe. Así ni un error ni una sesión robada dejan a todos afuera o cambian el ingreso.
+  - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
+    cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`»,
+    «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
+    confirmar justo antes (RF-US-29); cada cambio avisa al teléfono del responsable; se prueban antes de guardarlos.
+  - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) son ajustes comunes
+    de Administración, en la base: entran en las copias.
   - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
     HTTPS) queda fuera de la aplicación.
 - **RF-CF-17** `[SI?]` **Números de seguridad:** los que protegen el acceso o los datos (la ventana de la
