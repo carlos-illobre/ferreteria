@@ -1,8 +1,8 @@
 # Plan de construcción
 
-- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores), la
-  parte de K4 que espera el despliegue automático andando (A5) y la ampliación «Roles y permisos» (D5, P1 a P6, S1 y sus
-  correcciones S1a a S1f), aprobada y en construcción. Cada tarjeta dice si está hecha.
+- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores) y la
+  parte de K4 que espera el despliegue automático andando (A5). La ampliación «Roles y permisos» (D5, P1 a P6, S1 y sus
+  correcciones S1a a S1f) está terminada. Cada tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
   pendientes de diseño ([mapa de pantallas](../ux/mapa-de-pantallas.md#cambios-pendientes-de-diseño)) y
   el despliegue en el único ambiente (pruebas, RNF-18).
@@ -552,9 +552,8 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 ### Ampliación del MVP: roles y permisos
 
 Pedida por el responsable (CU-19, RF-US-03, RF-US-15 a RF-US-30, RF-US-32, RF-US-33,
-[permisos.md](../requerimientos/permisos.md), ADR-0047). Sigue el proceso de una ampliación (Constitución 2.4): el
-análisis y el diseño ya están; empieza cuando el responsable aprueba ADR-0047 y estas tarjetas, y termina con la
-auditoría de seguridad (S1) y sus correcciones (S1a a S1f).
+[permisos.md](../requerimientos/permisos.md), ADR-0047). Sigue el proceso de una ampliación (Constitución 2.4) y está
+**terminada**: todas sus tarjetas, de D5 a la auditoría de seguridad (S1) y sus correcciones (S1a a S1f), están hechas.
 **Paralelización:** D5 corre desde el primer día, a la vez que P1. Después de P1 corren a la vez P2 (los
 `routes.ts` de las funcionalidades y `app/`), P3 (solo `roles/` y `admin/`) y P5 (solo `roles/onStart.ts` y
 `deploy/`). P6 espera a P2, porque agrega la confirmación al `allow` de P2, y corre a la vez que P3. P4a espera
@@ -878,7 +877,7 @@ RF-US-21, RF-US-30, ADR-0047 §6 y §9) — M · hecha
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio) y cargarlo en `env` | V7 (solo para el issue real) |
 | A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
-| A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) |
+| A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 
 ## Cómo se verifica un cambio
 

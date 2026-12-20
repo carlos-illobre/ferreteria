@@ -41,7 +41,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `users.manage` | Autorizar correos | Agregar correos que pueden entrar y quitar los de quienes no tienen un rol fijo. | — | Administrador | CU-01 |
 | | `users.roles` | Dar roles | Dar y quitar los roles que no son fijos a otras personas que no tienen Administrador. | — | Administrador | CU-19 |
 | | `users.rolesSelf` | Darse roles | Darse y quitarse a uno mismo los roles que no son fijos. | — | Administrador | CU-19 |
-| | `fixed.rolesOfAdmin` | Roles de un Administrador | Dar y quitar los roles que no son fijos a otra persona que tiene Administrador. | — | exclusivo | CU-19 |
+| | `fixed.rolesOfAdmin` | Roles de un Administrador | Dar y quitar los roles que no son fijos a otra persona que tiene Administrador, y cambiar o borrar un rol que no es fijo si lo tiene alguien con Administrador. | — | exclusivo | CU-19 |
 | | `fixed.giveAdmin` | Dar o quitar Administrador | Dar o quitar el rol Administrador a cualquier persona, también a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.giveSuperAdmin` | Dar o quitar SuperAdministrador | Dar el rol SuperAdministrador a otra persona, o quitárselo; nunca a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio). | — | exclusivo | CU-01 |
