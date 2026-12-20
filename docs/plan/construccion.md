@@ -1457,6 +1457,149 @@ pendiente
   Si T4 llega después, la revisa un agente que no la construyó, con el área servidor.
 - **Listo cuando:** como S1.
 
+### Extracción: módulo de pedidos seguros
+
+Pedida por el responsable (Constitución 12.8, [ADR-0054](../adr/0054-modulo-de-pedidos-seguros.md)). Separa en
+`src/modules/request-guard/` los controles comunes de cada pedido: la forma de los errores, `Origin`, la versión del
+contrato, el tope del cuerpo, `no-store`, `validBody` y la `Idempotency-Key`. **No cambia nada en pantalla ni en las
+respuestas:** mismos códigos, estados, mensajes y cabeceras. Estas tarjetas son la planificación, **pendientes**.
+
+**Todas las tarjetas:** las reglas de siempre (pruebas que citan su RF o sección de ADR, 100 % de cobertura, recorridos
+completos en verde). Sin capturas: nada visible cambia. Sin auditoría de seguridad propia: el comportamiento es el
+mismo, y `security.test.ts` y `boundedBodies.test.ts` siguen recorriendo todas las rutas y todos los esquemas.
+
+**Paralelización:**
+- G1 y G2 crean solo archivos del módulo y corren desde el primer día, a la vez.
+- G3 y G4 van en orden: los dos tocan `server.ts`.
+- G5 espera solo a G1 y corre a la vez que G3: toca el cliente y `testApp`, que G3 no toca.
+- **G3** cambia un import en unos 90 archivos, de una vez y sin dejar un archivo que reexporte: se hace cuando hay
+  pocos PRs abiertos que toquen rutas.
+- **Con la extracción del módulo de ingreso (ADR-0053):** también cambia `answerError`, `server.ts` y `AppEnv`. Sus
+  tarjetas que pasan Ferrebress al módulo y G3 y G4 **nunca van a la vez**. Conviene que G3 y G4 vayan antes: el
+  pegamento de la sesión se escribe entonces con el `ApiError` del módulo y con `mayUpload` y `userIdOf` ya
+  inyectados, y nadie reescribe sus archivos nuevos. Si la de ingreso llega primero, G3 y G4 mergean `main` y apuntan
+  `mayUpload` y `userIdOf` a lo que ella deja.
+- **El ajuste de ESLint de las ayudas de prueba** (`moduleTests`: de `accessFixtures.ts` a `*Fixtures.ts`) lo hacen
+  también N1 y la base del módulo de ingreso: lo hace la primera que llega, y las demás lo encuentran hecho.
+- **Con Anomalías (ADR-0052):** si su construcción llega antes que G3, suma sus llamadas en `answerError.ts` (su §9) y
+  G3 las pasa tal cual a `onAnswered`. Después de G3, las suma en `app/requestGuard.ts`.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 | G1 · G2 |
+| 1 | G3 · G5 |
+| 2 | G4 |
+
+```mermaid
+graph LR
+  G1 --> G3
+  G2 --> G3
+  G3 --> G4
+  G1 --> G5
+```
+
+**G1 · Módulo de pedidos seguros, parte sin tabla** (ADR-0054 §1–3, ADR-0028 §3 y §7, ADR-0041 §3, ADR-0043 §4,
+ADR-0046 §3) — M · pendiente
+- **Depende de:** aprobación del plan.
+- **Lee:** ADR-0054, `src/modules/request-guard/README.md`, `src/modules/access/` (la forma), ADR-0047 §1;
+  `src/backend/app/` (`apiError.ts`, `answerError.ts`, `isRead.ts`, `originCheck.ts`, `apiVersionCheck.ts`,
+  `noStore.ts`, `validBody.ts`, `boundedBodies.test.ts`, `server.test.ts`, `validBody.test.ts`).
+- **Dueña de:**
+  - `src/modules/request-guard/shared/protocol.ts`: `apiVersionHeader`, `idempotencyKeyHeader`, `ErrorBody`,
+    `guardCodes`;
+  - `server/`: `apiError.ts`, `answerError.ts` (`createAnswerError({ refusalOf, onAnswered })`, `answerNotFound`),
+    `isRead.ts`, `originCheck.ts`, `apiVersionCheck.ts` (`createApiVersionCheck({ current })`), `noStore.ts`,
+    `validBody.ts`, `unboundedFields.ts`;
+  - el README deja de decir «not extracted yet» para estas piezas.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (sobre una app Hono inventada):
+  - ADR-0028 §7, ADR-0046 §3: un `ApiError` responde `{ code, message }` con su estado; otro error, 500
+    `server_failure` sin detalles; `answerNotFound`, 404 `not_found`; `refusalOf` responde el error del anfitrión;
+  - ADR-0052 §4 y §6: `onAnswered` recibe estado, código, ruta declarada (nunca la dirección con sus ids), error e
+    `isFailure`; se espera; si falla, la respuesta es la misma;
+  - ADR-0043 §4: una escritura con `Origin` de otro sitio, vacío o `null` responde 403 `foreign_origin`; una lectura
+    pasa;
+  - RF-GE-04, ADR-0041 §3: la versión actual, la anterior y sin cabecera pasan; una vieja o una desconocida, 426;
+  - RNF-29: `Cache-Control: private, no-store` también en un rechazo;
+  - ADR-0028 §3: `validBody` devuelve la salida del esquema; un cuerpo que no es JSON o no coincide, 400
+    `invalid_body`;
+  - RNF-30: `unboundedFields` encuentra un texto, un número y una lista sin tope, y nada en un esquema acotado.
+
+**G2 · Módulo de pedidos seguros, tope del cuerpo e idempotencia** (ADR-0054 §1–2, ADR-0028 §6, ADR-0043 §5,
+RF-US-29) — M · pendiente
+- **Depende de:** aprobación del plan. Corre a la vez que G1.
+- **Lee:** ADR-0054; `src/backend/app/requestBodyLimit.ts`, `idempotency.ts`, `idempotency.test.ts`, `files.test.ts`;
+  las dos migraciones de `idempotency`; `src/modules/access/server/accessFixtures.ts` y `tables.ts`.
+- **Dueña de:**
+  - `server/bodyLimit.ts` (`createBodyLimit({ standardBytes, fileTypes, mayUpload })`, `raiseBodyLimit`,
+    `RequestGuardEnv`), `server/idempotency.ts` (`createIdempotency({ dbOf, userIdOf, nowOf, freesKey, keptMs })`),
+    `server/tables.ts` (`IdempotencyTables`, `RequestGuardMigration`), `server/guardFixtures.ts`;
+  - `migrations/<aaaammddhhmm>_request-guard_idempotency.ts`: crea la tabla y su índice solo si faltan, sin clave
+    foránea;
+  - `moduleTests` de `eslint.config.js`, si N1 o la base del módulo de ingreso no lo hicieron antes.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (SQLite en memoria con solo esta migración, citan ADR-0028 §6 y ADR-0043 §5):
+  - la misma acción con su clave corre una vez y repite la respuesta; otra clave, otra acción; sin clave, 400; mientras
+    corre, 409; la clave en otra acción o método, 422 y no corre; tras un 500 la clave queda libre; a las 24 h, libre;
+  - RF-US-29: un rechazo que `freesKey` nombra libera la clave (con un `freesKey` inventado);
+  - 100 KB sin `mayUpload`, sin tipo de archivo o en una ruta que no sube el tope: 413 `body_too_large`; con
+    `raiseBodyLimit`, pasa hasta el tope nuevo y no más;
+  - la migración no falla si la tabla ya existe.
+
+**G3 · Ferrebress pasa al `ApiError` y a la respuesta de error del módulo** (ADR-0054 §2 y §4, ADR-0028 §7,
+ADR-0046 §3, ADR-0047 §3) — M · pendiente
+- **Depende de:** G1 y G2. Nunca a la vez que las tarjetas de ingreso que pasan Ferrebress a su módulo. Con pocos PRs
+  abiertos que toquen rutas.
+- **Lee:** ADR-0054 §4; `src/backend/app/server.ts`, `answerError.ts`, `access.ts` (cómo se conecta un módulo).
+- **Dueña de:**
+  - los imports de `ApiError` y `validBody` en todo `src/backend` (unos 90 archivos, una línea cada uno), sin archivo
+    que reexporte;
+  - `src/backend/app/requestGuard.ts`, el pegamento: `answerError` con `refusalOf` (el `AccessError` del acceso);
+  - `server.ts`: `answerError` y `answerNotFound` del módulo;
+  - se borran `app/apiError.ts`, `answerError.ts`, `validBody.ts`, `validBody.test.ts`, y los casos de 404 y 500 de
+    `server.test.ts`, que ya prueba el módulo;
+  - si Anomalías ya sumó sus llamadas en `answerError.ts`, pasan tal cual a `onAnswered`.
+- **Pruebas:** `server.test.ts` queda con salud, rutas montadas y públicas (ADR-0041 §6, ADR-0028 §2, ADR-0031 §1) y
+  un caso de 500 que prueba que el manejador está puesto (ADR-0046 §3); un `AccessError` responde su rechazo con el
+  permiso (ADR-0047 §3); `security.test.ts` y los recorridos completos sin cambios.
+
+**G4 · Ferrebress pasa a los controles del módulo** (ADR-0054 §2 y §4, ADR-0028 §6, ADR-0041 §3, ADR-0043 §4–5,
+RNF-29, RNF-30, RF-US-29) — M · pendiente
+- **Depende de:** G3. Nunca a la vez que las tarjetas de ingreso que pasan Ferrebress a su módulo.
+- **Lee:** ADR-0054 §2 y §4; `src/backend/app/server.ts`, `appEnv.ts`, `saveFile.ts`, `fileKinds.ts`,
+  `findSession.ts`; `src/backend/db/schema.ts`, `db/tables/app.ts`.
+- **Dueña de:**
+  - `app/requestGuard.ts`: `apiVersionCheck` con `apiVersion`, `bodyLimit` con los tipos de `fileKinds` y `mayUpload`
+    con la sesión, `idempotency` con `c.var.db`, `c.var.session.userId`, `c.var.clock()` y `freesKey` de
+    `confirm_needed`;
+  - `server.ts`: la misma cadena y el mismo orden, con las piezas del módulo;
+  - `saveFile.ts` llama `raiseBodyLimit`; `AppEnv` suma `RequestGuardEnv`; `db/schema.ts` suma `IdempotencyTables` y
+    `db/tables/app.ts` pierde `idempotency`;
+  - `boundedBodies.test.ts` usa `unboundedFields`;
+  - se borran `app/isRead.ts`, `originCheck.ts`, `apiVersionCheck.ts`, `noStore.ts`, `requestBodyLimit.ts`,
+    `idempotency.ts` y los casos que ya prueba el módulo;
+  - `src/CONVENTIONS.md` («Backend», la línea de `src/modules/`).
+- **Pruebas:**
+  - quedan: un caso por pieza que prueba que está puesta en su lugar: un 426 (RF-GE-04), `no-store` en un 401
+    (RNF-29), una clave repetida (ADR-0028 §6);
+  - `idempotency.test.ts` queda solo con RF-US-29: `confirm_needed` libera la clave;
+  - `files.test.ts` queda con los topes de cada tipo (ADR-0043 §5, ADR-0026 §6);
+  - `boundedBodies.test.ts` con el glob y los casos de gastos (RNF-30);
+  - `db/tables/requestGuard.test.ts` (ADR-0022 §6); `security.test.ts`, `migrate.test.ts` y los recorridos sin
+    cambios.
+
+**G5 · El cliente usa el protocolo del módulo** (ADR-0054 §2, ADR-0041 §3, ADR-0028 §6) — S · pendiente
+- **Depende de:** G1. Corre a la vez que G3.
+- **Lee:** ADR-0054 §2 («El cliente»); `src/frontend/lib/http/http.ts`, `features/login/api.ts`,
+  `domain/DeviceCatalog/catalogApi.ts`, `src/backend/app/testApp.ts`.
+- **Dueña de:**
+  - `eslint.config.js`: `src/frontend/lib/` puede importar `@modules/*/shared/*`;
+  - `http.ts`, `waitComputerCode`, `getFull` y `testApp.ts` toman los nombres de las cabeceras de `protocol.ts`, y
+    `http.ts` lee el error como `ErrorBody`;
+  - `src/CONVENTIONS.md` («Layout», la regla de `lib`).
+- **Pruebas:** `lib/http/*.test.ts` sin cambios (ADR-0041 §3, ADR-0028 §6, RF-GE-01 a RF-GE-04); los recorridos
+  completos.
+
 ## Acciones del responsable
 
 | # | Acción | La espera |

@@ -1,6 +1,6 @@
 # ADR-0054 — Pedidos seguros: módulo reutilizable `src/modules/request-guard/` con los controles comunes de cada pedido
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-GE-01 a RF-GE-04, RF-US-29; RNF-29, RNF-30; ADR-0024, ADR-0026, ADR-0028,
   ADR-0041, ADR-0043, ADR-0046, ADR-0047, [ADR-0052](0052-anomalias-por-permiso.md); ADR-0053 (inicio de sesión), en
@@ -102,7 +102,7 @@ src/modules/request-guard/
 | Tipos | `RequestGuardEnv` en su tipo de contexto; `IdempotencyTables` en su tipo de base | `AppEnv`, `db/schema.ts` |
 | Migración | su migrador carga `src/modules/*/migrations/*.ts` y pasa `tableEnd` | ya lo hace (ADR-0047 §7) |
 
-**El enganche para anomalías (ADR-0052 §4 y §6):** `onAnswered` corre después de armar la respuesta y antes de
+**El enganche para anomalías (ADR-0052 §4 y §6):** `onAnswered` se espera; corre después de armar la respuesta y antes de
 mandarla, cuando la transacción del pedido ya se revirtió (el error la deshizo al subir), así que lo que escriba va en
 una sentencia propia, como pide ADR-0052 §4. El módulo lo espera, atrapa lo que falle adentro (lo escribe en el
 registro del servicio, además del `console.error` del 500) y **nunca cambia la respuesta**. Le llega todo lo que pasa por `onError`: los 500, los `ApiError` de las funcionalidades (también
@@ -118,8 +118,9 @@ importa al otro y ADR-0052 no necesita cambiar este módulo.
 a las 24 h. La migración del módulo la crea con `ifNotExists`: en Ferrebress ya existe (con su clave foránea, de las
 dos migraciones que quedan como historia) y no hace nada.
 
-**El cliente.** El módulo no trae `client/` (las convenciones ya lo permiten, ADR-0052 §7): `src/frontend/lib/http` queda en Ferrebress porque también lleva las
-métricas, volver a entrar y confirmar, que son de otros módulos. Usa de `shared/protocol.ts` los nombres de
+**El cliente.** El módulo no trae `client/`, aunque las convenciones ya lo permiten (ADR-0052 §7):
+`src/frontend/lib/http` queda en Ferrebress porque también lleva las métricas, volver a entrar y confirmar, que son
+de otros módulos. Un `client/` con enganches para eso queda como idea para cuando otro proyecto lo pida. Usa de `shared/protocol.ts` los nombres de
 las cabeceras y `ErrorBody`; también los dos `fetch` propios. El README dice lo que debe hacer cualquier cliente:
 la versión en cada pedido, una clave nueva por acción y **la misma al repetirla**, leer `{ code, message }` aunque
 llegue una página de un proxy, recargar ante 426.
@@ -163,6 +164,8 @@ llegue una página de un proxy, recargar ante 426.
 | `eslint.config.js`, `src/CONVENTIONS.md` («Backend», «Layout») | los dos ajustes de §3 y el nombre del módulo |
 
 ### 5. Orden de los pasos (cada uno deja todo andando)
+Tarjetas G1 a G5 del [plan de construcción](../plan/construccion.md), sección «Extracción: módulo de pedidos seguros».
+
 1. **Módulo, parte sin tabla** (M): `shared/protocol.ts`, `apiError`, `answerError` con `refusalOf` y
    `onAnswered`, `answerNotFound`, `isRead`, `originCheck`, `apiVersionCheck`, `noStore`, `validBody`,
    `unboundedFields`, sus pruebas sobre una app Hono inventada, y el README. Nadie lo usa todavía.
@@ -170,8 +173,8 @@ llegue una página de un proxy, recargar ante 426.
    `guardFixtures.ts`, con sus pruebas en SQLite en memoria; el ajuste de ESLint de `*Fixtures.ts`. Nadie lo usa.
 3. **Ferrebress pasa a `ApiError` y a la respuesta de error del módulo** (M, mecánico): se reescriben los imports
    de `ApiError` y `validBody`, `app/requestGuard.ts` arma `answerError`, `server.ts` usa `answerNotFound`; se borran
-   los archivos viejos y sus casos de prueba que ya están en el módulo. Conviene hacerlo con pocos PRs abiertos:
-   toca 90 archivos de una línea.
+   los archivos viejos y sus casos de prueba que ya están en el módulo. Toca 90 archivos de una línea, de una vez y
+   sin dejar un archivo que reexporte: se hace cuando hay pocos PRs abiertos que toquen rutas.
 4. **Ferrebress pasa a los controles del módulo** (M): `originCheck`, `apiVersionCheck`, `bodyLimit` (con
    `raiseBodyLimit` en `saveFile`), `noStore`, `idempotency`; `AppEnv` y `schema.ts` suman los tipos del módulo;
    `db/tables/app.ts` pierde `idempotency`; `boundedBodies.test.ts` usa `unboundedFields`.
@@ -179,8 +182,10 @@ llegue una página de un proxy, recargar ante 426.
    `testApp` toman las cabeceras de `protocol.ts`; `CONVENTIONS.md` al día.
 
 Después del paso 3, ADR-0052 engancha anomalías en `onAnswered` sin tocar el módulo. Si su construcción llega
-antes, suma las dos llamadas en `answerError.ts` como dice su §9, y el paso 3 las pasa tal cual a `onAnswered`. Los pasos 1 y 2 pueden ir a la
-vez; 3 y 4 son uno detrás del otro (los dos tocan `server.ts`).
+antes, suma las dos llamadas en `answerError.ts` como dice su §9, y el paso 3 las pasa tal cual a `onAnswered`. Los
+pasos 1 y 2 pueden ir a la vez; 3 y 4 son uno detrás del otro (los dos tocan `server.ts`). La extracción del módulo de
+ingreso (ADR-0053) también cambia `answerError`, `server.ts` y `AppEnv`: sus pasos de Ferrebress y los pasos 3 y 4
+nunca van a la vez.
 
 ### 6. Pruebas
 Cobertura 100 % de `src/modules/**` (ya en `vitest.config.ts`) y de `src/backend/**`.
