@@ -992,7 +992,7 @@ graph LR
 - **Pruebas:** las de los avisos de hoy sin cambios (RF-US-21); un aviso de un lugar no sale en otro; las visuales de
   Administración sin cambios.
 
-**C3 · Carpeta de secretos `data/secrets/`** (RF-CF-16, ADR-0049 §3.2 y §3.6, ADR-0048 §3.3) — S · pendiente
+**C3 · Carpeta de secretos `data/secrets/`** (RF-CF-16, ADR-0049 §3.2 y §3.6, ADR-0048 §3.3) — S · hecha
 - **Depende de:** aprobación del plan. No espera a C1: no depende de Google.
 - **Lee:** ADR-0049 §1–3, ADR-0048 §3; `src/backend/app/` (cómo se lee `env`), `deploy/README.md` (permisos de `data/`).
 - **Dueña de:** `src/backend/app/secretFiles.ts`:
