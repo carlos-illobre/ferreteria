@@ -21,7 +21,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   propio proyecto de Google Cloud con `drive.file`; las carpetas `copias-de-seguridad/ferrebress/` y
   `resguardo-produccion/` creadas a mano en el Drive del responsable.
 - **Qué ya existe:** `VACUUM INTO` en `switch.sh` y `data-copy.sh`; las copias de `switch.sh`, que nunca salen de la
-  máquina (ADR-0032 §5); los avisos por permiso en Administración (ADR-0047 §9).
+  máquina (ADR-0032 §5); «Avisos por permiso» (ADR-0047 §9).
 - **Qué agrega:** solo la base, comprobada, comprimida y con suma de control, en una carpeta propia de cada
   aplicación y ambiente en el Drive del responsable, con copias locales; dentro del horario del local cada N horas
   (RPO inicial de 2 horas), una copia de cierre todos los días, salteando las que no tienen cambios, y a pedido;
@@ -89,7 +89,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §1–5 y §7 (propuesto), RF-CF-16.
 - **Qué agrega:**
   - cargar desde Administración las claves de IA y el token de GitHub de los *issues*, solo de escritura, en
-    `data/secrets/`, con permiso exclusivo, confirmación, aviso por permiso en Administración a todos los que tienen el
+    `data/secrets/`, con permiso exclusivo, confirmación, aviso de «Avisos por permiso» a todos los que tienen el
     permiso de esa pantalla y prueba antes de guardar;
   - pasar `CONTACT_EMAIL` y `GITHUB_ISSUES_REPO` a la tabla de ajustes de la base, editables en Administración, con
     el valor de `env` solo como inicial.
@@ -104,8 +104,9 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 - **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
   seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
 - **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
-  exclusivo, confirmación y aviso por permiso en Administración a todos los que tienen el permiso que lo cambia.
-  Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2).
+  exclusivo, confirmación y aviso de «Avisos por permiso» a todos los que tienen el permiso que lo cambia.
+  Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
+  `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (inicial 7, entre 1 y 60).
 
 ## 6. Diagramas BPMN de los procesos del negocio
 

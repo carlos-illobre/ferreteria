@@ -57,8 +57,9 @@
    3. **Permiso exclusivo con confirmación** (ADR-0047 §8).
    4. **Aviso en la aplicación en cada cambio** (cargado, reemplazado o borrado; qué secreto, nunca su valor) a
       **todos** los que tienen el permiso de esa pantalla de secretos, no solo a quien lo hizo: así los demás ven lo
-      que hace una sesión robada. Es un tipo de los avisos por permiso en Administración (ADR-0047 §9): aparece arriba de la pantalla de
-      secretos, para quienes tienen su permiso, y desaparece solo a los N días.
+      que hace una sesión robada. Es un tipo de «Avisos por permiso» (ADR-0047 §9, declarado en
+      `src/shared/notices/noticeKinds.ts`): aparece arriba de la pantalla de secretos, para quienes tienen su
+      permiso, y desaparece solo a los `noticeDays` días.
    5. **Se valida antes de guardar:** una clave de IA, con un pedido barato al proveedor; el token de GitHub, leyendo
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no
       pasa, no se guarda y se dice por qué.
@@ -75,8 +76,8 @@
    - Los **números de seguridad** tienen un mínimo y un máximo **fijos en el código**: Administración no los puede
      llevar más allá de un límite seguro. Ejemplos: la ventana de la confirmación, la de la prueba reciente para
      registrar una huella, los límites de los códigos del QR, los límites de intentos de ingreso.
-   - Un número de seguridad cambia solo con un permiso exclusivo y confirmación, y deja un aviso por permiso en
-     Administración (con quién, el valor anterior y el nuevo), arriba de la pantalla donde se cambia, a todos los que
+   - Un número de seguridad cambia solo con un permiso exclusivo y confirmación, y deja un aviso de «Avisos por
+     permiso» (con quién, el valor anterior y el nuevo), arriba de la pantalla donde se cambia, a todos los que
      tienen el permiso que lo cambia.
    - Los números del negocio siguen la regla común de los parámetros (permiso «Parámetros», validados con su rango).
    - **Este ADR no cambia los números de hoy.** La ampliación «Todo número se configura en Administración»
@@ -99,9 +100,9 @@
 - Rotar el secreto del cliente de Google del ingreso, o cambiar el ancla, pide SSH.
 - Un secreto del grupo 2 pasa por el navegador de quien lo carga (por HTTPS, sin guardarse en el dispositivo).
 - Una sesión robada y confirmada puede reemplazar una clave del grupo 2 (por ejemplo, la de IA por una suya); el aviso
-  en la aplicación lo muestra, pero el cambio ya está hecho hasta que alguien con el permiso lo vuelve atrás.
+  de «Avisos por permiso» lo muestra, pero el cambio ya está hecho hasta que alguien con el permiso lo vuelve atrás.
 - **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre esa pantalla:** un cambio de una
-  sesión robada puede pasar uno o dos días sin que nadie se entere, y si nadie la abre en N días, el aviso desaparece
+  sesión robada puede pasar uno o dos días sin que nadie se entere, y si nadie la abre en `noticeDays` días, el aviso desaparece
   sin haberse visto.
 - Después de restaurar en una máquina nueva hay que volver a cargar los secretos del grupo 2 y reconectar Drive.
 - Cada número de seguridad necesita su límite decidido y probado.

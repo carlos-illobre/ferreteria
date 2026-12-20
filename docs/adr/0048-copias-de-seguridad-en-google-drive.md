@@ -25,7 +25,7 @@
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
   por ambiente, publicado y hecho a mano (ADR-0031 §1, RNF-18); la aplicación no manda avisos fuera de ella: sus
-  avisos son los **avisos por permiso en Administración** (definidos con el aviso del ancla, ADR-0047 §9).
+  avisos son **«Avisos por permiso»** (definidos con el aviso del ancla, ADR-0047 §9).
 
 ### Cuánto ocupa y cuánto tarda (estimación; la primera tarea lo mide)
 | Qué | Valor | De dónde sale |
@@ -357,11 +357,11 @@
         que salta (sobre todo si **achica**: datos perdidos o cifrados por un ataque), copia que falta en Drive, prueba
         de restauración que falla o tarda, Drive conectado o desconectado, ajuste cambiado (con quién y el valor
         anterior y el nuevo, también del horario del local), copia mensual o anual para resguardar, restauración hecha.
-        - **Mecanismo: los avisos por permiso en Administración** (ADR-0047 §9). Cada uno de estos avisos es un tipo
-          que declara en el código el permiso con que se ve (`backups.manage`) y la pantalla donde aparece («Copias de
-          seguridad» de Administración). Aparece arriba de esa pantalla para **todos** los que tienen el permiso y
-          desaparece solo a los N días (inicial 7, un ajuste con límites), calculado al leer: sin botón y sin
-          temporizador. No se usan las anomalías: el SuperAdministrador solo tiene permisos exclusivos y no las abre, y
+        - **Mecanismo: «Avisos por permiso»** (ADR-0047 §9, tabla `permission_notice`). Cada uno de estos avisos es
+          un tipo declarado en `src/shared/notices/noticeKinds.ts` con el permiso con que se ve (`backups.manage`) y
+          la pantalla donde aparece («Copias de seguridad» de Administración), y se abre con `openNotice`. Aparece
+          arriba de esa pantalla para **todos** los que tienen el permiso y desaparece solo a los `noticeDays` días
+          (inicial 7, entre 1 y 60), calculado al leer: sin botón y sin temporizador. No se usan las anomalías: el SuperAdministrador solo tiene permisos exclusivos y no las abre, y
           no se filtran por permiso según el tipo.
         - Lo que dura más que el aviso lo sigue mostrando el estado de la pantalla (RF-CF-12): la última copia buena,
           los cambios sin copiar, la última prueba y la última copia mensual o anual para resguardar.
@@ -437,7 +437,7 @@
 - Depender de Google para las copias fuera del servidor: si corta el acceso, quedan las locales y avisa.
 - **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre la pantalla de las copias:** una
   copia rota o una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana).
-  Si nadie la abre en N días, el aviso desaparece sin haberse visto; el estado de la pantalla sigue mostrando la
+  Si nadie la abre en `noticeDays` días, el aviso desaparece sin haberse visto; el estado de la pantalla sigue mostrando la
   última copia buena y los cambios sin copiar.
 - **Quién hizo qué con las copias depende de la ampliación de auditoría:** hasta que esté
   construida, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar la auditoría, las

@@ -116,9 +116,9 @@ Para sumar a la página `/privacidad` en la construcción (el texto vive en el c
 > borren tus datos, se borran del sistema y, si alguna vez se restaura una copia, se vuelven a borrar.»
 
 ## Avisos
-Todos los avisos de este caso son avisos por permiso en Administración (ADR-0047 §9): aparecen arriba de la pantalla
+Todos los avisos de este caso son de «Avisos por permiso» (ADR-0047 §9): aparecen arriba de la pantalla
 «Copias de seguridad» para **cada** persona con `backups.manage` (no solo para quien hizo algo) y desaparecen solos a
-los N días (inicial 7), sin botón. Se ven recién al abrir esa pantalla. Una restauración hecha por la terminal deja su
+los `noticeDays` días (inicial 7), sin botón. Se ven recién al abrir esa pantalla. Una restauración hecha por la terminal deja su
 aviso al arrancar el servidor.
 
 ## Reglas

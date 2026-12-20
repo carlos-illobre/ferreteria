@@ -69,8 +69,8 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
   de cada tipo, cuánto ocupan en Drive, la próxima copia, el registro de las operaciones, «Hacer una copia ahora» y
   «Desconectar».
 - **RF-CF-13** `[SI?]` **Avisos dentro de la aplicación** a **todas** las personas con el permiso de las copias (no
-  solo a quien hizo algo), como avisos por permiso en Administración (ADR-0047 §9): arriba de la pantalla «Copias de
-  seguridad», solo para ellas, y desaparecen solos a los N días; sin datos del negocio: al conectar y al desconectar
+  solo a quien hizo algo), con «Avisos por permiso» (ADR-0047 §9): arriba de la pantalla «Copias de seguridad», solo
+  para ellas, y desaparecen solos a los `noticeDays` días; sin datos del negocio: al conectar y al desconectar
   Google Drive (también si lo corta Google), al cambiar un ajuste, cuando una copia falla, cuando su tamaño salta
   (sobre todo si achica), cuando falta en Drive una copia que el sistema no sacó, cuando hay cambios sin copiar hace
   más que el umbral, cuando la prueba de restauración falla o tarda, y cuando hay una copia mensual o anual nueva para
@@ -101,8 +101,8 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
   - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
     cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`»,
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
-    confirmar justo antes (RF-US-29); cada cambio deja un aviso por permiso en Administración, arriba de la pantalla
-    de secretos, a todas las personas con ese permiso; se prueban antes de guardarlos.
+    confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», arriba de la pantalla de
+    secretos, a todas las personas con ese permiso; se prueban antes de guardarlos.
   - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) son ajustes comunes
     de Administración, en la base: entran en las copias.
   - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
@@ -110,5 +110,5 @@ Marcas propuestas, a confirmar por el responsable ([README](README.md)). Diseño
 - **RF-CF-17** `[SI?]` **Números de seguridad:** los que protegen el acceso o los datos (la ventana de la
   confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de ingreso, los
   mínimos de las copias de seguridad) tienen mínimo y máximo fijos en el código, así Administración no los puede
-  llevar más allá de un límite seguro, y cambian solo con un permiso exclusivo y confirmación, con un aviso por permiso en
-  Administración, arriba de la pantalla donde se cambian, a todas las personas con ese permiso.
+  llevar más allá de un límite seguro, y cambian solo con un permiso exclusivo y confirmación, con un aviso de «Avisos por
+  permiso», arriba de la pantalla donde se cambian, a todas las personas con ese permiso.
