@@ -4,17 +4,17 @@ Ampliación pedida por el responsable, de **prioridad media y sin dependencias**
 y borrar los diagramas de los procesos del negocio** con los elementos estándar de **BPMN 2.0**, hecha como **módulo
 aparte**, para que otro proyecto la tome como base. El editor es **propio**: ninguna librería pone su marca en la
 pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). Diseño:
-[ADR-0051](../adr/0051-diagramas-bpmn.md) (propuesto). Todo está pendiente de confirmar (`[SI?]`, `[OK?]`).
+[ADR-0051](../adr/0051-diagramas-bpmn.md). Lo marcado `[SI?]` u `[OK?]` está pendiente de confirmar.
 
 ## Qué hace
 
 - **RF-PN-01** `[SI?]` **Pantalla «Procesos»** (en «Más»): la lista de los diagramas, con su nombre, su descripción,
   quién lo cambió por última vez y cuándo. Desde ahí se abre un diagrama para verlo y, con su permiso (RF-PN-12), se
   crea, se cambia, se trae de un archivo, se baja y se borra. Sin diagramas, la lista invita a crear el primero.
-- **RF-PN-02** `[SI?]` **Notación estándar:** BPMN 2.0 de OMG (ISO/IEC 19510). Cada elemento tiene la forma de la norma:
+- **RF-PN-02** `[SI]` **Notación estándar:** BPMN 2.0 de OMG (ISO/IEC 19510). Cada elemento tiene la forma de la norma:
   no hay figuras propias. El editor trae **lo básico** (RF-PN-03); lo que la norma tiene además está en ADR-0051, «Lo que
   falta para BPMN 2.0 completo».
-- **RF-PN-03** `[SI?]` **Elementos** (lo que necesita un comercio chico para dibujar sus procesos):
+- **RF-PN-03** `[SI]` **Elementos** (lo que necesita un comercio chico para dibujar sus procesos):
 
   | Elemento (nombre en pantalla) | Para qué | Por qué entra |
   |---|---|---|
@@ -29,7 +29,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
   Un diagrama tiene **un participante con uno o más carriles, o ninguno** (solo el proceso). Las flechas se dibujan
   solas, en ángulo recto, al mover sus extremos.
-- **RF-PN-04** `[SI?]` **Fuera:**
+- **RF-PN-04** `[SI]` **Fuera:**
   - otros tipos de eventos (tiempo, mensaje y los demás), eventos intermedios y de borde;
   - tipos de tarea, subprocesos y actividades de llamada;
   - las otras compuertas;
@@ -54,16 +54,16 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 - **RF-PN-06** `[OK?]` **Se guarda a mano**, con «Guardar». Salir con cambios sin guardar pregunta «¿Salir sin
   guardar los cambios?». Si el guardado falla, el dibujo queda en pantalla con «Reintentar» (RF-GE-02). «Actualizar»
   por versión nueva (RF-GE-04) conserva el dibujo sin guardar, como la venta en curso.
-- **RF-PN-07** `[OK?]` **Versiones:** cada guardado es una versión nueva, y se guardan las últimas N anteriores
+- **RF-PN-07** `[OK]` **Versiones:** cada guardado es una versión nueva, y se guardan las últimas N anteriores
   (RF-PN-13). «Versiones» muestra cuándo y quién guardó cada una. Se abre una para verla, y «Volver a esta versión» la
   guarda como versión nueva.
-- **RF-PN-08** `[SI?]` **Dos personas a la vez:** se guarda solo si nadie guardó ese diagrama desde que se abrió. Si
+- **RF-PN-08** `[SI]` **Dos personas a la vez:** se guarda solo si nadie guardó ese diagrama desde que se abrió. Si
   alguien lo hizo, aparece «Otra persona guardó este diagrama mientras lo cambiabas.», con dos opciones:
   - «Guardar el mío como copia»: crea otro diagrama, «<nombre> (copia)», con lo que está en pantalla;
   - «Ver cómo quedó»: descarta lo propio.
 
   No se mezclan cambios. Quien tiene el diagrama abierto ve al momento que otra persona lo guardó o lo borró.
-- **RF-PN-09** `[OK?]` **Borrar** un diagrama, con «Deshacer» unos segundos (RNF-08, ADR-0027). Se borra con sus
+- **RF-PN-09** `[OK]` **Borrar** un diagrama, con «Deshacer» unos segundos (RNF-08, ADR-0027). Se borra con sus
   versiones. No hay papelera.
 
 ## Archivos
@@ -72,7 +72,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
   - como **archivo BPMN 2.0** (`.bpmn`, el XML estándar con el dibujo), que abren otros programas de BPMN;
   - como **imagen**: PNG para mandar por mensaje y SVG para agrandar sin perder calidad, siempre con los colores del
     modo claro y fondo blanco.
-- **RF-PN-11** `[SI?]` **Traer de un archivo** `.bpmn` o `.xml` de BPMN 2.0, hecho en otro programa. Se carga en el
+- **RF-PN-11** `[SI]` **Traer de un archivo** `.bpmn` o `.xml` de BPMN 2.0, hecho en otro programa. Se carga en el
   editor, en lugar de lo que hay, y se guarda con «Guardar» (antes se puede deshacer). Para traerlo como diagrama
   nuevo, primero se crea y después se trae.
   - **Tareas de otro tipo** (de usuario, manual, de servicio y las demás) se traen como tareas comunes, con el aviso
@@ -94,7 +94,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
 ## Permisos, números y registro
 
-- **RF-PN-12** `[SI?]` **Permisos** (RF-US-15), propuestos en [permisos.md](permisos.md); pasan a su tabla cuando la
+- **RF-PN-12** `[SI]` **Permisos** (RF-US-15), propuestos en [permisos.md](permisos.md); pasan a su tabla cuando la
   construcción los declara:
 
   | Id | Nombre | Qué deja hacer | Necesita | Rol fijo |
@@ -124,15 +124,17 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
   - Fijos en el código, como formato (RNF-30): el nombre del diagrama hasta 80 letras, su descripción hasta 300, el
     nombre de un elemento o un carril hasta 200 y una anotación hasta 1000.
 - **RF-PN-14** `[SI?]` **Registro de lo hecho:** cada diagrama creado, guardado, renombrado, vuelto a una versión o
-  borrado queda en la auditoría (CU-21) con quién, qué, cuándo, dónde y por qué (el permiso).
-  - El registro no copia el contenido del dibujo: guarda qué versión se guardó, su tamaño y su huella.
+  borrado queda en la auditoría (CU-21) con quién, qué, cuándo, dónde y por qué (el permiso), y con su nombre en
+  palabras («Guardó el diagrama «Recepción»»).
+  - El registro no copia el contenido del dibujo: guarda el antes y el después del nombre, la descripción, la versión,
+    el tamaño y la huella.
   - El contenido queda en las versiones (RF-PN-07).
 - **RF-PN-15** `[SI?]` **Copias de seguridad:** los diagramas y sus versiones viven en la base, así que entran en las
   copias (CU-20) como todo lo demás.
 
 ## Celular, aspecto, accesibilidad y seguridad
 
-- **RF-PN-16** `[SI?]` **El celular tiene todo** (RNF-06, Constitución 2.1.3): ver, crear, editar, traer, bajar, ver
+- **RF-PN-16** `[SI]` **El celular tiene todo** (RNF-06, Constitución 2.1.3): ver, crear, editar, traer, bajar, ver
   versiones y borrar. El editor ocupa la pantalla entera y se maneja con el dedo:
   - dos dedos acercan y alejan;
   - un dedo mueve un elemento o, sobre el fondo, el dibujo;

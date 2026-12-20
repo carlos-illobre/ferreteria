@@ -1,12 +1,12 @@
 # ADR-0051 — Diagramas BPMN: módulo reutilizable `src/modules/bpmn/` con un editor propio en Preact y el XML en la base
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
 - **Requerimientos relacionados:** RF-PN-01 a RF-PN-21, CU-22; RF-US-15, RF-US-29, RF-CF-03, RF-GE-02, RF-GE-04;
   RNF-06, RNF-08, RNF-09, RNF-12, RNF-13, RNF-15, RNF-20, RNF-26, RNF-27, RNF-30; ADR-0006, ADR-0009, ADR-0014,
   ADR-0022, ADR-0026, ADR-0027, ADR-0028, ADR-0030, ADR-0036, ADR-0043, ADR-0046, ADR-0047,
   [ADR-0048](0048-copias-de-seguridad-en-google-drive.md), [ADR-0049](0049-secretos-y-numeros-desde-administracion.md);
-  ADR-0050 (propuesto)
+  ADR-0050
 
 ## Contexto
 - **El pedido:** el responsable quiere una pantalla para crear, editar y borrar diagramas BPMN de los procesos del
@@ -27,7 +27,7 @@
   - **Copias de seguridad solo de la base** ([ADR-0048](0048-copias-de-seguridad-en-google-drive.md)).
   - **Números en Administración**, los de seguridad con piso y techo en el código
     ([ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §6).
-  - **Auditoría** en la conexión de la base, con política por tabla (ADR-0050, propuesto).
+  - **Auditoría** con una línea `audit(…)` en cada ruta que cambia algo, después de `allow` (ADR-0050).
   - **Dependencias** con versión exacta y licencia revisada (ADR-0043 §7, Constitución 8.6).
 - **Tamaño esperado:** un elemento con su dibujo ocupa unos 0,5 KB de XML, y un proceso del local tiene 20 a 60
   elementos (10 a 30 KB). La primera tarea lo mide con los diagramas de prueba.
@@ -110,7 +110,7 @@ src/modules/bpmn/
   - `src/frontend/features/processes/` y `app/routes/processes.ts` (`lazy`);
   - el CSS que llena `--bpmn-*` con sus tokens;
   - los textos en castellano;
-  - la política de auditoría de sus tablas (§8).
+  - sus tipos de acción y la declaración de su tabla para la auditoría (§8).
 
 ### 2. Lectura y escritura del XML (`readBpmn`, `writeBpmn`)
 - **El modelo** (`BpmnModel`) es lo que se dibuja:
@@ -258,11 +258,16 @@ Las imágenes se arman en el dispositivo y se bajan con un `blob:`: el servidor 
     confirmación y aviso por permiso.
 
 ### 8. Auditoría y copias
-- **Auditoría** (ADR-0050, propuesto): la conexión registra cada escritura, y el `allow` anota el permiso. La
-  aplicación declara la política de las dos tablas:
-  - `bpmn_diagram`: `full` con `ignore: ["xml"]`. Queda el antes y después de `version`, `xml_bytes`, `xml_sha256`,
-    `elements`, `name`, `description` y `updated_at`, sin copiar el XML;
-  - `bpmn_diagram_version`: `ledger`.
+- **Auditoría** (ADR-0050): cada ruta que escribe lleva su línea después de `allow`. Por ejemplo,
+  `.post("/save", allow("processes.edit"), audit("processes.saved", { edits: ["bpmn_diagram"] }), save)`. El
+  módulo no sabe nada del registro: lo pone la aplicación.
+  - **Tipos de acción** (`src/shared/processes/auditTypes.ts`), con su texto, grupo «Procesos» e ícono:
+    `processes.created`, `processes.saved`, `processes.renamed`, `processes.restored` y `processes.deleted` (tono
+    `destructive`). «Guardar el mío como copia» es un `processes.created`.
+  - **Tabla** (`src/backend/processes/auditTables.ts`): `bpmn_diagram`, con clave `id`, sus campos en palabras, el
+    diagrama como destino e `ignore: ["xml"]`. Queda el antes y el después de `name`, `description`, `version`,
+    `xml_bytes`, `xml_sha256` y `elements`, sin copiar el XML. Las versiones no van en `edits`: son derivadas, y
+    `saveDiagramXml` las cuenta en `auditSummary` (`{ counts: { versionsRemoved } }`), desde la ruta de Ferrebress.
 - **Copias** ([ADR-0048](0048-copias-de-seguridad-en-google-drive.md)): las dos tablas van en cada copia, y nada del
   módulo queda en `data/files/`.
 
@@ -303,8 +308,8 @@ Las imágenes se arman en el dispositivo y se bajan con un `blob:`: el servidor 
 9. Pruebas de punta a punta y visuales.
 10. Dependencias y reglas (`saxen`, ESLint, `src/CONVENTIONS.md`, `TERCEROS.md`) y el README del módulo.
 
-Ninguna toca lo que construyen las copias o la auditoría, salvo la política de auditoría de las dos tablas, que se
-suma cuando la auditoría exista.
+Ninguna toca lo que construyen las copias o la auditoría, salvo las líneas `audit(…)`, los tipos de acción y la
+declaración de la tabla, que se suman cuando la auditoría exista.
 
 ## Lo que falta para BPMN 2.0 completo
 Lista de referencia, no plan. **Esfuerzo:** chico (una tarea), mediano (dos o tres) o grande (más). **Lugar:** si el
