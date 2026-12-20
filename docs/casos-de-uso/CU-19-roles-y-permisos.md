@@ -108,7 +108,8 @@ pierde: queda guardado en el dispositivo como al actualizar la versión (RF-GE-0
 - Un correo nuevo se autoriza sin roles; quitar un correo le quita sus roles.
 - El servidor decide: cada pedido verifica su permiso, y lo que una persona no puede ver no se le manda; tampoco
   sus archivos. El dispositivo borra lo que guardaba y la persona ya no puede ver (RF-US-24).
-- Pendiente: quién cambió qué roles y permisos lo va a guardar el módulo de auditoría, un desarrollo aparte.
+- Quién cambió qué roles y permisos, cuándo y con qué confirmación queda en el registro de actividad (RF-AU-12,
+  [CU-21](CU-21-auditoria.md)).
 
 ## Anomalías que genera
 Ninguna.

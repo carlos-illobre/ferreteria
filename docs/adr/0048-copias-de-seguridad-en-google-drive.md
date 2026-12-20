@@ -5,7 +5,7 @@
 - **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
-  la ampliación de auditoría ([ampliaciones.md](../plan/ampliaciones.md) 1)
+  ADR-0050 (auditoría)
 
 ## Contexto
 - Hoy todo vive en el disco de la VPS (RNF-01): si se pierden la máquina, su disco o la cuenta de Oracle, se
@@ -174,7 +174,7 @@
        tabla de «Avisos por permiso» (`permission_notice`) y toda otra que no sea un dato del negocio. No volver a
        traer sesiones viejas es además más seguro: después de restaurar, todos vuelven a entrar.
      - **No son técnicas** `kysely_migration` y `kysely_migration_lock`: quedan con sus filas, porque dicen qué
-       migraciones tiene la copia (§12). La auditoría (la ampliación de auditoría) es un dato del negocio.
+       migraciones tiene la copia (§12). El registro de actividad (ADR-0050) es un dato del negocio.
      - **La lista vive en `src/backend/backup/tableKinds.ts`:** cada tabla está como `business` o `technical`, y
        `tableKinds.test.ts` falla si una tabla del esquema migrado no está en la lista, así una tabla nueva no se
        olvida.
@@ -365,18 +365,17 @@
        cinco años para los inscriptos (diez para los no inscriptos). Ferrebress no es la contabilidad del negocio,
        pero sus ventas, compras y pagos son registros de las operaciones: **las anuales se guardan 10 años** (inicial y
        mínimo en producción). El responsable lo confirma con su contador.
-    9. **Quién hizo qué, por el módulo de auditoría** (RNF-25, la ampliación de auditoría): las acciones sobre las copias quedan en
-       la auditoría como cualquier otra acción, con quién, qué (antes y después), cuándo, dónde y por qué: cambiar un
-       ajuste o el horario del local, conectar o desconectar Drive (también si lo corta Google), pedir una copia a
-       mano, restaurar y cada prueba de restauración que falla. Este módulo no tiene un registro propio.
+    9. **Quién hizo qué, por el módulo de auditoría** (RNF-25, [ADR-0050](0050-auditoria.md)): lo que hace una persona
+       con las copias queda en la auditoría como cualquier otra acción, con la línea `audit(...)` de su ruta: cambiar
+       un ajuste o el horario del local, conectar o desconectar Drive y pedir una copia a mano. Lo que hace el sistema
+       (cada copia, cada prueba de restauración, Drive cortado por Google) no es una acción de una persona: queda en
+       `backup_run` y, si falla, en las anomalías de §11.10. Este módulo no tiene un registro propio.
        - **`backup_run` no es auditoría:** es el estado de las operaciones (cada copia, prueba y restauración, con
          su resultado, tamaño y sumas de control) que necesitan la pantalla, la retención y el
          temporizador. Administración muestra de ahí las últimas operaciones.
-       - **La restauración por SSH** no pasa por un pedido de la aplicación: el script deja en `backup_run` una fila
-         de restauración marcada «sin auditar» (qué copia, la base de antes, cuándo y que fue por la terminal del
-         servidor). Al arrancar, la aplicación la pasa al módulo de auditoría (quién: el acceso por SSH al servidor;
-         por qué: la restauración solo se hace por la terminal, RF-CF-14), la marca auditada y abre el aviso de
-         §11.10.
+       - **La restauración por SSH** no pasa por un pedido de la aplicación y no se audita (ADR-0050 §12): el script
+         deja en `backup_run` una fila de restauración marcada «sin avisar» (qué copia, la base de antes, cuándo y que
+         fue por la terminal del servidor). Al arrancar, la aplicación abre el aviso de §11.10 y la marca avisada.
     10. **Monitoreo: anomalías y avisos dentro de la aplicación**, para **todos** los que tienen `backups.manage`,
         no solo para quien hizo algo: así los demás ven lo que hace una sesión robada.
         - **Anomalías** (lo que falló o no debió pasar), tipos de «Anomalías por permiso» (ver el ADR de anomalías) que se ven con
@@ -410,9 +409,9 @@
     - `probar <copia>`: el simulacro, en una carpeta aparte, con las comprobaciones de §10.
     - `<copia>`: la baja de Drive, comprueba el SHA-256, el nombre (capa 4: otra aplicación u otro ambiente se
       rechazan), `integrity_check` y la migración (abajo); para el servicio, deja la base de antes al lado
-      (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en `backup_run` «sin auditar» (§11.9), arranca y espera la salud. `data/secrets/`
-      y los archivos no se tocan. Por SSH no se puede avisar en vivo: al arrancar, la aplicación la pasa a la
-      auditoría y abre el aviso «Se restauró la copia `<nombre>`» para quienes tienen `backups.manage`.
+      (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/`
+      y los archivos no se tocan. Por SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso
+      «Se restauró la copia `<nombre>`» para quienes tienen `backups.manage`.
     - `desde-archivo <archivo.db.gz>`: lo mismo con una copia bajada a mano (por ejemplo, desde `resguardo-…/`),
       pasada por `scp`.
     - **Si cambió el esquema:** las migraciones son solo hacia adelante (ADR-0021 §3).
@@ -480,9 +479,9 @@
   una sesión robada pueden pasar uno o dos días sin que nadie se entere (por ejemplo, un fin de semana). Una anomalía
   queda hasta que se revisa; un aviso informativo, en cambio, desaparece a los `noticeDays` días aunque nadie lo
   haya visto.
-- **Quién hizo qué con las copias depende de la ampliación de auditoría:** hasta que esté
-  construida, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar la auditoría, las
-  acciones de §11.9 se enganchan a ella.
+- **Quién hizo qué con las copias depende de la ampliación de auditoría** ([ADR-0050](0050-auditoria.md)): hasta que
+  esté construida, `backup_run` muestra cada operación y su resultado, pero no quién la pidió; al llegar, las rutas de
+  §11.9 suman su línea `audit(...)`. Una restauración por SSH no queda en la auditoría: solo su aviso.
 - La copia se restaura entera: no hay restauración de un solo dato.
 
 ## Se revisa si

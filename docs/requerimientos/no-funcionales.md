@@ -140,10 +140,11 @@ depende de él.
   12 GB de memoria sin swap, unos 190 GB de disco, Ubuntu 24.04 LTS, región de Brasil, IP pública
   reservada. Es **compartida** con otra aplicación: cada una con su usuario, su motor de contenedores sin root (Ferrebress: Podman, ADR-0045) y un
   bloque propio en el Caddy compartido (ADR-0032). Ferrebress usa un subdominio de DuckDNS propio.
-- **RNF-25** `[SI]` **Auditoría en el MVP:** toda acción en la aplicación queda registrada con quién, qué, cuándo,
-  dónde y por qué (el permiso y el rol que la permitieron), por su propia ampliación
-  ([ampliaciones.md](../plan/ampliaciones.md) 1), enganchada al único punto de escritura (ADR-0023 §7). El detalle
-  está en esa ampliación. Los cinco casos en que la funcionalidad muestra quién hizo algo (precio a mano,
+- **RNF-25** `[SI]` **Auditoría en el MVP:** toda acción que hace una persona en la aplicación queda registrada con
+  quién, qué, cuándo, dónde y por qué (el permiso y el rol que la permitieron), por su propia ampliación
+  ([ampliaciones.md](../plan/ampliaciones.md) 1): requerimientos en [auditoria.md](auditoria.md) (RF-AU), diseño en
+  ADR-0050. Ni lecturas ni lo que el sistema hace solo. Toma el antes y el después en el único punto de escritura
+  (ADR-0023 §7). Los cinco casos en que la funcionalidad muestra quién hizo algo (precio a mano,
   Sugerencias, anomalías, movimientos de stock, apertura y cierre de caja) guardan además el usuario como **dato del
   negocio**.
 
@@ -212,3 +213,4 @@ siguiente (sin pedidos extra).
 | `host.engineOverhead` | ≤ 20 MB | A mano, con el comando de `deploy/<proveedor>/README.md`, al instalar y al cambiar el motor de contenedores | > 50 MB | ADR-0045 |
 | `image.bytes` | ≤ 250 MB | CI, al construir la imagen | > 300 MB | ADR-0041; ADR-0019; ADR-0045 |
 | `db.growthPerMonth` | ≤ 10 MB | Servidor: tamaño de la base en el primer pedido de cada día | > 30 MB | ADR-0021; ADR-0026 |
+| `audit.bytesPerMonth` | ≤ 3 MB (dentro de `db.growthPerMonth`) | Derivada: lo que suman en el mes las entradas del registro de actividad | > 5 MB | ADR-0050 |

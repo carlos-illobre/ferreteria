@@ -896,8 +896,8 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
   estado de conectar, la hora de la copia de cierre sin horario) llevan además los resguardos de RF-CF-17 cuando
   llegue ese campo.
 - **Auditoría y anomalías, detrás de una costura:**
-  - La auditoría (ADR-0050, en diseño) y las anomalías por permiso (en diseño) todavía no existen. Ninguna tarjeta las
-    espera, salvo C17.
+  - La auditoría (ADR-0050, aceptada) y las anomalías por permiso (en diseño) todavía no están construidas. Ninguna
+    tarjeta las espera, salvo C17.
   - **Problemas:** las fallas («Anomalías» en ADR-0048 §11.10) pasan por `reportBackupProblem` (C5). Hasta C17 solo
     quedan en `backup_run`: el estado y el registro de «Copias de seguridad» las muestran, y Anomalías no.
   - **Quién hizo qué:** hasta C17, las rutas llevan solo `allow(...)`. La auditoría registra solo lo que hacen las
@@ -1009,8 +1009,8 @@ RF-US-29) — M · pendiente
 - **Depende de:** C1 y C2.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20), `docs/ux/lineamientos.md`, CU-20, ADR-0048
   §3, §8 y §11.10; `features/roles/` (cómo se armó una pantalla de «Más» con permisos).
-- **Dueña de:** `features/backup/` con datos de prueba, sin `api.ts` real: la pantalla P-21 «Copias de seguridad», en
-  «Más» después de Roles (su línea de `app/menu.ts`, con `backups.manage`). Diseña:
+- **Dueña de:** `features/backup/` con datos de prueba, sin `api.ts` real: la pantalla P-22 «Copias de seguridad», en
+  «Más» después de Actividad, P-21 (su línea de `app/menu.ts`, con `backups.manage`). Diseña:
   - **Estados de la conexión:** sin configurar en el servidor (sin el botón); sin conectar; «Conectar Google Drive»
     con la confirmación; los textos de vuelta (conectado, otra cuenta, cancelado); «Mové la carpeta…» con su enlace
     hasta la primera copia buena; «Desconectar» con su pregunta.
@@ -1020,7 +1020,7 @@ RF-US-29) — M · pendiente
     para resguardar; «Hay cambios sin copiar desde hace N horas»; el registro de las operaciones.
   - **Ajustes de ADR-0048 §8:** cada uno con «Entre … y …».
   - **Avisos:** arriba de la pantalla (`PermissionNotices`, lugar `backups`).
-  - **Documentos:** suma P-21 al mapa de pantallas y pone «la parte de Administración» de CU-20 como quede aprobada.
+  - **Documentos:** suma P-22 al mapa de pantallas y pone «la parte de Administración» de CU-20 como quede aprobada.
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/backup.spec.ts`.
 
@@ -1352,7 +1352,7 @@ graph LR
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16), `docs/ux/lineamientos.md`, ADR-0049; permisos.md;
   `features/admin/`, `features/roles/`.
 - **Dueña de:**
-  - **`features/secrets/`, con datos de prueba y sin `api.ts` real:** la pantalla P-22 de los secretos, en «Más»
+  - **`features/secrets/`, con datos de prueba y sin `api.ts` real:** la pantalla P-23 de los secretos, en «Más»
     después de «Copias de seguridad» (su línea de `app/menu.ts`). Muestra cada secreto con «Cargada el `<fecha>`»,
     «Reemplazar» y «Borrar», o sin cargar, o «Está en la configuración del servidor» (en `env`, §3.6). Diseña la
     carga con su confirmación; el rechazo de la prueba con su motivo; el pedido de cargar antes el repositorio; y los
@@ -1363,7 +1363,7 @@ graph LR
     `AdminPhone`.
   - **El permiso:** propone la fila de permisos.md (id `secrets.manage`, nombre, qué deja hacer, exclusivo) junto con
     las capturas.
-  - Suma P-22 al mapa de pantallas.
+  - Suma P-23 al mapa de pantallas.
 - **Listo cuando:** el responsable aprueba las capturas, el nombre de la pantalla y la fila del permiso, y las visuales
   nuevas están en `tests/visual/secrets.spec.ts` y en la de Administración.
 
