@@ -4,11 +4,11 @@ Ampliación pedida por el responsable, de **prioridad media y sin dependencias**
 y borrar los diagramas de los procesos del negocio** con los elementos estándar de **BPMN 2.0**, hecha como **módulo
 aparte**, para que otro proyecto la tome como base. El editor es **propio**: ninguna librería pone su marca en la
 pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). Diseño:
-[ADR-0051](../adr/0051-diagramas-bpmn.md). Lo marcado `[SI?]` u `[OK?]` está pendiente de confirmar.
+[ADR-0051](../adr/0051-diagramas-bpmn.md).
 
 ## Qué hace
 
-- **RF-PN-01** `[SI?]` **Pantalla «Procesos»** (P-22, en «Más»): la lista de los diagramas, con su nombre, su
+- **RF-PN-01** `[SI]` **Pantalla «Procesos»** (P-24, en «Más»): la lista de los diagramas, con su nombre, su
   descripción, quién lo cambió por última vez y cuándo. Desde ahí se abre un diagrama para verlo y, con su permiso
   (RF-PN-12), se crea, se cambia, se trae de un archivo, se baja y se borra. Sin diagramas, la lista invita a crear el
   primero.
@@ -44,7 +44,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
 ## Editar
 
-- **RF-PN-05** `[SI?]` **Editar un diagrama:**
+- **RF-PN-05** `[SI]` **Editar un diagrama:**
   - agregar elementos, moverlos y conectarlos, y escribirles el nombre;
   - cambiar el tipo entre los parecidos (inicio y fin; compuerta exclusiva y paralela);
   - borrarlos, copiarlos y pegarlos;
@@ -52,7 +52,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
   - agregar, sacar, renombrar y agrandar carriles;
   - acercar, alejar y ajustar a la pantalla;
   - **deshacer y rehacer** todo lo hecho desde que se abrió.
-- **RF-PN-06** `[OK?]` **Se guarda a mano**, con «Guardar». Salir con cambios sin guardar pregunta «¿Salir sin
+- **RF-PN-06** `[OK]` **Se guarda a mano**, con «Guardar». Salir con cambios sin guardar pregunta «¿Salir sin
   guardar los cambios?». Si el guardado falla, el dibujo queda en pantalla con «Reintentar» (RF-GE-02). «Actualizar»
   por versión nueva (RF-GE-04) conserva el dibujo sin guardar, como la venta en curso.
 - **RF-PN-07** `[OK]` **Versiones:** cada guardado es una versión nueva, y se guardan las últimas N anteriores
@@ -69,7 +69,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
 ## Archivos
 
-- **RF-PN-10** `[SI?]` **Bajar** lo que está en pantalla, aunque no esté guardado:
+- **RF-PN-10** `[SI]` **Bajar** lo que está en pantalla, aunque no esté guardado:
   - como **archivo BPMN 2.0** (`.bpmn`, el XML estándar con el dibujo), que abren otros programas de BPMN;
   - como **imagen**: PNG para mandar por mensaje y SVG para agrandar sin perder calidad, siempre con los colores del
     modo claro y fondo blanco.
@@ -106,7 +106,7 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
   Ninguno pide confirmar (RF-US-29). La lista y un diagrama se piden con `processes.view`, y el aviso en vivo de
   RF-PN-08 llega solo a quien lo tiene.
-- **RF-PN-13** `[SI?]` **Números en Administración** (RF-CF-03, en la lista de [RF-CF-04](configuracion.md)), con mínimo y
+- **RF-PN-13** `[SI]` **Números en Administración** (RF-CF-03, en la lista de [RF-CF-04](configuracion.md)), con mínimo y
   máximo fijos en el código:
 
   | Número | Inicial | Mínimo | Máximo | Tipo |
@@ -124,13 +124,13 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
     agrande en Administración.».
   - Fijos en el código, como formato (RNF-30): el nombre del diagrama hasta 80 letras, su descripción hasta 300, el
     nombre de un elemento o un carril hasta 200 y una anotación hasta 1000.
-- **RF-PN-14** `[SI?]` **Registro de lo hecho:** cada diagrama creado, guardado, renombrado, vuelto a una versión o
+- **RF-PN-14** `[SI]` **Registro de lo hecho:** cada diagrama creado, guardado, renombrado, vuelto a una versión o
   borrado queda en la auditoría (CU-21) con quién, qué, cuándo, dónde y por qué (el permiso), y con su nombre en
   palabras («Guardó el diagrama «Recepción»»).
   - El registro no copia el contenido del dibujo: guarda el antes y el después del nombre, la descripción, la versión,
     el tamaño y la huella.
   - El contenido queda en las versiones (RF-PN-07).
-- **RF-PN-15** `[SI?]` **Copias de seguridad:** los diagramas y sus versiones viven en la base, así que entran en las
+- **RF-PN-15** `[SI]` **Copias de seguridad:** los diagramas y sus versiones viven en la base, así que entran en las
   copias (CU-20) como todo lo demás.
 
 ## Celular, aspecto, accesibilidad y seguridad
@@ -143,17 +143,17 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
   - «Agregar» abre una hoja con los elementos de RF-PN-03;
   - junto al elegido aparecen botones grandes para agregar el siguiente ya conectado, cambiar el tipo, escribir el
     nombre y borrar.
-- **RF-PN-17** `[SI?]` **Aspecto:** el editor y el visor siguen la aplicación aprobada:
+- **RF-PN-17** `[SI]` **Aspecto:** el editor y el visor siguen la aplicación aprobada:
   - su letra, la paleta elegida y el modo claro u oscuro, que cambian al momento sin cerrar el diagrama;
   - los botones de alrededor (guardar, deshacer, acercar, agregar, bajar) son los de la aplicación;
   - en la pantalla no hay marcas ni logos de terceros.
-- **RF-PN-18** `[OK?]` **Teclado y lector de pantalla** (compu):
+- **RF-PN-18** `[OK]` **Teclado y lector de pantalla** (compu):
   - Tab recorre los elementos en el orden del proceso;
   - las flechas mueven el elegido, Enter escribe su nombre y Supr lo borra;
   - con una letra se agrega el siguiente;
   - cada elemento se anuncia con su tipo, su nombre, su carril y lo que viene después («Tarea «Cobrar», en Mostrador;
     sigue: Evento de fin «Vendido»»).
-- **RF-PN-19** `[SI?]` **Lo que llega se revisa en el servidor**, que es quien decide (no alcanza con la pantalla):
+- **RF-PN-19** `[SI]` **Lo que llega se revisa en el servidor**, que es quien decide (no alcanza con la pantalla):
   - el tamaño, antes de leerlo;
   - que no haya declaraciones `DOCTYPE` ni entidades (así un archivo no puede pedir otros archivos del servidor ni
     multiplicarse al leerse);
@@ -165,12 +165,12 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
 ## Para quien construye
 
-- **RF-PN-20** `[SI?]` **Módulo reutilizable** `src/modules/bpmn/`, como el de roles (ADR-0047): no sabe nada de
+- **RF-PN-20** `[SI]` **Módulo reutilizable** `src/modules/bpmn/`, como el de roles (ADR-0047): no sabe nada de
   Ferrebress, y otro proyecto lo copia leyendo solo su carpeta y su README.
   - Trae sus tablas, sus migraciones, la lectura y escritura del XML, las operaciones del servidor, el editor y el
     visor (sin las pantallas de alrededor), sus pruebas y sus archivos de prueba.
   - La aplicación le da los permisos, los números, el aspecto (variables CSS) y los textos.
-- **RF-PN-21** `[SI?]` **No pesa en el resto de la aplicación:** el editor se carga solo al abrir un diagrama, y la
+- **RF-PN-21** `[SI]` **No pesa en el resto de la aplicación:** el editor se carga solo al abrir un diagrama, y la
   primera carga sigue bajo su límite (RNF-12). Supuestos medidos (en la tabla de RNF-20, [no-funcionales.md](no-funcionales.md)):
   - `js.bpmnEditor`: el archivo del editor pesa < 40 KB gzip (`pnpm size`);
   - `bpmn.checkMs`: revisar un diagrama de 512 KB en el servidor tarda < 50 ms; se revisa el diseño si pasa de 200 ms.

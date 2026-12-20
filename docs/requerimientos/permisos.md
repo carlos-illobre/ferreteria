@@ -62,7 +62,7 @@ del catálogo compara la tabla con el código).
   haya cambiado ese registro y elegir cuántos años se guarda.»; necesita: —; **exclusivo** (ver no pide confirmar;
   cambiar cuántos años se guarda sí, RF-US-29).
 
-- **Procesos** (CU-22, [ADR-0051](../adr/0051-diagramas-bpmn.md)): pantalla nueva Procesos (P-22), después de Roles (P-20);
+- **Procesos** (CU-22, [ADR-0051](../adr/0051-diagramas-bpmn.md)): pantalla nueva Procesos (P-24), después de Roles (P-20);
   - `processes.view`, «Ver procesos»: «Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o
     imagen.»; necesita: —;
   - `processes.edit`, «Cambiar procesos»: «Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y
