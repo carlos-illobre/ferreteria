@@ -776,3 +776,12 @@ Las entradas no hablan del producto, solo del proceso.
 - **Le gustó:** que se analice el espacio antes de decidir qué va en las copias, en vez de meter todo.
 - **Decisión de proceso:** el dueño delegó en el agente el orden de las ampliaciones («ponela en el orden que más te
   guste»).
+
+## Entrada 52 — Las copias son solo de la base
+- **Corrección:** el agente había diseñado copias con las fotos y las planillas, para no perderlas al restaurar. El
+  dueño las sacó: se pueden volver a sacar o volver a pedir a los proveedores. Lo que no se recupera son los datos
+  propios de la ferretería (ventas, pedidos, roles y demás datos operativos), así que la copia es solo la base.
+- **Decisión de proceso:** el dueño pidió que, salvo el cifrado (que queda para después del MVP), las copias sigan las
+  buenas prácticas de las empresas grandes que dependen de su software para operar y tienen obligaciones legales.
+- **Le gustó:** que el análisis de espacio mostrara que las fotos eran casi todo el peso; eso le permitió decidir qué
+  vale la pena guardar.
