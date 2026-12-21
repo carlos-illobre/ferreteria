@@ -970,7 +970,7 @@ graph LR
   X4["X4 (anomalías por permiso)"] --> C17
 ```
 
-**C1 · Prueba con un cliente real de Google** (ADR-0048 §13, RF-CF-05, RF-CF-11) — S · pendiente
+**C1 · Prueba con un cliente real de Google** (ADR-0048 §13, RF-CF-05, RF-CF-11) — S · hecha
 - **Depende de:** aprobación del plan y la parte «antes de C1» de A11.
 - **Lee:** ADR-0048 (sobre todo «Verificación del comportamiento de Google», §2, §3, §9 y §13), ADR-0031 §1;
   `deploy/oracle/README.md` (§5 y «Tu terminal por SSH»).
