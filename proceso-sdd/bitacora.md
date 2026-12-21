@@ -867,3 +867,11 @@ Las entradas no hablan del producto, solo del proceso.
   el trabajo dos veces.
 - **Le gustó:** decidir uno por uno con la recomendación primero; aprobó las 20 de anomalías y BPMN tal como venían
   recomendadas.
+
+## Entrada 63 — Una prueba a mano tiene que justificarse y dejar rastro
+- **Corrección:** antes de hacer la prueba con Google, el dueño preguntó para qué la quería. El agente le había pasado
+  los pasos sin explicar qué se ganaba con esos 20 minutos ni cuál era la alternativa. Con la explicación (dos puntos de
+  seguridad sin documentar por Google, y retrabajo si fallaban), aceptó hacerla.
+- **Le gustó:** que le explicaran qué hace cada paso mientras lo hacía, y que se lo guiara de a un paso por captura.
+- **Decisión de proceso:** lo que le cuesta tiempo al dueño queda documentado en el repositorio, no solo en un PR,
+  para que otros agentes lo encuentren y no se lo vuelvan a pedir.
