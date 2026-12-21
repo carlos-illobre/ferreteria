@@ -5,6 +5,7 @@ Antes de construir las copias de seguridad en Google Drive, esta sonda prueba co
 con el permiso `drive.file` la aplicación ve solo lo que ella creó, también después de que movés su carpeta; que no
 ve una copia que hacés vos a mano; que otro proyecto de Google con tu misma cuenta no ve nada; si Drive informa
 `sha256Checksum`; y cuánto tarda subir 40 MB. Al final escribe una tabla, punto por punto, para pegarle al agente.
+Los resultados de la primera corrida, lo que prueban y lo que no: [docs/analisis/sonda-google-drive.md](../../docs/analisis/sonda-google-drive.md).
 
 - Corre en el **servidor de pruebas**, desde **tu propia terminal por SSH**, con el Node de la imagen de la
   aplicación y el cliente de Google de `env` (el del ingreso, A6). No cambia nada de la aplicación ni de su base.

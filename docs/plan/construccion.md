@@ -987,6 +987,8 @@ graph LR
   - que el segundo proyecto de A11, con la misma cuenta, no vea la carpeta.
 - **Listo cuando:** el PR trae la tabla de resultados, punto por punto. Si algo no se comporta como dice ADR-0048, el
   ADR vuelve al responsable y no empieza ninguna tarjeta que dependa de C1.
+- **Resultado:** los 17 puntos coinciden con ADR-0048; qué se probó y qué no, en
+  [sonda-google-drive.md](../analisis/sonda-google-drive.md).
 
 **N1 · Módulo de avisos, sin uso** (ADR-0056 §2, §3 y §7, ADR-0047 §9) — S · pendiente
 - **Depende de:** aprobación del plan. No espera a C1.

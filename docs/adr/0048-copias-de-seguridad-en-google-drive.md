@@ -86,7 +86,7 @@
   archivo, como mucho 200 por archivo; no impide borrar el archivo. No protege las copias.
 - **Archivos:** `sha256Checksum` (lo informa, según la sonda, §13), `md5Checksum` y `size` se leen después de subir;
   `appProperties` guarda datos privados de la aplicación en cada archivo.
-- **Con un cliente real** (la sonda, §13): mover la carpeta no le quita el acceso; Drive informa `sha256Checksum`;
+- **Con un cliente real** (la sonda, §13; [resultados](../analisis/sonda-google-drive.md)): mover la carpeta no le quita el acceso; Drive informa `sha256Checksum`;
   una copia hecha a mano con «Hacer una copia» no la ve (404 al pedirla, al listarla y al mandarla a la papelera).
 
 ## Decisión
@@ -350,7 +350,7 @@
          aviso en la aplicación («Hay una copia mensual nueva: copiala a resguardo-produccion»), y quien tiene el
          permiso la copia en Drive, con la cuenta del responsable,
          con «Hacer una copia» a `copias-de-seguridad/<app>/resguardo-<ambiente>/`. Esa copia la crea Drive, no la
-         aplicación: con `drive.file` la aplicación no la ve ni la puede borrar (la sonda recibió 404 al pedirla, al listarla y al mandarla a la papelera, §13). El paso
+         aplicación: con `drive.file` la aplicación no la ve ni la puede borrar (la sonda recibió 404 al pedirla, al listarla y al mandarla a la papelera, §13; [resultados](../analisis/sonda-google-drive.md)). El paso
          siguiente, si se quiere quitar la mano, es un segundo destino con bloqueo de objetos (Backblaze B2 o
          Cloudflare R2, centavos por mes para estas copias): «Se revisa si».
     7. **Privacidad y supresión (Ley 25.326, art. 16):** un dato personal suprimido sigue en las copias hasta que
@@ -431,7 +431,8 @@
 13. **Probado con un cliente real** en pruebas, con la sonda `tools/drive-probe/` (C1): crear carpeta y marca,
     moverla, subir, listar, bajar, mandar a la papelera y borrar después de moverla; otro proyecto con la misma
     cuenta no ve la carpeta; la aplicación no ve una copia hecha a mano con «Hacer una copia»; Drive informa
-    `sha256Checksum`; 40 MB suben en 4,7 s y bajan en 2,4 s. Los 17 puntos coinciden con este ADR.
+    `sha256Checksum`; 40 MB suben en 4,7 s y bajan en 2,4 s. Los 17 puntos coinciden con este ADR. Qué se probó, cómo,
+    qué no se probó y cuándo volver a correrla: [resultados](../analisis/sonda-google-drive.md).
 
 14. **Un proyecto nuevo en el mismo Drive** (pasos reutilizables, en `deploy/README.md`): crear
     `copias-de-seguridad/<app>/`; para cada ambiente, un proyecto de Google Cloud con su cliente publicado y
