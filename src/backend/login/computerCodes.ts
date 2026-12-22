@@ -5,7 +5,7 @@
 // session, which learns only the steps of its own code. The phone that reads it learns which computer asked
 // (ADR-0031 §4 step 2), so that its owner checks it is theirs before the fingerprint.
 import { randomBytes } from "node:crypto";
-import { ApiError } from "@modules/request-guard/server/apiError";
+import { SigninError } from "@modules/signin/server/signinError";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { shopClock } from "@backend/app/shopClock";
 import type { CodeComputer, CodeStep, CodeWait } from "@modules/signin/shared/types";
@@ -64,10 +64,10 @@ const stepOf = (code: Code): CodeWait | "approved" => {
 const live = (code: Code | undefined, now: Date): Code | undefined =>
   code && code.until > now.getTime() ? code : undefined;
 
-const gone = (): ApiError =>
-  new ApiError(410, "code_expired", "The code no longer serves: scan the new one.");
+const gone = (): SigninError =>
+  new SigninError(410, "code_expired", "The code no longer serves: scan the new one.");
 
-const tooMany = (): ApiError => new ApiError(429, "too_many_codes", "Too many codes: wait a while.");
+const tooMany = (): SigninError => new SigninError(429, "too_many_codes", "Too many codes: wait a while.");
 
 const checkRoom = (network: string): void => {
   const ofNetwork = [...codes.values()].filter((code) => code.network === network).length;

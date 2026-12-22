@@ -1793,7 +1793,7 @@ hecha
     pedido y por el canal, RF-US-10, RF-US-31); `removeUser.test.ts` y `security.test.ts` sin cambios; los
     recorridos completos.
 
-**L3 · Huella en el módulo** (RF-US-09, RF-US-33, CU-01, CU-02; ADR-0031 §3, §8) — M · pendiente
+**L3 · Huella en el módulo** (RF-US-09, RF-US-33, CU-01, CU-02; ADR-0031 §3, §8) — M · hecha
 - **Depende de:** L2.
 - **Lee:** ADR-0031 §3 y §8, ADR-0047 §8; `src/backend/login/attempts.ts`, `limitedAttempt.ts`, `challenges.ts`,
   `fingerprintCheck.ts`, `phoneSession.ts`, `phoneOnly.ts`, `freshProof.ts`, `fingerprintOptions.ts`,

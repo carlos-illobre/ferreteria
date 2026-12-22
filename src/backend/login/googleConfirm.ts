@@ -12,11 +12,11 @@ import { googleConfirmCookie as cookie } from "@modules/signin/server/cookies";
 import { confirmBackSchema } from "@modules/signin/shared/schemas";
 import type { GoogleConfirmResult } from "@modules/signin/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
-import { attempts } from "./attempts";
 import { confirmSession, requestTokenHash } from "./confirmSession";
 import { google, type GoogleChecks } from "./google";
 import { googleCallback } from "./googleCallback";
 
+const { attempts } = signin.pieces;
 const cookieOptions = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
 
 const part = v.pipe(v.string(), v.nonEmpty());

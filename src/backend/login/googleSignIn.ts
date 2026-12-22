@@ -13,11 +13,11 @@ import { googleCookie as cookie } from "@modules/signin/server/cookies";
 import { deviceSchema } from "@modules/signin/shared/schemas";
 import type { Device, GoogleResult } from "@modules/signin/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
-import { attempts } from "./attempts";
 import { google, type GoogleAccount, type GoogleChecks } from "./google";
 import { googleCallback } from "./googleCallback";
 import { confirmKept, finishConfirm, forgetConfirm } from "./googleConfirm";
 
+const { attempts } = signin.pieces;
 const cookieOptions = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
 
 // RF-US-05, RF-US-09: the screen says which device it is; it decides only how long the session lasts.

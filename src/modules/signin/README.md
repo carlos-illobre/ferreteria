@@ -2,9 +2,13 @@
 
 For the AI agent of **another project** that wants sign-in and sessions. **Not fully extracted yet:** this README
 describes the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`). Here today: `shared/`, the
-tables, the migrations, `SigninError`, `hashToken`, `cookies.ts` and the sessions (`signinSetup.ts`, `createSignin`:
-`sessionCheck`, `findSession`, `tokenHashOf`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`); the rest
-still lives in Ferrebress (`src/backend/login/`), and cards L3 to L6 of `docs/plan/construccion.md` move it. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
+tables, the migrations, `SigninError`, `hashToken`, `cookies.ts`, the sessions (`signinSetup.ts`, `createSignin`:
+`sessionCheck`, `findSession`, `tokenHashOf`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`) and the
+fingerprint (`fingerprintOptions`, `saveFingerprint`, `unlockOptions`, `unlockSession`, with the attempts and the
+challenges in `createSignin`'s memory); the rest still lives in Ferrebress (`src/backend/login/`), and cards L4 to L6
+of `docs/plan/construccion.md` move it. Until then `createSignin` also returns `pieces` (its attempts and
+challenges), which Ferrebress's Google, confirmation and computer's code use with this folder's `fingerprintCheck`,
+`limitedAttempt` and `phoneSession`; L4 and L5 take it away. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
 module.
 
 ## What it does
@@ -54,6 +58,10 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   cookies.ts        the __Host- cookie names
   findSession.ts  sessionEnded.ts  sessionCheck.ts  tokenHashOf.ts  startSession.ts  signOut.ts
   endUserSessions.ts  lastPasskeyAt.ts   the sessions, bound by createSignin
+  signinState.ts    SigninState: the setup and the memory createSignin binds to the fingerprint's operations
+  attempts.ts  limitedAttempt.ts  challenges.ts   failed attempts per IP, WebAuthn challenges used once
+  siteOrigin.ts  phoneSession.ts  phoneOnly.ts  freshProof.ts  fingerprintCheck.ts
+  fingerprintOptions.ts  saveFingerprint.ts  unlockOptions.ts  unlockSession.ts   the fingerprint, bound by createSignin
   signinFixtures.ts softAuthenticator.ts googleFixtures.ts   the module's own test helpers
 client/   browser only
   passkeyCeremony.ts   createPasskey(options), signWithPasskey(options) (load @simplewebauthn/browser when used),
