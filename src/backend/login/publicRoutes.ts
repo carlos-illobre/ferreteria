@@ -12,7 +12,7 @@ import {
   codeSecretSchema,
   codeWaitSchema,
   computerCodeSchema,
-} from "@shared/login/schemas";
+} from "@modules/signin/shared/schemas";
 import { approveComputerCode, computerCodeOptions } from "./approveComputerCode";
 import { newComputerCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
 import { enterComputer } from "./enterComputer";

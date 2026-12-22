@@ -3,8 +3,8 @@
 // for a computer session. A code that expired or was used does not serve.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sessionCookie } from "@backend/app/sessionCookie";
-import type { ComputerCode } from "@shared/login/types";
+import { sessionCookie } from "@modules/signin/server/cookies";
+import type { ComputerCode } from "@modules/signin/shared/types";
 import { approve, codeOf, computer, enter, phone, read, wait, world } from "./testCode";
 
 vi.mock("@simplewebauthn/server", { spy: true });

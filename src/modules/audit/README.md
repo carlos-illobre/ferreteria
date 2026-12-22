@@ -73,6 +73,13 @@ server/   kysely, hono, node:crypto and node:async_hooks; only the host's backen
 migrations/<yyyymmddhhmm>_audit_log.ts   export up(db, tableEnd)
 ```
 
+## Libraries
+
+What the module uses beyond `kysely` (without `sql`), `hono` and `valibot` (`shared/`: `valibot` only). The host's lint
+rule reads these lines:
+
+- `server/`: `node:crypto`, `node:async_hooks`
+
 ## Plugging it in, step by step
 
 1. **Path alias** `@modules` → `src/modules` in the TypeScript and bundler configs. The host's backend imports

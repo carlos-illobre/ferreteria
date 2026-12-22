@@ -1732,7 +1732,7 @@ graph LR
   RG["G3 · G4 (request-guard)"] --> L2
 ```
 
-**L1 · Base del módulo** (ADR-0053 §1, §5; ADR-0047 §1, §7) — M · pendiente
+**L1 · Base del módulo** (ADR-0053 §1, §5; ADR-0047 §1, §7) — M · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0053, `src/modules/access/README.md`, `src/modules/signin/README.md`; `src/shared/login/`,
   `src/backend/db/schema.ts`, `db/tables/app.ts`, `db/tables/login.ts`, `src/backend/app/answerError.ts`,

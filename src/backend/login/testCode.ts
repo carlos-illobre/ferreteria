@@ -2,7 +2,7 @@
 // the user's phone signed in with Google today with its fingerprint registered, and the steps of each, each test from
 // its own address. The fingerprint's answers are made up (testPhone.ts); the file mocks @simplewebauthn/server.
 import { testApp, type TestApp } from "@backend/app/testApp";
-import type { CodeStep, ComputerCode } from "@shared/login/types";
+import type { CodeStep, ComputerCode } from "@modules/signin/shared/types";
 import { addPasskey, addPhone, asPhone, assertion } from "./testPhone";
 
 // Each test from its own address: the failed attempts of one do not block another (ADR-0031 §8).

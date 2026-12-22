@@ -2,7 +2,7 @@
 // every 60 seconds with a fade, stops while the phone puts the fingerprint, and the computer goes in once approved.
 // Against the mocks, no page.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CodeStep } from "@shared/login/types";
+import type { CodeStep } from "@modules/signin/shared/types";
 import * as api from "./api";
 import { useComputerCode } from "./components/useComputerCode";
 import { qrSample } from "./mocks/qrSample";
