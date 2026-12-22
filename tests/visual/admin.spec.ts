@@ -19,13 +19,13 @@ for (const mode of ["light", "dark"] as const) {
 
 // The computer shows one group of parameters at a time; the phone has them all, one under the other.
 // Stock, Compras and Avisos are the same grid of single values as the foot of Precios: only
-// the groups with a look of their own (sets of values, the categories), and Compras for the AI cap (RF-CF-04).
-for (const group of ["Ventas", "Compras", "Costos fijos"]) {
+// the groups with a look of their own (sets of values, the categories), Compras for the AI cap and the shop's hours (RF-CF-04).
+for (const group of ["Ventas", "Compras", "Costos fijos", "Horario del local"]) {
   test(`group ${group}`, async ({ page }) => {
     test.skip(isPhone());
     await openAdmin(page);
     await page.getByRole("radio", { name: group }).click();
-    await shot(page, `admin-group-${group.toLowerCase().replace(" ", "-")}`);
+    await shot(page, `admin-group-${group.toLowerCase().replaceAll(" ", "-")}`);
   });
 }
 

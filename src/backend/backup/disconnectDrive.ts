@@ -8,7 +8,7 @@ import { deleteSecret, readSecret } from "@backend/app/secretFiles";
 import type { Database } from "@backend/db/schema";
 import { driveGoogle } from "./driveGoogle";
 import type { DriveDeps } from "./drive/driveFetch";
-import { personName } from "./personName";
+import { personName } from "@backend/app/personName";
 
 export interface DriveDisconnect {
   db: Kysely<Database>;

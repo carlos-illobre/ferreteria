@@ -1134,7 +1134,7 @@ RF-US-29) — M · pendiente
   - dos copias a la vez: una sola entra;
   - `reportBackupProblem` deja el motivo en `backup_run`.
 
-**C6 · Horario del local** (RF-CF-04, RF-CF-09, RNF-16, ADR-0048 §6 y §8) — M · pendiente
+**C6 · Horario del local** (RF-CF-04, RF-CF-09, RNF-16, ADR-0048 §6 y §8) — M · hecha
 - **Depende de:** C5.
 - **Lee:** ADR-0048 §6 y §8, ADR-0023 §5 (hora de Argentina); `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`,
   `src/backend/admin/saveParams.ts`, `features/admin/components/` (los parámetros).
@@ -1193,7 +1193,7 @@ RF-US-29) — M · pendiente
   - el aviso a todos los que tienen `backups.manage`;
   - sin configurar.
 
-**C9 · Hacer una copia** (RF-CF-06, RF-CF-09, RF-CF-11, RF-CF-13, ADR-0048 §4, §6 y §9) — L · pendiente
+**C9 · Hacer una copia** (RF-CF-06, RF-CF-09, RF-CF-11, RF-CF-13, ADR-0048 §4, §6 y §9) — L · hecha
 - **Depende de:** C4 y C7.
 - **Lee:** ADR-0048 §4, §6 y §9, ADR-0022 §5; `deploy/switch.sh` y `data-copy.sh` (`VACUUM INTO`),
   `src/backend/db/dialect.ts`.

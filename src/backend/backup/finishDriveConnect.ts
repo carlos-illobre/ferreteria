@@ -16,7 +16,7 @@ import { driveGoogle, type DriveGrant } from "./driveGoogle";
 import { driveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
 import type { DriveDeps } from "./drive/driveFetch";
-import { personName } from "./personName";
+import { personName } from "@backend/app/personName";
 
 export interface DriveReturn {
   db: Kysely<Database>;

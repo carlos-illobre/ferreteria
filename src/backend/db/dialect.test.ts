@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "kysely";
 import { describe, expect, it } from "vitest";
-import { databaseBytes, forUpdate, openDatabase } from "./dialect";
+import { databaseBytes, forgetSequences, forUpdate, openDatabase } from "./dialect";
 import { migrate } from "./migrate";
 import { migrationFiles } from "./migrationFiles";
 
@@ -64,5 +64,17 @@ describe("dialect", () => {
     expect(await days(copy)).toEqual([{ day: "2026-12-15" }, { day: "2026-12-16" }]);
     expect(await days(original)).toEqual([{ day: "2026-12-15" }]);
     await expect(migrate(copy, migrationFiles)).resolves.toBeUndefined();
+  });
+
+  it("ADR-0048 §6: a technical table's counter is forgotten; the others' stay, and without counters nothing fails", async () => {
+    const db = openDatabase(":memory:");
+    await expect(forgetSequences(db, ["session"])).resolves.toBeUndefined();
+    await sql`create table counted (id integer primary key autoincrement, a text)`.execute(db);
+    await sql`create table kept (id integer primary key autoincrement, a text)`.execute(db);
+    await sql`insert into counted (a) values ('x')`.execute(db);
+    await sql`insert into kept (a) values ('x')`.execute(db);
+    await forgetSequences(db, ["counted"]);
+    const { rows } = await sql<{ name: string }>`select name from sqlite_sequence`.execute(db);
+    expect(rows).toEqual([{ name: "kept" }]);
   });
 });
