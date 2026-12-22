@@ -33,7 +33,7 @@ const moduleImports = ({ isShared, isTest }) => [
     ],
   },
 ];
-const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/accessFixtures.ts"];
+const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
 
 const backendFrontend = [
   "@lib/*",
