@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe("readDriveReturn", () => {
-  it.each(["connected", "otherAccount", "cancelled"])(
+  it.each(["connected", "otherAccount", "notConnected"])(
     "CU-20: «%s» is read and leaves the address",
     (result) => {
       backFromGoogle(`?drive=${result}&tab=1`);

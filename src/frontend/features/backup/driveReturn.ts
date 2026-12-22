@@ -2,7 +2,7 @@
 // ?drive=<result>. The screen says it once; the result leaves the address, so «Actualizar» does not repeat it.
 import type { DriveConnectResult } from "@shared/backup/types";
 
-const results: readonly DriveConnectResult[] = ["connected", "otherAccount", "cancelled"];
+const results: readonly DriveConnectResult[] = ["connected", "otherAccount", "notConnected"];
 
 export const readDriveReturn = (): DriveConnectResult | null => {
   const url = new URL(location.href);
