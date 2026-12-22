@@ -1538,8 +1538,8 @@ planificación, **pendientes**.
   `suspiciousRequest`. X6 nunca a la vez que L2 (los dos tocan `events.ts`), como dice «Ampliación: anomalías por
   permiso».
 - **Los números del ingreso son fijos en el código** (decisión del responsable: los que ponen en riesgo la seguridad
-  no se cambian desde Administración): `defaultSigninLimits`, que otro proyecto reemplaza en su código, nunca desde
-  una pantalla.
+  no se cambian desde Administración): Ferrebress pasa los de su archivo de números de seguridad del repositorio (PR
+  #233); `defaultSigninLimits` queda como valor por defecto del módulo, para otros proyectos.
 - No es una ampliación (no agrega comportamiento): no lleva auditoría de seguridad propia.
 
 **Paralelización:**

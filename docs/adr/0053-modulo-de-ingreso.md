@@ -140,7 +140,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    | `paths` | La pantalla de ingreso (`/`) y la vuelta de Google (`/api/login/google/callback`) | Los de hoy |
    | `siteName` | El nombre que muestra el celular al registrar la huella | «Ferrebress» |
    | `onSessionEnded(c, { userId, tokenHash })` | Qué hacer al salir | Cierra el canal de eventos de ese dispositivo (ADR-0030) |
-   | `limits` | Los números (`defaultSigninLimits`: 30 y 7 días, 5 min de confirmación, 10 min de prueba reciente, 60 s del código, 10 códigos por red y 1000 en total, 10 fallos en 15 min); fijos en el código, nunca desde una pantalla | `defaultSigninLimits` |
+   | `limits` | Los números (`defaultSigninLimits`: 30 y 7 días, 5 min de confirmación, 10 min de prueba reciente, 60 s del código, 10 códigos por red y 1000 en total, 10 fallos en 15 min); fijos en el código, nunca desde una pantalla | Los valores del archivo de números de seguridad del repositorio (PR #233); `defaultSigninLimits` queda como valor por defecto del módulo, para otros proyectos |
 
    El módulo devuelve: `sessionCheck` (deja `c.var.session` = `{ userId, email, device, isConfirmed }` o lanza el
    401), `findSession`, `tokenHashOf`, cada operación del ingreso (de a una por ruta de hoy), `endUserSessions(trx,
