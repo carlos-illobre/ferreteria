@@ -1151,7 +1151,7 @@ RF-US-29) — M · pendiente
   nuevo; el campo en el store de Administración (guardar, error al guardar, sin conexión).
 - **Listo cuando:** el responsable aprobó las capturas del campo antes del PR.
 
-**C7 · Cliente de Google Drive** (RF-CF-05, RF-CF-11, ADR-0048 §1, §2 y §9) — M · pendiente
+**C7 · Cliente de Google Drive** (RF-CF-05, RF-CF-11, ADR-0048 §1, §2 y §9) — M · hecha
 - **Depende de:** C5. Usa lo que midió C1.
 - **Lee:** ADR-0048 §1, §2, §9 y la tabla de C1; `src/backend/app/githubIssues.ts` (cómo se pasa `fetch` para las
   pruebas).
