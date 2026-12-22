@@ -11,12 +11,14 @@ const noImport = (groups, message) => ["error", { patterns: [{ group: groups, me
 // A reusable module's server and migrations are only for the backend: the rest imports its shared/ alone.
 const moduleServer = ["@modules/*/server/*", "@modules/*/migrations/*", "**/modules/*/server/*"];
 
-// ADR-0047 §1, ADR-0052 §7: a module under src/modules knows nothing of the application nor of another module. It
-// imports itself (relative, never above its folder), its packages (kysely without raw SQL, hono and valibot; the
-// anomalies module, kysely, valibot and node:crypto); its shared/, only itself and valibot, since the screens load it.
-// Its tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
+// ADR-0047 §1, ADR-0052 §7, ADR-0050 §2: a module under src/modules knows nothing of the application nor of another
+// module. It imports itself (relative, never above its folder) and its packages: kysely (no raw SQL), hono and valibot;
+// the anomalies module, kysely, valibot and node:crypto; the audit module's server also hashes its chain and keeps the
+// open action (node:crypto and node:async_hooks). Its shared/, only itself and valibot, since the screens load it. Its
+// tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
 const modulePackages = "kysely|hono|valibot";
 const anomaliesPackages = "kysely|valibot|node:crypto";
+const auditPackages = `${modulePackages}|node:crypto|node:async_hooks`;
 const moduleImports = ({ isShared, isTest, packages = modulePackages }) => [
   "error",
   {
@@ -38,6 +40,7 @@ const moduleImports = ({ isShared, isTest, packages = modulePackages }) => [
 ];
 const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
 const anomaliesTests = moduleTests.map((glob) => glob.replace("/*/", "/anomalies/"));
+const auditServer = "src/modules/audit/server/";
 
 const backendFrontend = [
   "@lib/*",
@@ -291,6 +294,19 @@ export default tseslint.config(
     files: anomaliesTests,
     rules: {
       "no-restricted-imports": moduleImports({ isShared: false, isTest: true, packages: anomaliesPackages }),
+    },
+  },
+  {
+    files: [`${auditServer}*.ts`],
+    ignores: moduleTests,
+    rules: {
+      "no-restricted-imports": moduleImports({ isShared: false, isTest: false, packages: auditPackages }),
+    },
+  },
+  {
+    files: [`${auditServer}*.test.ts`, `${auditServer}*Fixtures.ts`],
+    rules: {
+      "no-restricted-imports": moduleImports({ isShared: false, isTest: true, packages: auditPackages }),
     },
   },
   {
