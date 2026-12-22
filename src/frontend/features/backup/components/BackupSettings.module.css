@@ -1,0 +1,19 @@
+/* The settings by group: the group's name, then its tiles, two by row. */
+@layer components {
+  .groups {
+    display: grid;
+    gap: var(--s4);
+  }
+  .group {
+    display: grid;
+    gap: var(--s2);
+  }
+  .name {
+    font-weight: 700;
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2);
+  }
+}

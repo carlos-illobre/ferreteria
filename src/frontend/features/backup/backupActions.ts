@@ -1,0 +1,72 @@
+// CU-20 RF-CF-04 RF-US-29: what «Copias de seguridad» does. Every action asks to confirm who acts first: the request
+// layer does it (a person not confirming cancels it, and the screen stays as it was).
+import { showToast } from "@lib/ui/Toast/showToast";
+import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
+import type { BackupSettingShown } from "@shared/backup/types";
+import { deleteDrive, getBackupData, getDriveConnect, saveBackupSettings, saveCopyNow } from "./api";
+import { textsOf, typedValue, type Backup } from "./createBackup";
+
+export interface BackupActions {
+  type: (setting: BackupSettingShown, text: string) => void;
+  backToInitial: (setting: BackupSettingShown) => void;
+  discard: () => void;
+  save: () => Promise<void>;
+  copyNow: () => Promise<void>;
+  connect: () => Promise<void>;
+  disconnect: () => Promise<void>;
+}
+
+const SAVED = "Listo: se guardó el cambio.";
+
+const saveActions = (store: Backup): Pick<BackupActions, "type" | "backToInitial" | "discard" | "save"> => {
+  const type = (setting: BackupSettingShown, text: string): void => {
+    store.typed.value = { ...store.typed.value, [setting.id]: text };
+  };
+  const discard = (): void => {
+    store.typed.value = textsOf(store.data.value.settings);
+  };
+  const send = async (): Promise<void> => {
+    const changed = store.changed.value.map((one) => [one.id, typedValue(one, store.typed.value[one.id])]);
+    store.data.value = await saveBackupSettings({ values: Object.fromEntries(changed) });
+    discard();
+    showToast({ text: SAVED, isOk: true, icon: "shield-check" });
+  };
+  const save = async (): Promise<void> => {
+    store.isSaving.value = true;
+    await saveOrRetry(send, { text: "No se pudo guardar el cambio", retriedText: SAVED, revert: discard });
+    store.isSaving.value = false;
+  };
+  return { type, backToInitial: (setting) => type(setting, String(setting.initial)), discard, save };
+};
+
+// CU-20 «hacer una copia ahora»: the state shows it running; another one already running is said.
+const copyNowOf = (store: Backup) => async (): Promise<void> => {
+  store.isStarting.value = true;
+  const start = async (): Promise<void> => {
+    const { isAlreadyRunning } = await saveCopyNow();
+    if (isAlreadyRunning) showToast({ text: "Ya se está haciendo una copia.", icon: "hourglass" });
+    store.data.value = await getBackupData();
+  };
+  await saveOrRetry(start, { text: "No se pudo empezar la copia", retriedText: "Haciendo la copia…" });
+  store.isStarting.value = false;
+};
+
+const disconnectOf = (store: Backup) => async (): Promise<void> => {
+  store.isDisconnecting.value = true;
+  await saveOrRetry(
+    async () => {
+      store.data.value = await deleteDrive();
+      store.isAsking.value = false;
+      showToast({ text: "Google Drive desconectado.", isOk: true, icon: "circle-check" });
+    },
+    { text: "No se pudo desconectar Google Drive", retriedText: "Google Drive desconectado." },
+  );
+  store.isDisconnecting.value = false;
+};
+
+export const backupActions = (store: Backup): BackupActions => ({
+  ...saveActions(store),
+  copyNow: copyNowOf(store),
+  connect: getDriveConnect,
+  disconnect: disconnectOf(store),
+});

@@ -42,11 +42,12 @@ export interface BackupKept {
   bytes: number;
 }
 
-// One setting with its range in this server's environment («Entre 1 y 8»).
+// One setting with its range in this server's environment («Entre 1 y 8») and its initial value («Volver a 2»).
 export interface BackupSettingShown {
   id: BackupSettingId;
   unit: BackupSettingUnit;
   value: number;
+  initial: number;
   min: number;
   max: number;
 }
@@ -64,13 +65,21 @@ export interface BackupData {
   nextCopy: string | null;
   nextTest: string | null;
   nextAnnualDeleted: { year: number; when: string } | null;
-  // The last monthly or annual copy to copy by hand to the safekeeping folder (§11.6).
-  toSafekeep: { name: string } | null;
+  // The last monthly or annual copy to copy by hand to the safekeeping folder (§11.6), with the link that opens it.
+  toSafekeep: { name: string; url: string } | null;
   // «Hay cambios sin copiar desde hace N horas», over the threshold only.
   uncopiedHours: number | null;
   runs: BackupRunShown[];
   settings: BackupSettingShown[];
   notices: PermissionNotice[];
+}
+
+// §3: what Google's consent ended in, as the server sends the browser back to Administración (?drive=<result>).
+export type DriveConnectResult = "connected" | "otherAccount" | "cancelled";
+
+// «Hacer una copia ahora»: started, or another copy was already running («Ya se está haciendo una copia»).
+export interface CopyNowAnswer {
+  isAlreadyRunning: boolean;
 }
 
 export type SaveBackupSettings = InferOutput<typeof saveBackupSettingsSchema>;

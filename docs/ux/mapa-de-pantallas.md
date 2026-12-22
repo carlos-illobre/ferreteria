@@ -63,7 +63,7 @@
 | P-13b | Facturas de proveedores | Mercadería | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
 | P-15 | Anomalías | Más | CU-03 |
-| P-16 | Administración | Más | CU-02, CU-01, CU-19 |
+| P-16 | Administración | Más | CU-02, CU-01, CU-19, CU-20 |
 | P-17 | Configuración | Más | CU-02 |
 | P-18 | Sugerencias | Más | CU-17 |
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
@@ -193,6 +193,14 @@
 - **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados (el de alguien con un rol
   fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
   con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
+- **Copias de seguridad** (CU-20, solo con `backups.manage`): una tarjeta arriba de «Quién puede entrar» (en el
+  celular, entre los parámetros y la lista de correos) con cómo están conectadas («Drive conectado», «Sin
+  conectar», «Sin configurar»; nunca el correo), la última copia y la próxima, «Mové la carpeta…» hasta la primera
+  copia buena, «Hay cambios sin copiar…», «Hacer una copia ahora» (o «Conectar Google Drive») y «Ver todo» con
+  cuántos avisos hay. «Ver todo» abre la parte entera al costado (en el celular, una página): sus avisos arriba,
+  el estado (última y próxima copia y prueba, la próxima anual que se borra, la copia para resguardar y
+  «Desconectar», que pregunta antes), lo que se guarda en Drive de cada tipo, las últimas operaciones y los ajustes
+  de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, que se guardan desde el pie.
 
 ### P-20 Roles
 - **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
@@ -239,7 +247,7 @@
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -319,6 +327,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-AN-01 a RF-AN-03 | P-15, P-16 | Lista con filtros por tipo y fecha; revisar con comentario; umbrales en Avisos |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
 | RF-CF-02 a RF-CF-04 | P-16 | Parámetros por grupo |
+| RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |
