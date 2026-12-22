@@ -181,8 +181,8 @@ src/modules/anomalies/
                          install the catcher), what the host must provide, the tests the host must have
   shared/                plain TypeScript (valibot only): screens and server
     types.ts             AnomalyKindId, AnomalyKindDeclaration<S> { id, data: S, seeWith, reviewWith, title, text(data),
-                         repeat: "once" | "count" }, AnomalyKinds, AnomalyRow, AnomalyViewer { userId, can, require },
-                         ScreenErrorReport, ErrorFrame, ErrorLimits
+                         repeat: "once" | "count" }, AnomalyKinds, AnomalyRow (with userId, never an email or a
+                         name: the host names them), AnomalyViewer { userId, can, require }, ScreenErrorReport, ErrorFrame
     declareKind.ts       declareKind(declaration): keeps the data type of each kind
     buildKinds.ts        buildKinds(hostKinds, generic) → AnomalyKinds; throws on a repeated id or an empty permission
     genericKinds.ts      genericKinds({ errors, security }) → serverError, screenError, suspiciousRequest, reportFlood,
@@ -191,19 +191,20 @@ src/modules/anomalies/
     redactText.ts        redactText(text, max): emails, web addresses, 4+ digits and double-quoted text → «…»
     errorSignature.ts    screenSignature(report), serverSignature(where, error): the same on both sides
     screenErrorSchema.ts screenErrorSchema (every text, number and list bounded)
-    errorLimits.ts       ErrorLimits: the type of the three security numbers the host passes in
   server/                kysely and node:crypto; only the host's backend imports it
-    tables.ts            AnomaliesTables (Kysely types), AnomaliesMigration
-    anomalySetup.ts      AnomalySetup { kinds, suspiciousCodes, limitsOf(db), now, newId, dayOf }
+    tables.ts            AnomalyTables (Kysely types), AnomalyMigration
+    anomalySetup.ts      AnomalySetup { kinds, suspiciousCodes, limits, newId(now), dayOf(now) }, ErrorLimits; the time
+                         is passed to each operation (now), since the host's clock is per request
+    defaultErrorLimits.ts defaultErrorLimits: the module's default security numbers; the host passes its own in limits
     anomalyError.ts      AnomalyError(status, code, message)
-    openAnomaly.ts       openAnomaly(db, setup, { kind, key, data, subject, originId, userId }): once or count;
+    openAnomaly.ts       openAnomaly(db, setup, { kind, key, data, subject, originId, userId, now }): once or count;
                          typed by the kind's data; never fails the operation that found it
-    closeAnomaly.ts      closeAnomaly(db, setup, { kind, key }): what closes by itself
+    closeAnomaly.ts      closeAnomaly(db, { kind, key, now }): what closes by itself
     listAnomalies.ts     listAnomalies(db, setup, viewer) → AnomalyRow[] of the visible kinds, open first, newest first
     countOpen.ts         countOpen(db, setup, viewer) → number (menu and reports)
     readAnomaly.ts       readAnomaly(db, setup, { id, viewer }) → AnomalyRow; 404 if not visible
-    markReviewed.ts      markReviewed(trx, setup, { id, comment, viewer }): checks reviewWith through viewer.require;
-                         409 anomaly_not_open
+    markReviewed.ts      markReviewed(trx, setup, { id, comment, viewer, now }): 404 if not visible, checks reviewWith
+                         through viewer.require, 400 comment_required without a comment, 409 anomaly_not_open
     recordServerError.ts recordServerError(db, setup, { where, error, version, status }): never throws
     recordRefusal.ts     recordRefusal(db, setup, { userId, where, code }): only the codes the host listed
     receiveScreenError.ts receiveScreenError(db, setup, { report, sessionKey, userId, limiter }) → { kept }
@@ -262,7 +263,7 @@ src/modules/anomalies/
 | `src/backend/app/shownAnomalies.ts` (pruebas) | Igual |
 | `src/shared/anomalies/anomalyData.ts` | Sus esquemas pasan a las declaraciones de `kinds/`; `TypedAnomaly` sale del tipo genérico del módulo |
 | `src/shared/anomalies/types.ts`, `schemas.ts`, `permissions.ts` | Pegamento: `AnomalyType` se deriva del catálogo; los tipos de la pantalla quedan |
-| `src/backend/db/tables/common.ts` (`anomaly`) | Sale; `db/schema.ts` suma `AnomaliesTables` |
+| `src/backend/db/tables/common.ts` (`anomaly`) | Sale; `db/schema.ts` suma `AnomalyTables` |
 | `202612161002_common_anomaly.ts` | Queda (las migraciones no se editan); la del módulo crea la tabla solo si falta |
 | `src/backend/anomalies/*` | Pegamento; `anomaliesScreen.ts` lee con `listAnomalies` y `resolveAnomaly.ts` marca con `markReviewed` |
 | `answerError.ts`, `runDailyTasks.ts`, `readDocument.ts`, `events.ts` | Suman `recordServerError` (y `recordRefusal` en `answerError`) |
