@@ -78,7 +78,7 @@
   | `anomalies.view` | Ver anomalías | Ver las anomalías del negocio y su detalle. | — | — |
   | `anomalies.resolve` | Resolver anomalías | Marcar revisadas las del negocio y usar sus arreglos de un toque. | `anomalies.view` | — |
   | `anomalies.errors` | Errores de la aplicación | Ver los errores inesperados del servidor y de las pantallas, y marcarlos revisados. | — | Administrador |
-  | `anomalies.security` | Anomalías de seguridad | Ver y revisar las anomalías de seguridad, y cambiar los topes de los reportes de errores. | — | exclusivo |
+  | `anomalies.security` | Anomalías de seguridad | Ver y revisar las anomalías de seguridad. | — | exclusivo |
   `anomalies.errors` entra en los permisos iniciales del Administrador; una migración se lo suma también al rol
   Administrador que ya existe (los iniciales solo se ponen al crearlo, ADR-0047 §6).
 
@@ -146,13 +146,13 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   - **Por día:** hasta M firmas nuevas; las siguientes se suman a una sola anomalía «Otros errores de pantalla» (firma
     fija), así la tabla no crece sin límite.
   - Responde siempre 200 `{ kept: boolean }` (nunca 429: la página no reintenta).
-- **Números de seguridad** en Administración (RF-CF-17, ADR-0049 §6): cambian con `anomalies.security`, con
-  confirmación y un aviso por permiso; mínimo y máximo fijos en el código (`errorLimitBounds`):
-  | Número | Inicial | Mínimo | Máximo |
-  |---|---|---|---|
-  | Reportes de errores de pantalla por sesión y por hora | 20 | 5 | 100 |
-  | Errores de pantalla distintos nuevos por día | 50 | 10 | 500 |
-  | Tamaño máximo de un reporte | 4 KB | 1 KB | 16 KB |
+- **Números de seguridad** (RF-CF-17, ADR-0049 §6): no se editan desde Administración. La aplicación los toma de
+  el archivo de configuración de seguridad (`src/shared/security/securityLimits.ts`) y se los pasa al módulo (`ErrorLimits`):
+  | Número | Valor |
+  |---|---|
+  | Reportes de errores de pantalla por sesión y por hora | 20 |
+  | Errores de pantalla distintos nuevos por día | 50 |
+  | Tamaño máximo de un reporte | 4 KB |
 - Lo ve `anomalies.errors`, igual que los del servidor. Ni el reporte ni el error guardan quién era.
 - **Sin mapas de código:** los marcos se guardan como llegan, con la versión, y se ubican fuera de la aplicación con
   el código de esa versión.
@@ -278,7 +278,7 @@ src/modules/anomalies/
    `anomalies.security` (permisos.md); Anomalías en el menú del SuperAdministrador.
 4. La revisión de los tipos, con lo que decida el responsable (capturas de la pantalla, Constitución 2.4.2).
 5. Errores del servidor y pedidos sospechosos.
-6. Errores de la pantalla: el atrapador, la ruta, los topes y los números en Administración (capturas).
+6. Errores de la pantalla: el atrapador, la ruta y los topes.
 7. Los tipos de las copias (con ADR-0048) y de la auditoría (con ADR-0050), cuando se construyen.
 
 Dependen: 2 de 1; 3, 4 y 5 de 2; 6 de 5; 7 de 3. 4 y 5 pueden ir en paralelo (archivos distintos).

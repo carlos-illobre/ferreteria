@@ -40,12 +40,13 @@ src/shared/<feature>/types.ts                          data exchanged with the b
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
                                                        insertAt, sumBy; toE4, toCents, fromE4, fromE2 (ADR-0023 units)
+src/shared/security/securityLimits.ts                  every security number (ADR-0049 §6; «Numbers» below)
 src/shared/money/                                      money as every screen and every server text writes it:
                                                        formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 src/modules/<module>/{shared,server,client,migrations}/  reusable modules that know nothing of Ferrebress (access: roles
-                                                       and permissions, ADR-0047; anomalies, ADR-0052), each with its
-                                                       README.md
+                                                       and permissions, ADR-0047; anomalies, ADR-0052; bpmn: process
+                                                       diagrams, ADR-0051), each with its README.md
 src/shared/<feature>/permissions.ts                    the feature's permissions (`permissions: PermissionDeclaration[]`,
                                                        as in docs/requerimientos/permisos.md), joined by glob in
                                                        `@shared/roles/permissionCatalog`
@@ -54,8 +55,11 @@ Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shar
 `src/backend/`), `@modules`.
 Imports: `src/modules/*` is the lowest layer: a module imports only itself (never above its folder), `kysely` (no
 `sql`), `hono` and `valibot` (the anomalies module: `kysely`, `valibot` and `node:crypto`); its `shared/`, only itself
-and `valibot`; its `client/` (DOM TypeScript, no framework: the anomalies module's error catcher, ADR-0052 §7), only
-itself and its `shared/`. `shared` → a module's `shared/`
+and `valibot`; its `client/` (DOM TypeScript, no framework:
+the anomalies module's error catcher, ADR-0052 §7), only itself and its `shared/`. The exception is `bpmn`
+(ADR-0051 §1): its `shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and
+`kysely` (no `sql`); its `client/` draws with Preact: itself, its `shared/`, `preact` and `@preact/signals`
+(`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
 `shared` → nothing else (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
@@ -211,6 +215,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts` (`common.ts` for
   what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
   No database defaults: every insert writes every column.
+- Backups (ADR-0048 §4): a new table is classified in the PR of its migration, one line in
+  `backup/tableKinds.ts`: `business` (a datum of the store, restored with the backup) or `technical` (state of the
+  server, emptied in every backup); `tableKinds.test.ts` fails while it is missing.
 - Column names carry their unit (ADR-0023): `amount_cents` (totals, payments, cash), `list_price_e4` (ten-thousandths
   of a peso: list, unit and offer prices, costs), `markup_e2` (hundredths of a percent: markups, VAT, discounts,
   surcharges), `quantity_milli` (thousandths of the unit: quantities, stock), `cost_usd_e6`, `duration_ms`; instants
@@ -276,6 +283,19 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
    `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a
    user that lacks it (`tests/e2e/permissions.spec.ts`).
+
+## Numbers (RF-CF-03, RF-CF-17, ADR-0049 §6)
+- A business number (a price, a threshold, a day count, a schedule) is a parameter of Administración, with its
+  initial value, minimum and maximum (`src/shared/admin/paramCatalog.ts`).
+- A security number (one that, weakened, puts access or data at risk: session and confirmation windows, sign-in
+  attempts, QR codes, size caps, flood caps) lives in `src/shared/security/securityLimits.ts`, the security
+  configuration file: one entry per number, with its name and a one-line purpose. Never inline, never in
+  Administración nor in `param`. It changes by PR, so it has no minimum or maximum. Server and screens read the same
+  entry; a module of `src/modules/` gets it from the host. It never holds secrets, hosts or addresses.
+- A business setting with a security floor (the backup settings, ADR-0048 §8; the audit years and chain-check days,
+  RF-AU-16) stays in Administración with its exclusive permission and confirmation, but its minimum and maximum live
+  in `securityLimits.ts`, one entry each with name and purpose.
+- What lives in `deploy/` stays there (ADR-0049 §5). Classes of each number: `docs/analisis/inventario-de-numeros.md`.
 
 ## Domain glossary (Spanish spec → code)
 | Spec | Code |

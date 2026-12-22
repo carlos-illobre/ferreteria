@@ -45,13 +45,16 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   campo en «Parámetros»), W4 ([plan de construcción](construccion.md)); los campos de los que no muestra «Copias de
   seguridad» ni el horario del local son de esta ampliación. Los tres números de seguridad de los diagramas van en el
   archivo de configuración de seguridad, sin campo.
-- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (aceptado), RF-CF-03, RF-CF-17.
-- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
-  seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
-- **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
-  exclusivo, confirmación y aviso de «Avisos por permiso» a todos los que tienen el permiso que lo cambia.
-  Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
-  `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (inicial 7, entre 1 y 60).
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §6 (aceptado), RF-CF-03, RF-CF-17.
+- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio, de seguridad
+  o técnico, y los del negocio con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de
+  construir.
+- **Inventario:** [inventario-de-numeros.md](../analisis/inventario-de-numeros.md).
+- **Qué agrega:** cada número del negocio en Administración, con su mínimo y su máximo. Los de seguridad no se editan
+  desde Administración: viven todos en el archivo de configuración de seguridad,
+  `src/shared/security/securityLimits.ts`, que se cambia por PR (tarjeta F1 del [plan](construccion.md)). Entre
+  ellos, los límites de roles de ADR-0047 §2, `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (7), y
+  los pisos y techos de los ajustes de las copias y de la actividad, que siguen en Administración.
 
 ## 3. Uso completo con el teclado
 

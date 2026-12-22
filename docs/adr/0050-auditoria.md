@@ -253,8 +253,8 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   compararla con una copia. Lo que escribe con `sql.sh`, una herramienta de emergencia, no se registra.
 
 ### 7. Cuánto se guarda
-- En Administración, como número de seguridad (RF-CF-17, ADR-0049 §6): permiso `audit.manage` y confirmación.
-  Inicial 10 años; mínimo 2 y máximo 10, fijos en el código (RF-AU-15).
+- En Administración, con permiso exclusivo `audit.manage` y confirmación. Inicial 10 años; mínimo 2 y máximo 10, en
+  el archivo de configuración de seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6; RF-AU-15).
 - **Bajarlo rige a los 7 días.** El parámetro guarda el valor nuevo y desde cuándo rige. Además abre un aviso por
   permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16): «Se cambió cuánto se guarda la
   actividad: de 10 a 3 años, rige desde el 27 de diciembre.». Subirlo rige enseguida.

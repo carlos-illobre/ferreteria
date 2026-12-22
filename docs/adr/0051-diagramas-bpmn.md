@@ -25,8 +25,8 @@
   - **CSP** `script-src 'self' 'wasm-unsafe-eval'; style-src 'self'` (`deploy/site.caddy`).
   - **Cuerpos** ≤ 100 KB, salvo un archivo declarado con sesión, con el tope de su tipo (`requestBodyLimit.ts`).
   - **Copias de seguridad solo de la base** ([ADR-0048](0048-copias-de-seguridad-en-google-drive.md)).
-  - **Números en Administración**, los de seguridad con piso y techo en el código
-    ([ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §6).
+  - **Números del negocio en Administración; los de seguridad, en el archivo de configuración de seguridad**, que
+    Administración no edita ([ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §6).
   - **Auditoría** con una línea `audit(…)` en cada ruta que cambia algo, después de `allow` (ADR-0050).
   - **Dependencias** con versión exacta y licencia revisada (ADR-0043 §7, Constitución 8.6).
 - **Tamaño esperado:** un elemento con su dibujo ocupa unos 0,5 KB de XML, y un proceso del local tiene 20 a 60
@@ -108,7 +108,7 @@ src/modules/bpmn/
   - El editor dibuja el lienzo, la caja de nombre y los botones junto al elemento elegido.
 - **Lo que pone Ferrebress:**
   - `src/shared/processes/permissions.ts`;
-  - `src/backend/processes/` (las rutas de §4, que leen los números de Administración y llaman al módulo en su
+  - `src/backend/processes/` (las rutas de §4, que leen los números de RF-PN-13 y llaman al módulo en su
     transacción);
   - `src/frontend/features/processes/` y `app/routes/processes.ts` (`lazy`);
   - el CSS que llena `--bpmn-*` con sus tokens;
@@ -193,7 +193,7 @@ Todas bajo `/api/processes`, cada una con su `allow` como primer manejador:
 | `GET /diagram/:id` | `processes.view` | Uno, con su XML |
 | `GET /versions/:id`, `GET /version/:id/:version` | `processes.view` | Las versiones anteriores, o una con su XML |
 | `POST /create` | `processes.edit` | `{ name, description }` → un diagrama con `emptyModel` |
-| `POST /save?id=…&version=…` | `processes.edit` | El cuerpo es el XML (`application/vnd.bpmn+xml`, un tipo nuevo de `fileKinds` con el tope del número de Administración) → la versión nueva y los avisos |
+| `POST /save?id=…&version=…` | `processes.edit` | El cuerpo es el XML (`application/vnd.bpmn+xml`, un tipo nuevo de `fileKinds` con el tope de RF-PN-13) → la versión nueva y los avisos |
 | `POST /rename` | `processes.edit` | `{ id, version, name, description }` |
 | `POST /restore` | `processes.edit` | `{ id, version, from }` |
 | `POST /delete` | `processes.delete` | `{ id, version }`, con envío diferido y Deshacer (ADR-0027 §3) |
@@ -223,7 +223,7 @@ Todas bajo `/api/processes`, cada una con su `allow` como primer manejador:
 
 ### 6. Revisión de lo que llega (RF-PN-19, ADR-0043 §5)
 En este orden; corta en el primer problema:
-1. **Tamaño** ≤ el número de Administración (el cuerpo ya viene cortado).
+1. **Tamaño** ≤ el máximo de RF-PN-13 (el cuerpo ya viene cortado).
 2. UTF-8 válido. **Sin `<!DOCTYPE`, `<!ENTITY` ni instrucciones de proceso** (salvo la declaración `<?xml`): se
    rechaza antes de leer, y también si `saxen` las encuentra. `saxen` no resuelve entidades externas ni expande
    entidades propias; con el rechazo previo, no hay XXE ni «billion laughs».
@@ -235,7 +235,7 @@ En este orden; corta en el primer problema:
    - cada elemento dibujado (`no_diagram_drawing`);
    - un participante como mucho, sin carriles anidados;
    - reglas de conexión;
-   - **elementos** ≤ el número de Administración.
+   - **elementos** ≤ el máximo de RF-PN-13.
 6. **Se guarda lo que escribe `writeBpmn`**, nunca el texto recibido.
 
 Las imágenes se arman en el dispositivo y se bajan con un `blob:`: el servidor nunca recibe ni sirve un SVG.
@@ -255,10 +255,12 @@ Las imágenes se arman en el dispositivo y se bajan con un `blob:`: el servidor 
 ### 7. Permisos y números
 - **Permisos:** los tres de RF-PN-12. Ninguno es exclusivo ni pide confirmar, y ninguno está en el rol Administrador
   al empezar: los da el SuperAdministrador desde Roles (RF-US-32).
-- **Números (RF-PN-13):** viven en la tabla de parámetros de la aplicación.
-  - El módulo trae los iniciales, los mínimos y los máximos, y `clampBpmnLimits` recorta un valor fuera de rango.
-  - Los tres de seguridad siguen [ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §6: permiso exclusivo,
-    confirmación y aviso por permiso.
+- **Números (RF-PN-13):**
+  - Las versiones anteriores que se guardan viven en la tabla de parámetros («Parámetros», con su mínimo y su máximo);
+    el módulo trae su inicial y sus límites, y `clampBpmnLimits` recorta un valor fuera de rango.
+  - Los tres de seguridad (tamaño, elementos y lugar total) no se editan desde Administración
+    ([ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §6): la aplicación los lee del archivo de
+    configuración de seguridad y se los pasa al módulo.
 
 ### 8. Auditoría y copias
 - **Auditoría** (ADR-0050): cada ruta que escribe lleva su línea después de `allow`. Por ejemplo,
@@ -356,7 +358,7 @@ diseño deja agregarlo sin rehacer lo hecho.
     profundidad, elementos y lugar total;
   - se guarda solo lo que escribe `writeBpmn`, y el servidor nunca sirve SVG;
   - los permisos se verifican en cada ruta;
-  - los números de seguridad tienen piso y techo en el código;
+  - los números de seguridad no se editan desde Administración;
   - los diagramas van en las copias;
   - nadie pisa un cambio sin aviso.
 - **Batería y datos (2):** un archivo de < 40 KB, bajado una vez por versión; abrir un diagrama trae solo su XML. Los

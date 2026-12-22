@@ -97,6 +97,53 @@ const backendDepths = [1, 2, 3, 4].flatMap((depth) =>
   }),
 );
 
+// ADR-0051 §1: the bpmn module's own import rule. Its shared/ also reads XML with saxen; its client/ draws an
+// editor with preact and @preact/signals (the one module client/ with a framework). Each part imports itself;
+// server/ and client/ also the module's shared/; tests and fixtures also vitest, better-sqlite3, sql and the
+// module's fixtures/. Never above the module's folder, never the application or another module.
+const bpmnPackages = {
+  shared: "valibot|saxen",
+  server: "valibot|saxen|kysely",
+  client: "preact|@preact/signals",
+};
+const bpmnImports = ({ part, depth, isTest }) => {
+  const packages = `${bpmnPackages[part]}${isTest ? "|vitest|better-sqlite3" : ""}`;
+  const siblings = [...(part === "shared" ? [] : ["shared"]), ...(isTest ? ["fixtures"] : [])];
+  const leave = siblings.length ? `(?!(${siblings.join("|")})/)` : "";
+  const reach = siblings.map((folder) => ` and the module's ${folder}/`).join("");
+  return [
+    "error",
+    {
+      paths:
+        isTest || part !== "server"
+          ? []
+          : [{ name: "kysely", importNames: ["sql"], message: "A module writes no raw SQL (ADR-0047 §2)." }],
+      patterns: [
+        {
+          regex: `^(?!\\.{1,2}/|(${packages})(/|$))`,
+          message: `The bpmn module's ${part}/ imports only the module and ${packages.replaceAll("|", ", ")} (ADR-0051 §1).`,
+        },
+        {
+          regex: `^(\\.\\./){${depth}}${leave}`,
+          message: `The bpmn module's ${part}/ imports only itself${reach} (ADR-0051 §1).`,
+        },
+      ],
+    },
+  ];
+};
+const bpmnTestFiles = ["*.test.ts", "*Fixtures.ts"];
+const bpmnRules = [false, true].flatMap((isTest) =>
+  ["shared", "server", "client"].flatMap((part) =>
+    [1, 2].map((depth) => {
+      const folder = `src/modules/bpmn/${part}/${"*/".repeat(depth - 1)}`;
+      return {
+        files: isTest ? bpmnTestFiles.map((name) => folder + name) : [`${folder}*.{ts,tsx}`],
+        rules: { "no-restricted-imports": bpmnImports({ part, depth, isTest }) },
+      };
+    }),
+  ),
+);
+
 export default tseslint.config(
   { ignores: ["dist", "docs", "tools", "node_modules", "test-results", "playwright-report"] },
   js.configs.recommended,
@@ -269,6 +316,7 @@ export default tseslint.config(
     ignores: ["tests/**/*.spec.ts"],
     rules: { "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }] },
   },
+  ...bpmnRules,
   {
     // Mocks are throwaway: no size or complexity limits.
     files: ["src/frontend/features/*/mocks/**", "src/frontend/domain/mocks/**"],
