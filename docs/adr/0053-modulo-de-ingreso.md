@@ -192,7 +192,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 | `backend/app/appEnv.ts`, `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `answerError.ts`, `testApp.ts`, `eventsFixtures.ts`, `confirmFixtures.ts` | Quedan; importan del módulo |
 | — | `backend/app/signin.ts` (nuevo) |
 | `backend/admin/removeUser.ts` | Queda; llama a `endUserSessions` |
-| `db/tables/app.ts` (`session`), `db/tables/login.ts` (`passkey`) | `modules/signin/server/tables.ts`; `login.ts` queda con `login_code` |
+| `db/tables/app.ts` (`session`), `db/tables/login.ts` (`passkey`) | `modules/signin/server/tables.ts`; `login.ts` se borra (`login_code` ya no está, §7) |
 | Migraciones de `db/migrations/` | Quedan como están |
 | `shared/login/schemas.ts` | `modules/signin/shared/schemas.ts` |
 | `shared/login/types.ts` | Lo del ingreso a `modules/signin/shared/types.ts`; `Account`, `SignedInAccount` quedan |

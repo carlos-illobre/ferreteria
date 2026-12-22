@@ -1,0 +1,26 @@
+// The contract between the server and any client of its API (ADR-0054 §1–2, ADR-0028 §6–7, ADR-0041 §3): the names
+// of the two headers, the shape of every error and the codes the module answers. Plain TypeScript: screens load it.
+
+// The contract version the client speaks, on every request (ADR-0041 §3).
+export const apiVersionHeader = "X-Api-Version";
+// A new UUID per action, the same one when the action is retried (ADR-0028 §6).
+export const idempotencyKeyHeader = "Idempotency-Key";
+
+// Every refusal and failure answers this, with its HTTP status (ADR-0028 §7). A host may add fields of its own.
+export interface ErrorBody {
+  code: string;
+  message: string;
+}
+
+// The codes this module answers; their statuses are in the README.
+export const guardCodes = {
+  invalidBody: "invalid_body",
+  idempotencyKeyMissing: "idempotency_key_missing",
+  foreignOrigin: "foreign_origin",
+  notFound: "not_found",
+  idempotencyInProgress: "idempotency_in_progress",
+  bodyTooLarge: "body_too_large",
+  idempotencyKeyReused: "idempotency_key_reused",
+  versionOutdated: "version_outdated",
+  serverFailure: "server_failure",
+} as const;
