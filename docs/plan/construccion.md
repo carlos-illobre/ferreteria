@@ -1606,7 +1606,7 @@ ADR-0046 §3) — M · pendiente
   - RNF-30: `unboundedFields` encuentra un texto, un número y una lista sin tope, y nada en un esquema acotado.
 
 **G2 · Módulo de pedidos seguros, tope del cuerpo e idempotencia** (ADR-0054 §1–2, ADR-0028 §6, ADR-0043 §5,
-RF-US-29) — M · pendiente
+RF-US-29) — M · hecha
 - **Depende de:** aprobación del plan. Corre a la vez que G1.
 - **Lee:** ADR-0054; `src/backend/app/requestBodyLimit.ts`, `idempotency.ts`, `idempotency.test.ts`, `files.test.ts`;
   las dos migraciones de `idempotency`; `src/modules/access/server/accessFixtures.ts` y `tables.ts`.
