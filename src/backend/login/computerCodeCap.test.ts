@@ -30,6 +30,7 @@ describe("live codes", () => {
     expect(await askAll(w, "192.0.2.77", 1)).toEqual([1, ""]);
   });
 
+  // As many requests as the cap itself: slower than the default 5 s under a loaded machine.
   it("ADR-0043 §5, RF-CF-17: past computerCodesInAll live codes nobody gets another until some expire", async () => {
     const w = await world();
     let refused: [number, string] = [perNetwork, ""];
@@ -43,5 +44,5 @@ describe("live codes", () => {
     // The rest of the file finds the memory empty again.
     w.app.setNow("2026-12-16T15:10:00.000Z");
     await w.ask("new", computer({}, w.ip));
-  });
+  }, 20_000);
 });

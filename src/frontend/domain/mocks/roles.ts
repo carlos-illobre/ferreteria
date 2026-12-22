@@ -39,6 +39,7 @@ export const mockRoles: Omit<Role, "people">[] = [
       "fixed.giveAdmin",
       "fixed.giveSuperAdmin",
       "fixed.removeAccount",
+      "backups.manage",
       "fixed.editAdmin",
     ],
     version: 1,

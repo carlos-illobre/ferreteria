@@ -15,7 +15,9 @@ const products = ({ db }: ListsApp) =>
     .orderBy("code")
     .execute();
 
-describe("the catalog after a list (CU-04 step 4)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("the catalog after a list (CU-04 step 4)", { timeout: 20_000 }, () => {
   it("ADR-0029 §2: only the products that changed get a new catalog version", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();

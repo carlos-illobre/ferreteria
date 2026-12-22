@@ -7,6 +7,7 @@ import type { IdempotencyTables } from "@modules/request-guard/server/tables";
 import type { SigninTables } from "@modules/signin/server/tables";
 import type { AnomaliesTables } from "./tables/anomalies";
 import type { AppTables } from "./tables/app";
+import type { BackupTables } from "./tables/backup";
 import type { CommonTables } from "./tables/common";
 import type { CustomersTables } from "./tables/customers";
 import type { ExpensesTables } from "./tables/expenses";
@@ -25,6 +26,7 @@ export type Database = AccessTables &
   AnomaliesTables &
   AuditTables &
   AppTables &
+  BackupTables &
   CommonTables &
   CustomersTables &
   ExpensesTables &

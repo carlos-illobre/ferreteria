@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Hono } from "hono";
 import type { Kysely } from "kysely";
-import { openDatabase } from "@backend/db/dialect";
+import { databaseBytes, openDatabase } from "@backend/db/dialect";
 import { commonRoles } from "@backend/db/seed/commonRoles";
 import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
@@ -82,9 +82,21 @@ const defaultHeaders = (init: RequestInit): Headers => {
   return headers;
 };
 
+// Every migration once per test file; each app opens a copy of that database. Migrating takes about 15 ms and a
+// copy under 1 ms, and a test may open dozens of apps (fileRoutes: one per route), which under a loaded machine
+// went past its time.
+let migrated: Promise<Buffer> | undefined;
+const migratedBytes = (): Promise<Buffer> =>
+  (migrated ??= (async () => {
+    const db = openDatabase(":memory:");
+    await migrate(db, migrationFiles);
+    const bytes = await databaseBytes(db);
+    await db.destroy();
+    return bytes;
+  })());
+
 export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> => {
-  const db = openDatabase(":memory:");
-  await migrate(db, migrationFiles);
+  const db = openDatabase(await migratedBytes());
   let now = testNow;
   const userId = await signIn(db, now);
   const modules: FeatureModules = {

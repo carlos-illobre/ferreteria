@@ -919,7 +919,7 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
 - N1 (el módulo de avisos) y C3 (`data/secrets/`) no dependen de Google y corren desde el primer día. Después N2
   (Ferrebress pasa al módulo) y después C2 (avisos en cualquier pantalla). C2 y C3 los usan también los secretos.
 - Con C1 mergeada corren a la vez C4 (`tableKinds.ts`), C12 (archivos que faltan) y C15 (Privacidad). Con C1 y C2
-  mergeadas, D6 (solo `features/backup/` y su línea del menú) y C5 (`src/shared/backup/` y el modelo).
+  mergeadas, D6 (solo `features/backup/` y dónde se pone en Administración) y C5 (`src/shared/backup/` y el modelo).
 - Después de C5, C6 (horario) y C7 (cliente de Drive), en carpetas distintas. Después de C7, C8 (conectar, dueña de
   `routes.ts`) y C9 (la copia).
 - Después de C12, C18 (la planilla vigente sin su archivo, con capturas), a la par de las demás.
@@ -1070,8 +1070,10 @@ RF-US-29) — M · pendiente
 - **Depende de:** C1 y C2.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20), `docs/ux/lineamientos.md`, CU-20, ADR-0048
   §3, §8 y §11.10; `features/roles/` (cómo se armó una pantalla de «Más» con permisos).
-- **Dueña de:** `features/backup/` con datos de prueba, sin `api.ts` real: la pantalla P-22 «Copias de seguridad», en
-  «Más» después de Actividad, P-21 (su línea de `app/menu.ts`, con `backups.manage`). Diseña:
+- **Dueña de:** `features/backup/` con datos de prueba, sin `api.ts` real: la parte «Copias de seguridad» de
+  Administración (P-16), no una pantalla propia (decisión del responsable: todo se administra desde Administración).
+  Solo se ve con `backups.manage`; `AdminDesktop` y `AdminPhone` la ponen con una línea cada uno, sin línea en
+  `app/menu.ts`. Diseña:
   - **Estados de la conexión:** sin configurar en el servidor (sin el botón); sin conectar; «Conectar Google Drive»
     con la confirmación; los textos de vuelta (conectado, otra cuenta, cancelado); «Mové la carpeta…» con su enlace
     hasta la primera copia buena; «Desconectar» con su pregunta.
@@ -1080,8 +1082,9 @@ RF-US-29) — M · pendiente
     cuánto ocupan; la próxima copia y la próxima prueba; la próxima anual que se borra; la última mensual o anual
     para resguardar; «Hay cambios sin copiar desde hace N horas»; el registro de las operaciones.
   - **Ajustes de ADR-0048 §8:** cada uno con «Entre … y …».
-  - **Avisos:** arriba de la pantalla (`PermissionNotices`, lugar `backups`).
-  - **Documentos:** suma P-22 al mapa de pantallas y pone «la parte de Administración» de CU-20 como quede aprobada.
+  - **Avisos:** arriba de la parte (`PermissionNotices`, lugar `backups`).
+  - **Documentos:** suma la parte a P-16 en el mapa de pantallas y pone «la parte de Administración» de CU-20 como
+    quede aprobada.
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/backup.spec.ts`.
 
@@ -1098,7 +1101,7 @@ RF-US-29) — M · pendiente
   que no existe; las dos de migraciones son del negocio.
 
 **C5 · Contrato y modelo de las copias** (RF-CF-03, RF-CF-04, RF-CF-13, RF-CF-17, RF-US-15, ADR-0048 §2, §8, §9 y
-§11.10) — M · pendiente
+§11.10) — M · hecha
 - **Depende de:** C1 y C2.
 - **Lee:** ADR-0048, ADR-0047 §1 y §9; permisos.md; `src/shared/admin/permissions.ts`, `src/shared/notices/`,
   `src/backend/db/` (migraciones y tablas).
@@ -1204,11 +1207,14 @@ RF-US-29) — M · pendiente
     - el `.json` de §4, la compresión con `zlib` por partes y la subida;
     - la comprobación de lo subido: si no coincide, a la papelera y falla;
     - una sola copia a la vez;
-    - al terminar, siempre borra lo temporal.
+    - al terminar, siempre borra lo temporal;
+    - al arrancar (su línea en `backup/onStart.ts`), una copia que quedó a medias porque el servidor se cayó
+      (`backup_run.busy = 1`, de C5) termina como fallida con su motivo, así no frena las siguientes.
   - **Las fallas, por `reportBackupProblem`:** la copia que falla, el tamaño que salta (sobre todo si achica) y los
     cambios sin copiar hace más que el umbral.
   - **`runCopy(kind)`:** la usan el temporizador (C13) y «Hacer una copia ahora» (C16).
 - **Pruebas:**
+  - una copia a medias de antes de arrancar no frena la siguiente y queda fallida;
   - RF-CF-06: la toma restaurada tiene todas las tablas y las técnicas vacías; para los mismos datos del negocio da el
     mismo SHA-256 aunque cambien métricas y sesiones; un cambio real da otro.
   - RF-CF-09: «sin cambios» no sube nada; la manual sube igual; dos a la vez, una entra.

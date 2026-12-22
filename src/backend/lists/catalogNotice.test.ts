@@ -13,7 +13,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("what an import tells (ADR-0029 §3 and §7)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("what an import tells (ADR-0029 §3 and §7)", { timeout: 20_000 }, () => {
   it("ADR-0029 §3: the devices hear the new version once; the same list again changes no row", async () => {
     const sendAll = vi.spyOn(events, "sendAll");
     const app = await listsApp();

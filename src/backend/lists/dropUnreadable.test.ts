@@ -7,7 +7,9 @@ import { zipBomb } from "@backend/app/zipBomb";
 import { onStart } from "./onStart";
 import { listed, listsApp, sheetOf } from "./testLists";
 
-describe("a pending sheet that can no longer be read (RNF-30)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("a pending sheet that can no longer be read (RNF-30)", { timeout: 20_000 }, () => {
   it("RNF-30: it leaves Planillas by itself, its anomaly closes and its file is deleted", async () => {
     const app = await listsApp();
     await app.importSheet(sheetOf("bulonera", [["B1", "Bulón 1/4", 10]]), { fileName: "Bulonera.xlsx" });

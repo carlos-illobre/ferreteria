@@ -43,7 +43,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("the sample without the automatic request (RNF-31)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("the sample without the automatic request (RNF-31)", { timeout: 20_000 }, () => {
   it("RF-LP-02: without the token, asking fails and the sample is downloaded; the sheet stays pending", async () => {
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "");
     const app = await seededApp();

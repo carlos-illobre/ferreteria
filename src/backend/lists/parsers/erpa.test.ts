@@ -10,6 +10,9 @@ const samples = "docs/analisis/muestras";
 const readBook = (file: string): Promise<SheetBook> => readSheets(readFileSync(`${samples}/${file}`), "xlsx");
 
 const sample = await readBook("Lista ERPA.xlsx");
+// The other suppliers' samples, read once with its own: each reading is a process of its own (RNF-30).
+const ixnovaFile = "lista_precios_ixnova_14-8-2026.xlsx";
+const others = { threeGe: await readBook("Lista 3GE 26-08-26.xlsx"), ixnova: await readBook(ixnovaFile) };
 const header = sample[0]?.rows[0] ?? [];
 const fixture = (rows: (string | number | null)[][]): SheetBook => [
   { name: "Principal", rows: [header, ...rows] },
@@ -26,10 +29,9 @@ describe("erpa", () => {
     expect(erpa.parse(sample, "Lista ERPA.xlsx").supplier).toBe("ERPA");
   });
 
-  it("CU-05 RF-LP-03: does not recognize the other samples", async () => {
-    expect(erpa.recognize(await readBook("Lista 3GE 26-08-26.xlsx"), "Lista 3GE 26-08-26.xlsx")).toBe(false);
-    const ixnova = "lista_precios_ixnova_14-8-2026.xlsx";
-    expect(erpa.recognize(await readBook(ixnova), ixnova)).toBe(false);
+  it("CU-05 RF-LP-03: does not recognize the other samples", () => {
+    expect(erpa.recognize(others.threeGe, "Lista 3GE 26-08-26.xlsx")).toBe(false);
+    expect(erpa.recognize(others.ixnova, ixnovaFile)).toBe(false);
     expect(erpa.recognize([{ name: "Vacía", rows: [] }], "x.csv")).toBe(false);
   });
 

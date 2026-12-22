@@ -27,7 +27,11 @@ const products = ({ db }: ListsApp) =>
 const anomalies = ({ db }: ListsApp) =>
   db.selectFrom("anomaly").select(["type", "subject", "closed_at"]).execute();
 
-describe("anomalies of an import (CU-04, RF-AN-03)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+const reading = { timeout: 20_000 };
+
+describe("anomalies of an import (CU-04, RF-AN-03)", reading, () => {
   it("CU-04: a supplier whose prices rose on average more than the threshold (15 %)", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();
@@ -54,7 +58,7 @@ describe("anomalies of an import (CU-04, RF-AN-03)", () => {
   });
 });
 
-describe("the VAT question (CU-04 step 3, RF-LP-06)", () => {
+describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
   const ask = (app: ListsApp, isWithVat: boolean | null): Promise<ImportAnswer> =>
     app.importSheet(sheetOf("ixnova", first), { fileName: "IXNOVA 49.csv", isWithVat });
 

@@ -29,7 +29,11 @@ const products = ({ db }: ListsApp) =>
 const anomalies = ({ db }: ListsApp) =>
   db.selectFrom("anomaly").select(["type", "subject", "closed_at"]).execute();
 
-describe("only the last sheet of each supplier (RF-LP-18)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+const reading = { timeout: 20_000 };
+
+describe("only the last sheet of each supplier (RF-LP-18)", reading, () => {
   it("RF-LP-18: the new sheet replaces the previous one and its file; it downloads as uploaded", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();
@@ -63,7 +67,7 @@ describe("only the last sheet of each supplier (RF-LP-18)", () => {
   });
 });
 
-describe("files no parser can take (CU-04 alternative flows)", () => {
+describe("files no parser can take (CU-04 alternative flows)", reading, () => {
   it("RF-LP-02: no parser recognises it: pending, with its anomaly", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();

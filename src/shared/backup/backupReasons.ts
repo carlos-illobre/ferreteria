@@ -1,0 +1,63 @@
+// Why a copy or a restore test failed, and the alerts of the copies (CU-20 «ver el estado», RF-CF-12, RF-CF-13,
+// ADR-0048 §11.10), in plain words for anyone. Each reason keeps its parameters (plain text and numbers, never an
+// email nor a datum of the business) with reportBackupProblem in backup_run; the screen builds the text from them.
+import * as v from "valibot";
+
+interface BackupReasonDeclaration<S extends v.GenericSchema> {
+  params: S;
+  text(params: v.InferOutput<S>): string;
+}
+
+const reason = <S extends v.GenericSchema>(
+  params: S,
+  text: (params: v.InferOutput<S>) => string,
+): BackupReasonDeclaration<S> => ({ params, text });
+
+const none = v.object({});
+
+const fixed = (text: string): BackupReasonDeclaration<typeof none> => reason(none, () => text);
+
+const count = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000));
+// Which copy a restore test speaks of, as a person reads it: «La copia anual de 2027».
+const copy = v.object({ copy: v.pipe(v.string(), v.maxLength(100)) });
+
+export const backupReasons = {
+  // A copy that could not be made (ADR-0048 §9; each error of Google is one of these, C7).
+  unreachable: fixed("No se pudo llegar a Google Drive."),
+  accessCut: fixed("Google cortó el acceso a Drive."),
+  notConnected: fixed("Google Drive no está conectado."),
+  driveFull: fixed("No hay lugar en Google Drive."),
+  driveRefused: fixed("Google Drive no aceptó la copia."),
+  folderMissing: fixed("No se encuentra la carpeta de Drive de este sistema."),
+  wrongFolder: fixed("La carpeta de Drive no es la de este sistema."),
+  noSpace: fixed("No hay lugar en el servidor para armar la copia."),
+  badDatabase: fixed("La base no pasó la revisión."),
+  uploadChanged: fixed("La copia no llegó igual a Google Drive."),
+  // A restore test that failed (ADR-0048 §10), saying which copy.
+  testDownloadChanged: reason(copy, ({ copy }) => `${copy} no bajó igual de Google Drive.`),
+  testDamaged: reason(copy, ({ copy }) => `${copy} no pasó la revisión.`),
+  testRowsChanged: reason(copy, ({ copy }) => `${copy} no tiene las filas que tenía al copiarla.`),
+  testNotUpToDate: reason(copy, ({ copy }) => `${copy} no se pudo poner al día con la versión de hoy.`),
+  // Alerts: nothing failed, but something should not have happened (ADR-0048 §11.10).
+  testSlow: reason(
+    v.object({ minutes: count }),
+    ({ minutes }) => `La prueba de restauración tardó ${minutes} minutos.`,
+  ),
+  uncopiedChanges: reason(
+    v.object({ hours: count }),
+    ({ hours }) => `Hay cambios sin copiar desde hace ${hours} horas.`,
+  ),
+  sizeJump: reason(
+    v.object({ percent: count, isSmaller: v.boolean() }),
+    ({ percent, isSmaller }) =>
+      `La copia nueva es un ${percent} % más ${isSmaller ? "chica" : "grande"} que la anterior.`,
+  ),
+  copyMissing: reason(
+    v.object({ name: v.pipe(v.string(), v.maxLength(200)) }),
+    ({ name }) => `Falta en Google Drive la copia ${name}, y el sistema no la sacó.`,
+  ),
+};
+
+export type BackupReason = keyof typeof backupReasons;
+
+export type BackupReasonParams<R extends BackupReason> = v.InferOutput<(typeof backupReasons)[R]["params"]>;

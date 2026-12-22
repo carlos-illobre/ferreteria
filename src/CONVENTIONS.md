@@ -390,3 +390,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Los permisos de quien entró / Puede hacerlo / Primera pantalla | `myPermissions` / `canDo` / `homeScreen` |
 | «Sin permiso» / «Sin roles» (avisos) | `Lacking` `screen` / `noRoles` (`lackingOf`) |
 | Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |
+| Copia de seguridad / Tipo de copia (frecuente, diaria… hecha a mano) / Ambiente | backup / `BackupCopyKind` / `BackupEnvironment` (`BACKUP_ENVIRONMENT`) |
+| Operación de copia (copia, prueba de restauración, restauración, alerta) / Una sola a la vez | `backup_run` (`BackupOperation`) / `startBackupRun` (`busy`) |
+| Ajustes de las copias | `backupSettings` (`readBackupSettings`, `backupSettingRange`) |
+| Motivo de una falla de las copias / Alerta | `backupReasons` (`reportBackupProblem`) / operation `alert` |
+| Conexión con Drive / Marca de la carpeta | `backup_drive` / `install_id` |

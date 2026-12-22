@@ -20,6 +20,8 @@ const tables: Record<keyof Database, true> = {
   audit_head: true,
   audit_target: true,
   authorized_user: true,
+  backup_drive: true,
+  backup_run: true,
   cash_count: true,
   cash_register: true,
   counter: true,

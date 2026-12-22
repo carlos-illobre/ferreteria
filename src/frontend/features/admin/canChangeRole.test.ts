@@ -79,6 +79,7 @@ describe("the roles one may give or take", () => {
       "fixed.giveSuperAdmin",
       "fixed.rolesOfAdmin",
       "fixed.removeAccount",
+      "backups.manage",
       "fixed.editAdmin",
     ]);
     expect(canChangeRole(other, role("admin", ["params.edit", "users.manage"]))).toBe(true);
