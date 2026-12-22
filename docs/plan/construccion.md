@@ -1666,7 +1666,7 @@ pendiente
 - **Listo cuando:** `src/backend/login/` tiene solo `accountOf.ts`, `routes.ts`, `publicRoutes.ts` y sus pruebas
   de pegamento, y el README del módulo dice lo que hay.
 
-**L7 · Borrar la tabla `login_code`** (ADR-0053 §7, ADR-0031 §4, ADR-0021 §3) — S · pendiente
+**L7 · Borrar la tabla `login_code`** (ADR-0053 §7, ADR-0031 §4, ADR-0021 §3) — S · hecha
 - **Depende de:** aprobación del plan. No espera a ninguna otra.
 - **Lee:** ADR-0053 §7; `src/backend/db/tables/login.ts`, `src/backend/admin/removeUser.ts`, el commit de #221 que
   borró `file`.
