@@ -46,7 +46,10 @@ shared/   plain TypeScript (valibot only): the screens may import it
                     roleDeletionSchema
 server/   kysely and hono; only the host's backend imports it
   tables.ts         AccessTables (Kysely types), AccessMigration
-  accessSetup.ts    AccessSetup { catalog, fixedRoles, rules, limits }, AccessRules, AccessLimits, Actor
+  accessSetup.ts    AccessSetup { catalog, fixedRoles, rules, limits, onPermissionUsed? }, AccessRules, AccessLimits,
+                    Actor
+  anyoneSignedIn.ts what allow.signedIn tells onPermissionUsed (no permission: anyone signed in)
+  requirePermission.ts  requirePermission(setup, actor, id): 403 no_permission without it; with it, onPermissionUsed
   defaultAccessLimits.ts   100 roles, 50 per person
   accessWrite.ts    AccessWrite { db: Transaction, setup, actor }: what every operation that writes gets
   accessError.ts    AccessError(status, refusal): refusal is the answer's body { code, message, permission? }
@@ -103,7 +106,10 @@ role per call and idempotent. The returned `userIds` are the people the change r
 4. **Permissions:** one file per feature (`export const permissions: PermissionDeclaration[]`), joined by glob and
    passed to `buildCatalog` at start: a catalogue that does not close throws and the server does not start.
 5. **Setup:** one file of the host builds `AccessSetup`: the catalogue, its fixed roles, its `rules` and
-   `defaultAccessLimits` (or its own).
+   `defaultAccessLimits` (or its own). Optional, `onPermissionUsed(id)`: `allow` (before the handler runs) and each
+   operation's check (`requirePermission`, `canRemoveAccount`, inside it) tell it the permission that let the action
+   through, for an audit of why; `allow.signedIn` tells `anyoneSignedIn`, a refusal tells nothing. A host's own check
+   inside a handler calls `requirePermission(setup, actor, id)` too.
 6. **Fixed roles:** a migration of the host calls `createFixedRoles(db, { fixedRoles, now })`. The install gives the
    first account every fixed role (`grantFixedRoles` or the same rows by script).
 7. **Routes:** `const { allow, isAllowGuard, guardIds } = createAllow({ setup, dbOf: (c) => c.var.db, userIdOf: (c)

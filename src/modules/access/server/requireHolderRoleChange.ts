@@ -14,9 +14,10 @@ export interface HolderRoleChange {
 // A fixed role has its own rules (authorizeRoleChange, deleteRole): this is for the common ones.
 export const requireHolderRoleChange = async (
   db: Kysely<AccessTables>,
-  { rules, fixedRoles }: AccessSetup,
+  setup: AccessSetup,
   { actor, roleId }: HolderRoleChange,
 ): Promise<void> => {
+  const { rules, fixedRoles } = setup;
   if (fixedRoles.some(({ id }) => id === roleId)) return;
   const holder = await db
     .selectFrom("user_role as held")
@@ -25,5 +26,5 @@ export const requireHolderRoleChange = async (
     .where("held.role_id", "=", roleId)
     .where("holder.role_id", "=", rules.giveRolesOfHolder.roleId)
     .executeTakeFirst();
-  if (holder !== undefined) requirePermission(actor, rules.giveRolesOfHolder.permission);
+  if (holder !== undefined) requirePermission(setup, actor, rules.giveRolesOfHolder.permission);
 };

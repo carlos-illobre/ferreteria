@@ -24,7 +24,11 @@ export const giveRole = async (write: AccessWrite, { userId, roleId }: UserRole)
   await storedRole(db, roleId);
   const held = await rolesOfUser(db, userId);
   const isForHolder = held.includes(setup.rules.giveRolesOfHolder.roleId);
-  requirePermission(actor, givingPermission(setup, { roleId, isSelf: userId === actor.userId, isForHolder }));
+  requirePermission(
+    setup,
+    actor,
+    givingPermission(setup, { roleId, isSelf: userId === actor.userId, isForHolder }),
+  );
   if (held.includes(roleId)) return false;
   requireDelegable(setup, actor, [...(await rolePermissions(db, setup, roleId))]);
   if (held.length >= setup.limits.rolesPerUser)

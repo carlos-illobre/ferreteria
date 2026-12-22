@@ -21,7 +21,7 @@ export const deleteRole = async (write: AccessWrite, { id, version }: RoleDeleti
   await storedRole(db, id);
   if (setup.fixedRoles.some((fixed) => fixed.id === id)) throw roleFixed();
   const actor = await currentActor(db, setup, write.actor);
-  requirePermission(actor, setup.rules.manageRoles);
+  requirePermission(setup, actor, setup.rules.manageRoles);
   await requireHolderRoleChange(db, setup, { actor, roleId: id });
   const userIds = await holdersOf(db, id);
   await db.deleteFrom("role_permission").where("role_id", "=", id).execute();
