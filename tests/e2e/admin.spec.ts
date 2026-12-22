@@ -1,5 +1,5 @@
 // RF-CF-02, RF-US-01, RF-US-11, CU-02: Administración against the real backend: a parameter saved for everyone and
-// an account authorized and removed, still so after reloading; and the notice by permission of the start (RF-US-21).
+// the shop's hours (RF-CF-04) and an account authorized and removed, still so after reloading; and the notice by permission of the start (RF-US-21).
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -27,6 +27,20 @@ test("RF-CF-02: un parámetro guardado sigue ahí al volver a entrar", async ({ 
   await page.reload();
   await page.getByRole("radio", { name: "Compras" }).click();
   await expect(page.getByLabel("Pedido atrasado después de", { exact: true })).toHaveValue("4");
+});
+
+test("RF-CF-04: el horario del local guardado sigue ahí al volver a entrar", async ({ page }) => {
+  await signedIn(page, "/admin");
+  await page.getByRole("radio", { name: "Horario del local" }).click();
+  await page.getByRole("switch", { name: "Abre el sábado" }).click();
+  const saturday = page.getByText("Sábado", { exact: true }).locator("..");
+  for (let tap = 0; tap < 8; tap++) await saturday.getByRole("button", { name: "Menos" }).last().click();
+  const isSaved = saved(page, "shopHours");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await isSaved;
+  await page.reload();
+  await page.getByRole("radio", { name: "Horario del local" }).click();
+  await expect(page.getByLabel("Cierra el sábado", { exact: true })).toHaveValue("13:00");
 });
 
 test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", async ({ page }) => {

@@ -3,9 +3,10 @@ import { createContext } from "preact";
 import type { AccessActions } from "./accessActions";
 import type { Admin } from "./createAdmin";
 import type { ParamActions } from "./paramActions";
+import type { ShopHoursActions } from "./shopHoursActions";
 import type { UserRoleActions } from "./userRoleActions";
 
-export type AdminStore = Admin & ParamActions & AccessActions & UserRoleActions;
+export type AdminStore = Admin & ParamActions & ShopHoursActions & AccessActions & UserRoleActions;
 
 // The parameters and the authorized accounts, for every piece of Administración (read it with useAdmin).
 export const AdminContext = createContext<AdminStore | null>(null);
