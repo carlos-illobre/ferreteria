@@ -3,8 +3,6 @@
 > **Not extracted yet.** This folder holds only this README. The code still lives in Ferrebress
 > (`src/backend/app/`); the design, the host contract and the steps to move it are in
 > [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md). Until then, read this file as the target shape.
-> Already here, and not yet used by Ferrebress: `bodyLimit`, `idempotency`, `tables`, the migration and
-> `guardFixtures`; they refuse with `guardError.ts` until `apiError.ts` is here.
 
 For the AI agent of **another project** that serves a JSON API to its own web pages. Read only this folder: the
 module knows nothing of the application it lives in (Ferrebress, ADR-0054). Copy `src/modules/request-guard/` as it
