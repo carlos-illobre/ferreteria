@@ -1066,14 +1066,14 @@ graph LR
   sobre `env`; sin los dos, no hay secreto; borrar; un nombre fuera de la lista; ningún registro con el valor.
 
 **D6 · Diseño: «Copias de seguridad»** (CU-20, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-20,
-RF-US-29) — M · pendiente
+RF-US-29) — M · hecha
 - **Depende de:** C1 y C2.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20), `docs/ux/lineamientos.md`, CU-20, ADR-0048
   §3, §8 y §11.10; `features/roles/` (cómo se armó una pantalla de «Más» con permisos).
 - **Dueña de:** `features/backup/` con datos de prueba, sin `api.ts` real: la parte «Copias de seguridad» de
   Administración (P-16), no una pantalla propia (decisión del responsable: todo se administra desde Administración).
-  Solo se ve con `backups.manage`; `AdminDesktop` y `AdminPhone` la ponen con una línea cada uno, sin línea en
-  `app/menu.ts`. Diseña:
+  Solo se ve con `backups.manage`; la ruta `app/routes/admin.ts` se la pasa a Administración y `AdminDesktop` y
+  `AdminPhone` la ponen donde va (una feature no importa otra, ADR-0008), sin línea en `app/menu.ts`. Diseña:
   - **Estados de la conexión:** sin configurar en el servidor (sin el botón); sin conectar; «Conectar Google Drive»
     con la confirmación; los textos de vuelta (conectado, otra cuenta, cancelado); «Mové la carpeta…» con su enlace
     hasta la primera copia buena; «Desconectar» con su pregunta.
