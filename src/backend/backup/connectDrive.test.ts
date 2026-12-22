@@ -1,18 +1,12 @@
 // CU-20 «conectar», RF-CF-08, ADR-0048 §3 (plan C8): connecting Google Drive with the owner's account keeps the
 // refresh token in data/secrets/, makes the folder with its description and mark once, reuses it on reconnecting and
 // tells everyone with backups.manage.
-import type * as SecretFiles from "@backend/app/secretFiles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { noticesOf } from "@backend/app/noticesOf";
 import { connectTestApp, backupNotices, savedToken } from "./connectTestApp";
 import { connectThroughGoogle } from "./driveConnectFixtures";
 import { fakeDriveDeps, fakeRefreshToken } from "./drive/driveFixtures";
 import { openDrive } from "./drive/openDrive";
-
-vi.mock("@backend/app/secretFiles", async (importOriginal) => ({
-  ...(await importOriginal<typeof SecretFiles>()),
-  secretsDirOf: (filesDir: string) => `${filesDir}/secrets`,
-}));
 
 afterEach(() => {
   vi.unstubAllEnvs();
