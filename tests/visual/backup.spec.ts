@@ -48,7 +48,7 @@ const states = [
   // ADR-0048 §3: back from Google, what came of it; the first time, «Mové la carpeta…» until the first good copy.
   ["?drive=connected", "backup-back-connected"],
   ["?backup=disconnected&drive=otherAccount", "backup-back-other-account"],
-  ["?backup=disconnected&drive=cancelled", "backup-back-cancelled"],
+  ["?backup=disconnected&drive=notConnected", "backup-back-cancelled"],
 ] as const;
 
 for (const [query, name] of states) {
