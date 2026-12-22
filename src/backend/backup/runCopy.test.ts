@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@backend/db/schema";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
-import { addSupplier, copyBench, installId, leftovers, restored } from "./copyFixtures";
+import { addSupplier, copyBench, installId, leftovers, restored, thisMark } from "./copyFixtures";
 import { runCopy } from "./runCopy";
 import { tableKinds } from "./tableKinds";
 
@@ -23,15 +23,16 @@ describe("runCopy", () => {
   it("RF-CF-06: a copy goes up as .db.gz and .json, checked, with only the business data", async () => {
     const bench = await copyBench();
     bench.setNow("2026-12-20T06:00:30.000Z");
-    expect(await runCopy(bench.context, "diaria")).toBe("done");
+    expect(await runCopy(bench.context, "closing")).toBe("done");
     const [gz, json] = bench.copies() as [FakeDriveFile, FakeDriveFile];
     expect([gz.name, json.name]).toEqual([
-      "ferrebress-pruebas-2026-12-20T0600Z-diaria.db.gz",
-      "ferrebress-pruebas-2026-12-20T0600Z-diaria.json",
+      "ferrebress-pruebas-2026-12-20T0600Z-semanal.db.gz",
+      "ferrebress-pruebas-2026-12-20T0600Z-semanal.json",
     ]);
     const sha256 = createHash("sha256").update(gz.bytes).digest("hex");
-    expect(gz.appProperties).toEqual({ sha256 });
     const run = await bench.db.selectFrom("backup_run").selectAll().executeTakeFirstOrThrow();
+    // ADR-0048 §9.4: what backup_run needs to be made again from Drive; a weekly is one of the last 1 in pruebas.
+    expect(gz.appProperties).toEqual({ sha256, rawSha256: run.raw_sha256, keepCount: "1" });
     expect(run).toMatchObject({
       status: "done",
       busy: null,
@@ -91,14 +92,15 @@ describe("runCopy", () => {
   it("RF-CF-09: a scheduled copy without changes uploads nothing; one made by hand goes up anyway", async () => {
     const bench = await copyBench();
     bench.setNow("2026-12-16T15:00:00.000Z");
-    expect(await runCopy(bench.context, "frecuente")).toBe("done");
+    expect(await runCopy(bench.context, "frequent")).toBe("done");
     const calls = bench.drive.calls.length;
     bench.setNow("2026-12-16T16:00:00.000Z");
-    expect(await runCopy(bench.context, "frecuente")).toBe("unchanged");
+    expect(await runCopy(bench.context, "frequent")).toBe("unchanged");
     expect(bench.drive.calls.slice(calls).some((call) => call.includes("/upload/"))).toBe(false);
     bench.setNow("2026-12-16T17:00:00.000Z");
     expect(await runCopy(bench.context, "manual")).toBe("done");
-    expect(bench.copies()).toHaveLength(4);
+    // Pruebas keeps no frequent copy once it is not the last good one (ADR-0048 §8): only the manual stays.
+    expect(bench.copies().map(({ name }) => name.slice(-12))).toEqual(["manual.db.gz", "-manual.json"]);
     expect((await runs(bench)).map(({ status, busy }) => [status, busy])).toEqual([
       ["done", null],
       ["unchanged", null],
@@ -112,14 +114,26 @@ describe("runCopy", () => {
       .insertInto("param")
       .values({ id: "backupSkipUnchanged", value_e4: 0, updated_at: "2026-12-16T15:00:00.000Z" })
       .execute();
-    await runCopy(bench.context, "diaria");
-    expect(await runCopy(bench.context, "diaria")).toBe("done");
+    await runCopy(bench.context, "closing");
+    expect(await runCopy(bench.context, "closing")).toBe("done");
+  });
+
+  it("ADR-0048 §2 capa 3: a mark of another install, same app and environment, is accepted and recorded on the run", async () => {
+    const otherInstall = "0193f0c0-0000-7000-8000-000000000002";
+    const bench = await copyBench({ ...thisMark("2026-12-16T15:00:00.000Z"), installId: otherInstall });
+    expect(await runCopy(bench.context, "manual")).toBe("done");
+    const ownBench = await copyBench();
+    await runCopy(ownBench.context, "manual");
+    const recorded = (of: typeof bench) =>
+      of.db.selectFrom("backup_run").select("mark_install_id").executeTakeFirstOrThrow();
+    expect(await recorded(bench)).toEqual({ mark_install_id: otherInstall });
+    expect(await recorded(ownBench)).toEqual({ mark_install_id: null });
   });
 
   it("RF-CF-09: of two copies at once, only one enters", async () => {
     const bench = await copyBench();
     const outcomes = await Promise.all([
-      runCopy(bench.context, "frecuente"),
+      runCopy(bench.context, "frequent"),
       runCopy(bench.context, "manual"),
     ]);
     expect(outcomes.sort()).toEqual(["busy", "done"]);
