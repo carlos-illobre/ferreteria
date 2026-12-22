@@ -93,7 +93,7 @@ código que la lee.
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/shared/security/securityLimits.ts` (`computerCodeSeconds`), que leen `src/backend/login/computerCodes.ts` y `src/frontend/features/login/components/useComputerCode.ts` | 60 s | Un código vivo más tiempo es más fácil de usar por otro | En el archivo: el servidor y la pantalla leen el mismo número; ya no está en «Parámetros» |
+| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/shared/security/securityLimits.ts` (`computerCodeSeconds`), que lee `src/backend/app/signin.ts` (se lo pasa al módulo de ingreso) y `src/frontend/features/login/components/useComputerCode.ts` | 60 s | Un código vivo más tiempo es más fácil de usar por otro | En el archivo: el servidor y la pantalla leen el mismo número; ya no está en «Parámetros» |
 | Códigos vivos por red (ADR-0043 §5) | `securityLimits.ts` (`computerCodesPerNetwork`), que lee `computerCodes.ts` | 10 | Más dejaría a alguien sin sesión gastar los códigos de todos | En el archivo |
 | Códigos vivos en total (ADR-0043 §5) | `securityLimits.ts` (`computerCodesInAll`), que lee `computerCodes.ts` | 1000 | Más deja crecer la memoria sin sesión | En el archivo |
 | Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `securityLimits.ts` (`signInFailures`), que usa `src/modules/signin/server/attempts.ts` | 10 | Más intentos ayudan a adivinar | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |

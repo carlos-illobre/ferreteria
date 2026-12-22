@@ -1,8 +1,8 @@
 // RF-PR-13, ADR-0027 §3: the prices the server approved when «Cobrar» checked them, signed, so the charge sent
 // up to 5 s later (and its retries) is recorded at those prices even if a list changed them meanwhile. HMAC-SHA256
 // over each line's product and unit price (ten-thousandths) and an expiry. The key is the instance's own, made at
-// start like the computer's QR codes (login/computerCodes.ts): an approval does not outlive a restart, and the
-// charge then answers «el precio cambió» as without one.
+// start like the computer's QR codes (modules/signin/server/computerCodes.ts): an approval does not outlive a
+// restart, and the charge then answers «el precio cambió» as without one.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { toE4 } from "@shared/units/toE4";
 
