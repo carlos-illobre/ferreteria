@@ -55,16 +55,26 @@ const swapMode = (value: ColorMode): void => {
   fade(() => paintMode(value));
 };
 
+// Remembers the mode the user picked (null: follow the device) and returns the one to show.
+const keepMode = (value: ColorMode | null): ColorMode => {
+  chosenMode.value = value;
+  localValue.write(MODE_KEY, value);
+  return value ?? systemMode();
+};
+
 // Until the user picks a mode with the sun and moon, the page follows the device.
 systemDark.addEventListener("change", () => {
   if (!chosenMode.value) swapMode(systemMode());
 });
 
 const chooseMode = (value: ColorMode | null): void => {
-  chosenMode.value = value;
-  localValue.write(MODE_KEY, value);
-  const shown = value ?? systemMode();
+  const shown = keepMode(value);
   if (shown !== mode.value) swapMode(shown);
+};
+
+const keepPalette = (value: PaletteId): void => {
+  palette.value = value;
+  localValue.write(PALETTE_KEY, value);
 };
 
 export interface ThemeChoice {
@@ -82,8 +92,7 @@ export const theme = {
   toggleMode: (): void => chooseMode(mode.value === "dark" ? "light" : "dark"),
   setPalette: (value: PaletteId): void => {
     if (value === palette.value) return;
-    palette.value = value;
-    localValue.write(PALETTE_KEY, value);
+    keepPalette(value);
     fade(() => paintPalette(value));
   },
   setMotion: (isOn: boolean): void => {
@@ -91,10 +100,19 @@ export const theme = {
     localValue.write(MOTION_KEY, isOn ? "on" : "off");
     paintMotion(isOn);
   },
-  // All three at once, chosen elsewhere (the user's on another device): remembered here as well.
+  // All three at once, chosen elsewhere (the user's on another device): remembered here as well. Mode and palette
+  // in one fade: two, one right after the other, left a gap between them where a click looked possible and the
+  // second fade took it (a View Transition catches every click while it runs).
   apply: (choice: ThemeChoice): void => {
-    chooseMode(choice.mode);
-    theme.setPalette(choice.palette);
+    const shown = keepMode(choice.mode);
+    const isNew = shown !== mode.value || choice.palette !== palette.value;
+    mode.value = shown;
+    if (choice.palette !== palette.value) keepPalette(choice.palette);
+    if (isNew)
+      fade(() => {
+        paintMode(shown);
+        paintPalette(choice.palette);
+      });
     theme.setMotion(choice.isMotionOn);
   },
 };

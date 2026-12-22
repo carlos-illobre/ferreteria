@@ -27,6 +27,16 @@ export interface BackupTables {
     reason_params: string | null;
     // Sent to Drive's trash by the retention (§7): a copy missing from Drive without it is an alert (§11.6).
     trashed_at: string | null;
+    // What the retention keeps it for, as the settings said when it was made (§7: lowering a number rules only for
+    // the copies made after): the last keep_count of its kind, or an annual copy until keep_until.
+    keep_count: number | null;
+    keep_until: string | null;
+    // Found missing from Drive without the app taking it out (§9.4, §11.6): told once, no longer kept.
+    missing_at: string | null;
+    // An annual copy whose coming deletion was told (§7), once.
+    deletion_notice_at: string | null;
+    // The installId of the folder's mark when it is another install's, same app and environment (§2, capa 3).
+    mark_install_id: string | null;
     // 0 only for a restore from the terminal until the app, at start, opens its notice (§11.9).
     is_notified: 0 | 1;
   };
