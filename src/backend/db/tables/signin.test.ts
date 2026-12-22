@@ -1,5 +1,5 @@
-// The tables of the sign-in module (ADR-0053 §5) against the database the app's migrator leaves, and its migration
-// on Ferrebress's database, where the tables already exist.
+// The tables of the sign-in module (ADR-0053 §5) against the database the app's migrator leaves, its migration on
+// Ferrebress's database, where the tables already exist, and the foreign key Ferrebress keeps on them.
 import { describe, expect, it } from "vitest";
 import { columnKinds, type ColumnKinds } from "../columnKinds";
 import type { SigninTables } from "@modules/signin/server/tables";
@@ -61,5 +61,26 @@ describe("sign-in tables", () => {
     await migrate(db, migrationFiles);
     expect(await db.introspection.getTables()).toEqual(before);
     expect(await db.selectFrom("session").select("token_hash").execute()).toEqual([{ token_hash: "h1" }]);
+  });
+
+  it("ADR-0031 §5: removing a user removes its passkeys", async () => {
+    const db = openDatabase(":memory:");
+    await migrate(db, migrationFiles);
+    const now = "2026-12-16T15:00:00.000Z";
+    await db
+      .insertInto("authorized_user")
+      .values({ id: "u1", email: "usuario1@ejemplo.com", created_at: now })
+      .execute();
+    const passkey = {
+      id: "k1",
+      user_id: "u1",
+      public_key: "key",
+      counter: 0,
+      transports: "[]",
+      created_at: now,
+    };
+    await db.insertInto("passkey").values(passkey).execute();
+    await db.deleteFrom("authorized_user").where("id", "=", "u1").execute();
+    expect(await db.selectFrom("passkey").selectAll().execute()).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
-format, own checks (headers, links, migrations, deploy and CI scripts), secrets, `pnpm audit --prod`, tests with
+format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
 coverage, build and first-load size. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
 `tests/`, `tools/`, `deploy/` and `.github/`: `tools/ci/changes.mjs`) runs in CI only format, own checks and
 secrets, skips the end-to-end tests and deploys nothing; a change to `.md` inside those folders, or to anything
@@ -363,7 +363,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Sesión / Volver a entrar (sesión vencida) | session / signInAgain |
 | Ingreso como módulo (entrar, desbloquear, confirmar y salir) | `signin` (`src/modules/signin/`) |
 | Confirmar antes de un cambio de poder / Confirmación reciente | `confirm` (permiso), `confirm_needed`, `confirmAgain` / `session.confirmed_until`, `isConfirmed` |
-| Código QR para entrar en la compu | computerCode (`login_code`) |
+| Código QR para entrar en la compu | computerCode (`computerCodes`, in memory) |
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |

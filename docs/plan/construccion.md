@@ -76,6 +76,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | `features/admin/` en las ampliaciones | C6 (el horario), D7 y T2 (los datos públicos) | Piezas nuevas en archivos nuevos; en `AdminDesktop`, `AdminPhone`, `mocks/api.ts` y `paramGroups.ts`, una línea cada una; la que llega segunda mergea `main` |
 | Columnas de la auditoría en `session` (`ref`, `confirmed_with`) | La primera que se construya entre L2 y H3 | La otra las usa como están |
 | Menú (`app/menu.ts`), permisos.md, `db/schema.ts`, el glosario de `src/CONVENTIONS.md` en las ampliaciones | — | Una línea por pantalla, permiso, tabla o término; la que llega segunda mergea `main` |
+| Imports de las piezas, el tema y los textos (`@lib/ui`, `@lib/theme`, `@lib/format`, `@shared/dates`, `@shared/money`) | U1, U2, U5 y U6 de «Extracción: kit de pantallas» | Mientras una está abierta, ninguna otra tarjeta abre un PR sobre `src/frontend`; después parten de `main` con los imports nuevos |
 
 **Modo de datos de prueba** (lo arma B5): en modo `mocks`, un import de `<carpeta>/<nombre>` se resuelve a
 `<carpeta>/mocks/<nombre>.ts` si existe. Lo usan `pnpm dev`, la publicación de cada rama, las pruebas
@@ -1088,7 +1089,7 @@ RF-US-29) — M · pendiente
 - **Depende de:** C1.
 - **Lee:** ADR-0048 §4 y §6; `src/backend/db/migrate.test.ts`, `db/schema.ts`, `db/tables/`.
 - **Dueña de:** `src/backend/backup/tableKinds.ts`, con cada tabla del esquema migrado como `business` o `technical`:
-  - técnicas, las de §4 (`metric_hour`, `daily_run`, `server_run`, `session`, `login_code`, `passkey`,
+  - técnicas, las de §4 (`metric_hour`, `daily_run`, `server_run`, `session`, `passkey`,
     `idempotency`, `backup_run`, `permission_notice`) y toda otra que no sea un dato del negocio;
   - `kysely_migration` y `kysely_migration_lock`, del negocio.
   Una tabla que todavía no existe (`backup_run`) se suma con su migración (C5). Suma la regla en `src/CONVENTIONS.md`
@@ -1579,7 +1580,7 @@ graph LR
 ```
 
 **G1 · Módulo de pedidos seguros, parte sin tabla** (ADR-0054 §1–3, ADR-0028 §3 y §7, ADR-0041 §3, ADR-0043 §4,
-ADR-0046 §3) — M · pendiente
+ADR-0046 §3) — M · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0054, `src/modules/request-guard/README.md`, `src/modules/access/` (la forma), ADR-0047 §1;
   `src/backend/app/` (`apiError.ts`, `answerError.ts`, `isRead.ts`, `originCheck.ts`, `apiVersionCheck.ts`,
@@ -1829,7 +1830,7 @@ pendiente
 - **Listo cuando:** `src/backend/login/` tiene solo `accountOf.ts`, `routes.ts`, `publicRoutes.ts` y sus pruebas
   de pegamento, y el README del módulo dice lo que hay.
 
-**L7 · Borrar la tabla `login_code`** (ADR-0053 §7, ADR-0031 §4, ADR-0021 §3) — S · pendiente
+**L7 · Borrar la tabla `login_code`** (ADR-0053 §7, ADR-0031 §4, ADR-0021 §3) — S · hecha
 - **Depende de:** aprobación del plan. No espera a ninguna otra.
 - **Lee:** ADR-0053 §7; `src/backend/db/tables/login.ts`, `src/backend/admin/removeUser.ts`, el commit de #221 que
   borró `file`.
@@ -1838,6 +1839,160 @@ pendiente
   clasificación en `backup/tableKinds.ts` si C4 ya está.
 - **Pruebas:** `migrate.test.ts` y `db/tables/login.test.ts` sin la tabla; `removeUser.test.ts` sin contar sus filas
   (RF-US-31 sigue: passkeys y sesiones).
+
+### Extracción: kit de pantallas
+
+Pedida por el responsable (Constitución 12.8, [ADR-0055](../adr/0055-kit-de-pantallas.md)). Separa las piezas de
+pantalla, el tema y el marco en `src/modules/ui-kit/`, y los textos de montos, números y días en `src/modules/es-ar/`.
+No es una funcionalidad nueva: **en pantalla no cambia nada**. Estas tarjetas son la planificación, **pendientes**.
+
+**Todas las tarjetas de esta extracción:**
+- Leen ADR-0055, `src/modules/ui-kit/README.md`, `src/modules/es-ar/README.md` y `src/modules/access/README.md` (la forma
+  de un módulo).
+- Mueven con `git mv` y cambian los imports con un reemplazo mecánico. No cambian lógica salvo lo que dice la tarjeta.
+- **Cobertura 100 % de todo `.ts` de los dos módulos**, ganchos incluidos. Las pruebas de un archivo se escriben
+  **antes** de moverlo, en `lib/`, sumando su carpeta a `vitest.config.ts`. Los `.tsx` los cubren las capturas y los
+  recorridos (ADR-0046). Lo que no se puede probar se borra; nunca se excluye.
+- Cada prueba cita el RF, CU o sección del ADR de la pieza que prueba (ADR-0055 §8).
+- **Prueba de que nada cambió:**
+  - las 330 capturas pasan en el PR sin actualizar ninguna: el PR no toca `tests/visual/__screenshots__/`;
+  - el PR anota `pnpm size` antes y después: 73,2 KB ± 0,2 KB;
+  - los recorridos completos pasan.
+  Si una captura falla, se corrige la tarjeta, nunca la captura.
+
+**Horario (regla de esta extracción):**
+- U1, U2, U5 y U6 reescriben cientos de imports. Cada una corre **solo cuando no hay otro PR abierto que toque
+  `src/frontend`** (U1 tampoco con uno abierto sobre `src/shared` o `src/backend`). Mientras están abiertas, las
+  tarjetas de pantalla no empiezan: esperan su merge y parten de `main` con los imports nuevos.
+- Una tarjeta de pantalla que ya está abierta no se rehace por esto: la U espera a que se mergee.
+- U3 y U4 solo agregan pruebas (y una línea de `vitest.config.ts`): corren en paralelo con cualquier tarjeta.
+- **Con las copias y los secretos:** U1, U2 y U5 conviene hacerlas antes de que empiecen D6, D7 y C16, porque esas
+  pantallas son las que más piezas importan. Si alguna ya está abierta, la U espera a su merge. Los pasos de servidor
+  de esas ampliaciones (C3 a C14, T1 a T5) chocan solo con U1, por `@shared/dates` y `@shared/money`.
+- **Con la extracción del ingreso:** esa extracción toca `app/session.ts` y las capas del marco (`SessionLayer`,
+  `ConfirmLayer`). U6 cambia `AppFrame.tsx` y los archivos del marco que se mueven. Por eso van en serie: **U6 después**
+  de la tarjeta del ingreso que toca `app/frame/` y `AppFrame.tsx`. U6 encuentra así las capas en su lugar final y no
+  las mueve. U1 a U5 no tocan esos archivos salvo por imports: siguen la regla general.
+
+| Ola | Tarjetas |
+|---|---|
+| 1 | U1 · U3 · U4 |
+| 2 (U1 mergeada) | U2 |
+| 3 (U2, U3 y U4 mergeadas) | U5 |
+| 4 (U5 y la tarjeta del ingreso que toca el marco, mergeadas) | U6 |
+| 5 | U7 |
+
+```mermaid
+graph LR
+  U1 --> U2 --> U5
+  U3 --> U5
+  U4 --> U5
+  U5 --> U6
+  ING["Extracción del ingreso: marco y sesión"] --> U6
+  U6 --> U7
+```
+
+**U1 · Módulo `es-ar`: montos, números y días** (ADR-0055 §1, §3, §5) — M · pendiente
+- **Depende de:** aprobación del plan; sin otro PR abierto sobre `src/` (regla de horario).
+- **Lee:** ADR-0055 §1, §3 y §8; `src/shared/money/`, `src/shared/dates/`, `src/frontend/lib/format/`; `eslint.config.js`
+  (reglas de `src/modules`).
+- **Dueña de:**
+  - la **regla del módulo hoja** en `src/CONVENTIONS.md` y en ESLint: un módulo importa solo el `shared/` de un módulo
+    hoja que declara en su README;
+  - pruebas de los `.ts` de `lib/format` hasta el 100 %, **antes** de moverlos;
+  - `git mv` de `src/shared/money/*`, `src/shared/dates/*` y `src/frontend/lib/format/*` a `src/modules/es-ar/shared/`,
+    con sus pruebas, y los imports de unos 245 archivos (servidor, `src/shared`, pantallas, pruebas);
+  - sacar la excepción `lib → @shared/dates, @shared/money` de ESLint, y dejar `lib/ui` importando `@modules/es-ar/shared/*`.
+- **Pruebas:** las de `money` y `dates` sin cambios (RF-VE-05, RF-VE-12, CU-12, RF-CO-04, RF-CO-06). Las nuevas de
+  `lib/format` citan el CU de la pantalla que usa cada función (CU-06, CU-10, CU-11, CU-12). Las 330 capturas sin cambios.
+- **Listo cuando:** `src/shared/money`, `src/shared/dates` y `lib/format` ya no existen; `pnpm check`, capturas y
+  recorridos en verde; tamaño anotado.
+
+**U2 · `ui-kit` base: tema, movimiento, almacenamiento y estado** (ADR-0055 §1 a §3) — M · pendiente
+- **Depende de:** U1; sin otro PR abierto sobre `src/frontend`.
+- **Lee:** ADR-0055, ADR-0007, ADR-0014; `src/frontend/lib/{theme,motion,storage,store}/`, `app/main.tsx`.
+- **Dueña de:**
+  - la **regla del `client/` con Preact** en `src/CONVENTIONS.md` y ESLint: el `client/` de un módulo usa Preact 11 y
+    `@preact/signals`, nada más del frente; el «nunca por encima de su carpeta», medido por profundidad;
+  - pruebas de `theme.ts`, `fade.ts`, `palettes.ts` e `isMotionReduced.ts` hasta el 100 %, antes de moverlos (Node, con
+    `document` y `matchMedia` falsos);
+  - `git mv` de `theme/` (CSS, fuentes con `OFL.txt`, paletas), `motion/`, `storage/` y `store/` a
+    `src/modules/ui-kit/client/`, y los imports de unos 250 archivos. El orden de los CSS de `theme.ts` no cambia;
+  - la regla de `localStorage` y `sessionStorage` de ESLint pasa a `client/storage/**`.
+- **Pruebas:** las de `store` (CU-03, CU-17, RF-GE-01) y `storage` (RF-US-14) sin cambios. Las nuevas del tema citan
+  ADR-0007, ADR-0014 y RF-US-14. Las 330 capturas (claro, oscuro y las cuatro paletas de Configuración) sin cambios.
+  Recorridos `preferences.spec.ts`, `demoPhone.spec.ts` y `deviceForgets.spec.ts`.
+- **Listo cuando:** `lib/theme`, `lib/motion`, `lib/storage` y `lib/store` ya no existen; todo en verde; tamaño anotado.
+
+**U3 · Pruebas de las piezas, salvo el tablero** (ADR-0055 §3, ADR-0046) — M · pendiente
+- **Depende de:** aprobación del plan. No mueve nada: corre en paralelo con cualquier tarjeta.
+- **Lee:** ADR-0055 §3 y §8, ADR-0046; los `.ts` de `src/frontend/lib/ui/` fuera de `Board/` (unos 1.000 renglones);
+  `lib/store/runHook.ts`, `lib/events/listenServerEvent.test.ts` (cómo se falsea el navegador).
+- **Dueña de:**
+  - las pruebas de `Toast/`, `Overlay/`, `Popover/placePopover`, `Calendar/calendarDates`, `ViewSwitch/`,
+    `Segmented/useSlidingInk`, `CameraView/`, `useRowAdded/`, `useScreenTitle/` y los ganchos sueltos (`useViewport`,
+    `useLayer`, `useExit`, `useFlash`, `useAfterDelay`, `useAutoFocus`, `dataOf`), en Node con `runHook` y los globales
+    falsos;
+  - esas carpetas en la lista de cobertura de `vitest.config.ts`.
+  Si un gancho no se deja probar sin página, se para y se propone un entorno DOM de prueba en un PR propio (librería
+  nueva, Constitución 8.6). No se excluye.
+- **Pruebas:** cada una cita la pieza y su requerimiento: RF-GE-02, RF-GE-05 y RNF-08 (avisos); CU-10 y CU-12
+  (calendario); CU-03 y CU-17 («Lista | Tablero»); RF-VE-01 y RF-GE-06 (cámara); ADR-0009 (celular y computadora);
+  ADR-0014 (movimiento).
+- **Listo cuando:** esas carpetas están al 100 %; capturas y recorridos iguales.
+
+**U4 · Pruebas del tablero** (ADR-0055 §3, CU-03, CU-17) — M · pendiente
+- **Depende de:** aprobación del plan. Corre en paralelo con U3 y con cualquier tarjeta.
+- **Lee:** ADR-0055 §3, ADR-0046; `src/frontend/lib/ui/Board/` (unos 1.100 renglones de `.ts`: arrastre, lugares,
+  vuelo de la tarjeta, deslizar en el celular).
+- **Dueña de:** las pruebas de los `.ts` de `Board/` (`dragSession`, `dragGap`, `boardPlaces`, `boardFlip`, `flyCard`,
+  `slideTrack`, `placeInk`, `boardMotion`, `useBoardDrag`, `useBoardMoves`, `useSwipe`, `usePhoneColumn`, `useBump`,
+  `useEntering`, `boardClass`), con `getBoundingClientRect`, `Element.animate` y los eventos de puntero falsos, y
+  `Board/` en la lista de cobertura.
+- **Pruebas:** citan CU-03 (anomalías en tablero) y CU-17 (sugerencias en tablero). Capturas y recorridos iguales.
+- **Listo cuando:** `Board/` al 100 %.
+
+**U5 · Mover las piezas a `ui-kit/client/ui`** (ADR-0055 §1, §2, §5) — L · pendiente
+- **Depende de:** U2, U3 y U4; sin otro PR abierto sobre `src/frontend`.
+- **Lee:** ADR-0055 §2 y §5; `src/frontend/lib/ui/`, `lib/ui/Toast/saveOrRetry.ts` y `sendWithUndo.ts`, `app/main.tsx`.
+- **Dueña de:**
+  - `git mv` de las 79 carpetas y de `index.ts` a `src/modules/ui-kit/client/ui/`, y los imports de unos 540 archivos.
+    Es mecánico: mucho renglón y nada de lógica;
+  - `Toast/toastSettings.ts` (`isCancelled`), que fija `app/main.tsx`, en lugar del import de `HttpError`;
+  - `sendWithUndo.test.ts` con un error inventado en lugar de `httpFailure`;
+  - la cobertura de `lib/ui` en `vitest.config.ts` pasa a `src/modules/**`.
+- **Pruebas:** las de U3 y U4, ya en su lugar; `sendWithUndo.test.ts` (RF-GE-05, RF-US-29, RNF-08). Las 330 capturas
+  sin cambios. Los recorridos de «Deshacer» y «Reintentar». La galería `/dev/ui`, abierta a mano.
+- **Listo cuando:** `lib/ui` ya no existe; todo en verde; tamaño anotado.
+
+**U6 · El marco en `ui-kit/client/frame`** (ADR-0009, ADR-0055 §2, RF-US-22, RF-US-24) — M · pendiente
+- **Depende de:** U5, y la tarjeta de la extracción del ingreso que toca `app/frame/` y `AppFrame.tsx`; sin otro PR
+  abierto sobre `src/frontend`.
+- **Lee:** ADR-0055 §2 y §5; `src/frontend/app/AppFrame.tsx`, `app/frame/`, `app/{menu,shownMenu,sectionOf,
+  firstScreenOf,findScreen,useGo,screens}.ts`.
+- **Dueña de:**
+  - `client/frame/`: `createFrame`, los tipos (`MenuSection<T>`, `FrameScreen`, `FrameSetup<T>`), `shownSections`, y el
+    `git mv` de lo genérico del marco (DesktopFrame, PhoneFrame, Sidebar, SideItem, MoreButton, BottomBar, FrameTabs,
+    BackLink, CompactHead, `useScreenEnter`, `useMoreOpen`, `sectionOf`, `firstScreenOf`, `findScreen`);
+  - `app/frameSetup.ts` (nuevo): el menú, las pantallas, `canOpen` con `canDo`, `useNavigate`, el logo y los
+    componentes de Ferrebress. `AppFrame.tsx` usa `frame.Frame`, y `app/shownMenu.ts` llama a `shownSections`;
+  - las claves `frame-collapsed` y `frame-more` siguen iguales.
+- **Pruebas:** las nuevas de `shownSections`, `sectionOf`, `firstScreenOf`, `findScreen`, `useScreenEnter` y
+  `useMoreOpen`, con un menú inventado (RF-US-22, RF-US-24, CU-06). `menu.test.ts`, `shownMenu.test.ts` y
+  `homeScreen.test.ts` sin cambios (RF-US-15, RF-US-22, RF-US-23). Las capturas de cada pantalla (menú, «Más»,
+  pestañas, volver, minimizado) sin cambios. Recorridos `permissions.spec.ts` y `everyScreen.spec.ts`.
+- **Listo cuando:** el marco no importa nada de Ferrebress (ESLint); todo en verde; tamaño anotado.
+
+**U7 · Cierre de la extracción** (ADR-0055 §4, Constitución 8.6) — S · pendiente
+- **Depende de:** U6.
+- **Lee:** ADR-0055 §4; `TERCEROS.md`, `src/frontend/public/LICENSES.txt`, ADR-0007, ADR-0008, ADR-0012, ADR-0013,
+  `src/CONVENTIONS.md`.
+- **Dueña de:**
+  - los README de los dos módulos dicen «extraído» y describen lo construido;
+  - `src/modules/ui-kit/THIRD-PARTY.md` con los avisos de Lucide (ISC) y de las fuentes (OFL 1.1);
+  - las rutas en `TERCEROS.md`, en los ADR nombrados y en «Layout» de `src/CONVENTIONS.md`.
+- **Pruebas:** los enlaces de los documentos (`pnpm checks`).
+- **Listo cuando:** ningún documento nombra `lib/ui`, `lib/theme`, `lib/format`, `src/shared/money` ni `src/shared/dates`.
 
 ### Ampliación: auditoría
 
@@ -1937,7 +2092,7 @@ graph LR
 ```
 
 **H1 · Módulo de auditoría: registrar una acción, sin uso** (RF-AU-01, RF-AU-04, RF-AU-05, RF-AU-10, RF-AU-13,
-RF-AU-20, RF-AU-22; ADR-0050 §1 a §4, §6 y §11) — L · pendiente
+RF-AU-20, RF-AU-22; ADR-0050 §1 a §4, §6 y §11) — L · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0050, ADR-0047 §1 y §7, `src/modules/access/` (la forma de un módulo y su README); `eslint.config.js` (las
   reglas de `src/modules`), `src/backend/db/dialect.ts`, `migrate.ts`.

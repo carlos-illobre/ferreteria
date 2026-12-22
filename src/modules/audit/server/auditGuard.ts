@@ -1,0 +1,81 @@
+// audit(type, { edits }): the handler every route that changes something declares right after its permission
+// (ADR-0050 §1, RF-AU-01). It opens the action's context only while the handler runs, then writes one entry: done,
+// or rejected with its answer's code (RF-AU-10), with what was noted. Nothing is written without a person or when
+// the host's skip says so (RF-AU-02, ADR-0050 §4). A type or table the setup does not declare throws when declared.
+import type { Context, Env, MiddlewareHandler } from "hono";
+import { createMiddleware } from "hono/factory";
+import type { AuditTypeDeclaration, AuditTypeId } from "../shared/types";
+import { newAction, type ActionContext, type ActionStorage } from "./actionContext";
+import type { AuditEnding, AuditSetup } from "./auditSetup";
+import { sealEntry } from "./sealEntry";
+
+export interface AuditOptions {
+  // The tables the person changes directly with this action: their before and after are kept (ADR-0050 §3).
+  edits?: readonly string[];
+}
+
+export type AuditGuard<E extends Env> = (type: AuditTypeId, options?: AuditOptions) => MiddlewareHandler<E>;
+
+// The code of an error answer ({ code, message }, as the host answers its refusals), if it has one.
+const endingOf = async (response: Response): Promise<AuditEnding> => {
+  const { status } = response;
+  if (status < 400) return { status, code: null };
+  const body: unknown = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  const code = (body as { code?: unknown } | null)?.code;
+  return { status, code: typeof code === "string" ? code : null };
+};
+
+const writeEntry = async <E extends Env>(c: Context<E>, setup: AuditSetup<E>, action: ActionContext) => {
+  const userId = setup.whoOf(c);
+  if (userId === null) return;
+  const ending = await endingOf(c.res);
+  if (setup.skip(c, ending)) return;
+  const where = setup.whereOf(c);
+  const reasons = await setup.reasonsOf(c, action.permissions);
+  const { group } = setup.catalog.get(action.type) as AuditTypeDeclaration;
+  const counts = Object.keys(action.counts).length > 0 ? JSON.stringify({ counts: action.counts }) : null;
+  const row = {
+    id: setup.newId(c),
+    at: setup.now(c),
+    user_id: userId,
+    session_ref: where.sessionRef,
+    device: where.device,
+    ip: where.ip,
+    route: where.route,
+    type: action.type,
+    type_group: group,
+    device_at: where.deviceAt,
+    reasons: JSON.stringify(reasons),
+    outcome: ending.status < 400 ? "done" : "rejected",
+    outcome_code: ending.code,
+    summary: counts,
+  };
+  const targets = [...action.changes.flatMap((change) => change.targets), ...action.targets];
+  await sealEntry(setup.dbOf(c), { row, changes: action.changes, targets });
+};
+
+const checkDeclared = <E extends Env>(
+  setup: AuditSetup<E>,
+  type: AuditTypeId,
+  edits: readonly string[],
+): void => {
+  if (!setup.catalog.has(type)) throw new Error(`Route audit names unknown type ${type}.`);
+  const unknown = edits.find((table) => setup.tables[table] === undefined);
+  if (unknown !== undefined) throw new Error(`Route audit of ${type} edits undeclared table ${unknown}.`);
+};
+
+export const createAuditGuard =
+  <E extends Env>(setup: AuditSetup<E>, storage: ActionStorage, guards: WeakSet<object>): AuditGuard<E> =>
+  (type, { edits = [] } = {}) => {
+    checkDeclared(setup, type, edits);
+    const handler = createMiddleware<E>(async (c, next) => {
+      const action = newAction(type, edits);
+      await storage.run(action, next);
+      await writeEntry(c, setup, action);
+    });
+    guards.add(handler);
+    return handler;
+  };
