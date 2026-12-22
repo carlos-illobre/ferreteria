@@ -4,6 +4,7 @@ import type { Kysely } from "kysely";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
+import { emptyRun } from "./emptyRun";
 
 export type StartedRun =
   { operation: "copy"; copyKind: BackupCopyKind } | { operation: "test"; copyKind: null };
@@ -17,6 +18,7 @@ export const startBackupRun = async (
   const { numInsertedOrUpdatedRows } = await db
     .insertInto("backup_run")
     .values({
+      ...emptyRun,
       id,
       operation: run.operation,
       copy_kind: run.copyKind,
@@ -24,15 +26,8 @@ export const startBackupRun = async (
       busy: 1,
       started_at: now.toISOString(),
       finished_at: null,
-      file_name: null,
-      drive_file_id: null,
-      size_bytes: null,
-      raw_bytes: null,
-      sha256: null,
-      raw_sha256: null,
       reason: null,
       reason_params: null,
-      trashed_at: null,
       is_notified: 1,
     })
     .onConflict((conflict) => conflict.column("busy").doNothing())

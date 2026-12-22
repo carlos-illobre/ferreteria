@@ -110,16 +110,16 @@ describe("the alerts of a copy (RF-CF-13, ADR-0048 §11.10)", () => {
 
   it("RF-CF-13: changes uncopied longer than the setting leave one alert until a copy goes well", async () => {
     const bench = await copyBench();
-    await runCopy(bench.context, "diaria");
+    await runCopy(bench.context, "closing");
     await addSupplier(bench, "proveedor-1");
     bench.drive.changesUploads = true;
     bench.setNow("2026-12-17T14:59:00.000Z");
-    await runCopy(bench.context, "diaria");
+    await runCopy(bench.context, "closing");
     expect(await alerts(bench)).toEqual([]);
     bench.setNow("2026-12-17T15:30:00.000Z");
-    await runCopy(bench.context, "diaria");
+    await runCopy(bench.context, "closing");
     bench.setNow("2026-12-17T18:00:00.000Z");
-    await runCopy(bench.context, "diaria");
+    await runCopy(bench.context, "closing");
     expect(await alerts(bench)).toEqual([{ reason: "uncopiedChanges", reason_params: '{"hours":24}' }]);
   });
 

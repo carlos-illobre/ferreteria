@@ -1224,7 +1224,7 @@ RF-US-29) — M · hecha
   - Además: sin espacio; una base rota no se sube; la suma de control de Drive que no coincide; el tamaño que achica;
     los temporales borrados también cuando falla.
 
-**C10 · Retención y copias que faltan en Drive** (RF-CF-10, RF-CF-13, ADR-0048 §7, §9.4 y §11.6) — M · pendiente
+**C10 · Retención y copias que faltan en Drive** (RF-CF-10, RF-CF-13, ADR-0048 §7, §9.4 y §11.6) — M · hecha
 - **Depende de:** C9.
 - **Lee:** ADR-0048 §7, §9 y §11.6.
 - **Dueña de:**
