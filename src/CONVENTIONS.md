@@ -44,8 +44,8 @@ src/shared/money/                                      money as every screen and
                                                        formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 src/modules/<module>/{shared,server,client,migrations}/  reusable modules that know nothing of Ferrebress (access: roles
-                                                       and permissions, ADR-0047; anomalies, ADR-0052), each with its
-                                                       README.md
+                                                       and permissions, ADR-0047; anomalies, ADR-0052; bpmn: process
+                                                       diagrams, ADR-0051), each with its README.md
 src/shared/<feature>/permissions.ts                    the feature's permissions (`permissions: PermissionDeclaration[]`,
                                                        as in docs/requerimientos/permisos.md), joined by glob in
                                                        `@shared/roles/permissionCatalog`
@@ -54,7 +54,10 @@ Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shar
 `src/backend/`), `@modules`.
 Imports: `src/modules/*` is the lowest layer: a module imports only itself (never above its folder), `kysely` (no
 `sql`), `hono` and `valibot`; its `shared/`, only itself and `valibot`; its `client/` (DOM TypeScript, no framework:
-the anomalies module's error catcher, ADR-0052 §7), only itself and its `shared/`. `shared` → a module's `shared/`
+the anomalies module's error catcher, ADR-0052 §7), only itself and its `shared/`. The exception is `bpmn`
+(ADR-0051 §1): its `shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and
+`kysely` (no `sql`); its `client/` draws with Preact: itself, its `shared/`, `preact` and `@preact/signals`
+(`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
 `shared` → nothing else (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
