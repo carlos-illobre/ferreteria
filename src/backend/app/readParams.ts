@@ -1,6 +1,6 @@
 // CU-02, RF-CF-04: every parameter's value, in ten-thousandths of its unit (like param.value_e4): the one
-// changed in Administración, or the catalogue's initial value. One query for all of them; a stored setting that is
-// not one of them (noticeDays) is not a parameter.
+// changed in Administración, or the catalogue's initial value. One query for all of them; a stored row that is not
+// one of them is not a parameter.
 import type { Kysely } from "kysely";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamId } from "@shared/admin/types";

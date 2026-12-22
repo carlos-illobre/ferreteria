@@ -14,6 +14,7 @@ import {
   randomState,
 } from "openid-client";
 import { ApiError } from "@backend/app/apiError";
+import { securityLimits } from "@shared/security/securityLimits";
 
 // What the return from Google must match; the browser keeps it in a cookie meanwhile.
 export interface GoogleChecks {
@@ -36,7 +37,7 @@ const configOf = (): Configuration => {
 };
 
 // How far auth_time may be from now: «de este minuto».
-const freshMs = 60 * 1000;
+const freshMs = securityLimits.googleFreshSeconds * 1000;
 
 const prompts = { signIn: { prompt: "select_account" }, confirm: { prompt: "login", max_age: "0" } };
 

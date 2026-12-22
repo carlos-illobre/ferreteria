@@ -114,9 +114,4 @@ export const paramGroups: ParamGroup[] = [
   { id: "buy", name: "Compras", blocks: buy },
   { id: "alerts", name: "Avisos", blocks: alerts },
   { id: "exp", name: "Costos fijos", blocks: [categories] },
-  {
-    id: "login",
-    name: "Ingreso",
-    blocks: [value("qr", "Vencimiento del QR", { unit: "seg.", desc: "Para entrar desde otro equipo" })],
-  },
 ];

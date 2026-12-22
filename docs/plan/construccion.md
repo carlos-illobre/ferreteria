@@ -2971,7 +2971,7 @@ RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
 El [inventario](../analisis/inventario-de-numeros.md) es el primer paso (ampliaciones.md §2); las tarjetas de los
 números del negocio llegan cuando el responsable lo apruebe. Esta va antes, porque no depende de esa aprobación.
 
-**F1 · Números de seguridad en su archivo** (RF-CF-17, ADR-0049 §6) — S · pendiente
+**F1 · Números de seguridad en su archivo** (RF-CF-17, ADR-0049 §6) — S · hecha
 - **Depende de:** nada.
 - **Lee:** ADR-0049 §6, el [inventario](../analisis/inventario-de-numeros.md) §2, «Numbers» de
   `src/CONVENTIONS.md`.

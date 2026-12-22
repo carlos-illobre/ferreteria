@@ -1,4 +1,4 @@
-// Body size (ADR-0043 §5): 100 KB for every request, before knowing who asks. Only a request that declares a
+// Body size (ADR-0043 §5): requestBytes of securityLimits (100 KB) for every request, before knowing who asks. Only a request that declares a
 // file type and already has a session goes on with a body capped while it is read: 100 KB until saveFile
 // raises it to the limit of the kinds its route accepts (photos 5 MB, sheets 20 MB), so a JSON route never
 // takes a large body and nobody without session sends more than 100 KB. Caddy cuts first; this checks again.
@@ -8,9 +8,10 @@ import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "./apiError";
 import { fileKinds } from "./fileKinds";
+import { securityLimits } from "@shared/security/securityLimits";
 import { findSession } from "./findSession";
 
-const standardBytes = 100 * 1024;
+const standardBytes = securityLimits.requestBytes;
 const tooLarge = (): ApiError => new ApiError(413, "body_too_large", "The request is too large.");
 const standard = bodyLimit({
   maxSize: standardBytes,

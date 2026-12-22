@@ -1,5 +1,5 @@
 // Sign in with Google (RF-US-01, CU-01 steps 1–2; ADR-0031 §1): the start sends the browser to Google with what
-// its return must match, kept in a __Host- cookie for 10 minutes (SameSite=Lax, so it comes back with Google's
+// its return must match, kept in a __Host- cookie for googleReturnMinutes (SameSite=Lax, so it comes back with Google's
 // redirect); the return checks it and lets in only a verified, authorized and not removed email, and keeps the name
 // of its Google profile (RF-US-28). It ends on /?google=<result> (Ingreso), where the screen goes on (GoogleResult).
 // Confirming a change of power comes back through the same return (googleConfirm.ts, RF-US-29).
@@ -11,6 +11,7 @@ import { ApiError } from "@backend/app/apiError";
 import { googleCookie as cookie } from "@modules/signin/server/cookies";
 import { deviceSchema } from "@modules/signin/shared/schemas";
 import type { Device, GoogleResult } from "@modules/signin/shared/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { attempts } from "./attempts";
 import { google, type GoogleAccount, type GoogleChecks } from "./google";
 import { googleCallback } from "./googleCallback";
@@ -26,7 +27,7 @@ export const startGoogle = async (c: Context<AppEnv>): Promise<Response> => {
   forgetConfirm(c);
   const { url, checks } = await google.start(googleCallback(c));
   const kept = [device.output, checks.state, checks.nonce, checks.verifier].join(".");
-  setCookie(c, cookie, kept, { ...cookieOptions, maxAge: 600 });
+  setCookie(c, cookie, kept, { ...cookieOptions, maxAge: securityLimits.googleReturnMinutes * 60 });
   return c.redirect(url.href);
 };
 

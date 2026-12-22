@@ -4,6 +4,7 @@
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComputerCode } from "@modules/signin/shared/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { asPhone } from "./testPhone";
 import {
   answer,
@@ -120,10 +121,10 @@ describe("who approves", () => {
 });
 
 describe("limits", () => {
-  it("ADR-0031 §8: after 10 failed attempts the address gets 429 until the window ends", async () => {
+  it("ADR-0031 §8, RF-CF-17: after signInFailures failed attempts the address gets 429 until the window ends", async () => {
     const w = await world();
     w.app.setNow("2026-12-16T15:01:00.000Z");
-    for (let index = 0; index < 10; index += 1) await read(w);
+    for (let index = 0; index < securityLimits.signInFailures; index += 1) await read(w);
     expect(await codeOf(await w.ask("new", computer({}, w.ip)))).toEqual([429, "too_many_attempts"]);
     expect(await codeOf(await enter(w))).toEqual([429, "too_many_attempts"]);
   });

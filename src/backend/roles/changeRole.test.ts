@@ -7,6 +7,7 @@ import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { RoleEdit } from "@shared/roles/types";
 import { roleNamed } from "./rolesFixtures";
 
@@ -65,9 +66,10 @@ describe("POST /api/roles/save", () => {
     expect(await codeOf(await save(await testApp(), edit))).toEqual([400, "invalid_body"]);
   });
 
-  it("RF-US-26: with 100 roles no other is made: 409", async () => {
+  it("RF-US-26, RF-CF-17: with securityLimits.roles roles no other is made: 409", async () => {
     const app = await testApp();
-    for (let index = 0; index < 96; index++)
+    const seeded = (await app.db.selectFrom("role").select("id").execute()).length;
+    for (let index = seeded; index < securityLimits.roles; index++)
       expect((await save(app, { name: `Rol ${index}` })).status).toBe(200);
     expect(await codeOf(await save(app, { name: "Uno más" }))).toEqual([409, "too_many_roles"]);
   });
