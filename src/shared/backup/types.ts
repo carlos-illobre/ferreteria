@@ -74,9 +74,6 @@ export interface BackupData {
   notices: PermissionNotice[];
 }
 
-// §3: what Google's consent ended in, as the server sends the browser back to Administración (?drive=<result>).
-export type DriveConnectResult = "connected" | "otherAccount" | "cancelled";
-
 // «Hacer una copia ahora»: started, or another copy was already running («Ya se está haciendo una copia»).
 export interface CopyNowAnswer {
   isAlreadyRunning: boolean;

@@ -2,24 +2,23 @@
 // and the next copy; and, back from Google, what came of it.
 import type { JSX } from "preact";
 import { Notice, Pill } from "@lib/ui/index";
+import { driveConnectTexts } from "@shared/backup/driveConnectTexts";
 import type { DriveConnectResult } from "@shared/backup/types";
 import { useBackup } from "../useBackup";
 import { LastCopyStat, NextCopyStat } from "./CopyStats";
 import styles from "./Connection.module.css";
 
-const returns: Record<DriveConnectResult, { tone: "success" | "error" | "neutral"; text: string }> = {
-  connected: { tone: "success", text: "Listo: Google Drive conectado." },
-  otherAccount: {
-    tone: "error",
-    text: "Esa cuenta de Google no es la del responsable. Entrá con la cuenta del responsable.",
-  },
-  cancelled: { tone: "neutral", text: "No se conectó Google Drive." },
+const tones: Record<DriveConnectResult, "success" | "error" | "neutral"> = {
+  connected: "success",
+  otherAccount: "error",
+  notConnected: "neutral",
 };
 
 export const DriveReturnNotice = (): JSX.Element | null => {
   const result = useBackup().driveReturn;
   if (!result) return null;
-  const { tone, text } = returns[result];
+  const tone = tones[result];
+  const text = driveConnectTexts[result];
   return (
     <Notice tone={tone} icon={tone === "success" ? "circle-check" : "circle-alert"} class={styles.return}>
       {text}
