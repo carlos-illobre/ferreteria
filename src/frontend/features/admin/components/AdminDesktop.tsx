@@ -1,9 +1,9 @@
 // CU-02 RF-CF-02 RF-US-01 CU-19 RF-US-22
 import type { JSX } from "preact";
 import { Columns } from "@lib/ui/index";
+import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useAdmin } from "../useAdmin";
 import { ParamsCard } from "./ParamsCard";
-import { PermissionNotices } from "./PermissionNotices";
 import { UsersCard } from "./UsersCard";
 import styles from "./AdminDesktop.module.css";
 
@@ -12,7 +12,7 @@ import styles from "./AdminDesktop.module.css";
 // sign in (ADR-0047 §9).
 const Users = (): JSX.Element => (
   <div class={styles.users}>
-    <PermissionNotices place="users" />
+    <PermissionNotices notices={useAdmin().notices} place="users" />
     <UsersCard />
   </div>
 );

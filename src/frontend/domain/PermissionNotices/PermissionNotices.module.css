@@ -1,4 +1,4 @@
-/* The notices by permission above a card of Administración: they slide in, then stay. */
+/* The notices by permission above a place of a screen: they slide in, then stay. */
 @layer components {
   .notices {
     display: grid;
