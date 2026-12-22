@@ -28,7 +28,9 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("asking for a new parser", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("asking for a new parser", { timeout: 20_000 }, () => {
   it("RF-LP-02: it opens the issue with the anonymised sample; the anomaly stays open and says the day", async () => {
     const fetcher = github();
     const app = await seededApp();

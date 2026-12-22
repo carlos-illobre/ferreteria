@@ -52,7 +52,9 @@ const routesRaisingTo = async (contentType: string): Promise<string[]> => {
     .sort();
 };
 
-describe("Caddy's body limits per route", () => {
+// Each test opens a new server per action of the API (64), whose first request also runs the day's tasks: slower than
+// the default 5 s under a loaded machine.
+describe("Caddy's body limits per route", { timeout: 20_000 }, () => {
   it("ADR-0043 §3: the 5 MiB of a photo, only on the routes that take one", async () => {
     const [photo] = pathsIn("photo");
     expect(photo).toEqual(await routesRaisingTo(fileKinds.webp.contentType));

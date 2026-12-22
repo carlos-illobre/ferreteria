@@ -1,5 +1,8 @@
 // The only non-portable module (ADR-0021 §1, ADR-0022 §2): everything SQLite-specific lives here, each piece
 // marked with its PostgreSQL equivalent, so moving engines means rewriting this file only (RNF-26).
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import Sqlite from "better-sqlite3";
 import {
   CompiledQuery,
@@ -45,13 +48,25 @@ class FerrebressDialect extends SqliteDialect {
 
 // non-portable: PostgreSQL takes these settings in the server config. WAL lets readers run while one writes;
 // synchronous=FULL keeps every confirmed transaction on disk before answering (RNF-01, ADR-0021 §1).
-export const openDatabase = (file: string): Kysely<Database> => {
+// A Buffer (databaseBytes) opens as a new database in memory with those bytes.
+export const openDatabase = (file: string | Buffer): Kysely<Database> => {
   const database = new Sqlite(file);
   database.pragma("journal_mode = WAL");
   database.pragma("synchronous = FULL");
   database.pragma("foreign_keys = ON");
   database.pragma("busy_timeout = 5000");
   return new Kysely<Database>({ dialect: new FerrebressDialect(database) });
+};
+
+// non-portable: PostgreSQL copies a database with CREATE DATABASE <copy> TEMPLATE <original>. Here, its bytes
+// (VACUUM INTO a file of its own), for openDatabase: the tests migrate once and open each app on a copy (testApp).
+export const databaseBytes = async (db: Kysely<Database>): Promise<Buffer> => {
+  const folder = mkdtempSync(join(tmpdir(), "ferrebress-copy-"));
+  const file = join(folder, "copy.db");
+  await sql`vacuum into ${file}`.execute(db);
+  const bytes = readFileSync(file);
+  rmSync(folder, { recursive: true });
+  return bytes;
 };
 
 // non-portable: PostgreSQL columns are always strictly typed; there this is an empty modifier. A STRICT

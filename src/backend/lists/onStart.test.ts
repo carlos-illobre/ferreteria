@@ -61,7 +61,11 @@ const pendingApp = async (isAsked = false): Promise<ListsApp> => {
   return app;
 };
 
-describe("pending sheets at start (RF-LP-04)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+const reading = { timeout: 20_000 };
+
+describe("pending sheets at start (RF-LP-04)", reading, () => {
   it("RF-LP-04: the parser asked for imports it by itself; its anomaly closes and Planillas shows it imported", async () => {
     const app = await pendingApp(true);
     parsers.push(testParser("bulonera", "Bulonera", false));
@@ -124,7 +128,7 @@ describe("pending sheets at start (RF-LP-04)", () => {
   });
 });
 
-describe("the parser delivered that does not read the sheet (RF-LP-04, ADR-0025 §3)", () => {
+describe("the parser delivered that does not read the sheet (RF-LP-04, ADR-0025 §3)", reading, () => {
   it("RF-LP-04: its issue closed, the sheet says the new parser does not read it and the issue gets a comment", async () => {
     const fetcher = github("closed");
     const app = await pendingApp(true);
@@ -154,7 +158,7 @@ describe("the parser delivered that does not read the sheet (RF-LP-04, ADR-0025 
   });
 });
 
-describe("sheet files at start (ADR-0025 §5)", () => {
+describe("sheet files at start (ADR-0025 §5)", reading, () => {
   it("RF-LP-18: a sheet file no sheet names is deleted; the named ones and other files stay", async () => {
     const app = await pendingApp();
     const [named] = readdirSync(app.filesDir);

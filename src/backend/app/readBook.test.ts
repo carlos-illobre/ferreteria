@@ -21,7 +21,9 @@ const refused = async (reading: Promise<unknown>): Promise<void> => {
   await expect(reading).rejects.toMatchObject({ status: 422, code: "sheet_unreadable" });
 };
 
-describe("readBook", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("readBook", { timeout: 20_000 }, () => {
   it.each([
     ["stored", false],
     ["deflated", true],
