@@ -100,6 +100,10 @@ export interface CommonTables {
     reviewed_at: string | null;
     reviewed_by: string | null;
     review_comment: string | null;
+    // Added by the anomalies module's migration (ADR-0052 §3); nothing here writes them yet.
+    open_key: string | null;
+    occurrences: number | null;
+    last_at: string | null;
   };
   // Only the parameters changed in Administración: the others keep their initial value (RF-CF-04).
   param: {

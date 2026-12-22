@@ -1941,7 +1941,7 @@ graph LR
   ADR-0014 (movimiento).
 - **Listo cuando:** esas carpetas están al 100 %; capturas y recorridos iguales.
 
-**U4 · Pruebas del tablero** (ADR-0055 §3, CU-03, CU-17) — M · pendiente
+**U4 · Pruebas del tablero** (ADR-0055 §3, CU-03, CU-17) — M · hecha
 - **Depende de:** aprobación del plan. Corre en paralelo con U3 y con cualquier tarjeta.
 - **Lee:** ADR-0055 §3, ADR-0046; `src/frontend/lib/ui/Board/` (unos 1.100 renglones de `.ts`: arrastre, lugares,
   vuelo de la tarjeta, deslizar en el celular).
@@ -2408,7 +2408,7 @@ graph LR
 ```
 
 **X1 · Módulo de anomalías: el mecanismo, sin uso** (RF-AN-01, RF-AN-02, RF-AN-04, RF-AN-06, RF-AN-08, RF-AN-09;
-ADR-0052 §1, §3 y §7) — L · pendiente
+ADR-0052 §1, §3 y §7) — L · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0052, ADR-0047 §1, `src/modules/access/` (la forma de un módulo y su README); `src/backend/app/openAnomaly.ts`,
   `closeAnomaly.ts`, `anomalyKey.ts`, la migración `202612161002_common_anomaly.ts`; `eslint.config.js`.
@@ -2434,8 +2434,8 @@ ADR-0052 §1, §3 y §7) — L · pendiente
 ADR-0052 §4 a §7) — M · pendiente
 - **Depende de:** X1.
 - **Lee:** ADR-0052 §4 a §7; `src/modules/anomalies/`.
-- **Dueña de:** en el módulo, `shared/genericKinds.ts`, `redactText.ts`, `errorSignature.ts`, `screenErrorSchema.ts`,
-  `errorLimits.ts`; `server/recordServerError.ts`, `recordRefusal.ts`, `receiveScreenError.ts`, `reportLimiter.ts`;
+- **Dueña de:** en el módulo, `shared/genericKinds.ts`, `redactText.ts`, `errorSignature.ts`, `screenErrorSchema.ts`;
+  `server/recordServerError.ts`, `recordRefusal.ts`, `receiveScreenError.ts`, `reportLimiter.ts`;
   `client/catchScreenErrors.ts`; el README con esas piezas; en ESLint, el `client/` del módulo importa solo su
   `shared/` y el DOM, y el frente puede importar `@modules/<m>/client` (la regla ya está en `src/CONVENTIONS.md`).
 - **Pruebas:**
@@ -2461,7 +2461,8 @@ pendiente
   - **el pegamento:** `src/backend/app/anomalies.ts` (`anomalySetup`, `viewerOf(c)`); `openAnomaly.ts`,
     `closeAnomaly.ts` y `openAnomaliesOf.ts` sobre el módulo con su nombre y su firma; se borra `anomalyKey.ts`;
     `anomaliesScreen.ts` lee con `listAnomalies` y `resolveAnomaly.ts` marca con `markReviewed`;
-  - `AnomaliesTables` en `db/schema.ts`, fuera de `db/tables/common.ts`;
+  - `AnomalyTables` del módulo en `db/schema.ts`; la fila `anomaly` sale de `db/tables/common.ts`, con las columnas
+    `open_key`, `occurrences` y `last_at` que X1 dejó ahí de paso, y de `common.test.ts`;
   - en esta sección, la fila «Tipos de anomalía y catálogo de parámetros» de «Cómo no chocan» con los archivos nuevos;
     la línea de `src/modules/` de `src/CONVENTIONS.md` y el glosario (Tipo de anomalía → `anomalyKind`, Cuántas veces
     pasó → `occurrences`).

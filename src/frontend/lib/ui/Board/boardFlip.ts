@@ -92,7 +92,7 @@ export const animateChanges = (
   const skip = skipped(ref);
   notePending(root, before, ref);
   root.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
-    const id = el.dataset["card"] ?? "";
+    const id = el.dataset["card"] as string;
     const was = before.get(id);
     before.delete(id);
     if (!skip.has(id)) settle(root, el, was);
