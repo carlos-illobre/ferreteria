@@ -1579,7 +1579,7 @@ graph LR
 ```
 
 **G1 · Módulo de pedidos seguros, parte sin tabla** (ADR-0054 §1–3, ADR-0028 §3 y §7, ADR-0041 §3, ADR-0043 §4,
-ADR-0046 §3) — M · pendiente
+ADR-0046 §3) — M · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0054, `src/modules/request-guard/README.md`, `src/modules/access/` (la forma), ADR-0047 §1;
   `src/backend/app/` (`apiError.ts`, `answerError.ts`, `isRead.ts`, `originCheck.ts`, `apiVersionCheck.ts`,
