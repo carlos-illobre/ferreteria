@@ -1151,7 +1151,7 @@ RF-US-29) — M · pendiente
   nuevo; el campo en el store de Administración (guardar, error al guardar, sin conexión).
 - **Listo cuando:** el responsable aprobó las capturas del campo antes del PR.
 
-**C7 · Cliente de Google Drive** (RF-CF-05, RF-CF-11, ADR-0048 §1, §2 y §9) — M · pendiente
+**C7 · Cliente de Google Drive** (RF-CF-05, RF-CF-11, ADR-0048 §1, §2 y §9) — M · hecha
 - **Depende de:** C5. Usa lo que midió C1.
 - **Lee:** ADR-0048 §1, §2, §9 y la tabla de C1; `src/backend/app/githubIssues.ts` (cómo se pasa `fetch` para las
   pruebas).
@@ -1213,6 +1213,8 @@ RF-US-29) — M · pendiente
   - **Las fallas, por `reportBackupProblem`:** la copia que falla, el tamaño que salta (sobre todo si achica) y los
     cambios sin copiar hace más que el umbral.
   - **`runCopy(kind)`:** la usan el temporizador (C13) y «Hacer una copia ahora» (C16).
+  - **Memoria:** `upload` de C7 recibe la copia entera en memoria (`Buffer`). Alcanza con el tamaño de hoy; antes de
+    que las copias se acerquen a ~100 MB, pasar a subir por partes desde el archivo.
 - **Pruebas:**
   - una copia a medias de antes de arrancar no frena la siguiente y queda fallida;
   - RF-CF-06: la toma restaurada tiene todas las tablas y las técnicas vacías; para los mismos datos del negocio da el
@@ -1251,6 +1253,8 @@ RF-US-29) — M · pendiente
     comprobaciones. Compara la migración y las filas con su `.json` y le corre las migraciones que le faltan. Mide el
     tiempo de las dos juntas y borra lo bajado.
   - **`checkCopy`:** la usan también `probar` y la restauración por SSH (C14).
+  - **Memoria:** `download` de C7 devuelve la copia entera en memoria (`Buffer`). Alcanza con el tamaño de hoy; antes
+    de que las copias se acerquen a ~100 MB, pasar a bajar por partes a un archivo.
   - **Las fallas, por `reportBackupProblem`:** cuál falló y por qué, en palabras simples, o que tardaron más que el
     umbral.
 - **Pruebas:** RF-CF-18: una copia sana; con una suma de control mala; con filas de menos; vieja, con una migración que

@@ -395,3 +395,4 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Ajustes de las copias | `backupSettings` (`readBackupSettings`, `backupSettingRange`) |
 | Motivo de una falla de las copias / Alerta | `backupReasons` (`reportBackupProblem`) / operation `alert` |
 | Conexión con Drive / Marca de la carpeta | `backup_drive` / `install_id` |
+| Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
