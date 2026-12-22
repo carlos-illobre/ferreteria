@@ -396,3 +396,4 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Motivo de una falla de las copias / Alerta | `backupReasons` (`reportBackupProblem`) / operation `alert` |
 | Conexión con Drive / Marca de la carpeta | `backup_drive` / `install_id` |
 | Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
+| Hacer una copia / La toma (solo los datos del negocio) / Una copia a medias al arrancar | `runCopy` (`CopyOutcome`, `prepareCopy`, `sendCopy`) / `takeSnapshot`, `snapshotFacts` (`db/backupSnapshot`) / `freeInterrupted` (motivo `interrupted`) |

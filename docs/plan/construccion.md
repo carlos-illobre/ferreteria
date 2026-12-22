@@ -1193,7 +1193,7 @@ RF-US-29) — M · pendiente
   - el aviso a todos los que tienen `backups.manage`;
   - sin configurar.
 
-**C9 · Hacer una copia** (RF-CF-06, RF-CF-09, RF-CF-11, RF-CF-13, ADR-0048 §4, §6 y §9) — L · pendiente
+**C9 · Hacer una copia** (RF-CF-06, RF-CF-09, RF-CF-11, RF-CF-13, ADR-0048 §4, §6 y §9) — L · hecha
 - **Depende de:** C4 y C7.
 - **Lee:** ADR-0048 §4, §6 y §9, ADR-0022 §5; `deploy/switch.sh` y `data-copy.sh` (`VACUUM INTO`),
   `src/backend/db/dialect.ts`.

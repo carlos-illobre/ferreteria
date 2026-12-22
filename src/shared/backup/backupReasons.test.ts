@@ -16,6 +16,8 @@ const texts: [BackupReason, object, string][] = [
   ["noSpace", {}, "No hay lugar en el servidor para armar la copia."],
   ["badDatabase", {}, "La base no pasó la revisión."],
   ["uploadChanged", {}, "La copia no llegó igual a Google Drive."],
+  ["copyFailed", {}, "La copia no se pudo terminar."],
+  ["interrupted", {}, "El servidor se apagó antes de que terminara."],
   ["testDownloadChanged", copy, "La copia anual de 2027 no bajó igual de Google Drive."],
   ["testDamaged", copy, "La copia anual de 2027 no pasó la revisión."],
   ["testRowsChanged", copy, "La copia anual de 2027 no tiene las filas que tenía al copiarla."],
