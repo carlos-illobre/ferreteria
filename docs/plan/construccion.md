@@ -1080,12 +1080,12 @@ RF-US-29) — M · pendiente
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/backup.spec.ts`.
 
-**C4 · Tablas del negocio y técnicas** (RF-CF-06, ADR-0048 §4) — S · pendiente
+**C4 · Tablas del negocio y técnicas** (RF-CF-06, ADR-0048 §4) — S · hecha
 - **Depende de:** C1.
 - **Lee:** ADR-0048 §4 y §6; `src/backend/db/migrate.test.ts`, `db/schema.ts`, `db/tables/`.
 - **Dueña de:** `src/backend/backup/tableKinds.ts`, con cada tabla del esquema migrado como `business` o `technical`:
-  - técnicas, las de §4 (`metric_hour`, `daily_run`, `server_run`, `session`, `login_code`, `idempotency`,
-    `backup_run`, `permission_notice`) y toda otra que no sea un dato del negocio;
+  - técnicas, las de §4 (`metric_hour`, `daily_run`, `server_run`, `session`, `login_code`, `passkey`,
+    `idempotency`, `backup_run`, `permission_notice`) y toda otra que no sea un dato del negocio;
   - `kysely_migration` y `kysely_migration_lock`, del negocio.
   Una tabla que todavía no existe (`backup_run`) se suma con su migración (C5). Suma la regla en `src/CONVENTIONS.md`
   («Database»: una tabla nueva se clasifica ahí).

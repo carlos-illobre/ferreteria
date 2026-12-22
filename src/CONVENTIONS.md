@@ -210,6 +210,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts` (`common.ts` for
   what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
   No database defaults: every insert writes every column.
+- Backups (ADR-0048 §4): a new table is classified in the PR of its migration, one line in
+  `backup/tableKinds.ts`: `business` (a datum of the store, restored with the backup) or `technical` (state of the
+  server, emptied in every backup); `tableKinds.test.ts` fails while it is missing.
 - Column names carry their unit (ADR-0023): `amount_cents` (totals, payments, cash), `list_price_e4` (ten-thousandths
   of a peso: list, unit and offer prices, costs), `markup_e2` (hundredths of a percent: markups, VAT, discounts,
   surcharges), `quantity_milli` (thousandths of the unit: quantities, stock), `cost_usd_e6`, `duration_ms`; instants
