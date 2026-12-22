@@ -245,6 +245,10 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Avisos por permiso (ADR-0047 §9): a use case leaves one with `openNotice(db, { kind, params, now })`; its kind,
   in `@shared/notices/noticeKinds`, says the permission to see it, its place and its text. Administración sends
   them with `noticesOf`; they stop showing after `noticeDays`, counted on read.
+- Services' secrets (ADR-0049 §3): only through `app/secretFiles.ts`, one file each in `data/secrets/`
+  (`secretsDirOf(filesDir)`, folder 700, files 600; `writeSecret` renames a temporary file, `deleteSecret`), never in
+  the database. A new one is a line of its list, with its env fallback; `readSecret` reads the file and, if there is
+  none, env. The value never goes to a log, an error nor an answer.
 - Shared by several features in `app/`: `openAnomaliesOf` (the open anomalies, Reportes and the menu),
   `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
   requests' issues: open, closed, comment; RF-LP-04).

@@ -75,8 +75,10 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0048](0048-copias-de-seguridad-en-google-drive.md) | Copias de seguridad de la base, fuera del servidor, en Google Drive | Aceptado (arquitectura) |
 | [0049](0049-secretos-y-numeros-desde-administracion.md) | Ajustes, secretos y números de la aplicación: qué va en `env`, qué en Administración y con qué resguardos | Aceptado (arquitectura) |
 | [0050](0050-auditoria.md) | Auditoría: módulo reutilizable `src/modules/audit/`, una línea `audit(...)` en cada ruta que cambia algo | Aceptado (arquitectura) |
+| [0051](0051-diagramas-bpmn.md) | Diagramas BPMN: módulo reutilizable `src/modules/bpmn/` con un editor propio en Preact y el XML en la base | Aceptado (arquitectura) |
 | [0052](0052-anomalias-por-permiso.md) | Anomalías: módulo reutilizable `src/modules/anomalies/`, cada tipo con su permiso y errores inesperados incluidos | Aceptado (arquitectura) |
 | [0054](0054-modulo-de-pedidos-seguros.md) | Pedidos seguros: módulo reutilizable `src/modules/request-guard/` con los controles comunes de cada pedido | Aceptado (arquitectura) |
+| [0056](0056-modulo-avisos-por-permiso.md) | Avisos por permiso: módulo reutilizable `src/modules/notices/`; Ferrebress pone los tipos, quién mira y los días | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 

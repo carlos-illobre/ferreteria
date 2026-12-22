@@ -29,17 +29,17 @@
   filtrado por permiso según el tipo: «Anomalías por permiso» ([ADR-0052](0052-anomalias-por-permiso.md))), y lo informativo, **«Avisos por permiso»** (definidos con el
   aviso del ancla, ADR-0047 §9).
 
-### Cuánto ocupa y cuánto tarda (estimación; la primera tarea lo mide)
+### Cuánto ocupa y cuánto tarda (estimación; subir y bajar, medidos con la sonda de §13)
 | Qué | Valor | De dónde sale |
 |---|---|---|
 | Base, primer año | 50–150 MB | Crece ≤ 10 MB por mes (`db.growthPerMonth`, RNF-27), más el catálogo de hasta 50.000 productos |
 | Base, a los 10 años | ~1,2–1,4 GB | Mismo supuesto |
 | Copia comprimida (gzip; SQLite comprime 3 a 5 veces) | 15–40 MB el primer año; ~300 MB a los 10 | — |
 | Armarla (`VACUUM INTO` + gzip en la VPS ARM) | segundos (menos de 10 s el primer año) | — |
-| Subirla | 5–10 s el primer año (supuesto: 4–8 MB/s de subida desde la VPS) | Se mide en la primera tarea |
+| Subirla | 2–5 s el primer año | La sonda (§13): 40 MB en 4,7 s (8,5 MB/s) desde la VPS |
 | Copias guardadas con los valores iniciales (§7) | ~45 | 8 frecuentes, 7 diarias, 4 semanales, 12 mensuales, 10 anuales, 3 manuales |
 | Espacio en Drive | ~0,7–1,8 GB el primer año; crece con la base | — |
-| Bajarla y comprobarla (prueba de restauración) | menos de 1 minuto el primer año | — |
+| Bajarla y comprobarla (prueba de restauración) | menos de 1 minuto el primer año | La sonda (§13): 40 MB bajan en 2,4 s |
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
@@ -70,7 +70,7 @@
 | Tipos de copia | **Sueltas en la carpeta del ambiente, el tipo en el nombre** | Retención con un filtro por nombre; quien mira ve todo por fecha | Unas 45 copias juntas |
 | | Subcarpetas por tipo | Separadas a la vista | Mover entre carpetas al cambiar de tipo |
 
-**Verificación del comportamiento de Google** (documentación oficial y foros; sin un cliente real):
+**Verificación del comportamiento de Google** (documentación oficial y foros, y la sonda con un cliente real, §13):
 - `drive.file` es **no sensible**: «crear archivos nuevos de Drive, o modificar los que el usuario abre con la
   aplicación o le comparte con Google Picker» (*Choose Google Drive API scopes*). Lo que la aplicación crea es suyo;
   no ve nada más.
@@ -78,15 +78,16 @@
   pasa por la revisión (ADR-0031 §1).
 - **Elegir una carpeta con Picker:** la documentación no dice qué acceso da; los foros se contradicen. No es la
   decisión.
-- **Si el límite es por cliente o por proyecto:** no está documentado; un foro dice que otro *client ID* no ve lo
-  creado. Por eso, un **proyecto de Google Cloud por aplicación y ambiente**.
+- **Límite por proyecto:** no está documentado; con la sonda, otro proyecto con la misma cuenta no ve la carpeta
+  ni la marca (404) y la lista sale vacía (§13). Por eso, un **proyecto de Google Cloud por aplicación y ambiente**.
 - **Borrar** (*Files: delete*): «borra para siempre un archivo del usuario, sin pasar por la papelera». Con
   `drive.file` la aplicación puede borrar lo que creó: también quien robe su token.
 - **Revisiones** (*Revisions*, `keepForever`): guarda para siempre una versión vieja del **contenido** de un
   archivo, como mucho 200 por archivo; no impide borrar el archivo. No protege las copias.
-- **Archivos:** `sha256Checksum` («si está disponible»), `md5Checksum` y `size` se leen después de subir;
+- **Archivos:** `sha256Checksum` (lo informa, según la sonda, §13), `md5Checksum` y `size` se leen después de subir;
   `appProperties` guarda datos privados de la aplicación en cada archivo.
-- La primera tarea lo prueba con un cliente real (§13).
+- **Con un cliente real** (la sonda, §13; [resultados](../analisis/sonda-google-drive.md)): mover la carpeta no le quita el acceso; Drive informa `sha256Checksum`;
+  una copia hecha a mano con «Hacer una copia» no la ve (404 al pedirla, al listarla y al mandarla a la papelera).
 
 ## Decisión
 1. **Destino: el Google Drive del responsable, con `drive.file`.** La aplicación trabaja siempre con la base del
@@ -143,7 +144,7 @@
    4. Sin carpeta, la crea en la raíz de Mi unidad como `<ambiente>`, con la descripción «Copias de `<app>`
       `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. Administración pide
       «Mové la carpeta `<ambiente>` a copias-de-seguridad/`<app>`/ en tu Drive», con un enlace, hasta la primera
-      copia buena. Moverla no le quita el acceso: `drive.file` es por archivo, no por lugar.
+      copia buena. Moverla no le quita el acceso: `drive.file` es por archivo, no por lugar (la sonda lo comprobó, §13).
    5. Reconectar usa la carpeta guardada si la ve con su marca correcta; no crea otra.
    - **Desconectar** (mismo permiso, con confirmación) revoca el token, borra el archivo y deja de copiar; lo que
      está en Drive queda. Si Google responde `invalid_grant` (el responsable sacó el acceso), hace lo mismo. Desconectar a
@@ -349,7 +350,7 @@
          aviso en la aplicación («Hay una copia mensual nueva: copiala a resguardo-produccion»), y quien tiene el
          permiso la copia en Drive, con la cuenta del responsable,
          con «Hacer una copia» a `copias-de-seguridad/<app>/resguardo-<ambiente>/`. Esa copia la crea Drive, no la
-         aplicación: con `drive.file` la aplicación no la ve ni la puede borrar (a confirmar en §13). El paso
+         aplicación: con `drive.file` la aplicación no la ve ni la puede borrar (la sonda recibió 404 al pedirla, al listarla y al mandarla a la papelera, §13; [resultados](../analisis/sonda-google-drive.md)). El paso
          siguiente, si se quiere quitar la mano, es un segundo destino con bloqueo de objetos (Backblaze B2 o
          Cloudflare R2, centavos por mes para estas copias): «Se revisa si».
     7. **Privacidad y supresión (Ley 25.326, art. 16):** un dato personal suprimido sigue en las copias hasta que
@@ -427,10 +428,11 @@
     - Una copia de producción solo la baja el cliente de producción: probarla en pruebas pide bajarla a mano, a
       propósito.
 
-13. **Primera tarea del plan: probarlo con un cliente real** en pruebas: crear carpeta y marca, moverla, subir,
-    listar, bajar, mandar a la papelera y borrar después de moverla; que otro proyecto con la misma cuenta no vea la
-    carpeta; que la aplicación no vea una copia hecha a mano con «Hacer una copia» en Drive; si Drive informa
-    `sha256Checksum`; y cuánto tarda subir 40 MB. Si algo no se comporta así, el ADR vuelve al responsable.
+13. **Probado con un cliente real** en pruebas, con la sonda `tools/drive-probe/` (C1): crear carpeta y marca,
+    moverla, subir, listar, bajar, mandar a la papelera y borrar después de moverla; otro proyecto con la misma
+    cuenta no ve la carpeta; la aplicación no ve una copia hecha a mano con «Hacer una copia»; Drive informa
+    `sha256Checksum`; 40 MB suben en 4,7 s y bajan en 2,4 s. Los 17 puntos coinciden con este ADR. Qué se probó, cómo,
+    qué no se probó y cuándo volver a correrla: [resultados](../analisis/sonda-google-drive.md).
 
 14. **Un proyecto nuevo en el mismo Drive** (pasos reutilizables, en `deploy/README.md`): crear
     `copias-de-seguridad/<app>/`; para cada ambiente, un proyecto de Google Cloud con su cliente publicado y
