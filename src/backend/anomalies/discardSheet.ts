@@ -3,6 +3,7 @@
 import type { Transaction } from "kysely";
 import { ApiError } from "@backend/app/apiError";
 import type { Database } from "@backend/db/schema";
+import type { SheetWithFile } from "@backend/db/tables/lists";
 
 export const discardSheet = async (trx: Transaction<Database>, sheetId: string): Promise<string | null> => {
   // A change of state: only a sheet still pending; 0 rows = it was imported or discarded meanwhile.
@@ -11,6 +12,7 @@ export const discardSheet = async (trx: Transaction<Database>, sheetId: string):
     .where("id", "=", sheetId)
     .where("state", "=", "pending")
     .returning(["file_hash", "file_kind"])
+    .$narrowType<SheetWithFile>()
     .executeTakeFirst();
   if (!sheet) throw new ApiError(409, "sheet_not_pending", "The sheet was imported or discarded.");
   const other = await trx

@@ -7,9 +7,9 @@ import { randomBytes } from "node:crypto";
 import type { Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import type { AppEnv } from "@backend/app/appEnv";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
-import type { Device } from "@shared/login/types";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
+import type { Device } from "@modules/signin/shared/types";
 import { endOfDay } from "./endOfDay";
 
 const dayMs = 24 * 60 * 60 * 1000;

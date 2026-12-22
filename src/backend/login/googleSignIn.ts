@@ -8,15 +8,15 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@backend/app/apiError";
-import { deviceSchema } from "@shared/login/schemas";
-import type { Device, GoogleResult } from "@shared/login/types";
+import { googleCookie as cookie } from "@modules/signin/server/cookies";
+import { deviceSchema } from "@modules/signin/shared/schemas";
+import type { Device, GoogleResult } from "@modules/signin/shared/types";
 import { attempts } from "./attempts";
 import { google, type GoogleAccount, type GoogleChecks } from "./google";
 import { googleCallback } from "./googleCallback";
 import { confirmKept, finishConfirm, forgetConfirm } from "./googleConfirm";
 import { startSession } from "./startSession";
 
-const cookie = "__Host-google";
 const cookieOptions = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
 
 // RF-US-05, RF-US-09: the screen says which device it is; it decides only how long the session lasts.

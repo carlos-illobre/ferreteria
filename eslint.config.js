@@ -1,5 +1,6 @@
 // Enforces src/CONVENTIONS.md: limits, exports and folder dependencies (ADR-0008, ADR-0012, ADR-0020,
 // ADR-0022 §7, ADR-0047 §1).
+import { readdirSync, readFileSync } from "node:fs";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
@@ -11,15 +12,21 @@ const noImport = (groups, message) => ["error", { patterns: [{ group: groups, me
 // A reusable module's server and migrations are only for the backend: the rest imports its shared/ alone.
 const moduleServer = ["@modules/*/server/*", "@modules/*/migrations/*", "**/modules/*/server/*"];
 
-// ADR-0047 §1, ADR-0052 §7, ADR-0050 §2: a module under src/modules knows nothing of the application nor of another
-// module. It imports itself (relative, never above its folder) and its packages: kysely (no raw SQL), hono and valibot;
-// the anomalies module, kysely, valibot and node:crypto; the audit module's server also hashes its chain and keeps the
-// open action (node:crypto and node:async_hooks). Its shared/, only itself and valibot, since the screens load it. Its
-// tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
-const modulePackages = "kysely|hono|valibot";
-const anomaliesPackages = "kysely|valibot|node:crypto";
-const auditPackages = `${modulePackages}|node:crypto|node:async_hooks`;
-const moduleImports = ({ isShared, isTest, packages = modulePackages }) => [
+// ADR-0047 §1: a module under src/modules knows nothing of the application nor of another module. It imports
+// itself (relative, never above its folder), kysely (no raw SQL), hono and valibot; its shared/, only itself and
+// valibot, since the screens load it. Its tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
+// ADR-0053 §1: its server/ also the libraries its README lists for it; its client/, only itself, its shared/,
+// Preact, @preact/signals and the libraries its README lists for it.
+const commonPackages = ["kysely", "hono", "valibot"];
+const testPackages = ["vitest", "better-sqlite3"];
+const escaped = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const anyOf = (names) => names.map(escaped).join("|");
+const aboveModule = {
+  regex: "^(\\.\\./){2}",
+  message: "A module never imports above its own folder (ADR-0047 §1).",
+};
+
+const moduleImports = ({ isShared, isTest, libraries = [] }) => [
   "error",
   {
     paths: isTest
@@ -29,18 +36,69 @@ const moduleImports = ({ isShared, isTest, packages = modulePackages }) => [
       {
         regex: isShared
           ? "^(?!\\./[^/]+$|valibot$)"
-          : `^(?!\\.{1,2}/|(${packages}${isTest ? "|vitest|better-sqlite3" : ""})(/|$))`,
+          : `^(?!\\.{1,2}/|(${anyOf([...commonPackages, ...libraries, ...(isTest ? testPackages : [])])})(/|$))`,
         message: isShared
           ? "A module's shared/ imports only itself and valibot (ADR-0047 §1)."
-          : `A module imports only itself and ${packages.replaceAll("|", ", ")} (ADR-0047 §1, ADR-0052 §7).`,
+          : "A module imports only itself, kysely, hono, valibot and the libraries its README lists (ADR-0047 §1, ADR-0053 §1).",
       },
-      { regex: "^(\\.\\./){2}", message: "A module never imports above its own folder (ADR-0047 §1)." },
+      aboveModule,
+    ],
+  },
+];
+const clientImports = ({ isTest, libraries }) => [
+  "error",
+  {
+    patterns: [
+      {
+        regex: `^(?!\\./|\\.\\./shared/|(${anyOf(["preact", "@preact/signals", ...libraries, ...(isTest ? ["vitest"] : [])])})(/|$))`,
+        message:
+          "A module's client/ imports only itself, its shared/, Preact, @preact/signals and the libraries its README lists (ADR-0053 §1).",
+      },
+      aboveModule,
     ],
   },
 ];
 const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
-const anomaliesTests = moduleTests.map((glob) => glob.replace("/*/", "/anomalies/"));
-const auditServer = "src/modules/audit/server/";
+
+// ADR-0053 §1: the libraries a module uses beyond the common ones, as its README lists them under «## Libraries», one
+// line per folder: «- `server/`: `node:crypto`, `openid-client`».
+const modulesDir = new URL("./src/modules/", import.meta.url);
+const librariesOf = (module) => {
+  const readme = readFileSync(new URL(`${module}/README.md`, modulesDir), "utf8");
+  const section = readme.split(/^## Libraries$/m)[1]?.split(/^## /m)[0] ?? "";
+  const libraries = { server: [], client: [] };
+  for (const [, folder, list] of section.matchAll(/^- `(server|client)\/`: (.+)$/gm)) {
+    libraries[folder] = [...list.matchAll(/`([^`]+)`/g)].map(([, name]) => name);
+  }
+  return libraries;
+};
+const moduleLibraryRules = readdirSync(modulesDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .flatMap(({ name }) => {
+    const { server, client } = librariesOf(name);
+    const at = `src/modules/${name}`;
+    const rule = (value) => ({ "no-restricted-imports": value });
+    return [
+      {
+        files: [`${at}/server/**/*.ts`],
+        ignores: moduleTests,
+        rules: rule(moduleImports({ isShared: false, isTest: false, libraries: server })),
+      },
+      {
+        files: [`${at}/server/**/*.test.ts`, `${at}/server/*Fixtures.ts`],
+        rules: rule(moduleImports({ isShared: false, isTest: true, libraries: server })),
+      },
+      {
+        files: [`${at}/client/**/*.{ts,tsx}`],
+        ignores: moduleTests,
+        rules: rule(clientImports({ isTest: false, libraries: client })),
+      },
+      {
+        files: [`${at}/client/**/*.test.ts`],
+        rules: rule(clientImports({ isTest: true, libraries: client })),
+      },
+    ];
+  });
 
 const backendFrontend = [
   "@lib/*",
@@ -276,12 +334,6 @@ export default tseslint.config(
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: false }) },
   },
   {
-    files: ["src/modules/anomalies/**/*.ts"],
-    rules: {
-      "no-restricted-imports": moduleImports({ isShared: false, isTest: false, packages: anomaliesPackages }),
-    },
-  },
-  {
     files: ["src/modules/*/shared/*.ts"],
     ignores: moduleTests,
     rules: { "no-restricted-imports": moduleImports({ isShared: true, isTest: false }) },
@@ -290,25 +342,7 @@ export default tseslint.config(
     files: moduleTests,
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true }) },
   },
-  {
-    files: anomaliesTests,
-    rules: {
-      "no-restricted-imports": moduleImports({ isShared: false, isTest: true, packages: anomaliesPackages }),
-    },
-  },
-  {
-    files: [`${auditServer}*.ts`],
-    ignores: moduleTests,
-    rules: {
-      "no-restricted-imports": moduleImports({ isShared: false, isTest: false, packages: auditPackages }),
-    },
-  },
-  {
-    files: [`${auditServer}*.test.ts`, `${auditServer}*Fixtures.ts`],
-    rules: {
-      "no-restricted-imports": moduleImports({ isShared: false, isTest: true, packages: auditPackages }),
-    },
-  },
+  ...moduleLibraryRules,
   {
     // A test is a table of cases inside describe(): the function limit would only split the table.
     files: ["src/**/*.test.ts"],

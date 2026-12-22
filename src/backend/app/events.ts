@@ -18,8 +18,8 @@ import { accessSetup } from "./access";
 import type { AppEnv } from "./appEnv";
 import { eventPermissions } from "./eventPermissions";
 import { findSession } from "./findSession";
-import { hashToken } from "./hashToken";
-import { sessionCookie } from "./sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 
 interface Channel {
   device: AppEnv["Variables"]["session"]["device"];

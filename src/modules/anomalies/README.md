@@ -64,12 +64,20 @@ migrations/<yyyymmddhhmm>_anomalies_<what>.ts   export up(db, tableEnd)
 or roll back with the host's own writes. `markReviewed` changes only an open anomaly (a conditioned update: no row
 touched means someone reviewed it, or it closed, first).
 
+## Libraries
+
+What the module uses beyond `kysely` (without `sql`), `hono` and `valibot` (`shared/`: `valibot` only). The host's lint
+rule reads these lines:
+
+- `server/`: `node:crypto`
+
 ## Plugging it in, step by step
 
 1. **Path alias** `@modules` → `src/modules` in the TypeScript and bundler configs. The host's backend imports
    `@modules/anomalies/server/*` and `@modules/anomalies/shared/*`; its screens and shared code, only `shared/*`.
-2. **Lint rule:** the module imports only itself (never above its folder), `kysely` without `sql`, `valibot` and
-   `node:crypto`; `shared/`, only itself and `valibot`; its tests also `vitest` and `better-sqlite3`.
+2. **Lint rule:** the module imports only itself (never above its folder), `kysely` without `sql`, `hono`, `valibot`
+   and the libraries listed under «Libraries»; `shared/`, only itself and `valibot`; its tests also `vitest` and
+   `better-sqlite3`.
 3. **Migrations:** the host's migrator loads `src/modules/*/migrations/*.ts` next to its own, keyed by file name, and
    calls each `up(db, tableEnd)` with how its engine ends a `CREATE TABLE`: SQLite `` sql`strict` ``, PostgreSQL
    `` sql`` ``. A host that already has an `anomaly` table with the first migration's columns keeps it and its rows

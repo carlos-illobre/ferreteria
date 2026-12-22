@@ -11,8 +11,8 @@ import type {
   ComputerCode,
   Device,
   GoogleResult,
-  SignedInAccount,
-} from "@shared/login/types";
+} from "@modules/signin/shared/types";
+import type { SignedInAccount } from "@shared/login/types";
 import type { ComputerQr } from "./computerQr";
 import { qrPath } from "./qrPath";
 

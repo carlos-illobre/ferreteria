@@ -4,8 +4,8 @@ import type { Context } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@backend/app/apiError";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 
 export interface PhoneSession {
   tokenHash: string;

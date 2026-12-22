@@ -1,10 +1,8 @@
 # Request-guard module: the checks every API request goes through
 
-> **Partly extracted.** Ferrebress does not import it yet: its own copies still run, in `src/backend/app/`.
-> `shared/protocol.ts` and every piece of `server/` but these are here, with their tests: **not extracted yet:**
-> `bodyLimit.ts`, `idempotency.ts`, `tables.ts`, `guardFixtures.ts` and the migration. The design, the host contract
-> and the steps to move it are in [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md); read this file
-> as the target shape for what is missing.
+> **Not used yet.** Ferrebress does not import it yet: its own copies still run, in `src/backend/app/`.
+> Every piece is here, with its tests. The design, the host contract and the steps to move it are in
+> [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md).
 
 For the AI agent of **another project** that serves a JSON API to its own web pages. Read only this folder: the
 module knows nothing of the application it lives in (Ferrebress, ADR-0054). Copy `src/modules/request-guard/` as it
@@ -26,9 +24,9 @@ is.
 - **Contract version.** The client sends `X-Api-Version` on every request; the server serves its current number
   and the previous one, and answers any other with 426 `version_outdated` (the client reloads). A request without
   the header is served (health checks, `EventSource`).
-- **Body size.** 100 KB (or the host's `standardBytes`) for everything, checked before knowing who asks. Only a
-  request that declares a file type and that `mayUpload` lets through goes on, with a body capped while it is read;
-  the code that saves the file raises the cap to its own limit with `raiseBodyLimit`. 413 `body_too_large`.
+- **Body size.** The host's `standardBytes` (Ferrebress: 100 KB) for everything, checked before knowing who asks.
+  Only a request that declares a file type and that `mayUpload` lets through goes on, with a body capped while it is
+  read; the code that saves the file raises the cap to its own limit with `raiseBodyLimit`. 413 `body_too_large`.
 - **No cache.** `Cache-Control: private, no-store` on every answer it wraps, so private data never outlives a
   sign-out in the browser's cache.
 - **Validated bodies.** `validBody(c, schema)` parses the JSON against a Valibot schema: 400 `invalid_body` when it
@@ -51,11 +49,11 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   isRead.ts         isRead(method)
   originCheck.ts    originCheck
   apiVersionCheck.ts  createApiVersionCheck({ current })
-  bodyLimit.ts      createBodyLimit({ standardBytes, fileTypes, mayUpload }), raiseBodyLimit(c, bytes),
-                    RequestGuardEnv (Variables.maxBodyBytes)
+  bodyLimit.ts      createBodyLimit({ standardBytes, fileTypes, mayUpload(c) → Promise<boolean> }),
+                    raiseBodyLimit(c, bytes), RequestGuardEnv (Variables.maxBodyBytes)
   noStore.ts        noStore
   validBody.ts      validBody(c, schema) → the schema's output
-  idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs? })
+  idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs? }), defaultKeptMs (24 h)
   tables.ts         IdempotencyTables (Kysely types), RequestGuardMigration
   unboundedFields.ts  unboundedFields(schema, path) → the paths without a bound
   guardFixtures.ts  the module's own test helpers (in-memory SQLite, an invented host)

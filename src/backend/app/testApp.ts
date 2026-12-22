@@ -14,11 +14,11 @@ import type { Database } from "@backend/db/schema";
 import { apiVersion } from "@shared/api-version";
 import type { AppEnv } from "./appEnv";
 import { featureModules, type FeatureModules } from "./featureModules";
-import { hashToken } from "./hashToken";
+import { hashToken } from "@modules/signin/server/hashToken";
 import { startMetrics } from "./metrics";
 import { newId } from "./newId";
 import { createServer } from "./server";
-import { sessionCookie } from "./sessionCookie";
+import { sessionCookie } from "@modules/signin/server/cookies";
 
 export interface TestApp {
   app: Hono<AppEnv>;

@@ -5,8 +5,10 @@ import { Button } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { useLists } from "../useLists";
 
-// RF-LP-18: the list in force and the file waiting for a parser are kept as they were uploaded.
-export const canDownload = ({ state }: SupplierList): boolean => state !== "rejected";
+// RF-LP-18: the list in force and the file waiting for a parser are kept as they were uploaded; a list in force
+// whose file was missing at start (a database restored on a new machine, RF-CF-07) has none to download.
+export const canDownload = ({ state, fileUrl }: SupplierList): boolean =>
+  state !== "rejected" && fileUrl !== undefined;
 
 const drop: Keyframe[] = [
   { transform: "translateY(0)" },

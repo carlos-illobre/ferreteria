@@ -1,9 +1,9 @@
 // CU-01 RF-US-01
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import type { GoogleResult } from "@shared/login/types";
+import type { GoogleResult } from "@modules/signin/shared/types";
 import { getGoogleSignIn } from "../api";
-import { googleResult } from "../googleResult";
+import { googleResult } from "@modules/signin/shared/googleResult";
 import { signInNotice } from "../signInNotice";
 import { useEnterApp } from "../useEnterApp";
 
