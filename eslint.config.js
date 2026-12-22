@@ -11,10 +11,13 @@ const noImport = (groups, message) => ["error", { patterns: [{ group: groups, me
 // A reusable module's server and migrations are only for the backend: the rest imports its shared/ alone.
 const moduleServer = ["@modules/*/server/*", "@modules/*/migrations/*", "**/modules/*/server/*"];
 
-// ADR-0047 §1: a module under src/modules knows nothing of the application nor of another module. It imports
-// itself (relative, never above its folder), kysely (no raw SQL), hono and valibot; its shared/, only itself and
-// valibot, since the screens load it. Its tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
-const moduleImports = ({ isShared, isTest }) => [
+// ADR-0047 §1, ADR-0052 §7: a module under src/modules knows nothing of the application nor of another module. It
+// imports itself (relative, never above its folder), its packages (kysely without raw SQL, hono and valibot; the
+// anomalies module, kysely, valibot and node:crypto); its shared/, only itself and valibot, since the screens load it.
+// Its tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
+const modulePackages = "kysely|hono|valibot";
+const anomaliesPackages = "kysely|valibot|node:crypto";
+const moduleImports = ({ isShared, isTest, packages = modulePackages }) => [
   "error",
   {
     paths: isTest
@@ -24,16 +27,17 @@ const moduleImports = ({ isShared, isTest }) => [
       {
         regex: isShared
           ? "^(?!\\./[^/]+$|valibot$)"
-          : `^(?!\\.{1,2}/|(kysely|hono|valibot${isTest ? "|vitest|better-sqlite3" : ""})(/|$))`,
+          : `^(?!\\.{1,2}/|(${packages}${isTest ? "|vitest|better-sqlite3" : ""})(/|$))`,
         message: isShared
           ? "A module's shared/ imports only itself and valibot (ADR-0047 §1)."
-          : "A module imports only itself, kysely, hono and valibot (ADR-0047 §1).",
+          : `A module imports only itself and ${packages.replaceAll("|", ", ")} (ADR-0047 §1, ADR-0052 §7).`,
       },
       { regex: "^(\\.\\./){2}", message: "A module never imports above its own folder (ADR-0047 §1)." },
     ],
   },
 ];
-const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/accessFixtures.ts"];
+const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
+const anomaliesTests = moduleTests.map((glob) => glob.replace("/*/", "/anomalies/"));
 
 const backendFrontend = [
   "@lib/*",
@@ -222,6 +226,12 @@ export default tseslint.config(
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: false }) },
   },
   {
+    files: ["src/modules/anomalies/**/*.ts"],
+    rules: {
+      "no-restricted-imports": moduleImports({ isShared: false, isTest: false, packages: anomaliesPackages }),
+    },
+  },
+  {
     files: ["src/modules/*/shared/*.ts"],
     ignores: moduleTests,
     rules: { "no-restricted-imports": moduleImports({ isShared: true, isTest: false }) },
@@ -229,6 +239,12 @@ export default tseslint.config(
   {
     files: moduleTests,
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true }) },
+  },
+  {
+    files: anomaliesTests,
+    rules: {
+      "no-restricted-imports": moduleImports({ isShared: false, isTest: true, packages: anomaliesPackages }),
+    },
   },
   {
     // A test is a table of cases inside describe(): the function limit would only split the table.
