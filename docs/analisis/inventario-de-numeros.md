@@ -93,19 +93,19 @@ grupo. «Ya está» = campo en Administración hoy.
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/backend/login/computerCodes.ts:14`, `src/frontend/features/login/components/useComputerCode.ts:9` | 60 s | Un código vivo más tiempo es más fácil de usar por otro | **Está en «Parámetros» («Vencimiento del QR», `paramCatalog.ts:42`) y no hace nada:** el servidor y la pantalla usan su 60 fijo. Decidido: sale de Administración y el servidor y la pantalla leen el mismo número del archivo (F1) |
-| Códigos vivos por red (ADR-0043 §5) | `computerCodes.ts:18` | 10 | Más dejaría a alguien sin sesión gastar los códigos de todos | — |
-| Códigos vivos en total (ADR-0043 §5) | `computerCodes.ts:19` | 1000 | Más deja crecer la memoria sin sesión | — |
-| Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `src/backend/login/attempts.ts:8` | 10 | Más intentos ayudan a adivinar | — |
-| Minutos de la ventana de esos intentos | `attempts.ts:9` | 15 min | Una ventana corta deja probar más seguido | — |
-| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/shared/security/securityLimits.ts` (`phoneSessionDays`) | 30 días | Una cookie copiada sirve ese tiempo | — |
-| Días máximos de la sesión de la computadora (RF-US-09) | `securityLimits.ts` (`computerSessionDays`) | 7 días | Ídem | — |
+| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/shared/security/securityLimits.ts` (`computerCodeSeconds`), que leen `src/backend/login/computerCodes.ts` y `src/frontend/features/login/components/useComputerCode.ts` | 60 s | Un código vivo más tiempo es más fácil de usar por otro | En el archivo: el servidor y la pantalla leen el mismo número; ya no está en «Parámetros» |
+| Códigos vivos por red (ADR-0043 §5) | `securityLimits.ts` (`computerCodesPerNetwork`), que lee `computerCodes.ts` | 10 | Más dejaría a alguien sin sesión gastar los códigos de todos | En el archivo |
+| Códigos vivos en total (ADR-0043 §5) | `securityLimits.ts` (`computerCodesInAll`), que lee `computerCodes.ts` | 1000 | Más deja crecer la memoria sin sesión | En el archivo |
+| Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `securityLimits.ts` (`signInFailures`), que usa `src/modules/signin/server/attempts.ts` | 10 | Más intentos ayudan a adivinar | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
+| Minutos de la ventana de esos intentos | `securityLimits.ts` (`signInFailureMinutes`), que usa `attempts.ts` del módulo | 15 min | Una ventana corta deja probar más seguido | Ídem |
+| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/shared/security/securityLimits.ts` (`phoneSessionDays`), que usa `src/modules/signin/server/startSession.ts` | 30 días | Una cookie copiada sirve ese tiempo | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
+| Días máximos de la sesión de la computadora (RF-US-09) | `securityLimits.ts` (`computerSessionDays`), que usa `startSession.ts` del módulo | 7 días | Ídem | Ídem |
 | Hora hasta la que queda desbloqueado el celular (RF-US-09) | `src/backend/app/signin.ts` (`dayEndOf`) | 23:59 del día comercial | Un celular perdido abierto más tiempo (dudoso: hoy es «la huella del día», no un número) | — |
-| Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `src/backend/login/confirmSession.ts:11` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | — |
-| Minutos de la prueba reciente para registrar una huella (RF-US-33) | `src/backend/login/freshProof.ts:9` | 10 min | Ídem, para sumar una huella propia | — |
-| Minutos que vive un desafío de la huella (ADR-0031 §3) | `src/backend/login/challenges.ts:3` | 5 min | Acota la repetición de una respuesta | — |
-| Minutos para volver de Google al entrar o confirmar (cookie del estado) | `src/backend/login/googleSignIn.ts:29`, `src/backend/login/googleConfirm.ts:35` | 10 min | Un estado vivo más tiempo es más fácil de reusar | — |
-| Segundos en que Google tiene que haber pedido la cuenta para confirmar («de este minuto») | `src/backend/login/google.ts:39` | 60 s | Más aceptaría un ingreso viejo como confirmación | — |
+| Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `securityLimits.ts` (`confirmationMinutes`), que lee `src/backend/login/confirmSession.ts` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | En el archivo |
+| Minutos de la prueba reciente para registrar una huella (RF-US-33) | `securityLimits.ts` (`freshProofMinutes`), que usa `src/modules/signin/server/freshProof.ts` | 10 min | Ídem, para sumar una huella propia | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
+| Minutos que vive un desafío de la huella (ADR-0031 §3) | `securityLimits.ts` (`passkeyChallengeMinutes`), que usa `src/modules/signin/server/challenges.ts` | 5 min | Acota la repetición de una respuesta | Ídem |
+| Minutos para volver de Google al entrar o confirmar (cookie del estado) | `securityLimits.ts` (`googleReturnMinutes`), que leen `src/backend/login/googleSignIn.ts` y `src/backend/login/googleConfirm.ts` | 10 min | Un estado vivo más tiempo es más fácil de reusar | En el archivo |
+| Segundos en que Google tiene que haber pedido la cuenta para confirmar («de este minuto») | `securityLimits.ts` (`googleFreshSeconds`), que lee `src/backend/login/google.ts` | 60 s | Más aceptaría un ingreso viejo como confirmación | En el archivo |
 
 ### Tamaños de lo que se recibe
 
@@ -154,7 +154,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Horas que se guarda una foto subida y nunca usada (RNF-27) | `src/backend/daily/unusedImages.ts:9` | 24 h | Tiene que superar el tiempo entre subir y guardar |
 | Partes de 500 en las consultas | `src/backend/app/imagesInUse.ts:8`, `src/backend/lists/applyList.ts:45`, `src/backend/lists/saveImport.ts:23` | 500 | Límite de valores de SQLite |
 | Espera de la base ocupada | `src/backend/db/dialect.ts:53` | 5000 ms | Corrección de SQLite con dos escrituras |
-| Direcciones recordadas antes de limpiar los intentos | `src/backend/login/attempts.ts:11` | 1000 | Limpieza de memoria |
+| Direcciones recordadas antes de limpiar los intentos | `src/modules/signin/server/attempts.ts` (`pruneAt`) | 1000 | Limpieza de memoria |
 | Ventana de dispositivos a la vez y hora de las métricas (ADR-0024) | `src/backend/app/metrics.ts:30`, `src/backend/app/hourlyMetrics.ts:8` | 5 min, 1 h | Definición de los indicadores de RNF-20 |
 | Bytes de muestras en `X-Metrics` | `src/frontend/lib/http/httpMetrics.ts:5` | 200 | Tamaño de una cabecera |
 | Segundos que espera a GitHub | `src/backend/app/githubIssues.ts:38` | 30 s | Nadie espera en pantalla: lo pide una anomalía |
