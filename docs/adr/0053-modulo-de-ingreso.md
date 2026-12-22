@@ -17,8 +17,9 @@
   `src/shared/login/`, y lee directo la tabla de usuarios de Ferrebress (`authorized_user`).
 - La auditoría (ADR-0050, todavía sin construir) suma a `session` dos columnas (`ref`, `confirmed_with`), una ruta
   (`POST /api/login/confirm/cancelled`) y una línea `audit(...)` en cada ruta que cambia algo, también las del ingreso.
-- ADR-0049 §6 pide que los números de seguridad (ventana de la confirmación, prueba reciente, límites de códigos y
-  de intentos) se puedan configurar más adelante desde Administración.
+- Los números de seguridad del ingreso (duración de las sesiones, ventana de la confirmación, prueba reciente, límites
+  de códigos y de intentos) **no se cambian desde Administración** (decisión del responsable): ponen en riesgo la
+  seguridad, así que quedan fijos en el código.
 - Las tarjetas de construcción son L1 a L7 del [plan](../plan/construccion.md#extracción-módulo-de-ingreso).
 
 ## Nombre
@@ -69,8 +70,9 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 | | La aplicación le pasa al módulo su tabla y columnas de usuarios para unirlas | Una consulta | Más tipos y un contrato menos claro |
 | Las tablas que ya existen | **Migración del módulo con `ifNotExists()`; Ferrebress conserva su clave foránea** | Aditiva; no toca las filas | La base de Ferrebress y la de otro proyecto difieren en la clave foránea |
 | | Rehacer `session` y `passkey` sin la clave, copiando las filas | Las dos bases iguales | No es aditiva: fuera del horario del local (ADR-0021 §3) |
-| Los números | **`limitsOf(c)` con `defaultSigninLimits`** | La ampliación de ADR-0049 §6 los saca de la base sin tocar el módulo | Una función en vez de un objeto |
-| | Constantes en cada archivo, como hoy | Nada que pasar | La ampliación tendría que cambiar el módulo |
+| Los números | **Constantes del módulo (`defaultSigninLimits`) en `limits`; la aplicación las reemplaza solo en su código** | Nadie los debilita desde una pantalla ni con una sesión robada; se leen una vez | Cambiarlos pide un despliegue |
+| | Constantes en cada archivo, como hoy | Nada que pasar | Otro proyecto no puede ajustarlos sin cambiar el módulo |
+| | Leídos en cada pedido (`limitsOf(c)`), para configurarlos desde Administración | Sin despliegue | Un error o una sesión robada debilitarían la seguridad; el responsable lo descartó |
 | El navegador | **`client/` chico: solo las llamadas de passkey** | La versión de `@simplewebauthn/browser` va con la del servidor | Un `client/` que importa una librería |
 | | Sin `client/` | Nada nuevo | Cada proyecto copia esas llamadas |
 
@@ -138,7 +140,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    | `paths` | La pantalla de ingreso (`/`) y la vuelta de Google (`/api/login/google/callback`) | Los de hoy |
    | `siteName` | El nombre que muestra el celular al registrar la huella | «Ferrebress» |
    | `onSessionEnded(c, { userId, tokenHash })` | Qué hacer al salir | Cierra el canal de eventos de ese dispositivo (ADR-0030) |
-   | `limitsOf(c)` | Los números (`defaultSigninLimits`: 30 y 7 días, 5 min de confirmación, 10 min de prueba reciente, 60 s del código, 10 códigos por red y 1000 en total, 10 fallos en 15 min) | `() => defaultSigninLimits` hasta la ampliación de ADR-0049 §6 |
+   | `limits` | Los números (`defaultSigninLimits`: 30 y 7 días, 5 min de confirmación, 10 min de prueba reciente, 60 s del código, 10 códigos por red y 1000 en total, 10 fallos en 15 min); fijos en el código, nunca desde una pantalla | `defaultSigninLimits` |
 
    El módulo devuelve: `sessionCheck` (deja `c.var.session` = `{ userId, email, device, isConfirmed }` o lanza el
    401), `findSession`, `tokenHashOf`, cada operación del ingreso (de a una por ruta de hoy), `endUserSessions(trx,
@@ -167,13 +169,12 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    clave foránea (la tabla de usuarios es de la aplicación) y su índice por `user_id`, con `ifNotExists()`. En
    Ferrebress las tablas ya existen (las crearon sus migraciones, que no cambian): la del módulo no hace nada. En otro
    proyecto las crea. `SigninTables` sale de `db/tables/app.ts` y `login.ts` y se suma en `db/schema.ts`. Las
-   columnas de la auditoría (`ref`, `confirmed_with`) las agrega la que se construya primero: L2 o la tarjeta de la
-   auditoría que toca `session` (§8). Ferrebress conserva la clave foránea de sus tablas a `authorized_user`.
+   columnas de la auditoría (`ref`, `confirmed_with`) las agrega la que se construya primero: L2 o H3 (§8). Ferrebress conserva la clave foránea de sus tablas a `authorized_user`.
 6. **Pantallas:** no cambia nada en la pantalla, en el celular ni en la compu. Las respuestas (estados, códigos,
    textos, cookies, caminos) son las mismas; las pruebas de punta a punta pasan sin cambios.
 7. **`login_code` se borra** en una tarjeta propia de Ferrebress (L7), como la tabla `file` (#221): una migración
    que la borra, su línea en `removeUser.ts`, en `db/tables/login.ts` y en las pruebas de las tablas.
-8. **Con la auditoría:** la que se construya primero entre L2 y la tarjeta de la auditoría que toca `session` suma
+8. **Con la auditoría:** la que se construya primero entre L2 y H3 (la tarjeta de la auditoría que toca `session`) suma
    `session.ref` y `session.confirmed_with`; la otra los encuentra hechos y solo los usa. Las líneas `audit(...)` van
    en las rutas de Ferrebress (`login/routes.ts`, `publicRoutes.ts`), nunca en el módulo.
 

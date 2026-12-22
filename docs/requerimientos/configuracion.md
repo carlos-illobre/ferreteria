@@ -28,6 +28,7 @@
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
   | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
   | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
+  | Diagramas de procesos: tamaño máximo de un diagrama, elementos máximos, lugar total con sus versiones (de seguridad) y versiones anteriores que se guardan (valores y límites en RF-PN-13) | Administración; los de seguridad, con su permiso exclusivo (RF-CF-17) | RF-PN-13 |
 
 ## Copias de seguridad (ampliación, CU-20)
 

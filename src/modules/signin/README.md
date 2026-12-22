@@ -90,7 +90,7 @@ What `createSignin(setup)` returns:
 | `paths` | `{ signIn, googleCallback }`: the sign-in page and where Google comes back |
 | `siteName` | The name the phone shows when registering the fingerprint |
 | `onSessionEnded(c, { userId, tokenHash })` | Called on sign out (close that device's open channels) |
-| `limitsOf(c)` | The numbers; `() => defaultSigninLimits`, or the host's own |
+| `limits` | The numbers: `defaultSigninLimits`, or the host's own in code. They guard security: never make them editable from a screen |
 
 ## Plugging it in, step by step
 
