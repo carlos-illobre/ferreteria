@@ -133,7 +133,8 @@ rule reads these lines:
 4. **Setup:** one file of the host builds `SigninSetup` and exports `signin = createSignin(setup)`.
 5. **Server order:** origin check (CSRF) on every non-GET, then the public routes (Google, unlock, the computer's
    code), then `signin.sessionCheck`, then the routes with session. The host's context type declares
-   `session: SignedInSession`.
+   `session: SignedInSession` (`userId`, `email`, `device`, `isConfirmed` and `ref`, which names the session for an
+   audit and opens nothing).
 6. **Routes:** one per operation, validated with the schemas of `shared/schemas.ts` (400 on a bad body). With the access
    module, every route with session starts with `allow.signedIn`, and `createAllow` gets
    `userIdOf: (c) => c.var.session.userId, isConfirmedOf: (c) => c.var.session.isConfirmed`.

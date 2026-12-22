@@ -62,6 +62,7 @@ describe("session", () => {
       email: "user@example.com",
       device: "computer",
       isConfirmed: false,
+      ref: expect.any(String),
     });
   });
 
