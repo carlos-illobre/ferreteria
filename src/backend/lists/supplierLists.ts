@@ -1,4 +1,4 @@
-// CU-04 P-12, RF-LP-02, RF-LP-04, RF-LP-05, RF-LP-06, RF-LP-18: the sheet in force of each supplier, newest first
+// CU-04 P-12, RF-LP-02, RF-LP-04, RF-LP-05, RF-LP-06, RF-LP-18, RF-CF-07: the sheet in force of each supplier, newest first
 // (the one imported today is «Nueva»), then the files no parser could take, as Planillas shows them.
 import type { Kysely, Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
@@ -40,7 +40,8 @@ const listOf = (row: Row, isNewest: boolean, now: Date): SupplierList => ({
         },
       }
     : {}),
-  fileUrl: `/api/files/${row.file_hash}.${row.file_kind}`,
+  // RF-CF-07: a list in force whose file was missing at start has nothing to download.
+  ...(row.file_hash === null ? {} : { fileUrl: `/api/files/${row.file_hash}.${row.file_kind}` }),
 });
 
 export const supplierLists = async (db: Kysely<Database>, now: Date): Promise<SupplierList[]> => {

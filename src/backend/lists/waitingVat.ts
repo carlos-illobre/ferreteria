@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
+import type { SheetWithFile } from "@backend/db/tables/lists";
 import type { VatQuestion } from "@shared/lists/types";
 import { parsers } from "./parsers";
 import { readBook } from "@backend/app/readBook";
@@ -16,6 +17,7 @@ export const waitingVat = async (db: Kysely<Database>, filesDir: string): Promis
     .where("state", "=", "pending")
     .where("parser_id", "is not", null)
     .orderBy("uploaded_at")
+    .$narrowType<SheetWithFile>()
     .executeTakeFirst();
   // Its parser may have been taken out since.
   const parser = parsers.find(({ id }) => id === waiting?.parser_id);

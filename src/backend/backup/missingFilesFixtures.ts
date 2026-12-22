@@ -70,7 +70,7 @@ export const keptExample = async (app: TestApp, id: string): Promise<void> => {
     .execute();
 };
 
-// Every table that names a file, and the catalog counter.
+// Every table that names a file, the prices and the catalog counter.
 export const snapshot = (app: TestApp): Promise<unknown[][]> =>
   Promise.all(
     (
@@ -81,6 +81,7 @@ export const snapshot = (app: TestApp): Promise<unknown[][]> =>
         "ai_reading",
         "ai_example",
         "supplier_sheet",
+        "list_price_change",
         "anomaly",
         "counter",
       ] as const
@@ -94,6 +95,8 @@ export const everyKind = async (app: TestApp): Promise<string[]> => {
   await nameAsShot(app, shot);
   await nameAsReading(app, reading, "deliveryNote");
   const sheet = await unreadSheet(app, "pending");
+  const current = storeFile(app, "csv");
+  await nameAsSheet(app, current);
   await keptExample(app, "example-1");
-  return [photo, thumb, logo, shot, reading, sheet];
+  return [photo, thumb, logo, shot, reading, sheet, current];
 };

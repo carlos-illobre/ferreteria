@@ -45,6 +45,7 @@
 - **RF-LP-18** `[OK]` Se guarda **solo la última planilla importada de cada proveedor**: la nueva
   reemplaza a la anterior. En Planillas, cada proveedor con lista vigente y cada planilla pendiente
   tiene **«Descargar»**, que baja el archivo tal como se subió.
+  La lista vigente cuyo archivo falta después de restaurar una copia (RF-CF-07) no tiene «Descargar».
 - **RF-LP-19** `[OK]` La primera vez que un dispositivo baja el catálogo (o si el servidor ya no puede
   decir qué cambió), los buscadores muestran «Preparando los productos…» con el avance y buscan al
   terminar. Si la descarga se corta, vuelve a empezar sola al volver la conexión o al reabrir. Las

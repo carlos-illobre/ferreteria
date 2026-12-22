@@ -3,7 +3,8 @@
 // (its catalog version goes up, so the devices drop the old address), a customer without its logo, a report of
 // Sugerencias without that capture, a reading that waited to be confirmed discarded (its photo is lost), and a sheet
 // not imported (pending or rejected) discarded with its anomaly closed (the prices of the last sheet imported stay),
-// and an example for the AI test discarded (Anomalías then shows the ones left, RF-GE-10). With every file there,
+// a sheet in force kept without its file (its row and its prices stay; Planillas has nothing to download), and an
+// example for the AI test discarded (Anomalías then shows the ones left, RF-GE-10). With every file there,
 // nothing changes.
 import { readdir } from "node:fs/promises";
 import type { Transaction } from "kysely";
@@ -55,15 +56,20 @@ const dropImages = async (trx: Trx, part: string[]): Promise<void> => {
   await trx.updateTable("ai_reading").set({ file_hash: null }).where("file_hash", "in", part).execute();
 };
 
-// A sheet no parser imported (RF-LP-04) leaves Planillas and its anomaly closes, as one that can no longer be read.
+// A sheet in force keeps its row, and with it its prices (RF-LP-18): only its file goes. One no parser imported
+// (RF-LP-04) leaves Planillas and its anomaly closes, as one that can no longer be read.
 const dropSheets = async (trx: Trx, present: Set<string>, now: Date): Promise<number> => {
-  const unread = await trx
+  const sheets = await trx
     .selectFrom("supplier_sheet")
     .select(["id", "file_hash", "file_kind", "state"])
-    .where("state", "!=", "current")
+    .where("file_hash", "is not", null)
     .execute();
-  const missing = unread.filter(({ file_hash, file_kind }) => !present.has(`${file_hash}.${file_kind}`));
+  const missing = sheets.filter(({ file_hash, file_kind }) => !present.has(`${file_hash}.${file_kind}`));
   for (const { id, state } of missing) {
+    if (state === "current") {
+      await trx.updateTable("supplier_sheet").set({ file_hash: null }).where("id", "=", id).execute();
+      continue;
+    }
     await trx.deleteFrom("supplier_sheet").where("id", "=", id).execute();
     const type = state === "pending" ? "sheetWithoutParser" : "sheetTwoParsers";
     await closeAnomaly(trx, { type, key: id, now });

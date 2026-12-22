@@ -23,7 +23,8 @@ export interface SupplierList {
   state: SupplierListState;
   // The new reader asked for this format (RF-LP-02, RF-LP-04); absent when none was asked.
   parserRequest?: ParserRequest;
-  // RF-LP-18: where the file is downloaded from, as it was uploaded; absent in the mocks.
+  // RF-LP-18: where the file is downloaded from, as it was uploaded; absent when the file was missing at start
+  // (RF-CF-07).
   fileUrl?: string;
 }
 
