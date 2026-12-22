@@ -1,7 +1,7 @@
 // A new session for an authorized user (ADR-0031 §2, ADR-0043 §4; RF-US-05, RF-US-09): 32 random bytes in the
 // __Host-session cookie, HttpOnly, Secure and SameSite=Lax; the database keeps only their hash. The phone's lasts
-// 30 days and is unlocked until the end of today (Google counts as the day's fingerprint); the computer's cookie
-// goes when Chrome closes, and the server ends it after 7 days at most. The session this browser had, if any, ends:
+// phoneSessionDays and is unlocked until the end of today (Google counts as the day's fingerprint); the computer's
+// cookie goes when Chrome closes, and the server ends it after computerSessionDays at most (securityLimits). The session this browser had, if any, ends:
 // its cookie is replaced.
 import { randomBytes } from "node:crypto";
 import type { Context } from "hono";
@@ -10,10 +10,14 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { sessionCookie } from "@modules/signin/server/cookies";
 import type { Device } from "@modules/signin/shared/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { endOfDay } from "./endOfDay";
 
 const dayMs = 24 * 60 * 60 * 1000;
-const daysOf: Record<Device, number> = { phone: 30, computer: 7 };
+const daysOf: Record<Device, number> = {
+  phone: securityLimits.phoneSessionDays,
+  computer: securityLimits.computerSessionDays,
+};
 
 export const startSession = async (c: Context<AppEnv>, userId: string, device: Device): Promise<void> => {
   const { db, clock } = c.var;

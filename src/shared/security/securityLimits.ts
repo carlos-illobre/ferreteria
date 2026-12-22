@@ -1,38 +1,110 @@
 // The security configuration file (RF-CF-17, ADR-0049 §6): every number that, weakened, puts access or data at
-// risk. One entry per number, with its name and what it is for; it changes only by PR, never from Administración
-// nor in param. Server and screens read the same entry. It never holds secrets, hosts or addresses.
+// risk, each with its name and what it is for. Never editable from Administración nor stored in param: it changes
+// by PR and reaches every server with the deploy, so it has no minimum or maximum. Server and screens read the same
+// entry; a module of src/modules/ gets it from the host. The business settings with a security floor (backups,
+// activity) stay in Administración, but their minimum and maximum live here. Never secrets, hosts nor addresses.
+// Classes of each number: docs/analisis/inventario-de-numeros.md.
+const kib = 1024;
+const mib = 1024 * kib;
+
 export const securityLimits = {
-  // ADR-0048 §8: the floors and ceilings of the backup settings of Administración, so a stolen session with
-  // backups.manage cannot leave the system without copies nor without the legal ones.
-  // Hours between copies within the shop's hours (the RPO): at least one every 8 hours.
-  backupEveryHours: { min: 1, max: 8 },
-  // Minutes after closing for the closing copy, which holds the whole day.
-  backupClosingMinutes: { min: 0, max: 120 },
-  // Frequent, daily, weekly, monthly and manual copies kept: at least one daily.
-  backupKeepFrequent: { min: 0, max: 48 },
-  backupKeepDaily: { min: 1, max: 60 },
-  backupKeepWeekly: { min: 0, max: 52 },
-  backupKeepMonthly: { min: 0, max: 120 },
-  backupKeepManual: { min: 0, max: 20 },
-  // Years each annual copy is kept: at least 10 in production, for the legal keeping of records (ADR-0048 §11.8).
-  backupAnnualYears: { min: { produccion: 10, pruebas: 0 }, max: 30 },
-  // Days of notice before an annual copy is deleted.
-  backupAnnualNoticeDays: { min: 7, max: 90 },
-  // Days between restore tests: at least one a month.
-  backupTestEveryDays: { min: 1, max: 30 },
-  // Minutes after closing for the restore test, which always comes after the closing copy.
-  backupTestMinutes: { min: 15, max: 600 },
-  // Minutes the restore test (both copies) may take before it warns.
-  backupTestSlowMinutes: { min: 5, max: 240 },
-  // Minimum free space on the server, in % of the disk, to build a copy.
-  backupFreeSpacePercent: { min: 5, max: 50 },
-  // % a copy may change in size before it warns (a copy that shrinks may be lost or encrypted data).
-  backupSizeJumpPercent: { min: 10, max: 500 },
-  // Hours with changes not copied before it warns.
-  backupUncopiedHours: { min: 1, max: 24 },
+  // RF-US-02, RF-US-09: seconds the computer's QR lasts unread, and as many more once read, for the fingerprint.
+  computerCodeSeconds: 60,
+  // ADR-0043 §5: live QR codes one network may hold, so nobody without session uses up everyone's.
+  computerCodesPerNetwork: 10,
+  // ADR-0043 §5: live QR codes in all, so the memory stays bounded without session.
+  computerCodesInAll: 1000,
+  // ADR-0031 §8: failed sign-in attempts from one IP before the sign-in routes refuse it.
+  signInFailures: 10,
+  // ADR-0031 §8: minutes of the window those failed attempts are counted in.
+  signInFailureMinutes: 15,
+  // RF-US-05: days the phone's session (and its cookie) lasts.
+  phoneSessionDays: 30,
+  // RF-US-09: days the server keeps a computer's session at most.
+  computerSessionDays: 7,
+  // RF-US-29, ADR-0047 §8: minutes a confirmation of who acts lets this session change power.
+  confirmationMinutes: 5,
+  // RF-US-33: minutes after signing in with Google in which a session may register a fingerprint.
+  freshProofMinutes: 10,
+  // ADR-0031 §3: minutes a fingerprint challenge waits for its answer.
+  passkeyChallengeMinutes: 5,
+  // Minutes to come back from Google when signing in or confirming (the state cookie).
+  googleReturnMinutes: 10,
+  // Seconds before now in which Google must have asked for the account, to count as a confirmation.
+  googleFreshSeconds: 60,
+
+  // ADR-0043 §5: bytes of an ordinary request (Caddy cuts the same before: deploy/site.caddy).
+  requestBytes: 100 * kib,
+  // ADR-0026, ADR-0043 §5: bytes of a photo, already shrunk to WebP (also in deploy/site.caddy).
+  photoBytes: 5 * mib,
+  // ADR-0025, ADR-0043 §5: bytes of a sheet, .xlsx, .xls or .csv (also in deploy/site.caddy).
+  sheetBytes: 20 * mib,
+  // RNF-30: bytes an .xlsx may unpack to, against a zip bomb.
+  sheetUnzippedBytes: 50 * mib,
+  // RNF-30: times its own size an .xlsx may unpack to.
+  sheetUnzippedRatio: 100,
+  // RNF-30: megabytes of memory the sheet reader may use (the container has 768 MB).
+  sheetReaderMb: 256,
+  // RNF-30: seconds the sheet reader may take.
+  sheetReaderSeconds: 30,
+  // RNF-30, RNF-20: rows a sheet may have.
+  sheetRows: 100_000,
+  // RF-LP-02, RF-LP-17: rows of each sheet that the anonymized sample in the public issue keeps.
+  publicSampleRows: 50,
+
+  // RF-US-26: roles in the whole system.
+  roles: 100,
+  // RF-US-26: roles one person may have.
+  rolesPerPerson: 50,
+  // ADR-0047 §9: days a notice of «Avisos por permiso» shows; shorter would hide what a stolen session did.
+  noticeDays: 7,
+
+  // ADR-0048 §8: the backup settings of Administración may only move within these bounds, so a stolen session
+  // with backups.manage cannot leave the system without copies. One entry per setting, each { min, max }.
+  backupSettings: {
+    // Hours between copies within the shop's hours (the most data that can be lost).
+    everyHours: { min: 1, max: 8 },
+    // Minutes after closing for the closing copy.
+    closingCopyMinutes: { min: 0, max: 120 },
+    // Frequent copies kept.
+    frequentKept: { min: 0, max: 48 },
+    // Daily copies kept.
+    dailyKept: { min: 1, max: 60 },
+    // Weekly copies kept.
+    weeklyKept: { min: 0, max: 52 },
+    // Monthly copies kept.
+    monthlyKept: { min: 0, max: 120 },
+    // Years each annual copy is kept: at least 10 in production, the legal ones; tests may keep none.
+    annualYears: { min: { production: 10, tests: 0 }, max: 30 },
+    // Days of notice before an annual copy is deleted.
+    annualNoticeDays: { min: 7, max: 90 },
+    // Copies made by hand kept.
+    manualKept: { min: 0, max: 20 },
+    // Days between restore tests: at least one a month.
+    restoreTestDays: { min: 1, max: 30 },
+    // Minutes after closing for the restore test (after the closing copy).
+    restoreTestMinutes: { min: 15, max: 600 },
+    // Minutes the restore test may take before it warns.
+    restoreTestWarnMinutes: { min: 5, max: 240 },
+    // Free space on the server needed to build a copy, in %.
+    freeSpacePct: { min: 5, max: 50 },
+    // Change of a copy's size that warns, in %.
+    sizeChangePct: { min: 10, max: 500 },
+    // Hours of changes without a copy that warn.
+    uncopiedHours: { min: 1, max: 24 },
+  },
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
   // ADR-0048 §6, §8: the closing copy runs every day; on a day with no closing time (the shop's hours empty, or the
   // closing copy turned off) it runs at this time of Argentina.
   backupClosingFallbackTime: { hour: 23, minute: 0 },
+
+  // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with
+  // audit.manage cannot erase the record nor stop checking it.
+  auditSettings: {
+    // RF-AU-15: years the activity is kept.
+    years: { min: 2, max: 10 },
+    // RF-AU-13: days between checks of the whole chain.
+    chainCheckDays: { min: 1, max: 30 },
+  },
 } as const;

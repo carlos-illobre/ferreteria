@@ -1,10 +1,11 @@
-// The computer's QR (RF-US-02; ADR-0031 §4, ADR-0030 §4): a one-time code of 60 s that the signed-in phone reads and
+// The computer's QR (RF-US-02; ADR-0031 §4, ADR-0030 §4): a one-time code of computerCodeSeconds (securityLimits) that the signed-in phone reads and
 // approves; the computer, on its own channel without session, learns each step and trades the code and its secret
 // for a computer session. A code that expired or was used does not serve.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionCookie } from "@modules/signin/server/cookies";
 import type { ComputerCode } from "@modules/signin/shared/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { approve, codeOf, computer, enter, phone, read, wait, world } from "./testCode";
 
 vi.mock("@simplewebauthn/server", { spy: true });
@@ -17,13 +18,18 @@ beforeEach(() => {
 });
 afterEach(() => vi.resetAllMocks());
 
+// The instant these seconds after the code was asked (testApp's clock starts at 15:00).
+const after = (seconds: number): string =>
+  new Date(Date.parse("2026-12-16T15:00:00.000Z") + seconds * 1000).toISOString();
+const { computerCodeSeconds: lasts } = securityLimits;
+
 describe("entering the computer with the phone", () => {
   it("RF-US-02: the phone reads, approves, and the computer goes in with a computer session", async () => {
     const w = await world();
     expect(w.code).toEqual({
       code: expect.stringMatching(/^[\w-]{22}$/),
       secret: expect.stringMatching(/^[\w-]{43}$/),
-      seconds: 60,
+      seconds: lasts,
     });
     const first = wait(w, "new");
     expect(await (await read(w)).json()).toEqual({
@@ -100,23 +106,23 @@ describe("which computer asked (QRLjacking)", () => {
 });
 
 describe("a code that no longer serves", () => {
-  it("RF-US-02: a code not read within 60 s expires", async () => {
+  it("RF-US-02, RF-CF-17: a code not read within computerCodeSeconds expires", async () => {
     const w = await world();
     const waiting = wait(w, "new");
-    w.app.setNow("2026-12-16T15:01:00.000Z");
+    w.app.setNow(after(lasts));
     expect(await codeOf(await read(w))).toEqual([410, "code_expired"]);
     expect(await wait(w, "new")).toBe("expired");
     await w.ask("new", computer({}, w.ip));
     expect(await waiting).toBe("expired");
   });
 
-  it("RF-US-02: once read, the fingerprint has 60 s more", async () => {
+  it("RF-US-02, RF-CF-17: once read, the fingerprint has computerCodeSeconds more", async () => {
     const w = await world();
-    w.app.setNow("2026-12-16T15:00:50.000Z");
+    w.app.setNow(after(lasts - 10));
     await read(w);
-    w.app.setNow("2026-12-16T15:01:49.000Z");
+    w.app.setNow(after(2 * lasts - 11));
     expect((await approve(w)).status).toBe(200);
-    w.app.setNow("2026-12-16T15:02:50.000Z");
+    w.app.setNow(after(2 * lasts - 10));
     expect(await codeOf(await enter(w))).toEqual([410, "code_expired"]);
   });
 

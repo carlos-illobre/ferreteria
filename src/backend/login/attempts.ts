@@ -1,12 +1,13 @@
-// The limit of failed sign-in attempts per IP (ADR-0031 §8, ADR-0043 §5): after 10 in 15 minutes the sign-in
-// routes refuse that address until the window ends. Only failures count: the shop's three users share one IP.
+// The limit of failed sign-in attempts per IP (ADR-0031 §8, ADR-0043 §5): after signInFailures in
+// signInFailureMinutes (securityLimits) the sign-in routes refuse that address until the window ends. Only failures count: the shop's three users share one IP.
 // Kept in the instance's memory, so a deploy resets it (ADR-0043, accepted). The address: clientIp.ts.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
+import { securityLimits } from "@shared/security/securityLimits";
 import { clientIp } from "./clientIp";
 
-const maxFailures = 10;
-const windowMs = 15 * 60 * 1000;
+const maxFailures = securityLimits.signInFailures;
+const windowMs = securityLimits.signInFailureMinutes * 60 * 1000;
 // Past this many addresses, the ones whose window ended are forgotten.
 const pruneAt = 1000;
 

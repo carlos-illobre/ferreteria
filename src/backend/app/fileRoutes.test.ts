@@ -1,9 +1,11 @@
 // ADR-0043 §3 and §5: Caddy's body limits per route (deploy/site.caddy) name exactly the routes whose backend
 // takes a file: it walks every action of every <feature>/routes.ts, so a new photo or sheet route that is missing
 // in Caddy (or a route that no longer takes one) fails here. A route takes a kind when it raises the body's
-// limit to that kind's (saveFile, phonePhoto); every other route stays at 100 KB.
+// limit to that kind's (saveFile, phonePhoto); every other route stays at requestBytes. Caddy's sizes are the same
+// numbers as securityLimits (inventario de números §2): changing one is changing both.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { securityLimits } from "@shared/security/securityLimits";
 import { featureModules } from "./featureModules";
 import { featureRoutes } from "./featureRoutes";
 import { fileKinds } from "./fileKinds";
@@ -63,5 +65,26 @@ describe("Caddy's body limits per route", () => {
     const [sheet] = pathsIn("sheet");
     expect(sheet).toEqual(await routesRaisingTo(fileKinds.csv.contentType));
     expect(pathsIn("other")[1]).toEqual(sheet);
+  });
+});
+
+// Caddy's max_size of a matcher, in bytes.
+const caddyBytes = (matcher: string): number => {
+  const start = site.findIndex((line) => line.trim() === `request_body @${matcher} {`);
+  const [, size, unit] = /max_size (\d+)(KiB|MiB)/.exec(site[start + 1] ?? "") ?? [];
+  return Number(size) * (unit === "MiB" ? 1024 * 1024 : 1024);
+};
+
+describe("Caddy's sizes", () => {
+  it("ADR-0043 §5, RF-CF-17: they are securityLimits' own", () => {
+    expect([caddyBytes("photo"), caddyBytes("sheet"), caddyBytes("other")]).toEqual([
+      securityLimits.photoBytes,
+      securityLimits.sheetBytes,
+      securityLimits.requestBytes,
+    ]);
+    expect(Object.values(fileKinds).map(({ maxBytes }) => maxBytes)).toEqual([
+      securityLimits.photoBytes,
+      ...Array(3).fill(securityLimits.sheetBytes),
+    ]);
   });
 });

@@ -29,27 +29,32 @@ const byEnvironment = (produccion: number, pruebas: number): Record<BackupEnviro
   pruebas,
 });
 
-const limits = securityLimits;
+const limits = securityLimits.backupSettings;
 const yesNo = { unit: "switch", initial: 1, min: 0, max: 1 } as const;
 
 export const backupSettings = {
-  backupEveryHours: { unit: "hours", initial: byEnvironment(2, 8), ...limits.backupEveryHours },
+  backupEveryHours: { unit: "hours", initial: byEnvironment(2, 8), ...limits.everyHours },
   backupClosingCopy: yesNo,
-  backupClosingMinutes: { unit: "minutes", initial: 15, ...limits.backupClosingMinutes },
+  backupClosingMinutes: { unit: "minutes", initial: 15, ...limits.closingCopyMinutes },
   backupSkipUnchanged: yesNo,
-  backupKeepFrequent: { unit: "copies", initial: byEnvironment(8, 0), ...limits.backupKeepFrequent },
-  backupKeepDaily: { unit: "copies", initial: byEnvironment(7, 3), ...limits.backupKeepDaily },
-  backupKeepWeekly: { unit: "copies", initial: byEnvironment(4, 1), ...limits.backupKeepWeekly },
-  backupKeepMonthly: { unit: "copies", initial: byEnvironment(12, 0), ...limits.backupKeepMonthly },
-  backupAnnualYears: { unit: "years", initial: byEnvironment(10, 0), ...limits.backupAnnualYears },
-  backupAnnualNoticeDays: { unit: "days", initial: 30, ...limits.backupAnnualNoticeDays },
-  backupKeepManual: { unit: "copies", initial: byEnvironment(3, 1), ...limits.backupKeepManual },
-  backupTestEveryDays: { unit: "days", initial: 7, ...limits.backupTestEveryDays },
-  backupTestMinutes: { unit: "minutes", initial: 60, ...limits.backupTestMinutes },
-  backupTestSlowMinutes: { unit: "minutes", initial: 30, ...limits.backupTestSlowMinutes },
-  backupFreeSpacePercent: { unit: "percent", initial: 10, ...limits.backupFreeSpacePercent },
-  backupSizeJumpPercent: { unit: "percent", initial: 50, ...limits.backupSizeJumpPercent },
-  backupUncopiedHours: { unit: "hours", initial: byEnvironment(4, 24), ...limits.backupUncopiedHours },
+  backupKeepFrequent: { unit: "copies", initial: byEnvironment(8, 0), ...limits.frequentKept },
+  backupKeepDaily: { unit: "copies", initial: byEnvironment(7, 3), ...limits.dailyKept },
+  backupKeepWeekly: { unit: "copies", initial: byEnvironment(4, 1), ...limits.weeklyKept },
+  backupKeepMonthly: { unit: "copies", initial: byEnvironment(12, 0), ...limits.monthlyKept },
+  backupAnnualYears: {
+    unit: "years",
+    initial: byEnvironment(10, 0),
+    min: byEnvironment(limits.annualYears.min.production, limits.annualYears.min.tests),
+    max: limits.annualYears.max,
+  },
+  backupAnnualNoticeDays: { unit: "days", initial: 30, ...limits.annualNoticeDays },
+  backupKeepManual: { unit: "copies", initial: byEnvironment(3, 1), ...limits.manualKept },
+  backupTestEveryDays: { unit: "days", initial: 7, ...limits.restoreTestDays },
+  backupTestMinutes: { unit: "minutes", initial: 60, ...limits.restoreTestMinutes },
+  backupTestSlowMinutes: { unit: "minutes", initial: 30, ...limits.restoreTestWarnMinutes },
+  backupFreeSpacePercent: { unit: "percent", initial: 10, ...limits.freeSpacePct },
+  backupSizeJumpPercent: { unit: "percent", initial: 50, ...limits.sizeChangePct },
+  backupUncopiedHours: { unit: "hours", initial: byEnvironment(4, 24), ...limits.uncopiedHours },
   // The other numbers of the copies (business, not security): their field is of «Todo número se configura en
   // Administración». Tries of a request to Drive on a network error or a 5xx (ADR-0048 §9).
   backupDriveTries: { unit: "times", initial: 3, min: 1, max: 5 },

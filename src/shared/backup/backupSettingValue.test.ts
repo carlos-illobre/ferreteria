@@ -52,16 +52,30 @@ describe("backup settings", () => {
   });
 
   it("RF-CF-17: every floor and ceiling of the 15 numbers is the one of securityLimits.ts", () => {
-    const settings: Record<string, { unit: string; min: unknown; max: number }> = backupSettings;
-    const limits: Record<string, unknown> = securityLimits;
-    const numbers = [...table.map(([id]) => id), "backupAnnualYears"].filter(
-      (id) => settings[id]?.unit !== "switch",
-    );
-    expect(numbers).toHaveLength(15);
-    for (const id of numbers) {
-      const { min, max } = settings[id] ?? {};
-      expect(limits[id]).toEqual({ min, max });
-    }
+    const limits = securityLimits.backupSettings;
+    const pairs: [BackupSettingId, { min: unknown; max: number }][] = [
+      ["backupEveryHours", limits.everyHours],
+      ["backupClosingMinutes", limits.closingCopyMinutes],
+      ["backupKeepFrequent", limits.frequentKept],
+      ["backupKeepDaily", limits.dailyKept],
+      ["backupKeepWeekly", limits.weeklyKept],
+      ["backupKeepMonthly", limits.monthlyKept],
+      ["backupAnnualNoticeDays", limits.annualNoticeDays],
+      ["backupKeepManual", limits.manualKept],
+      ["backupTestEveryDays", limits.restoreTestDays],
+      ["backupTestMinutes", limits.restoreTestMinutes],
+      ["backupTestSlowMinutes", limits.restoreTestWarnMinutes],
+      ["backupFreeSpacePercent", limits.freeSpacePct],
+      ["backupSizeJumpPercent", limits.sizeChangePct],
+      ["backupUncopiedHours", limits.uncopiedHours],
+    ];
+    expect(pairs).toHaveLength(Object.keys(limits).length - 1);
+    for (const [id, { min, max }] of pairs) expect(backupSettings[id]).toMatchObject({ min, max });
+    const { min, max } = limits.annualYears;
+    expect(backupSettings.backupAnnualYears).toMatchObject({
+      min: { produccion: min.production, pruebas: min.tests },
+      max,
+    });
   });
 
   it("RF-CF-04: a whole number in range only", () => {
