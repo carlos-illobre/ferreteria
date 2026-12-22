@@ -95,4 +95,6 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
   await isRemoved;
 
   await deleteRole(page);
+  // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
+  await other.context().close();
 });

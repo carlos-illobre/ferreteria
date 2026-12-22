@@ -48,6 +48,8 @@ test("RF-US-22: «Mostrador» ve Vender y Productos, sin cambiar productos ni su
   await expect(phone.getByRole("button", { name: /^Sumar al pedido/ })).toHaveCount(0);
   await expect(phone.getByRole("button", { name: "Actualizar el código de barras" })).toHaveCount(0);
   await expect(phone.getByRole("radiogroup", { name: "Porcentaje" })).toHaveCount(0);
+  // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
+  await phone.context().close();
 });
 
 const answered = (page: Page, path: string): Promise<Response> =>
@@ -72,12 +74,17 @@ test("RF-US-24: a quien le quitan un rol con la pantalla abierta, la pantalla le
 }) => {
   await signedIn(page, "/admin");
   await switchCounter(page, "/api/admin/giveRole");
+  // Without the config's options a context of its own lets the service worker in, which downloads the whole build
+  // while the screen loads.
   const other = await (
-    await browser.newContext({ baseURL: String(test.info().project.use.baseURL) })
+    await browser.newContext({ baseURL: String(test.info().project.use.baseURL), serviceWorkers: "block" })
   ).newPage();
   await signedIn(other, "/catalog", e2eNoRolesToken);
-  await expect(other.getByText("Cable unipolar").first()).toBeVisible();
+  // A new device downloads the whole catalog first («Preparando los productos…»): like a page load, a busy machine
+  // stretches it past expect's 5 s, so the products are awaited within the test's own time.
+  await other.getByText("Cable unipolar").first().waitFor();
   await switchCounter(page, "/api/admin/takeRole");
   await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
   await expect(menu(other).getByRole("button", { name: "Listas de precios" })).toHaveCount(0);
+  await other.context().close();
 });

@@ -44,6 +44,8 @@ const removeThirdUser = async (browser: Browser): Promise<void> => {
   const removed = admin.waitForResponse((r) => r.url().endsWith("/api/admin/removeUser") && r.ok());
   await row.getByRole("button", { name: "Quitar el acceso" }).click();
   await removed;
+  // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
+  await admin.context().close();
 };
 
 const isOut = async (page: Page): Promise<void> => {
@@ -62,6 +64,7 @@ test("RF-US-31: al quitar el correo de una cuenta, su compu y su celular abierto
   await isOut(page);
   await expect(page.getByText("Entrá con tu celular")).toBeVisible();
   await isOut(phone);
+  await phone.context().close();
 });
 
 test("RF-US-31: una sesión que solo venció abre el ingreso y el dispositivo guarda el catálogo", async ({
