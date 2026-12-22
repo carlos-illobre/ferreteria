@@ -18,6 +18,8 @@
 - Algunos números protegen la seguridad: la ventana de la confirmación (5 minutos, ADR-0047 §8), la de la prueba
   reciente para registrar una huella (10 minutos, RF-US-33), los límites de códigos del QR (10 por red, 1000 en total,
   60 s, ADR-0031 §4), los límites de intentos de ingreso.
+- El responsable decidió que los números que ponen en riesgo la seguridad **no se editan desde Administración**, y que
+  no quedan sueltos en el código sino juntos en un archivo de configuración del repositorio.
 - Una sesión robada y confirmada es la amenaza que manda: no le tiene que alcanzar para mover el ancla, cambiar el
   ingreso, dejar a todos sin entrar ni debilitar la seguridad sin que el responsable se entere.
 
@@ -28,8 +30,10 @@
 | | Todo en `env`, por la terminal | Un solo lugar; el contenedor no lo escribe | Rotar una clave o cambiar un correo público pide SSH; contra el pedido del responsable |
 | | Todo desde Administración | Todo en un lugar | Un error o una sesión robada cambia el cliente del ingreso o el ancla y nadie más entra a arreglarlo |
 | | Los secretos en la base | Un solo lugar con los ajustes | Entrarían en cada copia de seguridad (ADR-0048) |
-| Números de seguridad | **En Administración, con mínimo y máximo fijos en el código, permiso exclusivo, confirmación y aviso** | Se ajustan sin programar; el código pone el piso | Hay que decidir y probar cada límite |
-| | Fijos en el código | Nadie los debilita | Contra RF-CF-03 |
+| Números de seguridad | **Todos juntos en el archivo de configuración de seguridad del repositorio, que se cambia por PR** | Ni un error ni una sesión robada los debilita; un solo lugar para verlos; cada cambio pasa por la revisión; pruebas y producción usan los mismos | Ajustarlos pide un PR y un despliegue |
+| | Un archivo en el servidor, cambiado por SSH | Se cambia sin desplegar | Cada servidor con los suyos, sin revisión ni historia; uno más que cuidar al restaurar |
+| | Constantes sueltas en el código | Nadie los debilita | Repartidos por el código; un número que usan el servidor y la pantalla se desincroniza |
+| | En Administración, con mínimo y máximo fijos, permiso exclusivo, confirmación y aviso | Se ajustan desde una pantalla | Una sesión robada y confirmada los lleva al borde del límite; hay que decidir y probar cada límite |
 | | En Administración sin límites | Lo más flexible | Una sesión robada abre la puerta (por ejemplo, una confirmación de un año) |
 
 ## Decisión
@@ -71,19 +75,27 @@
    nueva queda lista sin entrar a la aplicación.
 5. **Lo que la aplicación nunca ve queda afuera de ella**, porque Ferrebress no puede ni debe tocarlo: el canal del
    despliegue, los secretos de GitHub Actions y la configuración de TLS y de Caddy.
-6. **Todo número que afecta a la aplicación se configura en Administración** (RF-CF-03), también los horarios y las
-   frecuencias.
-   - Los **números de seguridad** tienen un mínimo y un máximo **fijos en el código**: Administración no los puede
-     llevar más allá de un límite seguro. Ejemplos: la ventana de la confirmación, la de la prueba reciente para
-     registrar una huella, los límites de los códigos del QR, los límites de intentos de ingreso.
-   - Un número de seguridad cambia solo con un permiso exclusivo y confirmación, y deja un aviso de «Avisos por
-     permiso» (con quién, el valor anterior y el nuevo), arriba de la pantalla donde se cambia, a todos los que
-     tienen el permiso que lo cambia.
-   - Los números del negocio siguen la regla común de los parámetros (permiso «Parámetros», validados con su rango).
+6. **Todo número del negocio que afecta a la aplicación se configura en Administración** (RF-CF-03), también los
+   horarios y las frecuencias.
+   - Los números del negocio siguen la regla común de los parámetros (permiso «Parámetros», validados con su mínimo y
+     su máximo).
+   - **Los números de seguridad no se editan desde Administración** (RF-CF-17): viven todos juntos en el **archivo de
+     configuración de seguridad**, `src/shared/security/securityLimits.ts`, nunca como constantes sueltas. Cada uno
+     lleva su nombre y una línea de para qué sirve. Es un archivo de `src/shared/` porque el servidor y la pantalla
+     leen de ahí el mismo número (como el vencimiento del QR). Se cambia por PR y llega con el despliegue al mergear:
+     pruebas y producción usan los mismos, y no lleva mínimo ni máximo porque cada cambio pasa por la revisión. Nunca
+     guarda secretos, hosts ni direcciones. Un módulo de `src/modules/` los recibe del anfitrión. Ejemplos: la ventana de la confirmación, la de la prueba reciente para
+     registrar una huella, los límites de los códigos del QR, los límites de intentos de ingreso, la duración de las
+     sesiones y los tamaños máximos de lo que se recibe.
+   - **Los ajustes del negocio con un piso de seguridad** (las copias de seguridad, ADR-0048 §8; cuánto se guarda la
+     actividad y cada cuántos días se revisa la cadena, RF-AU-15 y RF-AU-16) siguen en Administración, con su permiso
+     exclusivo y su confirmación; su mínimo y su máximo viven en `securityLimits.ts`, con su nombre y su línea. Desde
+     una pantalla se los mueve dentro de esos límites, nunca por debajo del piso.
+   - Lo que vive en `deploy/` (memoria y CPU del contenedor, tiempos del despliegue) queda fuera de Administración (§5).
    - **Este ADR no cambia los números de hoy.** La ampliación «Todo número se configura en Administración»
-     ([ampliaciones.md](../plan/ampliaciones.md)) empieza con un inventario de los números fijos del código, cada uno
-     clasificado como del negocio o de seguridad y con sus límites propuestos; el responsable lo aprueba antes de
-     construir. Las copias de seguridad (ADR-0048 §8) ya siguen esta regla.
+     ([ampliaciones.md](../plan/ampliaciones.md)) parte del
+     [inventario de los números fijos del código](../analisis/inventario-de-numeros.md), cada uno clasificado como del
+     negocio, de seguridad o técnico; el responsable lo aprueba antes de construir.
 7. **Qué construye cada ampliación:** las copias de seguridad, solo `data/secrets/` y el token de Drive. Las pantallas
    del grupo 2 **y las del grupo 3** (`CONTACT_EMAIL` y `GITHUB_ISSUES_REPO`, que van con el token de GitHub) son la
    ampliación «Secretos desde Administración». Hasta entonces, todo sigue en `env` por la terminal.
@@ -93,7 +105,7 @@
   dejan a todos afuera ni cambian el ingreso o el ancla. Los demás secretos, solo de escritura y fuera de la base, no
   se filtran por una pantalla, una copia ni un registro; el permiso exclusivo con confirmación pide la huella o Google
   justo antes; el aviso hace que un cambio no esperado se vea enseguida; la validación evita guardar uno roto. Los
-  límites en el código impiden debilitar la seguridad desde Administración.
+  números de seguridad, fuera de Administración, no se pueden debilitar desde una pantalla.
 - **Agentes y KISS (4):** tres lugares con una regla cada uno, en vez de una excepción por valor.
 
 ## Lo que se pierde
@@ -105,7 +117,8 @@
   sesión robada puede pasar uno o dos días sin que nadie se entere, y si nadie la abre en `noticeDays` días, el aviso desaparece
   sin haberse visto.
 - Después de restaurar en una máquina nueva hay que volver a cargar los secretos del grupo 2 y reconectar Drive.
-- Cada número de seguridad necesita su límite decidido y probado.
+- Cambiar un número de seguridad (por ejemplo, alargar la sesión del celular) no se hace desde una pantalla: se cambia
+  el archivo de configuración de seguridad.
 - Un ajuste del grupo 3 que se cambia en `env` después de la primera vez no hace nada: manda la base.
 
 ## Se revisa si

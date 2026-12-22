@@ -1,0 +1,65 @@
+// Which tables a backup keeps (RF-CF-06, ADR-0048 §4): before checking a snapshot, the technical tables are
+// emptied and their sqlite_sequence rows deleted; the business ones keep their rows. Every table of the migrated
+// schema is listed here; a new table is classified in the PR of its migration.
+import type { Database } from "@backend/db/schema";
+import type { KpiViews } from "@backend/db/tables/kpi";
+
+// business: a datum of the store, restored with the backup. technical: state of the server (metrics, runs,
+// sessions, passkeys, saved answers, notices), empty after a restore.
+export type TableKind = "business" | "technical";
+
+// The kpi_* views hold no rows of their own: they are derived from the business tables.
+type TableName = Exclude<keyof Database, keyof KpiViews> | "kysely_migration" | "kysely_migration_lock";
+
+export const tableKinds: Record<TableName, TableKind> = {
+  account_imputation: "business",
+  account_payment: "business",
+  ai_example: "business",
+  ai_reading: "business",
+  anomaly: "business",
+  authorized_user: "business",
+  cash_count: "business",
+  cash_register: "business",
+  counter: "business",
+  customer: "business",
+  daily_run: "technical",
+  feedback_report: "business",
+  feedback_shot: "business",
+  fixed_cost: "business",
+  fixed_cost_category: "business",
+  idempotency: "technical",
+  invoice_cost: "business",
+  // They say which migrations the backup has (ADR-0048 §12).
+  kysely_migration: "business",
+  kysely_migration_lock: "business",
+  list_import: "business",
+  list_price_change: "business",
+  manual_price: "business",
+  metric_hour: "technical",
+  param: "business",
+  parser_vat: "business",
+  // After a restore everyone enrolls their phone again: a phone revoked after the backup never comes back.
+  passkey: "technical",
+  permission_notice: "technical",
+  product: "business",
+  product_barcode: "business",
+  purchase_order: "business",
+  purchase_order_line: "business",
+  receiving: "business",
+  receiving_line: "business",
+  recount: "business",
+  role: "business",
+  role_permission: "business",
+  sale: "business",
+  sale_line: "business",
+  sale_return: "business",
+  sale_return_line: "business",
+  server_run: "technical",
+  session: "technical",
+  stock_movement: "business",
+  supplier: "business",
+  supplier_invoice: "business",
+  supplier_sheet: "business",
+  user_preference: "business",
+  user_role: "business",
+};

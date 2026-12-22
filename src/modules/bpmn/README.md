@@ -30,6 +30,10 @@ this README with the functions, the tables, the adoption steps and the tests the
 - `client/` is the editor and viewer. Unlike the other modules' `client/` (DOM TypeScript, no framework), this one
   also imports `preact` and `@preact/signals`. A host on another framework mounts it in a container element.
 
+**Dependencies** (exact versions in the host's `package.json`): `saxen` 12.1.0 (MIT, no dependencies of its own)
+and `valibot` in `shared/`; also `kysely` (no raw SQL) in `server/`; `preact` and `@preact/signals` in `client/`.
+Nothing else: no bpmn-js, diagram-js or bpmn-moddle. Ferrebress's ESLint enforces each part's list.
+
 ## What full BPMN 2.0 still needs
 
 A reference list. **Effort:** small (one task), medium (two or three), large (more). **Room:** whether the design

@@ -19,8 +19,9 @@
 - El destino es el Google Drive del responsable (varios TB libres, verificación en dos pasos activada), configurado
   desde Administración. El mismo Drive lo usan otros proyectos suyos, cada uno con pruebas y producción: nada se
   mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante, quizás otros proveedores.
-- Todo número que afecta a la aplicación, también horarios y frecuencias, se configura en Administración dentro de
-  límites fijos en el código (RF-CF-03, RF-CF-17, ADR-0049). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
+- Todo número del negocio que afecta a la aplicación, también horarios y frecuencias, se configura en Administración
+  dentro de límites fijos en el código (RF-CF-03, ADR-0049); los de seguridad no se editan desde Administración
+  (RF-CF-17). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
   fuera de la base (ADR-0049).
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
@@ -171,9 +172,11 @@
      la tabla) las tablas técnicas y borra sus filas de `sqlite_sequence`, y compacta la toma (`VACUUM`). El esquema
      queda entero: la base restaurada abre con todas sus tablas y las técnicas empiezan vacías.
      - Técnicas: las métricas (`metric_hour`), las tareas del día (`daily_run`), los arranques (`server_run`), las
-       sesiones y el estado de ingreso y confirmación (`session`), `idempotency`, `backup_run`, la
-       tabla de «Avisos por permiso» (`permission_notice`) y toda otra que no sea un dato del negocio. No volver a
-       traer sesiones viejas es además más seguro: después de restaurar, todos vuelven a entrar.
+       sesiones y el estado de ingreso y confirmación (`session`), las llaves de acceso de los
+       celulares (`passkey`), `idempotency`, `backup_run`, la tabla de «Avisos por permiso» (`permission_notice`) y
+       toda otra que no sea un dato del negocio. No volver a traer sesiones ni llaves viejas es además más seguro:
+       después de restaurar, todos vuelven a entrar y vuelven a registrar el celular, y un celular dado de baja
+       después de la copia no vuelve.
      - **No son técnicas** `kysely_migration` y `kysely_migration_lock`: quedan con sus filas, porque dicen qué
        migraciones tiene la copia (§12). El registro de actividad (ADR-0050) es un dato del negocio.
      - **La lista vive en `src/backend/backup/tableKinds.ts`:** cada tabla está como `business` o `technical`, y
@@ -265,7 +268,9 @@
      juntar años de datos inventados.
 
 8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y un aviso de «Avisos por
-   permiso» en cada cambio (RF-CF-17, §11.10). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
+   permiso» en cada cambio (§11.10). Los mínimos y máximos son de seguridad: viven en el archivo de configuración de
+   seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6), cada uno con su nombre y una línea de
+   para qué sirve, y se cambian por PR. Cada servidor tiene su base; el inicial
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|
@@ -466,8 +471,8 @@
 - **Sin registro de supresiones:** un dato suprimido sigue en las copias hasta que vencen (hasta 10 años en las
   anuales), y después de restaurar hay que volver a borrar a mano a quienes lo pidieron después de la fecha de la
   copia; si se olvida, sus datos vuelven a la base.
-- **La copia no lleva las tablas técnicas:** después de restaurar, todos vuelven a entrar, las métricas y los avisos
-  empiezan vacíos y `backup_run` se rearma desde Drive.
+- **La copia no lleva las tablas técnicas:** después de restaurar, todos vuelven a entrar y vuelven a registrar el
+  celular, las métricas y los avisos empiezan vacíos y `backup_run` se rearma desde Drive.
 - Un paso a mano en Drive por ambiente (mover la carpeta) y otro por mes (el resguardo); un proyecto de Google Cloud
   por ambiente.
 - Un temporizador dentro del servidor (§6); si el servidor está caído a la hora, la tarea se hace al volver.
