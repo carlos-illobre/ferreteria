@@ -1807,7 +1807,7 @@ hecha
   la huella y la huella que muestra `GET /api/login/account` (CU-02).
 
 **L4 · Google y la confirmación en el módulo** (RF-US-01, RF-US-28, RF-US-29, CU-01; ADR-0031 §1, ADR-0047 §8) — M ·
-pendiente
+hecha
 - **Depende de:** L3.
 - **Lee:** ADR-0031 §1, ADR-0047 §8; `src/backend/login/google.ts`, `googleCallback.ts`, `googleSignIn.ts`,
   `googleConfirm.ts`, `confirmSession.ts`, `confirmFingerprint.ts`, `testGoogle.ts`.

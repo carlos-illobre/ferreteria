@@ -9,10 +9,13 @@ import type {
 } from "@simplewebauthn/server";
 import type { Context, MiddlewareHandler } from "hono";
 import { createAttempts, type Attempts } from "./attempts";
-import { createChallenges, type Challenges } from "./challenges";
+import { createChallenges } from "./challenges";
+import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
 import { endUserSessions } from "./endUserSessions";
 import { fingerprintOptions } from "./fingerprintOptions";
 import { findSession } from "./findSession";
+import { startConfirm } from "./googleConfirm";
+import { finishGoogle, startGoogle } from "./googleSignIn";
 import { lastPasskeyAt } from "./lastPasskeyAt";
 import { saveFingerprint } from "./saveFingerprint";
 import { sessionCheck } from "./sessionCheck";
@@ -24,12 +27,10 @@ import { tokenHashOf } from "./tokenHashOf";
 import { unlockOptions } from "./unlockOptions";
 import { unlockSession } from "./unlockSession";
 
-// The memory the host's own Google, confirmation and computer's code still use (with fingerprintCheck,
-// limitedAttempt and phoneSession of this folder), until cards L4 and L5 of docs/plan/construccion.md bring those
-// operations into the module.
+// The memory the host's own computer's code still uses (with fingerprintCheck, limitedAttempt and phoneSession of this
+// folder), until card L5 of docs/plan/construccion.md brings those operations into the module.
 export interface SigninPieces<E extends SigninEnv> {
   attempts: Attempts<E>;
-  challenges: Challenges;
 }
 
 export interface Signin<E extends SigninEnv> {
@@ -38,6 +39,16 @@ export interface Signin<E extends SigninEnv> {
   tokenHashOf: (c: Context<E>) => string;
   // For the operations that end in a session: Google and the computer's code.
   startSession: (c: Context<E>, session: NewSession) => Promise<void>;
+  // Google: the start (?device=) and the return, which signs in or ends a confirmation.
+  startGoogle: (c: Context<E>) => Promise<Response>;
+  finishGoogle: (c: Context<E>) => Promise<Response>;
+  // Confirming this session (RF-US-29): Google again, or the fingerprint again.
+  startConfirm: (c: Context<E>, back: string) => Promise<{ url: string }>;
+  confirmOptions: (c: Context<E>) => Promise<PublicKeyCredentialRequestOptionsJSON>;
+  confirmByFingerprint: (
+    c: Context<E>,
+    response: AuthenticationResponseJSON,
+  ) => Promise<{ isConfirmed: true }>;
   fingerprintOptions: (c: Context<E>) => Promise<PublicKeyCredentialCreationOptionsJSON>;
   saveFingerprint: (c: Context<E>, response: RegistrationResponseJSON) => Promise<{ isSaved: true }>;
   unlockOptions: (c: Context<E>) => Promise<PublicKeyCredentialRequestOptionsJSON>;
@@ -59,6 +70,11 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     findSession: (c) => findSession(setup, c),
     tokenHashOf,
     startSession: (c, session) => startSession(setup, c, session),
+    startGoogle: (c) => startGoogle(state, c),
+    finishGoogle: (c) => finishGoogle(state, c),
+    startConfirm: (c, back) => startConfirm(state, c, back),
+    confirmOptions: (c) => confirmOptions(state, c),
+    confirmByFingerprint: (c, response) => confirmByFingerprint(state, c, response),
     fingerprintOptions: (c) => fingerprintOptions(state, c),
     saveFingerprint: (c, response) => saveFingerprint(state, c, response),
     unlockOptions: (c) => unlockOptions(state, c),
@@ -66,6 +82,6 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     signOut: (c) => signOut(setup, c),
     endUserSessions,
     lastPasskeyAt,
-    pieces: { attempts: state.attempts, challenges: state.challenges },
+    pieces: { attempts: state.attempts },
   };
 };

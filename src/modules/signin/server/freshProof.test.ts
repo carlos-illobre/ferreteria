@@ -1,7 +1,7 @@
 // RF-US-33: a new fingerprint needs a fresh proof of who acts (RF-US-29; ADR-0047 §8, ADR-0031 §3; audit S1 SRV-1),
 // with the real WebAuthn checks: the phone's Google sign-in in the last freshProofMinutes, or the session confirmed. A
-// copied cookie of an unlocked phone cannot add its own fingerprint. That it still cannot give power with it: the
-// host's own test (backend/login/fingerprintRoutes.test.ts).
+// copied cookie of an unlocked phone cannot add its own fingerprint, nor confirm who acts with it. That it still cannot
+// give power: the host's own test (backend/login/fingerprintRoutes.test.ts).
 import { describe, expect, it } from "vitest";
 import { defaultSigninLimits } from "./defaultSigninLimits";
 import { hashToken } from "./hashToken";
@@ -32,6 +32,12 @@ const unlock = async ({ host, cookie }: Phone, key: SoftAuthenticator): Promise<
   return host.post("/fingerprint/unlock", { cookie, body: key.assert(await challengeOf(asked)) });
 };
 
+const confirm = async ({ host, cookie }: Phone, key: SoftAuthenticator): Promise<Response> => {
+  const asked = await host.post("/confirm/options", { cookie });
+  if (!asked.ok) return asked;
+  return host.post("/confirm/fingerprint", { cookie, body: key.assert(await challengeOf(asked)) });
+};
+
 const newPhone = async (): Promise<Phone> => {
   const host = await testHost();
   return { host, cookie: (await host.enter("u1", "phone")).cookie };
@@ -51,6 +57,26 @@ describe("registering a fingerprint needs a fresh proof", () => {
     expect(await answerOf(await register(phone, key))).toEqual([200, { isSaved: true }]);
     phone.host.setNow("2026-12-17T11:00:00.000Z");
     expect(await answerOf(await unlock(phone, key))).toEqual([200, { isUnlocked: true }]);
+  });
+
+  it("RF-US-33, RF-US-29: registered right after Google, the fingerprint confirms who acts later", async () => {
+    const phone = await newPhone();
+    const key = softAuthenticator();
+    await register(phone, key);
+    phone.host.setNow("2026-12-16T20:00:00.000Z");
+    expect(await answerOf(await confirm(phone, key))).toEqual([200, { isConfirmed: true }]);
+  });
+
+  it("RF-US-33, SRV-1: a fingerprint registered without a fresh proof confirms nothing", async () => {
+    const phone = await newPhone();
+    phone.host.setNow(minutesAfter(fresh));
+    const key = softAuthenticator();
+    await register(phone, key);
+    const answer = await confirm(phone, key);
+    expect([answer.status, await answer.json()]).toEqual([
+      409,
+      expect.objectContaining({ code: "no_fingerprint" }),
+    ]);
   });
 
   it("RF-US-33, SRV-1: freshProofMinutes after Google, an unlocked phone's cookie registers nothing", async () => {

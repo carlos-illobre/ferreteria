@@ -11,8 +11,6 @@ import {
   registrationSchema,
 } from "@modules/signin/shared/schemas";
 import { accountOf } from "./accountOf";
-import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
-import { startConfirm } from "./googleConfirm";
 
 export const routes = new Hono<AppEnv>()
   .get("/account", allow.signedIn, async (c) => c.json(await accountOf(c)))
@@ -20,11 +18,11 @@ export const routes = new Hono<AppEnv>()
   .post("/fingerprint/save", allow.signedIn, async (c) =>
     c.json(await signin.saveFingerprint(c, await validBody(c, registrationSchema))),
   )
-  .post("/confirm/options", allow.signedIn, async (c) => c.json(await confirmOptions(c)))
+  .post("/confirm/options", allow.signedIn, async (c) => c.json(await signin.confirmOptions(c)))
   .post("/confirm/fingerprint", allow.signedIn, async (c) =>
-    c.json(await confirmByFingerprint(c, await validBody(c, authenticationSchema))),
+    c.json(await signin.confirmByFingerprint(c, await validBody(c, authenticationSchema))),
   )
   .post("/confirm/google", allow.signedIn, async (c) =>
-    c.json(await startConfirm(c, (await validBody(c, googleConfirmSchema)).back)),
+    c.json(await signin.startConfirm(c, (await validBody(c, googleConfirmSchema)).back)),
   )
   .post("/signOut", allow.signedIn, async (c) => c.json(await signin.signOut(c)));

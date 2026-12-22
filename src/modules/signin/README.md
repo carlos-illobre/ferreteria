@@ -3,12 +3,13 @@
 For the AI agent of **another project** that wants sign-in and sessions. **Not fully extracted yet:** this README
 describes the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`). Here today: `shared/`, the
 tables, the migrations, `SigninError`, `hashToken`, `cookies.ts`, the sessions (`signinSetup.ts`, `createSignin`:
-`sessionCheck`, `findSession`, `tokenHashOf`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`) and the
-fingerprint (`fingerprintOptions`, `saveFingerprint`, `unlockOptions`, `unlockSession`, with the attempts and the
-challenges in `createSignin`'s memory); the rest still lives in Ferrebress (`src/backend/login/`), and cards L4 to L6
-of `docs/plan/construccion.md` move it. Until then `createSignin` also returns `pieces` (its attempts and
-challenges), which Ferrebress's Google, confirmation and computer's code use with this folder's `fingerprintCheck`,
-`limitedAttempt` and `phoneSession`; L4 and L5 take it away. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
+`sessionCheck`, `findSession`, `tokenHashOf`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`), the
+fingerprint (`fingerprintOptions`, `saveFingerprint`, `unlockOptions`, `unlockSession`), Google (`startGoogle`,
+`finishGoogle`) and the confirmation (`startConfirm`, `confirmOptions`, `confirmByFingerprint`), with the attempts and
+the challenges in `createSignin`'s memory; the computer's code still lives in Ferrebress (`src/backend/login/`), and
+cards L5 and L6 of `docs/plan/construccion.md` move it and the browser's side. Until then `createSignin` also returns
+`pieces` (its attempts), which Ferrebress's computer's code uses with this folder's `fingerprintCheck`,
+`limitedAttempt` and `phoneSession`; L5 takes it away. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
 module.
 
 ## What it does
@@ -29,7 +30,7 @@ module.
   per network (IPv4, or the IPv6 /64) and 1000 in all.
 - **Confirming a sensitive action:** the fingerprint again (phone) or Google again with `prompt=login` and
   `max_age=0` (computer; `auth_time` within a minute and the session's own email). It confirms **that session only**
-  for 5 minutes (`isConfirmed`). Who decides that an action needs it is not this module: with the access module,
+  for 5 minutes (`isConfirmed`) and keeps how (`confirmed_with`: `fingerprint` or `google`). Who decides that an action needs it is not this module: with the access module,
   `allow` answers 403 `confirm_needed` and the host calls these operations, then repeats the request.
 - **Attempt limits:** after 10 failed attempts in 15 minutes from one IP the sign-in operations answer 429; only
   failures count (a shop's users share one IP). WebAuthn challenges are used once and last 5 minutes.
@@ -62,7 +63,12 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   attempts.ts  limitedAttempt.ts  challenges.ts   failed attempts per IP, WebAuthn challenges used once
   siteOrigin.ts  phoneSession.ts  phoneOnly.ts  freshProof.ts  fingerprintCheck.ts
   fingerprintOptions.ts  saveFingerprint.ts  unlockOptions.ts  unlockSession.ts   the fingerprint, bound by createSignin
-  signinFixtures.ts softAuthenticator.ts googleFixtures.ts   the module's own test helpers
+  google.ts         google.start, google.grant, google.verifiedEmailOf: Google's code flow (PKCE, state, nonce) for a
+                    client and the parameters the caller asks; the host may use it for its own grants of that client
+  googleReturn.ts  googleSignIn.ts  googleConfirm.ts  confirmSession.ts  confirmFingerprint.ts
+                    Google to sign in and to confirm, the fingerprint to confirm, bound by createSignin
+  signinFixtures.ts  passkeyFixtures.ts  softAuthenticator.ts  googleFixtures.ts   the module's own test helpers
+                    (googleFixtures also runs through a host's own routes: GoogleBrowser)
 client/   browser only
   passkeyCeremony.ts   createPasskey(options), signWithPasskey(options) (load @simplewebauthn/browser when used),
                        isCeremonyCancelled(error)

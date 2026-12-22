@@ -2,7 +2,8 @@
 // no challenge or one already used; and the limit of failed attempts per address.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPasskey, assertion, testHost, type TestHost } from "./signinFixtures";
+import { addPasskey, assertion } from "./passkeyFixtures";
+import { testHost, type TestHost } from "./signinFixtures";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 afterEach(() => vi.resetAllMocks());
