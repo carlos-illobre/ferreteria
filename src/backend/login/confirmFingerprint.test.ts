@@ -1,5 +1,5 @@
 // The fingerprint again before a change of power (RF-US-29; ADR-0047 §8, ADR-0031 §3, §8): a fresh challenge for
-// this user's passkeys, answered by one of them with the user verified, confirms this session for 5 minutes, and no
+// this user's passkeys, answered by one of them with the user verified, confirms this session for confirmationMinutes (securityLimits), and no
 // other session of the same user.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,11 +7,15 @@ import { addSession } from "@backend/app/eventsFixtures";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
+import { securityLimits } from "@shared/security/securityLimits";
 import { addPasskey, assertion } from "./testPhone";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 afterEach(() => vi.resetAllMocks());
 
+// The instant these minutes after testApp's 15:00.
+const minutesAfter = (minutes: number): string =>
+  new Date(Date.parse("2026-12-16T15:00:00.000Z") + minutes * 60_000).toISOString();
 const options = (app: TestApp): Promise<Response> => app.request("/api/login/confirm/options", postJson({}));
 const answer = (app: TestApp, ip = "198.51.100.20", id?: string): Promise<Response> =>
   app.request("/api/login/confirm/fingerprint", postJson(assertion(id), { "X-Forwarded-For": ip }));
@@ -37,7 +41,7 @@ const withPasskey = async (): Promise<TestApp> => {
 };
 
 describe("confirming with the fingerprint", () => {
-  it("RF-US-29: asks for this user's passkeys with user verification, and confirms this session for 5 minutes", async () => {
+  it("RF-US-29, RF-CF-17: asks for this user's passkeys with user verification, and confirms for confirmationMinutes", async () => {
     const app = await withPasskey();
     const asked = (await (await options(app)).json()) as { challenge: string };
     expect(asked).toMatchObject({
@@ -49,7 +53,7 @@ describe("confirming with the fingerprint", () => {
     expect(webauthn.verifyAuthenticationResponse).toHaveBeenLastCalledWith(
       expect.objectContaining({ expectedChallenge: asked.challenge, requireUserVerification: true }),
     );
-    expect(await confirmedUntil(app)).toEqual(["2026-12-16T15:05:00.000Z"]);
+    expect(await confirmedUntil(app)).toEqual([minutesAfter(securityLimits.confirmationMinutes)]);
     expect(await app.db.selectFrom("passkey").select("counter").executeTakeFirst()).toEqual({ counter: 9 });
   });
 

@@ -296,8 +296,8 @@
      el permiso que hay que tener para verlo, el lugar de Administración donde se muestra y su texto, armado con
      sus parámetros de texto plano (nunca un correo). `noticesOf` se los manda solo a quien tiene ese permiso,
      igual que las partes de Administración (§3): a nadie más le llega. Se muestran arriba de su lugar, con la
-     fecha («Hoy, 09:12»), y se dejan de mostrar solos a los `noticeDays` días (7 al empezar, entre 1 y 60; un
-     ajuste guardado en `param`), contados al leer: sin botón, sin ruta y sin temporizador. `ownerRoles` pide
+     fecha («Hoy, 09:12»), y se dejan de mostrar solos a los `noticeDays` días (7, del archivo de configuración
+     de seguridad `src/shared/security/securityLimits.ts`; no se edita desde Administración, ADR-0049 §6), contados al leer: sin botón, sin ruta y sin temporizador. `ownerRoles` pide
      `fixed.giveSuperAdmin`, exclusivo, así que lo ven solo los SuperAdministradores, arriba de «Quién puede
      entrar» (en el celular, primero en la pantalla). Sus textos: «Al arrancar, el sistema le dio
      SuperAdministrador y Administrador a la cuenta del dueño, que todavía no entró nunca. Si no lo esperabas,

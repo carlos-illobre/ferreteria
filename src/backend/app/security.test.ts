@@ -5,6 +5,7 @@
 // without session, 403 from another site, 413 with too much body.
 import { describe, expect, it } from "vitest";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { securityLimits } from "@shared/security/securityLimits";
 import { allow, guardIds, isAllowGuard } from "./access";
 import { confirmedNow } from "./confirmFixtures";
 import { featureModules } from "./featureModules";
@@ -100,10 +101,10 @@ describe("security of every route", () => {
   });
 
   it.each(each(actions))(
-    "ADR-0043 §5: %s with more than 100 KB of body answers 413",
+    "ADR-0043 §5, RF-CF-17: %s with more than requestBytes of body answers 413",
     async (_, { method, path }) => {
       const { request } = await testApp();
-      const body = JSON.stringify({ text: "x".repeat(100 * 1024) });
+      const body = JSON.stringify({ text: "x".repeat(securityLimits.requestBytes) });
       expect((await request(path, { method, body })).status).toBe(413);
     },
   );

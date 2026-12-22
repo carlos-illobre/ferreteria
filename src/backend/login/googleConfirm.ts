@@ -1,7 +1,7 @@
 // RF-US-29 (ADR-0047 §8): Google again before a change of power. The screen starts it with this session (POST
 // /api/login/confirm/google {back}: same site only, so a link from elsewhere cannot start it, audit S1 SRV-6) and
 // gets Google's address; what the return must match, the screen to go back to and the session that asked are kept in
-// their own __Host- cookie for 10 minutes. The return, once, confirms only that session, only if Google asked just
+// their own __Host- cookie for googleReturnMinutes. The return, once, confirms only that session, only if Google asked just
 // now and for the session's own email; it ends on <screen>?google=<result>.
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -11,6 +11,7 @@ import { findSession } from "@backend/app/findSession";
 import { googleConfirmCookie as cookie } from "@modules/signin/server/cookies";
 import { confirmBackSchema } from "@modules/signin/shared/schemas";
 import type { GoogleConfirmResult } from "@modules/signin/shared/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { attempts } from "./attempts";
 import { confirmSession, requestTokenHash } from "./confirmSession";
 import { google, type GoogleChecks } from "./google";
@@ -32,7 +33,7 @@ export const forgetConfirm = (c: Context<AppEnv>): void => {
 export const startConfirm = async (c: Context<AppEnv>, back: string): Promise<{ url: string }> => {
   const { url, checks } = await google.start(googleCallback(c), "confirm");
   const kept = [checks.state, checks.nonce, checks.verifier, back, requestTokenHash(c)];
-  setCookie(c, cookie, kept.join("|"), { ...cookieOptions, maxAge: 600 });
+  setCookie(c, cookie, kept.join("|"), { ...cookieOptions, maxAge: securityLimits.googleReturnMinutes * 60 });
   return { url: url.href };
 };
 

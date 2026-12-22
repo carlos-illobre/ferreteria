@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { deleteFile } from "./deleteFile";
 import { saveFile } from "./saveFile";
@@ -16,6 +17,7 @@ const probe = new Hono<AppEnv>()
     await deleteFile(c.var.filesDir, await c.req.text());
     return c.json({});
   });
+const { photoBytes, sheetBytes } = securityLimits;
 const withProbe = { routes: { "../probe/routes.ts": { routes: probe } } };
 
 const bytes = (...parts: (string | number[])[]): Uint8Array =>
@@ -76,17 +78,17 @@ describe("files", () => {
   });
 
   it.each([
-    ["a 1 MB photo", webp(1024 * 1024), "image/webp", 200],
-    ["a photo over 5 MB", webp(5 * 1024 * 1024 + 1), "image/webp", 413],
-  ])("ADR-0043 §5: %s answers %s", async (...[, file, type, status]) => {
+    ["a photo of photoBytes", webp(photoBytes), "image/webp", 200],
+    ["a photo over photoBytes", webp(photoBytes + 1), "image/webp", 413],
+  ])("ADR-0043 §5, RF-CF-17: %s answers %s", async (...[, file, type, status]) => {
     const { request } = await testApp(withProbe);
     expect((await request("/api/probe/photo", upload(file, type))).status).toBe(status);
   });
 
   it.each([
-    ["a 6 MB sheet", 6 * 1024 * 1024, 200],
-    ["a sheet over 20 MB", 20 * 1024 * 1024 + 1, 413],
-  ])("ADR-0043 §5: %s answers %s", async (_, size, status) => {
+    ["a sheet of sheetBytes", sheetBytes, 200],
+    ["a sheet over sheetBytes", sheetBytes + 1, 413],
+  ])("ADR-0043 §5, RF-CF-17: %s answers %s", async (_, size, status) => {
     const { request } = await testApp(withProbe);
     const sheet = new Uint8Array(size).fill(0x41);
     expect((await request("/api/probe/sheet", upload(sheet, "text/csv"))).status).toBe(status);

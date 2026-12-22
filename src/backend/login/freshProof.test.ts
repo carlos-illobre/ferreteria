@@ -1,13 +1,19 @@
 // RF-US-33: a new fingerprint needs a fresh proof of who acts (RF-US-29; ADR-0047 §8, ADR-0031 §3; audit S1 SRV-1),
-// with the real WebAuthn checks: the phone's Google sign-in in the last 10 minutes, or the session confirmed. A
+// with the real WebAuthn checks: the phone's Google sign-in in the last freshProofMinutes, or the session confirmed. A
 // copied cookie of an unlocked phone cannot add its own fingerprint and confirm itself with it.
 import { describe, expect, it } from "vitest";
 import { addPerson } from "@backend/app/roleFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { softAuthenticator, type SoftAuthenticator } from "./softAuthenticator";
+import { securityLimits } from "@shared/security/securityLimits";
 import { addPhone, asPhone } from "./testPhone";
 
 // The phone signed in with Google at 15:00 (testApp's clock); the test moves the clock.
+// The instant these minutes after testApp's 15:00.
+const minutesAfter = (minutes: number): string =>
+  new Date(Date.parse("2026-12-16T15:00:00.000Z") + minutes * 60_000).toISOString();
+const { freshProofMinutes: fresh } = securityLimits;
+
 const post = (body: unknown, headers: Record<string, string> = {}): RequestInit =>
   asPhone({ method: "POST", body: JSON.stringify(body), headers });
 const challengeOf = async (response: Response): Promise<string> =>
@@ -45,27 +51,27 @@ const answerOf = async (response: Response): Promise<[number, unknown]> => [
 const notFresh = [403, expect.objectContaining({ code: "fresh_sign_in_needed" })];
 
 describe("registering a fingerprint needs a fresh proof", () => {
-  it("RF-US-33, CU-01: right after Google (within 10 minutes) it is registered, and it confirms later", async () => {
+  it("RF-US-33, CU-01, RF-CF-17: right after Google (within freshProofMinutes) it is registered, and it confirms later", async () => {
     const app = await phoneApp();
     const key = softAuthenticator();
-    app.setNow("2026-12-16T15:09:00.000Z");
+    app.setNow(minutesAfter(fresh - 1));
     expect(await answerOf(await register(app, key))).toEqual([200, { isSaved: true }]);
     app.setNow("2026-12-16T20:00:00.000Z");
     expect(await answerOf(await confirm(app, key))).toEqual([200, { isConfirmed: true }]);
   });
 
-  it("RF-US-33, SRV-1: 10 minutes after Google, an unlocked phone's cookie registers nothing", async () => {
+  it("RF-US-33, SRV-1: freshProofMinutes after Google, an unlocked phone's cookie registers nothing", async () => {
     const app = await phoneApp();
-    app.setNow("2026-12-16T15:10:00.000Z");
+    app.setNow(minutesAfter(fresh));
     expect(await answerOf(await register(app, softAuthenticator()))).toEqual(notFresh);
     expect(await app.db.selectFrom("passkey").selectAll().execute()).toEqual([]);
   });
 
-  it("RF-US-33, SRV-1: a challenge asked in time is not saved once the 10 minutes ran out", async () => {
+  it("RF-US-33, SRV-1: a challenge asked in time is not saved once freshProofMinutes ran out", async () => {
     const app = await phoneApp();
-    app.setNow("2026-12-16T15:09:00.000Z");
+    app.setNow(minutesAfter(fresh - 1));
     const challenge = await challengeOf(await app.request("/api/login/fingerprint/new", post({})));
-    app.setNow("2026-12-16T15:11:00.000Z");
+    app.setNow(minutesAfter(fresh + 1));
     const saved = await app.request(
       "/api/login/fingerprint/save",
       post(softAuthenticator().register(challenge)),
