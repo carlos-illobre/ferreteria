@@ -1,8 +1,10 @@
 // RF-CF-07, ADR-0048 §4: with every file there the start changes nothing; run twice, the second changes nothing more;
 // and it runs before Planillas retries its pending sheets, which reads their files.
+import { rmSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { featureModules } from "@backend/app/featureModules";
 import { seededApp } from "@backend/app/seededApp";
+import { examplePhoto } from "@backend/reading/examplePhoto";
 import { everyKind, lose, snapshot, started } from "./missingFilesFixtures";
 
 afterEach(() => {
@@ -25,6 +27,7 @@ describe("a database with its files (RF-CF-07)", () => {
     const [photo, thumb, logo, shot, reading, sheet] = await everyKind(app);
     for (const hash of [photo, thumb, logo, shot, reading]) lose(app, hash as string);
     lose(app, sheet as string, "csv");
+    rmSync(examplePhoto(app.filesDir, "example-1"));
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     await started(app);
     const once = await snapshot(app);

@@ -2,14 +2,16 @@
 // names a file not on disk is left without it, as if it never had one: a product without its photo and thumbnail
 // (its catalog version goes up, so the devices drop the old address), a customer without its logo, a report of
 // Sugerencias without that capture, a reading that waited to be confirmed discarded (its photo is lost), and a sheet
-// not imported (pending or rejected) discarded with its anomaly closed; the prices of the last sheet imported stay.
-// With every file there, nothing changes.
+// not imported (pending or rejected) discarded with its anomaly closed (the prices of the last sheet imported stay),
+// and an example for the AI test discarded (Anomalías then shows the ones left, RF-GE-10). With every file there,
+// nothing changes.
 import { readdir } from "node:fs/promises";
 import type { Transaction } from "kysely";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
 import { closeAnomaly } from "@backend/app/closeAnomaly";
 import type { StartContext } from "@backend/app/featureModules";
 import type { Database } from "@backend/db/schema";
+import { examplesDir } from "@backend/reading/examplePhoto";
 
 type Trx = Transaction<Database>;
 
@@ -69,11 +71,25 @@ const dropSheets = async (trx: Trx, present: Set<string>, now: Date): Promise<nu
   return missing.length;
 };
 
+// The examples' photos live in their own folder, named by the example's id; with none kept, it may not exist.
+const dropExamples = async (trx: Trx, filesDir: string): Promise<number> => {
+  const present = new Set(await readdir(examplesDir(filesDir)).catch((): string[] => []));
+  const examples = await trx.selectFrom("ai_example").select("id").execute();
+  const missing = examples.map(({ id }) => id).filter((id) => !present.has(`${id}.webp`));
+  for (let at = 0; at < missing.length; at += partSize)
+    await trx
+      .deleteFrom("ai_example")
+      .where("id", "in", missing.slice(at, at + partSize))
+      .execute();
+  return missing.length;
+};
+
 const dropMissing = async (trx: Trx, { filesDir, clock }: StartContext): Promise<number> => {
   const present = new Set(await readdir(filesDir));
   const images = await missingImages(trx, present);
   for (let at = 0; at < images.length; at += partSize) await dropImages(trx, images.slice(at, at + partSize));
-  return images.length + (await dropSheets(trx, present, clock()));
+  const sheets = await dropSheets(trx, present, clock());
+  return images.length + sheets + (await dropExamples(trx, filesDir));
 };
 
 export const missingFiles = async (start: StartContext): Promise<void> => {

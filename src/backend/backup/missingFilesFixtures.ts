@@ -1,6 +1,6 @@
 // Tests only (RF-CF-07, ADR-0048 §4): a database that came to a machine without some of its files, as the start
 // task of the backups finds it: the rows that name files (app/fileOwnerFixtures) and the files taken away.
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   nameAsLogo,
@@ -12,6 +12,7 @@ import {
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
+import { examplePhoto, examplesDir } from "@backend/reading/examplePhoto";
 import { onStart } from "./onStart";
 
 export const started = (app: TestApp): Promise<void> =>
@@ -59,11 +60,30 @@ export const unreadSheet = async (app: TestApp, state: "pending" | "rejected"): 
 export const openSheetAnomalies = (app: TestApp): Promise<{ type: string }[]> =>
   app.db.selectFrom("anomaly").select("type").where("closed_at", "is", null).execute();
 
+// An example for the AI test already kept (RF-GE-10), with its photo in the examples' folder.
+export const keptExample = async (app: TestApp, id: string): Promise<void> => {
+  mkdirSync(examplesDir(app.filesDir), { recursive: true });
+  writeFileSync(examplePhoto(app.filesDir, id), "RIFF\0\0\0\0WEBP");
+  await app.db
+    .insertInto("ai_example")
+    .values({ id, kind: "receipt", answer: "{}", created_at: "2026-12-16T15:00:00.000Z" })
+    .execute();
+};
+
 // Every table that names a file, and the catalog counter.
 export const snapshot = (app: TestApp): Promise<unknown[][]> =>
   Promise.all(
     (
-      ["product", "customer", "feedback_shot", "ai_reading", "supplier_sheet", "anomaly", "counter"] as const
+      [
+        "product",
+        "customer",
+        "feedback_shot",
+        "ai_reading",
+        "ai_example",
+        "supplier_sheet",
+        "anomaly",
+        "counter",
+      ] as const
     ).map((table) => app.db.selectFrom(table).selectAll().execute()),
   );
 
@@ -74,5 +94,6 @@ export const everyKind = async (app: TestApp): Promise<string[]> => {
   await nameAsShot(app, shot);
   await nameAsReading(app, reading, "deliveryNote");
   const sheet = await unreadSheet(app, "pending");
+  await keptExample(app, "example-1");
   return [photo, thumb, logo, shot, reading, sheet];
 };

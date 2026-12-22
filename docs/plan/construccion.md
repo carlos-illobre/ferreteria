@@ -920,6 +920,7 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
   mergeadas, D6 (solo `features/backup/` y su línea del menú) y C5 (`src/shared/backup/` y el modelo).
 - Después de C5, C6 (horario) y C7 (cliente de Drive), en carpetas distintas. Después de C7, C8 (conectar, dueña de
   `routes.ts`) y C9 (la copia).
+- Después de C12, C18 (la planilla vigente sin su archivo, con capturas), a la par de las demás.
 - Después de C9, C10 (retención) y C11 (prueba de restauración) a la vez. Después C13 (temporizador) y C14 (SSH).
 - C16 junta todo en la pantalla. No se paraleliza más: comparten la copia y el registro de operaciones.
 
@@ -927,7 +928,7 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
 |---|---|
 | 0 | C1 · N1 · C3 |
 | 1 (C1 mergeada) | N2 · C4 · C12 · C15 |
-| 2 | C2 |
+| 2 | C2 · C18 (C12 mergeada) |
 | 3 (C1 y C2 mergeadas) | D6 · C5 |
 | 4 | C6 · C7 |
 | 5 | C8 · C9 |
@@ -960,6 +961,8 @@ graph LR
   C12 --> C13
   C11 --> C14
   C12 --> C14
+  C12 --> C18
+  C18 --> S2
   D6 --> C16
   C8 --> C16
   C10 --> C16
@@ -1256,6 +1259,21 @@ RF-US-29) — M · pendiente
 - **Pruebas:** RF-CF-07: cada tipo de archivo que falta; las pantallas que lo muestran se ven como sin foto, sin
   errores; con todos los archivos, no cambia nada; corrido dos veces, no cambia nada más.
 
+**C18 · La planilla vigente sin su archivo** (RF-CF-07, RF-LP-18, ADR-0048 §4) — S · pendiente
+- **Depende de:** C12.
+- **Lee:** ADR-0048 §4, ADR-0026 §6, ADR-0025; `src/backend/backup/missingFiles.ts`, `src/backend/lists/supplierLists.ts`,
+  `src/backend/db/tables/lists.ts`; en `features/lists/`, `DownloadButton`, `ListsTable` y `ListsPhone`.
+- **Dueña de:**
+  - una migración nueva de `lists` que deja `supplier_sheet.file_hash` vacío (`null`) y su tipo en `db/tables/lists.ts`;
+    quien lee el archivo de una planilla (Planillas, Anomalías, la tarea diaria) se ajusta a que falte;
+  - en `missingFiles.ts`, la planilla vigente cuyo archivo falta queda con `file_hash` en `null`: la fila sigue, y
+    con ella sus precios;
+  - `supplierLists` no manda `fileUrl` sin archivo, y Planillas no dibuja «Descargar» en esa planilla, en la compu y
+    en el celular.
+- **Cambio visible:** capturas de Planillas con una planilla sin archivo, aprobadas por el responsable antes del PR.
+- **Pruebas:** RF-CF-07: la planilla vigente sin su archivo sigue en Planillas, sin «Descargar», y sus precios no
+  cambian; con su archivo, no cambia nada; corrido dos veces, no cambia nada más.
+
 **C13 · El temporizador** (RF-CF-09, RNF-28, ADR-0048 §6) — M · pendiente
 - **Depende de:** C6, C11 y C12.
 - **Lee:** ADR-0048 §6 y §8, ADR-0037; `src/backend/app/clock.ts`.
@@ -1324,8 +1342,8 @@ RF-US-29) — M · pendiente
   - las visuales de D6 sin cambios.
 
 **S2 · Auditoría de seguridad de las copias** (Constitución 2.4.4) — M · pendiente
-- **Depende de:** C14, C15 y C16.
-- **Lee:** ADR-0048, CU-20, RF-CF-05 a RF-CF-20 y el código que agregaron o cambiaron C1 a C16 (sus PR lo listan).
+- **Depende de:** C14, C15, C16 y C18.
+- **Lee:** ADR-0048, CU-20, RF-CF-05 a RF-CF-20 y el código que agregaron o cambiaron C1 a C18 (sus PR lo listan).
 - **Cómo:** como S1, tres agentes que no construyeron la ampliación, a la vez:
   - **servidor:** conectar y la cuenta del ancla, el token, la marca, la toma, la retención, los límites, las rutas;
   - **pantallas:** lo que muestra y guarda el dispositivo, sin correo ni secretos;

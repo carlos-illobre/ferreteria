@@ -15,7 +15,17 @@ import type { CatalogChanges } from "@shared/catalog/types";
 import type { CustomersData } from "@shared/customers/types";
 import type { Report } from "@shared/feedback/types";
 import type { ListsData } from "@shared/lists/types";
-import { lose, namePhoto, openSheetAnomalies, started, tape, unreadSheet } from "./missingFilesFixtures";
+import { rmSync } from "node:fs";
+import { examplePhoto } from "@backend/reading/examplePhoto";
+import {
+  keptExample,
+  lose,
+  namePhoto,
+  openSheetAnomalies,
+  started,
+  tape,
+  unreadSheet,
+} from "./missingFilesFixtures";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -66,6 +76,17 @@ describe("each kind of file that is missing (RF-CF-07)", () => {
     expect(await app.db.selectFrom("ai_reading").select(["kind", "file_hash"]).execute()).toEqual([
       { kind: "invoice", file_hash: null },
     ]);
+  });
+
+  it("RF-CF-07, RF-GE-10: an example for the AI test without its photo is discarded; Anomalías keeps the others", async () => {
+    const app = await seededApp();
+    await keptExample(app, "example-1");
+    await keptExample(app, "example-2");
+    rmSync(examplePhoto(app.filesDir, "example-2"));
+    await started(app);
+    expect(await app.db.selectFrom("ai_example").select("id").execute()).toEqual([{ id: "example-1" }]);
+    expect((await app.request("/api/reading/example/example-1")).status).toBe(200);
+    expect((await app.request("/api/reading/example/example-2")).status).toBe(404);
   });
 
   it.each(["pending", "rejected"] as const)(
