@@ -135,13 +135,13 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 
 | Números | Quién los crea |
 |---|---|
-| Los 17 ajustes de las copias de seguridad (ADR-0048 §8) y los demás números de las copias (reintentos, esperas, partes de la subida) | Lo crea C5 (`src/shared/backup/`, `backups.manage`); siguen en Administración con su piso hasta que se responda [Q-126](preguntas-pendientes.md) |
+| Los 17 ajustes de las copias de seguridad (ADR-0048 §8) y los demás números de las copias (reintentos, esperas, partes de la subida) | Lo crea C5 (`src/shared/backup/`, `backups.manage`); siguen en Administración, con su permiso exclusivo y su confirmación; su mínimo y su máximo van al archivo (F1) |
 | Vigencia del estado de conectar Drive, hora de la copia de cierre sin horario | De seguridad: los suma C5 al archivo |
 | Horario del local | Lo crea C6 |
 | Tiempo máximo de la prueba de un secreto | Lo crea T1 (`src/shared/secrets/`) |
 | Diagramas: versiones anteriores que se guardan (RF-PN-13) | Negocio: lo prevé la ampliación de los diagramas, todavía sin código |
 | Diagramas: tamaño, elementos y lugar total (RF-PN-13) | De seguridad: al archivo, con la ampliación de los diagramas |
-| Años que se guarda la actividad y cada cuántos días se revisa la cadena (RF-AU-15, RF-AU-16) | Los prevé la auditoría (ADR-0050), todavía sin código; en Administración hasta que se responda [Q-126](preguntas-pendientes.md) |
+| Años que se guarda la actividad y cada cuántos días se revisa la cadena (RF-AU-15, RF-AU-16) | Los prevé la auditoría (ADR-0050), todavía sin código; siguen en Administración con `audit.manage` y confirmación; su mínimo y su máximo van al archivo (F1) |
 | Topes de los reportes de errores de pantalla (RF-AN-07, ADR-0052 §5) | De seguridad: al archivo, con X7 |
 
 ## 4. Técnicos (no se exponen)
@@ -212,4 +212,5 @@ tarjeta propia del plan.
 | Despliegue (§5) | — | — | 10 filas |
 
 Números de negocio: 39 (26 ya están en Administración, 13 nuevos). De seguridad: 25, todos al archivo (el QR sale de
-«Parámetros» y `noticeDays` de la tabla de ajustes). Punto abierto: [Q-126](preguntas-pendientes.md).
+«Parámetros» y `noticeDays` de la tabla de ajustes).
+Los ajustes de las copias y de la actividad siguen en Administración; sus pisos y techos de seguridad van al archivo.

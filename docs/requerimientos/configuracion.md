@@ -123,6 +123,6 @@ Diseño técnico:
   ingreso, los intentos de ingreso, la duración de las sesiones, los tamaños máximos de lo que se recibe, los topes
   de los reportes de errores, los límites de los diagramas) **no se editan desde Administración**: viven todos juntos
   en el archivo de configuración de seguridad del repositorio (`src/shared/security/securityLimits.ts`), nunca como
-  constantes sueltas en el código; el servidor y las pantallas los leen de ahí, y se cambian por PR. Los pisos de las copias de seguridad (RF-CF-09, RF-CF-10, RF-CF-18) y de cuánto se guarda
-  la actividad (RF-AU-15) también van en ese archivo; los ajustes mismos siguen en Administración por ahora
-  ([Q-126](../analisis/preguntas-pendientes.md)).
+  constantes sueltas en el código; el servidor y las pantallas los leen de ahí, y se cambian por PR. Los ajustes de las copias de seguridad
+  (RF-CF-09, RF-CF-10, RF-CF-18; ADR-0048 §8) y de la actividad (RF-AU-15, RF-AU-16) siguen en Administración, con su
+  permiso exclusivo y su confirmación; sus pisos y techos de seguridad viven en ese archivo.

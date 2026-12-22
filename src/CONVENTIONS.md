@@ -285,6 +285,9 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
   configuration file: one entry per number, with its name and a one-line purpose. Never inline, never in
   Administración nor in `param`. It changes by PR, so it has no minimum or maximum. Server and screens read the same
   entry; a module of `src/modules/` gets it from the host. It never holds secrets, hosts or addresses.
+- A business setting with a security floor (the backup settings, ADR-0048 §8; the audit years and chain-check days,
+  RF-AU-16) stays in Administración with its exclusive permission and confirmation, but its minimum and maximum live
+  in `securityLimits.ts`, one entry each with name and purpose.
 - What lives in `deploy/` stays there (ADR-0049 §5). Classes of each number: `docs/analisis/inventario-de-numeros.md`.
 
 ## Domain glossary (Spanish spec → code)

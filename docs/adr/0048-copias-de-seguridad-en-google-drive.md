@@ -266,7 +266,9 @@
      juntar años de datos inventados.
 
 8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y un aviso de «Avisos por
-   permiso» en cada cambio (RF-CF-17, §11.10). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
+   permiso» en cada cambio (§11.10). Los mínimos y máximos son de seguridad: viven en el archivo de configuración de
+   seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6), cada uno con su nombre y una línea de
+   para qué sirve, y se cambian por PR. Cada servidor tiene su base; el inicial
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|

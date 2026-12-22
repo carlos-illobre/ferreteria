@@ -47,11 +47,12 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 - **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio, de seguridad
   o técnico, y los del negocio con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de
   construir.
-- **Inventario:** [inventario-de-numeros.md](../analisis/inventario-de-numeros.md), con su punto abierto Q-126.
+- **Inventario:** [inventario-de-numeros.md](../analisis/inventario-de-numeros.md).
 - **Qué agrega:** cada número del negocio en Administración, con su mínimo y su máximo. Los de seguridad no se editan
   desde Administración: viven todos en el archivo de configuración de seguridad,
   `src/shared/security/securityLimits.ts`, que se cambia por PR (tarjeta F1 del [plan](construccion.md)). Entre
-  ellos, los límites de roles de ADR-0047 §2 y `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (7).
+  ellos, los límites de roles de ADR-0047 §2, `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (7), y
+  los pisos y techos de los ajustes de las copias y de la actividad, que siguen en Administración.
 
 ## 3. Diagramas BPMN de los procesos del negocio
 

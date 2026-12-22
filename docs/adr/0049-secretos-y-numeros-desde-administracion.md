@@ -87,6 +87,10 @@
      guarda secretos, hosts ni direcciones. Un módulo de `src/modules/` los recibe del anfitrión. Ejemplos: la ventana de la confirmación, la de la prueba reciente para
      registrar una huella, los límites de los códigos del QR, los límites de intentos de ingreso, la duración de las
      sesiones y los tamaños máximos de lo que se recibe.
+   - **Los ajustes del negocio con un piso de seguridad** (las copias de seguridad, ADR-0048 §8; cuánto se guarda la
+     actividad y cada cuántos días se revisa la cadena, RF-AU-15 y RF-AU-16) siguen en Administración, con su permiso
+     exclusivo y su confirmación; su mínimo y su máximo viven en `securityLimits.ts`, con su nombre y su línea. Desde
+     una pantalla se los mueve dentro de esos límites, nunca por debajo del piso.
    - Lo que vive en `deploy/` (memoria y CPU del contenedor, tiempos del despliegue) queda fuera de Administración (§5).
    - **Este ADR no cambia los números de hoy.** La ampliación «Todo número se configura en Administración»
      ([ampliaciones.md](../plan/ampliaciones.md)) parte del
