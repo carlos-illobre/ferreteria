@@ -1,8 +1,10 @@
 # Request-guard module: the checks every API request goes through
 
-> **Not extracted yet.** This folder holds only this README. The code still lives in Ferrebress
-> (`src/backend/app/`); the design, the host contract and the steps to move it are in
-> [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md). Until then, read this file as the target shape.
+> **Partly extracted.** Ferrebress does not import it yet: its own copies still run, in `src/backend/app/`.
+> `shared/protocol.ts` and every piece of `server/` but these are here, with their tests: **not extracted yet:**
+> `bodyLimit.ts`, `idempotency.ts`, `tables.ts`, `guardFixtures.ts` and the migration. The design, the host contract
+> and the steps to move it are in [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md); read this file
+> as the target shape for what is missing.
 
 For the AI agent of **another project** that serves a JSON API to its own web pages. Read only this folder: the
 module knows nothing of the application it lives in (Ferrebress, ADR-0054). Copy `src/modules/request-guard/` as it
@@ -14,8 +16,10 @@ is.
   is a server failure, logged and answered 500 `server_failure` without details. The host's own error types are
   answered through `refusalOf`. Handlers never catch: they throw.
 - **An error hook.** `onAnswered` sees every error once its answer is built (status, code, the route as declared,
-  such as `POST /api/sell/charge`, the error, whether it is a failure): the place to record failures or suspicious refusals. It is awaited, what it throws is only logged,
-  and it never changes the answer.
+  such as `POST /api/sell/charge`, the error, whether it is a failure): the place to record failures or suspicious
+  refusals. The route is the endpoint the request matched, never the address with its ids; a request no endpoint
+  matched gets the pattern of the middleware that refused it (`POST /api/*`). It is awaited, what it throws is only
+  logged, and it never changes the answer. The 404 of `answerNotFound` does not reach it.
 - **CSRF.** A request that writes (anything but `GET`, `HEAD`, `OPTIONS`) must carry an `Origin` of this same site:
   403 `foreign_origin`. Pair it with a `SameSite=Lax` session cookie. It also refuses JSON bodies, which
   `hono/csrf` lets through.

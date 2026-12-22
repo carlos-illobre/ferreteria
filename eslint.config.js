@@ -14,7 +14,9 @@ const moduleServer = ["@modules/*/server/*", "@modules/*/migrations/*", "**/modu
 // ADR-0047 §1: a module under src/modules knows nothing of the application nor of another module. It imports
 // itself (relative, never above its folder), kysely (no raw SQL), hono and valibot; its shared/, only itself and
 // valibot, since the screens load it. Its tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
-const moduleImports = ({ isShared, isTest }) => [
+// ADR-0050 §2: the audit module's server also hashes its chain and keeps the open action (node:crypto and
+// node:async_hooks).
+const moduleImports = ({ isShared, isTest, isAudit = false }) => [
   "error",
   {
     paths: isTest
@@ -24,16 +26,19 @@ const moduleImports = ({ isShared, isTest }) => [
       {
         regex: isShared
           ? "^(?!\\./[^/]+$|valibot$)"
-          : `^(?!\\.{1,2}/|(kysely|hono|valibot${isTest ? "|vitest|better-sqlite3" : ""})(/|$))`,
+          : `^(?!\\.{1,2}/|(kysely|hono|valibot${isTest ? "|vitest|better-sqlite3" : ""})(/|$)${
+              isAudit ? "|node:(crypto|async_hooks)$" : ""
+            })`,
         message: isShared
           ? "A module's shared/ imports only itself and valibot (ADR-0047 §1)."
-          : "A module imports only itself, kysely, hono and valibot (ADR-0047 §1).",
+          : "A module imports only itself, kysely, hono and valibot; audit's server also node:crypto and node:async_hooks (ADR-0047 §1, ADR-0050 §2).",
       },
       { regex: "^(\\.\\./){2}", message: "A module never imports above its own folder (ADR-0047 §1)." },
     ],
   },
 ];
 const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
+const auditServer = "src/modules/audit/server/";
 
 const backendFrontend = [
   "@lib/*",
@@ -276,6 +281,15 @@ export default tseslint.config(
   {
     files: moduleTests,
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true }) },
+  },
+  {
+    files: [`${auditServer}*.ts`],
+    ignores: moduleTests,
+    rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: false, isAudit: true }) },
+  },
+  {
+    files: [`${auditServer}*.test.ts`, `${auditServer}*Fixtures.ts`],
+    rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true, isAudit: true }) },
   },
   {
     // A test is a table of cases inside describe(): the function limit would only split the table.
