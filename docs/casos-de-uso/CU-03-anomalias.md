@@ -39,4 +39,5 @@ haber pasado según lo previsto.
 - Lo que hizo cada persona va a la auditoría (CU-21); lo informativo, a los avisos por permiso.
 - Una anomalía de un tipo que la persona no ve no existe para ella: no aparece ni se puede abrir.
 - Este CU provee el **mecanismo**; cada anomalía del negocio la detecta y registra el CU indicado en su sección
-  "Anomalías que genera". Umbrales y topes en Administración.
+  "Anomalías que genera". Umbrales en Administración; los topes de RF-AN-07 no se
+  editan (RF-CF-17).

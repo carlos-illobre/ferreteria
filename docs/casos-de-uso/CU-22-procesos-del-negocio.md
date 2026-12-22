@@ -2,8 +2,8 @@
 
 **Objetivo:** que el negocio tenga dibujados sus procesos (vender, pedir a un proveedor, recibir mercadería, cerrar la
 caja) con la notación estándar BPMN 2.0, los cambie cuando cambian y los pueda abrir en otros programas.
-**Actores:** quien tiene «Ver procesos», «Cambiar procesos» o «Borrar procesos» (RF-PN-12); quien tiene «Parámetros»
-o el permiso de los números de seguridad, para los números (RF-PN-13).
+**Actores:** quien tiene «Ver procesos», «Cambiar procesos» o «Borrar procesos» (RF-PN-12); quien tiene «Parámetros»,
+para las versiones que se guardan (RF-PN-13).
 **Requisitos:** RF-PN-01 a RF-PN-21; diseño en [ADR-0051](../adr/0051-diagramas-bpmn.md).
 **Dependencias:**
 - **Dura:** ninguna que falte. CU-19 (permisos) ya está.
@@ -35,7 +35,7 @@ o el permiso de los números de seguridad, para los números (RF-PN-13).
 - **Sale sin guardar:** «¿Salir sin guardar los cambios?», con «Salir sin guardar» y «Seguir editando».
 - **No se pudo guardar** (sin conexión, error): el dibujo queda en pantalla, con el aviso y «Reintentar» (RF-GE-02).
 - **Pasa un límite** (RF-PN-13): «El diagrama es demasiado grande: tiene más de 1000 elementos.» o «Se llenó el lugar
-  de los diagramas. Borrá diagramas que no uses o pedí que se agrande en Administración.». Lo dibujado queda.
+  de los diagramas. Borrá diagramas que no uses.». Lo dibujado queda.
 - **Una conexión que la norma no permite** (hacia un inicio, desde un fin, una anotación con una flecha de secuencia):
   no se hace, y el elemento de destino no se marca al pasar por encima.
 
@@ -93,4 +93,4 @@ o el permiso de los números de seguridad, para los números (RF-PN-13).
 Ninguna.
 
 ## Parámetros
-Los cuatro números de RF-PN-13, en Administración.
+Las versiones que se guardan (RF-PN-13), en Administración; los tres números de seguridad de RF-PN-13 no se editan.

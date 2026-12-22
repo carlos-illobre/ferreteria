@@ -19,8 +19,9 @@
 - El destino es el Google Drive del responsable (varios TB libres, verificación en dos pasos activada), configurado
   desde Administración. El mismo Drive lo usan otros proyectos suyos, cada uno con pruebas y producción: nada se
   mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante, quizás otros proveedores.
-- Todo número que afecta a la aplicación, también horarios y frecuencias, se configura en Administración dentro de
-  límites fijos en el código (RF-CF-03, RF-CF-17, ADR-0049). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
+- Todo número del negocio que afecta a la aplicación, también horarios y frecuencias, se configura en Administración
+  dentro de límites fijos en el código (RF-CF-03, ADR-0049); los de seguridad no se editan desde Administración
+  (RF-CF-17). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
   fuera de la base (ADR-0049).
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
@@ -267,7 +268,9 @@
      juntar años de datos inventados.
 
 8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y un aviso de «Avisos por
-   permiso» en cada cambio (RF-CF-17, §11.10). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
+   permiso» en cada cambio (§11.10). Los mínimos y máximos son de seguridad: viven en el archivo de configuración de
+   seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6), cada uno con su nombre y una línea de
+   para qué sirve, y se cambian por PR. Cada servidor tiene su base; el inicial
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|

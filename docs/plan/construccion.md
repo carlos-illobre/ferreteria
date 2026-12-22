@@ -14,8 +14,9 @@
   alertas, auditoría (también la de los cambios de roles y permisos), trabajo sin conexión, pantalla de
   indicadores, notificaciones push.
 - **Ampliaciones pedidas que siguen:** [ampliaciones.md](ampliaciones.md).
-- **También planificadas, pendientes:** «Auditoría» (D8, H1 a H12 y S4), «Anomalías por permiso» (D9, X1 a X7 y S5)
-  y «Diagramas BPMN» (W1 a W10, D10 y S6).
+- **También planificadas, pendientes:** «Auditoría» (D8, H1 a H12 y S4), «Anomalías por permiso» (D9, X1 a X7 y S5),
+  «Diagramas BPMN» (W1 a W10, D10 y S6) y, de «Todo número se configura en Administración», F1 (los números de
+  seguridad en su archivo).
 
 ## Cómo está armado
 
@@ -894,13 +895,13 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
 - **Cambio visible:** antes del PR, capturas para que las apruebe el responsable: «actual» y «con cambios» (en una
   pantalla nueva, solo «con cambios»), claro y oscuro, 1366 × 768 y 390 × 844, escala 2, y un webm de cada animación
   nueva. El celular tiene todo lo de la computadora.
-- **Números:** todo número es un ajuste acotado (mínimo y máximo en el código). Los de ADR-0048 §8 los crea C5 y se
-  cambian en «Copias de seguridad» (D6, C16). El horario del local lo crea C6, con su campo. Los demás números que
-  agregue una tarjeta (reintentos, tiempos de espera, tamaño de cada parte de la subida, vigencia del estado de
-  conectar) los declara C5 con el inicial y los límites que propone; su campo en pantalla es de la ampliación
-  «Todo número se configura en Administración» ([ampliaciones.md](ampliaciones.md)). Los de seguridad (la vigencia del
-  estado de conectar, la hora de la copia de cierre sin horario) llevan además los resguardos de RF-CF-17 cuando
-  llegue ese campo.
+- **Números:** todo número del negocio es un ajuste acotado (mínimo y máximo en el código). Los de ADR-0048 §8 los
+  crea C5 y se cambian en «Copias de seguridad» (D6, C16). El horario del local lo crea C6, con su campo. Los demás
+  números que agregue una tarjeta (reintentos, tiempos de espera, tamaño de cada parte de la subida) los declara C5
+  con el inicial y los límites que propone; su campo en pantalla es de la ampliación «Todo número se configura en
+  Administración» ([ampliaciones.md](ampliaciones.md)). Los de seguridad (la vigencia del estado de conectar, la hora
+  de la copia de cierre sin horario) no se editan: van en `src/shared/security/securityLimits.ts` (RF-CF-17), como
+  el mínimo y el máximo de los ajustes de §8.
 - **Auditoría y anomalías, detrás de una costura:**
   - La auditoría (ADR-0050) y las anomalías por permiso (ADR-0052) todavía no están construidas: sus tarjetas están en
     «Ampliación: auditoría» y «Ampliación: anomalías por permiso». Ninguna tarjeta las espera, salvo C17.
@@ -1102,7 +1103,8 @@ RF-US-29) — M · pendiente
     - `permissions.ts` con `backups.manage` (exclusivo, con `confirm`); su fila pasa de «Propuestos» a la tabla de
       permisos.md;
     - `backupSettings.ts`: los 17 ajustes de §8, con el inicial de producción y de pruebas según
-      `BACKUP_ENVIRONMENT`, mínimo y máximo, guardados en `param`; y los otros números de las copias, declarados
+      `BACKUP_ENVIRONMENT`, guardados en `param`; su mínimo y su máximo los lee de `src/shared/security/securityLimits.ts`
+      (los suma F1; si F1 no está mergeada, los suma C5); y los otros números de las copias, declarados
       arriba;
     - `backupNoticeKinds.ts`: los avisos de §11.10, con `backups.manage` y el lugar `backups`: anual que se borra pronto,
       resguardo mensual o anual, ajuste cambiado (con quién, antes y después), horario del local cambiado, Drive
@@ -1164,7 +1166,7 @@ RF-US-29) — M · pendiente
   estado atado a la sesión), `src/backend/roles/onStart.ts` (`OWNER_EMAIL`).
 - **Dueña de:** `src/backend/backup/routes.ts` (la crea; C16 suma lo suyo), con `allow("backups.manage")`:
   - **Conectar:** la ida con el cliente del ingreso, `openid`, `email`, `drive.file`, `access_type=offline` y
-    `prompt=consent`. El estado queda atado a la sesión, sirve una vez y vence (ajuste de seguridad de C5).
+    `prompt=consent`. El estado queda atado a la sesión, sirve una vez y vence (número de seguridad, en `securityLimits.ts`).
   - **La vuelta:** canjea el código en el servidor y acepta solo si el correo verificado es el de `OWNER_EMAIL`. Si
     no, revoca lo recibido, no guarda nada y responde «Esa cuenta de Google no es la del responsable…». Guarda el
     token en `data/secrets/drive-token` (C3).
@@ -1262,7 +1264,7 @@ RF-US-29) — M · pendiente
 - **Dueña de:**
   - **`src/backend/backup/nextTask.ts`:** la próxima tarea que toca. Las frecuentes van cada N horas desde la
     apertura, con el local abierto, salvo dentro del margen del cierre. La de cierre va todos los días, a la hora
-    de cierre más el margen (sin horario, a la hora de seguridad de C5). La prueba va M minutos después del cierre,
+    de cierre más el margen (sin horario, a la hora de seguridad de `securityLimits.ts`). La prueba va M minutos después del cierre,
     cada N días.
   - **`src/backend/backup/backupTimer.ts`:** un solo `setTimeout` hasta esa tarea. Se arma al arrancar (su línea en
     `onStart.ts`), al terminar una tarea y al cambiar un ajuste o el horario. Al arrancar, lo que se pasó de hora se
@@ -1837,8 +1839,9 @@ permiso»: cada una tiene su ADR, su módulo y su auditoría de seguridad, y se 
   tiene todo lo de la computadora; en Actividad, los filtros van en una hoja.
 - **El módulo** (`src/modules/audit/`) no sabe nada de Ferrebress. En el servidor lo importa solo
   `src/backend/app/audit.ts`; las pantallas y `src/shared/` importan solo su `shared/`.
-- **Números:** los dos de RF-AU-16 son de seguridad (RF-CF-17): permiso `audit.manage`, confirmación y aviso por
-  permiso. Los crea H10, con su campo.
+- **Números:** los dos de RF-AU-16 son ajustes de Administración con permiso exclusivo `audit.manage`, confirmación y
+  aviso por permiso. Los crea H10, con su campo; su mínimo y su máximo de seguridad viven en
+  `src/shared/security/securityLimits.ts` (RF-CF-17).
 - **Toda ruta nueva:** desde que H3 está mergeada, la tarjeta (de este plan o de otra ampliación) que agrega una ruta que
   no es `GET` le pone su `audit(...)` después del `allow`, declara su tipo de acción y, si la persona cambia una tabla a
   mano, la declara en el `auditTables.ts` de su funcionalidad. Las de `backup/routes.ts`, C17.
@@ -2111,7 +2114,8 @@ RF-US-29) — M · pendiente
 - **Lee:** ADR-0050 §7, ADR-0049 §6, ADR-0047 §9; `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`,
   `src/backend/admin/saveParams.ts`, `src/backend/daily/`, `src/shared/notices/`; los números de Administración de D8.
 - **Dueña de:**
-  - **`src/shared/audit/auditSettings.ts`:** los dos números de RF-AU-16 con inicial, mínimo y máximo fijos; los años
+  - **`src/shared/audit/auditSettings.ts`:** los dos números de RF-AU-16 con su inicial; el mínimo y el máximo los lee
+    de `src/shared/security/securityLimits.ts` (los suma F1; si F1 no está mergeada, los suma H10); los años
     guardan el valor nuevo y desde cuándo rige: bajarlo rige a los 7 días, subirlo enseguida;
   - **guardar:** con `audit.manage` y confirmación; bajarlo abre el aviso «Se cambió cuánto se guarda la actividad…»
     para quien tiene `audit.manage`, en el grupo de avisos del área (`src/shared/audit/auditNoticeKinds.ts`, como los
@@ -2170,8 +2174,8 @@ andando.
 100 % de cobertura, capturas antes del PR en cada cambio visible, el celular con todo lo de la computadora). Además:
 - **El módulo** (`src/modules/anomalies/`) no sabe nada de Ferrebress. En el servidor lo importa solo
   `src/backend/app/anomalies.ts`; `src/shared/` y las pantallas, su `shared/`; `app/screenErrors.ts`, su `client/`.
-- **Números:** los tres de RF-AN-07 son de seguridad (RF-CF-17): `anomalies.security`, confirmación y aviso. Los crea
-  X7, con su campo.
+- **Números:** los tres de RF-AN-07 son de seguridad (RF-CF-17): no se editan desde Administración; X7 los suma a
+  `src/shared/security/securityLimits.ts`.
 - **Nombres únicos en `src/`** (Constitución 12.6): ya existe `features/anomalies/anomalyKinds.ts`, así que cada grupo
   de tipos lleva el nombre de su área: `src/shared/anomalies/kinds/<área>AnomalyKinds.ts`,
   `src/shared/audit/auditAnomalyKinds.ts` y `src/shared/backup/backupAnomalyKinds.ts` (el de C17).
@@ -2191,9 +2195,8 @@ andando.
   que G3 (los dos cambian imports en `backend/anomalies/`).
 - **Ingreso (L, ADR-0053):** X6 nunca a la vez que L2 (los dos tocan `events.ts`). Ningún código del ingreso abre
   `suspiciousRequest`.
-- **Avisos (N, ADR-0056):** X5 y X7 esperan a C2 (que espera a N2): el aviso de los ejemplos de IA y el de los topes
-  usan un lugar y un grupo de avisos como los deja C2 (`src/shared/reading/readingNoticeKinds.ts`,
-  `src/shared/anomalies/anomalyNoticeKinds.ts`). X3 y N2 suman cada una su línea en `db/schema.ts` y en la línea de
+- **Avisos (N, ADR-0056):** X5 espera a C2 (que espera a N2): el aviso de los ejemplos de IA usa un lugar y un
+  grupo de avisos como los deja C2 (`src/shared/reading/readingNoticeKinds.ts`). X3 y N2 suman cada una su línea en `db/schema.ts` y en la línea de
   `src/modules/` de `src/CONVENTIONS.md`: la que llega segunda mergea `main`.
 - **Kit de pantallas (U, ADR-0055):** D9, X4, X5 y X7 tocan `src/frontend` y siguen su regla de horario. D9 empieza con
   U5 mergeada, como D8. X7 toca `app/main.tsx`, que mueven U2 y U5: nunca a la vez. Las de solo servidor (X1 a X3, X6)
@@ -2208,7 +2211,7 @@ andando.
 | 1 | X2 · X3 |
 | 2 | X4 |
 | 3 | X5 (con C2) · X6 (con G3) |
-| 4 | X7 (con C2) |
+| 4 | X7 |
 | 5 | S5 |
 
 ```mermaid
@@ -2225,7 +2228,6 @@ graph LR
   G3["G3 (pedidos seguros)"] --> X6
   X6 --> X7
   D9 --> X7
-  C2 --> X7
   X5 --> S5
   X7 --> S5
   X4 --> H11["H11 (auditoría)"]
@@ -2309,8 +2311,7 @@ pendiente
     ve un tipo y no lo revisa (sin «Marcar revisada»);
   - **Reportes:** sin el recuadro de anomalías cuando la persona no ve ningún tipo;
   - **Administración (`features/admin/components/`, archivos nuevos):** la sección de los 20 ejemplos de IA con
-    `params.edit` y su aviso arriba (hoy `Examples.tsx` en Anomalías); los tres números de RF-AN-07 con «Entre … y …» y
-    su confirmación;
+    `params.edit` y su aviso arriba (hoy `Examples.tsx` en Anomalías);
   - deja P-15 y P-16 en el mapa de pantallas como queden aprobadas.
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/anomalies.spec.ts` y en la de Administración.
@@ -2379,18 +2380,16 @@ pendiente
   permiso.
 
 **X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · pendiente
-- **Depende de:** X6, D9 y C2.
+- **Depende de:** X6 y D9.
 - **Lee:** ADR-0052 §5, ADR-0049 §6, ADR-0043; `src/frontend/app/main.tsx`, `lib/http`; `src/backend/anomalies/routes.ts`;
-  `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`, `src/backend/admin/saveParams.ts`; los números de
-  Administración de D9.
+  `src/shared/security/securityLimits.ts` (ADR-0049 §6).
 - **Dueña de:**
   - **el cliente:** `src/frontend/app/screenErrors.ts`, que instala `catchScreenErrors` desde `app/main.tsx` solo en la
     versión real (no con datos de prueba ni en la demo pública), y `send` con `@lib/http`;
   - **la ruta:** `POST /api/anomalies/screenError` (`allow.signedIn`, el tope de cuerpo propio, `createReportLimiter`
     en `app/anomalies.ts`); si H3 ya está, con su `audit` y en `skip` de `app/audit.ts` (si no, lo pone H8);
-  - **los números:** los tres de RF-AN-07 en `param`, con `errorLimitBounds`; guardarlos con `anomalies.security` y
-    confirmación deja el aviso (`src/shared/anomalies/anomalyNoticeKinds.ts`) a quien tiene el permiso; el campo de D9
-    conectado en Administración;
+  - **los números:** los tres de RF-AN-07 en `src/shared/security/securityLimits.ts`, pasados al módulo
+    (`ErrorLimits`); no se editan desde Administración (RF-CF-17);
   - el aspecto de `screenError`, «Otros errores de pantalla» y `reportFlood`, como los diseñó D9.
 - **Pruebas:** RF-AN-07: sin sesión, nada; con cada tope (por hora: `reportFlood`; por día: «Otros errores de
   pantalla»; tamaño); siempre 200 `{ kept }`; RF-AN-05: el reporte guarda la pantalla como se declaró y nada de quien
@@ -2793,6 +2792,36 @@ RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
   H8, las revisa S4.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable
   lo aceptó de forma explícita.
+
+### Ampliación: todo número se configura en Administración
+
+El [inventario](../analisis/inventario-de-numeros.md) es el primer paso (ampliaciones.md §2); las tarjetas de los
+números del negocio llegan cuando el responsable lo apruebe. Esta va antes, porque no depende de esa aprobación.
+
+**F1 · Números de seguridad en su archivo** (RF-CF-17, ADR-0049 §6) — S · pendiente
+- **Depende de:** nada.
+- **Lee:** ADR-0049 §6, el [inventario](../analisis/inventario-de-numeros.md) §2, «Numbers» de
+  `src/CONVENTIONS.md`.
+- **Dueña de:**
+  - `src/shared/security/securityLimits.ts` (nuevo): todos los números de seguridad del inventario §2, cada uno con su
+    nombre y una línea de para qué sirve, con su valor de hoy;
+  - los archivos de §2 del inventario que hoy los tienen sueltos, que pasan a leerlos de ahí. Los módulos
+    (`src/modules/access/`) siguen recibiéndolos del anfitrión (`src/backend/app/access.ts` pasa los límites de roles);
+  - **el QR:** sale el parámetro «Vencimiento del QR» (`qr` de `paramCatalog.ts` y su bloque «Ingreso» de
+    `paramGroups.ts`, y su fila si quedó guardada en `param`, con una migración); el servidor (`computerCodes.ts`) y la
+    pantalla (`useComputerCode.ts`) usan el mismo número de `securityLimits.ts`.
+  - **`noticeDays`:** pasa de `src/shared/notices/noticeDays.ts` (hoy leído de `param`, sin campo) al archivo, con
+    su valor de hoy, 7 días; `noticesOf.ts` deja de leerlo de la base.
+  - **los pisos y techos de los ajustes que siguen en Administración:** el mínimo y el máximo de los 17 ajustes de las
+    copias (ADR-0048 §8, con el piso de producción y el de pruebas de las anuales) y de los dos números de la
+    actividad (RF-AU-16), cada uno con su nombre y una línea de para qué sirve. Los ajustes mismos siguen en
+    Administración, con su permiso exclusivo y su confirmación; si C5 o H10 ya están mergeadas, sus archivos pasan a
+    leer los límites de ahí.
+- **Pruebas:** las de cada número, con el valor del archivo (no un literal); el QR dura lo del archivo en el servidor y
+  en la pantalla; Administración ya no muestra «Vencimiento del QR» (la visual de Administración se actualiza: un
+  campo menos, que el responsable aprueba con sus capturas).
+- **Listo cuando:** ningún número de §2 del inventario ni ningún piso o techo de las copias y de la actividad queda
+  escrito fuera del archivo; los de `deploy/` quedan donde están (§5).
 
 ## Acciones del responsable
 
