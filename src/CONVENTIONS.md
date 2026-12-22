@@ -46,7 +46,8 @@ src/shared/money/                                      money as every screen and
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 src/modules/<module>/{shared,server,client,migrations}/  reusable modules that know nothing of Ferrebress (access: roles
                                                        and permissions, ADR-0047; anomalies, ADR-0052; bpmn: process
-                                                       diagrams, ADR-0051), each with its README.md
+                                                       diagrams, ADR-0051; notices: notices by permission, ADR-0056),
+                                                       each with its README.md
 src/shared/<feature>/permissions.ts                    the feature's permissions (`permissions: PermissionDeclaration[]`,
                                                        as in docs/requerimientos/permisos.md), joined by glob in
                                                        `@shared/roles/permissionCatalog`

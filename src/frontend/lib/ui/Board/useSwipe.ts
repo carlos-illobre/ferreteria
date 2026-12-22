@@ -57,7 +57,7 @@ const move = (s: Session, e: PointerEvent): void => {
   s.swipe.isSideways = true;
   s.swipe.dx = dx;
   const o = s.get();
-  dragTrack(o.parts(), { index: o.active.current ?? 0, count: o.count, dx });
+  dragTrack(o.parts(), { index: o.active.current, count: o.count, dx });
 };
 
 const end = (s: Session): void => {
@@ -67,7 +67,7 @@ const end = (s: Session): void => {
   s.swallow = true;
   setTimeout(() => (s.swallow = false));
   const o = s.get();
-  const now = o.active.current ?? 0;
+  const now = o.active.current;
   const next = Math.max(0, Math.min(o.count - 1, now + nextOf(swipe, s.view.clientWidth)));
   slideTrack(o.parts(), next, false);
   o.onGo(next);

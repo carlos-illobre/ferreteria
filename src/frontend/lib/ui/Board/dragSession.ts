@@ -53,7 +53,7 @@ export const lift = (hooks: DragHooks, card: HTMLElement, at: { x: number; y: nu
   card.classList.add(boardClass("isSource"));
   document.body.classList.add(boardClass("grabbing"));
   getSelection()?.removeAllRanges();
-  const id = card.dataset["card"] ?? "";
+  const id = card.dataset["card"] as string;
   const live = { id, card, ghost, ...at, src: columnOf(card), targets: hooks.targetsOf(id), over: null };
   hooks.onChange({ src: live.src, targets: live.targets, over: null });
   return live;
