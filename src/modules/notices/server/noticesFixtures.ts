@@ -23,7 +23,7 @@ export const noteNoticeKinds = {
   }),
 };
 
-export const backupNoticeKinds = {
+export const fixtureNoticeKinds = {
   backupDone: declareNoticeKind({
     permission: "backups.manage",
     place: "settings",
@@ -32,7 +32,7 @@ export const backupNoticeKinds = {
   }),
 };
 
-export const testKinds = buildNoticeKinds(noteNoticeKinds, backupNoticeKinds);
+export const testKinds = buildNoticeKinds(noteNoticeKinds, fixtureNoticeKinds);
 
 // Ids in the order they are made, so two notices left at the same instant still read newest first.
 export const testSetup = (): NoticeSetup<typeof testKinds> => {
