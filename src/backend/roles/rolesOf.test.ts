@@ -32,6 +32,7 @@ describe("GET /api/roles/roles", () => {
       "fixed.giveAdmin",
       "fixed.giveSuperAdmin",
       "fixed.removeAccount",
+      "backups.manage",
       "fixed.editAdmin",
     ]);
     expect(roles[1]?.description).toBe(fixedRoleTexts.admin);

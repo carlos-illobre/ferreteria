@@ -23,12 +23,17 @@ describe("tableKinds", () => {
     expect(tableKinds.kysely_migration_lock).toBe("business");
   });
 
-  it("ADR-0048 §4: metrics, runs, sessions, passkeys, saved answers and notices are emptied", () => {
+  it("ADR-0048 §3.5: the connection with Drive comes back with the copy, so a new machine finds the same folder", () => {
+    expect(tableKinds.backup_drive).toBe("business");
+  });
+
+  it("ADR-0048 §4: metrics, runs, sessions, passkeys, saved answers, notices and the state of the copies are emptied", () => {
     const technical = Object.entries(tableKinds)
       .filter(([, kind]) => kind === "technical")
       .map(([name]) => name);
     expect(technical.sort()).toEqual(
       [
+        "backup_run",
         "daily_run",
         "idempotency",
         "metric_hour",

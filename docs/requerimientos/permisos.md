@@ -45,6 +45,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `fixed.giveAdmin` | Dar o quitar Administrador | Dar o quitar el rol Administrador a cualquier persona, también a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.giveSuperAdmin` | Dar o quitar SuperAdministrador | Dar el rol SuperAdministrador a otra persona, o quitárselo; nunca a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio). | — | exclusivo | CU-01 |
+| | `backups.manage` | Copias de seguridad | Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar sus ajustes (cada cuántas horas, copia de cierre, cuántas se guardan, prueba de restauración y avisos). | — | exclusivo | CU-20 |
 | Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a los roles que no son fijos. | — | Administrador | CU-19 |
 | | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo). | — | exclusivo | CU-19 |
 
@@ -53,10 +54,6 @@ muestran: quien tiene esos permisos los ve ahí.
 Pasan a la tabla de arriba, en el lugar indicado, cuando la construcción los declara en su `permissions.ts` (la prueba
 del catálogo compara la tabla con el código).
 
-- **Copias de seguridad** (CU-20, [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md)): pantalla
-  Administración (P-16), antes de `fixed.removeAccount`; id `backups.manage`; nombre «Copias de seguridad»; qué deja
-  hacer: «Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar sus ajustes
-  (cada cuántas horas, copia de cierre, cuántas se guardan, prueba de restauración y avisos).»; necesita: —; **exclusivo** (pide confirmar, RF-US-29).
 - **Actividad** (CU-21, [ADR-0050](../adr/0050-auditoria.md)): pantalla Actividad (P-21, nueva, después de Roles); id
   `audit.manage`; nombre «Actividad»; qué deja hacer: «Ver qué hizo cada persona en la aplicación, revisar que nadie
   haya cambiado ese registro y elegir cuántos años se guarda.»; necesita: —; **exclusivo** (ver no pide confirmar;
