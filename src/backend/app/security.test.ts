@@ -10,7 +10,7 @@ import { allow, guardIds, isAllowGuard } from "./access";
 import { confirmedNow } from "./confirmFixtures";
 import { featureModules } from "./featureModules";
 import { featureRoutes, type FeatureRoute } from "./featureRoutes";
-import { isRead } from "./isRead";
+import { isRead } from "@modules/request-guard/server/isRead";
 import { holdOnly } from "./permissionFixtures";
 import { testApp } from "./testApp";
 

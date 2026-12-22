@@ -12,14 +12,6 @@ const expected: ColumnKinds<AppTables> = {
     last_seen_at: "text null",
     removed_at: "text null",
   },
-  idempotency: {
-    user_id: "text",
-    key: "text",
-    request: "text null",
-    status: "integer null",
-    body: "text null",
-    created_at: "text",
-  },
   daily_run: { day: "text", started_at: "text" },
   metric_hour: {
     name: "text",

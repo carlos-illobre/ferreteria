@@ -16,9 +16,8 @@ const probe = new Hono<AppEnv>()
   .post("/forget", async (c) => {
     await deleteFile(c.var.filesDir, await c.req.text());
     return c.json({});
-  })
-  .post("/note", async (c) => c.json({ size: (await c.req.text()).length }));
-const { requestBytes, photoBytes, sheetBytes } = securityLimits;
+  });
+const { photoBytes, sheetBytes } = securityLimits;
 const withProbe = { routes: { "../probe/routes.ts": { routes: probe } } };
 
 const bytes = (...parts: (string | number[])[]): Uint8Array =>
@@ -81,41 +80,9 @@ describe("files", () => {
   it.each([
     ["a photo of photoBytes", webp(photoBytes), "image/webp", 200],
     ["a photo over photoBytes", webp(photoBytes + 1), "image/webp", 413],
-    [
-      "a photo over requestBytes not declared as a file",
-      webp(requestBytes + 1),
-      "application/octet-stream",
-      413,
-    ],
   ])("ADR-0043 §5, RF-CF-17: %s answers %s", async (...[, file, type, status]) => {
     const { request } = await testApp(withProbe);
     expect((await request("/api/probe/photo", upload(file, type))).status).toBe(status);
-  });
-
-  it("ADR-0043 §5: without session a body declared as a photo is still capped at requestBytes", async () => {
-    const { request } = await testApp(withProbe);
-    const response = await request("/api/probe/photo", {
-      ...upload(webp(requestBytes + 1), "image/webp"),
-      headers: { "Content-Type": "image/webp", Cookie: "" },
-    });
-    expect(response.status).toBe(413);
-  });
-
-  it("ADR-0043 §5: a body over requestBytes that declares no type is rejected", async () => {
-    const { request } = await testApp(withProbe);
-    expect((await request("/api/probe/photo", { method: "POST", body: webp(requestBytes + 1) })).status).toBe(
-      413,
-    );
-  });
-
-  it("ADR-0043 §5: a route that takes no files keeps requestBytes even for a body declared as a file", async () => {
-    const { request } = await testApp(withProbe);
-    expect((await request("/api/probe/note", upload(webp(requestBytes + 1), "image/webp"))).status).toBe(413);
-    expect(await (await request("/api/probe/note", upload(webp(requestBytes), "image/webp"))).json()).toEqual(
-      {
-        size: requestBytes,
-      },
-    );
   });
 
   it.each([
