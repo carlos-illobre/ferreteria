@@ -74,7 +74,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Tablas del negocio y técnicas (`backend/backup/tableKinds.ts`) | C4 | Una tabla nueva se clasifica en el PR de su migración: una línea |
 | `backend/backup/routes.ts` y `backend/backup/onStart.ts` | C8 y C12 los crean | C16 suma sus rutas; C13 y C14, una línea cada una en `onStart.ts` |
 | `features/admin/` en las ampliaciones | C6 (el horario), D7 y T2 (los datos públicos) | Piezas nuevas en archivos nuevos; en `AdminDesktop`, `AdminPhone`, `mocks/api.ts` y `paramGroups.ts`, una línea cada una; la que llega segunda mergea `main` |
-| Columnas de la auditoría en `session` (`ref`, `confirmed_with`) | La primera que se construya entre L2 y H3 | La otra las usa como están |
+| Columnas de la auditoría en `session` (`ref`, `confirmed_with`) | L2 (migración del módulo de ingreso) | H3 las usa como están; `confirmed_with` lo escribe la confirmación (L4 o H3) |
 | Menú (`app/menu.ts`), permisos.md, `db/schema.ts`, el glosario de `src/CONVENTIONS.md` en las ampliaciones | — | Una línea por pantalla, permiso, tabla o término; la que llega segunda mergea `main` |
 | Imports de las piezas, el tema y los textos (`@lib/ui`, `@lib/theme`, `@lib/format`, `@shared/dates`, `@shared/money`) | U1, U2, U5 y U6 de «Extracción: kit de pantallas» | Mientras una está abierta, ninguna otra tarjeta abre un PR sobre `src/frontend`; después parten de `main` con los imports nuevos |
 
@@ -1701,8 +1701,8 @@ planificación, **pendientes**.
   nuevo por prueba); Ferrebress se queda con las de pegamento, a través de `testApp()`. Cada prueba sigue citando su RF,
   CU o sección del ADR. La cobertura queda en 100 %, la del módulo con sus propias pruebas.
 - Ferrebress deja de tener el código movido: sin reexportaciones ni copias (Constitución 12.6).
-- **Con la auditoría (ADR-0050 §4):** la que se construya primero entre L2 y H3 suma `session.ref` y `session.confirmed_with` (en una migración del módulo si L2 ya está; si no, en una de
-  Ferrebress, y L2 los lleva a `SigninTables`). La otra los encuentra hechos. Las líneas `audit(...)` van en
+- **Con la auditoría (ADR-0050 §4):** L2 suma `session.ref` y `session.confirmed_with` en una migración del módulo
+  (`SigninTables`); `ref` se escribe al empezar la sesión y `confirmed_with` lo escribe la confirmación (L4 o H3). Las líneas `audit(...)` van en
   `backend/login/routes.ts` y `publicRoutes.ts`, nunca en el módulo. H3 nunca está abierta a la vez que L2 o L4, y
   H7 va después de L5, como dice «Ampliación: auditoría».
 - **Con las anomalías (ADR-0052 §6):** `answerError` responde `SigninError`; ningún código del ingreso abre
@@ -1779,7 +1779,8 @@ hecha
     `removeUser.ts` (`endUserSessions`), `login/accountOf.ts` (`lastPasskeyAt`), `login/routes.ts` (`signOut`), las
     ayudas de prueba; se borran `app/findSession.ts`, `sessionCheck.ts`, `sessionEnded.ts`, `login/startSession.ts`,
     `signOut.ts`, `endOfDay.ts`.
-  - Si la auditoría no los sumó antes, `session.ref` y `session.confirmed_with` quedan para ella (ver arriba).
+  - `session.ref` y `session.confirmed_with`, en una migración del módulo (ver arriba): `ref` lo escribe
+    `startSession`; `confirmed_with` queda vacío hasta que lo escriba la confirmación (L4 o H3).
 - **Pruebas:**
   - módulo: la compu vence a los 7 días (RF-US-05); el celular queda desbloqueado hasta `dayEndOf`, al día siguiente
     401 y a los 30 días vence (RF-US-09); `isConfirmed` solo mientras dura (RF-US-29); salir borra la sesión y llama
@@ -2042,10 +2043,10 @@ permiso»: cada una tiene su ADR, su módulo y su auditoría de seguridad, y se 
   repetida por la `Idempotency-Key`, que G3 y G4 pasan al módulo; escrito después, no se reescribe. H5 a H7 nunca a la
   vez que G3, que cambia un import en cada `routes.ts`. H4 después de G5: `lib/http` toma el nombre de la cabecera de
   `@modules/audit/shared`, que G5 deja importar a `lib/`.
-- **Ingreso (L, ADR-0053):** `session.ref` y `session.confirmed_with` las suma la primera que se construye entre L2 y
-  H3, como dice esa sección. H3 nunca está abierta a la vez que L2 o L4 (las dos tocan la sesión y la confirmación). Lo
-  recomendado: H3 después de L4, así `confirmed_with` se escribe una vez, dentro de la confirmación del módulo; si L2 no
-  empezó cuando H3 está lista, H3 va primero y L2 y L4 las llevan al módulo. H7 después de L5: las líneas `audit` de
+- **Ingreso (L, ADR-0053):** `session.ref` y `session.confirmed_with` las sumó L2, en una migración del módulo de
+  ingreso; H3 las usa como están. H3 nunca está abierta a la vez que L4 (las dos tocan la confirmación). Lo
+  recomendado: H3 después de L4, así `confirmed_with` se escribe una vez, dentro de la confirmación del módulo; si H3
+  va primero, lo escribe H3 y L4 lo lleva al módulo. H7 después de L5: las líneas `audit` de
   `backend/login/` se escriben una vez, sobre las rutas finales.
 - **Avisos (N, ADR-0056):** H10 espera a C2 (que espera a N2): su aviso usa el grupo de avisos del área y el lugar de
   Administración tal como los dejan.
@@ -2165,8 +2166,8 @@ ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · pendiente
   - **La base:** el *dialect* envuelto con `auditedDialect` donde se abre; `AuditTables` en `db/schema.ts`.
   - **`access`:** `AccessSetup.onPermissionUsed(id)`, opcional, que llaman `allow` y cada control de una operación con
     el permiso que dejó pasar; su README y sus pruebas; `app/access.ts` lo conecta a `notePermission`.
-  - **`session`:** `ref` (UUID v7 al crearla) y `confirmed_with` (huella o Google, al confirmar), en una migración de
-    Ferrebress o del módulo de ingreso, según L2 (arriba); sus tipos.
+  - **`session`:** usa `ref` (UUID v7 al crearla) y `confirmed_with` (huella o Google, al confirmar), que ya suma la
+    migración del módulo de ingreso (L2); si L4 no está, escribe `confirmed_with` al confirmar (arriba).
   - **Los catálogos:** `src/shared/audit/auditTypeCatalog.ts` junta por glob los `src/shared/<f>/auditTypes.ts` con
     `buildAuditCatalog`; `src/backend/app/auditTables.ts` junta los `src/backend/<f>/auditTables.ts`. Los dos empiezan
     vacíos.
@@ -2183,7 +2184,7 @@ ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · pendiente
     tabla sin declarar falla;
   - RF-AU-14: en una tabla con `personal`, una columna sin clasificar hace fallar la prueba;
   - ADR-0047 §1: `onPermissionUsed` recibe el permiso de `allow` y el de cada control; sin él, `access` anda igual;
-  - `migrate.test.ts` con las tablas del módulo y las columnas de `session`; las pruebas de siempre sin cambios.
+  - `migrate.test.ts` con las tablas del módulo; las pruebas de siempre sin cambios.
 
 **H4 · Hora del dispositivo** (RF-AU-06, RF-GE-03, RF-US-29; ADR-0050 §4) — S · pendiente
 - **Depende de:** H3 y G5. Sin otro PR abierto sobre `lib/http`.
