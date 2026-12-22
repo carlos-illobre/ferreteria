@@ -74,6 +74,14 @@ describe("the fingerprint in Ferrebress", () => {
     expect([first.status, await (await save()).json()]).toEqual([200, { isSaved: true }]);
   });
 
+  it("RF-US-33, CU-01: registered right after Google, the fingerprint confirms a change of power later", async () => {
+    const app = await phoneApp();
+    const key = softAuthenticator();
+    expect((await register(app, key)).status).toBe(200);
+    app.setNow("2026-12-16T20:00:00.000Z");
+    expect(await (await confirm(app, key)).json()).toEqual({ isConfirmed: true });
+  });
+
   it("RF-US-33, SRV-1: the stolen cookie of a SuperAdministrador's phone still cannot give SuperAdministrador", async () => {
     const app = await phoneApp();
     const accomplice = await addPerson(app, { id: "accomplice" });
