@@ -7,7 +7,7 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
 import type { AppEnv } from "@backend/app/appEnv";
-import { findSession } from "@backend/app/findSession";
+import { signin } from "@backend/app/signin";
 import { googleConfirmCookie as cookie } from "@modules/signin/server/cookies";
 import { confirmBackSchema } from "@modules/signin/shared/schemas";
 import type { GoogleConfirmResult } from "@modules/signin/shared/types";
@@ -31,7 +31,7 @@ export const forgetConfirm = (c: Context<AppEnv>): void => {
 };
 
 export const startConfirm = async (c: Context<AppEnv>, back: string): Promise<{ url: string }> => {
-  const { url, checks } = await google.start(googleCallback(c), "confirm");
+  const { url, checks } = await google.start(c, googleCallback(c), "confirm");
   const kept = [checks.state, checks.nonce, checks.verifier, back, requestTokenHash(c)];
   setCookie(c, cookie, kept.join("|"), { ...cookieOptions, maxAge: securityLimits.googleReturnMinutes * 60 });
   return { url: url.href };
@@ -56,16 +56,15 @@ const resultOf = async (
   checks: ConfirmChecks,
   currentUrl: URL,
 ): Promise<GoogleConfirmResult> => {
-  const session = await findSession(c);
-  const now = c.var.clock();
-  const email = await google.freshEmailOf(currentUrl, checks, now).catch(() => undefined);
+  const session = await signin.findSession(c);
+  const email = await google.freshEmailOf(c, currentUrl, checks).catch(() => undefined);
   // Only the session that started it: another one carried by the same browser confirms nothing.
   if (!session || !email || requestTokenHash(c) !== checks.tokenHash) {
     attempts.fail(c);
     return "notConfirmed";
   }
   if (email !== session.email.toLowerCase()) return "otherAccount";
-  await confirmSession(c.var.db, { tokenHash: requestTokenHash(c), now });
+  await confirmSession(c.var.db, { tokenHash: requestTokenHash(c), now: c.var.clock() });
   return "confirmed";
 };
 

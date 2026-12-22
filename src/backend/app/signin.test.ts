@@ -1,5 +1,6 @@
-// Who is asking (ADR-0031 §2, RF-US-05, RF-US-09, RF-US-10): only a live, unlocked session gets through; the
-// session of an account taken away is told apart from one that ended (RF-US-31).
+// Who is asking, as Ferrebress plugs in the sign-in module (ADR-0053 §2; ADR-0031 §2, RF-US-10): the routes see the
+// account of authorized_user; the session of an account taken away is told apart from one that ended (RF-US-31). How
+// long a session lasts: the module's own tests, and login/sessionTimes.test.ts with Ferrebress's numbers.
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import type { AppEnv } from "./appEnv";
@@ -67,37 +68,15 @@ describe("session", () => {
   it.each([
     ["without the cookie", ""],
     ["with a token that is not a session", `${sessionCookie}=forged`],
-  ])("ADR-0043 §4: a request %s gets 401", async (_, cookie) => {
-    const { request } = await testApp(withProbe);
-    const response = await request("/api/probe/screen", { headers: { Cookie: cookie } });
-    expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ code: "session_expired", message: "Sign in again." });
-  });
-
-  it("RF-US-05: the computer's session ends after its 7 days", async () => {
-    const { request, setNow } = await testApp(withProbe);
-    setNow("2026-12-23T15:00:00.000Z");
-    expect((await request("/api/probe/screen")).status).toBe(401);
-  });
-
-  it("RF-US-09: the phone stays unlocked until 23:59 of the day in Argentina", async () => {
-    const { request, setNow } = await withPhone();
-    setNow("2026-12-17T02:59:00.000Z");
-    expect((await request("/api/probe/screen", asPhone)).status).toBe(200);
-  });
-
-  it("RF-US-09: the next day the phone asks for the fingerprint again (401)", async () => {
-    const { request, setNow } = await withPhone();
-    setNow("2026-12-17T03:00:00.000Z");
-    expect((await request("/api/probe/screen", asPhone)).status).toBe(401);
-  });
-
-  it("RF-US-09: after 30 days the phone session ends", async () => {
-    const { request, setNow, db } = await withPhone();
-    await db.updateTable("session").set({ unlocked_until: "2027-01-16T02:59:59.999Z" }).execute();
-    setNow("2027-01-15T15:00:00.000Z");
-    expect((await request("/api/probe/screen", asPhone)).status).toBe(401);
-  });
+  ])(
+    "RF-US-10: a request %s gets 401 session_expired (the screen signs in over itself)",
+    async (_, cookie) => {
+      const { request } = await testApp(withProbe);
+      const response = await request("/api/probe/screen", { headers: { Cookie: cookie } });
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({ code: "session_expired", message: "Sign in again." });
+    },
+  );
 
   it("RF-US-31: the session of an account taken away gets 401 account_removed", async () => {
     const test = await withOther();

@@ -14,7 +14,7 @@ import { apiVersion } from "@shared/api-version";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { fileKinds } from "./fileKinds";
-import { findSession } from "./findSession";
+import { signin } from "./signin";
 
 const refusalOf = (error: Error): Refusal | undefined => {
   if (error instanceof AccessError) return { status: error.status, body: error.refusal };
@@ -30,7 +30,7 @@ export const apiVersionCheck = createApiVersionCheck({ current: apiVersion });
 export const bodyLimit = createBodyLimit<AppEnv>({
   standardBytes: securityLimits.requestBytes,
   fileTypes: Object.values(fileKinds).map((kind) => kind.contentType),
-  mayUpload: async (c) => (await findSession(c)) !== undefined,
+  mayUpload: async (c) => (await signin.findSession(c)) !== undefined,
 });
 
 export const idempotency = createIdempotency<AppEnv>({

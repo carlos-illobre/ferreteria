@@ -4,7 +4,7 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { securityLimits } from "@shared/security/securityLimits";
-import { clientIp } from "./clientIp";
+import { clientIp } from "@backend/app/clientIp";
 
 const maxFailures = securityLimits.signInFailures;
 const windowMs = securityLimits.signInFailureMinutes * 60 * 1000;

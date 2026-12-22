@@ -98,9 +98,9 @@ grupo. «Ya está» = campo en Administración hoy.
 | Códigos vivos en total (ADR-0043 §5) | `computerCodes.ts:19` | 1000 | Más deja crecer la memoria sin sesión | — |
 | Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `src/backend/login/attempts.ts:8` | 10 | Más intentos ayudan a adivinar | — |
 | Minutos de la ventana de esos intentos | `attempts.ts:9` | 15 min | Una ventana corta deja probar más seguido | — |
-| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/backend/login/startSession.ts:16`, :50 | 30 días | Una cookie copiada sirve ese tiempo | — |
-| Días máximos de la sesión de la computadora (RF-US-09) | `startSession.ts:16` | 7 días | Ídem | — |
-| Hora hasta la que queda desbloqueado el celular (RF-US-09) | `src/backend/login/endOfDay.ts:5` | 23:59 del día comercial | Un celular perdido abierto más tiempo (dudoso: hoy es «la huella del día», no un número) | — |
+| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/shared/security/securityLimits.ts` (`phoneSessionDays`) | 30 días | Una cookie copiada sirve ese tiempo | — |
+| Días máximos de la sesión de la computadora (RF-US-09) | `securityLimits.ts` (`computerSessionDays`) | 7 días | Ídem | — |
+| Hora hasta la que queda desbloqueado el celular (RF-US-09) | `src/backend/app/signin.ts` (`dayEndOf`) | 23:59 del día comercial | Un celular perdido abierto más tiempo (dudoso: hoy es «la huella del día», no un número) | — |
 | Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `src/backend/login/confirmSession.ts:11` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | — |
 | Minutos de la prueba reciente para registrar una huella (RF-US-33) | `src/backend/login/freshProof.ts:9` | 10 min | Ídem, para sumar una huella propia | — |
 | Minutos que vive un desafío de la huella (ADR-0031 §3) | `src/backend/login/challenges.ts:3` | 5 min | Acota la repetición de una respuesta | — |
@@ -164,7 +164,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Cada cuánto mira la cámara un código | `src/frontend/domain/BarcodeScanner/useBarcodeReader.ts:7` | 100 ms | Batería contra rapidez (ADR-0035) |
 | Segundos para volver a pedir un QR sin conexión | `useComputerCode.ts:12` | 5 s | Reintento de red |
 | Cifras del teclado de Inventario | `src/frontend/features/count/typeKey.ts:4` | 6 | Sigue al máximo del esquema (999 999) |
-| Huso horario del local | `endOfDay.ts:5`, `src/backend/sales/openCash.ts:13` | UTC−3 | Dudoso: Argentina sin horario de verano (ADR-0023 §5) |
+| Huso horario del local | `src/backend/app/signin.ts` (`dayEndOf`), `src/backend/sales/openCash.ts:13` | UTC−3 | Dudoso: Argentina sin horario de verano (ADR-0023 §5) |
 | Cuántos muestra una pantalla: sugeridos para contar 3, subas del resumen 4, más vendidos 6, líneas de una tarjeta de pedido 2, sugerencias por proveedor 3, filas de la pregunta del IVA 3, cambios del historial 100, meses de la ficha 6 y 12, meses de lo cobrado 6, filtro de anomalías «7 días» | `src/backend/count/countScreen.ts:19`, `src/backend/lists/listsData.ts:15`, `src/backend/reports/db/topSoldOf.ts:7`, `src/frontend/features/orders/components/OrderBoardCard.tsx:17`, `src/frontend/features/orders/components/SuggestionGroup.tsx:17`, `src/backend/lists/vatQuestion.ts:12`, `src/frontend/features/price-history/createHistory.ts:26`, `src/frontend/features/product/createProductRecord.ts:7`, `src/backend/product/monthPrices.ts:24`, `src/backend/customers/lastSixMonths.ts:5`, `src/frontend/features/anomalies/createAnomalies.ts:9` | — | Dudoso: son parte del diseño aprobado (Constitución 2.1.2) |
 | Topes de formato de cada pedido (RNF-30): largo de cada texto, elementos de cada lista y montos y cantidades máximos | `src/shared/*/schemas.ts`, `src/shared/bounds/`, `src/modules/access/shared/roleSchemas.ts:5-15` (nombre de rol 40, descripción 200) | 20 a 20 000 caracteres; 20 a 500 elementos; hasta 1e9 | Formato, como en RF-PN-13; incluye los largos de roles de ADR-0047 §2 |
 
