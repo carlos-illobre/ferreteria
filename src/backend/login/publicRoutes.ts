@@ -5,6 +5,7 @@
 // actions (ADR-0043 §4); the failed attempts are limited per IP.
 import { Hono } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
+import { signin } from "@backend/app/signin";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
   approvalSchema,
@@ -17,15 +18,13 @@ import { approveComputerCode, computerCodeOptions } from "./approveComputerCode"
 import { newComputerCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
 import { enterComputer } from "./enterComputer";
 import { finishGoogle, startGoogle } from "./googleSignIn";
-import { unlockOptions } from "./unlockOptions";
-import { unlockSession } from "./unlockSession";
 
 export const publicRoutes = new Hono<AppEnv>()
   .get("/google", startGoogle)
   .get("/google/callback", finishGoogle)
-  .post("/fingerprint/options", async (c) => c.json(await unlockOptions(c)))
+  .post("/fingerprint/options", async (c) => c.json(await signin.unlockOptions(c)))
   .post("/fingerprint/unlock", async (c) =>
-    c.json(await unlockSession(c, await validBody(c, authenticationSchema))),
+    c.json(await signin.unlockSession(c, await validBody(c, authenticationSchema))),
   )
   .post("/qr/new", async (c) => c.json(await newComputerCode(c)))
   .post("/qr/wait", async (c) => c.json(await waitComputerCode(c, await validBody(c, codeWaitSchema))))

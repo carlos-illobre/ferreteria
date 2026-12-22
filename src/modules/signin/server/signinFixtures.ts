@@ -1,8 +1,10 @@
 // The module's tests on their own (ADR-0053 §1, ADR-0046): an in-memory SQLite database with only the module's
-// migrations, an invented host (its accounts in a Map, a settable clock, its day ending at 23:59 UTC; a vi.fn for what
-// no session operation asks for) with a new createSignin per test, and routes that mount the operations: a made-up
-// way in (POST /enter) and who asks without refusing (GET /who), then the session check, who asks (GET /me) and
-// «Salir» (POST /out).
+// migrations, an invented host (its accounts in a Map, a settable clock, its day ending at 23:59 UTC, the client's IP
+// from X-Forwarded-For; a vi.fn for what no session or fingerprint operation asks for) with a new createSignin per
+// test, and routes that mount the operations: a made-up way in (POST /enter), who asks without refusing (GET /who)
+// and the fingerprint of the day (POST /fingerprint/options, /fingerprint/unlock), then the session check, who asks
+// (GET /me), registering the fingerprint (POST /fingerprint/new, /fingerprint/save) and «Salir» (POST /out). A
+// passkey and WebAuthn's answers made up, for the tests that mock @simplewebauthn/server.
 import Sqlite from "better-sqlite3";
 import { Hono } from "hono";
 import { Kysely, SqliteDialect, sql } from "kysely";
@@ -49,6 +51,11 @@ export interface TestHost {
   enter: (userId: string, device: Device, cookie?: string) => Promise<{ cookie: string; response: Response }>;
   // A request with that cookie.
   send: (path: string, cookie: string, method?: "GET" | "POST") => Promise<Response>;
+  // A POST with that cookie and body, from that IP (192.0.2.1 unless told).
+  post: (
+    path: string,
+    { cookie, body, ip }: { cookie: string; body?: unknown; ip?: string },
+  ) => Promise<Response>;
 }
 
 // Wednesday 16 Dec 2026, 15:00 UTC.
@@ -67,12 +74,32 @@ const routesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
       return c.json({});
     })
     .get("/who", async (c) => c.json((await signin.findSession(c)) ?? null))
+    .post("/fingerprint/options", async (c) => c.json(await signin.unlockOptions(c)))
+    .post("/fingerprint/unlock", async (c) => c.json(await signin.unlockSession(c, await c.req.json())))
     .use(signin.sessionCheck)
     .get("/me", (c) => c.json(c.var.session))
+    .post("/fingerprint/new", async (c) => c.json(await signin.fingerprintOptions(c)))
+    .post("/fingerprint/save", async (c) => c.json(await signin.saveFingerprint(c, await c.req.json())))
     .post("/out", async (c) => c.json(await signin.signOut(c)));
 
 const cookieOf = (response: Response): string =>
   String(response.headers.getSetCookie()[0]).replace(/;.*/, "");
+
+// The made-up way in, and requests with a cookie.
+const requestsOf = (app: Hono<SigninEnv>): Pick<TestHost, "enter" | "send" | "post"> => ({
+  send: async (path, cookie, method = "GET") => app.request(path, { method, headers: { Cookie: cookie } }),
+  enter: async (userId, device, cookie = "") => {
+    const body = JSON.stringify({ userId, device });
+    const response = await app.request("/enter", { method: "POST", body, headers: { Cookie: cookie } });
+    return { cookie: cookieOf(response), response };
+  },
+  post: async (path, { cookie, body = {}, ip = "192.0.2.1" }) =>
+    app.request(path, {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: { Cookie: cookie, "X-Forwarded-For": ip },
+    }),
+});
 
 export const testHost = async (): Promise<TestHost> => {
   const db = await signinTestDb();
@@ -90,7 +117,8 @@ export const testHost = async (): Promise<TestHost> => {
       ofUser: async (_, userId) => accounts.get(userId),
       onSeen: async (_, userId) => void seen.push(userId),
     },
-    clientIpOf: vi.fn(),
+    // Every request that counts attempts goes through post(), which names its IP.
+    clientIpOf: (c) => String(c.req.header("X-Forwarded-For")),
     dayEndOf: (at) => new Date(`${at.toISOString().slice(0, 10)}T23:59:59.999Z`),
     timeTextOf: vi.fn(),
     googleClientOf: vi.fn(),
@@ -101,12 +129,41 @@ export const testHost = async (): Promise<TestHost> => {
   };
   const signin = createSignin(setup);
   const app = routesOf(signin);
-  const send: TestHost["send"] = async (path, cookie, method = "GET") =>
-    app.request(path, { method, headers: { Cookie: cookie } });
-  const enter: TestHost["enter"] = async (userId, device, cookie = "") => {
-    const body = JSON.stringify({ userId, device });
-    const response = await app.request("/enter", { method: "POST", body, headers: { Cookie: cookie } });
-    return { cookie: cookieOf(response), response };
-  };
-  return { app, db, signin, accounts, seen, ended, setNow: (instant) => (now = instant), enter, send };
+  const setNow = (instant: string): void => void (now = instant);
+  return { app, db, signin, accounts, seen, ended, setNow, ...requestsOf(app) };
 };
+
+// A passkey of that user, made up: its key opens nothing, so the tests that use it mock @simplewebauthn/server.
+export const addPasskey = async (
+  db: Kysely<SigninTables>,
+  userId: string,
+  id = "made-up-credential",
+): Promise<void> => {
+  await db
+    .insertInto("passkey")
+    .values({
+      id,
+      user_id: userId,
+      public_key: "bWFkZS11cC1rZXk",
+      counter: 4,
+      transports: '["internal"]',
+      created_at: "2026-12-02T13:00:00.000Z",
+    })
+    .execute();
+};
+
+const credential = { rawId: "made-up-credential", type: "public-key", clientExtensionResults: {} };
+
+// What the phone answers once the fingerprint is put.
+export const assertion = (id = "made-up-credential"): object => ({
+  ...credential,
+  id,
+  response: { clientDataJSON: "e30", authenticatorData: "AAAA", signature: "c2lnbmF0dXJl" },
+});
+
+// What the phone answers once a new fingerprint is registered.
+export const attestation = (): object => ({
+  ...credential,
+  id: "made-up-credential",
+  response: { clientDataJSON: "e30", attestationObject: "o2NmbXRkbm9uZQ", transports: ["internal"] },
+});
