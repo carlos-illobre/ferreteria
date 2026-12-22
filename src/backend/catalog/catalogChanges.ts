@@ -2,7 +2,7 @@
 // the ids it drops. The version is read before the rows: a change in between comes again next time, never lost.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { CatalogChanges } from "@shared/catalog/types";
 import { catalogRows } from "@backend/app/catalogRows";
 import { catalogVersion } from "@backend/app/catalogVersion";

@@ -7,7 +7,7 @@ import { rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Context } from "hono";
 import type { AppEnv } from "./appEnv";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { fileKinds, type FileKind } from "./fileKinds";
 
 export const saveFile = async (c: Context<AppEnv>, kinds: readonly FileKind[]): Promise<string> => {

@@ -1,7 +1,7 @@
 // CU-12, RF-LP-16: an order's lines with the price of the supplier's list and its offer in force today; a line on
 // offer is ordered at the offer's price. Only products of the order's supplier (404 otherwise).
 import type { Insertable, Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
 import type { SaveDraft } from "@shared/orders/types";

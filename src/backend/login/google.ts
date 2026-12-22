@@ -13,7 +13,7 @@ import {
   randomPKCECodeVerifier,
   randomState,
 } from "openid-client";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 
 // What the return from Google must match; the browser keeps it in a cookie meanwhile.
 export interface GoogleChecks {

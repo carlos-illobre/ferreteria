@@ -1,6 +1,6 @@
 # Request-guard module: the checks every API request goes through
 
-> **Not used yet.** Ferrebress does not import it yet: its own copies still run, in `src/backend/app/`.
+> **Partly used.** Ferrebress answers its errors with `ApiError`, `createAnswerError`, `answerNotFound` and `validBody`; its own copies of the checks still run, in `src/backend/app/`.
 > Every piece is here, with its tests. The design, the host contract and the steps to move it are in
 > [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md).
 

@@ -2,7 +2,7 @@
 // Administración, products that exist and are for sale (RF-VE-06) with what each costs now (ADR-0039 §2), and
 // on account a customer who can take it (RF-VE-04, RF-CC-06). Read before the transaction: none of it is written.
 import type { Kysely } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { businessDay } from "@backend/app/businessDay";
 import { readParams } from "@backend/app/readParams";
 import { sellProducts } from "@backend/app/sellProducts";

@@ -4,7 +4,7 @@
 import type { Context } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppEnv } from "./appEnv";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { sessionCookie } from "@modules/signin/server/cookies";
 

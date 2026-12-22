@@ -6,7 +6,7 @@ import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { events } from "@backend/app/events";
 import { saveFile } from "@backend/app/saveFile";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import { catalogReaders } from "@shared/catalog/catalogReaders";
 import {
   askPhoneScanSchema,

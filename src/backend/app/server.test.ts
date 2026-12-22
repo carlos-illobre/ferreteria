@@ -34,14 +34,7 @@ describe("server", () => {
     expect(await response.json()).toEqual({ google: true });
   });
 
-  it("ADR-0028 §7: a path that does not exist answers 404 in the error format", async () => {
-    const { request } = await testApp();
-    const response = await request("/nothing", { method: "POST" });
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ code: "not_found", message: "Nothing here." });
-  });
-
-  it("ADR-0046 §3: a server failure answers 500 without its details, from one central place", async () => {
+  it("ADR-0046 §3: the central error handler is in place: a server failure answers 500 without its details", async () => {
     const { request } = await testApp(withProbe);
     const response = await request("/api/probe/broken", { method: "POST" });
     expect(response.status).toBe(500);

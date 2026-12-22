@@ -5,7 +5,7 @@
 // session, which learns only the steps of its own code. The phone that reads it learns which computer asked
 // (ADR-0031 §4 step 2), so that its owner checks it is theirs before the fingerprint.
 import { randomBytes } from "node:crypto";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { shopClock } from "@backend/app/shopClock";
 import type { CodeComputer, CodeStep, CodeWait } from "@modules/signin/shared/types";

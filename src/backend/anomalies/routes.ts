@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { openAnomaliesOf } from "@backend/app/openAnomaliesOf";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import { askParserSchema, resolveAnomalySchema } from "@shared/anomalies/schemas";
 import { anomaliesScreen } from "./anomaliesScreen";
 import { askParser } from "./askParser";

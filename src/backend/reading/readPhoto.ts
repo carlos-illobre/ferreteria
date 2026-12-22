@@ -4,7 +4,7 @@
 // chosen nothing is read nor paid: the photo waits to be an example, without a document. A retry with the same
 // Idempotency-Key gets the first answer without paying again.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { newId } from "@backend/app/newId";

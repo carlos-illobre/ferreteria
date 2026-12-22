@@ -2,7 +2,7 @@
 // SameSite=Lax cookie this is all the protection needed; Caddy (and Vite's proxy) keep the Host the browser asked
 // for, and the request URL is built from it.
 import { createMiddleware } from "hono/factory";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { isRead } from "./isRead";
 
 const hostOf = (url: string | undefined): string | undefined => (url ? URL.parse(url)?.host : undefined);

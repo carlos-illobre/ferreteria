@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { fullCatalogGzip } from "@backend/app/fullCatalogGzip";
 import type { ImportAnswer, ImportSheet, ImportSummary, SupplierList } from "@shared/lists/types";
 import { importList } from "./importList";

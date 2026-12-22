@@ -4,7 +4,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import { markupSchema, stockPlaceSchema, writeOffSchema } from "@shared/product/schemas";
 import { productFileData } from "./productFileData";
 import { saveMarkup } from "./saveMarkup";
