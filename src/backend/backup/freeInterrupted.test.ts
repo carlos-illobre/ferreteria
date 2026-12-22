@@ -14,10 +14,10 @@ describe("freeInterrupted", () => {
       run: { operation: "copy", copyKind: "frecuente" },
       now: before,
     });
-    expect(await runCopy(bench.context, "frecuente")).toBe("busy");
+    expect(await runCopy(bench.context, "frequent")).toBe("busy");
     await onStart(bench.context);
     await addSupplier(bench, "proveedor-1");
-    expect(await runCopy(bench.context, "frecuente")).toBe("done");
+    expect(await runCopy(bench.context, "frequent")).toBe("done");
     const runs = await bench.db
       .selectFrom("backup_run")
       .select(["id", "status", "busy", "reason", "finished_at"])
