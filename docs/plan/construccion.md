@@ -14,7 +14,8 @@
   alertas, auditoría (también la de los cambios de roles y permisos), trabajo sin conexión, pantalla de
   indicadores, notificaciones push.
 - **Ampliaciones pedidas que siguen:** [ampliaciones.md](ampliaciones.md).
-- **También planificadas, pendientes:** «Auditoría» (D8, H1 a H12 y S4) y «Anomalías por permiso» (D9, X1 a X7 y S5).
+- **También planificadas, pendientes:** «Auditoría» (D8, H1 a H12 y S4), «Anomalías por permiso» (D9, X1 a X7 y S5)
+  y «Diagramas BPMN» (W1 a W10, D10 y S6).
 
 ## Cómo está armado
 
@@ -66,7 +67,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | `app/session.ts` | V1 | Solo lo leen |
 | Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `lib/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
 | Workflows de GitHub | Uno por propósito: revisión (B0), visuales y publicación (B5), recorridos completos (B8), despliegue (I1, I3) | No tocan los de otro |
-| `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14 y T5, nunca a la vez | — |
+| `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14, T5 y W4, nunca a la vez | — |
 | Avisos por permiso en cualquier pantalla (`NoticePlace`, la lista de grupos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su grupo `src/shared/<f>/<f>NoticeKinds.ts`, sumado con una línea en `shared/notices/noticeKinds.ts` |
 | `data/secrets/` (`backend/app/secretFiles.ts`) | C3 | Solo lo usan (C8, T3, T4) |
 | Tablas del negocio y técnicas (`backend/backup/tableKinds.ts`) | C4 | Una tabla nueva se clasifica en el PR de su migración: una línea |
@@ -1729,7 +1730,7 @@ permiso»: cada una tiene su ADR, su módulo y su auditoría de seguridad, y se 
   (`@shared/money`, `@shared/dates`).
 - **Copias (C):** C17 pone `audit(...)` en `backup/routes.ts` y la cabeza de la cadena en los metadatos de cada copia
   (ADR-0050 §6 y §12): espera a C16, H3 y X4. Ninguna tarjeta de esta sección la repite.
-- **Procesos (ADR-0051, sin planificar):** si sus rutas llegan después de H3, llevan su `audit(...)` (ADR-0051 §8);
+- **Procesos (ADR-0051, «Ampliación: diagramas BPMN»):** si sus rutas llegan después de H3, llevan su `audit(...)` (ADR-0051 §8);
   si llegan antes, H8 se las pone.
 
 | Ola | Tarjetas |
@@ -2276,6 +2277,380 @@ pendiente
 | «Marcar revisada» y los arreglos de un toque | H7 (la línea `audit`) y X4 (el `allow`) | Una línea cada una en `anomalies/routes.ts`; la que llega segunda mergea `main` |
 | Copias de seguridad | C17 | Espera a C16, H3 y X4 |
 
+### Ampliación: diagramas BPMN
+
+Pedida por el responsable (CU-22, RF-PN-01 a RF-PN-21, [permisos.md](../requerimientos/permisos.md) «Procesos»,
+[ADR-0051](../adr/0051-diagramas-bpmn.md)). Sigue el proceso de una ampliación (Constitución 2.4): análisis y diseño
+aprobados; estas tarjetas son la planificación, **pendientes**. El editor y el XML son un módulo reutilizable,
+`src/modules/bpmn/` (su [README](../../src/modules/bpmn/README.md)), y la pantalla nueva es Procesos (P-24).
+
+**Todas las tarjetas de esta ampliación:**
+- Las que tienen rutas o pantalla siguen la [receta de una rebanada](#receta-de-una-rebanada) y «Una pantalla nueva con
+  permisos» de `src/CONVENTIONS.md`.
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta. La cobertura queda en 100 %: la de los `.ts` del módulo, con
+  sus propias pruebas y sus `fixtures/`, sin Ferrebress. Los `.tsx` del editor los cubren los recorridos completos y las
+  visuales (ADR-0051 §9).
+- **El módulo no sabe nada de Ferrebress** (ESLint, W1). En el servidor lo importa solo `src/backend/processes/`; en el
+  navegador, `src/shared/processes/` y `features/processes/`.
+- **Cambio visible:** antes del PR, capturas para que las apruebe el responsable, como en las copias: «actual» y «con
+  cambios» (en una pantalla nueva, solo «con cambios»), claro y oscuro, 1366 × 768 y 390 × 844, escala 2, y un webm de
+  cada animación nueva. El celular tiene todo lo de la computadora (RF-PN-16): ver, crear, editar, traer, bajar,
+  versiones y borrar; solo los atajos de teclado y las ayudas «?» no van.
+- **Números (RF-PN-13):** el módulo trae los valores y los límites (`bpmnLimits.ts`, W2).
+  - «Versiones anteriores que se guardan» es del negocio: Ferrebress la guarda en `param` y se cambia en «Parámetros»,
+    en un grupo «Procesos» (W4, D10, W9).
+  - Los tres de seguridad (tamaño, elementos y lugar total) van **en el archivo de configuración de seguridad** de
+    Ferrebress, en el repositorio: ponen en riesgo la seguridad, así que no se cambian desde Administración. No tienen
+    permiso ni campo, y no entran en `param` ni en `paramCatalog`. Ferrebress se los pasa al módulo como sus límites,
+    recortados con `clampBpmnLimits`.
+- **Auditoría:** con H3 mergeada, cada ruta que escribe lleva su `audit(...)` (ADR-0051 §8); si las rutas llegan antes, se
+  las pone H8.
+- **Copias:** `bpmn_diagram` y `bpmn_diagram_version` son datos del negocio en `tableKinds.ts` (RF-PN-15). Nada del
+  módulo va a `data/files/`.
+- **Rendimiento (RNF-20, RF-PN-21):** `js.bpmnEditor` < 40 KB gzip lo mide W6 y lo verifica `pnpm size` desde W9;
+  `bpmn.checkMs` lo mide W2 y lo registra la ruta de guardar (W4). El editor nunca entra en la primera carga (RNF-12).
+- **Anomalías:** ninguna (CU-22).
+
+**Paralelización:**
+- W1 (la librería y las reglas) va primero: `saxen` es lo que usa todo lo demás. Después W2 (el modelo y el XML).
+- Con W2 mergeada corren a la vez W3 (el servidor del módulo) y W5 (las reglas del editor): carpetas distintas
+  (`server/` y `client/`).
+- Después de W3, W4 (Ferrebress: rutas, permisos y números). Después de W5, W6 (el lienzo). W4 y W6 corren a la vez.
+- W6, W7 y W8 van en fila: las tres cambian `BpmnCanvas.tsx` y `ElementPad.tsx`, y el ahorro de hacerlas a la vez no paga
+  el retrabajo.
+- **El diseño (D10) va después del lienzo y los gestos (W7),** no antes como en la lista de ADR-0051 §11: las figuras son
+  las de la norma (RF-PN-02), y las capturas y los videos del editor se hacen con el editor real, en la compu y en el
+  celular. D10 corre a la vez que W8. Lo que pida el responsable sobre el lienzo lo ajusta D10 en `bpmnEditor.css`
+  (medidas y movimientos, sin lógica).
+- W9 junta D10 y W4 en la pantalla. W10 (recorridos y README) y S6 cierran.
+
+**Con las otras secciones del plan** (PR abiertos):
+- **Kit de pantallas (U, ADR-0055):** D10 y W9 tocan `src/frontend`: empiezan con U5 mergeada, como D8 y D9, y no abren PR
+  mientras U1, U2, U5 o U6 están abiertas. W1 a W8 y W10 no importan nada de `lib/`: solo W4 choca con U1 (los textos de
+  fechas que usa la lista), así que nunca están abiertas a la vez. Si U2 ya dejó la regla del `client/` con Preact, W1
+  la usa.
+- **Auditoría (H, ADR-0050):** arriba. Si H3 está mergeada cuando empieza W4, W4 pone las líneas `audit(...)`, los tipos
+  de acción y la tabla; si no, las pone H8, como dice su tarjeta.
+- **Pedidos seguros (G, ADR-0054):** W4 nunca a la vez que G3 o G4. `BpmnError` se responde en `answerError.ts` antes de
+  G3 y en el `refusalOf` de `app/requestGuard.ts` después. El tope del cuerpo de guardar sube con `maxBodyBytes` antes de
+  G4 y con `raiseBodyLimit` después; G4 lleva el tipo `bpmn` de `fileKinds` como los demás.
+- **Ingreso (L, ADR-0053):** si L1 ya dejó la regla de ESLint de «las librerías que lista su README», W1 la usa y lista
+  `saxen` en el README.
+- **Avisos (N, ADR-0056):** Procesos no abre avisos. El ajuste de `moduleTests` (`*Fixtures.ts`) lo hace la primera que
+  llega entre N1, G2, L1, H1 y W1.
+- **Copias (C):** las dos tablas en `tableKinds.ts` las clasifica W4 si C4 está mergeada; si no, C4. W4 toca
+  `deploy/site.caddy`: nunca a la vez que C14 o T5.
+- **Números (inventario de «Todo número se configura en Administración»):** el de las versiones lo declara W4, con su
+  campo; el inventario lo lista entre los que crea otra tarjeta. Los tres de seguridad van en el archivo de
+  configuración de seguridad, sin campo.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 | W1 |
+| 1 | W2 |
+| 2 | W3 · W5 |
+| 3 | W4 · W6 |
+| 4 | W7 |
+| 5 | W8 · D10 (con W4 y U5 mergeadas) |
+| 6 | W9 |
+| 7 | W10 |
+| 8 | S6 |
+
+```mermaid
+graph LR
+  W1 --> W2
+  W2 --> W3
+  W2 --> W5
+  W3 --> W4
+  W5 --> W6
+  W6 --> W7
+  W7 --> W8
+  W4 --> D10
+  W7 --> D10
+  U5["U5 (kit de pantallas)"] --> D10
+  D10 --> W9
+  W4 --> W9
+  W8 --> W10
+  W9 --> W10
+  W10 --> S6
+  H3["H3 (auditoría)"] -.-> W4
+```
+
+**W1 · Dependencias y reglas del módulo** (RF-PN-20, RF-PN-21; ADR-0051 §1, ADR-0043 §7, Constitución 8.6) — S ·
+pendiente
+- **Depende de:** aprobación del plan.
+- **Lee:** ADR-0051 §1 y «Alternativas consideradas», ADR-0047 §1; `src/modules/bpmn/README.md`, `src/modules/access/`
+  (la forma de un módulo); `package.json`, `eslint.config.js` (las reglas de `src/modules`), `TERCEROS.md`,
+  `src/frontend/public/LICENSES.txt`.
+- **Dueña de:**
+  - **`saxen` 12.1.0**, con versión exacta, en `package.json` y el lockfile. Licencia revisada: MIT, sin dependencias y
+    sin cláusula de marca. La única condición es incluir su aviso de copyright: su fila en `TERCEROS.md` y su aviso en
+    `LICENSES.txt`, porque va dentro del build. No se instala bpmn-js, diagram-js ni bpmn-moddle.
+  - **ESLint para `src/modules/bpmn/`** (`.ts` y `.tsx`):
+    - `shared/` importa solo de sí mismo, `valibot` y `saxen`;
+    - `server/`, además, `kysely` (sin `sql`);
+    - `client/`, su `shared/`, `preact` y `@preact/signals`;
+    - ninguno importa `@backend`, `@shared`, `@lib`, `@domain`, `@app`, `@features` ni otro módulo.
+    Si L1 o U2 ya generalizaron la regla, la usa; si no, la regla es solo de `bpmn`, y la que llega segunda conserva las
+    dos. `moduleTests` con `*Fixtures.ts`, si nadie lo hizo antes.
+  - **`src/CONVENTIONS.md`:** `bpmn` en la línea de `src/modules/`, con la excepción de su `client/` (Preact).
+  - En el README, la línea de sus dependencias.
+- **Pruebas:** `pnpm audit --prod` sin avisos; un import prohibido de cada lado hace fallar `pnpm lint` (probado en el PR,
+  no queda); `pnpm size` igual que antes: nada entra en la primera carga (RF-PN-21, RNF-12).
+
+**W2 · Modelo y XML BPMN** (RF-PN-02 a RF-PN-04, RF-PN-11, RF-PN-13, RF-PN-19, RF-PN-20, RF-PN-21; ADR-0051 §2, §6, §7
+y §10) — L · pendiente
+- **Depende de:** W1.
+- **Lee:** ADR-0051 §1, §2, §6, §7, §9 y §10; procesos.md; `src/modules/access/shared/` (la forma); el README de `saxen`.
+- **Dueña de:**
+  - **`src/modules/bpmn/shared/`:** `types.ts`, `bpmnLimits.ts` (los cuatro de RF-PN-13 con inicial, mínimo y máximo;
+    `clampBpmnLimits`), `diagramSchemas.ts` (nombre ≤ 80, descripción ≤ 300; nombre de un elemento o un carril ≤ 200 y
+    anotación ≤ 1000, RNF-30), `readBpmn.ts`, `writeBpmn.ts`, `checkModel.ts`, `connectionRules.ts`, `emptyModel.ts`;
+  - **`src/modules/bpmn/fixtures/`:**
+    - buenos: uno por elemento de RF-PN-03, uno con participante y carriles, y uno con la forma en que lo exportan
+      Camunda Modeler y bpmn.io (tareas de usuario, extensiones, colores, flechas dobladas), escrito para la prueba;
+    - malos: los de ADR-0051 §6;
+  - **las medidas** (ADR-0051 «Tamaño esperado» y §10): los KB por elemento de los diagramas de prueba, y lo que tardan
+    `readBpmn`, `checkModel` y `writeBpmn` con 512 KB, anotados en el PR. Si pasa de 200 ms (`bpmn.checkMs`), el ADR
+    vuelve al responsable antes de seguir.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (Node):
+  - RF-PN-03, RF-PN-20: `readBpmn(writeBpmn(m))` da `m` con cada archivo bueno; el mismo modelo da siempre el mismo texto,
+    solo con los espacios de nombres MODEL, BPMNDI, DC y DI;
+  - RF-PN-11: las tareas de otro tipo pasan a tareas, con su aviso y cuántas; las extensiones, los colores, la
+    documentación y las condiciones se quitan, con su aviso; las flechas dobladas se conservan; un id inválido se
+    cambia;
+  - RF-PN-04, RF-PN-11: cada rechazo con su código (`not_bpmn`, `unsupported_elements` con el nombre en palabras y
+    cuántos, «evento de tiempo (2)», `too_many_participants`, `nested_lanes`, `no_diagram_drawing`, `broken_diagram`,
+    `too_many_elements`, `diagram_too_large`);
+  - RF-PN-19: `DOCTYPE`, entidad externa, entidades anidadas, instrucción de proceso, UTF-8 inválido, profundidad > 8 y
+    texto > 1000 se rechazan (`doctype_not_allowed` y los demás) sin leer archivos ni crecer en memoria; un `<script>` o
+    HTML en un nombre queda como texto;
+  - CU-22 («Una conexión que la norma no permite»): `connectionRules` y `checkModel` en una tabla con cada par de tipos;
+  - RF-PN-13: `clampBpmnLimits` en sus bordes.
+
+**W3 · Operaciones del servidor del módulo** (RF-PN-07 a RF-PN-09, RF-PN-13, RF-PN-15, RF-PN-20; ADR-0051 §5) — M ·
+pendiente
+- **Depende de:** W2.
+- **Lee:** ADR-0051 §1 y §5, ADR-0022 §5 y §6; `src/modules/access/server/` y `migrations/` (tablas, fixtures,
+  `ifNotExists`), `src/backend/db/migrationFiles.ts`.
+- **Dueña de:**
+  - **`src/modules/bpmn/server/`:** `tables.ts` (`BpmnTables`, `BpmnMigration`), `listDiagrams.ts`, `readDiagram.ts`,
+    `listVersions.ts`, `readVersion.ts`, `createDiagram.ts`, `saveDiagramXml.ts`, `renameDiagram.ts`,
+    `restoreVersion.ts`, `deleteDiagram.ts`, `bpmnError.ts`, `bpmnFixtures.ts`. Cada operación corre en la transacción
+    que le da el anfitrión, con los límites ya recortados, quién y cuándo; guardar sigue los pasos de §5 y devuelve
+    `versionsRemoved`.
+  - **`src/modules/bpmn/migrations/<aaaammddhhmm>_bpmn_diagrams.ts`:** las dos tablas de §5, estrictas, solo `text` e
+    `integer`, sin clave foránea, con `ifNotExists()`.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (SQLite en memoria con solo esta migración):
+  - RF-PN-07: guardar pasa la actual a versiones; las de más se borran en ese guardado y se cuentan; con 0 no queda
+    ninguna; bajar el número no borra nada hasta el guardado siguiente; volver a una versión la guarda como nueva;
+  - RF-PN-08: con una versión vieja, 409 `diagram_changed` y nada cambia; dos guardados a la vez: entra uno;
+  - RF-PN-13: el lugar total cuenta lo nuevo y lo que se borra (`diagrams_space_full`); un nombre repetido sin importar
+    mayúsculas ni acentos, `diagram_name_taken`;
+  - RF-PN-09: borrar se lleva sus versiones; un id que no está, 404 `diagram_not_found`;
+  - ADR-0022 §6: la migración solo con `text` e `integer`, y no falla si las tablas ya están.
+
+**W4 · Procesos en el servidor de Ferrebress** (RF-PN-01, RF-PN-07 a RF-PN-09, RF-PN-11 a RF-PN-15, RF-PN-19,
+RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
+- **Depende de:** W3. Nunca a la vez que G3, G4 o U1. `deploy/` nunca a la vez que C14 o T5.
+- **Lee:** ADR-0051 §4 a §8 y §10, ADR-0047 §1 y §3, ADR-0030 §1, ADR-0043 §5 y, si H3 está mergeada, ADR-0050 §1 y §8;
+  permisos.md; `src/modules/bpmn/README.md`; `src/backend/app/` (`access.ts`, `answerError.ts` o `requestGuard.ts`,
+  `fileKinds.ts`, `requestBodyLimit.ts`, `eventPermissions.ts`, `security.test.ts`), `src/backend/roles/` (cómo se
+  conecta un módulo), `src/shared/admin/paramCatalog.ts`, `deploy/site.caddy`.
+- **Dueña de:**
+  - **`src/shared/processes/`:**
+    - `permissions.ts` con los tres de RF-PN-12: ninguno exclusivo ni con `confirm`, y ninguno en el rol Administrador.
+      Sus filas pasan de «Propuestos» a la tabla de permisos.md;
+    - `processLimits.ts`: los números de RF-PN-13 que usan las rutas. «Versiones anteriores» va en `paramCatalog`
+      (inicial 20, mínimo 0; `clampBpmnLimits` lo recorta a 50 al leer). Los tres de seguridad se leen del archivo de
+      configuración de seguridad, nunca de `param`;
+    - `schemas.ts`, `types.ts` y el evento `processesChanged { id }`.
+  - **`src/backend/processes/routes.ts`:**
+    - las rutas de §4, cada una con su `allow` primero, y su línea en `eventPermissions.ts` (`processes.view`);
+    - cada escritura en una transacción con la operación del módulo, y `processesChanged` después de confirmar;
+    - `POST /save` lee el cuerpo con el tamaño máximo del archivo de configuración de seguridad; registra
+      `bpmn.checkMs` con `recordMetric`;
+    - «Guardar el mío como copia» crea «<nombre> (copia)», o «(copia N)» si ya está, y guarda en él lo recibido;
+    - la lista y el visor dicen quién cambió el diagrama (también una cuenta dada de baja) y cuándo (`whenText`).
+  - **`BpmnError`** responde `{ code, message }` con su estado, donde dice «Con las otras secciones».
+  - **El tope:** en `fileKinds.ts`, `bpmn` (`application/vnd.bpmn+xml`; texto UTF-8 sin NUL que empieza con `<`, o con
+    su BOM; con el tamaño máximo del archivo de configuración de seguridad como tope). En `deploy/site.caddy`,
+    `/api/processes/save` con ese tipo y ese `max_size`, con sus pruebas de `deploy/`.
+  - **La base:** `BpmnTables` en `db/schema.ts`; las dos tablas en `tableKinds.ts` (si C4 está); `db/seed/processes.ts`
+    con dos diagramas de `fixtures/`.
+  - **La auditoría,** si H3 está mergeada: `audit(...)` después de cada `allow` que escribe; `src/shared/processes/
+    auditTypes.ts` con los cinco tipos de §8 (grupo «Procesos», `processes.deleted` destructivo);
+    `src/backend/processes/auditTables.ts` (`bpmn_diagram`, `ignore: ["xml"]`); `auditSummary` con `versionsRemoved`.
+  - El glosario en `src/CONVENTIONS.md` (Procesos → `processes`, Diagrama → `diagram`, Participante → `participant`,
+    Carril → `lane`, Compuerta → `gateway`, Anotación → `annotation`).
+- **Pruebas:**
+  - receta: cada `GET` y `POST`, datos inválidos y la misma `Idempotency-Key`;
+  - RF-PN-12: el catálogo y la tabla de permisos.md; quien solo ve no cambia y quien cambia no borra (403);
+  - RF-PN-19: un archivo malo de cada clase rechazado por la ruta; lo guardado es lo que escribe `writeBpmn`, nunca el
+    texto recibido; 413 por encima del tamaño máximo;
+  - RF-PN-08: 409 y la copia con su nombre libre; `processesChanged` llega solo a quien tiene `processes.view`;
+  - RF-PN-13: las versiones de «Parámetros» rigen y se recortan; una fila de `param` con el id de un número de seguridad
+    no cambia nada y «Parámetros» no lo acepta; lugar lleno con su mensaje;
+  - RF-PN-14 (si H3 está): cada acción con su tipo, y el antes y el después sin el XML;
+  - RF-PN-15: `tableKinds.test.ts` (si C4 está); `migrate.test.ts` con las dos tablas; RNF-20: `bpmn.checkMs` registrado;
+    RNF-30: `boundedBodies.test.ts`.
+
+**W5 · Reglas del editor** (RF-PN-03 a RF-PN-05, RF-PN-11; ADR-0051 §3) — L · pendiente
+- **Depende de:** W2. Corre a la vez que W3 y W4: solo `client/` del módulo.
+- **Lee:** ADR-0051 §1 a §3; `src/modules/bpmn/shared/`.
+- **Dueña de:** los `.ts` puros de `src/modules/bpmn/client/` de §1, salvo `gestures` (W7) y `keyboardMap` (W8):
+  `addNode`, `appendNext`, `connect`, `moveElements`, `removeElements`, `rename`, `changeKind`, `laneOps`, `routeFlow`,
+  `history`, `clipboard`, `hitTest`, `viewport`, `labelLayout` y `shapeSizes`. Cada cambio da un modelo nuevo que comparte
+  lo que no cambió y pasa `checkModel`.
+- **Pruebas** (Node, en tablas de casos):
+  - RF-PN-05: cada operación; `appendNext` deja el siguiente a la derecha, sin pisar otro, y conectado; `changeKind` solo
+    entre los parecidos; `clipboard` corre 20 px, con ids nuevos y solo las flechas entre los elegidos; `history` deshace
+    y rehace sin límite desde que se abrió;
+  - CU-22: `connect` no hace una conexión que la norma no permite;
+  - RF-PN-03: `laneOps` (el primer carril crea el participante, sacar el último lo saca, renombrar, agrandar; un nodo
+    queda en el carril de su centro);
+  - RF-PN-04, RF-PN-11: `routeFlow` en ángulo recto por los lados que la acortan, recalculada al mover un extremo; los
+    puntos traídos se conservan hasta entonces;
+  - `hitTest`, `viewport` (acercar alrededor de un punto, ajustar a la pantalla) y `labelLayout` (corta en palabras,
+    RNF-30).
+
+**W6 · Lienzo, figuras e imágenes** (RF-PN-02, RF-PN-03, RF-PN-05, RF-PN-10, RF-PN-17, RF-PN-19, RF-PN-21; ADR-0051 §3,
+§6 y §10) — L · pendiente
+- **Depende de:** W5.
+- **Lee:** ADR-0051 §1, §3, §6 y §10, ADR-0014; `docs/ux/lineamientos.md` («Movimiento»); `src/modules/bpmn/`; la CSP de
+  `deploy/site.caddy`.
+- **Dueña de:**
+  - **`client/BpmnCanvas.tsx`:** los modos `view` y `edit`, y la API del `ref` de §1. Con el mouse: elegir, mover,
+    conectar arrastrando desde el botón de conectar, escribir el nombre y acercar con la rueda. Un elemento al que no se
+    puede conectar no se marca al pasar por encima;
+  - **`shapes/*.tsx`, `ElementPad.tsx`, `LabelEditor.tsx`:** las formas y medidas de la norma. Los nombres son nodos de
+    texto: nada de HTML, sin `innerHTML` ni atributos `style` (la CSP no cambia);
+  - **`diagramImage.ts`:** el SVG y el PNG (2×), con los colores del modo claro y fondo blanco; lo que solo corre en una
+    página (pasar a PNG) va en el componente y lo cubre W10;
+  - **`bpmnEditor.css`:** todo color, borde, letra y radio por `--bpmn-*`, con valores neutros si el anfitrión no los
+    llena; las animaciones (aparecer, mover, elegir) siguen el ajuste de movimiento que pasa el anfitrión y
+    `prefers-reduced-motion`;
+  - **las medidas** (ADR-0051 §10), con un script que no queda: 1000 elementos se dibujan y se mueven sin trabarse en el
+    celular (Chrome con la CPU cuatro veces más lenta) y el editor pesa < 40 KB gzip; anotados en el PR. Si no se
+    cumple, el ADR vuelve al responsable.
+- **Pruebas:** RF-PN-10, RF-PN-19: el SVG que arma `diagramImage` lleva los colores claros y el fondo blanco, sin
+  scripts ni referencias externas, con los nombres escapados. Los `.tsx`, en W10 y en las visuales de D10.
+
+**W7 · Celular: gestos y botones grandes** (RF-PN-16, RNF-06; ADR-0051 §3) — M · pendiente
+- **Depende de:** W6.
+- **Lee:** ADR-0051 §3 («Celular»), ADR-0009; `src/modules/bpmn/client/`.
+- **Dueña de:** `client/gestures.ts` (eventos de puntero a mover el dibujo, pellizcar, arrastrar, toque y doble toque) y su
+  uso en `BpmnCanvas`, con `touch-action` para que el navegador no se lleve los gestos; `ElementPad` con botones ≥ 44 px
+  en el celular: el siguiente (tarea, compuerta o fin) ya conectado, cambiar el tipo, el nombre, conectar y borrar.
+- **Pruebas** (Node, con eventos inventados): RF-PN-16: dos dedos acercan y alejan alrededor del punto medio; un dedo
+  sobre un elemento lo mueve y sobre el fondo mueve el dibujo; un toque elige; un doble toque abre el nombre; levantar un
+  dedo a mitad del pellizco no salta el dibujo; la rueda acerca en la compu.
+
+**W8 · Teclado y lector de pantalla** (RF-PN-18; ADR-0051 §3) — M · pendiente
+- **Depende de:** W7 (las dos cambian `BpmnCanvas.tsx` y `ElementPad.tsx`).
+- **Lee:** ADR-0051 §3 («Teclado y lector de pantalla»); `src/modules/bpmn/client/`.
+- **Dueña de:** `client/keyboardMap.ts` y su uso: cada elemento es un `<g tabindex>` con `role="button"` y su
+  `aria-label`; Tab en el orden del proceso; las flechas mueven 10 px, Enter abre el nombre y Supr borra; Ctrl+Z, Ctrl+Y,
+  Ctrl+C y Ctrl+V; T, X, P y F agregan el siguiente; los cambios se anuncian en una región `aria-live`; el foco se ve. Los
+  textos que se anuncian los pasa el anfitrión (`texts`).
+- **Pruebas** (Node): RF-PN-18: cada tecla da su operación, y con la caja del nombre abierta las letras escriben; el
+  orden de Tab desde los inicios, a lo ancho, con ramas y vueltas atrás; el anuncio de cada elemento («Tarea «Cobrar», en
+  Mostrador; sigue: Evento de fin «Vendido»»).
+
+**D10 · Diseño: Procesos y sus números** (CU-22, RF-PN-01, RF-PN-05 a RF-PN-11, RF-PN-13, RF-PN-16, RF-PN-17) — M ·
+pendiente
+- **Depende de:** W4 (los permisos, para el menú) y W7. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
+- **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-24, P-16), `docs/ux/lineamientos.md`, CU-22,
+  procesos.md, ADR-0051 §1 y §3; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/components/`
+  (los parámetros); `src/modules/bpmn/client/`.
+- **Dueña de:**
+  - **`features/processes/`, con datos de prueba y sin `api.ts` real:**
+    - la lista (con «Nuevo diagrama» y, vacía, la invitación a dibujar el primero), el visor ajustado a la pantalla y el
+      editor con lo de alrededor, con `lib/ui`: «Guardar», deshacer y rehacer, acercar, alejar y ajustar, «Agregar» (una
+      barra al costado en la compu, una hoja en el celular), «Agregar carril», «Bajar», «Traer de un archivo»,
+      «Versiones», «Cambiar nombre» y «Borrar»;
+    - en el celular, el editor a pantalla entera, con «Guardar», «Deshacer» y «Listo» arriba y «Agregar» abajo;
+    - cada estado de P-24: nombre repetido, salir sin guardar, otra persona guardó o borró, archivo rechazado con la
+      lista, tareas convertidas, límite o lugar lleno, sin versiones, no se pudo guardar con «Reintentar».
+  - **`app/routes/processes.ts`** (`lazy`; el editor, con `import()` al abrir un diagrama) y su línea de `app/menu.ts`, en
+    «Más» después de Roles, con `processes.view`.
+  - **El aspecto:** el CSS que llena `--bpmn-*` con los tokens, así la paleta y el modo cambian al momento. Ajusta medidas
+    y movimientos de `bpmnEditor.css` si el responsable lo pide, sin lógica.
+  - **Administración:** «Versiones anteriores que se guardan», «Entre 0 y 50», en un grupo «Procesos» de «Parámetros»
+    (su bloque en `paramGroups.ts`). Los tres de seguridad no tienen campo: van en el archivo de configuración de
+    seguridad.
+  - **Documentos:** P-24 en el mapa como quede aprobada, y «Procesos» sale de «Cambios pendientes de diseño».
+- **Antes del PR:** las capturas (Administración, «actual» y «con cambios») y un webm de cada animación del editor, en la
+  compu y en el celular, también con el movimiento apagado: aparecer, mover, elegir, conectar, agregar el siguiente, los
+  botones junto al elegido y abrir y cerrar «Agregar». El responsable los aprueba.
+- **Pruebas:** `tests/visual/processes.spec.ts` (lista, visor y editor en la compu y el celular, claro y oscuro; cada
+  estado, claro) y la de Administración; `menu.test.ts` (RF-US-22); las visuales de las demás pantallas, sin cambios.
+- **Listo cuando:** el responsable aprueba las capturas y los videos, y las visuales nuevas están.
+
+**W9 · Pantallas de Procesos conectadas** (RF-PN-01, RF-PN-06 a RF-PN-12, RF-PN-16, RF-PN-21, RF-GE-02, RF-GE-04, CU-22)
+— L · pendiente
+- **Depende de:** D10 y W4. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
+- **Lee:** CU-22, ADR-0051 §3, §4 y §10, ADR-0027 §3; `features/processes/`, `src/shared/processes/`,
+  `src/modules/bpmn/README.md`; `lib/http`, `saveOrRetry`, `sendWithUndo`, `sessionValue`; `tools/bundle-size/check.mjs`.
+- **Dueña de:**
+  - **`features/processes/api.ts`** real (el XML con su tipo) y `mocks/api.ts` con las mismas exportaciones;
+  - **los stores:**
+    - la lista, con quién y cuándo, al día con `processesChanged`;
+    - el editor: cambios sin guardar y «¿Salir sin guardar los cambios?»; guardar con `saveOrRetry`; el conflicto con
+      «Guardar el mío como copia» y «Ver cómo quedó»; el aviso de otra persona que guardó o borró (quien solo mira ve el
+      dibujo nuevo); «Actualizar» guarda lo no guardado en `sessionValue` y lo recupera, y «Salir» lo borra (RNF-29);
+    - traer: `readBpmn` en el dispositivo, con los avisos y rechazos de RF-PN-11 antes de mandar; se puede deshacer;
+    - bajar `.bpmn` (`writeBpmn`), PNG y SVG, con el nombre del diagrama, por `blob:`;
+    - versiones y «Volver a esta versión»; borrar con `sendWithUndo` desde la lista y desde el diagrama;
+    - un `canDo` por acción;
+  - **Administración:** el campo de las versiones conectado (el único número de Procesos que se cambia ahí);
+  - **`tools/bundle-size/check.mjs`:** `js.bpmnEditor` < 40 KB gzip y fuera de la primera carga; si no, falla el PR
+    (RNF-20).
+- **Pruebas** (stores): RF-PN-06: guardar, error al guardar con «Reintentar», sesión vencida, sin conexión, salir sin
+  guardar; RF-GE-04: actualizar y recuperar; RF-PN-08: el conflicto con sus dos salidas y el aviso de otro; RF-PN-11:
+  traer con avisos y con rechazo, y deshacerlo; RF-PN-09: borrar y deshacer; RF-PN-12: sin cada permiso, su acción no se
+  dibuja; RF-PN-21: `pnpm size`.
+
+**W10 · Recorridos completos, visuales y README del módulo** (RF-PN-01, RF-PN-05, RF-PN-08 a RF-PN-11, RF-PN-16,
+RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
+- **Depende de:** W8 y W9.
+- **Lee:** ADR-0051 §9, CU-22; `tests/e2e/` (`signedIn`, `phoneContext.ts`, `permissions.spec.ts`),
+  `src/modules/access/README.md` (cómo es un README de módulo construido).
+- **Dueña de:**
+  - **`tests/e2e/processes.spec.ts`:** crear, dibujar con «Agregar» y con el siguiente, carriles, guardar, el conflicto
+    con dos páginas, traer cada archivo bueno de `fixtures/` (también el de otro programa) y uno rechazado, bajar y volver
+    a traer lo bajado igual, versiones, borrar con «Deshacer»; en el celular, con toques y dos dedos; con el teclado solo;
+    y en `permissions.spec.ts`, un usuario sin cada permiso;
+  - las visuales de los estados que se alcanzan desde la pantalla y falten en `processes.spec.ts`;
+  - **`src/modules/bpmn/README.md`** reescrito, como el de `access`: qué hace, cómo se adopta, qué pone el anfitrión
+    (permisos, números, `--bpmn-*`, textos, la transacción), las tablas, la API de `BpmnCanvas`, las pruebas que tiene que
+    tener el anfitrión y «What full BPMN 2.0 still needs». Deja de decir «Not built yet».
+- **Pruebas:** los recorridos y las visuales en verde en CI; los enlaces de los documentos.
+- **Listo cuando:** un agente de otro proyecto puede adoptar el módulo leyendo solo su carpeta y su README (RF-PN-20).
+
+**S6 · Auditoría de seguridad de los diagramas** (Constitución 2.4.4, RF-PN-19) — M · pendiente
+- **Depende de:** W10.
+- **Lee:** ADR-0051, CU-22, procesos.md y el código que agregaron o cambiaron W1 a W10 y D10 (sus PR lo listan).
+- **Cómo:** como S1, tres agentes que no construyeron la ampliación, a la vez:
+  - **servidor:** traer un archivo es la superficie de ataque. Archivos armados a propósito (además de los de
+    `fixtures/`) contra la ruta de guardar: XXE, entidades, «billion laughs», instrucciones de proceso, codificaciones
+    raras, profundidad, textos e ids largos, referencias rotas y el orden de ADR-0051 §6 (el tamaño antes de leer); lo
+    que tarda cada uno, que no se acerque a los 200 ms de `bpmn.checkMs`; que se guarde solo lo que escribe `writeBpmn`;
+    los topes y el lugar total; el permiso de cada ruta, la versión (409) y que `processesChanged` llegue solo a quien
+    tiene `processes.view`; que ese tope no se abra en otra ruta; que ninguna ruta ni
+    fila de `param` cambie los tres números de seguridad;
+  - **pantallas:** los nombres siempre como texto (en el lienzo, en la caja del nombre y en lo que se anuncia); sin
+    `innerHTML` ni `style` (CSP); el SVG y el PNG bajados sin scripts ni referencias externas; lo que queda en
+    `sessionValue` y que «Salir» lo borre; que nada traído se mande sin pasar por `readBpmn`;
+  - **despliegue:** la regla nueva de Caddy (solo esa ruta y ese tipo, con el mismo tope que el archivo de configuración
+    de seguridad) y la CSP sin cambios; `saxen` con versión exacta, `pnpm audit` y su licencia.
+  Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos. Si las líneas `audit(...)` de Procesos las puso
+  H8, las revisa S4.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable
+  lo aceptó de forma explícita.
+
 ## Acciones del responsable
 
 | # | Acción | La espera |
@@ -2293,6 +2668,7 @@ pendiente
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
 | A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. El proyecto de pruebas ya tiene «Google Drive API» y `drive.file` desde A11. Cuando haya producción: su propio proyecto de Google Cloud con «Google Drive API» habilitada, su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
 | A13 | Cargar el token de GitHub desde la pantalla de secretos y, una vez cargado, vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
+| A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 
 ## Cómo se verifica un cambio
 
