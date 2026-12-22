@@ -1,0 +1,78 @@
+// Tests only (RF-CF-07, ADR-0048 §4): a database that came to a machine without some of its files, as the start
+// task of the backups finds it: the rows that name files (app/fileOwnerFixtures) and the files taken away.
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import {
+  nameAsLogo,
+  nameAsReading,
+  nameAsShot,
+  nameAsSheet,
+  storeFile,
+} from "@backend/app/fileOwnerFixtures";
+import { openAnomaly } from "@backend/app/openAnomaly";
+import type { TestApp } from "@backend/app/testApp";
+import { commonIds } from "@backend/db/seed/commonIds";
+import { onStart } from "./onStart";
+
+export const started = (app: TestApp): Promise<void> =>
+  onStart({ db: app.db, clock: () => new Date("2026-12-17T15:00:00.000Z"), filesDir: app.filesDir });
+
+// The file of a row, gone: the database came to a machine without it.
+export const lose = (app: TestApp, hash: string, kind = "webp"): void => {
+  rmSync(join(app.filesDir, `${hash}.${kind}`));
+};
+
+export const tape = commonIds.products.tape;
+
+export const namePhoto = async (app: TestApp): Promise<{ photo: string; thumb: string }> => {
+  const [photo, thumb] = [storeFile(app, "webp"), storeFile(app, "webp")];
+  await app.db
+    .updateTable("product")
+    .set({ photo_hash: photo, thumb_hash: thumb })
+    .where("id", "=", tape)
+    .execute();
+  return { photo, thumb };
+};
+
+// A sheet no parser imported, with its anomaly open, as Planillas keeps it (RF-LP-04).
+export const unreadSheet = async (app: TestApp, state: "pending" | "rejected"): Promise<string> => {
+  const hash = storeFile(app, "csv");
+  await nameAsSheet(app, hash);
+  const sheetId = `sheet-${hash}`;
+  await app.db
+    .updateTable("supplier_sheet")
+    .set({ state, supplier_id: null, imported_at: null })
+    .where("id", "=", sheetId)
+    .execute();
+  const sheets = [{ name: "lista", rows: 2 }];
+  const anomaly =
+    state === "pending"
+      ? { type: "sheetWithoutParser" as const, data: { sheetId, sheets } }
+      : { type: "sheetTwoParsers" as const, data: { sheetId, sheets, parserIds: ["a", "b"] } };
+  await openAnomaly(app.db, {
+    ...anomaly,
+    ...{ key: sheetId, subject: "lista.csv", originId: sheetId, userId: null, now: new Date() },
+  });
+  return hash;
+};
+
+export const openSheetAnomalies = (app: TestApp): Promise<{ type: string }[]> =>
+  app.db.selectFrom("anomaly").select("type").where("closed_at", "is", null).execute();
+
+// Every table that names a file, and the catalog counter.
+export const snapshot = (app: TestApp): Promise<unknown[][]> =>
+  Promise.all(
+    (
+      ["product", "customer", "feedback_shot", "ai_reading", "supplier_sheet", "anomaly", "counter"] as const
+    ).map((table) => app.db.selectFrom(table).selectAll().execute()),
+  );
+
+export const everyKind = async (app: TestApp): Promise<string[]> => {
+  const { photo, thumb } = await namePhoto(app);
+  const [logo, shot, reading] = [storeFile(app, "webp"), storeFile(app, "webp"), storeFile(app, "webp")];
+  await nameAsLogo(app, logo);
+  await nameAsShot(app, shot);
+  await nameAsReading(app, reading, "deliveryNote");
+  const sheet = await unreadSheet(app, "pending");
+  return [photo, thumb, logo, shot, reading, sheet];
+};

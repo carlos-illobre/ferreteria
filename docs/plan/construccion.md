@@ -1243,7 +1243,7 @@ RF-US-29) — M · pendiente
   le falta (se pone al día) o una que falla con sus datos; demasiado lenta; una sola cuando son la misma; nada queda
   en `data/restore-test/`.
 
-**C12 · Una base sin sus archivos arranca limpia** (RF-CF-07, ADR-0048 §4) — M · pendiente
+**C12 · Una base sin sus archivos arranca limpia** (RF-CF-07, ADR-0048 §4) — M · hecha
 - **Depende de:** C1.
 - **Lee:** ADR-0048 §4, ADR-0026 §2, §3 y §7; `src/backend/app/fileReaders.ts`, `imagesInUse.ts`, `deleteFile.ts`;
   `src/backend/reading/` y `src/backend/lists/` (lo pendiente).
