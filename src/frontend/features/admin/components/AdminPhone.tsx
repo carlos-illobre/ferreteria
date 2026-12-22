@@ -1,11 +1,10 @@
 // CU-02 RF-CF-02 RF-US-01 CU-19 RF-US-22
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { paramGroups } from "@shared/admin/paramGroups";
-import { BackupPart } from "../../backup/components/BackupPart";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { ParamGroupBody } from "./ParamGroupBody";
@@ -102,14 +101,15 @@ const Params = (): JSX.Element => (
 );
 
 // The phone: no group tabs; the parameters, then who may sign in, each only for whoever may see it (ADR-0047 §3).
-// The notices by permission go first, in sight without scrolling (ADR-0047 §9).
-export const AdminPhone = (): JSX.Element => {
+// The notices by permission go first, in sight without scrolling (ADR-0047 §9); the copies (CU-20), handed in
+// by the app, before who may sign in.
+export const AdminPhone = ({ backups }: { backups: ComponentChildren }): JSX.Element => {
   const { hasParams, hasUsers, notices } = useAdmin();
   return (
     <Stack>
       <PermissionNotices notices={notices} place="users" />
       {hasParams && <Params />}
-      <BackupPart />
+      {backups}
       {hasUsers && <Users hasTitle={hasParams} />}
       <Bar />
     </Stack>
