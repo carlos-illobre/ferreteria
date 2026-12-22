@@ -2,7 +2,6 @@
 // token. Another account's tokens are given back to Google; the owner's unusable grant is only dropped (giving it back
 // would end the owner's whole grant). Cancelling, unticking Drive or a Drive that refuses: nothing is saved nor any
 // notice left, and a connection already kept stays; the screen never learns which account is the owner's.
-import type * as SecretFiles from "@backend/app/secretFiles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { backupNotices, connectTestApp, savedToken, type ConnectTest } from "./connectTestApp";
 import {
@@ -12,11 +11,6 @@ import {
   type GoogleConsent,
 } from "./driveConnectFixtures";
 import { fakeAccessToken, fakeRefreshToken } from "./drive/driveFixtures";
-
-vi.mock("@backend/app/secretFiles", async (importOriginal) => ({
-  ...(await importOriginal<typeof SecretFiles>()),
-  secretsDirOf: (filesDir: string) => `${filesDir}/secrets`,
-}));
 
 afterEach(() => {
   vi.unstubAllEnvs();

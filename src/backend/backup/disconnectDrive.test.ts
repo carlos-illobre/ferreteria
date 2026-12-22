@@ -1,7 +1,6 @@
 // CU-20 «desconectar», ADR-0048 §3 (plan C8): disconnecting gives the refresh token back to Google, deletes its file so
 // no copy goes to Drive any more, leaves what is in Drive and tells everyone with backups.manage who did it; it asks
 // for the permission and a confirmation.
-import type * as SecretFiles from "@backend/app/secretFiles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { backupNotices, connectTestApp, savedToken } from "./connectTestApp";
@@ -10,11 +9,6 @@ import { connectThroughGoogle } from "./driveConnectFixtures";
 import { fakeDrive, fakeDriveDeps, fakeGoogleEnv, fakeRefreshToken } from "./drive/driveFixtures";
 import { openDrive } from "./drive/openDrive";
 import { writeSecret } from "@backend/app/secretFiles";
-
-vi.mock("@backend/app/secretFiles", async (importOriginal) => ({
-  ...(await importOriginal<typeof SecretFiles>()),
-  secretsDirOf: (filesDir: string) => `${filesDir}/secrets`,
-}));
 
 afterEach(() => {
   vi.unstubAllEnvs();

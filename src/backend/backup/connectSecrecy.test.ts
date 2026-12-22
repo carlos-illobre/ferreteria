@@ -1,15 +1,9 @@
 // RF-CF-08, ADR-0049 §3, ADR-0047 §9 (plan C8): connecting, refusing another account and disconnecting never put a
 // token nor a Google account's email in a log or an answer; Google's address does not name the owner's account.
-import type * as SecretFiles from "@backend/app/secretFiles";
 import { afterEach, expect, it, vi } from "vitest";
 import { connectTestApp } from "./connectTestApp";
 import { connectThroughGoogle, ownerEmail } from "./driveConnectFixtures";
 import { fakeAccessToken, fakeRefreshToken } from "./drive/driveFixtures";
-
-vi.mock("@backend/app/secretFiles", async (importOriginal) => ({
-  ...(await importOriginal<typeof SecretFiles>()),
-  secretsDirOf: (filesDir: string) => `${filesDir}/secrets`,
-}));
 
 afterEach(() => {
   vi.unstubAllEnvs();

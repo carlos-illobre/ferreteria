@@ -1,7 +1,6 @@
 // ADR-0048 §3.1, RF-US-29, CU-20 (plan C8): the state of «Conectar Google Drive» belongs to the session that started
 // it, works once and lasts driveConnectStateMinutes; starting asks for backups.manage and a confirmation; without the
 // copies configured on the server there is nothing to start.
-import type * as SecretFiles from "@backend/app/secretFiles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { addSession } from "@backend/app/eventsFixtures";
@@ -9,11 +8,6 @@ import { holdOnly } from "@backend/app/permissionFixtures";
 import { securityLimits } from "@shared/security/securityLimits";
 import { connectTestApp, savedToken } from "./connectTestApp";
 import { backFromGoogle, connectThroughGoogle, fakeCode, startConnect } from "./driveConnectFixtures";
-
-vi.mock("@backend/app/secretFiles", async (importOriginal) => ({
-  ...(await importOriginal<typeof SecretFiles>()),
-  secretsDirOf: (filesDir: string) => `${filesDir}/secrets`,
-}));
 
 afterEach(() => {
   vi.unstubAllEnvs();
