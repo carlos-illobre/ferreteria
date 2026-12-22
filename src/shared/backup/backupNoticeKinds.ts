@@ -18,6 +18,8 @@ const plain = v.pipe(
   v.check((text) => !text.includes("@"), "never an email"),
 );
 const who = v.object({ who: plain });
+// The shop's hours in words: up to seven runs of days («lunes a viernes de 9 a 17, sábado de 9 a 13…»).
+const hoursText = v.pipe(v.string(), v.maxLength(200));
 const year = v.pipe(v.number(), v.integer(), v.minValue(2000), v.maxValue(9999));
 const days = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000));
 
@@ -44,7 +46,7 @@ export const backupNoticeKinds = {
   // ADR-0048 §6, RF-CF-04: the copies follow the shop's hours, so its change is told here too.
   backupShopHoursChanged: declareNoticeKind({
     ...shown,
-    params: v.object({ who: plain, before: plain, after: plain }),
+    params: v.object({ who: plain, before: hoursText, after: hoursText }),
     text: ({ who, before, after }) => `${who} cambió el horario del local de ${before} a ${after}.`,
   }),
   // ADR-0048 §3: Drive connected or disconnected by a person (Google cutting it is an anomaly instead).

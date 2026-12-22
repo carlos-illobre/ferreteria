@@ -26,8 +26,8 @@ const ParamsHelp = (): JSX.Element => (
 // How many changes wait, and the two ways out: discard them or save them for everyone.
 export const ParamsFoot = (): JSX.Element => {
   const admin = useAdmin();
-  const count = admin.changed.value.length;
-  const canSave = count > 0 && !admin.invalid.value.length;
+  const count = admin.pendingCount.value;
+  const canSave = count > 0 && !admin.hasInvalid.value;
   return (
     <div class={styles.foot}>
       <span class={`${text.quiet} ${text.grow}`}>

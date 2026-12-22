@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import type { ParamBlock, ParamGroup } from "@shared/admin/types";
 import { CategoryTags } from "./CategoryTags";
 import { ParamField } from "./ParamField";
+import { ShopHoursBlock } from "./ShopHoursBlock";
 import styles from "./ParamGroupBody.module.css";
 
 type Run =
@@ -38,9 +39,9 @@ const RunView = ({ run }: { run: Run }): JSX.Element => {
   return (
     <section class={styles.block}>
       <Head name={run.name} desc={run.desc} />
-      {run.type === "tags" ? (
-        <CategoryTags />
-      ) : (
+      {run.type === "tags" && <CategoryTags />}
+      {run.type === "hours" && <ShopHoursBlock />}
+      {run.type === "rows" && (
         <div class={styles.cells}>
           {run.cells.map((cell) => (
             <ParamField key={cell.id} cell={cell} />

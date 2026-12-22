@@ -1,0 +1,85 @@
+/* The shop's hours: one row per day, like the tiles of the parameters. */
+@layer components {
+  .hours {
+    display: grid;
+    gap: var(--s2);
+  }
+  .day {
+    display: grid;
+    grid-template-columns: 120px 140px 1fr;
+    align-items: center;
+    gap: var(--s3);
+    min-height: 60px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 1px solid transparent;
+    transition:
+      background var(--time) var(--ease),
+      border-color var(--time) var(--ease);
+  }
+  .name {
+    font-weight: 700;
+    font-size: 14.5px;
+  }
+  .open {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .state {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .times {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: start;
+    align-items: center;
+    gap: var(--s2);
+    animation: in var(--time) var(--ease) both;
+  }
+  .time {
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .to {
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .error {
+    grid-column: 1 / -1;
+  }
+  .initial {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .back {
+    justify-self: start;
+    min-height: 24px;
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
+  .isChanged {
+    background: var(--action-soft);
+    border-color: var(--action);
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+  }
+  @media (max-width: 899px) {
+    .day {
+      grid-template-columns: 1fr auto;
+      padding: 10px 12px;
+    }
+    .times {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+  }
+}

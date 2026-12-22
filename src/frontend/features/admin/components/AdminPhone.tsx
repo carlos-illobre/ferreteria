@@ -16,7 +16,7 @@ import styles from "./AdminPhone.module.css";
 // Discard the changes or save them.
 const ParamsButtons = (): JSX.Element => {
   const admin = useAdmin();
-  const count = admin.changed.value.length;
+  const count = admin.pendingCount.value;
   return (
     <>
       <Button
@@ -32,7 +32,7 @@ const ParamsButtons = (): JSX.Element => {
         variant="primary"
         size="lg"
         class={styles.grow}
-        isDisabled={!count || admin.invalid.value.length > 0}
+        isDisabled={!count || admin.hasInvalid.value}
         isBusy={admin.isSaving.value}
         onClick={admin.save}
       >
