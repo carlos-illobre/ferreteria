@@ -26,6 +26,8 @@ export default defineConfig({
         "src/frontend/lib/store/**/*.ts",
         // RF-US-14: the one way into the browser's storage, under the build's own prefix.
         "src/frontend/lib/storage/**/*.ts",
+        // ADR-0055 §3: the board's moves, places and gestures (CU-03, CU-17).
+        "src/frontend/lib/ui/Board/**/*.ts",
         "src/frontend/lib/ui/Toast/sendWithUndo.ts",
         "src/frontend/app/frame/frameAlerts.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
