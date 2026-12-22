@@ -992,7 +992,7 @@ graph LR
 - **Resultado:** los 17 puntos coinciden con ADR-0048; qué se probó y qué no, en
   [sonda-google-drive.md](../analisis/sonda-google-drive.md).
 
-**N1 · Módulo de avisos, sin uso** (ADR-0056 §2, §3 y §7, ADR-0047 §9) — S · pendiente
+**N1 · Módulo de avisos, sin uso** (ADR-0056 §2, §3 y §7, ADR-0047 §9) — S · hecha
 - **Depende de:** aprobación del plan. No espera a C1.
 - **Lee:** ADR-0056, `src/modules/notices/README.md`, `src/modules/access/` (la forma), ADR-0047 §1 y §9;
   `src/shared/notices/`, `src/backend/app/noticesOf.ts` y `openNotice.ts`.
