@@ -12,7 +12,7 @@ import { canAny } from "@modules/access/shared/can";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { AppEnv } from "./appEnv";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { fileKinds, type FileKind } from "./fileKinds";
 import { fileReaders } from "./fileReaders";
 

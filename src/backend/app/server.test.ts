@@ -1,4 +1,5 @@
-// The server's common answers (ADR-0028, ADR-0041): health, one error format, API version and no browser cache.
+// The server's common answers (ADR-0028, ADR-0041): health, the routes, and each check of the request-guard module in
+// its place in the chain (ADR-0054 §1); the module's own tests try each check in full.
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { apiVersion } from "@shared/api-version";
@@ -34,14 +35,7 @@ describe("server", () => {
     expect(await response.json()).toEqual({ google: true });
   });
 
-  it("ADR-0028 §7: a path that does not exist answers 404 in the error format", async () => {
-    const { request } = await testApp();
-    const response = await request("/nothing", { method: "POST" });
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ code: "not_found", message: "Nothing here." });
-  });
-
-  it("ADR-0046 §3: a server failure answers 500 without its details, from one central place", async () => {
+  it("ADR-0046 §3: the central error handler is in place: a server failure answers 500 without its details", async () => {
     const { request } = await testApp(withProbe);
     const response = await request("/api/probe/broken", { method: "POST" });
     expect(response.status).toBe(500);
@@ -51,25 +45,30 @@ describe("server", () => {
     });
   });
 
-  it.each([
-    ["the current version", String(apiVersion), 200],
-    ["the previous version", String(apiVersion - 1), 200],
-    ["no version (health check, event stream)", "", 200],
-    ["an older version", String(apiVersion - 2), 426],
-    ["a version this server does not know", String(apiVersion + 1), 426],
-  ])("RF-GE-04, ADR-0041 §3: a client with %s gets %s", async (_, version, status) => {
+  it("RF-GE-04, ADR-0041 §3: a client with an older version gets 426 and reloads", async () => {
     const { request } = await testApp(withProbe);
-    const response = await request("/api/probe/screen", { headers: { "X-Api-Version": version } });
-    expect(response.status).toBe(status);
+    const response = await request("/api/probe/screen", {
+      headers: { "X-Api-Version": String(apiVersion - 2) },
+    });
+    expect(response.status).toBe(426);
   });
 
-  it.each([
-    ["a screen", {}, 200],
-    ["a request without session", { Cookie: "" }, 401],
-  ])("RNF-29: %s is never kept in the browser's cache", async (_, headers, status) => {
+  it("RNF-29: a refusal for lack of session is never kept in the browser's cache either", async () => {
     const { request } = await testApp(withProbe);
-    const response = await request("/api/probe/screen", { headers });
-    expect(response.status).toBe(status);
+    const response = await request("/api/probe/screen", { headers: { Cookie: "" } });
+    expect(response.status).toBe(401);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("ADR-0028 §6: an action retried with its Idempotency-Key gets the first answer and runs once", async () => {
+    let runs = 0;
+    const counter = new Hono<AppEnv>().post("/charge", (c) => c.json({ run: (runs += 1) }, 201));
+    const { request } = await testApp({ routes: { "../probe/routes.ts": { routes: counter } } });
+    const charge = { method: "POST", headers: { "Idempotency-Key": "k1" } };
+    await request("/api/probe/charge", charge);
+    const retry = await request("/api/probe/charge", charge);
+    expect(retry.status).toBe(201);
+    expect(await retry.json()).toEqual({ run: 1 });
+    expect(runs).toBe(1);
   });
 });

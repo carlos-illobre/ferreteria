@@ -29,7 +29,7 @@ const badgeOf = (root: ParentNode, col: string): HTMLElement | null =>
 export const snapshot = (root: ParentNode): Map<string, CardSpot> => {
   const spots = new Map<string, CardSpot>();
   root.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
-    spots.set(el.dataset["card"] ?? "", { el, rect: el.getBoundingClientRect(), col: columnOf(el) });
+    spots.set(el.dataset["card"] as string, { el, rect: el.getBoundingClientRect(), col: columnOf(el) });
   });
   return spots;
 };

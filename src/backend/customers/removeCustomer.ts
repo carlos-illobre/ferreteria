@@ -3,7 +3,7 @@
 // already gone is fine (a retried «Deshacer»).
 import type { Context } from "hono";
 import type { InferOutput } from "valibot";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 import type { removeCustomerSchema } from "@shared/customers/schemas";

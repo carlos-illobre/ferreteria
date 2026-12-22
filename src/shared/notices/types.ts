@@ -1,10 +1,11 @@
 // Avisos por permiso (ADR-0047 §9, RF-US-21): a short notice the server leaves for everyone who holds a permission,
-// shown at the top of an Administración screen until it is some days old.
+// shown at the top of one place of a screen until it is some days old.
 import type { InferOutput } from "valibot";
 import type { noticeKinds } from "./noticeKinds";
 
-// Where a notice shows: above «Quién puede entrar», in Administración.
-export type NoticePlace = "users";
+// Where a notice shows, each screen sending only its own: above «Quién puede entrar» in Administración; at the top
+// of «Copias de seguridad» (ADR-0048 §11.10); at the top of the secrets screen (ADR-0049 §3.4).
+export type NoticePlace = "users" | "backups" | "secrets";
 
 export type NoticeKind = keyof typeof noticeKinds;
 

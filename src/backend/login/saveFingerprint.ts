@@ -4,7 +4,7 @@
 import type { Context } from "hono";
 import { verifyRegistrationResponse, type RegistrationResponseJSON } from "@simplewebauthn/server";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { challenges } from "./challenges";
 import { needFreshProof } from "./freshProof";
 import { phoneOnly } from "./phoneOnly";

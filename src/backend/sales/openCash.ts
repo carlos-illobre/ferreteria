@@ -2,7 +2,7 @@
 // shop's clock, with the change in the drawer and who opened it. One per day: opening it again answers 409; a
 // day after today cannot be opened.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { toCents } from "@shared/units/toCents";

@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { allow } from "@backend/app/access";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import { discardReadingSchema } from "@shared/reading/discardReadingSchema";

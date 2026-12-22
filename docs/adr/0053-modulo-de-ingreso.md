@@ -44,7 +44,7 @@ Archivos de hoy que hacen el ingreso y las sesiones, leídos con sus importacion
 | | `accountOf.ts`, `routes.ts`, `publicRoutes.ts` | `GET /account` (nombre, iniciales, permisos) y el montaje de las rutas |
 | | `softAuthenticator.ts`, `testGoogle.ts`, `testPhone.ts`, `testCode.ts` y 17 `*.test.ts` | Ayudas y pruebas |
 | `backend/app/` | `findSession.ts`, `sessionCheck.ts`, `sessionEnded.ts`, `sessionCookie.ts`, `hashToken.ts` | Quién pregunta; 401 `session_expired` o `account_removed` |
-| | `appEnv.ts` (`session`), `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `metrics.ts`, `answerError.ts` | Usan la sesión |
+| | `appEnv.ts` (`session`), `server.ts`, `commonRoutes.ts`, `events.ts`, `requestGuard.ts`, `metrics.ts` | Usan la sesión |
 | | `testApp.ts`, `eventsFixtures.ts`, `confirmFixtures.ts`, `sessionCheck.test.ts` | Sesiones de prueba |
 | `backend/admin/` | `removeUser.ts` | Quitar un correo vence sus sesiones y borra sus passkeys (ADR-0031 §5) |
 | `backend/db/` | `tables/app.ts` (`session`), `tables/login.ts` (`passkey`, `login_code`), migraciones `202612160000_app_users`, `202612161005_login_passkeys`, `202612191630_app_sessionConfirmed` | Tablas |
@@ -155,7 +155,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 4. **Queda en Ferrebress (pegamento):**
    - `src/backend/app/signin.ts` (nuevo): arma `SigninSetup` y exporta `signin`; `app/clientIp.ts` (sale de
      `login/`, porque lee cómo llegó el pedido); `appEnv.ts` toma `SignedInSession`; `server.ts`, `commonRoutes.ts`,
-     `events.ts`, `requestBodyLimit.ts` usan `signin.sessionCheck`, `signin.findSession` y `signin.tokenHashOf`.
+     `events.ts`, `requestGuard.ts` usan `signin.sessionCheck`, `signin.findSession` y `signin.tokenHashOf`.
    - `src/backend/login/routes.ts` y `publicRoutes.ts`: montan cada operación con `allow.signedIn` (solo las de
      sesión), `validBody` con los esquemas del módulo y, cuando exista, `audit(...)`. `accountOf.ts`
      (`GET /api/login/account`: nombre e iniciales del correo, la huella con `lastPasskeyAt`, los permisos).
@@ -189,7 +189,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 | `backend/login/softAuthenticator.ts`, `testGoogle.ts`, `testPhone.ts`, `testCode.ts` | `modules/signin/server/softAuthenticator.ts`, `googleFixtures.ts`, `signinFixtures.ts`; Ferrebress guarda una ayuda chica para sus pruebas de pegamento |
 | `backend/app/findSession.ts`, `sessionEnded.ts`, `sessionCheck.ts`, `hashToken.ts` | `modules/signin/server/` |
 | `backend/app/sessionCookie.ts` | `modules/signin/server/cookies.ts` |
-| `backend/app/appEnv.ts`, `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `answerError.ts`, `testApp.ts`, `eventsFixtures.ts`, `confirmFixtures.ts` | Quedan; importan del módulo |
+| `backend/app/appEnv.ts`, `server.ts`, `commonRoutes.ts`, `events.ts`, `requestGuard.ts`, `testApp.ts`, `eventsFixtures.ts`, `confirmFixtures.ts` | Quedan; importan del módulo |
 | — | `backend/app/signin.ts` (nuevo) |
 | `backend/admin/removeUser.ts` | Queda; llama a `endUserSessions` |
 | `db/tables/app.ts` (`session`), `db/tables/login.ts` (`passkey`) | `modules/signin/server/tables.ts`; `login.ts` se borra (`login_code` ya no está, §7) |
@@ -208,7 +208,7 @@ Cada paso deja todo andando y `pnpm check` en verde. Es una tarjeta del plan.
 | # | Paso | Tamaño | Depende de |
 |---|---|---|---|
 | L1 | **Base:** `shared/` (esquemas, tipos, `googleResult`), `tables.ts`, la migración, `SigninError`, `hashToken`, `cookies.ts`; la regla de ESLint con librerías por módulo; `db/schema.ts`, `answerError.ts`; Ferrebress importa los esquemas y tipos del módulo | M | — |
-| L2 | **Sesiones:** `signinSetup.ts`, `createSignin`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`; `app/signin.ts`, `app/clientIp.ts`; `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `removeUser.ts`, las ayudas de prueba y `tests/e2e/server.mjs` | L | L1 |
+| L2 | **Sesiones:** `signinSetup.ts`, `createSignin`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`; `app/signin.ts`, `app/clientIp.ts`; `server.ts`, `commonRoutes.ts`, `events.ts`, `requestGuard.ts`, `removeUser.ts`, las ayudas de prueba y `tests/e2e/server.mjs` | L | L1 |
 | L3 | **Huella:** intentos, desafíos, `fingerprintCheck`, `phoneSession`, prueba reciente, registrar y desbloquear; `softAuthenticator` y `signinFixtures` | M | L2 |
 | L4 | **Google y confirmar:** `google`, entrar, confirmar con Google y con la huella | M | L3 |
 | L5 | **QR de la compu:** `clientNetwork`, `computerOf`, los códigos y sus pasos | M | L3 |

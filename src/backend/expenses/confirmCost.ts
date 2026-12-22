@@ -1,7 +1,7 @@
 // RF-RE-03: a recurring cost of this month confirmed with one tap: paid today with its proposed amount. A change
 // of state (ADR-0022 §5): only one still to confirm moves; one already confirmed answers 409, an unknown one 404.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import type { ConfirmCost, FixedCost } from "@shared/expenses/types";

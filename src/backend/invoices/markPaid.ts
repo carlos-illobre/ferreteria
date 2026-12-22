@@ -1,7 +1,7 @@
 // RF-CO-04: an invoice paid outside the app, recorded as paid today. A change of state (ADR-0022 §5): only an
 // unpaid one moves; one already paid answers 409 and an unknown one 404.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import type { MarkPaid } from "@shared/invoices/types";

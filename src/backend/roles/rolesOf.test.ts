@@ -4,9 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { testApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
-import { defaultAccessLimits } from "@modules/access/server/defaultAccessLimits";
+import { accessSetup } from "@backend/app/access";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import { roleLimits } from "@shared/roles/roleLimits";
+import { securityLimits } from "@shared/security/securityLimits";
 import { addPerson, holdOnlySuperAdmin } from "@backend/app/roleFixtures";
 import { listedRoles } from "./rolesFixtures";
 
@@ -59,10 +60,14 @@ describe("GET /api/roles/roles", () => {
     expect((await app.request("/api/roles/roles")).status).toBe(200);
   });
 
-  it("RF-US-26: the screen's limits are the server's", () => {
+  it("RF-US-26, RF-CF-17: the screen's limits are the server's, both from securityLimits", () => {
     expect([roleLimits.roles, roleLimits.perPerson]).toEqual([
-      defaultAccessLimits.roles,
-      defaultAccessLimits.rolesPerUser,
+      accessSetup.limits.roles,
+      accessSetup.limits.rolesPerUser,
     ]);
+    expect(accessSetup.limits).toEqual({
+      roles: securityLimits.roles,
+      rolesPerUser: securityLimits.rolesPerPerson,
+    });
   });
 });

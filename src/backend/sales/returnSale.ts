@@ -4,7 +4,7 @@
 // two returns at once never give back more than was sold.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { catalogVersion } from "@backend/app/catalogVersion";

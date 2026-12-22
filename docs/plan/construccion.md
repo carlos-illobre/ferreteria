@@ -1014,7 +1014,7 @@ graph LR
   transacción; `buildNoticeKinds` falla con un id repetido, un permiso o un lugar vacíos; `clampNoticeDays` en sus
   bordes; la migración no falla si la tabla ya existe. Cobertura del módulo al 100 %.
 
-**N2 · Ferrebress pasa al módulo de avisos** (ADR-0056 §2, §5 y §7, ADR-0047 §9, RF-US-21) — S · pendiente
+**N2 · Ferrebress pasa al módulo de avisos** (ADR-0056 §2, §5 y §7, ADR-0047 §9, RF-US-21) — S · hecha
 - **Depende de:** N1.
 - **Lee:** ADR-0056; `src/modules/notices/README.md`; `src/backend/app/access.ts` y `src/backend/roles/onStart.ts`
   (cómo se conecta un módulo).
@@ -1036,7 +1036,7 @@ graph LR
 - **Listo cuando:** nada cambia en pantalla ni en la base, y nada de Ferrebress fuera del pegamento importa
   `@modules/notices`.
 
-**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · pendiente
+**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · hecha
 - **Depende de:** N2 de ADR-0056 (Ferrebress ya usa `src/modules/notices/`). No espera a C1.
 - **Lee:** ADR-0056 y `src/modules/notices/README.md`; ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts`
   y `openNotice.ts`, `features/admin/components/PermissionNotices.tsx`.
@@ -1628,7 +1628,7 @@ RF-US-29) — M · hecha
   - la migración no falla si la tabla ya existe.
 
 **G3 · Ferrebress pasa al `ApiError` y a la respuesta de error del módulo** (ADR-0054 §2 y §4, ADR-0028 §7,
-ADR-0046 §3, ADR-0047 §3) — M · pendiente
+ADR-0046 §3, ADR-0047 §3) — M · hecha
 - **Depende de:** G1 y G2. Nunca a la vez que las tarjetas de ingreso que pasan Ferrebress a su módulo. Con pocos PRs
   abiertos que toquen rutas.
 - **Lee:** ADR-0054 §4; `src/backend/app/server.ts`, `answerError.ts`, `access.ts` (cómo se conecta un módulo).
@@ -1645,7 +1645,7 @@ ADR-0046 §3, ADR-0047 §3) — M · pendiente
   permiso (ADR-0047 §3); `security.test.ts` y los recorridos completos sin cambios.
 
 **G4 · Ferrebress pasa a los controles del módulo** (ADR-0054 §2 y §4, ADR-0028 §6, ADR-0041 §3, ADR-0043 §4–5,
-RNF-29, RNF-30, RF-US-29) — M · pendiente
+RNF-29, RNF-30, RF-US-29) — M · hecha
 - **Depende de:** G3. Nunca a la vez que las tarjetas de ingreso que pasan Ferrebress a su módulo.
 - **Lee:** ADR-0054 §2 y §4; `src/backend/app/server.ts`, `appEnv.ts`, `saveFile.ts`, `fileKinds.ts`,
   `findSession.ts`; `src/backend/db/schema.ts`, `db/tables/app.ts`.
@@ -1941,7 +1941,7 @@ graph LR
   ADR-0014 (movimiento).
 - **Listo cuando:** esas carpetas están al 100 %; capturas y recorridos iguales.
 
-**U4 · Pruebas del tablero** (ADR-0055 §3, CU-03, CU-17) — M · pendiente
+**U4 · Pruebas del tablero** (ADR-0055 §3, CU-03, CU-17) — M · hecha
 - **Depende de:** aprobación del plan. Corre en paralelo con U3 y con cualquier tarjeta.
 - **Lee:** ADR-0055 §3, ADR-0046; `src/frontend/lib/ui/Board/` (unos 1.100 renglones de `.ts`: arrastre, lugares,
   vuelo de la tarjeta, deslizar en el celular).
@@ -2408,7 +2408,7 @@ graph LR
 ```
 
 **X1 · Módulo de anomalías: el mecanismo, sin uso** (RF-AN-01, RF-AN-02, RF-AN-04, RF-AN-06, RF-AN-08, RF-AN-09;
-ADR-0052 §1, §3 y §7) — L · pendiente
+ADR-0052 §1, §3 y §7) — L · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0052, ADR-0047 §1, `src/modules/access/` (la forma de un módulo y su README); `src/backend/app/openAnomaly.ts`,
   `closeAnomaly.ts`, `anomalyKey.ts`, la migración `202612161002_common_anomaly.ts`; `eslint.config.js`.
@@ -2434,8 +2434,8 @@ ADR-0052 §1, §3 y §7) — L · pendiente
 ADR-0052 §4 a §7) — M · pendiente
 - **Depende de:** X1.
 - **Lee:** ADR-0052 §4 a §7; `src/modules/anomalies/`.
-- **Dueña de:** en el módulo, `shared/genericKinds.ts`, `redactText.ts`, `errorSignature.ts`, `screenErrorSchema.ts`,
-  `errorLimits.ts`; `server/recordServerError.ts`, `recordRefusal.ts`, `receiveScreenError.ts`, `reportLimiter.ts`;
+- **Dueña de:** en el módulo, `shared/genericKinds.ts`, `redactText.ts`, `errorSignature.ts`, `screenErrorSchema.ts`;
+  `server/recordServerError.ts`, `recordRefusal.ts`, `receiveScreenError.ts`, `reportLimiter.ts`;
   `client/catchScreenErrors.ts`; el README con esas piezas; en ESLint, el `client/` del módulo importa solo su
   `shared/` y el DOM, y el frente puede importar `@modules/<m>/client` (la regla ya está en `src/CONVENTIONS.md`).
 - **Pruebas:**
@@ -2461,7 +2461,8 @@ pendiente
   - **el pegamento:** `src/backend/app/anomalies.ts` (`anomalySetup`, `viewerOf(c)`); `openAnomaly.ts`,
     `closeAnomaly.ts` y `openAnomaliesOf.ts` sobre el módulo con su nombre y su firma; se borra `anomalyKey.ts`;
     `anomaliesScreen.ts` lee con `listAnomalies` y `resolveAnomaly.ts` marca con `markReviewed`;
-  - `AnomaliesTables` en `db/schema.ts`, fuera de `db/tables/common.ts`;
+  - `AnomalyTables` del módulo en `db/schema.ts`; la fila `anomaly` sale de `db/tables/common.ts`, con las columnas
+    `open_key`, `occurrences` y `last_at` que X1 dejó ahí de paso, y de `common.test.ts`;
   - en esta sección, la fila «Tipos de anomalía y catálogo de parámetros» de «Cómo no chocan» con los archivos nuevos;
     la línea de `src/modules/` de `src/CONVENTIONS.md` y el glosario (Tipo de anomalía → `anomalyKind`, Cuántas veces
     pasó → `occurrences`).
@@ -2971,7 +2972,7 @@ RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
 El [inventario](../analisis/inventario-de-numeros.md) es el primer paso (ampliaciones.md §2); las tarjetas de los
 números del negocio llegan cuando el responsable lo apruebe. Esta va antes, porque no depende de esa aprobación.
 
-**F1 · Números de seguridad en su archivo** (RF-CF-17, ADR-0049 §6) — S · pendiente
+**F1 · Números de seguridad en su archivo** (RF-CF-17, ADR-0049 §6) — S · hecha
 - **Depende de:** nada.
 - **Lee:** ADR-0049 §6, el [inventario](../analisis/inventario-de-numeros.md) §2, «Numbers» de
   `src/CONVENTIONS.md`.

@@ -1,6 +1,6 @@
 // CU-06: an edit names a product that exists; otherwise it answers 404.
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 
 export const productMustExist = async (trx: Transaction<Database>, productId: string): Promise<void> => {

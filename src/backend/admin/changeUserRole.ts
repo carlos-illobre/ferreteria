@@ -8,7 +8,7 @@ import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import { accessSetup } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { tellPermissionsChanged } from "@backend/app/tellPermissionsChanged";
 import { giveRole } from "@modules/access/server/giveRole";

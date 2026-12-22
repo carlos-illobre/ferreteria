@@ -2,7 +2,7 @@
 // supplier's (404 otherwise); a line without one creates its provisional product from what was read, at the price
 // read (without one, none: RF-PR-08), and a line of it with nothing arrived is dropped. Nothing left: 400.
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
 import { productSearchText } from "@shared/catalog/productSearchText";

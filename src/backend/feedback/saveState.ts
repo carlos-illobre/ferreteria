@@ -1,7 +1,7 @@
 // RF-EM-03: anyone marks a report Done or Discarded, or back to Pending; the last one to change it wins.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { SaveState } from "@shared/feedback/types";
 
 export const saveState = async (c: Context<AppEnv>, { reportId, state }: SaveState): Promise<SaveState> => {

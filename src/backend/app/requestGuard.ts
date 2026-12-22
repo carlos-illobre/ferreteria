@@ -1,0 +1,41 @@
+// Where Ferrebress plugs in the request-guard module (ADR-0054 §2 and §4): its pieces, set up with what is
+// Ferrebress's own. The one place that turns a failure into an answer (ADR-0028 §7, ADR-0046 §3): the module answers
+// its ApiError and the 500; refusalOf answers the refusals of the access module, naming the missing permission
+// (ADR-0047 §3), and of the sign-in module (ADR-0053 §1). The contract version (ADR-0041 §3), the body size of
+// securityLimits with the kinds of file and only with a session (ADR-0043 §5), and the Idempotency-Key per user,
+// freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29).
+import { AccessError } from "@modules/access/server/accessError";
+import { createAnswerError, type Refusal } from "@modules/request-guard/server/answerError";
+import { createApiVersionCheck } from "@modules/request-guard/server/apiVersionCheck";
+import { createBodyLimit } from "@modules/request-guard/server/bodyLimit";
+import { createIdempotency } from "@modules/request-guard/server/idempotency";
+import { SigninError } from "@modules/signin/server/signinError";
+import { apiVersion } from "@shared/api-version";
+import { securityLimits } from "@shared/security/securityLimits";
+import type { AppEnv } from "./appEnv";
+import { fileKinds } from "./fileKinds";
+import { findSession } from "./findSession";
+
+const refusalOf = (error: Error): Refusal | undefined => {
+  if (error instanceof AccessError) return { status: error.status, body: error.refusal };
+  if (error instanceof SigninError)
+    return { status: error.status, body: { code: error.code, message: error.message } };
+  return undefined;
+};
+
+export const answerError = createAnswerError<AppEnv>({ refusalOf });
+
+export const apiVersionCheck = createApiVersionCheck({ current: apiVersion });
+
+export const bodyLimit = createBodyLimit<AppEnv>({
+  standardBytes: securityLimits.requestBytes,
+  fileTypes: Object.values(fileKinds).map((kind) => kind.contentType),
+  mayUpload: async (c) => (await findSession(c)) !== undefined,
+});
+
+export const idempotency = createIdempotency<AppEnv>({
+  dbOf: (c) => c.var.db,
+  userIdOf: (c) => c.var.session.userId,
+  nowOf: (c) => c.var.clock(),
+  freesKey: (error) => error instanceof AccessError && error.refusal.code === "confirm_needed",
+});

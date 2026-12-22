@@ -1,7 +1,7 @@
 // CU-12: an action names an order that exists; otherwise it answers 404. What it changes is still conditioned on
 // the state it comes from (ADR-0022 §5).
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { orderNumber } from "@shared/orders/orderCode";
 

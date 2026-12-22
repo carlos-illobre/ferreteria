@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addSession } from "@backend/app/eventsFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
+import { securityLimits } from "@shared/security/securityLimits";
 import { confirmWithGoogle, fakeGoogle, type GoogleConfirm } from "./testGoogle";
 
 afterEach(() => {
@@ -31,7 +32,9 @@ describe("the start", () => {
     });
     expect(start.headers.getSetCookie()).toEqual([
       expect.stringMatching(
-        /^__Host-googleConfirm=[\w-]+%7C[\w-]+%7C[\w-]+%7C%2Fadmin%7C[\w-]+; Max-Age=600; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
+        new RegExp(
+          `^__Host-googleConfirm=[\\w-]+%7C[\\w-]+%7C[\\w-]+%7C%2Fadmin%7C[\\w-]+; Max-Age=${securityLimits.googleReturnMinutes * 60}; Path=/; HttpOnly; Secure; SameSite=Lax$`,
+        ),
       ),
     ]);
   });
@@ -65,10 +68,18 @@ describe("the start", () => {
 });
 
 describe("the return", () => {
-  it("RF-US-29: the same account, just asked: back on the screen, confirmed for 5 minutes", async () => {
+  it("RF-US-29, RF-CF-17: the same account, just asked: back on the screen, confirmed for confirmationMinutes", async () => {
     const app = await testApp();
     expect(await backTo(app, { ...own, back: "/roles" })).toBe("/roles?google=confirmed");
-    expect(await confirmedUntil(app)).toBe("2026-12-16T15:05:00.000Z");
+    expect(await confirmedUntil(app)).toBe(
+      new Date((justNow + securityLimits.confirmationMinutes * 60) * 1000).toISOString(),
+    );
+  });
+
+  it("RF-US-29, RF-CF-17: Google asked for the account googleFreshSeconds ago: still confirmed", async () => {
+    const app = await testApp();
+    const authTime = justNow - securityLimits.googleFreshSeconds;
+    expect(await backTo(app, { ...own, authTime })).toBe("/admin?google=confirmed");
   });
 
   it("RF-US-29: another Google account confirms nothing", async () => {
@@ -79,7 +90,10 @@ describe("the return", () => {
 
   it.each([
     ["Google did not ask again", { authTime: undefined }],
-    ["Google asked two minutes ago", { authTime: justNow - 120 }],
+    [
+      "Google asked just before googleFreshSeconds",
+      { authTime: justNow - securityLimits.googleFreshSeconds - 1 },
+    ],
     ["the email is not verified", { isVerified: false }],
     ["the answer is for another start", { state: "forged" }],
     ["the browser lost its session", { hasSession: false }],

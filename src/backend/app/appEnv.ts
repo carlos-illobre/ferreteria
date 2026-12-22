@@ -5,6 +5,7 @@
 // startServer sets it per connection.
 import type { Kysely } from "kysely";
 import type { PermissionId } from "@modules/access/shared/types";
+import type { RequestGuardEnv } from "@modules/request-guard/server/bodyLimit";
 import type { Database } from "@backend/db/schema";
 import type { Clock } from "./clock";
 
@@ -12,12 +13,12 @@ export type Peer = { via: "socket" } | { via: "tcp"; address: string | undefined
 
 export interface AppEnv {
   Bindings: { peer?: Peer };
-  Variables: {
+  // With the request-guard module's (ADR-0054 §2): the body this request may still send (ADR-0043 §5), 100 KB
+  // unless saveFile raises it.
+  Variables: RequestGuardEnv["Variables"] & {
     db: Kysely<Database>;
     clock: Clock;
     filesDir: string;
-    // The body this request may still send (ADR-0043 §5): 100 KB unless saveFile raises it.
-    maxBodyBytes: number;
     // A sample of an RNF-20 indicator for the hour in course (catalog.bytes on each import, time.photoRead).
     recordMetric: (name: string, value: number) => void;
     // isConfirmed: the session proved who acts a moment ago, so it may make changes of power (RF-US-29).

@@ -2,7 +2,7 @@
 // puts one more of the product in its supplier's draft, made if it has none. The lines are priced again, as
 // saveDraft does.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import type { AddToDraft, Order } from "@shared/orders/types";

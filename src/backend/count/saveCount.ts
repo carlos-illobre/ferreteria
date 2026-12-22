@@ -4,7 +4,7 @@
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
 import { newId } from "@backend/app/newId";
