@@ -127,7 +127,8 @@
    3. **Capa 3 — la marca:** al crear su carpeta, la aplicación escribe `marca-<app>-<ambiente>.json`
       (`{ "app", "environment", "installId", "createdAt", "format": 1 }`; `installId` es un UUID v7 guardado en la
       base). **Antes de cada copia** la lee; si falta o no coincide la aplicación o el ambiente, no sube nada y abre una anomalía.
-      Otro `installId` con la misma aplicación y ambiente (una restauración en otra máquina) se acepta y se registra.
+      Otro `installId` con la misma aplicación y ambiente (una restauración en otra máquina) se acepta y se registra
+      en la fila de la copia (`backup_run.mark_install_id`).
    4. **Capa 4 — el nombre:** `<app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz`, con la hora UTC del comienzo y el
       tipo (`frecuente`, `diaria`, `semanal`, `mensual`, `anual`, `manual`), y su `.json` al lado. Uno que termina en
       otro lado sigue diciendo de dónde es; el script de restauración lo comprueba.
@@ -158,7 +159,8 @@
      `zlib` de Node (sin librería nueva). Nunca se copia el archivo de la base.
    - **`<nombre>.json`** (metadatos, sin datos del negocio): `format`, `app`, `environment`, `installId`,
      `createdAt`, la última migración aplicada, `sha256` y tamaño del `.db.gz`, tamaño sin comprimir, y la cantidad
-     de filas de cada tabla. El `sha256` va también en `appProperties` del archivo en Drive.
+     de filas de cada tabla. El `sha256` va también en `appProperties` del archivo en Drive, con el SHA-256 de la toma
+     y lo que la retención le da (§7), para rearmar `backup_run` (§9.4).
    - **No lleva**, con su motivo:
      | Qué | Por qué |
      |---|---|
@@ -249,13 +251,15 @@
    una anual buena de ese año; si no `mensual` (del mes), `semanal` (de la semana, lunes a domingo) o `diaria` (del
    día). Las del horario son `frecuente`. Si la de cierre falla, la siguiente buena toma el tipo; si se saltea por no
    haber cambios, el tipo pasa a la próxima de cierre que se haga (la del día 1 que no tuvo cambios deja la mensual al
-   día siguiente). Con la copia de cierre apagada, el tipo lo toma la primera copia buena del día.
+   día siguiente). Con la copia de cierre apagada, el tipo lo toma la primera copia buena del día. Un tipo que se guarda
+   0 veces no se hace (pruebas: sin anuales ni mensuales). Días, semanas, meses y años son los de Argentina.
    Se guardan las últimas N de cada tipo y
    las anuales, N años (§8); al terminar cada copia buena (nunca si falló), la aplicación manda a la papelera de Drive las
    que sobran (la papelera las guarda 30 días: un error de la aplicación se deshace desde Drive).
    - **Nunca borra antes de tiempo una anual,** ni la última copia buena, ni nada que no sea suyo, de su
      aplicación y ambiente. Bajar un número de retención rige para las copias que se hagan desde ese momento: las
-     que ya están siguen guardadas el tiempo que tenían.
+     que ya están siguen guardadas el tiempo que tenían (cada copia guarda en `backup_run` y en Drive lo que le tocó).
+     Subirlo alarga también las que ya están.
    - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
      cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
      un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:

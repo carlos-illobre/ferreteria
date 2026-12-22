@@ -7,6 +7,7 @@ import * as v from "valibot";
 import { backupReasons, type BackupReason, type BackupReasonParams } from "@shared/backup/backupReasons";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
+import { emptyRun } from "./emptyRun";
 
 export interface BackupProblem<R extends BackupReason> {
   reason: R;
@@ -34,6 +35,7 @@ export const reportBackupProblem = async <R extends BackupReason>(
   await db
     .insertInto("backup_run")
     .values({
+      ...emptyRun,
       ...stored,
       id: newId(now),
       operation: "alert",
@@ -42,13 +44,6 @@ export const reportBackupProblem = async <R extends BackupReason>(
       busy: null,
       started_at: at,
       finished_at: at,
-      file_name: null,
-      drive_file_id: null,
-      size_bytes: null,
-      raw_bytes: null,
-      sha256: null,
-      raw_sha256: null,
-      trashed_at: null,
       is_notified: 1,
     })
     .execute();
