@@ -71,6 +71,15 @@ del catálogo compara la tabla con el código).
     revisar las anomalías de seguridad, y cambiar los topes de los reportes de errores.»; necesita: —; **exclusivo**
     (ver no pide confirmar; revisar y cambiar los topes sí, RF-US-29).
 
+- **Procesos** (CU-22, [ADR-0051](../adr/0051-diagramas-bpmn.md)): pantalla nueva Procesos (P-24), después de Roles (P-20);
+  - `processes.view`, «Ver procesos»: «Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o
+    imagen.»; necesita: —;
+  - `processes.edit`, «Cambiar procesos»: «Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y
+    volver a una versión anterior.»; necesita: `processes.view`;
+  - `processes.delete`, «Borrar procesos»: «Borrar diagramas con todas sus versiones.»; necesita: `processes.view`.
+  - Ninguno es exclusivo ni pide confirmar, y ninguno está en el rol Administrador al empezar. La lista y un diagrama
+    se piden con `processes.view`.
+
 ## Sin permiso
 
 Lo que puede cualquiera que entra (RF-US-22): entrar y salir, registrar la huella (con prueba reciente, RF-US-33),
