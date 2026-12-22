@@ -1,0 +1,1 @@
+import{Or as e}from"./index-CQKZNTmA.js";var t={check:`_check_37kj9_2`},n=({children:n,isChecked:r,class:i=``,onChange:a})=>e(`label`,{class:`${t.check} ${i}`,children:[e(`input`,{type:`checkbox`,checked:r,onChange:e=>a(e.currentTarget.checked)}),` `,n]});export{n as t};
