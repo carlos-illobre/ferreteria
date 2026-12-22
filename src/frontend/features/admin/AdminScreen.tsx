@@ -9,11 +9,18 @@ import { AdminDesktop } from "./components/AdminDesktop";
 import { AdminPhone } from "./components/AdminPhone";
 import { createAdmin } from "./createAdmin";
 import { paramActions } from "./paramActions";
+import { shopHoursActions } from "./shopHoursActions";
 import { userRoleActions } from "./userRoleActions";
 
 const loadAdmin = async (): Promise<AdminStore> => {
   const admin = createAdmin(await getAdminData());
-  return { ...admin, ...paramActions(admin), ...accessActions(admin), ...userRoleActions(admin) };
+  return {
+    ...admin,
+    ...paramActions(admin),
+    ...shopHoursActions(admin),
+    ...accessActions(admin),
+    ...userRoleActions(admin),
+  };
 };
 
 // Administración: every number the app works with, for everyone, and who may sign in. The parts of other

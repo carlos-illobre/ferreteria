@@ -7,6 +7,7 @@ import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { AdminParts, AuthorizedUser, ParamCell, ParamId, ParamValues } from "@shared/admin/types";
 import type { PermissionNotice } from "@shared/notices/types";
 import type { RoleChoice } from "@shared/roles/types";
+import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import { paramText } from "./paramText";
 
 export interface Admin {
@@ -16,6 +17,9 @@ export interface Admin {
   // The values in use, and the texts of the fields (what is typed).
   saved: Signal<ParamValues>;
   typed: Signal<Record<ParamId, string>>;
+  // RF-CF-04: the shop's hours in use, and as the fields show them.
+  savedHours: Signal<ShopHours>;
+  typedHours: Signal<ShopHours>;
   isSaving: Signal<boolean>;
   // What the foot says when nothing is pending: «Sin cambios» or «Guardado recién».
   idleNote: Signal<string>;
@@ -31,6 +35,12 @@ export interface Admin {
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
   changed: ReadonlySignal<ParamCell[]>;
   invalid: ReadonlySignal<ParamCell[]>;
+  // RF-CF-04: the days of the hours that changed, and those that close before they open.
+  changedDays: ReadonlySignal<number[]>;
+  invalidDays: ReadonlySignal<number[]>;
+  // What «Guardar cambios» counts, and whether anything typed is not valid.
+  pendingCount: ReadonlySignal<number>;
+  hasInvalid: ReadonlySignal<boolean>;
 }
 
 const cells: ParamCell[] = paramGroups
@@ -50,6 +60,28 @@ const isChanged = (store: Admin, cell: ParamCell): boolean =>
 const initialValues = Object.fromEntries(
   Object.entries(paramCatalog).map(([id, { initial }]) => [id, initial]),
 ) as ParamValues;
+
+const days = [0, 1, 2, 3, 4, 5, 6];
+
+const keyOf = (opening: ShopHours[number] | undefined): string =>
+  opening ? `${opening.opens}-${opening.closes}` : "closed";
+
+// RF-CF-04: the hours' signals, from what is in use.
+const hoursOf = (store: Admin, hours: ShopHours = initialShopHours): void => {
+  const savedHours = (store.savedHours = signal(hours));
+  const typedHours = (store.typedHours = signal(hours));
+  store.changedDays = computed(() =>
+    days.filter((day) => keyOf(typedHours.value[day]) !== keyOf(savedHours.value[day])),
+  );
+  store.invalidDays = computed(() =>
+    days.filter((day) => {
+      const opening = typedHours.value[day];
+      return Boolean(opening && opening.opens >= opening.closes);
+    }),
+  );
+  store.pendingCount = computed(() => store.changed.value.length + store.changedDays.value.length);
+  store.hasInvalid = computed(() => store.invalid.value.length + store.invalidDays.value.length > 0);
+};
 
 // ADR-0047 §3: the parts the server sends only to whoever may see them, empty when left out.
 const partsOf = (data: AdminParts): Pick<Admin, "categories" | "users" | "roles" | "notices"> => ({
@@ -76,5 +108,6 @@ export const createAdmin = (data: AdminParts): Admin => {
   const isValid = (cell: ParamCell): boolean => isParamValueValid(cell, store.typed.value[cell.id]);
   store.invalid = computed(() => cells.filter((cell) => !isValid(cell)));
   store.changed = computed(() => cells.filter((cell) => isValid(cell) && isChanged(store, cell)));
+  hoursOf(store, data.shopHours);
   return store;
 };

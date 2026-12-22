@@ -33,6 +33,10 @@ export const backupReasons = {
   noSpace: fixed("No hay lugar en el servidor para armar la copia."),
   badDatabase: fixed("La base no pasó la revisión."),
   uploadChanged: fixed("La copia no llegó igual a Google Drive."),
+  // Anything else that stopped a copy halfway (the server logs the detail).
+  copyFailed: fixed("La copia no se pudo terminar."),
+  // A copy or a test still running when the server stopped, ended at the next start (plan C9).
+  interrupted: fixed("El servidor se apagó antes de que terminara."),
   // A restore test that failed (ADR-0048 §10), saying which copy.
   testDownloadChanged: reason(copy, ({ copy }) => `${copy} no bajó igual de Google Drive.`),
   testDamaged: reason(copy, ({ copy }) => `${copy} no pasó la revisión.`),

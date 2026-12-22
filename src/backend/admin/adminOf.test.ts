@@ -16,18 +16,19 @@ const partsFor = async (permissions: PermissionId[] | "superAdmin"): Promise<str
 };
 
 describe("Administración by parts", () => {
-  it("CU-02, CU-19: whoever may see everything gets the parameters, the categories, the emails and the roles", async () => {
+  it("CU-02, CU-19: whoever may see everything gets the parameters, the categories, the shop's hours (RF-CF-04), the emails and the roles", async () => {
     const app = await testApp();
     expect(Object.keys((await (await app.request("/api/admin/admin")).json()) as object).sort()).toEqual([
       "categories",
       "roles",
+      "shopHours",
       "users",
       "values",
     ]);
   });
 
   it.each([
-    [["params.edit"], ["categories", "values"]],
+    [["params.edit"], ["categories", "shopHours", "values"]],
     [["users.manage"], ["users"]],
     [["users.roles"], ["roles", "users"]],
     [["users.rolesSelf"], ["roles", "users"]],

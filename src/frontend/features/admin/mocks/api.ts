@@ -9,6 +9,7 @@ import { noticeKinds } from "@shared/notices/noticeKinds";
 import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
+import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -17,6 +18,9 @@ const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otr
 let values = Object.fromEntries(
   Object.entries(paramCatalog).map(([id, { initial }]) => [id, initial]),
 ) as ParamValues;
+
+// RF-CF-04: the shop's hours in use.
+let shopHours = initialShopHours;
 
 // CU-19: each account with its roles, and the roles that can be given (the ones made in Roles too).
 const withRoles = (user: AuthorizedUser): AuthorizedUser => ({
@@ -50,7 +54,7 @@ const notices: PermissionNotice[] = [
 ];
 
 export const getAdminData = async (): Promise<AdminParts> => ({
-  ...(canDo("params.edit") ? { values: { ...values }, categories: [...expenseCategories] } : {}),
+  ...(canDo("params.edit") ? { values: { ...values }, shopHours, categories: [...expenseCategories] } : {}),
   ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...exclusive)
     ? { users: authorizedUsers.map(withRoles) }
     : {}),
@@ -62,6 +66,11 @@ export const getAdminData = async (): Promise<AdminParts> => ({
 export const saveParams = async (changed: Partial<ParamValues>): Promise<ParamValues> => {
   values = { ...values, ...changed };
   return mockDelay(700, { ...values });
+};
+
+export const saveShopHours = async (days: ShopHours): Promise<ShopHours> => {
+  shopHours = days;
+  return mockDelay(700, shopHours);
 };
 
 // The screen already shows the change: the answer is not used.

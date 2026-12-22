@@ -58,12 +58,18 @@ export const openDatabase = (file: string | Buffer): Kysely<Database> => {
   return new Kysely<Database>({ dialect: new FerrebressDialect(database) });
 };
 
+// non-portable: PostgreSQL takes a consistent copy with pg_dump. VACUUM INTO writes a compact copy to a new file
+// while others keep writing (WAL), without stopping the server (ADR-0048 §4).
+export const vacuumInto = async (db: Kysely<Database>, file: string): Promise<void> => {
+  await sql`vacuum into ${file}`.execute(db);
+};
+
 // non-portable: PostgreSQL copies a database with CREATE DATABASE <copy> TEMPLATE <original>. Here, its bytes
 // (VACUUM INTO a file of its own), for openDatabase: the tests migrate once and open each app on a copy (testApp).
 export const databaseBytes = async (db: Kysely<Database>): Promise<Buffer> => {
   const folder = mkdtempSync(join(tmpdir(), "ferrebress-copy-"));
   const file = join(folder, "copy.db");
-  await sql`vacuum into ${file}`.execute(db);
+  await vacuumInto(db, file);
   const bytes = readFileSync(file);
   rmSync(folder, { recursive: true });
   return bytes;
@@ -90,4 +96,28 @@ export const databaseStorage = async (db: Kysely<Database>): Promise<DatabaseSto
   // The main database is always listed.
   const [main] = rows as [DatabaseStorage];
   return main;
+};
+
+// non-portable: PostgreSQL compacts with VACUUM FULL. Rewritten from scratch, the same rows give the same file
+// (ADR-0048 §6, «sin cambios»).
+export const compactDatabase = async (db: Kysely<Database>): Promise<void> => {
+  await sql`vacuum`.execute(db);
+};
+
+// non-portable: PostgreSQL restarts a table's counter with ALTER SEQUENCE … RESTART. SQLite keeps the counters in
+// sqlite_sequence, which exists only once a table uses AUTOINCREMENT; left there, a technical table's counter would
+// change the copy (ADR-0048 §6).
+export const forgetSequences = async (db: Kysely<Database>, tables: readonly string[]): Promise<void> => {
+  const { rows } = await sql`select 1 from sqlite_master where name = 'sqlite_sequence'`.execute(db);
+  if (rows.length === 0) return;
+  await sql`delete from sqlite_sequence where name in (${sql.join([...tables])})`.execute(db);
+};
+
+// non-portable: PostgreSQL checks its indexes with the amcheck extension and never holds a broken foreign key.
+// Sound: integrity_check says only «ok» and foreign_key_check finds nothing (ADR-0048 §4).
+export const isSoundDatabase = async (db: Kysely<Database>): Promise<boolean> => {
+  const integrity = await sql<{ integrity_check: string }>`pragma integrity_check`.execute(db);
+  if (integrity.rows.some((row) => row.integrity_check !== "ok")) return false;
+  const broken = await sql`pragma foreign_key_check`.execute(db);
+  return broken.rows.length === 0;
 };
