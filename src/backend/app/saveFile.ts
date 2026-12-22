@@ -8,10 +8,11 @@ import { join } from "node:path";
 import type { Context } from "hono";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
+import { raiseBodyLimit } from "@modules/request-guard/server/bodyLimit";
 import { fileKinds, type FileKind } from "./fileKinds";
 
 export const saveFile = async (c: Context<AppEnv>, kinds: readonly FileKind[]): Promise<string> => {
-  c.set("maxBodyBytes", Math.max(...kinds.map((accepted) => fileKinds[accepted].maxBytes)));
+  raiseBodyLimit(c, Math.max(...kinds.map((accepted) => fileKinds[accepted].maxBytes)));
   const bytes = new Uint8Array(await c.req.arrayBuffer());
   const kind = kinds.find((accepted) => fileKinds[accepted].matches(bytes));
   if (!kind) throw new ApiError(415, "file_type_not_accepted", "This kind of file is not accepted here.");
