@@ -40,6 +40,7 @@ src/shared/<feature>/types.ts                          data exchanged with the b
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
                                                        insertAt, sumBy; toE4, toCents, fromE4, fromE2 (ADR-0023 units)
+src/shared/security/securityLimits.ts                  every security number (ADR-0049 §6; «Numbers» below)
 src/shared/money/                                      money as every screen and every server text writes it:
                                                        formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
@@ -275,6 +276,16 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
    `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a
    user that lacks it (`tests/e2e/permissions.spec.ts`).
+
+## Numbers (RF-CF-03, RF-CF-17, ADR-0049 §6)
+- A business number (a price, a threshold, a day count, a schedule) is a parameter of Administración, with its
+  initial value, minimum and maximum (`src/shared/admin/paramCatalog.ts`).
+- A security number (one that, weakened, puts access or data at risk: session and confirmation windows, sign-in
+  attempts, QR codes, size caps, flood caps) lives in `src/shared/security/securityLimits.ts`, the security
+  configuration file: one entry per number, with its name and a one-line purpose. Never inline, never in
+  Administración nor in `param`. It changes by PR, so it has no minimum or maximum. Server and screens read the same
+  entry; a module of `src/modules/` gets it from the host. It never holds secrets, hosts or addresses.
+- What lives in `deploy/` stays there (ADR-0049 §5). Classes of each number: `docs/analisis/inventario-de-numeros.md`.
 
 ## Domain glossary (Spanish spec → code)
 | Spec | Code |

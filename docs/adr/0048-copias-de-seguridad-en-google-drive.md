@@ -19,8 +19,9 @@
 - El destino es el Google Drive del responsable (varios TB libres, verificación en dos pasos activada), configurado
   desde Administración. El mismo Drive lo usan otros proyectos suyos, cada uno con pruebas y producción: nada se
   mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante, quizás otros proveedores.
-- Todo número que afecta a la aplicación, también horarios y frecuencias, se configura en Administración dentro de
-  límites fijos en el código (RF-CF-03, RF-CF-17, ADR-0049). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
+- Todo número del negocio que afecta a la aplicación, también horarios y frecuencias, se configura en Administración
+  dentro de límites fijos en el código (RF-CF-03, ADR-0049); los de seguridad no se editan desde Administración
+  (RF-CF-17). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
   fuera de la base (ADR-0049).
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google

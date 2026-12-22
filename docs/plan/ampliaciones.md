@@ -43,14 +43,15 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   incluye los números de las que ya estén construidas, y no se superpone con una que esté creando sus ajustes. Los de
   las copias los crean sus tarjetas C5 y C6 y el de los secretos, T1 ([plan de construcción](construccion.md)); los
   campos de los que no muestra «Copias de seguridad» ni el horario del local son de esta ampliación.
-- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (aceptado), RF-CF-03, RF-CF-17.
-- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
-  seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
-- **Inventario:** [inventario-de-numeros.md](../analisis/inventario-de-numeros.md), con sus puntos abiertos Q-120 a Q-125.
-- **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
-  exclusivo, confirmación y aviso de «Avisos por permiso» a todos los que tienen el permiso que lo cambia.
-  Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
-  `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (inicial 7, entre 1 y 60).
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §6 (aceptado), RF-CF-03, RF-CF-17.
+- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio, de seguridad
+  o técnico, y los del negocio con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de
+  construir.
+- **Inventario:** [inventario-de-numeros.md](../analisis/inventario-de-numeros.md), con su punto abierto Q-126.
+- **Qué agrega:** cada número del negocio en Administración, con su mínimo y su máximo. Los de seguridad no se editan
+  desde Administración: viven todos en el archivo de configuración de seguridad,
+  `src/shared/security/securityLimits.ts`, que se cambia por PR (tarjeta F1 del [plan](construccion.md)). Entre
+  ellos, los límites de roles de ADR-0047 §2 y `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (7).
 
 ## 3. Diagramas BPMN de los procesos del negocio
 

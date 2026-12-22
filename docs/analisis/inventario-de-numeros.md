@@ -1,7 +1,7 @@
 # Inventario de los números fijos del código
 
 Primer paso de la ampliación «Todo número se configura en Administración»
-([ampliaciones.md](../plan/ampliaciones.md) §3; RF-CF-03, RF-CF-17;
+([ampliaciones.md](../plan/ampliaciones.md) §2; RF-CF-03, RF-CF-17;
 [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §6). Lista los números de `src/` y `deploy/` que
 cambian cómo se comporta la aplicación, leídos en el código. El responsable lo aprueba antes de construir.
 
@@ -9,18 +9,17 @@ cambian cómo se comporta la aplicación, leídos en el código. El responsable 
   formatos de UUID, QR, CUIT, gzip o zip y parámetros criptográficos de un estándar; unidades de guardado (centavos,
   milésimas, diez milésimas, ADR-0023); textos de fechas («Hace N días»); los números de un formato de proveedor
   dentro de su parser; sumar «uno más» a un pedido; datos de prueba, semillas y pruebas.
-- **Valor inicial:** el de hoy en todos los casos. Es una recomendación que el administrador cambia; no es una
+- **Valor inicial:** en los del negocio, el de hoy. Es una recomendación que el administrador cambia; no es una
   decisión del responsable.
-- **Clases:** **negocio** (permiso «Parámetros», `params.edit`, con su rango); **seguridad** (mínimo y máximo fijos en
-  el código, permiso exclusivo, confirmación y aviso de «Avisos por permiso» a todos los que tienen ese permiso);
-  **técnico (no se expone)** (mostrarlo abre un hueco o no le dice nada a quien administra el local).
+- **Clases:**
+  - **negocio:** en Administración, con el permiso «Parámetros» (`params.edit`), su mínimo y su máximo;
+  - **seguridad:** debilitarlo pone en riesgo el acceso o los datos. **No se edita desde Administración:** vive en el
+    archivo de configuración de seguridad del repositorio, `src/shared/security/securityLimits.ts`, y cambia por PR
+    (RF-CF-17, ADR-0049 §6). Sin mínimo ni máximo: cada cambio pasa por la revisión. Pasarlos ahí es la tarjeta F1
+    del [plan](../plan/construccion.md);
+  - **técnico (no se expone):** queda en el código, porque no le dice nada a quien administra el local o es parte del
+    diseño.
 - **«dudoso»:** número cuya inclusión o clase no es evidente; se lista igual.
-- **Permiso nuevo propuesto** (formato de [permisos.md](../requerimientos/permisos.md)): pantalla Administración (P-16),
-  después de `fixed.removeAccount`; id `security.limits`; nombre «Números de seguridad»; qué deja hacer: «Cambiar,
-  dentro de sus límites, los números que protegen el ingreso y los datos: cuánto duran las sesiones, la confirmación y
-  los códigos del QR, los intentos de ingreso, los tamaños máximos y cuántos días se ven los avisos.»; necesita: —;
-  **exclusivo** (pide confirmar, RF-US-29). Lo usan los números de seguridad que no tienen pantalla ni permiso propio
-  ([Q-121](preguntas-pendientes.md)).
 - **Hoy:** los parámetros de Administración ([`paramCatalog.ts`](../../src/shared/admin/paramCatalog.ts)) tienen
   inicial y, casi todos, mínimo; **ninguno tiene máximo** (el pedido los acota a ±1e9,
   `src/shared/admin/schemas.ts:18`). Cada fila de negocio ya existente propone su máximo.
@@ -85,63 +84,65 @@ grupo. «Ya está» = campo en Administración hoy.
 | Filas sin leer de una lista que abren anomalía (RF-AN-03) | `paramCatalog.ts:37` | 5 % | negocio | 0 – 100 % | Ya está (sin máximo) |
 | Precio simbólico: menos que esto se importa como no vendible (RF-LP-14) | `paramCatalog.ts:38` | $ 1 | negocio | 0 – 1000 $ | Ya está (sin máximo) |
 
-## 2. Números de seguridad (permiso exclusivo, confirmación y aviso)
+## 2. Números de seguridad (no se editan: van a `securityLimits.ts`)
 
-Con `security.limits` salvo donde se dice otro. Un número guardado en la memoria del proceso (códigos, desafíos,
-intentos) rige para lo que se crea después del cambio.
+«Hoy» es el valor que pasa al archivo, sin cambios. Todos son hoy constantes sueltas en el código, salvo donde
+«Estado» dice otra cosa.
 
 ### Ingreso y sesiones
 
-| Número | Dónde | Hoy | Clase | Mín – máx propuestos | Estado |
-|---|---|---|---|---|---|
-| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/backend/login/computerCodes.ts:14`, `src/frontend/features/login/components/useComputerCode.ts:9` | 60 s | seguridad: un código vivo más tiempo es más fácil de usar por otro | 30 – 300 s | **Ya está en «Parámetros» («Vencimiento del QR», `paramCatalog.ts:42`) pero no hace nada:** el servidor y la pantalla usan su 60 fijo ([Q-120](preguntas-pendientes.md)) |
-| Códigos vivos por red (ADR-0043 §5) | `computerCodes.ts:18` | 10 | seguridad: impide gastar los códigos de todos sin sesión | 3 – 50 | Nuevo |
-| Códigos vivos en total (ADR-0043 §5) | `computerCodes.ts:19` | 1000 | seguridad: acota la memoria | 100 – 10 000 | Nuevo |
-| Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `src/backend/login/attempts.ts:8` | 10 | seguridad | 3 – 50 | Nuevo |
-| Minutos de la ventana de esos intentos | `attempts.ts:9` | 15 min | seguridad | 5 – 60 min | Nuevo |
-| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/backend/login/startSession.ts:16`, :50 | 30 días | seguridad: una cookie copiada sirve ese tiempo | 1 – 90 días | Nuevo ([Q-125](preguntas-pendientes.md)) |
-| Días máximos de la sesión de la computadora (RF-US-09) | `startSession.ts:16` | 7 días | seguridad | 1 – 30 días | Nuevo ([Q-125](preguntas-pendientes.md)) |
-| Hora hasta la que queda desbloqueado el celular (RF-US-09) | `src/backend/login/endOfDay.ts:5` | 23:59 del día comercial | seguridad (dudoso: hoy es «la huella del día», no un número) | 12:00 – 23:59: nunca pasa al día siguiente | Nuevo |
-| Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `src/backend/login/confirmSession.ts:11` | 5 min | seguridad | 1 – 15 min: una confirmación larga es lo que ADR-0049 quiere impedir | Nuevo |
-| Minutos de la prueba reciente para registrar una huella (RF-US-33) | `src/backend/login/freshProof.ts:9` | 10 min | seguridad | 2 – 30 min | Nuevo |
-| Minutos que vive un desafío de la huella (ADR-0031 §3) | `src/backend/login/challenges.ts:3` | 5 min | seguridad: acota la repetición de una respuesta | 1 – 10 min | Nuevo |
-| Minutos para volver de Google al entrar o confirmar (cookie del estado) | `src/backend/login/googleSignIn.ts:29`, `src/backend/login/googleConfirm.ts:35` | 10 min | seguridad | 2 – 15 min | Nuevo |
-| Segundos en que Google tiene que haber pedido la cuenta para confirmar («de este minuto») | `src/backend/login/google.ts:39` | 60 s | seguridad | 30 – 300 s | Nuevo |
+| Número | Dónde | Hoy | Por qué es de seguridad | Estado |
+|---|---|---|---|---|
+| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/backend/login/computerCodes.ts:14`, `src/frontend/features/login/components/useComputerCode.ts:9` | 60 s | Un código vivo más tiempo es más fácil de usar por otro | **Está en «Parámetros» («Vencimiento del QR», `paramCatalog.ts:42`) y no hace nada:** el servidor y la pantalla usan su 60 fijo. Decidido: sale de Administración y el servidor y la pantalla leen el mismo número del archivo (F1) |
+| Códigos vivos por red (ADR-0043 §5) | `computerCodes.ts:18` | 10 | Más dejaría a alguien sin sesión gastar los códigos de todos | — |
+| Códigos vivos en total (ADR-0043 §5) | `computerCodes.ts:19` | 1000 | Más deja crecer la memoria sin sesión | — |
+| Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `src/backend/login/attempts.ts:8` | 10 | Más intentos ayudan a adivinar | — |
+| Minutos de la ventana de esos intentos | `attempts.ts:9` | 15 min | Una ventana corta deja probar más seguido | — |
+| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/backend/login/startSession.ts:16`, :50 | 30 días | Una cookie copiada sirve ese tiempo | — |
+| Días máximos de la sesión de la computadora (RF-US-09) | `startSession.ts:16` | 7 días | Ídem | — |
+| Hora hasta la que queda desbloqueado el celular (RF-US-09) | `src/backend/login/endOfDay.ts:5` | 23:59 del día comercial | Un celular perdido abierto más tiempo (dudoso: hoy es «la huella del día», no un número) | — |
+| Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `src/backend/login/confirmSession.ts:11` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | — |
+| Minutos de la prueba reciente para registrar una huella (RF-US-33) | `src/backend/login/freshProof.ts:9` | 10 min | Ídem, para sumar una huella propia | — |
+| Minutos que vive un desafío de la huella (ADR-0031 §3) | `src/backend/login/challenges.ts:3` | 5 min | Acota la repetición de una respuesta | — |
+| Minutos para volver de Google al entrar o confirmar (cookie del estado) | `src/backend/login/googleSignIn.ts:29`, `src/backend/login/googleConfirm.ts:35` | 10 min | Un estado vivo más tiempo es más fácil de reusar | — |
+| Segundos en que Google tiene que haber pedido la cuenta para confirmar («de este minuto») | `src/backend/login/google.ts:39` | 60 s | Más aceptaría un ingreso viejo como confirmación | — |
 
 ### Tamaños de lo que se recibe
 
-| Número | Dónde | Hoy | Clase | Mín – máx propuestos | Estado |
-|---|---|---|---|---|---|
-| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/backend/app/requestBodyLimit.ts:13` (Caddy, `deploy/site.caddy:47`) | 100 KB | seguridad | 32 – 100 KB: Caddy corta antes ([Q-123](preguntas-pendientes.md)) | Nuevo |
-| Tamaño máximo de una foto (ya achicada a WebP) | `src/backend/app/fileKinds.ts:13` (`site.caddy:41`) | 5 MB | seguridad | 1 – 5 MB, ídem | Nuevo |
-| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `fileKinds.ts:19`, :24, :30 (`site.caddy:44`) | 20 MB | seguridad | 2 – 20 MB, ídem | Nuevo |
-| Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `src/backend/app/sheetLimits.ts:14` | 50 MB | seguridad: frena una bomba zip | 10 – 100 MB | Nuevo |
-| Veces el tamaño del archivo que puede desarmarse | `sheetLimits.ts:15` | 100 | seguridad | 20 – 200 | Nuevo |
-| Memoria del lector de planillas | `sheetLimits.ts:16` | 256 MB | seguridad: no deja sin memoria al contenedor (768 MB, §5) | 128 – 384 MB | Nuevo |
-| Segundos del lector de planillas | `sheetLimits.ts:17` | 30 s | seguridad | 10 – 120 s | Nuevo |
-| Filas máximas de una planilla | `sheetLimits.ts:18` | 100 000 | seguridad (RNF-20: hasta 50 000 productos) | 10 000 – 200 000 | Nuevo |
-| Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `src/backend/anomalies/anonymizeSheet.ts:11` | 50 | seguridad (dudoso): cuánto de una planilla de terceros se publica | 10 – 50: solo puede bajar | Nuevo |
+| Número | Dónde | Hoy | Por qué es de seguridad | Estado |
+|---|---|---|---|---|
+| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/backend/app/requestBodyLimit.ts:13` | 100 KB | Frena pedidos que llenan memoria o disco | Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
+| Tamaño máximo de una foto (ya achicada a WebP) | `src/backend/app/fileKinds.ts:13` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
+| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `fileKinds.ts:19`, :24, :30 | 20 MB | Ídem | Ídem (`site.caddy:44`) |
+| Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `src/backend/app/sheetLimits.ts:14` | 50 MB | Frena una bomba zip | — |
+| Veces el tamaño del archivo que puede desarmarse | `sheetLimits.ts:15` | 100 | Ídem | — |
+| Memoria del lector de planillas | `sheetLimits.ts:16` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | — |
+| Segundos del lector de planillas | `sheetLimits.ts:17` | 30 s | Frena una planilla que no termina de leerse | — |
+| Filas máximas de una planilla | `sheetLimits.ts:18` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | — |
+| Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `src/backend/anomalies/anonymizeSheet.ts:11` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | — |
 
 ### Roles y avisos
 
-| Número | Dónde | Hoy | Clase | Mín – máx propuestos | Estado |
-|---|---|---|---|---|---|
-| Roles en total (RF-US-26) | `src/modules/access/server/defaultAccessLimits.ts:4`, `src/shared/roles/roleLimits.ts:6` | 100 | seguridad: acota lo que crea una sesión | 10 – 500 | Nuevo; ADR-0047 §2 hoy dice que no se exponen |
-| Roles por persona (RF-US-26) | `defaultAccessLimits.ts:4`, `roleLimits.ts:7` | 50 | seguridad | 5 – 100 | Nuevo; ídem |
-| Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/notices/noticeDays.ts:3` | 7 días | seguridad: acortarlo esconde lo que hizo una sesión robada | 1 – 60 días (los fija ampliaciones.md) | Se guarda en la tabla de ajustes; **sin campo** |
+| Número | Dónde | Hoy | Por qué es de seguridad | Estado |
+|---|---|---|---|---|
+| Roles en total (RF-US-26) | `src/modules/access/server/defaultAccessLimits.ts:4`, `src/shared/roles/roleLimits.ts:6` | 100 | Acota lo que crea una sesión | El módulo los sigue recibiendo del anfitrión (ADR-0047 §2) |
+| Roles por persona (RF-US-26) | `defaultAccessLimits.ts:4`, `roleLimits.ts:7` | 50 | Ídem | Ídem |
+| Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/notices/noticeDays.ts:3` | 7 días | Acortarlo esconde lo que hizo una sesión robada | Hoy se lee de la tabla de ajustes, sin campo, entre 1 y 60; pasa al archivo (F1) |
 
 ## 3. Los que crean otras tarjetas o ampliaciones
 
-No se duplican: cada una los declara con su inicial, sus límites y su permiso.
+No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 
 | Números | Quién los crea |
 |---|---|
-| Los 17 ajustes de las copias de seguridad (ADR-0048 §8) y los demás números de las copias (reintentos, esperas, partes de la subida, vigencia del estado de conectar) | Lo crea C5 (`src/shared/backup/`, `backups.manage`) |
+| Los 17 ajustes de las copias de seguridad (ADR-0048 §8) y los demás números de las copias (reintentos, esperas, partes de la subida) | Lo crea C5 (`src/shared/backup/`, `backups.manage`); siguen en Administración con su piso hasta que se responda [Q-126](preguntas-pendientes.md) |
+| Vigencia del estado de conectar Drive, hora de la copia de cierre sin horario | De seguridad: los suma C5 al archivo |
 | Horario del local | Lo crea C6 |
 | Tiempo máximo de la prueba de un secreto | Lo crea T1 (`src/shared/secrets/`) |
-| Diagramas: tamaño, elementos, lugar total y versiones (RF-PN-13) | Los prevé la ampliación 4, todavía sin código |
-| Años que se guarda la actividad (RF-AU-15) | Los prevé la auditoría (ADR-0050), todavía sin código |
-| Topes de los reportes de errores de pantalla (ADR-0052 §5) | Los prevé «Anomalías por permiso» (`anomalies.security`), todavía sin código |
+| Diagramas: versiones anteriores que se guardan (RF-PN-13) | Negocio: lo prevé la ampliación de los diagramas, todavía sin código |
+| Diagramas: tamaño, elementos y lugar total (RF-PN-13) | De seguridad: al archivo, con la ampliación de los diagramas |
+| Años que se guarda la actividad y cada cuántos días se revisa la cadena (RF-AU-15, RF-AU-16) | Los prevé la auditoría (ADR-0050), todavía sin código; en Administración hasta que se responda [Q-126](preguntas-pendientes.md) |
+| Topes de los reportes de errores de pantalla (RF-AN-07, ADR-0052 §5) | De seguridad: al archivo, con X7 |
 
 ## 4. Técnicos (no se exponen)
 
@@ -165,12 +166,12 @@ No se duplican: cada una los declara con su inicial, sus límites y su permiso.
 | Cifras del teclado de Inventario | `src/frontend/features/count/typeKey.ts:4` | 6 | Sigue al máximo del esquema (999 999) |
 | Huso horario del local | `endOfDay.ts:5`, `src/backend/sales/openCash.ts:13` | UTC−3 | Dudoso: Argentina sin horario de verano (ADR-0023 §5) |
 | Cuántos muestra una pantalla: sugeridos para contar 3, subas del resumen 4, más vendidos 6, líneas de una tarjeta de pedido 2, sugerencias por proveedor 3, filas de la pregunta del IVA 3, cambios del historial 100, meses de la ficha 6 y 12, meses de lo cobrado 6, filtro de anomalías «7 días» | `src/backend/count/countScreen.ts:19`, `src/backend/lists/listsData.ts:15`, `src/backend/reports/db/topSoldOf.ts:7`, `src/frontend/features/orders/components/OrderBoardCard.tsx:17`, `src/frontend/features/orders/components/SuggestionGroup.tsx:17`, `src/backend/lists/vatQuestion.ts:12`, `src/frontend/features/price-history/createHistory.ts:26`, `src/frontend/features/product/createProductRecord.ts:7`, `src/backend/product/monthPrices.ts:24`, `src/backend/customers/lastSixMonths.ts:5`, `src/frontend/features/anomalies/createAnomalies.ts:9` | — | Dudoso: son parte del diseño aprobado (Constitución 2.1.2) |
-| Topes de formato de cada pedido (RNF-30): largo de cada texto, elementos de cada lista y montos y cantidades máximos | `src/shared/*/schemas.ts`, `src/shared/bounds/`, `src/modules/access/shared/roleSchemas.ts:5-15` (nombre de rol 40, descripción 200) | 20 a 20 000 caracteres; 20 a 500 elementos; hasta 1e9 | Formato, como en RF-PN-13; incluye los largos de roles de ADR-0047 §2 ([Q-122](preguntas-pendientes.md)) |
+| Topes de formato de cada pedido (RNF-30): largo de cada texto, elementos de cada lista y montos y cantidades máximos | `src/shared/*/schemas.ts`, `src/shared/bounds/`, `src/modules/access/shared/roleSchemas.ts:5-15` (nombre de rol 40, descripción 200) | 20 a 20 000 caracteres; 20 a 500 elementos; hasta 1e9 | Formato, como en RF-PN-13; incluye los largos de roles de ADR-0047 §2 |
 
 ## 5. Despliegue (no se exponen)
 
-Viven en `deploy/`, fuera del contenedor, que nunca los puede escribir (ADR-0049 §5). Cambian volviendo a correr el
-instalador ([Q-124](preguntas-pendientes.md)).
+Viven en `deploy/`, fuera del contenedor, que nunca los puede escribir (ADR-0049 §5, RF-CF-03): no van a
+Administración ni a `securityLimits.ts`. Cambian volviendo a correr el instalador.
 
 | Número | Dónde | Hoy |
 |---|---|---|
@@ -190,11 +191,9 @@ instalador ([Q-124](preguntas-pendientes.md)).
 La tarjeta «Parámetros» sigue con sus grupos de hoy (Precios, Ventas, Stock, Compras, Avisos, Costos fijos) y suma
 cada número nuevo en el suyo, con un grupo propio «Lectura de fotos» que se lleva el tope de IA; los números que también
 usa una pantalla (la ventana de «Deshacer», los días del pedido, el IVA, «por vencer») le llegan con sus datos, como
-hoy `paperDays`. Debajo, una tarjeta «Números de seguridad», solo para quien tiene `security.limits`, con tres grupos:
-Ingreso y sesiones, Tamaños de lo que se recibe, Roles y avisos; arriba de ella, sus avisos. Las copias, los secretos,
-los procesos, la actividad y los topes de errores quedan en la pantalla de cada uno. Hoy el SuperAdministrador ve en
-Administración solo la lista de correos (permisos.md): pasa a ver también esta tarjeta. El diseño de la pantalla es
-una tarjeta propia del plan.
+hoy `paperDays`. El grupo «Ingreso» desaparece con el QR. Los números de seguridad no aparecen en ninguna pantalla. Las
+copias, los secretos y los procesos muestran los suyos del negocio en su pantalla. El diseño de la pantalla es una
+tarjeta propia del plan.
 
 ## Cuántos son
 
@@ -212,5 +211,5 @@ una tarjeta propia del plan.
 | Técnicos (§4) | — | — | 19 filas |
 | Despliegue (§5) | — | — | 10 filas |
 
-Números de negocio: 39 (26 ya están en Administración, 13 nuevos). De seguridad: 25 (uno, el QR, ya está como
-parámetro; `noticeDays` se guarda sin campo; 23 nuevos). Puntos abiertos: Q-120 a Q-125.
+Números de negocio: 39 (26 ya están en Administración, 13 nuevos). De seguridad: 25, todos al archivo (el QR sale de
+«Parámetros» y `noticeDays` de la tabla de ajustes). Punto abierto: [Q-126](preguntas-pendientes.md).
