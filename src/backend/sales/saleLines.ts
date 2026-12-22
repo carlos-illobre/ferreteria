@@ -1,7 +1,7 @@
 // RF-VE-08: the lines of a sale with how much of each was already returned, read inside the transaction that
 // returns or voids it; and the sale as the screen lists it once that transaction committed.
 import type { Kysely } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import type { DaySale } from "@shared/sales/types";
 import { daySales } from "./daySales";

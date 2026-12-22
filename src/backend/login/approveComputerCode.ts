@@ -9,7 +9,7 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/server";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { computerCodes, type CodeReader } from "./computerCodes";
 import { fingerprintCheck } from "./fingerprintCheck";
 import { limitedAttempt } from "./limitedAttempt";

@@ -1,6 +1,6 @@
 // RF-CO-04: the supplier an invoice is saved with, by its name in the list; an unknown one is refused.
 import type { Kysely } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 
 export const supplierIdOf = async (db: Kysely<Database>, name: string): Promise<string> => {

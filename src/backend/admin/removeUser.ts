@@ -7,7 +7,7 @@ import type { Context } from "hono";
 import type { Kysely, Transaction } from "kysely";
 import { accessSetup } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { events } from "@backend/app/events";
 import type { Database } from "@backend/db/schema";
 import { AccessError } from "@modules/access/server/accessError";

@@ -2,7 +2,7 @@
 // phone took for the computer, already shrunk to WebP, passed on to the user's open screens; the one open on
 // Recepción reads it. Nothing is stored: the reading keeps the photo only once it is read.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { events } from "@backend/app/events";
 import { fileKinds } from "@backend/app/fileKinds";

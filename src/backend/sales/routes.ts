@@ -3,10 +3,10 @@
 // with the notebook page's photo read (RF-VE-05, ADR-0034).
 import { Hono } from "hono";
 import * as v from "valibot";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import { isoDaySchema } from "@shared/dates/isoDaySchema";
 import {
   closeCashSchema,

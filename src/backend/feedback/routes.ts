@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { saveFile } from "@backend/app/saveFile";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import { saveStateSchema, sendReportSchema } from "@shared/feedback/schemas";
 import { reportsOf } from "./reportsOf";
 import { saveState } from "./saveState";

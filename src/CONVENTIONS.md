@@ -250,9 +250,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
     .executeTakeFirstOrThrow();
   ```
   The PR lists every write that reads before writing and the pattern it uses.
-- Avisos por permiso (ADR-0047 §9): a use case leaves one with `openNotice(db, { kind, params, now })`; its kind,
-  in `@shared/notices/noticeKinds`, says the permission to see it, its place and its text. Administración sends
-  them with `noticesOf`; they stop showing after `noticeDays`, counted on read.
+- Avisos por permiso (ADR-0047 §9, ADR-0056): a use case leaves one with `openNotice(db, { kind, params, now })`;
+  its kind, declared in its area's group (`@shared/<f>/<f>NoticeKinds.ts`, joined in `@shared/notices/noticeKinds`),
+  says the permission to see it, its place (`NoticePlace`) and its text. Each screen asks
+  `noticesOf(db, { permissions, now, places })` for its own places only and draws them with
+  `domain/PermissionNotices` (`notices`, `place` by props); they stop showing after `noticeDays`, counted on read.
 - Services' secrets (ADR-0049 §3): only through `app/secretFiles.ts`, one file each in `data/secrets/`
   (`secretsDirOf(filesDir)`, folder 700, files 600; `writeSecret` renames a temporary file, `deleteSecret`), never in
   the database. A new one is a line of its list, with its env fallback; `readSecret` reads the file and, if there is

@@ -3,7 +3,7 @@
 // copied cookie of an unlocked phone cannot add its own fingerprint and confirm changes of power with it.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { securityLimits } from "@shared/security/securityLimits";
 import { requestTokenHash } from "./confirmSession";
 

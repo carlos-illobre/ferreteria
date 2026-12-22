@@ -2,7 +2,7 @@
 // product's photo and thumbnail, a customer's logo; null names none. A file never uploaded answers 400.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 
 export const uploadedHash = (filesDir: string, name: string | null): string | null => {
   if (name === null) return null;

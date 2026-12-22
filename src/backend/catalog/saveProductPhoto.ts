@@ -2,7 +2,7 @@
 // deleted unless another product or a customer shows them; null leaves it without photo. Every device hears of it (ADR-0029 §3).
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
 import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 import { events } from "@backend/app/events";

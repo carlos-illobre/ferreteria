@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { allow } from "./access";
 import type { AppEnv } from "./appEnv";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { events } from "./events";
 import { everyFileReader } from "./fileReaders";
 import { serveFile } from "./serveFile";

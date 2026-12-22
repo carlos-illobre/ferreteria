@@ -5,7 +5,7 @@
 // actions (ADR-0043 §4); the failed attempts are limited per IP.
 import { Hono } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import {
   approvalSchema,
   authenticationSchema,

@@ -1,7 +1,7 @@
 // CU-12: a new order to a supplier starts as its draft (supplierDraft); if it already has one, that one.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import type { Database } from "@backend/db/schema";
 import type { Order } from "@shared/orders/types";

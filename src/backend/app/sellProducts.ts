@@ -6,7 +6,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { ProductStatus } from "@shared/catalog/types";
 import type { PriceFacts } from "@shared/sell/types";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { lastOrderDiscounts } from "./lastOrderDiscounts";
 import { priceFactsOf } from "./priceFactsOf";
 

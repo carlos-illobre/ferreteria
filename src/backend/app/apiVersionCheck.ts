@@ -3,7 +3,7 @@
 // event stream, which cannot send headers) is served.
 import { createMiddleware } from "hono/factory";
 import { apiVersion } from "@shared/api-version";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 
 const accepted = new Set([String(apiVersion), String(apiVersion - 1)]);
 

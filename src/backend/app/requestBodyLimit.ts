@@ -6,7 +6,7 @@ import { bodyLimit } from "hono/body-limit";
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./appEnv";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { fileKinds } from "./fileKinds";
 import { securityLimits } from "@shared/security/securityLimits";
 import { findSession } from "./findSession";

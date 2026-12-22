@@ -1,7 +1,7 @@
 // RF-AN-02, RF-LP-02: «Descartar la planilla»: the sheet no parser reads leaves Planillas. Returns its stored file
 // to delete once the transaction commits, unless another sheet names the same file (ADR-0026 §6).
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import type { SheetWithFile } from "@backend/db/tables/lists";
 

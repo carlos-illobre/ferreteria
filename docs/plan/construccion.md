@@ -1036,7 +1036,7 @@ graph LR
 - **Listo cuando:** nada cambia en pantalla ni en la base, y nada de Ferrebress fuera del pegamento importa
   `@modules/notices`.
 
-**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · pendiente
+**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · hecha
 - **Depende de:** N2 de ADR-0056 (Ferrebress ya usa `src/modules/notices/`). No espera a C1.
 - **Lee:** ADR-0056 y `src/modules/notices/README.md`; ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts`
   y `openNotice.ts`, `features/admin/components/PermissionNotices.tsx`.
@@ -1628,7 +1628,7 @@ RF-US-29) — M · hecha
   - la migración no falla si la tabla ya existe.
 
 **G3 · Ferrebress pasa al `ApiError` y a la respuesta de error del módulo** (ADR-0054 §2 y §4, ADR-0028 §7,
-ADR-0046 §3, ADR-0047 §3) — M · pendiente
+ADR-0046 §3, ADR-0047 §3) — M · hecha
 - **Depende de:** G1 y G2. Nunca a la vez que las tarjetas de ingreso que pasan Ferrebress a su módulo. Con pocos PRs
   abiertos que toquen rutas.
 - **Lee:** ADR-0054 §4; `src/backend/app/server.ts`, `answerError.ts`, `access.ts` (cómo se conecta un módulo).

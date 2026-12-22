@@ -8,7 +8,7 @@ import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { AccessError } from "@modules/access/server/accessError";
 import type { AppEnv } from "./appEnv";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { isRead } from "./isRead";
 
 const keptMs = 24 * 60 * 60 * 1000;
