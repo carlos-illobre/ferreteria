@@ -1924,7 +1924,7 @@ graph LR
   Recorridos `preferences.spec.ts`, `demoPhone.spec.ts` y `deviceForgets.spec.ts`.
 - **Listo cuando:** `lib/theme`, `lib/motion`, `lib/storage` y `lib/store` ya no existen; todo en verde; tamaño anotado.
 
-**U3 · Pruebas de las piezas, salvo el tablero** (ADR-0055 §3, ADR-0046) — M · pendiente
+**U3 · Pruebas de las piezas, salvo el tablero** (ADR-0055 §3, ADR-0046) — M · hecha
 - **Depende de:** aprobación del plan. No mueve nada: corre en paralelo con cualquier tarjeta.
 - **Lee:** ADR-0055 §3 y §8, ADR-0046; los `.ts` de `src/frontend/lib/ui/` fuera de `Board/` (unos 1.000 renglones);
   `lib/store/runHook.ts`, `lib/events/listenServerEvent.test.ts` (cómo se falsea el navegador).

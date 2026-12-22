@@ -1,0 +1,67 @@
+// A change already on screen, saved (RF-GE-02, RF-GE-05): if it fails, the notice stays with «Reintentar» and what is
+// on screen is not lost; if the person chose not to confirm who acts (RF-US-29), the screen goes back and nothing shows.
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { httpFailure } from "@lib/http/httpFailure";
+import { lastToast } from "./lastToast";
+import { saveOrRetry } from "./saveOrRetry";
+import { toastList } from "./toastList";
+
+const texts = { text: "No se pudo guardar el precio", retriedText: "Se guardó el precio" };
+
+afterEach(() => {
+  toastList.value = [];
+});
+
+describe("saveOrRetry", () => {
+  it("RF-GE-02: saved, nothing shows and nothing goes back", async () => {
+    const revert = vi.fn();
+    await saveOrRetry(async () => ({}), { ...texts, revert });
+    expect(toastList.value).toEqual([]);
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it("RF-GE-02: failed, the notice stays with its texts and «Reintentar», and the screen keeps the change", async () => {
+    const revert = vi.fn();
+    await saveOrRetry(() => Promise.reject(httpFailure("offline")), { ...texts, isClosable: true, revert });
+    expect(lastToast()).toMatchObject({
+      text: "No se pudo guardar el precio",
+      failure: { retriedText: "Se guardó el precio", isClosable: true },
+    });
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it("RF-GE-05: «Reintentar» saves it again and says whether it was saved", async () => {
+    const save = vi
+      .fn<() => Promise<unknown>>()
+      .mockRejectedValueOnce(httpFailure("offline"))
+      .mockRejectedValueOnce(httpFailure("offline"))
+      .mockResolvedValueOnce({});
+    await saveOrRetry(save, texts);
+    const retry = lastToast()?.failure?.onRetry;
+    expect(await retry?.()).toBe(false);
+    expect(await retry?.()).toBe(true);
+    expect(save).toHaveBeenCalledTimes(3);
+  });
+
+  it("RF-US-29: not confirming who acts puts the screen back, with no notice", async () => {
+    const revert = vi.fn();
+    await saveOrRetry(() => Promise.reject(httpFailure("cancelled")), { ...texts, revert });
+    expect(revert).toHaveBeenCalledOnce();
+    expect(toastList.value).toEqual([]);
+  });
+
+  it("RF-US-29: not confirming, with nothing to put back, also shows nothing", async () => {
+    await saveOrRetry(() => Promise.reject(httpFailure("cancelled")), texts);
+    expect(toastList.value).toEqual([]);
+  });
+
+  it("RF-US-29: «Reintentar» not confirmed is not saved, and the notice stays", async () => {
+    const save = vi
+      .fn<() => Promise<unknown>>()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockRejectedValueOnce(httpFailure("cancelled"));
+    await saveOrRetry(save, texts);
+    expect(await lastToast()?.failure?.onRetry()).toBe(false);
+    expect(toastList.value.map(({ text }) => text)).toEqual(["No se pudo guardar el precio"]);
+  });
+});

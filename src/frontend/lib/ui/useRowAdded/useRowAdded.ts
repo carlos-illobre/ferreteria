@@ -7,5 +7,6 @@ import entry from "./rowEntry.module.css";
 export const useRowAdded = (): string => {
   const settled = useContext(RowsSettled);
   const [isAdded] = useState(settled.current);
-  return isAdded ? (entry.added ?? "") : (entry.row ?? "");
+  // Both classes are in rowEntry.module.css.
+  return String(isAdded ? entry.added : entry.row);
 };
