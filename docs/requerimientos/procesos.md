@@ -106,22 +106,21 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
 
   Ninguno pide confirmar (RF-US-29). La lista y un diagrama se piden con `processes.view`, y el aviso en vivo de
   RF-PN-08 llega solo a quien lo tiene.
-- **RF-PN-13** `[SI]` **Números en Administración** (RF-CF-03, en la lista de [RF-CF-04](configuracion.md)), con mínimo y
-  máximo fijos en el código:
+- **RF-PN-13** `[SI]` **Números:**
 
-  | Número | Inicial | Mínimo | Máximo | Tipo |
-  |---|---|---|---|---|
-  | Tamaño máximo de un diagrama | 512 KB | 64 KB | 1 MB | Seguridad |
-  | Elementos máximos de un diagrama | 1000 | 100 | 2000 | Seguridad |
-  | Lugar total de los diagramas, con sus versiones | 50 MB | 5 MB | 200 MB | Seguridad |
-  | Versiones anteriores que se guardan de cada diagrama | 20 | 0 | 50 | Negocio |
+  | Número | Valor | Tipo |
+  |---|---|---|
+  | Tamaño máximo de un diagrama | 512 KB | Seguridad |
+  | Elementos máximos de un diagrama | 1000 | Seguridad |
+  | Lugar total de los diagramas, con sus versiones | 50 MB | Seguridad |
+  | Versiones anteriores que se guardan de cada diagrama | 20 (inicial; entre 0 y 50) | Negocio |
 
-  - Los de seguridad cambian con la regla de los números de seguridad (permiso exclusivo, confirmación y aviso,
-    RF-CF-17, [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md)). El de negocio cambia con «Parámetros».
+  - Los de seguridad no se editan desde Administración: van en el archivo de configuración de seguridad (RF-CF-17,
+    [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md)). El de negocio cambia en Administración con
+    «Parámetros» (RF-CF-03, en la lista de [RF-CF-04](configuracion.md)).
   - Bajar un número no borra nada: rige para lo que se guarde después. Las versiones de más se borran en el guardado
     siguiente de ese diagrama.
-  - Con el lugar lleno, guardar dice «Se llenó el lugar de los diagramas. Borrá diagramas que no uses o pedí que se
-    agrande en Administración.».
+  - Con el lugar lleno, guardar dice «Se llenó el lugar de los diagramas. Borrá diagramas que no uses.».
   - Fijos en el código, como formato (RNF-30): el nombre del diagrama hasta 80 letras, su descripción hasta 300, el
     nombre de un elemento o un carril hasta 200 y una anotación hasta 1000.
 - **RF-PN-14** `[SI]` **Registro de lo hecho:** cada diagrama creado, guardado, renombrado, vuelto a una versión o

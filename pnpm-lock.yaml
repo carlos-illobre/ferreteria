@@ -47,6 +47,9 @@ importers:
       preact-iso:
         specifier: 2.12.2
         version: 2.12.2(preact-render-to-string@6.8.4)(preact@11.3.0)
+      saxen:
+        specifier: 12.1.0
+        version: 12.1.0
       uqr:
         specifier: 0.1.3
         version: 0.1.3
@@ -1238,6 +1241,10 @@ packages:
     resolution: {integrity: sha512-Ta8smLdthVphb6Zmlyv4YisqDiIYDEbBq1YredOKKeZ2BiA20iQNdXH2Ox6k8y0g+sqH3JOu46rvnaU2MmO8nQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
+
+  saxen@12.1.0:
+    resolution: {integrity: sha512-qyi+ljLwiapQQ7oECy2z8s1d+WIdfJI36BqwtQm2COwNShJxbKPro4vDgjkEiEQ4aNoxN5LFUoptSJJD9d/img==}
+    engines: {node: '>= 20.12'}
 
   secretlint@14.1.0:
     resolution: {integrity: sha512-+7k1wy85IS01K4r/lJHEGIijZ3IiyzwzkZDZ0GBxbxhi7mYovfMqju2TADOU2k4kb47t+SLeGbmxDDGGvQeYTQ==}
@@ -2690,6 +2697,8 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.4.0
       '@rolldown/binding-win32-arm64-msvc': 1.4.0
       '@rolldown/binding-win32-x64-msvc': 1.4.0
+
+  saxen@12.1.0: {}
 
   secretlint@14.1.0:
     dependencies:
