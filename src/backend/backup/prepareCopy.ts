@@ -1,0 +1,73 @@
+// The copy on the server's side (RF-CF-06, RF-CF-09, ADR-0048 §4, §6 and §9.1–9.2): room to build it, the snapshot
+// with only the business data, its SHA-256 («sin cambios» when it is the last good copy's, but for one made by
+// hand), the checks and the .db.gz, compressed by parts from the file.
+import { createHash } from "node:crypto";
+import { createReadStream, createWriteStream } from "node:fs";
+import { mkdir, readFile, rm, stat } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+import type { BackupSettingValues } from "@shared/backup/backupSettings";
+import { snapshotFacts, takeSnapshot, type SnapshotFacts } from "@backend/db/backupSnapshot";
+import { CopyFailure } from "./copyFailure";
+import type { CopyRun } from "./copyRun";
+import { freeSpacePercent } from "./freeSpace";
+import type { GoodCopy } from "./lastGoodCopy";
+import { tableKinds } from "./tableKinds";
+
+const tables = Object.keys(tableKinds);
+const technicalTables = Object.entries(tableKinds)
+  .filter(([, kind]) => kind === "technical")
+  .map(([table]) => table);
+
+export interface RawSnapshot {
+  bytes: number;
+  sha256: string;
+}
+
+export type PreparedCopy =
+  | { isUnchanged: true; raw: RawSnapshot }
+  | { isUnchanged: false; raw: RawSnapshot; facts: SnapshotFacts; bytes: Buffer; sha256: string };
+
+interface Preparing {
+  settings: BackupSettingValues;
+  last: GoodCopy | null;
+}
+
+const rawOf = async (file: string): Promise<RawSnapshot> => {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(file)) hash.update(chunk as Buffer);
+  return { bytes: (await stat(file)).size, sha256: hash.digest("hex") };
+};
+
+const isSkipped = (run: CopyRun, { settings, last }: Preparing, raw: RawSnapshot): boolean =>
+  run.kind !== "manual" && settings.backupSkipUnchanged === 1 && last?.rawSha256 === raw.sha256;
+
+const snapshotOf = async (run: CopyRun, settings: BackupSettingValues): Promise<string> => {
+  if ((await freeSpacePercent(dirname(run.filesDir))) < settings.backupFreeSpacePercent)
+    throw new CopyFailure("noSpace");
+  await rm(run.work, { recursive: true, force: true });
+  await mkdir(run.work, { recursive: true });
+  const file = join(run.work, "snapshot.db");
+  await takeSnapshot(run.db, { file, technicalTables });
+  return file;
+};
+
+export const prepareCopy = async (run: CopyRun, preparing: Preparing): Promise<PreparedCopy> => {
+  const file = await snapshotOf(run, preparing.settings);
+  const raw = await rawOf(file);
+  // Kept before anything else can fail: a failed copy that had changes counts toward «cambios sin copiar».
+  await run.db
+    .updateTable("backup_run")
+    .set({ raw_bytes: raw.bytes, raw_sha256: raw.sha256 })
+    .where("id", "=", run.runId)
+    .execute();
+  if (isSkipped(run, preparing, raw)) return { isUnchanged: true, raw };
+  const facts = await snapshotFacts(file, tables);
+  if (!facts) throw new CopyFailure("badDatabase");
+  await pipeline(createReadStream(file), createGzip(), createWriteStream(`${file}.gz`));
+  // Drive's upload (C7) takes the whole copy in memory: enough for today's size. Before copies near ~100 MB, upload
+  // by parts from the file instead.
+  const bytes = await readFile(`${file}.gz`);
+  return { isUnchanged: false, raw, facts, bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
+};
