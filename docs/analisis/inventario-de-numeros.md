@@ -84,10 +84,10 @@ grupo. «Ya está» = campo en Administración hoy.
 | Filas sin leer de una lista que abren anomalía (RF-AN-03) | `paramCatalog.ts:37` | 5 % | negocio | 0 – 100 % | Ya está (sin máximo) |
 | Precio simbólico: menos que esto se importa como no vendible (RF-LP-14) | `paramCatalog.ts:38` | $ 1 | negocio | 0 – 1000 $ | Ya está (sin máximo) |
 
-## 2. Números de seguridad (no se editan: van a `securityLimits.ts`)
+## 2. Números de seguridad (no se editan: viven en `securityLimits.ts`)
 
-«Hoy» es el valor que pasa al archivo, sin cambios. Todos son hoy constantes sueltas en el código, salvo donde
-«Estado» dice otra cosa.
+«Hoy» es el valor del archivo. Todos viven en `src/shared/security/securityLimits.ts`; «Dónde» nombra su clave y el
+código que la lee.
 
 ### Ingreso y sesiones
 
@@ -111,23 +111,23 @@ grupo. «Ya está» = campo en Administración hoy.
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts:37` (`requestBytes`, que pasa `src/backend/app/requestGuard.ts`) | 100 KB | Frena pedidos que llenan memoria o disco | Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
-| Tamaño máximo de una foto (ya achicada a WebP) | `src/backend/app/fileKinds.ts:13` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
-| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `fileKinds.ts:19`, :24, :30 | 20 MB | Ídem | Ídem (`site.caddy:44`) |
-| Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `src/backend/app/sheetLimits.ts:14` | 50 MB | Frena una bomba zip | — |
-| Veces el tamaño del archivo que puede desarmarse | `sheetLimits.ts:15` | 100 | Ídem | — |
-| Memoria del lector de planillas | `sheetLimits.ts:16` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | — |
-| Segundos del lector de planillas | `sheetLimits.ts:17` | 30 s | Frena una planilla que no termina de leerse | — |
-| Filas máximas de una planilla | `sheetLimits.ts:18` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | — |
-| Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `src/backend/anomalies/anonymizeSheet.ts:11` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | — |
+| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts` (`requestBytes`), que `src/backend/app/requestGuard.ts` pasa como `standardBytes` a `src/modules/request-guard/server/bodyLimit.ts` | 100 KB | Frena pedidos que llenan memoria o disco | En el archivo. Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
+| Tamaño máximo de una foto (ya achicada a WebP) | `securityLimits.ts` (`photoBytes`), que lee `src/backend/app/fileKinds.ts` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
+| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `securityLimits.ts` (`sheetBytes`), que lee `fileKinds.ts` | 20 MB | Ídem | Ídem (`site.caddy:44`) |
+| Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `securityLimits.ts` (`sheetUnzippedBytes`), que lee `src/backend/app/sheetLimits.ts` | 50 MB | Frena una bomba zip | En el archivo |
+| Veces el tamaño del archivo que puede desarmarse | `securityLimits.ts` (`sheetUnzippedRatio`), que lee `sheetLimits.ts` | 100 | Ídem | En el archivo |
+| Memoria del lector de planillas | `securityLimits.ts` (`sheetReaderMb`), que lee `sheetLimits.ts` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | En el archivo |
+| Segundos del lector de planillas | `securityLimits.ts` (`sheetReaderSeconds`), que lee `sheetLimits.ts` | 30 s | Frena una planilla que no termina de leerse | En el archivo |
+| Filas máximas de una planilla | `securityLimits.ts` (`sheetRows`), que lee `sheetLimits.ts` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | En el archivo |
+| Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `securityLimits.ts` (`publicSampleRows`), que lee `src/backend/anomalies/anonymizeSheet.ts` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | En el archivo |
 
 ### Roles y avisos
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Roles en total (RF-US-26) | `src/modules/access/server/defaultAccessLimits.ts:4`, `src/shared/roles/roleLimits.ts:6` | 100 | Acota lo que crea una sesión | El módulo los sigue recibiendo del anfitrión (ADR-0047 §2) |
-| Roles por persona (RF-US-26) | `defaultAccessLimits.ts:4`, `roleLimits.ts:7` | 50 | Ídem | Ídem |
-| Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/notices/noticeDays.ts:3` | 7 días | Acortarlo esconde lo que hizo una sesión robada | Hoy se lee de la tabla de ajustes, sin campo, entre 1 y 60; pasa al archivo (F1) |
+| Roles en total (RF-US-26) | `src/shared/security/securityLimits.ts` (`roles`), que leen `src/shared/roles/roleLimits.ts` y `src/backend/app/access.ts` (al módulo, en `limits`); el valor por defecto del módulo, `src/modules/access/server/defaultAccessLimits.ts` | 100 | Acota lo que crea una sesión | En el archivo; el módulo lo recibe del anfitrión (ADR-0047 §2) |
+| Roles por persona (RF-US-26) | `securityLimits.ts` (`rolesPerPerson`), que leen `roleLimits.ts` y `access.ts`; por defecto, `defaultAccessLimits.ts` | 50 | Ídem | Ídem |
+| Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/security/securityLimits.ts` (`noticeDays`), que lee `src/backend/app/noticesOf.ts` | 7 días | Acortarlo esconde lo que hizo una sesión robada | En el archivo; ya no está en la tabla de ajustes (la migración `202612221300_admin_dropSecurityParams.ts` lo borró) |
 
 ## 3. Los que crean otras tarjetas o ampliaciones
 
