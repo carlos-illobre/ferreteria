@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-pedidos-seguros-base/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
