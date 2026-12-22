@@ -5,7 +5,7 @@ import type { Database } from "@backend/db/schema";
 import type { KpiViews } from "@backend/db/tables/kpi";
 
 // business: a datum of the store, restored with the backup. technical: state of the server (metrics, runs,
-// sessions, saved answers, notices), empty after a restore.
+// sessions, passkeys, saved answers, notices), empty after a restore.
 export type TableKind = "business" | "technical";
 
 // The kpi_* views hold no rows of their own: they are derived from the business tables.
@@ -39,8 +39,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   metric_hour: "technical",
   param: "business",
   parser_vat: "business",
-  // The phone's passkeys stay: after a restore everyone signs in again, without enrolling the phone again.
-  passkey: "business",
+  // After a restore everyone enrolls their phone again: a phone revoked after the backup never comes back.
+  passkey: "technical",
   permission_notice: "technical",
   product: "business",
   product_barcode: "business",

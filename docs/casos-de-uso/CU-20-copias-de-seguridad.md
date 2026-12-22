@@ -116,7 +116,8 @@ copias, elige una y la restaura con el script de la guía de operación, que la 
 lado. Una copia más vieja que la aplicación se pone al día sola al arrancar; una más nueva se rechaza sin tocar
 nada (primero hay que desplegar una versión que la conozca). **Después de restaurar**, el responsable revisa los
 pedidos de supresión de datos hechos después de la fecha de la copia y vuelve a borrar a mano a esas personas.
-Después de restaurar, todos vuelven a entrar (las sesiones no viajan en la copia). El simulacro
+Después de restaurar, todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves de
+acceso no viajan en la copia). El simulacro
 (restaurar aparte, sin tocar la base en uso) se hace igual, recomendado cada 6 meses.
 - **En una máquina nueva** faltan las fotos, las planillas y las capturas: los productos y clientes quedan sin foto
   (como si nunca la hubieran tenido, sin errores); las fotos de documentos que esperaban confirmación se pierden y

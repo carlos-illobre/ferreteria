@@ -23,7 +23,7 @@ describe("tableKinds", () => {
     expect(tableKinds.kysely_migration_lock).toBe("business");
   });
 
-  it("ADR-0048 §4: metrics, runs, sessions, sign-in codes, saved answers and notices are emptied", () => {
+  it("ADR-0048 §4: metrics, runs, sessions, sign-in codes, passkeys, saved answers and notices are emptied", () => {
     const technical = Object.entries(tableKinds)
       .filter(([, kind]) => kind === "technical")
       .map(([name]) => name);
@@ -33,6 +33,7 @@ describe("tableKinds", () => {
         "idempotency",
         "login_code",
         "metric_hour",
+        "passkey",
         "permission_notice",
         "server_run",
         "session",

@@ -42,8 +42,9 @@ Diseño técnico:
 - **RF-CF-06** `[SI]` **Qué lleva:** solo la base, con todos los datos propios del negocio (ventas, caja, cuentas
   corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios, roles y demás datos operativos),
   tomada de forma consistente y comprobada antes de subirla, con una suma de control que se verifica después de
-  subirla. Las tablas técnicas (métricas, tareas, sesiones e ingreso, avisos, el estado de las copias) van vacías: una
-  base restaurada tiene todas sus tablas, pero todos vuelven a entrar.
+  subirla. Las tablas técnicas (métricas, tareas, sesiones e ingreso, llaves de acceso, avisos, el estado de las
+  copias) van vacías: una base restaurada tiene todas sus tablas, pero todos vuelven a entrar y vuelven a registrar
+  el celular.
 - **RF-CF-07** `[SI]` **Qué no lleva:** fotos (productos, logos, documentos), planillas y capturas de Sugerencias,
   porque se vuelven a sacar o a pedir; las fotos de ejemplo de la prueba de IA; los secretos y la configuración del
   servidor; el código y los parsers; los reportes; los registros. **Al restaurar en una máquina nueva**, lo que nombra

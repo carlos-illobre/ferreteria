@@ -1083,8 +1083,8 @@ RF-US-29) — M · pendiente
 - **Depende de:** C1.
 - **Lee:** ADR-0048 §4 y §6; `src/backend/db/migrate.test.ts`, `db/schema.ts`, `db/tables/`.
 - **Dueña de:** `src/backend/backup/tableKinds.ts`, con cada tabla del esquema migrado como `business` o `technical`:
-  - técnicas, las de §4 (`metric_hour`, `daily_run`, `server_run`, `session`, `login_code`, `idempotency`,
-    `backup_run`, `permission_notice`) y toda otra que no sea un dato del negocio;
+  - técnicas, las de §4 (`metric_hour`, `daily_run`, `server_run`, `session`, `login_code`, `passkey`,
+    `idempotency`, `backup_run`, `permission_notice`) y toda otra que no sea un dato del negocio;
   - `kysely_migration` y `kysely_migration_lock`, del negocio.
   Una tabla que todavía no existe (`backup_run`) se suma con su migración (C5). Suma la regla en `src/CONVENTIONS.md`
   («Database»: una tabla nueva se clasifica ahí).
