@@ -7,7 +7,9 @@
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Kysely } from "kysely";
-import { GuardError } from "./guardError";
+import { guardCodes, idempotencyKeyHeader } from "../shared/protocol";
+import { ApiError } from "./apiError";
+import { isRead } from "./isRead";
 import type { IdempotencyTables } from "./tables";
 
 export const defaultKeptMs = 24 * 60 * 60 * 1000;
@@ -19,9 +21,6 @@ export interface IdempotencyOptions<E extends Env> {
   freesKey?: (error: Error) => boolean;
   keptMs?: number;
 }
-
-// Methods that only read (ADR-0028 §2) carry no key.
-const reads = new Set(["GET", "HEAD", "OPTIONS"]);
 
 interface Claim {
   db: Kysely<IdempotencyTables>;
@@ -53,9 +52,9 @@ const replay = async ({ db, userId, key, request }: Claim): Promise<Response> =>
     .where("key", "=", key)
     .executeTakeFirstOrThrow();
   if (saved.request !== request)
-    throw new GuardError(422, "idempotency_key_reused", "This key was used for another action.");
+    throw new ApiError(422, guardCodes.idempotencyKeyReused, "This key was used for another action.");
   if (saved.status === null)
-    throw new GuardError(409, "idempotency_in_progress", "The first try is still running.");
+    throw new ApiError(409, guardCodes.idempotencyInProgress, "The first try is still running.");
   return new Response(saved.body, { status: saved.status, headers: { "Content-Type": "application/json" } });
 };
 
@@ -85,9 +84,10 @@ export const createIdempotency = <E extends Env>({
   keptMs = defaultKeptMs,
 }: IdempotencyOptions<E>): MiddlewareHandler<E> =>
   createMiddleware<E>(async (c, next) => {
-    if (reads.has(c.req.method)) return next();
-    const key = c.req.header("Idempotency-Key");
-    if (!key) throw new GuardError(400, "idempotency_key_missing", "An action needs its Idempotency-Key.");
+    if (isRead(c.req.method)) return next();
+    const key = c.req.header(idempotencyKeyHeader);
+    if (!key)
+      throw new ApiError(400, guardCodes.idempotencyKeyMissing, "An action needs its Idempotency-Key.");
     const claim = { db: dbOf(c), userId: userIdOf(c), key, request: `${c.req.method} ${c.req.path}` };
     if (!(await reserve(claim, nowOf(c), keptMs))) return replay(claim);
     await next();

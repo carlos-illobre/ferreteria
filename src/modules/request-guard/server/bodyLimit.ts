@@ -5,7 +5,8 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
-import { GuardError } from "./guardError";
+import { guardCodes } from "../shared/protocol";
+import { ApiError } from "./apiError";
 
 // What the host's context type must include: the body this request may still send.
 export interface RequestGuardEnv {
@@ -20,7 +21,7 @@ export interface BodyLimitOptions<E extends RequestGuardEnv> {
   mayUpload: (c: Context<E>) => Promise<boolean>;
 }
 
-const tooLarge = (): GuardError => new GuardError(413, "body_too_large", "The request is too large.");
+const tooLarge = (): ApiError => new ApiError(413, guardCodes.bodyTooLarge, "The request is too large.");
 
 const capped = <E extends RequestGuardEnv>(
   c: Context<E>,

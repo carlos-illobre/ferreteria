@@ -2,11 +2,11 @@
 // an invented host (a notes app): who asks comes in a test header, its clock is settable, its file is a WebP photo,
 // and its own refusal «ask_again» (like a confirmation the person must give) frees the key.
 import Sqlite from "better-sqlite3";
-import { Hono, type Context } from "hono";
+import { Hono } from "hono";
 import { Kysely, SqliteDialect, sql } from "kysely";
 import { Migrator } from "kysely/migration";
 import { expect } from "vitest";
-import { GuardError } from "./guardError";
+import { createAnswerError } from "./answerError";
 import type { RequestGuardEnv } from "./bodyLimit";
 import type { IdempotencyTables, RequestGuardMigration } from "./tables";
 
@@ -45,12 +45,13 @@ export class HostRefusal extends Error {
 export const isAskAgain = (error: Error): boolean =>
   error instanceof HostRefusal && error.code === "ask_again";
 
-// The host's error handler, as the module's answerError will answer: { code, message } with the status, 500 otherwise.
-const answer = (error: Error, c: Context): Response => {
-  if (error instanceof GuardError) return c.json({ code: error.code, message: error.message }, error.status);
-  if (error instanceof HostRefusal) return c.json({ code: error.code, message: error.message }, 403);
-  return c.json({ code: "server_failure", message: "Something failed." }, 500);
-};
+// The host's error handler: the module's, answering the host's own refusal with 403.
+const answer = createAnswerError({
+  refusalOf: (error) =>
+    error instanceof HostRefusal
+      ? { status: 403, body: { code: error.code, message: error.message } }
+      : undefined,
+});
 
 export const testHost = (): Hono<RequestGuardEnv> => new Hono<RequestGuardEnv>().onError(answer);
 

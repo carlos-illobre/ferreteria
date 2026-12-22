@@ -1,10 +1,8 @@
 # Request-guard module: the checks every API request goes through
 
-> **Partly extracted.** Ferrebress does not import it yet: its own copies still run, in `src/backend/app/`.
-> `shared/protocol.ts` and every piece of `server/` but these are here, with their tests: **not extracted yet:**
-> `bodyLimit.ts`, `idempotency.ts`, `tables.ts`, `guardFixtures.ts` and the migration. The design, the host contract
-> and the steps to move it are in [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md); read this file
-> as the target shape for what is missing.
+> **Not used yet.** Ferrebress does not import it yet: its own copies still run, in `src/backend/app/`.
+> Every piece is here, with its tests. The design, the host contract and the steps to move it are in
+> [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md).
 
 For the AI agent of **another project** that serves a JSON API to its own web pages. Read only this folder: the
 module knows nothing of the application it lives in (Ferrebress, ADR-0054). Copy `src/modules/request-guard/` as it
@@ -53,7 +51,6 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   apiVersionCheck.ts  createApiVersionCheck({ current })
   bodyLimit.ts      createBodyLimit({ standardBytes, fileTypes, mayUpload(c) → Promise<boolean> }),
                     raiseBodyLimit(c, bytes), RequestGuardEnv (Variables.maxBodyBytes)
-  guardError.ts     GuardError(status, code, message): stands in for ApiError until apiError.ts is here
   noStore.ts        noStore
   validBody.ts      validBody(c, schema) → the schema's output
   idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs? }), defaultKeptMs (24 h)
