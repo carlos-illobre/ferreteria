@@ -6,8 +6,7 @@ import { describe, expect, it } from "vitest";
 import { leftovers, type CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { runRestoreTest } from "./restoreTest";
-import { benchWithCopies, daily, editManifest, fileNamed, testRuns } from "./restoreTestFixtures";
-import { runCopy } from "./runCopy";
+import { annualAt, benchWithCopies, daily, editManifest, fileNamed, testRuns } from "./restoreTestFixtures";
 
 const downloads = (bench: CopyBench): string[] =>
   bench.drive.calls.filter((call) => call.includes("alt=media"));
@@ -45,20 +44,24 @@ describe("runRestoreTest", () => {
     expect(downloads(bench).filter((call) => call.includes(`/${gz.id}?`))).toHaveLength(1);
   });
 
-  it("RF-CF-18: it tests the last good copy and the oldest one kept, not one sent to the trash", async () => {
+  it("RF-CF-18: it tests the oldest copy kept too, saying which failed", async () => {
     const bench = await benchWithCopies({ older: true });
-    bench.setNow("2026-12-20T12:00:00.000Z");
-    await runCopy(bench.context, "manual");
+    const [annual] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
+    annual.bytes = Buffer.from("otra cosa");
+    await failedWith(bench, "testDownloadChanged", "La copia anual de 2025");
+  });
+
+  it("RF-CF-18: a copy sent to the trash is not tested", async () => {
+    const bench = await benchWithCopies({ older: true });
     await bench.db
       .updateTable("backup_run")
       .set({ trashed_at: "2026-12-20T13:00:00.000Z" })
-      .where("copy_kind", "=", "manual")
+      .where("started_at", "=", annualAt)
       .execute();
-    bench.setNow("2026-12-21T04:00:00.000Z");
-    const [annual, , manual] = fileNamed(bench, ".db.gz") as [FakeDriveFile, FakeDriveFile, FakeDriveFile];
+    const [annual] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
     annual.bytes = Buffer.from("otra cosa");
-    await failedWith(bench, "testDownloadChanged", "La copia anual de 2025");
-    expect(downloads(bench).some((call) => call.includes(`/${manual.id}?`))).toBe(false);
+    expect(await runRestoreTest(bench.context)).toBe("done");
+    expect(downloads(bench).some((call) => call.includes(`/${annual.id}?`))).toBe(false);
   });
 
   it("RF-CF-18: a copy with a bad checksum fails, saying which", async () => {

@@ -1,6 +1,7 @@
 // Tests only (plan C11): a server with good copies in the invented Drive of C7 (never Google), made by runCopy from
 // testApp's invented database (no real document or photo), and the ways to spoil them.
 import type { Migration } from "kysely/migration";
+import type { BackupCopyKind } from "@shared/backup/types";
 import { migrationFiles } from "@backend/db/migrationFiles";
 import type { Database } from "@backend/db/schema";
 import { addSupplier, copyBench, type CopyBench } from "./copyFixtures";
@@ -9,18 +10,35 @@ import { runCopy } from "./runCopy";
 
 // How the failures name the last good copy of benchWithCopies.
 export const daily = "La copia diaria del 20/12/2026 a las 03:00";
+const dailyAt = "2026-12-20T06:00:30.000Z";
+export const annualAt = "2025-12-20T06:00:30.000Z";
 
-// The last good copy at 03:00 of 20/12/2026 in Argentina; with `older`, first the oldest one kept, annual, a year
-// before, with other business data. The clock ends the next day.
+const relabel = async (bench: CopyBench, kind: BackupCopyKind, startedAt: string): Promise<void> => {
+  await bench.db
+    .updateTable("backup_run")
+    .set({ copy_kind: kind })
+    .where("started_at", "=", startedAt)
+    .execute();
+};
+
+// The last good copy, daily, at 03:00 of 20/12/2026 in Argentina; with `older`, first the oldest one kept, annual, a
+// year before, with other business data. Both are made by hand, so the retention (C10) keeps them, and then named
+// as the timer's. The clock ends the next day.
 export const benchWithCopies = async ({ older = false } = {}): Promise<CopyBench> => {
   const bench = await copyBench();
+  await bench.db
+    .insertInto("param")
+    .values({ id: "backupKeepManual", value_e4: 200_000, updated_at: "2025-12-01T00:00:00.000Z" })
+    .execute();
   if (older) {
-    bench.setNow("2025-12-20T06:00:30.000Z");
-    await runCopy(bench.context, "anual");
+    bench.setNow(annualAt);
+    await runCopy(bench.context, "manual");
     await addSupplier(bench, "proveedor-nuevo");
   }
-  bench.setNow("2026-12-20T06:00:30.000Z");
-  await runCopy(bench.context, "diaria");
+  bench.setNow(dailyAt);
+  await runCopy(bench.context, "manual");
+  await relabel(bench, "anual", annualAt);
+  await relabel(bench, "diaria", dailyAt);
   bench.setNow("2026-12-21T04:00:00.000Z");
   return bench;
 };
