@@ -18,7 +18,7 @@ const { passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, c
   securityLimits;
 const { signInFailures, signInFailureMinutes, googleReturnMinutes, googleFreshSeconds } = securityLimits;
 
-export const signinSetup: SigninSetup<AppEnv> = {
+const signinSetup: SigninSetup<AppEnv> = {
   dbOf: (c) => c.var.db,
   clockOf: (c) => c.var.clock(),
   newId,

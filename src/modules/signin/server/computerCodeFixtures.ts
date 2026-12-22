@@ -1,9 +1,9 @@
 // The harness of the computer's QR tests (RF-US-02, ADR-0031 §4): a computer without session showing a new code,
-// the user's phone signed in with Google today with its fingerprint registered, and the steps of each, each test from
-// its own address. The fingerprint's answers are made up (testPhone.ts); the file mocks @simplewebauthn/server.
-import { testApp, type TestApp } from "@backend/app/testApp";
-import type { CodeStep, ComputerCode } from "@modules/signin/shared/types";
-import { addPasskey, addPhone, asPhone, assertion } from "./testPhone";
+// the user's phone signed in today with its fingerprint registered, and the steps of each, each test from its own
+// address. The fingerprint's answers are made up (passkeyFixtures.ts); the test files mock @simplewebauthn/server.
+import type { CodeStep, ComputerCode } from "../shared/types";
+import { addPasskey, assertion } from "./passkeyFixtures";
+import { testHost, type TestHost } from "./signinFixtures";
 
 // Each test from its own address: the failed attempts of one do not block another (ADR-0031 §8).
 let lastIp = 0;
@@ -16,36 +16,42 @@ export const post = (body: unknown, ip: string, headers: Record<string, string> 
 });
 // A computer without session.
 export const computer = (body: unknown, ip: string): RequestInit => post(body, ip, { Cookie: "" });
-export const phone = (body: unknown, ip: string): RequestInit => asPhone(post(body, ip));
 
 export interface World {
-  app: TestApp;
+  host: TestHost;
   ip: string;
   code: ComputerCode;
+  // The phone's cookie.
+  phoneCookie: string;
   ask: (path: string, init: RequestInit) => Promise<Response>;
 }
 
-// A computer showing a new code; the user's phone signed in with Google today.
+// The requests of that phone (headers given win).
+export const asPhone = ({ phoneCookie }: World, init: RequestInit = {}): RequestInit => ({
+  ...init,
+  headers: { Cookie: phoneCookie, ...init.headers },
+});
+export const phone = (w: World, body: unknown, ip: string): RequestInit => asPhone(w, post(body, ip));
+
+// A computer showing a new code; the user's phone signed in today, with its fingerprint.
 export const world = async (): Promise<World> => {
-  const app = await testApp();
-  await addPhone(app);
-  await addPasskey(app, app.userId);
+  const host = await testHost();
+  const { cookie: phoneCookie } = await host.enter("u1", "phone");
+  await addPasskey(host.db, "u1");
   const ip = newIp();
-  const ask = (path: string, init: RequestInit): Promise<Response> =>
-    app.request(`/api/login/qr/${path}`, init);
+  const ask = async (path: string, init: RequestInit): Promise<Response> =>
+    host.app.request(`/qr/${path}`, init);
   const code = (await (await ask("new", computer({}, ip))).json()) as ComputerCode;
-  return { app, ip, code, ask };
+  return { host, ip, code, phoneCookie, ask };
 };
 
-export const read = ({ ask, code, ip }: World, init = phone({ code: code.code }, ip)): Promise<Response> =>
-  ask("read", init);
+export const read = (w: World, init = phone(w, { code: w.code.code }, w.ip)): Promise<Response> =>
+  w.ask("read", init);
 // The phone asks for the challenge kept with the code, then answers it with the fingerprint.
-export const askFingerprint = (
-  { ask, code, ip }: World,
-  headers: Record<string, string> = {},
-): Promise<Response> => ask("options", asPhone(post({ code: code.code }, ip, headers)));
-export const answer = ({ ask, code, ip }: World, headers: Record<string, string> = {}): Promise<Response> =>
-  ask("approve", asPhone(post({ code: code.code, assertion: assertion() }, ip, headers)));
+export const askFingerprint = (w: World, headers: Record<string, string> = {}): Promise<Response> =>
+  w.ask("options", asPhone(w, post({ code: w.code.code }, w.ip, headers)));
+export const answer = (w: World, headers: Record<string, string> = {}): Promise<Response> =>
+  w.ask("approve", asPhone(w, post({ code: w.code.code, assertion: assertion() }, w.ip, headers)));
 export const approve = async (w: World, headers: Record<string, string> = {}): Promise<Response> => {
   await askFingerprint(w, headers);
   return answer(w, headers);

@@ -1,16 +1,17 @@
 // The module's tests on their own (ADR-0053 §1, ADR-0046): an in-memory SQLite database with only the module's
 // migrations, an invented host (its accounts in a Map, which Google finds by email; a settable clock, its day ending
-// at 23:59 UTC, the client's IP from X-Forwarded-For, a made-up Google client; a vi.fn for what no operation here asks
-// for) with a new createSignin per test, and routes that mount the operations: a made-up way in (POST /enter), who
-// asks without refusing (GET /who), the fingerprint of the day (POST /fingerprint/options, /fingerprint/unlock) and
-// Google (GET /google, /google/callback), then the session check, who asks (GET /me), registering the fingerprint
+// at 23:59 UTC and its time told as UTC «15:00», the client's IP from X-Forwarded-For, a made-up Google client) with a
+// new createSignin per test, and routes that mount the operations: a made-up way in (POST /enter), who asks without
+// refusing (GET /who), the fingerprint of the day (POST /fingerprint/options, /fingerprint/unlock), Google (GET
+// /google, /google/callback) and the computer's code (POST /qr/new, wait, read, options, approve, enter), then the
+// session check, who asks (GET /me), registering the fingerprint
 // (POST /fingerprint/new, /fingerprint/save), confirming (POST /confirm/google, /confirm/options,
 // /confirm/fingerprint) and «Salir» (POST /out).
 import Sqlite from "better-sqlite3";
 import { Hono } from "hono";
 import { Kysely, SqliteDialect, sql } from "kysely";
 import { Migrator } from "kysely/migration";
-import { expect, vi } from "vitest";
+import { expect } from "vitest";
 import type { Device } from "../shared/types";
 import { createSignin, type Signin } from "./createSignin";
 import { defaultSigninLimits } from "./defaultSigninLimits";
@@ -64,6 +65,22 @@ export interface TestHost {
 // Wednesday 16 Dec 2026, 15:00 UTC.
 export const hostNow = "2026-12-16T15:00:00.000Z";
 
+// The computer's code, without session: the host validates the bodies, these routes pass them as they come.
+const codeRoutesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
+  new Hono<SigninEnv>()
+    .post("/new", async (c) => c.json(await signin.newComputerCode(c)))
+    .post("/wait", async (c) => c.json(await signin.waitComputerCode(c, await c.req.json())))
+    .post("/read", async (c) =>
+      c.json(await signin.readComputerCode(c, (await c.req.json<{ code: string }>()).code)),
+    )
+    .post("/options", async (c) =>
+      c.json(await signin.computerCodeOptions(c, (await c.req.json<{ code: string }>()).code)),
+    )
+    .post("/approve", async (c) => c.json(await signin.approveComputerCode(c, await c.req.json())))
+    .post("/enter", async (c) =>
+      c.json(await signin.enterComputer(c, (await c.req.json<{ secret: string }>()).secret)),
+    );
+
 const routesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
   new Hono<SigninEnv>()
     // Every refusal of these routes is the module's.
@@ -81,6 +98,7 @@ const routesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
     .post("/fingerprint/unlock", async (c) => c.json(await signin.unlockSession(c, await c.req.json())))
     .get("/google", (c) => signin.startGoogle(c))
     .get("/google/callback", (c) => signin.finishGoogle(c))
+    .route("/qr", codeRoutesOf(signin))
     .use(signin.sessionCheck)
     .get("/me", (c) => c.json(c.var.session))
     .post("/fingerprint/new", async (c) => c.json(await signin.fingerprintOptions(c)))
@@ -141,7 +159,7 @@ export const testHost = async ({ hasGoogleClient = true } = {}): Promise<TestHos
     // Every request that counts attempts goes through post(), which names its IP.
     clientIpOf: (c) => String(c.req.header("X-Forwarded-For")),
     dayEndOf: (at) => new Date(`${at.toISOString().slice(0, 10)}T23:59:59.999Z`),
-    timeTextOf: vi.fn(),
+    timeTextOf: (at) => at.toISOString().slice(11, 16),
     googleClientOf: () => (hasGoogleClient ? madeUpGoogleClient : undefined),
     paths: { signIn: "/", googleCallback: "/google/callback" },
     siteName: "Notas",

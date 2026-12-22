@@ -1,5 +1,5 @@
-// The harness of the fingerprint tests (ADR-0046): a phone session of the test user, a passkey, and WebAuthn's
-// answers made up (the real ones need a phone; the checks they go through are @simplewebauthn/server's).
+// The harness of Ferrebress's fingerprint and computer's code tests (ADR-0046): a phone session of the test user,
+// signed in with Google today, and its requests.
 import { hashToken } from "@modules/signin/server/hashToken";
 import { sessionCookie } from "@modules/signin/server/cookies";
 import type { TestApp } from "@backend/app/testApp";
@@ -29,30 +29,3 @@ export const addPhone = async (
     })
     .execute();
 };
-
-export const addPasskey = async (
-  { db }: TestApp,
-  userId: string,
-  id = "made-up-credential",
-): Promise<void> => {
-  await db
-    .insertInto("passkey")
-    .values({
-      id,
-      user_id: userId,
-      public_key: "bWFkZS11cC1rZXk",
-      counter: 4,
-      transports: '["internal"]',
-      created_at: "2026-12-02T13:00:00.000Z",
-    })
-    .execute();
-};
-
-const credential = { rawId: "made-up-credential", type: "public-key", clientExtensionResults: {} };
-
-// What the phone answers once the fingerprint is put.
-export const assertion = (id = "made-up-credential"): object => ({
-  ...credential,
-  id,
-  response: { clientDataJSON: "e30", authenticatorData: "AAAA", signature: "c2lnbmF0dXJl" },
-});
