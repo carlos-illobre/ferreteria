@@ -1,10 +1,5 @@
 # Notices module: short notices by permission
 
-> **Not extracted yet.** This folder holds only this README: the design is
-> [ADR-0056](../../../docs/adr/0056-modulo-avisos-por-permiso.md) (status «Aceptado (arquitectura)»). Today the code lives in
-> `src/shared/notices/` and `src/backend/app/openNotice.ts`, `noticesOf.ts`. When the extraction is done this note goes
-> away and the files below exist.
-
 For the AI agent of **another project** that wants to tell people something inside the app. Read only this folder: the
 module knows nothing of the application it lives in (Ferrebress, ADR-0047 §9). Copy `src/modules/notices/` as it is.
 
@@ -29,7 +24,8 @@ module knows nothing of the application it lives in (Ferrebress, ADR-0047 §9). 
 ```
 shared/   plain TypeScript (valibot only): the screens may import it
   types.ts             NoticeKindDeclaration<P, S> { permission, place: P, params: S, text(params) }, NoticeKinds,
-                       NoticeParamsOf<Kinds, K>, NoticeViewer { can }, ShownNotice<P>, NoticeDayBounds
+                       NoticeParamsOf<Kinds, K>, NoticePlaceOf<Kinds>, NoticeViewer { can }, ShownNotice<P>,
+                       NoticeDayBounds
   declareNoticeKind.ts declareNoticeKind(declaration): keeps the params type of each kind
   buildNoticeKinds.ts  buildNoticeKinds(...groups) → one record keyed by kind id
   noticeDayBounds.ts   noticeDayBounds = { initial: 7, min: 1, max: 60 }
@@ -41,7 +37,7 @@ server/   kysely and valibot; only the host's backend imports it
   listNotices.ts       listNotices(db, setup, { viewer, now, days, places? }) → ShownNotice[]
                        ({ id, kind, place, text, createdAt }), newest first
   noticesFixtures.ts   the module's own test helpers (in-memory SQLite, an invented host with two kinds)
-migrations/<yyyymmddhhmm>_notices_permissionNotice.ts   export up(db, tableEnd); creates the table if it is missing
+migrations/202612221000_notices_permissionNotice.ts   export up(db, tableEnd); creates the table if it is missing
 ```
 
 `addNotice` writes in the database or transaction it gets: pass the open transaction, so the notice commits or rolls

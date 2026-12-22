@@ -162,8 +162,8 @@
      que lo hacen a la vez no se pisan y no hace falta versión.
    - **Límites (RF-US-26):** nombre ≤ 40 y descripción ≤ 200 en los esquemas (`roleSchemas.ts`, 400
      `invalid_body`); como mucho 100 roles (`saveRole` de uno nuevo, 409 `too_many_roles`) y 50 roles por persona
-     (`giveRole`, 409 `too_many_user_roles`). Son opciones del módulo con esos valores por defecto; no se exponen
-     en Administración porque no le sirven a nadie del negocio (RF-CF-03).
+     (`giveRole`, 409 `too_many_user_roles`). Las dos cantidades son opciones del módulo; Ferrebress se las pasa desde su archivo de
+     configuración de seguridad (`src/shared/security/securityLimits.ts`), que Administración no edita (RF-CF-17).
 3. **El servidor es la autoridad:**
    - Toda ruta de `routes.ts` lleva como **primer manejador** `allow("<id>")`, `allow.anyOf(...)` (los datos que
      comparten pantallas, permisos.md «Lo que comparten varias pantallas») o `allow.signedIn` (lo que puede

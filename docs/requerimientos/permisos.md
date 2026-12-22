@@ -68,8 +68,7 @@ del catálogo compara la tabla con el código).
     errores inesperados del servidor y de las pantallas, y marcarlos revisados.»; necesita: —; rol fijo
     **Administrador** (una migración se lo suma al rol que ya existe);
   - después de `anomalies.errors`: id `anomalies.security`; nombre «Anomalías de seguridad»; qué deja hacer: «Ver y
-    revisar las anomalías de seguridad, y cambiar los topes de los reportes de errores.»; necesita: —; **exclusivo**
-    (ver no pide confirmar; revisar y cambiar los topes sí, RF-US-29).
+    revisar las anomalías de seguridad.»; necesita: —; **exclusivo** (ver no pide confirmar; revisar sí, RF-US-29).
 
 - **Procesos** (CU-22, [ADR-0051](../adr/0051-diagramas-bpmn.md)): pantalla nueva Procesos (P-24), después de Roles (P-20);
   - `processes.view`, «Ver procesos»: «Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o
