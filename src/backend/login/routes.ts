@@ -2,6 +2,7 @@
 // first sign-in with Google, the fingerprint or Google again before a change of power (RF-US-29) and «Salir».
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
+import { signin } from "@backend/app/signin";
 import type { AppEnv } from "@backend/app/appEnv";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
@@ -14,7 +15,6 @@ import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
 import { fingerprintOptions } from "./fingerprintOptions";
 import { startConfirm } from "./googleConfirm";
 import { saveFingerprint } from "./saveFingerprint";
-import { signOut } from "./signOut";
 
 export const routes = new Hono<AppEnv>()
   .get("/account", allow.signedIn, async (c) => c.json(await accountOf(c)))
@@ -29,4 +29,4 @@ export const routes = new Hono<AppEnv>()
   .post("/confirm/google", allow.signedIn, async (c) =>
     c.json(await startConfirm(c, (await validBody(c, googleConfirmSchema)).back)),
   )
-  .post("/signOut", allow.signedIn, async (c) => c.json(await signOut(c)));
+  .post("/signOut", allow.signedIn, async (c) => c.json(await signin.signOut(c)));

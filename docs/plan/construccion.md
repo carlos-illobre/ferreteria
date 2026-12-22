@@ -1756,7 +1756,7 @@ graph LR
   esquemas, con los casos de hoy (RNF-30); `SigninError` responde su código (ADR-0028 §7).
 
 **L2 · Sesiones en el módulo** (RF-US-05, RF-US-09, RF-US-10, RF-US-31, CU-01; ADR-0031 §2, §5; ADR-0053 §2–4) — L ·
-pendiente
+hecha
 - **Depende de:** L1.
 - **Lee:** ADR-0053 §2–4, ADR-0031 §2 y §5; `src/backend/app/findSession.ts`, `sessionCheck.ts`, `sessionEnded.ts`,
   `appEnv.ts`, `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `testApp.ts`, `eventsFixtures.ts`,

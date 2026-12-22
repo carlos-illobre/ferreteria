@@ -16,6 +16,8 @@ const expected: ColumnKinds<SigninTables> = {
     unlocked_until: "text",
     created_at: "text",
     confirmed_until: "text null",
+    ref: "text null",
+    confirmed_with: "text null",
   },
   passkey: {
     id: "text",

@@ -2,9 +2,9 @@
 
 For the AI agent of **another project** that wants sign-in and sessions. **Not fully extracted yet:** this README
 describes the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`). Here today: `shared/`, the
-tables, the migration, `SigninError`, `hashToken` and `cookies.ts`; the rest still lives in Ferrebress
-(`src/backend/login/`, the session files of `src/backend/app/`), and cards L2 to L6 of `docs/plan/construccion.md` move
-it. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
+tables, the migrations, `SigninError`, `hashToken`, `cookies.ts` and the sessions (`signinSetup.ts`, `createSignin`:
+`sessionCheck`, `findSession`, `tokenHashOf`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`); the rest
+still lives in Ferrebress (`src/backend/login/`), and cards L3 to L6 of `docs/plan/construccion.md` move it. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
 module.
 
 ## What it does
@@ -52,11 +52,14 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   createSignin.ts   createSignin(setup) → Signin (below), with its own in-memory state
   hashToken.ts      hashToken(token)
   cookies.ts        the __Host- cookie names
+  findSession.ts  sessionEnded.ts  sessionCheck.ts  tokenHashOf.ts  startSession.ts  signOut.ts
+  endUserSessions.ts  lastPasskeyAt.ts   the sessions, bound by createSignin
   signinFixtures.ts softAuthenticator.ts googleFixtures.ts   the module's own test helpers
 client/   browser only
   passkeyCeremony.ts   createPasskey(options), signWithPasskey(options) (load @simplewebauthn/browser when used),
                        isCeremonyCancelled(error)
-migrations/<yyyymmddhhmm>_signin_sessions.ts   export up(db, tableEnd)
+migrations/<yyyymmddhhmm>_signin_<what>.ts   export up(db, tableEnd): the sessions and passkeys; the session's ref
+                    and confirmed_with
 ```
 
 What `createSignin(setup)` returns:
@@ -65,6 +68,7 @@ What `createSignin(setup)` returns:
 |---|---|---|
 | `sessionCheck` | Middleware: sets `c.var.session` = `{ userId, email, device, isConfirmed }` | 401 `session_expired`, `account_removed` |
 | `findSession(c)`, `tokenHashOf(c)` | The same without refusing; the hash of this request's token | — |
+| `startSession(c, { userId, device })` | A new session for an account let in (Google, the computer's code); replaces this browser's; calls `accounts.onSeen` | — |
 | `startGoogle(c)`, `finishGoogle(c)` | Redirect to Google (`?device=`); the return signs in, or confirms if a confirmation was started; ends on `paths.signIn?google=<GoogleResult>` or `<back>?google=<GoogleConfirmResult>` | 400 `invalid_device`, 503 `google_not_configured` |
 | `startConfirm(c, back)` | `{ url }` of Google to confirm this session (needs a session) | 503 |
 | `fingerprintOptions(c)`, `saveFingerprint(c, body)` | Register the phone's passkey | 403 `phone_only`, `fresh_sign_in_needed`; 400 `fingerprint_rejected` |
@@ -89,6 +93,7 @@ rule reads these lines:
 | Field | What the host gives |
 |---|---|
 | `dbOf(c)`, `clockOf(c)` | The database (with `SigninTables`) and the time |
+| `newId(now)` | The id of a new session's `ref` (it names the session for an audit and opens nothing) |
 | `accounts.ofGoogle(c, { email, name })` | The id of the authorized, active account with that verified email, or undefined; keep the name if wanted |
 | `accounts.ofUser(c, userId)` | `{ email, isRemoved }`, or undefined |
 | `accounts.onSeen(c, userId, now)` | Called when someone signs in or puts the fingerprint |
@@ -131,7 +136,7 @@ rule reads these lines:
 
 | Table | Columns | Notes |
 |---|---|---|
-| `session` | `token_hash` (key), `user_id` (indexed), `device`, `expires_at`, `unlocked_until`, `created_at`, `confirmed_until` | A computer's `unlocked_until` equals `expires_at`; `confirmed_until` null: never confirmed |
+| `session` | `token_hash` (key), `ref`, `user_id` (indexed), `device`, `expires_at`, `unlocked_until`, `created_at`, `confirmed_until`, `confirmed_with` | A computer's `unlocked_until` equals `expires_at`; `confirmed_until` null: never confirmed; `ref` (the host's id, set on start) and `confirmed_with` (`fingerprint` or `google`) are for an audit |
 | `passkey` | `id` (credential id, key), `user_id` (indexed), `public_key`, `counter`, `transports` (JSON), `created_at` | Only the public key; the fingerprint never leaves the phone |
 
 `user_id` has no foreign key: the users table is the host's. Text and integer columns only, no raw SQL, no database

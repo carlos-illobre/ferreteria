@@ -54,12 +54,14 @@ const signIn = async (db: Kysely<Database>, now: string): Promise<string> => {
     .insertInto("session")
     .values({
       token_hash: hashToken(testToken),
+      ref: newId(new Date(now)),
       user_id: userId,
       device: "computer",
       expires_at: until,
       unlocked_until: until,
       created_at: now,
       confirmed_until: null,
+      confirmed_with: null,
     })
     .execute();
   await commonRoles(db, now, { everything: [userId], counter: [] });

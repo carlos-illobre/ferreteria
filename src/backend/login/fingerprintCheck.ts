@@ -10,7 +10,7 @@ import {
   type PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/server";
 import type { AppEnv } from "@backend/app/appEnv";
-import { endOfDay } from "./endOfDay";
+import { signinSetup } from "@backend/app/signin";
 import type { PhoneSession } from "./phoneSession";
 import { siteOrigin } from "./siteOrigin";
 
@@ -72,7 +72,9 @@ const save = async (
   { passkeyId, counter }: { passkeyId: string; counter: number },
 ): Promise<void> => {
   const now = c.var.clock();
-  const until = new Date(Math.min(endOfDay(now).getTime(), new Date(session.expiresAt).getTime()));
+  const until = new Date(
+    Math.min(signinSetup.dayEndOf(now).getTime(), new Date(session.expiresAt).getTime()),
+  );
   await c.var.db.transaction().execute(async (trx) => {
     await trx.updateTable("passkey").set({ counter }).where("id", "=", passkeyId).execute();
     await trx
