@@ -17,6 +17,11 @@ export const tableKinds: Record<TableName, TableKind> = {
   ai_example: "business",
   ai_reading: "business",
   anomaly: "business",
+  // The audit log goes in every backup, with its chain head (ADR-0050 §12).
+  audit_change: "business",
+  audit_entry: "business",
+  audit_head: "business",
+  audit_target: "business",
   authorized_user: "business",
   cash_count: "business",
   cash_register: "business",

@@ -1937,7 +1937,7 @@ graph LR
 ```
 
 **H1 · Módulo de auditoría: registrar una acción, sin uso** (RF-AU-01, RF-AU-04, RF-AU-05, RF-AU-10, RF-AU-13,
-RF-AU-20, RF-AU-22; ADR-0050 §1 a §4, §6 y §11) — L · pendiente
+RF-AU-20, RF-AU-22; ADR-0050 §1 a §4, §6 y §11) — L · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0050, ADR-0047 §1 y §7, `src/modules/access/` (la forma de un módulo y su README); `eslint.config.js` (las
   reglas de `src/modules`), `src/backend/db/dialect.ts`, `migrate.ts`.
