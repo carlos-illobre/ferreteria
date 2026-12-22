@@ -396,3 +396,5 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Motivo de una falla de las copias / Alerta | `backupReasons` (`reportBackupProblem`) / operation `alert` |
 | Conexión con Drive / Marca de la carpeta | `backup_drive` / `install_id` |
 | Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
+| Copias configuradas en el servidor / Conectar y desconectar Google Drive / Estado de conectar | `backupConfigOf` / `driveConnect` (`finishDriveConnect`, `disconnectDrive`; vuelta `DriveConnectResult`) / `driveConnectStates` |
+| Drive cortado por Google (`invalid_grant`) / Google inventado de conectar | `cutDrive` / `fakeGoogle` (`backup/driveConnectFixtures`) |

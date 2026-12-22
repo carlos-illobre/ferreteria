@@ -136,7 +136,8 @@
    confirmación, ADR-0047 §8):
    1. «Conectar Google Drive» lleva al consentimiento de Google con el cliente del ingreso, `openid`, `email` y
       `drive.file`, `access_type=offline` y `prompt=consent`. El estado de la ida queda atado a la sesión, sirve una
-      vez y vence en pocos minutos.
+      vez y vence en pocos minutos. Google vuelve a `/api/backup/drive/callback`, otra dirección de vuelta del mismo
+      cliente, y la vuelta termina en Administración con `?drive=connected`, `otherAccount` o `notConnected`.
    2. El **servidor** canjea el código directo con Google: nadie ve ni escribe el token de refresco. Solo acepta si
       el correo verificado del token de identidad es `OWNER_EMAIL`; si no, revoca lo recibido, no guarda nada y
       muestra «Esa cuenta de Google no es la del responsable. Entrá con la cuenta del responsable.», sin decir cuál
