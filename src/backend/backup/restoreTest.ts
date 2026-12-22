@@ -117,7 +117,7 @@ const test = async (run: TestRun): Promise<"done" | "failed"> => {
 const testFailed = async (run: TestRun, error: unknown): Promise<"failed"> => {
   const isDrive = error instanceof DriveError;
   if (!isDrive) console.error("A restore test failed:", error);
-  const reason = isDrive ? error.reason : "copyFailed";
+  const reason = isDrive ? error.reason : "testFailed";
   await forgetCutDrive(run.filesDir, reason);
   await reportBackupProblem(run.db, { runId: run.runId, reason, params: {}, now: run.clock() });
   return "failed";

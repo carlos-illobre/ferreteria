@@ -22,6 +22,7 @@ const texts: [BackupReason, object, string][] = [
   ["testDamaged", copy, "La copia anual de 2027 no pasó la revisión."],
   ["testRowsChanged", copy, "La copia anual de 2027 no tiene las filas que tenía al copiarla."],
   ["testNotUpToDate", copy, "La copia anual de 2027 no se pudo poner al día con la versión de hoy."],
+  ["testFailed", {}, "La prueba de restauración no se pudo terminar."],
   ["testSlow", { minutes: 45 }, "La prueba de restauración tardó 45 minutos."],
   ["uncopiedChanges", { hours: 6 }, "Hay cambios sin copiar desde hace 6 horas."],
   ["sizeJump", { percent: 80, isSmaller: true }, "La copia nueva es un 80 % más chica que la anterior."],

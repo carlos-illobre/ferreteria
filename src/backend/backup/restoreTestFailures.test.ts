@@ -28,7 +28,7 @@ describe("runRestoreTest, when it cannot test", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.mocked(check.checkCopy).mockRejectedValueOnce(new Error("Something unexpected."));
     expect(await runRestoreTest(bench.context)).toBe("failed");
-    expect(await testRuns(bench)).toMatchObject([{ status: "failed", busy: null, reason: "copyFailed" }]);
+    expect(await testRuns(bench)).toMatchObject([{ status: "failed", busy: null, reason: "testFailed" }]);
     expect(leftovers(bench)).toEqual([]);
   });
 
