@@ -3,7 +3,7 @@
 // missing, reused or refused answer does not let the computer in. Failures count toward the limit per address.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ComputerCode } from "@shared/login/types";
+import type { ComputerCode } from "@modules/signin/shared/types";
 import { asPhone } from "./testPhone";
 import {
   answer,

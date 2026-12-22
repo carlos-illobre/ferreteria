@@ -24,9 +24,9 @@ describe("a database with its files (RF-CF-07)", () => {
 
   it("RF-CF-07: run twice, the second start changes nothing more", async () => {
     const app = await seededApp();
-    const [photo, thumb, logo, shot, reading, sheet] = await everyKind(app);
+    const [photo, thumb, logo, shot, reading, ...sheets] = await everyKind(app);
     for (const hash of [photo, thumb, logo, shot, reading]) lose(app, hash as string);
-    lose(app, sheet as string, "csv");
+    for (const hash of sheets) lose(app, hash, "csv");
     rmSync(examplePhoto(app.filesDir, "example-1"));
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     await started(app);

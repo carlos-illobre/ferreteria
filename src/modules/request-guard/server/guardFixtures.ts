@@ -1,0 +1,59 @@
+// The module's tests on their own (ADR-0054 §6): an in-memory SQLite database with only the module's migration, and
+// an invented host (a notes app): who asks comes in a test header, its clock is settable, its file is a WebP photo,
+// and its own refusal «ask_again» (like a confirmation the person must give) frees the key.
+import Sqlite from "better-sqlite3";
+import { Hono } from "hono";
+import { Kysely, SqliteDialect, sql } from "kysely";
+import { Migrator } from "kysely/migration";
+import { expect } from "vitest";
+import { createAnswerError } from "./answerError";
+import type { RequestGuardEnv } from "./bodyLimit";
+import type { IdempotencyTables, RequestGuardMigration } from "./tables";
+
+const migrations = import.meta.glob<RequestGuardMigration>("../migrations/*.ts", { eager: true });
+
+// The module's migration on its own, with SQLite's STRICT as the host's migrator passes it.
+export const migrateGuard = async (db: Kysely<unknown>): Promise<void> => {
+  const provider = {
+    getMigrations: async () =>
+      Object.fromEntries(
+        Object.entries(migrations).map(([path, { up }]) => [
+          path,
+          { up: (to: Kysely<unknown>) => up(to, sql`strict`) },
+        ]),
+      ),
+  };
+  const { error } = await new Migrator({ db, provider }).migrateToLatest();
+  expect(error).toBeUndefined();
+};
+
+export const guardTestDb = async (): Promise<Kysely<IdempotencyTables>> => {
+  const db = new Kysely<IdempotencyTables>({
+    dialect: new SqliteDialect({ database: new Sqlite(":memory:") }),
+  });
+  await migrateGuard(db as Kysely<unknown>);
+  return db;
+};
+
+// The invented host's own refusal, answered by its error handler like the module's.
+export class HostRefusal extends Error {
+  constructor(readonly code: string) {
+    super("The host refused.");
+  }
+}
+
+export const isAskAgain = (error: Error): boolean =>
+  error instanceof HostRefusal && error.code === "ask_again";
+
+// The host's error handler: the module's, answering the host's own refusal with 403.
+const answer = createAnswerError({
+  refusalOf: (error) =>
+    error instanceof HostRefusal
+      ? { status: 403, body: { code: error.code, message: error.message } }
+      : undefined,
+});
+
+export const testHost = (): Hono<RequestGuardEnv> => new Hono<RequestGuardEnv>().onError(answer);
+
+// Who asks in the invented host: the test header, as a session would say it.
+export const userHeader = "X-Test-User";

@@ -4,7 +4,7 @@
 // either way, saying why the computer did not go in.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { showToast } from "@lib/ui/Toast/showToast";
-import type { CodeComputer } from "@shared/login/types";
+import type { CodeComputer } from "@modules/signin/shared/types";
 import { saveCodeApproval, saveCodeRead } from "../api";
 import { scanNotice } from "../scanFailure";
 

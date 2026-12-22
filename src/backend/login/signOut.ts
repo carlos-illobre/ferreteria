@@ -4,8 +4,8 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
 import type { AppEnv } from "@backend/app/appEnv";
 import { events } from "@backend/app/events";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 
 export const signOut = async (c: Context<AppEnv>): Promise<{ isSignedOut: true }> => {
   // The session check let the request in, so the cookie is there.

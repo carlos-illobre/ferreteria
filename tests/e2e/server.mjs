@@ -35,7 +35,7 @@ await seedFile(dbFile, now);
 // computer and phone, whose account a test takes away (RF-US-31); a computer session of the first user that
 // expired a minute ago; and the computer of an account authorized without roles (RF-US-23), which only its test uses.
 const { openDatabase } = await load("/src/backend/db/dialect.ts");
-const { hashToken } = await load("/src/backend/app/hashToken.ts");
+const { hashToken } = await load("/src/modules/signin/server/hashToken.ts");
 const { commonIds } = await load("/src/backend/db/seed/commonIds.ts");
 const noRolesId = "00000000-0000-7000-8000-000000000004";
 const session = (token, user, device, expiresAt, unlockedUntil = expiresAt) => ({

@@ -28,7 +28,9 @@ export default defineConfig({
         "src/frontend/lib/storage/**/*.ts",
         // ADR-0055 §3: the board's moves, places and gestures (CU-03, CU-17).
         "src/frontend/lib/ui/Board/**/*.ts",
-        "src/frontend/lib/ui/Toast/sendWithUndo.ts",
+        // ADR-0055 §3: the pieces' .ts, tested before they move to the kit (the board apart).
+        "src/frontend/lib/ui/{Toast,Overlay,Popover,Calendar,ViewSwitch,Segmented,CameraView}/**/*.ts",
+        "src/frontend/lib/ui/{useRowAdded,useScreenTitle,useViewport,useLayer,useExit,useFlash,useAfterDelay,useAutoFocus,dataOf}/**/*.ts",
         "src/frontend/app/frame/frameAlerts.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",

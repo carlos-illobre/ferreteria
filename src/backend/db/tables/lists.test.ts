@@ -7,7 +7,7 @@ const expected: ColumnKinds<ListsTables> = {
   supplier_sheet: {
     id: "text",
     supplier_id: "text null",
-    file_hash: "text",
+    file_hash: "text null",
     file_kind: "text",
     file_name: "text",
     state: "text",

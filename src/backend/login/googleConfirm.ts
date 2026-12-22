@@ -8,14 +8,14 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
 import type { AppEnv } from "@backend/app/appEnv";
 import { findSession } from "@backend/app/findSession";
-import { confirmBackSchema } from "@shared/login/schemas";
-import type { GoogleConfirmResult } from "@shared/login/types";
+import { googleConfirmCookie as cookie } from "@modules/signin/server/cookies";
+import { confirmBackSchema } from "@modules/signin/shared/schemas";
+import type { GoogleConfirmResult } from "@modules/signin/shared/types";
 import { attempts } from "./attempts";
 import { confirmSession, requestTokenHash } from "./confirmSession";
 import { google, type GoogleChecks } from "./google";
 import { googleCallback } from "./googleCallback";
 
-const cookie = "__Host-googleConfirm";
 const cookieOptions = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
 
 const part = v.pipe(v.string(), v.nonEmpty());

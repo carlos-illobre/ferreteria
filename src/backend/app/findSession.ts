@@ -4,8 +4,8 @@
 import type { Context } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppEnv } from "./appEnv";
-import { hashToken } from "./hashToken";
-import { sessionCookie } from "./sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 
 export const findSession = async (
   c: Context<AppEnv>,

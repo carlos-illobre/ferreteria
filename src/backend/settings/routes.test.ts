@@ -1,8 +1,8 @@
 // Configuración's preferences against the real server (ADR-0046): per user, the same on every device
 // (CU-02, RF-CF-01, RNF-21; ADR-0031 §7).
 import { describe, expect, it } from "vitest";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
 const dark = { isMotionOn: false, palette: "forest", colorMode: "dark" };

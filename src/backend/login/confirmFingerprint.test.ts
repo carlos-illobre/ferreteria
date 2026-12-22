@@ -4,7 +4,7 @@
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addSession } from "@backend/app/eventsFixtures";
-import { hashToken } from "@backend/app/hashToken";
+import { hashToken } from "@modules/signin/server/hashToken";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { addPasskey, assertion } from "./testPhone";

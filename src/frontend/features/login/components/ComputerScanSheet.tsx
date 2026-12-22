@@ -4,7 +4,7 @@
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { Button, Empty, Facts, Overlay } from "@lib/ui/index";
-import type { CodeComputer } from "@shared/login/types";
+import type { CodeComputer } from "@modules/signin/shared/types";
 import { isCodeSimulated } from "../api";
 import { CodeCamera } from "./CodeCamera";
 import { useComputerScan, type ComputerScan } from "./useComputerScan";

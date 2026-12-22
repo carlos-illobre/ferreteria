@@ -3,14 +3,8 @@
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import { mockPermissionsOf } from "@domain/mocks/roles";
-import type {
-  CodeComputer,
-  CodeStep,
-  CodeWait,
-  Device,
-  GoogleResult,
-  SignedInAccount,
-} from "@shared/login/types";
+import type { CodeComputer, CodeStep, CodeWait, Device, GoogleResult } from "@modules/signin/shared/types";
+import type { SignedInAccount } from "@shared/login/types";
 import type { ComputerQr } from "../computerQr";
 import { qrSample } from "./qrSample";
 
