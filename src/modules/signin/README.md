@@ -1,0 +1,140 @@
+# Sign-in module: Google, passkeys, the computer's code and sessions
+
+For the AI agent of **another project** that wants sign-in and sessions. **Not extracted yet:** this README describes
+the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`); today the code lives in Ferrebress
+(`src/backend/login/`, the session files of `src/backend/app/`, `src/shared/login/`), and cards L1 to L7 of
+`docs/plan/construccion.md` move it. Once extracted, read only this
+folder: the module knows nothing of the application it lives in, nor of the access module.
+
+## What it does
+
+- **Google** by the OpenID Connect code flow, on the server (`openid-client`: PKCE, state and nonce, scopes `openid
+  email profile`). Only a verified email the host authorizes gets in; the host decides who (`accounts.ofGoogle`).
+- **Sessions** are 32 random bytes in the `__Host-session` cookie (HttpOnly, Secure, SameSite=Lax); the database keeps
+  only their SHA-256, so they can be revoked at once. Two kinds of device: a **phone** session lasts 30 days and locks
+  every day until the fingerprint is put (unlocked until the host's `dayEndOf`); a **computer** session has a browser
+  cookie and lasts 7 days at most. Signing in replaces the session the browser had.
+- **Fingerprint** = a passkey (WebAuthn, `@simplewebauthn/server`, user verification required). It is registered on
+  the phone only, and only with a **fresh proof**: the Google sign-in of the last 10 minutes or a live confirmation.
+  It unlocks the phone each day.
+- **The computer's code** (no Bluetooth needed): the computer asks for a code (a public id for the QR and a secret only
+  it keeps; 60 s), the signed-in phone reads it and learns which computer asked (browser and system from its
+  User-Agent, the time, whether it is on the same network), approves it with the fingerprint, and the computer trades
+  id + secret for its own session. The computer waits on its own request, without a session. At most 10 live codes
+  per network (IPv4, or the IPv6 /64) and 1000 in all.
+- **Confirming a sensitive action:** the fingerprint again (phone) or Google again with `prompt=login` and
+  `max_age=0` (computer; `auth_time` within a minute and the session's own email). It confirms **that session only**
+  for 5 minutes (`isConfirmed`). Who decides that an action needs it is not this module: with the access module,
+  `allow` answers 403 `confirm_needed` and the host calls these operations, then repeats the request.
+- **Attempt limits:** after 10 failed attempts in 15 minutes from one IP the sign-in operations answer 429; only
+  failures count (a shop's users share one IP). WebAuthn challenges are used once and last 5 minutes.
+- **How a session ends:** «sign out» deletes it and calls `onSessionEnded`; an account the host removes gets its
+  sessions expired and its passkeys deleted (`endUserSessions`, in the host's transaction). A request with the cookie
+  of a removed account gets 401 `account_removed`; expired, locked, unknown or missing, 401 `session_expired`.
+- Attempts, challenges and codes live in the process's memory (`createSignin` holds them): one instance only.
+- It draws no screens and sets no routes: the host mounts one route per operation and draws its own sign-in.
+
+## Files and functions
+
+```
+shared/   plain TypeScript (valibot only): the screens may import it
+  schemas.ts        deviceSchema, registrationSchema, authenticationSchema, computerCodeSchema, codeSecretSchema,
+                    codeWaitSchema, approvalSchema, confirmBackSchema (a path of the app's own), googleConfirmSchema
+  types.ts          Device, GoogleResult, GoogleConfirmResult, ComputerCode, CodeComputer, CodeStep, CodeWait
+  googleResult.ts   googleResult(query), googleConfirmResult(query): how a return from Google ended
+server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-client; only the host's backend imports it
+  tables.ts         SigninTables (Kysely types), SigninMigration
+  signinSetup.ts    SigninSetup<E>, SigninAccounts, SigninLimits, SigninEnv, SignedInSession
+  defaultSigninLimits.ts   30 and 7 days, 5 min confirmation, 10 min fresh proof, 60 s codes, 10 per network,
+                    1000 in all, 10 failures in 15 min
+  signinError.ts    SigninError(status, code, message)
+  createSignin.ts   createSignin(setup) → Signin (below), with its own in-memory state
+  hashToken.ts      hashToken(token)
+  cookies.ts        the __Host- cookie names
+  signinFixtures.ts softAuthenticator.ts googleFixtures.ts   the module's own test helpers
+client/   browser only
+  passkeyCeremony.ts   createPasskey(options), signWithPasskey(options) (load @simplewebauthn/browser when used),
+                       isCeremonyCancelled(error)
+migrations/<yyyymmddhhmm>_signin_sessions.ts   export up(db, tableEnd)
+```
+
+What `createSignin(setup)` returns:
+
+| Function | What it does | Refuses with |
+|---|---|---|
+| `sessionCheck` | Middleware: sets `c.var.session` = `{ userId, email, device, isConfirmed }` | 401 `session_expired`, `account_removed` |
+| `findSession(c)`, `tokenHashOf(c)` | The same without refusing; the hash of this request's token | — |
+| `startGoogle(c)`, `finishGoogle(c)` | Redirect to Google (`?device=`); the return signs in, or confirms if a confirmation was started; ends on `paths.signIn?google=<GoogleResult>` or `<back>?google=<GoogleConfirmResult>` | 400 `invalid_device`, 503 `google_not_configured` |
+| `startConfirm(c, back)` | `{ url }` of Google to confirm this session (needs a session) | 503 |
+| `fingerprintOptions(c)`, `saveFingerprint(c, body)` | Register the phone's passkey | 403 `phone_only`, `fresh_sign_in_needed`; 400 `fingerprint_rejected` |
+| `unlockOptions(c)`, `unlockSession(c, body)` | The day's fingerprint (no session check: the phone is locked) | 401; 403 `fingerprint_rejected`; 429 |
+| `confirmOptions(c)`, `confirmByFingerprint(c, body)` | Confirm this session with the fingerprint | 409 `no_fingerprint`; 403; 429 |
+| `newComputerCode(c)`, `waitComputerCode(c, body)`, `enterComputer(c, secret)` | The computer's side, without session | 410 `code_expired`; 429 `too_many_codes`, `too_many_attempts` |
+| `readComputerCode(c, code)`, `computerCodeOptions(c, code)`, `approveComputerCode(c, body)` | The phone's side (locked or not: approving unlocks it) | 401; 409 `no_fingerprint`; 410; 403; 429 |
+| `signOut(c)` | Ends this session, clears the cookie, calls `onSessionEnded` | — |
+| `endUserSessions(trx, userId, now)` | When the host removes an account | — |
+| `lastPasskeyAt(db, userId)` | When the user's last passkey was registered, or null | — |
+
+## The host contract (`SigninSetup<E extends SigninEnv>`)
+
+| Field | What the host gives |
+|---|---|
+| `dbOf(c)`, `clockOf(c)` | The database (with `SigninTables`) and the time |
+| `accounts.ofGoogle(c, { email, name })` | The id of the authorized, active account with that verified email, or undefined; keep the name if wanted |
+| `accounts.ofUser(c, userId)` | `{ email, isRemoved }`, or undefined |
+| `accounts.onSeen(c, userId, now)` | Called when someone signs in or puts the fingerprint |
+| `clientIpOf(c)` | The client's IP as the host's proxy reports it |
+| `dayEndOf(now)` | Until when a phone stays unlocked (the end of the local day) |
+| `timeTextOf(now)` | The time the phone shows for the computer that asked |
+| `googleClientOf(c)` | `{ id, secret }` of the OAuth client, read on use; undefined → 503 |
+| `paths` | `{ signIn, googleCallback }`: the sign-in page and where Google comes back |
+| `siteName` | The name the phone shows when registering the fingerprint |
+| `onSessionEnded(c, { userId, tokenHash })` | Called on sign out (close that device's open channels) |
+| `limits` | The numbers: `defaultSigninLimits`, or the host's own from a config file in its repository. They guard security: never make them editable from a screen |
+
+## Plugging it in, step by step
+
+1. **Path alias** `@modules` → `src/modules`. The backend imports `server/*` and `shared/*`; the screens `shared/*`
+   and `client/*`.
+2. **Lint rule:** `server/` imports only itself, `kysely` (no `sql`), `hono`, `valibot`, `node:crypto`,
+   `@simplewebauthn/server` and `openid-client`; `shared/` only itself and `valibot`; `client/` only itself, its
+   `shared/`, Preact, `@preact/signals` and `@simplewebauthn/browser` (the libraries this README lists). Never another
+   module.
+3. **Migrations:** the host's migrator loads `src/modules/*/migrations/*.ts` and calls `up(db, tableEnd)` (SQLite
+   `` sql`strict` ``, PostgreSQL `` sql`` ``). Merge `SigninTables` into the host's database type.
+4. **Setup:** one file of the host builds `SigninSetup` and exports `signin = createSignin(setup)`.
+5. **Server order:** origin check (CSRF) on every non-GET, then the public routes (Google, unlock, the computer's
+   code), then `signin.sessionCheck`, then the routes with session. The host's context type declares
+   `session: SignedInSession`.
+6. **Routes:** one per operation, validated with the schemas of `shared/schemas.ts` (400 on a bad body). With the access
+   module, every route with session starts with `allow.signedIn`, and `createAllow` gets
+   `userIdOf: (c) => c.var.session.userId, isConfirmedOf: (c) => c.var.session.isConfirmed`.
+7. **Errors:** the host's error handler answers a `SigninError` with `c.json({ code, message }, status)`. The codes
+   are stable, so the host may treat some as suspicious; the normal flow refuses often (a rejected fingerprint, an
+   expired code), so none is by default.
+8. **Screens:** sign in with a link to the Google start (`?device=phone|computer`); register and put the fingerprint
+   with `client/passkeyCeremony.ts`; on 401 `session_expired` sign in over the screen and repeat; on 401
+   `account_removed` forget what the device kept; on 403 `confirm_needed` confirm (fingerprint, or `startConfirm` and
+   back with `googleConfirmResult`) and repeat.
+9. **Removing an account:** call `endUserSessions` in the same transaction.
+
+## Tables
+
+| Table | Columns | Notes |
+|---|---|---|
+| `session` | `token_hash` (key), `user_id` (indexed), `device`, `expires_at`, `unlocked_until`, `created_at`, `confirmed_until` | A computer's `unlocked_until` equals `expires_at`; `confirmed_until` null: never confirmed |
+| `passkey` | `id` (credential id, key), `user_id` (indexed), `public_key`, `counter`, `transports` (JSON), `created_at` | Only the public key; the fingerprint never leaves the phone |
+
+`user_id` has no foreign key: the users table is the host's. Text and integer columns only, no raw SQL, no database
+defaults.
+
+## Tests
+
+The module's own tests run without the host: an in-memory SQLite with only these migrations, an invented host
+(accounts in a `Map`), a new `createSignin` per test, a software passkey (`softAuthenticator.ts`) through
+`@simplewebauthn/server`'s real checks and Google replaced by an invented token endpoint. The host must have:
+
+- a sign-in test through its own server: an authorized account gets in, an unknown or removed one does not;
+- a request with the cookie of a removed account answers 401 `account_removed`, also on its event channel if it has one;
+- removing an account ends its sessions and passkeys in the same transaction;
+- every route with session starts with its guard, and a confirmed session lasts only for that session.
