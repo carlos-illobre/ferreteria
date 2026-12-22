@@ -1,0 +1,31 @@
+// The tables of Copias de seguridad against the database the migrations leave (ADR-0022 §6, ADR-0048 §9).
+import { expect, it } from "vitest";
+import { columnKinds, type ColumnKinds } from "../columnKinds";
+import type { BackupTables } from "./backup";
+
+const expected: ColumnKinds<BackupTables> = {
+  backup_run: {
+    id: "text",
+    operation: "text",
+    copy_kind: "text null",
+    status: "text",
+    busy: "integer null",
+    started_at: "text",
+    finished_at: "text null",
+    file_name: "text null",
+    drive_file_id: "text null",
+    size_bytes: "integer null",
+    raw_bytes: "integer null",
+    sha256: "text null",
+    raw_sha256: "text null",
+    reason: "text null",
+    reason_params: "text null",
+    trashed_at: "text null",
+    is_notified: "integer",
+  },
+  backup_drive: { install_id: "text", folder_id: "text null", created_at: "text" },
+};
+
+it("ADR-0022 §6: the tables of Copias de seguridad match the database the migrations leave", async () => {
+  expect(await columnKinds(Object.keys(expected))).toEqual(expected);
+});

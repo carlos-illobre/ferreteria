@@ -1098,7 +1098,7 @@ RF-US-29) — M · pendiente
   que no existe; las dos de migraciones son del negocio.
 
 **C5 · Contrato y modelo de las copias** (RF-CF-03, RF-CF-04, RF-CF-13, RF-CF-17, RF-US-15, ADR-0048 §2, §8, §9 y
-§11.10) — M · pendiente
+§11.10) — M · hecha
 - **Depende de:** C1 y C2.
 - **Lee:** ADR-0048, ADR-0047 §1 y §9; permisos.md; `src/shared/admin/permissions.ts`, `src/shared/notices/`,
   `src/backend/db/` (migraciones y tablas).

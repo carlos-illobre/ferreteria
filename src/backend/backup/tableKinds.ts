@@ -23,6 +23,9 @@ export const tableKinds: Record<TableName, TableKind> = {
   audit_head: "business",
   audit_target: "business",
   authorized_user: "business",
+  // The connection with Drive comes back with the copy: a new machine reconnects to the same folder (ADR-0048 §3.5).
+  backup_drive: "business",
+  backup_run: "technical",
   cash_count: "business",
   cash_register: "business",
   counter: "business",
