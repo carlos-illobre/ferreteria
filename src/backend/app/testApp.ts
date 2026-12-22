@@ -1,7 +1,7 @@
 // The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
 // clock and request() signed in as a made-up user who may do everything (both fixed roles and every permission of the
 // business, ADR-0047 §6), with the headers the client always sends, arriving as through Caddy's socket.
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Hono } from "hono";
@@ -24,7 +24,8 @@ export interface TestApp {
   app: Hono<AppEnv>;
   db: Kysely<Database>;
   userId: string;
-  // A new empty folder for the stored files.
+  // A new empty folder for the stored files, alone in its own temporary data folder: the secrets beside it
+  // (secretsDirOf) are this app's only, never another test's.
   filesDir: string;
   // Moves the fixed clock (an ISO instant).
   setNow: (instant: string) => void;
@@ -105,7 +106,8 @@ export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> =>
     onStart: featureModules.onStart,
   };
   const staticDir = options.staticDir ?? tmpdir();
-  const filesDir = mkdtempSync(join(tmpdir(), "ferrebress-files-"));
+  const filesDir = join(mkdtempSync(join(tmpdir(), "ferrebress-data-")), "files");
+  mkdirSync(filesDir);
   const clock = (): Date => new Date(now);
   const metrics = await startMetrics({ db, clock });
   const app = createServer({ db, clock, version: "test", staticDir, filesDir, modules, metrics });
