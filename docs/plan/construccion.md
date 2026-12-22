@@ -2126,7 +2126,7 @@ RF-AU-20, RF-AU-22; ADR-0050 §1 a §4, §6 y §11) — L · hecha
 - **Listo cuando:** un agente puede enchufar la parte de registrar leyendo solo el README.
 
 **H2 · Módulo de auditoría: buscar, leer, revisar la cadena y borrar vencidas** (RF-AU-13, RF-AU-15, RF-AU-19,
-RF-AU-21; ADR-0050 §6, §7, §9 y §10) — M · pendiente
+RF-AU-21; ADR-0050 §6, §7, §9 y §10) — M · hecha
 - **Depende de:** H1.
 - **Lee:** ADR-0050 §4, §6, §7, §9 y §10; `src/modules/audit/`.
 - **Dueña de:** en el módulo, `shared/auditSchemas.ts` (`auditFilterSchema`: fechas, hecho por, hecho a, tipo, grupo,

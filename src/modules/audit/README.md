@@ -3,8 +3,8 @@
 For the AI agent of **another project** that wants to know what each person did in its app. Read only this folder:
 the module knows nothing of the application it lives in (Ferrebress, ADR-0050). Copy `src/modules/audit/` as it is.
 
-This README covers **recording** an action. Searching, reading, checking the chain and deleting expired entries
-come in `searchEntries`, `readEntry`, `verifyChain` and `pruneEntries` (not built yet).
+It records each action of a person, and gives the queries a screen of the log needs: search, read one entry,
+check the chain and delete expired entries.
 
 ## What it does
 
@@ -44,17 +44,58 @@ come in `searchEntries`, `readEntry`, `verifyChain` and `pruneEntries` (not buil
 - **Chained.** Each entry stores `hash = sha256(prev_hash + its rows)`; the head row (`audit_head`) keeps the last
   `seq` and `hash`. Sealing raises the head's `seq` first, which takes that row's lock (also in PostgreSQL), so two
   actions at once are sealed one after the other.
+- **Read, checked and pruned by the host** (below, «Reading the log»): the module has no routes, no daily task and no
+  numbers of its own; the host decides who may read, how long entries are kept and how often the chain is checked.
 - **It does not depend on any access module.** The host says who acted, from where and why (`whoOf`, `whereOf`,
   `reasonsOf`). The host's permission checks call `notePermission(id)` with each permission they let through; those
   become the entry's reasons.
+
+## Reading the log
+
+All four take the host's database (`Kysely<AuditTables>`) and are plain reads or one transaction: no request
+context, nothing recorded.
+
+- **`searchEntries(db, filter)` → `{ entries, next }`**: the entries an `AuditFilter` asks for, newest first by
+  `seq`, `limit` at a time (50 unless said, at most 100), each an `AuditEntrySummary` (what its type's `text(entry)`
+  needs). `next` is the `seq` to pass as `before` for the following page, or null on the last one. Filters, all
+  optional and combined with «and»: `from` (inclusive) and `to` (exclusive) instants, `doneBy` (the user id),
+  `doneToKind` and `doneToId` (a target's kind, id, or both), `type`, `group`, `outcome`.
+- **`auditFilterSchema`** (`shared/auditSchemas.ts`, valibot) reads that filter straight from a `GET` query
+  (`v.safeParse(auditFilterSchema, c.req.query())`): texts up to 100 letters, `before` and `limit` as digits, dates
+  only as `toISOString()` writes them.
+- **`readEntry(db, id)` → `AuditEntryDetail | null`**: one entry with its group, where, reasons, its changes in
+  order (`AuditEntryChange`: table, key, kind and fields as stored) and its targets. Field and table names in words
+  come from the host's own `TableDeclaration.names`; the module returns the column names.
+- **`verifyChain(db)` → `ChainCheck { ok, checked, since, brokenAt }`**: walks the chain from the last cut
+  (`pruned_seq`, `pruned_hash`) up to the head, 1000 entries at a time, hashing each again with `chainHash`.
+  `checked` is how many matched, `since` the `at` of the first one checked (null with none), `brokenAt` the first
+  that does not match (`{ seq, id, at }`): an entry changed, deleted (the next one), put in from outside (also past
+  the head), or the last ones missing (`id` and `at` null). Some 330,000 entries (ten years at 150 a day) take
+  seconds.
+- **`pruneEntries(db, { before, max })` → how many went**: deletes the oldest entries written before `before`, at
+  most `max`, with their changes and targets, only as a run from the oldest one, in one transaction; the last one
+  deleted becomes the head's cut, so the chain is still checked.
+
+What the host does with them:
+
+- routes for the screens, behind its own permission (they are reads: no `audit` on them);
+- a daily task that calls `pruneEntries` with `before` = now minus the years it keeps entries, and a small `max`
+  (1000) so one day's first request is not delayed; and `verifyChain` every N days, reporting a broken chain where
+  its people see it. The years and the days are the host's settings, with the bounds it allows; the module takes
+  only the values. Run the two one after the other, never at once: a prune in the middle of a check shows as a
+  broken link.
+- `now(c)` must give instants as `toISOString()` writes them (`2026-12-22T12:00:00.000Z`): the filter's dates and
+  the prune's `before` compare as text.
 
 ## Files and functions
 
 ```
 shared/   plain TypeScript (valibot only): the screens may import it
   types.ts             AuditTypeDeclaration (id, text(entry), group, icon, tone), AuditCatalog, AuditOutcome, AuditTone,
-                       AuditTarget, AuditSummary, AuditEntrySummary, AuditWhere, AuditReason, AuditFieldChange
+                       AuditTarget, AuditSummary, AuditEntrySummary, AuditWhere, AuditReason, AuditFieldChange,
+                       AuditEntryChange, AuditEntryDetail, AuditFilter, AuditBrokenLink, ChainCheck
   buildAuditCatalog.ts buildAuditCatalog(declarations) → AuditCatalog; throws on a repeated id or icon
+  auditSchemas.ts      auditFilterSchema (a GET query → AuditFilter), auditPageMax, auditTextMax
 server/   kysely, hono, node:crypto and node:async_hooks; only the host's backend imports it
   tables.ts            AuditTables (Kysely types), AuditMigration
   auditSetup.ts        AuditSetup { catalog, tables, dbOf, whoOf, whereOf, reasonsOf, skip, now, newId, strict },
@@ -68,8 +109,14 @@ server/   kysely, hono, node:crypto and node:async_hooks; only the host's backen
                        targets and permissions
   sealEntry.ts         sealEntry(db, entry): the entry, its changes, its targets and the new head in one transaction
   chainHash.ts         chainHash({ entry, changes, targets }): the link, to check the chain again
+  searchEntries.ts     searchEntries(db, filter) → { entries, next }; auditPageDefault (50)
+  readEntry.ts         readEntry(db, id) → AuditEntryDetail | null
+  entrySummaryOf.ts    an entry row and its targets as AuditEntrySummary (readTargets)
+  verifyChain.ts       verifyChain(db) → ChainCheck
+  pruneEntries.ts      pruneEntries(db, { before, max }) → how many went; the cut stays in the head
   auditFixtures.ts     the module's own test helpers (in-memory SQLite, the module plugged in, one action per call)
   auditHostFixtures.ts the invented host of the tests (a notes app)
+  auditEntryFixtures.ts entries sealed directly, for the tests of reading the log
 migrations/<yyyymmddhhmm>_audit_log.ts   export up(db, tableEnd)
 ```
 
@@ -146,4 +193,5 @@ migrations and an invented host. The host must have:
 - that every type used by a route or an `auditSummary({ type })` is declared, every declared type is used, and every
   table in an `edits` is declared;
 - for a table with personal columns, that every column is classified personal or not;
-- that what `skip` covers writes nothing, and that who, where and why come out as the host means them.
+- that what `skip` covers writes nothing, and that who, where and why come out as the host means them;
+- that its routes read the log only with its permission, and its daily task prunes and checks with its settings.
