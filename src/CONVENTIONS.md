@@ -263,7 +263,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   (`secretsDirOf(filesDir)`, folder 700, files 600; `writeSecret` renames a temporary file, `deleteSecret`), never in
   the database. A new one is a line of its list, with its env fallback; `readSecret` reads the file and, if there is
   none, env. The value never goes to a log, an error nor an answer.
-- Shared by several features in `app/`: `openAnomaliesOf` (the open anomalies, Reportes and the menu),
+- Shared by several features in `app/`: `personName` (who acted, in a notice: the Google name, never the email), `openAnomaliesOf` (the open anomalies, Reportes and the menu),
   `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
   requests' issues: open, closed, comment; RF-LP-04).
 - A write that calls `bumpCatalogVersion` calls `events.sendAll("catalogChanged", { version })` once its transaction
@@ -397,4 +397,6 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Conexión con Drive / Marca de la carpeta | `backup_drive` / `install_id` |
 | Horario del local / Abre, cierra / Cierre de un día | `shopHours` (`ShopHours`, `readShopHours`, `saveShopHours`) / `opens`, `closes` / `shopClosingOf`, `nextShopMoment`, `isShopOpen` |
 | Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
+| Copias configuradas en el servidor / Conectar y desconectar Google Drive / Estado de conectar | `backupConfigOf` / `driveConnect` (`finishDriveConnect`, `disconnectDrive`; vuelta `DriveConnectResult`) / `driveConnectStates` |
+| Drive cortado por Google (`invalid_grant`) / Google inventado de conectar | `copyFailed` (motivo `accessCut`, borra el token) / `fakeGoogle` (`backup/driveConnectFixtures`) |
 | Hacer una copia / La toma (solo los datos del negocio) / Una copia a medias al arrancar | `runCopy` (`CopyOutcome`, `prepareCopy`, `sendCopy`) / `takeSnapshot`, `snapshotFacts` (`db/backupSnapshot`) / `freeInterrupted` (motivo `interrupted`) |

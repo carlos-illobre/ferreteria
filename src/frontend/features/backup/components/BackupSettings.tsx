@@ -1,0 +1,54 @@
+// RF-CF-04 ADR-0048 §8 RF-US-29: the settings of the copies by what they are about, two tiles by row; the foot
+// discards or saves them, confirming who acts first.
+import type { JSX } from "preact";
+import { Button } from "@lib/ui/index";
+import { countText } from "@lib/format/countText";
+import { backupSettingGroups } from "../backupSettingLooks";
+import { useBackup } from "../useBackup";
+import { BackupSettingField } from "./BackupSettingField";
+import text from "@lib/theme/text.module.css";
+import styles from "./BackupSettings.module.css";
+
+export const BackupSettings = (): JSX.Element => {
+  const { settings } = useBackup().data.value;
+  return (
+    <div class={styles.groups}>
+      {backupSettingGroups.map((group) => (
+        <div key={group.name} class={styles.group}>
+          <span class={styles.name}>{group.name}</span>
+          <div class={styles.cells}>
+            {group.ids.map((id) => {
+              const setting = settings.find((one) => one.id === id);
+              return setting && <BackupSettingField key={id} setting={setting} />;
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// How many changes wait, and the two ways out.
+export const SettingsFoot = (): JSX.Element => {
+  const store = useBackup();
+  const count = store.changed.value.length;
+  const canSave = count > 0 && !store.invalid.value.length;
+  return (
+    <>
+      <span class={`${text.quiet} ${text.grow}`}>
+        {count ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" }) : "Sin cambios"}
+      </span>
+      <Button variant="plain" isDisabled={!count} onClick={store.discard}>
+        Descartar
+      </Button>
+      <Button
+        variant="primary"
+        isDisabled={!canSave}
+        isBusy={store.isSaving.value}
+        onClick={() => void store.save()}
+      >
+        Guardar cambios
+      </Button>
+    </>
+  );
+};

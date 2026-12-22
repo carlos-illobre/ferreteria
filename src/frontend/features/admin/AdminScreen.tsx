@@ -1,5 +1,5 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04 RF-US-01, CU-19 RF-US-18
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { useLoaded } from "@lib/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { accessActions } from "./accessActions";
@@ -23,12 +23,15 @@ const loadAdmin = async (): Promise<AdminStore> => {
   };
 };
 
-// Administración: every number the app works with, for everyone, and who may sign in.
-export const AdminScreen = (): JSX.Element | null => {
+// Administración: every number the app works with, for everyone, and who may sign in. The parts of other
+// features (the copies, CU-20) come from the app (ADR-0008: a feature never imports another).
+export const AdminScreen = ({ backups }: { backups?: ComponentChildren }): JSX.Element | null => {
   const isPhone = useViewport().isPhone.value;
   const store = useLoaded(loadAdmin);
   if (!store) return null;
   return (
-    <AdminContext.Provider value={store}>{isPhone ? <AdminPhone /> : <AdminDesktop />}</AdminContext.Provider>
+    <AdminContext.Provider value={store}>
+      {isPhone ? <AdminPhone backups={backups} /> : <AdminDesktop backups={backups} />}
+    </AdminContext.Provider>
   );
 };

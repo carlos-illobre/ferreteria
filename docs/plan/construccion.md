@@ -1066,14 +1066,14 @@ graph LR
   sobre `env`; sin los dos, no hay secreto; borrar; un nombre fuera de la lista; ningún registro con el valor.
 
 **D6 · Diseño: «Copias de seguridad»** (CU-20, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-20,
-RF-US-29) — M · pendiente
+RF-US-29) — M · hecha
 - **Depende de:** C1 y C2.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20), `docs/ux/lineamientos.md`, CU-20, ADR-0048
   §3, §8 y §11.10; `features/roles/` (cómo se armó una pantalla de «Más» con permisos).
 - **Dueña de:** `features/backup/` con datos de prueba, sin `api.ts` real: la parte «Copias de seguridad» de
   Administración (P-16), no una pantalla propia (decisión del responsable: todo se administra desde Administración).
-  Solo se ve con `backups.manage`; `AdminDesktop` y `AdminPhone` la ponen con una línea cada uno, sin línea en
-  `app/menu.ts`. Diseña:
+  Solo se ve con `backups.manage`; la ruta `app/routes/admin.ts` se la pasa a Administración y `AdminDesktop` y
+  `AdminPhone` la ponen donde va (una feature no importa otra, ADR-0008), sin línea en `app/menu.ts`. Diseña:
   - **Estados de la conexión:** sin configurar en el servidor (sin el botón); sin conectar; «Conectar Google Drive»
     con la confirmación; los textos de vuelta (conectado, otra cuenta, cancelado); «Mové la carpeta…» con su enlace
     hasta la primera copia buena; «Desconectar» con su pregunta.
@@ -1167,7 +1167,7 @@ RF-US-29) — M · pendiente
   control que no coincide; la marca que falta o es de otra aplicación o ambiente; el token nunca en un registro.
 
 **C8 · Conectar y desconectar Google Drive** (RF-CF-08, RF-CF-13, RF-US-29, CU-20 «conectar» y «desconectar», ADR-0048
-§3) — M · pendiente
+§3) — M · hecha
 - **Depende de:** C3 y C7.
 - **Lee:** ADR-0048 §2 y §3, ADR-0047 §8 y §9, ADR-0031 §1; `src/backend/login/` (la ida y vuelta con Google y su
   estado atado a la sesión), `src/backend/roles/onStart.ts` (`OWNER_EMAIL`).
@@ -1793,7 +1793,7 @@ hecha
     pedido y por el canal, RF-US-10, RF-US-31); `removeUser.test.ts` y `security.test.ts` sin cambios; los
     recorridos completos.
 
-**L3 · Huella en el módulo** (RF-US-09, RF-US-33, CU-01, CU-02; ADR-0031 §3, §8) — M · pendiente
+**L3 · Huella en el módulo** (RF-US-09, RF-US-33, CU-01, CU-02; ADR-0031 §3, §8) — M · hecha
 - **Depende de:** L2.
 - **Lee:** ADR-0031 §3 y §8, ADR-0047 §8; `src/backend/login/attempts.ts`, `limitedAttempt.ts`, `challenges.ts`,
   `fingerprintCheck.ts`, `phoneSession.ts`, `phoneOnly.ts`, `freshProof.ts`, `fingerprintOptions.ts`,
@@ -3023,7 +3023,7 @@ números del negocio llegan cuando el responsable lo apruebe. Esta va antes, por
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
-| A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. El proyecto de pruebas ya tiene «Google Drive API» y `drive.file` desde A11. Cuando haya producción: su propio proyecto de Google Cloud con «Google Drive API» habilitada, su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
+| A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en el cliente de Google del ingreso, sumar la dirección de vuelta `https://<subdominio>/api/backup/drive/callback` (*Authorized redirect URIs*); en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. El proyecto de pruebas ya tiene «Google Drive API» y `drive.file` desde A11. Cuando haya producción: su propio proyecto de Google Cloud con «Google Drive API» habilitada, su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
 | A13 | Cargar el token de GitHub desde la pantalla de secretos y, una vez cargado, vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 

@@ -84,50 +84,50 @@ grupo. «Ya está» = campo en Administración hoy.
 | Filas sin leer de una lista que abren anomalía (RF-AN-03) | `paramCatalog.ts:37` | 5 % | negocio | 0 – 100 % | Ya está (sin máximo) |
 | Precio simbólico: menos que esto se importa como no vendible (RF-LP-14) | `paramCatalog.ts:38` | $ 1 | negocio | 0 – 1000 $ | Ya está (sin máximo) |
 
-## 2. Números de seguridad (no se editan: van a `securityLimits.ts`)
+## 2. Números de seguridad (no se editan: viven en `securityLimits.ts`)
 
-«Hoy» es el valor que pasa al archivo, sin cambios. Todos son hoy constantes sueltas en el código, salvo donde
-«Estado» dice otra cosa.
+«Hoy» es el valor del archivo. Todos viven en `src/shared/security/securityLimits.ts`; «Dónde» nombra su clave y el
+código que la lee.
 
 ### Ingreso y sesiones
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/backend/login/computerCodes.ts:14`, `src/frontend/features/login/components/useComputerCode.ts:9` | 60 s | Un código vivo más tiempo es más fácil de usar por otro | **Está en «Parámetros» («Vencimiento del QR», `paramCatalog.ts:42`) y no hace nada:** el servidor y la pantalla usan su 60 fijo. Decidido: sale de Administración y el servidor y la pantalla leen el mismo número del archivo (F1) |
-| Códigos vivos por red (ADR-0043 §5) | `computerCodes.ts:18` | 10 | Más dejaría a alguien sin sesión gastar los códigos de todos | — |
-| Códigos vivos en total (ADR-0043 §5) | `computerCodes.ts:19` | 1000 | Más deja crecer la memoria sin sesión | — |
-| Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `src/backend/login/attempts.ts:8` | 10 | Más intentos ayudan a adivinar | — |
-| Minutos de la ventana de esos intentos | `attempts.ts:9` | 15 min | Una ventana corta deja probar más seguido | — |
-| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/shared/security/securityLimits.ts` (`phoneSessionDays`) | 30 días | Una cookie copiada sirve ese tiempo | — |
-| Días máximos de la sesión de la computadora (RF-US-09) | `securityLimits.ts` (`computerSessionDays`) | 7 días | Ídem | — |
+| Segundos que dura el QR de la computadora, y otros tantos después de leído (RF-US-02, RF-US-09) | `src/shared/security/securityLimits.ts` (`computerCodeSeconds`), que leen `src/backend/login/computerCodes.ts` y `src/frontend/features/login/components/useComputerCode.ts` | 60 s | Un código vivo más tiempo es más fácil de usar por otro | En el archivo: el servidor y la pantalla leen el mismo número; ya no está en «Parámetros» |
+| Códigos vivos por red (ADR-0043 §5) | `securityLimits.ts` (`computerCodesPerNetwork`), que lee `computerCodes.ts` | 10 | Más dejaría a alguien sin sesión gastar los códigos de todos | En el archivo |
+| Códigos vivos en total (ADR-0043 §5) | `securityLimits.ts` (`computerCodesInAll`), que lee `computerCodes.ts` | 1000 | Más deja crecer la memoria sin sesión | En el archivo |
+| Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `securityLimits.ts` (`signInFailures`), que usa `src/modules/signin/server/attempts.ts` | 10 | Más intentos ayudan a adivinar | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
+| Minutos de la ventana de esos intentos | `securityLimits.ts` (`signInFailureMinutes`), que usa `attempts.ts` del módulo | 15 min | Una ventana corta deja probar más seguido | Ídem |
+| Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/shared/security/securityLimits.ts` (`phoneSessionDays`), que usa `src/modules/signin/server/startSession.ts` | 30 días | Una cookie copiada sirve ese tiempo | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
+| Días máximos de la sesión de la computadora (RF-US-09) | `securityLimits.ts` (`computerSessionDays`), que usa `startSession.ts` del módulo | 7 días | Ídem | Ídem |
 | Hora hasta la que queda desbloqueado el celular (RF-US-09) | `src/backend/app/signin.ts` (`dayEndOf`) | 23:59 del día comercial | Un celular perdido abierto más tiempo (dudoso: hoy es «la huella del día», no un número) | — |
-| Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `src/backend/login/confirmSession.ts:11` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | — |
-| Minutos de la prueba reciente para registrar una huella (RF-US-33) | `src/backend/login/freshProof.ts:9` | 10 min | Ídem, para sumar una huella propia | — |
-| Minutos que vive un desafío de la huella (ADR-0031 §3) | `src/backend/login/challenges.ts:3` | 5 min | Acota la repetición de una respuesta | — |
-| Minutos para volver de Google al entrar o confirmar (cookie del estado) | `src/backend/login/googleSignIn.ts:29`, `src/backend/login/googleConfirm.ts:35` | 10 min | Un estado vivo más tiempo es más fácil de reusar | — |
-| Segundos en que Google tiene que haber pedido la cuenta para confirmar («de este minuto») | `src/backend/login/google.ts:39` | 60 s | Más aceptaría un ingreso viejo como confirmación | — |
+| Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `securityLimits.ts` (`confirmationMinutes`), que lee `src/backend/login/confirmSession.ts` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | En el archivo |
+| Minutos de la prueba reciente para registrar una huella (RF-US-33) | `securityLimits.ts` (`freshProofMinutes`), que usa `src/modules/signin/server/freshProof.ts` | 10 min | Ídem, para sumar una huella propia | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
+| Minutos que vive un desafío de la huella (ADR-0031 §3) | `securityLimits.ts` (`passkeyChallengeMinutes`), que usa `src/modules/signin/server/challenges.ts` | 5 min | Acota la repetición de una respuesta | Ídem |
+| Minutos para volver de Google al entrar o confirmar (cookie del estado) | `securityLimits.ts` (`googleReturnMinutes`), que leen `src/backend/login/googleSignIn.ts` y `src/backend/login/googleConfirm.ts` | 10 min | Un estado vivo más tiempo es más fácil de reusar | En el archivo |
+| Segundos en que Google tiene que haber pedido la cuenta para confirmar («de este minuto») | `securityLimits.ts` (`googleFreshSeconds`), que lee `src/backend/login/google.ts` | 60 s | Más aceptaría un ingreso viejo como confirmación | En el archivo |
 
 ### Tamaños de lo que se recibe
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts:37` (`requestBytes`, que pasa `src/backend/app/requestGuard.ts`) | 100 KB | Frena pedidos que llenan memoria o disco | Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
-| Tamaño máximo de una foto (ya achicada a WebP) | `src/backend/app/fileKinds.ts:13` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
-| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `fileKinds.ts:19`, :24, :30 | 20 MB | Ídem | Ídem (`site.caddy:44`) |
-| Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `src/backend/app/sheetLimits.ts:14` | 50 MB | Frena una bomba zip | — |
-| Veces el tamaño del archivo que puede desarmarse | `sheetLimits.ts:15` | 100 | Ídem | — |
-| Memoria del lector de planillas | `sheetLimits.ts:16` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | — |
-| Segundos del lector de planillas | `sheetLimits.ts:17` | 30 s | Frena una planilla que no termina de leerse | — |
-| Filas máximas de una planilla | `sheetLimits.ts:18` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | — |
-| Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `src/backend/anomalies/anonymizeSheet.ts:11` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | — |
+| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts` (`requestBytes`), que `src/backend/app/requestGuard.ts` pasa como `standardBytes` a `src/modules/request-guard/server/bodyLimit.ts` | 100 KB | Frena pedidos que llenan memoria o disco | En el archivo. Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
+| Tamaño máximo de una foto (ya achicada a WebP) | `securityLimits.ts` (`photoBytes`), que lee `src/backend/app/fileKinds.ts` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
+| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `securityLimits.ts` (`sheetBytes`), que lee `fileKinds.ts` | 20 MB | Ídem | Ídem (`site.caddy:44`) |
+| Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `securityLimits.ts` (`sheetUnzippedBytes`), que lee `src/backend/app/sheetLimits.ts` | 50 MB | Frena una bomba zip | En el archivo |
+| Veces el tamaño del archivo que puede desarmarse | `securityLimits.ts` (`sheetUnzippedRatio`), que lee `sheetLimits.ts` | 100 | Ídem | En el archivo |
+| Memoria del lector de planillas | `securityLimits.ts` (`sheetReaderMb`), que lee `sheetLimits.ts` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | En el archivo |
+| Segundos del lector de planillas | `securityLimits.ts` (`sheetReaderSeconds`), que lee `sheetLimits.ts` | 30 s | Frena una planilla que no termina de leerse | En el archivo |
+| Filas máximas de una planilla | `securityLimits.ts` (`sheetRows`), que lee `sheetLimits.ts` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | En el archivo |
+| Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `securityLimits.ts` (`publicSampleRows`), que lee `src/backend/anomalies/anonymizeSheet.ts` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | En el archivo |
 
 ### Roles y avisos
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Roles en total (RF-US-26) | `src/modules/access/server/defaultAccessLimits.ts:4`, `src/shared/roles/roleLimits.ts:6` | 100 | Acota lo que crea una sesión | El módulo los sigue recibiendo del anfitrión (ADR-0047 §2) |
-| Roles por persona (RF-US-26) | `defaultAccessLimits.ts:4`, `roleLimits.ts:7` | 50 | Ídem | Ídem |
-| Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/notices/noticeDays.ts:3` | 7 días | Acortarlo esconde lo que hizo una sesión robada | Hoy se lee de la tabla de ajustes, sin campo, entre 1 y 60; pasa al archivo (F1) |
+| Roles en total (RF-US-26) | `src/shared/security/securityLimits.ts` (`roles`), que leen `src/shared/roles/roleLimits.ts` y `src/backend/app/access.ts` (al módulo, en `limits`); el valor por defecto del módulo, `src/modules/access/server/defaultAccessLimits.ts` | 100 | Acota lo que crea una sesión | En el archivo; el módulo lo recibe del anfitrión (ADR-0047 §2) |
+| Roles por persona (RF-US-26) | `securityLimits.ts` (`rolesPerPerson`), que leen `roleLimits.ts` y `access.ts`; por defecto, `defaultAccessLimits.ts` | 50 | Ídem | Ídem |
+| Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/security/securityLimits.ts` (`noticeDays`), que lee `src/backend/app/noticesOf.ts` | 7 días | Acortarlo esconde lo que hizo una sesión robada | En el archivo; ya no está en la tabla de ajustes (la migración `202612221300_admin_dropSecurityParams.ts` lo borró) |
 
 ## 3. Los que crean otras tarjetas o ampliaciones
 
@@ -154,7 +154,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Horas que se guarda una foto subida y nunca usada (RNF-27) | `src/backend/daily/unusedImages.ts:9` | 24 h | Tiene que superar el tiempo entre subir y guardar |
 | Partes de 500 en las consultas | `src/backend/app/imagesInUse.ts:8`, `src/backend/lists/applyList.ts:45`, `src/backend/lists/saveImport.ts:23` | 500 | Límite de valores de SQLite |
 | Espera de la base ocupada | `src/backend/db/dialect.ts:53` | 5000 ms | Corrección de SQLite con dos escrituras |
-| Direcciones recordadas antes de limpiar los intentos | `src/backend/login/attempts.ts:11` | 1000 | Limpieza de memoria |
+| Direcciones recordadas antes de limpiar los intentos | `src/modules/signin/server/attempts.ts` (`pruneAt`) | 1000 | Limpieza de memoria |
 | Ventana de dispositivos a la vez y hora de las métricas (ADR-0024) | `src/backend/app/metrics.ts:30`, `src/backend/app/hourlyMetrics.ts:8` | 5 min, 1 h | Definición de los indicadores de RNF-20 |
 | Bytes de muestras en `X-Metrics` | `src/frontend/lib/http/httpMetrics.ts:5` | 200 | Tamaño de una cabecera |
 | Segundos que espera a GitHub | `src/backend/app/githubIssues.ts:38` | 30 s | Nadie espera en pantalla: lo pide una anomalía |

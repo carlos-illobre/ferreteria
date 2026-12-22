@@ -7,16 +7,17 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/server";
 import type { AppEnv } from "@backend/app/appEnv";
+import { signin, signinSetup as setup } from "@backend/app/signin";
+import { fingerprintCheck } from "@modules/signin/server/fingerprintCheck";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import { attempts } from "./attempts";
-import { challenges } from "./challenges";
 import { confirmSession, requestTokenHash } from "./confirmSession";
-import { fingerprintCheck } from "./fingerprintCheck";
+
+const { attempts, challenges } = signin.pieces;
 
 const keyOf = (c: Context<AppEnv>): string => `confirm:${requestTokenHash(c)}`;
 
 export const confirmOptions = async (c: Context<AppEnv>): Promise<PublicKeyCredentialRequestOptionsJSON> => {
-  const options = await fingerprintCheck.request(c, c.var.session.userId);
+  const options = await fingerprintCheck.request(setup, c, c.var.session.userId);
   if (!options) throw new ApiError(409, "no_fingerprint", "This device has no fingerprint registered.");
   challenges.put(keyOf(c), options.challenge, c.var.clock());
   return options;
@@ -29,7 +30,7 @@ export const confirmByFingerprint = async (
   if (attempts.isBlocked(c)) throw new ApiError(429, "too_many_attempts", "Too many attempts: wait a while.");
   const challenge = challenges.take(keyOf(c), c.var.clock());
   const userId = c.var.session.userId;
-  const counter = await fingerprintCheck.verify(c, { userId, response }, challenge);
+  const counter = await fingerprintCheck.verify({ setup, c }, { userId, response }, challenge);
   if (counter === undefined) {
     attempts.fail(c);
     throw new ApiError(403, "fingerprint_rejected", "The fingerprint was not accepted.");

@@ -3,11 +3,11 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { signin } from "@backend/app/signin";
+import { limitedAttempt } from "@modules/signin/server/limitedAttempt";
 import { computerCodes } from "./computerCodes";
-import { limitedAttempt } from "./limitedAttempt";
 
 export const enterComputer = (c: Context<AppEnv>, secret: string): Promise<{ isIn: true }> =>
-  limitedAttempt(c, async () => {
+  limitedAttempt(signin.pieces.attempts, c, async () => {
     await signin.startSession(c, { userId: computerCodes.take(secret, c.var.clock()), device: "computer" });
     return { isIn: true as const };
   });
