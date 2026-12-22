@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-vuelta-de-drive/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
