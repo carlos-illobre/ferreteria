@@ -1,7 +1,7 @@
 // POST /api/sales/reopen (CU-10, RNF-08): «Deshacer» of a close leaves the day's cash register open again; what
 // was counted goes, and so does the close's difference in Anomalías. One that is not closed answers 409.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { closeAnomaly } from "@backend/app/closeAnomaly";
 import { forUpdate } from "@backend/db/dialect";

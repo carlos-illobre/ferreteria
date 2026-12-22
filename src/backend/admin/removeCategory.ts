@@ -2,7 +2,7 @@
 // always (409), so every cost has a category to go to.
 import { costCategories } from "@backend/app/costCategories";
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { keptCategory } from "@shared/expenses/keptCategory";
 import type { RemoveCategory } from "@shared/admin/types";

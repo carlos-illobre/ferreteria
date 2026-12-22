@@ -1,6 +1,6 @@
 // CU-14: one customer's account after an action changed it, and the answer when there is no such customer.
 import type { Kysely } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import type { CustomerAccount } from "@shared/customers/types";
 import { readAccounts } from "./readAccounts";

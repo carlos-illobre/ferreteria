@@ -3,7 +3,7 @@
 // idempotency key is freed and «Reintentar» reads again. An answer that does not match the schema was paid
 // all the same: it comes back with its cost and no document.
 import * as v from "valibot";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { DocumentKind } from "@shared/reading/types";
 import { documentSchemas, type DocumentOf } from "./documentSchemas";
 import { reader, type ReaderAnswer } from "./reader";

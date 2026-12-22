@@ -4,7 +4,7 @@
 // (RF-LP-02). «Marcar revisada» needs the comment.
 import type { Context } from "hono";
 import type { Kysely, Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { deleteFile } from "@backend/app/deleteFile";
 import { events } from "@backend/app/events";

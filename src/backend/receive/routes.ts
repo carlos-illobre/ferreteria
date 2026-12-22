@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { events } from "@backend/app/events";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import { askPhotoSchema, saveReceivingSchema } from "@shared/receive/schemas";
 import { phonePhoto } from "./phonePhoto";
 import { readNote } from "./readNote";

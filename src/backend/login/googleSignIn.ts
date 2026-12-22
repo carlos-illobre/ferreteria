@@ -7,7 +7,7 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { googleCookie as cookie } from "@modules/signin/server/cookies";
 import { deviceSchema } from "@modules/signin/shared/schemas";
 import type { Device, GoogleResult } from "@modules/signin/shared/types";

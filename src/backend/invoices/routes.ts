@@ -3,7 +3,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
-import { validBody } from "@backend/app/validBody";
+import { validBody } from "@modules/request-guard/server/validBody";
 import { addInvoiceSchema, markPaidSchema } from "@shared/invoices/schemas";
 import { addInvoice } from "./addInvoice";
 import { invoicesData } from "./invoicesData";

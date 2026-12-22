@@ -7,7 +7,7 @@ import type { Kysely } from "kysely";
 import { dailyTasks } from "@backend/daily/dailyTasks";
 import { runDailyTasks } from "@backend/daily/runDailyTasks";
 import type { Database } from "@backend/db/schema";
-import { answerError } from "./answerError";
+import { answerNotFound } from "@modules/request-guard/server/answerError";
 import type { AppEnv } from "./appEnv";
 import { apiVersionCheck } from "./apiVersionCheck";
 import type { Clock } from "./clock";
@@ -18,6 +18,7 @@ import type { ServerMetrics } from "./metrics";
 import { noStore } from "./noStore";
 import { originCheck } from "./originCheck";
 import { requestBodyLimit } from "./requestBodyLimit";
+import { answerError } from "./requestGuard";
 import { sessionCheck } from "./sessionCheck";
 import { staticFrontend } from "./staticFrontend";
 
@@ -37,7 +38,7 @@ const prefixOf = (path: string): string => `/api/${path.split("/")[1]}`;
 export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   const app = new Hono<AppEnv>();
   app.onError(answerError);
-  app.notFound((c) => c.json({ code: "not_found", message: "Nothing here." }, 404));
+  app.notFound(answerNotFound);
   app.use(async (c, next) => {
     c.set("db", deps.db);
     c.set("clock", deps.clock);

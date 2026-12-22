@@ -1628,7 +1628,7 @@ RF-US-29) — M · hecha
   - la migración no falla si la tabla ya existe.
 
 **G3 · Ferrebress pasa al `ApiError` y a la respuesta de error del módulo** (ADR-0054 §2 y §4, ADR-0028 §7,
-ADR-0046 §3, ADR-0047 §3) — M · pendiente
+ADR-0046 §3, ADR-0047 §3) — M · hecha
 - **Depende de:** G1 y G2. Nunca a la vez que las tarjetas de ingreso que pasan Ferrebress a su módulo. Con pocos PRs
   abiertos que toquen rutas.
 - **Lee:** ADR-0054 §4; `src/backend/app/server.ts`, `answerError.ts`, `access.ts` (cómo se conecta un módulo).

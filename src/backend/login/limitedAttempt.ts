@@ -2,7 +2,7 @@
 // 429; a code that does not serve or a phone without session counts as one more failure.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { attempts } from "./attempts";
 
 export const limitedAttempt = async <T>(c: Context<AppEnv>, run: () => T | Promise<T>): Promise<T> => {

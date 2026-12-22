@@ -2,7 +2,7 @@
 // stock moves to it (a «link» movement on each, CU-08) and the devices drop it from their catalog (ADR-0029 §2).
 // Returns the new catalog version, to tell the devices once the transaction commits.
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
 import { businessDay } from "@backend/app/businessDay";
 import { newId } from "@backend/app/newId";

@@ -1,7 +1,7 @@
 // CU-03, RF-LP-02: the pending sheet an open «Llegó una planilla que no sabemos leer» is about (anomaly.data.sheetId).
 import type { Kysely, Selectable } from "kysely";
 import * as v from "valibot";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import type { SheetWithFile } from "@backend/db/tables/lists";
 import { anomalyDataSchemas } from "@shared/anomalies/anomalyData";
