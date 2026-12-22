@@ -1036,7 +1036,7 @@ graph LR
 - **Listo cuando:** nada cambia en pantalla ni en la base, y nada de Ferrebress fuera del pegamento importa
   `@modules/notices`.
 
-**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · pendiente
+**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · hecha
 - **Depende de:** N2 de ADR-0056 (Ferrebress ya usa `src/modules/notices/`). No espera a C1.
 - **Lee:** ADR-0056 y `src/modules/notices/README.md`; ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts`
   y `openNotice.ts`, `features/admin/components/PermissionNotices.tsx`.
