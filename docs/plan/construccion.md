@@ -1929,7 +1929,7 @@ graph LR
 ```
 
 **X1 · Módulo de anomalías: el mecanismo, sin uso** (RF-AN-01, RF-AN-02, RF-AN-04, RF-AN-06, RF-AN-08, RF-AN-09;
-ADR-0052 §1, §3 y §7) — L · pendiente
+ADR-0052 §1, §3 y §7) — L · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0052, ADR-0047 §1, `src/modules/access/` (la forma de un módulo y su README); `src/backend/app/openAnomaly.ts`,
   `closeAnomaly.ts`, `anomalyKey.ts`, la migración `202612161002_common_anomaly.ts`; `eslint.config.js`.
