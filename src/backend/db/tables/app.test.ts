@@ -12,15 +12,6 @@ const expected: ColumnKinds<AppTables> = {
     last_seen_at: "text null",
     removed_at: "text null",
   },
-  session: {
-    token_hash: "text",
-    user_id: "text",
-    device: "text",
-    expires_at: "text",
-    unlocked_until: "text",
-    created_at: "text",
-    confirmed_until: "text null",
-  },
   idempotency: {
     user_id: "text",
     key: "text",

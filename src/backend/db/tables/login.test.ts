@@ -7,14 +7,6 @@ import { migrationFiles } from "../migrationFiles";
 import type { LoginTables } from "./login";
 
 const expected: ColumnKinds<LoginTables> = {
-  passkey: {
-    id: "text",
-    user_id: "text",
-    public_key: "text",
-    counter: "integer",
-    transports: "text",
-    created_at: "text",
-  },
   login_code: {
     id: "text",
     secret_hash: "text",
