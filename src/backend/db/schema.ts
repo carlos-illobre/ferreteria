@@ -3,6 +3,7 @@
 import type { AccessTables } from "@modules/access/server/tables";
 import type { AuditTables } from "@modules/audit/server/tables";
 import type { NoticesTables } from "@modules/notices/server/tables";
+import type { SigninTables } from "@modules/signin/server/tables";
 import type { AnomaliesTables } from "./tables/anomalies";
 import type { AppTables } from "./tables/app";
 import type { CommonTables } from "./tables/common";
@@ -12,7 +13,6 @@ import type { FeedbackTables } from "./tables/feedback";
 import type { InvoicesTables } from "./tables/invoices";
 import type { ListsTables } from "./tables/lists";
 import type { KpiViews } from "./tables/kpi";
-import type { LoginTables } from "./tables/login";
 import type { OrdersTables } from "./tables/orders";
 import type { ReadingTables } from "./tables/reading";
 import type { ReceiveTables } from "./tables/receive";
@@ -31,11 +31,11 @@ export type Database = AccessTables &
   InvoicesTables &
   KpiViews &
   ListsTables &
-  LoginTables &
   NoticesTables &
   OrdersTables &
   ReadingTables &
   ReceiveTables &
   SalesTables &
   SellTables &
-  SettingsTables;
+  SettingsTables &
+  SigninTables;

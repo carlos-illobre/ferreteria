@@ -1262,7 +1262,7 @@ RF-US-29) — M · pendiente
 - **Pruebas:** RF-CF-07: cada tipo de archivo que falta; las pantallas que lo muestran se ven como sin foto, sin
   errores; con todos los archivos, no cambia nada; corrido dos veces, no cambia nada más.
 
-**C18 · La planilla vigente sin su archivo** (RF-CF-07, RF-LP-18, ADR-0048 §4) — S · pendiente
+**C18 · La planilla vigente sin su archivo** (RF-CF-07, RF-LP-18, ADR-0048 §4) — S · hecha
 - **Depende de:** C12.
 - **Lee:** ADR-0048 §4, ADR-0026 §6, ADR-0025; `src/backend/backup/missingFiles.ts`, `src/backend/lists/supplierLists.ts`,
   `src/backend/db/tables/lists.ts`; en `features/lists/`, `DownloadButton`, `ListsTable` y `ListsPhone`.
@@ -1607,7 +1607,7 @@ ADR-0046 §3) — M · hecha
   - RNF-30: `unboundedFields` encuentra un texto, un número y una lista sin tope, y nada en un esquema acotado.
 
 **G2 · Módulo de pedidos seguros, tope del cuerpo e idempotencia** (ADR-0054 §1–2, ADR-0028 §6, ADR-0043 §5,
-RF-US-29) — M · pendiente
+RF-US-29) — M · hecha
 - **Depende de:** aprobación del plan. Corre a la vez que G1.
 - **Lee:** ADR-0054; `src/backend/app/requestBodyLimit.ts`, `idempotency.ts`, `idempotency.test.ts`, `files.test.ts`;
   las dos migraciones de `idempotency`; `src/modules/access/server/accessFixtures.ts` y `tables.ts`.
@@ -1732,7 +1732,7 @@ graph LR
   RG["G3 · G4 (request-guard)"] --> L2
 ```
 
-**L1 · Base del módulo** (ADR-0053 §1, §5; ADR-0047 §1, §7) — M · pendiente
+**L1 · Base del módulo** (ADR-0053 §1, §5; ADR-0047 §1, §7) — M · hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0053, `src/modules/access/README.md`, `src/modules/signin/README.md`; `src/shared/login/`,
   `src/backend/db/schema.ts`, `db/tables/app.ts`, `db/tables/login.ts`, `src/backend/app/answerError.ts`,
@@ -1924,7 +1924,7 @@ graph LR
   Recorridos `preferences.spec.ts`, `demoPhone.spec.ts` y `deviceForgets.spec.ts`.
 - **Listo cuando:** `lib/theme`, `lib/motion`, `lib/storage` y `lib/store` ya no existen; todo en verde; tamaño anotado.
 
-**U3 · Pruebas de las piezas, salvo el tablero** (ADR-0055 §3, ADR-0046) — M · pendiente
+**U3 · Pruebas de las piezas, salvo el tablero** (ADR-0055 §3, ADR-0046) — M · hecha
 - **Depende de:** aprobación del plan. No mueve nada: corre en paralelo con cualquier tarjeta.
 - **Lee:** ADR-0055 §3 y §8, ADR-0046; los `.ts` de `src/frontend/lib/ui/` fuera de `Board/` (unos 1.000 renglones);
   `lib/store/runHook.ts`, `lib/events/listenServerEvent.test.ts` (cómo se falsea el navegador).
@@ -2126,7 +2126,7 @@ RF-AU-20, RF-AU-22; ADR-0050 §1 a §4, §6 y §11) — L · hecha
 - **Listo cuando:** un agente puede enchufar la parte de registrar leyendo solo el README.
 
 **H2 · Módulo de auditoría: buscar, leer, revisar la cadena y borrar vencidas** (RF-AU-13, RF-AU-15, RF-AU-19,
-RF-AU-21; ADR-0050 §6, §7, §9 y §10) — M · pendiente
+RF-AU-21; ADR-0050 §6, §7, §9 y §10) — M · hecha
 - **Depende de:** H1.
 - **Lee:** ADR-0050 §4, §6, §7, §9 y §10; `src/modules/audit/`.
 - **Dueña de:** en el módulo, `shared/auditSchemas.ts` (`auditFilterSchema`: fechas, hecho por, hecho a, tipo, grupo,

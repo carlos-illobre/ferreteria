@@ -49,6 +49,18 @@ describe("only the last sheet of each supplier (RF-LP-18)", () => {
     await app.importSheet(sheetOf("erpa", first));
     expect(readdirSync(app.filesDir)).toHaveLength(1);
   });
+
+  it("RF-LP-18, RF-CF-07: a new sheet replaces one in force that lost its file, and keeps its own", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    await app.db.updateTable("supplier_sheet").set({ file_hash: null }).execute();
+    await app.importSheet(sheetOf("erpa", second));
+    const [list] = (await listed(app)).lists;
+    expect(await app.db.selectFrom("supplier_sheet").select("id").execute()).toHaveLength(1);
+    const download = await app.request(list?.fileUrl ?? "");
+    expect(new Uint8Array(await download.arrayBuffer())).toEqual(csvOf(sheetOf("erpa", second)));
+  });
 });
 
 describe("files no parser can take (CU-04 alternative flows)", () => {

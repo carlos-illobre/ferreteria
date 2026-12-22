@@ -3,7 +3,7 @@
 // the fingerprint: approveComputerCode.ts. Reading it tells the phone which computer asked (ADR-0031 §4 step 2).
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import type { CodeComputer, CodeStep, CodeWait, ComputerCode } from "@shared/login/types";
+import type { CodeComputer, CodeStep, CodeWait, ComputerCode } from "@modules/signin/shared/types";
 import { clientNetwork } from "./clientNetwork";
 import { codeSeconds, computerCodes } from "./computerCodes";
 import { limitedAttempt } from "./limitedAttempt";

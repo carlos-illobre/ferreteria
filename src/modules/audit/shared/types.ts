@@ -71,3 +71,51 @@ export interface AuditReason {
 
 // One field of a changed row: [before, after], or only that it changed (a secret or personal column).
 export type AuditFieldChange = readonly [unknown, unknown] | { changed: true };
+
+// One changed row as the detail shows it: the table, the row's key and the fields as auditSetup's tables name them.
+export interface AuditEntryChange {
+  table: string;
+  key: Readonly<Record<string, unknown>> | null;
+  kind: "insert" | "update" | "delete" | "unknown";
+  fields: Readonly<Record<string, AuditFieldChange>>;
+}
+
+// An entry opened (ADR-0050 §9, RF-AU-19): who, what (its changes and summary), whom or what, when, where and why.
+export interface AuditEntryDetail extends AuditEntrySummary {
+  group: string;
+  where: AuditWhere;
+  reasons: readonly AuditReason[];
+  changes: readonly AuditEntryChange[];
+}
+
+// What the «Actividad» list asks for (ADR-0050 §9, RF-AU-19), as auditFilterSchema reads it from a query. Instants
+// as toISOString writes them, from inclusive and to exclusive; «Hecho a» by the target's kind, its id, or both;
+// before is the seq the page starts under (the next of the page before), limit how many (50 unless said).
+export interface AuditFilter {
+  from?: string | undefined;
+  to?: string | undefined;
+  doneBy?: string | undefined;
+  doneToKind?: string | undefined;
+  doneToId?: string | undefined;
+  type?: AuditTypeId | undefined;
+  group?: string | undefined;
+  outcome?: AuditOutcome | undefined;
+  before?: number | undefined;
+  limit?: number | undefined;
+}
+
+// The entry where the chain stops matching: id and at are null when that entry is missing (the last ones deleted).
+export interface AuditBrokenLink {
+  seq: number;
+  id: string | null;
+  at: string | null;
+}
+
+// What checking the chain found (ADR-0050 §6, RF-AU-13): how many entries matched since the last cut, the instant of
+// the first one checked (null with none) and the first that does not match (null when the chain is whole).
+export interface ChainCheck {
+  ok: boolean;
+  checked: number;
+  since: string | null;
+  brokenAt: AuditBrokenLink | null;
+}

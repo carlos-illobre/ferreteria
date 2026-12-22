@@ -3,8 +3,8 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import type { AppEnv } from "./appEnv";
-import { hashToken } from "./hashToken";
-import { sessionCookie } from "./sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import { postJson } from "./postJson";
 import { testApp, type TestApp } from "./testApp";
 

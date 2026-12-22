@@ -1,6 +1,7 @@
 // RF-CF-07, ADR-0048 §4: each kind of file that is missing leaves its row without it, read back as its screen reads
 // it: a product or a customer as one that never had a photo or a logo, a report without that capture, a reading
-// discarded and a sheet not imported gone with its anomaly closed.
+// discarded, a sheet not imported gone with its anomaly closed and a sheet in force kept, with its prices, without
+// its file.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   nameAsLogo,
@@ -100,6 +101,32 @@ describe("each kind of file that is missing (RF-CF-07)", () => {
       expect(await openSheetAnomalies(app)).toEqual([]);
     },
   );
+
+  it("RF-CF-07, RF-LP-18: the sheet in force without its file stays in Planillas with nothing to download", async () => {
+    const app = await seededApp();
+    const sheet = storeFile(app, "csv");
+    await nameAsSheet(app, sheet);
+    const prices = () => app.db.selectFrom("product").select(["id", "list_price_e4"]).execute();
+    const before = await prices();
+    lose(app, sheet, "csv");
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    await started(app);
+    const [list] = ((await (await app.request("/api/lists/lists")).json()) as ListsData).lists;
+    expect(list).toMatchObject({ supplier: "ERPA", file: "lista.csv", productCount: 1 });
+    expect(list).not.toHaveProperty("fileUrl");
+    expect(await prices()).toEqual(before);
+    expect((await app.request(`/api/files/${sheet}.csv`)).status).toBe(404);
+  });
+
+  it("RF-LP-18: the sheet in force with its file is downloaded from Planillas", async () => {
+    const app = await seededApp();
+    const sheet = storeFile(app, "csv");
+    await nameAsSheet(app, sheet);
+    await started(app);
+    const [list] = ((await (await app.request("/api/lists/lists")).json()) as ListsData).lists;
+    expect(list?.fileUrl).toBe(`/api/files/${sheet}.csv`);
+    expect((await app.request(list?.fileUrl ?? "")).status).toBe(200);
+  });
 
   it("RF-CF-07: the imported sheet stays, so its prices rule; the log says how many files were missing", async () => {
     const app = await seededApp();

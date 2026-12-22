@@ -6,13 +6,20 @@ import type { ParserRequest } from "@shared/lists/types";
 // know it (RF-LP-04), the previous answer of that format was taken.
 export type VatSource = "sheet" | "answered" | "previous";
 
+// A sheet no parser imported (pending or rejected) always has its file: one missing at start is discarded
+// (RF-CF-07). Its rows are narrowed with `$narrowType<SheetWithFile>()`.
+export interface SheetWithFile {
+  file_hash: string;
+}
+
 export interface ListsTables {
   supplier_sheet: {
     id: string;
     // null while no parser said whose it is.
     supplier_id: string | null;
-    // Stored as <file_hash>.<file_kind> (ADR-0026 §6); file_name is the name it was uploaded with.
-    file_hash: string;
+    // Stored as <file_hash>.<file_kind> (ADR-0026 §6); file_name is the name it was uploaded with. null: a sheet in
+    // force whose file was missing at start (a database restored on a new machine, RF-CF-07).
+    file_hash: string | null;
     file_kind: "xlsx" | "xls" | "csv";
     file_name: string;
     // current: the supplier's list in force (only the last one is kept, RF-LP-18); pending: no parser knows

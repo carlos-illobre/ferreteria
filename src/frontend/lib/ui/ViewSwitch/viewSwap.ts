@@ -29,11 +29,14 @@ const seenRect = (el: HTMLElement): DOMRect | null => {
 
 const items = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-view-item]")];
 
+// Found by its data-view-item, so every item has an id.
+const idOf = (el: HTMLElement): string => String(el.dataset["viewItem"]);
+
 export const captureViewItems = (): ViewSpots => {
   const spots: ViewSpots = new Map();
   items().forEach((el) => {
     const r = seenRect(el);
-    if (r) spots.set(el.dataset["viewItem"] ?? "", r);
+    if (r) spots.set(idOf(el), r);
   });
   return spots;
 };
@@ -110,9 +113,9 @@ export const playViewSwap = (before: ViewSpots, isToBoard: boolean): void => {
     );
   });
   items()
-    .filter((el) => before.has(el.dataset["viewItem"] ?? "") && seenRect(el))
+    .filter((el) => before.has(idOf(el)) && seenRect(el))
     .forEach((el, order) => {
-      const from = before.get(el.dataset["viewItem"] ?? "") as DOMRect;
+      const from = before.get(idOf(el)) as DOMRect;
       if (isToBoard) flyIn(el, from, order);
       else growFrom(el, from);
     });

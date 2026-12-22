@@ -1,10 +1,11 @@
 # Sign-in module: Google, passkeys, the computer's code and sessions
 
-For the AI agent of **another project** that wants sign-in and sessions. **Not extracted yet:** this README describes
-the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`); today the code lives in Ferrebress
-(`src/backend/login/`, the session files of `src/backend/app/`, `src/shared/login/`), and cards L1 to L7 of
-`docs/plan/construccion.md` move it. Once extracted, read only this
-folder: the module knows nothing of the application it lives in, nor of the access module.
+For the AI agent of **another project** that wants sign-in and sessions. **Not fully extracted yet:** this README
+describes the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`). Here today: `shared/`, the
+tables, the migration, `SigninError`, `hashToken` and `cookies.ts`; the rest still lives in Ferrebress
+(`src/backend/login/`, the session files of `src/backend/app/`), and cards L2 to L6 of `docs/plan/construccion.md` move
+it. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
+module.
 
 ## What it does
 
@@ -74,6 +75,14 @@ What `createSignin(setup)` returns:
 | `signOut(c)` | Ends this session, clears the cookie, calls `onSessionEnded` | — |
 | `endUserSessions(trx, userId, now)` | When the host removes an account | — |
 | `lastPasskeyAt(db, userId)` | When the user's last passkey was registered, or null | — |
+
+## Libraries
+
+What the module uses beyond `kysely` (without `sql`), `hono` and `valibot` (`shared/`: `valibot` only). The host's lint
+rule reads these lines:
+
+- `server/`: `node:crypto`, `@simplewebauthn/server`, `openid-client`
+- `client/`: `@simplewebauthn/browser`
 
 ## The host contract (`SigninSetup<E extends SigninEnv>`)
 

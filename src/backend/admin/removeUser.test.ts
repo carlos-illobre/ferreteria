@@ -1,7 +1,7 @@
 // Who may sign in, against the real server (CU-01, RF-US-01, RF-US-11; ADR-0031 §5).
 import { describe, expect, it } from "vitest";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { testApp, type TestApp } from "@backend/app/testApp";
