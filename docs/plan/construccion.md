@@ -1941,7 +1941,7 @@ graph LR
   ADR-0014 (movimiento).
 - **Listo cuando:** esas carpetas están al 100 %; capturas y recorridos iguales.
 
-**U4 · Pruebas del tablero** (ADR-0055 §3, CU-03, CU-17) — M · pendiente
+**U4 · Pruebas del tablero** (ADR-0055 §3, CU-03, CU-17) — M · hecha
 - **Depende de:** aprobación del plan. Corre en paralelo con U3 y con cualquier tarjeta.
 - **Lee:** ADR-0055 §3, ADR-0046; `src/frontend/lib/ui/Board/` (unos 1.100 renglones de `.ts`: arrastre, lugares,
   vuelo de la tarjeta, deslizar en el celular).
