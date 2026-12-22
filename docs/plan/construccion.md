@@ -1261,7 +1261,7 @@ RF-US-29) — M · pendiente
 - **Pruebas:** RF-CF-07: cada tipo de archivo que falta; las pantallas que lo muestran se ven como sin foto, sin
   errores; con todos los archivos, no cambia nada; corrido dos veces, no cambia nada más.
 
-**C18 · La planilla vigente sin su archivo** (RF-CF-07, RF-LP-18, ADR-0048 §4) — S · pendiente
+**C18 · La planilla vigente sin su archivo** (RF-CF-07, RF-LP-18, ADR-0048 §4) — S · hecha
 - **Depende de:** C12.
 - **Lee:** ADR-0048 §4, ADR-0026 §6, ADR-0025; `src/backend/backup/missingFiles.ts`, `src/backend/lists/supplierLists.ts`,
   `src/backend/db/tables/lists.ts`; en `features/lists/`, `DownloadButton`, `ListsTable` y `ListsPhone`.
