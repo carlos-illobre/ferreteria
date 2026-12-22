@@ -1,6 +1,7 @@
 // Tables of the common backend: who may enter (ADR-0031 §1; their sessions are the sign-in module's, ADR-0053 §5),
-// saved answers of the actions (ADR-0028 §6), the record of the daily tasks (ADR-0037), the hourly metrics
-// (ADR-0024 §2) and the server's starts and stops (ADR-0024 §3). Units in the column names (ADR-0023).
+// the record of the daily tasks (ADR-0037), the hourly metrics (ADR-0024 §2) and the server's starts and stops
+// (ADR-0024 §3); the saved answers of the actions are the request-guard module's (ADR-0054 §2). Units in the
+// column names (ADR-0023).
 export interface AppTables {
   // A removed user keeps its row, so what it did still says who (ADR-0023 §6); it can no longer sign in.
   authorized_user: {
@@ -12,16 +13,6 @@ export interface AppTables {
     // «Hoy, 09:02» in Administración; null: never signed in.
     last_seen_at: string | null;
     removed_at: string | null;
-  };
-  // status and body stay null while the first request with the key is still running. request is the method and
-  // path the key was used for («POST /api/sell/sell»); null only in answers saved before it was kept.
-  idempotency: {
-    user_id: string;
-    key: string;
-    request: string | null;
-    status: number | null;
-    body: string | null;
-    created_at: string;
   };
   daily_run: {
     day: string;

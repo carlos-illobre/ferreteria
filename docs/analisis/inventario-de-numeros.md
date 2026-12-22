@@ -111,7 +111,7 @@ grupo. «Ya está» = campo en Administración hoy.
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/backend/app/requestBodyLimit.ts:13` | 100 KB | Frena pedidos que llenan memoria o disco | Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
+| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts:37` (`requestBytes`, que pasa `src/backend/app/requestGuard.ts`) | 100 KB | Frena pedidos que llenan memoria o disco | Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
 | Tamaño máximo de una foto (ya achicada a WebP) | `src/backend/app/fileKinds.ts:13` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
 | Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `fileKinds.ts:19`, :24, :30 | 20 MB | Ídem | Ídem (`site.caddy:44`) |
 | Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `src/backend/app/sheetLimits.ts:14` | 50 MB | Frena una bomba zip | — |
@@ -148,7 +148,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 
 | Número | Dónde | Hoy | Por qué no se expone |
 |---|---|---|---|
-| Horas que se guarda la respuesta de un pedido repetido (Idempotency-Key, ADR-0028 §6) | `src/backend/app/idempotency.ts:14` | 24 h | Corrección de los reintentos; menos repetiría una venta |
+| Horas que se guarda la respuesta de un pedido repetido (Idempotency-Key, ADR-0028 §6) | `src/modules/request-guard/server/idempotency.ts:15` (`defaultKeptMs`) | 24 h | Corrección de los reintentos; menos repetiría una venta |
 | Minutos que vale la aprobación del precio al cobrar (RF-PR-13) | `src/backend/sell/priceApproval.ts:10` | 10 min | Se deriva de «Deshacer» más «Reintentar»; dudoso: si «Deshacer» sube, tiene que seguir cubriéndolo |
 | Segundos entre latidos del tiempo real (ADR-0030 §1) | `src/backend/app/events.ts:35` | 50 s | Lo pide la red móvil, no el negocio |
 | Horas que se guarda una foto subida y nunca usada (RNF-27) | `src/backend/daily/unusedImages.ts:9` | 24 h | Tiene que superar el tiempo entre subir y guardar |

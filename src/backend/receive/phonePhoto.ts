@@ -3,12 +3,13 @@
 // Recepción reads it. Nothing is stored: the reading keeps the photo only once it is read.
 import type { Context } from "hono";
 import { ApiError } from "@modules/request-guard/server/apiError";
+import { raiseBodyLimit } from "@modules/request-guard/server/bodyLimit";
 import type { AppEnv } from "@backend/app/appEnv";
 import { events } from "@backend/app/events";
 import { fileKinds } from "@backend/app/fileKinds";
 
 export const phonePhoto = async (c: Context<AppEnv>): Promise<{ bytes: number }> => {
-  c.set("maxBodyBytes", fileKinds.webp.maxBytes);
+  raiseBodyLimit(c, fileKinds.webp.maxBytes);
   const photo = new Uint8Array(await c.req.arrayBuffer());
   if (!fileKinds.webp.matches(photo))
     throw new ApiError(415, "file_type_not_accepted", "This kind of file is not accepted here.");

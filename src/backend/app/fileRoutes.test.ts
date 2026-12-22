@@ -9,7 +9,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import { featureModules } from "./featureModules";
 import { featureRoutes } from "./featureRoutes";
 import { fileKinds } from "./fileKinds";
-import { isRead } from "./isRead";
+import { isRead } from "@modules/request-guard/server/isRead";
 import { testApp } from "./testApp";
 
 const site = readFileSync(new URL("../../../deploy/site.caddy", import.meta.url), "utf8").split("\n");

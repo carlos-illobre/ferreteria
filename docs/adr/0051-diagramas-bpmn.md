@@ -23,7 +23,7 @@
   - **Service worker** (ADR-0036): guarda en caché todos los archivos del build, con hash e `immutable`. No hay modo
     sin conexión (RNF-15).
   - **CSP** `script-src 'self' 'wasm-unsafe-eval'; style-src 'self'` (`deploy/site.caddy`).
-  - **Cuerpos** ≤ 100 KB, salvo un archivo declarado con sesión, con el tope de su tipo (`requestBodyLimit.ts`).
+  - **Cuerpos** ≤ 100 KB, salvo un archivo declarado con sesión, con el tope de su tipo (`bodyLimit` del módulo `request-guard`, armado en `app/requestGuard.ts`).
   - **Copias de seguridad solo de la base** ([ADR-0048](0048-copias-de-seguridad-en-google-drive.md)).
   - **Números del negocio en Administración; los de seguridad, en el archivo de configuración de seguridad**, que
     Administración no edita ([ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §6).

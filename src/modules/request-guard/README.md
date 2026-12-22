@@ -1,7 +1,7 @@
 # Request-guard module: the checks every API request goes through
 
-> **Partly used.** Ferrebress answers its errors with `ApiError`, `createAnswerError`, `answerNotFound` and `validBody`; its own copies of the checks still run, in `src/backend/app/`.
-> Every piece is here, with its tests. The design, the host contract and the steps to move it are in
+> **In use.** Every request of Ferrebress goes through these pieces, set up in `src/backend/app/requestGuard.ts`
+> and chained in `server.ts`. The design and the host contract are in
 > [ADR-0054](../../../docs/adr/0054-modulo-de-pedidos-seguros.md).
 
 For the AI agent of **another project** that serves a JSON API to its own web pages. Read only this folder: the

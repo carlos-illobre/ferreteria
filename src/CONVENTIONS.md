@@ -46,7 +46,8 @@ src/shared/money/                                      money as every screen and
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 src/modules/<module>/{shared,server,client,migrations}/  reusable modules that know nothing of Ferrebress (access: roles
                                                        and permissions, ADR-0047; anomalies, ADR-0052; bpmn: process
-                                                       diagrams, ADR-0051; notices: notices by permission, ADR-0056),
+                                                       diagrams, ADR-0051; notices: notices by permission, ADR-0056;
+                                                       request-guard: the common checks of every request, ADR-0054),
                                                        each with its README.md
 src/shared/<feature>/permissions.ts                    the feature's permissions (`permissions: PermissionDeclaration[]`,
                                                        as in docs/requerimientos/permisos.md), joined by glob in
@@ -167,18 +168,21 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 ```
 - Routes, start tasks and migrations are found by glob: a feature adds files, never edits `server.ts`.
 - Requests: `GET /api/<feature>/<screen>` returns the screen's `XData`; `POST /api/<feature>/<action>` takes the
-  user's intent (ADR-0028). Bodies are validated with `await validBody(c, xSchema)` (`app/validBody.ts`, 400
-  `invalid_body`) against the Valibot schemas of `src/shared/<feature>/schemas.ts`; `types.ts` takes their types
-  with `InferOutput`. Every text has a maximum length, every number a finite minimum and maximum and every list a
-  maximum (RNF-30; `@shared/bounds`: `idSchema`, `boundedText`); `app/boundedBodies.test.ts` walks them all. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
+  user's intent (ADR-0028). Bodies are validated with `await validBody(c, xSchema)`
+  (`@modules/request-guard/server/validBody`, 400 `invalid_body`) against the Valibot schemas of
+  `src/shared/<feature>/schemas.ts`; `types.ts` takes their types with `InferOutput`. Every text has a maximum
+  length, every number a finite minimum and maximum and every list a maximum (RNF-30; `@shared/bounds`: `idSchema`,
+  `boundedText`); `app/boundedBodies.test.ts` walks them all with the module's `unboundedFields`. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
 - Uploads: one `POST /api/<feature>/<thing>` per file that answers `{ file: await saveFile(c, ["webp"]) }`; the
   action then names the files it uses (feedback: `shot`, then `send`).
-- Every request goes through, in order: health (`/api/health`), frontend files, body ≤ 100 KB, `X-Api-Version`
-  (426), `Origin` = own host on anything but GET (403), `Cache-Control: private, no-store` on every answer but the
-  event channel and the files (RNF-29), public routes, `__Host-session` (401), `Idempotency-Key` on actions (400
-  without it, saved answer for 24 h, 409 while the first try runs), feature routes. Errors:
-  `throw new ApiError(status, code, message)` → `{ code, message }`; anything else is a 500 answered in
-  `answerError.ts` (no try/catch in the features).
+- Every request goes through, in order (`server.ts`): health (`/api/health`), frontend files, body ≤ 100 KB,
+  `X-Api-Version` (426), `Origin` = own host on anything but GET (403), `Cache-Control: private, no-store` on every
+  answer but the event channel and the files (RNF-29), public routes, `__Host-session` (401), `Idempotency-Key` on
+  actions (400 without it, saved answer for 24 h, 409 while the first try runs), feature routes. The common checks
+  are the request-guard module's (ADR-0054); `app/requestGuard.ts` sets them up with what is Ferrebress's own (the
+  contract version, the kinds of file, the session, `confirm_needed`). Errors:
+  `throw new ApiError(status, code, message)` (`@modules/request-guard/server/apiError`) → `{ code, message }`;
+  anything else is a 500 answered by the module's `answerError` (no try/catch in the features).
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
   (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
   `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,

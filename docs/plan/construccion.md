@@ -1645,7 +1645,7 @@ ADR-0046 §3, ADR-0047 §3) — M · hecha
   permiso (ADR-0047 §3); `security.test.ts` y los recorridos completos sin cambios.
 
 **G4 · Ferrebress pasa a los controles del módulo** (ADR-0054 §2 y §4, ADR-0028 §6, ADR-0041 §3, ADR-0043 §4–5,
-RNF-29, RNF-30, RF-US-29) — M · pendiente
+RNF-29, RNF-30, RF-US-29) — M · hecha
 - **Depende de:** G3. Nunca a la vez que las tarjetas de ingreso que pasan Ferrebress a su módulo.
 - **Lee:** ADR-0054 §2 y §4; `src/backend/app/server.ts`, `appEnv.ts`, `saveFile.ts`, `fileKinds.ts`,
   `findSession.ts`; `src/backend/db/schema.ts`, `db/tables/app.ts`.
