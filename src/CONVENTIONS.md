@@ -53,8 +53,9 @@ src/shared/<feature>/permissions.ts                    the feature's permissions
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
 `src/backend/`), `@modules`.
 Imports: `src/modules/*` is the lowest layer: a module imports only itself (never above its folder), `kysely` (no
-`sql`), `hono` and `valibot`; its `shared/`, only itself and `valibot`; its `client/` (DOM TypeScript, no framework:
-the anomalies module's error catcher, ADR-0052 §7), only itself and its `shared/`. `shared` → a module's `shared/`
+`sql`), `hono`, `valibot` and, in `server/`, the libraries its README lists under «Libraries» (ADR-0053 §1); its
+`shared/`, only itself and `valibot`; its `client/` (ADR-0052 §7), only itself, its `shared/`, Preact,
+`@preact/signals` and the libraries its README lists. `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
 `shared` → nothing else (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
@@ -341,6 +342,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Usuario autorizado | authorizedUser |
 | Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |
 | Sesión / Volver a entrar (sesión vencida) | session / signInAgain |
+| Ingreso como módulo (entrar, desbloquear, confirmar y salir) | `signin` (`src/modules/signin/`) |
 | Confirmar antes de un cambio de poder / Confirmación reciente | `confirm` (permiso), `confirm_needed`, `confirmAgain` / `session.confirmed_until`, `isConfirmed` |
 | Código QR para entrar en la compu | computerCode (`login_code`) |
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
