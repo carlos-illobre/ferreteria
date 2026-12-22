@@ -1,1 +1,0 @@
-import{kr as e}from"./index-DJ8-DSod.js";var t={check:`_check_37kj9_2`},n=({children:n,isChecked:r,class:i=``,onChange:a})=>e(`label`,{class:`${t.check} ${i}`,children:[e(`input`,{type:`checkbox`,checked:r,onChange:e=>a(e.currentTarget.checked)}),` `,n]});export{n as t};
