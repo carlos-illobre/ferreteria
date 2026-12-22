@@ -1,4 +1,4 @@
-// The contract of Ingreso (CU-01, ADR-0031 §1 and §3, ADR-0028 §3): what the client sends to sign in, checked by
+// The contract of sign-in (CU-01, ADR-0031 §1 and §3, ADR-0028 §3): what the client sends to sign in, checked by
 // the server. The fingerprint answers are WebAuthn's JSON, as @simplewebauthn/browser builds them.
 import * as v from "valibot";
 

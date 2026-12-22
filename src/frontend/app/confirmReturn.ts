@@ -6,7 +6,8 @@ import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
-import type { GoogleConfirmResult } from "@shared/login/types";
+import { googleConfirmResult } from "@modules/signin/shared/googleResult";
+import type { GoogleConfirmResult } from "@modules/signin/shared/types";
 import { hasPendingActions, takePendingActions } from "./confirmAgain";
 import { findScreen } from "./findScreen";
 import { frameAlerts, type PowerConfirm } from "./frame/frameAlerts";
@@ -27,9 +28,9 @@ const open = (result: GoogleConfirmResult): void => {
 
 export const readConfirmReturn = (): void => {
   const url = new URL(location.href);
-  const result = url.searchParams.get("google") ?? "";
-  if (!Object.hasOwn(states, result) || findScreen(url.pathname)?.isFrameless) return;
-  open(result as GoogleConfirmResult);
+  const result = googleConfirmResult(Object.fromEntries(url.searchParams));
+  if (result === null || findScreen(url.pathname)?.isFrameless) return;
+  open(result);
   url.searchParams.delete("google");
   history.replaceState(history.state, "", url);
 };

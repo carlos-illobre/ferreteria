@@ -1,7 +1,7 @@
 // The harness of the fingerprint tests (ADR-0046): a phone session of the test user, a passkey, and WebAuthn's
 // answers made up (the real ones need a phone; the checks they go through are @simplewebauthn/server's).
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import type { TestApp } from "@backend/app/testApp";
 
 export const phoneToken = "made-up-phone-token";

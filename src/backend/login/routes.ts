@@ -4,7 +4,11 @@ import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { validBody } from "@backend/app/validBody";
-import { authenticationSchema, googleConfirmSchema, registrationSchema } from "@shared/login/schemas";
+import {
+  authenticationSchema,
+  googleConfirmSchema,
+  registrationSchema,
+} from "@modules/signin/shared/schemas";
 import { accountOf } from "./accountOf";
 import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
 import { fingerprintOptions } from "./fingerprintOptions";

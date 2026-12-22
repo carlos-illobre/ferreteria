@@ -4,10 +4,10 @@
 // with users.manage.
 import { describe, expect, it } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";
-import { hashToken } from "@backend/app/hashToken";
+import { hashToken } from "@modules/signin/server/hashToken";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 

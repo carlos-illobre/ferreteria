@@ -4,8 +4,8 @@ import type { Context } from "hono";
 import { getCookie } from "hono/cookie";
 import type { Kysely } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import type { Database } from "@backend/db/schema";
 
 const lastsMs = 5 * 60 * 1000;
