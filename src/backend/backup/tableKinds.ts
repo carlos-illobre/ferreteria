@@ -39,7 +39,6 @@ export const tableKinds: Record<TableName, TableKind> = {
   kysely_migration_lock: "business",
   list_import: "business",
   list_price_change: "business",
-  login_code: "technical",
   manual_price: "business",
   metric_hour: "technical",
   param: "business",

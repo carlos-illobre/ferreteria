@@ -15,13 +15,6 @@ const expected: ColumnKinds<LoginTables> = {
     transports: "text",
     created_at: "text",
   },
-  login_code: {
-    id: "text",
-    secret_hash: "text",
-    user_id: "text null",
-    expires_at: "text",
-    created_at: "text",
-  },
 };
 
 it("ADR-0022 §6: the tables of Ingreso match the database the migrations leave", async () => {

@@ -362,7 +362,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |
 | Sesión / Volver a entrar (sesión vencida) | session / signInAgain |
 | Confirmar antes de un cambio de poder / Confirmación reciente | `confirm` (permiso), `confirm_needed`, `confirmAgain` / `session.confirmed_until`, `isConfirmed` |
-| Código QR para entrar en la compu | computerCode (`login_code`) |
+| Código QR para entrar en la compu | computerCode (`computerCodes`, in memory) |
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
