@@ -11,7 +11,7 @@ import { shopHoursParams } from "@shared/shopHours/shopHoursParams";
 import { shopHoursText } from "@shared/shopHours/shopHoursText";
 import type { SaveShopHours } from "@shared/shopHours/types";
 import { toE4 } from "@shared/units/toE4";
-import { personName } from "./personName";
+import { personName } from "@backend/app/personName";
 import { readShopHours } from "./readShopHours";
 
 const initialParams = shopHoursParams(initialShopHours);
