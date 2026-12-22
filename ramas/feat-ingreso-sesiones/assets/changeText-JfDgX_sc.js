@@ -1,0 +1,1 @@
+var e=e=>`${e<0?`−`:`+`} ${Math.abs(e).toFixed(1).replace(`.`,`,`)} %`;export{e as t};
