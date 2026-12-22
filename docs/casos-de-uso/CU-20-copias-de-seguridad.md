@@ -16,14 +16,22 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 2. El cliente de Google del ambiente (el del ingreso, uno por ambiente y en su propio proyecto de Google Cloud)
    suma el alcance `drive.file` (paso a paso en la guía de operación del servidor).
 
+## La parte «Copias de seguridad» de Administración
+- **La tarjeta**, arriba de «Quién puede entrar» (en el celular, entre los parámetros y la lista de correos): cómo
+  están conectadas las copias («Drive conectado», «Sin conectar» o «Sin configurar», nunca el correo), la última
+  copia y la próxima, lo que pide algo ahora («Mové la carpeta…», «Hay cambios sin copiar…»), «Hacer una copia
+  ahora» (o «Conectar Google Drive») y «Ver todo», con cuántos avisos hay.
+- **«Ver todo»** abre la parte entera al costado (en el celular, una página): los avisos arriba, el estado, lo que se
+  guarda en Drive, las últimas operaciones y los ajustes, que se guardan desde el pie.
+
 ## Flujo principal — conectar Google Drive (Administración)
-1. El usuario abre **Administración** y ve la parte «Copias de seguridad»: «Las copias no están conectadas».
+1. El usuario abre **Administración** y ve la parte «Copias de seguridad»: «Las copias no están conectadas.»
 2. Toca «Conectar Google Drive». El sistema pide confirmar que es él (RF-US-29): huella en el celular, Google en la
    compu.
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
-4. Vuelve a Administración: «Listo: Google Drive conectado.» Todos los que tienen el permiso ven el aviso
-   arriba de la parte «Copias de seguridad» de Administración.
+4. Vuelve a Administración: «Listo: Google Drive conectado.», en la tarjeta. Todos los que tienen el permiso ven el
+   aviso arriba de la parte «Copias de seguridad».
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
@@ -34,7 +42,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
   configuradas en el servidor. Hay que hacerlo por la terminal.», sin el botón.
 
 ## Flujo — ver el estado
-1. En Administración, la parte «Copias de seguridad» muestra:
+1. En Administración, la tarjeta muestra la conexión y la última y la próxima copia; «Ver todo» muestra la parte
+   entera:
    - «Conectado a la cuenta de Google del responsable» (sin el correo, RF-CF-08);
    - la última copia: cuándo, cuánto pesa y si salió bien; si falló, por qué en palabras simples («No se pudo
      llegar a Google Drive», «La carpeta de Drive no es la de este sistema», «No hay lugar en el servidor para
@@ -42,7 +51,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
    - la última prueba de restauración: cuándo, si salió bien y cuánto tardó;
    - cuántas copias se guardan de cada tipo (frecuentes, diarias, semanales, mensuales, anuales, hechas a mano) y
      cuánto ocupan en Drive;
-   - la próxima copia y la próxima prueba;
+   - la próxima copia y la próxima prueba; la próxima copia anual que se borra y cuándo; la última mensual o anual
+     para guardar a mano en resguardo, con un enlace que la abre en Drive;
    - las últimas operaciones: copias, pruebas, alertas y restauraciones, con su resultado (quién hizo qué queda en la
      auditoría, [CU-21](CU-21-auditoria.md));
    - «Hacer una copia ahora» y «Desconectar».
@@ -50,7 +60,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 
 ## Flujo — hacer una copia ahora
 1. Toca «Hacer una copia ahora» y confirma que es él (RF-US-29).
-2. «Haciendo la copia…»; puede seguir usando la aplicación. Al terminar, el estado muestra la copia nueva.
+2. «Haciendo la copia…», con una barra que avanza; puede seguir usando la aplicación. Al terminar, el estado
+   muestra la copia nueva.
 - Si ya se está haciendo una: «Ya se está haciendo una copia.»
 - Si falla, el estado dice por qué y queda una anomalía para todos los que tienen el permiso (RF-CF-13).
 
@@ -59,16 +70,18 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
    local, si se hace la copia de cierre y cuántos minutos después del cierre, si se saltea una copia cuando no hubo
    cambios, cuántas se guardan de cada tipo, los años de las anuales y los días de aviso antes de borrar una, cada
    cuántos días se prueba la restauración y cuántos minutos después del cierre, el espacio libre mínimo y los
-   umbrales de los avisos, y confirma que es él. Cada valor tiene su mínimo y su máximo («Entre 1 y 8»). El horario
-   del local se cambia en su propio ajuste de Administración.
+   umbrales de los avisos, y confirma que es él. Cada valor tiene su mínimo y su máximo y su valor inicial («Entre 1
+   y 8 · Inicial 2»); lo cambiado se resalta y ofrece «Volver a» su valor inicial, y uno fuera de sus límites dice
+   «Tiene que estar entre 1 y 8» y no deja guardar. El horario del local se cambia en su propio ajuste de
+   Administración.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
    quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría
    ([CU-21](CU-21-auditoria.md)).
 
 ## Flujo — desconectar
-1. Toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están quedan.») y confirma
-   que es él.
+1. En «Ver todo», toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están
+   quedan.») y confirma que es él.
 2. «Google Drive desconectado.» Todos los que tienen el permiso ven el aviso.
 - Si el responsable saca el acceso de Ferrebress desde su cuenta de Google, el sistema se da cuenta en la copia
   siguiente, queda desconectado y abre una anomalía «Google cortó el acceso a Drive».
@@ -104,8 +117,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 
 ## Flujo — resguardar una copia (el responsable, en Drive)
 Recomendado al responsable; el sistema solo lo recuerda.
-1. Arriba de la pantalla «Copias de seguridad» ve «Hay una copia mensual nueva: copiala a resguardo-produccion»;
-   el estado de la pantalla también muestra la última mensual o anual para resguardar.
+1. Arriba de la parte «Copias de seguridad» ve «Hay una copia mensual nueva: copiala a resguardo-produccion»; el
+   estado también muestra la última mensual o anual para resguardar, con el enlace que la abre en Drive.
 2. En el Drive del responsable, sobre esa copia, «Hacer una copia» y la mueve a
    `copias-de-seguridad/ferrebress/resguardo-produccion/`. Esa copia no la puede borrar el sistema, ni quien le robe
    el acceso.
@@ -138,8 +151,9 @@ Los ven **cada** persona con `backups.manage`, no solo quien hizo algo. Se ven r
   restauración que falla o tarda. Quedan hasta que alguien con el permiso las marca revisadas.
 - **«Avisos por permiso»** (lo informativo, ADR-0047 §9): una copia anual que se borra pronto, el recordatorio
   mensual del resguardo, un ajuste cambiado, Drive conectado o desconectado por una persona y la restauración hecha
-  por la terminal (su aviso aparece al arrancar el servidor). Aparecen arriba de la parte «Copias de seguridad» de Administración
-  y desaparecen solos a los `noticeDays` días (inicial 7), sin botón.
+  por la terminal (su aviso aparece al arrancar el servidor). Aparecen arriba de la parte «Copias de seguridad» de
+  Administración (la tarjeta dice cuántos hay en «Ver todo») y desaparecen solos a los `noticeDays` días (inicial
+  7), sin botón.
 
 ## Reglas
 - Drive es solo la copia: ninguna pantalla espera a Google (RF-CF-05).

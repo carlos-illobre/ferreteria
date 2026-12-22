@@ -14,8 +14,12 @@ export type BackupCopyKind = "frecuente" | "diaria" | "semanal" | "mensual" | "a
 // unchanged: a scheduled copy skipped because the business data did not change since the last good one (§6).
 export type BackupRunStatus = "running" | "done" | "unchanged" | "failed";
 
-// unconfigured: the server lacks BACKUP_APP or BACKUP_ENVIRONMENT (§2); disconnected: no Drive token.
+// unconfigured: the server lacks BACKUP_APP, BACKUP_ENVIRONMENT, OWNER_EMAIL or the sign-in's Google client (§2,
+// CU-20); disconnected: no Drive token.
 export type BackupConnection = "unconfigured" | "disconnected" | "connected";
+
+// How «Conectar Google Drive» came back from Google (CU-20, §3): the browser ends on /admin?drive=<result>.
+export type DriveConnectResult = "connected" | "otherAccount" | "notConnected";
 
 // One line of the record of the operations (RF-CF-20).
 export interface BackupRunShown {
@@ -38,11 +42,12 @@ export interface BackupKept {
   bytes: number;
 }
 
-// One setting with its range in this server's environment («Entre 1 y 8»).
+// One setting with its range in this server's environment («Entre 1 y 8») and its initial value («Volver a 2»).
 export interface BackupSettingShown {
   id: BackupSettingId;
   unit: BackupSettingUnit;
   value: number;
+  initial: number;
   min: number;
   max: number;
 }
@@ -60,13 +65,21 @@ export interface BackupData {
   nextCopy: string | null;
   nextTest: string | null;
   nextAnnualDeleted: { year: number; when: string } | null;
-  // The last monthly or annual copy to copy by hand to the safekeeping folder (§11.6).
-  toSafekeep: { name: string } | null;
+  // The last monthly or annual copy to copy by hand to the safekeeping folder (§11.6), with the link that opens it.
+  toSafekeep: { name: string; url: string } | null;
   // «Hay cambios sin copiar desde hace N horas», over the threshold only.
   uncopiedHours: number | null;
   runs: BackupRunShown[];
   settings: BackupSettingShown[];
   notices: PermissionNotice[];
+}
+
+// §3: what Google's consent ended in, as the server sends the browser back to Administración (?drive=<result>).
+export type DriveConnectResult = "connected" | "otherAccount" | "cancelled";
+
+// «Hacer una copia ahora»: started, or another copy was already running («Ya se está haciendo una copia»).
+export interface CopyNowAnswer {
+  isAlreadyRunning: boolean;
 }
 
 export type SaveBackupSettings = InferOutput<typeof saveBackupSettingsSchema>;

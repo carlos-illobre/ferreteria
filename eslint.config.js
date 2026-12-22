@@ -158,6 +158,28 @@ const backendDepths = [1, 2, 3, 4].flatMap((depth) =>
   }),
 );
 
+// ADR-0008: a feature imports only from @lib, @domain, @shared, a module's shared/ and its own folder. A relative
+// import that climbs out of the feature's folder (into another feature) is caught by depth.
+const featureMessage =
+  "A feature imports only from @lib, @domain, @shared, a module's shared/ and its own folder (relative).";
+const featureDepths = [1, 2, 3, 4].map((depth) => ({
+  files: [`src/frontend/features/*/${"*/".repeat(depth - 1)}*.{ts,tsx}`],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            group: ["@app/*", "@features/*", "**/backend/**", "@backend/*", ...moduleServer],
+            message: featureMessage,
+          },
+          { regex: `^(\\.\\./){${depth}}`, message: featureMessage },
+        ],
+      },
+    ],
+  },
+}));
+
 // ADR-0051 §1: the bpmn module's own import rule. Its shared/ also reads XML with saxen; its client/ draws an
 // editor with preact and @preact/signals (the one module client/ with a framework). Each part imports itself;
 // server/ and client/ also the module's shared/; tests and fixtures also vitest, better-sqlite3, sql and the
@@ -319,15 +341,7 @@ export default tseslint.config(
       ),
     },
   },
-  {
-    files: ["src/frontend/features/**"],
-    rules: {
-      "no-restricted-imports": noImport(
-        ["@app/*", "@features/*", "**/backend/**", "@backend/*", ...moduleServer],
-        "A feature imports only from @lib, @domain, @shared, a module's shared/ and its own folder (relative).",
-      ),
-    },
-  },
+  ...featureDepths,
   ...backendDepths,
   {
     files: ["src/modules/**/*.ts"],

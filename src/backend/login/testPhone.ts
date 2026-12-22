@@ -56,10 +56,3 @@ export const assertion = (id = "made-up-credential"): object => ({
   id,
   response: { clientDataJSON: "e30", authenticatorData: "AAAA", signature: "c2lnbmF0dXJl" },
 });
-
-// What the phone answers once a new fingerprint is registered.
-export const attestation = (): object => ({
-  ...credential,
-  id: "made-up-credential",
-  response: { clientDataJSON: "e30", attestationObject: "o2NmbXRkbm9uZQ", transports: ["internal"] },
-});

@@ -12,15 +12,13 @@ import {
 } from "@modules/signin/shared/schemas";
 import { accountOf } from "./accountOf";
 import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
-import { fingerprintOptions } from "./fingerprintOptions";
 import { startConfirm } from "./googleConfirm";
-import { saveFingerprint } from "./saveFingerprint";
 
 export const routes = new Hono<AppEnv>()
   .get("/account", allow.signedIn, async (c) => c.json(await accountOf(c)))
-  .post("/fingerprint/new", allow.signedIn, async (c) => c.json(await fingerprintOptions(c)))
+  .post("/fingerprint/new", allow.signedIn, async (c) => c.json(await signin.fingerprintOptions(c)))
   .post("/fingerprint/save", allow.signedIn, async (c) =>
-    c.json(await saveFingerprint(c, await validBody(c, registrationSchema))),
+    c.json(await signin.saveFingerprint(c, await validBody(c, registrationSchema))),
   )
   .post("/confirm/options", allow.signedIn, async (c) => c.json(await confirmOptions(c)))
   .post("/confirm/fingerprint", allow.signedIn, async (c) =>
