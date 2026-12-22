@@ -8,7 +8,8 @@
 ## Contexto
 - Los **avisos por permiso** (ADR-0047 §9) son el mecanismo de la aplicación para contarles algo a las personas: una
   fila en `permission_notice` que deja una operación; la ve, arriba de un lugar de una pantalla, todo el que tiene el
-  permiso de su tipo; se deja de mostrar sola a los `noticeDays` días (7 al empezar, entre 1 y 60). Sin botón, sin
+  permiso de su tipo; se deja de mostrar sola a los `noticeDays` días (en Ferrebress, 7, de `securityLimits.ts`; no se edita desde
+  Administración, ADR-0049 §6). Sin botón, sin
   ruta y sin temporizador. Su primer uso es el aviso del ancla (`ownerRoles`, RF-US-21).
 - **Son solo informativos.** Lo que falló o no debió pasar es una **anomalía** (ADR-0052): queda hasta que alguien la
   revisa. Lo que hizo una persona va a la **auditoría** (ADR-0050): queda años y no se muestra arriba de ninguna
@@ -30,7 +31,7 @@
 | | Importar `src/modules/access` | Menos pegamento | Ata dos módulos |
 | Cómo se juntan los tipos | **Grupos por área (`roleNoticeKinds`, `backupNoticeKinds`…) unidos con `buildNoticeKinds`, importados uno por uno** | Cada área llena su archivo sin tocar el común; `openNotice` sigue tipado por tipo; un tipo repetido falla al arrancar | Una línea en el archivo común por área |
 | | Por glob, como los permisos | Nadie toca el archivo común | Se pierde el tipo de los parámetros de cada aviso |
-| Los días y el texto de la fecha | **Los pone la aplicación** (los días los lee de su ajuste, la fecha la escribe con su hora del local) | El módulo no sabe de `param` ni de zonas horarias | El pegamento lee el ajuste |
+| Los días y el texto de la fecha | **Los pone la aplicación** (los días los lee de donde quiera: Ferrebress, de `securityLimits.ts`; la fecha la escribe con su hora del local) | El módulo no sabe de `param` ni de zonas horarias; ofrece `noticeDayBounds` y `clampNoticeDays` a quien los haga un ajuste | El pegamento pasa los días |
 | | En el módulo | Menos pegamento | Ata el módulo a la tabla de parámetros y al castellano |
 | Pantalla | **Fuera del módulo**: la dibuja la aplicación | Igual que `access`: cada proyecto usa sus piezas | Otro proyecto dibuja la suya (unas 20 líneas) |
 | | `client/` con un componente | Se reutiliza | Ata el módulo a Preact y a `lib/ui` |
@@ -47,16 +48,16 @@ Leído del código y de sus importaciones (no de los nombres de carpeta):
 | `src/backend/db/tables/app.test.ts`, `src/backend/db/migrate.test.ts` | Columnas y existencia de la tabla | — |
 | `src/shared/notices/noticeKinds.ts` | Los tipos: permiso, lugar, parámetros (valibot) y texto; hoy solo `ownerRoles` | `noticesOf.ts`, `features/admin/mocks/api.ts`, `types.ts` |
 | `src/shared/notices/noticeKinds.test.ts` | Cada tipo pide un permiso del catálogo; `ownerRoles` pide uno exclusivo; sus dos textos | — |
-| `src/shared/notices/noticeDays.ts` | `noticeDays` (id del ajuste, 7, 1, 60) y `noticeDaysOf` (acota lo guardado) | `noticesOf.ts` |
+| `src/shared/security/securityLimits.ts` | `noticeDays` (7 días; no se edita desde Administración, ADR-0049 §6) | `noticesOf.ts` |
 | `src/shared/notices/types.ts` | `NoticePlace` (`"users"`), `NoticeKind`, `NoticeParams<K>`, `PermissionNotice` (id, lugar, texto, `when`) | `openNotice.ts`, `noticesOf.ts`, `shared/admin/types.ts`, `features/admin/createAdmin.ts`, `PermissionNotices.tsx`, `mocks/api.ts` |
 | `src/backend/app/openNotice.ts` | Deja una fila (`newId`, `JSON.stringify`) en la transacción que le pasan | `roles/onStart.ts`, `admin/adminOf.test.ts`, `noticesOf.test.ts`, `tests/e2e/server.mjs` |
-| `src/backend/app/noticesOf.ts` | Lee los días de `param`, trae las filas más nuevas que eso, deja las del permiso de quien mira y con parámetros válidos, arma texto y `when` (`whenText`) | `admin/adminOf.ts`, `roles/onStart.test.ts` |
-| `src/backend/app/noticesOf.test.ts` | Permiso, 7 días, límites del ajuste, más nuevos primero, filas ilegibles | — |
+| `src/backend/app/noticesOf.ts` | Toma los días de `securityLimits.noticeDays`, trae las filas más nuevas que eso, deja las del permiso de quien mira y con parámetros válidos, arma texto y `when` (`whenText`) | `admin/adminOf.ts`, `roles/onStart.test.ts` |
+| `src/backend/app/noticesOf.test.ts` | Permiso, los días de `securityLimits.ts` (una fila `noticeDays` en `param` no cambia nada), más nuevos primero, filas ilegibles | — |
 | `src/frontend/features/admin/components/PermissionNotices.tsx` y `.module.css` | Dibuja los avisos de un lugar con `Notice` de `lib/ui`, leídos de `useAdmin()` | `AdminDesktop.tsx`, `AdminPhone.tsx` |
 | `src/shared/admin/types.ts` (`notices?`), `features/admin/createAdmin.ts`, `features/admin/mocks/api.ts` | Los avisos viajan con Administración; el mock arma uno de `ownerRoles` | — |
 | `src/backend/admin/adminOf.ts` | Manda `notices` solo si hay | — |
 | `src/backend/roles/onStart.ts` | Abre `ownerRoles` en la transacción del ancla | — |
-| `src/backend/app/readParams.ts` (comentario y prueba) | `noticeDays` está en `param` pero no es un parámetro de la pantalla | — |
+| `src/backend/app/readParams.ts` (comentario y prueba) | Una fila de `param` que no es un parámetro de la pantalla no se lee como tal | — |
 
 Lo que usan y no es de los avisos: `newId` y `whenText` (`src/backend/app/`), la tabla `param`, `Notice` de `lib/ui`.
 
@@ -107,12 +108,12 @@ src/modules/notices/
   texto son suyos.
 - `src/shared/notices/types.ts`: `NoticePlace`, `NoticeKind`, `NoticeParams<K>` y `PermissionNotice` (con `when`), sin
   cambios para quien los usa.
-- `src/shared/notices/noticeDays.ts`: `noticeDays = { id: "noticeDays", ...noticeDayBounds }`; `noticeDaysOf` se va
-  (lo reemplaza `clampNoticeDays`).
+- `noticeDays` vive en `src/shared/security/securityLimits.ts` (7 días; ADR-0049 §6). Ferrebress no usa
+  `noticeDayBounds` ni `clampNoticeDays`: el módulo los ofrece a quien haga de los días un ajuste.
 - `src/backend/app/notices.ts`: `noticeSetup` (los tipos y `newId`) y `noticesDb(db)`, el único lugar que pasa la base
   de Ferrebress al tipo del módulo (como `accessDb` en `roles/onStart.ts`).
 - `src/backend/app/openNotice.ts` y `noticesOf.ts`: siguen con su nombre y su firma y llaman a `addNotice` y
-  `listNotices`. `noticesOf` lee `noticeDays` de `param`, pasa `{ can: (id) => permissions.has(id) }` y arma `when`
+  `listNotices`. `noticesOf` pasa `securityLimits.noticeDays` como `days`, pasa `{ can: (id) => permissions.has(id) }` y arma `when`
   con `whenText`. Así `roles/onStart.ts`, `admin/adminOf.ts` y `tests/e2e/server.mjs` no cambian.
 - `PermissionNotices.tsx` (con C2, en `domain/`), `shared/admin/types.ts`, `createAdmin.ts`, `mocks/api.ts`: sin
   cambios.
@@ -124,7 +125,7 @@ src/modules/notices/
 | Quién mira | `NoticeViewer { can(permission) }`, armado con los permisos que ya leyó (`c.var.permissions` en Ferrebress) |
 | Los ids | `NoticeSetup.newId(now)` (Ferrebress: UUID v7, `newId`) |
 | La hora | `now` en cada llamada (Ferrebress: `c.var.clock()`), nunca `new Date()` dentro del módulo |
-| Los días | `days` en cada lectura; la aplicación lo guarda como quiera y lo acota con `clampNoticeDays` |
+| Los días | `days` en cada lectura; la aplicación lo guarda como quiera (Ferrebress: fijo en `securityLimits.ts`); quien lo haga un ajuste lo acota con `clampNoticeDays` |
 | La transacción | `addNotice` escribe en la base o transacción que recibe: el aviso va o vuelve con la operación que lo abre |
 | El fin de la tabla | `up(db, tableEnd)`, como `access` (SQLite `strict`) |
 | La pantalla | Dibuja `text` y su fecha arriba de cada lugar |
@@ -151,11 +152,11 @@ tipo en la aplicación.
 | `src/backend/db/migrate.test.ts` | Igual |
 | `src/shared/notices/noticeKinds.ts` | Pegamento: `buildNoticeKinds(roleNoticeKinds)`; `ownerRoles` pasa a `src/shared/roles/roleNoticeKinds.ts` |
 | `src/shared/notices/noticeKinds.test.ts` | Igual (lee el catálogo de Ferrebress) |
-| `src/shared/notices/noticeDays.ts` | Pegamento: el id con `noticeDayBounds`; `noticeDaysOf` → `clampNoticeDays` del módulo |
+| `src/shared/security/securityLimits.ts` | `noticeDays`: 7 días, del archivo de seguridad (ADR-0049 §6) |
 | `src/shared/notices/types.ts` | Igual; `NoticeKindDeclaration` (hoy privada en `noticeKinds.ts`) pasa al módulo |
 | `src/backend/app/openNotice.ts` | Pegamento sobre `addNotice` |
-| `src/backend/app/noticesOf.ts` | Pegamento sobre `listNotices` (los días de `param`, `when`) |
-| `src/backend/app/noticesOf.test.ts` | Lo genérico (orden, días, tipo desconocido, parámetros) pasa a las pruebas del módulo con tipos inventados; quedan RF-US-21 (lo ve el SuperAdministrador con «Hoy, 09:12», nadie más) y que lee `noticeDays` de `param` |
+| `src/backend/app/noticesOf.ts` | Pegamento sobre `listNotices` (los días de `securityLimits.ts`, `when`) |
+| `src/backend/app/noticesOf.test.ts` | Lo genérico (orden, días, tipo desconocido, parámetros) pasa a las pruebas del módulo con tipos inventados; quedan RF-US-21 (lo ve el SuperAdministrador con «Hoy, 09:12», nadie más) y que los días son los de `securityLimits.ts` |
 | — | Nuevo: `src/backend/app/notices.ts` |
 | `PermissionNotices.tsx`, `.module.css` | Quedan en Ferrebress (C2 los lleva a `domain/`) |
 | `shared/admin/types.ts`, `createAdmin.ts`, `mocks/api.ts`, `admin/adminOf.ts`, `roles/onStart.ts`, `tests/e2e/server.mjs` | Igual |
@@ -182,7 +183,7 @@ y C2 están en la [planificación](../plan/construccion.md) de las copias: N1 en
   transacción (si vuelve atrás, no queda); `buildNoticeKinds` falla con un id repetido, un permiso o un lugar vacíos;
   `clampNoticeDays` con nada guardado, 0, 2 y 365; la migración crea la tabla y no falla si ya existe.
 - **De Ferrebress** (quedan, con los mismos RF): `noticeKinds.test.ts` (RF-US-21, ADR-0047 §9); `noticesOf.test.ts` con
-  RF-US-21 y la lectura de `noticeDays` (ADR-0047 §9); `admin/adminOf.test.ts` (ADR-0047 §9, RF-US-21);
+  RF-US-21 y los días de `securityLimits.noticeDays` (ADR-0047 §9, RF-CF-17); `admin/adminOf.test.ts` (ADR-0047 §9, RF-US-21);
   `roles/onStart.test.ts` (RF-US-21, RF-US-30); `readParams.test.ts` (RF-CF-04); `tables/notices.test.ts` y
   `migrate.test.ts` (ADR-0022 §6); las de punta a punta (`admin.spec.ts`, `adminPartial.spec.ts`) y las visuales de
   Administración sin cambios.
