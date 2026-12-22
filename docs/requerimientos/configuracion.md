@@ -81,7 +81,7 @@ Diseño técnico:
     cambios sin copiar hace más que el umbral, cuando su tamaño salta (sobre todo si achica), cuando falta en Drive
     una copia que el sistema no sacó, cuando Google corta el acceso a Drive y cuando la prueba de restauración falla
     o tarda;
-  - **«Avisos por permiso»** (ADR-0047 §9), arriba de la pantalla «Copias de seguridad», que desaparecen solos a los
+  - **«Avisos por permiso»** (ADR-0047 §9), arriba de la parte «Copias de seguridad» de Administración, que desaparecen solos a los
     `noticeDays` días: N días antes de borrar una copia anual, cuando hay una copia mensual o anual nueva para
     copiar al resguardo, al cambiar un ajuste, al conectar o desconectar Drive a mano y después de una restauración
     por la terminal.

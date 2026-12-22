@@ -391,8 +391,8 @@
           desconectado por Google (`invalid_grant`); la prueba de restauración que falla o tarda. Una anomalía queda
           hasta que alguien con el permiso la marca revisada: no vence sin verse.
         - **«Avisos por permiso»** (lo informativo; ADR-0047 §9, tabla `permission_notice`, tipos en
-          `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la pantalla «Copias de seguridad»,
-          abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
+          `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la parte «Copias de seguridad» de
+          Administración, abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
           `resguardo-produccion/`; un ajuste cambiado (con quién y el valor anterior y el nuevo, también del horario
           del local); Drive conectado o desconectado por una persona; la restauración hecha por SSH. Aparecen arriba
           de esa pantalla y desaparecen solos a los `noticeDays` días (inicial 7, entre 1 y 60), sin botón.
