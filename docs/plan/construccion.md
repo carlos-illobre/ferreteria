@@ -73,6 +73,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Tablas del negocio y técnicas (`backend/backup/tableKinds.ts`) | C4 | Una tabla nueva se clasifica en el PR de su migración: una línea |
 | `backend/backup/routes.ts` y `backend/backup/onStart.ts` | C8 y C12 los crean | C16 suma sus rutas; C13 y C14, una línea cada una en `onStart.ts` |
 | `features/admin/` en las ampliaciones | C6 (el horario), D7 y T2 (los datos públicos) | Piezas nuevas en archivos nuevos; en `AdminDesktop`, `AdminPhone`, `mocks/api.ts` y `paramGroups.ts`, una línea cada una; la que llega segunda mergea `main` |
+| Columnas de la auditoría en `session` (`ref`, `confirmed_with`) | La primera que se construya entre L2 y H3 | La otra las usa como están |
 | Menú (`app/menu.ts`), permisos.md, `db/schema.ts`, el glosario de `src/CONVENTIONS.md` en las ampliaciones | — | Una línea por pantalla, permiso, tabla o término; la que llega segunda mergea `main` |
 
 **Modo de datos de prueba** (lo arma B5): en modo `mocks`, un import de `<carpeta>/<nombre>` se resuelve a
@@ -1514,6 +1515,165 @@ pendiente
   - **despliegue:** permisos de `data/secrets/`; la guía.
   Si T4 llega después, la revisa un agente que no la construyó, con el área servidor.
 - **Listo cuando:** como S1.
+
+### Extracción: módulo de ingreso
+
+Pedida por el responsable (Constitución 12.8, [ADR-0053](../adr/0053-modulo-de-ingreso.md)): el ingreso y las
+sesiones pasan a `src/modules/signin/`, que no sabe nada de Ferrebress ni de `access`. Estas tarjetas son la
+planificación, **pendientes**.
+
+**Todas las tarjetas:**
+- **No cambia nada en pantalla ni en las respuestas** (estados, códigos, textos, cookies, caminos). Si una prueba
+  visual o de punta a punta cambia, la tarjeta está mal. Sin capturas: no hay cambio visible.
+- Cada tarjeta mueve su código con `git mv` cuando puede, y sus pruebas con él. Las del módulo corren sin Ferrebress
+  (`signinFixtures.ts`: SQLite en memoria con la migración del módulo, una aplicación inventada y un `createSignin`
+  nuevo por prueba); Ferrebress se queda con las de pegamento, a través de `testApp()`. Cada prueba sigue citando su RF,
+  CU o sección del ADR. La cobertura queda en 100 %, la del módulo con sus propias pruebas.
+- Ferrebress deja de tener el código movido: sin reexportaciones ni copias (Constitución 12.6).
+- **Con la auditoría (ADR-0050 §4):** la que se construya primero entre L2 y H3 suma `session.ref` y `session.confirmed_with` (en una migración del módulo si L2 ya está; si no, en una de
+  Ferrebress, y L2 los lleva a `SigninTables`). La otra los encuentra hechos. Las líneas `audit(...)` van en
+  `backend/login/routes.ts` y `publicRoutes.ts`, nunca en el módulo. H3 nunca está abierta a la vez que L2 o L4, y
+  H7 va después de L5, como dice «Ampliación: auditoría».
+- **Con las anomalías (ADR-0052 §6):** `answerError` responde `SigninError`; ningún código del ingreso abre
+  `suspiciousRequest`. X6 nunca a la vez que L2 (los dos tocan `events.ts`), como dice «Ampliación: anomalías por
+  permiso».
+- **Los números del ingreso son fijos en el código** (decisión del responsable: los que ponen en riesgo la seguridad
+  no se cambian desde Administración): Ferrebress pasa los de su archivo de números de seguridad del repositorio (PR
+  #233); `defaultSigninLimits` queda como valor por defecto del módulo, para otros proyectos.
+- No es una ampliación (no agrega comportamiento): no lleva auditoría de seguridad propia.
+
+**Paralelización:**
+- L1 y L7 corren desde el primer día: L7 toca solo `login_code`.
+- L2 a L5 van en fila. Cada una cambia `signinSetup.ts`, `app/signin.ts` y las rutas de `backend/login/`; L4 y L5
+  podrían ir a la vez, pero comparten `publicRoutes.ts` y `signinSetup.ts` y el ahorro no paga el retrabajo.
+- L6 cierra.
+- **Con el módulo request-guard (PR #229):** su sección pide que G3 y G4 (Ferrebress pasa a request-guard) vayan antes
+  de las tarjetas que mueven las sesiones. Las que pasan Ferrebress al módulo de ingreso (L2 en adelante) nunca corren
+  a la vez que G3 o G4. Si G3 y G4 ya están mergeadas, el pegamento de Ferrebress (`app/signin.ts`, las rutas de
+  `backend/login/`, `answerError.ts`) se escribe contra el `ApiError` de ese módulo.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 | L1 · L7 |
+| 1 | L2 |
+| 2 | L3 |
+| 3 | L4 |
+| 4 | L5 |
+| 5 | L6 |
+
+```mermaid
+graph LR
+  L1 --> L2 --> L3 --> L4 --> L5 --> L6
+  RG["G3 · G4 (request-guard)"] --> L2
+```
+
+**L1 · Base del módulo** (ADR-0053 §1, §5; ADR-0047 §1, §7) — M · pendiente
+- **Depende de:** aprobación del plan.
+- **Lee:** ADR-0053, `src/modules/access/README.md`, `src/modules/signin/README.md`; `src/shared/login/`,
+  `src/backend/db/schema.ts`, `db/tables/app.ts`, `db/tables/login.ts`, `src/backend/app/answerError.ts`,
+  `hashToken.ts`, `sessionCookie.ts`; `eslint.config.js`.
+- **Dueña de:**
+  - **`modules/signin/shared/`:** `schemas.ts` y los tipos del ingreso de `types.ts` (desde `src/shared/login/`, que
+    queda con `Account` y `SignedInAccount`); `googleResult.ts` (desde `features/login/googleResult.ts`, más el de
+    confirmar de `app/confirmReturn.ts`).
+  - **`modules/signin/server/`:** `tables.ts` (`session`, `passkey`, que salen de `db/tables/app.ts` y `login.ts`),
+    `signinError.ts`, `hashToken.ts`, `cookies.ts`.
+  - **`modules/signin/migrations/<ts>_signin_sessions.ts`:** las dos tablas y sus índices con `ifNotExists()`, sin
+    clave foránea; en Ferrebress no hace nada.
+  - `db/schema.ts` (una línea), `answerError.ts` (`SigninError` como `{ code, message }`), los imports de Ferrebress
+    a los esquemas, tipos, `hashToken` y `cookies` del módulo (también `tests/e2e/server.mjs`).
+  - **ESLint:** `server/` de un módulo, además de lo común, las librerías que lista su README; `client/`, «Preact 11,
+    `@preact/signals` y las librerías que lista su README». La lista de `signin`: `node:crypto`,
+    `@simplewebauthn/server`, `openid-client`, `@simplewebauthn/browser`.
+  - El glosario de `src/CONVENTIONS.md` (Ingreso como módulo → `signin`).
+- **Pruebas:** `migrate.test.ts` y `db/tables/*.test.ts` sin cambios de columnas; la migración del módulo sobre una
+  base vacía crea las dos tablas y sobre la de Ferrebress no cambia nada; `googleResult` (CU-01, RF-US-29); los
+  esquemas, con los casos de hoy (RNF-30); `SigninError` responde su código (ADR-0028 §7).
+
+**L2 · Sesiones en el módulo** (RF-US-05, RF-US-09, RF-US-10, RF-US-31, CU-01; ADR-0031 §2, §5; ADR-0053 §2–4) — L ·
+pendiente
+- **Depende de:** L1.
+- **Lee:** ADR-0053 §2–4, ADR-0031 §2 y §5; `src/backend/app/findSession.ts`, `sessionCheck.ts`, `sessionEnded.ts`,
+  `appEnv.ts`, `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`, `testApp.ts`, `eventsFixtures.ts`,
+  `confirmFixtures.ts`; `src/backend/login/startSession.ts`, `signOut.ts`, `endOfDay.ts`, `clientIp.ts`;
+  `src/backend/admin/removeUser.ts`.
+- **Dueña de:**
+  - **`modules/signin/server/`:** `signinSetup.ts` (el contrato completo de ADR-0053 §2), `defaultSigninLimits.ts`,
+    `createSignin.ts`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`,
+    `lastPasskeyAt`, `tokenHashOf`; `signinFixtures.ts`.
+  - **`backend/app/signin.ts`** (nuevo): arma el contrato (`accounts` sobre `authorized_user`, `dayEndOf` con
+    `businessDay`, `timeTextOf` con `shopClock`, `googleClientOf` del `env`, `onSessionEnded` con `events.close`) y
+    exporta `signin`. `backend/app/clientIp.ts` y su prueba (`git mv` desde `login/`).
+  - `appEnv.ts` (`session: SignedInSession`), `server.ts`, `commonRoutes.ts`, `events.ts`, `requestBodyLimit.ts`,
+    `removeUser.ts` (`endUserSessions`), `login/accountOf.ts` (`lastPasskeyAt`), `login/routes.ts` (`signOut`), las
+    ayudas de prueba; se borran `app/findSession.ts`, `sessionCheck.ts`, `sessionEnded.ts`, `login/startSession.ts`,
+    `signOut.ts`, `endOfDay.ts`.
+  - Si la auditoría no los sumó antes, `session.ref` y `session.confirmed_with` quedan para ella (ver arriba).
+- **Pruebas:**
+  - módulo: la compu vence a los 7 días (RF-US-05); el celular queda desbloqueado hasta `dayEndOf`, al día siguiente
+    401 y a los 30 días vence (RF-US-09); `isConfirmed` solo mientras dura (RF-US-29); salir borra la sesión y llama
+    `onSessionEnded`; entrar reemplaza la sesión del navegador; `endUserSessions` las vence y borra las passkeys;
+  - Ferrebress: `app/sessionCheck.test.ts` con lo que queda (las rutas ven quién pregunta, 401 `account_removed` por
+    pedido y por el canal, RF-US-10, RF-US-31); `removeUser.test.ts` y `security.test.ts` sin cambios; los
+    recorridos completos.
+
+**L3 · Huella en el módulo** (RF-US-09, RF-US-33, CU-01, CU-02; ADR-0031 §3, §8) — M · pendiente
+- **Depende de:** L2.
+- **Lee:** ADR-0031 §3 y §8, ADR-0047 §8; `src/backend/login/attempts.ts`, `limitedAttempt.ts`, `challenges.ts`,
+  `fingerprintCheck.ts`, `phoneSession.ts`, `phoneOnly.ts`, `freshProof.ts`, `fingerprintOptions.ts`,
+  `saveFingerprint.ts`, `unlockOptions.ts`, `unlockSession.ts`, `siteOrigin.ts`, `softAuthenticator.ts`,
+  `testPhone.ts`.
+- **Dueña de:** esos archivos en `modules/signin/server/` (con su estado dentro de `createSignin`);
+  `softAuthenticator.ts` y lo de `testPhone.ts` en `signinFixtures.ts`; las rutas de la huella en
+  `backend/login/routes.ts` y `publicRoutes.ts`, que llaman a `signin`.
+- **Pruebas:** `attempts`, `challenges`, `fingerprintSave`, `fingerprintUnlock`, `fingerprintRefused`, `freshProof`
+  al módulo, con los mismos casos (RF-US-09, RF-US-33, CU-01, ADR-0031 §8); en Ferrebress, `last_seen_at` al poner
+  la huella y la huella que muestra `GET /api/login/account` (CU-02).
+
+**L4 · Google y la confirmación en el módulo** (RF-US-01, RF-US-28, RF-US-29, CU-01; ADR-0031 §1, ADR-0047 §8) — M ·
+pendiente
+- **Depende de:** L3.
+- **Lee:** ADR-0031 §1, ADR-0047 §8; `src/backend/login/google.ts`, `googleCallback.ts`, `googleSignIn.ts`,
+  `googleConfirm.ts`, `confirmSession.ts`, `confirmFingerprint.ts`, `testGoogle.ts`.
+- **Dueña de:** esos archivos en `modules/signin/server/` (`googleCallback.ts` pasa a `paths` del contrato);
+  `testGoogle.ts` a `googleFixtures.ts`; las rutas de Google y de confirmar en `backend/login/`.
+- **Pruebas:** `googleSignIn`, `googleRefused`, `googleConfirm`, `confirmFingerprint` al módulo (state, nonce, correo
+  verificado, intentos, cookie, duración por dispositivo, confirmar solo esa sesión: RF-US-01, RF-US-05, RF-US-29,
+  RNF-29); en Ferrebress, un correo no autorizado o quitado no entra y el nombre de Google se guarda (RF-US-01,
+  RF-US-28).
+
+**L5 · El QR de la compu en el módulo** (RF-US-02, RF-US-09, CU-01; ADR-0031 §4, ADR-0043 §5) — M · pendiente
+- **Depende de:** L4.
+- **Lee:** ADR-0031 §4; `src/backend/login/computerCodes.ts`, `computerCodeSteps.ts`, `approveComputerCode.ts`,
+  `enterComputer.ts`, `computerOf.ts`, `clientNetwork.ts`, `testCode.ts`.
+- **Dueña de:** esos archivos en `modules/signin/server/`; `testCode.ts` en `signinFixtures.ts`; las rutas del código
+  en `backend/login/publicRoutes.ts`.
+- **Pruebas:** `computerCode`, `computerCodeApproval`, `computerCodeCap`, `computerOf`, `clientNetwork` al módulo, con
+  los mismos casos (RF-US-02, RF-US-09, ADR-0030 §4, ADR-0043 §5); los recorridos de la compu sin cambios.
+
+**L6 · El navegador y el cierre** (RF-US-02, RF-US-09, RF-US-29, CU-01; ADR-0053 §1) — S · pendiente
+- **Depende de:** L5.
+- **Lee:** ADR-0053; `src/frontend/features/login/api.ts`, `fingerprintFailure.ts`; `src/CONVENTIONS.md`.
+- **Dueña de:**
+  - `modules/signin/client/passkeyCeremony.ts` (`createPasskey`, `signWithPasskey`, que cargan
+    `@simplewebauthn/browser` al usarse; `isCeremonyCancelled`);
+  - `features/login/api.ts` y `fingerprintFailure.ts`, que lo usan;
+  - `src/CONVENTIONS.md`: el módulo en la estructura, las librerías por módulo y las reglas de `client/`;
+  - `src/modules/signin/README.md` sin «Not extracted yet», con lo construido.
+- **Pruebas:** `passkeyCeremony` con la librería simulada (cancelado, rechazado, bien); las del ingreso del
+  frontend y los recorridos completos sin cambios (RF-US-02, RF-US-09, RF-US-29, CU-01).
+- **Listo cuando:** `src/backend/login/` tiene solo `accountOf.ts`, `routes.ts`, `publicRoutes.ts` y sus pruebas
+  de pegamento, y el README del módulo dice lo que hay.
+
+**L7 · Borrar la tabla `login_code`** (ADR-0053 §7, ADR-0031 §4, ADR-0021 §3) — S · pendiente
+- **Depende de:** aprobación del plan. No espera a ninguna otra.
+- **Lee:** ADR-0053 §7; `src/backend/db/tables/login.ts`, `src/backend/admin/removeUser.ts`, el commit de #221 que
+  borró `file`.
+- **Dueña de:** una migración de Ferrebress que borra `login_code` (antes de producción); su tipo en
+  `db/tables/login.ts` (si queda vacío, el archivo y su línea en `db/schema.ts`); su línea en `removeUser.ts`; su
+  clasificación en `backup/tableKinds.ts` si C4 ya está.
+- **Pruebas:** `migrate.test.ts` y `db/tables/login.test.ts` sin la tabla; `removeUser.test.ts` sin contar sus filas
+  (RF-US-31 sigue: passkeys y sesiones).
 
 ### Ampliación: auditoría
 
