@@ -1207,11 +1207,14 @@ RF-US-29) — M · pendiente
     - el `.json` de §4, la compresión con `zlib` por partes y la subida;
     - la comprobación de lo subido: si no coincide, a la papelera y falla;
     - una sola copia a la vez;
-    - al terminar, siempre borra lo temporal.
+    - al terminar, siempre borra lo temporal;
+    - al arrancar (su línea en `backup/onStart.ts`), una copia que quedó a medias porque el servidor se cayó
+      (`backup_run.busy = 1`, de C5) termina como fallida con su motivo, así no frena las siguientes.
   - **Las fallas, por `reportBackupProblem`:** la copia que falla, el tamaño que salta (sobre todo si achica) y los
     cambios sin copiar hace más que el umbral.
   - **`runCopy(kind)`:** la usan el temporizador (C13) y «Hacer una copia ahora» (C16).
 - **Pruebas:**
+  - una copia a medias de antes de arrancar no frena la siguiente y queda fallida;
   - RF-CF-06: la toma restaurada tiene todas las tablas y las técnicas vacías; para los mismos datos del negocio da el
     mismo SHA-256 aunque cambien métricas y sesiones; un cambio real da otro.
   - RF-CF-09: «sin cambios» no sube nada; la manual sube igual; dos a la vez, una entra.
