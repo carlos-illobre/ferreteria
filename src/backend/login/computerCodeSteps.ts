@@ -5,14 +5,15 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import type { CodeComputer, CodeStep, CodeWait, ComputerCode } from "@modules/signin/shared/types";
 import { clientNetwork } from "./clientNetwork";
-import { codeSeconds, computerCodes } from "./computerCodes";
+import { securityLimits } from "@shared/security/securityLimits";
+import { computerCodes } from "./computerCodes";
 import { limitedAttempt } from "./limitedAttempt";
 import { phoneSession } from "./phoneSession";
 
 export const newComputerCode = (c: Context<AppEnv>): Promise<ComputerCode> =>
   limitedAttempt(c, () => {
     const asker = { network: clientNetwork(c), userAgent: c.req.header("User-Agent") ?? "" };
-    return { ...computerCodes.issue(c.var.clock(), asker), seconds: codeSeconds };
+    return { ...computerCodes.issue(c.var.clock(), asker), seconds: securityLimits.computerCodeSeconds };
   });
 
 export const waitComputerCode = async (

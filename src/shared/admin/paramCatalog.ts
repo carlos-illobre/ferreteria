@@ -1,6 +1,6 @@
 // Every parameter of Administración with its initial value and its minimum (RF-CF-03, RF-CF-04): the ones not
 // changed keep this value. Values in the parameter's own unit (%, $, US$, días, m…); without a minimum,
-// negatives are valid (a discount).
+// negatives are valid (a discount). The security numbers are never here: securityLimits.ts (RF-CF-17).
 export const paramCatalog = {
   // RF-PR-02: the markups offered when selling.
   pcts0: { initial: 300, min: 0 },
@@ -38,6 +38,4 @@ export const paramCatalog = {
   symbolic: { initial: 1, min: 0 },
   // RNF-23: the monthly cap of AI spending, in US$.
   aiMax: { initial: 10, min: 0 },
-  // RF-US-09: seconds the computer's QR lasts.
-  qr: { initial: 60, min: 0 },
 } satisfies Record<string, { initial: number; min?: number }>;

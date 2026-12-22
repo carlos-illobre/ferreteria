@@ -61,8 +61,9 @@ time); `listNotices` skips what does not parse.
    `Kysely<NoticesTables>`.
 6. **Leaving a notice:** inside the operation's transaction, `addNotice(trx, setup, { kind, params, now })`.
 7. **Showing them:** the screen's read route calls `listNotices(db, setup, { viewer: { can }, now, days, places })`
-   with the permissions it already read, the days of the host's own setting (bounded with `clampNoticeDays`) and the
-   places of that screen; it turns `createdAt` into its own date text and sends them with the screen's data only when
+   with the permissions it already read, the days and the places of that screen. The days are the host's: a fixed
+   number (Ferrebress: `noticeDays` of its security configuration file, 7, not editable from a screen) or a setting of
+   its own, bounded with `noticeDayBounds` and `clampNoticeDays`; it turns `createdAt` into its own date text and sends them with the screen's data only when
    there are some.
 
 ## Tables
@@ -81,5 +82,5 @@ migration and an invented host. The host must have:
 
 - a test that every kind asks for a permission of its catalogue, and the exact text of each kind;
 - that a screen sends the notices of its places only, and only to whoever holds each kind's permission;
-- that its days setting is read and bounded;
+- that a notice shows for the host's days (read and bounded, if they are a setting);
 - that a notice opened inside an operation rolls back with it.

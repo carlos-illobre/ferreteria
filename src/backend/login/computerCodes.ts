@@ -1,7 +1,7 @@
 // RF-US-02 (ADR-0031 §4, ADR-0030 §4): the computers' one-time codes, in this instance's memory like the challenges
 // (a deploy in between only shows a new code). A code is a public id, in the QR, and a secret only the computer that
-// asked for it has; only their hashes are kept. It lasts 60 s to be read and, once read, 60 s more for the
-// fingerprint, which signs a challenge kept with the code; expiry compares instants, nothing is scheduled. The computer waits on its own request, without
+// asked for it has; only their hashes are kept. It lasts computerCodeSeconds (securityLimits) to be read and, once
+// read, as long again for the fingerprint, which signs a challenge kept with the code; expiry compares instants, nothing is scheduled. The computer waits on its own request, without
 // session, which learns only the steps of its own code. The phone that reads it learns which computer asked
 // (ADR-0031 §4 step 2), so that its owner checks it is theirs before the fingerprint.
 import { randomBytes } from "node:crypto";
@@ -9,14 +9,14 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { shopClock } from "@backend/app/shopClock";
 import type { CodeComputer, CodeStep, CodeWait } from "@modules/signin/shared/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { computerOf } from "./computerOf";
 
-export const codeSeconds = 60;
-// ADR-0043 §5: a network holds at most this many live codes (a shop's few computers, each renewing its own), so
+const lastsMs = securityLimits.computerCodeSeconds * 1000;
+// ADR-0043 §5: a network holds at most computerCodesPerNetwork live codes (a shop's few computers, each renewing its own), so
 // nobody without session can use up the codes of everyone; past maxCodes in all, nobody gets a new one until some
 // expire: the memory stays bounded.
-const maxPerNetwork = 10;
-const maxCodes = 1000;
+const { computerCodesPerNetwork: maxPerNetwork, computerCodesInAll: maxCodes } = securityLimits;
 
 // The computer that asks for a code: its network (clientNetwork.ts) and its User-Agent.
 interface CodeAsker {
@@ -103,16 +103,16 @@ export const computerCodes = {
       userId: null,
       waiter: null,
     };
-    codes.set(hashToken(code), { ...entry, until: now.getTime() + codeSeconds * 1000 });
+    codes.set(hashToken(code), { ...entry, until: now.getTime() + lastsMs });
     return { code, secret };
   },
-  // The phone's session reads it: from now on only that session approves it, within 60 s. It learns which
+  // The phone's session reads it: from now on only that session approves it, within computerCodeSeconds. It learns which
   // computer asked for it.
   read: ({ code, sessionHash, now }: CodeReader, network: string): CodeComputer => {
     const entry = live(codes.get(hashToken(code)), now);
     if (!entry || (entry.readBy ?? sessionHash) !== sessionHash || entry.userId) throw gone();
     entry.readBy = sessionHash;
-    entry.until = now.getTime() + codeSeconds * 1000;
+    entry.until = now.getTime() + lastsMs;
     tell(entry, "read");
     return { ...entry.computer, isSameNetwork: entry.network === network };
   },

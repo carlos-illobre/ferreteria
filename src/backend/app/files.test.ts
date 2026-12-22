@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { deleteFile } from "./deleteFile";
 import { saveFile } from "./saveFile";
@@ -17,6 +18,7 @@ const probe = new Hono<AppEnv>()
     return c.json({});
   })
   .post("/note", async (c) => c.json({ size: (await c.req.text()).length }));
+const { requestBytes, photoBytes, sheetBytes } = securityLimits;
 const withProbe = { routes: { "../probe/routes.ts": { routes: probe } } };
 
 const bytes = (...parts: (string | number[])[]): Uint8Array =>
@@ -77,42 +79,49 @@ describe("files", () => {
   });
 
   it.each([
-    ["a 1 MB photo", webp(1024 * 1024), "image/webp", 200],
-    ["a photo over 5 MB", webp(5 * 1024 * 1024 + 1), "image/webp", 413],
-    ["a photo over 100 KB not declared as a file", webp(100 * 1024 + 1), "application/octet-stream", 413],
-  ])("ADR-0043 §5: %s answers %s", async (...[, file, type, status]) => {
+    ["a photo of photoBytes", webp(photoBytes), "image/webp", 200],
+    ["a photo over photoBytes", webp(photoBytes + 1), "image/webp", 413],
+    [
+      "a photo over requestBytes not declared as a file",
+      webp(requestBytes + 1),
+      "application/octet-stream",
+      413,
+    ],
+  ])("ADR-0043 §5, RF-CF-17: %s answers %s", async (...[, file, type, status]) => {
     const { request } = await testApp(withProbe);
     expect((await request("/api/probe/photo", upload(file, type))).status).toBe(status);
   });
 
-  it("ADR-0043 §5: without session a body declared as a photo is still capped at 100 KB", async () => {
+  it("ADR-0043 §5: without session a body declared as a photo is still capped at requestBytes", async () => {
     const { request } = await testApp(withProbe);
     const response = await request("/api/probe/photo", {
-      ...upload(webp(200 * 1024), "image/webp"),
+      ...upload(webp(requestBytes + 1), "image/webp"),
       headers: { "Content-Type": "image/webp", Cookie: "" },
     });
     expect(response.status).toBe(413);
   });
 
-  it("ADR-0043 §5: a body over 100 KB that declares no type is rejected", async () => {
+  it("ADR-0043 §5: a body over requestBytes that declares no type is rejected", async () => {
     const { request } = await testApp(withProbe);
-    expect((await request("/api/probe/photo", { method: "POST", body: webp(100 * 1024 + 1) })).status).toBe(
+    expect((await request("/api/probe/photo", { method: "POST", body: webp(requestBytes + 1) })).status).toBe(
       413,
     );
   });
 
-  it("ADR-0043 §5: a route that takes no files keeps 100 KB even for a body declared as a file", async () => {
+  it("ADR-0043 §5: a route that takes no files keeps requestBytes even for a body declared as a file", async () => {
     const { request } = await testApp(withProbe);
-    expect((await request("/api/probe/note", upload(webp(200 * 1024), "image/webp"))).status).toBe(413);
-    expect(await (await request("/api/probe/note", upload(webp(1024), "image/webp"))).json()).toEqual({
-      size: 1024,
-    });
+    expect((await request("/api/probe/note", upload(webp(requestBytes + 1), "image/webp"))).status).toBe(413);
+    expect(await (await request("/api/probe/note", upload(webp(requestBytes), "image/webp"))).json()).toEqual(
+      {
+        size: requestBytes,
+      },
+    );
   });
 
   it.each([
-    ["a 6 MB sheet", 6 * 1024 * 1024, 200],
-    ["a sheet over 20 MB", 20 * 1024 * 1024 + 1, 413],
-  ])("ADR-0043 §5: %s answers %s", async (_, size, status) => {
+    ["a sheet of sheetBytes", sheetBytes, 200],
+    ["a sheet over sheetBytes", sheetBytes + 1, 413],
+  ])("ADR-0043 §5, RF-CF-17: %s answers %s", async (_, size, status) => {
     const { request } = await testApp(withProbe);
     const sheet = new Uint8Array(size).fill(0x41);
     expect((await request("/api/probe/sheet", upload(sheet, "text/csv"))).status).toBe(status);

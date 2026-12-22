@@ -3,7 +3,8 @@
 // any other text with invented values of the same form, and keeps at most 50 rows a sheet. Every name, phone, mail
 // and CUIT here is invented.
 import { describe, expect, it } from "vitest";
-import { anonymizeSheet, SAMPLE_ROWS } from "./anonymizeSheet";
+import { securityLimits } from "@shared/security/securityLimits";
+import { anonymizeSheet } from "./anonymizeSheet";
 import type { SheetBook, SheetCell } from "@backend/app/readBook";
 
 const supplier: SheetCell[][] = [
@@ -151,14 +152,15 @@ describe("the sample of a sheet without parser (ADR-0025 §3)", () => {
     expect(typeof sample[row]?.[1]).toBe("number");
   });
 
-  it("ADR-0025 §3: the same sheets, at most 50 rows each", () => {
+  it("ADR-0025 §3, RF-LP-17: the same sheets, at most publicSampleRows each", () => {
+    const more = securityLimits.publicSampleRows + 30;
     const book: SheetBook = [
       { name: "Lista", rows: supplier },
-      { name: "Ofertas", rows: Array.from({ length: 80 }, (_, row) => [`Fila ${row}`, row * 10 + 5]) },
+      { name: "Ofertas", rows: Array.from({ length: more }, (_, row) => [`Fila ${row}`, row * 10 + 5]) },
     ];
     expect(anonymizeSheet(book).map(({ name, rows }) => [name, rows.length])).toEqual([
       ["Lista", supplier.length],
-      ["Ofertas", SAMPLE_ROWS],
+      ["Ofertas", securityLimits.publicSampleRows],
     ]);
   });
 });

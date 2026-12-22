@@ -35,11 +35,11 @@ describe("the start", () => {
       expect(authorization.searchParams.get(check)).toMatch(/^[\w-]{40,}$/);
   });
 
-  it("ADR-0043 §4: keeps what the return must match in a __Host- cookie for 10 minutes", async () => {
+  it("ADR-0043 §4: keeps what the return must match in a __Host- cookie (for how long: sessionTimes.test.ts)", async () => {
     const { start } = await signInWithGoogle(await testApp(), { email: "user@example.com" });
     const cookie = start.headers.getSetCookie()[0];
     expect(cookie).toMatch(
-      /^__Host-google=phone\.[\w-]+\.[\w-]+\.[\w-]+; Max-Age=600; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
+      /^__Host-google=phone\.[\w-]+\.[\w-]+\.[\w-]+; Max-Age=\d+; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
     );
   });
 
@@ -93,33 +93,8 @@ describe("the return", () => {
     const [google, session] = callback.headers.getSetCookie();
     expect(google).toMatch(/^__Host-google=; Max-Age=0; Path=\/; HttpOnly; Secure; SameSite=Lax/);
     expect(session).toMatch(
-      /^__Host-session=[\w-]{43}; Max-Age=2592000; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
+      /^__Host-session=[\w-]{43}; Max-Age=\d+; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
     );
-  });
-
-  it("RF-US-09: on the phone the session lasts 30 days and is unlocked until 23:59 in Argentina", async () => {
-    const app = await testApp();
-    await signInWithGoogle(app, { email: "user@example.com" });
-    expect(await sessions(app)).toEqual([
-      { device: "phone", expires_at: "2027-01-15T15:00:00.000Z", unlocked_until: "2026-12-17T02:59:59.999Z" },
-    ]);
-  });
-
-  it("RF-US-05: on the computer the cookie goes when Chrome closes, and the server ends it after 7 days", async () => {
-    const app = await testApp();
-    const { callback } = await signInWithGoogle(app, { email: "user@example.com", device: "computer" });
-    expect(callback.headers.getSetCookie()[1]).toMatch(
-      /^__Host-session=[\w-]{43}; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
-    );
-    const [session] = await app.db
-      .selectFrom("session")
-      .select(["expires_at", "unlocked_until"])
-      .orderBy("created_at", "desc")
-      .execute();
-    expect(session).toEqual({
-      expires_at: "2026-12-23T15:00:00.000Z",
-      unlocked_until: "2026-12-23T15:00:00.000Z",
-    });
   });
 
   it("ADR-0031 §2: signing in again ends the session this browser had", async () => {
