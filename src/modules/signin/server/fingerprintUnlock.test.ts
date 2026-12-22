@@ -2,7 +2,8 @@
 // host's end of the day by a fingerprint answering the challenge just given, from one of this user's passkeys.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPasskey, assertion, testHost, type TestHost } from "./signinFixtures";
+import { addPasskey, assertion } from "./passkeyFixtures";
+import { testHost, type TestHost } from "./signinFixtures";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 afterEach(() => vi.resetAllMocks());

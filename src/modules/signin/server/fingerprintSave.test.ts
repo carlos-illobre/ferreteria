@@ -2,7 +2,8 @@
 // ADR-0031 §3), through the module's operations with WebAuthn's answers made up.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { attestation, testHost, type TestHost } from "./signinFixtures";
+import { attestation } from "./passkeyFixtures";
+import { testHost, type TestHost } from "./signinFixtures";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 afterEach(() => vi.resetAllMocks());

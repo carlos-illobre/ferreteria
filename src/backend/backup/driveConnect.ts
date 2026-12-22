@@ -4,12 +4,11 @@
 // the sign-in's client, and ends on /admin?drive=<result>. Without the copies configured there is no start nor disconnecting (the screen
 // offers neither).
 import type { Context } from "hono";
-import { getCookie } from "hono/cookie";
 import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import { sessionCookie } from "@modules/signin/server/cookies";
-import { hashToken } from "@modules/signin/server/hashToken";
+import { siteOrigin } from "@modules/signin/server/siteOrigin";
 import type { AppEnv } from "@backend/app/appEnv";
+import { signin } from "@backend/app/signin";
 import { secretsDirOf } from "@backend/app/secretFiles";
 import { backupConfigOf, type BackupConfig } from "./backupConfig";
 import { disconnectDrive } from "./disconnectDrive";
@@ -21,14 +20,11 @@ import type { DriveDeps } from "./drive/driveFetch";
 
 const callbackPath = "/api/backup/drive/callback";
 
-// As the sign-in builds its own (ADR-0031 §1): HTTPS behind Caddy, plain HTTP only on localhost.
-const callbackOf = (c: Context<AppEnv>): string => {
-  const { host, hostname } = new URL(c.req.url);
-  return `${hostname === "localhost" ? "http" : "https"}://${host}${callbackPath}`;
-};
+// On the site's own origin, as the sign-in's return (ADR-0031 §1).
+const callbackOf = (c: Context<AppEnv>): string => `${siteOrigin(c).origin}${callbackPath}`;
 
-// The session this request carries; the guard already found it, so the cookie is there.
-const tokenHashOf = (c: Context<AppEnv>): string => hashToken(getCookie(c, sessionCookie) as string);
+// The session this request carries (the guard already found it).
+const { tokenHashOf } = signin;
 
 const configured = (): BackupConfig => {
   const config = backupConfigOf(process.env);

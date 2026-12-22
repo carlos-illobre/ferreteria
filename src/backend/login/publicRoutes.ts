@@ -17,11 +17,10 @@ import {
 import { approveComputerCode, computerCodeOptions } from "./approveComputerCode";
 import { newComputerCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
 import { enterComputer } from "./enterComputer";
-import { finishGoogle, startGoogle } from "./googleSignIn";
 
 export const publicRoutes = new Hono<AppEnv>()
-  .get("/google", startGoogle)
-  .get("/google/callback", finishGoogle)
+  .get("/google", (c) => signin.startGoogle(c))
+  .get("/google/callback", (c) => signin.finishGoogle(c))
   .post("/fingerprint/options", async (c) => c.json(await signin.unlockOptions(c)))
   .post("/fingerprint/unlock", async (c) =>
     c.json(await signin.unlockSession(c, await validBody(c, authenticationSchema))),
