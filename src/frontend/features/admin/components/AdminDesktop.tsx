@@ -9,7 +9,8 @@ import styles from "./AdminDesktop.module.css";
 
 // The computer: the parameters on the left; who may sign in on the right. Each part only for whoever may see it
 // (ADR-0047 §3): with one of them, that one alone, across the screen. The notices by permission go above who may
-// sign in (ADR-0047 §9); the copies (CU-20), handed in by the app, between them.
+// sign in (ADR-0047 §9); the copies (CU-20), handed in by the app, between them: their permission is exclusive, so
+// whoever has it also gets the list (backend/admin/adminParts.ts).
 const Users = ({ backups }: { backups: ComponentChildren }): JSX.Element => (
   <div class={styles.users}>
     <PermissionNotices notices={useAdmin().notices} place="users" />
