@@ -3,7 +3,7 @@
 // is told whether the computer that asked for a code is on its own network.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { clientIp } from "./clientIp";
+import { clientIp } from "@backend/app/clientIp";
 
 // «2001:db8::7» → «2001:db8:0:0::/64».
 const prefix64 = (ip: string): string => {

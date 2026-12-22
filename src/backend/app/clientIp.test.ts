@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Hono, type Context } from "hono";
 import { expect, it } from "vitest";
-import type { AppEnv, Peer } from "@backend/app/appEnv";
-import { startServer } from "@backend/app/startServer";
+import type { AppEnv, Peer } from "./appEnv";
+import { startServer } from "./startServer";
 import { clientIp } from "./clientIp";
 
 const from = (peer: Peer | undefined, forwarded?: string): Context<AppEnv> =>

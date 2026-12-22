@@ -3,7 +3,7 @@
 // client sent). Over TCP anyone on the machine can connect and write that header, so there it is the peer's own
 // address. Without either (no header, an in-process request), "local".
 import type { Context } from "hono";
-import type { AppEnv, Peer } from "@backend/app/appEnv";
+import type { AppEnv, Peer } from "./appEnv";
 
 const forwardedClient = (c: Context<AppEnv>): string => {
   const forwarded = c.req.header("X-Forwarded-For") ?? "";

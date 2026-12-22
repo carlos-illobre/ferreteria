@@ -56,7 +56,7 @@ export const backupSettings = {
   backupSizeJumpPercent: { unit: "percent", initial: 50, ...limits.sizeChangePct },
   backupUncopiedHours: { unit: "hours", initial: byEnvironment(4, 24), ...limits.uncopiedHours },
   // The other numbers of the copies (business, not security): their field is of «Todo número se configura en
-  // Administración». Tries of a request to Drive on a network error or a 5xx (ADR-0048 §9).
+  // Administración». Retries of a request to Drive after the first try, on a network error or a 5xx (ADR-0048 §9).
   backupDriveTries: { unit: "times", initial: 3, min: 1, max: 5 },
   // Seconds before the first retry; each next one waits twice as long.
   backupRetrySeconds: { unit: "seconds", initial: 2, min: 1, max: 60 },

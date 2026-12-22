@@ -14,6 +14,10 @@ export interface SigninTables {
     created_at: string;
     // RF-US-29: changes of power are allowed until then, in this session only; null: never confirmed.
     confirmed_until: string | null;
+    // ADR-0050 §4: what names the session in the audit (an id of the host's, set when it starts; it opens nothing);
+    // null only on a session older than the column. How it last confirmed who acts; null: never confirmed.
+    ref: string | null;
+    confirmed_with: "fingerprint" | "google" | null;
   };
   // The phone's passkeys (ADR-0031 §3): only the public key; the fingerprint never leaves the phone.
   passkey: {
