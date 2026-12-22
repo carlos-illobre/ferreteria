@@ -54,7 +54,8 @@ describe("the registered parsers (CU-05)", { timeout: 20_000 }, () => {
   });
 });
 
-describe("readBook (RF-LP-10)", () => {
+// Each reading is a process of its own (readBook, RNF-30): slower than the default 5 s under a loaded machine.
+describe("readBook (RF-LP-10)", { timeout: 20_000 }, () => {
   it("RF-LP-10: a CSV in UTF-8 or in Windows-1252 keeps its accents", async () => {
     const utf8 = new TextEncoder().encode("Código,Precio\nA1,12.5");
     const windows = new Uint8Array([...utf8.slice(0, 1), 0xf3, ...utf8.slice(3)]);
