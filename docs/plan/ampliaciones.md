@@ -7,24 +7,7 @@ curso. Cada ítem dice sus dependencias reales. Cada una sigue el proceso de una
 auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas entran al
 [plan de construcción](construccion.md).
 
-## 1. Auditoría: quién, qué, cuándo, dónde y por qué
-
-- **Qué agrega:** cada acción que hace una persona queda registrada con quién, qué (lo que cambió a mano, antes y
-  después, y un resumen de lo que hizo cambiar al sistema), a quién o a qué, cuándo, dónde (dispositivo, sesión,
-  pantalla e IP) y por qué (el permiso, los roles que lo daban y la confirmación). Ni lecturas ni lo que el sistema
-  hace solo. Cada ruta que cambia algo lo declara en una línea, `audit("<tipo>")`, junto a su permiso; el antes y el
-  después los toma el único punto de escritura (ADR-0023 §7). Pantalla nueva Actividad (P-21), con el permiso
-  exclusivo `audit.manage`.
-- Es un **módulo reutilizable**, `src/modules/audit/`, separado del código de Ferrebress ([visión](../vision.md)).
-- **Dependencias:** CU-19 construido (permisos y confirmación). Las rutas de las copias de seguridad suman su línea
-  `audit(...)`; los metadatos de cada copia suman la cabeza de la cadena (ADR-0050 §6). Las copias se construyen
-  antes, detrás de una costura, y esos dos cambios los hace su tarjeta C17 del [plan de construcción](construccion.md).
-- **Análisis y diseño:** [CU-21](../casos-de-uso/CU-21-auditoria.md), RF-AU-01 a RF-AU-22
-  ([auditoria.md](../requerimientos/auditoria.md)), el permiso `audit.manage`
-  ([permisos.md](../requerimientos/permisos.md)) y [ADR-0050](../adr/0050-auditoria.md) (aceptado). Falta la
-  planificación.
-
-## 2. Parsers de planillas generados solos
+## 1. Parsers de planillas generados solos
 
 - **Dependencias:** el token de GitHub para los *issues* (acción A7 del plan de construcción).
 - **Qué ya existe:** una planilla que ningún parser reconoce queda pendiente con su anomalía; «Pedir el parser
@@ -54,14 +37,14 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   Lo peor que logra un texto malicioso es un parser que lee mal: lo frenan la prueba con la planilla real al
   desplegar (RF-LP-04) y la revisión del PR.
 
-## 3. Todo número se configura en Administración
+## 2. Todo número se configura en Administración
 
 - **Dependencias:** toca los ajustes que crean otras ampliaciones (por ejemplo, los de las copias): su inventario
   incluye los números de las que ya estén construidas, y no se superpone con una que esté creando sus ajustes. Los de
-  las copias los crean sus tarjetas C5 y C6, el de los secretos, T1, y los de los diagramas, W4
-  ([plan de construcción](construccion.md)); los campos de los que no muestra «Copias de seguridad» ni el horario del
-  local son de esta ampliación; los de seguridad de los diagramas, según
-  [Q-126](../analisis/preguntas-pendientes.md).
+  las copias los crean sus tarjetas C5 y C6, el de los secretos, T1, y el de los diagramas («Versiones anteriores», con su
+  campo en «Parámetros»), W4 ([plan de construcción](construccion.md)); los campos de los que no muestra «Copias de
+  seguridad» ni el horario del local son de esta ampliación. Los tres números de seguridad de los diagramas van en el
+  archivo de configuración de seguridad, sin campo.
 - **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (aceptado), RF-CF-03, RF-CF-17.
 - **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
   seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
@@ -70,7 +53,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
   `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (inicial 7, entre 1 y 60).
 
-## 4. Uso completo con el teclado
+## 3. Uso completo con el teclado
 
 - **Prioridad:** media. **Dependencias:** ninguna.
 - **Qué agrega:** solo en la computadora, toda la aplicación se usa con el teclado. Hay dos focos: el normal del
@@ -82,9 +65,9 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   (lectores de pantalla, foco visible); es una excepción explícita a que el celular tenga todo lo de la computadora,
   porque el celular no tiene teclado.
 
-## 5. Atajos de teclado configurables
+## 4. Atajos de teclado configurables
 
-- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 4: empieza después de su diseño, para no
+- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 3: empieza después de su diseño, para no
   rehacer.
 - **Qué agrega:** solo en la computadora, una pantalla con un atajo para cada acción de la aplicación, con valores por
   defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.

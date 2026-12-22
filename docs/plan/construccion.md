@@ -2,7 +2,7 @@
 
 - **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores) y la
   parte de K4 que espera el despliegue automático andando (A5). La ampliación «Roles y permisos» (D5, P1 a P6, S1 y sus
-  correcciones S1a a S1f) está terminada. Las ampliaciones «Copias de seguridad en Google Drive» (C1 a C17, D6 y S2) y «Secretos y ajustes
+  correcciones S1a a S1f) está terminada. Las ampliaciones «Copias de seguridad en Google Drive» (N1, N2, C1 a C17, D6 y S2) y «Secretos y ajustes
   públicos desde Administración» (D7, T1 a T5 y S3) están planificadas: ninguna de sus tarjetas está hecha. Cada
   tarjeta dice si está hecha.
 - **Alcance:** el backend, la conexión de las 20 pantallas aprobadas con él, los 14 cambios de pantalla
@@ -14,7 +14,8 @@
   alertas, auditoría (también la de los cambios de roles y permisos), trabajo sin conexión, pantalla de
   indicadores, notificaciones push.
 - **Ampliaciones pedidas que siguen:** [ampliaciones.md](ampliaciones.md).
-- **También planificada, pendiente:** «Diagramas BPMN» (W1 a W10, D10 y S6).
+- **También planificadas, pendientes:** «Auditoría» (D8, H1 a H12 y S4), «Anomalías por permiso» (D9, X1 a X7 y S5)
+  y «Diagramas BPMN» (W1 a W10, D10 y S6).
 
 ## Cómo está armado
 
@@ -53,6 +54,9 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Tipos de las tablas (`src/backend/db/schema.ts`) | B1 crea, B2 completa | Un archivo por dueño: `db/tables/<f>.ts` y `db/tables/common.ts`. La rebanada cambia solo el suyo; `common.ts`, por PR propio |
 | Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04); K3, los datos de cada tipo (`shared/anomalies/anomalyData.ts`) | Solo los usan; un dato nuevo de un tipo se agrega en `anomalyData` |
 | Servicios comunes del backend (anomalías, parámetros, stock, versión del catálogo, numeradores, archivos, tiempo real, lectura de fotos) | B3, B4, R1 | Solo los llaman |
+| Auditoría: `src/backend/app/audit.ts` (`audit`, `auditSummary`) y los catálogos por glob (`src/shared/<f>/auditTypes.ts`, `src/backend/<f>/auditTables.ts`) | H3 | Desde H3, la tarjeta que agrega una ruta que no es `GET` le pone su `audit(...)` y llena los dos archivos de su funcionalidad; las de las copias, C17 |
+| Los códigos que las pantallas nunca provocan (`src/backend/app/suspiciousCodes.ts`) | La primera que llega entre H3 y X6 | La otra lo importa: el `skip` de la auditoría y los códigos sospechosos de las anomalías leen la misma lista |
+| Anomalías: el catálogo de tipos (`src/shared/anomalies/anomalyCatalog.ts`) y el pegamento (`src/backend/app/anomalies.ts`) | X3 | Cada grupo de tipos en su archivo (`<área>AnomalyKinds.ts`), sumado con una línea en el catálogo; X6 y X7 suman sus llamadas al pegamento |
 | Datos inventados | B2: `db/seed/common.ts` | La rebanada: `db/seed/<f>.ts`, que crea todo lo que necesita además de lo común (nunca depende del de otra) |
 | Contrato (`src/shared/<f>/`) | La rebanada de `<f>` | Los tipos que importan otras funcionalidades (`shared/sell/types.ts`: `Product`, `Customer`, `PaymentMethod`, `PricingSettings`; `shared/catalog`, `shared/customers`, `shared/invoices`) solo cambian agregando campos |
 | `src/frontend/features/<f>/` | Su rebanada | Las tareas de diseño tocan componentes y datos de `mocks/`, **nunca `api.ts`**; una acción nueva sale como evento (`onX`) que conecta la rebanada |
@@ -64,7 +68,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `lib/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
 | Workflows de GitHub | Uno por propósito: revisión (B0), visuales y publicación (B5), recorridos completos (B8), despliegue (I1, I3) | No tocan los de otro |
 | `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14, T5 y W4, nunca a la vez | — |
-| Avisos por permiso en cualquier pantalla (`NoticePlace`, la suma de tipos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su `src/shared/<f>/noticeKinds.ts` |
+| Avisos por permiso en cualquier pantalla (`NoticePlace`, la lista de grupos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su grupo `src/shared/<f>/<f>NoticeKinds.ts`, sumado con una línea en `shared/notices/noticeKinds.ts` |
 | `data/secrets/` (`backend/app/secretFiles.ts`) | C3 | Solo lo usan (C8, T3, T4) |
 | Tablas del negocio y técnicas (`backend/backup/tableKinds.ts`) | C4 | Una tabla nueva se clasifica en el PR de su migración: una línea |
 | `backend/backup/routes.ts` y `backend/backup/onStart.ts` | C8 y C12 los crean | C16 suma sus rutas; C13 y C14, una línea cada una en `onStart.ts` |
@@ -897,22 +901,22 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
   estado de conectar, la hora de la copia de cierre sin horario) llevan además los resguardos de RF-CF-17 cuando
   llegue ese campo.
 - **Auditoría y anomalías, detrás de una costura:**
-  - La auditoría (ADR-0050, aceptada) y las anomalías por permiso (en diseño) todavía no están construidas. Ninguna
-    tarjeta las espera, salvo C17.
+  - La auditoría (ADR-0050) y las anomalías por permiso (ADR-0052) todavía no están construidas: sus tarjetas están en
+    «Ampliación: auditoría» y «Ampliación: anomalías por permiso». Ninguna tarjeta las espera, salvo C17.
   - **Problemas:** las fallas («Anomalías» en ADR-0048 §11.10) pasan por `reportBackupProblem` (C5). Hasta C17 solo
     quedan en `backup_run`: el estado y el registro de «Copias de seguridad» las muestran, y Anomalías no.
   - **Quién hizo qué:** hasta C17, las rutas llevan solo `allow(...)`. La auditoría registra solo lo que hacen las
     personas en la aplicación: el trabajo del sistema y el de la terminal (la restauración por SSH, `deploy/sql.sh`)
     nunca se auditan; la restauración por SSH deja solo su aviso.
-  - **Avisos:** lo informativo usa ya «Avisos por permiso» (`permission_notice`, `openNotice`,
-    `src/shared/notices/noticeKinds.ts`).
+  - **Avisos:** lo informativo usa ya «Avisos por permiso» (módulo `src/modules/notices/`, ADR-0056):
+    `permission_notice`, `openNotice`, `src/shared/notices/noticeKinds.ts` y el grupo del área.
 
 **Paralelización:**
 - C1 va primero (ADR-0048 §13): nada de lo que depende de Google se construye antes de su resultado.
-- C2 (avisos en cualquier pantalla) y C3 (`data/secrets/`) no dependen de Google y corren desde el primer día. Las
-  usan también los secretos.
-- Con C1 mergeada corren a la vez D6 (solo `features/backup/` y su línea del menú), C4 (`tableKinds.ts`), C5
-  (`src/shared/backup/` y el modelo), C12 (archivos que faltan) y C15 (Privacidad).
+- N1 (el módulo de avisos) y C3 (`data/secrets/`) no dependen de Google y corren desde el primer día. Después N2
+  (Ferrebress pasa al módulo) y después C2 (avisos en cualquier pantalla). C2 y C3 los usan también los secretos.
+- Con C1 mergeada corren a la vez C4 (`tableKinds.ts`), C12 (archivos que faltan) y C15 (Privacidad). Con C1 y C2
+  mergeadas, D6 (solo `features/backup/` y su línea del menú) y C5 (`src/shared/backup/` y el modelo).
 - Después de C5, C6 (horario) y C7 (cliente de Drive), en carpetas distintas. Después de C7, C8 (conectar, dueña de
   `routes.ts`) y C9 (la copia).
 - Después de C9, C10 (retención) y C11 (prueba de restauración) a la vez. Después C13 (temporizador) y C14 (SSH).
@@ -920,17 +924,21 @@ ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas s
 
 | Ola | Tarjetas |
 |---|---|
-| 0 | C1 · C2 · C3 |
-| 1 (C1 mergeada) | D6 · C4 · C5 · C12 · C15 |
-| 2 | C6 · C7 |
-| 3 | C8 · C9 |
-| 4 | C10 · C11 |
-| 5 | C13 · C14 |
-| 6 | C16 |
-| 7 | S2 · C17 (cuando estén la auditoría y las anomalías por permiso) |
+| 0 | C1 · N1 · C3 |
+| 1 (C1 mergeada) | N2 · C4 · C12 · C15 |
+| 2 | C2 |
+| 3 (C1 y C2 mergeadas) | D6 · C5 |
+| 4 | C6 · C7 |
+| 5 | C8 · C9 |
+| 6 | C10 · C11 |
+| 7 | C13 · C14 |
+| 8 | C16 |
+| 9 | S2 · C17 (cuando estén la auditoría y las anomalías por permiso) |
 
 ```mermaid
 graph LR
+  N1 --> N2
+  N2 --> C2
   C1 --> D6
   C2 --> D6
   C1 --> C4
@@ -959,10 +967,11 @@ graph LR
   C15 --> S2
   C16 --> S2
   C16 --> C17
-  AUD["Auditoría y anomalías por permiso"] --> C17
+  H3["H3 (auditoría)"] --> C17
+  X4["X4 (anomalías por permiso)"] --> C17
 ```
 
-**C1 · Prueba con un cliente real de Google** (ADR-0048 §13, RF-CF-05, RF-CF-11) — S · pendiente
+**C1 · Prueba con un cliente real de Google** (ADR-0048 §13, RF-CF-05, RF-CF-11) — S · hecha
 - **Depende de:** aprobación del plan y la parte «antes de C1» de A11.
 - **Lee:** ADR-0048 (sobre todo «Verificación del comportamiento de Google», §2, §3, §9 y §13), ADR-0031 §1;
   `deploy/oracle/README.md` (§5 y «Tu terminal por SSH»).
@@ -979,21 +988,66 @@ graph LR
   - que el segundo proyecto de A11, con la misma cuenta, no vea la carpeta.
 - **Listo cuando:** el PR trae la tabla de resultados, punto por punto. Si algo no se comporta como dice ADR-0048, el
   ADR vuelve al responsable y no empieza ninguna tarjeta que dependa de C1.
+- **Resultado:** los 17 puntos coinciden con ADR-0048; qué se probó y qué no, en
+  [sonda-google-drive.md](../analisis/sonda-google-drive.md).
 
-**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4) — S · pendiente
+**N1 · Módulo de avisos, sin uso** (ADR-0056 §2, §3 y §7, ADR-0047 §9) — S · pendiente
 - **Depende de:** aprobación del plan. No espera a C1.
-- **Lee:** ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts` y `openNotice.ts`,
-  `features/admin/components/PermissionNotices.tsx`.
+- **Lee:** ADR-0056, `src/modules/notices/README.md`, `src/modules/access/` (la forma), ADR-0047 §1 y §9;
+  `src/shared/notices/`, `src/backend/app/noticesOf.ts` y `openNotice.ts`.
 - **Dueña de:**
-  - `PermissionNotices` pasa a `domain/PermissionNotices/` (`git mv`), así lo usa cualquier pantalla;
-  - `noticesOf` con un lugar, para que cada pantalla mande solo los suyos;
-  - los lugares `backups` y `secrets` en `NoticePlace`;
-  - `src/shared/backup/noticeKinds.ts` y `src/shared/secrets/noticeKinds.ts`, vacíos, sumados en `noticeKinds.ts`.
-    Así C5 y T1 llenan cada uno el suyo sin tocar el archivo común.
-- **Pruebas:** las de los avisos de hoy sin cambios (RF-US-21); un aviso de un lugar no sale en otro; las visuales de
-  Administración sin cambios.
+  - `src/modules/notices/` (`shared/`, `server/`, `migrations/`) como lo describe su README: `declareNoticeKind`,
+    `buildNoticeKinds`, `noticeDayBounds`, `clampNoticeDays`, `NoticesTables`, `NoticeSetup`, `addNotice`, `listNotices`,
+    `noticesFixtures.ts` y la migración que crea `permission_notice` solo si falta; el README deja de decir «no está
+    separado»;
+  - `moduleTests` de `eslint.config.js`: de `accessFixtures.ts` a `*Fixtures.ts`.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (con un anfitrión inventado, citan ADR-0056 y ADR-0047 §9): un aviso llega solo a quien tiene el permiso
+  de su tipo; con `places`, solo los de esos lugares; se ve hasta los `days` días; más nuevos primero; un tipo que no
+  está y parámetros fuera de forma se saltan; sin tipos visibles no consulta; `addNotice` vuelve atrás con su
+  transacción; `buildNoticeKinds` falla con un id repetido, un permiso o un lugar vacíos; `clampNoticeDays` en sus
+  bordes; la migración no falla si la tabla ya existe. Cobertura del módulo al 100 %.
 
-**C3 · Carpeta de secretos `data/secrets/`** (RF-CF-16, ADR-0049 §3.2 y §3.6, ADR-0048 §3.3) — S · pendiente
+**N2 · Ferrebress pasa al módulo de avisos** (ADR-0056 §2, §5 y §7, ADR-0047 §9, RF-US-21) — S · pendiente
+- **Depende de:** N1.
+- **Lee:** ADR-0056; `src/modules/notices/README.md`; `src/backend/app/access.ts` y `src/backend/roles/onStart.ts`
+  (cómo se conecta un módulo).
+- **Dueña de:**
+  - `src/shared/notices/noticeKinds.ts`: `buildNoticeKinds(roleNoticeKinds)`; `ownerRoles` pasa a
+    `src/shared/roles/roleNoticeKinds.ts`, sin cambiar su permiso, su lugar ni sus textos;
+  - `src/shared/notices/noticeDays.ts`: el id del ajuste con `noticeDayBounds`; `noticeDaysOf` se va
+    (`clampNoticeDays`);
+  - `src/backend/app/notices.ts` (`noticeSetup` y el paso de la base al tipo del módulo); `openNotice.ts` y
+    `noticesOf.ts` siguen con su nombre y su firma sobre `addNotice` y `listNotices`;
+  - `NoticesTables` en `db/schema.ts`, fuera de `db/tables/app.ts`; la fila de la tabla pasa a
+    `db/tables/notices.test.ts`;
+  - la línea de `src/modules/` en `src/CONVENTIONS.md` suma `notices`.
+- **Pruebas:** quedan sin cambios `noticeKinds.test.ts` (RF-US-21, ADR-0047 §9), `admin/adminOf.test.ts` (ADR-0047 §9,
+  RF-US-21), `roles/onStart.test.ts` (RF-US-21, RF-US-30), `readParams.test.ts` (RF-CF-04) y `migrate.test.ts`
+  (ADR-0022 §6); `noticesOf.test.ts` queda con RF-US-21 y la lectura de `noticeDays` (ADR-0047 §9), lo genérico ya lo
+  prueba el módulo; `tables/notices.test.ts` (ADR-0022 §6); los recorridos y las visuales de Administración sin
+  cambios.
+- **Listo cuando:** nada cambia en pantalla ni en la base, y nada de Ferrebress fuera del pegamento importa
+  `@modules/notices`.
+
+**C2 · Avisos por permiso en cualquier pantalla** (ADR-0047 §9, ADR-0048 §11.10, ADR-0049 §3.4, ADR-0056) — S · pendiente
+- **Depende de:** N2 de ADR-0056 (Ferrebress ya usa `src/modules/notices/`). No espera a C1.
+- **Lee:** ADR-0056 y `src/modules/notices/README.md`; ADR-0047 §9; `src/shared/notices/`, `src/backend/app/noticesOf.ts`
+  y `openNotice.ts`, `features/admin/components/PermissionNotices.tsx`.
+- **Dueña de:**
+  - `PermissionNotices` pasa a `domain/PermissionNotices/` (`git mv`, con su `.module.css`). Recibe `notices` y `place`
+    por props (domain no lee el store de Administración); `AdminDesktop` y `AdminPhone` le pasan `useAdmin().notices`;
+  - el pegamento `noticesOf(db, { permissions, now, places })` pasa los lugares a `listNotices` del módulo (ya filtra
+    por lugar): cada pantalla manda solo los suyos; `adminOf`, los de Administración (`users`, y `aiExamples` cuando
+    exista);
+  - los lugares `backups` y `secrets` en `NoticePlace`;
+  - `src/shared/backup/backupNoticeKinds.ts` y `src/shared/secrets/secretNoticeKinds.ts` (nombres únicos en `src/`),
+    cada uno un grupo vacío de `declareNoticeKind`, sumados en `buildNoticeKinds(...)` de
+    `src/shared/notices/noticeKinds.ts`. Así C5 y T1 llenan cada uno el suyo sin tocar el archivo común.
+- **Pruebas:** las de los avisos de hoy sin cambios (RF-US-21); en el pegamento, un aviso de un lugar no sale en otro
+  (el filtro ya lo prueba el módulo); las visuales de Administración sin cambios.
+
+**C3 · Carpeta de secretos `data/secrets/`** (RF-CF-16, ADR-0049 §3.2 y §3.6, ADR-0048 §3.3) — S · hecha
 - **Depende de:** aprobación del plan. No espera a C1: no depende de Google.
 - **Lee:** ADR-0049 §1–3, ADR-0048 §3; `src/backend/app/` (cómo se lee `env`), `deploy/README.md` (permisos de `data/`).
 - **Dueña de:** `src/backend/app/secretFiles.ts`:
@@ -1049,7 +1103,7 @@ RF-US-29) — M · pendiente
     - `backupSettings.ts`: los 17 ajustes de §8, con el inicial de producción y de pruebas según
       `BACKUP_ENVIRONMENT`, mínimo y máximo, guardados en `param`; y los otros números de las copias, declarados
       arriba;
-    - `noticeKinds.ts`: los avisos de §11.10, con `backups.manage` y el lugar `backups`: anual que se borra pronto,
+    - `backupNoticeKinds.ts`: los avisos de §11.10, con `backups.manage` y el lugar `backups`: anual que se borra pronto,
       resguardo mensual o anual, ajuste cambiado (con quién, antes y después), horario del local cambiado, Drive
       conectado o desconectado por una persona, restauración por SSH;
     - `schemas.ts` y `types.ts` de la pantalla y sus acciones;
@@ -1282,15 +1336,15 @@ RF-US-29) — M · pendiente
 **C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · pendiente
 - **Depende de:**
   - C16;
-  - el módulo de auditoría construido (ADR-0050; `audit(...)` en las rutas);
-  - las anomalías por permiso construidas, con los tipos que se ven con un permiso propio (su paso «los tipos de las
+  - el módulo de auditoría conectado (H3; `audit(...)` en las rutas);
+  - las anomalías por permiso construidas, con los tipos que se ven con un permiso propio (X4; su paso «los tipos de las
     copias»).
 - **Lee:** ADR-0048 §11.9 y §11.10, ADR-0050 y el de anomalías por permiso, como estén aprobados; `src/backend/backup/`.
 - **Dueña de:**
   - **Auditoría:** `audit(...)` en cada ruta de `backup/routes.ts` que cambia algo; la cabeza de la cadena en el
     `.json` de cada copia. La restauración por SSH y lo que hace el sistema solo (copias programadas, pruebas,
     retención) no se auditan.
-  - **Anomalías:** los tipos de las copias, vistos y revisados con `backups.manage`, en `src/shared/backup/anomalyKinds.ts`.
+  - **Anomalías:** los tipos de las copias, vistos y revisados con `backups.manage`, en `src/shared/backup/backupAnomalyKinds.ts`.
     `reportBackupProblem` pasa a abrirlos.
 - **Pruebas:** cada acción de una persona de §11.9 queda en la auditoría con quién, y la restauración por SSH no; cada falla de §11.10 abre su anomalía, que ve solo
   quien tiene `backups.manage`; revisarla pide confirmar.
@@ -1317,8 +1371,8 @@ número nuevo es el tiempo máximo de la prueba de un secreto: un ajuste acotado
 número se configura en Administración».
 
 **Paralelización:**
-- Usa C2 (avisos en cualquier pantalla) y C3 (`data/secrets/`) de las copias, que corren desde el primer día. Nada
-  espera a la prueba de Google (C1).
+- Usa C2 (avisos en cualquier pantalla, después de N1 y N2) y C3 (`data/secrets/`, desde el primer día) de las
+  copias. Nada espera a la prueba de Google (C1).
 - Después de C2 corren a la vez D7 (`features/secrets/` y la tarjeta de datos públicos de Administración, con datos de
   prueba) y T1 (`src/shared/secrets/`).
 - T2 y T3 van en orden: T3 lee el repositorio que T2 pasa a la base.
@@ -1326,15 +1380,19 @@ número se configura en Administración».
 
 | Ola | Tarjetas |
 |---|---|
-| 0 | C2 · C3 (de las copias) |
-| 1 | D7 · T1 |
-| 2 | T2 |
-| 3 | T3 |
-| 4 | T5 · T4 (cuando esté R2b) |
-| 5 | S3 |
+| 0 | N1 · C3 (de las copias) |
+| 1 | N2 (de las copias) |
+| 2 | C2 (de las copias) |
+| 3 | D7 · T1 |
+| 4 | T2 |
+| 5 | T3 |
+| 6 | T5 · T4 (cuando esté R2b) |
+| 7 | S3 |
 
 ```mermaid
 graph LR
+  N1 --> N2
+  N2 --> C2
   C2 --> D7
   C2 --> T1
   D7 --> T2
@@ -1376,7 +1434,7 @@ graph LR
     - `permissions.ts` (exclusivo, con `confirm`) y su fila en permisos.md;
     - el catálogo de secretos (el token de GitHub; la clave de IA la suma T4), cada uno con su archivo, su nombre de
       `env` y su largo máximo;
-    - `noticeKinds.ts` (cargado, reemplazado o borrado: qué secreto y quién, nunca su valor; lugar `secrets`);
+    - `secretNoticeKinds.ts` (cargado, reemplazado o borrado: qué secreto y quién, nunca su valor; lugar `secrets`);
     - `schemas.ts` y `types.ts` de la pantalla;
     - el tiempo máximo de la prueba de un secreto, acotado.
   - El glosario en `src/CONVENTIONS.md`.
@@ -1458,6 +1516,607 @@ pendiente
   Si T4 llega después, la revisa un agente que no la construyó, con el área servidor.
 - **Listo cuando:** como S1.
 
+### Ampliación: auditoría
+
+Pedida por el responsable (CU-21, RF-AU-01 a RF-AU-22, [permisos.md](../requerimientos/permisos.md) `audit.manage`,
+[ADR-0050](../adr/0050-auditoria.md)). Sigue el proceso de una ampliación (Constitución 2.4): análisis y diseño
+aprobados; estas tarjetas son la planificación, **pendientes**. Va en una sección propia, separada de «Anomalías por
+permiso»: cada una tiene su ADR, su módulo y su auditoría de seguridad, y se cruzan en pocos puntos, listados en
+[Cruces entre la auditoría y las anomalías](#cruces-entre-la-auditoría-y-las-anomalías).
+
+**Todas las tarjetas de esta ampliación:**
+- Las que tienen rutas o pantalla siguen la [receta de una rebanada](#receta-de-una-rebanada) y «Una pantalla nueva con
+  permisos» de `src/CONVENTIONS.md`.
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta. La cobertura queda en 100 %; la del módulo, con sus propias
+  pruebas, sin Ferrebress.
+- **Cambio visible:** antes del PR, capturas para que las apruebe el responsable, como en las copias: «actual» y «con
+  cambios» (en una pantalla nueva, solo «con cambios»), claro y oscuro, 1366 × 768 y 390 × 844, escala 2. El celular
+  tiene todo lo de la computadora; en Actividad, los filtros van en una hoja.
+- **El módulo** (`src/modules/audit/`) no sabe nada de Ferrebress. En el servidor lo importa solo
+  `src/backend/app/audit.ts`; las pantallas y `src/shared/` importan solo su `shared/`.
+- **Números:** los dos de RF-AU-16 son de seguridad (RF-CF-17): permiso `audit.manage`, confirmación y aviso por
+  permiso. Los crea H10, con su campo.
+- **Toda ruta nueva:** desde que H3 está mergeada, la tarjeta (de este plan o de otra ampliación) que agrega una ruta que
+  no es `GET` le pone su `audit(...)` después del `allow`, declara su tipo de acción y, si la persona cambia una tabla a
+  mano, la declara en el `auditTables.ts` de su funcionalidad. Las de `backup/routes.ts`, C17.
+- **Nada del sistema:** las tareas del día, al arrancar, las copias, las migraciones y los datos inventados no pasan
+  por un `audit` (RF-AU-02). Ninguna lectura se registra (RF-AU-03).
+
+**Paralelización:**
+- H1 (el módulo) corre desde el primer día: toca solo `src/modules/audit/` y su regla de ESLint.
+- Después de H1 corren a la vez H2 (consultas y cadena, solo el módulo) y H3 (el pegamento de Ferrebress).
+- Después de H3 corren a la vez H4 (`lib/http`), H5, H6 y H7 (cada una los `routes.ts` de sus funcionalidades). H8
+  cierra la cobertura de las rutas cuando están las tres.
+- D8 (diseño) corre desde la aprobación del plan. H9 junta D8, H2 y H3 en la pantalla; H10 y H11 la siguen.
+- H12 (Privacidad) va cuando todo se registra (H8). S4 cierra.
+- Las esperas de otras secciones (G, L, N, U) son el orden que menos retrabajo da; si una de esas extracciones no entra
+  al plan, su espera se borra.
+
+**Con las otras secciones del plan** (PR abiertos):
+- **Pedidos seguros (G, ADR-0054):** H3 después de G4: `audit` reconoce el rechazo por el `ApiError` y la respuesta
+  repetida por la `Idempotency-Key`, que G3 y G4 pasan al módulo; escrito después, no se reescribe. H5 a H7 nunca a la
+  vez que G3, que cambia un import en cada `routes.ts`. H4 después de G5: `lib/http` toma el nombre de la cabecera de
+  `@modules/audit/shared`, que G5 deja importar a `lib/`.
+- **Ingreso (L, ADR-0053):** `session.ref` y `session.confirmed_with` las suma la primera que se construye entre L2 y
+  H3, como dice esa sección. H3 nunca está abierta a la vez que L2 o L4 (las dos tocan la sesión y la confirmación). Lo
+  recomendado: H3 después de L4, así `confirmed_with` se escribe una vez, dentro de la confirmación del módulo; si L2 no
+  empezó cuando H3 está lista, H3 va primero y L2 y L4 las llevan al módulo. H7 después de L5: las líneas `audit` de
+  `backend/login/` se escriben una vez, sobre las rutas finales.
+- **Avisos (N, ADR-0056):** H10 espera a C2 (que espera a N2): su aviso usa el grupo de avisos del área y el lugar de
+  Administración tal como los dejan.
+- **Kit de pantallas (U, ADR-0055):** D8, H4, H7 (solo la llamada de «Cancelar»), H9, H10 y H12 tocan `src/frontend` y
+  siguen su regla de horario: no abren PR mientras U1, U2, U5 o U6 están abiertas. D8 empieza con U5 mergeada, como D6 y
+  D7: es la pantalla que más piezas importa. Las de solo servidor (H1 a H3, H5, H6, H8, H11) chocan solo con U1
+  (`@shared/money`, `@shared/dates`).
+- **Copias (C):** C17 pone `audit(...)` en `backup/routes.ts` y la cabeza de la cadena en los metadatos de cada copia
+  (ADR-0050 §6 y §12): espera a C16, H3 y X4. Ninguna tarjeta de esta sección la repite.
+- **Procesos (ADR-0051, «Ampliación: diagramas BPMN»):** si sus rutas llegan después de H3, llevan su `audit(...)` (ADR-0051 §8);
+  si llegan antes, H8 se las pone.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 | H1 · D8 (con U5 mergeada) |
+| 1 | H2 · H3 (con G4 mergeada) |
+| 2 | H4 (con G5) · H5 · H6 · H7 (con L5) · H9 |
+| 3 | H8 · H10 (con C2) |
+| 4 | H11 (con X4) · H12 · C17 (con C16 y X4) |
+| 5 | S4 |
+
+```mermaid
+graph LR
+  H1 --> H2
+  H1 --> H3
+  G4["G4 (pedidos seguros)"] --> H3
+  H3 --> H4
+  G5["G5 (pedidos seguros)"] --> H4
+  H3 --> H5
+  H3 --> H6
+  H3 --> H7
+  L5["L5 (ingreso)"] --> H7
+  H5 --> H8
+  H6 --> H8
+  H7 --> H8
+  D8 --> H9
+  H2 --> H9
+  H3 --> H9
+  H9 --> H10
+  C2 --> H10
+  H10 --> H11
+  X4["X4 (anomalías)"] --> H11
+  H8 --> H12
+  H3 --> C17
+  X4 --> C17
+  H4 --> S4
+  H8 --> S4
+  H11 --> S4
+  H12 --> S4
+```
+
+**H1 · Módulo de auditoría: registrar una acción, sin uso** (RF-AU-01, RF-AU-04, RF-AU-05, RF-AU-10, RF-AU-13,
+RF-AU-20, RF-AU-22; ADR-0050 §1 a §4, §6 y §11) — L · pendiente
+- **Depende de:** aprobación del plan.
+- **Lee:** ADR-0050, ADR-0047 §1 y §7, `src/modules/access/` (la forma de un módulo y su README); `eslint.config.js` (las
+  reglas de `src/modules`), `src/backend/db/dialect.ts`, `migrate.ts`.
+- **Dueña de:**
+  - **`src/modules/audit/shared/`:** `types.ts` y `buildAuditCatalog.ts` (lanza con un id o un ícono repetido);
+  - **`src/modules/audit/server/`:** `tables.ts`, `auditSetup.ts`, `createAudit.ts`, `auditGuard.ts` (abre el contexto
+    con `AsyncLocalStorage` solo mientras corre el manejador; `done`, o `rejected` con su código; `skip`),
+    `auditedDialect.ts` y `noteWrite.ts` (antes y después de cada alta, alta que choca, cambio y baja de una tabla de
+    `edits`; `secret` y `personal` solo como `{ "changed": true }`; `ignore`; los destinos con `targetsOf`; lo que no
+    sabe leer lanza con `strict` y, sin él, queda «cambio sin detalle»), `sealEntry.ts` (la entrada, sus cambios y la
+    cabeza en una transacción, con el bloqueo de `audit_head`), `auditSummary`, `notePermission` e `isAuditGuard`;
+    `auditFixtures.ts`;
+  - **`src/modules/audit/migrations/<ts>_audit_log.ts`:** `audit_entry`, `audit_change`, `audit_target` y `audit_head`
+    con sus índices (ADR-0050 §4);
+  - **`src/modules/audit/README.md`** en inglés, para el agente de otro proyecto (ADR-0050 §2);
+  - **ESLint:** el módulo importa solo de sí mismo, `kysely` (sin `sql`), `hono`, `valibot`, `node:crypto` y
+    `node:async_hooks`; `shared/`, solo `valibot`. Si la regla por módulo de L1 ya está, la lista va en el README; si no,
+    en la regla. `moduleTests` con `*Fixtures.ts`, si N1, G2 o L1 no lo hicieron.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (con un anfitrión inventado de dos tablas y sus rutas):
+  - RF-AU-05, ADR-0050 §3: cada forma de escritura (alta, alta que choca y actualiza, cambio, baja; en transacción,
+    suelta y revertida); una acción con varias transacciones; solo los campos que cambiaron; `secret`, `personal` e
+    `ignore`; los destinos de cada fila; el resumen de `auditSummary` y su cambio de tipo; fuera de un `audit`, nada
+    (con `strict`, lanza);
+  - RF-AU-10: un rechazo del manejador queda `rejected` con su código; una transacción confirmada y otra que falla
+    dejan el error y lo guardado;
+  - RF-AU-02: sin contexto, el *driver* no anota nada; `skip` no escribe;
+  - RF-AU-13: la cadena enlaza cada entrada con la anterior; dos acciones a la vez quedan en orden;
+  - RF-AU-20: `buildAuditCatalog` con un id o un ícono repetido;
+  - RF-AU-22: solo `text` e `integer`, sin SQL crudo.
+- **Listo cuando:** un agente puede enchufar la parte de registrar leyendo solo el README.
+
+**H2 · Módulo de auditoría: buscar, leer, revisar la cadena y borrar vencidas** (RF-AU-13, RF-AU-15, RF-AU-19,
+RF-AU-21; ADR-0050 §6, §7, §9 y §10) — M · pendiente
+- **Depende de:** H1.
+- **Lee:** ADR-0050 §4, §6, §7, §9 y §10; `src/modules/audit/`.
+- **Dueña de:** en el módulo, `shared/auditSchemas.ts` (`auditFilterSchema`: fechas, hecho por, hecho a, tipo, grupo,
+  resultado; de a 100 como mucho; textos ≤ 100) y `server/searchEntries.ts`, `readEntry.ts`, `verifyChain.ts`,
+  `pruneEntries.ts`; el README con esas funciones.
+- **Pruebas:**
+  - RF-AU-19: cada filtro, solo y combinado; de a 50, por `seq` hacia atrás, con el siguiente; el detalle con sus
+    cambios y destinos;
+  - RF-AU-13: la cadena entera; una entrada cambiada, borrada o metida por fuera da la primera que no coincide; después
+    de borrar vencidas, se revisa desde el corte;
+  - RF-AU-15: `pruneEntries` borra solo lo anterior al corte y como mucho `max`; el corte queda en la cabeza;
+  - RF-AU-21: 33.000 entradas por año, diez años, se revisan en menos de 10 s (medido en la prueba, sin fijar el
+    número).
+
+**H3 · Ferrebress conecta el módulo de auditoría** (RF-AU-04, RF-AU-06 a RF-AU-09, RF-AU-11, RF-AU-14, RF-AU-20;
+ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · pendiente
+- **Depende de:** H1. G4. Nunca a la vez que L2 o L4 (arriba).
+- **Lee:** ADR-0050, ADR-0047 §1 y §8, ADR-0043 §3; `src/modules/audit/README.md`, `src/modules/access/` (`createAllow`,
+  `accessSetup.ts`, `README.md`); `src/backend/app/access.ts`, `appEnv.ts`, `server.ts`, la `Idempotency-Key` y el
+  `ApiError` como los deja G4; `src/backend/db/` (dónde se abre la base), `db/schema.ts`; las rutas de confirmar y de
+  entrar de `backend/login/`.
+- **Dueña de:**
+  - **`src/backend/app/audit.ts`**, el único archivo que conecta el módulo: `createAudit` con el catálogo y las tablas;
+    `whoOf` (la cuenta de la sesión al terminar el manejador); `whereOf` (dispositivo, `session.ref`, la IP de ADR-0043
+    §3, la ruta como se declaró); `reasonsOf` (cada permiso anotado, los roles que lo dan con `withNeeds` y sus nombres
+    de entonces, la confirmación; `allow.signedIn` dice «cualquiera que entra»); `skip` (sin persona, 401,
+    `confirm_needed`, respuesta repetida por la `Idempotency-Key` y los códigos de
+    `src/backend/app/suspiciousCodes.ts`, que crea si X6 no lo hizo); `strict` en pruebas y desarrollo. Exporta `audit`
+    y `auditSummary`.
+  - **La base:** el *dialect* envuelto con `auditedDialect` donde se abre; `AuditTables` en `db/schema.ts`.
+  - **`access`:** `AccessSetup.onPermissionUsed(id)`, opcional, que llaman `allow` y cada control de una operación con
+    el permiso que dejó pasar; su README y sus pruebas; `app/access.ts` lo conecta a `notePermission`.
+  - **`session`:** `ref` (UUID v7 al crearla) y `confirmed_with` (huella o Google, al confirmar), en una migración de
+    Ferrebress o del módulo de ingreso, según L2 (arriba); sus tipos.
+  - **Los catálogos:** `src/shared/audit/auditTypeCatalog.ts` junta por glob los `src/shared/<f>/auditTypes.ts` con
+    `buildAuditCatalog`; `src/backend/app/auditTables.ts` junta los `src/backend/<f>/auditTables.ts`. Los dos empiezan
+    vacíos.
+  - En `src/CONVENTIONS.md`: el módulo en la línea de `src/modules/`, la regla «toda ruta que no es `GET` lleva
+    `audit(...)` después de `allow`» en «Backend» y el glosario (Auditoría → `audit`, Tipo de acción → `auditType`,
+    Entrada → `entry`, Destino → `target`, Resumen → `auditSummary`).
+- **Pruebas** (con una ruta inventada de las pruebas que cambia una tabla declarada):
+  - RF-AU-04, RF-AU-07: quién y dónde, con la IP y `session.ref` (que no sirve para entrar: con él no se entra);
+  - RF-AU-08: el permiso y los roles que lo daban, también por lo que necesita; la confirmación con su método y su
+    hora; «cualquiera que entra»;
+  - RF-AU-11, ADR-0050 §4: lo que va en `skip` no escribe (401, `confirm_needed`, respuesta repetida, cada código de
+    `suspiciousCodes`);
+  - RF-AU-20: cada tipo usado está declarado, cada declarado se usa, ningún ícono se repite, un `edits` que nombra una
+    tabla sin declarar falla;
+  - RF-AU-14: en una tabla con `personal`, una columna sin clasificar hace fallar la prueba;
+  - ADR-0047 §1: `onPermissionUsed` recibe el permiso de `allow` y el de cada control; sin él, `access` anda igual;
+  - `migrate.test.ts` con las tablas del módulo y las columnas de `session`; las pruebas de siempre sin cambios.
+
+**H4 · Hora del dispositivo** (RF-AU-06, RF-GE-03, RF-US-29; ADR-0050 §4) — S · pendiente
+- **Depende de:** H3 y G5. Sin otro PR abierto sobre `lib/http`.
+- **Lee:** ADR-0050 §4 «Dónde», RNF-15; `src/frontend/lib/http/`, el cobro que espera la conexión, el pedido que se
+  repite después de confirmar; `src/backend/app/audit.ts`.
+- **Dueña de:** `actedAtHeader` en `src/modules/audit/shared/`; en `lib/http`, la cabecera `Acted-At` en cada acción,
+  con el instante del primer intento (lo guarda la acción pendiente); en `app/audit.ts`, la lectura de la cabecera:
+  vale entre 8 días antes y 5 minutos después de la hora del servidor; fuera de eso, nula.
+- **Pruebas:** RF-AU-06: el cobro que esperó la conexión guarda la hora de «Cobrar»; lo repetido después de confirmar,
+  la del primer intento; una hora fuera de la ventana queda nula; `lib/http/*.test.ts` con la cabecera (RF-GE-03,
+  RF-US-29).
+
+**H5 · Cada acción de la venta, la caja y los clientes queda registrada** (RF-AU-01, RF-AU-05, RF-AU-10, RF-AU-14;
+ADR-0050 §1 y §8) — M · pendiente
+- **Depende de:** H3. Nunca a la vez que G3.
+- **Lee:** ADR-0050 §1, §1.1, §1.2, §3 y §8; `src/backend/app/audit.ts`; `sell/`, `sales/`, `customers/`, `expenses/`,
+  `invoices/` y `settings/` de `src/backend/` y de `src/shared/`; `db/tables/` de esas tablas.
+- **Dueña de:** en esos `routes.ts`, la línea `audit(...)` de cada ruta que no es `GET`; sus
+  `src/shared/<f>/auditTypes.ts` (texto, grupo, ícono único, tono: anular, devolver y borrar, `destructive`) y
+  `src/backend/<f>/auditTables.ts` (las tablas que la persona cambia a mano, sus nombres en palabras, `targetsOf`; en
+  `customer`, `personal`: `name`, `description`, `cuit`, `logo_hash`); `auditSummary` donde el sistema cambia más que
+  lo tocado (el cobro, la anulación, la devolución, las ventas en papel).
+- **Pruebas:** una por tipo: la acción deja su entrada con el tipo, los destinos y el antes y el después (RF-AU-05); el
+  cobro que una regla rechaza («No hay stock suficiente») queda `rejected` (RF-AU-10); un cambio de un cliente dice
+  qué campo cambió, sin el valor, y su destino no guarda el nombre (RF-AU-14).
+
+**H6 · Cada acción del catálogo y las compras queda registrada** (RF-AU-01, RF-AU-05, RF-AU-10, RF-AU-14; ADR-0050 §1
+y §8) — M · pendiente
+- **Depende de:** H3. Nunca a la vez que G3.
+- **Lee:** como H5, con `catalog/`, `product/`, `lists/`, `orders/`, `receive/`, `count/` y `reading/`.
+- **Dueña de:** como H5, para esas funcionalidades. En `supplier`, `personal`: `name`. `auditSummary` al importar una
+  lista (precios cambiados, productos nuevos, el proveedor como destino; `lists.leftPending` cuando queda pendiente),
+  al recibir, al contar y al confirmar lo leído de una foto (el antes y el después de la corrección, RF-AN-03).
+- **Pruebas:** como H5; además, importar una lista deja una sola entrada con el resumen, no una por precio (RF-AU-05).
+
+**H7 · Cada acción de las personas, el ingreso y las anomalías queda registrada** (RF-AU-01, RF-AU-05, RF-AU-08 a
+RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · pendiente
+- **Depende de:** H3 y L5. Nunca a la vez que G3.
+- **Lee:** como H5, con `admin/`, `roles/`, `login/` (`routes.ts` y `publicRoutes.ts`), `feedback/` y `anomalies/`;
+  `app/frame/ConfirmLayer.tsx` (el «Cancelar» de confirmar).
+- **Dueña de:** como H5, para esas funcionalidades (en `authorized_user`, nombre y correo con su antes y después, RF-AU-14).
+  Además:
+  - las vueltas de Google (entrar y confirmar), `GET` que hacen una acción, con su `audit`;
+  - `POST /api/login/confirm/cancelled` (`allow.signedIn`, con su `audit`) y, en el cliente, la llamada al tocar
+    «Cancelar» en el pedido de confirmar;
+  - la huella que no coincide y la vuelta de Google sin confirmar, como `rejected`;
+  - «Marcar revisada» y los arreglos de un toque, con su `audit` (X4 cambia solo su `allow`).
+- **Pruebas:** RF-AU-09: entrar con huella, con Google y con el QR, y salir; una cuenta no autorizada no deja nada;
+  RF-AU-10: confirmar con otra cuenta de Google, la huella que no coincide y «Cancelar» quedan `rejected`; RF-AU-08:
+  dar un rol con confirmación guarda cómo se confirmó; RF-AU-12: los roles y permisos antes y después; recorrido
+  completo de «Cancelar» en la compu y en el celular.
+
+**H8 · Ninguna ruta queda sin registrar** (RF-AU-01, RF-AU-20; ADR-0050 §1) — S · pendiente
+- **Depende de:** H5, H6 y H7. Si C16 está mergeada, también C17.
+- **Lee:** ADR-0050 §1; `src/backend/app/security.test.ts`, `featureRoutes.ts`.
+- **Dueña de:**
+  - en `security.test.ts`: toda ruta que no es `GET` (también de `publicRoutes.ts`) tiene un `audit` después de su
+    `allow` (`isAuditGuard`); la lista de los `GET` que hacen una acción falla si uno pierde el suyo;
+  - la línea `audit(...)`, su tipo y su tabla de toda ruta de otra ampliación que llegó sin ella (secretos, procesos),
+    salvo las de las copias (C17);
+  - en «Una pantalla nueva con permisos» de `src/CONVENTIONS.md`, el paso de la línea `audit`.
+- **Pruebas:** la prueba falla con una ruta inventada sin `audit` y con un `GET` de la lista que lo pierde; todas las de
+  hoy pasan.
+
+**D8 · Diseño: Actividad y sus números en Administración** (CU-21, RF-AU-13, RF-AU-15, RF-AU-16, RF-AU-18, RF-AU-19,
+RF-US-29) — M · pendiente
+- **Depende de:** aprobación del plan; U5 mergeada (arriba).
+- **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20, P-21), `docs/ux/lineamientos.md`, CU-21,
+  ADR-0050 §9; permisos.md; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/`.
+- **Dueña de:**
+  - **`features/audit/`** con datos de prueba, sin `api.ts` real: la pantalla P-21 «Actividad», en «Más» después de
+    Roles (su línea de `app/menu.ts`, con `audit.manage`). Diseña la lista con el ícono y el tono de cada tipo (rojo lo
+    que borra, ámbar lo que no se hizo); los filtros «Hecho por», «Hecho a», tipo, grupo, fechas y resultado (en el
+    celular, en una hoja); el detalle con Quién, Qué (antes → después, montos y cantidades como en el resto), A quién o
+    a qué con «(hoy: …)» y «Cliente borrado», Cuándo (con «según el dispositivo»), Dónde y Por qué; «Se cambió; no se
+    muestra»; el resumen de lo que cambió el sistema; «No hay actividad con esos filtros.»; «Revisar el registro» con
+    sus dos respuestas.
+  - **Administración:** en `features/admin/components/`, en un archivo nuevo, los dos números de RF-AU-16 con «Entre …
+    y …», su confirmación, «Se borrará la actividad de más de 3 años a partir del…» y el aviso arriba
+    (`PermissionNotices`), con una línea en `AdminDesktop` y `AdminPhone`.
+  - Deja P-21 en el mapa de pantallas como quede aprobada.
+- **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
+  `tests/visual/audit.spec.ts` y en la de Administración.
+
+**H9 · Actividad conectada** (RF-AU-03, RF-AU-04, RF-AU-18, RF-AU-19, CU-21; ADR-0050 §9) — M · pendiente
+- **Depende de:** D8, H2 y H3.
+- **Lee:** CU-21, ADR-0050 §1.2, §8 y §9; la [receta](#receta-de-una-rebanada); `features/audit/`; los montos de
+  `src/shared/money` (o `@modules/es-ar/shared`, si U1 ya está).
+- **Dueña de:**
+  - **`src/shared/audit/`:** `permissions.ts` con `audit.manage` (exclusivo, con `confirm`; su fila pasa de «Propuestos»
+    a la tabla de permisos.md), `schemas.ts` y `types.ts` de la pantalla;
+  - **`src/backend/audit/routes.ts`:** `GET /api/audit/entries`, `GET /api/audit/entry/:id` y `GET /api/audit/check`,
+    con `allow("audit.manage")` y sin `audit`. Responden con los nombres en palabras de cada tabla, campo, registro y
+    rol, los montos y cantidades ya formados, el nombre y el correo actuales de quien actuó, y el nombre de hoy de un
+    cliente o un proveedor;
+  - **el cliente:** `features/audit/api.ts` real y su store.
+- **Pruebas:**
+  - receta; sin el permiso (403) (RF-AU-18);
+  - RF-AU-19: cada filtro; «(hoy: …)»; «Cliente borrado»; «Se cambió; no se muestra»; lo `rejected`; «Revisar el
+    registro» completo y cambiado por fuera;
+  - RF-AU-03: abrir, filtrar y revisar no dejan entradas;
+  - store: cargar, filtrar, siguiente página, sesión vencida, sin conexión;
+  - recorrido completo «una acción aparece en Actividad», en la compu y en el celular; las visuales de D8 sin cambios.
+
+**H10 · Cuánto se guarda la actividad** (RF-AU-15, RF-AU-16, RF-CF-17, RF-US-29; ADR-0050 §7) — M · pendiente
+- **Depende de:** H9 y C2.
+- **Lee:** ADR-0050 §7, ADR-0049 §6, ADR-0047 §9; `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`,
+  `src/backend/admin/saveParams.ts`, `src/backend/daily/`, `src/shared/notices/`; los números de Administración de D8.
+- **Dueña de:**
+  - **`src/shared/audit/auditSettings.ts`:** los dos números de RF-AU-16 con inicial, mínimo y máximo fijos; los años
+    guardan el valor nuevo y desde cuándo rige: bajarlo rige a los 7 días, subirlo enseguida;
+  - **guardar:** con `audit.manage` y confirmación; bajarlo abre el aviso «Se cambió cuánto se guarda la actividad…»
+    para quien tiene `audit.manage`, en el grupo de avisos del área (`src/shared/audit/auditNoticeKinds.ts`, como los
+    nombra C2) y el lugar de Administración;
+  - **el campo:** el de D8 conectado en Administración;
+  - **`src/backend/daily/pruneAudit.ts`:** llama a `pruneEntries` con lo vencido según el valor que rige, de a 1000
+    entradas por día como mucho.
+- **Pruebas:** RF-AU-15: bajar a 3 años no borra nada hasta el séptimo día y después borra lo vencido; subir rige
+  enseguida; fuera de límites se rechaza; sin el permiso (403), sin confirmar (`confirm_needed`); el aviso a todos los
+  que tienen el permiso; RF-AU-02: el borrado no deja entradas; RF-AU-13: después de borrar, la cadena se revisa desde
+  el corte; store de Administración (guardar, error, sin conexión).
+
+**H11 · Revisión sola de la cadena** (RF-AU-11, RF-AU-13, RF-AU-16, RF-AN-03; ADR-0050 §5 y §6, ADR-0052 §6) — S ·
+pendiente
+- **Depende de:** H10 y X4.
+- **Lee:** ADR-0050 §5 y §6, ADR-0052 §6 y §8; `src/backend/daily/`, `src/shared/anomalies/anomalyCatalog.ts`.
+- **Dueña de:** `src/backend/daily/auditChain.ts` (corre `verifyChain` entera cada N días, el número de H10; recuerda
+  la última revisión); `src/shared/audit/auditAnomalyKinds.ts` con `auditChainBroken` («Registro cambiado por fuera de
+  la aplicación», `seeWith` y `reviewWith` `anomalies.security`, una por entrada desde la que no coincide), sumado con
+  una línea en `anomalyCatalog.ts`; su aspecto en `backend/anomalies/`, como lo diseñó D9.
+- **Pruebas:** RF-AU-13: una entrada cambiada por fuera abre la anomalía una sola vez; la cadena sana no abre nada;
+  corre cada N días; RF-AN-04: la ve solo quien tiene `anomalies.security`; RF-AU-02: la revisión no deja entradas.
+
+**H12 · Privacidad: el registro de actividad** (RF-AU-14, RF-US-13; CU-21 «Privacidad: texto propuesto») — S ·
+pendiente
+- **Depende de:** H8. No a la vez que C15 (la misma página).
+- **Lee:** CU-21 «Privacidad: texto propuesto», ADR-0050 §8; `features/privacy/`.
+- **Dueña de:** el texto de CU-21 en la página `/privacidad`, como lo apruebe el responsable, y CU-21 con el texto
+  aprobado (sin «a aprobar»).
+- **Pruebas:** la página lo muestra, en la compu y en el celular.
+- **Listo cuando:** el responsable aprobó el texto y las capturas antes del PR.
+
+**S4 · Auditoría de seguridad de la auditoría** (Constitución 2.4.4) — M · pendiente
+- **Depende de:** H4, H8, H11 y H12.
+- **Lee:** ADR-0050, CU-21, RF-AU-01 a RF-AU-22 y el código que agregaron o cambiaron H1 a H12 (sus PR lo listan).
+- **Cómo:** como S1, tres agentes que no construyeron la ampliación, a la vez:
+  - **servidor:** el módulo y el *dialect* envuelto (nada se escapa del contexto, nada del sistema se registra), lo que
+    va en `skip`, la cadena y su revisión, `Acted-At`, los secretos y los datos personales que nunca se guardan, los
+    porqués, las rutas de Actividad y el borrado de vencidas;
+  - **pantallas:** Actividad solo con `audit.manage`; nada de un cliente o un proveedor en el dispositivo ni en
+    pantalla; lo que guarda el dispositivo;
+  - **despliegue:** `deploy/` no cambia; que el registro entre en cada copia (RF-AU-17) y el límite de `sql.sh`.
+  Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos. Si C17 ya está mergeada y S5 no, el área
+  servidor revisa también C17.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable
+  lo aceptó de forma explícita.
+
+### Ampliación: anomalías por permiso
+
+Pedida por el responsable (CU-03, RF-AN-01 a RF-AN-09, [permisos.md](../requerimientos/permisos.md) «Anomalías por
+permiso», [ADR-0052](../adr/0052-anomalias-por-permiso.md)). Sigue el proceso de una ampliación: análisis y diseño
+aprobados; estas tarjetas son la planificación, **pendientes**. Siguen el orden de ADR-0052 §9: cada paso deja todo
+andando.
+
+**Todas las tarjetas:** las mismas reglas que las de la auditoría (receta, pruebas que citan su RF o sección del ADR,
+100 % de cobertura, capturas antes del PR en cada cambio visible, el celular con todo lo de la computadora). Además:
+- **El módulo** (`src/modules/anomalies/`) no sabe nada de Ferrebress. En el servidor lo importa solo
+  `src/backend/app/anomalies.ts`; `src/shared/` y las pantallas, su `shared/`; `app/screenErrors.ts`, su `client/`.
+- **Números:** los tres de RF-AN-07 son de seguridad (RF-CF-17): `anomalies.security`, confirmación y aviso. Los crea
+  X7, con su campo.
+- **Nombres únicos en `src/`** (Constitución 12.6): ya existe `features/anomalies/anomalyKinds.ts`, así que cada grupo
+  de tipos lleva el nombre de su área: `src/shared/anomalies/kinds/<área>AnomalyKinds.ts`,
+  `src/shared/audit/auditAnomalyKinds.ts` y `src/shared/backup/backupAnomalyKinds.ts` (el de C17).
+
+**Paralelización:**
+- X1 (el módulo) y D9 (diseño) corren desde el primer día.
+- Después de X1 corren a la vez X2 (los errores, solo el módulo) y X3 (Ferrebress pasa al módulo, nada cambia).
+- Después de X3, X4 (el filtro por permiso). Después de X4, a la vez, X5 (lo que deja de ser anomalía) y X6 (errores del
+  servidor y pedidos sospechosos): archivos distintos (ADR-0052 §9). X6 espera a X4, no solo a X2: los tipos genéricos
+  llevan los permisos `anomalies.errors` y `anomalies.security`, que crea X4.
+- Después de X6, X7 (errores de la pantalla). S5 cierra.
+- Los tipos de las copias van en C17 y el de la auditoría en H11: no se repiten acá.
+
+**Con las otras secciones del plan** (PR abiertos):
+- **Pedidos seguros (G, ADR-0054):** X6 después de G3: suma `recordServerError` y `recordRefusal` en el `onAnswered`
+  de `app/requestGuard.ts`, en lugar de en `answerError.ts`, que G3 borra; así no se mueven dos veces. X3 nunca a la vez
+  que G3 (los dos cambian imports en `backend/anomalies/`).
+- **Ingreso (L, ADR-0053):** X6 nunca a la vez que L2 (los dos tocan `events.ts`). Ningún código del ingreso abre
+  `suspiciousRequest`.
+- **Avisos (N, ADR-0056):** X5 y X7 esperan a C2 (que espera a N2): el aviso de los ejemplos de IA y el de los topes
+  usan un lugar y un grupo de avisos como los deja C2 (`src/shared/reading/readingNoticeKinds.ts`,
+  `src/shared/anomalies/anomalyNoticeKinds.ts`). X3 y N2 suman cada una su línea en `db/schema.ts` y en la línea de
+  `src/modules/` de `src/CONVENTIONS.md`: la que llega segunda mergea `main`.
+- **Kit de pantallas (U, ADR-0055):** D9, X4, X5 y X7 tocan `src/frontend` y siguen su regla de horario. D9 empieza con
+  U5 mergeada, como D8. X7 toca `app/main.tsx`, que mueven U2 y U5: nunca a la vez. Las de solo servidor (X1 a X3, X6)
+  chocan solo con U1. X2 deja el `client/` del módulo sin Preact; si L1 o U2 cambian la regla de ESLint del `client/`,
+  la que llega segunda conserva las dos.
+- **Copias (C):** C17 declara los tipos de las copias (`backups.manage`) y hace que `reportBackupProblem` los abra:
+  espera a X4, que deja el filtro por permiso. Sus aspectos los diseña D9, así C17 no necesita capturas.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 | X1 · D9 (con U5 mergeada) |
+| 1 | X2 · X3 |
+| 2 | X4 |
+| 3 | X5 (con C2) · X6 (con G3) |
+| 4 | X7 (con C2) |
+| 5 | S5 |
+
+```mermaid
+graph LR
+  X1 --> X2
+  X1 --> X3
+  X3 --> X4
+  D9 --> X4
+  X4 --> X5
+  D9 --> X5
+  C2 --> X5
+  X2 --> X6
+  X4 --> X6
+  G3["G3 (pedidos seguros)"] --> X6
+  X6 --> X7
+  D9 --> X7
+  C2 --> X7
+  X5 --> S5
+  X7 --> S5
+  X4 --> H11["H11 (auditoría)"]
+  X4 --> C17
+```
+
+**X1 · Módulo de anomalías: el mecanismo, sin uso** (RF-AN-01, RF-AN-02, RF-AN-04, RF-AN-06, RF-AN-08, RF-AN-09;
+ADR-0052 §1, §3 y §7) — L · pendiente
+- **Depende de:** aprobación del plan.
+- **Lee:** ADR-0052, ADR-0047 §1, `src/modules/access/` (la forma de un módulo y su README); `src/backend/app/openAnomaly.ts`,
+  `closeAnomaly.ts`, `anomalyKey.ts`, la migración `202612161002_common_anomaly.ts`; `eslint.config.js`.
+- **Dueña de:**
+  - **`src/modules/anomalies/shared/`:** `types.ts`, `declareKind.ts`, `buildKinds.ts` (lanza con un id repetido o un
+    permiso vacío), `visibleKinds.ts`;
+  - **`server/`:** `tables.ts`, `anomalySetup.ts`, `anomalyError.ts`, `openAnomaly.ts` (`once` y `count` con
+    `on conflict (open_key)`; nunca falla la operación que la encontró), `closeAnomaly.ts`, `listAnomalies.ts`,
+    `countOpen.ts` (los conteos de PostgreSQL pasan a número), `readAnomaly.ts` (404 si no la ve), `markReviewed.ts`
+    (`reviewWith` por `viewer.require`; 409 `anomaly_not_open`), `anomaliesFixtures.ts`;
+  - **`migrations/`:** `<ts>_anomalies_anomaly.ts` (crea `anomaly` solo si falta) y `<ts>_anomalies_occurrences.ts`
+    (`open_key` única, `occurrences`, `last_at`);
+  - **`README.md`** en inglés, para el agente de otro proyecto (la parte del mecanismo);
+  - **ESLint:** el módulo importa solo de sí mismo, `kysely` (sin `sql`), `valibot` y `node:crypto`; `moduleTests` con
+    `*Fixtures.ts`, si N1, G2 o L1 no lo hicieron.
+  - Nada de Ferrebress lo importa todavía.
+- **Pruebas** (con un anfitrión inventado de dos tipos): `once` y `count`; revisada, la próxima abre otra (RF-AN-06);
+  la lista, el contador y el detalle solo con los tipos visibles; 404 de un tipo que no ve y 403 de uno que ve y no
+  revisa (RF-AN-04); revisar sin comentario o una cerrada (RF-AN-02); abrir no falla nunca la operación (RF-AN-01); las
+  migraciones sobre una base vacía y sobre una con la tabla; solo `text` e `integer` (RF-AN-09).
+
+**X2 · Módulo de anomalías: errores inesperados y pedidos sospechosos, sin uso** (RF-AN-05 a RF-AN-08, RF-AU-11;
+ADR-0052 §4 a §7) — M · pendiente
+- **Depende de:** X1.
+- **Lee:** ADR-0052 §4 a §7; `src/modules/anomalies/`.
+- **Dueña de:** en el módulo, `shared/genericKinds.ts`, `redactText.ts`, `errorSignature.ts`, `screenErrorSchema.ts`,
+  `errorLimits.ts`; `server/recordServerError.ts`, `recordRefusal.ts`, `receiveScreenError.ts`, `reportLimiter.ts`;
+  `client/catchScreenErrors.ts`; el README con esas piezas; en ESLint, el `client/` del módulo importa solo su
+  `shared/` y el DOM, y el frente puede importar `@modules/<m>/client` (la regla ya está en `src/CONVENTIONS.md`).
+- **Pruebas:**
+  - RF-AN-05: `redactText` con correos, direcciones web, números de 4 cifras o más y texto entre comillas; las firmas
+    iguales en los dos lados y sin líneas; `recordServerError` nunca lanza, también con la base rota; no guarda cuerpo,
+    consulta, cabeceras, sesión ni correo;
+  - RF-AN-07: por sesión y por hora (pasado el tope, `reportFlood`); por día, las firmas nuevas de más van a «Otros
+    errores de pantalla»; el tamaño; siempre `{ kept }`;
+  - RF-AU-11: `recordRefusal` solo con los códigos que lista el anfitrión, una por cuenta, tipo y día, con las rutas;
+  - el atrapador con un `target` inventado: solo los archivos propios, 5 por carga, una vez cada firma, nunca reintenta.
+
+**X3 · Ferrebress pasa al módulo de anomalías, nada cambia** (RF-AN-01 a RF-AN-03; ADR-0052 §8 y §9, pasos 1 y 2) — M ·
+pendiente
+- **Depende de:** X1. Nunca a la vez que G3.
+- **Lee:** ADR-0052 §8 y §9; `src/modules/anomalies/README.md`; `src/backend/app/access.ts` (cómo se conecta un módulo),
+  `openAnomaly.ts`, `closeAnomaly.ts`, `anomalyKey.ts`, `openAnomaliesOf.ts`, `shownAnomalies.ts`;
+  `src/shared/anomalies/`; `src/backend/anomalies/`; `db/tables/common.ts`, `db/schema.ts`.
+- **Dueña de:**
+  - **los tipos:** `src/shared/anomalies/kinds/<área>AnomalyKinds.ts` (listas, ventas, stock, compras, lectura) con los
+    19 tipos de hoy, todos con `anomalies.view` y `anomalies.resolve`; `anomalyCatalog.ts` los junta con `buildKinds`
+    (importación explícita) y exporta `anomalySeers` y `anomalySeerOf`; `anomalyData.ts` se va; `types.ts` deriva
+    `AnomalyType` del catálogo;
+  - **el pegamento:** `src/backend/app/anomalies.ts` (`anomalySetup`, `viewerOf(c)`); `openAnomaly.ts`,
+    `closeAnomaly.ts` y `openAnomaliesOf.ts` sobre el módulo con su nombre y su firma; se borra `anomalyKey.ts`;
+    `anomaliesScreen.ts` lee con `listAnomalies` y `resolveAnomaly.ts` marca con `markReviewed`;
+  - `AnomaliesTables` en `db/schema.ts`, fuera de `db/tables/common.ts`;
+  - en esta sección, la fila «Tipos de anomalía y catálogo de parámetros» de «Cómo no chocan» con los archivos nuevos;
+    la línea de `src/modules/` de `src/CONVENTIONS.md` y el glosario (Tipo de anomalía → `anomalyKind`, Cuántas veces
+    pasó → `occurrences`).
+- **Pruebas:** las de anomalías de hoy sin cambios (CU-03, RF-AN-01, RF-AN-02 y la de cada CU que abre una);
+  `migrate.test.ts` (la tabla ya está: la migración del módulo no hace nada; suma las columnas); los recorridos y las
+  visuales de Anomalías sin cambios.
+- **Listo cuando:** nada cambia en pantalla ni en las respuestas, y nada de Ferrebress fuera del pegamento importa
+  `@modules/anomalies/server`.
+
+**D9 · Diseño: Anomalías por permiso** (CU-03, RF-AN-02 a RF-AN-07, RF-RE-02, RF-GE-10, RF-US-29) — M · pendiente
+- **Depende de:** aprobación del plan; U5 mergeada (arriba).
+- **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-14, P-15, P-16), `docs/ux/lineamientos.md`, CU-03,
+  ADR-0052 §1 a §6, ADR-0048 §11.10, ADR-0050 §5; permisos.md; `features/anomalies/`, `features/admin/`,
+  `features/reports/`.
+- **Dueña de**, con datos de prueba y sin tocar ningún `api.ts`:
+  - **Anomalías (`features/anomalies/`):** los chips «Seguridad», «Copias» y «Errores»; el aspecto de cada tipo nuevo
+    (error del servidor y de la pantalla, «Otros errores de pantalla», pedido que la pantalla no ofrece, demasiados
+    reportes, registro cambiado por fuera y los de las copias); «12 veces · la última, hoy 10:05»; revisar un tipo con
+    permiso exclusivo con su confirmación; la pantalla del SuperAdministrador, con solo lo de seguridad y vacía; quien
+    ve un tipo y no lo revisa (sin «Marcar revisada»);
+  - **Reportes:** sin el recuadro de anomalías cuando la persona no ve ningún tipo;
+  - **Administración (`features/admin/components/`, archivos nuevos):** la sección de los 20 ejemplos de IA con
+    `params.edit` y su aviso arriba (hoy `Examples.tsx` en Anomalías); los tres números de RF-AN-07 con «Entre … y …» y
+    su confirmación;
+  - deja P-15 y P-16 en el mapa de pantallas como queden aprobadas.
+- **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
+  `tests/visual/anomalies.spec.ts` y en la de Administración.
+
+**X4 · Cada persona ve sus tipos** (RF-AN-04, RF-RE-02, RF-US-22, RF-US-29; ADR-0052 §1 y §9, paso 3) — M · pendiente
+- **Depende de:** X3 y D9.
+- **Lee:** ADR-0052 §1, ADR-0047 §1, §3 y §6; permisos.md («Propuestos»); `src/backend/app/anomalies.ts`,
+  `src/backend/anomalies/`, `src/backend/reports/reportsScreen.ts`, `src/backend/reading/routes.ts`; `app/menu.ts`,
+  `app/menuCounts.ts`, `domain/Anomaly`, `features/reports/components/BusinessBoxes.tsx`,
+  `features/sales/cashActions.ts`, `features/receive/receiveActions.ts`, `features/lists/tellState.ts`.
+- **Dueña de:**
+  - **los permisos:** en `src/shared/anomalies/permissions.ts`, los textos nuevos de `anomalies.view` y
+    `anomalies.resolve`, `anomalies.errors` (en los iniciales del Administrador) y `anomalies.security` (exclusivo, con
+    `confirm`); sus filas pasan de «Propuestos» a la tabla de permisos.md; la migración que suma `anomalies.errors` al rol
+    Administrador que ya existe;
+  - **el servidor:** la pantalla con `allow.anyOf(...anomalySeers)` y `where type in`; el contador con `countOpen`;
+    Reportes cuenta solo lo visible y, sin nada visible, no manda la cifra; revisar y los arreglos de un toque con
+    `reviewWith` (404 lo que no ve, 403 lo que no revisa, `confirm_needed` en lo exclusivo); los ejemplos de IA siguen
+    con `anomalies.view` hasta X5;
+  - **el cliente:** Anomalías en el menú con `anomalySeers`, el contador del menú, el recuadro de Reportes y los botones
+    «Ver» con `anomalySeerOf`, como lo diseñó D9.
+- **Pruebas:** RF-AN-04: cada lugar (lista, contador, Reportes, detalle, botones «Ver», revisar) con permisos parciales;
+  el SuperAdministrador ve Anomalías en el menú sin `anomalies.view`; revisar uno exclusivo pide confirmar (RF-US-29);
+  el catálogo de permisos y la tabla de permisos.md; la migración deja `anomalies.errors` en el Administrador y, corrida
+  otra vez, no cambia nada; recorrido completo «Anomalías según el permiso», en la compu y en el celular.
+- **Listo cuando:** quien tiene `anomalies.view` ve lo mismo que antes; el SuperAdministrador ve Anomalías vacía hasta
+  X6 y H11.
+
+**X5 · Lo que deja de ser anomalía** (RF-AN-03, RF-GE-10, RF-VE-05, RF-VE-08; ADR-0052 §2) — M · pendiente
+- **Depende de:** X4, D9 y C2.
+- **Lee:** ADR-0052 §2, ADR-0047 §9; `src/backend/sales/` (`voidSale.ts`, `returnSale.ts`, `savePaperSales.ts`),
+  `src/backend/reading/` (quien abre `aiExamples`, `routes.ts`), `src/backend/anomalies/` (sus `*Looks.ts`),
+  `src/shared/notices/`; `features/anomalies/components/Examples.tsx`, `features/admin/`.
+- **Dueña de:**
+  - `saleVoided` y `paperSale`: se borran sus declaraciones, sus aspectos y quien las abre;
+  - `aiExamples` pasa a un aviso por permiso para quien tiene `params.edit`, en el lugar nuevo `aiExamples` de
+    Administración (`src/shared/reading/readingNoticeKinds.ts`); `GET /api/reading/example/:id` pide `params.edit`;
+  - la sección de los ejemplos en Administración, como la diseñó D9 (`Examples.tsx` sale de Anomalías);
+  - una migración borra las filas que ya hay de esos tres tipos (la única base es la de pruebas, RNF-18); si las 20
+    fotos ya están, el aviso se abre una vez al arrancar;
+  - la fila A8 de «Acciones del responsable» dice «el aviso» en lugar de «la anomalía».
+- **Pruebas:** la migración deja la base sin filas de esos tres tipos y, corrida otra vez, no cambia nada; con las 20
+  fotos ya cargadas, el aviso se abre una sola vez; RF-VE-08: anular y devolver no abren nada; RF-VE-05: las ventas en papel, tampoco; RF-GE-10: con las 20
+  fotos, el aviso para quien tiene `params.edit` y la sección en Administración; la foto de un ejemplo sin
+  `params.edit` (403); las visuales de D9.
+
+**X6 · Errores del servidor y pedidos sospechosos** (RF-AN-03, RF-AN-05, RF-AN-06, RF-AU-11; ADR-0052 §4 y §6) — M ·
+pendiente
+- **Depende de:** X2, X4 y G3. Nunca a la vez que L2.
+- **Lee:** ADR-0052 §4 y §6; `src/backend/app/requestGuard.ts` (el `onAnswered` de G3), `events.ts`, las tareas al
+  arrancar (`onStart.ts`), `src/backend/daily/runDailyTasks.ts`, la lectura de documentos
+  (`src/backend/reading/readDocument.ts`); `src/backend/anomalies/`.
+- **Dueña de:**
+  - `genericKinds({ errors: "anomalies.errors", security: "anomalies.security" })` en `anomalyCatalog.ts` y los
+    códigos sospechosos en `anomalySetup`, leídos de `src/backend/app/suspiciousCodes.ts` (lo crea si H3 no lo hizo):
+    `no_permission`, `not_own_permission`, `own_super_admin`, `exclusive_permission`, `unknown_permission`,
+    `needs_permission` e `invalid_body`;
+  - en `onAnswered`, `recordServerError` en un 500 y `recordRefusal` en esos códigos; `recordServerError` también en las
+    tareas al arrancar y del día, la lectura de documentos y el canal de eventos, además del `console.error`;
+  - el aspecto de `serverError` (sin usuario: «Ferrebress») y de `suspiciousRequest` en `backend/anomalies/`, como los
+    diseñó D9.
+- **Pruebas:** RF-AN-05: un 500 abre `serverError` con la ruta declarada, nunca la dirección con sus ids; uno que se
+  repite suma y, revisado, abre otro (RF-AN-06); el mensaje pasa por `redactText`; con la base rota, solo el registro
+  del servicio; una tarea del día que falla abre el suyo; RF-AU-11: cada código sospechoso abre uno por cuenta y día con
+  sus rutas; `confirm_needed`, un 409 y una regla del negocio no abren nada; RF-AN-04: lo ve solo quien tiene su
+  permiso.
+
+**X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · pendiente
+- **Depende de:** X6, D9 y C2.
+- **Lee:** ADR-0052 §5, ADR-0049 §6, ADR-0043; `src/frontend/app/main.tsx`, `lib/http`; `src/backend/anomalies/routes.ts`;
+  `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`, `src/backend/admin/saveParams.ts`; los números de
+  Administración de D9.
+- **Dueña de:**
+  - **el cliente:** `src/frontend/app/screenErrors.ts`, que instala `catchScreenErrors` desde `app/main.tsx` solo en la
+    versión real (no con datos de prueba ni en la demo pública), y `send` con `@lib/http`;
+  - **la ruta:** `POST /api/anomalies/screenError` (`allow.signedIn`, el tope de cuerpo propio, `createReportLimiter`
+    en `app/anomalies.ts`); si H3 ya está, con su `audit` y en `skip` de `app/audit.ts` (si no, lo pone H8);
+  - **los números:** los tres de RF-AN-07 en `param`, con `errorLimitBounds`; guardarlos con `anomalies.security` y
+    confirmación deja el aviso (`src/shared/anomalies/anomalyNoticeKinds.ts`) a quien tiene el permiso; el campo de D9
+    conectado en Administración;
+  - el aspecto de `screenError`, «Otros errores de pantalla» y `reportFlood`, como los diseñó D9.
+- **Pruebas:** RF-AN-07: sin sesión, nada; con cada tope (por hora: `reportFlood`; por día: «Otros errores de
+  pantalla»; tamaño); siempre 200 `{ kept }`; RF-AN-05: el reporte guarda la pantalla como se declaró y nada de quien
+  era; RF-CF-17: cada número fuera de límites, sin el permiso (403), sin confirmar (`confirm_needed`), el aviso; con
+  datos de prueba el atrapador no se instala; recorrido completo «un error de la pantalla llega a Anomalías» para quien
+  tiene `anomalies.errors`.
+
+**S5 · Auditoría de seguridad de las anomalías por permiso** (Constitución 2.4.4) — M · pendiente
+- **Depende de:** X5 y X7.
+- **Lee:** ADR-0052, CU-03, RF-AN-01 a RF-AN-09 y el código que agregaron o cambiaron X1 a X7 (sus PR lo listan).
+- **Cómo:** como S1, tres agentes a la vez:
+  - **servidor:** el filtro por permiso en cada lugar (lista, contador, Reportes, detalle, revisar, fotos de los
+    ejemplos), 404 y 403, la ruta de los reportes (sesión, topes, tamaño), `redactText`, lo que guarda cada error,
+    `recordRefusal`, que registrar nunca falle una operación;
+  - **pantallas:** el atrapador (solo archivos propios, nada en pantalla, nada guardado), lo que muestra cada persona;
+  - **despliegue:** `deploy/` no cambia; que el registro del servicio siga recibiendo los errores.
+  Si C17 ya está mergeada y S4 no, el área servidor revisa también C17.
+- **Listo cuando:** como S1.
+
+### Cruces entre la auditoría y las anomalías
+
+| Cruce | Quién lo hace | Regla |
+|---|---|---|
+| Los códigos que las pantallas nunca provocan (`src/backend/app/suspiciousCodes.ts`) | La primera que llega entre H3 y X6 | El `skip` de la auditoría y los códigos sospechosos de las anomalías leen la misma lista: lo que va a Anomalías no va a la auditoría (RF-AU-11) |
+| «Registro cambiado por fuera de la aplicación» (`auditChainBroken`) | H11 | Espera a X4 (`anomalies.security` y el filtro por permiso) |
+| La ruta de los reportes de la pantalla | X7 | Lleva su `audit` y va en `skip` (ADR-0052 §8); si X7 llega antes que H3, lo pone H8 |
+| «Marcar revisada» y los arreglos de un toque | H7 (la línea `audit`) y X4 (el `allow`) | Una línea cada una en `anomalies/routes.ts`; la que llega segunda mergea `main` |
+| Copias de seguridad | C17 | Espera a C16, H3 y X4 |
+
 ### Ampliación: diagramas BPMN
 
 Pedida por el responsable (CU-22, RF-PN-01 a RF-PN-21, [permisos.md](../requerimientos/permisos.md) «Procesos»,
@@ -1477,13 +2136,13 @@ aprobados; estas tarjetas son la planificación, **pendientes**. El editor y el 
   cambios» (en una pantalla nueva, solo «con cambios»), claro y oscuro, 1366 × 768 y 390 × 844, escala 2, y un webm de
   cada animación nueva. El celular tiene todo lo de la computadora (RF-PN-16): ver, crear, editar, traer, bajar,
   versiones y borrar; solo los atajos de teclado y las ayudas «?» no van.
-- **Números (RF-PN-13):** el módulo trae los iniciales, los mínimos y los máximos (`bpmnLimits.ts`, W2), y Ferrebress
-  los guarda en `param` (W4).
-  - «Versiones anteriores que se guardan» es del negocio: entra en «Parámetros», en un grupo «Procesos» (W4, D10, W9).
-  - Los tres de seguridad (tamaño, elementos y lugar total) no entran en `paramCatalog`, que cambia «Parámetros»: rigen
-    con su inicial hasta que tengan su campo con permiso exclusivo, confirmación y aviso (RF-CF-17). Quién y dónde los
-    cambia lo decide [Q-126](../analisis/preguntas-pendientes.md); el campo es de la ampliación «Todo número se
-    configura en Administración» ([ampliaciones.md](ampliaciones.md)), que los suma a su inventario.
+- **Números (RF-PN-13):** el módulo trae los valores y los límites (`bpmnLimits.ts`, W2).
+  - «Versiones anteriores que se guardan» es del negocio: Ferrebress la guarda en `param` y se cambia en «Parámetros»,
+    en un grupo «Procesos» (W4, D10, W9).
+  - Los tres de seguridad (tamaño, elementos y lugar total) van **en el archivo de configuración de seguridad** de
+    Ferrebress, en el repositorio: ponen en riesgo la seguridad, así que no se cambian desde Administración. No tienen
+    permiso ni campo, y no entran en `param` ni en `paramCatalog`. Ferrebress se los pasa al módulo como sus límites,
+    recortados con `clampBpmnLimits`.
 - **Auditoría:** con H3 mergeada, cada ruta que escribe lleva su `audit(...)` (ADR-0051 §8); si las rutas llegan antes, se
   las pone H8.
 - **Copias:** `bpmn_diagram` y `bpmn_diagram_version` son datos del negocio en `tableKinds.ts` (RF-PN-15). Nada del
@@ -1521,9 +2180,9 @@ aprobados; estas tarjetas son la planificación, **pendientes**. El editor y el 
   llega entre N1, G2, L1, H1 y W1.
 - **Copias (C):** las dos tablas en `tableKinds.ts` las clasifica W4 si C4 está mergeada; si no, C4. W4 toca
   `deploy/site.caddy`: nunca a la vez que C14 o T5.
-- **Números (inventario de «Todo número se configura en Administración»):** los cuatro de RF-PN-13 los declara W4; el
-  inventario los lista entre los que crea otra tarjeta. Q-126 aclara qué permiso cambia los de seguridad, porque los de
-  Procesos no son exclusivos.
+- **Números (inventario de «Todo número se configura en Administración»):** el de las versiones lo declara W4, con su
+  campo; el inventario lo lista entre los que crea otra tarjeta. Los tres de seguridad van en el archivo de
+  configuración de seguridad, sin campo.
 
 | Ola | Tarjetas |
 |---|---|
@@ -1644,20 +2303,21 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
   - **`src/shared/processes/`:**
     - `permissions.ts` con los tres de RF-PN-12: ninguno exclusivo ni con `confirm`, y ninguno en el rol Administrador.
       Sus filas pasan de «Propuestos» a la tabla de permisos.md;
-    - `processLimits.ts`: los cuatro números de RF-PN-13. «Versiones anteriores» va en `paramCatalog` (inicial 20,
-      mínimo 0; `clampBpmnLimits` lo recorta a 50 al leer). Los tres de seguridad se leen de `param` por su id, sin
-      entrar en `paramCatalog`, y rigen con su inicial (Q-126);
+    - `processLimits.ts`: los números de RF-PN-13 que usan las rutas. «Versiones anteriores» va en `paramCatalog`
+      (inicial 20, mínimo 0; `clampBpmnLimits` lo recorta a 50 al leer). Los tres de seguridad se leen del archivo de
+      configuración de seguridad, nunca de `param`;
     - `schemas.ts`, `types.ts` y el evento `processesChanged { id }`.
   - **`src/backend/processes/routes.ts`:**
     - las rutas de §4, cada una con su `allow` primero, y su línea en `eventPermissions.ts` (`processes.view`);
     - cada escritura en una transacción con la operación del módulo, y `processesChanged` después de confirmar;
-    - `POST /save` lee el cuerpo con el tope del número; registra `bpmn.checkMs` con `recordMetric`;
+    - `POST /save` lee el cuerpo con el tamaño máximo del archivo de configuración de seguridad; registra
+      `bpmn.checkMs` con `recordMetric`;
     - «Guardar el mío como copia» crea «<nombre> (copia)», o «(copia N)» si ya está, y guarda en él lo recibido;
     - la lista y el visor dicen quién cambió el diagrama (también una cuenta dada de baja) y cuándo (`whenText`).
   - **`BpmnError`** responde `{ code, message }` con su estado, donde dice «Con las otras secciones».
   - **El tope:** en `fileKinds.ts`, `bpmn` (`application/vnd.bpmn+xml`; texto UTF-8 sin NUL que empieza con `<`, o con
-    su BOM; tope 1 MB, el máximo del número), y la ruta lo baja al número de Administración. En `deploy/site.caddy`,
-    `/api/processes/save` con ese tipo y `max_size 1MiB`, con sus pruebas de `deploy/`.
+    su BOM; con el tamaño máximo del archivo de configuración de seguridad como tope). En `deploy/site.caddy`,
+    `/api/processes/save` con ese tipo y ese `max_size`, con sus pruebas de `deploy/`.
   - **La base:** `BpmnTables` en `db/schema.ts`; las dos tablas en `tableKinds.ts` (si C4 está); `db/seed/processes.ts`
     con dos diagramas de `fixtures/`.
   - **La auditoría,** si H3 está mergeada: `audit(...)` después de cada `allow` que escribe; `src/shared/processes/
@@ -1669,10 +2329,10 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
   - receta: cada `GET` y `POST`, datos inválidos y la misma `Idempotency-Key`;
   - RF-PN-12: el catálogo y la tabla de permisos.md; quien solo ve no cambia y quien cambia no borra (403);
   - RF-PN-19: un archivo malo de cada clase rechazado por la ruta; lo guardado es lo que escribe `writeBpmn`, nunca el
-    texto recibido; 413 por encima del número y por encima de 1 MB;
+    texto recibido; 413 por encima del tamaño máximo;
   - RF-PN-08: 409 y la copia con su nombre libre; `processesChanged` llega solo a quien tiene `processes.view`;
-  - RF-PN-13: las versiones de «Parámetros» rigen y se recortan; los de seguridad rigen con su inicial; lugar lleno con
-    su mensaje;
+  - RF-PN-13: las versiones de «Parámetros» rigen y se recortan; una fila de `param` con el id de un número de seguridad
+    no cambia nada y «Parámetros» no lo acepta; lugar lleno con su mensaje;
   - RF-PN-14 (si H3 está): cada acción con su tipo, y el antes y el después sin el XML;
   - RF-PN-15: `tableKinds.test.ts` (si C4 está); `migrate.test.ts` con las dos tablas; RNF-20: `bpmn.checkMs` registrado;
     RNF-30: `boundedBodies.test.ts`.
@@ -1759,7 +2419,8 @@ pendiente
   - **El aspecto:** el CSS que llena `--bpmn-*` con los tokens, así la paleta y el modo cambian al momento. Ajusta medidas
     y movimientos de `bpmnEditor.css` si el responsable lo pide, sin lógica.
   - **Administración:** «Versiones anteriores que se guardan», «Entre 0 y 50», en un grupo «Procesos» de «Parámetros»
-    (su bloque en `paramGroups.ts`). Los tres de seguridad, como responda Q-126.
+    (su bloque en `paramGroups.ts`). Los tres de seguridad no tienen campo: van en el archivo de configuración de
+    seguridad.
   - **Documentos:** P-24 en el mapa como quede aprobada, y «Procesos» sale de «Cambios pendientes de diseño».
 - **Antes del PR:** las capturas (Administración, «actual» y «con cambios») y un webm de cada animación del editor, en la
   compu y en el celular, también con el movimiento apagado: aparecer, mover, elegir, conectar, agregar el siguiente, los
@@ -1784,7 +2445,7 @@ pendiente
     - bajar `.bpmn` (`writeBpmn`), PNG y SVG, con el nombre del diagrama, por `blob:`;
     - versiones y «Volver a esta versión»; borrar con `sendWithUndo` desde la lista y desde el diagrama;
     - un `canDo` por acción;
-  - **Administración:** el campo de las versiones conectado;
+  - **Administración:** el campo de las versiones conectado (el único número de Procesos que se cambia ahí);
   - **`tools/bundle-size/check.mjs`:** `js.bpmnEditor` < 40 KB gzip y fuera de la primera carga; si no, falla el PR
     (RNF-20).
 - **Pruebas** (stores): RF-PN-06: guardar, error al guardar con «Reintentar», sesión vencida, sin conexión, salir sin
@@ -1818,12 +2479,13 @@ RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
     raras, profundidad, textos e ids largos, referencias rotas y el orden de ADR-0051 §6 (el tamaño antes de leer); lo
     que tarda cada uno, que no se acerque a los 200 ms de `bpmn.checkMs`; que se guarde solo lo que escribe `writeBpmn`;
     los topes y el lugar total; el permiso de cada ruta, la versión (409) y que `processesChanged` llegue solo a quien
-    tiene `processes.view`; que el tope de 1 MB no se abra en otra ruta;
+    tiene `processes.view`; que ese tope no se abra en otra ruta; que ninguna ruta ni
+    fila de `param` cambie los tres números de seguridad;
   - **pantallas:** los nombres siempre como texto (en el lienzo, en la caja del nombre y en lo que se anuncia); sin
     `innerHTML` ni `style` (CSP); el SVG y el PNG bajados sin scripts ni referencias externas; lo que queda en
     `sessionValue` y que «Salir» lo borre; que nada traído se mande sin pasar por `readBpmn`;
-  - **despliegue:** la regla nueva de Caddy (solo esa ruta y ese tipo, 1 MiB) y la CSP sin cambios; `saxen` con versión
-    exacta, `pnpm audit` y su licencia.
+  - **despliegue:** la regla nueva de Caddy (solo esa ruta y ese tipo, con el mismo tope que el archivo de configuración
+    de seguridad) y la CSP sin cambios; `saxen` con versión exacta, `pnpm audit` y su licencia.
   Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos. Si las líneas `audit(...)` de Procesos las puso
   H8, las revisa S4.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable
@@ -1843,8 +2505,8 @@ RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
 | A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
-| A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
-| A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. Cuando haya producción: su propio proyecto de Google Cloud con su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
+| A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
+| A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. El proyecto de pruebas ya tiene «Google Drive API» y `drive.file` desde A11. Cuando haya producción: su propio proyecto de Google Cloud con «Google Drive API» habilitada, su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
 | A13 | Cargar el token de GitHub desde la pantalla de secretos y, una vez cargado, vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 
