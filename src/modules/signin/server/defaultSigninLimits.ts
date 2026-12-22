@@ -1,0 +1,18 @@
+// The module's own numbers (ADR-0053 §2), for a host that keeps no file of its own: 30 and 7 days, 5 minutes of
+// confirmation, 10 of fresh proof, 60 s codes, 10 per network and 1000 in all, 10 failures in 15 minutes.
+import type { SigninLimits } from "./signinSetup";
+
+export const defaultSigninLimits: SigninLimits = {
+  phoneSessionDays: 30,
+  computerSessionDays: 7,
+  confirmationMinutes: 5,
+  freshProofMinutes: 10,
+  passkeyChallengeMinutes: 5,
+  computerCodeSeconds: 60,
+  computerCodesPerNetwork: 10,
+  computerCodesInAll: 1000,
+  signInFailures: 10,
+  signInFailureMinutes: 15,
+  googleReturnMinutes: 10,
+  googleFreshSeconds: 60,
+};

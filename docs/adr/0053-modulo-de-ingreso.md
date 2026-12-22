@@ -130,6 +130,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    | Campo | Qué da la aplicación | En Ferrebress |
    |---|---|---|
    | `dbOf(c)`, `clockOf(c)` | La base (con `SigninTables`) y la hora | `c.var.db`, `c.var.clock()` |
+   | `newId(now)` | El id de `session.ref` al crear una sesión (ADR-0050 §4: la nombra y no sirve para entrar) | `newId` (UUID v7) |
    | `accounts.ofGoogle(c, { email, name })` | El id de la cuenta autorizada y activa con ese correo verificado, o nada; guarda el nombre | `authorized_user` sin `removed_at`; guarda `name` (RF-US-28) |
    | `accounts.ofUser(c, userId)` | `{ email, isRemoved }`, o nada | `authorized_user` |
    | `accounts.onSeen(c, userId, now)` | Qué hacer cuando la persona entra o pone la huella | `last_seen_at` |

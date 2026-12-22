@@ -8,7 +8,6 @@
 // An event that asks for a permission (eventPermissions) reaches a user only if they hold it when it is sent, read
 // then and not when the channel opened (ADR-0047 §4, RF-US-24); send() resolves once it went, or did not.
 import type { Context } from "hono";
-import { getCookie } from "hono/cookie";
 import { streamSSE } from "hono/streaming";
 import { permissionsOf } from "@modules/access/server/permissionsOf";
 import { canAny } from "@modules/access/shared/can";
@@ -17,9 +16,7 @@ import type { ServerEvents } from "@shared/events/types";
 import { accessSetup } from "./access";
 import type { AppEnv } from "./appEnv";
 import { eventPermissions } from "./eventPermissions";
-import { findSession } from "./findSession";
-import { hashToken } from "@modules/signin/server/hashToken";
-import { sessionCookie } from "@modules/signin/server/cookies";
+import { signin } from "./signin";
 
 interface Channel {
   device: AppEnv["Variables"]["session"]["device"];
@@ -77,7 +74,7 @@ const close = (userId: string, sessionHash?: string): void => {
 
 // The keep-alive goes only while the session still lets this device in.
 const keepAlive = async (c: Context<AppEnv>, channel: Channel): Promise<void> => {
-  if (await findSession(c)) channel.write(": keep-alive\n\n");
+  if (await signin.findSession(c)) channel.write(": keep-alive\n\n");
   else channel.close();
 };
 
@@ -85,8 +82,7 @@ const stream = (c: Context<AppEnv>): Response =>
   streamSSE(c, async (sse) => {
     const { userId, device } = c.var.session;
     const own = channels.get(userId) ?? new Set<Channel>();
-    // The session check let the request in, so the cookie is there.
-    const sessionHash = hashToken(String(getCookie(c, sessionCookie)));
+    const sessionHash = signin.tokenHashOf(c);
     const write = (text: string): void => void sse.write(text);
     const permissions = (): Promise<ReadonlySet<PermissionId>> =>
       permissionsOf(c.var.db, userId, accessSetup);
