@@ -1134,7 +1134,7 @@ RF-US-29) — M · pendiente
   - dos copias a la vez: una sola entra;
   - `reportBackupProblem` deja el motivo en `backup_run`.
 
-**C6 · Horario del local** (RF-CF-04, RF-CF-09, RNF-16, ADR-0048 §6 y §8) — M · pendiente
+**C6 · Horario del local** (RF-CF-04, RF-CF-09, RNF-16, ADR-0048 §6 y §8) — M · hecha
 - **Depende de:** C5.
 - **Lee:** ADR-0048 §6 y §8, ADR-0023 §5 (hora de Argentina); `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`,
   `src/backend/admin/saveParams.ts`, `features/admin/components/` (los parámetros).

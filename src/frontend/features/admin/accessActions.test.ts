@@ -10,13 +10,20 @@ import type { AdminStore } from "./AdminContext";
 import * as api from "./api";
 import { createAdmin } from "./createAdmin";
 import { paramActions } from "./paramActions";
+import { shopHoursActions } from "./shopHoursActions";
 import { userRoleActions } from "./userRoleActions";
 
 vi.mock("./mocks/api", { spy: true });
 
 const loaded = async (): Promise<AdminStore> => {
   const admin = createAdmin(await api.getAdminData());
-  return { ...admin, ...paramActions(admin), ...accessActions(admin), ...userRoleActions(admin) };
+  return {
+    ...admin,
+    ...paramActions(admin),
+    ...shopHoursActions(admin),
+    ...accessActions(admin),
+    ...userRoleActions(admin),
+  };
 };
 const emails = (store: AdminStore): string[] => store.users.value.map(({ email }) => email);
 const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];

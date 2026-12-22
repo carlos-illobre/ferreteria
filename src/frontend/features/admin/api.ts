@@ -1,7 +1,8 @@
-// CU-02 RF-CF-02..04, CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
+// CU-02 RF-CF-02..04 (with the shop's hours), CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
 // same exports.
 import { http } from "@lib/http/http";
 import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import type { ShopHours } from "@shared/shopHours/shopHours";
 
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
@@ -9,6 +10,10 @@ export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admi
 // RF-CF-02: the changed values, applied to every user; it answers every value in use.
 export const saveParams = (values: Partial<ParamValues>): Promise<ParamValues> =>
   http.post("/api/admin/params", { values });
+
+// RF-CF-04: the shop's hours, for everyone; it answers the hours in use.
+export const saveShopHours = (days: ShopHours): Promise<ShopHours> =>
+  http.post("/api/admin/shopHours", { days });
 
 // RF-US-01: anyone authorizes or removes an account (never their own, RF-US-11); it answers who may sign in.
 export const addUser = (email: string): Promise<AuthorizedUser[]> =>

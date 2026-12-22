@@ -2,6 +2,7 @@
 import type { InferOutput } from "valibot";
 import type { PermissionNotice } from "../notices/types";
 import type { RoleChoice } from "../roles/types";
+import type { ShopHours } from "../shopHours/shopHours";
 import type { paramCatalog } from "./paramCatalog";
 import type { addCategorySchema, removeCategorySchema, saveParamsSchema, userEmailSchema } from "./schemas";
 
@@ -17,11 +18,13 @@ export interface ParamCell {
   min?: number;
 }
 
-// A value alone, a set of values under one name, or a list of names (the fixed cost categories).
+// A value alone, a set of values under one name, a list of names (the fixed cost categories) or the shop's hours.
 export type ParamBlock =
   | { type: "value"; cell: ParamCell }
   | { type: "rows"; id: string; name: string; desc: string; cells: ParamCell[] }
-  | { type: "tags"; id: string; name: string; desc: string };
+  | { type: "tags"; id: string; name: string; desc: string }
+  // RF-CF-04: the shop's hours, day by day.
+  | { type: "hours"; id: string; name: string; desc: string };
 
 // The parameters of one module (Precios, Ventas…).
 export interface ParamGroup {
@@ -51,6 +54,8 @@ export interface AdminData {
   // The values in use, in each parameter's unit: the changed ones and the catalogue's initial values. Left out for
   // whoever may not change them (ADR-0047 §3): Administración then shows only who may sign in.
   values?: ParamValues;
+  // RF-CF-04: the shop's hours, Monday first; left out with the values.
+  shopHours?: ShopHours;
   // RF-RE-03: the categories of fixed costs, in their order; left out with the values.
   categories?: string[];
   users: AuthorizedUser[];
