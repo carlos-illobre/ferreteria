@@ -1,6 +1,7 @@
 // Types of every table, written by hand (ADR-0022 §6): one file per owner in tables/, and each reusable module's
 // own (ADR-0047 §7); a test checks they match the database the migrations leave.
 import type { AccessTables } from "@modules/access/server/tables";
+import type { NoticesTables } from "@modules/notices/server/tables";
 import type { AnomaliesTables } from "./tables/anomalies";
 import type { AppTables } from "./tables/app";
 import type { CommonTables } from "./tables/common";
@@ -29,6 +30,7 @@ export type Database = AccessTables &
   KpiViews &
   ListsTables &
   LoginTables &
+  NoticesTables &
   OrdersTables &
   ReadingTables &
   ReceiveTables &

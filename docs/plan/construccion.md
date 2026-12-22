@@ -1013,7 +1013,7 @@ graph LR
   transacción; `buildNoticeKinds` falla con un id repetido, un permiso o un lugar vacíos; `clampNoticeDays` en sus
   bordes; la migración no falla si la tabla ya existe. Cobertura del módulo al 100 %.
 
-**N2 · Ferrebress pasa al módulo de avisos** (ADR-0056 §2, §5 y §7, ADR-0047 §9, RF-US-21) — S · pendiente
+**N2 · Ferrebress pasa al módulo de avisos** (ADR-0056 §2, §5 y §7, ADR-0047 §9, RF-US-21) — S · hecha
 - **Depende de:** N1.
 - **Lee:** ADR-0056; `src/modules/notices/README.md`; `src/backend/app/access.ts` y `src/backend/roles/onStart.ts`
   (cómo se conecta un módulo).
