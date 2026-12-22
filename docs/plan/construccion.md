@@ -2153,7 +2153,7 @@ RF-AU-21; ADR-0050 §6, §7, §9 y §10) — M · hecha
     número).
 
 **H3 · Ferrebress conecta el módulo de auditoría** (RF-AU-04, RF-AU-06 a RF-AU-09, RF-AU-11, RF-AU-14, RF-AU-20;
-ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · pendiente
+ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · hecha
 - **Depende de:** H1. G4. Nunca a la vez que L2 o L4 (arriba).
 - **Lee:** ADR-0050, ADR-0047 §1 y §8, ADR-0043 §3; `src/modules/audit/README.md`, `src/modules/access/` (`createAllow`,
   `accessSetup.ts`, `README.md`); `src/backend/app/access.ts`, `appEnv.ts`, `server.ts`, la `Idempotency-Key` y el

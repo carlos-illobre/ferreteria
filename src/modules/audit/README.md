@@ -155,7 +155,8 @@ rule reads these lines:
    or a table the setup does not declare throws when the route is declared.
 8. **Reasons:** the host's permission checks call `notePermission(id)` with each permission they let through (once
    each, in order); `reasonsOf(c, permissions)` turns them into `AuditReason` (the roles that gave each one then,
-   and how the session confirmed who acts, if it had to).
+   and how the session confirmed who acts, if it had to). A guard that runs before `audit` (the route's own, declared
+   first) is outside the action, so its call notes nothing: `reasonsOf` reads that one from the request (`c`).
 9. **Errors:** answer refusals as JSON `{ code, message }` with their status, so a rejected entry has its code.
 
 ## Tables

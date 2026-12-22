@@ -45,7 +45,8 @@ src/shared/money/                                      money as every screen and
                                                        formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 src/modules/<module>/{shared,server,client,migrations}/  reusable modules that know nothing of Ferrebress (access: roles
-                                                       and permissions, ADR-0047; anomalies, ADR-0052; bpmn: process
+                                                       and permissions, ADR-0047; anomalies, ADR-0052; audit: who
+                                                       did what, ADR-0050; bpmn: process
                                                        diagrams, ADR-0051; notices: notices by permission, ADR-0056;
                                                        request-guard: the common checks of every request, ADR-0054),
                                                        each with its README.md
@@ -183,6 +184,13 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   contract version, the kinds of file, the session, `confirm_needed`). Errors:
   `throw new ApiError(status, code, message)` (`@modules/request-guard/server/apiError`) → `{ code, message }`;
   anything else is a 500 answered by the module's `answerError` (no try/catch in the features).
+- Audit (ADR-0050): every route that is not `GET` gets `audit("<f>.<what>", { edits: [...] })` right after its `allow`:
+  a type of action declared in `src/shared/<f>/auditTypes.ts` (`auditTypes`, joined by glob in
+  `@shared/audit/auditTypeCatalog`) and the tables the person changes by hand, declared in
+  `src/backend/<f>/auditTables.ts` (`auditTables`, joined in `app/auditTables.ts`; with `personal`, every other column
+  in `notPersonal`). A `GET` that does an action (Google's returns) gets one too. The handler has no audit code but
+  `auditSummary(...)` when the system changes more than what was touched. `app/audit.ts` is the one file that plugs
+  the module in (`audit`, `auditSummary`); reads, start and daily tasks, backups and seeds are never recorded.
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
   (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
   `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,
@@ -387,6 +395,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Rol fijo / SuperAdministrador / Administrador | `fixedRole` (`FixedRole`) / `superAdmin` / `admin` |
 | Permiso exclusivo (solo del SuperAdministrador) | `exclusive` |
 | Catálogo de permisos | `permissionCatalog` (`buildCatalog`) |
+| Auditoría / Tipo de acción / Entrada / Destino / Resumen | `audit` / `auditType` (`auditTypeCatalog`) / `entry` / `target` / `auditSummary` |
 | Los permisos de quien entró / Puede hacerlo / Primera pantalla | `myPermissions` / `canDo` / `homeScreen` |
 | «Sin permiso» / «Sin roles» (avisos) | `Lacking` `screen` / `noRoles` (`lackingOf`) |
 | Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |
