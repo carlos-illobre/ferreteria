@@ -23,7 +23,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
 4. Vuelve a Administración: «Listo: Google Drive conectado.» Todos los que tienen el permiso ven el aviso
-   arriba de la pantalla «Copias de seguridad».
+   arriba de la parte «Copias de seguridad» de Administración.
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
@@ -138,7 +138,7 @@ Los ven **cada** persona con `backups.manage`, no solo quien hizo algo. Se ven r
   restauración que falla o tarda. Quedan hasta que alguien con el permiso las marca revisadas.
 - **«Avisos por permiso»** (lo informativo, ADR-0047 §9): una copia anual que se borra pronto, el recordatorio
   mensual del resguardo, un ajuste cambiado, Drive conectado o desconectado por una persona y la restauración hecha
-  por la terminal (su aviso aparece al arrancar el servidor). Aparecen arriba de la pantalla «Copias de seguridad»
+  por la terminal (su aviso aparece al arrancar el servidor). Aparecen arriba de la parte «Copias de seguridad» de Administración
   y desaparecen solos a los `noticeDays` días (inicial 7), sin botón.
 
 ## Reglas
