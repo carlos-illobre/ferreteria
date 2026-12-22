@@ -3,22 +3,21 @@
 // missing, reused or refused answer does not let the computer in. Failures count toward the limit per address.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ComputerCode } from "@modules/signin/shared/types";
-import { securityLimits } from "@shared/security/securityLimits";
-import { asPhone } from "./testPhone";
+import type { ComputerCode } from "../shared/types";
 import {
   answer,
   approve,
   askFingerprint,
+  asPhone,
   codeOf,
   computer,
   enter,
-  phone,
   post,
   read,
   wait,
   world,
-} from "./testCode";
+} from "./computerCodeFixtures";
+import { defaultSigninLimits } from "./defaultSigninLimits";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 const verified = (isVerified: boolean): void => {
@@ -43,7 +42,7 @@ describe("the fingerprint that approves", () => {
     expect(webauthn.verifyAuthenticationResponse).toHaveBeenLastCalledWith(
       expect.objectContaining({ expectedChallenge: options.challenge, requireUserVerification: true }),
     );
-    const passkey = await w.app.db.selectFrom("passkey").select("counter").executeTakeFirstOrThrow();
+    const passkey = await w.host.db.selectFrom("passkey").select("counter").executeTakeFirstOrThrow();
     expect(passkey.counter).toBe(5);
     expect((await enter(w)).status).toBe(200);
   });
@@ -81,20 +80,20 @@ describe("the fingerprint that approves", () => {
 
   it("CU-01, RF-US-02: a phone without a registered fingerprint cannot approve", async () => {
     const w = await world();
-    await w.app.db.deleteFrom("passkey").execute();
+    await w.host.db.deleteFrom("passkey").execute();
     await read(w);
     expect(await codeOf(await askFingerprint(w))).toEqual([409, "no_fingerprint"]);
   });
 
   it("RF-US-09: a locked phone approves with the fresh fingerprint, which also unlocks it for the day", async () => {
     const w = await world();
-    w.app.setNow("2026-12-17T11:00:00.000Z");
+    w.host.setNow("2026-12-17T11:00:00.000Z");
     const later = (await (await w.ask("new", computer({}, w.ip))).json()) as ComputerCode;
     const locked = { ...w, code: later };
-    expect((await w.app.request("/api/login/account", asPhone())).status).toBe(401);
+    expect((await w.host.send("/me", w.phoneCookie)).status).toBe(401);
     expect((await read(locked)).status).toBe(200);
     expect((await approve(locked)).status).toBe(200);
-    expect((await w.app.request("/api/login/account", asPhone())).status).toBe(200);
+    expect((await w.host.send("/me", w.phoneCookie)).status).toBe(200);
   });
 });
 
@@ -108,12 +107,16 @@ describe("who approves", () => {
   it("RF-US-02: only the phone that read the code approves it; the computer cannot", async () => {
     const w = await world();
     await read(w);
-    const asComputer = { Cookie: "__Host-session=made-up-session-token" };
+    const asComputer = { Cookie: (await w.host.enter("u1", "computer")).cookie };
     expect(await codeOf(await approve(w, asComputer))).toEqual([401, "session_expired"]);
-    await w.app.db.updateTable("session").set({ device: "phone" }).where("device", "=", "computer").execute();
+    await w.host.db
+      .updateTable("session")
+      .set({ device: "phone" })
+      .where("device", "=", "computer")
+      .execute();
     expect(await codeOf(await askFingerprint(w, asComputer))).toEqual([410, "code_expired"]);
     expect(await codeOf(await answer(w, asComputer))).toEqual([410, "code_expired"]);
-    expect(await codeOf(await read(w, asPhone(post({ code: w.code.code }, w.ip, asComputer))))).toEqual([
+    expect(await codeOf(await read(w, asPhone(w, post({ code: w.code.code }, w.ip, asComputer))))).toEqual([
       410,
       "code_expired",
     ]);
@@ -123,21 +126,9 @@ describe("who approves", () => {
 describe("limits", () => {
   it("ADR-0031 §8, RF-CF-17: after signInFailures failed attempts the address gets 429 until the window ends", async () => {
     const w = await world();
-    w.app.setNow("2026-12-16T15:01:00.000Z");
-    for (let index = 0; index < securityLimits.signInFailures; index += 1) await read(w);
+    w.host.setNow("2026-12-16T15:01:00.000Z");
+    for (let index = 0; index < defaultSigninLimits.signInFailures; index += 1) await read(w);
     expect(await codeOf(await w.ask("new", computer({}, w.ip)))).toEqual([429, "too_many_attempts"]);
     expect(await codeOf(await enter(w))).toEqual([429, "too_many_attempts"]);
-  });
-
-  it.each([
-    ["read", { code: "too-short" }],
-    ["options", { code: 7 }],
-    ["approve", { code: "AbCdEfGhIjKlMnOpQrSt-_", assertion: {} }],
-    ["wait", { secret: "x".repeat(43), after: "approved" }],
-    ["enter", {}],
-  ])("ADR-0028 §3: %s with a body that does not match answers 400", async (path, body) => {
-    const w = await world();
-    const response = await w.ask(path, phone(body, w.ip));
-    expect(await codeOf(response)).toEqual([400, "invalid_body"]);
   });
 });

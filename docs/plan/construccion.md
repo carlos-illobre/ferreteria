@@ -1818,7 +1818,7 @@ hecha
   RNF-29); en Ferrebress, un correo no autorizado o quitado no entra y el nombre de Google se guarda (RF-US-01,
   RF-US-28).
 
-**L5 · El QR de la compu en el módulo** (RF-US-02, RF-US-09, CU-01; ADR-0031 §4, ADR-0043 §5) — M · pendiente
+**L5 · El QR de la compu en el módulo** (RF-US-02, RF-US-09, CU-01; ADR-0031 §4, ADR-0043 §5) — M · hecha
 - **Depende de:** L4.
 - **Lee:** ADR-0031 §4; `src/backend/login/computerCodes.ts`, `computerCodeSteps.ts`, `approveComputerCode.ts`,
   `enterComputer.ts`, `computerOf.ts`, `clientNetwork.ts`, `testCode.ts`.

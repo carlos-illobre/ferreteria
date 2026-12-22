@@ -5,11 +5,10 @@ describes the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md
 tables, the migrations, `SigninError`, `hashToken`, `cookies.ts`, the sessions (`signinSetup.ts`, `createSignin`:
 `sessionCheck`, `findSession`, `tokenHashOf`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`), the
 fingerprint (`fingerprintOptions`, `saveFingerprint`, `unlockOptions`, `unlockSession`), Google (`startGoogle`,
-`finishGoogle`) and the confirmation (`startConfirm`, `confirmOptions`, `confirmByFingerprint`), with the attempts and
-the challenges in `createSignin`'s memory; the computer's code still lives in Ferrebress (`src/backend/login/`), and
-cards L5 and L6 of `docs/plan/construccion.md` move it and the browser's side. Until then `createSignin` also returns
-`pieces` (its attempts), which Ferrebress's computer's code uses with this folder's `fingerprintCheck`,
-`limitedAttempt` and `phoneSession`; L5 takes it away. Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
+`finishGoogle`), the confirmation (`startConfirm`, `confirmOptions`, `confirmByFingerprint`) and the computer's code
+(`newComputerCode`, `waitComputerCode`, `enterComputer`, `readComputerCode`, `computerCodeOptions`,
+`approveComputerCode`), with the attempts, the challenges and the codes in `createSignin`'s memory; card L6 of
+`docs/plan/construccion.md` moves the browser's side (`client/`). Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
 module.
 
 ## What it does
@@ -59,15 +58,18 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   cookies.ts        the __Host- cookie names
   findSession.ts  sessionEnded.ts  sessionCheck.ts  tokenHashOf.ts  startSession.ts  signOut.ts
   endUserSessions.ts  lastPasskeyAt.ts   the sessions, bound by createSignin
-  signinState.ts    SigninState: the setup and the memory createSignin binds to the fingerprint's operations
+  signinState.ts    SigninState: the setup and the memory createSignin binds to its operations
   attempts.ts  limitedAttempt.ts  challenges.ts   failed attempts per IP, WebAuthn challenges used once
   siteOrigin.ts  phoneSession.ts  phoneOnly.ts  freshProof.ts  fingerprintCheck.ts
   fingerprintOptions.ts  saveFingerprint.ts  unlockOptions.ts  unlockSession.ts   the fingerprint, bound by createSignin
+  computerCodes.ts  computerOf.ts  clientNetwork.ts   the live codes, the computer's browser and system, the network
+  computerCodeSteps.ts  approveComputerCode.ts  enterComputer.ts   the computer's code, bound by createSignin
   google.ts         google.start, google.grant, google.verifiedEmailOf: Google's code flow (PKCE, state, nonce) for a
                     client and the parameters the caller asks; the host may use it for its own grants of that client
   googleReturn.ts  googleSignIn.ts  googleConfirm.ts  confirmSession.ts  confirmFingerprint.ts
                     Google to sign in and to confirm, the fingerprint to confirm, bound by createSignin
-  signinFixtures.ts  passkeyFixtures.ts  softAuthenticator.ts  googleFixtures.ts   the module's own test helpers
+  signinFixtures.ts  passkeyFixtures.ts  softAuthenticator.ts  googleFixtures.ts  computerCodeFixtures.ts
+                    the module's own test helpers
                     (googleFixtures also runs through a host's own routes: GoogleBrowser)
 client/   browser only
   passkeyCeremony.ts   createPasskey(options), signWithPasskey(options) (load @simplewebauthn/browser when used),
