@@ -2537,7 +2537,7 @@ graph LR
 ```
 
 **W1 · Dependencias y reglas del módulo** (RF-PN-20, RF-PN-21; ADR-0051 §1, ADR-0043 §7, Constitución 8.6) — S ·
-pendiente
+hecha
 - **Depende de:** aprobación del plan.
 - **Lee:** ADR-0051 §1 y «Alternativas consideradas», ADR-0047 §1; `src/modules/bpmn/README.md`, `src/modules/access/`
   (la forma de un módulo); `package.json`, `eslint.config.js` (las reglas de `src/modules`), `TERCEROS.md`,
