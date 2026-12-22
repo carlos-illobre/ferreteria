@@ -8,41 +8,48 @@ import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/server";
-import type { AppEnv } from "@backend/app/appEnv";
-import { signin, signinSetup as setup } from "@backend/app/signin";
-import { fingerprintCheck } from "@modules/signin/server/fingerprintCheck";
-import { limitedAttempt } from "@modules/signin/server/limitedAttempt";
-import { phoneSession, type PhoneSession } from "@modules/signin/server/phoneSession";
-import { SigninError } from "@modules/signin/server/signinError";
-import { computerCodes, type CodeReader } from "./computerCodes";
+import type { CodeReader } from "./computerCodes";
+import { fingerprintCheck } from "./fingerprintCheck";
+import { limitedAttempt } from "./limitedAttempt";
+import { phoneSession, type PhoneSession } from "./phoneSession";
+import { SigninError } from "./signinError";
+import type { SigninEnv } from "./signinSetup";
+import type { SigninState } from "./signinState";
 
-const readerOf = async (c: Context<AppEnv>, code: string): Promise<[PhoneSession, CodeReader]> => {
+const readerOf = async <E extends SigninEnv>(
+  { setup }: SigninState<E>,
+  c: Context<E>,
+  code: string,
+): Promise<[PhoneSession, CodeReader]> => {
   const session = await phoneSession(setup, c);
-  return [session, { code, sessionHash: session.tokenHash, now: c.var.clock() }];
+  return [session, { code, sessionHash: session.tokenHash, now: setup.clockOf(c) }];
 };
 
-export const computerCodeOptions = (
-  c: Context<AppEnv>,
+export const computerCodeOptions = <E extends SigninEnv>(
+  state: SigninState<E>,
+  c: Context<E>,
   code: string,
 ): Promise<PublicKeyCredentialRequestOptionsJSON> =>
-  limitedAttempt(signin.pieces.attempts, c, async () => {
-    const [session, reader] = await readerOf(c, code);
+  limitedAttempt(state.attempts, c, async () => {
+    const [session, reader] = await readerOf(state, c, code);
     // Only for a code this phone read; a challenge asked before no longer serves.
-    computerCodes.takeChallenge(reader);
-    const options = await fingerprintCheck.request(setup, c, session.userId);
+    state.codes.takeChallenge(reader);
+    const options = await fingerprintCheck.request(state.setup, c, session.userId);
     if (!options)
       throw new SigninError(409, "no_fingerprint", "Register the fingerprint on this phone first.");
-    computerCodes.ask(reader, options.challenge);
+    state.codes.ask(reader, options.challenge);
     return options;
   });
 
-export const approveComputerCode = (
-  c: Context<AppEnv>,
+export const approveComputerCode = <E extends SigninEnv>(
+  state: SigninState<E>,
+  c: Context<E>,
   { code, assertion }: { code: string; assertion: AuthenticationResponseJSON },
 ): Promise<{ isApproved: true }> =>
-  limitedAttempt(signin.pieces.attempts, c, async () => {
-    const [session, reader] = await readerOf(c, code);
-    const challenge = computerCodes.takeChallenge(reader);
+  limitedAttempt(state.attempts, c, async () => {
+    const { setup, codes } = state;
+    const [session, reader] = await readerOf(state, c, code);
+    const challenge = codes.takeChallenge(reader);
     const counter = await fingerprintCheck.verify(
       { setup, c },
       { userId: session.userId, response: assertion },
@@ -51,6 +58,6 @@ export const approveComputerCode = (
     if (counter === undefined)
       throw new SigninError(403, "fingerprint_rejected", "The fingerprint was not accepted.");
     await fingerprintCheck.save({ setup, c }, session, { passkeyId: assertion.id, counter });
-    computerCodes.approve(reader, session.userId);
+    codes.approve(reader, session.userId);
     return { isApproved: true as const };
   });
