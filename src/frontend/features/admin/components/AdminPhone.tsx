@@ -5,6 +5,7 @@ import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { paramGroups } from "@shared/admin/paramGroups";
+import { BackupPart } from "../../backup/components/BackupPart";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { ParamGroupBody } from "./ParamGroupBody";
@@ -108,6 +109,7 @@ export const AdminPhone = (): JSX.Element => {
     <Stack>
       <PermissionNotices notices={notices} place="users" />
       {hasParams && <Params />}
+      <BackupPart />
       {hasUsers && <Users hasTitle={hasParams} />}
       <Bar />
     </Stack>

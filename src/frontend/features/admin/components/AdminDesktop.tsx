@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { Columns } from "@lib/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
+import { BackupPart } from "../../backup/components/BackupPart";
 import { useAdmin } from "../useAdmin";
 import { ParamsCard } from "./ParamsCard";
 import { UsersCard } from "./UsersCard";
@@ -13,6 +14,7 @@ import styles from "./AdminDesktop.module.css";
 const Users = (): JSX.Element => (
   <div class={styles.users}>
     <PermissionNotices notices={useAdmin().notices} place="users" />
+    <BackupPart />
     <UsersCard />
   </div>
 );
