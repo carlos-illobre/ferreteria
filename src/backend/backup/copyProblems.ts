@@ -1,14 +1,13 @@
 // The problems of a copy, through reportBackupProblem (RF-CF-13, ADR-0048 §9 and §11.10): the copy that failed, with
 // its reason; changes left uncopied longer than the setting (known when the failed copy's snapshot was not the last
 // good one), once until a copy goes well; and a copy whose size jumps from the last good one, above all if it shrinks.
-// Drive cut by Google (invalid_grant, accessCut) also disconnects it, as «Desconectar» does without a token to give
-// back: the token's file goes, so no copy is tried again until someone connects (ADR-0048 §3).
+// Drive cut by Google also disconnects it (forgetCutDrive, ADR-0048 §3).
 import type { BackupReason } from "@shared/backup/backupReasons";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
-import { deleteSecret, secretsDirOf } from "@backend/app/secretFiles";
 import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
 import { DriveError } from "./drive/driveError";
+import { forgetCutDrive } from "./forgetCutDrive";
 import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { readBackupSettings } from "./readBackupSettings";
 import { reportBackupProblem } from "./reportBackupProblem";
@@ -51,7 +50,7 @@ const alertUncopied = async (run: CopyRun): Promise<void> => {
 
 export const copyFailed = async (run: CopyRun, error: unknown): Promise<void> => {
   const reason = reasonOf(error);
-  if (reason === "accessCut") await deleteSecret(secretsDirOf(run.filesDir), "drive-token");
+  await forgetCutDrive(run.filesDir, reason);
   await reportBackupProblem(run.db, { runId: run.runId, reason, params: {}, now: run.clock() });
   await alertUncopied(run);
 };

@@ -42,6 +42,8 @@ export const backupReasons = {
   testDamaged: reason(copy, ({ copy }) => `${copy} no pasó la revisión.`),
   testRowsChanged: reason(copy, ({ copy }) => `${copy} no tiene las filas que tenía al copiarla.`),
   testNotUpToDate: reason(copy, ({ copy }) => `${copy} no se pudo poner al día con la versión de hoy.`),
+  // Anything else that stopped a restore test halfway (the server logs the detail).
+  testFailed: fixed("La prueba de restauración no se pudo terminar."),
   // Alerts: nothing failed, but something should not have happened (ADR-0048 §11.10).
   testSlow: reason(
     v.object({ minutes: count }),

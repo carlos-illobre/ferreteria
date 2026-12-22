@@ -1244,7 +1244,7 @@ RF-US-29) — M · hecha
   - Además: nunca la última buena; bajar un número no borra lo anterior; la copia hecha a mano no se ve; la copia que
     falta; rearmar después de restaurar; cada aviso una sola vez.
 
-**C11 · Prueba automática de restauración** (RF-CF-18, RF-CF-13, ADR-0048 §10) — M · pendiente
+**C11 · Prueba automática de restauración** (RF-CF-18, RF-CF-13, ADR-0048 §10) — M · hecha
 - **Depende de:** C9.
 - **Lee:** ADR-0048 §10 y §12, ADR-0021 §3; `src/backend/db/migrate.ts`.
 - **Dueña de:**
