@@ -17,12 +17,14 @@ const debtInSell = async (page: Page): Promise<string> => {
   return ((await box.textContent()) ?? "").replace(/.*debe \$\s/, "").trim();
 };
 
-const charge = async (page: Page, amount: string | null): Promise<void> => {
+// The notice comes at «Cobrar» and the payment is sent once its «Deshacer» goes by: both awaited at once, since on a
+// busy machine the notice was gone by the time the payment went out.
+const charge = async (page: Page, amount: string | null, notice: string | RegExp): Promise<void> => {
   if (amount) await page.getByRole("textbox", { name: "Cuánto paga" }).fill(amount);
   await page.getByRole("radio", { name: "Transferencia" }).click();
   const sent = charged(page);
   await page.getByRole("button", { name: "Cobrar", exact: true }).click();
-  await sent;
+  await Promise.all([expect(page.getByText(notice)).toBeVisible(), sent]);
 };
 
 test("CU-14: cobrar a un cliente una parte de lo que debe y después el resto", async ({ page }) => {
@@ -34,8 +36,7 @@ test("CU-14: cobrar a un cliente una parte de lo que debe y después el resto", 
   await expect(page).toHaveURL(/\/customer\//);
 
   // RF-CC-05: a part goes to the oldest purchase (01/11), paid in part a week ago.
-  await charge(page, "30000");
-  await expect(page.getByText(/Se cobró \$ 30\.000 · le queda debiendo/)).toBeVisible();
+  await charge(page, "30000", /Se cobró \$ 30\.000 · le queda debiendo/);
   await page.reload();
   await page.getByRole("radio", { name: "Pagos" }).click();
   await expect(page.getByRole("row").filter({ hasText: "Transferencia" }).first()).toContainText(
@@ -44,8 +45,7 @@ test("CU-14: cobrar a un cliente una parte de lo que debe y después el resto", 
 
   // RF-CC-03: the rest, all it owes today.
   await page.getByRole("radio", { name: "Lo que debe" }).click();
-  await charge(page, null);
-  await expect(page.getByText("Se cobró · está al día")).toBeVisible();
+  await charge(page, null, "Se cobró · está al día");
   await page.reload();
   await expect(page.getByText("No hay nada para cobrar")).toBeVisible();
 });
