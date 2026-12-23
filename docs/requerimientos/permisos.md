@@ -46,6 +46,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `fixed.giveSuperAdmin` | Dar o quitar SuperAdministrador | Dar el rol SuperAdministrador a otra persona, o quitárselo; nunca a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio). | — | exclusivo | CU-01 |
 | | `backups.manage` | Copias de seguridad | Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar sus ajustes (cada cuántas horas, copia de cierre, cuántas se guardan, prueba de restauración y avisos). | — | exclusivo | CU-20 |
+| Claves de servicios (P-23) | `secrets.manage` | Claves de servicios | Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos). Las claves nunca se ven. | — | exclusivo | — |
 | Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a los roles que no son fijos. | — | Administrador | CU-19 |
 | | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo). | — | exclusivo | CU-19 |
 
