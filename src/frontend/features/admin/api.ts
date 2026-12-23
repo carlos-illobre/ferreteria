@@ -3,6 +3,7 @@
 import { http } from "@lib/http/http";
 import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
 import type { ShopHours } from "@shared/shopHours/shopHours";
+import type { PublicData } from "./publicData";
 
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
@@ -44,3 +45,7 @@ export const saveRoleSteps = (
     })),
     ({ roleId }) => onSaved(roleId),
   );
+
+// ADR-0049 §4: «Datos públicos». Until T2 keeps them in the database the server sends none, and the screen shows no
+// such group.
+export const getPublicData = async (): Promise<PublicData | null> => null;

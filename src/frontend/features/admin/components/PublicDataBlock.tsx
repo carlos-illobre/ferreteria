@@ -6,7 +6,8 @@ import { useLoaded } from "@lib/store/useLoaded";
 import { ErrorText, Input, LinkButton } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
-import { getPublicData, type PublicData } from "../publicDataApi";
+import { getPublicData } from "../api";
+import type { PublicData } from "../publicData";
 import styles from "./PublicDataBlock.module.css";
 
 export const PUBLIC_GROUP = { id: "public", name: "Datos públicos" };

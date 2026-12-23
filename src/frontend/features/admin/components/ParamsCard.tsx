@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Button, Card, Help, Segmented } from "@lib/ui/index";
 import { paramGroups } from "@shared/admin/paramGroups";
-import type { PublicData } from "../publicDataApi";
+import type { PublicData } from "../publicData";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";
 import { PUBLIC_GROUP, PublicDataBlock, usePublicData } from "./PublicDataBlock";
