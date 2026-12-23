@@ -1438,7 +1438,7 @@ graph LR
   T5 --> S3
 ```
 
-**D7 · Diseño: claves de servicios y datos públicos** (RF-CF-16, RF-US-29, ADR-0049 §3 y §4) — M · pendiente
+**D7 · Diseño: claves de servicios y datos públicos** (RF-CF-16, RF-US-29, ADR-0049 §3 y §4) — M · hecha
 - **Depende de:** C2.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16), `docs/ux/lineamientos.md`, ADR-0049; permisos.md;
   `features/admin/`, `features/roles/`.
