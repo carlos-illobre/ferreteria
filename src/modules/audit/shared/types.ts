@@ -17,11 +17,14 @@ export interface AuditTarget {
 }
 
 // What the action made the system change, as counts (ADR-0050 §1): the only call business code makes. type replaces
-// the entry's type when the result decides it; targets adds those no edited row gives.
+// the entry's type when the result decides it; targets adds those no edited row gives; rejected, the code of a refusal
+// the answer does not carry as an error (a sign-in callback redirects whatever the result, a cancelled step is no
+// error), makes the entry rejected with it.
 export interface AuditSummary {
   type?: AuditTypeId;
   counts?: Readonly<Record<string, number>>;
   targets?: readonly AuditTarget[];
+  rejected?: string;
 }
 
 // An entry as a list shows it: enough for its type's text(entry).

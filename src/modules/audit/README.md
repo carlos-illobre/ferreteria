@@ -19,6 +19,7 @@ check the chain and delete expired entries.
   ```ts
   auditSummary({ counts: { prices: 3000, newProducts: 12 }, targets: [{ kind: "supplier", id, name: null }] });
   auditSummary({ type: "lists.leftPending" }); // the result decides the type
+  auditSummary({ rejected: "confirm_cancelled" }); // a refusal the answer does not carry as an error
   ```
 - **Reads and the system are not recorded.** The action's context lives in `AsyncLocalStorage` only while the
   handler runs: daily tasks, start tasks, backups, migrations and seed data never pass through an `audit`, so they
@@ -38,7 +39,9 @@ check the chain and delete expired entries.
   development). Without `strict` it is noted as a change without detail (`kind: "unknown"`) and the write runs.
 - **What was refused is recorded too.** When the handler answers 400 or more the entry is `rejected`, with the
   `code` of the answer's JSON body (`{ code, message }`, as the host answers its refusals) or null. If one
-  transaction committed and a later one failed, the entry has the error and what was saved.
+  transaction committed and a later one failed, the entry has the error and what was saved. A refusal that is no
+  error answer (a sign-in callback redirects whatever happened; «Cancel» on a step is no error) is told with
+  `auditSummary({ rejected: code })`.
 - **Nothing is written** without a person (`whoOf` returns null) or when the host's `skip` says so (401, the
   answer that asks to confirm, a repeated answer of an idempotency key, refusals the host sends elsewhere).
 - **Chained.** Each entry stores `hash = sha256(prev_hash + its rows)`; the head row (`audit_head`) keeps the last
