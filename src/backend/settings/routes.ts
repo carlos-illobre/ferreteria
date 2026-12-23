@@ -3,6 +3,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { preferencesSchema } from "@shared/settings/schemas";
 import type { Preferences } from "@shared/settings/types";
@@ -20,6 +21,9 @@ export const routes = new Hono<AppEnv>()
       : null;
     return c.json(preferences);
   })
-  .post("/preferences", allow.signedIn, async (c) =>
-    c.json(await savePreferences(c, await validBody(c, preferencesSchema))),
+  .post(
+    "/preferences",
+    allow.signedIn,
+    audit("settings.preferencesChanged", { edits: ["user_preference"] }),
+    async (c) => c.json(await savePreferences(c, await validBody(c, preferencesSchema))),
   );

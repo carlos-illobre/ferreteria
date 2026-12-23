@@ -1,9 +1,10 @@
 // Tests only (ADR-0050 §2): invented types of action and one declared table (param, which a test route changes by
-// hand), for the tests of app/audit.ts to put in place of the catalogues Ferrebress's features fill
-// (vi.mock("@shared/audit/auditTypeCatalog", …) and vi.mock("./auditTables", …)).
+// hand), for the tests of app/audit.ts to add to the catalogues Ferrebress's features fill
+// (vi.mock("@shared/audit/auditTypeCatalog", …) and vi.mock("./auditTables", …), with withTestTypes and
+// withTestTables): testApp mounts every feature's routes too, and their audit(...) finds their own.
 import { buildAuditCatalog } from "@modules/audit/shared/buildAuditCatalog";
-import type { AuditTypeDeclaration } from "@modules/audit/shared/types";
-import type { AuditTable } from "./auditTables";
+import type { AuditCatalog, AuditTypeDeclaration } from "@modules/audit/shared/types";
+import type { AuditTable, AuditTablesFile } from "./auditTables";
 
 const declare = (id: string, icon: string): AuditTypeDeclaration => ({
   id,
@@ -30,3 +31,15 @@ export const testAuditTables: { auditTables: Record<string, AuditTable> } = {
     },
   },
 };
+
+export const withTestTypes = (real: {
+  auditTypeCatalog: AuditCatalog;
+}): { auditTypeCatalog: AuditCatalog } => ({
+  ...real,
+  auditTypeCatalog: new Map([...real.auditTypeCatalog, ...testAuditCatalog.auditTypeCatalog]),
+});
+
+export const withTestTables = (real: AuditTablesFile): AuditTablesFile => ({
+  ...real,
+  auditTables: { ...real.auditTables, ...testAuditTables.auditTables },
+});

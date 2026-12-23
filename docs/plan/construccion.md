@@ -2206,7 +2206,7 @@ ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · hecha
   RF-US-29).
 
 **H5 · Cada acción de la venta, la caja y los clientes queda registrada** (RF-AU-01, RF-AU-05, RF-AU-10, RF-AU-14;
-ADR-0050 §1 y §8) — M · pendiente
+ADR-0050 §1 y §8) — M · hecha
 - **Depende de:** H3. Nunca a la vez que G3.
 - **Lee:** ADR-0050 §1, §1.1, §1.2, §3 y §8; `src/backend/app/audit.ts`; `sell/`, `sales/`, `customers/`, `expenses/`,
   `invoices/` y `settings/` de `src/backend/` y de `src/shared/`; `db/tables/` de esas tablas.
