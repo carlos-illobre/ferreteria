@@ -59,11 +59,12 @@ const confirmationOf = async (c: Context<AppEnv>): Promise<Confirmation> => {
 };
 
 // The permission of the route's guard the request was let through with: the first usable one; none named, anyone.
+// A sign-in route has no guard: whoever an authorized account is may sign in.
 const guardUsed = (c: Context<AppEnv>): string => {
   const ids = matchedRoutes(c)
     .map(({ handler }) => guardIds(handler))
-    .find((guard) => guard !== undefined) as readonly string[];
-  return ids.find((id) => c.var.permissions.has(id)) ?? anyoneSignedIn;
+    .find((guard) => guard !== undefined);
+  return ids?.find((id) => c.var.permissions.has(id)) ?? anyoneSignedIn;
 };
 
 export const auditReasons = async (
