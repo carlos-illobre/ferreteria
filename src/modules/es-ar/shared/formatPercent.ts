@@ -1,5 +1,5 @@
 // es-AR percent with a decimal comma: 12.5 → «12,5 %». The sign is the caller's («+ 4,8 %», «−77 %»).
-// shared/lists/changeText.ts keeps its own (shared cannot import lib).
+// shared/lists/changeText.ts keeps its own.
 import { formatDecimal } from "./formatDecimal";
 
 export interface FormatPercentOptions {

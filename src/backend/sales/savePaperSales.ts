@@ -19,7 +19,7 @@ import { sumBy } from "@shared/arrays/sumBy";
 import type { PaperSaleInput, PaperSales } from "@shared/sales/types";
 import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { pageAnswer } from "./pageAnswer";
 import { paperFacts } from "./paperFacts";
 

@@ -1,8 +1,8 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-CC-04 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { canDo } from "@domain/Access/canDo";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import {
   Bars,
   Button,

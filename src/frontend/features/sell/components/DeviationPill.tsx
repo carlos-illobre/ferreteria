@@ -1,7 +1,7 @@
 // CU-09
 // RF-PR-10: a manual price far from the suggested one is noted in Anomalías.
 import type { JSX } from "preact";
-import { formatPercent } from "@lib/format/formatPercent";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Pill } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";

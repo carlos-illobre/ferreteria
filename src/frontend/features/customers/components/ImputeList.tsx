@@ -1,6 +1,6 @@
 // CU-14 RF-CC-05
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { GroupHead, Meter, Pill } from "@lib/ui/index";
 import { imputePayment, type Imputation } from "@shared/customers/imputePayment";
 import { useAccount } from "../useAccount";

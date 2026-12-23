@@ -2,9 +2,9 @@
 // by itself («Se cerró sola»), on the shop's calendar (ADR-0023 §5).
 import { businessDay } from "@backend/app/businessDay";
 import type { AnomalyReview, AnomalyType } from "@shared/anomalies/types";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { daysBetween } from "@shared/dates/daysBetween";
-import { weekdayName } from "@shared/dates/weekdayName";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
+import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 
 export interface ReviewFacts {
   type: AnomalyType;

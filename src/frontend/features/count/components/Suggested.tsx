@@ -1,6 +1,6 @@
 // CU-11 RF-IN-13
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { GoRow } from "@lib/ui/index";
 import type { CountSuggestion } from "@shared/count/types";
 import { useCount } from "../useCount";

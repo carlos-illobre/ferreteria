@@ -1,6 +1,6 @@
 // CU-14
 // RF-CC-02, RF-CC-07: by name (accents and case aside), and by those who owe or are blocked.
-import { hasWords } from "@lib/format/hasWords";
+import { hasWords } from "@modules/es-ar/shared/hasWords";
 import type { CustomerSummary } from "@shared/customers/types";
 
 export type CustomerFilter = "all" | "debt" | "blocked";

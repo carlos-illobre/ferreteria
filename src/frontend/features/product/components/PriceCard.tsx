@@ -1,6 +1,6 @@
 // CU-07 RF-PR-01 RF-PR-02 RF-PR-04 RF-LP-14 RF-US-07 RF-US-22
 import type { JSX } from "preact";
-import { formatPercent } from "@lib/format/formatPercent";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Card, CardBody, Help } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";

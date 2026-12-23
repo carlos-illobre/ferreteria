@@ -2,9 +2,9 @@
 // «Diciembre», «2026»), what each bar is, and the words that compare it with the one before up to the same point
 // («que ayer a esta hora», «que la anterior a esta altura», «que noviembre a esta altura», «que 2025 a esta altura»).
 import { monthName } from "@backend/app/monthName";
-import { addDays } from "@shared/dates/addDays";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { weekdayName } from "@shared/dates/weekdayName";
+import { addDays } from "@modules/es-ar/shared/addDays";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import type { ReportPeriod } from "@shared/reports/types";
 import { mondayOf, monthsAfter } from "./reportRange";
 

@@ -2,7 +2,7 @@
 // at today's prices, and charging all or part of it with «Deshacer» and «Reintentar».
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { httpFailure } from "@lib/http/httpFailure";
 import { runHook } from "@lib/store/runHook";
 import { lastToast } from "@lib/ui/Toast/lastToast";

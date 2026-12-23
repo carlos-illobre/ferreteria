@@ -7,7 +7,7 @@ import { businessDay } from "@backend/app/businessDay";
 import { readParams } from "@backend/app/readParams";
 import { sellProducts } from "@backend/app/sellProducts";
 import type { Database } from "@backend/db/schema";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { PaperSales } from "@shared/sales/types";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 

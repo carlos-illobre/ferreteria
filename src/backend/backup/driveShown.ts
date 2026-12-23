@@ -7,7 +7,7 @@ import type { BackupEnvironment } from "@shared/backup/backupEnvironment";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind, BackupData } from "@shared/backup/types";
 import { sumBy } from "@shared/arrays/sumBy";
-import { dayMonthYear } from "@shared/dates/dayMonthYear";
+import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import { lastGoodCopy } from "./lastGoodCopy";

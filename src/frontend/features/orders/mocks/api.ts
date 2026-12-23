@@ -6,7 +6,7 @@ import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { suppliers } from "@domain/mocks/suppliers";
 import { today } from "@domain/mocks/today";
 import { replaceById } from "@shared/arrays/replaceById";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type {
   Order,

@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-12
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { List, ListItem, Tile } from "@lib/ui/index";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { DaySale } from "@shared/sales/types";

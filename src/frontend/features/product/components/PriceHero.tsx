@@ -1,7 +1,7 @@
 // CU-07 RF-PR-01 RF-PR-02 RF-PR-03
 import type { JSX } from "preact";
-import { formatPercent } from "@lib/format/formatPercent";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import text from "@lib/theme/text.module.css";
 import { Amount, Hero, useFlash } from "@lib/ui/index";
 import { priceFromCost } from "@shared/sell/priceFromCost";

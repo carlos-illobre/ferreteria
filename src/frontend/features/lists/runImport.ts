@@ -2,7 +2,7 @@
 // answer is in (it can go on in the background), then the lists change; or the VAT question comes; or the file is
 // kept waiting for a parser and a toast says why.
 import { batch } from "@preact/signals";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 // The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
 import { showToast } from "@lib/ui/Toast/showToast";
 import type { ImportAnswer, ListsData } from "@shared/lists/types";

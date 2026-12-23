@@ -1,8 +1,8 @@
 // CU-11 RF-IN-10
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
-import { countText } from "@lib/format/countText";
-import { formatPercent } from "@lib/format/formatPercent";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { countText } from "@modules/es-ar/shared/countText";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Meter } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import { useCount } from "../useCount";

@@ -4,7 +4,7 @@
 // minutes after the closing, every N days, always after the closing copy. A slot passed since the last run (the server
 // down or deploying) is due at once: one copy makes up for every slot missed, the earliest one telling which.
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { securityLimits } from "@shared/security/securityLimits";
 import { shopClosingOf } from "@shared/shopHours/shopClosingOf";
 import type { ShopHours } from "@shared/shopHours/shopHours";

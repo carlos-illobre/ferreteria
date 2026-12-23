@@ -1,8 +1,8 @@
 // An amount that counts up from zero when it appears (docs/ux/lineamientos.md «Movimiento»).
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { formatDecimal } from "../../format/formatDecimal";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { Amount } from "../Amount/Amount";
 import { isMotionReduced } from "../../motion/isMotionReduced";
 

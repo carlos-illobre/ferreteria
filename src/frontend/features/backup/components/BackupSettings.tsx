@@ -2,7 +2,7 @@
 // discards or saves them, confirming who acts first.
 import type { JSX } from "preact";
 import { Button } from "@lib/ui/index";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { backupSettingGroups } from "../backupSettingLooks";
 import { useBackup } from "../useBackup";
 import { BackupSettingField } from "./BackupSettingField";

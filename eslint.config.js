@@ -26,7 +26,11 @@ const aboveModule = {
   message: "A module never imports above its own folder (ADR-0047 §1).",
 };
 
-const moduleImports = ({ isShared, isTest, libraries = [] }) => [
+// ADR-0055 §1: a module may import the shared/ of the leaf modules its README declares («**Depends on:** `es-ar`»).
+// The alternative it adds to a rule's «anything but» regex.
+const leafShared = (leaves = []) => (leaves.length ? `|@modules/(${anyOf(leaves)})/shared/[^/]+$` : "");
+
+const moduleImports = ({ isShared, isTest, libraries = [], leaves = [] }) => [
   "error",
   {
     paths: isTest
@@ -35,24 +39,24 @@ const moduleImports = ({ isShared, isTest, libraries = [] }) => [
     patterns: [
       {
         regex: isShared
-          ? "^(?!\\./[^/]+$|valibot$)"
-          : `^(?!\\.{1,2}/|(${anyOf([...commonPackages, ...libraries, ...(isTest ? testPackages : [])])})(/|$))`,
+          ? `^(?!\\./[^/]+$|valibot$${leafShared(leaves)})`
+          : `^(?!\\.{1,2}/|(${anyOf([...commonPackages, ...libraries, ...(isTest ? testPackages : [])])})(/|$)${leafShared(leaves)})`,
         message: isShared
-          ? "A module's shared/ imports only itself and valibot (ADR-0047 §1)."
-          : "A module imports only itself, kysely, hono, valibot and the libraries its README lists (ADR-0047 §1, ADR-0053 §1).",
+          ? "A module's shared/ imports only itself, valibot and the shared/ of the leaf modules its README declares (ADR-0047 §1, ADR-0055 §1)."
+          : "A module imports only itself, kysely, hono, valibot, the libraries its README lists and the shared/ of the leaf modules it declares (ADR-0047 §1, ADR-0053 §1, ADR-0055 §1).",
       },
       aboveModule,
     ],
   },
 ];
-const clientImports = ({ isTest, libraries }) => [
+const clientImports = ({ isTest, libraries, leaves }) => [
   "error",
   {
     patterns: [
       {
-        regex: `^(?!\\./|\\.\\./shared/|(${anyOf(["preact", "@preact/signals", ...libraries, ...(isTest ? ["vitest"] : [])])})(/|$))`,
+        regex: `^(?!\\./|\\.\\./shared/|(${anyOf(["preact", "@preact/signals", ...libraries, ...(isTest ? ["vitest"] : [])])})(/|$)${leafShared(leaves)})`,
         message:
-          "A module's client/ imports only itself, its shared/, Preact, @preact/signals and the libraries its README lists (ADR-0053 §1).",
+          "A module's client/ imports only itself, its shared/, Preact, @preact/signals, the libraries its README lists and the shared/ of the leaf modules it declares (ADR-0053 §1, ADR-0055 §1).",
       },
       aboveModule,
     ],
@@ -72,33 +76,59 @@ const librariesOf = (module) => {
   }
   return libraries;
 };
-const moduleLibraryRules = readdirSync(modulesDir, { withFileTypes: true })
+// ADR-0055 §1: the modules a module depends on, as its README declares them on its «**Depends on:**» line. A leaf
+// module declares none; a module may depend only on leaf modules.
+const moduleNames = readdirSync(modulesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .flatMap(({ name }) => {
-    const { server, client } = librariesOf(name);
-    const at = `src/modules/${name}`;
-    const rule = (value) => ({ "no-restricted-imports": value });
-    return [
-      {
-        files: [`${at}/server/**/*.ts`],
-        ignores: moduleTests,
-        rules: rule(moduleImports({ isShared: false, isTest: false, libraries: server })),
-      },
-      {
-        files: [`${at}/server/**/*.test.ts`, `${at}/server/*Fixtures.ts`],
-        rules: rule(moduleImports({ isShared: false, isTest: true, libraries: server })),
-      },
-      {
-        files: [`${at}/client/**/*.{ts,tsx}`],
-        ignores: moduleTests,
-        rules: rule(clientImports({ isTest: false, libraries: client })),
-      },
-      {
-        files: [`${at}/client/**/*.test.ts`],
-        rules: rule(clientImports({ isTest: true, libraries: client })),
-      },
-    ];
+  .map(({ name }) => name);
+const dependsOn = (module) => {
+  const readme = readFileSync(new URL(`${module}/README.md`, modulesDir), "utf8");
+  const line = readme.match(/^\*\*Depends on:\*\* (.+)$/m)?.[1] ?? "";
+  return [...line.matchAll(/`([^`]+)`/g)].map(([, name]) => name);
+};
+const leavesOf = (module) =>
+  dependsOn(module).map((leaf) => {
+    if (!moduleNames.includes(leaf) || dependsOn(leaf).length) {
+      throw new Error(`${module} depends on ${leaf}, which is not a leaf module (ADR-0055 §1).`);
+    }
+    return leaf;
   });
+
+const moduleLibraryRules = moduleNames.flatMap((name) => {
+  const { server, client } = librariesOf(name);
+  const leaves = leavesOf(name);
+  const at = `src/modules/${name}`;
+  const rule = (value) => ({ "no-restricted-imports": value });
+  return [
+    {
+      files: [`${at}/shared/*.ts`],
+      ignores: moduleTests,
+      rules: rule(moduleImports({ isShared: true, isTest: false, leaves })),
+    },
+    {
+      files: [`${at}/shared/*.test.ts`],
+      rules: rule(moduleImports({ isShared: false, isTest: true, leaves })),
+    },
+    {
+      files: [`${at}/server/**/*.ts`],
+      ignores: moduleTests,
+      rules: rule(moduleImports({ isShared: false, isTest: false, libraries: server, leaves })),
+    },
+    {
+      files: [`${at}/server/**/*.test.ts`, `${at}/server/*Fixtures.ts`],
+      rules: rule(moduleImports({ isShared: false, isTest: true, libraries: server, leaves })),
+    },
+    {
+      files: [`${at}/client/**/*.{ts,tsx}`],
+      ignores: moduleTests,
+      rules: rule(clientImports({ isTest: false, libraries: client, leaves })),
+    },
+    {
+      files: [`${at}/client/**/*.test.ts`],
+      rules: rule(clientImports({ isTest: true, libraries: client, leaves })),
+    },
+  ];
+});
 
 // ADR-0052 §5, §7: the anomalies module's client/ is DOM TypeScript without a framework: it imports only itself and its
 // shared/ (its tests also vitest). Only this module: other modules' client/ keep the rule above.
@@ -327,20 +357,18 @@ export default tseslint.config(
           "@app/*",
           "@features/*",
           "@shared/*",
-          // The generic parts of shared lib may use: date functions (days as ISO strings) and money texts.
-          "!@shared/dates",
-          "!@shared/money",
           "**/domain/**",
           "**/app/**",
           "**/features/**",
           "**/shared/**",
-          // ADR-0054 §3: modules are the lowest layer, so lib may use a module's shared/ (the protocol of the API).
+          // ADR-0054 §3, ADR-0055 §1: modules are the lowest layer, so lib may use a module's shared/ (the protocol of
+          // the API; the texts of amounts, numbers and days of es-ar).
           "!@modules/*/shared/*",
           "**/backend/**",
           "@backend/*",
           ...moduleServer,
         ],
-        "lib is product-agnostic: it cannot import domain, app, features, shared (but @shared/dates, @shared/money and a module's shared/) or backend.",
+        "lib is product-agnostic: it cannot import domain, app, features, shared (but a module's shared/) or backend.",
       ),
     },
   },

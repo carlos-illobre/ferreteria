@@ -2,10 +2,10 @@
 // and the period before it up to the same point: yesterday up to this time, last week up to this weekday and time,
 // the month before up to this day of the month, the year before up to this date. A day the month before lacks
 // (31/12 → 30/11) is its last one.
-import { addDays } from "@shared/dates/addDays";
-import { dateOf } from "@shared/dates/dateOf";
-import { daysBetween } from "@shared/dates/daysBetween";
-import { isoOf } from "@shared/dates/isoOf";
+import { addDays } from "@modules/es-ar/shared/addDays";
+import { dateOf } from "@modules/es-ar/shared/dateOf";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
+import { isoOf } from "@modules/es-ar/shared/isoOf";
 import type { ReportPeriod } from "@shared/reports/types";
 import type { SalesRange } from "./db/salesOfRange";
 

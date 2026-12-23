@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-17
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { Card, CardBody, Pill } from "@lib/ui/index";
 import { useRoles } from "../useRoles";
 import { RoleBody } from "./RoleBody";

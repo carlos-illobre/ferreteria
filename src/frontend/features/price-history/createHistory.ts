@@ -1,7 +1,7 @@
 // CU-04 RF-LP-07 P-12b: the store of Historial de precios: the imports, the one open, its filter and search, and the
 // changes of each import loaded (the screen shows only the first ones; a search finds any other).
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { hasWords } from "@lib/format/hasWords";
+import { hasWords } from "@modules/es-ar/shared/hasWords";
 import { priceChangeKind, type PriceChangeKind } from "@shared/lists/priceChangeKind";
 import type { PriceChange, PriceImport } from "@shared/lists/types";
 import type { HistoryData } from "@shared/price-history/types";

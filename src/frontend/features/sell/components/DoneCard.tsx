@@ -1,6 +1,6 @@
 // CU-09 step 5: the sale was charged and the stock discounted; the next one starts empty.
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { Button, Card, CountUp, Icon, Pill } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import text from "@lib/theme/text.module.css";

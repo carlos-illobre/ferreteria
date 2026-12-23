@@ -3,7 +3,7 @@
 // without importing. Sending the file before it writes nothing: no entry. The supplier's name is personal data
 // (RF-AU-14): the phrase never says it.
 import type { AuditTypeDeclaration } from "@modules/audit/shared/types";
-import { formatThousands } from "../money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 
 const group = "Planillas";
 

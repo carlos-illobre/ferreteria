@@ -1,6 +1,6 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { Stack } from "@lib/ui/index";
 import type { PriceImport } from "@shared/lists/types";
 import styles from "./DetailCounts.module.css";

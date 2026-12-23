@@ -17,7 +17,7 @@ import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { DaySale, ReturnSale } from "@shared/sales/types";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { saleTarget } from "@shared/sell/saleTarget";
 import { listedSale, saleLines, saleNotFound, type SaleLineLeft } from "./saleLines";
 

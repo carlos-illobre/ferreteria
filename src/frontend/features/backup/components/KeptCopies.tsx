@@ -1,6 +1,6 @@
 // CU-20 RF-CF-10 RF-CF-12: how many copies of each kind are kept and how much they take in Drive, with the total.
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { sumBy } from "@shared/arrays/sumBy";
 import { copyKindNames, sizeText } from "../backupTexts";
 import { useBackup } from "../useBackup";

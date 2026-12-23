@@ -1,5 +1,5 @@
 // Argentina's calendar and clock for the shop's hours (ADR-0023 §5), whatever the zone of the server or the device.
-import { dateOf } from "../dates/dateOf";
+import { dateOf } from "@modules/es-ar/shared/dateOf";
 
 const zone = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Argentina/Buenos_Aires",

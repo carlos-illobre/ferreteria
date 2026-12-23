@@ -2,7 +2,7 @@
 // RF-VE-08, RF-VE-09). They are only marked reviewed; the other button opens Ventas del día.
 import { saleAnomalyKinds as kinds } from "@shared/anomalies/kinds/saleAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
 
 const sale = { alt: "Ver la venta", origin: "/sales" } as const;

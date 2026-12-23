@@ -1,6 +1,6 @@
 // CU-07 RF-IN-02 RF-IN-06 RF-IN-07
 import type { ComponentChildren, JSX } from "preact";
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import text from "@lib/theme/text.module.css";
 import { CountUp, MiniStat } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";

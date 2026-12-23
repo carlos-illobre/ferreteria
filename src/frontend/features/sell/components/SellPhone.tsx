@@ -2,7 +2,7 @@
 // The phone: the same as the computer, in one column; the lines open in a sheet.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { ActionBar, List, Stack, useFlash } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";

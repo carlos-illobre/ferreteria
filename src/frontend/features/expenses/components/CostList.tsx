@@ -1,9 +1,9 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { List, ListItem, Tile } from "@lib/ui/index";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { useExpenses } from "../useExpenses";
 
 // The phone's list of the month's costs: what, its category and day, and the amount.

@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-IN-06 RF-IN-07 RF-IN-10 RF-IN-13 RF-US-22
 import type { JSX } from "preact";
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Button, Card, CardBody, Disclosure, Icon, Stack } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";

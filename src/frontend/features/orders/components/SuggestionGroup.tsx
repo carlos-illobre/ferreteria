@@ -1,7 +1,7 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
-import { formatMoney } from "@shared/money/formatMoney";
+import { countText } from "@modules/es-ar/shared/countText";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Pill } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import type { SupplierSuggestions } from "@shared/orders/types";

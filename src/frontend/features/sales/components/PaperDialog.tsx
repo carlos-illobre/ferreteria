@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Overlay, Stack, useViewport } from "@lib/ui/index";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { createPaper, type Paper } from "../createPaper";
 import { addSale } from "../paperActions";
 import { paperCheck } from "../paperCheck";

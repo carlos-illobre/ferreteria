@@ -1,7 +1,7 @@
 // CU-11 CU-06 RF-IN-04
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { hasWords } from "@lib/format/hasWords";
+import { hasWords } from "@modules/es-ar/shared/hasWords";
 import text from "@lib/theme/text.module.css";
 import { Button, List, ListItem, Overlay, SearchField, Stack, Thumb } from "@lib/ui/index";
 import { productSearchText } from "@shared/catalog/productSearchText";

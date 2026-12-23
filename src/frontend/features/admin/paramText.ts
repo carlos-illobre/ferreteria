@@ -1,5 +1,5 @@
 // CU-02 RF-CF-02: how a parameter is written in its field and beside it.
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import type { ParamCell } from "@shared/admin/types";
 
 // Units written before the number.

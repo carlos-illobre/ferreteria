@@ -1,6 +1,6 @@
 // CU-14, RF-CC-04, RF-CC-05: one customer's open account sales as the account keeps them: the lines newest first
 // (the account keeps the oldest last) and what was paid of each purchase, by its date. Clientes and Reportes (CU-16).
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { AccountOwed, AccountProduct } from "@shared/customers/types";
 import { accountLineOf } from "./accountLineOf";
 import type { OpenSale } from "./openSales";

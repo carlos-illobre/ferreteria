@@ -4,7 +4,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { coveredText } from "@shared/customers/coveredText";
 import type { AccountPayment } from "@shared/customers/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 
 type Db = Kysely<Database>;
 

@@ -1,7 +1,7 @@
 // RF-RE-03, ADR-0034 §3: what the AI reads from the photo of a fixed cost's receipt. Null when the photo does
 // not show it or it cannot be read. Amounts in pesos.
 import * as v from "valibot";
-import { isoDaySchema } from "../dates/isoDaySchema";
+import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 
 export const receiptReadingSchema = v.object({
   // What was paid («Gas · factura de noviembre»).

@@ -3,9 +3,9 @@
 // Monday, the month by day and the year by month; and which one is still running.
 import { shopClock } from "@backend/app/shopClock";
 import { sumBy } from "@shared/arrays/sumBy";
-import { addDays } from "@shared/dates/addDays";
-import { daysBetween } from "@shared/dates/daysBetween";
-import { weekdayName } from "@shared/dates/weekdayName";
+import { addDays } from "@modules/es-ar/shared/addDays";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
+import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
 import type { RangeSale } from "./db/salesOfRange";
 import { mondayOf } from "./reportRange";

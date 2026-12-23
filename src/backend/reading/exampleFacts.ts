@@ -1,8 +1,8 @@
 // RF-GE-10: what an example's answer says, in words, for the owner to check it against its photo before the AI test:
 // one row per field and per line, as the screens write amounts and days; «Sin cargar» for what was left empty.
 import type { DocumentKind } from "@shared/reading/types";
-import { dayMonthYear } from "@shared/dates/dayMonthYear";
-import { formatMoney } from "@shared/money/formatMoney";
+import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { DocumentOf } from "./documentSchemas";
 

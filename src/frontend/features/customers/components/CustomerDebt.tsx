@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01 RF-CC-02
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Pill } from "@lib/ui/index";
 import type { CustomerSummary } from "@shared/customers/types";
 import text from "@lib/theme/text.module.css";

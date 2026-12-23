@@ -4,7 +4,7 @@ import type { Selectable } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import type { CatalogRow } from "@shared/catalog/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { fromE2 } from "@shared/units/fromE2";
 import { fromE4 } from "@shared/units/fromE4";
 import { fileUrl } from "./fileUrl";

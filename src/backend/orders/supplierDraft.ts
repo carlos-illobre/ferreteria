@@ -6,7 +6,7 @@ import { newId } from "@backend/app/newId";
 import { nextNumber } from "@backend/app/nextNumber";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 
 type Trx = Transaction<Database>;
 

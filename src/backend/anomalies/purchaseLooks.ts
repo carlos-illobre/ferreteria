@@ -2,7 +2,7 @@
 // A price of the invoice other than the order's is resolved in one tap (RF-AN-02); the rest are marked reviewed.
 import { purchaseAnomalyKinds as kinds } from "@shared/anomalies/kinds/purchaseAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
 
 export const USE_INVOICE = "Usar el precio de la factura";
