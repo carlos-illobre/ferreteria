@@ -1,0 +1,32 @@
+// The data of the secrets screen (RF-CF-16, ADR-0049 §3): what it shows of each secret, never its value nor a part of
+// it (§3.1), and how loading one answers.
+import type { InferOutput } from "valibot";
+import type { PermissionNotice } from "../notices/types";
+import type { SecretId } from "./secretCatalog";
+import type { deleteSecretSchema, saveSecretSchema } from "./schemas";
+
+// loaded: its file in data/secrets/, with when (ISO instant, «Cargada el <fecha>»); server: only in the server's env
+// (§3.6, «Está en la configuración del servidor»); missing: neither.
+export type SecretState = { state: "loaded"; loadedAt: string } | { state: "server" } | { state: "missing" };
+
+export type SecretShown = { id: SecretId; name: string } & SecretState;
+
+// The screen: each secret of the catalogue, in its order, and the notices of the place «secrets».
+export interface SecretsData {
+  secrets: SecretShown[];
+  notices: PermissionNotice[];
+}
+
+// Why the test before saving refused a value (§3.5); nothing is saved. rejected: the service does not take it;
+// noAccess: it is taken but lacks what the application needs (the issues of the repository); unreachable: the
+// service did not answer within secretTestSeconds; needsRepo: the GitHub one waits for the repository of the
+// requests to be loaded first.
+export type SecretRefusal = "rejected" | "noAccess" | "unreachable" | "needsRepo";
+
+// Loading or replacing: saved, with its new state, or refused with why.
+export type SaveSecretAnswer =
+  { isSaved: true; secret: SecretShown } | { isSaved: false; refusal: SecretRefusal };
+
+export type SaveSecret = InferOutput<typeof saveSecretSchema>;
+
+export type DeleteSecret = InferOutput<typeof deleteSecretSchema>;

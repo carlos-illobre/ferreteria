@@ -875,3 +875,15 @@ Las entradas no hablan del producto, solo del proceso.
 - **Le gustó:** que le explicaran qué hace cada paso mientras lo hacía, y que se lo guiara de a un paso por captura.
 - **Decisión de proceso:** lo que le cuesta tiempo al dueño queda documentado en el repositorio, no solo en un PR,
   para que otros agentes lo encuentren y no se lo vuelvan a pedir.
+
+## Entrada 64 — Más agentes en paralelo, y revisar las capturas antes de mostrarlas
+
+- **Pedido del dueño:** «podes ejecutar mas agentes en paralelo para desarrollar mas rapido lo que falta sin que se
+  superpongan ni se pisen?». El agente pasó de seis a once agentes a la vez. A cada uno le dio sus archivos y le dijo
+  quién más trabajaba cerca. Explicó qué tarjetas quedaban afuera y por qué: tocaban los mismos archivos o el plan pide
+  que no haya otros PR abiertos.
+- **Corrección propia:** antes de mostrar las capturas de D7, el agente las miró y encontró una pestaña que se salía de
+  la tarjeta. La hizo corregir antes de pedir la aprobación.
+- **Le gustó:** aprobó el diseño de las claves de servicios tal como se mostró («Apruebo las claves»).
+- **Decisión de proceso:** el agente mira cada captura antes de mandarla al dueño. Las carpetas de trabajo de los PR
+  mergeados se borran para que el disco no falle las pruebas de copias.

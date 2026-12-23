@@ -1327,7 +1327,7 @@ RF-US-29) — M · hecha
   - RF-CF-20: la fila de la restauración y su aviso al arrancar, una sola vez; nada va a la auditoría;
   - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
 
-**C15 · Privacidad: las copias** (RF-US-13, RF-CF-15, CU-20 «Texto para Privacidad») — S · pendiente
+**C15 · Privacidad: las copias** (RF-US-13, RF-CF-15, CU-20 «Texto para Privacidad») — S · hecha
 - **Depende de:** C1.
 - **Lee:** CU-20 «Texto para Privacidad», ADR-0048 §15; `features/privacy/`.
 - **Dueña de:** el texto aprobado de CU-20 en la página `/privacidad`.
@@ -1458,7 +1458,7 @@ graph LR
 - **Listo cuando:** el responsable aprueba las capturas, el nombre de la pantalla y la fila del permiso, y las visuales
   nuevas están en `tests/visual/secrets.spec.ts` y en la de Administración.
 
-**T1 · Contrato de los secretos** (RF-CF-16, RF-US-15, ADR-0049 §3) — S · pendiente
+**T1 · Contrato de los secretos** (RF-CF-16, RF-US-15, ADR-0049 §3) — S · hecha
 - **Depende de:** C2. La fila del permiso, como la aprueba D7. Si T1 termina antes, su PR espera esa aprobación.
 - **Lee:** ADR-0049, ADR-0047 §1, §8 y §9; `src/shared/notices/`, `src/shared/admin/permissions.ts`.
 - **Dueña de:**

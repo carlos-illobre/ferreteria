@@ -1,0 +1,36 @@
+// ADR-0049 §3.4: a secret loaded, replaced or deleted leaves a notice for everyone who holds secrets.manage, at the top
+// of the secrets screen, saying which secret and who, never its value nor an email.
+import * as v from "valibot";
+import { describe, expect, it } from "vitest";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { secretNoticeKinds } from "./secretNoticeKinds";
+
+const kinds = Object.values(secretNoticeKinds);
+const params = { who: "Usuario de prueba", secret: "githubIssuesToken" } as const;
+
+describe("secretNoticeKinds", () => {
+  it("ADR-0049 §3.4: every kind asks for secrets.manage, exclusive, and shows at the place «secrets»", () => {
+    expect(new Set(kinds.map(({ permission }) => permission))).toEqual(new Set(["secrets.manage"]));
+    expect(permissionCatalog.exclusive.has("secrets.manage")).toBe(true);
+    expect(new Set(kinds.map(({ place }) => place))).toEqual(new Set(["secrets"]));
+  });
+
+  it.each([
+    [secretNoticeKinds.secretLoaded.text(params), "Usuario de prueba cargó «Clave de GitHub»."],
+    [secretNoticeKinds.secretReplaced.text(params), "Usuario de prueba reemplazó «Clave de GitHub»."],
+    [secretNoticeKinds.secretDeleted.text(params), "Usuario de prueba borró «Clave de GitHub»."],
+  ])("ADR-0049 §3.4: «%s»", (text, expected) => {
+    expect(text).toBe(expected);
+  });
+
+  it.each(kinds)(
+    "ADR-0049 §3.1: a notice has no field for a value, and who did it is never an email",
+    (kind) => {
+      expect(v.safeParse(kind.params, params).success).toBe(true);
+      expect(v.safeParse(kind.params, { ...params, who: "usuario1@ejemplo.com" }).success).toBe(false);
+      expect(v.safeParse(kind.params, { ...params, secret: "token-inventado-1234" }).success).toBe(false);
+      const parsed = v.parse(kind.params, { ...params, value: "token-inventado-1234" });
+      expect(kind.text(parsed)).not.toContain("token-inventado-1234");
+    },
+  );
+});

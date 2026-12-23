@@ -1,0 +1,19 @@
+// The contract of the secrets screen (RF-CF-16, ADR-0049 §3, ADR-0028 §3): what the client sends, checked by the
+// server. Loading and replacing send the secret and its value; deleting sends only which one. A value is visible
+// characters without spaces (tokens and keys are), within its secret's maximum length (RNF-30).
+import * as v from "valibot";
+import { secretCatalog, secretIds } from "./secretCatalog";
+
+const longest = Math.max(...Object.values(secretCatalog).map(({ maxLength }) => maxLength));
+
+const secret = v.picklist(secretIds);
+
+export const saveSecretSchema = v.pipe(
+  v.object({
+    secret,
+    value: v.pipe(v.string(), v.minLength(1), v.maxLength(longest), v.regex(/^[\x21-\x7e]+$/)),
+  }),
+  v.check(({ secret, value }) => value.length <= secretCatalog[secret].maxLength),
+);
+
+export const deleteSecretSchema = v.object({ secret });
