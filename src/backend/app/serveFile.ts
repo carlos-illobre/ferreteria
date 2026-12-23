@@ -11,6 +11,7 @@ import type { Context } from "hono";
 import { canAny } from "@modules/access/shared/can";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import type { PermissionId } from "@modules/access/shared/types";
+import { accessSetup } from "./access";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { fileKinds, type FileKind } from "./fileKinds";
@@ -32,7 +33,7 @@ const mustRead = (c: Context<AppEnv>, readers: readonly PermissionId[]): void =>
   if (readers.length === 0) throw notFound();
   const { permissions } = c.var;
   if (!canAny(permissions, readers))
-    requirePermission({ userId: c.var.session.userId, permissions }, readers[0] as string);
+    requirePermission(accessSetup, { userId: c.var.session.userId, permissions }, readers[0] as string);
 };
 
 export const serveFile = async (c: Context<AppEnv, "/files/:name">): Promise<Response> => {

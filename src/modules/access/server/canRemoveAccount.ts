@@ -21,5 +21,8 @@ export const canRemoveAccount = async (
   const held = await rolesOfUser(db, userId);
   const holdsFixed = setup.fixedRoles.some(({ id }) => held.includes(id));
   const { permissions } = await currentActor(db, setup, actor);
-  return permissions.has(holdsFixed ? setup.rules.removeFixedAccount : setup.rules.removeAccount);
+  const permission = holdsFixed ? setup.rules.removeFixedAccount : setup.rules.removeAccount;
+  if (!permissions.has(permission)) return false;
+  setup.onPermissionUsed?.(permission);
+  return true;
 };

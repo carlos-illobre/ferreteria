@@ -1,5 +1,6 @@
 // What the host gives the module once, when it plugs it in (ADR-0053 §2), and what every request with a session
-// finds in its context: who asks, on which device, and whether this session proved who acts a moment ago (RF-US-29).
+// finds in its context: who asks, on which device, whether this session proved who acts a moment ago (RF-US-29), and
+// the session's ref, which names it for an audit and opens nothing (ADR-0050 §4; null only on a session older than it).
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import type { Device } from "../shared/types";
@@ -10,6 +11,7 @@ export interface SignedInSession {
   email: string;
   device: Device;
   isConfirmed: boolean;
+  ref: string | null;
 }
 
 // What the host's context type must include: sessionCheck sets it.

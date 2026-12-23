@@ -21,7 +21,7 @@ const appWith = async (): Promise<{ app: Hono<AccessEnv>; db: Db }> => {
     .get("/owner", allow("fixed.giveBoss"), (c) => c.json("seen"))
     .post("/owner", allow("fixed.giveBoss"), (c) => c.json("given"))
     .post("/remove", allow.anyOf("people.manage", "fixed.removeAccount"), (c) => {
-      requirePermission({ userId: "u1", permissions: c.var.permissions }, c.req.header("asks") ?? "");
+      requirePermission({}, { userId: "u1", permissions: c.var.permissions }, c.req.header("asks") ?? "");
       return c.json("removed");
     })
     .onError((error, c) =>

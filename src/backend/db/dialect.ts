@@ -16,6 +16,7 @@ import {
   type Driver,
   type RawBuilder,
 } from "kysely";
+import { auditedDialect } from "@backend/app/audit";
 import type { Database } from "./schema";
 
 // non-portable: PostgreSQL runs DDL inside transactions natively; Kysely assumes SQLite cannot, but it can,
@@ -48,14 +49,15 @@ class FerrebressDialect extends SqliteDialect {
 
 // non-portable: PostgreSQL takes these settings in the server config. WAL lets readers run while one writes;
 // synchronous=FULL keeps every confirmed transaction on disk before answering (RNF-01, ADR-0021 §1).
-// A Buffer (databaseBytes) opens as a new database in memory with those bytes.
+// A Buffer (databaseBytes) opens as a new database in memory with those bytes. Every write goes through the audit's
+// driver, which notes only inside an action of a person (ADR-0050 §3).
 export const openDatabase = (file: string | Buffer): Kysely<Database> => {
   const database = new Sqlite(file);
   database.pragma("journal_mode = WAL");
   database.pragma("synchronous = FULL");
   database.pragma("foreign_keys = ON");
   database.pragma("busy_timeout = 5000");
-  return new Kysely<Database>({ dialect: new FerrebressDialect(database) });
+  return new Kysely<Database>({ dialect: auditedDialect(new FerrebressDialect(database)) });
 };
 
 // non-portable: PostgreSQL takes a consistent copy with pg_dump. VACUUM INTO writes a compact copy to a new file
