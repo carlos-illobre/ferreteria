@@ -2892,7 +2892,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
   sobre un elemento lo mueve y sobre el fondo mueve el dibujo; un toque elige; un doble toque abre el nombre; levantar un
   dedo a mitad del pellizco no salta el dibujo; la rueda acerca en la compu.
 
-**W8 · Teclado y lector de pantalla** (RF-PN-18; ADR-0051 §3) — M · pendiente
+**W8 · Teclado y lector de pantalla** (RF-PN-18; ADR-0051 §3) — M · hecha
 - **Depende de:** W7 (las dos cambian `BpmnCanvas.tsx` y `ElementPad.tsx`).
 - **Lee:** ADR-0051 §3 («Teclado y lector de pantalla»); `src/modules/bpmn/client/`.
 - **Dueña de:** `client/keyboardMap.ts` y su uso: cada elemento es un `<g tabindex>` con `role="button"` y su

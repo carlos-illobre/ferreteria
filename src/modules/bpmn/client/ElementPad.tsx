@@ -28,7 +28,10 @@ const icons: Record<PadAction, JSX.Element> = {
   remove: <path class="bpmnPadIconLine" d="M4,6 L16,6 M8,6 L8,4 L12,4 L12,6 M6,6 L7,17 L13,17 L14,6" />,
 };
 
-const labels: Record<PadAction, keyof BpmnCanvasTexts> = {
+type PadLabel =
+  "appendTask" | "appendExclusive" | "appendEnd" | "connect" | "changeKind" | "rename" | "remove";
+
+const labels: Record<PadAction, PadLabel> = {
   task: "appendTask",
   exclusive: "appendExclusive",
   end: "appendEnd",
