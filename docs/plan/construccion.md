@@ -2029,6 +2029,10 @@ permiso»: cada una tiene su ADR, su módulo y su auditoría de seguridad, y se 
 - **Toda ruta nueva:** desde que H3 está mergeada, la tarjeta (de este plan o de otra ampliación) que agrega una ruta que
   no es `GET` le pone su `audit(...)` después del `allow`, declara su tipo de acción y, si la persona cambia una tabla a
   mano, la declara en el `auditTables.ts` de su funcionalidad. Las de `backup/routes.ts`, C17.
+- **El porqué de `allow`:** `allow` va antes que `audit`, así que cuando llama a `onPermissionUsed` la acción todavía no
+  se abrió y su `notePermission` no anota nada. `auditReasons` (`src/backend/app/auditReasons.ts`) lee ese permiso del
+  guardia de la ruta (`guardIds`) y de lo que el pedido puede usar; `onPermissionUsed` sirve para los controles que
+  corren dentro del manejador (`requirePermission`, `canRemoveAccount`).
 - **Nada del sistema:** las tareas del día, al arrancar, las copias, las migraciones y los datos inventados no pasan
   por un `audit` (RF-AU-02). Ninguna lectura se registra (RF-AU-03).
 
@@ -2235,7 +2239,11 @@ RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · pendiente
   - `POST /api/login/confirm/cancelled` (`allow.signedIn`, con su `audit`) y, en el cliente, la llamada al tocar
     «Cancelar» en el pedido de confirmar;
   - la huella que no coincide y la vuelta de Google sin confirmar, como `rejected`;
-  - «Marcar revisada» y los arreglos de un toque, con su `audit` (X4 cambia solo su `allow`).
+  - «Marcar revisada» y los arreglos de un toque, con su `audit` (X4 cambia solo su `allow`);
+  - **la sesión nueva a la vista de `whoOf`:** en las rutas públicas no hay `c.var.session`, así que hoy `whoOf` da
+    nulo y un `audit` ahí no escribe. Para que quede el ingreso que salió bien, el módulo de ingreso deja la sesión
+    recién creada en el contexto (`c.set("session", …)`) dentro de `startSession`; la cuenta no autorizada sigue sin
+    sesión y sin entrada.
 - **Pruebas:** RF-AU-09: entrar con huella, con Google y con el QR, y salir; una cuenta no autorizada no deja nada;
   RF-AU-10: confirmar con otra cuenta de Google, la huella que no coincide y «Cancelar» quedan `rejected`; RF-AU-08:
   dar un rol con confirmación guarda cómo se confirmó; RF-AU-12: los roles y permisos antes y después; recorrido
