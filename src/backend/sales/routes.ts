@@ -6,6 +6,7 @@ import * as v from "valibot";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { isoDaySchema } from "@shared/dates/isoDaySchema";
 import {
@@ -37,22 +38,28 @@ export const routes = new Hono<AppEnv>()
   .get("/day", allow("sales.view"), async (c) =>
     c.json(await salesDay(c.var.db, c.var.clock(), dayOf(c.req.query("date")))),
   )
-  .post("/void", allow("sales.void"), async (c) =>
+  .post("/void", allow("sales.void"), audit("sales.voided", { edits: ["sale"] }), async (c) =>
     c.json(await voidSale(c, await validBody(c, voidSaleSchema))),
   )
-  .post("/return", allow("sales.void"), async (c) =>
+  .post("/return", allow("sales.void"), audit("sales.returned", { edits: ["sale_return"] }), async (c) =>
     c.json(await returnSale(c, await validBody(c, returnSaleSchema))),
   )
-  .post("/open", allow("cash.manage"), async (c) =>
+  .post("/open", allow("cash.manage"), audit("sales.cashOpened", { edits: ["cash_register"] }), async (c) =>
     c.json(await openCash(c, await validBody(c, openCashSchema))),
   )
-  .post("/close", allow("cash.manage"), async (c) =>
-    c.json(await closeCash(c, await validBody(c, closeCashSchema))),
+  .post(
+    "/close",
+    allow("cash.manage"),
+    audit("sales.cashClosed", { edits: ["cash_register", "cash_count"] }),
+    async (c) => c.json(await closeCash(c, await validBody(c, closeCashSchema))),
   )
-  .post("/reopen", allow("cash.manage"), async (c) =>
-    c.json(await reopenCash(c, await validBody(c, reopenCashSchema))),
+  .post(
+    "/reopen",
+    allow("cash.manage"),
+    audit("sales.cashReopened", { edits: ["cash_register", "cash_count"] }),
+    async (c) => c.json(await reopenCash(c, await validBody(c, reopenCashSchema))),
   )
   .post("/readNotebook", allow("sales.paper"), async (c) => c.json(await readNotebook(c)))
-  .post("/paper", allow("sales.paper"), async (c) =>
+  .post("/paper", allow("sales.paper"), audit("sales.paperSaved", { edits: ["sale"] }), async (c) =>
     c.json(await savePaperSales(c, await validBody(c, paperSalesSchema))),
   );

@@ -5,15 +5,17 @@ import type { AuditEntryDetail } from "@modules/audit/shared/types";
 import { sessionCookie } from "@modules/signin/server/cookies";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
 import { audit, auditSetup } from "./audit";
-import { auditTestModules, entriesOf, post } from "./auditRouteFixtures";
+import { entriesOf } from "./auditLogFixtures";
+import { auditTestModules, post } from "./auditRouteFixtures";
 import { suspiciousCodes } from "./suspiciousCodes";
 import { testApp } from "./testApp";
 
-vi.mock(
-  "@shared/audit/auditTypeCatalog",
-  async () => (await import("./auditDeclarationFixtures")).testAuditCatalog,
+vi.mock("@shared/audit/auditTypeCatalog", async (importOriginal) =>
+  (await import("./auditDeclarationFixtures")).withTestTypes(await importOriginal()),
 );
-vi.mock("./auditTables", async () => (await import("./auditDeclarationFixtures")).testAuditTables);
+vi.mock("./auditTables", async (importOriginal) =>
+  (await import("./auditDeclarationFixtures")).withTestTables(await importOriginal()),
+);
 
 const asClient = { headers: { "X-Forwarded-For": "192.0.2.7" } };
 
@@ -111,7 +113,9 @@ describe("audit: what is no action of a person writes nothing", () => {
 
 describe("audit: what is declared", () => {
   it("RF-AU-20: a route whose edits names a table nobody declared fails when declared", () => {
-    expect(() => audit("test.saved", { edits: ["customer"] })).toThrow("edits undeclared table customer");
+    expect(() => audit("test.saved", { edits: ["audit_entry"] })).toThrow(
+      "edits undeclared table audit_entry",
+    );
   });
 
   it("ADR-0050 §3: strict outside production (here, the tests): what the module cannot read throws", () => {

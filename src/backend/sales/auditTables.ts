@@ -1,0 +1,57 @@
+// The tables Ventas del día y caja's person changes by hand, for the audit (RF-AU-05, ADR-0050 §1.2 and §2): a
+// return (its sale is the target, named by its total in the route's summary) and the cash register with what was
+// counted at its close, both of the day's register.
+import type { AuditRow } from "@modules/audit/server/auditSetup";
+import type { AuditTarget } from "@modules/audit/shared/types";
+import type { AuditTable } from "@backend/app/auditTables";
+import { dayMonth } from "@shared/dates/dayMonth";
+
+const cashRegisterOf = (row: AuditRow): AuditTarget[] => [
+  { kind: "cashRegister", id: String(row["day"]), name: `Caja del ${dayMonth(String(row["day"]))}` },
+];
+
+export const auditTables: Record<string, AuditTable> = {
+  sale_return: {
+    key: ["id"],
+    names: {
+      table: "Devolución",
+      fields: {
+        id: "Devolución",
+        sale_id: "Venta",
+        reason: "Motivo",
+        amount_cents: "Devuelto",
+        created_at: "Cargada",
+        day: "Día",
+      },
+    },
+    targetsOf: () => [],
+  },
+  cash_register: {
+    key: ["day"],
+    names: {
+      table: "Caja",
+      fields: {
+        day: "Día",
+        opened_at: "Abierta",
+        opened_by: "Abierta por",
+        change_cents: "Cambio",
+        closed_at: "Cerrada",
+        closed_by: "Cerrada por",
+      },
+    },
+    targetsOf: cashRegisterOf,
+  },
+  cash_count: {
+    key: ["day", "payment_method"],
+    names: {
+      table: "Conteo de la caja",
+      fields: {
+        day: "Día",
+        payment_method: "Medio de pago",
+        expected_cents: "Esperado",
+        counted_cents: "Contado",
+      },
+    },
+    targetsOf: cashRegisterOf,
+  },
+};

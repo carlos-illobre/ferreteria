@@ -4,6 +4,7 @@
 import type { Context } from "hono";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
@@ -16,7 +17,7 @@ export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale)
   const { db } = c.var;
   const now = c.var.clock();
   const { userId } = c.var.session;
-  const day = await db.transaction().execute(async (trx) => {
+  const { day, products } = await db.transaction().execute(async (trx) => {
     // A change of state, conditioned on the state it comes from (ADR-0022 §5).
     const voided = await trx
       .updateTable("sale")
@@ -29,18 +30,20 @@ export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale)
       const sale = await trx.selectFrom("sale").select("id").where("id", "=", saleId).executeTakeFirst();
       throw sale ? new ApiError(409, "sale_voided", "The sale was already voided.") : saleNotFound();
     }
-    for (const line of await saleLines(trx, saleId))
-      if (line.leftMilli > 0)
-        await moveStock(trx, {
-          ...{ kind: "return", productId: line.productId, quantityMilli: line.leftMilli },
-          ...{ originId: saleId, userId, now },
-        });
+    const back = (await saleLines(trx, saleId)).filter((line) => line.leftMilli > 0);
+    for (const line of back)
+      await moveStock(trx, {
+        ...{ kind: "return", productId: line.productId, quantityMilli: line.leftMilli },
+        ...{ originId: saleId, userId, now },
+      });
     await openAnomaly(trx, {
       ...{ type: "saleVoided", key: saleId, subject: formatMoney(voided.total_cents / 100) },
       ...{ data: { saleId, kind: "void", reason }, originId: saleId, userId, now },
     });
-    return voided.day;
+    return { day: voided.day, products: back.length };
   });
+  // What the customer still had went back to the stock (RF-AU-05: what the system changed, as a count).
+  auditSummary({ counts: { products } });
   events.sendAll("catalogChanged", { version: await catalogVersion(db) });
   return listedSale(db, saleId, day);
 };
