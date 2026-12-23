@@ -6,8 +6,9 @@
 # or site, and never rewrites the main Caddyfile: by default it appends one import line; with --caddy-sites-dir
 # it leaves it alone, but for removing that line if an earlier run added it (install-caddy.sh). A provider's
 # install.sh calls it after its own steps. Root never writes inside the app user's home itself (as_app,
-# app-user.sh). Run from a clone of the repository:
-#   sudo deploy/install-common.sh --domain <name> [--commit <sha of main>] \
+# app-user.sh). --ambiente turns the copies in Google Drive on: BACKUP_APP (APP_NAME) and BACKUP_ENVIRONMENT in env
+# (ADR-0048 §2 capa 2). Run from a clone of the repository:
+#   sudo deploy/install-common.sh --domain <name> [--ambiente produccion|pruebas] [--commit <sha of main>] \
 #     [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>] [<options of app-setup.sh>]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
@@ -18,10 +19,11 @@ CADDYFILE=/etc/caddy/Caddyfile
 TMPFILES=/etc/tmpfiles.d
 CADDY_SITES_DIR=""
 COMMIT=""
+ENVIRONMENT=""
 APP_SETUP=$DEPLOY_DIR/app-setup.sh
 # Any other --option value pair belongs to app-setup.sh, the app's own install steps (if it has any).
 APP_ARGS=()
-usage() { fail "Uso: sudo $0 --domain <nombre> [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
+usage() { fail "Uso: sudo $0 --domain <nombre> [--ambiente produccion|pruebas] [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
 parse_args() {
   while [[ $# -gt 0 ]]; do
     [[ $# -ge 2 ]] || usage
@@ -30,6 +32,11 @@ parse_args() {
       # Caddy reaches the app on its socket since ADR-0043 §3: no port to choose, and none kept as a fallback.
       --port) fail "--port ya no existe: Caddy llega a la aplicación por su socket (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). Sacalo del comando." ;;
       --commit) COMMIT=$2 ;;
+      # The copies' folder in Drive is named after it (ADR-0048 §2 capa 2).
+      --ambiente)
+        [[ $2 =~ ^(produccion|pruebas)$ ]] || fail "--ambiente: produccion o pruebas"
+        ENVIRONMENT=$2
+        ;;
       --caddyfile) CADDYFILE=$2 ;;
       --caddy-sites-dir) CADDY_SITES_DIR=$2 ;;
       --[a-z]*) APP_ARGS+=("$1" "$2") ;;
@@ -156,8 +163,24 @@ prepare_socket() {
   systemd-tmpfiles --create "$conf"
 }
 
+# With --ambiente, the copies' names in env (ADR-0048 §2 capa 2): BACKUP_APP, the app's, and BACKUP_ENVIRONMENT. A
+# server keeps its environment: another one stops before the container restarts, so production and test copies never
+# mix in one folder. Run as the app's user.
+backup_env() {
+  local env=$HOME/env current
+  current=$(sed -n 's/^BACKUP_ENVIRONMENT=//p' "$env")
+  if [[ -n $current && $current != "$2" ]]; then
+    echo "ERROR: este servidor es de $current (BACKUP_ENVIRONMENT en env): un servidor no cambia de ambiente." >&2
+    exit 1
+  fi
+  sed -i '/^BACKUP_APP=/d; /^BACKUP_ENVIRONMENT=/d' "$env"
+  printf 'BACKUP_APP=%s\nBACKUP_ENVIRONMENT=%s\n' "$1" "$2" >>"$env"
+}
+
 prepare_files() {
   as_app bash -euo pipefail -c "$(declare -f fill_files); fill_files" <"$DEPLOY_DIR/env.example"
+  [[ -z $ENVIRONMENT ]] ||
+    as_app bash -euo pipefail -c "$(declare -f backup_env); backup_env \"\$@\"" _ "$APP_NAME" "$ENVIRONMENT"
 }
 
 # The image of main (the tag :main, ADR-0041 §6) or of --commit, pinned by its digest (ADR-0032 §5). Before
