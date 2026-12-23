@@ -2,7 +2,7 @@
 // again before a change of power are entries; another Google account, a fingerprint that does not match and
 // «Cancelar» are rejected; the steps that only ask for a challenge, a code or Google's address leave nothing.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { entriesOf } from "@backend/app/auditEntriesFixtures";
+import { entriesOf } from "@backend/app/auditLogFixtures";
 import { testApp } from "@backend/app/testApp";
 import type { AuditEntryDetail } from "@modules/audit/shared/types";
 import { softAuthenticator } from "@modules/signin/server/softAuthenticator";

@@ -1,7 +1,7 @@
 // What Sugerencias leaves in the audit (RF-AU-05, RF-AU-10, RF-AU-14, ADR-0050 §1 and §8): a report sent and its
 // state changed, with the report as its target; its message, free text that may name a customer, only as changed.
 import { describe, expect, it } from "vitest";
-import { entriesOf } from "@backend/app/auditEntriesFixtures";
+import { entriesOf } from "@backend/app/auditLogFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp } from "@backend/app/testApp";
 import type { Report } from "@shared/feedback/types";

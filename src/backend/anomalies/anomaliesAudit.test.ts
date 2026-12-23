@@ -3,7 +3,7 @@
 // the products it changed; asking for the new parser of a sheet. The anomaly is named by its id, never by what it is
 // about, which may be a supplier.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { entriesOf } from "@backend/app/auditEntriesFixtures";
+import { entriesOf } from "@backend/app/auditLogFixtures";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";

@@ -3,11 +3,11 @@
 // the fingerprint and «Salir» are entries with who and from where; a fingerprint that does not match is rejected; an
 // account nobody let in leaves nothing. Confirming who acts: confirmAudit.test.ts.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { entriesOf } from "@backend/app/auditEntriesFixtures";
+import { entriesOf } from "@backend/app/auditLogFixtures";
 import { testApp } from "@backend/app/testApp";
 import { softAuthenticator } from "@modules/signin/server/softAuthenticator";
 import type { ComputerCode } from "@modules/signin/shared/types";
-import { anyone, challengeOf, phone, phoneWithFingerprint, post, request } from "./loginAuditFixtures";
+import { anyone, challengeOf, newIp, phone, phoneWithFingerprint, post, request } from "./loginAuditFixtures";
 import { asPhone } from "./testPhone";
 import { signInWithGoogle } from "./testGoogle";
 

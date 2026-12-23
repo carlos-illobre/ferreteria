@@ -1,6 +1,6 @@
 // Tests only (ADR-0046): how the tests of the sign-in in the audit reach Ferrebress's server: each request from its own
 // address, the test user's phone with its fingerprint registered, confirming with it, and the entries' outcomes.
-import { entriesOf } from "@backend/app/auditEntriesFixtures";
+import { entriesOf } from "@backend/app/auditLogFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { softAuthenticator, type SoftAuthenticator } from "@modules/signin/server/softAuthenticator";
 import { addPhone, asPhone } from "./testPhone";

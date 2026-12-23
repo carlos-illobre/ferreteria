@@ -16,9 +16,9 @@ import type { Device } from "../shared/types";
 import { createSignin, type Signin } from "./createSignin";
 import { defaultSigninLimits } from "./defaultSigninLimits";
 import { madeUpGoogleClient, type GoogleBrowser } from "./googleFixtures";
-import type { SigninError } from "./signinError";
 import type { SignedInSession, SigninEnv, SigninSetup } from "./signinSetup";
 import type { SigninMigration, SigninTables } from "./tables";
+import { testHostBase } from "./testHostBase";
 
 const migrations = import.meta.glob<SigninMigration>(["../migrations/*.ts", "!**/*.test.ts"], {
   eager: true,
@@ -83,16 +83,7 @@ const codeRoutesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
     );
 
 const routesOf = (signin: Signin<SigninEnv>, actedBy: TestHost["actedBy"]): Hono<SigninEnv> =>
-  new Hono<SigninEnv>()
-    // Every refusal of these routes is the module's.
-    .onError((error, c) => {
-      const { code, message, status } = error as SigninError;
-      return c.json({ code, message }, status);
-    })
-    .use(async (c, next) => {
-      await next();
-      actedBy.push((c.var.session as SignedInSession | undefined) ?? null);
-    })
+  testHostBase(actedBy)
     .post("/enter", async (c) => {
       const { userId, device } = await c.req.json<{ userId: string; device: Device }>();
       await signin.startSession(c, { userId, device });

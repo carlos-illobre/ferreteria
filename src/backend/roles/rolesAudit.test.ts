@@ -2,7 +2,7 @@
 // its permissions before and after) and deleted, with the role by its name; a role someone changed meanwhile,
 // rejected.
 import { describe, expect, it } from "vitest";
-import { entriesOf } from "@backend/app/auditEntriesFixtures";
+import { entriesOf } from "@backend/app/auditLogFixtures";
 import { postJson } from "@backend/app/postJson";
 import { addPerson } from "@backend/app/roleFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
