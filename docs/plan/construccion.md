@@ -1904,7 +1904,7 @@ graph LR
   U6 --> U7
 ```
 
-**U1 · Módulo `es-ar`: montos, números y días** (ADR-0055 §1, §3, §5) — M · pendiente
+**U1 · Módulo `es-ar`: montos, números y días** (ADR-0055 §1, §3, §5) — M · hecha
 - **Depende de:** aprobación del plan; sin otro PR abierto sobre `src/` (regla de horario).
 - **Lee:** ADR-0055 §1, §3 y §8; `src/shared/money/`, `src/shared/dates/`, `src/frontend/lib/format/`; `eslint.config.js`
   (reglas de `src/modules`).

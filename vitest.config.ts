@@ -22,8 +22,6 @@ export default defineConfig({
         // ADR-0047 §1: the reusable modules, tested on their own.
         "src/modules/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
-        // ADR-0055 §3: the formatters, tested before they move to es-ar.
-        "src/frontend/lib/format/**/*.ts",
         // E1: the common states (RF-GE-01 to RF-GE-05) and the screens' stores.
         "src/frontend/lib/store/**/*.ts",
         // RF-US-14: the one way into the browser's storage, under the build's own prefix.
