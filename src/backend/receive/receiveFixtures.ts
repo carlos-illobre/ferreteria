@@ -9,6 +9,7 @@ import { receiveIds, seed } from "@backend/db/seed/receive";
 import { webpPhoto } from "@backend/reading/testReading";
 import type { PhotoReading } from "@shared/reading/types";
 import type { DeliveryNote, ReceiveData, SaveReceiving } from "@shared/receive/types";
+import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 
 export { receiveIds };
 
@@ -40,7 +41,7 @@ export const receiveApp = async (): Promise<ReceiveApp> => {
     read,
     readNote: async () => (await read()).json() as Promise<ReadNote>,
     save: (body, key) =>
-      app.request("/api/receive/save", postJson(body, key ? { "Idempotency-Key": key } : {})),
+      app.request("/api/receive/save", postJson(body, key ? { [idempotencyKeyHeader]: key } : {})),
     files: () => readdirSync(app.filesDir),
   };
 };
