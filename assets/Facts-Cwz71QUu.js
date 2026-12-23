@@ -1,1 +1,0 @@
-import{Ar as e,Hr as t}from"./index-C1M7rGM0.js";var n={facts:`_facts_qbbdd_2`},r=({rows:r,class:i=``})=>e(`dl`,{class:`${n.facts} ${i}`,children:r.map(([n,r])=>e(t,{children:[e(`dt`,{children:n}),e(`dd`,{children:r})]},n))});export{r as t};
