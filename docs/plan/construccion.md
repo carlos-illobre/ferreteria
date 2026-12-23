@@ -2788,7 +2788,7 @@ hecha
   - ADR-0022 §6: la migración solo con `text` e `integer`, y no falla si las tablas ya están.
 
 **W4 · Procesos en el servidor de Ferrebress** (RF-PN-01, RF-PN-07 a RF-PN-09, RF-PN-11 a RF-PN-15, RF-PN-19,
-RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
+RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
 - **Depende de:** W3. Nunca a la vez que G3, G4 o U1. `deploy/` nunca a la vez que C14 o T5.
 - **Lee:** ADR-0051 §4 a §8 y §10, ADR-0047 §1 y §3, ADR-0030 §1, ADR-0043 §5 y, si H3 está mergeada, ADR-0050 §1 y §8;
   permisos.md; `src/modules/bpmn/README.md`; `src/backend/app/` (`access.ts`, `answerError.ts` o `requestGuard.ts`,

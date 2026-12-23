@@ -38,4 +38,6 @@ export const paramCatalog = {
   symbolic: { initial: 1, min: 0 },
   // RNF-23: the monthly cap of AI spending, in US$.
   aiMax: { initial: 10, min: 0 },
+  // RF-PN-07, RF-PN-13: earlier versions kept of each process diagram; past 50, the module keeps 50 (clampBpmnLimits).
+  diagramVersions: { initial: 20, min: 0 },
 } satisfies Record<string, { initial: number; min?: number }>;
