@@ -2882,7 +2882,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
 - **Pruebas:** RF-PN-10, RF-PN-19: el SVG que arma `diagramImage` lleva los colores claros y el fondo blanco, sin
   scripts ni referencias externas, con los nombres escapados. Los `.tsx`, en W10 y en las visuales de D10.
 
-**W7 · Celular: gestos y botones grandes** (RF-PN-16, RNF-06; ADR-0051 §3) — M · pendiente
+**W7 · Celular: gestos y botones grandes** (RF-PN-16, RNF-06; ADR-0051 §3) — M · hecha
 - **Depende de:** W6.
 - **Lee:** ADR-0051 §3 («Celular»), ADR-0009; `src/modules/bpmn/client/`.
 - **Dueña de:** `client/gestures.ts` (eventos de puntero a mover el dibujo, pellizcar, arrastrar, toque y doble toque) y su

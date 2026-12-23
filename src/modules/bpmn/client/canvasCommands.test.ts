@@ -26,7 +26,7 @@ describe("canvasCommands (RF-PN-05)", () => {
     expect(canvasCommands.redo(undone).steps.present).toBe(moved);
   });
 
-  it("zooms around a point, and the wheel zooms in when rolled up", () => {
+  it("zooms around a point, and the wheel zooms in when rolled up (RF-PN-16: on the computer)", () => {
     expect(canvasCommands.zoom(openCanvas(model), 2, { x: 100, y: 100 }).view).toEqual({
       x: -100,
       y: -100,
