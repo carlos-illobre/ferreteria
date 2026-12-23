@@ -1,6 +1,6 @@
 // CU-13 CU-15 RF-CO-04 RF-CO-06 RF-US-22
 import type { JSX } from "preact";
-import { Button, Empty, LinkButton, useViewport } from "@lib/ui/index";
+import { Button, Empty, LinkButton, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";

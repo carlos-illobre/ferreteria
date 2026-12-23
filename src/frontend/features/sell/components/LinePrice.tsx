@@ -2,7 +2,7 @@
 // The unit price, always editable by hand (RF-PR-05), and the cost with VAT under it to check it.
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Icon, useFlash } from "@lib/ui/index";
+import { Icon, useFlash } from "@modules/ui-kit/client/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { OldPrice } from "./OldPrice";

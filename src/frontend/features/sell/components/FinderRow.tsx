@@ -1,7 +1,7 @@
 // Scan or search to add a product to the sale (CU-09 step 2).
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Help, useViewport } from "@lib/ui/index";
+import { Help, useViewport } from "@modules/ui-kit/client/ui/index";
 import { FindRow } from "@domain/ProductFinder/FindRow";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
 import { priceFromCost } from "@shared/sell/priceFromCost";

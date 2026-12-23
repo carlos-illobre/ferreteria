@@ -1,8 +1,8 @@
 // CU-04 RF-LP-01 RF-LP-06 RF-LP-18: what the user does in Planillas. What fails to import or to save the VAT
 // answer says so with «Reintentar» and leaves the screen as it was (RF-GE-02).
-// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+// The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { SupplierList, VatQuestion } from "@shared/lists/types";
 import { getSheetFile, saveVatAnswer } from "./api";
 import type { Lists } from "./createLists";

@@ -3,7 +3,7 @@
    features' components/<x>Text.module.css.
    Kept local on purpose (they differ per screen): count .section (margin 0 auto 0 0), sell .section
    (color ink), .number (22 px count/product, 24 px customers/invoices), lists/history .up .nm .down .none,
-   sell .groupHead (lib/ui GroupHead isFlush). */
+   sell .groupHead (ui-kit/client/ui GroupHead isFlush). */
 @layer components {
   .row {
     font-size: 15px;

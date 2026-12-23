@@ -1,6 +1,6 @@
 // Tests only (ADR-0046): Cliente's store on the mocks, and what its tests do with the notices.
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import type { AccountStore } from "./AccountContext";
 import { accountActions } from "./accountActions";
 import { getCustomerData } from "./api";

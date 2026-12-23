@@ -2,7 +2,7 @@
 // of the day and Google again when there is nothing to unlock with. Against the mocks, no page.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { usePhoneSignIn } from "./components/usePhoneSignIn";
 import { fingerprintMark } from "./fingerprintMark";

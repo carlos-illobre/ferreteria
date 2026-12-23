@@ -1,6 +1,6 @@
 // CU-03
 // How each kind shows: its name in the chip and the pill, its icon and its color.
-import type { IconName } from "@lib/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { AnomalyKind } from "@shared/anomalies/types";
 
 export interface KindLook {

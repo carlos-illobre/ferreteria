@@ -4,7 +4,7 @@ import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import { mockDelay } from "@lib/dev/mockDelay";
-import { Stack } from "@lib/ui/index";
+import { Stack } from "@modules/ui-kit/client/ui/index";
 
 const noop = (): void => undefined;
 

@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-17 RF-US-22 RF-US-27
 import type { JSX } from "preact";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import type { Role } from "@shared/roles/types";
 import { canEditRole } from "../canEditRole";
 import { useRoles } from "../useRoles";

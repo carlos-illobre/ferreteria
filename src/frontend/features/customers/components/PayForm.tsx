@@ -1,7 +1,7 @@
 // CU-14 RF-CC-03 RF-CC-05
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Field, GroupHead, Help, Icon, MoneyInput, useFlash } from "@lib/ui/index";
+import { Field, GroupHead, Help, Icon, MoneyInput, useFlash } from "@modules/ui-kit/client/ui/index";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { AccountPaymentMethod } from "@shared/customers/types";
 import { useAccount } from "../useAccount";

@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-IN-10
 import type { JSX } from "preact";
-import { ActionBar, Disclosure, Stack } from "@lib/ui/index";
+import { ActionBar, Disclosure, Stack } from "@modules/ui-kit/client/ui/index";
 import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
 import { useCount } from "../useCount";
 import { CountedNumber } from "./CountedNumber";

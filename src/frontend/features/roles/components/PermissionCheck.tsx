@@ -1,6 +1,6 @@
 // CU-19 RF-US-15 RF-US-16 (ADR-0047 §2: nobody gives more than they have)
 import type { JSX } from "preact";
-import { Check } from "@lib/ui/index";
+import { Check } from "@modules/ui-kit/client/ui/index";
 import type { PermissionDeclaration } from "@modules/access/shared/types";
 import styles from "./PermissionChecks.module.css";
 

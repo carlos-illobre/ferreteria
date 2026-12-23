@@ -1,7 +1,7 @@
 // RF-PR-04: how the unit price comes out, step by step, with the origin of the base; the same in
 // Vender, Productos and Producto. Below, the supplier's suggested price (RF-PR-09) and the last manual one.
 import type { JSX } from "preact";
-import { Button, Icon, StepList } from "@lib/ui/index";
+import { Button, Icon, StepList } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { FormulaNotes } from "./FormulaNotes";
 import { FormulaSteps } from "./FormulaSteps";

@@ -4,7 +4,16 @@
 import type { JSX } from "preact";
 import { palettes } from "@modules/ui-kit/client/theme/palettes";
 import { theme } from "@modules/ui-kit/client/theme/theme";
-import { Card, Help, PalettePicker, Setting, showToast, Switch, Tile, useViewport } from "@lib/ui/index";
+import {
+  Card,
+  Help,
+  PalettePicker,
+  Setting,
+  showToast,
+  Switch,
+  Tile,
+  useViewport,
+} from "@modules/ui-kit/client/ui/index";
 import styles from "./LookCard.module.css";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 

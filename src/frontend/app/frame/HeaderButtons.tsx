@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useMemo } from "preact/hooks";
 import { captureScreen } from "@lib/image/captureScreen";
 import { imageSizes } from "@lib/image/imageSizes";
-import { CircleButton, ThemeToggle } from "@lib/ui/index";
+import { CircleButton, ThemeToggle } from "@modules/ui-kit/client/ui/index";
 import { privacy } from "@lib/privacy/privacy";
 import { createReportOpening } from "./createReportOpening";
 import { ReportDialog } from "./ReportDialog";

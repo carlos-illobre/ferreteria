@@ -1,7 +1,7 @@
 // CU-01 RF-US-13 RF-US-14
 // «Conocer más»: what Ferrebress does, for whoever does not know it yet.
 import type { JSX } from "preact";
-import { Icon, type IconName } from "@lib/ui/index";
+import { Icon, type IconName } from "@modules/ui-kit/client/ui/index";
 import { PublicDemoLink } from "./PublicDemoLink";
 import styles from "./PhoneMore.module.css";
 

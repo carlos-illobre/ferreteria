@@ -1,7 +1,7 @@
 // CU-16 RF-RE-02 RF-RE-03 RF-RE-05 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { CountUp, Stat, Stats, useViewport, type IconName } from "@lib/ui/index";
+import { CountUp, Stat, Stats, useViewport, type IconName } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { periodResult } from "@shared/reports/periodResult";
 import type { StatDetail } from "../createReports";

@@ -1,7 +1,7 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { ActionBar, Card, CardBody, CountUp, Disclosure, Hero, Stack } from "@lib/ui/index";
+import { ActionBar, Card, CardBody, CountUp, Disclosure, Hero, Stack } from "@modules/ui-kit/client/ui/index";
 import { isTax } from "@shared/expenses/isTax";
 import { sumAmounts } from "@shared/expenses/sumAmounts";
 import { useExpenses } from "../useExpenses";

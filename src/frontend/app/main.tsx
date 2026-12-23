@@ -1,6 +1,8 @@
 // The app's start: the HTTP client's settings, the session, the preferences, the frame's alerts and the first render.
 import { theme } from "@modules/ui-kit/client/theme/theme";
 import { httpSettings } from "@lib/http/httpSettings";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import { syncPreferences } from "@features/settings/syncPreferences";
 import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
@@ -23,6 +25,8 @@ httpSettings.signInAgain = signInAgain;
 httpSettings.onAccountRemoved = () => void session.leaveRemoved();
 // RF-US-29: a change of power asks to confirm who acts over the screen, then goes again; back from Google, it is ready.
 httpSettings.confirmAgain = confirmAgain;
+// RF-US-29, ADR-0055 §2: a save not confirmed shows no notice; the kit's notices learn it from the HTTP client.
+toastSettings.isCancelled = isCancelledRequest;
 restoreDeepLink();
 readConfirmReturn();
 

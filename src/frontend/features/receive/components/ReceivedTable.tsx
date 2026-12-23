@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-07 RF-CO-08 RF-CO-09 RF-IN-09
 import type { JSX } from "preact";
-import { Empty, Pill, Stepper, Table, TableCell, TableRow } from "@lib/ui/index";
+import { Empty, Pill, Stepper, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";

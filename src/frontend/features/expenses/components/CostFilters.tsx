@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { ChipGroup, Help, Toolbar, useViewport } from "@lib/ui/index";
+import { ChipGroup, Help, Toolbar, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useExpenses } from "../useExpenses";
 
 const ExpensesHelp = (): JSX.Element => (

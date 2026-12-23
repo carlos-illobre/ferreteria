@@ -1,6 +1,15 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-US-22
 import type { JSX } from "preact";
-import { Amount, Button, Hero, Notice, Overlay, OverlayFoot, Stack, useViewport } from "@lib/ui/index";
+import {
+  Amount,
+  Button,
+  Hero,
+  Notice,
+  Overlay,
+  OverlayFoot,
+  Stack,
+  useViewport,
+} from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";

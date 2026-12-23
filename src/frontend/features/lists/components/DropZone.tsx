@@ -2,7 +2,7 @@
 import type { HTMLAttributes, JSX } from "preact";
 import { useState } from "preact/hooks";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, Help, Icon } from "@lib/ui/index";
+import { Button, Help, Icon } from "@modules/ui-kit/client/ui/index";
 import { useLists } from "../useLists";
 import { useListFile } from "./useListFile";
 import styles from "./DropZone.module.css";

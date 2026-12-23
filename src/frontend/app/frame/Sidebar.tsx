@@ -4,7 +4,7 @@ import isoDark from "@domain/Brand/isotipo-chico-oscuro.svg";
 import iso from "@domain/Brand/isotipo-chico.svg";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import logo from "@domain/Brand/logo.svg";
-import { Button, Icon } from "@lib/ui/index";
+import { Button, Icon } from "@modules/ui-kit/client/ui/index";
 import type { MenuSection } from "../menu";
 import { sectionOf } from "../sectionOf";
 import { shownMenu } from "../shownMenu";

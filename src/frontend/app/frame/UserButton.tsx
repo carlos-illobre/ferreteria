@@ -1,7 +1,7 @@
 // CU-01: the signed-in user in the frame, with «Salir».
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Avatar, Icon, Menu, showToast } from "@lib/ui/index";
+import { Avatar, Icon, Menu, showToast } from "@modules/ui-kit/client/ui/index";
 import { session } from "../session";
 import { useGo } from "../useGo";
 import styles from "./Sidebar.module.css";

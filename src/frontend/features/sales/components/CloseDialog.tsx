@@ -1,6 +1,6 @@
 // CU-10 RF-VE-09
 import type { JSX } from "preact";
-import { Button, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
 import { useCashCount } from "../useCashCount";
 import { useSales } from "../useSales";
 import { CountGrid } from "./CountGrid";

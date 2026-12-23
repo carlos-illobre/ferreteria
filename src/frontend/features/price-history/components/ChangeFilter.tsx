@@ -1,6 +1,6 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
-import { Segmented } from "@lib/ui/index";
+import { Segmented } from "@modules/ui-kit/client/ui/index";
 import type { PriceChangeKind } from "@shared/lists/priceChangeKind";
 import type { PriceImport } from "@shared/lists/types";
 import { useHistory } from "../useHistory";

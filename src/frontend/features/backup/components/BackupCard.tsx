@@ -2,7 +2,7 @@
 // what needs doing now, «Hacer una copia ahora» and the way to everything else.
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
-import { Button, Card, Count, Help } from "@lib/ui/index";
+import { Button, Card, Count, Help } from "@modules/ui-kit/client/ui/index";
 import { useBackup } from "../useBackup";
 import { Connection, ConnectionPill, DriveReturnNotice } from "./Connection";
 import { BackupNow } from "./BackupNow";

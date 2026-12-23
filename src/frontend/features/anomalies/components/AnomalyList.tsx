@@ -1,6 +1,6 @@
 // CU-03 RF-AN-01
 import type { JSX } from "preact";
-import { Empty, List, useViewport } from "@lib/ui/index";
+import { Empty, List, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyItem } from "./AnomalyItem";
 import text from "@modules/ui-kit/client/theme/text.module.css";

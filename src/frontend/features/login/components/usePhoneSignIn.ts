@@ -1,7 +1,7 @@
 // CU-01 RF-US-01 RF-US-09 RF-US-14
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { GoogleResult } from "@modules/signin/shared/types";
 import { getGoogleSignIn } from "../api";
 import { fingerprintMark } from "../fingerprintMark";

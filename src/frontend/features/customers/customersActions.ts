@@ -1,8 +1,8 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-CC-07 RF-GE-05 RNF-08: what the seller does in Clientes: search, filter and add a
 // customer. A new one shows once saved, first in the list; «Deshacer» takes it away. If it cannot be saved, the
 // notice keeps what was typed and «Reintentar» saves it.
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { CustomerFields, CustomerSummary } from "@shared/customers/types";
 import { deleteCustomer, saveCustomer } from "./api";
 import type { Customers } from "./createCustomers";

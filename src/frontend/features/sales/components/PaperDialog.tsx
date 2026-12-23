@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay, Stack, useViewport } from "@lib/ui/index";
+import { Button, Overlay, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { createPaper, type Paper } from "../createPaper";
 import { addSale } from "../paperActions";

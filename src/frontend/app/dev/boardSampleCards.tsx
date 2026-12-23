@@ -1,7 +1,7 @@
 // Dev gallery: the cards of the board sample, as Pedidos draws them.
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import type { SampleOrder } from "./boardSampleData";
 import s from "./BoardSample.module.css";
 import text from "./UiGallery.module.css";

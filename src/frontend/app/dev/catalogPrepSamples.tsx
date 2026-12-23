@@ -2,7 +2,7 @@
 // the list (features/catalog CatalogEmpty).
 import { signal } from "@preact/signals";
 import type { JSX } from "preact";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import type { CatalogPrep } from "@domain/ProductFinder/catalogPrep";
 import { catalogActions } from "@features/catalog/catalogActions";
 import { CatalogContext } from "@features/catalog/CatalogContext";

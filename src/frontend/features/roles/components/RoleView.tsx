@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-17 RF-US-20 RF-US-22 (ADR-0047 §2: a role an Administrador has)
 import type { JSX } from "preact";
-import { Icon, Notice } from "@lib/ui/index";
+import { Icon, Notice } from "@modules/ui-kit/client/ui/index";
 import type { Role } from "@shared/roles/types";
 import { useRoles } from "../useRoles";
 import { FixedRoleNote } from "./FixedRoleNote";

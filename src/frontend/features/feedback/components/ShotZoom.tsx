@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Overlay } from "@lib/ui/index";
+import { Overlay } from "@modules/ui-kit/client/ui/index";
 import { ReportShot } from "@domain/ReportShot/ReportShot";
 import { useFeedback } from "../useFeedback";
 import styles from "./ShotGrid.module.css";

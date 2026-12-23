@@ -1,6 +1,6 @@
 // CU-04 RF-LP-07 RF-LP-08
 import type { JSX } from "preact";
-import { Columns } from "@lib/ui/index";
+import { Columns } from "@modules/ui-kit/client/ui/index";
 import { ImportDetail } from "./ImportDetail";
 import { ImportsCard } from "./ImportsCard";
 

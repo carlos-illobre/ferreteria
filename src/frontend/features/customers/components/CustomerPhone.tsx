@@ -14,7 +14,7 @@ import {
   Pill,
   Segmented,
   Stack,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, takenTotal } from "../accountText";
 import type { AccountView } from "../createAccount";
 import { hasChargeSide } from "../hasChargeSide";

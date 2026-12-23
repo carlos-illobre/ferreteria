@@ -1,6 +1,6 @@
 // CU-18 RF-GE-08 RF-GE-09
 import type { JSX } from "preact";
-import { Button, Tile } from "@lib/ui/index";
+import { Button, Tile } from "@modules/ui-kit/client/ui/index";
 import styles from "./ReadProblem.module.css";
 
 export interface ReadProblemProps {

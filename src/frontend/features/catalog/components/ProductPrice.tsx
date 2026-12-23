@@ -1,6 +1,6 @@
 // CU-06 RF-PR-01 RF-PR-02 RF-PR-03 RF-PR-04 RF-LP-13 RF-US-22
 import type { JSX } from "preact";
-import { Help } from "@lib/ui/index";
+import { Help } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { ProductMarkup } from "@domain/ProductDetail/ProductMarkup";
 import { ProductMore } from "@domain/ProductDetail/ProductMore";

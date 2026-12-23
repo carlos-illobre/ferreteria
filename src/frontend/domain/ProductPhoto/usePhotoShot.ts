@@ -3,7 +3,7 @@ import type { RefObject } from "preact";
 import { useState } from "preact/hooks";
 import { imageSizes } from "@lib/image/imageSizes";
 import { shrinkImage } from "@lib/image/shrinkImage";
-import { grabFrame } from "@lib/ui/index";
+import { grabFrame } from "@modules/ui-kit/client/ui/index";
 import type { CameraSample } from "../CameraSample/CameraSample";
 
 export interface PhotoShot {

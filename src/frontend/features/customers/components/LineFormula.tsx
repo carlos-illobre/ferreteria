@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
-import { StepList, StepRow } from "@lib/ui/index";
+import { StepList, StepRow } from "@modules/ui-kit/client/ui/index";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import type { AccountLine, AccountProduct } from "@shared/customers/types";
 import { priceFromCost } from "@shared/sell/priceFromCost";

@@ -14,7 +14,7 @@ import {
   Hero,
   MeterRows,
   Notice,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import type { CustomerSummary } from "@shared/customers/types";
 import { collectedBars, debtSummary } from "../debtSummary";
 import { useCustomers } from "../useCustomers";

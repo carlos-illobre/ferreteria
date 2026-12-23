@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { CountUp, MiniStat } from "@lib/ui/index";
+import { CountUp, MiniStat } from "@modules/ui-kit/client/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";
 import { useProductRecord } from "../useProductRecord";

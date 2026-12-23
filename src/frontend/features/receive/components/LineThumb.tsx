@@ -1,6 +1,6 @@
 // CU-13 RF-CO-08 RF-IN-11
 import type { JSX } from "preact";
-import { Icon, Thumb } from "@lib/ui/index";
+import { Icon, Thumb } from "@modules/ui-kit/client/ui/index";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import type { Product } from "@shared/sell/types";
 import { useReceive } from "../useReceive";

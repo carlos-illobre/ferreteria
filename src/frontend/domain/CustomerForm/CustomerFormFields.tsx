@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01 RF-VE-03
 import type { JSX } from "preact";
-import { Field, Input, Segmented, Stack, Switch } from "@lib/ui/index";
+import { Field, Input, Segmented, Stack, Switch } from "@modules/ui-kit/client/ui/index";
 import type { CustomerFields } from "@shared/customers/types";
 import type { InvoiceType } from "@shared/sell/types";
 import { CustomerLogo } from "./CustomerLogo";

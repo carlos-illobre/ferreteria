@@ -1,7 +1,7 @@
 // CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18 RF-US-20 RF-US-22
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Avatar, Button, List, ListItem } from "@lib/ui/index";
+import { Avatar, Button, List, ListItem } from "@modules/ui-kit/client/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
 import type { RoleChoice } from "@shared/roles/types";
 import { canChangeRole } from "../canChangeRole";

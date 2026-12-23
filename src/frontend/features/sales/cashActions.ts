@@ -1,10 +1,10 @@
 // CU-10 RF-VE-09 RF-VE-13 RNF-08 RF-GE-05 RF-US-22
 import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
-import { showToast } from "@lib/ui/Toast/showToast";
+// The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { CashClose, CashOpening } from "@shared/sales/types";
 import { reopenCash, saveOpening } from "./api";
 import type { Sales } from "./createSales";

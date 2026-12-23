@@ -1,6 +1,6 @@
 // CU-20 «hacer una copia ahora» RF-US-29: confirming who acts first; while a copy runs the button says so.
 import type { JSX } from "preact";
-import { Button } from "@lib/ui/index";
+import { Button } from "@modules/ui-kit/client/ui/index";
 import { useBackup } from "../useBackup";
 import styles from "./BackupCard.module.css";
 

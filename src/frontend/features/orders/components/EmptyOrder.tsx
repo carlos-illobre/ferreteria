@@ -1,6 +1,6 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
-import { Empty } from "@lib/ui/index";
+import { Empty } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./OrderLinesTable.module.css";
 

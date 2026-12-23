@@ -1,7 +1,7 @@
 // CU-20 RF-CF-04 RF-US-29: what «Copias de seguridad» does. Every action asks to confirm who acts first: the request
 // layer does it (a person not confirming cancels it, and the screen stays as it was).
-import { showToast } from "@lib/ui/Toast/showToast";
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import type { BackupSettingShown } from "@shared/backup/types";
 import { deleteDrive, getBackupData, getDriveConnect, saveBackupSettings, saveCopyNow } from "./api";
 import { textsOf, typedValue, type Backup } from "./createBackup";

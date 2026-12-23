@@ -1,7 +1,7 @@
 // RF-CF-16 ADR-0049 §3.1 §3.6: one secret, never its value: loaded on a day, only in the server's configuration, or
 // missing; with what can be done to it. RF-LP-02: the GitHub key asks for the requests' project first.
 import type { JSX } from "preact";
-import { Button, LinkButton, Pill, Tile } from "@lib/ui/index";
+import { Button, LinkButton, Pill, Tile } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { secretLooks } from "../secretLooks";

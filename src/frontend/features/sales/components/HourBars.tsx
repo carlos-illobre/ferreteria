@@ -1,6 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
-import { Bars } from "@lib/ui/index";
+import { Bars } from "@modules/ui-kit/client/ui/index";
 import { useSales } from "../useSales";
 import styles from "./HourBars.module.css";
 

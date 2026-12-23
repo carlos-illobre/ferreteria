@@ -1,7 +1,7 @@
 // CU-14 RF-CC-03 RF-CC-05 RF-CC-06 RF-US-22
 import type { ComponentProps, JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Card, CardBody, Empty } from "@lib/ui/index";
+import { Button, Card, CardBody, Empty } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useAccount } from "../useAccount";
 import { PayForm } from "./PayForm";

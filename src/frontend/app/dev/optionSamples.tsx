@@ -13,7 +13,7 @@ import {
   TableRow,
   Toolbar,
   useFlash,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 
 const noop = (): void => undefined;
 

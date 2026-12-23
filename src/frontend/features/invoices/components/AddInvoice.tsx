@@ -2,7 +2,7 @@
 // read, not typed)
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { discardReading, readInvoice, type ReadInvoice } from "../api";

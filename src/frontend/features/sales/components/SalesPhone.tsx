@@ -1,6 +1,6 @@
 // CU-10 RF-VE-08 RF-VE-09 RF-VE-12 RF-VE-13 RF-US-22
 import type { JSX } from "preact";
-import { ActionBar, Card, CardBody, Stack } from "@lib/ui/index";
+import { ActionBar, Card, CardBody, Stack } from "@modules/ui-kit/client/ui/index";
 import { hasCashButton } from "../hasCashButton";
 import { useSales } from "../useSales";
 import { CashButton } from "./CashButton";

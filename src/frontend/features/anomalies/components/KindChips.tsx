@@ -1,6 +1,6 @@
 // CU-03 RF-AN-01
 import type { JSX } from "preact";
-import { ChipGroup, type ChipGroupOption } from "@lib/ui/index";
+import { ChipGroup, type ChipGroupOption } from "@modules/ui-kit/client/ui/index";
 import type { AnomalyKind } from "@shared/anomalies/types";
 import { anomalyKinds } from "../anomalyKinds";
 import type { AnomalyKindFilter } from "../createAnomalies";

@@ -1,7 +1,7 @@
 // CU-09
 // The phone's «Cobrar»: how the total comes out, invoice, customer and every payment method in sight.
 import type { JSX } from "preact";
-import { Overlay, Stack } from "@lib/ui/index";
+import { Overlay, Stack } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { CustomerBox } from "./CustomerBox";

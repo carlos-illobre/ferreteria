@@ -2,7 +2,7 @@
 // GitHub project the readers' requests go to. Not secrets: they show as they are. They wait for «Guardar cambios»
 // with the parameters, each checked by its shared rule.
 import type { JSX } from "preact";
-import { ErrorText, Input, LinkButton } from "@lib/ui/index";
+import { ErrorText, Input, LinkButton } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import type { PublicSettingId } from "@shared/admin/publicSettings";

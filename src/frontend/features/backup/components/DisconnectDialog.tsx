@@ -1,6 +1,6 @@
 // CU-20 «desconectar» ADR-0048 §3 RF-US-29: asked first; then confirming who acts. The copies in Drive stay.
 import type { JSX } from "preact";
-import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { useBackup } from "../useBackup";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 

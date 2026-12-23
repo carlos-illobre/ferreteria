@@ -1,7 +1,7 @@
 // CU-19 RF-US-15 RF-US-16 (ADR-0047 §2: nobody gives more than they have)
 import type { JSX } from "preact";
 import { canGive } from "@domain/Access/canGive";
-import { GroupHead, Notice } from "@lib/ui/index";
+import { GroupHead, Notice } from "@modules/ui-kit/client/ui/index";
 import type { OfferedGroup } from "../permissionMarks";
 import { useRoles } from "../useRoles";
 import { PermissionCheck } from "./PermissionCheck";

@@ -2,7 +2,7 @@
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { saveMarkup } from "@domain/ProductEdits/productEditsApi";
 import { saveProductChange } from "@domain/ProductEdits/saveProductChange";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Product } from "@shared/sell/types";
 import type { Catalog } from "./createCatalog";
 import type { StockFilter } from "./filterProducts";

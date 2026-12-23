@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Stack, useViewport } from "@lib/ui/index";
+import { Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useReports } from "../useReports";
 import styles from "./TopSold.module.css";
 

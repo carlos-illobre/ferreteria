@@ -1,7 +1,7 @@
 // CU-02 RF-CF-02 RF-US-01 CU-19 RF-US-22
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
+import { ActionBar, Button, Card, Stack } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { paramGroups } from "@shared/admin/paramGroups";

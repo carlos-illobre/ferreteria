@@ -1,9 +1,9 @@
 // Dev gallery: the lists and their items, as Anomalías and the phone screens use them.
 import type { JSX } from "preact";
-import { List, ListItem, Pill, Tile, type IconName } from "@lib/ui/index";
+import { List, ListItem, Pill, Tile, type IconName } from "@modules/ui-kit/client/ui/index";
 import text from "./UiGallery.module.css";
 
-// Anomalies: the list (the first two kinds use icons lib/ui does not have yet,
+// Anomalies: the list (the first two kinds use icons ui-kit/client/ui does not have yet,
 // so the sample draws them with others).
 type Tone = "urgent" | "danger" | "muted";
 type Item = readonly [

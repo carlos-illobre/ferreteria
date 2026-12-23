@@ -1,6 +1,6 @@
 // CU-03 RF-AN-01 RF-AN-02
 import type { JSX } from "preact";
-import { Button, Stack } from "@lib/ui/index";
+import { Button, Stack } from "@modules/ui-kit/client/ui/index";
 import { useAnomalies } from "../useAnomalies";
 import { AnomalyList } from "./AnomalyList";
 import { AnomalyPage } from "./AnomalyPage";

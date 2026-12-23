@@ -3,7 +3,7 @@
 // fingerprint (the strong action) and the computer's code; «Conocer más» below.
 import type { CSSProperties, JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { Icon, ThemeToggle } from "@lib/ui/index";
+import { Icon, ThemeToggle } from "@modules/ui-kit/client/ui/index";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import { ComputerScanSheet } from "./ComputerScanSheet";
 import { FingerprintSheet } from "./FingerprintSheet";

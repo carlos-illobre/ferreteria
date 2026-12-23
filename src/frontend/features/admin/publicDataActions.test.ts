@@ -2,10 +2,10 @@
 // the server sends, typing with the shared rules, «Descartar», saving with «Guardar cambios» and «Deshacer», and what
 // fails to save.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { myPermissions } from "@domain/Access/myPermissions";
 import type { PublicData } from "@shared/admin/types";
 import * as api from "./api";

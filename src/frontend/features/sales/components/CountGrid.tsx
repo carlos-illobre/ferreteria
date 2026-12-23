@@ -1,7 +1,7 @@
 // CU-10 RF-VE-09
 import { Fragment, type JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { GroupHead, Input } from "@lib/ui/index";
+import { GroupHead, Input } from "@modules/ui-kit/client/ui/index";
 import { countedMethods } from "@shared/sales/types";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { CashCount } from "../useCashCount";

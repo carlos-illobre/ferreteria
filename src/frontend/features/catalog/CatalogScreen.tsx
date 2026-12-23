@@ -1,7 +1,7 @@
 // CU-06 CU-07 CU-08 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-14 RF-IN-11 RF-PR-01 RF-PR-02 RF-PR-03 RF-PR-04 RF-LP-08 RF-LP-13 RF-LP-15 RF-LP-17
 import type { JSX } from "preact";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { catalogPrep, deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { getCatalogData } from "./api";

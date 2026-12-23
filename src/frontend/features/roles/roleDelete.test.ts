@@ -1,7 +1,7 @@
 // The store of Roles (CU-19 RF-US-25 RF-US-27): deleting a role, said before, and what the server answers.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Role } from "@shared/roles/types";
 import * as api from "./api";
 import { createRoles } from "./createRoles";

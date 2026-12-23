@@ -1,7 +1,7 @@
 // CU-08 CU-11 RF-IN-08 RF-IN-12 RNF-08
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Thumb } from "@lib/ui/index";
+import { Thumb } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { StockLabel } from "../StockLabel/StockLabel";
 import styles from "./WriteOff.module.css";

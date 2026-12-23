@@ -6,7 +6,7 @@ import logoDark from "@domain/Brand/logo-oscuro.svg";
 import { GoogleButton } from "./GoogleButton";
 import { QrCode } from "./QrCode";
 import { SignInNotice } from "./SignInNotice";
-import { showToast } from "@lib/ui/index";
+import { showToast } from "@modules/ui-kit/client/ui/index";
 import { useEnterApp } from "../useEnterApp";
 import { useComputerCode } from "./useComputerCode";
 import { useDesktopSignIn } from "./useDesktopSignIn";

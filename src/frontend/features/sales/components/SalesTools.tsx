@@ -1,6 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
-import { Help, Pill, Toolbar } from "@lib/ui/index";
+import { Help, Pill, Toolbar } from "@modules/ui-kit/client/ui/index";
 import { SaleChips } from "./SaleChips";
 import { SaleCount } from "./SaleCount";
 

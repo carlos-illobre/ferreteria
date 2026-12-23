@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-CF-03
 import type { JSX } from "preact";
-import { Button, ErrorText, Input } from "@lib/ui/index";
+import { Button, ErrorText, Input } from "@modules/ui-kit/client/ui/index";
 import { isParamValueValid, readParamValue } from "@shared/admin/paramValue";
 import type { ParamCell } from "@shared/admin/types";
 import { isUnitBefore, paramText, paramWithUnit } from "../paramText";

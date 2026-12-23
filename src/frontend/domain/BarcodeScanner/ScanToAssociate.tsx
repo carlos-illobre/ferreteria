@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06
 import type { JSX } from "preact";
-import { saveWithUndo } from "@lib/ui/index";
+import { saveWithUndo } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { barcodeGroups } from "../BarcodeText/barcodeGroups";
 import type { CameraSample } from "../CameraSample/CameraSample";

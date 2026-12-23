@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-IN-11 RF-LP-08
 import type { JSX } from "preact";
-import { Overlay } from "@lib/ui/index";
+import { Overlay } from "@modules/ui-kit/client/ui/index";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import { SupplierPicker } from "@domain/SupplierPicker/SupplierPicker";
 import { useReceive } from "../useReceive";

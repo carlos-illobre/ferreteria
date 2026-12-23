@@ -2,7 +2,7 @@
 // field with its unit and, under it, its range («Entre 1 y 8», from securityLimits.ts) and its initial value. A
 // switch is yes or no. What changed stands out and offers going back to the initial value.
 import type { JSX } from "preact";
-import { Button, ErrorText, Input, Switch } from "@lib/ui/index";
+import { Button, ErrorText, Input, Switch } from "@modules/ui-kit/client/ui/index";
 import { backupSettingNames, type NamedBackupSettingId } from "@shared/backup/backupSettingNames";
 import type { BackupSettingShown } from "@shared/backup/types";
 import { backupSettingWhy, backupUnitTexts } from "../backupSettingLooks";

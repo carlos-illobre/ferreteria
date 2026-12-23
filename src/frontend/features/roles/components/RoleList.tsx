@@ -1,6 +1,6 @@
 // CU-19 RF-US-17 RF-US-22 RF-US-26
 import type { JSX } from "preact";
-import { Button, Empty, List, Notice, useViewport } from "@lib/ui/index";
+import { Button, Empty, List, Notice, useViewport } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { roleLimits } from "@shared/roles/roleLimits";
 import { useRoles } from "../useRoles";

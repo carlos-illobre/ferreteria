@@ -7,7 +7,7 @@ import { shot } from "./shot";
 const openRoles = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/roles", { mode, ready: "SuperAdministrador" });
 
-// The phone's page of a role slides in a frame after it is drawn (lib/ui Page, useEnter): until then it stands off
+// The phone's page of a role slides in a frame after it is drawn (ui-kit/client/ui Page, useEnter): until then it stands off
 // the screen, still, so a click would scroll its list blindly and Playwright would retry with another scroll each
 // time. Acting once it is all in sight keeps the list where the click leaves it.
 const pageIn = async (page: Page, title: string): Promise<void> => {

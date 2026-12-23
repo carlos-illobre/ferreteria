@@ -2,7 +2,7 @@
 // frontend»): with what was counted, «Deshacer» of the close, «Ver el cierre» and what fails.
 import { describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { myPermissions } from "@domain/Access/myPermissions";
 import * as api from "./api";
 import { hasCashButton } from "./hasCashButton";

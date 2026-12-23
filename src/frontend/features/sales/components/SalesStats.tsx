@@ -1,6 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
-import { CountUp, Stat, Stats, type IconName } from "@lib/ui/index";
+import { CountUp, Stat, Stats, type IconName } from "@modules/ui-kit/client/ui/index";
 import { soldDigital, soldTotal, soldWith } from "@shared/sales/cashTotals";
 import { useSales } from "../useSales";
 import styles from "./SalesStats.module.css";

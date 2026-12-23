@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Empty, List, useViewport } from "@lib/ui/index";
+import { Empty, List, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useFeedback } from "../useFeedback";
 import { ReportItem } from "./ReportItem";
 import text from "@modules/ui-kit/client/theme/text.module.css";

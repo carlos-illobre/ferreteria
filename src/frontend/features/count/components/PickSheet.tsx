@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { hasWords } from "@modules/es-ar/shared/hasWords";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, List, ListItem, Overlay, SearchField, Stack, Thumb } from "@lib/ui/index";
+import { Button, List, ListItem, Overlay, SearchField, Stack, Thumb } from "@modules/ui-kit/client/ui/index";
 import { productSearchText } from "@shared/catalog/productSearchText";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";

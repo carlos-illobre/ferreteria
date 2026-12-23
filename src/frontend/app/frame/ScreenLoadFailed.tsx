@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
-import { LoadFailed } from "@lib/ui/index";
+import { LoadFailed } from "@modules/ui-kit/client/ui/index";
 import { frameAlerts } from "./frameAlerts";
 
 export interface ScreenLoadFailedProps {

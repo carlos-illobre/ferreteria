@@ -1,6 +1,6 @@
 // CU-06 CU-04 CU-12 CU-15 RF-LP-08
 import type { JSX } from "preact";
-import { Icon } from "@lib/ui/index";
+import { Icon } from "@modules/ui-kit/client/ui/index";
 import styles from "./SupplierPicker.module.css";
 
 export interface SupplierRowProps {

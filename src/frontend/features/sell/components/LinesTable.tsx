@@ -1,6 +1,6 @@
 // The lines of the sale, newest on top (CU-09 step 3).
 import type { JSX } from "preact";
-import { Table } from "@lib/ui/index";
+import { Table } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { LineRow } from "./LineRow";
 import styles from "./LinesTable.module.css";

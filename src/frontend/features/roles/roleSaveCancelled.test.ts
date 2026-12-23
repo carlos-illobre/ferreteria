@@ -2,12 +2,16 @@
 // screen and nothing says it failed.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import * as api from "./api";
 import { createRoles } from "./createRoles";
 import { roleActions } from "./roleActions";
 
 vi.mock("./mocks/api", { spy: true });
+// As app/main.tsx sets it at start (ADR-0055 §2).
+toastSettings.isCancelled = isCancelledRequest;
 
 afterEach(() => {
   vi.clearAllMocks();

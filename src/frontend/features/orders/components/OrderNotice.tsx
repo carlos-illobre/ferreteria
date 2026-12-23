@@ -1,6 +1,6 @@
 // CU-12 CU-13 RF-CO-06
 import type { JSX } from "preact";
-import { type IconName, Notice } from "@lib/ui/index";
+import { type IconName, Notice } from "@modules/ui-kit/client/ui/index";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { Order } from "@shared/orders/types";
 import { useOrder } from "../useOrder";

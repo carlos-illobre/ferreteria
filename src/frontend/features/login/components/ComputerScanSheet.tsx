@@ -3,7 +3,7 @@
 // owner says it is theirs (ADR-0031 §4 step 2); the fingerprint lets the computer in.
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
-import { Button, Empty, Facts, Overlay } from "@lib/ui/index";
+import { Button, Empty, Facts, Overlay } from "@modules/ui-kit/client/ui/index";
 import type { CodeComputer } from "@modules/signin/shared/types";
 import { isCodeSimulated } from "../api";
 import { CodeCamera } from "./CodeCamera";

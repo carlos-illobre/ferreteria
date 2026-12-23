@@ -3,7 +3,7 @@
 // fingerprint, which unlocks this phone for the day and approves the code: the computer goes in. The sheet closes
 // either way, saying why the computer did not go in.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { CodeComputer } from "@modules/signin/shared/types";
 import { saveCodeApproval, saveCodeRead } from "../api";
 import { scanNotice } from "../scanFailure";

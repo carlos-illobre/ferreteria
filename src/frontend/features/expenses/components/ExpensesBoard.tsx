@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { Board, type BoardColumn } from "@lib/ui/index";
+import { Board, type BoardColumn } from "@modules/ui-kit/client/ui/index";
 import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { isPaid, type BoardCost, type CostColumn } from "../boardCost";
 import { useExpenses } from "../useExpenses";

@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { CountUp, Hero, Pill, Stat, Stats } from "@lib/ui/index";
+import { CountUp, Hero, Pill, Stat, Stats } from "@modules/ui-kit/client/ui/index";
 import { sumBy } from "@shared/arrays/sumBy";
 import { soldDigital, soldTotal, soldWith } from "@shared/sales/cashTotals";
 import type { CashClose, SalesDay } from "@shared/sales/types";

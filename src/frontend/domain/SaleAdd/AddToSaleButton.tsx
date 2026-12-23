@@ -1,7 +1,7 @@
 // CU-06 CU-07 RF-US-07
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Icon } from "@lib/ui/index";
+import { Button, Icon } from "@modules/ui-kit/client/ui/index";
 
 export interface AddToSaleButtonProps {
   productId: string;

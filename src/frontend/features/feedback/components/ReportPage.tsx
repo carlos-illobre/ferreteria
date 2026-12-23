@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Card, CardBody, Icon, Page } from "@lib/ui/index";
+import { Card, CardBody, Icon, Page } from "@modules/ui-kit/client/ui/index";
 import { reportLooks } from "../reportLooks";
 import { useFeedback } from "../useFeedback";
 import { ReportHead } from "./ReportHead";

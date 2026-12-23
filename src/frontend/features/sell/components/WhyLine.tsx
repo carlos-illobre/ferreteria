@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { StepRow, useFlash } from "@lib/ui/index";
+import { StepRow, useFlash } from "@modules/ui-kit/client/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";

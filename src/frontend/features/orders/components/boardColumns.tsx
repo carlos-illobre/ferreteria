@@ -1,6 +1,6 @@
 // CU-12 RF-CO-06 RF-IN-07
 import type { JSX } from "preact";
-import { Button, Icon, type BoardColumn, type IconName } from "@lib/ui/index";
+import { Button, Icon, type BoardColumn, type IconName } from "@modules/ui-kit/client/ui/index";
 import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { columnOf, totalOf, type BoardCol, type BoardItem } from "../boardItems";
 import styles from "./OrderBoardCard.module.css";

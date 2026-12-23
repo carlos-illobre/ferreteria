@@ -1,8 +1,8 @@
 // CU-20 RF-CF-20 ADR-0048 §11.9: the last operations of the copies (copies, restore tests, alerts and restores from
 // the terminal), newest first, each with its result. Who did what is in the activity record (CU-21), not here.
 import type { JSX } from "preact";
-import { List, ListItem, Pill, Tile } from "@lib/ui/index";
-import type { IconName } from "@lib/ui/index";
+import { List, ListItem, Pill, Tile } from "@modules/ui-kit/client/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { BackupRunShown } from "@shared/backup/types";
 import { runTitle, sizeText } from "../backupTexts";
 import { useBackup } from "../useBackup";

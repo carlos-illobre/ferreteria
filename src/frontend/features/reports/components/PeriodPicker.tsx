@@ -1,6 +1,6 @@
 // CU-16 RF-RE-01
 import type { JSX } from "preact";
-import { Segmented } from "@lib/ui/index";
+import { Segmented } from "@modules/ui-kit/client/ui/index";
 import type { ReportPeriod } from "@shared/reports/types";
 import { useReports } from "../useReports";
 

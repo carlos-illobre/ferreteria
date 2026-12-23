@@ -1,7 +1,7 @@
 // RF-GE-01 RF-GE-02 RF-GE-03 RF-GE-04 RF-GE-05 RF-US-10
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Banner, Button, LoadFailed, showFailure } from "@lib/ui/index";
+import { Banner, Button, LoadFailed, showFailure } from "@modules/ui-kit/client/ui/index";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
 import { frameAlerts } from "../frame/frameAlerts";

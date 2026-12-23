@@ -1,6 +1,6 @@
 // CU-10 RF-VE-08
 import type { JSX } from "preact";
-import { Button, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
 import { ReasonPicker } from "@domain/ReasonPicker/ReasonPicker";
 import type { DaySale } from "@shared/sales/types";
 import type { ReasonKind } from "../createSales";

@@ -1,10 +1,10 @@
 // A product's own screen saves a barcode and a photo (RF-VE-10, RF-IN-11, RNF-08, RF-GE-02; ADR-0026 §3): shown
 // at once, saved in order, kept on screen when the save fails, and «Deshacer» of a photo whose file is gone.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import * as api from "./api";
 import { createProductRecord } from "./createProductRecord";

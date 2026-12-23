@@ -4,8 +4,8 @@
 import { afterEach, beforeEach, vi } from "vitest";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
-import { waitingSends } from "@lib/ui/Toast/waitingSends";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import type { AddInvoice } from "@shared/invoices/types";
 import * as api from "./api";
 import { createInvoices } from "./createInvoices";

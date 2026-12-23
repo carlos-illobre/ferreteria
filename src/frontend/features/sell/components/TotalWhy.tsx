@@ -1,7 +1,7 @@
 // CU-09
 // RF-PR-04, RF-PR-06: how the total comes out, open by default; it stays as left during the sale.
 import type { JSX } from "preact";
-import { Disclosure, GroupHead, Help } from "@lib/ui/index";
+import { Disclosure, GroupHead, Help } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { pendingText } from "./pendingText";
 import { WhySteps } from "./WhySteps";

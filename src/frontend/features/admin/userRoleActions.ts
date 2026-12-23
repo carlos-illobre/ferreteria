@@ -2,8 +2,8 @@
 // role given or taken on its own, so two people changing them at once never undo each other; «Se guardaron» shows
 // once they all are. What fails to save stays on screen with «Reintentar», which saves them again (giving or taking
 // twice changes nothing).
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { saveRoleSteps } from "./api";
 import type { Admin } from "./createAdmin";
 

@@ -1,7 +1,7 @@
 // CU-20 RF-CF-08 RF-CF-12 ADR-0048 §2 §3: how the copies are connected, never with the account's email, with the last
 // and the next copy; and, back from Google, what came of it.
 import type { JSX } from "preact";
-import { Notice, Pill } from "@lib/ui/index";
+import { Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { driveConnectTexts } from "@shared/backup/driveConnectTexts";
 import type { DriveConnectResult } from "@shared/backup/types";
 import { useBackup } from "../useBackup";

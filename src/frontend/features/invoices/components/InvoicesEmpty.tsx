@@ -1,7 +1,7 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Empty, Table } from "@lib/ui/index";
+import { Empty, Table } from "@modules/ui-kit/client/ui/index";
 import { useInvoices } from "../useInvoices";
 
 // Nothing paid yet, or nothing to pay, in the table's card.

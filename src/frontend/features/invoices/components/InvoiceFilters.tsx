@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
-import { ChipGroup } from "@lib/ui/index";
+import { ChipGroup } from "@modules/ui-kit/client/ui/index";
 import { invoiceFilters, isInFilter, type InvoiceFilter } from "../invoiceFilters";
 import { useInvoices } from "../useInvoices";
 

@@ -1,7 +1,7 @@
 // CU-01
 // A big round button with its label under it (the phone's entry).
 import type { CSSProperties, JSX } from "preact";
-import { Icon, useAfterDelay, type IconName } from "@lib/ui/index";
+import { Icon, useAfterDelay, type IconName } from "@modules/ui-kit/client/ui/index";
 import styles from "./RoundButton.module.css";
 
 export interface RoundButtonProps {

@@ -70,7 +70,11 @@ const clientImports = ({ isTest, libraries, leaves, depth }) => {
   ];
 };
 const clientDepths = [1, 2, 3, 4];
-const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
+const moduleTests = [
+  "src/modules/*/**/*.test.ts",
+  "src/modules/*/server/*Fixtures.ts",
+  "src/modules/*/client/**/*Fixtures.ts",
+];
 
 // ADR-0053 §1: the libraries a module uses beyond the common ones, as its README lists them under «## Libraries», one
 // line per folder: «- `server/`: `node:crypto`, `openid-client`».
@@ -135,7 +139,7 @@ const moduleLibraryRules = moduleNames.flatMap((name) => {
           rules: rule(clientImports({ isTest: false, libraries: client, leaves, depth })),
         },
         {
-          files: [`${folder}*.test.ts`],
+          files: [`${folder}*.test.ts`, `${folder}*Fixtures.ts`],
           rules: rule(clientImports({ isTest: true, libraries: client, leaves, depth })),
         },
       ];

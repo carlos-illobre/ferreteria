@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
-import { Tile } from "@lib/ui/index";
+import { Tile } from "@modules/ui-kit/client/ui/index";
 import type { InvoiceState } from "@shared/invoices/types";
 
 // Red when overdue; on the phone list, grey when paid (the desktop row fades instead).

@@ -1,6 +1,6 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13
 import type { JSX } from "preact";
-import { Help, useViewport } from "@lib/ui/index";
+import { Help, useViewport } from "@modules/ui-kit/client/ui/index";
 import { MarkupPicker } from "../MarkupPicker/MarkupPicker";
 import styles from "./ProductDetail.module.css";
 

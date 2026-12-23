@@ -1,6 +1,13 @@
 // RF-IN-11 RNF-08 RF-GE-06 ADR-0035
 import type { JSX } from "preact";
-import { Button, CameraView, Overlay, OverlayFoot, ShutterRow, useViewport } from "@lib/ui/index";
+import {
+  Button,
+  CameraView,
+  Overlay,
+  OverlayFoot,
+  ShutterRow,
+  useViewport,
+} from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
 import type { CameraSample } from "../CameraSample/CameraSample";

@@ -1,13 +1,13 @@
 // The store of Sugerencias (CU-17, RF-EM-01..03; ADR-0046 «Stores del frontend»): the list and its filters, the
 // state changes saved with «Deshacer», what fails to save, and the reports sent while the screen is open.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sentReports } from "@domain/ReportShot/sentReports";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Report } from "@shared/feedback/types";
 import * as api from "./api";
 import { createFeedback } from "./createFeedback";

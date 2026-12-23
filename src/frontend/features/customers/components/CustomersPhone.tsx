@@ -17,7 +17,7 @@ import {
   ListItem,
   SearchField,
   Stack,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import { debtSummary } from "../debtSummary";
 import { useCustomers } from "../useCustomers";
 import { CustomerAvatar } from "./CustomerAvatar";

@@ -1,6 +1,6 @@
 // «Continuar con Google» (CU-01); busy while Google answers (the spinner only after a moment).
 import type { JSX } from "preact";
-import { useAfterDelay } from "@lib/ui/index";
+import { useAfterDelay } from "@modules/ui-kit/client/ui/index";
 import styles from "./GoogleButton.module.css";
 
 export interface GoogleButtonProps {

@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Button, Icon } from "@lib/ui/index";
+import { Button, Icon } from "@modules/ui-kit/client/ui/index";
 import { initialsOf } from "@shared/customers/initialsOf";
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";

@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04 RNF-06
 import type { JSX } from "preact";
-import { Amount, Button, Hero, Overlay, OverlayFoot, useViewport } from "@lib/ui/index";
+import { Amount, Button, Hero, Overlay, OverlayFoot, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import { dueText } from "../dueText";
 import { useInvoices } from "../useInvoices";

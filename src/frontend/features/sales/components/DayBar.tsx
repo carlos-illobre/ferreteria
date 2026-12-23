@@ -1,6 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
-import { Button, Pill } from "@lib/ui/index";
+import { Button, Pill } from "@modules/ui-kit/client/ui/index";
 import { useSales } from "../useSales";
 import styles from "./CashBox.module.css";
 

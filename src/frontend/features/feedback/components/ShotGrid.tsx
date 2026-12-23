@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Icon } from "@lib/ui/index";
+import { Icon } from "@modules/ui-kit/client/ui/index";
 import { ReportShot } from "@domain/ReportShot/ReportShot";
 import type { Report } from "@shared/feedback/types";
 import { useFeedback } from "../useFeedback";

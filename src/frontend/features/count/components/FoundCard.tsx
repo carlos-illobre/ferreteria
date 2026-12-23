@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-IN-13
 import type { JSX } from "preact";
-import { Card, CardBody, GroupHead, Help, Pill } from "@lib/ui/index";
+import { Card, CardBody, GroupHead, Help, Pill } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
 import { CountNotice } from "./CountNotice";

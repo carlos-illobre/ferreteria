@@ -1,6 +1,6 @@
 // Dev gallery: the tables, as Clientes and the other desktop lists use them.
 import type { JSX } from "preact";
-import { Avatar, Icon, Pill, Table, TableCell, TableRow } from "@lib/ui/index";
+import { Avatar, Icon, Pill, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import { RawIcon } from "./RawIcon";
 import text from "./UiGallery.module.css";
 

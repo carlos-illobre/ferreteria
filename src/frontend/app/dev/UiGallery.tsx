@@ -1,12 +1,12 @@
-// Dev gallery (/dev/ui): the lib/ui and domain pieces in their states.
+// Dev gallery (/dev/ui): the ui-kit/client/ui and domain pieces in their states.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button } from "@lib/ui/index";
+import { Button } from "@modules/ui-kit/client/ui/index";
 import { DrawerSample } from "./DrawerSample";
 import { gallerySamples } from "./gallerySamples";
 import styles from "./UiGallery.module.css";
 
-// Dev only (app/App.tsx mounts it with import.meta.env.DEV): a catalog of the lib/ui and domain pieces
+// Dev only (app/App.tsx mounts it with import.meta.env.DEV): a catalog of the ui-kit/client/ui and domain pieces
 // in their states. ?g=<name> shows just that sample; ?g=drawer, the drawer open.
 const sampleName = (): string | null => new URLSearchParams(window.location.search).get("g");
 

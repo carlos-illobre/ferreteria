@@ -2,7 +2,7 @@
 // its notices on top (RF-CF-13), the state, what is kept in Drive, the last operations and the settings, which save
 // from its foot.
 import type { ComponentChildren, JSX } from "preact";
-import { Drawer, GroupHead } from "@lib/ui/index";
+import { Drawer, GroupHead } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useBackup } from "../useBackup";
 import { BackupSettings, SettingsFoot } from "./BackupSettings";

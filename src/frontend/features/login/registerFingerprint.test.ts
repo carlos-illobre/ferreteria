@@ -2,7 +2,7 @@
 // the user cancelled it. Against the mocks, no page.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { fingerprintMark } from "./fingerprintMark";
 import { registerFingerprint } from "./registerFingerprint";

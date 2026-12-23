@@ -1,7 +1,7 @@
 // CU-01 RF-US-09
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Empty, Overlay, showToast, useAfterDelay } from "@lib/ui/index";
+import { Button, Empty, Overlay, showToast, useAfterDelay } from "@modules/ui-kit/client/ui/index";
 import { registerFingerprint } from "../registerFingerprint";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 

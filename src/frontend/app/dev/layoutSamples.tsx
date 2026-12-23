@@ -16,7 +16,7 @@ import {
   Stack,
   Table,
   Toolbar,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import styles from "./layoutSamples.module.css";
 
 const owed = [

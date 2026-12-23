@@ -1,6 +1,6 @@
 // What a simulated camera has in front of it (mocks mode): what it shows, the photo it takes and the code it
 // reads. Outside mocks mode there is no sample (null): the device's camera shows and reads (ADR-0035).
-import type { CameraProblem } from "@lib/ui/index";
+import type { CameraProblem } from "@modules/ui-kit/client/ui/index";
 
 export interface CameraSample {
   // What the viewfinder shows (SVG markup).

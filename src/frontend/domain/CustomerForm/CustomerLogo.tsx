@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01
 import type { JSX } from "preact";
-import { Button, Icon, useFilePick, useFlash } from "@lib/ui/index";
+import { Button, Icon, useFilePick, useFlash } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomerForm.module.css";
 

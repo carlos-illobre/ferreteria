@@ -1,8 +1,8 @@
 // CU-01 RF-US-01 RF-US-11, CU-02 RF-RE-03: who may sign in and the categories of fixed costs; each change shows at
 // once, is saved and offers «Deshacer», which saves the way back too.
 import { safeParse } from "valibot";
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { userEmailSchema } from "@shared/admin/schemas";
 import { insertAt } from "@shared/arrays/insertAt";
 import { addCategory, addUser, removeCategory, removeUser } from "./api";

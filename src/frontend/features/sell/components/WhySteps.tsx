@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
-import { StepList, StepRow } from "@lib/ui/index";
+import { StepList, StepRow } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { OldPrice } from "./OldPrice";
 import { WhyLine } from "./WhyLine";

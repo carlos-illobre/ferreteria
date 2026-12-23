@@ -1,6 +1,6 @@
 // CU-04 RF-LP-02 RF-LP-04
 import type { JSX } from "preact";
-import { Pill, type IconName } from "@lib/ui/index";
+import { Pill, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { listStageOf, type ListStage } from "../listStage";
 

@@ -1,7 +1,7 @@
 // CU-20 ADR-0048 §3.4 RF-CF-13: what asks for something now: moving the new folder in Drive (until the first good
 // copy), and the changes left without a copy for longer than the setting says.
 import type { JSX } from "preact";
-import { Button, Notice } from "@lib/ui/index";
+import { Button, Notice } from "@modules/ui-kit/client/ui/index";
 import { backupReasons } from "@shared/backup/backupReasons";
 import { openInDrive } from "../openInDrive";
 import { useBackup } from "../useBackup";

@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
-import { Button, Field, FieldRow, Input, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { Button, Field, FieldRow, Input, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
 import { parseAmount } from "../parseAmount";
 import { useSales } from "../useSales";
 import text from "@modules/ui-kit/client/theme/text.module.css";

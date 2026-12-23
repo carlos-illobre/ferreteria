@@ -1,6 +1,6 @@
 // CU-12 RF-CO-01 RF-CO-02 RF-CO-06 RF-IN-07
 import type { JSX } from "preact";
-import { Amount, Board, Button, StatPill, useViewport } from "@lib/ui/index";
+import { Amount, Board, Button, StatPill, useViewport } from "@modules/ui-kit/client/ui/index";
 import { boardMove } from "../boardMoves";
 import { columnOf, moveSub, moveTip, targetsOf, type BoardCol, type BoardItem } from "../boardItems";
 import type { OrdersStore } from "../OrdersContext";

@@ -1,6 +1,6 @@
 // CU-12 RF-CO-01 RF-CO-06
 import type { JSX } from "preact";
-import { Table } from "@lib/ui/index";
+import { Table } from "@modules/ui-kit/client/ui/index";
 import { useOrders } from "../useOrders";
 import { OrderRowItem } from "./OrderRowItem";
 import styles from "./OrdersTable.module.css";

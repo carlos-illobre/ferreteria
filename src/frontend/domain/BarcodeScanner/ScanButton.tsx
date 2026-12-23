@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01 RF-US-06
 import type { JSX } from "preact";
-import { Icon, useViewport } from "@lib/ui/index";
+import { Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import styles from "./ScanButton.module.css";
 
 export interface ScanButtonProps {

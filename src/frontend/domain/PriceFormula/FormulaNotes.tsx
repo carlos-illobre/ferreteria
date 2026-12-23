@@ -1,7 +1,7 @@
 // Under the formula: the price the supplier suggests (RF-PR-09) and the last manual one (RF-PR-05, RF-PR-10).
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Icon } from "@lib/ui/index";
+import { Icon } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import styles from "./PriceFormula.module.css";
 

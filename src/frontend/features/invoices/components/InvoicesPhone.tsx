@@ -12,7 +12,7 @@ import {
   Hero,
   Stack,
   type ViewChoice,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import { invoiceSummary } from "@shared/invoices/invoiceSummary";
 import { useInvoices } from "../useInvoices";
 import { useShown } from "../useShown";

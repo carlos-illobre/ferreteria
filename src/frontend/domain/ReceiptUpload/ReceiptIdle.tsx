@@ -1,7 +1,7 @@
 // CU-18 RF-GE-08 RF-GE-10: the receipt's box before a photo: what it is for, the 80 % of the month's AI cap and the
 // two ways in (the phone, only its camera). With no AI chosen it does not promise a reading.
 import type { JSX } from "preact";
-import { Icon, Tile, useViewport } from "@lib/ui/index";
+import { Icon, Tile, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { AiSpend } from "./aiSpend";
 import { PickFile } from "./PickFile";
 import { ReceiptText } from "./ReceiptText";

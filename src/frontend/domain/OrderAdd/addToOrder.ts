@@ -1,5 +1,5 @@
 // CU-06 CU-12 RF-LP-15 RNF-08: «Al pedido de PROVEEDOR» from Productos and from a product's own screen.
-import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import type { Product } from "@shared/sell/types";
 import { saveToOrder } from "./orderAddApi";
 

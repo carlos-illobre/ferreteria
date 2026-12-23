@@ -1,6 +1,6 @@
 // CU-03 RF-AN-01
 import type { JSX } from "preact";
-import { Tile } from "@lib/ui/index";
+import { Tile } from "@modules/ui-kit/client/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { anomalyKinds } from "../anomalyKinds";
 import text from "@modules/ui-kit/client/theme/text.module.css";

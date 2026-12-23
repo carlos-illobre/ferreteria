@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03 RNF-08 RF-GE-07 RF-GE-08 RF-GE-09
 import type { JSX } from "preact";
-import { Check, DateField, Field, FieldRow, Input, MoneyInput, Stack } from "@lib/ui/index";
+import { Check, DateField, Field, FieldRow, Input, MoneyInput, Stack } from "@modules/ui-kit/client/ui/index";
 import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
 import { readReceipt } from "../api";
 import type { CostFormState } from "../costForm";

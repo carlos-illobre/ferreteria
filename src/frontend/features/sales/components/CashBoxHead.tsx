@@ -1,7 +1,7 @@
 // CU-10 RF-VE-09 RF-VE-12 RF-VE-13
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Notice, Pill } from "@lib/ui/index";
+import { Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { useSales } from "../useSales";
 import { CloseDifferences } from "./CloseDifferences";
 import { DayBar } from "./DayBar";

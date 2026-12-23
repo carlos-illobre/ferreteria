@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Money, Stack, StepList, StepRow } from "@lib/ui/index";
+import { Money, Stack, StepList, StepRow } from "@modules/ui-kit/client/ui/index";
 import { grossMargin } from "@shared/reports/grossMargin";
 import { periodResult } from "@shared/reports/periodResult";
 import { useReports } from "../useReports";

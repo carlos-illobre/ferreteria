@@ -1,6 +1,6 @@
 // CU-12 RF-CO-06
 import type { JSX } from "preact";
-import { ChipGroup } from "@lib/ui/index";
+import { ChipGroup } from "@modules/ui-kit/client/ui/index";
 import { ordersFilters, type OrdersFilter } from "../ordersFilters";
 import { useOrders } from "../useOrders";
 
