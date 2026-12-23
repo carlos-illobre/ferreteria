@@ -5,7 +5,7 @@ import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamCell, ParamValues } from "@shared/admin/types";

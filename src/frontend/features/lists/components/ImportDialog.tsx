@@ -1,7 +1,7 @@
 // CU-04 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-07
 import type { JSX } from "preact";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, Icon, Meter, Overlay, OverlayFoot } from "@lib/ui/index";
 import { useLists } from "../useLists";
 import styles from "./ImportDialog.module.css";

@@ -1,6 +1,6 @@
 // What complements the task stays folded under its summary.
 import type { ComponentChildren, JSX } from "preact";
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 import styles from "./Disclosure.module.css";
 
 export interface DisclosureProps {

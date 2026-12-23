@@ -1,7 +1,7 @@
 // CU-12 RF-CO-01 RF-CO-05 RF-CO-06
 import type { JSX } from "preact";
 import { Card, CardBody, GroupHead, Help, Pill, Tile } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lateLook, statusLook } from "../orderLook";
 import { madeText } from "../orderStatusText";
 import { useOrder } from "../useOrder";

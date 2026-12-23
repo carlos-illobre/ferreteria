@@ -5,7 +5,7 @@ import { Button, Card, CardBody, Empty } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useAccount } from "../useAccount";
 import { PayForm } from "./PayForm";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PaySide.module.css";
 
 type CardProps = ComponentProps<typeof Card>;

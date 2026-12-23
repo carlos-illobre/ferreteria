@@ -10,7 +10,7 @@ import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
 import { LineMarkup } from "./LineMarkup";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./LineProduct.module.css";
 
 export interface LineProductProps {

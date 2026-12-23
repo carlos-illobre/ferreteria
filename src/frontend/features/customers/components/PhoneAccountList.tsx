@@ -6,7 +6,7 @@ import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import { quantityText } from "../accountText";
 import { useAccount } from "../useAccount";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 // What the customer owes, a product per item; touching one opens its calculation.
 export const PhoneLines = (): JSX.Element => {

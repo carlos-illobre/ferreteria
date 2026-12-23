@@ -1,7 +1,7 @@
 // RF-GE-01 RF-GE-02 RF-GE-03 RF-GE-04 RF-GE-05 RF-US-10
 import { showFailure } from "@lib/ui/index";
 import { mockDelay } from "@lib/dev/mockDelay";
-import { loadFailure } from "@lib/store/loadFailure";
+import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { mockPermissionsOf, mockUserRoles } from "@domain/mocks/roles";
 import { frameAlerts } from "./frameAlerts";

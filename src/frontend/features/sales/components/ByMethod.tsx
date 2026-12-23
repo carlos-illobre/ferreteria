@@ -7,7 +7,7 @@ import { countedMethods } from "@shared/sales/types";
 import { useChange } from "../useChange";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./ByMethod.module.css";
 
 const AccountHelp = (): JSX.Element => (

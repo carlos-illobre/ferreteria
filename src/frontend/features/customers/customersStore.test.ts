@@ -3,7 +3,7 @@
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { CustomerFields } from "@shared/customers/types";

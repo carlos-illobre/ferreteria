@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { Button, Card, CountUp, Icon, Pill } from "@lib/ui/index";
 import { useSell } from "../useSell";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import payCard from "./PayCard.module.css";
 import styles from "./DoneCard.module.css";
 

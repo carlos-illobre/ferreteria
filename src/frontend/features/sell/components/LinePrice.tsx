@@ -6,7 +6,7 @@ import { Icon, useFlash } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { OldPrice } from "./OldPrice";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./LinePrice.module.css";
 
 export interface LinePriceProps {

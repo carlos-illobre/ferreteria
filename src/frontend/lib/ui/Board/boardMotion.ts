@@ -1,5 +1,5 @@
 // The board's curves and its small effects.
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 
 // The board's curves and its small effects.
 export const BOARD_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";

@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Stepper, TableCell, TableRow } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineDiscount, lineListPrice, lineNet } from "@shared/orders/orderTotals";
 import type { OrderLine } from "@shared/orders/types";
 import { lineKey } from "../lineKey";

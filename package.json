@@ -63,7 +63,7 @@
   },
   "sideEffects": [
     "*.css",
-    "./src/frontend/lib/theme/theme.ts"
+    "./src/modules/ui-kit/client/theme/theme.ts"
   ],
   "pnpm": {
     "ignoredBuiltDependencies": [

@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Overlay, showToast, useAfterDelay } from "@lib/ui/index";
 import { registerFingerprint } from "../registerFingerprint";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export interface FingerprintSheetProps {
   // In with the fingerprint registered (after a moment) or without it.

@@ -1,5 +1,5 @@
 // Enforces src/CONVENTIONS.md: limits, exports and folder dependencies (ADR-0008, ADR-0012, ADR-0020,
-// ADR-0022 §7, ADR-0047 §1).
+// ADR-0022 §7, ADR-0047 §1, ADR-0055 §1, §3).
 import { readdirSync, readFileSync } from "node:fs";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
@@ -49,19 +49,27 @@ const moduleImports = ({ isShared, isTest, libraries = [], leaves = [] }) => [
     ],
   },
 ];
-const clientImports = ({ isTest, libraries, leaves }) => [
-  "error",
-  {
-    patterns: [
-      {
-        regex: `^(?!\\./|\\.\\./shared/|(${anyOf(["preact", "@preact/signals", ...libraries, ...(isTest ? ["vitest"] : [])])})(/|$)${leafShared(leaves)})`,
-        message:
-          "A module's client/ imports only itself, its shared/, Preact, @preact/signals, the libraries its README lists and the shared/ of the leaf modules it declares (ADR-0053 §1, ADR-0055 §1).",
-      },
-      aboveModule,
-    ],
-  },
-];
+// ADR-0055 §3: a module's client/ may have subfolders (the kit's theme/, store/, ui/<Name>/), so «never above its
+// folder» is measured by depth, as in src/backend: from a file `depth` folders below the module's root, up to
+// depth - 1 steps stay inside client/, `depth` steps reach only the module's shared/, one more leaves the module.
+const clientImports = ({ isTest, libraries, leaves, depth }) => {
+  const inside = depth > 1 ? `|(\\.\\./){1,${depth - 1}}(?!\\.\\./)` : "";
+  const packages = anyOf(["preact", "@preact/signals", ...libraries, ...(isTest ? ["vitest"] : [])]);
+  return [
+    "error",
+    {
+      patterns: [
+        {
+          regex: `^(?!\\./${inside}|(\\.\\./){${depth}}shared/|(${packages})(/|$)${leafShared(leaves)})`,
+          message:
+            "A module's client/ imports only itself, its shared/, Preact, @preact/signals, the libraries its README lists and the shared/ of the leaf modules it declares; nothing else of the frontend (ADR-0053 §1, ADR-0055 §1, §3).",
+        },
+        { regex: `^(\\.\\./){${depth + 1}}`, message: aboveModule.message },
+      ],
+    },
+  ];
+};
+const clientDepths = [1, 2, 3, 4];
 const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
 
 // ADR-0053 §1: the libraries a module uses beyond the common ones, as its README lists them under «## Libraries», one
@@ -118,15 +126,20 @@ const moduleLibraryRules = moduleNames.flatMap((name) => {
       files: [`${at}/server/**/*.test.ts`, `${at}/server/*Fixtures.ts`],
       rules: rule(moduleImports({ isShared: false, isTest: true, libraries: server, leaves })),
     },
-    {
-      files: [`${at}/client/**/*.{ts,tsx}`],
-      ignores: moduleTests,
-      rules: rule(clientImports({ isTest: false, libraries: client, leaves })),
-    },
-    {
-      files: [`${at}/client/**/*.test.ts`],
-      rules: rule(clientImports({ isTest: true, libraries: client, leaves })),
-    },
+    ...clientDepths.flatMap((depth) => {
+      const folder = `${at}/client/${"*/".repeat(depth - 1)}`;
+      return [
+        {
+          files: [`${folder}*.{ts,tsx}`],
+          ignores: moduleTests,
+          rules: rule(clientImports({ isTest: false, libraries: client, leaves, depth })),
+        },
+        {
+          files: [`${folder}*.test.ts`],
+          rules: rule(clientImports({ isTest: true, libraries: client, leaves, depth })),
+        },
+      ];
+    }),
   ];
 });
 
@@ -314,16 +327,23 @@ export default tseslint.config(
       "@typescript-eslint/consistent-type-imports": "error",
     },
   },
-  // RF-US-14: the browser's storage only through lib/storage (localValue, sessionValue), so every key carries the
-  // build's prefix and «Empezar de nuevo» forgets them all and nothing else.
+  // RF-US-14: the browser's storage only through the kit's client/storage (localValue, sessionValue), so every key
+  // carries the build's prefix and «Empezar de nuevo» forgets them all and nothing else.
   {
-    files: ["src/frontend/**/*.{ts,tsx}"],
-    ignores: ["src/frontend/lib/storage/**", "src/**/*.test.ts", "src/frontend/features/login/testSignIn.ts"],
+    files: ["src/frontend/**/*.{ts,tsx}", "src/modules/ui-kit/**/*.{ts,tsx}"],
+    ignores: [
+      "src/modules/ui-kit/client/storage/**",
+      "src/**/*.test.ts",
+      "src/frontend/features/login/testSignIn.ts",
+    ],
     rules: {
       "no-restricted-globals": [
         "error",
-        { name: "localStorage", message: "Use localValue (@lib/storage/localValue)." },
-        { name: "sessionStorage", message: "Use sessionValue (@lib/storage/sessionValue)." },
+        { name: "localStorage", message: "Use localValue (@modules/ui-kit/client/storage/localValue)." },
+        {
+          name: "sessionStorage",
+          message: "Use sessionValue (@modules/ui-kit/client/storage/sessionValue).",
+        },
       ],
     },
   },
@@ -343,8 +363,9 @@ export default tseslint.config(
           "preact/*",
           "@preact/*",
           ...moduleServer,
+          "@modules/*/client/*",
         ],
-        "shared is plain TypeScript for frontend and backend: no UI, no Preact, no module server.",
+        "shared is plain TypeScript for frontend and backend: no UI, no Preact, no module server nor client.",
       ),
     },
   },
@@ -362,7 +383,7 @@ export default tseslint.config(
           "**/features/**",
           "**/shared/**",
           // ADR-0054 §3, ADR-0055 §1: modules are the lowest layer, so lib may use a module's shared/ (the protocol of
-          // the API; the texts of amounts, numbers and days of es-ar).
+          // the API; the texts of amounts, numbers and days of es-ar) and the kit's client/ (theme, storage, store).
           "!@modules/*/shared/*",
           "**/backend/**",
           "@backend/*",

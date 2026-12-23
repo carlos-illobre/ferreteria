@@ -4,7 +4,7 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Meter } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { useCount } from "../useCount";
 import styles from "./CountPhone.module.css";
 

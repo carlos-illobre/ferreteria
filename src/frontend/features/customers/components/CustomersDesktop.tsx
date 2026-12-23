@@ -6,7 +6,7 @@ import { useCustomers } from "../useCustomers";
 import { CustomersTable } from "./CustomersTable";
 import { DebtSide } from "./DebtSide";
 import { FilterChips } from "./FilterChips";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomersDesktop.module.css";
 
 const WhoHelp = (): JSX.Element => (

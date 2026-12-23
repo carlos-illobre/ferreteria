@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Button, Card, CardBody, Disclosure, Icon, Stack } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";

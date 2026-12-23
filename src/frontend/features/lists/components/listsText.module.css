@@ -1,4 +1,4 @@
-/* Text styles of Planillas beyond lib/theme/text.module.css. */
+/* Text styles of Planillas beyond ui-kit/client/theme/text.module.css. */
 @layer components {
   /* A price that rose. */
   .up {

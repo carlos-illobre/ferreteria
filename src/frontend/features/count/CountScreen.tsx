@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-IN-05 RF-IN-06 RF-IN-07 RF-IN-08 RF-IN-10 RF-IN-11 RF-IN-12 RF-IN-13 RF-VE-10 RNF-08
 import type { JSX } from "preact";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";

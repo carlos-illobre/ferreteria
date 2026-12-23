@@ -1,7 +1,7 @@
 // CU-03: open ones and reviewed ones in one list, filtered by kind and date. The reviewed ones are in
 // sight on the computer, where there is room; on the phone they are asked for.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { createSelection, type Selection } from "@lib/store/createSelection";
+import { createSelection, type Selection } from "@modules/ui-kit/client/store/createSelection";
 import type { Anomaly, AnomalyKind } from "@shared/anomalies/types";
 
 export type AnomalyKindFilter = AnomalyKind | "all";

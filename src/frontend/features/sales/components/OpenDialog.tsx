@@ -5,7 +5,7 @@ import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { Button, Field, FieldRow, Input, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
 import { parseAmount } from "../parseAmount";
 import { useSales } from "../useSales";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 const OpenFoot = ({ onOpen, onClose }: { onOpen: () => void; onClose: () => void }): JSX.Element => (

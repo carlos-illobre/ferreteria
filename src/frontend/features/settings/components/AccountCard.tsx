@@ -6,7 +6,7 @@ import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@lib/u
 import { useLocation } from "preact-iso";
 import { deleteSession } from "../api";
 import styles from "./AccountCard.module.css";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export interface AccountCardProps {
   settings: Settings;

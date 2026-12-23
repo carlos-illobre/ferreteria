@@ -6,7 +6,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { UnreadNotice } from "@domain/ReceiptUpload/UnreadNotice";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";

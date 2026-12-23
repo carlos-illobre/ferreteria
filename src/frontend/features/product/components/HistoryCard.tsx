@@ -1,7 +1,7 @@
 // CU-07 RF-LP-07
 import type { JSX } from "preact";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Card, Help, Segmented } from "@lib/ui/index";
 import { priceRise } from "@shared/catalog/priceRise";
 import type { MonthPrice } from "@shared/catalog/types";

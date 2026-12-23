@@ -1,7 +1,7 @@
 // CU-04 RF-LP-07 RF-LP-08
 import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { getHistoryData } from "./api";
 import { createHistory } from "./createHistory";

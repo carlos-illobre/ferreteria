@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Tile } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { anomalyKinds } from "../anomalyKinds";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AnomalyHead.module.css";
 
 // The kind's tile, what happened and what it is about, on top of an open anomaly.

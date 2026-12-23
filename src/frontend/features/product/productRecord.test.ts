@@ -5,7 +5,7 @@ import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList, type ToastFailure } from "@lib/ui/Toast/toastList";
 import { waitingSends } from "@lib/ui/Toast/waitingSends";
 import * as editsApi from "@domain/ProductEdits/productEditsApi";

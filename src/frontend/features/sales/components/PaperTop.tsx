@@ -7,7 +7,7 @@ import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import type { Paper } from "../createPaper";
 import { readPhoto } from "../paperReading";
 import { useSales } from "../useSales";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import styles from "./PaperDialog.module.css";
 

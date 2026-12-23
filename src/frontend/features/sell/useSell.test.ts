@@ -1,7 +1,7 @@
 // Every piece of Vender reads the same sale in progress (CU-09).
 import { h, type ComponentChildren } from "preact";
 import { describe, expect, it } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { SellContext } from "./SellContext";
 import { loadedSell } from "./sellTestStore";
 import { useSell } from "./useSell";

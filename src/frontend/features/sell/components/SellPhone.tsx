@@ -15,7 +15,7 @@ import { LinesTools } from "./LinesTools";
 import { NewPricesNotice } from "./NewPricesNotice";
 import { OldPrice } from "./OldPrice";
 import { PhoneLine } from "./PhoneLine";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SellPhone.module.css";
 
 const Lines = ({ onOpen }: { onOpen: (productId: string) => void }): JSX.Element => {

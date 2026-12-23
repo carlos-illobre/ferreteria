@@ -1920,7 +1920,7 @@ graph LR
 - **Listo cuando:** `src/shared/money`, `src/shared/dates` y `lib/format` ya no existen; `pnpm check`, capturas y
   recorridos en verde; tamaño anotado.
 
-**U2 · `ui-kit` base: tema, movimiento, almacenamiento y estado** (ADR-0055 §1 a §3) — M · pendiente
+**U2 · `ui-kit` base: tema, movimiento, almacenamiento y estado** (ADR-0055 §1 a §3) — M · hecha
 - **Depende de:** U1; sin otro PR abierto sobre `src/frontend`.
 - **Lee:** ADR-0055, ADR-0007, ADR-0014; `src/frontend/lib/{theme,motion,storage,store}/`, `app/main.tsx`.
 - **Dueña de:**

@@ -5,7 +5,7 @@ import { ListItem, Tile } from "@lib/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { reportLooks } from "../reportLooks";
 import { StatePill } from "./StatePill";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./FeedbackList.module.css";
 
 export interface ReportItemProps {

@@ -8,7 +8,7 @@ import { useAnomalies } from "../useAnomalies";
 import { Examples } from "./Examples";
 import { ParserRequestNotice } from "./ParserRequestNotice";
 import { SampleNotice } from "./SampleNotice";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AnomalyDetail.module.css";
 
 type Of<T extends Detail["type"]> = Extract<Detail, { type: T }>;

@@ -1,7 +1,7 @@
 // A window (dialog or sheet, ADR-0009): Esc closes it (lineamientos «Estilo») and, closing, its backdrop fades out and
 // its box plays the way out (ADR-0014).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runHook } from "../../store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { useExit } from "../useExit/useExit";
 import { useLayer } from "../useLayer/useLayer";
 import { useOverlayLayer } from "./useOverlayLayer";

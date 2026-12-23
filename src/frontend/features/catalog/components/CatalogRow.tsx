@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-11 RF-LP-17 RF-US-22
 import type { JSX } from "preact";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, Pill, TableCell, TableRow, Thumb } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { photoTap } from "@domain/ProductPhoto/photoTap";

@@ -6,7 +6,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 import { backupSettingGroups } from "../backupSettingLooks";
 import { useBackup } from "../useBackup";
 import { BackupSettingField } from "./BackupSettingField";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./BackupSettings.module.css";
 
 export const BackupSettings = (): JSX.Element => {

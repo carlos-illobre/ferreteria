@@ -10,7 +10,7 @@ import { DebtCards } from "./DebtCards";
 import { OwedTable } from "./OwedTable";
 import { PaymentsTable } from "./PaymentsTable";
 import { PaySide } from "./PaySide";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 const views: { value: AccountView; label: string }[] = [
   { value: "owe", label: "Lo que debe" },

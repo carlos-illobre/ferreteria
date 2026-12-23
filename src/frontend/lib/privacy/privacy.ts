@@ -2,7 +2,7 @@
 // on every screen and in everything that appears later; what is marked data-keep (what the customer
 // pays) stays visible. Remembered.
 import { signal } from "@preact/signals";
-import { localValue } from "../storage/localValue";
+import { localValue } from "@modules/ui-kit/client/storage/localValue";
 import { hiddenText } from "./hiddenText";
 import { textNodes } from "./textNodes";
 

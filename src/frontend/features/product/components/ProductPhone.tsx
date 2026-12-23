@@ -1,7 +1,7 @@
 // CU-07 CU-08 RF-PR-01 RF-IN-07 RF-US-07 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { ActionBar, Button, Card, CardBody, Stack, Thumb } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";

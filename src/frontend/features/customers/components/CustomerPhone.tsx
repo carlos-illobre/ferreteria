@@ -21,7 +21,7 @@ import { hasChargeSide } from "../hasChargeSide";
 import { useAccount } from "../useAccount";
 import { BlockedNotice } from "./BlockedNotice";
 import { PhoneLines, PhonePayments } from "./PhoneAccountList";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomerPhone.module.css";
 
 const views: { value: AccountView; label: string }[] = [

@@ -7,7 +7,7 @@ import type { AccountLine, AccountProduct } from "@shared/customers/types";
 import { quantityText } from "../accountText";
 import { useAccount } from "../useAccount";
 import { LineFormula } from "./LineFormula";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./OwedTable.module.css";
 
 const columns = [

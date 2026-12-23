@@ -9,7 +9,7 @@ import { canRemoveUser } from "../canRemoveUser";
 import { useAdmin } from "../useAdmin";
 import { UserRoles } from "./UserRoles";
 import { UserRolesSheet } from "./UserRolesSheet";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./UsersCard.module.css";
 
 // RF-US-11: nobody takes their own access away; the tip says why (on the wrapper: a disabled

@@ -6,7 +6,7 @@ import { Button, Icon, List, ListItem, Overlay, SearchField, Stack, useViewport 
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import type { CustomerPick } from "../createSell";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 interface CustomerListProps {
   customers: Customer[];

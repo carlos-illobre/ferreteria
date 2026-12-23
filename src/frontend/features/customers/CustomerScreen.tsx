@@ -1,7 +1,7 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-CC-03 RF-CC-04 RF-CC-05 RF-CC-06 RF-VE-03 RNF-08
 import type { JSX } from "preact";
 import { useRoute } from "preact-iso";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Empty, useScreenTitle, useViewport } from "@lib/ui/index";
 import { getCustomerData } from "./api";
 import { accountActions } from "./accountActions";

@@ -11,7 +11,7 @@ import { ParamGroupBody } from "./ParamGroupBody";
 import { PUBLIC_GROUP, PublicDataBlock } from "./PublicDataBlock";
 import { UserList } from "./UserList";
 import { AllCan } from "./UsersCard";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AdminPhone.module.css";
 
 // Discard the changes or save them.

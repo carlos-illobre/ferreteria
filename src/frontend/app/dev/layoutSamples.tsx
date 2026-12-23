@@ -1,7 +1,7 @@
 // Dev gallery: the layout pieces (side column, cards, columns) as the screens use them.
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import {
   Button,
   Card,

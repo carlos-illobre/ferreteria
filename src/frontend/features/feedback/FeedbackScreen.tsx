@@ -1,7 +1,7 @@
 // CU-17 RF-EM-01 RF-EM-02 RF-EM-03
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { listReports } from "./api";
 import { FeedbackDesktop } from "./components/FeedbackDesktop";

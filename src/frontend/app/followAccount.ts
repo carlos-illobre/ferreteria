@@ -4,7 +4,7 @@
 // sale («Vender»). A change of either opens the screen again, so it shows only what the server sends now. RF-US-29:
 // a change of power waiting for a confirmation was the other account's: it is dropped, never made in the new one's
 // name.
-import { localValue } from "@lib/storage/localValue";
+import { localValue } from "@modules/ui-kit/client/storage/localValue";
 import { canAny } from "@modules/access/shared/can";
 import type { PermissionId } from "@modules/access/shared/types";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";

@@ -25,7 +25,7 @@ import { CustomerDebt } from "./CustomerDebt";
 import { CustomersEmpty } from "./CustomersEmpty";
 import { useOpenCustomer } from "./CustomersTable";
 import { FilterChips } from "./FilterChips";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomersPhone.module.css";
 
 // RNF-06: who owes the most and what came in each month, also on the phone, folded under the total.

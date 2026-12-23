@@ -1,7 +1,7 @@
 // CU-15 RF-CO-04 RNF-06
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { List, ListItem } from "@lib/ui/index";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import { dueText } from "../dueText";

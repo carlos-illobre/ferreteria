@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { ListItem, Tile } from "@lib/ui/index";
 import type { Role } from "@shared/roles/types";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./RoleList.module.css";
 
 export interface RoleItemProps {

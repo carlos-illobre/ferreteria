@@ -4,7 +4,7 @@ import { Field, Input, Segmented, Stack, Switch } from "@lib/ui/index";
 import type { CustomerFields } from "@shared/customers/types";
 import type { InvoiceType } from "@shared/sell/types";
 import { CustomerLogo } from "./CustomerLogo";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomerForm.module.css";
 
 export interface CustomerFormFieldsProps {

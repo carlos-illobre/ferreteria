@@ -6,7 +6,7 @@ import type { Report } from "@shared/feedback/types";
 import { useFeedback } from "../useFeedback";
 import { ReportHead } from "./ReportHead";
 import { StateButtons } from "./StateButtons";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./FeedbackSide.module.css";
 
 // Who, when and the screen it was sent from, which opens it.

@@ -4,7 +4,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, OverlayFoot } from "@lib/ui/index";
 import type { PaperCheck } from "../paperCheck";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PaperDialog.module.css";
 
 export interface PaperFootProps {

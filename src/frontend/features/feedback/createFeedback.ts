@@ -1,6 +1,6 @@
 // CU-17: the list by state (pending first) and by kind.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { createSelection, type Selection } from "@lib/store/createSelection";
+import { createSelection, type Selection } from "@modules/ui-kit/client/store/createSelection";
 import type { Report, ReportKind, ReportState } from "@shared/feedback/types";
 
 export type ReportKindFilter = ReportKind | "all";

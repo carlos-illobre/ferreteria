@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Help, Input, MiniStat, Pill, Stack } from "@lib/ui/index";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
