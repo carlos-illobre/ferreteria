@@ -5,6 +5,7 @@ import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
+import { apiVersionHeader } from "@modules/request-guard/shared/protocol";
 import type { CatalogChanges, FullCatalog } from "@shared/catalog/types";
 
 export const getChanges = (since: number): Promise<CatalogChanges> =>
@@ -28,7 +29,7 @@ const readGzip = async (response: Response, onProgress: (percent: number) => voi
 export const getFull = async (onProgress: (percent: number) => void): Promise<FullCatalog> => {
   const response = await fetch("/api/catalog/full", {
     cache: "no-store",
-    headers: { "X-Api-Version": String(httpSettings.apiVersion) },
+    headers: { [apiVersionHeader]: String(httpSettings.apiVersion) },
   });
   if (!response.ok)
     throw new HttpError({

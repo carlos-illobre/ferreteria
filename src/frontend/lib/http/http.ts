@@ -2,9 +2,14 @@
 // an Idempotency-Key on every action, and failures as a typed HttpError. A feature's api.ts changes only its
 // body to use it. It also carries the device's measures (ADR-0024 §4): how long screens and saves take, and the
 // outages it sees.
-import { HttpError, type HttpErrorKind, type HttpErrorProps } from "./HttpError";
+import { HttpError, type HttpErrorKind } from "./HttpError";
 import { httpMetrics } from "./httpMetrics";
 import { httpSettings, type PendingAction } from "./httpSettings";
+import {
+  apiVersionHeader,
+  idempotencyKeyHeader,
+  type ErrorBody,
+} from "@modules/request-guard/shared/protocol";
 
 interface Sent {
   method: "GET" | "POST";
@@ -41,9 +46,7 @@ const tellApp = (kind: HttpErrorKind, code: string | null): void => {
 // The server answers `{ code, message }`; a proxy in between (a 502 page) may not.
 const failure = async (response: Response, method: Sent["method"]): Promise<HttpError> => {
   const sent: unknown = await response.json().catch(() => null);
-  const { code = null, message = response.statusText } = (sent ?? {}) as Partial<
-    Pick<HttpErrorProps, "code" | "message">
-  >;
+  const { code = null, message = response.statusText } = (sent ?? {}) as Partial<ErrorBody>;
   const kind = kindOf(response.status, method);
   tellApp(kind, code);
   return new HttpError({ kind, status: response.status, code, message });
@@ -51,7 +54,10 @@ const failure = async (response: Response, method: Sent["method"]): Promise<Http
 
 const commonHeaders = (): Record<string, string> => {
   const metrics = httpMetrics.header(Date.now());
-  return { "X-Api-Version": String(httpSettings.apiVersion), ...(metrics ? { "X-Metrics": metrics } : {}) };
+  return {
+    [apiVersionHeader]: String(httpSettings.apiVersion),
+    ...(metrics ? { "X-Metrics": metrics } : {}),
+  };
 };
 
 // ADR-0027 §3: an action sent while the page is hidden may outlive it (the tab is closing). Only JSON actions:
@@ -83,7 +89,7 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
 // RF-US-29: a JSON action the server keeps until the person confirms who acts, with the ones that go after it, to
 // hand to confirmAgain.
 const pendingOf = (path: string, { body, headers, after = [] }: Sent): PendingAction[] | null => {
-  const key = headers?.["Idempotency-Key"];
+  const key = headers?.[idempotencyKeyHeader];
   return typeof body === "string" && key ? [{ path, body, key }, ...after] : null;
 };
 
@@ -123,7 +129,7 @@ const postAction = <T>(action: PendingAction, after: PendingAction[] = []): Prom
     method: "POST",
     body: action.body,
     keepalive: isHidden(),
-    headers: { "Content-Type": "application/json", "Idempotency-Key": action.key },
+    headers: { "Content-Type": "application/json", [idempotencyKeyHeader]: action.key },
     after,
   });
 
@@ -166,6 +172,6 @@ export const http = {
     request<T>(path, {
       method: "POST",
       body: file,
-      headers: { "Content-Type": file.type, "Idempotency-Key": key },
+      headers: { "Content-Type": file.type, [idempotencyKeyHeader]: key },
     }),
 };

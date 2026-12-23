@@ -7,6 +7,7 @@ import type { TestApp } from "@backend/app/testApp";
 import { customerIds, seed } from "@backend/db/seed/customers";
 import { webpPhoto } from "@backend/reading/testReading";
 import type { CustomerAccount, CustomerData, CustomerSent, CustomersData } from "@shared/customers/types";
+import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 
 export { customerIds };
 
@@ -34,7 +35,7 @@ export const postKeyed = (
   action: string,
   sent: { body: unknown; key: string },
 ): Promise<Response> =>
-  app.request(`/api/customers/${action}`, postJson(sent.body, { "Idempotency-Key": sent.key }));
+  app.request(`/api/customers/${action}`, postJson(sent.body, { [idempotencyKeyHeader]: sent.key }));
 
 export const answer = async <T = CustomerAccount>(response: Response): Promise<T> =>
   (await response.json()) as T;
