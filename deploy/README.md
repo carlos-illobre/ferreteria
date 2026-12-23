@@ -26,10 +26,10 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
 | `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
 | `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
-| `app-user.sh` | Lo usan los scripts: lee `app.conf`, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
+| `app-user.sh` | Lo usan los scripts: lee `app.conf` y el archivo del ambiente del clon ([abajo](#preproducción-el-archivo-del-ambiente)), dice a qué instalación hablan, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
-| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh <commit>` para volver atrás; solo una imagen firmada | Genérico |
+| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh <commit>` para volver atrás (en preproducción, la única forma); solo una imagen firmada | Genérico |
 | `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina | Genérico |
@@ -47,7 +47,7 @@ cada uno antes de cambiar nada, y el servidor guarda una copia de root en `/usr/
 
 | Clave | Para qué |
 | --- | --- |
-| `APP_NAME` | Un solo nombre para todo: usuario de Linux, contenedor, servicios `<nombre>.service`, `<nombre>-listen.service` y `<nombre>-deploy.service`, sitio `<nombre>.caddy` y carpetas de estado |
+| `APP_NAME` | Un solo nombre para todo: usuario de Linux, contenedor, servicios `<nombre>.service`, `<nombre>-listen.service` y `<nombre>-deploy.service`, sitio `<nombre>.caddy` y carpetas de estado. En un clon de preproducción, `<nombre>-preproduccion` ([abajo](#preproducción-el-archivo-del-ambiente)) |
 | `APP_HEALTH_PATH`, `APP_VERSION_FIELD` | La ruta de salud y el campo del JSON que dice el commit exacto |
 | `APP_DATA_DIR` | La carpeta del contenedor con todo el estado; se monta `~<nombre>/data` |
 | `APP_IMAGE_UID` | El uid con que corre la imagen, mapeado al usuario de la aplicación |
@@ -78,18 +78,48 @@ Con `<app>` = `APP_NAME`:
   (se comprueba con `caddy adapt`). Dónde quedó: `/usr/local/lib/<app>-deploy/caddy-site`, que reusa la próxima
   instalación.
 - El despliegue automático: `/usr/local/lib/<app>-deploy/` (de root, 755, fuera de la carpeta del usuario) con
-  las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf`;
+  las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh` (y, en preproducción, el
+  archivo del ambiente);
   `~<app>/.config/systemd/user/` con `<app>-listen.service` y `<app>-deploy.service`, las dos activadas, y, si la
   máquina permite espacios de nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en
   `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`). El tema de ntfy lleva solo los avisos de
   despliegue: si una instalación anterior dejó unidades `<app>-notice.*`, el instalador las apaga y las borra.
 - `cosign` en `/usr/local/bin/`, la versión fijada en `signature.sh` y comprobada por su SHA-256.
-- Con `--ambiente`, `BACKUP_APP` (`APP_NAME`) y `BACKUP_ENVIRONMENT` (`produccion` o `pruebas`) en `env`: los nombres
-  de las copias en Google Drive. Un servidor no cambia de ambiente: otro valor frena la instalación.
+- Con `--ambiente`, `BACKUP_APP` (el `APP_NAME` de `app.conf`) y `BACKUP_ENVIRONMENT` (`produccion`, `pruebas` o
+  `preproduccion`) en `env`: los nombres de las copias en Google Drive. Un servidor no cambia de ambiente: otro valor
+  frena la instalación.
 - Un agregado de systemd solo para ese usuario, `/etc/systemd/system/user@<uid>.service.d/<app>.conf`, para que
   valgan los topes de CPU y memoria.
 - Comandos como ese usuario desde una sesión de administración: `sudo runuser -u <app> -- env -C /home/<app>
   XDG_RUNTIME_DIR=/run/user/$(id -u <app>) <comando>` (lo que hace `as_app`).
+
+## Preproducción: el archivo del ambiente
+
+Una instalación de preproducción (ADR-0057) vive en la máquina de producción, aparte: su propio clon del
+repositorio, instalado con `--ambiente preproduccion --commit <commit>`. El instalador deja en ese clon
+`deploy/ambiente` (fuera de git por `.gitignore`, de root, 644), que dice `preproduccion`, y una copia al lado de
+`app.conf` en la carpeta de root. `app-user.sh` lo lee después de `app.conf`:
+
+- **El nombre:** `APP_NAME` pasa a ser `<APP_NAME de app.conf>-preproduccion` para todo lo que sale de él (usuario,
+  carpeta, contenedor, servicios, socket y su grupo, sitio de Caddy, `/usr/local/lib/<nombre>-deploy/`), y
+  `check_app_conf` revisa ese nombre. `BACKUP_APP` sigue siendo el `APP_NAME` de `app.conf`: es el nombre de las
+  copias de producción que restaura. `switch.sh` saca el mismo nombre de la copia de root.
+- **Un clon no cambia de ambiente:** un clon con el archivo y otro `--ambiente` frena antes de cambiar nada; sin
+  `--ambiente`, sigue siendo de preproducción. Un archivo que dice otra cosa frena cualquier script. Sin el archivo,
+  el clon es el de producción o el de pruebas, como siempre.
+- **Sin despliegue automático:** ni tema de ntfy, ni `<nombre>-listen.service`, ni `<nombre>-deploy.service` (si
+  estaban, el instalador los apaga y los borra). La primera instalación pide `--commit`; volver a correrla sin
+  `--commit` deja la imagen que corre (comprueba otra vez su firma). `switch.sh` sin commit frena; con un commit,
+  como siempre: solo una imagen firmada por `deploy.yml` en `main`.
+- **Cada script dice a qué instalación habla** antes de hacer nada: `Instalación: <nombre> (<ambiente>)`
+  (`install-common.sh`, `switch.sh`, `backup-restore.sh`, `data-copy.sh` y `sql.sh`; el ambiente, el del instalador,
+  el del archivo o el `BACKUP_ENVIRONMENT` de `env`).
+
+Lo que queda en el servidor con preproducción: todo lo de [arriba](#qué-queda-en-el-servidor) dos veces, con
+`<app>` y con `<app>-preproduccion`, salvo que preproducción no tiene `ntfy-topic` ni las dos unidades del
+despliegue automático. Las dos instalaciones comparten solo el Caddy compartido, cosign y la máquina; los topes de
+`app.conf` (`APP_MEMORY`, `APP_CPUS`) valen para cada contenedor. Paso a paso:
+[oracle/README.md](oracle/README.md#preproducción).
 
 ## Reglas de estos scripts
 
@@ -149,8 +179,8 @@ Con `<app>` = `APP_NAME`:
    anterior. Con un commit (`sudo deploy/switch.sh <commit>`): la imagen de ese commit, también firmada; nada si
    la salud ya lo informa.
 
-Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh` y `app.conf`, las unidades, cosign y el
-sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue.
+Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh`, las unidades,
+cosign y el sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue.
 
 El tema vive en `~<app>/ntfy-topic` (600), no en `env`, así el contenedor no lo recibe: 64 caracteres
 hexadecimales de `openssl`, nunca mostrados por los scripts (si una instalación anterior lo dejó en `env`, el

@@ -10,19 +10,20 @@
 #   <APP_NAME>-deploy.service runs it so on each ntfy notice and once when the machine starts (catching up with a
 #   merge it missed); the request never chooses the image. Before :main exists, the last commit of main (git
 #   ls-remote). If GHCR (and GitHub) cannot be reached, the current version stays and it ends without error.
-#   sudo deploy/switch.sh <commit>: going back (or forward) by hand, only the admin over SSH; also signed.
-# Generic: the app's names, health endpoint and database come from app.conf, next to it. It runs as the app's
-# user (install-common.sh copies it, signature.sh and app.conf to root's /usr/local/lib/<APP_NAME>-deploy/);
-# with sudo it runs that copy as that user. One at a time (flock), and no switch within 60 s of the last one.
+#   sudo deploy/switch.sh <commit>: going back (or forward) by hand, only the admin over SSH; also signed. In
+#   preproduction, the only way (ADR-0057 §4): without a commit it stops.
+# Generic: the app's names, health endpoint and database come from app.conf and the installation's names from
+# app-user.sh, next to it. It runs as the app's user (install-common.sh copies it, signature.sh, app.conf, app-user.sh
+# and the environment file to root's /usr/local/lib/<APP_NAME>-deploy/); with sudo it runs that copy as that user.
+# One at a time (flock), and no switch within 60 s of the last one.
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
+source "$(dirname "$0")/app-user.sh"
 
 if [[ $(id -u) -eq 0 ]]; then
-  source "$(dirname "$0")/app-user.sh"
   as_app "$DEPLOY_HOME/switch.sh" "$@"
   exit
 fi
-source "$(dirname "$0")/app.conf"
 
 QUADLET=$HOME/.config/containers/systemd/$APP_NAME.container
 STATE=$HOME/.local/state/$APP_NAME-deploy
@@ -32,11 +33,6 @@ DB=${APP_DB_FILE:+$HOME/data/$APP_DB_FILE}
 BACKUPS=$HOME/backups
 MIN_GAP=60
 KEPT_BACKUPS=5
-
-fail() {
-  echo "ERROR: $*" >&2
-  exit 1
-}
 
 # The version the health endpoint reports on the app's socket (ADR-0041 §6, ADR-0043 §3), empty if it does not
 # answer.
@@ -173,8 +169,11 @@ switch_to() {
 }
 
 main() {
+  say_installation
   [[ $(id -un) == "$APP_NAME" ]] || fail "Correlo con sudo."
   [[ $# -le 1 ]] || fail "Uso: sudo $0 [<commit>]"
+  [[ $# -eq 1 || $CLONE_ENVIRONMENT != preproduccion ]] ||
+    fail "Preproducción no sigue main: pedí la versión con su commit, sudo <clon>/deploy/switch.sh <commit>."
   mkdir -p "$STATE"
   chmod 700 "$STATE"
   exec 9>"$STATE/lock"

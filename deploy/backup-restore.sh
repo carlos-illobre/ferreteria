@@ -111,6 +111,7 @@ run_order() {
 }
 
 main() {
+  say_installation
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
   check_app_conf
   run_order "$@"

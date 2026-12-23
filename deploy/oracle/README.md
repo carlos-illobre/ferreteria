@@ -13,11 +13,13 @@ Nada de la máquina se escribe en el repositorio. En los comandos se reemplaza:
 | `<subdominio>` | El nombre completo del sitio, por ejemplo `mi-negocio.duckdns.org` |
 | `<correo>` | El correo de la cuenta de Google personal del dueño: el primero autorizado a entrar y el que conserva los roles fijos (`OWNER_EMAIL`) |
 | `<carpeta de sitios>` | La carpeta de sitios que importa el Caddyfile principal, si la máquina la usa |
-| `<ambiente>` | `pruebas` o `produccion`: de cuál son las copias de seguridad de este servidor en Google Drive (ADR-0048 §2). Un servidor nunca cambia de ambiente |
+| `<ambiente>` | `pruebas` o `produccion`: de cuál son las copias de seguridad de este servidor en Google Drive (ADR-0048 §2). Un servidor nunca cambia de ambiente. La tercera, `preproduccion`, tiene su propia sección ([Preproducción](#preproducción)) |
 | `<copia>` | El nombre de una copia de Drive, copiado de lo que muestra `backup-restore.sh lista` |
 | `<usuario admin>`, `<host>` | El usuario con el que entrás por SSH y la dirección de la máquina |
 | `<dueño>/<repositorio>` | El repositorio en GitHub, tal como aparece en su dirección |
 | `<clon>` | La carpeta donde está el clon del repositorio en la máquina |
+| `<subdominio de preproducción>`, `<clon de preproducción>` | Los de la instalación de preproducción: su sitio y su propio clon ([Preproducción](#preproducción)) |
+| `<carpeta>` | Una carpeta tuya en la máquina, de root y cerrada (700), para pasar archivos de una instalación a otra |
 
 Un identificador (un commit, el tema, el ID de cliente, un token) **se copia siempre de donde sale**, nunca se
 completa ni se escribe a mano: una letra cambiada da un error que no explica nada.
@@ -132,8 +134,8 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
    Administrador mientras ninguna cuenta activa tenga SuperAdministrador; si ya había cuentas y ese correo no
    está, lo dice (`AVISO: --email no se agregó…`) y no agrega nada. Muestra los autorizados. Va antes del
    despliegue automático, así un aviso pendiente no reinicia el contenedor en medio.
-9. **Despliegue automático:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh` y
-   `app.conf` a `/usr/local/lib/ferrebress-deploy/` (de root, solo lectura para el usuario, fuera de su carpeta;
+9. **Despliegue automático:** copia `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y
+   `app-user.sh` a `/usr/local/lib/ferrebress-deploy/` (de root, solo lectura para el usuario, fuera de su carpeta;
    borra `/home/ferrebress/deploy/`, donde los dejaba una instalación anterior) e instala y activa
    `ferrebress-listen.service` (escucha el aviso con una conexión saliente; no abre ningún puerto),
    y `ferrebress-deploy.service` (corre `switch.sh`; también una vez al arrancar la máquina); apaga y borra las
@@ -654,6 +656,111 @@ rm ~/ferrebress-datos.tar.gz                                        # en las dos
 ```
 
 `import` para el servicio, deja los datos que había en `data.before-<fecha>` (no los borra) y arranca.
+
+## Preproducción
+
+Una instalación aparte **en la máquina de producción** para probar una versión con los datos de producción antes de
+que llegue a producción (CU-23, ADR-0057). Tiene su propio clon, su usuario `ferrebress-preproduccion`, su
+contenedor, su carpeta, su `env`, su socket `/run/ferrebress-preproduccion-web/`, su sitio
+`ferrebress-preproduccion.caddy` y su subdominio. No hace copias propias en Drive, no sigue `main` sola (ni tema de
+ntfy, ni aviso de despliegue, ni despliegue al arrancar la máquina) y entra solo quien autoriza el responsable, como
+en producción. El usuario de preproducción no lee nada de producción ni al revés. Tiene los mismos topes de memoria y
+CPU que producción (`APP_MEMORY`, `APP_CPUS` de `deploy/app.conf`), así un error de la versión en prueba solo corta
+su contenedor.
+
+Los comandos de su usuario llevan su propio prefijo; en los ejemplos, `fbp`:
+
+```sh
+alias fbp='sudo runuser -u ferrebress-preproduccion -- env -C /home/ferrebress-preproduccion XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress-preproduccion)'
+```
+
+### Armarla (una sola vez)
+
+1. **Subdominio:** en duckdns.org, crear `<subdominio de preproducción>` con la misma IP pública de la máquina de
+   producción. Los puertos 80 y 443 ya están abiertos (los usa el Caddy compartido).
+2. **Su propio proyecto de Google Cloud**, solo para el ingreso: los pasos de
+   [Ingreso con Google](#5-ingreso-con-google-a6) en un proyecto nuevo (por ejemplo `Ferrebress preproducción`),
+   con `https://<subdominio de preproducción>` y `https://<subdominio de preproducción>/privacidad` en *Branding*,
+   `<subdominio de preproducción>` como único *Authorized domain* y **una sola** *Authorized redirect URI*:
+   `https://<subdominio de preproducción>/api/login/google/callback`. **Sin** «Google Drive API» y sin `drive.file`
+   en *Data Access*: así no puede ver ni borrar las copias de producción. Publicado («In production»), como el de
+   producción. No es el cliente de producción: no se comparte su secreto.
+3. **El segundo clon**, en la carpeta donde viven los clones de la máquina:
+   `git clone https://github.com/<dueño>/<repositorio>.git <clon de preproducción>`.
+4. **Instalar** desde ese clon, con el commit completo de la versión que se quiere probar (la de producción, la
+   primera vez; [comprobar que tiene imagen](#2-esperar-la-imagen)):
+   ```sh
+   sudo <clon de preproducción>/deploy/oracle/install.sh --domain <subdominio de preproducción> \
+     --email <correo> --email-again <correo> --ambiente preproduccion --commit <commit> \
+     --caddy-sites-dir <carpeta de sitios>
+   ```
+   Dice primero `Instalación: ferrebress-preproduccion (preproduccion)`. Deja en el clon el archivo
+   `deploy/ambiente` (de root, fuera de git), que dice `preproduccion`: desde ahí, todos los scripts de ese clon
+   hablan con la instalación de preproducción y nunca con la de producción. La primera vez sin `--commit` frena
+   sin cambiar nada. Desde un clon de preproducción, otro `--ambiente` frena también; desde el clon de producción
+   nunca se pasa `--ambiente preproduccion`.
+5. **Su `env`**, desde [tu terminal](#tu-terminal-por-ssh), como su usuario:
+   `SUDO_EDITOR=vim sudo -u ferrebress-preproduccion -e /home/ferrebress-preproduccion/env`. Como en
+   [A6, paso 7](#5-ingreso-con-google-a6): `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` del cliente del paso 2,
+   `OWNER_EMAIL` (el mismo correo del dueño) y `CONTACT_EMAIL`. `BACKUP_APP` (`ferrebress`) y
+   `BACKUP_ENVIRONMENT` (`preproduccion`) los dejó el instalador: no se tocan. `GITHUB_ISSUES_TOKEN` queda vacío.
+   Reiniciar: `fbp systemctl --user restart ferrebress-preproduccion`; después, `clear` y `exit`.
+6. **Probar:** `https://<subdominio de preproducción>` → *Entrar con Google* con la cuenta del dueño.
+
+### Poner una versión
+
+Preproducción solo cambia de versión cuando el responsable lo pide, con el commit completo (40 caracteres,
+copiado de GitHub) de una versión que pasó por `main` y tiene imagen ([comprobarlo](#2-esperar-la-imagen)):
+
+```sh
+sudo <clon de preproducción>/deploy/switch.sh <commit>
+```
+
+Dice primero `Instalación: ferrebress-preproduccion (preproduccion)`. Solo acepta la imagen que firmó «Despliegue»
+en `main` para ese commit; sin commit, frena. Como en producción, copia la base, espera que la versión informe su
+commit y, si no, vuelve a la versión y la base que estaban. Al arrancar, la versión corre sus migraciones sobre los
+datos que tiene: así se prueba que una migración anda con los datos reales. **Fuera del horario del local:**
+restaurar y migrar usan la CPU de la máquina que comparte con producción.
+
+Volver a correr el instalador (después de un `git -C <clon de preproducción> pull` que cambió `deploy/`) va con los
+mismos parámetros **sin** `--commit`: deja la versión que corre.
+
+### Durante una prueba
+
+- **Sin claves de afuera:** el token de GitHub, las claves de IA y la conexión con Drive no viajan en una copia y
+  preproducción empieza sin ellas. No se cargan, salvo que una prueba en particular las necesite; sin ellas, lo que
+  las usa dice que no pudo y todo sigue a mano. Si una prueba las necesitó, se borran al terminar (las borra el
+  paso siguiente).
+- **Al terminar cada prueba, vaciar los datos:** un dato real no queda en preproducción más de lo necesario. Para
+  el servicio, borra todo lo que hay en `data/` (la base, las bases de antes, los archivos y las claves cargadas) y
+  las copias de `backups/`, y arranca con una base nueva, vacía, donde solo entra la cuenta del dueño
+  (`OWNER_EMAIL`):
+  ```sh
+  fbp systemctl --user stop ferrebress-preproduccion
+  fbp find /home/ferrebress-preproduccion/data /home/ferrebress-preproduccion/backups -mindepth 1 -delete
+  fbp systemctl --user start ferrebress-preproduccion
+  ```
+
+### Sacarla de la máquina
+
+Como [Sacar Ferrebress de la máquina](#sacar-ferrebress-de-la-máquina), con su nombre, sin las unidades del aviso
+y del despliegue (no tiene) y sin tocar nada de producción:
+
+```sh
+fbp systemctl --user stop ferrebress-preproduccion
+sudo loginctl disable-linger ferrebress-preproduccion
+sudo cat /usr/local/lib/ferrebress-preproduccion-deploy/caddy-site   # dónde está su sitio: borrar ese archivo
+# y, si está junto al Caddyfile principal, su línea «import …/ferrebress-preproduccion.caddy» y el comentario de arriba; después:
+sudo systemctl reload caddy
+sudo rm /etc/systemd/system/user@$(id -u ferrebress-preproduccion).service.d/ferrebress-preproduccion.conf
+sudo rm /etc/tmpfiles.d/ferrebress-preproduccion-web.conf && sudo rm -r /run/ferrebress-preproduccion-web
+sudo gpasswd -d <usuario de Caddy> ferrebress-preproduccion-web && sudo groupdel ferrebress-preproduccion-web
+sudo userdel -r ferrebress-preproduccion     # borra su carpeta: la base y sus copias
+sudo rm -r /usr/local/lib/ferrebress-preproduccion-deploy
+sudo rm -r <clon de preproducción>
+```
+
+Después, en duckdns.org, borrar `<subdominio de preproducción>`, y en Google Cloud, su proyecto.
 
 ## Sacar Ferrebress de la máquina
 

@@ -12,6 +12,7 @@ set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "$0")" && pwd)
 source "$DEPLOY_DIR/app-user.sh"
 
+say_installation
 [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
 [[ $# -eq 2 && $1 =~ ^(export|import)$ ]] || fail "Uso: sudo $0 export|import <archivo.tar.gz>"
 ARCHIVE=$(realpath -m "$2")

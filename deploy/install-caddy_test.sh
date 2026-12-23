@@ -69,10 +69,11 @@ EOF
 
 # One install in its own bash, as install-common.sh runs it (set -e, the variables it sets).
 install_site() {
-  CADDY_SITES_DIR=${1:-} DIR=$DIR DOMAIN=$DOMAIN bash -euo pipefail -c '
+  CADDY_SITES_DIR=${1:-} DIR=$DIR DOMAIN=$DOMAIN DEPLOY_HOME=${DEPLOY_HOME:-$FAKE/deploy-home} bash -euo pipefail -c '
+    deploy_home=$DEPLOY_HOME
     source "$DIR/app-user.sh"
     source "$DIR/install-caddy.sh"
-    DEPLOY_HOME=$FAKE/deploy-home DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile
+    DEPLOY_HOME=$deploy_home DEPLOY_DIR=$DIR CADDYFILE=$FAKE/etc/Caddyfile
     install_caddy_site' >"$FAKE/out" 2>&1
 }
 
@@ -236,6 +237,26 @@ test_a_failed_restart_puts_everything_back_and_starts_caddy_again() {
   check "restart fails: fails; Caddyfile and site as they were; Caddy started again with them" \
     "$status $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy") $(tr '\n' ' ' <"$FAKE/reloads")" \
     "1 $before no restart caddy restart caddy "
+}
+
+# ADR-0057 §2: a preproduction clone (its deploy/ambiente) has its own site file and import line, beside production's,
+# which stays as it was.
+test_a_preproduction_clone_has_its_own_site() {
+  setup
+  install_site
+  local name=$APP_NAME-preproduccion copy production
+  production=$(cat "$FAKE/etc/$APP_NAME.caddy")
+  copy=$(deploy_copy)
+  echo preproduccion >"$copy/ambiente"
+  mkdir "$FAKE/preproduction-deploy-home"
+  DIR=$copy DOMAIN=preproduccion.$DOMAIN DEPLOY_HOME=$FAKE/preproduction-deploy-home install_site
+  check "RF-CF-21: its site, its domain, its socket" \
+    "$(grep -c "^preproduccion.$APP_NAME.test {" "$FAKE/etc/$name.caddy") $(grep -oE 'unix/[^ ]+' "$FAKE/etc/$name.caddy" | sort -u)" \
+    "1 unix//run/$name-web/http.sock"
+  check "RF-CF-21: production's site and import line stay" \
+    "$([[ $(cat "$FAKE/etc/$APP_NAME.caddy") == "$production" ]] && echo same) $(grep -cxF -e "import $FAKE/etc/$APP_NAME.caddy" -e "import $FAKE/etc/$name.caddy" "$FAKE/etc/Caddyfile")" \
+    "same 2"
+  rm -rf "$copy"
 }
 
 run_tests install-caddy.sh
