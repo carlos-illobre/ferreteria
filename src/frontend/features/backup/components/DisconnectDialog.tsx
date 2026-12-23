@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import { useBackup } from "../useBackup";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export const DisconnectDialog = (): JSX.Element => {
   const store = useBackup();

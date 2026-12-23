@@ -1,7 +1,7 @@
 // docs/ux/lineamientos.md «Movimiento»: a value that changes on screen flashes once.
 import type { RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 
 export type FlashOrigin = "left" | "right" | "center";
 

@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
-import { loadFailure } from "@lib/store/loadFailure";
+import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { toastList } from "@lib/ui/Toast/toastList";

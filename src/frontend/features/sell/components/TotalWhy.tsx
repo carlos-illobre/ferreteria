@@ -5,7 +5,7 @@ import { Disclosure, GroupHead, Help } from "@lib/ui/index";
 import { useSell } from "../useSell";
 import { pendingText } from "./pendingText";
 import { WhySteps } from "./WhySteps";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./TotalWhy.module.css";
 
 export interface TotalWhyProps {

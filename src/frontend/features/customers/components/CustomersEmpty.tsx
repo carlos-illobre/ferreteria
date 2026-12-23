@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Button, Empty } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useCustomers } from "../useCustomers";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 // Nobody yet, or nobody with that name: then it offers to add them. On the computer it goes in the table's card.
 export const CustomersEmpty = (): JSX.Element => {

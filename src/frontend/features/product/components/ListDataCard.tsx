@@ -1,6 +1,6 @@
 // CU-07 RF-LP-13 RF-IN-11
 import type { ComponentChildren, JSX } from "preact";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Card, CardBody, Facts, Help, Pill, Thumb } from "@lib/ui/index";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import type { ProductFile } from "@shared/catalog/types";

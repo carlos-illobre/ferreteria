@@ -3,7 +3,7 @@ import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { myPermissions } from "@domain/Access/myPermissions";
 import type { SupplierList } from "@shared/lists/types";

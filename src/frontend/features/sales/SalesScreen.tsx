@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-12 RF-VE-13
 import type { JSX } from "preact";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { getSalesData } from "./api";
 import { SalesHeadActions } from "./components/SalesHeadActions";

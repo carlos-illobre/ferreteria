@@ -1,7 +1,7 @@
 // The sale in progress survives a reload, «Actualizar» to a new version included (RF-GE-04, ADR-0041 §3), and
 // Vender opens with the product another screen sent to it (RF-US-07); «Salir» forgets it (RNF-29).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sessionValue } from "@lib/storage/sessionValue";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { catalogReader, deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import { customers } from "@domain/mocks/customers";

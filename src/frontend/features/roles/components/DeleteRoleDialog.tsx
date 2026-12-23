@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
 import { useRoles } from "../useRoles";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 // RF-US-25: how many people lose it, said before.
 const whoLoses = (people: number): string => {

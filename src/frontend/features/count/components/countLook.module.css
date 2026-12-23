@@ -1,5 +1,5 @@
 /* The card titles push what follows to the right (margin 0 auto 0 0) and the stock in «Según el
-   sistema» uses the number type. The rest of the type is lib/theme/text.module.css. */
+   sistema» uses the number type. The rest of the type is ui-kit/client/theme/text.module.css. */
 @layer components {
   .section {
     margin: 0 auto 0 0;

@@ -1,7 +1,7 @@
 // lineamientos «Ingreso en la computadora» [SI]: the sample phone's frame (demoFrame.ts) never reaches the server,
 // nor leaves anything of the sample in the device's storage, which it shares with the page around it (the sale it
 // sells would otherwise open in the real Vender of that tab). Loaded apart with the mocks (demoMocks.ts).
-import { keepStorageApart } from "@lib/storage/keepStorageApart";
+import { keepStorageApart } from "@modules/ui-kit/client/storage/keepStorageApart";
 
 const pathOf = (input: RequestInfo | URL): string =>
   new URL(input instanceof Request ? input.url : String(input), location.href).pathname;

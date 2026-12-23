@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Pill } from "@lib/ui/index";
 import type { CustomerSummary } from "@shared/customers/types";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 // What a customer owes today; «Sin cuenta» for one who cannot use it, «Al día» for one who owes nothing.
 export const CustomerDebt = ({ customer }: { customer: CustomerSummary }): JSX.Element => {

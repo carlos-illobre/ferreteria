@@ -1,4 +1,4 @@
-// A screen's list with its detail open (lib/store, ADR-0008).
+// A screen's list with its detail open (ui-kit/client/store, ADR-0008).
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 
 export interface Selection<T> {

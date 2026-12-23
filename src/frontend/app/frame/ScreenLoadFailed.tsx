@@ -1,7 +1,7 @@
 // RF-GE-01
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { loadFailure } from "@lib/store/loadFailure";
+import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
 import { LoadFailed } from "@lib/ui/index";
 import { frameAlerts } from "./frameAlerts";
 

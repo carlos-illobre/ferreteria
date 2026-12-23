@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Banner, Button, LoadFailed, showFailure } from "@lib/ui/index";
 import { mockDelay } from "@lib/dev/mockDelay";
-import { loadFailure } from "@lib/store/loadFailure";
+import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
 import { frameAlerts } from "../frame/frameAlerts";
 
 const after = (isSaved: boolean) => async (): Promise<boolean> => {

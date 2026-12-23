@@ -6,7 +6,7 @@ import type { Role } from "@shared/roles/types";
 import { canEditRole } from "../canEditRole";
 import { firstOpen } from "../createRoles";
 import { useRoles } from "../useRoles";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./RoleEditor.module.css";
 
 const Note = (): JSX.Element => {

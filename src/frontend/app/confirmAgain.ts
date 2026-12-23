@@ -3,7 +3,7 @@
 // cancelled it fails as any save. The actions are also kept in this tab, because on the computer the page goes to
 // Google and back (confirmReturn.ts): the one refused and those of its series after it, so none is lost.
 import type { PendingAction } from "@lib/http/httpSettings";
-import { sessionValue } from "@lib/storage/sessionValue";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { frameAlerts } from "./frame/frameAlerts";
 
 const KEY = "powerAction";

@@ -1,6 +1,6 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, Card, CardBody, Count, Help } from "@lib/ui/index";
 import { sumBy } from "@shared/arrays/sumBy";
 import { useOrders } from "../useOrders";

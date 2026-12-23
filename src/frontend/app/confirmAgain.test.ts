@@ -4,8 +4,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http } from "@lib/http/http";
 import { httpSettings, type PendingAction } from "@lib/http/httpSettings";
-import { memoryStorage } from "@lib/storage/memoryStorage";
-import { sessionValue } from "@lib/storage/sessionValue";
+import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { answerConfirm, confirmAgain, hasPendingActions, takePendingActions } from "./confirmAgain";
 import { frameAlerts } from "./frame/frameAlerts";
 

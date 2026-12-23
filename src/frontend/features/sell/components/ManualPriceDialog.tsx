@@ -7,7 +7,7 @@ import { Button, Field, MoneyInput, Overlay, OverlayFoot, Stack } from "@lib/ui/
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./ManualPriceDialog.module.css";
 
 interface PriceFormProps {

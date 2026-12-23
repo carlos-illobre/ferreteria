@@ -1,5 +1,5 @@
 // The selection of the phone's pill at position p, also between two tabs while swiping.
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 import styles from "./BoardTabs.module.css";
 
 interface Span {

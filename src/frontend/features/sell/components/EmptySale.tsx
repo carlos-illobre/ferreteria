@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { Button, Empty } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./EmptySale.module.css";
 
 export const EmptySale = (): JSX.Element => {

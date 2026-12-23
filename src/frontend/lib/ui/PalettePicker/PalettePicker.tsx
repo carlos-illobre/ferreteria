@@ -1,7 +1,7 @@
 // One mini card per palette (background, card, text, selected and action); a tap changes it at once.
 import type { JSX } from "preact";
-import { palettes, type Palette } from "../../theme/palettes";
-import { theme } from "../../theme/theme";
+import { palettes, type Palette } from "@modules/ui-kit/client/theme/palettes";
+import { theme } from "@modules/ui-kit/client/theme/theme";
 import styles from "./PalettePicker.module.css";
 
 export interface PalettePickerProps {

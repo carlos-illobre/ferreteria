@@ -2,7 +2,7 @@
 // always-visible buttons, the section's tabs and the screen.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { sessionValue } from "@lib/storage/sessionValue";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { Slot } from "@lib/ui/index";
 import { BackLink } from "./BackLink";
 import type { FrameProps } from "./frameProps";

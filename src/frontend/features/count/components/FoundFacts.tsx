@@ -1,7 +1,7 @@
 // CU-11 RF-IN-06 RF-IN-07 RF-IN-10 RF-US-22
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Icon, MiniStat } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { StockLabel } from "@domain/StockLabel/StockLabel";

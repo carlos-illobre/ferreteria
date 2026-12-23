@@ -2,7 +2,7 @@
 // replaced or deleted, each tested first and confirmed; the notices of every change on top (ADR-0049 §3.4).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Columns, showToast, Stack, useViewport } from "@lib/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { deleteSecret, getSecrets, saveSecret } from "./api";

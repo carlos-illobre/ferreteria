@@ -1,7 +1,7 @@
 // CU-04 CU-05 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-04 RF-LP-05 RF-LP-06 RF-LP-07 RF-LP-08 RF-LP-10 RF-LP-16
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { getListsData } from "./api";
 import { createLists } from "./createLists";

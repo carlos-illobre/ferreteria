@@ -2,7 +2,7 @@
 // open order and loading it by hand.
 import { h } from "preact";
 import { describe, expect, it, vi } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import type { ReceivedLine } from "@shared/receive/types";
 import type { Product } from "@shared/sell/types";
 import * as api from "./api";

@@ -6,7 +6,7 @@ import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";
 import { PUBLIC_GROUP, PublicDataBlock } from "./PublicDataBlock";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./ParamsCard.module.css";
 
 const ParamsHelp = (): JSX.Element => (

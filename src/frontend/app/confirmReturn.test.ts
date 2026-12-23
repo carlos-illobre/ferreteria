@@ -2,8 +2,8 @@
 // (audit UI-7), and «Guardar el cambio» sends every kept action in turn (audit UI-3) before it says «se guardó».
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { httpSettings, type PendingAction } from "@lib/http/httpSettings";
-import { memoryStorage } from "@lib/storage/memoryStorage";
-import { sessionValue } from "@lib/storage/sessionValue";
+import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { answerConfirm, confirmAgain, hasPendingActions } from "./confirmAgain";

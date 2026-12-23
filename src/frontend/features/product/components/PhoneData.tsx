@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Disclosure, Facts, Stack } from "@lib/ui/index";
 import type { ProductFile } from "@shared/catalog/types";
 import { useProductRecord } from "../useProductRecord";

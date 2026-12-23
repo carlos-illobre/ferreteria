@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04 RF-US-01, CU-19 RF-US-18
 import type { ComponentChildren, JSX } from "preact";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { accessActions } from "./accessActions";
 import { AdminContext, type AdminStore } from "./AdminContext";

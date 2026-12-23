@@ -1,7 +1,7 @@
 // CU-19: invented roles and who has each, shared by the mocks of Roles and Administración, so a role made in one
 // shows in the other while the page is open. Invented data (ADR-0047 §6): the first account has the two fixed roles
 // and one with the whole business; the others, smaller ones.
-import { sessionValue } from "@lib/storage/sessionValue";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import type { Role } from "@shared/roles/types";
 

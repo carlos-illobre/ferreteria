@@ -1,9 +1,9 @@
 // RF-US-14: the public demo is on only in the GitHub Pages build and only in the page itself (not in the sample
 // phone's frame); «Probar la demo» shows only with its address set at build time and never inside the demo;
-// «Empezar de nuevo» forgets what the demo kept (only its own keys, lib/storage) and goes back to its Ingreso.
+// «Empezar de nuevo» forgets what the demo kept (only its own keys, ui-kit/client/storage) and goes back to its Ingreso.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { localValue } from "@lib/storage/localValue";
-import { sessionValue } from "@lib/storage/sessionValue";
+import { localValue } from "@modules/ui-kit/client/storage/localValue";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { publicDemo } from "./publicDemo";
 
 afterEach(() => {

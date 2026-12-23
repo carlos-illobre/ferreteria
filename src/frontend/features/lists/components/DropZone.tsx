@@ -1,7 +1,7 @@
 // CU-04 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-10
 import type { HTMLAttributes, JSX } from "preact";
 import { useState } from "preact/hooks";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, Help, Icon } from "@lib/ui/index";
 import { useLists } from "../useLists";
 import { useListFile } from "./useListFile";

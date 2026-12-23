@@ -1,7 +1,7 @@
 // CU-06 CU-07 CU-08 RF-VE-10 RF-IN-06 RF-IN-07 RF-IN-08 RF-IN-11 RF-IN-12 RF-PR-01 RF-PR-02 RF-PR-04 RF-PR-05 RF-PR-09 RF-LP-07 RF-LP-13 RF-LP-14 RF-LP-15 RF-CO-08 RF-US-07
 import type { JSX } from "preact";
 import { useRoute } from "preact-iso";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Empty, useScreenTitle, useViewport } from "@lib/ui/index";
 import { getProductData } from "./api";
 import { ProductDesktop } from "./components/ProductDesktop";

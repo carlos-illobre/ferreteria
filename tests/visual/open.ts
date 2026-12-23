@@ -22,7 +22,7 @@ export const open = async (
   { mode = "light", ready }: OpenOptions = {},
 ): Promise<void> => {
   await page.clock.setFixedTime(NOW);
-  // The app keeps its keys under the build's prefix, its folder and "|" (lib/storage/storedValue.ts).
+  // The app keeps its keys under the build's prefix, its folder and "|" (ui-kit/client/storage/storedValue.ts).
   await page.addInitScript(() => localStorage.setItem("/|ui-motion", "off"));
   await page.emulateMedia({ colorScheme: mode });
   await page.goto(path);

@@ -2,7 +2,7 @@
 // opening and cancelling an order.
 import { h } from "preact";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { toastList } from "@lib/ui/Toast/toastList";
 import * as api from "./api";

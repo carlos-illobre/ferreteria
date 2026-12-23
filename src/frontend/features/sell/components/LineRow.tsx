@@ -9,7 +9,7 @@ import { useSell } from "../useSell";
 import { LinePrice } from "./LinePrice";
 import { LineProduct } from "./LineProduct";
 import { OldPrice } from "./OldPrice";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./LinesTable.module.css";
 
 export interface LineRowProps {

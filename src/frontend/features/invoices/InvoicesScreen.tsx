@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04 RF-RE-03 RNF-06
 import type { JSX } from "preact";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { HeadActions, useStoredView, useViewport } from "@lib/ui/index";
 import { getInvoicesData } from "./api";
 import { AddInvoice } from "./components/AddInvoice";

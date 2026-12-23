@@ -2,8 +2,8 @@
 // animates the items marked data-view-item in both views (list rows and board cards, the board marks its
 // cards) and fades in the [data-view-pane].
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { isMotionReduced } from "../../motion/isMotionReduced";
-import { localValue } from "../../storage/localValue";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
+import { localValue } from "@modules/ui-kit/client/storage/localValue";
 import { captureViewItems, playViewSwap, type ViewSpots } from "./viewSwap";
 
 export type ViewChoice = "list" | "board";

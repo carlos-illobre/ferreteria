@@ -1,7 +1,7 @@
 // CU-04 RF-LP-05 RF-LP-06 RF-LP-07
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Card, CardBody, CountUp, Empty, Pill } from "@lib/ui/index";
 import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";

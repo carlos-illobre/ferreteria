@@ -4,7 +4,7 @@ import { Button, Card, CardBody, Help, Skeleton } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { UnreadNotice } from "@domain/ReceiptUpload/UnreadNotice";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { isUnread, SAVING_PHOTO } from "@domain/ReceiptUpload/aiSpend";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";

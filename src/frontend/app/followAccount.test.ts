@@ -2,7 +2,7 @@
 // and what they may do now.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
-import { sessionValue } from "@lib/storage/sessionValue";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { SignedInAccount } from "@shared/login/types";
 import { answerConfirm, confirmAgain, hasPendingActions } from "./confirmAgain";

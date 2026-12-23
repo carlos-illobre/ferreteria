@@ -4,7 +4,7 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { GroupHead, Meter, Pill } from "@lib/ui/index";
 import { imputePayment, type Imputation } from "@shared/customers/imputePayment";
 import { useAccount } from "../useAccount";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PayForm.module.css";
 
 const State = ({ debt, paid }: Imputation): JSX.Element => {

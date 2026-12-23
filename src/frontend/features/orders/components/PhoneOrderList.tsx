@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { List, ListItem, Tile } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { OrderRow } from "../createOrders";
 import { whenText } from "../orderDates";
 import { statusLook } from "../orderLook";

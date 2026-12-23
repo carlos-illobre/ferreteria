@@ -1,4 +1,4 @@
-// The one way into the browser's storage (ESLint allows localStorage and sessionStorage only in lib/storage): every
+// The one way into the browser's storage (ESLint allows localStorage and sessionStorage only in ui-kit/client/storage): every
 // key goes under this build's own prefix, the folder it is served from (ADR-0011), so the sites that share an origin
 // (GitHub Pages: every site of an owner and every branch preview) never read nor clear each other's keys. Storage
 // can throw (private mode, quota): without it a value lasts only for this page.

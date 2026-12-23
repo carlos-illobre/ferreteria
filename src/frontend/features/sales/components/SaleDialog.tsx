@@ -5,7 +5,7 @@ import { canDo } from "@domain/Access/canDo";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 const Foot = ({ sale }: { sale: DaySale }): JSX.Element => {

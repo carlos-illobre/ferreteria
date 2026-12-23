@@ -4,7 +4,7 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Card, CardBody, CountUp, Help, Hero, Pill, Stack } from "@lib/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, lastPaymentText, takenTotal } from "../accountText";
 import { useAccount } from "../useAccount";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomerDesktop.module.css";
 
 export const TodayHelp = (): JSX.Element => (

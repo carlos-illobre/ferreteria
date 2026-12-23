@@ -8,7 +8,7 @@ import { useReason } from "../useReason";
 import { useSales } from "../useSales";
 import { saleReasons } from "../saleReasons";
 import { ReturnItems } from "./ReturnItems";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 export interface ReasonDialogProps {

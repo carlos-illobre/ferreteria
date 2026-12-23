@@ -1,5 +1,5 @@
 // The items of a list glide from where they were when the view changes.
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 
 // What was seen of each [data-view-item] before the view changed, by its id.
 export type ViewSpots = Map<string, DOMRect>;

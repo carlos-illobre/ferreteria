@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { Button, Empty, LinkButton, useViewport } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { unitsToStock } from "@shared/receive/unitsToStock";

@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01 RF-IN-14 RF-PR-02: the signals of Productos.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { createSelection } from "@lib/store/createSelection";
+import { createSelection } from "@modules/ui-kit/client/store/createSelection";
 import type { CatalogPrep } from "@domain/ProductFinder/catalogPrep";
 import type { Product } from "@shared/sell/types";
 import type { CatalogData } from "./catalogData";
