@@ -11,7 +11,8 @@ import { openDrive } from "./drive/openDrive";
 import { readBackupSettings } from "./readBackupSettings";
 import { restoreCopies, type RestoreCopy } from "./restoreCopies";
 
-export interface RestoreContext extends CopyContext {
+// A restore builds no snapshot on the server's disk: it does not ask for its free space.
+export interface RestoreContext extends Omit<CopyContext, "freeSpace"> {
   migrations: Record<string, Migration>;
   print: (line: string) => void;
 }

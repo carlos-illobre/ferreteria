@@ -101,7 +101,9 @@ describe("followAccount", () => {
 
   it("RF-US-29 (S1 UI-8): a change of power the one before kept for a confirmation is dropped, never made for another", async () => {
     followAccount(nobody, account(first, seller));
-    const waiting = confirmAgain([{ path: "/api/admin/giveRole", body: "{}", key: "key-1" }]);
+    const waiting = confirmAgain([
+      { path: "/api/admin/giveRole", body: "{}", key: "key-1", actedAt: "2026-12-16T14:58:00.000Z" },
+    ]);
     followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
     expect(await waiting).toBe(false);
     expect(hasPendingActions()).toBe(false);
@@ -110,7 +112,9 @@ describe("followAccount", () => {
 
   it("RF-US-29: the same account (back from Google) keeps what waits for its confirmation", () => {
     followAccount(nobody, account(first, seller));
-    void confirmAgain([{ path: "/api/admin/giveRole", body: "{}", key: "key-1" }]);
+    void confirmAgain([
+      { path: "/api/admin/giveRole", body: "{}", key: "key-1", actedAt: "2026-12-16T14:58:00.000Z" },
+    ]);
     followAccount(nobody, account(first, seller));
     expect(hasPendingActions()).toBe(true);
     expect(frameAlerts.powerConfirm.value).toBe("ask");

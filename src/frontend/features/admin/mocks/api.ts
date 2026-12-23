@@ -4,13 +4,12 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { canDo } from "@domain/Access/canDo";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
-import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import { noticeKinds } from "@shared/notices/noticeKinds";
 import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
-import type { PublicData } from "../publicData";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -22,6 +21,12 @@ let values = Object.fromEntries(
 
 // RF-CF-04: the shop's hours in use.
 let shopHours = initialShopHours;
+
+// ADR-0049 §4: invented «Datos públicos»; /admin?public=empty, none loaded.
+let publicData: PublicData =
+  new URLSearchParams(globalThis.location?.search).get("public") === "empty"
+    ? { contactEmail: "", issuesRepo: "" }
+    : { contactEmail: "usuario1@ejemplo.com", issuesRepo: "usuario-de-prueba/pedidos" };
 
 // CU-19: each account with its roles, and the roles that can be given (the ones made in Roles too).
 const withRoles = (user: AuthorizedUser): AuthorizedUser => ({
@@ -55,7 +60,9 @@ const notices: PermissionNotice[] = [
 ];
 
 export const getAdminData = async (): Promise<AdminParts> => ({
-  ...(canDo("params.edit") ? { values: { ...values }, shopHours, categories: [...expenseCategories] } : {}),
+  ...(canDo("params.edit")
+    ? { values: { ...values }, shopHours, categories: [...expenseCategories], publicData: { ...publicData } }
+    : {}),
   ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...exclusive)
     ? { users: authorizedUsers.map(withRoles) }
     : {}),
@@ -67,6 +74,11 @@ export const getAdminData = async (): Promise<AdminParts> => ({
 export const saveParams = async (changed: Partial<ParamValues>): Promise<ParamValues> => {
   values = { ...values, ...changed };
   return mockDelay(700, { ...values });
+};
+
+export const savePublicData = async (changed: Partial<PublicData>): Promise<PublicData> => {
+  publicData = { ...publicData, ...changed };
+  return mockDelay(700, { ...publicData });
 };
 
 export const saveShopHours = async (days: ShopHours): Promise<ShopHours> => {
@@ -114,9 +126,3 @@ export const saveRoleSteps = async (
     onSaved(roleId);
   }
 };
-
-// ADR-0049 §4: invented «Datos públicos»; /admin?public=empty, none loaded.
-export const getPublicData = async (): Promise<PublicData | null> =>
-  new URLSearchParams(globalThis.location?.search).get("public") === "empty"
-    ? { contactEmail: "", issuesRepo: "" }
-    : { contactEmail: "usuario1@ejemplo.com", issuesRepo: "usuario-de-prueba/pedidos" };

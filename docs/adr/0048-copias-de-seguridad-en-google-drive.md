@@ -435,8 +435,8 @@
       copia y volver a borrar a esas personas (§11.7).
     - En una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la cuenta del
       responsable y conectar Drive (el mismo proyecto vuelve a ver su carpeta, capa 1); después, `lista` y la copia.
-    - Una copia de producción solo la baja el cliente de producción: probarla en pruebas pide bajarla a mano, a
-      propósito.
+    - Una copia de producción solo la baja el cliente de producción. Pruebas la rechaza siempre; se prueba y se
+      restaura fuera de producción solo en preproducción ([ADR-0057](0057-preproduccion.md) §5).
 
 13. **Probado con un cliente real** en pruebas, con la sonda `tools/drive-probe/` (C1): crear carpeta y marca,
     moverla, subir, listar, bajar, mandar a la papelera y borrar después de moverla; otro proyecto con la misma

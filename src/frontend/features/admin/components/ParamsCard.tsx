@@ -3,10 +3,9 @@ import type { JSX } from "preact";
 import { countText } from "@lib/format/countText";
 import { Button, Card, Help, Segmented } from "@lib/ui/index";
 import { paramGroups } from "@shared/admin/paramGroups";
-import type { PublicData } from "../publicData";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";
-import { PUBLIC_GROUP, PublicDataBlock, usePublicData } from "./PublicDataBlock";
+import { PUBLIC_GROUP, PublicDataBlock } from "./PublicDataBlock";
 import text from "@lib/theme/text.module.css";
 import styles from "./ParamsCard.module.css";
 
@@ -47,15 +46,9 @@ export const ParamsFoot = (): JSX.Element => {
   );
 };
 
-// The group in sight: one of the parameters, or «Datos públicos» once the server sends them.
-const GroupBody = ({
-  id,
-  publicData,
-}: {
-  id: string;
-  publicData: PublicData | null | undefined;
-}): JSX.Element | null => {
-  if (publicData && id === PUBLIC_GROUP.id) return <PublicDataBlock data={publicData} />;
+// The group in sight: one of the parameters, or «Datos públicos» when the server sends them.
+const GroupBody = ({ id, hasPublic }: { id: string; hasPublic: boolean }): JSX.Element | null => {
+  if (hasPublic && id === PUBLIC_GROUP.id) return <PublicDataBlock />;
   const group = paramGroups.find((one) => one.id === id) ?? paramGroups[0];
   return group ? <ParamGroupBody key={group.id} group={group} /> : null;
 };
@@ -63,8 +56,7 @@ const GroupBody = ({
 // The parameters by module, one module at a time.
 export const ParamsCard = (): JSX.Element => {
   const admin = useAdmin();
-  const publicData = usePublicData();
-  const groups = publicData ? [...paramGroups, PUBLIC_GROUP] : paramGroups;
+  const groups = admin.hasPublic ? [...paramGroups, PUBLIC_GROUP] : paramGroups;
   const options = groups.map(({ id, name }) => ({ value: id, label: name }));
   return (
     <Card title="Parámetros" help={<ParamsHelp />} isPop class={styles.params}>
@@ -76,7 +68,7 @@ export const ParamsCard = (): JSX.Element => {
         onChange={(id) => (admin.group.value = id)}
       />
       <div class={styles.body}>
-        <GroupBody id={admin.group.value} publicData={publicData} />
+        <GroupBody id={admin.group.value} hasPublic={admin.hasPublic} />
       </div>
       <ParamsFoot />
     </Card>

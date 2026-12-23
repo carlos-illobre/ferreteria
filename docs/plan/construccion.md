@@ -17,6 +17,7 @@
 - **También planificadas, pendientes:** «Auditoría» (D8, H1 a H12 y S4), «Anomalías por permiso» (D9, X1 a X7 y S5),
   «Diagramas BPMN» (W1 a W10, D10 y S6) y, de «Todo número se configura en Administración», F1 (los números de
   seguridad en su archivo).
+- **Planificada, pendiente:** «Preproducción» (Y1 a Y3 y S7).
 
 ## Cómo está armado
 
@@ -53,7 +54,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Tareas diarias (ADR-0037) | B3 (el que las corre) | Un archivo por tarea en `src/backend/daily/`, encontrado por glob |
 | Migraciones | B1 (cómo), B2 (el modelo entero) | Nombre `AAAAMMDDhhmm_<f>_<qué>.ts`: dos tareas nunca eligen el mismo. El orden entre funcionalidades no importa (`allowUnorderedMigrations`). Una migración ya mergeada no se cambia nunca |
 | Tipos de las tablas (`src/backend/db/schema.ts`) | B1 crea, B2 completa | Un archivo por dueño: `db/tables/<f>.ts` y `db/tables/common.ts`. La rebanada cambia solo el suyo; `common.ts`, por PR propio |
-| Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04); K3, los datos de cada tipo (`shared/anomalies/anomalyData.ts`) | Solo los usan; un dato nuevo de un tipo se agrega en `anomalyData` |
+| Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04); X3, cada tipo con sus datos y sus permisos (`shared/anomalies/kinds/<área>AnomalyKinds.ts`, juntados en `shared/anomalies/anomalyCatalog.ts`) | Solo los usan; un dato nuevo de un tipo se agrega en la declaración de su tipo |
 | Servicios comunes del backend (anomalías, parámetros, stock, versión del catálogo, numeradores, archivos, tiempo real, lectura de fotos) | B3, B4, R1 | Solo los llaman |
 | Auditoría: `src/backend/app/audit.ts` (`audit`, `auditSummary`) y los catálogos por glob (`src/shared/<f>/auditTypes.ts`, `src/backend/<f>/auditTables.ts`) | H3 | Desde H3, la tarjeta que agrega una ruta que no es `GET` le pone su `audit(...)` y llena los dos archivos de su funcionalidad; las de las copias, C17 |
 | Los códigos que las pantallas nunca provocan (`src/backend/app/suspiciousCodes.ts`) | La primera que llega entre H3 y X6 | La otra lo importa: el `skip` de la auditoría y los códigos sospechosos de las anomalías leen la misma lista |
@@ -68,7 +69,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | `app/session.ts` | V1 | Solo lo leen |
 | Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `lib/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
 | Workflows de GitHub | Uno por propósito: revisión (B0), visuales y publicación (B5), recorridos completos (B8), despliegue (I1, I3) | No tocan los de otro |
-| `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14, T5 y W4, nunca a la vez | — |
+| `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14, T5, W4, Y1 e Y2, nunca a la vez | — |
 | Avisos por permiso en cualquier pantalla (`NoticePlace`, la lista de grupos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su grupo `src/shared/<f>/<f>NoticeKinds.ts`, sumado con una línea en `shared/notices/noticeKinds.ts` |
 | `data/secrets/` (`backend/app/secretFiles.ts`) | C3 | Solo lo usan (C8, T3, T4) |
 | Tablas del negocio y técnicas (`backend/backup/tableKinds.ts`) | C4 | Una tabla nueva se clasifica en el PR de su migración: una línea |
@@ -146,7 +147,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 3. **Backend:** `src/backend/<f>/routes.ts`: un `GET` por pantalla y un `POST` por acción, con la intención
    del usuario (ADR-0028); una operación que escribe por archivo (`<acción>.ts`). Recalcula con las reglas de
    `src/shared`; escribe con los patrones de ADR-0022 §5 y en una transacción; registra sus anomalías con el
-   servicio común, con los datos que su tipo define en `src/shared/anomalies/anomalyData.ts` (los que lee
+   servicio común, con los datos que su tipo declara en `src/shared/anomalies/kinds/` (los que lee
    Anomalías; un dato nuevo se agrega ahí). Un precio leído de un remito o una factura es sin IVA; el de la lista
    puede incluirlo (`listVatFactor`). Antes de escribir un ayudante (una fecha como la dice la pantalla, el
    nombre de un mes, el texto limpio de una celda, leer una planilla, un monto en E4 o en centavos, la dirección
@@ -1473,7 +1474,7 @@ graph LR
 - **Pruebas:** el catálogo de permisos con el nuevo; un secreto sin largo máximo no pasa (RNF-30); los textos de los
   avisos no llevan el valor ni un correo.
 
-**T2 · Ajustes públicos en la base** (RF-CF-16, RF-US-13, RF-LP-02, ADR-0049 §4) — M · pendiente
+**T2 · Ajustes públicos en la base** (RF-CF-16, RF-US-13, RF-LP-02, ADR-0049 §4) — M · hecha
 - **Depende de:** D7.
 - **Lee:** ADR-0049 §4; `src/backend/admin/`, `src/backend/privacy/publicRoutes.ts`, la regla de correo de
   `src/shared/admin/schemas.ts`; `features/admin/`.
@@ -2194,7 +2195,7 @@ ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · hecha
   - ADR-0047 §1: `onPermissionUsed` recibe el permiso de `allow` y el de cada control; sin él, `access` anda igual;
   - `migrate.test.ts` con las tablas del módulo; las pruebas de siempre sin cambios.
 
-**H4 · Hora del dispositivo** (RF-AU-06, RF-GE-03, RF-US-29; ADR-0050 §4) — S · pendiente
+**H4 · Hora del dispositivo** (RF-AU-06, RF-GE-03, RF-US-29; ADR-0050 §4) — S · hecha
 - **Depende de:** H3 y G5. Sin otro PR abierto sobre `lib/http`.
 - **Lee:** ADR-0050 §4 «Dónde», RNF-15; `src/frontend/lib/http/`, el cobro que espera la conexión, el pedido que se
   repite después de confirmar; `src/backend/app/audit.ts`.
@@ -2467,7 +2468,7 @@ ADR-0052 §4 a §7) — M · hecha
   - el atrapador con un `target` inventado: solo los archivos propios, 5 por carga, una vez cada firma, nunca reintenta.
 
 **X3 · Ferrebress pasa al módulo de anomalías, nada cambia** (RF-AN-01 a RF-AN-03; ADR-0052 §8 y §9, pasos 1 y 2) — M ·
-pendiente
+hecha
 - **Depende de:** X1. Nunca a la vez que G3.
 - **Lee:** ADR-0052 §8 y §9; `src/modules/anomalies/README.md`; `src/backend/app/access.ts` (cómo se conecta un módulo),
   `openAnomaly.ts`, `closeAnomaly.ts`, `anomalyKey.ts`, `openAnomaliesOf.ts`, `shownAnomalies.ts`;
@@ -2856,7 +2857,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
     RNF-30).
 
 **W6 · Lienzo, figuras e imágenes** (RF-PN-02, RF-PN-03, RF-PN-05, RF-PN-10, RF-PN-17, RF-PN-19, RF-PN-21; ADR-0051 §3,
-§6 y §10) — L · pendiente
+§6 y §10) — L · hecha
 - **Depende de:** W5.
 - **Lee:** ADR-0051 §1, §3, §6 y §10, ADR-0014; `docs/ux/lineamientos.md` («Movimiento»); `src/modules/bpmn/`; la CSP de
   `deploy/site.caddy`.
@@ -3026,6 +3027,144 @@ números del negocio llegan cuando el responsable lo apruebe. Esta va antes, por
 - **Listo cuando:** ningún número de §2 del inventario ni ningún piso o techo de las copias y de la actividad queda
   escrito fuera del archivo; los de `deploy/` quedan donde están (§5).
 
+### Ampliación: preproducción
+
+Pedida por el responsable (CU-23, RF-CF-21 a RF-CF-26, RNF-18, RNF-32, [ADR-0057](../adr/0057-preproduccion.md)).
+Sigue el proceso de una ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas son la
+planificación, **pendientes**. La redacción de Constitución 8.1 («`main` es el único ambiente») no la toca ninguna
+tarjeta: se ajusta, con la aprobación explícita del responsable, cuando exista producción.
+
+**Todas las tarjetas de esta ampliación:**
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta. La cobertura queda en 100 %.
+- **`deploy/` sigue siendo genérico:** sirve para otra aplicación de la máquina, y sus pruebas corren para esta y para
+  la inventada de `test-kit.sh`, como root y como usuario sin privilegios.
+- **Nada identifica la máquina:** el subdominio, el clon, la carpeta del administrador y los usuarios son marcadores
+  (`<subdominio de preproducción>`, `<clon de preproducción>`, `<carpeta>`) en las guías y en las pruebas.
+- **Cambio visible** (solo Y3): antes del PR, capturas para que las apruebe el responsable, como en las demás
+  ampliaciones; el celular tiene todo lo de la computadora.
+- La instalación en la máquina espera al servidor de producción (A15); las tarjetas no: se prueban con programas
+  falsos y un Drive inventado.
+
+**Paralelización:** no se paraleliza. Y1 e Y2 tocan `deploy/` (una sola tarjeta a la vez, también con T5, W4 y C14),
+e Y3 muestra lo que deja Y2. S7 cierra.
+
+| Ola | Tarjetas |
+|---|---|
+| 0 (C14 mergeada) | Y1 |
+| 1 (C16 mergeada) | Y2 |
+| 2 | Y3 |
+| 3 | S7 |
+
+```mermaid
+graph LR
+  C14 --> Y1 --> Y2 --> Y3 --> S7
+  C16 --> Y2
+  D6 --> Y3
+  Y2 --> A15["A15 (en el servidor de producción)"]
+```
+
+**Y1 · La instalación de preproducción** (RF-CF-21, RF-CF-25, RNF-32, ADR-0057 §1 a §4) — M · pendiente
+- **Depende de:** C14 (deja `--ambiente` y `BACKUP_ENVIRONMENT`). No toca `deploy/` a la vez que T5, W4 ni Y2.
+- **Lee:** ADR-0057 §1 a §4, ADR-0032, ADR-0041 §6, ADR-0045; `deploy/` (`README.md`, `app.conf`, `app-user.sh`,
+  `install-common.sh`, `oracle/install.sh`, `switch.sh`, `listen.service`, `deploy.service`, `test-kit.sh`,
+  `install_test.sh`, `switch_test.sh`, `oracle/README.md`), `.gitignore`.
+- **Dueña de:**
+  - **El ambiente del clon:** `deploy/ambiente`, fuera de git (en `.gitignore`), de root, que escribe el instalador
+    con `--ambiente` (suma `preproduccion` a los valores que acepta). `app-user.sh` lo lee después de `app.conf`: en
+    `preproduccion`, `APP_NAME` es `<APP_NAME>-preproduccion` (y `check_app_conf` revisa el nombre que queda) y
+    `BACKUP_APP` sigue siendo el `APP_NAME` de `app.conf`. Un clon cuyo archivo dice otro ambiente que `--ambiente`
+    frena antes de cambiar nada. Su copia va con `app.conf` a `/usr/local/lib/<nombre>-deploy/`, así `switch.sh`
+    deriva el mismo nombre.
+  - **Sin despliegue automático en preproducción:** el instalador no crea el tema de ntfy ni instala
+    `<nombre>-listen.service` ni el despliegue al arrancar la máquina (y los saca si estaban); la primera instalación
+    pide `--commit` y volver a correrlo sin `--commit` deja la imagen que corre. `switch.sh` sin commit frena en
+    preproducción; con un commit, como siempre (solo una imagen firmada por `deploy.yml` en `main`).
+  - **Cada script dice a qué instalación habla** («Instalación: `<nombre>` (`<ambiente>`)») antes de hacer nada.
+  - **Las guías:** en `deploy/README.md`, el archivo del ambiente y lo que queda en el servidor con preproducción; en
+    `oracle/README.md`, la sección «Preproducción»: el subdominio, el proyecto y el cliente de Google sin Drive, el
+    segundo clon, instalar con `--ambiente preproduccion --commit <commit>`, el `env`, poner una versión con
+    `switch.sh <commit>` (fuera del horario del local), no cargar claves de IA ni el token de GitHub salvo que una prueba
+    los necesite, vaciar los datos al terminar cada prueba (pasos de la guía, sin una orden nueva) y sacar la
+    instalación. Traer una copia lo escribe Y2.
+- **Pruebas:**
+  - RF-CF-21: con `preproduccion`, el nombre derivado en el usuario, el contenedor, los servicios, el socket y su
+    grupo, el sitio de Caddy y la carpeta de root; `BACKUP_APP` y `BACKUP_ENVIRONMENT` en `env`; un clon con otro
+    ambiente frena sin tocar nada; producción y pruebas quedan como antes;
+  - RF-CF-25: sin tema, sin escucha y sin despliegue al arrancar; la primera vez sin `--commit` frena; reinstalar sin
+    `--commit` no cambia la imagen; `switch.sh` sin commit frena y con un commit sin firma de `main` no toca nada;
+  - RNF-32: los topes de `app.conf` en el Quadlet de preproducción;
+  - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
+- **Listo cuando:** las pruebas pasan y la guía de preproducción tiene cada paso con sus marcadores.
+
+**Y2 · Las copias en preproducción** (RF-CF-11, RF-CF-14, RF-CF-23, RF-CF-24, RF-CF-26, ADR-0057 §2, §3 y §5;
+ADR-0048 §2, §8 y §12) — M · pendiente
+- **Depende de:** C14, C16 e Y1 (`deploy/`, en orden).
+- **Lee:** ADR-0057 §2, §3 («Disco»), §5 y §6; ADR-0048 §2, §8, §10 y §12; `src/shared/backup/`
+  (`backupEnvironment.ts`, `types.ts`), `src/backend/backup/` (`restore*.ts`, `prepareRestore.ts`, `drillRestore.ts`,
+  la ruta de conectar, `backupTimer.ts`, `onStart.ts`, `reportBackupProblem`), `src/backend/backupRestore.ts`,
+  `deploy/backup-restore.sh` y su prueba.
+- **Dueña de:**
+  - **La regla del ambiente, en un solo lugar** (`src/shared/backup/backupEnvironment.ts`): `preproduccion` entra
+    como ambiente de una instalación; qué ambientes copian (`produccion`, `pruebas`) y de cuál restaura cada uno
+    (`preproduccion` de `produccion`; los demás, del suyo). La marca de Drive sigue aceptando solo los que copian.
+  - **Sin copias en preproducción:** conectar Drive se rechaza; el temporizador no se arma; ninguna anomalía ni aviso
+    de las copias, salvo «Se restauró la copia…»; el estado de «Copias de seguridad» dice que el ambiente no hace
+    copias (un valor nuevo del estado; el texto en pantalla es de Y3).
+  - **Restaurar:**
+    - preproducción acepta solo `<BACKUP_APP>-produccion-…`, por el nombre y por el `.json`;
+    - en preproducción, `lista`, `probar <copia>` y `<copia>` dicen que no hay Drive y que se use `bajar` en
+      producción;
+    - **`bajar <copia> <carpeta>`** (genérica, cualquier instalación con copias): la aplicación la baja de Drive y
+      comprueba su suma de control; root copia el `.db.gz` y el `.json` a `<carpeta>` (existe, no es un enlace, de
+      root, 700; los archivos 600) y los borra de `data/`;
+    - **`probar-archivo <archivo.db.gz>`:** el simulacro con una copia traída, sin tocar la base en uso;
+    - **`--instalacion <nombre>`** obligatorio en `<copia>` y `desde-archivo`, en toda instalación, producción incluida
+      (cambia las órdenes de C14 y su guía): si no es el de la instalación, frena sin tocar nada;
+    - en preproducción, antes de restaurar, el espacio libre (la copia descomprimida y la base de antes, contra el
+      espacio libre mínimo de ADR-0048 §8 y nunca menos que su mínimo de seguridad), y después de restaurar bien, una
+      sola base de antes.
+  - **Las guías:** en `oracle/README.md`, traer una copia en «Preproducción» (`bajar`, `probar-archivo`,
+    `desde-archivo`, `rm` de los dos archivos, la revisión de las supresiones) y `--instalacion` en «Restaurar una
+    copia de Drive»; en `deploy/README.md`, las órdenes nuevas en «Copias de seguridad en Google Drive».
+- **Pruebas:**
+  - RF-CF-24 y RF-CF-11: una tabla de casos, ambiente de la instalación (`produccion`, `pruebas`, `preproduccion`)
+    por copia (de producción, de pruebas, de otra aplicación): se acepta solo la del propio ambiente, y en
+    preproducción solo la de producción; en pruebas, la de producción se rechaza siempre, también traída a mano;
+  - RF-CF-24: `bajar` deja los dos archivos con sus permisos y rechaza una copia cuya suma no coincide, una carpeta que
+    es un enlace o no es de root; `probar-archivo` no toca la base; sin lugar no toca nada y dice cuánto falta; queda
+    una sola base de antes; `--instalacion` equivocado o ausente frena sin tocar nada; una copia más nueva se rechaza;
+  - RF-CF-23 y RF-CF-26: conectar Drive rechazado, el temporizador sin armar, ninguna anomalía de las copias, el estado
+    nuevo en `GET /api/backup/backups`;
+  - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
+- **Listo cuando:** las pruebas pasan y la guía trae una copia de producción a preproducción paso a paso.
+
+**Y3 · Preproducción en pantalla** (RF-CF-21, RF-CF-23, CU-23) — S · pendiente
+- **Depende de:** Y2, C16 y D6.
+- **Lee:** CU-23, CU-20 «La parte “Copias de seguridad” de Administración»; `features/backup/`.
+- **Dueña de:**
+  - **la franja «Preproducción»** en todas las pantallas, en la computadora y en el celular, solo cuando el servidor
+    dice que el ambiente es `preproduccion` (el dato, en lo que la pantalla ya pide al arrancar), con su diseño;
+  - el estado «Este ambiente no hace copias: sus datos se descartan.» en la tarjeta y en «Ver todo» de «Copias de
+    seguridad», sin «Conectar Google Drive» ni «Hacer una copia ahora».
+- **Pruebas:** la franja en cada pantalla solo en preproducción (en pruebas y producción no aparece); el store y un
+  recorrido completo «preproducción», en la compu y en el celular; las visuales nuevas.
+- **Listo cuando:** el responsable aprobó las capturas antes del PR.
+
+**S7 · Auditoría de seguridad de la preproducción** (Constitución 2.4.4) — M · pendiente
+- **Depende de:** Y1, Y2 e Y3.
+- **Lee:** ADR-0057, CU-23, RF-CF-21 a RF-CF-26, RNF-32 y el código que agregaron o cambiaron Y1 a Y3 (sus PR lo
+  listan).
+- **Cómo:** como S2, tres agentes que no construyeron la ampliación, a la vez:
+  - **servidor:** la regla del ambiente, conectar Drive cerrado, el estado, que preproducción no abra nada hacia
+    afuera;
+  - **pantallas:** lo que muestra en preproducción, sin correo ni secretos, y la franja «Preproducción»;
+  - **despliegue:** el archivo del ambiente y el nombre derivado, que el instalador de preproducción no toque nada de
+    producción, el aislamiento entre los dos usuarios, `bajar` y su carpeta, `--instalacion`, el espacio libre, sin
+    tema ni despliegue automático, `switch.sh` solo con un commit firmado.
+  Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
+  aceptó de forma explícita.
+
 ## Acciones del responsable
 
 | # | Acción | La espera |
@@ -3044,6 +3183,7 @@ números del negocio llegan cuando el responsable lo apruebe. Esta va antes, por
 | A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en el cliente de Google del ingreso, sumar la dirección de vuelta `https://<subdominio>/api/backup/drive/callback` (*Authorized redirect URIs*); en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. El proyecto de pruebas ya tiene «Google Drive API» y `drive.file` desde A11. Cuando haya producción: su propio proyecto de Google Cloud con «Google Drive API» habilitada, su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
 | A13 | Cargar el token de GitHub desde la pantalla de secretos y, una vez cargado, vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
+| A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
 
 ## Cómo se verifica un cambio
 

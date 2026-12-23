@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import type { SheetWithFile } from "@backend/db/tables/lists";
-import { anomalyDataSchemas } from "@shared/anomalies/anomalyData";
+import { listAnomalyKinds } from "@shared/anomalies/kinds/listAnomalyKinds";
 
 const sheetIdOf = async (db: Kysely<Database>, anomalyId: string): Promise<string> => {
   const anomaly = await db
@@ -16,7 +16,7 @@ const sheetIdOf = async (db: Kysely<Database>, anomalyId: string): Promise<strin
     .where("closed_at", "is", null)
     .executeTakeFirst();
   const sheet = anomaly?.data
-    ? v.safeParse(anomalyDataSchemas.sheetWithoutParser, JSON.parse(anomaly.data))
+    ? v.safeParse(listAnomalyKinds.sheetWithoutParser.data, JSON.parse(anomaly.data))
     : null;
   if (!sheet?.success) throw new ApiError(404, "anomaly_not_found", "No open sheet anomaly with this id.");
   return sheet.output.sheetId;

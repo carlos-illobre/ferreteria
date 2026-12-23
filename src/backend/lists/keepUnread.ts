@@ -4,7 +4,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { newId } from "@backend/app/newId";
 import { openAnomaly } from "@backend/app/openAnomaly";
-import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
+import type { TypedAnomaly } from "@shared/anomalies/types";
 import type { SheetBook } from "@backend/app/readBook";
 import type { ImportedSheet } from "./replaceSheet";
 import { sheetSizes } from "./sheetSizes";

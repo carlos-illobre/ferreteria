@@ -1,6 +1,6 @@
 // CU-08, CU-11, CU-13: how the anomalies of the stock show (RF-IN-02, RF-IN-05, RF-CO-08). A count difference and
 // a provisional product with a suggested one are resolved in one tap (RF-AN-02).
-import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
+import { stockAnomalyKinds as kinds } from "@shared/anomalies/kinds/stockAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { percent, quantity } from "./anomalyFigures";
 import { compare, parsed, productPath, reviewOnly, type Look, type ProductFacts } from "./anomalyLook";
@@ -13,7 +13,7 @@ export const RECOUNT = "Volver a contar";
 
 const negativeStock: Look = ({ subject, data, products }) => {
   const look = { kind: "count", title: "Quedó stock en negativo", alt: "Ver el producto" } as const;
-  const facts = parsed(schemas.negativeStock, data);
+  const facts = parsed(kinds.negativeStock.data, data);
   if (!facts) return reviewOnly({ ...look, what: subject, origin: "/catalog" });
   const unit = products.get(facts.productId)?.unit ?? null;
   return reviewOnly({
@@ -29,7 +29,7 @@ const countNote = (differenceMilli: number, text: string): string =>
     : `Sobran ${text}. Puede ser una compra que no se cargó.`;
 
 const countDifference: Look = ({ subject, data, products }) => {
-  const facts = parsed(schemas.countDifference, data);
+  const facts = parsed(kinds.countDifference.data, data);
   const look = {
     kind: "count",
     title: "El conteo no coincide",
@@ -59,7 +59,7 @@ const matchDetail = (suggested: ProductFacts, similarity: number): string =>
 
 const provisionalProduct: Look = ({ subject, data, products }) => {
   const look = { kind: "provisional", title: "Producto provisorio para vincular", what: subject } as const;
-  const facts = parsed(schemas.provisionalProduct, data);
+  const facts = parsed(kinds.provisionalProduct.data, data);
   if (!facts) return reviewOnly({ ...look, alt: "Ver el producto", origin: "/catalog" });
   const suggested = products.get(facts.suggestedId ?? "");
   if (!suggested)

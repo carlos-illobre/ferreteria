@@ -1,5 +1,5 @@
 // Administración (CU-02, RF-CF-02..04; CU-01, RF-US-01, RF-US-11; CU-19, RF-US-18; ADR-0028): the screen, saving
-// the parameters for everyone, the shop's hours (RF-CF-04), the categories of fixed costs, who may sign in and the roles of each person; each with
+// the parameters for everyone, the shop's hours (RF-CF-04), «Datos públicos» (RF-CF-16), the categories of fixed costs, who may sign in and the roles of each person; each with
 // its permission (ADR-0047 §3). Giving and taking a role lets in whoever may give some role: the access module
 // checks the one the case asks for. Each action is audited (ADR-0050): the staff and their roles, the parameters and
 // the categories as they were and are.
@@ -12,6 +12,7 @@ import {
   addCategorySchema,
   removeCategorySchema,
   saveParamsSchema,
+  savePublicDataSchema,
   userEmailSchema,
 } from "@shared/admin/schemas";
 import { userRoleSchema } from "@shared/roles/schemas";
@@ -24,6 +25,7 @@ import { changeUserRole } from "./changeUserRole";
 import { removeCategory } from "./removeCategory";
 import { removeUser } from "./removeUser";
 import { saveParams } from "./saveParams";
+import { savePublicData } from "./savePublicData";
 import { saveShopHours } from "./saveShopHours";
 
 const giving = [
@@ -46,6 +48,12 @@ export const routes = new Hono<AppEnv>()
   )
   .post("/shopHours", allow("params.edit"), audit("admin.shopHoursSaved", { edits: ["param"] }), async (c) =>
     c.json(await saveShopHours(c, await validBody(c, saveShopHoursSchema))),
+  )
+  .post(
+    "/publicData",
+    allow("params.edit"),
+    audit("admin.publicDataSaved", { edits: ["public_setting"] }),
+    async (c) => c.json(await savePublicData(c, await validBody(c, savePublicDataSchema))),
   )
   .post("/addUser", allow("users.manage"), audit("admin.userAdded", { edits: people }), async (c) =>
     c.json(await addUser(c, await validBody(c, userEmailSchema))),

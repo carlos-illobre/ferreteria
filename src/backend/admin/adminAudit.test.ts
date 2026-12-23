@@ -50,6 +50,26 @@ describe("Administración in the audit", () => {
     expect((await lastEntry(app))?.changes.length).toBeGreaterThan(0);
   });
 
+  it("RF-AU-05 RF-CF-16: «Datos públicos», before and after", async () => {
+    const app = await testApp();
+    await post(app, "publicData", { contactEmail: "consultas@ejemplo.com" });
+    await post(app, "publicData", { contactEmail: "otro@ejemplo.com" });
+    expect(await lastEntry(app)).toMatchObject({
+      type: "admin.publicDataSaved",
+      group: "Administración",
+      outcome: "done",
+      changes: [
+        {
+          table: "public_setting",
+          key: { id: "contactEmail" },
+          kind: "update",
+          fields: { value: ["consultas@ejemplo.com", "otro@ejemplo.com"] },
+        },
+      ],
+      targets: [{ kind: "publicSetting", id: "contactEmail", name: "contactEmail" }],
+    });
+  });
+
   it("RF-AU-05, RF-AU-10: a category of fixed costs added and taken out; «Otros» stays, rejected", async () => {
     const app = await testApp();
     await post(app, "addCategory", { name: "Seguros", position: 1 });

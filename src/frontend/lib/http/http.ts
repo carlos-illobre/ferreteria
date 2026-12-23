@@ -1,7 +1,8 @@
 // The one HTTP client of the app (ADR-0028 §6–8): JSON in and out, the contract version on every request,
 // an Idempotency-Key on every action, and failures as a typed HttpError. A feature's api.ts changes only its
 // body to use it. It also carries the device's measures (ADR-0024 §4): how long screens and saves take, and the
-// outages it sees.
+// outages it sees; and on every action the instant the person first tried it (Acted-At, RF-AU-06).
+import { firstTries } from "./firstTries";
 import { HttpError, type HttpErrorKind } from "./HttpError";
 import { httpMetrics } from "./httpMetrics";
 import { httpSettings, type PendingAction } from "./httpSettings";
@@ -10,13 +11,15 @@ import {
   idempotencyKeyHeader,
   type ErrorBody,
 } from "@modules/request-guard/shared/protocol";
+import { actedAtHeader } from "@modules/audit/shared/actedAtHeader";
 
 interface Sent {
   method: "GET" | "POST";
   headers?: Record<string, string>;
   body?: BodyInit | null;
   keepalive?: boolean;
-  // RF-US-29: the actions that go after this one, kept with it if it waits for a confirmation.
+  // RF-US-29: a JSON action as it was sent, and the ones that go after it, kept if it waits for a confirmation.
+  action?: PendingAction;
   after?: PendingAction[];
 }
 
@@ -88,22 +91,20 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
 
 // RF-US-29: a JSON action the server keeps until the person confirms who acts, with the ones that go after it, to
 // hand to confirmAgain.
-const pendingOf = (path: string, { body, headers, after = [] }: Sent): PendingAction[] | null => {
-  const key = headers?.[idempotencyKeyHeader];
-  return typeof body === "string" && key ? [{ path, body, key }, ...after] : null;
-};
+const pendingOf = ({ action, after = [] }: Sent): PendingAction[] | null =>
+  action ? [action, ...after] : null;
 
 // RF-US-29: whether the person confirmed who acts; null when there was nobody to ask (a file, before the app
 // says how).
-const confirmAnswer = async (path: string, sent: Sent): Promise<boolean | null> => {
-  const actions = pendingOf(path, sent);
+const confirmAnswer = async (sent: Sent): Promise<boolean | null> => {
+  const actions = pendingOf(sent);
   const ask = httpSettings.confirmAgain;
   return actions && ask ? Boolean(await ask(actions)) : null;
 };
 
 // Confirmed, the same request goes again; cancelled, it fails as «cancelled»: nothing was done, nothing failed.
 const afterConfirm = async <T>(path: string, sent: Sent, error: HttpError): Promise<T> => {
-  const answer = await confirmAnswer(path, sent);
+  const answer = await confirmAnswer(sent);
   if (answer) return request<T>(path, sent);
   if (answer === null) throw error;
   throw new HttpError({ kind: "cancelled", status: error.status, code: error.code, message: error.message });
@@ -124,14 +125,36 @@ const failed = async <T>(path: string, sent: Sent, response: Response): Promise<
   throw error;
 };
 
+// An action's own headers: its key and the instant it was first tried (RF-AU-06). Once saved, that instant is
+// forgotten: the server has it.
+type Tried = Pick<PendingAction, "key" | "actedAt">;
+const sentOnce = async <T>(path: string, sent: Sent, { key, actedAt }: Tried): Promise<T> => {
+  const headers = { ...sent.headers, [idempotencyKeyHeader]: key, [actedAtHeader]: actedAt };
+  const answer = await request<T>(path, { ...sent, headers });
+  firstTries.forget(key);
+  return answer;
+};
+
 const postAction = <T>(action: PendingAction, after: PendingAction[] = []): Promise<T> =>
-  request<T>(action.path, {
-    method: "POST",
-    body: action.body,
-    keepalive: isHidden(),
-    headers: { "Content-Type": "application/json", [idempotencyKeyHeader]: action.key },
-    after,
-  });
+  sentOnce<T>(
+    action.path,
+    {
+      method: "POST",
+      body: action.body,
+      keepalive: isHidden(),
+      headers: { "Content-Type": "application/json" },
+      action,
+      after,
+    },
+    action,
+  );
+
+const actionOf = (path: string, body: unknown, key: string): PendingAction => ({
+  path,
+  body: JSON.stringify(body),
+  key,
+  actedAt: firstTries.of(key),
+});
 
 // One action of a series: where it goes and its intention.
 export interface PostStep<B> {
@@ -146,15 +169,12 @@ export const http = {
   get: <T>(path: string): Promise<T> => request<T>(path, { method: "GET" }),
   // What the user does: POST /api/<feature>/<action> with the intention, as JSON.
   post: <T>(path: string, body: unknown, key: string = crypto.randomUUID()): Promise<T> =>
-    postAction<T>({ path, body: JSON.stringify(body), key }),
+    postAction<T>(actionOf(path, body, key)),
   // Several actions in turn, each once the one before is saved (onSaved says which). One that waits for a
   // confirmation (RF-US-29) keeps those after it too: on the computer the page goes to confirm, and they all go again
   // when it comes back (again).
   postEach: async <B>(steps: PostStep<B>[], onSaved: (body: B) => void): Promise<void> => {
-    const sent = steps.map(({ path, body }) => ({
-      body,
-      action: { path, body: JSON.stringify(body), key: crypto.randomUUID() },
-    }));
+    const sent = steps.map(({ path, body }) => ({ body, action: actionOf(path, body, crypto.randomUUID()) }));
     for (const [index, { body, action }] of sent.entries()) {
       await postAction(
         action,
@@ -169,9 +189,12 @@ export const http = {
   },
   // A file (an image already shrunk by lib/image, a sheet), as the raw body with its own type (ADR-0026).
   upload: <T>(path: string, file: Blob, key: string = crypto.randomUUID()): Promise<T> =>
-    request<T>(path, {
-      method: "POST",
-      body: file,
-      headers: { "Content-Type": file.type, [idempotencyKeyHeader]: key },
-    }),
+    sentOnce<T>(
+      path,
+      { method: "POST", body: file, headers: { "Content-Type": file.type } },
+      {
+        key,
+        actedAt: firstTries.of(key),
+      },
+    ),
 };

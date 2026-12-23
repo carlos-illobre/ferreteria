@@ -1,6 +1,7 @@
 // What the server accepts from Administración (CU-02, RF-CF-02; RF-US-01; RF-RE-03).
 import { safeParse } from "valibot";
 import { describe, expect, it } from "vitest";
+import { publicSettings } from "./publicSettings";
 import { addCategorySchema, saveParamsSchema, userEmailSchema } from "./schemas";
 
 describe("saveParamsSchema", () => {
@@ -26,5 +27,23 @@ describe("userEmailSchema", () => {
 describe("addCategorySchema", () => {
   it("RF-RE-03: a place past the end of any list is rejected", () => {
     expect(safeParse(addCategorySchema, { name: "Seguros", position: 1001 }).success).toBe(false);
+  });
+});
+
+describe("the public settings' rules", () => {
+  it.each([
+    ["contactEmail", "", true],
+    ["contactEmail", "  ", true],
+    ["contactEmail", "consultas@ejemplo.com", true],
+    ["contactEmail", "consultas@", false],
+    ["issuesRepo", "", true],
+    ["issuesRepo", "ferreteria/pedidos", true],
+    ["issuesRepo", "dueno-1/lectores_v2.0", true],
+    ["issuesRepo", "pedidos", false],
+    ["issuesRepo", "dueno/", false],
+    ["issuesRepo", "dueno_x/pedidos", false],
+    ["issuesRepo", `${"a".repeat(40)}/pedidos`, false],
+  ] as const)("RF-CF-16 RF-LP-02: %s %j valid: %s", (id, text, isValid) => {
+    expect(safeParse(publicSettings[id].schema, text).success).toBe(isValid);
   });
 });

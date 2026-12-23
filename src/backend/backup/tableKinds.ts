@@ -54,6 +54,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   permission_notice: "technical",
   product: "business",
   product_barcode: "business",
+  // ADR-0049 §4: the public settings come back with the database.
+  public_setting: "business",
   purchase_order: "business",
   purchase_order_line: "business",
   receiving: "business",

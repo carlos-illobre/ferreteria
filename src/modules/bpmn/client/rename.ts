@@ -7,11 +7,10 @@ import type { BpmnModel, BpmnNode, Bounds } from "../shared/types";
 import { labelLayout } from "./labelLayout";
 import { mapShared } from "./mapShared";
 import { patchModel } from "./patchModel";
+import { textMetrics } from "./textMetrics";
 
 const forbidden = new RegExp(forbiddenCharacters.source, "gu");
-const labelLetters = 16;
-const letterWidth = 7;
-const lineHeight = 14;
+const { labelLetters, letterWidth, lineHeight } = textMetrics;
 const labelGap = 5;
 
 // Cutting can leave half of a pair of surrogates, so the text is cleaned again after.

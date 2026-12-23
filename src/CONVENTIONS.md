@@ -25,7 +25,8 @@ src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
 src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (percent, plurals, search words)
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
-src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings)
+src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings;
+                                                       firstTries: the Acted-At of each action, RF-AU-06)
 src/frontend/lib/storage/                              the only way into the browser's storage: localValue, sessionValue
                                                        (every key under the build's prefix; ESLint forbids the globals)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
@@ -69,7 +70,8 @@ a folder of `src/backend/` imports another only through `@backend/` and only a c
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
 `@shared/dates` and `@shared/money` (generic ISO-day functions that `shared` rules also need, and money texts the
 backend also writes; ESLint allows only those folders) and a module's `shared/` (modules are the lowest layer:
-`lib/http` takes the header names and `ErrorBody` from `@modules/request-guard/shared/protocol`, ADR-0054 §2–3).
+`lib/http` takes the header names and `ErrorBody` from `@modules/request-guard/shared/protocol`, ADR-0054 §2–3, and
+`Acted-At` from `@modules/audit/shared/actedAtHeader`, ADR-0050 §4).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
 Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;
@@ -244,8 +246,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   0/1; JSON in a text column only for data nobody queries (`anomaly.data`).
 - Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
   keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
-  (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape of its type in
-  `@shared/anomalies/anomalyData` (`openAnomaly` takes a `TypedAnomaly`, Anomalías reads it with the same schema). A
+  (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
+  `@shared/anomalies/kinds/<area>AnomalyKinds.ts`, joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
+  Anomalías reads it with the same schema). Only `backend/app/anomalies.ts` and the glue over the module
+  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
+  `db/schema.ts` (its `AnomalyTables`) and `app/requestGuard.ts` (which answers its `AnomalyError`). A
   use case's test reads what it opened back as the screen shows it (`app/shownAnomalies`). Users are never deleted
   (`removed_at`): what they did keeps saying who (ADR-0023 §6).
 - Invented data: `db/seed/common.ts` (ids in `commonIds.ts`) runs first, then each `db/seed/<feature>.ts`
@@ -370,7 +375,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Cobrar la cuenta / Imputación / Compra saldada | `chargeAccount` / `imputePayment` (`account_imputation`) / `isPurchasePaid` |
 | Lo que canceló un pago / Días sin pagar / Cobrado por mes | `coveredText` / `daysWithoutPaying` / `collectedByMonth` |
 | Costo fijo / Categoría que no se borra («Otros») | fixedCost / `keptCategory` |
-| Anomalía / Lo que guarda cada tipo | anomaly / `anomalyData` (`anomalyDataSchemas`, `TypedAnomaly`) |
+| Anomalía / Lo que guarda cada tipo | anomaly / the kind's `data` (`anomalyKindsById`, `TypedAnomaly`) |
+| Tipo de anomalía / Cuántas veces pasó | `anomalyKind` (`declareKind`, `anomalyCatalog`) / `occurrences` |
 | Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
 | Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |
 | Volver a contar (pedido desde Anomalías) | `askRecount` (`recount`) |
@@ -422,6 +428,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Quién pide la copia (en el horario, la de cierre, a mano) / El tipo de cada copia / Retención / Lo que sigue a una copia buena (copias que faltan, rearmar `backup_run`, la papelera) | `CopyRequest` (`frequent`, `closing`, `manual`) / `copyKindOf` (`pastRuns`) / `retention` (`keepOf`, `surplusOf`, `annualUntil`) / `tidyDrive` (`compareDriveCopies`, `trimCopies`); avisos `noticeAnnualSoon`, `noticeSafekeep` |
 | Restaurar por SSH (`lista`, el simulacro `probar`, restaurar, `desde-archivo`) / Lo que hace la aplicación al restaurar / El aviso al arrancar | `deploy/backup-restore.sh` → `backupRestore.js` (`restoreCommand`, `restoreOrderOf`; `drillRestore` en `data/restore-drill/`) / `prepareRestore` (`restoreProblem`, `fetchCopy`; fila `restore` con `is_notified` 0, en `data/.restore/`) / `restoreNotices` |
 | Estado de «Copias de seguridad» / Hacer una copia ahora / «Ya se está haciendo una copia» / La pantalla se pone al día | `backupOf` (`runsShown`, `driveShown`, `nextShown`, `settingsShown`) / `copyNow` (`startCopy`) / `isAlreadyRunning` / event `backupChanged` |
+| Datos públicos (el correo de Privacidad, el proyecto de los pedidos de lector) / Su copia inicial desde `env` / Su lectura | `PublicData` (`contactEmail`, `issuesRepo`; `publicSettings`, `PublicSettingId`; tabla `public_setting`) / `admin/onStart.ts` / `publicSetting` (`backend/app/`) |
 | Claves de servicios (permiso) / Una clave de la pantalla (su archivo, su variable de `env`, su largo máximo) | `secrets.manage` / `secretCatalog` (`SecretId`, `declareSecrets`; `@shared/secrets`) |
 | Cargada, en la configuración del servidor, sin cargar / Prueba antes de guardar y su rechazo / Su tiempo máximo | `SecretState` (`loaded`, `server`, `missing`) / `SaveSecretAnswer` (`SecretRefusal`: `rejected`, `noAccess`, `unreachable`, `needsRepo`) / `secretTestSeconds` (`secretSettings`) |
 | Aviso de una clave cargada, reemplazada o borrada | `secretLoaded`, `secretReplaced`, `secretDeleted` (`secretNoticeKinds`, lugar `secrets`) |
