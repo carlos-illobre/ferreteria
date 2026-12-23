@@ -21,7 +21,7 @@ const withSecret = (shown: SecretShown): SecretsData => {
 };
 
 const refusals: Record<SecretId, string> = {
-  githubIssues: "GitHub no aceptó esta clave: está vencida o mal copiada. No se guardó.",
+  githubIssuesToken: "GitHub no aceptó esta clave: está vencida o mal copiada. No se guardó.",
   aiKey: "El servicio de lectura no aceptó esta clave: está vencida o mal copiada. No se guardó.",
 };
 

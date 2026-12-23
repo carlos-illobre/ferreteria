@@ -14,7 +14,7 @@ export interface SecretLook {
 }
 
 export const secretLooks: Record<SecretId, SecretLook> = {
-  githubIssues: {
+  githubIssuesToken: {
     name: "Pedidos de lectores",
     use: "La clave de GitHub con la que la aplicación anota los pedidos de lector de planillas nuevas.",
     what: "clave de GitHub",

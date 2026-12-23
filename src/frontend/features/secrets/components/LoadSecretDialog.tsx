@@ -77,7 +77,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
             value={value}
             isSecret
             hasFocus
-            maxLength={500}
+            maxLength={255}
             isInvalid={Boolean(refused)}
             placeholder="Pegala tal como te la dio el servicio"
             onInput={setValue}

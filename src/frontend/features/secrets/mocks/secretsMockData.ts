@@ -15,7 +15,7 @@ const notices: SecretsData["notices"] = [
 export const secretsMockData = {
   default: (): SecretsData => ({
     secrets: [
-      { id: "githubIssues", state: "saved", savedOn: "10/12/2026" },
+      { id: "githubIssuesToken", state: "saved", savedOn: "10/12/2026" },
       { id: "aiKey", state: "missing" },
     ],
     hasIssuesRepo: true,
@@ -24,7 +24,7 @@ export const secretsMockData = {
   // ADR-0049 §3.6: an install that still has it in the server's configuration.
   server: (): SecretsData => ({
     secrets: [
-      { id: "githubIssues", state: "server" },
+      { id: "githubIssuesToken", state: "server" },
       { id: "aiKey", state: "saved", savedOn: "02/12/2026" },
     ],
     hasIssuesRepo: true,
@@ -33,7 +33,7 @@ export const secretsMockData = {
   // RF-LP-02: nothing loaded and no project for the requests yet.
   empty: (): SecretsData => ({
     secrets: [
-      { id: "githubIssues", state: "missing" },
+      { id: "githubIssuesToken", state: "missing" },
       { id: "aiKey", state: "missing" },
     ],
     hasIssuesRepo: false,

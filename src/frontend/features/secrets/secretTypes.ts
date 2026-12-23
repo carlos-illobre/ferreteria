@@ -3,7 +3,7 @@
 import type { PermissionNotice } from "@shared/notices/types";
 
 // The GitHub token of the reader requests (T3) and the key of the chosen AI provider (T4).
-export type SecretId = "githubIssues" | "aiKey";
+export type SecretId = "githubIssuesToken" | "aiKey";
 
 // Loaded from this screen (with its day), only in the server's configuration (env, ADR-0049 §3.6), or missing.
 export type SecretShown =

@@ -29,7 +29,7 @@ export const SecretsCard = ({ data, onLoad, onDelete }: SecretsCardProps): JSX.E
       <SecretRow
         key={secret.id}
         secret={secret}
-        isWaitingRepo={secret.id === "githubIssues" && !data.hasIssuesRepo}
+        isWaitingRepo={secret.id === "githubIssuesToken" && !data.hasIssuesRepo}
         onLoad={() => onLoad(secret.id)}
         onDelete={() => onDelete(secret.id)}
       />
