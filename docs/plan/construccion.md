@@ -2810,6 +2810,8 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
     - «Guardar el mío como copia» crea «<nombre> (copia)», o «(copia N)» si ya está, y guarda en él lo recibido;
     - la lista y el visor dicen quién cambió el diagrama (también una cuenta dada de baja) y cuándo (`whenText`).
   - **`BpmnError`** responde `{ code, message }` con su estado, donde dice «Con las otras secciones».
+  - **Las palabras de los rechazos:** Ferrebress pasa las claves del módulo (`timerEvent`, `subProcess`,
+    `verticalParticipant`…) a sus palabras en castellano («evento de tiempo (2)») en el `message` de `unsupported_elements`.
   - **El tope:** en `fileKinds.ts`, `bpmn` (`application/vnd.bpmn+xml`; texto UTF-8 sin NUL que empieza con `<`, o con
     su BOM; con el tamaño máximo del archivo de configuración de seguridad como tope). En `deploy/site.caddy`,
     `/api/processes/save` con ese tipo y ese `max_size`, con sus pruebas de `deploy/`.
@@ -2937,6 +2939,8 @@ pendiente
       «Guardar el mío como copia» y «Ver cómo quedó»; el aviso de otra persona que guardó o borró (quien solo mira ve el
       dibujo nuevo); «Actualizar» guarda lo no guardado en `sessionValue` y lo recupera, y «Salir» lo borra (RNF-29);
     - traer: `readBpmn` en el dispositivo, con los avisos y rechazos de RF-PN-11 antes de mandar; se puede deshacer;
+    - los rechazos con las palabras en castellano: las claves del módulo (`timerEvent`, `subProcess`…) pasan a «evento de
+      tiempo (2)», «subproceso (1)», como en el servidor (W4);
     - bajar `.bpmn` (`writeBpmn`), PNG y SVG, con el nombre del diagrama, por `blob:`;
     - versiones y «Volver a esta versión»; borrar con `sendWithUndo` desde la lista y desde el diagrama;
     - un `canDo` por acción;
