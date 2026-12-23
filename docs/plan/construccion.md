@@ -1904,7 +1904,7 @@ graph LR
   U6 --> U7
 ```
 
-**U1 · Módulo `es-ar`: montos, números y días** (ADR-0055 §1, §3, §5) — M · pendiente
+**U1 · Módulo `es-ar`: montos, números y días** (ADR-0055 §1, §3, §5) — M · hecha
 - **Depende de:** aprobación del plan; sin otro PR abierto sobre `src/` (regla de horario).
 - **Lee:** ADR-0055 §1, §3 y §8; `src/shared/money/`, `src/shared/dates/`, `src/frontend/lib/format/`; `eslint.config.js`
   (reglas de `src/modules`).
@@ -2882,7 +2882,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
 - **Pruebas:** RF-PN-10, RF-PN-19: el SVG que arma `diagramImage` lleva los colores claros y el fondo blanco, sin
   scripts ni referencias externas, con los nombres escapados. Los `.tsx`, en W10 y en las visuales de D10.
 
-**W7 · Celular: gestos y botones grandes** (RF-PN-16, RNF-06; ADR-0051 §3) — M · pendiente
+**W7 · Celular: gestos y botones grandes** (RF-PN-16, RNF-06; ADR-0051 §3) — M · hecha
 - **Depende de:** W6.
 - **Lee:** ADR-0051 §3 («Celular»), ADR-0009; `src/modules/bpmn/client/`.
 - **Dueña de:** `client/gestures.ts` (eventos de puntero a mover el dibujo, pellizcar, arrastrar, toque y doble toque) y su
@@ -2892,7 +2892,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
   sobre un elemento lo mueve y sobre el fondo mueve el dibujo; un toque elige; un doble toque abre el nombre; levantar un
   dedo a mitad del pellizco no salta el dibujo; la rueda acerca en la compu.
 
-**W8 · Teclado y lector de pantalla** (RF-PN-18; ADR-0051 §3) — M · pendiente
+**W8 · Teclado y lector de pantalla** (RF-PN-18; ADR-0051 §3) — M · hecha
 - **Depende de:** W7 (las dos cambian `BpmnCanvas.tsx` y `ElementPad.tsx`).
 - **Lee:** ADR-0051 §3 («Teclado y lector de pantalla»); `src/modules/bpmn/client/`.
 - **Dueña de:** `client/keyboardMap.ts` y su uso: cada elemento es un `<g tabindex>` con `role="button"` y su

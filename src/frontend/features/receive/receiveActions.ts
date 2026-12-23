@@ -1,5 +1,5 @@
 // CU-13 CU-18 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-05 RF-GE-07 RF-GE-09 RF-GE-10 RNF-08 RF-US-22 ADR-0030 §2
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { canDo } from "@domain/Access/canDo";

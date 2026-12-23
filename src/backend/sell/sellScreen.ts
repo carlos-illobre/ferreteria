@@ -6,7 +6,7 @@ import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { saleCustomers } from "@backend/app/saleCustomers";
 import type { Database } from "@backend/db/schema";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { paymentMethodIds } from "@shared/sell/schemas";
 import type { ManualPriceRecord, SellScreenData } from "@shared/sell/types";

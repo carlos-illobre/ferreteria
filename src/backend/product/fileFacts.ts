@@ -7,7 +7,7 @@ import { lastOrderDiscounts } from "@backend/app/lastOrderDiscounts";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
 import type { ProductBarcode } from "@shared/catalog/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { ManualPriceRecord } from "@shared/sell/types";
 
 type Db = Kysely<Database>;

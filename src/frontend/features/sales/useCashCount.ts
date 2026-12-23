@@ -1,6 +1,6 @@
 // CU-10 RF-VE-09 RF-GE-02
 import { useState } from "preact/hooks";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { useNavigate } from "@lib/router/useNavigate";
 import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { useAfterDelay } from "@lib/ui/useAfterDelay/useAfterDelay";

@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Bars, Button, Empty, showToast, type BarsItem } from "@lib/ui/index";
 import type { PeriodReport } from "@shared/reports/types";
 import { useReports } from "../useReports";

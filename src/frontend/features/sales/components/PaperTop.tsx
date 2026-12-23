@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05 RF-GE-08
 import type { JSX } from "preact";
 import { DateField, Field, FilePick, Help, Icon } from "@lib/ui/index";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import type { Paper } from "../createPaper";

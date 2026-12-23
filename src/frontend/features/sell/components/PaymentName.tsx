@@ -1,8 +1,8 @@
 // CU-09
 // Tile, name (with its surcharge or note) and what the customer pays with it (RF-PR-11).
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
-import { formatPercent } from "@lib/format/formatPercent";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Icon, useFlash } from "@lib/ui/index";
 import type { PaymentMethod } from "@shared/sell/types";
 import { useSell } from "../useSell";

@@ -2,7 +2,7 @@
 // saying how many lines and whether what was read was corrected. Reading the photo, or passing it from the phone,
 // writes nothing: no entry. The supplier's name is personal data (RF-AU-14): the phrase never says it.
 import type { AuditEntrySummary, AuditTypeDeclaration } from "@modules/audit/shared/types";
-import { formatThousands } from "../money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 
 const group = "Recepción";
 

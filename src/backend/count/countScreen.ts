@@ -8,7 +8,7 @@ import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday, CountScreenData, CountSuggestion } from "@shared/count/types";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { countFacts, countPlaces } from "./countFacts";
 import { countProgress } from "@backend/app/countProgress";
 import { countSales, type ProductSales } from "@backend/app/countSales";

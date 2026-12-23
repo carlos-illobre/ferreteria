@@ -1,8 +1,8 @@
 // CU-09
 // «1 un. × $ 15.388»: quantity by unit price; the amount is the exact product, shown to the peso.
 import type { JSX } from "preact";
-import { formatDecimal } from "@lib/format/formatDecimal";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { StepRow, useFlash } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";

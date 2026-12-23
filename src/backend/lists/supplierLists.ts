@@ -4,7 +4,7 @@ import type { Kysely, Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { VatSource } from "@backend/db/tables/lists";
 import { businessDay } from "@backend/app/businessDay";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { SupplierList } from "@shared/lists/types";
 import { importedWhen } from "@backend/app/importedWhen";
 

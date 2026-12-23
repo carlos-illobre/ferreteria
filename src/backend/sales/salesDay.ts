@@ -3,8 +3,8 @@
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { weekdayName } from "@shared/dates/weekdayName";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import type { SalesDay } from "@shared/sales/types";
 import { cashOfDay } from "./cashOfDay";
 import { daySales } from "./daySales";

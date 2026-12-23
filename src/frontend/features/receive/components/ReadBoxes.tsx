@@ -1,11 +1,11 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07
 import type { ComponentChildren, JSX } from "preact";
 import { Help, Input, MiniStat, Pill, Stack } from "@lib/ui/index";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { dayMonthYear } from "@shared/dates/dayMonthYear";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { ORDER_STATUS } from "../receiveTexts";

@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { OrderStatus } from "@shared/orders/types";
 import { isAwaited } from "../orderLook";
 import { arrivalText } from "../orderStatusText";

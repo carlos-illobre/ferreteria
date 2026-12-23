@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { useViewport } from "../useViewport/useViewport";
 import { CalendarPopover } from "./CalendarPopover";
-import { dateText } from "@shared/dates/dateText";
+import { dateText } from "@modules/es-ar/shared/dateText";
 import type { QuickDate } from "./CalendarQuick";
 import styles from "./DateField.module.css";
 

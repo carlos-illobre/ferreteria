@@ -5,7 +5,7 @@
 // Inventario measures (RF-IN-10), so its progress reads only its own sales. Invented names only.
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import { toE4 } from "@shared/units/toE4";
 import type { Database } from "../schema";

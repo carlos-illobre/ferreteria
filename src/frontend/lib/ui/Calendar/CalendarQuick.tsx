@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { Chip } from "../Chip/Chip";
 import type { CalendarProps } from "./Calendar";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { isInRange } from "./calendarDates";
 import styles from "./Calendar.module.css";
 

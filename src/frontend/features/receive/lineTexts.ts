@@ -1,6 +1,6 @@
 // CU-13 RF-CO-07 RF-CO-08 RF-CO-09 RF-IN-09
-import { countText } from "@lib/format/countText";
-import { formatMoney } from "@shared/money/formatMoney";
+import { countText } from "@modules/es-ar/shared/countText";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import type { IconName } from "@lib/ui/index";
 import { isPriceOff, isQuantityOff, type LineCheck } from "@shared/receive/lineCheck";
 import type { OpenOrder, ReceivedLine } from "@shared/receive/types";

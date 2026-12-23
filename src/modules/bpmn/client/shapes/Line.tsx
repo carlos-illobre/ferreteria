@@ -1,6 +1,6 @@
 // RF-PN-02, RF-PN-04, RF-PN-17: a sequence flow or an association, drawn by its parts and marked by its look; drawn
 // again only when it or its look changes. A line drawn anew without a drag (added, or rerouted by undo or the keys)
-// traces itself from its source.
+// traces itself from its source. For the keys and a screen reader (RF-PN-18) it can take the focus and says its label.
 import type { JSX } from "preact";
 import { memo } from "preact/compat";
 import { useLayoutEffect, useRef } from "preact/hooks";
@@ -15,6 +15,7 @@ interface LineProps<T extends BpmnFlow | Association> {
   element: T;
   draw: (element: T) => SvgPart[];
   look: ShapeLook;
+  label: string;
 }
 
 const useTrace = (id: string, waypoints: Point[]): { current: SVGGElement | null } => {
@@ -28,10 +29,22 @@ const useTrace = (id: string, waypoints: Point[]): { current: SVGGElement | null
   return ref;
 };
 
-const LineOf = <T extends BpmnFlow | Association>({ element, draw, look }: LineProps<T>): JSX.Element => {
+const LineOf = <T extends BpmnFlow | Association>({
+  element,
+  draw,
+  look,
+  label,
+}: LineProps<T>): JSX.Element => {
   const ref = useTrace(element.id, element.waypoints);
   return (
-    <g ref={ref} class={shapeClass("bpmnLine", look)} data-id={element.id}>
+    <g
+      ref={ref}
+      class={shapeClass("bpmnLine", look)}
+      data-id={element.id}
+      tabindex={-1}
+      role="button"
+      aria-label={label}
+    >
       <SvgParts parts={draw(element)} />
     </g>
   );

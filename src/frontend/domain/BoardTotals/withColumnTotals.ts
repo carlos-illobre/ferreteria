@@ -1,7 +1,7 @@
 // Each board column with its total: «$ 12.500» under the title on the computer, «Total $ 12.500» above the cards on
 // the phone, nothing when it adds up to 0.
 import type { ComponentChildren } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import type { BoardColumn } from "@lib/ui/index";
 
 export interface ColumnTotals<C extends string, T> {

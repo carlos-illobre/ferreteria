@@ -1,6 +1,6 @@
 // The name with the words typed in bold, so the eye finds why it matched.
 import type { JSX } from "preact";
-import { foldText } from "@lib/format/foldText";
+import { foldText } from "@modules/es-ar/shared/foldText";
 
 export interface MarkedNameProps {
   name: string;

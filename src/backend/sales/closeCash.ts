@@ -16,7 +16,7 @@ import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { toCents } from "@shared/units/toCents";
 import { cashOfDay } from "./cashOfDay";
 import { daySales } from "./daySales";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 
 const openRegister = async (trx: Transaction<Database>, day: string): Promise<number> => {
   const register = await forUpdate(

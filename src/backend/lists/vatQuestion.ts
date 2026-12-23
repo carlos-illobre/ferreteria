@@ -4,8 +4,8 @@
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { businessDay } from "@backend/app/businessDay";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { formatMoney } from "@shared/money/formatMoney";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import type { VatQuestion } from "@shared/lists/types";
 import type { ParsedList } from "./parsedList";
 

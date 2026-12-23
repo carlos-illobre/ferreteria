@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05 RF-VE-06 RF-VE-01
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { foldText } from "@lib/format/foldText";
+import { foldText } from "@modules/es-ar/shared/foldText";
 import { SearchField } from "@lib/ui/index";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { searchProducts } from "@domain/ProductFinder/searchProducts";

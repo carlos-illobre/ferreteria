@@ -1,7 +1,7 @@
 // CU-06 RF-IN-14 RF-LP-08
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
-import { formatThousands } from "@shared/money/formatThousands";
+import { countText } from "@modules/es-ar/shared/countText";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { ChipGroup, Help, Toolbar } from "@lib/ui/index";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { filterProducts } from "../filterProducts";

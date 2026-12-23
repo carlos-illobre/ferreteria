@@ -7,7 +7,7 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { githubIssues, issueTarget } from "@backend/app/githubIssues";
 import type { AskParser, ParserAsked } from "@shared/anomalies/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { pendingSheet } from "./pendingSheet";
 import { sheetIssue } from "./sheetIssue";
 

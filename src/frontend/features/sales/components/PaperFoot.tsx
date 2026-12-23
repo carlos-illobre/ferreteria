@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
-import { formatMoney } from "@shared/money/formatMoney";
+import { countText } from "@modules/es-ar/shared/countText";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, OverlayFoot } from "@lib/ui/index";
 import type { PaperCheck } from "../paperCheck";
 import text from "@lib/theme/text.module.css";

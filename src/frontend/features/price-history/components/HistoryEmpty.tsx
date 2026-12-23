@@ -1,6 +1,6 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import text from "@lib/theme/text.module.css";
 import { Empty } from "@lib/ui/index";
 import { useHistory } from "../useHistory";

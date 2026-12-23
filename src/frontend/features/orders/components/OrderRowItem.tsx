@@ -1,7 +1,7 @@
 // CU-12 RF-CO-01 RF-CO-06
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
-import { formatMoney } from "@shared/money/formatMoney";
+import { countText } from "@modules/es-ar/shared/countText";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Icon, Pill, TableCell, TableRow, Tile } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import type { OrderRow } from "../createOrders";

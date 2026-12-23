@@ -3,7 +3,7 @@
 import type { Selectable } from "kysely";
 import { fileUrl } from "@backend/app/fileUrl";
 import type { Database } from "@backend/db/schema";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { OrderLine } from "@shared/orders/types";
 import { fromE2 } from "@shared/units/fromE2";
 

@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
-import { isoOf } from "@shared/dates/isoOf";
+import { isoOf } from "@modules/es-ar/shared/isoOf";
 import { addMonths, monthDays, monthOf, MONTHS, type Month } from "./calendarDates";
 import { CalendarDays } from "./CalendarDays";
 import { CalendarQuick, type QuickDate } from "./CalendarQuick";

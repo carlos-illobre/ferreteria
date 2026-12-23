@@ -1,7 +1,7 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
 import text from "@lib/theme/text.module.css";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import type { PriceChangeKind } from "@shared/lists/priceChangeKind";
 import { useHistory } from "../useHistory";
 import local from "./historyText.module.css";

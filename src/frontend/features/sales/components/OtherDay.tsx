@@ -1,7 +1,7 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
 import { CalendarPopover, useViewport } from "@lib/ui/index";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { useSales } from "../useSales";
 
 // «Ver otro día»: the calendar up to today, on the day shown (yesterday, from today); today goes back

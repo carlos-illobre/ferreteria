@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import text from "@lib/theme/text.module.css";
 import { Amount, Button, Card, CardBody, Hero, Page, useFlash } from "@lib/ui/index";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";

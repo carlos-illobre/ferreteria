@@ -2,7 +2,7 @@
 // checked by the server. Amounts in pesos without VAT; the supplier by its name, one of the list.
 import * as v from "valibot";
 import { boundedText } from "../bounds/boundedText";
-import { isoDaySchema } from "../dates/isoDaySchema";
+import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import { readingUsedSchema } from "../reading/readingUsedSchema";
 
 const textSchema = boundedText(200);

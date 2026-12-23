@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { CalendarPopover } from "@lib/ui/index";
 import { scanSample } from "@domain/CameraSample/scanSample";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { arrivalQuick } from "../arrivalQuick";
 import { lineKey } from "../lineKey";
 import { useOrder } from "../useOrder";

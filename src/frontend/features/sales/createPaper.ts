@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05
 import { signal, type Signal } from "@preact/signals";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import type { NotebookLine, NotebookPage } from "@shared/sales/types";
 import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
 

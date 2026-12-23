@@ -1,5 +1,5 @@
 // CU-12: an order's days as the screens say them («hoy», «el 05/12»).
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { Order } from "@shared/orders/types";
 
 // «hoy» or «el 05/12».

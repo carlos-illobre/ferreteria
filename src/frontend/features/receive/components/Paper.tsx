@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02
 import type { JSX } from "preact";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import type { DeliveryPhoto } from "../mocks/deliveryPhoto";
 import styles from "./Paper.module.css";
 

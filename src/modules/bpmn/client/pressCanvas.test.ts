@@ -3,18 +3,19 @@ import { describe, expect, it } from "vitest";
 import { defaultBpmnLimits } from "../shared/bpmnLimits";
 import { atPoint, fewElements, openCanvas } from "./canvasFixtures";
 import type { CanvasState } from "./canvasState";
-import { pooledProcess } from "./editorFixtures";
+import { pooledProcess, simpleProcess } from "./editorFixtures";
 import { pressCanvas } from "./pressCanvas";
 
 const model = pooledProcess();
 const press = (
   state: CanvasState,
   { x, y }: { x: number; y: number },
-  more: { isShift?: boolean; isEdit?: boolean } = {},
+  more: { isShift?: boolean; isTouch?: boolean; isEdit?: boolean } = {},
 ) =>
   pressCanvas(state, {
     at: atPoint({ x, y }),
     isShift: false,
+    isTouch: false,
     isEdit: true,
     limits: defaultBpmnLimits,
     ...more,
@@ -92,11 +93,27 @@ describe("pressCanvas (RF-PN-05)", () => {
     const { state, refusal } = pressCanvas(before, {
       at: atPoint({ x: 400, y: 225 }),
       isShift: false,
+      isTouch: false,
       isEdit: true,
       limits: fewElements(12),
     });
     expect(refusal?.code).toBe("too_many_elements");
     expect(state.steps).toBe(before.steps);
     expect(state.creating).toBeNull();
+  });
+
+  it("reaches a line 22 px away with a finger and 6 px with the mouse (RF-PN-16, RNF-06)", () => {
+    const simple = openCanvas(simpleProcess());
+    expect(press(simple, { x: 160, y: 121 }, { isTouch: true }).state.selected).toEqual(["Flow_a"]);
+    expect(press(simple, { x: 160, y: 121 }).state.selected).toEqual([]);
+    expect(press(simple, { x: 160, y: 123 }, { isTouch: true }).state.selected).toEqual([]);
+  });
+
+  it("keeps the shapes' reach for a finger, and a shape wins over a line it touches (RF-PN-16, RNF-06)", () => {
+    const simple = openCanvas(simpleProcess());
+    expect(press(simple, { x: 196, y: 100 }, { isTouch: true }).state.selected).toEqual(["Task"]);
+    expect(press(simple, { x: 185, y: 100 }, { isTouch: true }).state.selected).toEqual(["Flow_a"]);
+    expect(press(simple, { x: 250, y: 160 }, { isTouch: true }).state.selected).toEqual(["Link"]);
+    expect(press(simple, { x: 250, y: 145 }, { isTouch: true }).state.selected).toEqual(["Task"]);
   });
 });

@@ -1,6 +1,6 @@
 // CU-08 CU-11 RF-IN-08 RF-IN-12 RNF-08
 import type { JSX } from "preact";
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Button, Field, Overlay, OverlayFoot, Stack, Stepper } from "@lib/ui/index";
 import type { WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";

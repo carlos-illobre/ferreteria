@@ -1,7 +1,7 @@
 // RF-LP-16: the offers of a supplier's list still in force today, by product, shown while ordering (never in Vender).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { Offer } from "@shared/orders/types";
 
 export const offersOf = async (

@@ -1,13 +1,13 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09 RF-GE-10 RF-US-22
 import type { JSX } from "preact";
 import { Button, Disclosure, Field, Input, Notice, Pill } from "@lib/ui/index";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { UnreadNotice } from "@domain/ReceiptUpload/UnreadNotice";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@lib/theme/text.module.css";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
 import { ORDER_STATUS, totalText } from "../receiveTexts";

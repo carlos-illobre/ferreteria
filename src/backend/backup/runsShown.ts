@@ -5,7 +5,7 @@ import type { Kysely } from "kysely";
 import * as v from "valibot";
 import { backupReasons } from "@shared/backup/backupReasons";
 import type { BackupData, BackupOperation, BackupRunShown } from "@shared/backup/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
 import { whenText } from "@backend/app/whenText";

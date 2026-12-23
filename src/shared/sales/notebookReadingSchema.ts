@@ -1,7 +1,7 @@
 // RF-VE-05, ADR-0034 §3: what the AI reads from the photo of a notebook page of paper sales, before its lines
 // are linked to the catalog and the customers. Null when it cannot be read («?»). Amounts in pesos.
 import * as v from "valibot";
-import { isoDaySchema } from "../dates/isoDaySchema";
+import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import type { PaymentMethodId } from "../sell/types";
 
 const paymentMethods = ["cash", "mp", "transfer", "debit", "credit", "account"] satisfies PaymentMethodId[];

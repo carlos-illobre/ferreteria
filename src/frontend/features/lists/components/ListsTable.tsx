@@ -1,7 +1,7 @@
 // CU-04 RF-LP-02 RF-LP-04 RF-LP-05 RF-LP-06 RF-LP-16 RF-LP-18
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
-import { formatThousands } from "@shared/money/formatThousands";
+import { countText } from "@modules/es-ar/shared/countText";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import text from "@lib/theme/text.module.css";
 import { Empty } from "@lib/ui/index";
 import { Pill, Table, TableCell, TableRow } from "@lib/ui/index";

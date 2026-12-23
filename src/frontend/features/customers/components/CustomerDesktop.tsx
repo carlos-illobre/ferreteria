@@ -1,6 +1,6 @@
 // CU-14 RF-CC-02 RF-CC-04 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { Columns, Empty, Help, Segmented, Table, Toolbar } from "@lib/ui/index";
 import type { AccountView } from "../createAccount";
 import { hasChargeSide } from "../hasChargeSide";

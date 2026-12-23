@@ -1,5 +1,5 @@
 // CU-12: the line under an order's supplier: its number and when it was started or sent.
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { Order } from "@shared/orders/types";
 import { onDay } from "./orderDates";
 

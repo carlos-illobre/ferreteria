@@ -1,7 +1,7 @@
 // CU-08 CU-11 RF-IN-06 RF-IN-07 RNF-08
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Button, Field, Input, Overlay, OverlayFoot, saveWithUndo, useViewport } from "@lib/ui/index";
 import type { StockPlace } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";

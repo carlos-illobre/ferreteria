@@ -5,7 +5,7 @@
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { productSearchText } from "@shared/catalog/productSearchText";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { Database } from "../schema";
 
 const id = (n: number): string => `00000000-0000-7000-8000-${String(n).padStart(12, "0")}`;

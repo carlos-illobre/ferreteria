@@ -7,7 +7,7 @@ import { countProgress } from "@backend/app/countProgress";
 import { countSales } from "@backend/app/countSales";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { BusinessToday } from "@shared/reports/types";
 
 type Progress = Pick<BusinessToday, "countedShare" | "countedProducts" | "countedValue">;

@@ -1,6 +1,6 @@
 // RF-CF-09, ADR-0048 §6: the next time the shop opens or closes, strictly after an instant (the copies count their
 // hours from the opening and the closing copy from the closing). null when no day opens.
-import { addDays } from "../dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { ShopDay, ShopHours } from "./shopHours";
 import { shopTime } from "./shopTime";
 

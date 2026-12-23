@@ -3,8 +3,8 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { customers } from "@domain/mocks/customers";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { today } from "@domain/mocks/today";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { weekdayName } from "@shared/dates/weekdayName";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import { expectedWith } from "@shared/sales/cashTotals";
 import type {
   CashClose,

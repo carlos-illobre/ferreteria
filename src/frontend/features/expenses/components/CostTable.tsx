@@ -1,9 +1,9 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@lib/theme/text.module.css";
 import { Pill, Table, TableCell, TableRow, Tile } from "@lib/ui/index";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { CostRow } from "../costRows";
 import { useExpenses } from "../useExpenses";
 

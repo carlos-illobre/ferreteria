@@ -10,7 +10,7 @@ import type { Database } from "@backend/db/schema";
 import { accountDebt } from "@shared/customers/accountDebt";
 import { initialsOf } from "@shared/customers/initialsOf";
 import type { AccountProduct, CustomerAccount } from "@shared/customers/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { accountPayments, type PaymentOf } from "./accountPayments";
 import { lastPurchaseText } from "./lastPurchaseText";
 import { owingDays } from "./owingDays";

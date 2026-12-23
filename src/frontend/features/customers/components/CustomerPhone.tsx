@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-03 RF-CC-04 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
 import { canDo } from "@domain/Access/canDo";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { useNavigate } from "@lib/router/useNavigate";
 import {
   ActionBar,

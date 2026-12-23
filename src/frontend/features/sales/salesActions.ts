@@ -1,10 +1,10 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-12 RF-GE-05
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 // The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
 import { showFailure } from "@lib/ui/Toast/showFailure";
 import { replaceById } from "@shared/arrays/replaceById";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { DaySale, PaperSales, ReturnSale } from "@shared/sales/types";
 import { getSalesDay, savePaperSales, saveReturn, saveVoid } from "./api";
 import { cashActions, type CashActions } from "./cashActions";

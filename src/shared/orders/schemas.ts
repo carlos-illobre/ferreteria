@@ -2,7 +2,7 @@
 // server.
 import * as v from "valibot";
 import { idSchema } from "../bounds/idSchema";
-import { isoDaySchema } from "../dates/isoDaySchema";
+import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import type { OrderStatus } from "./types";
 
 // An order by its correlative number, as the screens say it («P-0045»).

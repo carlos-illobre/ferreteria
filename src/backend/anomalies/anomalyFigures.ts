@@ -1,5 +1,5 @@
 // CU-03: quantities and percentages as Anomalías shows them, es-AR («9 un.», «2,5 m», «7 %»), the same way the
-// screens' lib/format writes them; amounts go through @shared/money/formatMoney.
+// screens write them with es-ar; amounts go through @modules/es-ar/shared/formatMoney.
 import type { SaleUnit } from "@shared/sell/types";
 
 const thousands = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });

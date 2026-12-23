@@ -1,6 +1,6 @@
 // CU-11 RF-IN-05 RF-AN-03
 import type { JSX } from "preact";
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Notice } from "@lib/ui/index";
 import { isCountDifferent } from "@shared/count/isCountDifferent";
 import { useCount } from "../useCount";

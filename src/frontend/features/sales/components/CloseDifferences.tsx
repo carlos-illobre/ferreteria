@@ -1,7 +1,7 @@
 // CU-10
 // «Faltaron $ 2.000 en efectivo: quedó en Anomalías.» (RF-VE-09).
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import type { CashDifference } from "@shared/sales/types";
 import { methodPlace } from "../methodPlace";
 
