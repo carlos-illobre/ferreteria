@@ -2856,7 +2856,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
     RNF-30).
 
 **W6 · Lienzo, figuras e imágenes** (RF-PN-02, RF-PN-03, RF-PN-05, RF-PN-10, RF-PN-17, RF-PN-19, RF-PN-21; ADR-0051 §3,
-§6 y §10) — L · pendiente
+§6 y §10) — L · hecha
 - **Depende de:** W5.
 - **Lee:** ADR-0051 §1, §3, §6 y §10, ADR-0014; `docs/ux/lineamientos.md` («Movimiento»); `src/modules/bpmn/`; la CSP de
   `deploy/site.caddy`.

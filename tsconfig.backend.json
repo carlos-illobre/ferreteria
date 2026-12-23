@@ -21,5 +21,6 @@
       "@modules/*": ["./src/modules/*"]
     }
   },
-  "include": ["src/backend", "src/shared", "src/modules"]
+  "include": ["src/backend", "src/shared", "src/modules"],
+  "exclude": ["src/modules/*/client"]
 }
