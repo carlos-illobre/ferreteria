@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { Kysely } from "kysely";
+import { securityLimits } from "@shared/security/securityLimits";
 import { secretsDirOf, writeSecret } from "@backend/app/secretFiles";
 import { testApp } from "@backend/app/testApp";
 import { openDatabase } from "@backend/db/dialect";
@@ -70,6 +71,7 @@ export const copyBench = async (mark = thisMark("2026-12-16T15:00:00.000Z")): Pr
     env: copyEnv,
     google,
     freeSpace: async () => 50,
+    restoreBytes: securityLimits.restoreDatabaseBytes,
   };
   const copies = (): FakeDriveFile[] =>
     [...drive.files.values()].filter(

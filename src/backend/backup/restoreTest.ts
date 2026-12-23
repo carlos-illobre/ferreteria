@@ -1,6 +1,7 @@
 // The automatic restore test (RF-CF-18, RF-CF-13, ADR-0048 §10), for the timer (C13): one at a time with the copies,
-// it downloads the last good copy and the oldest one kept, checks each (checkCopy) in data/restore-test/, never
-// beside the live database, and times both together. Each copy that fails, and a test slower than the setting, go
+// and only with the free space of a copy (§8), it downloads the last good copy and the oldest one kept, checks each
+// (checkCopy, against its backup_run's SHA-256 too) in data/restore-test/, never beside the live database, and times
+// both together. Each copy that fails, and a test slower than the setting, go
 // through reportBackupProblem saying which and why. Whatever happens, what it downloaded goes.
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -16,6 +17,7 @@ import { DriveError } from "./drive/driveError";
 import type { DriveFile } from "./drive/driveFile";
 import { openDrive } from "./drive/openDrive";
 import { forgetCutDrive } from "./forgetCutDrive";
+import { hasRoom } from "./hasRoom";
 import { readBackupSettings } from "./readBackupSettings";
 import { reportBackupProblem } from "./reportBackupProblem";
 import { startBackupRun } from "./startBackupRun";
@@ -36,7 +38,7 @@ interface TestRun extends CopyContext {
 
 interface Failed {
   copy: TestedCopy;
-  reason: CopyCheckFailure;
+  reason: Exclude<CopyCheckFailure, "otherTarget">;
 }
 
 const folderOf = async (run: TestRun): Promise<string> => {
@@ -57,7 +59,7 @@ const testOne = async (
   run: TestRun,
   { drive, files }: Testing,
   copy: TestedCopy,
-): Promise<CopyCheckFailure | null> => {
+): Promise<Failed["reason"] | null> => {
   await rm(run.work, { recursive: true, force: true });
   await mkdir(run.work, { recursive: true });
   const bytes = await drive.download(copy.driveFileId);
@@ -65,7 +67,18 @@ const testOne = async (
   const manifestFile = files.find(({ name }) => name === manifestName);
   const manifest = manifestFile ? await drive.download(manifestFile.id) : Buffer.alloc(0);
   const file = join(run.work, "copy.db");
-  return checkCopy({ bytes, manifest, file, migrations: run.migrations });
+  const { target, migrations, restoreBytes: maxBytes } = run;
+  const failure = await checkCopy({
+    bytes,
+    manifest,
+    file,
+    migrations,
+    target,
+    sha256: copy.sha256,
+    maxBytes,
+  });
+  // In this server's own folder, a .json of another app or environment is a copy changed in Drive.
+  return failure === "otherTarget" ? "testDownloadChanged" : failure;
 };
 
 const testAll = async (run: TestRun, settings: BackupSettingValues): Promise<Failed[]> => {
@@ -106,8 +119,14 @@ const alertSlow = async (run: TestRun, settings: BackupSettingValues): Promise<v
   await reportBackupProblem(run.db, { reason: "testSlow", params: { minutes }, now });
 };
 
+const noSpace = async (run: TestRun): Promise<"failed"> => {
+  await reportBackupProblem(run.db, { runId: run.runId, reason: "noSpace", params: {}, now: run.clock() });
+  return "failed";
+};
+
 const test = async (run: TestRun): Promise<"done" | "failed"> => {
   const settings = await readBackupSettings(run.db, run.target.environment);
+  if (!(await hasRoom(run, settings))) return noSpace(run);
   const failed = await testAll(run, settings);
   await endTest(run, failed);
   await alertSlow(run, settings);

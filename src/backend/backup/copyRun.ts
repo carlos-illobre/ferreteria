@@ -5,13 +5,15 @@ import type { Database } from "@backend/db/schema";
 import type { CopyTarget } from "./copyTarget";
 import type { DriveDeps } from "./drive/driveFetch";
 
-// The timer (C13) and «Hacer una copia ahora» (C16) pass the server's env, fetch and the disk's free space; tests, an
-// invented Google and disk.
+// The timer (C13), «Hacer una copia ahora» (C16) and the restore command pass the server's env, fetch, the disk's free
+// space and the most a copy may decompress to; tests, an invented Google and disk.
 export interface CopyContext extends StartContext {
   env: Record<string, string | undefined>;
   google: Pick<DriveDeps, "fetch" | "wait">;
   // The free space of the disk that holds a folder, in percent (ADR-0048 §8).
   freeSpace: (dir: string) => Promise<number>;
+  // securityLimits.restoreDatabaseBytes: the restore test and the restore never decompress more (ADR-0048 §10, §12).
+  restoreBytes: number;
 }
 
 export interface CopyRun extends CopyContext {

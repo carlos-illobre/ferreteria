@@ -4,13 +4,14 @@
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rm, stat } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { snapshotFacts, takeSnapshot, type SnapshotFacts } from "@backend/db/backupSnapshot";
 import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
+import { hasRoom } from "./hasRoom";
 import type { GoodCopy } from "./lastGoodCopy";
 import { tableKinds } from "./tableKinds";
 
@@ -43,8 +44,7 @@ const isSkipped = (run: CopyRun, { settings, last }: Preparing, raw: RawSnapshot
   run.kind !== "manual" && settings.backupSkipUnchanged === 1 && last?.rawSha256 === raw.sha256;
 
 const snapshotOf = async (run: CopyRun, settings: BackupSettingValues): Promise<string> => {
-  if ((await run.freeSpace(dirname(run.filesDir))) < settings.backupFreeSpacePercent)
-    throw new CopyFailure("noSpace");
+  if (!(await hasRoom(run, settings))) throw new CopyFailure("noSpace");
   await rm(run.work, { recursive: true, force: true });
   await mkdir(run.work, { recursive: true });
   const file = join(run.work, "snapshot.db");
