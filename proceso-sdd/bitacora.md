@@ -896,3 +896,11 @@ Las entradas no hablan del producto, solo del proceso.
   instalación aparte, para que los datos reales sigan en una sola máquina.
 - **Decisión de proceso:** una pregunta del agente puede abrir una ampliación nueva. Esa ampliación sigue el proceso de
   la Constitución 2.4 (análisis, diseño, plan, construcción y auditoría de seguridad), aunque haya nacido de un detalle.
+
+## Entrada 66 — Permisos nuevos que se ven en Roles
+
+- **Le gustó:** aprobó el grupo «Procesos» en la pantalla Roles al verlo en capturas («Apruebo Procesos»).
+- **Corrección:** un agente abrió un PR que cambiaba Roles sin parar a pedir aprobación: sumar permisos al catálogo
+  cambia esa pantalla sola. Desde ahora, declarar permisos nuevos cuenta como cambio visible.
+- **Decisión de proceso:** los agentes no usan `git stash`, porque se comparte entre las carpetas de trabajo y uno se
+  llevó por error lo guardado por otros.
