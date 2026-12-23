@@ -2194,7 +2194,7 @@ ADR-0050 §2 a §4 y §8, ADR-0047 §1 y §8) — L · hecha
   - ADR-0047 §1: `onPermissionUsed` recibe el permiso de `allow` y el de cada control; sin él, `access` anda igual;
   - `migrate.test.ts` con las tablas del módulo; las pruebas de siempre sin cambios.
 
-**H4 · Hora del dispositivo** (RF-AU-06, RF-GE-03, RF-US-29; ADR-0050 §4) — S · pendiente
+**H4 · Hora del dispositivo** (RF-AU-06, RF-GE-03, RF-US-29; ADR-0050 §4) — S · hecha
 - **Depende de:** H3 y G5. Sin otro PR abierto sobre `lib/http`.
 - **Lee:** ADR-0050 §4 «Dónde», RNF-15; `src/frontend/lib/http/`, el cobro que espera la conexión, el pedido que se
   repite después de confirmar; `src/backend/app/audit.ts`.

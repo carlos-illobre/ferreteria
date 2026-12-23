@@ -53,6 +53,7 @@ const action = (roleId: string): PendingAction => ({
   path: "/api/admin/giveRole",
   body: JSON.stringify({ email: "usuario2@ejemplo.com", roleId }),
   key: `key-${roleId}`,
+  actedAt: "2026-12-16T14:58:00.000Z",
 });
 
 describe("what waits for the confirmation (RF-US-29)", () => {

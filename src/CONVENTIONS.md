@@ -25,7 +25,8 @@ src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
 src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (percent, plurals, search words)
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
-src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings)
+src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings;
+                                                       firstTries: the Acted-At of each action, RF-AU-06)
 src/frontend/lib/storage/                              the only way into the browser's storage: localValue, sessionValue
                                                        (every key under the build's prefix; ESLint forbids the globals)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
@@ -69,7 +70,8 @@ a folder of `src/backend/` imports another only through `@backend/` and only a c
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
 `@shared/dates` and `@shared/money` (generic ISO-day functions that `shared` rules also need, and money texts the
 backend also writes; ESLint allows only those folders) and a module's `shared/` (modules are the lowest layer:
-`lib/http` takes the header names and `ErrorBody` from `@modules/request-guard/shared/protocol`, ADR-0054 §2–3).
+`lib/http` takes the header names and `ErrorBody` from `@modules/request-guard/shared/protocol`, ADR-0054 §2–3, and
+`Acted-At` from `@modules/audit/shared/actedAtHeader`, ADR-0050 §4).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
 Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;

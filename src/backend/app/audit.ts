@@ -2,11 +2,13 @@
 // tables its routes change by hand, both joined by glob; who acted (the session's account, read once the handler
 // ends: RF-AU-04; the sign-in module leaves it there on the public routes that let someone in); from where (the
 // device, the session's ref, which signs nobody in, the IP of ADR-0043 §3 and the route that answered, as declared:
-// RF-AU-07); why (auditReasons, RF-AU-08); and what is no action of a person (RF-AU-11, ADR-0050
+// RF-AU-07; and the device's instant of the Acted-At header, RF-AU-06); why (auditReasons, RF-AU-08); and what is no action of a person (RF-AU-11, ADR-0050
 // §4): 401, the confirm_needed before confirming and the refusals the screens never cause (they go to Anomalías). A
 // repeated answer of the Idempotency-Key never reaches a route, so it writes nothing either. strict in tests and
 // development: what the module cannot read throws there.
+import type { Context } from "hono";
 import { routePath } from "hono/route";
+import { actedAtHeader } from "@modules/audit/shared/actedAtHeader";
 import type { AuditSetup } from "@modules/audit/server/auditSetup";
 import { createAudit } from "@modules/audit/server/createAudit";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";
@@ -17,6 +19,20 @@ import { auditTables } from "./auditTables";
 import { clientIp } from "./clientIp";
 import { newId } from "./newId";
 import { suspiciousCodes } from "./suspiciousCodes";
+
+// RF-AU-06, ADR-0050 §4: the device's instant counts only within the week the shop's internet may be down (RNF-15,
+// with a day of margin) and a few minutes of a clock ahead; any other is no instant at all.
+const deviceDaysBefore = 8;
+const deviceMinutesAfter = 5;
+const minuteMs = 60_000;
+
+const deviceAtOf = (c: Context<AppEnv>): string | null => {
+  const at = Date.parse(c.req.header(actedAtHeader) ?? "");
+  const now = c.var.clock().getTime();
+  const isWithin =
+    at >= now - deviceDaysBefore * 24 * 60 * minuteMs && at <= now + deviceMinutesAfter * minuteMs;
+  return isWithin ? new Date(at).toISOString() : null;
+};
 
 const skippedCodes = new Set(["confirm_needed", ...suspiciousCodes]);
 
@@ -31,7 +47,7 @@ export const auditSetup: AuditSetup<AppEnv> = {
     sessionRef: c.var.session.ref,
     ip: clientIp(c),
     route: `${c.req.method} ${routePath(c)}`,
-    deviceAt: null,
+    deviceAt: deviceAtOf(c),
   }),
   reasonsOf: auditReasons,
   skip: (_, { status, code }) => status === 401 || skippedCodes.has(code ?? ""),

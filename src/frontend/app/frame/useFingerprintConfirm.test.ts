@@ -19,7 +19,9 @@ afterEach(() => {
 
 describe("confirming with the fingerprint (RF-US-29)", () => {
   it("RF-US-29 (audit UI-6): confirmed, the change goes again and nothing says it saved yet", async () => {
-    const asked = confirmAgain([{ path: "/api/admin/giveRole", body: "{}", key: "key-1" }]);
+    const asked = confirmAgain([
+      { path: "/api/admin/giveRole", body: "{}", key: "key-1", actedAt: "2026-12-16T14:58:00.000Z" },
+    ]);
     runHook(useFingerprintConfirm).confirm();
     expect(await asked).toBe(true);
     expect(frameAlerts.powerConfirm.value).toBeNull();
