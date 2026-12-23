@@ -94,6 +94,9 @@ export const saveCodeApproval: (code: string) => Promise<void> = async () => moc
 // «Salir».
 export const deleteSession = async (): Promise<void> => undefined;
 
+// RF-AU-10: there is no audit without the server.
+export const saveConfirmCancelled = async (): Promise<void> => undefined;
+
 // RF-US-31: the invented account is never taken away.
 export const listenAccountRemoved: (listener: () => void) => () => void = () => () => undefined;
 

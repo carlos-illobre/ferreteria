@@ -1,7 +1,8 @@
 // Where Ferrebress plugs in the audit module (ADR-0050 §2), the one file that does: the catalogue of types and the
 // tables its routes change by hand, both joined by glob; who acted (the session's account, read once the handler
-// ends: RF-AU-04); from where (the device, the session's ref, which signs nobody in, the IP of ADR-0043 §3 and the
-// route as declared: RF-AU-07); why (auditReasons, RF-AU-08); and what is no action of a person (RF-AU-11, ADR-0050
+// ends: RF-AU-04; the sign-in module leaves it there on the public routes that let someone in); from where (the
+// device, the session's ref, which signs nobody in, the IP of ADR-0043 §3 and the route that answered, as declared:
+// RF-AU-07); why (auditReasons, RF-AU-08); and what is no action of a person (RF-AU-11, ADR-0050
 // §4): 401, the confirm_needed before confirming and the refusals the screens never cause (they go to Anomalías). A
 // repeated answer of the Idempotency-Key never reaches a route, so it writes nothing either. strict in tests and
 // development: what the module cannot read throws there.
@@ -23,13 +24,13 @@ export const auditSetup: AuditSetup<AppEnv> = {
   catalog: auditTypeCatalog,
   tables: auditTables,
   dbOf: (c) => c.var.db,
-  // The public routes (signing in) run without a session: nobody, so nothing is written and where is never asked.
+  // A public route has a session only once the sign-in module let someone in: otherwise nobody, nothing written.
   whoOf: (c) => (c.var.session as SignedInSession | undefined)?.userId ?? null,
   whereOf: (c) => ({
     device: c.var.session.device,
     sessionRef: c.var.session.ref,
     ip: clientIp(c),
-    route: `${c.req.method} ${routePath(c, -1)}`,
+    route: `${c.req.method} ${routePath(c)}`,
     deviceAt: null,
   }),
   reasonsOf: auditReasons,

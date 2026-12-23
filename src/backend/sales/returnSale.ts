@@ -6,6 +6,7 @@ import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { businessDay } from "@backend/app/businessDay";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
@@ -17,6 +18,7 @@ import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { DaySale, ReturnSale } from "@shared/sales/types";
 import { formatMoney } from "@shared/money/formatMoney";
+import { saleTarget } from "@shared/sell/saleTarget";
 import { listedSale, saleLines, saleNotFound, type SaleLineLeft } from "./saleLines";
 
 interface Returned {
@@ -51,12 +53,30 @@ const amountOf = (returned: Returned[], lines: SaleLineLeft[], totalCents: numbe
   return Math.round((totalCents * value) / sold);
 };
 
+// Each line that comes back, and its stock with it.
+const giveBack = async (
+  trx: Transaction<Database>,
+  returned: Returned[],
+  { returnId, userId, now }: { returnId: string; userId: string; now: Date },
+): Promise<void> => {
+  for (const { line, quantityMilli } of returned) {
+    await trx
+      .insertInto("sale_return_line")
+      .values({ return_id: returnId, sale_line_id: line.id, quantity_milli: quantityMilli })
+      .execute();
+    await moveStock(trx, {
+      ...{ kind: "return", productId: line.productId, quantityMilli },
+      ...{ originId: returnId, userId, now },
+    });
+  }
+};
+
 export const returnSale = async (c: Context<AppEnv>, wanted: ReturnSale): Promise<DaySale> => {
   const { db } = c.var;
   const now = c.var.clock();
   const { userId } = c.var.session;
   const returnId = newId(now);
-  const day = await db.transaction().execute(async (trx) => {
+  const { sale, returned } = await db.transaction().execute(async (trx) => {
     const sale = await lockedSale(trx, wanted.saleId);
     const lines = await saleLines(trx, wanted.saleId);
     const returned = returnedLines(lines, wanted.lines);
@@ -68,23 +88,19 @@ export const returnSale = async (c: Context<AppEnv>, wanted: ReturnSale): Promis
         ...{ created_at: now.toISOString(), day: businessDay(now) },
       })
       .execute();
-    for (const { line, quantityMilli } of returned) {
-      await trx
-        .insertInto("sale_return_line")
-        .values({ return_id: returnId, sale_line_id: line.id, quantity_milli: quantityMilli })
-        .execute();
-      await moveStock(trx, {
-        ...{ kind: "return", productId: line.productId, quantityMilli },
-        ...{ originId: returnId, userId, now },
-      });
-    }
+    await giveBack(trx, returned, { returnId, userId, now });
     await openAnomaly(trx, {
       ...{ type: "saleVoided", key: returnId, subject: formatMoney(amountCents / 100) },
       ...{ data: { saleId: wanted.saleId, kind: "return", reason: wanted.reason }, originId: wanted.saleId },
       ...{ userId, now },
     });
-    return sale.day;
+    return { sale, returned };
+  });
+  // The sale, named by its total, and the stock of each product back (RF-AU-05, ADR-0050 §1.2).
+  auditSummary({
+    counts: { products: returned.length },
+    targets: [saleTarget(wanted.saleId, sale.total_cents)],
   });
   events.sendAll("catalogChanged", { version: await catalogVersion(db) });
-  return listedSale(db, wanted.saleId, day);
+  return listedSale(db, wanted.saleId, sale.day);
 };

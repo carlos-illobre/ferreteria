@@ -3,6 +3,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { addInvoiceSchema, markPaidSchema } from "@shared/invoices/schemas";
 import { addInvoice } from "./addInvoice";
@@ -15,9 +16,15 @@ export const routes = new Hono<AppEnv>()
     c.json(await invoicesData(c.var.db, c.var.clock())),
   )
   .post("/read", allow("invoices.manage"), async (c) => c.json(await readInvoice(c)))
-  .post("/add", allow("invoices.manage"), async (c) =>
-    c.json(await addInvoice(c, await validBody(c, addInvoiceSchema))),
+  .post(
+    "/add",
+    allow("invoices.manage"),
+    audit("invoices.added", { edits: ["supplier_invoice"] }),
+    async (c) => c.json(await addInvoice(c, await validBody(c, addInvoiceSchema))),
   )
-  .post("/markPaid", allow("invoices.manage"), async (c) =>
-    c.json(await markPaid(c, await validBody(c, markPaidSchema))),
+  .post(
+    "/markPaid",
+    allow("invoices.manage"),
+    audit("invoices.paid", { edits: ["supplier_invoice"] }),
+    async (c) => c.json(await markPaid(c, await validBody(c, markPaidSchema))),
   );

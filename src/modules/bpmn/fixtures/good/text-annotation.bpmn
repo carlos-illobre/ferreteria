@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_0a1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_0a1" isExecutable="false">
+    <bpmn:task id="Activity_cobrar" name="Cobrar" />
+    <bpmn:textAnnotation id="TextAnnotation_efectivo">
+      <bpmn:text>Con tarjeta, pedir el documento.
+Con efectivo, contar dos veces.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_1" associationDirection="None" sourceRef="Activity_cobrar" targetRef="TextAnnotation_efectivo" />
+    <bpmn:association id="Association_2" sourceRef="TextAnnotation_efectivo" targetRef="Activity_cobrar" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_0a1">
+    <bpmndi:BPMNPlane id="BPMNPlane_0a1" bpmnElement="Process_0a1">
+      <bpmndi:BPMNShape id="Activity_cobrar_di" bpmnElement="Activity_cobrar">
+        <dc:Bounds x="160" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_efectivo_di" bpmnElement="TextAnnotation_efectivo">
+        <dc:Bounds x="300" y="60" width="200" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_1_di" bpmnElement="Association_1">
+        <di:waypoint x="250" y="160" />
+        <di:waypoint x="320" y="115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_2_di" bpmnElement="Association_2">
+        <di:waypoint x="400" y="115" />
+        <di:waypoint x="260" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

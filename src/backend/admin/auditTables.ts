@@ -1,0 +1,32 @@
+// The tables Administración's routes change by hand (ADR-0050 §2, §8; RF-AU-05, RF-AU-14): who may sign in (the
+// staff's name and email are kept as they are, with their before and after), the parameters and the shop's hours,
+// and the categories of fixed costs. An account is read by its email: authorizing one removed before brings back
+// the same row, which keeps its id.
+import type { AuditTablesFile } from "@backend/app/auditTables";
+
+export const auditTables: AuditTablesFile["auditTables"] = {
+  authorized_user: {
+    key: ["email"],
+    names: {
+      table: "Persona",
+      fields: { id: "Persona", email: "Correo", name: "Nombre", removed_at: "Sin acceso desde" },
+    },
+    targetsOf: (row) => [
+      { kind: "person", id: String(row["id"]), name: String(row["name"] ?? row["email"]) },
+    ],
+    ignore: ["created_at", "last_seen_at"],
+  },
+  param: {
+    key: ["id"],
+    names: { table: "Parámetro", fields: { id: "Parámetro", value_e4: "Valor" } },
+    targetsOf: (row) => [{ kind: "param", id: String(row["id"]), name: String(row["id"]) }],
+    ignore: ["updated_at"],
+  },
+  // Making room for one moves the others' position: only which ones are listed counts.
+  fixed_cost_category: {
+    key: ["name"],
+    names: { table: "Categoría de costos fijos", fields: { name: "Nombre" } },
+    targetsOf: (row) => [{ kind: "costCategory", id: String(row["name"]), name: String(row["name"]) }],
+    ignore: ["position"],
+  },
+};

@@ -887,3 +887,12 @@ Las entradas no hablan del producto, solo del proceso.
 - **Le gustó:** aprobó el diseño de las claves de servicios tal como se mostró («Apruebo las claves»).
 - **Decisión de proceso:** el agente mira cada captura antes de mandarla al dueño. Las carpetas de trabajo de los PR
   mergeados se borran para que el disco no falle las pruebas de copias.
+
+## Entrada 65 — Preproducción, en vez de elegir entre dos males
+
+- **Decisión del dueño:** el agente le preguntó si una copia de producción se podía restaurar en el servidor de pruebas.
+  En vez de elegir entre las dos opciones, el dueño propuso una tercera: «creamos un ambiente de preproduccion que sirva
+  para hacer la prueba sin mezclar los datos con testing». Eligió ponerlo en el servidor de producción, como una
+  instalación aparte, para que los datos reales sigan en una sola máquina.
+- **Decisión de proceso:** una pregunta del agente puede abrir una ampliación nueva. Esa ampliación sigue el proceso de
+  la Constitución 2.4 (análisis, diseño, plan, construcción y auditoría de seguridad), aunque haya nacido de un detalle.
