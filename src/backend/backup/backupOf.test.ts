@@ -97,6 +97,11 @@ describe("the state of the copies", () => {
       keep_until: "2030-06-01T15:00:00.000Z",
     });
     await addRun(test.db, {
+      started_at: "2025-01-01T02:00:00.000Z",
+      copy_kind: "anual",
+      keep_until: "2031-06-01T15:00:00.000Z",
+    });
+    await addRun(test.db, {
       started_at: "2026-11-01T02:00:00.000Z",
       copy_kind: "mensual",
       file_name: "mensual-de-prueba.db.gz",
@@ -109,7 +114,7 @@ describe("the state of the copies", () => {
     expect(data.kept).toEqual([
       { kind: "frecuente", count: 2, bytes: 5_000_000 },
       { kind: "mensual", count: 1, bytes: 1_000_000 },
-      { kind: "anual", count: 1, bytes: 1_000_000 },
+      { kind: "anual", count: 2, bytes: 2_000_000 },
     ]);
     // Made on 31/12/2025 in Argentina, kept as the settings said then.
     expect(data.nextAnnualDeleted).toEqual({ year: 2025, when: "01/06/2030" });
