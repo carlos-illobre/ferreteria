@@ -1,4 +1,4 @@
-// CU-02 RF-CF-02..04, RF-US-01: the store of Administración: the values in use, what is typed, the categories and
+// CU-02 RF-CF-02..04, RF-US-01, RF-CF-16: the store of Administración: the values in use, what is typed, «Datos públicos», the categories and
 // who may sign in.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { paramGroups } from "@shared/admin/paramGroups";
@@ -9,8 +9,10 @@ import type { PermissionNotice } from "@shared/notices/types";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import { paramText } from "./paramText";
+import { publicDataSignals, type PublicDataSignals } from "./publicDataSignals";
 
-export interface Admin {
+// RF-CF-16: with «Datos públicos», saved with the parameters.
+export interface Admin extends PublicDataSignals {
   cells: ParamCell[];
   // The group in sight on the computer (the phone shows them all).
   group: Signal<string>;
@@ -79,8 +81,12 @@ const hoursOf = (store: Admin, hours: ShopHours = initialShopHours): void => {
       return Boolean(opening && opening.opens >= opening.closes);
     }),
   );
-  store.pendingCount = computed(() => store.changed.value.length + store.changedDays.value.length);
-  store.hasInvalid = computed(() => store.invalid.value.length + store.invalidDays.value.length > 0);
+  store.pendingCount = computed(
+    () => store.changed.value.length + store.changedDays.value.length + store.changedPublic.value.length,
+  );
+  store.hasInvalid = computed(
+    () => store.invalid.value.length + store.invalidDays.value.length + store.invalidPublic.value.length > 0,
+  );
 };
 
 // ADR-0047 §3: the parts the server sends only to whoever may see them, empty when left out.
@@ -104,6 +110,7 @@ export const createAdmin = (data: AdminParts): Admin => {
     ...partsOf(data),
     hasParams: Boolean(data.values),
     hasUsers: Boolean(data.users),
+    ...publicDataSignals(data.publicData),
   } as Admin;
   const isValid = (cell: ParamCell): boolean => isParamValueValid(cell, store.typed.value[cell.id]);
   store.invalid = computed(() => cells.filter((cell) => !isValid(cell)));

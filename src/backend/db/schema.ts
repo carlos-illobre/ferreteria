@@ -6,6 +6,7 @@ import type { BpmnTables } from "@modules/bpmn/server/tables";
 import type { NoticesTables } from "@modules/notices/server/tables";
 import type { IdempotencyTables } from "@modules/request-guard/server/tables";
 import type { SigninTables } from "@modules/signin/server/tables";
+import type { AdminTables } from "./tables/admin";
 import type { AnomaliesTables } from "./tables/anomalies";
 import type { AppTables } from "./tables/app";
 import type { BackupTables } from "./tables/backup";
@@ -24,6 +25,7 @@ import type { SellTables } from "./tables/sell";
 import type { SettingsTables } from "./tables/settings";
 
 export type Database = AccessTables &
+  AdminTables &
   AnomaliesTables &
   AuditTables &
   AppTables &

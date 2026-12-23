@@ -94,8 +94,9 @@ subdominio gratuito de **DuckDNS** (RNF-24).
     para publicar el cliente OAuth. Es una pantalla más de la aplicación, `/privacidad`, sin marco ni sesión: el
     servidor responde `index.html` con 200 como a toda pantalla y el texto lo dibuja el navegador (Google lee páginas
     hechas con JavaScript; no hace falta dibujarla en el servidor). El texto vive en el código, con la fecha de su
-    último cambio. El **correo de contacto** no va en el repositorio (es público): es `CONTACT_EMAIL` del `env` del
-    servidor, que la página pide a `GET /api/privacy/contact`, sin sesión; vacío, la página manda a consultar en el
+    último cambio. El **correo de contacto** no va en el repositorio (es público): es un ajuste público de la base
+    ([ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §4: sale de `CONTACT_EMAIL` del `env` la primera vez),
+    que la página pide a `GET /api/privacy/contact`, sin sesión; vacío, la página manda a consultar en el
     local. No da ningún rol: el ancla del SuperAdministrador es otro ajuste, `OWNER_EMAIL`, que no se muestra
     ([ADR-0047](0047-roles-y-permisos.md) §9).
 11. **El ingreso es la dirección del sitio** (`/`), la página de inicio que Google muestra al pedir permiso. Sin

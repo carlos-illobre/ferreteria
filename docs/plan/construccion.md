@@ -1473,7 +1473,7 @@ graph LR
 - **Pruebas:** el catálogo de permisos con el nuevo; un secreto sin largo máximo no pasa (RNF-30); los textos de los
   avisos no llevan el valor ni un correo.
 
-**T2 · Ajustes públicos en la base** (RF-CF-16, RF-US-13, RF-LP-02, ADR-0049 §4) — M · pendiente
+**T2 · Ajustes públicos en la base** (RF-CF-16, RF-US-13, RF-LP-02, ADR-0049 §4) — M · hecha
 - **Depende de:** D7.
 - **Lee:** ADR-0049 §4; `src/backend/admin/`, `src/backend/privacy/publicRoutes.ts`, la regla de correo de
   `src/shared/admin/schemas.ts`; `features/admin/`.

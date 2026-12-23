@@ -25,6 +25,7 @@ describe("the phrases", () => {
     expect(phrases([...admin, ...roles], named)).toEqual([
       ["admin.paramsSaved", "Cambió los parámetros"],
       ["admin.shopHoursSaved", "Cambió el horario del local"],
+      ["admin.publicDataSaved", "Cambió los datos públicos"],
       ["admin.categoryAdded", "Agregó la categoría de costos fijos Seguros"],
       ["admin.categoryRemoved", "Sacó la categoría de costos fijos Seguros"],
       ["admin.userAdded", "Dejó entrar a usuario2@ejemplo.com"],
@@ -37,7 +38,7 @@ describe("the phrases", () => {
   });
 
   it("RF-AU-05: without the targets, words of their own", () => {
-    expect(phrases([...admin, ...roles], entry([])).slice(2)).toEqual([
+    expect(phrases([...admin, ...roles], entry([])).slice(3)).toEqual([
       ["admin.categoryAdded", "Agregó la categoría de costos fijos una categoría"],
       ["admin.categoryRemoved", "Sacó la categoría de costos fijos una categoría"],
       ["admin.userAdded", "Dejó entrar a una persona"],

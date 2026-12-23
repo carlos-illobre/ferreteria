@@ -1,5 +1,5 @@
 // RF-CF-02, RF-US-01, RF-US-11, CU-02: Administración against the real backend: a parameter saved for everyone and
-// the shop's hours (RF-CF-04) and an account authorized and removed, still so after reloading; and the notice by permission of the start (RF-US-21).
+// the shop's hours (RF-CF-04), «Datos públicos» that Privacidad shows (RF-CF-16) and an account authorized and removed, still so after reloading; and the notice by permission of the start (RF-US-21).
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -66,4 +66,33 @@ test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", asy
   await expect(ownRow).toContainText("usuario1@ejemplo.com");
   await expect(keep).toBeDisabled();
   await expect(page.getByText(email)).toBeHidden();
+});
+
+test("RF-CF-16 RF-US-13 ADR-0049 §4: el correo de «Datos públicos» se guarda y Privacidad lo muestra", async ({
+  page,
+}) => {
+  // The env's CONTACT_EMAIL was copied at start.
+  await signedIn(page, "/admin");
+  await page.getByRole("radio", { name: "Datos públicos" }).click();
+  const email = page.getByLabel("Correo de Privacidad", { exact: true });
+  await expect(email).toHaveValue("consultas@ejemplo.com");
+  await email.fill("privacidad@ejemplo.com");
+  await page
+    .getByLabel("Proyecto de GitHub de los pedidos", { exact: true })
+    .fill("usuario-de-prueba/pedidos");
+  const isSaved = saved(page, "publicData");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await isSaved;
+  await page.goto("/privacidad");
+  await expect(page.getByRole("link", { name: "privacidad@ejemplo.com" })).toBeVisible();
+  // Back as it was, for Privacidad's own tests.
+  await page.goto("/admin");
+  await page.getByRole("radio", { name: "Datos públicos" }).click();
+  await expect(page.getByLabel("Proyecto de GitHub de los pedidos", { exact: true })).toHaveValue(
+    "usuario-de-prueba/pedidos",
+  );
+  await page.getByLabel("Correo de Privacidad", { exact: true }).fill("consultas@ejemplo.com");
+  const isBack = saved(page, "publicData");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await isBack;
 });

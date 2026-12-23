@@ -1,29 +1,34 @@
-// RF-US-13: Privacidad's contact, without a session, from the server's env.
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { testApp } from "@backend/app/testApp";
+// RF-US-13: Privacidad's contact, without a session, from the public setting of Administración (ADR-0049 §4).
+import { describe, expect, it } from "vitest";
+import { testApp, type TestApp } from "@backend/app/testApp";
 
-const contact = async (): Promise<unknown> => {
-  const { request } = await testApp();
-  const response = await request("/api/privacy/contact", { headers: { Cookie: "" } });
+const contact = async (app: TestApp): Promise<unknown> => {
+  const response = await app.request("/api/privacy/contact", { headers: { Cookie: "" } });
   expect(response.status).toBe(200);
   return response.json();
 };
 
+const keep = async (app: TestApp, value: string): Promise<void> => {
+  await app.db
+    .insertInto("public_setting")
+    .values({ id: "contactEmail", value, updated_at: "2026-12-16T15:00:00.000Z" })
+    .execute();
+};
+
 describe("Privacidad's contact (RF-US-13)", () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  it("RF-US-13: gives the server's CONTACT_EMAIL without a session", async () => {
-    vi.stubEnv("CONTACT_EMAIL", " consultas@ejemplo.com ");
-    expect(await contact()).toEqual({ email: "consultas@ejemplo.com" });
+  it("RF-US-13: gives the email the database keeps, without a session", async () => {
+    const app = await testApp();
+    await keep(app, "consultas@ejemplo.com");
+    expect(await contact(app)).toEqual({ email: "consultas@ejemplo.com" });
   });
 
-  it.each([[""], ["  "]])("RF-US-13: an empty CONTACT_EMAIL (%j) is no contact", async (value) => {
-    vi.stubEnv("CONTACT_EMAIL", value);
-    expect(await contact()).toEqual({ email: null });
+  it("RF-US-13: one taken out is no contact", async () => {
+    const app = await testApp();
+    await keep(app, "");
+    expect(await contact(app)).toEqual({ email: null });
   });
 
-  it("RF-US-13: without CONTACT_EMAIL there is no contact", async () => {
-    vi.stubEnv("CONTACT_EMAIL", undefined);
-    expect(await contact()).toEqual({ email: null });
+  it("RF-US-13: with none loaded there is no contact", async () => {
+    expect(await contact(await testApp())).toEqual({ email: null });
   });
 });

@@ -36,7 +36,8 @@
   simples qué datos guarda el sistema, con quién los comparte, dónde y por cuánto tiempo, qué cookies usa y a quién
   pedir ver o borrar los datos; describe solo lo que el sistema hace y muestra la fecha de su último cambio. Se llega
   desde un enlace discreto «Privacidad» en el ingreso (compu y celular). El correo de contacto no está en el código:
-  es un ajuste del servidor (`CONTACT_EMAIL`), que no da ningún rol (el ancla del SuperAdministrador es otro correo,
+  es un ajuste público de Administración, «Correo de Privacidad» en «Datos públicos» (RF-CF-16; al instalar, sale
+  de `CONTACT_EMAIL`), que no da ningún rol (el ancla del SuperAdministrador es otro correo,
   RF-US-30); sin él, la página dice que se consulte en persona en el local. Google
   la pide para publicar el ingreso con Google (RF-US-01).
 - **RF-US-14** `[OK]` **Demo pública:** la versión de GitHub Pages (ADR-0015) es una demo con los datos inventados,
