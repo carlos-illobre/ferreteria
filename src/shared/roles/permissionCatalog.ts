@@ -8,8 +8,8 @@ const files = import.meta.glob<{ permissions: PermissionDeclaration[] }>("../*/p
   eager: true,
 });
 
-// The screens in the order of the menu, as Roles groups them (permisos.md, checked by its test); Roles' own file
-// is the last.
+// The screens in the order of the menu, as Roles groups them (permisos.md, checked by its test); Procesos comes
+// after Roles' own file.
 const menuOrder = [
   "../sell/permissions.ts",
   "../product/permissions.ts",
@@ -28,6 +28,7 @@ const menuOrder = [
   "../backup/permissions.ts",
   "../secrets/permissions.ts",
   "./permissions.ts",
+  "../processes/permissions.ts",
 ];
 
 export const permissionCatalog: PermissionCatalog = buildCatalog(
