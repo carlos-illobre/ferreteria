@@ -189,9 +189,14 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   a type of action declared in `src/shared/<f>/auditTypes.ts` (`auditTypes`, joined by glob in
   `@shared/audit/auditTypeCatalog`) and the tables the person changes by hand, declared in
   `src/backend/<f>/auditTables.ts` (`auditTables`, joined in `app/auditTables.ts`; with `personal`, every other column
-  in `notPersonal`). A `GET` that does an action (Google's returns) gets one too. The handler has no audit code but
-  `auditSummary(...)` when the system changes more than what was touched. `app/audit.ts` is the one file that plugs
-  the module in (`audit`, `auditSummary`); reads, start and daily tasks, backups and seeds are never recorded.
+  in `notPersonal`). A `GET` that does an action (Google's returns) gets one too, and so do the sign-in's public routes
+  that are actions (the sign-in module leaves the session in the context). A step that only prepares an action (a
+  WebAuthn challenge, Google's address, the computer's code and its wait, a capture uploaded before a report) gets
+  none: the action it prepares has its own. The handler has no audit code but `auditSummary(...)` when the system
+  changes more than what was touched, when the result decides the type, or with `rejected: "<code>"` when a refusal
+  is no error answer (a redirect, «Cancelar»). A phrase names a target with `@shared/audit/targetName`.
+  `app/audit.ts` is the one file that plugs the module in (`audit`, `auditSummary`); reads, start and daily tasks,
+  backups and seeds are never recorded.
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
   (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
   `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,

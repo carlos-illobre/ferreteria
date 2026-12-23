@@ -3,7 +3,8 @@
 // the session and opens nothing (ADR-0050 §4). The phone's lasts phoneSessionDays (its cookie too) and is unlocked
 // until the host's dayEndOf (Google counts as the day's fingerprint); the computer's cookie goes when the browser
 // closes, and the session ends after computerSessionDays at most. The session this browser had, if any, ends: its
-// cookie is replaced. Then the host hears that the person was seen.
+// cookie is replaced. Then the host hears that the person was seen, and the new session is left in c.var.session, so
+// whatever reads the request once its handler ends (an audit of the sign-in, ADR-0050 §4) knows who came in.
 import { randomBytes } from "node:crypto";
 import type { Context } from "hono";
 import { setCookie } from "hono/cookie";
@@ -31,6 +32,7 @@ export const startSession = async <E extends SigninEnv>(
   const expiresAt = new Date(now.getTime() + days * daySeconds * 1000);
   const unlockedUntil = device === "phone" ? setup.dayEndOf(now) : expiresAt;
   const replaced = tokenHashOf(c);
+  const ref = setup.newId(now);
   await setup
     .dbOf(c)
     .transaction()
@@ -40,7 +42,7 @@ export const startSession = async <E extends SigninEnv>(
         .insertInto("session")
         .values({
           token_hash: hashToken(token),
-          ref: setup.newId(now),
+          ref,
           user_id: userId,
           device,
           expires_at: expiresAt.toISOString(),
@@ -54,4 +56,7 @@ export const startSession = async <E extends SigninEnv>(
   const lasts = device === "phone" ? { maxAge: days * daySeconds } : {};
   setCookie(c, sessionCookie, token, { path: "/", secure: true, httpOnly: true, sameSite: "Lax", ...lasts });
   await setup.accounts.onSeen(c, userId, now);
+  // The host let this account in a moment ago, so it has it.
+  const { email } = (await setup.accounts.ofUser(c, userId)) as { email: string };
+  c.set("session", { userId, email, device, isConfirmed: false, ref });
 };
