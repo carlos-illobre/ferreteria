@@ -8,6 +8,7 @@ import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { ParamGroupBody } from "./ParamGroupBody";
+import { PUBLIC_GROUP, PublicDataBlock, usePublicData } from "./PublicDataBlock";
 import { UserList } from "./UserList";
 import { AllCan } from "./UsersCard";
 import text from "@lib/theme/text.module.css";
@@ -86,6 +87,20 @@ const Users = ({ hasTitle }: { hasTitle: boolean }): JSX.Element => (
   </>
 );
 
+// «Datos públicos» (ADR-0049 §4): one more group card, once the server sends them.
+const PublicGroup = (): JSX.Element | null => {
+  const data = usePublicData();
+  if (!data) return null;
+  return (
+    <div>
+      <h2 class={`${text.section} ${styles.groupTitle}`}>{PUBLIC_GROUP.name}</h2>
+      <Card class={styles.card}>
+        <PublicDataBlock data={data} />
+      </Card>
+    </div>
+  );
+};
+
 // Each group of parameters is a card with its title, one under the other.
 const Params = (): JSX.Element => (
   <div class={styles.groups}>
@@ -97,6 +112,7 @@ const Params = (): JSX.Element => (
         </Card>
       </div>
     ))}
+    <PublicGroup />
   </div>
 );
 

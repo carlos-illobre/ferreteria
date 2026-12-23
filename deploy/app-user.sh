@@ -73,5 +73,6 @@ check_app_conf() {
   [[ ${APP_MEMORY:-} =~ ^[0-9]+[kmg]$ ]] || bad+=(APP_MEMORY)
   [[ ${APP_CPUS:-} =~ ^[0-9]+(\.[0-9]+)?$ ]] || bad+=(APP_CPUS)
   [[ ${APP_SECURITY_HEADERS:-} =~ ^[a-z-]+( [a-z-]+)*$ ]] || bad+=(APP_SECURITY_HEADERS)
+  [[ -v APP_RESTORE_COMMAND && $APP_RESTORE_COMMAND =~ ^([A-Za-z0-9/._-]+( [A-Za-z0-9/._-]+)*)?$ ]] || bad+=(APP_RESTORE_COMMAND)
   [[ ${#bad[@]} -eq 0 ]] || fail "deploy/app.conf: valor inválido en ${bad[*]} (ver el comentario de cada uno)."
 }

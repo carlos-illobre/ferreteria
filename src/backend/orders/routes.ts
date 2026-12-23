@@ -4,6 +4,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
   addToDraftSchema,
@@ -23,27 +24,36 @@ import { saveDraft } from "./saveDraft";
 import { saveStatus } from "./saveStatus";
 import { sendOrder } from "./sendOrder";
 
+// A draft put together changes its lines by hand too (ADR-0050 §3).
+const orderEdits = ["purchase_order", "purchase_order_line"];
+
 export const routes = new Hono<AppEnv>()
   .get("/orders", allow("orders.manage"), async (c) => c.json(await ordersScreen(c)))
   .get("/order/:id", allow("orders.manage"), async (c) => c.json(await orderScreen(c, c.req.param("id"))))
   .get("/awaiting", allow.anyOf("orders.manage", "receive.save"), async (c) =>
     c.json(await awaitingOrders(c.var.db)),
   )
-  .post("/new", allow("orders.manage"), async (c) =>
+  .post("/new", allow("orders.manage"), audit("orders.started", { edits: ["purchase_order"] }), async (c) =>
     c.json(await newOrder(c, await validBody(c, newOrderSchema))),
   )
-  .post("/add", allow("orders.manage"), async (c) =>
+  .post("/add", allow("orders.manage"), audit("orders.productAdded", { edits: orderEdits }), async (c) =>
     c.json(await addToDraft(c, await validBody(c, addToDraftSchema))),
   )
-  .post("/draft", allow("orders.manage"), async (c) =>
+  .post("/draft", allow("orders.manage"), audit("orders.draftSaved", { edits: orderEdits }), async (c) =>
     c.json(await saveDraft(c, await validBody(c, saveDraftSchema))),
   )
-  .post("/send", allow("orders.manage"), async (c) =>
+  .post("/send", allow("orders.manage"), audit("orders.sent", { edits: ["purchase_order"] }), async (c) =>
     c.json(await sendOrder(c, await validBody(c, sendOrderSchema))),
   )
-  .post("/status", allow("orders.manage"), async (c) =>
-    c.json(await saveStatus(c, await validBody(c, saveStatusSchema))),
+  .post(
+    "/status",
+    allow("orders.manage"),
+    audit("orders.statusChanged", { edits: ["purchase_order"] }),
+    async (c) => c.json(await saveStatus(c, await validBody(c, saveStatusSchema))),
   )
-  .post("/delete", allow("orders.manage"), async (c) =>
-    c.json(await deleteOrder(c, await validBody(c, deleteOrderSchema))),
+  .post(
+    "/delete",
+    allow("orders.manage"),
+    audit("orders.deleted", { edits: ["purchase_order"] }),
+    async (c) => c.json(await deleteOrder(c, await validBody(c, deleteOrderSchema))),
   );

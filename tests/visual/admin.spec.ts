@@ -106,3 +106,24 @@ for (const [result, name] of confirmStates) {
     await shot(page, name);
   });
 }
+
+// RF-CF-16 ADR-0049 §4: «Datos públicos», one more group (a tab on the computer, a card on the phone); empty and
+// with what is typed not valid.
+const publicData = async (page: Page): Promise<void> => {
+  if (isPhone()) await page.getByRole("heading", { name: "Datos públicos" }).scrollIntoViewIfNeeded();
+  else await page.getByRole("radio", { name: "Datos públicos" }).click();
+};
+
+test("public data", async ({ page }) => {
+  await openAdmin(page);
+  await publicData(page);
+  await shot(page, "admin-public-data");
+});
+
+test("public data not valid", async ({ page }) => {
+  await open(page, "/admin?public=empty", { ready: "Quién puede entrar" });
+  await publicData(page);
+  await page.getByLabel("Correo de Privacidad").fill("consultas@");
+  await page.getByLabel("Proyecto de GitHub de los pedidos").fill("pedidos");
+  await shot(page, "admin-public-data-invalid");
+});

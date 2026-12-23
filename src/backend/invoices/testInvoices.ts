@@ -4,6 +4,7 @@ import { readdirSync } from "node:fs";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { webpPhoto } from "@backend/reading/testReading";
 import type { InvoicesData } from "@shared/invoices/types";
+import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 
 export interface InvoicesApp extends TestApp {
   post: (path: string, body: unknown, key?: string) => Promise<Response>;
@@ -30,7 +31,7 @@ export const testInvoices = async (): Promise<InvoicesApp> => {
       app.request(`/api/invoices/${path}`, {
         method: "POST",
         body: JSON.stringify(body),
-        headers: { "Content-Type": "application/json", ...(key ? { "Idempotency-Key": key } : {}) },
+        headers: { "Content-Type": "application/json", ...(key ? { [idempotencyKeyHeader]: key } : {}) },
       }),
     readPhoto: () =>
       app.request("/api/invoices/read", {

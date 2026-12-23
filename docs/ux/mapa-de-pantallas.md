@@ -19,7 +19,7 @@
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
-  Anomalías · Administración · Roles · Configuración · Sugerencias.
+  Anomalías · Administración · Roles · Claves de servicios · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -69,6 +69,7 @@
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
 | P-20 | Roles | Más | CU-19 |
 | P-21 | Actividad | Más | CU-21 |
+| P-23 | Claves de servicios | Más | — (RF-CF-16) |
 | P-24 | Procesos | Más | CU-22 |
 
 ### P-01 Ingreso
@@ -202,6 +203,10 @@
   «Desconectar», que pregunta antes), lo que se guarda en Drive de cada tipo, las últimas operaciones y los ajustes
   de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, que se guardan desde el pie.
 
+- **Datos públicos** (RF-CF-16, ADR-0049 §4, con «Parámetros»): una pestaña más de los parámetros (en el celular,
+  una tarjeta de grupo) con el correo de Privacidad y el proyecto de GitHub de los pedidos de lector (`dueño/nombre`);
+  sin cargar, dicen qué pasa; un valor inválido dice cómo se escribe. Remite a «Claves de servicios».
+
 ### P-20 Roles
 - **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
   sin acciones, y Administrador, que se cambia solo con «Cambiar el rol Administrador». Al abrir un rol, su nombre y los permisos agrupados por pantalla, cada uno con su
@@ -219,6 +224,18 @@
 - **Acciones:** filtrar por «Hecho por», «Hecho a», tipo, grupo, fechas y resultado · «Revisar el registro».
 - **Estados:** sin resultados · registro completo · registro cambiado por fuera · secreto o dato personal de un cliente que cambió · destino que cambió de nombre · resumen de lo
   que cambió el sistema · acción que no se hizo.
+
+### P-23 Claves de servicios
+- **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
+  GitHub) y, cuando hay un proveedor de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
+  «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar. Nunca el
+  valor. Arriba, los avisos de cada cambio (lugar `secrets`); al costado (en el celular, abajo), «Cómo se cuidan».
+  Solo con `secrets.manage`.
+- **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes). Cargar y
+  reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
+  confirmar que sos vos (RF-US-29). Sin Deshacer.
+- **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · sin el proyecto de los pedidos (pide
+  cargarlo antes en Administración, con «Ir a Administración») · sin claves cargadas.
 
 ### P-24 Procesos
 - **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, con nombre, descripción y quién lo cambió
@@ -327,6 +344,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-AN-01 a RF-AN-03 | P-15, P-16 | Lista con filtros por tipo y fecha; revisar con comentario; umbrales en Avisos |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
 | RF-CF-02 a RF-CF-04 | P-16 | Parámetros por grupo |
+| RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |

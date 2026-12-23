@@ -26,6 +26,7 @@ const menuOrder = [
   "../feedback/permissions.ts",
   "../admin/permissions.ts",
   "../backup/permissions.ts",
+  "../secrets/permissions.ts",
   "./permissions.ts",
 ];
 

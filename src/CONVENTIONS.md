@@ -68,7 +68,8 @@ only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` an
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
 `@shared/dates` and `@shared/money` (generic ISO-day functions that `shared` rules also need, and money texts the
-backend also writes; ESLint allows only those folders).
+backend also writes; ESLint allows only those folders) and a module's `shared/` (modules are the lowest layer:
+`lib/http` takes the header names and `ErrorBody` from `@modules/request-guard/shared/protocol`, ADR-0054 §2–3).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
 Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;
@@ -214,7 +215,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   health, data, database, caps, headers) lives in `deploy/app.conf`, the Caddy site, the Dockerfile, `env.example`
   and `app-setup.sh`; no generic script names the app (`deploy/README.md`, «Usar esta carpeta en otro proyecto»).
   Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass `shellcheck -x` (`pnpm checks`, with the
-  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh` and `signature.sh`, each also run for
+  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh`, `signature.sh` and `backup-restore.sh`, each also run for
   another app, `deploy/test-kit.sh`); `tools/ci/` (what a range of commits changed, for the workflows; the audit
   of dependencies installed from an address) too, tested with `node --test`; on the shared machine they only add
   (a Caddy site imported, firewall rules inserted), never replace nor touch other users, containers or services,
@@ -419,4 +420,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Hacer una copia / La toma (solo los datos del negocio) / Una copia a medias al arrancar | `runCopy` (`CopyOutcome`, `prepareCopy`, `sendCopy`) / `takeSnapshot`, `snapshotFacts` (`db/backupSnapshot`) / `freeInterrupted` (motivo `interrupted`) |
 | Prueba de restauración / Las dos copias que prueba / Comprobar una copia bajada | `runRestoreTest` (`TestOutcome`) / `testedCopies` (`copyWords`: «La copia anual de 2027») / `checkCopy` (`data/restore-test/`) |
 | Quién pide la copia (en el horario, la de cierre, a mano) / El tipo de cada copia / Retención / Lo que sigue a una copia buena (copias que faltan, rearmar `backup_run`, la papelera) | `CopyRequest` (`frequent`, `closing`, `manual`) / `copyKindOf` (`pastRuns`) / `retention` (`keepOf`, `surplusOf`, `annualUntil`) / `tidyDrive` (`compareDriveCopies`, `trimCopies`); avisos `noticeAnnualSoon`, `noticeSafekeep` |
+| Restaurar por SSH (`lista`, el simulacro `probar`, restaurar, `desde-archivo`) / Lo que hace la aplicación al restaurar / El aviso al arrancar | `deploy/backup-restore.sh` → `backupRestore.js` (`restoreCommand`, `restoreOrderOf`; `drillRestore` en `data/restore-drill/`) / `prepareRestore` (`restoreProblem`, `fetchCopy`; fila `restore` con `is_notified` 0, en `data/.restore/`) / `restoreNotices` |
 | Estado de «Copias de seguridad» / Hacer una copia ahora / «Ya se está haciendo una copia» / La pantalla se pone al día | `backupOf` (`runsShown`, `driveShown`, `nextShown`, `settingsShown`) / `copyNow` (`startCopy`) / `isAlreadyRunning` / event `backupChanged` |
+| Claves de servicios (permiso) / Una clave de la pantalla (su archivo, su variable de `env`, su largo máximo) | `secrets.manage` / `secretCatalog` (`SecretId`, `declareSecrets`; `@shared/secrets`) |
+| Cargada, en la configuración del servidor, sin cargar / Prueba antes de guardar y su rechazo / Su tiempo máximo | `SecretState` (`loaded`, `server`, `missing`) / `SaveSecretAnswer` (`SecretRefusal`: `rejected`, `noAccess`, `unreachable`, `needsRepo`) / `secretTestSeconds` (`secretSettings`) |
+| Aviso de una clave cargada, reemplazada o borrada | `secretLoaded`, `secretReplaced`, `secretDeleted` (`secretNoticeKinds`, lugar `secrets`) |

@@ -9,6 +9,7 @@ import { vi } from "vitest";
 import type { AppEnv } from "@backend/app/appEnv";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { DocumentKind } from "@shared/reading/types";
+import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 import { confirmReading } from "./confirmReading";
 import { examplesDir } from "./examplePhoto";
 import type { ExampleAnswer } from "./keepExample";
@@ -56,7 +57,7 @@ export const testReading = async (): Promise<ReadingApp> => {
       app.request(`/api/probe/read/${kind}`, {
         method: "POST",
         body: photo,
-        headers: { "Content-Type": "image/webp", ...(key ? { "Idempotency-Key": key } : {}) },
+        headers: { "Content-Type": "image/webp", ...(key ? { [idempotencyKeyHeader]: key } : {}) },
       }),
     confirm: (readingId, answer) =>
       app.request("/api/probe/confirm", { method: "POST", body: JSON.stringify({ readingId, answer }) }),

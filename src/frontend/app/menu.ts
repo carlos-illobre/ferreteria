@@ -126,6 +126,15 @@ export const menu: MenuSection[] = [
     isMore: true,
     permissions: idsOf(rolesPermissions),
   },
+  {
+    id: "secrets",
+    name: "Claves de servicios",
+    short: "Claves",
+    icon: "lock",
+    key: "K",
+    isMore: true,
+    permissions: ["secrets.manage"],
+  },
   { id: "settings", name: "Configuración", icon: "settings", key: "G", isMore: true, permissions: [] },
   {
     id: "feedback",

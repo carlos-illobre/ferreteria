@@ -1,9 +1,11 @@
 // RF-CO-06: an order cancelled while it is a draft or awaited, and the «Deshacer» of a change of state, which
 // sends the state before (ADR-0027 §2). Conditioned on the state it comes from (409 otherwise). An order that
-// stops being sent is no longer late: its anomaly closes (ADR-0037).
+// stops being sent is no longer late: its anomaly closes (ADR-0037). A cancellation is its own type of action
+// (RF-AU-05).
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { businessDay } from "@backend/app/businessDay";
 import { closeAnomaly } from "@backend/app/closeAnomaly";
 import { events } from "@backend/app/events";
@@ -29,6 +31,7 @@ const change = async (trx: Transaction<Database>, { status, now }: { status: Sav
     .where("status", "=", status.from)
     .executeTakeFirstOrThrow();
   mustHaveChanged(numUpdatedRows);
+  if (status.to === "cancelled") auditSummary({ type: "orders.cancelled" });
   if (status.from === "sent") await closeAnomaly(trx, { type: "lateOrder", key: order.id, now });
   return { number: order.number, version: await touchCatalog(trx, { ...status, orderId: order.id }) };
 };

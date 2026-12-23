@@ -4,6 +4,7 @@ import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
+import { apiVersionHeader } from "@modules/request-guard/shared/protocol";
 import { createPasskey, signWithPasskey } from "@modules/signin/client/passkeyCeremony";
 import type {
   CodeComputer,
@@ -96,7 +97,7 @@ export const waitComputerCode = async (
   const response = await fetch("/api/login/qr/wait", {
     method: "POST",
     body: JSON.stringify({ secret, after }),
-    headers: { "Content-Type": "application/json", "X-Api-Version": String(httpSettings.apiVersion) },
+    headers: { "Content-Type": "application/json", [apiVersionHeader]: String(httpSettings.apiVersion) },
     ...(signal ? { signal } : {}),
   });
   if (!response.ok)

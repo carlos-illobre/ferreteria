@@ -8,6 +8,7 @@ import * as v from "valibot";
 import { accessSetup, allow } from "@backend/app/access";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import { discardReadingSchema } from "@shared/reading/discardReadingSchema";
 import { dropExample } from "./dropExample";
@@ -17,21 +18,26 @@ import { kindOfReading } from "./kindOfReading";
 import { readerPermissions } from "./readerPermissions";
 
 export const routes = new Hono<AppEnv>()
-  .post("/discard", allow.anyOf(...Object.values(readerPermissions)), async (c) => {
-    const body = v.safeParse(discardReadingSchema, await c.req.json().catch(() => null));
-    if (!body.success) throw new ApiError(400, "invalid_body", "The reading to discard is missing.");
-    const { readingId } = body.output;
-    const kind = await kindOfReading(c.var.db, readingId);
-    if (kind)
-      requirePermission(
-        accessSetup,
-        { userId: c.var.session.userId, permissions: c.var.permissions },
-        readerPermissions[kind],
-      );
-    await endReading(c.var.db, c.var.filesDir, { readingId, isCorrected: false });
-    await dropExample(c.var.db, c.var.filesDir, readingId);
-    return c.json({});
-  })
+  .post(
+    "/discard",
+    allow.anyOf(...Object.values(readerPermissions)),
+    audit("reading.discarded"),
+    async (c) => {
+      const body = v.safeParse(discardReadingSchema, await c.req.json().catch(() => null));
+      if (!body.success) throw new ApiError(400, "invalid_body", "The reading to discard is missing.");
+      const { readingId } = body.output;
+      const kind = await kindOfReading(c.var.db, readingId);
+      if (kind)
+        requirePermission(
+          accessSetup,
+          { userId: c.var.session.userId, permissions: c.var.permissions },
+          readerPermissions[kind],
+        );
+      await endReading(c.var.db, c.var.filesDir, { readingId, isCorrected: false });
+      await dropExample(c.var.db, c.var.filesDir, readingId);
+      return c.json({});
+    },
+  )
   .get("/example/:id", allow("anomalies.view"), async (c) => {
     const id = c.req.param("id");
     const kept = await c.var.db

@@ -10,6 +10,7 @@ import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
+import type { PublicData } from "../publicData";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -113,3 +114,9 @@ export const saveRoleSteps = async (
     onSaved(roleId);
   }
 };
+
+// ADR-0049 §4: invented «Datos públicos»; /admin?public=empty, none loaded.
+export const getPublicData = async (): Promise<PublicData | null> =>
+  new URLSearchParams(globalThis.location?.search).get("public") === "empty"
+    ? { contactEmail: "", issuesRepo: "" }
+    : { contactEmail: "usuario1@ejemplo.com", issuesRepo: "usuario-de-prueba/pedidos" };

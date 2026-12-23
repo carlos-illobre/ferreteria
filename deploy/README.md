@@ -33,6 +33,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina | Genérico |
+| `backup-restore.sh` | Restaura una copia de Google Drive por SSH, o hace el simulacro, con la orden de la aplicación (`APP_RESTORE_COMMAND`); deja la base de antes al lado ([abajo](#copias-de-seguridad-en-google-drive)) | Genérico |
 | `oracle/install.sh`, `oracle/firewall.sh` | Lo propio de Oracle (abre 80 y 443 en el firewall de su imagen, ufw o iptables) y después `install-common.sh` | Genérico para Oracle |
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
 | `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, con su SHA-256 en el registro del trabajo, sin publicar; lee `app.conf` | Genérico |
@@ -54,6 +55,7 @@ cada uno antes de cambiar nada, y el servidor guarda una copia de root en `/usr/
 | `APP_MEMORY`, `APP_CPUS` | Los topes del contenedor |
 | `APP_MAX_IMAGE_BYTES` | Lo más que puede ocupar la imagen (`deploy.yml` falla si se pasa) |
 | `APP_SECURITY_HEADERS` | Las cabeceras que la instalación exige en la salud a través de Caddy |
+| `APP_RESTORE_COMMAND` | La orden, dentro del contenedor, que lista, prueba y prepara una copia de Drive para `backup-restore.sh`; vacía si la aplicación no tiene copias |
 
 La imagen no se configura: es siempre `ghcr.io/<dueño>/<repositorio>` (en minúsculas) del repositorio de GitHub
 del que viene el clon del servidor, el mismo que publica `deploy.yml`.
@@ -82,6 +84,8 @@ Con `<app>` = `APP_NAME`:
   `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`). El tema de ntfy lleva solo los avisos de
   despliegue: si una instalación anterior dejó unidades `<app>-notice.*`, el instalador las apaga y las borra.
 - `cosign` en `/usr/local/bin/`, la versión fijada en `signature.sh` y comprobada por su SHA-256.
+- Con `--ambiente`, `BACKUP_APP` (`APP_NAME`) y `BACKUP_ENVIRONMENT` (`produccion` o `pruebas`) en `env`: los nombres
+  de las copias en Google Drive. Un servidor no cambia de ambiente: otro valor frena la instalación.
 - Un agregado de systemd solo para ese usuario, `/etc/systemd/system/user@<uid>.service.d/<app>.conf`, para que
   valgan los topes de CPU y memoria.
 - Comandos como ese usuario desde una sesión de administración: `sudo runuser -u <app> -- env -C /home/<app>
@@ -259,6 +263,42 @@ menos de memoria (`rootlessport` deja de contar en `host.engineOverhead`) y algo
 salida a internet no cambia. La medición, antes y después, está en el pedido al agente de
 [oracle/README.md](oracle/README.md#si-la-instalación-la-hace-un-agente).
 
+## Copias de seguridad en Google Drive
+
+Para una aplicación que copia su base a Google Drive como Ferrebress (ADR-0048). El árbol en Drive:
+`copias-de-seguridad/<app>/<ambiente>/`, con `<app>` = `APP_NAME` y `<ambiente>` = `produccion` o `pruebas`.
+
+**Lo que da la aplicación:** `src/backend/backup/` copiado (con su `drive/`), `src/backend/backupRestore.ts` como
+segunda entrada del build y `APP_RESTORE_COMMAND` en `app.conf`. La orden recibe, dentro del contenedor y con el
+`env` del servidor:
+
+| Orden | Qué hace | Sale con |
+| --- | --- | --- |
+| `lista` | Las copias de esta aplicación y ambiente en Drive, de la más nueva a la más vieja | 0 |
+| `probar <copia>` | La baja y la comprueba aparte (suma de control, sana, sus filas, las migraciones de hoy); no toca la base en uso | 0 si sirve, 1 si no |
+| `preparar <copia> <destino> <antes>` | Lo mismo, pero deja la copia comprobada en `<destino>` (dentro de la carpeta de datos), con su fila de restauración; rechaza otra aplicación u otro ambiente (por el nombre) y una copia más nueva que la aplicación | 0 si quedó lista, 1 si no (no dejó nada) |
+| `preparar-archivo <archivo.db.gz> <destino> <antes>` | Lo mismo con una copia traída a mano, con su `.json` al lado | Igual |
+
+`backup-restore.sh` no lee ninguna copia: con la orden lista, como el usuario de la aplicación y con el candado de
+`switch.sh`, para el servicio, pasa la base y sus `-wal` y `-shm` a `<base>.before-<fecha UTC>`, pone la restaurada,
+arranca y espera la salud. `data/secrets/` y los archivos no se tocan.
+
+**Pasos para un proyecto nuevo en el mismo Drive (ADR-0048 §14)**, los hace el responsable:
+
+1. En Drive, crear `copias-de-seguridad/<app>/` (y `copias-de-seguridad/` si no está).
+2. Para cada ambiente, un proyecto de Google Cloud con su cliente OAuth **publicado** y el permiso `drive.file` (el
+   mismo cliente del ingreso de ese ambiente). Un proyecto por aplicación y ambiente: así uno no ve lo de otro.
+3. En el repositorio: lo de «Lo que da la aplicación», mergeado a `main`.
+4. En el servidor, volver a correr el instalador con los mismos parámetros más `--ambiente <produccion|pruebas>`:
+   deja `BACKUP_APP` y `BACKUP_ENVIRONMENT` en `env` y reinicia la aplicación.
+5. En la aplicación, con la cuenta del responsable: «Conectar Google Drive». La aplicación crea la carpeta
+   `<ambiente>` en la raíz de Mi unidad: moverla a `copias-de-seguridad/<app>/` (no renombrarla).
+6. Crear a mano `copias-de-seguridad/<app>/resguardo-<ambiente>/`, para las copias que la aplicación no puede borrar.
+7. Después de la primera copia buena, probar el simulacro: `sudo <clon>/deploy/backup-restore.sh lista` y
+   `sudo <clon>/deploy/backup-restore.sh probar <copia>`.
+
+Restaurar, paso a paso: [oracle/README.md](oracle/README.md#restaurar-una-copia-de-drive).
+
 ## Usar esta carpeta en otro proyecto
 
 Para un agente que tiene que desplegar una aplicación nueva en la misma máquina «basándose en `deploy/` de
@@ -288,7 +328,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 3. Escribir `deploy/Dockerfile`, `.dockerignore` (lista de permitidos), `deploy/env.example` y
    `deploy/site.caddy` (cabeceras y CSP de esa aplicación; que coincidan con `APP_SECURITY_HEADERS`; los topes
    de tamaño, solo en las rutas que reciben archivos, con una prueba que los compare con ellas).
-4. `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
+4. Sin copias en Google Drive: `APP_RESTORE_COMMAND=` vacío en `app.conf` y sin `--ambiente`
+   ([abajo](#copias-de-seguridad-en-google-drive)). `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
    (`check`, antes de cambiar nada; `start`, cuando el contenedor responde y antes del despliegue automático;
    `exclusions`). `deploy/sql.sh`: dejarlo si la imagen es Node con `better-sqlite3` y
    `DB_FILE`; si no, borrarlo o reescribirlo.
@@ -362,9 +403,10 @@ Si uno no lo cubre el instalador, se frena y se resuelve antes de correrlo.
 ### Pruebas
 
 `bash deploy/<x>_test.sh` corre cada suite dos veces: con `app.conf` como está y con una copia para otra
-aplicación (`tienda`: otro nombre, uid de la imagen, ruta y campo de salud, base y cabeceras; `test-kit.sh`).
+aplicación (`tienda`: otro nombre, uid de la imagen, ruta y campo de salud, base, cabeceras y orden de restauración; `test-kit.sh`).
 Usan programas falsos (`podman`, `systemctl`, `caddy`, `curl`, `git`, `cosign`, `runuser`, `ps`, `getent`,
-`groupadd`, `usermod`, `systemd-tmpfiles`) y una base SQLite real; no tocan la máquina. Pasan como root y como
+`groupadd`, `usermod`, `systemd-tmpfiles`) y una base SQLite real; no tocan la máquina. Las de `backup-restore.sh`
+usan además el `flock` de la máquina; la orden de la aplicación la prueban las del backend, contra un Drive inventado. Pasan como root y como
 un usuario sin privilegios (así las corre GitHub):
 `sudo setpriv --reuid=nobody --regid=nogroup --clear-groups env HOME=/tmp TMPDIR=/tmp bash deploy/<x>_test.sh`
 desde una copia del repositorio que ese usuario pueda leer.

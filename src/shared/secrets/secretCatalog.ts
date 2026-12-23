@@ -1,0 +1,48 @@
+// The secrets the secrets screen loads (RF-CF-16, ADR-0049 §1 group 2, §3): each with its file in data/secrets/ (the
+// name app/secretFiles.ts knows), the env variable an old install still reads it from (§3.6), its name on screen and
+// its maximum length (RNF-30). The Drive token is not here: it comes from connecting Drive (ADR-0048 §3). A new
+// secret is one entry; declareSecrets throws at start if one does not close.
+export interface SecretDeclaration {
+  file: string;
+  env: string | null;
+  name: string;
+  maxLength: number;
+}
+
+const filePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const envPattern = /^[A-Z][A-Z0-9_]*$/;
+
+// Each rule a declaration must meet, with what is wrong when it does not.
+const rules: [(declaration: SecretDeclaration) => boolean, string][] = [
+  [({ maxLength }) => Number.isInteger(maxLength) && maxLength >= 1, "has no maximum length"],
+  [({ file }) => filePattern.test(file), "has a file name that is not lowercase words joined by hyphens"],
+  [({ env }) => env === null || envPattern.test(env), "has an env name that is not uppercase"],
+  [({ name }) => name.trim() !== "", "has no name"],
+];
+
+const problemsOf = (id: string, declaration: SecretDeclaration): string[] =>
+  rules.filter(([meets]) => !meets(declaration)).map(([, problem]) => `${id} ${problem}`);
+
+export const declareSecrets = <T extends Record<string, SecretDeclaration>>(declarations: T): T => {
+  const entries = Object.entries(declarations);
+  const problems = entries.flatMap(([id, declaration]) => problemsOf(id, declaration));
+  const files = entries.map(([, { file }]) => file);
+  if (new Set(files).size !== files.length) problems.push("two secrets share a file");
+  if (problems.length > 0) throw new Error(`The secrets do not close: ${problems.join("; ")}.`);
+  return declarations;
+};
+
+export const secretCatalog = declareSecrets({
+  // RF-LP-02, RF-LP-04: the token that opens and reads the parser requests' issues. A classic token has 40
+  // characters and a fine-grained one 93; the rest is room for a longer format.
+  githubIssuesToken: {
+    file: "github-issues-token",
+    env: "GITHUB_ISSUES_TOKEN",
+    name: "Clave de GitHub",
+    maxLength: 255,
+  },
+});
+
+export type SecretId = keyof typeof secretCatalog;
+
+export const secretIds = Object.keys(secretCatalog) as SecretId[];

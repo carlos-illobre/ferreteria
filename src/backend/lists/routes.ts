@@ -3,6 +3,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { saveFile } from "@backend/app/saveFile";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { importSheetSchema } from "@shared/lists/schemas";
@@ -16,6 +17,9 @@ export const routes = new Hono<AppEnv>()
   .post("/sheet", allow("lists.import"), async (c) =>
     c.json({ file: await saveFile(c, ["xlsx", "xls", "csv"]) }),
   )
-  .post("/import", allow("lists.import"), async (c) =>
-    c.json(await importSheet(c, await validBody(c, importSheetSchema))),
+  .post(
+    "/import",
+    allow("lists.import"),
+    audit("lists.imported", { edits: ["supplier", "parser_vat"] }),
+    async (c) => c.json(await importSheet(c, await validBody(c, importSheetSchema))),
   );
