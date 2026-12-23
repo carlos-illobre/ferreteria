@@ -4,6 +4,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { events } from "@backend/app/events";
 import { saveFile } from "@backend/app/saveFile";
 import { validBody } from "@modules/request-guard/server/validBody";
@@ -24,13 +25,19 @@ export const routes = new Hono<AppEnv>()
   .get("/catalog", allow("products.view"), async (c) => c.json(await catalogScreen(c.var.db)))
   .get("/changes", allow.anyOf(...catalogReaders), async (c) => c.json(await catalogChanges(c)))
   .get("/full", allow.anyOf(...catalogReaders), fullCatalog)
-  .post("/barcode", allow("products.edit"), async (c) =>
-    c.json(await saveBarcode(c, await validBody(c, saveBarcodeSchema))),
+  .post(
+    "/barcode",
+    allow("products.edit"),
+    audit("catalog.barcodeSaved", { edits: ["product_barcode"] }),
+    async (c) => c.json(await saveBarcode(c, await validBody(c, saveBarcodeSchema))),
   )
   // ADR-0026 §1: the photo and its thumbnail, each already shrunk to WebP on the device.
   .post("/photo", allow("products.edit"), async (c) => c.json({ file: await saveFile(c, ["webp"]) }))
-  .post("/savePhoto", allow("products.edit"), async (c) =>
-    c.json(await saveProductPhoto(c, await validBody(c, savePhotoSchema))),
+  .post(
+    "/savePhoto",
+    allow("products.edit"),
+    audit("catalog.photoSaved", { edits: ["product"] }),
+    async (c) => c.json(await saveProductPhoto(c, await validBody(c, savePhotoSchema))),
   )
   // ADR-0030 §2: to the user's own open screens; the one open on the computer decides whether it uses it.
   .post("/scan", allow.signedIn, async (c) => {

@@ -49,7 +49,7 @@ const settlePending = async (trx: Transaction<Database>, pendingId: string, now:
 const write = async (
   trx: Transaction<Database>,
   importing: Importing,
-): Promise<{ unused: string[]; version: number | null }> => {
+): Promise<{ unused: string[]; version: number | null; supplierId: string }> => {
   const { list, now, userId } = importing;
   const supplierId = await supplierOf(trx, list.supplier, now);
   const params = await readParams(trx);
@@ -77,12 +77,15 @@ const write = async (
     vat: importing.vat,
     now,
   };
-  return { unused: await replaceSheet(trx, importing.sheet, facts), version: applied.version };
+  return { unused: await replaceSheet(trx, importing.sheet, facts), version: applied.version, supplierId };
 };
 
-// The devices hear of the new version once the transaction commits (ADR-0029 §3).
-export const importList = async (importing: Importing): Promise<void> => {
-  const { unused, version } = await importing.db.transaction().execute((trx) => write(trx, importing));
+// The devices hear of the new version once the transaction commits (ADR-0029 §3). Returns the supplier's id.
+export const importList = async (importing: Importing): Promise<string> => {
+  const { unused, version, supplierId } = await importing.db
+    .transaction()
+    .execute((trx) => write(trx, importing));
   for (const name of unused) await deleteFile(importing.filesDir, name);
   if (version !== null) events.sendAll("catalogChanged", { version });
+  return supplierId;
 };

@@ -2,10 +2,12 @@
 // delivery note confirmed, in one transaction: its lines recorded, the stock added (CU-08), the order moved on, the
 // anomalies opened and the invoice that came with it handed to Facturas. The stock and the order change catalog
 // rows, so every device hears of the new version once it commits (ADR-0029 §3); the reading's photo goes then too
-// (RF-GE-07), or, typed by hand from it while no AI is chosen, stays as an example (RF-GE-10).
+// (RF-GE-07), or, typed by hand from it while no AI is chosen, stays as an example (RF-GE-10). The entry of the
+// action counts its lines and says whether what was read was corrected (RF-AU-05, RF-AN-03).
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
 import { events } from "@backend/app/events";
@@ -83,6 +85,8 @@ export const saveReceiving = async (
   const given = { receiving, receivingId: newId(now), userId: c.var.session.userId, now };
   const { version, ...saved } = await c.var.db.transaction().execute((trx) => receive(trx, given));
   events.sendAll("catalogChanged", { version });
+  const corrected = noteFacts(receiving).isCorrected ? { corrected: 1 } : {};
+  auditSummary({ counts: { lines: receiving.lines.length, ...corrected } });
   await confirmReading(c, receiving.reading, () => noteAnswer(c.var.db, receiving));
   return saved;
 };
