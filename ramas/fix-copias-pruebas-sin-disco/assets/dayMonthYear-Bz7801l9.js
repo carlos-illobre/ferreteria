@@ -1,0 +1,1 @@
+import{dr as e}from"./index-CUk_nv36.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
