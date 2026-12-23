@@ -99,6 +99,7 @@ shared/   plain TypeScript (valibot only): the screens may import it
                        AuditEntryChange, AuditEntryDetail, AuditFilter, AuditBrokenLink, ChainCheck
   buildAuditCatalog.ts buildAuditCatalog(declarations) → AuditCatalog; throws on a repeated id or icon
   auditSchemas.ts      auditFilterSchema (a GET query → AuditFilter), auditPageMax, auditTextMax
+  actedAtHeader.ts     actedAtHeader ("Acted-At"): the instant a client first tried the action
 server/   kysely, hono, node:crypto and node:async_hooks; only the host's backend imports it
   tables.ts            AuditTables (Kysely types), AuditMigration
   auditSetup.ts        AuditSetup { catalog, tables, dbOf, whoOf, whereOf, reasonsOf, skip, now, newId, strict },
@@ -152,7 +153,9 @@ rule reads these lines:
    `new Kysely({ dialect: auditedDialect(hostDialect) })`. `dbOf(c)` returns that database (entries are written after
    the handler, outside the action, so they are not noted). `now(c)` and `newId(c)` give the server's instant and the
    entry's id; `whereOf(c)` the device, a session reference that does not sign in, the IP, the route as declared
-   (`POST /api/customers/save`) and the device's own instant when the action left it before arriving (or null).
+   (`POST /api/customers/save`) and the device's own instant when the action left it before arriving (or null): the
+   client sends it on every action in the `actedAtHeader` (`Acted-At`, `shared/actedAtHeader.ts`), the instant of the
+   first try, and the host keeps it only within a window it trusts.
    `strict: true` in tests and development.
 7. **Routes:** every route that is not `GET` gets `audit(type, { edits })` right after its permission guard. A type
    or a table the setup does not declare throws when the route is declared.

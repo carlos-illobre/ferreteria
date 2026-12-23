@@ -5,11 +5,13 @@
 // away (RF-US-31: 401 account_removed), which no sign-in over the screen brings back. The app sets them once at startup.
 
 // An action the server refused until the person confirms who acts (403 confirm_needed), as it was sent: the same
-// body and Idempotency-Key repeat it, also after the page went away to confirm and came back.
+// body and Idempotency-Key repeat it, also after the page went away to confirm and came back. actedAt is the instant
+// it was first tried (the Acted-At header, RF-AU-06), kept with it so the repeat still says when the person did it.
 export interface PendingAction {
   path: string;
   body: string;
   key: string;
+  actedAt: string;
 }
 
 export interface HttpSettings {

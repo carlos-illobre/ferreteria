@@ -34,7 +34,12 @@ describe("confirming who acts (RF-US-29)", () => {
     json({ given: true });
     expect(await http.post("/api/roles/give", { roleId: "admin" }, "first-key")).toEqual({ given: true });
     expect(confirmAgain).toHaveBeenCalledWith([
-      { path: "/api/roles/give", body: JSON.stringify({ roleId: "admin" }), key: "first-key" },
+      {
+        path: "/api/roles/give",
+        body: JSON.stringify({ roleId: "admin" }),
+        key: "first-key",
+        actedAt: expect.any(String),
+      },
     ]);
     const [first, again] = fakeFetch.mock.calls.map(([, init]) => init as RequestInit);
     expect(again).toEqual(first);
@@ -108,15 +113,35 @@ describe("several actions in turn (RF-US-27, RF-US-29)", () => {
     confirmNeeded();
     await expect(http.postEach(steps, () => undefined)).rejects.toMatchObject({ kind: "cancelled" });
     expect(confirmAgain).toHaveBeenCalledWith([
-      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "admin" }), key: keyOf(1) },
-      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "mostrador" }), key: expect.any(String) },
+      {
+        path: "/api/admin/giveRole",
+        body: JSON.stringify({ roleId: "admin" }),
+        key: keyOf(1),
+        actedAt: expect.any(String),
+      },
+      {
+        path: "/api/admin/giveRole",
+        body: JSON.stringify({ roleId: "mostrador" }),
+        key: expect.any(String),
+        actedAt: expect.any(String),
+      },
     ]);
   });
 
   it("RF-US-29 (audit UI-3): kept actions go again in turn, as they were sent, and a confirmation keeps the rest", async () => {
     const kept = [
-      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "admin" }), key: "key-1" },
-      { path: "/api/admin/giveRole", body: JSON.stringify({ roleId: "mostrador" }), key: "key-2" },
+      {
+        path: "/api/admin/giveRole",
+        body: JSON.stringify({ roleId: "admin" }),
+        key: "key-1",
+        actedAt: "2026-12-16T14:58:00.000Z",
+      },
+      {
+        path: "/api/admin/giveRole",
+        body: JSON.stringify({ roleId: "mostrador" }),
+        key: "key-2",
+        actedAt: "2026-12-16T14:58:00.000Z",
+      },
     ];
     const confirmAgain = vi.fn(async () => true);
     httpSettings.confirmAgain = confirmAgain;
