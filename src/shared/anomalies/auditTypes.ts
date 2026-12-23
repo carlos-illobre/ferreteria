@@ -14,7 +14,7 @@ const declare = (id: string, text: string, icon: string): AuditTypeDeclaration =
 
 export const auditTypes: readonly AuditTypeDeclaration[] = [
   declare("anomalies.reviewed", "Marcó revisada una anomalía", "circle-check"),
-  declare("anomalies.invoicePriceKept", "Usó el precio de la factura", "file-check"),
+  declare("anomalies.invoicePriceKept", "Usó el precio de la factura", "receipt-text"),
   declare("anomalies.recountAsked", "Pidió volver a contar un producto", "rotate-ccw"),
   declare("anomalies.provisionalLinked", "Vinculó un producto provisorio", "link"),
   { ...declare("anomalies.sheetDiscarded", "Descartó una planilla", "archive"), tone: "destructive" },
