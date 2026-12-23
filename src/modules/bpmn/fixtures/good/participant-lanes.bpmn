@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_0a1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_0a1">
+    <bpmn:participant id="Participant_local" name="Ferretería" processRef="Process_0a1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_0a1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_0a1">
+      <bpmn:lane id="Lane_mostrador" name="Mostrador">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_pedir</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_deposito" name="Depósito">
+        <bpmn:flowNodeRef>Activity_buscar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_entregado</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_pedir" name="Pedir al depósito">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_buscar" name="Buscar la mercadería">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_entregado" name="Entregado">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Activity_pedir" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Activity_pedir" targetRef="Activity_buscar" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Activity_buscar" targetRef="Event_entregado" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_0a1">
+    <bpmndi:BPMNPlane id="BPMNPlane_0a1" bpmnElement="Collaboration_0a1">
+      <bpmndi:BPMNShape id="Participant_local_di" bpmnElement="Participant_local" isHorizontal="true">
+        <dc:Bounds x="120" y="60" width="600" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_deposito_di" bpmnElement="Lane_deposito" isHorizontal="true">
+        <dc:Bounds x="150" y="185" width="570" height="125" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_mostrador_di" bpmnElement="Lane_mostrador" isHorizontal="true">
+        <dc:Bounds x="150" y="60" width="570" height="125" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="192" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_pedir_di" bpmnElement="Activity_pedir">
+        <dc:Bounds x="280" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_buscar_di" bpmnElement="Activity_buscar">
+        <dc:Bounds x="440" y="207" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_entregado_di" bpmnElement="Event_entregado">
+        <dc:Bounds x="612" y="229" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="605" y="272" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="228" y="120" />
+        <di:waypoint x="280" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="380" y="120" />
+        <di:waypoint x="410" y="120" />
+        <di:waypoint x="410" y="247" />
+        <di:waypoint x="440" y="247" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="540" y="247" />
+        <di:waypoint x="612" y="247" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
