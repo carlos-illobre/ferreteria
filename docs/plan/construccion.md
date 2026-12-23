@@ -1827,7 +1827,7 @@ hecha
 - **Pruebas:** `computerCode`, `computerCodeApproval`, `computerCodeCap`, `computerOf`, `clientNetwork` al módulo, con
   los mismos casos (RF-US-02, RF-US-09, ADR-0030 §4, ADR-0043 §5); los recorridos de la compu sin cambios.
 
-**L6 · El navegador y el cierre** (RF-US-02, RF-US-09, RF-US-29, CU-01; ADR-0053 §1) — S · pendiente
+**L6 · El navegador y el cierre** (RF-US-02, RF-US-09, RF-US-29, CU-01; ADR-0053 §1) — S · hecha
 - **Depende de:** L5.
 - **Lee:** ADR-0053; `src/frontend/features/login/api.ts`, `fingerprintFailure.ts`; `src/CONVENTIONS.md`.
 - **Dueña de:**
