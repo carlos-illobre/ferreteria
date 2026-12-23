@@ -11,6 +11,10 @@
   user-select: none;
   cursor: default;
   outline: none;
+  /* The canvas's own gestures (gestures.ts): the browser neither scrolls nor zooms the page under a finger. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .bpmnCanvas.bpmnIs-pan {
   cursor: grabbing;
@@ -191,8 +195,27 @@
   animation: bpmnPadIn 260ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   transition: transform 160ms ease;
 }
-.bpmnPadButton:hover .bpmnPadFace {
-  transform: scale(1.12);
+/* A finger has no hover: on touch screens a button would stay grown after a tap. */
+@media (hover: hover) {
+  .bpmnPadButton:hover .bpmnPadFace {
+    transform: scale(1.12);
+  }
+  .bpmnPadButton:hover .bpmnPadBack {
+    fill: var(--bpmn-pad-hover, #eff6ff);
+    stroke: var(--bpmn-accent, #2563eb);
+  }
+  .bpmnPadButton-remove:hover .bpmnPadBack {
+    fill: var(--bpmn-danger-soft, #fef2f2);
+    stroke: var(--bpmn-danger, #dc2626);
+  }
+  .bpmnLaneHandle:hover .bpmnLaneHandleBar {
+    transform: scaleX(1.3);
+  }
+}
+/* Pressed, it gives way under the finger or the mouse. */
+.bpmnPadButton:active .bpmnPadFace {
+  transform: scale(0.9);
+  transition-duration: 80ms;
 }
 .bpmnPadBack {
   fill: var(--bpmn-pad, #ffffff);
@@ -202,14 +225,6 @@
   transition:
     fill 160ms ease,
     stroke 160ms ease;
-}
-.bpmnPadButton:hover .bpmnPadBack {
-  fill: var(--bpmn-pad-hover, #eff6ff);
-  stroke: var(--bpmn-accent, #2563eb);
-}
-.bpmnPadButton-remove:hover .bpmnPadBack {
-  fill: var(--bpmn-danger-soft, #fef2f2);
-  stroke: var(--bpmn-danger, #dc2626);
 }
 .bpmnPadIconLine,
 .bpmnPadIconThick {
@@ -259,9 +274,6 @@
   transform-origin: center;
   animation: bpmnPadIn 220ms ease backwards;
 }
-.bpmnLaneHandle:hover .bpmnLaneHandleBar {
-  transform: scaleX(1.3);
-}
 
 /* The text box for a name. */
 .bpmnNameInput {
@@ -280,6 +292,12 @@
   outline: none;
   box-shadow: 0 4px 14px var(--bpmn-accent-glow, rgb(37 99 235 / 0.3));
   animation: bpmnNameIn 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* On a touch screen the name is written larger, to read it easily under a finger. */
+@media (pointer: coarse) {
+  .bpmnNameInput {
+    font-size: 16px;
+  }
 }
 @keyframes bpmnNameIn {
   from {

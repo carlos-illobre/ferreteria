@@ -55,8 +55,8 @@ describe("hitTest", () => {
   });
 
   it("reaches farther with a wider tolerance, as for a finger", () => {
-    expect(hitTest(simpleProcess(), { x: 160, y: 110 }, 12)).toBe("Flow_a");
-    expect(hitTest(simpleProcess(), { x: 84, y: 84 }, 12)).toBe("Start");
+    expect(hitTest(simpleProcess(), { x: 160, y: 110 }, { shape: 12, line: 12 })).toBe("Flow_a");
+    expect(hitTest(simpleProcess(), { x: 84, y: 84 }, { shape: 12, line: 12 })).toBe("Start");
   });
 
   it.each([
