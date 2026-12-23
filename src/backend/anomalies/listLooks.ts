@@ -1,6 +1,6 @@
 // CU-04: how the anomalies of a supplier's sheet show (RF-LP-02, RF-LP-04, RF-LP-06, RF-AN-03). A sheet no parser
 // reads is resolved in one tap: «Pedir el lector nuevo» or «Descartar la planilla» (RF-AN-02).
-import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
+import { listAnomalyKinds as kinds } from "@shared/anomalies/kinds/listAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 import { count, percent } from "./anomalyFigures";
@@ -26,7 +26,7 @@ const requestOf = (facts: LookFacts, sheetId: string): ParserRequest | undefined
   facts.closedOn ? { on: facts.closedOn, state: "imported" } : facts.requests.get(sheetId);
 
 const sheetWithoutParser: Look = (facts) => {
-  const sheet = parsed(schemas.sheetWithoutParser, facts.data) ?? { sheetId: "", sheets: [] };
+  const sheet = parsed(kinds.sheetWithoutParser.data, facts.data) ?? { sheetId: "", sheets: [] };
   const request = requestOf(facts, sheet.sheetId);
   return {
     kind: "parser",
@@ -51,12 +51,12 @@ const sheetTwoParsers: Look = ({ subject, data }) =>
     {
       type: "parser",
       note: "No se importó: la reconocen dos lectores y hay que corregir uno.",
-      facts: sheetFacts(parsed(schemas.sheetTwoParsers, data)?.sheets ?? []),
+      facts: sheetFacts(parsed(kinds.sheetTwoParsers.data, data)?.sheets ?? []),
     },
   );
 
 const vatAnswerChanged: Look = ({ subject, data }) => {
-  const facts = parsed(schemas.vatAnswerChanged, data);
+  const facts = parsed(kinds.vatAnswerChanged.data, data);
   return reviewOnly(
     { kind: "parser", title: "Cambió la respuesta del IVA", what: subject, ...lists },
     facts && compare(["Antes", facts.before], ["Ahora", facts.now]),
@@ -64,13 +64,13 @@ const vatAnswerChanged: Look = ({ subject, data }) => {
 };
 
 const unreadRows: Look = ({ subject, data }) => {
-  const facts = parsed(schemas.unreadRows, data);
+  const facts = parsed(kinds.unreadRows.data, data);
   const what = facts ? `${subject} · ${count(facts.unreadRows)} de ${count(facts.rows)} filas` : subject;
   return reviewOnly({ kind: "parser", title: "Muchas filas no se pudieron leer", what, ...lists });
 };
 
 const costRise: Look = ({ subject, data }) => {
-  const facts = parsed(schemas.costRise, data);
+  const facts = parsed(kinds.costRise.data, data);
   const what = facts ? `${subject} · sube ${percent(facts.averageChangeE2 / 100)} en promedio` : subject;
   return reviewOnly({
     kind: "price",

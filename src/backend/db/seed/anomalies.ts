@@ -3,7 +3,7 @@
 // Only on the common data; none about a sheet (the seed stores no files).
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
+import type { TypedAnomaly } from "@shared/anomalies/types";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
 
@@ -12,7 +12,7 @@ const id = (n: number): string => `00000000-0000-7000-8000-${String(n).padStart(
 const hoursBefore = (clock: Date, hours: number): Date => new Date(clock.getTime() - hours * 60 * 60 * 1000);
 
 type Row = Insertable<Database["anomaly"]>;
-// The data as each use case stores it (@shared/anomalies/anomalyData).
+// The data as each use case stores it (@shared/anomalies/kinds).
 type Opened = TypedAnomaly &
   Pick<Row, "subject"> & {
     n: number;

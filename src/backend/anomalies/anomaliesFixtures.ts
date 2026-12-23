@@ -2,8 +2,7 @@
 // opens them, a pending sheet with its stored file and a provisional product (RF-CO-08).
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { AnomalyData, TypedAnomaly } from "@shared/anomalies/anomalyData";
-import type { AnomaliesData, Anomaly, AnomalyType } from "@shared/anomalies/types";
+import type { AnomaliesData, Anomaly, AnomalyData, AnomalyType, TypedAnomaly } from "@shared/anomalies/types";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
@@ -19,7 +18,7 @@ interface Opened {
   at?: string;
 }
 
-// As its use case opens it (@shared/anomalies/anomalyData).
+// As its use case opens it (@shared/anomalies/kinds).
 export type AddedAnomaly = TypedAnomaly & Opened;
 // With data of another shape, as an older version could have stored it, or none.
 export type StoredAnomaly = { type: AnomalyType; data: unknown } & Opened;

@@ -1,6 +1,6 @@
 // CU-12, CU-13: how the anomalies of an order and of what arrived show (RF-CO-06, RF-CO-07, RF-CO-09, RF-AN-03).
 // A price of the invoice other than the order's is resolved in one tap (RF-AN-02); the rest are marked reviewed.
-import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
+import { purchaseAnomalyKinds as kinds } from "@shared/anomalies/kinds/purchaseAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { dayMonth } from "@shared/dates/dayMonth";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
@@ -10,7 +10,7 @@ export const USE_INVOICE = "Usar el precio de la factura";
 const receive = { alt: "Ver la recepción", origin: "/receive" } as const;
 
 const lateOrder: Look = ({ subject, data, originId }) => {
-  const facts = parsed(schemas.lateOrder, data);
+  const facts = parsed(kinds.lateOrder.data, data);
   return reviewOnly({
     kind: "order",
     title: "Pedido atrasado",
@@ -32,7 +32,7 @@ const changeNote = (orderPrice: number, invoicePrice: number): string => {
 };
 
 const invoicePrice: Look = ({ subject, data }) => {
-  const facts = parsed(schemas.invoicePrice, data);
+  const facts = parsed(kinds.invoicePrice.data, data);
   return {
     kind: "price",
     title: facts ? `La factura de ${facts.supplier} trae otro precio` : "La factura trae otro precio",

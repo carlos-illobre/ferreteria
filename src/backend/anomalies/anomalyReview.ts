@@ -8,9 +8,9 @@ import { weekdayName } from "@shared/dates/weekdayName";
 
 export interface ReviewFacts {
   type: AnomalyType;
-  reviewed_at: string | null;
-  review_comment: string | null;
-  closed_at: string | null;
+  reviewedAt: string | null;
+  reviewComment: string | null;
+  closedAt: string | null;
 }
 
 const reviewedLabel = (day: string, today: string): string => {
@@ -30,15 +30,15 @@ export const closedOn = (closedAt: string | null): string | null =>
   closedAt ? dayMonth(businessDay(new Date(closedAt))) : null;
 
 const closedReview = (row: ReviewFacts): AnomalyReview | null => {
-  const on = closedOn(row.closed_at);
+  const on = closedOn(row.closedAt);
   const text = closedTexts[row.type] ?? ((day: string) => `Se resolvió sola el ${day}.`);
   return on ? { label: "Se cerró sola", comment: text(on) } : null;
 };
 
 export const reviewOf = (row: ReviewFacts, now: Date): AnomalyReview | null =>
-  row.reviewed_at
+  row.reviewedAt
     ? {
-        label: reviewedLabel(businessDay(new Date(row.reviewed_at)), businessDay(now)),
-        comment: row.review_comment ?? "",
+        label: reviewedLabel(businessDay(new Date(row.reviewedAt)), businessDay(now)),
+        comment: row.reviewComment ?? "",
       }
     : closedReview(row);

@@ -3,6 +3,7 @@
 // (RNF-31). Resolving and asking are audited (ADR-0050): each one-tap way names its own type.
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
+import { viewerOf } from "@backend/app/anomalies";
 import { audit } from "@backend/app/audit";
 import type { AppEnv } from "@backend/app/appEnv";
 import { openAnomaliesOf } from "@backend/app/openAnomaliesOf";
@@ -15,7 +16,7 @@ import { resolveAnomaly } from "./resolveAnomaly";
 
 export const routes = new Hono<AppEnv>()
   .get("/anomalies", allow("anomalies.view"), async (c) =>
-    c.json(await anomaliesScreen(c.var.db, c.var.clock())),
+    c.json(await anomaliesScreen(c.var.db, { now: c.var.clock(), viewer: viewerOf(c) })),
   )
   .get("/open", allow("anomalies.view"), async (c) => c.json({ open: await openAnomaliesOf(c.var.db) }))
   .post(

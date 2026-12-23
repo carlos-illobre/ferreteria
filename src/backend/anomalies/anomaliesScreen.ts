@@ -1,10 +1,13 @@
-// GET /api/anomalies/anomalies (CU-03, RF-AN-01): every anomaly, open ones first and newest first, with what each
-// shows to decide, who and when, and how it was reviewed or closed.
+// GET /api/anomalies/anomalies (CU-03, RF-AN-01): the anomalies the person sees (the anomalies module's list: open
+// ones first and newest first), with what each shows to decide, who and when, and how it was reviewed or closed.
 import type { Kysely } from "kysely";
+import { anomalySetup } from "@backend/app/anomalies";
 import { businessDay } from "@backend/app/businessDay";
 import { whenText } from "@backend/app/whenText";
 import type { Database } from "@backend/db/schema";
-import type { AnomaliesData, Anomaly } from "@shared/anomalies/types";
+import { listAnomalies } from "@modules/anomalies/server/listAnomalies";
+import type { AnomalyRow, AnomalyViewer } from "@modules/anomalies/shared/types";
+import type { AnomaliesData, Anomaly, AnomalyType } from "@shared/anomalies/types";
 import { daysBetween } from "@shared/dates/daysBetween";
 import { anomalyLooks } from "./anomalyLooks";
 import { anomalyFacts, type FactsLookup } from "./anomalyFacts";
@@ -15,47 +18,51 @@ type Db = Kysely<Database>;
 // Who opened it; a daily task opens it on its own (ADR-0037).
 const SYSTEM = "Ferrebress";
 
-const anomalyRows = (db: Db) =>
-  db
-    .selectFrom("anomaly")
-    .leftJoin("authorized_user", "authorized_user.id", "anomaly.user_id")
-    .selectAll("anomaly")
-    .select("authorized_user.email")
-    .orderBy("anomaly.created_at", "desc")
-    .orderBy("anomaly.id", "desc")
+interface Shown {
+  now: Date;
+  lookup: FactsLookup;
+  emails: Map<string, string>;
+}
+
+const emailsOf = async (db: Db, rows: AnomalyRow[]): Promise<Map<string, string>> => {
+  const ids = [...new Set(rows.flatMap(({ userId }) => (userId ? [userId] : [])))];
+  if (!ids.length) return new Map();
+  const users = await db
+    .selectFrom("authorized_user")
+    .select(["id", "email"])
+    .where("id", "in", ids)
     .execute();
+  return new Map(users.map(({ id, email }) => [id, email]));
+};
 
-type Row = Awaited<ReturnType<typeof anomalyRows>>[number] & { parsed: unknown };
-
-const isOpen = (row: Row): boolean => !row.reviewed_at && !row.closed_at;
-
-const anomalyOf = (row: Row, { now, lookup }: { now: Date; lookup: FactsLookup }): Anomaly => {
+const anomalyOf = (row: AnomalyRow, { now, lookup, emails }: Shown): Anomaly => {
+  // The module lists only the catalog's kinds.
+  const type = row.kind as AnomalyType;
   const facts = {
     subject: row.subject,
-    data: row.parsed,
-    originId: row.origin_id,
-    closedOn: closedOn(row.closed_at),
-    ...lookup,
+    data: row.data,
+    originId: row.originId,
+    closedOn: closedOn(row.closedAt),
   };
   return {
     id: row.id,
-    ...anomalyLooks[row.type](facts),
-    when: whenText(new Date(row.created_at), now),
+    ...anomalyLooks[type]({ ...facts, ...lookup }),
+    when: whenText(new Date(row.createdAt), now),
     daysAgo: daysBetween(row.day, businessDay(now)),
-    who: row.email ?? SYSTEM,
-    review: reviewOf(row, now),
+    who: (row.userId && emails.get(row.userId)) ?? SYSTEM,
+    review: reviewOf({ ...row, type }, now),
   };
 };
 
-export const anomaliesScreen = async (db: Db, now: Date): Promise<AnomaliesData> => {
-  const rows = (await anomalyRows(db)).map((row) => ({
-    ...row,
-    parsed: JSON.parse(row.data ?? "null") as unknown,
-  }));
-  const sorted = [...rows.filter(isOpen), ...rows.filter((row) => !isOpen(row))];
+export const anomaliesScreen = async (
+  db: Db,
+  { now, viewer }: { now: Date; viewer: AnomalyViewer },
+): Promise<AnomaliesData> => {
+  const rows = await listAnomalies(db, anomalySetup, viewer);
   const lookup = await anomalyFacts(
     db,
-    rows.map(({ parsed }) => parsed),
+    rows.map(({ data }) => data),
   );
-  return { anomalies: sorted.map((row) => anomalyOf(row, { now, lookup })) };
+  const emails = await emailsOf(db, rows);
+  return { anomalies: rows.map((row) => anomalyOf(row, { now, lookup, emails })) };
 };

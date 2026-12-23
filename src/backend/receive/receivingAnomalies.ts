@@ -5,7 +5,7 @@
 import type { Transaction } from "kysely";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { readParams } from "@backend/app/readParams";
-import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
+import type { TypedAnomaly } from "@shared/anomalies/types";
 import type { Database } from "@backend/db/schema";
 import { orderCode } from "@shared/orders/orderCode";
 import type { OpenOrderRow } from "./openOrders";

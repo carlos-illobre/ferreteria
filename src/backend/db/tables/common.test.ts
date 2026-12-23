@@ -57,24 +57,6 @@ const expected: ColumnKinds<CommonTables> = {
     created_at: "text",
     day: "text",
   },
-  anomaly: {
-    id: "text",
-    type: "text",
-    key: "text",
-    subject: "text",
-    data: "text null",
-    origin_id: "text null",
-    user_id: "text null",
-    created_at: "text",
-    day: "text",
-    closed_at: "text null",
-    reviewed_at: "text null",
-    reviewed_by: "text null",
-    review_comment: "text null",
-    open_key: "text null",
-    occurrences: "integer null",
-    last_at: "text null",
-  },
   param: { id: "text", value_e4: "integer", updated_at: "text" },
   fixed_cost_category: { name: "text", position: "integer" },
   counter: { name: "text", value: "integer" },
@@ -109,25 +91,6 @@ describe("common tables", () => {
       .where("name", "=", "order")
       .executeTakeFirst();
     expect(order).toEqual({ value: 0 });
-  });
-
-  it("CU-03: an anomaly opens once per key, so registering it twice leaves one", async () => {
-    const db = await seeded();
-    const anomaly = {
-      id: "a1",
-      type: "lateOrder" as const,
-      key: "lateOrder:o1",
-      subject: "P-0045",
-      created_at: now,
-      day: "2026-12-16",
-    };
-    await db.insertInto("anomaly").values(anomaly).execute();
-    await db
-      .insertInto("anomaly")
-      .values({ ...anomaly, id: "a2" })
-      .onConflict((conflict) => conflict.column("key").doNothing())
-      .execute();
-    expect(await db.selectFrom("anomaly").select("id").execute()).toEqual([{ id: "a1" }]);
   });
 
   it("RF-LP-09: a code names one product of its supplier; another supplier may use it", async () => {

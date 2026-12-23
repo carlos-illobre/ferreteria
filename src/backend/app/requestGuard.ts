@@ -1,10 +1,11 @@
 // Where Ferrebress plugs in the request-guard module (ADR-0054 §2 and §4): its pieces, set up with what is
 // Ferrebress's own. The one place that turns a failure into an answer (ADR-0028 §7, ADR-0046 §3): the module answers
 // its ApiError and the 500; refusalOf answers the refusals of the access module, naming the missing permission
-// (ADR-0047 §3), and of the sign-in module (ADR-0053 §1). The contract version (ADR-0041 §3), the body size of
+// (ADR-0047 §3), of the sign-in module (ADR-0053 §1) and of the anomalies module (ADR-0052 §1). The contract version (ADR-0041 §3), the body size of
 // securityLimits with the kinds of file and only with a session (ADR-0043 §5), and the Idempotency-Key per user,
 // freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29).
 import { AccessError } from "@modules/access/server/accessError";
+import { AnomalyError } from "@modules/anomalies/server/anomalyError";
 import { createAnswerError, type Refusal } from "@modules/request-guard/server/answerError";
 import { createApiVersionCheck } from "@modules/request-guard/server/apiVersionCheck";
 import { createBodyLimit } from "@modules/request-guard/server/bodyLimit";
@@ -18,7 +19,7 @@ import { signin } from "./signin";
 
 const refusalOf = (error: Error): Refusal | undefined => {
   if (error instanceof AccessError) return { status: error.status, body: error.refusal };
-  if (error instanceof SigninError)
+  if (error instanceof SigninError || error instanceof AnomalyError)
     return { status: error.status, body: { code: error.code, message: error.message } };
   return undefined;
 };
