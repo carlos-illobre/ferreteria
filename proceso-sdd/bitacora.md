@@ -904,3 +904,10 @@ Las entradas no hablan del producto, solo del proceso.
   cambia esa pantalla sola. Desde ahora, declarar permisos nuevos cuenta como cambio visible.
 - **Decisión de proceso:** los agentes no usan `git stash`, porque se comparte entre las carpetas de trabajo y uno se
   llevó por error lo guardado por otros.
+
+## Entrada 67 — Restaurar no devuelve a quien se sacó
+
+- **Decisión del dueño:** ante el hallazgo de seguridad de que restaurar una copia vieja devolvía cuentas sacadas
+  después, eligió que sigan sacadas («Siguen sacadas»), aunque deshacer un borrado por error pase a ser a mano.
+- **Decisión de proceso:** la auditoría de seguridad se hace con revisores que no ven lo que encontró el otro; el
+  segundo confirmó los hallazgos del primero y sumó cuatro.
