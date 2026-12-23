@@ -432,3 +432,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Claves de servicios (permiso) / Una clave de la pantalla (su archivo, su variable de `env`, su largo máximo) | `secrets.manage` / `secretCatalog` (`SecretId`, `declareSecrets`; `@shared/secrets`) |
 | Cargada, en la configuración del servidor, sin cargar / Prueba antes de guardar y su rechazo / Su tiempo máximo | `SecretState` (`loaded`, `server`, `missing`) / `SaveSecretAnswer` (`SecretRefusal`: `rejected`, `noAccess`, `unreachable`, `needsRepo`) / `secretTestSeconds` (`secretSettings`) |
 | Aviso de una clave cargada, reemplazada o borrada | `secretLoaded`, `secretReplaced`, `secretDeleted` (`secretNoticeKinds`, lugar `secrets`) |
+| Procesos / Diagrama / Participante / Carril / Compuerta / Anotación | `processes` / `diagram` / `participant` / `lane` / `gateway` / `annotation` (`@modules/bpmn`) |
+| Ver, cambiar y borrar procesos (permisos) / Un diagrama cambió | `processes.view`, `processes.edit`, `processes.delete` / event `processesChanged` |
+| Guardar el mío como copia / Versiones anteriores que se guardan / Tamaño, elementos y lugar total | `POST /save?copyOf=` (`copyName`, `createDiagramFromXml`) / param `diagramVersions` / `diagramBytes`, `diagramElements`, `diagramsTotalBytes` (`processLimits`) |
+| Los elementos que el editor no dibuja, en palabras | `unsupportedElementsText` («evento de tiempo (2)») |

@@ -139,8 +139,8 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Vigencia del estado de conectar Drive, hora de la copia de cierre sin horario | De seguridad: los suma C5 al archivo |
 | Horario del local | Lo crea C6 |
 | Tiempo máximo de la prueba de un secreto | Lo crea T1: `src/shared/secrets/secretSettings.ts` (`secretTestSeconds`), 10 s, entre 2 y 30; su campo es de «Todo número se configura en Administración» |
-| Diagramas: versiones anteriores que se guardan (RF-PN-13) | Negocio: lo prevé la ampliación de los diagramas, todavía sin código |
-| Diagramas: tamaño, elementos y lugar total (RF-PN-13) | De seguridad: al archivo, con la ampliación de los diagramas |
+| Diagramas: versiones anteriores que se guardan (RF-PN-13) | Negocio: `paramCatalog.ts` (`diagramVersions`, 20, mínimo 0; el módulo lo recorta a 50 al leerlo); su campo en «Parámetros», grupo «Procesos», lo pone D10 |
+| Diagramas: tamaño, elementos y lugar total (RF-PN-13) | De seguridad: `securityLimits.ts` (`diagramBytes` 512 KiB, también en `site.caddy`; `diagramElements` 1000; `diagramsTotalBytes` 50 MiB), que lee `src/shared/processes/processLimits.ts` y pasa al módulo |
 | Años que se guarda la actividad y cada cuántos días se revisa la cadena (RF-AU-15, RF-AU-16) | Los prevé la auditoría (ADR-0050), todavía sin código; siguen en Administración con `audit.manage` y confirmación; su mínimo y su máximo van al archivo (F1) |
 | Topes de los reportes de errores de pantalla (RF-AN-07, ADR-0052 §5) | De seguridad: al archivo, con X7 |
 

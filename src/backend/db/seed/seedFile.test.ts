@@ -57,7 +57,7 @@ describe("seedFile", () => {
       { user_id: first, role_id: "superAdmin" },
     ]);
     expect(counter.map(({ permission }) => permission)).toEqual(["products.view", "sell.charge"]);
-    expect(business.map(({ permission }) => permission)).toHaveLength(20);
+    expect(business.map(({ permission }) => permission)).toHaveLength(23);
     expect(business.map(({ permission }) => permission)).not.toContain("params.edit");
   });
 
