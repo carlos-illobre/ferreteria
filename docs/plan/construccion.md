@@ -1327,7 +1327,7 @@ RF-US-29) — M · hecha
   - RF-CF-20: la fila de la restauración y su aviso al arrancar, una sola vez; nada va a la auditoría;
   - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
 
-**C15 · Privacidad: las copias** (RF-US-13, RF-CF-15, CU-20 «Texto para Privacidad») — S · pendiente
+**C15 · Privacidad: las copias** (RF-US-13, RF-CF-15, CU-20 «Texto para Privacidad») — S · hecha
 - **Depende de:** C1.
 - **Lee:** CU-20 «Texto para Privacidad», ADR-0048 §15; `features/privacy/`.
 - **Dueña de:** el texto aprobado de CU-20 en la página `/privacidad`.
@@ -1827,7 +1827,7 @@ hecha
 - **Pruebas:** `computerCode`, `computerCodeApproval`, `computerCodeCap`, `computerOf`, `clientNetwork` al módulo, con
   los mismos casos (RF-US-02, RF-US-09, ADR-0030 §4, ADR-0043 §5); los recorridos de la compu sin cambios.
 
-**L6 · El navegador y el cierre** (RF-US-02, RF-US-09, RF-US-29, CU-01; ADR-0053 §1) — S · pendiente
+**L6 · El navegador y el cierre** (RF-US-02, RF-US-09, RF-US-29, CU-01; ADR-0053 §1) — S · hecha
 - **Depende de:** L5.
 - **Lee:** ADR-0053; `src/frontend/features/login/api.ts`, `fingerprintFailure.ts`; `src/CONVENTIONS.md`.
 - **Dueña de:**
