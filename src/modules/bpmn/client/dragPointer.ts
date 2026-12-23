@@ -8,7 +8,7 @@ import type { CanvasState, Drag } from "./canvasState";
 import { hitTest } from "./hitTest";
 import { laneOps } from "./laneOps";
 import { moveElements } from "./moveElements";
-import { dragThreshold, hitReach, type PointerAt } from "./pointerAt";
+import { dragThreshold, type PointerAt, reachAt } from "./pointerAt";
 import { viewport } from "./viewport";
 
 const offset = (from: Point, to: Point): Point => ({
@@ -19,7 +19,7 @@ const offset = (from: Point, to: Point): Point => ({
 type DragOf<K extends Drag["kind"]> = Extract<Drag, { kind: K }>;
 type Step<K extends Drag["kind"]> = (state: CanvasState, drag: DragOf<K>, at: PointerAt) => CanvasState;
 
-const reach = (state: CanvasState): number => hitReach / state.view.scale;
+const reach = (state: CanvasState) => reachAt(state.view.scale, false);
 
 const steps: { [K in Drag["kind"]]: Step<K> } = {
   pan: (state, drag, at) => ({ ...state, view: viewport.panBy(drag.start, offset(drag.from, at.screen)) }),

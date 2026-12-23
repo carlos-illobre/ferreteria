@@ -10,7 +10,7 @@ import { dragPointer } from "./dragPointer";
 import { hitTest } from "./hitTest";
 import { nameText } from "./nameText";
 import { type Pinch, pinch } from "./pinch";
-import { dragThreshold, hitReach, pointerAt } from "./pointerAt";
+import { dragThreshold, pointerAt, reachAt } from "./pointerAt";
 import { pressCanvas } from "./pressCanvas";
 import { releasePointer } from "./releasePointer";
 
@@ -97,7 +97,7 @@ const down = ({ canvas, gestures }: Both, input: PointerInput, rules: GestureRul
       { ...next, press: null, pinch: pinch.start(first.at, input.at, canvas.view) },
     );
   const at = pointerAt(canvas.view, input.at);
-  const pressed = pressCanvas(canvas, { at, isShift: input.isShift, ...rules });
+  const pressed = pressCanvas(canvas, { at, isShift: input.isShift, isTouch: input.isTouch, ...rules });
   return still(
     pressed.state,
     { ...next, press: { id: input.id, at: input.at, time: input.time } },
@@ -129,9 +129,9 @@ const pinched = (canvas: CanvasState, by: Pinch, fingers: Finger[]): CanvasState
 };
 
 // A double tap on an element with a name opens it, as a double click does.
-const named = (canvas: CanvasState, at: Point): CanvasState => {
+const named = (canvas: CanvasState, at: Point, isTouch: boolean): CanvasState => {
   const model = canvas.steps.present;
-  const hit = hitTest(model, pointerAt(canvas.view, at).drawing, hitReach / canvas.view.scale);
+  const hit = hitTest(model, pointerAt(canvas.view, at).drawing, reachAt(canvas.view.scale, isTouch));
   return hit && nameText(model, hit) !== null ? { ...canvas, naming: hit, drag: null } : canvas;
 };
 
@@ -139,7 +139,10 @@ const tapped = ({ canvas, gestures }: Both, tap: Tap, isEdit: boolean): Both => 
   const last = gestures.lastTap;
   const isDouble = last && tap.time - last.time <= doubleTapTime && apart(last.at, tap.at) <= doubleTapReach;
   if (!isDouble) return { canvas, gestures: { ...gestures, lastTap: tap } };
-  return { canvas: isEdit ? named(canvas, tap.at) : canvas, gestures: { ...gestures, lastTap: null } };
+  return {
+    canvas: isEdit ? named(canvas, tap.at, gestures.isTouch) : canvas,
+    gestures: { ...gestures, lastTap: null },
+  };
 };
 
 const up = ({ canvas, gestures }: Both, input: PointerInput, rules: GestureRules): Gestured => {
