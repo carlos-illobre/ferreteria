@@ -19,4 +19,6 @@ export interface ServerEvents {
   askPhoto: { isOpen: boolean };
   // CU-13, ADR-0030 §2: the photo of a delivery note the user's phone took for the computer (WebP, base64).
   deliveryPhoto: { photo: string };
+  // CU-20 RF-CF-12: a copy or a restore test ended; «Copias de seguridad» asks for its state again.
+  backupChanged: Record<string, never>;
 }

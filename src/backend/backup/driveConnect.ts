@@ -5,12 +5,11 @@
 // offers neither).
 import type { Context } from "hono";
 import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";
-import { ApiError } from "@modules/request-guard/server/apiError";
 import { siteOrigin } from "@modules/signin/server/siteOrigin";
 import type { AppEnv } from "@backend/app/appEnv";
 import { signin } from "@backend/app/signin";
 import { secretsDirOf } from "@backend/app/secretFiles";
-import { backupConfigOf, type BackupConfig } from "./backupConfig";
+import { backupConfigOf, configuredBackups, type BackupConfig } from "./backupConfig";
 import { disconnectDrive } from "./disconnectDrive";
 import { driveConnectStates } from "./driveConnectStates";
 import { driveGoogle } from "./driveGoogle";
@@ -26,12 +25,7 @@ const callbackOf = (c: Context<AppEnv>): string => `${siteOrigin(c).origin}${cal
 // The session this request carries (the guard already found it).
 const { tokenHashOf } = signin;
 
-const configured = (): BackupConfig => {
-  const config = backupConfigOf(process.env);
-  if (!config)
-    throw new ApiError(503, "backups_unconfigured", "The copies are not configured on this server.");
-  return config;
-};
+const configured = (): BackupConfig => configuredBackups(process.env);
 
 // Google, read when asked: the tests put an invented one in its place.
 const depsOf = async (c: Context<AppEnv>, config: BackupConfig): Promise<DriveDeps> => ({
