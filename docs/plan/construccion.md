@@ -1287,7 +1287,7 @@ RF-US-29) — M · hecha
 - **Pruebas:** RF-CF-07: la planilla vigente sin su archivo sigue en Planillas, sin «Descargar», y sus precios no
   cambian; con su archivo, no cambia nada; corrido dos veces, no cambia nada más.
 
-**C13 · El temporizador** (RF-CF-09, RNF-28, ADR-0048 §6) — M · pendiente
+**C13 · El temporizador** (RF-CF-09, RNF-28, ADR-0048 §6) — M · hecha
 - **Depende de:** C6, C11 y C12.
 - **Lee:** ADR-0048 §6 y §8, ADR-0037; `src/backend/app/clock.ts`.
 - **Dueña de:**

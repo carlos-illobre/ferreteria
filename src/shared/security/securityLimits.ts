@@ -95,8 +95,8 @@ export const securityLimits = {
   },
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
-  // ADR-0048 §6, §8: the closing copy runs every day; on a day with no closing time (the shop's hours empty, or the
-  // closing copy turned off) it runs at this time of Argentina.
+  // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,
+  // and it runs (and the restore test counts from) this time of Argentina.
   backupClosingFallbackTime: { hour: 23, minute: 0 },
 
   // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with

@@ -3,8 +3,10 @@
 import { rmSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { featureModules } from "@backend/app/featureModules";
+import { shopHoursChanged } from "@backend/app/shopHoursChanged";
 import { seededApp } from "@backend/app/seededApp";
 import { examplePhoto } from "@backend/reading/examplePhoto";
+import { backupTimer } from "./backupTimer";
 import { everyKind, lose, snapshot, started } from "./missingFilesFixtures";
 
 afterEach(() => {
@@ -38,4 +40,12 @@ describe("a database with its files (RF-CF-07)", () => {
 
 it("RF-CF-07: the backups' start task runs first, before Planillas retries its pending sheets", () => {
   expect(Object.keys(featureModules.onStart)[0]).toBe("../backup/onStart.ts");
+});
+
+it("RF-CF-09: after the start, a change of the shop's hours arms the copies' timer again", async () => {
+  const app = await seededApp();
+  const rearm = vi.spyOn(backupTimer, "rearm").mockResolvedValue();
+  await started(app);
+  shopHoursChanged.emit();
+  expect(rearm).toHaveBeenCalledTimes(1);
 });

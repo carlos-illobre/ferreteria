@@ -273,7 +273,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   none, env. The value never goes to a log, an error nor an answer.
 - Shared by several features in `app/`: `personName` (who acted, in a notice: the Google name, never the email), `openAnomaliesOf` (the open anomalies, Reportes and the menu),
   `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
-  requests' issues: open, closed, comment; RF-LP-04).
+  requests' issues: open, closed, comment; RF-LP-04), `readShopHours` (the shop's hours: Administración and the
+  copies) and `shopHoursChanged` (`listen` once at start, `emit` after saving the hours commits: the copies' timer
+  arms again; RF-CF-09).
 - A write that calls `bumpCatalogVersion` calls `events.sendAll("catalogChanged", { version })` once its transaction
   commits (ADR-0029 §3), never inside it.
 
