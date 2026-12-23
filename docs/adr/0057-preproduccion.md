@@ -1,6 +1,6 @@
 # ADR-0057 — Preproducción: una instalación aparte en la máquina de producción, con copias de producción y sin copias propias
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-23
 - **Requerimientos relacionados:** RF-CF-11, RF-CF-14, RF-CF-21 a RF-CF-26, CU-23; RNF-01, RNF-16, RNF-17, RNF-18,
   RNF-27, RNF-28, RNF-32; ADR-0021, ADR-0026, ADR-0031, ADR-0032, ADR-0041, ADR-0043, ADR-0045, ADR-0048, ADR-0049
@@ -27,6 +27,12 @@
   las demás claves (GitHub, IA, Drive) en `data/secrets/` de cada instalación, fuera de la base: no viajan en una
   copia.
 - **La pantalla hoy no marca el ambiente:** ninguna pantalla aprobada dice si es pruebas o producción.
+- **Decisiones del responsable sobre este diseño:** los requerimientos son `[SI]`; preproducción muestra la franja
+  «Preproducción» en todas las pantallas; la versión llega a mano; la copia la baja producción con `bajar`;
+  `--instalacion` es obligatorio al restaurar en toda instalación; entra la lista de correos que llega con la copia; sin
+  claves de afuera salvo que una prueba las necesite y vaciar los datos después de cada prueba son pasos de la guía;
+  si producción va en la misma máquina que pruebas queda abierto (A15). La Constitución 8.1 («`main` es el único
+  ambiente») se ajusta, con la aprobación explícita del responsable, cuando exista producción.
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
@@ -101,8 +107,8 @@
 5. **Las copias en preproducción** (sigue a ADR-0048 y a C14):
    - **Sin copias propias:** con `BACKUP_ENVIRONMENT=preproduccion` no se conecta Drive (la ruta lo rechaza), no se
      arma el temporizador, no hay copias, pruebas de restauración ni retención, y no se abren las anomalías de las copias
-     (cambios sin copiar, copia que falta). «Copias de seguridad» dice que este ambiente no hace copias (el texto, en la
-     tarjeta Y3).
+     (cambios sin copiar, copia que falta). «Copias de seguridad» dice «Este ambiente no hace copias: sus datos se descartan.», sin
+     botones (tarjeta Y3).
    - **Restaura solo copias de producción:** el nombre que acepta es `<BACKUP_APP>-produccion-…`. Pruebas sigue
      aceptando solo `pruebas` y producción solo `produccion`: una copia de producción en pruebas se rechaza siempre.
    - **Traer la copia** (dos pasos, por SSH):
@@ -120,6 +126,8 @@
      entrar y a registrar el celular, las filas cuyo archivo no está quedan sin él, y queda el aviso «Se restauró la
      copia…». La guía pide también, como en producción, volver a borrar a quienes pidieron la supresión de sus datos
      después de la fecha de la copia.
+   - **Al terminar cada prueba**, la guía pide vaciar los datos de preproducción (con los pasos de la guía, sin una orden
+     nueva): un dato real no queda ahí más de lo necesario.
 
 6. **Quién entra y los secretos:**
    - **La lista de correos autorizados es la de la base:** la que llega con la copia de producción, que autorizó el
@@ -128,8 +136,8 @@
      `<subdominio de preproducción>` y **sin la API de Drive ni `drive.file`** (RNF-18: uno por ambiente). No comparte
      el secreto del ingreso de producción.
    - **Sin claves que hablen afuera:** el token de GitHub, las claves de IA y el acceso a Drive viven en `data/secrets/`
-     de cada instalación y no viajan en la copia (ADR-0049): preproducción empieza sin ellas. La guía no las carga: lo que las usa dice
-     que no pudo y todo sigue a mano (RNF-31).
+     de cada instalación y no viajan en la copia (ADR-0049): preproducción empieza sin ellas. La guía no las carga salvo que una prueba las
+     necesite: sin ellas, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
 
 7. **El riesgo de datos reales en una versión menos probada:**
    - Es un commit de `main`: pasó la revisión del responsable, la de CI y la firma; lo que le falta es el uso en
@@ -138,7 +146,8 @@
      máquina (punto 6); sus cambios nunca vuelven a producción (no hay copia de preproducción); su base se descarta y se
      vuelve a traer; un error que la rompe se arregla restaurando otra copia.
    - **Lo que no acota:** quien entra ve datos reales en otra dirección, y una persona puede confundirse de dirección y
-     cargar una venta en preproducción. Cómo se marca en pantalla es una pregunta al responsable (Y3).
+     cargar una venta en preproducción. Por eso **todas sus pantallas muestran la franja «Preproducción»**, en la
+     computadora y en el celular (tarjeta Y3, con su diseño y sus capturas).
 
 ## Justificación
 - **Seguridad y resguardo (1):** los datos reales no salen de la máquina ni se mezclan con los de pruebas; usuario,
@@ -163,7 +172,8 @@
 - **Sin las claves de afuera,** lo que usa IA o GitHub no se prueba en preproducción con datos reales.
 - **Preproducción no tiene fotos** (la copia no las trae): los productos y clientes se ven sin foto.
 - **Una sola base de antes:** volver dos restauraciones atrás pide traer la copia otra vez.
-- **Un dato suprimido en producción** sigue en preproducción hasta la próxima restauración, salvo que se borre a mano.
+- **Un dato suprimido en producción** sigue en preproducción hasta que se vacía al terminar la prueba o se restaura
+  otra copia, salvo que se borre a mano.
 - **`bajar`** deja por un rato datos reales en un archivo de root fuera de la instalación, hasta el `rm` de la guía.
 
 ## Se revisa si

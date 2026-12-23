@@ -28,7 +28,9 @@ producción instalado (dura, fuera de la aplicación).
 4. Revisa los pedidos de supresión de datos llegados después de la fecha de la copia y vuelve a borrar a esas
    personas, como en producción.
 5. Las personas autorizadas entran a la dirección de preproducción con Google, como en producción, y vuelven a
-   registrar el celular. Ven los datos de la copia, sin fotos.
+   registrar el celular. Ven los datos de la copia, sin fotos, y en todas las pantallas la franja «Preproducción».
+6. Sin claves de IA ni token de GitHub, salvo que la prueba los necesite: lo que los usa dice que no pudo.
+7. Al terminar la prueba, vacía los datos de preproducción con los pasos de la guía.
 - **Una copia de pruebas, o de otra aplicación:** «La copia `<nombre>` no es de `<app>` en produccion: no se usa.» No
   se toca nada.
 - **Una copia más nueva que la versión de preproducción:** se rechaza; primero se pone una versión que la conozca.
@@ -45,11 +47,12 @@ producción instalado (dura, fuera de la aplicación).
 5. Probada, la misma versión pasa a producción por el paso del dueño (RNF-18).
 
 ## Flujo — las copias en Administración (preproducción)
-1. Quien tiene «Copias de seguridad» abre Administración: la parte «Copias de seguridad» dice que este ambiente no hace
-   copias, sin «Conectar Google Drive» ni «Hacer una copia ahora».
+1. Quien tiene «Copias de seguridad» abre Administración: la parte «Copias de seguridad» dice «Este ambiente no hace
+   copias: sus datos se descartan.», sin «Conectar Google Drive» ni «Hacer una copia ahora».
 2. No hay copias, ni pruebas de restauración, ni sus anomalías ni sus avisos, salvo el aviso «Se restauró la copia…»
    después de cada restauración.
 
 ## Flujo — descartar los datos (el responsable, por SSH)
-Se reemplazan restaurando otra copia de producción. Para sacar la instalación entera, la guía de operación tiene su
+Al terminar cada prueba, con los pasos de la guía de operación (sin una orden nueva); también se reemplazan
+restaurando otra copia de producción. Para sacar la instalación entera, la guía de operación tiene su
 paso a paso, como para cualquier aplicación de la máquina.

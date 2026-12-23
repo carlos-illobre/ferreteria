@@ -17,7 +17,7 @@
 - **También planificadas, pendientes:** «Auditoría» (D8, H1 a H12 y S4), «Anomalías por permiso» (D9, X1 a X7 y S5),
   «Diagramas BPMN» (W1 a W10, D10 y S6) y, de «Todo número se configura en Administración», F1 (los números de
   seguridad en su archivo).
-- **Propuesta, pendiente de aprobar:** «Preproducción» (Y1 a Y3 y S7).
+- **Planificada, pendiente:** «Preproducción» (Y1 a Y3 y S7).
 
 ## Cómo está armado
 
@@ -3024,8 +3024,9 @@ números del negocio llegan cuando el responsable lo apruebe. Esta va antes, por
 ### Ampliación: preproducción
 
 Pedida por el responsable (CU-23, RF-CF-21 a RF-CF-26, RNF-18, RNF-32, [ADR-0057](../adr/0057-preproduccion.md)).
-Sigue el proceso de una ampliación (Constitución 2.4): estas tarjetas son la planificación, **pendientes** hasta que
-el responsable apruebe los requerimientos, el ADR y las tarjetas.
+Sigue el proceso de una ampliación (Constitución 2.4): análisis y diseño aprobados; estas tarjetas son la
+planificación, **pendientes**. La redacción de Constitución 8.1 («`main` es el único ambiente») no la toca ninguna
+tarjeta: se ajusta, con la aprobación explícita del responsable, cuando exista producción.
 
 **Todas las tarjetas de esta ampliación:**
 - Cada prueba cita el RF, CU o sección del ADR de su tarjeta. La cobertura queda en 100 %.
@@ -3076,7 +3077,9 @@ graph LR
   - **Las guías:** en `deploy/README.md`, el archivo del ambiente y lo que queda en el servidor con preproducción; en
     `oracle/README.md`, la sección «Preproducción»: el subdominio, el proyecto y el cliente de Google sin Drive, el
     segundo clon, instalar con `--ambiente preproduccion --commit <commit>`, el `env`, poner una versión con
-    `switch.sh <commit>` (fuera del horario del local) y sacar la instalación. Traer una copia lo escribe Y2.
+    `switch.sh <commit>` (fuera del horario del local), no cargar claves de IA ni el token de GitHub salvo que una prueba
+    los necesite, vaciar los datos al terminar cada prueba (pasos de la guía, sin una orden nueva) y sacar la
+    instalación. Traer una copia lo escribe Y2.
 - **Pruebas:**
   - RF-CF-21: con `preproduccion`, el nombre derivado en el usuario, el contenedor, los servicios, el socket y su
     grupo, el sitio de Caddy y la carpeta de root; `BACKUP_APP` y `BACKUP_ENVIRONMENT` en `env`; un clon con otro
@@ -3109,8 +3112,8 @@ ADR-0048 §2, §8 y §12) — M · pendiente
       comprueba su suma de control; root copia el `.db.gz` y el `.json` a `<carpeta>` (existe, no es un enlace, de
       root, 700; los archivos 600) y los borra de `data/`;
     - **`probar-archivo <archivo.db.gz>`:** el simulacro con una copia traída, sin tocar la base en uso;
-    - **`--instalacion <nombre>`** obligatorio en `<copia>` y `desde-archivo`, en toda instalación: si no es el de la
-      instalación, frena sin tocar nada;
+    - **`--instalacion <nombre>`** obligatorio en `<copia>` y `desde-archivo`, en toda instalación, producción incluida
+      (cambia las órdenes de C14 y su guía): si no es el de la instalación, frena sin tocar nada;
     - en preproducción, antes de restaurar, el espacio libre (la copia descomprimida y la base de antes, contra el
       espacio libre mínimo de ADR-0048 §8 y nunca menos que su mínimo de seguridad), y después de restaurar bien, una
       sola base de antes.
@@ -3129,14 +3132,16 @@ ADR-0048 §2, §8 y §12) — M · pendiente
   - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
 - **Listo cuando:** las pruebas pasan y la guía trae una copia de producción a preproducción paso a paso.
 
-**Y3 · Preproducción en pantalla** (RF-CF-23, CU-23 «Las copias en Administración») — S · pendiente
+**Y3 · Preproducción en pantalla** (RF-CF-21, RF-CF-23, CU-23) — S · pendiente
 - **Depende de:** Y2, C16 y D6.
 - **Lee:** CU-23, CU-20 «La parte “Copias de seguridad” de Administración»; `features/backup/`.
 - **Dueña de:**
-  - el estado «no hace copias» en la tarjeta y en «Ver todo» de «Copias de seguridad», sin «Conectar Google Drive» ni
-    «Hacer una copia ahora», con el texto que apruebe el responsable;
-  - si el responsable aprueba una marca del ambiente en las pantallas (pregunta abierta), esa marca, con su diseño.
-- **Pruebas:** el store y un recorrido completo «preproducción», en la compu y en el celular; las visuales nuevas.
+  - **la franja «Preproducción»** en todas las pantallas, en la computadora y en el celular, solo cuando el servidor
+    dice que el ambiente es `preproduccion` (el dato, en lo que la pantalla ya pide al arrancar), con su diseño;
+  - el estado «Este ambiente no hace copias: sus datos se descartan.» en la tarjeta y en «Ver todo» de «Copias de
+    seguridad», sin «Conectar Google Drive» ni «Hacer una copia ahora».
+- **Pruebas:** la franja en cada pantalla solo en preproducción (en pruebas y producción no aparece); el store y un
+  recorrido completo «preproducción», en la compu y en el celular; las visuales nuevas.
 - **Listo cuando:** el responsable aprobó las capturas antes del PR.
 
 **S7 · Auditoría de seguridad de la preproducción** (Constitución 2.4.4) — M · pendiente
@@ -3146,7 +3151,7 @@ ADR-0048 §2, §8 y §12) — M · pendiente
 - **Cómo:** como S2, tres agentes que no construyeron la ampliación, a la vez:
   - **servidor:** la regla del ambiente, conectar Drive cerrado, el estado, que preproducción no abra nada hacia
     afuera;
-  - **pantallas:** lo que muestra en preproducción, sin correo ni secretos, y la marca del ambiente si existe;
+  - **pantallas:** lo que muestra en preproducción, sin correo ni secretos, y la franja «Preproducción»;
   - **despliegue:** el archivo del ambiente y el nombre derivado, que el instalador de preproducción no toque nada de
     producción, el aislamiento entre los dos usuarios, `bajar` y su carpeta, `--instalacion`, el espacio libre, sin
     tema ni despliegue automático, `switch.sh` solo con un commit firmado.
