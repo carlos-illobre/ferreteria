@@ -2,6 +2,7 @@
 // bomb) is refused before SheetJS sees it, and the reading runs apart, with its own memory cap and time limit.
 import { utils, write } from "xlsx";
 import { describe, expect, it } from "vitest";
+import { securityLimits } from "@shared/security/securityLimits";
 import { readBook } from "./readBook";
 import { sheetLimits } from "./sheetLimits";
 import { zipBomb } from "./zipBomb";
@@ -21,7 +22,9 @@ const refused = async (reading: Promise<unknown>): Promise<void> => {
   await expect(reading).rejects.toMatchObject({ status: 422, code: "sheet_unreadable" });
 };
 
-describe("readBook", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("readBook", { timeout: 20_000 }, () => {
   it.each([
     ["stored", false],
     ["deflated", true],
@@ -29,9 +32,9 @@ describe("readBook", () => {
     expect(await readBook(xlsxOf(rows, compression), "xlsx")).toEqual([{ name: "Hoja1", rows }]);
   });
 
-  it("RNF-30: an .xlsx that unpacks to more than 100 times its size is refused", async () => {
+  it("RNF-30, RF-CF-17: an .xlsx that unpacks to more than sheetUnzippedRatio times its size is refused", async () => {
     const file = zipBomb();
-    expect(file.byteLength).toBeLessThan(50_000);
+    expect(file.byteLength * securityLimits.sheetUnzippedRatio).toBeLessThan(5_000_000);
     await refused(readBook(file, "xlsx"));
   });
 
@@ -55,6 +58,14 @@ describe("readBook", () => {
 
   it("RNF-30: a reading that takes longer than its limit is stopped", async () => {
     await refused(readBook(csv, "csv", { ...sheetLimits, timeoutMs: 1 }));
+  });
+
+  it("RNF-30, RF-CF-17: a sheet of sheetRows is read; one more row is refused", async () => {
+    const lines = (count: number): Uint8Array => new TextEncoder().encode("A\n".repeat(count));
+    expect((await readBook(lines(securityLimits.sheetRows), "csv"))[0]?.rows).toHaveLength(
+      securityLimits.sheetRows,
+    );
+    await refused(readBook(lines(securityLimits.sheetRows + 1), "csv"));
   });
 
   it("RNF-30: a sheet with more rows than the limit is refused", async () => {

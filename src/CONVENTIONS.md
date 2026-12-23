@@ -2,7 +2,7 @@
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
-format, own checks (headers, links, migrations, deploy and CI scripts), secrets, `pnpm audit --prod`, tests with
+format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
 coverage, build and first-load size. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
 `tests/`, `tools/`, `deploy/` and `.github/`: `tools/ci/changes.mjs`) runs in CI only format, own checks and
 secrets, skips the end-to-end tests and deploys nothing; a change to `.md` inside those folders, or to anything
@@ -40,12 +40,16 @@ src/shared/<feature>/types.ts                          data exchanged with the b
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
 src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
                                                        insertAt, sumBy; toE4, toCents, fromE4, fromE2 (ADR-0023 units)
+src/shared/security/securityLimits.ts                  every security number (ADR-0049 §6; «Numbers» below)
 src/shared/money/                                      money as every screen and every server text writes it:
                                                        formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 src/modules/<module>/{shared,server,client,migrations}/  reusable modules that know nothing of Ferrebress (access: roles
-                                                       and permissions, ADR-0047; anomalies, ADR-0052), each with its
-                                                       README.md
+                                                       and permissions, ADR-0047; anomalies, ADR-0052; audit: who
+                                                       did what, ADR-0050; bpmn: process
+                                                       diagrams, ADR-0051; notices: notices by permission, ADR-0056;
+                                                       request-guard: the common checks of every request, ADR-0054),
+                                                       each with its README.md
 src/shared/<feature>/permissions.ts                    the feature's permissions (`permissions: PermissionDeclaration[]`,
                                                        as in docs/requerimientos/permisos.md), joined by glob in
                                                        `@shared/roles/permissionCatalog`
@@ -53,8 +57,11 @@ src/shared/<feature>/permissions.ts                    the feature's permissions
 Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shared`, `@backend` (only in
 `src/backend/`), `@modules`.
 Imports: `src/modules/*` is the lowest layer: a module imports only itself (never above its folder), `kysely` (no
-`sql`), `hono` and `valibot`; its `shared/`, only itself and `valibot`; its `client/` (DOM TypeScript, no framework:
-the anomalies module's error catcher, ADR-0052 §7), only itself and its `shared/`. `shared` → a module's `shared/`
+`sql`), `hono`, `valibot` and, in `server/`, the libraries its README lists under «Libraries» (ADR-0053 §1); its
+`shared/`, only itself and `valibot`; its `client/` (ADR-0052 §7), only itself, its `shared/`, Preact,
+`@preact/signals` and the libraries its README lists. The exception is `bpmn` (ADR-0051 §1), with its own rule: its
+`shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and `kysely` (no `sql`); its
+`client/`, itself, its `shared/`, `preact` and `@preact/signals` (`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
 `shared` → nothing else (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
@@ -162,18 +169,28 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 ```
 - Routes, start tasks and migrations are found by glob: a feature adds files, never edits `server.ts`.
 - Requests: `GET /api/<feature>/<screen>` returns the screen's `XData`; `POST /api/<feature>/<action>` takes the
-  user's intent (ADR-0028). Bodies are validated with `await validBody(c, xSchema)` (`app/validBody.ts`, 400
-  `invalid_body`) against the Valibot schemas of `src/shared/<feature>/schemas.ts`; `types.ts` takes their types
-  with `InferOutput`. Every text has a maximum length, every number a finite minimum and maximum and every list a
-  maximum (RNF-30; `@shared/bounds`: `idSchema`, `boundedText`); `app/boundedBodies.test.ts` walks them all. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
+  user's intent (ADR-0028). Bodies are validated with `await validBody(c, xSchema)`
+  (`@modules/request-guard/server/validBody`, 400 `invalid_body`) against the Valibot schemas of
+  `src/shared/<feature>/schemas.ts`; `types.ts` takes their types with `InferOutput`. Every text has a maximum
+  length, every number a finite minimum and maximum and every list a maximum (RNF-30; `@shared/bounds`: `idSchema`,
+  `boundedText`); `app/boundedBodies.test.ts` walks them all with the module's `unboundedFields`. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
 - Uploads: one `POST /api/<feature>/<thing>` per file that answers `{ file: await saveFile(c, ["webp"]) }`; the
   action then names the files it uses (feedback: `shot`, then `send`).
-- Every request goes through, in order: health (`/api/health`), frontend files, body ≤ 100 KB, `X-Api-Version`
-  (426), `Origin` = own host on anything but GET (403), `Cache-Control: private, no-store` on every answer but the
-  event channel and the files (RNF-29), public routes, `__Host-session` (401), `Idempotency-Key` on actions (400
-  without it, saved answer for 24 h, 409 while the first try runs), feature routes. Errors:
-  `throw new ApiError(status, code, message)` → `{ code, message }`; anything else is a 500 answered in
-  `answerError.ts` (no try/catch in the features).
+- Every request goes through, in order (`server.ts`): health (`/api/health`), frontend files, body ≤ 100 KB,
+  `X-Api-Version` (426), `Origin` = own host on anything but GET (403), `Cache-Control: private, no-store` on every
+  answer but the event channel and the files (RNF-29), public routes, `__Host-session` (401), `Idempotency-Key` on
+  actions (400 without it, saved answer for 24 h, 409 while the first try runs), feature routes. The common checks
+  are the request-guard module's (ADR-0054); `app/requestGuard.ts` sets them up with what is Ferrebress's own (the
+  contract version, the kinds of file, the session, `confirm_needed`). Errors:
+  `throw new ApiError(status, code, message)` (`@modules/request-guard/server/apiError`) → `{ code, message }`;
+  anything else is a 500 answered by the module's `answerError` (no try/catch in the features).
+- Audit (ADR-0050): every route that is not `GET` gets `audit("<f>.<what>", { edits: [...] })` right after its `allow`:
+  a type of action declared in `src/shared/<f>/auditTypes.ts` (`auditTypes`, joined by glob in
+  `@shared/audit/auditTypeCatalog`) and the tables the person changes by hand, declared in
+  `src/backend/<f>/auditTables.ts` (`auditTables`, joined in `app/auditTables.ts`; with `personal`, every other column
+  in `notPersonal`). A `GET` that does an action (Google's returns) gets one too. The handler has no audit code but
+  `auditSummary(...)` when the system changes more than what was touched. `app/audit.ts` is the one file that plugs
+  the module in (`audit`, `auditSummary`); reads, start and daily tasks, backups and seeds are never recorded.
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
   (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
   `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,
@@ -210,6 +227,9 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts` (`common.ts` for
   what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
   No database defaults: every insert writes every column.
+- Backups (ADR-0048 §4): a new table is classified in the PR of its migration, one line in
+  `backup/tableKinds.ts`: `business` (a datum of the store, restored with the backup) or `technical` (state of the
+  server, emptied in every backup); `tableKinds.test.ts` fails while it is missing.
 - Column names carry their unit (ADR-0023): `amount_cents` (totals, payments, cash), `list_price_e4` (ten-thousandths
   of a peso: list, unit and offer prices, costs), `markup_e2` (hundredths of a percent: markups, VAT, discounts,
   surcharges), `quantity_milli` (thousandths of the unit: quantities, stock), `cost_usd_e6`, `duration_ms`; instants
@@ -242,16 +262,20 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
     .executeTakeFirstOrThrow();
   ```
   The PR lists every write that reads before writing and the pattern it uses.
-- Avisos por permiso (ADR-0047 §9): a use case leaves one with `openNotice(db, { kind, params, now })`; its kind,
-  in `@shared/notices/noticeKinds`, says the permission to see it, its place and its text. Administración sends
-  them with `noticesOf`; they stop showing after `noticeDays`, counted on read.
+- Avisos por permiso (ADR-0047 §9, ADR-0056): a use case leaves one with `openNotice(db, { kind, params, now })`;
+  its kind, declared in its area's group (`@shared/<f>/<f>NoticeKinds.ts`, joined in `@shared/notices/noticeKinds`),
+  says the permission to see it, its place (`NoticePlace`) and its text. Each screen asks
+  `noticesOf(db, { permissions, now, places })` for its own places only and draws them with
+  `domain/PermissionNotices` (`notices`, `place` by props); they stop showing after `noticeDays`, counted on read.
 - Services' secrets (ADR-0049 §3): only through `app/secretFiles.ts`, one file each in `data/secrets/`
   (`secretsDirOf(filesDir)`, folder 700, files 600; `writeSecret` renames a temporary file, `deleteSecret`), never in
   the database. A new one is a line of its list, with its env fallback; `readSecret` reads the file and, if there is
   none, env. The value never goes to a log, an error nor an answer.
-- Shared by several features in `app/`: `openAnomaliesOf` (the open anomalies, Reportes and the menu),
+- Shared by several features in `app/`: `personName` (who acted, in a notice: the Google name, never the email), `openAnomaliesOf` (the open anomalies, Reportes and the menu),
   `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
-  requests' issues: open, closed, comment; RF-LP-04).
+  requests' issues: open, closed, comment; RF-LP-04), `readShopHours` (the shop's hours: Administración and the
+  copies) and `shopHoursChanged` (`listen` once at start, `emit` after saving the hours commits: the copies' timer
+  arms again; RF-CF-09).
 - A write that calls `bumpCatalogVersion` calls `events.sendAll("catalogChanged", { version })` once its transaction
   commits (ADR-0029 §3), never inside it.
 
@@ -275,6 +299,19 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
    `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a
    user that lacks it (`tests/e2e/permissions.spec.ts`).
+
+## Numbers (RF-CF-03, RF-CF-17, ADR-0049 §6)
+- A business number (a price, a threshold, a day count, a schedule) is a parameter of Administración, with its
+  initial value, minimum and maximum (`src/shared/admin/paramCatalog.ts`).
+- A security number (one that, weakened, puts access or data at risk: session and confirmation windows, sign-in
+  attempts, QR codes, size caps, flood caps) lives in `src/shared/security/securityLimits.ts`, the security
+  configuration file: one entry per number, with its name and a one-line purpose. Never inline, never in
+  Administración nor in `param`. It changes by PR, so it has no minimum or maximum. Server and screens read the same
+  entry; a module of `src/modules/` gets it from the host. It never holds secrets, hosts or addresses.
+- A business setting with a security floor (the backup settings, ADR-0048 §8; the audit years and chain-check days,
+  RF-AU-16) stays in Administración with its exclusive permission and confirmation, but its minimum and maximum live
+  in `securityLimits.ts`, one entry each with name and purpose.
+- What lives in `deploy/` stays there (ADR-0049 §5). Classes of each number: `docs/analisis/inventario-de-numeros.md`.
 
 ## Domain glossary (Spanish spec → code)
 | Spec | Code |
@@ -341,8 +378,9 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Usuario autorizado | authorizedUser |
 | Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |
 | Sesión / Volver a entrar (sesión vencida) | session / signInAgain |
+| Ingreso como módulo (entrar, desbloquear, confirmar y salir) | `signin` (`src/modules/signin/`) |
 | Confirmar antes de un cambio de poder / Confirmación reciente | `confirm` (permiso), `confirm_needed`, `confirmAgain` / `session.confirmed_until`, `isConfirmed` |
-| Código QR para entrar en la compu | computerCode (`login_code`) |
+| Código QR para entrar en la compu | computerCode (`computerCodes`, in memory) |
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
@@ -359,6 +397,19 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Rol fijo / SuperAdministrador / Administrador | `fixedRole` (`FixedRole`) / `superAdmin` / `admin` |
 | Permiso exclusivo (solo del SuperAdministrador) | `exclusive` |
 | Catálogo de permisos | `permissionCatalog` (`buildCatalog`) |
+| Auditoría / Tipo de acción / Entrada / Destino / Resumen | `audit` / `auditType` (`auditTypeCatalog`) / `entry` / `target` / `auditSummary` |
 | Los permisos de quien entró / Puede hacerlo / Primera pantalla | `myPermissions` / `canDo` / `homeScreen` |
 | «Sin permiso» / «Sin roles» (avisos) | `Lacking` `screen` / `noRoles` (`lackingOf`) |
 | Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |
+| Copia de seguridad / Tipo de copia (frecuente, diaria… hecha a mano) / Ambiente | backup / `BackupCopyKind` / `BackupEnvironment` (`BACKUP_ENVIRONMENT`) |
+| Operación de copia (copia, prueba de restauración, restauración, alerta) / Una sola a la vez | `backup_run` (`BackupOperation`) / `startBackupRun` (`busy`) |
+| Ajustes de las copias | `backupSettings` (`readBackupSettings`, `backupSettingRange`) |
+| Motivo de una falla de las copias / Alerta | `backupReasons` (`reportBackupProblem`) / operation `alert` |
+| Conexión con Drive / Marca de la carpeta | `backup_drive` / `install_id` |
+| Horario del local / Abre, cierra / Cierre de un día | `shopHours` (`ShopHours`, `readShopHours`, `saveShopHours`) / `opens`, `closes` / `shopClosingOf`, `nextShopMoment`, `isShopOpen` |
+| Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
+| Copias configuradas en el servidor / Conectar y desconectar Google Drive / Estado de conectar | `backupConfigOf` / `driveConnect` (`finishDriveConnect`, `disconnectDrive`; vuelta `DriveConnectResult`) / `driveConnectStates` |
+| Drive cortado por Google (`invalid_grant`) / Google inventado de conectar | `copyFailed` (motivo `accessCut`, borra el token) / `fakeGoogle` (`backup/driveConnectFixtures`) |
+| Hacer una copia / La toma (solo los datos del negocio) / Una copia a medias al arrancar | `runCopy` (`CopyOutcome`, `prepareCopy`, `sendCopy`) / `takeSnapshot`, `snapshotFacts` (`db/backupSnapshot`) / `freeInterrupted` (motivo `interrupted`) |
+| Prueba de restauración / Las dos copias que prueba / Comprobar una copia bajada | `runRestoreTest` (`TestOutcome`) / `testedCopies` (`copyWords`: «La copia anual de 2027») / `checkCopy` (`data/restore-test/`) |
+| Quién pide la copia (en el horario, la de cierre, a mano) / El tipo de cada copia / Retención / Lo que sigue a una copia buena (copias que faltan, rearmar `backup_run`, la papelera) | `CopyRequest` (`frequent`, `closing`, `manual`) / `copyKindOf` (`pastRuns`) / `retention` (`keepOf`, `surplusOf`, `annualUntil`) / `tidyDrive` (`compareDriveCopies`, `trimCopies`); avisos `noticeAnnualSoon`, `noticeSafekeep` |

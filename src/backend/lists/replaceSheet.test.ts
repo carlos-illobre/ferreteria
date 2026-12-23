@@ -29,7 +29,11 @@ const products = ({ db }: ListsApp) =>
 const anomalies = ({ db }: ListsApp) =>
   db.selectFrom("anomaly").select(["type", "subject", "closed_at"]).execute();
 
-describe("only the last sheet of each supplier (RF-LP-18)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+const reading = { timeout: 20_000 };
+
+describe("only the last sheet of each supplier (RF-LP-18)", reading, () => {
   it("RF-LP-18: the new sheet replaces the previous one and its file; it downloads as uploaded", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();
@@ -49,9 +53,21 @@ describe("only the last sheet of each supplier (RF-LP-18)", () => {
     await app.importSheet(sheetOf("erpa", first));
     expect(readdirSync(app.filesDir)).toHaveLength(1);
   });
+
+  it("RF-LP-18, RF-CF-07: a new sheet replaces one in force that lost its file, and keeps its own", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    await app.db.updateTable("supplier_sheet").set({ file_hash: null }).execute();
+    await app.importSheet(sheetOf("erpa", second));
+    const [list] = (await listed(app)).lists;
+    expect(await app.db.selectFrom("supplier_sheet").select("id").execute()).toHaveLength(1);
+    const download = await app.request(list?.fileUrl ?? "");
+    expect(new Uint8Array(await download.arrayBuffer())).toEqual(csvOf(sheetOf("erpa", second)));
+  });
 });
 
-describe("files no parser can take (CU-04 alternative flows)", () => {
+describe("files no parser can take (CU-04 alternative flows)", reading, () => {
   it("RF-LP-02: no parser recognises it: pending, with its anomaly", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();

@@ -2,7 +2,7 @@
 // new parser (RF-LP-02), see whether it was closed and comment on it (RF-LP-04). The token and the repository
 // («owner/name») come from the server's env (A7), never from the repository; fetch is passed in so the tests use an
 // invented one.
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 
 export interface IssueTarget {
   token: string;

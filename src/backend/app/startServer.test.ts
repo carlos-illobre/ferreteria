@@ -79,6 +79,7 @@ describe("startServer", () => {
     expect(statSync(socket).isFile()).toBe(true);
   });
 
+  // It loads the whole server (every feature) the first time: slower than the default 5 s under a loaded machine.
   it("ADR-0041 §6, ADR-0024 §3: the built entry serves /api/health with the deployed commit, keeps the rest closed and records a SIGTERM as an orderly stop", async () => {
     const dbFile = dataFile();
     vi.stubEnv("PORT", "0");
@@ -88,13 +89,14 @@ describe("startServer", () => {
     const response = await fetch(`http://127.0.0.1:${String(mainServer.port)}/api/health`);
     expect(await response.json()).toEqual({ version: "abc123" });
     expect((await fetch(`http://127.0.0.1:${String(mainServer.port)}/api/sales/day`)).status).toBe(401);
+    // The stop is awaited as it happens: a wait of a fixed time ran out on a busy machine.
+    const close = vi.spyOn(mainServer, "close");
     process.emit("SIGTERM");
+    await close.mock.results[0]?.value;
     const db = openDatabase(dbFile);
-    await vi.waitFor(async () =>
-      expect(await db.selectFrom("server_run").select("stopped_at").executeTakeFirst()).not.toEqual({
-        stopped_at: null,
-      }),
-    );
+    expect(await db.selectFrom("server_run").select("stopped_at").executeTakeFirst()).not.toEqual({
+      stopped_at: null,
+    });
     await db.destroy();
-  });
+  }, 20_000);
 });

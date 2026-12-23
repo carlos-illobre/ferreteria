@@ -12,6 +12,7 @@ export const supplierLists: SupplierList[] = [
     offerCount: 4,
     vat: { label: "Sin IVA", source: "lo dice la planilla" },
     state: "new",
+    fileUrl: "/api/files/erpa-diciembre.xlsx",
   },
   {
     supplier: "3GE",
@@ -21,6 +22,7 @@ export const supplierLists: SupplierList[] = [
     offerCount: 0,
     vat: { label: "Sin IVA", source: "dato del proveedor" },
     state: "current",
+    fileUrl: "/api/files/3ge-1225.xlsx",
   },
   {
     supplier: "IXNOVA",
@@ -30,6 +32,7 @@ export const supplierLists: SupplierList[] = [
     offerCount: 2,
     vat: { label: "Sin IVA", source: "respondido al importar" },
     state: "current",
+    fileUrl: "/api/files/ixnova-48.xlsx",
     parserRequest: { on: "24/11", state: "imported" },
   },
   {
@@ -40,6 +43,7 @@ export const supplierLists: SupplierList[] = [
     offerCount: 0,
     vat: null,
     state: "pending",
+    fileUrl: "/api/files/precios-dic.xlsx",
     parserRequest: { on: "11/12", state: "waiting" },
   },
   {
@@ -50,6 +54,7 @@ export const supplierLists: SupplierList[] = [
     offerCount: 0,
     vat: null,
     state: "pending",
+    fileUrl: "/api/files/bulonera-oeste.xls",
     parserRequest: { on: "07/12", state: "notRecognized" },
   },
 ];
@@ -63,4 +68,5 @@ export const firstList: SupplierList = {
   offerCount: 0,
   vat: { label: "Sin IVA", source: "lo dice la planilla" },
   state: "new",
+  fileUrl: "/api/files/3ge-diciembre.xlsx",
 };

@@ -4,7 +4,7 @@
 // (RF-GE-10).
 import { costCategories } from "@backend/app/costCategories";
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { newId } from "@backend/app/newId";
 import { confirmReading } from "@backend/reading/confirmReading";

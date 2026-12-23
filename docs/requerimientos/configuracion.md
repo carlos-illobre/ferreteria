@@ -6,10 +6,11 @@
   cabecera y también es una preferencia. `[OK]` Las preferencias (animaciones, paleta y modo) se guardan **por usuario**, en el servidor: son las mismas en la
   laptop y en el celular.
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
-- **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número que afecta a la aplicación (precios,
-  porcentajes, umbrales, límites de rendimiento, memoria, disco, uso de IA, horarios y frecuencias…) se modifica
-  desde Administración. `[SI]` Los números de seguridad tienen mínimo y máximo fijos en el código y cambian solo con
-  los resguardos de RF-CF-17 (ADR-0049).
+- **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número del negocio que afecta a la aplicación
+  (precios, porcentajes, umbrales, uso de IA, horarios y frecuencias…) se modifica desde Administración, dentro de su
+  mínimo y su máximo. `[SI]` Los números de seguridad no se modifican desde Administración (RF-CF-17), y lo que vive
+  en el despliegue (memoria y CPU del contenedor, tiempos del despliegue) tampoco (ADR-0049 §5). Inventario:
+  [inventario-de-numeros.md](../analisis/inventario-de-numeros.md).
 - **RF-CF-04** Parámetros:
   | Parámetro | Pantalla | Origen |
   |---|---|---|
@@ -28,7 +29,7 @@
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
   | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
   | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
-  | Diagramas de procesos: tamaño máximo de un diagrama, elementos máximos, lugar total con sus versiones (de seguridad) y versiones anteriores que se guardan (valores y límites en RF-PN-13) | Administración; los de seguridad, con su permiso exclusivo (RF-CF-17) | RF-PN-13 |
+  | Diagramas de procesos: versiones anteriores que se guardan (valor y límites en RF-PN-13; los tamaños son de seguridad y no se editan, RF-CF-17) | Administración | RF-PN-13 |
 
 ## Copias de seguridad (ampliación, CU-20)
 
@@ -42,8 +43,9 @@ Diseño técnico:
 - **RF-CF-06** `[SI]` **Qué lleva:** solo la base, con todos los datos propios del negocio (ventas, caja, cuentas
   corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios, roles y demás datos operativos),
   tomada de forma consistente y comprobada antes de subirla, con una suma de control que se verifica después de
-  subirla. Las tablas técnicas (métricas, tareas, sesiones e ingreso, avisos, el estado de las copias) van vacías: una
-  base restaurada tiene todas sus tablas, pero todos vuelven a entrar.
+  subirla. Las tablas técnicas (métricas, tareas, sesiones e ingreso, llaves de acceso, avisos, el estado de las
+  copias) van vacías: una base restaurada tiene todas sus tablas, pero todos vuelven a entrar y vuelven a registrar
+  el celular.
 - **RF-CF-07** `[SI]` **Qué no lleva:** fotos (productos, logos, documentos), planillas y capturas de Sugerencias,
   porque se vuelven a sacar o a pedir; las fotos de ejemplo de la prueba de IA; los secretos y la configuración del
   servidor; el código y los parsers; los reportes; los registros. **Al restaurar en una máquina nueva**, lo que nombra
@@ -79,7 +81,7 @@ Diseño técnico:
     cambios sin copiar hace más que el umbral, cuando su tamaño salta (sobre todo si achica), cuando falta en Drive
     una copia que el sistema no sacó, cuando Google corta el acceso a Drive y cuando la prueba de restauración falla
     o tarda;
-  - **«Avisos por permiso»** (ADR-0047 §9), arriba de la pantalla «Copias de seguridad», que desaparecen solos a los
+  - **«Avisos por permiso»** (ADR-0047 §9), arriba de la parte «Copias de seguridad» de Administración, que desaparecen solos a los
     `noticeDays` días: N días antes de borrar una copia anual, cuando hay una copia mensual o anual nueva para
     copiar al resguardo, al cambiar un ajuste, al conectar o desconectar Drive a mano y después de una restauración
     por la terminal.
@@ -117,8 +119,11 @@ Diseño técnico:
     de Administración, en la base: entran en las copias.
   - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
     HTTPS) queda fuera de la aplicación.
-- **RF-CF-17** `[SI]` **Números de seguridad:** los que protegen el acceso o los datos (la ventana de la
-  confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de ingreso, los
-  mínimos de las copias de seguridad) tienen mínimo y máximo fijos en el código, así Administración no los puede
-  llevar más allá de un límite seguro, y cambian solo con un permiso exclusivo y confirmación, con un aviso de «Avisos por
-  permiso», arriba de la pantalla donde se cambian, a todas las personas con ese permiso.
+- **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la
+  ventana de la confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de
+  ingreso, los intentos de ingreso, la duración de las sesiones, los tamaños máximos de lo que se recibe, los topes
+  de los reportes de errores, los límites de los diagramas) **no se editan desde Administración**: viven todos juntos
+  en el archivo de configuración de seguridad del repositorio (`src/shared/security/securityLimits.ts`), nunca como
+  constantes sueltas en el código; el servidor y las pantallas los leen de ahí, y se cambian por PR. Los ajustes de las copias de seguridad
+  (RF-CF-09, RF-CF-10, RF-CF-18; ADR-0048 §8) y de la actividad (RF-AU-15, RF-AU-16) siguen en Administración, con su
+  permiso exclusivo y su confirmación; sus pisos y techos de seguridad viven en ese archivo.

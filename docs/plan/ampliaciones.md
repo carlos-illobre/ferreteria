@@ -41,34 +41,22 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 
 - **Dependencias:** toca los ajustes que crean otras ampliaciones (por ejemplo, los de las copias): su inventario
   incluye los números de las que ya estén construidas, y no se superpone con una que esté creando sus ajustes. Los de
-  las copias los crean sus tarjetas C5 y C6 y el de los secretos, T1 ([plan de construcción](construccion.md)); los
-  campos de los que no muestra «Copias de seguridad» ni el horario del local son de esta ampliación.
-- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §4 (aceptado), RF-CF-03, RF-CF-17.
-- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio o de
-  seguridad, con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de construir.
-- **Qué agrega:** cada número en Administración; los de seguridad, con límites fijos en el código, permiso
-  exclusivo, confirmación y aviso de «Avisos por permiso» a todos los que tienen el permiso que lo cambia.
-  Incluye los que hoy se declaran fuera de Administración (por ejemplo, los límites de roles de ADR-0047 §2) y
-  `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (inicial 7, entre 1 y 60).
+  las copias los crean sus tarjetas C5 y C6, el de los secretos, T1, y el de los diagramas («Versiones anteriores», con su
+  campo en «Parámetros»), W4 ([plan de construcción](construccion.md)); los campos de los que no muestra «Copias de
+  seguridad» ni el horario del local son de esta ampliación. Los tres números de seguridad de los diagramas van en el
+  archivo de configuración de seguridad, sin campo.
+- **Diseño:** [ADR-0049](../adr/0049-secretos-y-numeros-desde-administracion.md) §6 (aceptado), RF-CF-03, RF-CF-17.
+- **Primer paso:** un inventario de los números fijos del código, cada uno clasificado como del negocio, de seguridad
+  o técnico, y los del negocio con sus límites propuestos (mínimo y máximo); el responsable lo aprueba antes de
+  construir.
+- **Inventario:** [inventario-de-numeros.md](../analisis/inventario-de-numeros.md).
+- **Qué agrega:** cada número del negocio en Administración, con su mínimo y su máximo. Los de seguridad no se editan
+  desde Administración: viven todos en el archivo de configuración de seguridad,
+  `src/shared/security/securityLimits.ts`, que se cambia por PR (tarjeta F1 del [plan](construccion.md)). Entre
+  ellos, los límites de roles de ADR-0047 §2, `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (7), y
+  los pisos y techos de los ajustes de las copias y de la actividad, que siguen en Administración.
 
-## 3. Diagramas BPMN de los procesos del negocio
-
-- **Prioridad:** media. **Dependencias:** ninguna.
-- **Qué agrega:** una pantalla para crear, editar y borrar diagramas BPMN que representan los procesos del negocio,
-  con los elementos estándar de BPMN.
-- Es un **módulo reutilizable**, separado del código de Ferrebress, como `src/modules/access/` y el de auditoría,
-  para que otro proyecto lo copie ([visión](../vision.md)).
-- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
-- **Puntos para el análisis:**
-  - el formato de intercambio BPMN 2.0 XML;
-  - la licencia de la librería que se elija: bpmn-js, por ejemplo, tiene una licencia propia que pide una marca de
-    agua visible, y hay que revisarla;
-  - el celular tiene todo lo de la computadora: cómo se edita un diagrama en el celular es un punto a analizar;
-  - los permisos para ver y para editar;
-  - que entren en las copias de seguridad;
-  - la auditoría.
-
-## 4. Uso completo con el teclado
+## 3. Uso completo con el teclado
 
 - **Prioridad:** media. **Dependencias:** ninguna.
 - **Qué agrega:** solo en la computadora, toda la aplicación se usa con el teclado. Hay dos focos: el normal del
@@ -76,13 +64,14 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   el menú, las grillas, las pestañas y los botones; Enter elige.
 - Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
 - **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
-- **Puntos para el análisis:** cómo convive con los atajos de Alt y una letra que ya existen; la accesibilidad
+- **Puntos para el análisis:** cómo convive con los atajos de Alt y una letra que ya existen (y con la letra `key` de
+  cada sección de `app/menu.ts`, que hoy nada lee); la accesibilidad
   (lectores de pantalla, foco visible); es una excepción explícita a que el celular tenga todo lo de la computadora,
   porque el celular no tiene teclado.
 
-## 5. Atajos de teclado configurables
+## 4. Atajos de teclado configurables
 
-- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 4: empieza después de su diseño, para no
+- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 3: empieza después de su diseño, para no
   rehacer.
 - **Qué agrega:** solo en la computadora, una pantalla con un atajo para cada acción de la aplicación, con valores por
   defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.

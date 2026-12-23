@@ -8,6 +8,7 @@ import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { addPerson, toldUsers } from "@backend/app/roleFixtures";
+import { securityLimits } from "@shared/security/securityLimits";
 
 const { counter, business } = commonIds.roles;
 // The test's own requests, giving or taking roleId of the person with that email.
@@ -105,9 +106,12 @@ describe("the roles of a person", () => {
     expect(await refusal(response)).toEqual([403, expect.objectContaining({ code: "own_super_admin" })]);
   });
 
-  it("RF-US-26: a person holds at most 50 roles: 409", async () => {
+  it("RF-US-26, RF-CF-17: a person holds at most securityLimits.rolesPerPerson roles: 409", async () => {
     const app = await testApp();
-    const rows = Array.from({ length: 50 }, (_, index) => ({ id: `r${index}`, name: `R${index}` }));
+    const rows = Array.from({ length: securityLimits.rolesPerPerson }, (_, index) => ({
+      id: `r${index}`,
+      name: `R${index}`,
+    }));
     const created_at = "2026-12-16T15:00:00.000Z";
     await app.db
       .insertInto("role")

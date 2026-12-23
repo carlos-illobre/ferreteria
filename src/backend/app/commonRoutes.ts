@@ -5,20 +5,20 @@ import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { allow } from "./access";
 import type { AppEnv } from "./appEnv";
-import { ApiError } from "./apiError";
+import { SigninError } from "@modules/signin/server/signinError";
 import { events } from "./events";
 import { everyFileReader } from "./fileReaders";
 import { serveFile } from "./serveFile";
-import { sessionCheck } from "./sessionCheck";
+import { signin } from "./signin";
 
 // RF-US-31: an EventSource cannot read a 401's code, so an account taken away gets a channel that tells it.
 const channelSession = createMiddleware<AppEnv>((c, next) =>
-  sessionCheck(c, next).catch((error: unknown) => {
-    if (error instanceof ApiError && error.code === "account_removed") return events.removed(c);
+  signin.sessionCheck(c, next).catch((error: unknown) => {
+    if (error instanceof SigninError && error.code === "account_removed") return events.removed(c);
     throw error;
   }),
 );
 
 export const commonRoutes = new Hono<AppEnv>()
   .get("/events", channelSession, events.stream)
-  .get("/files/:name", sessionCheck, allow.anyOf(...everyFileReader), serveFile);
+  .get("/files/:name", signin.sessionCheck, allow.anyOf(...everyFileReader), serveFile);

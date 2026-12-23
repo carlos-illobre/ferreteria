@@ -9,7 +9,7 @@
 // that runs too long. Any failure is a 422 (sheet_unreadable).
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { checkZipSize } from "./checkZipSize";
 import { sheetLimits, type SheetLimits } from "./sheetLimits";
 

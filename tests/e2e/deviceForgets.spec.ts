@@ -64,6 +64,8 @@ test("S1 UI-1 RNF-29: a quien le quitan el rol se le borra el catálogo del disp
   await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
   expect(await catalogDbs(other)).not.toContain(CATALOG);
   expect(asked).toEqual([]);
+  // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
+  await other.context().close();
 });
 
 test("S1 UI-1 RNF-29 RNF-13: la misma cuenta vuelve a entrar con su catálogo; otra no encuentra ni el catálogo ni la venta", async ({
@@ -151,4 +153,5 @@ test("S1 UI-2 RF-US-24: un permiso que le quitan con la pantalla abierta se va d
   await expect(other.getByText("usuario2@ejemplo.com")).toHaveCount(0);
   await expect(other.getByText("Parámetros", { exact: true })).toBeVisible();
   await deleteRole(page);
+  await other.context().close();
 });

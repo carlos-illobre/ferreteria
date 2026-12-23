@@ -76,8 +76,8 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   una anomalía de un tipo que la persona no ve no existe para ella. Permisos:
   - «Ver anomalías» y «Resolver anomalías»: las del negocio;
   - «Errores de la aplicación» (nuevo; el Administrador empieza con él): ver y revisar los errores inesperados;
-  - «Anomalías de seguridad» (nuevo, exclusivo del SuperAdministrador): ver y revisar las de seguridad y cambiar los
-    topes de RF-AN-07. Revisarlas pide confirmar (RF-US-29);
+  - «Anomalías de seguridad» (nuevo, exclusivo del SuperAdministrador): ver y revisar las de seguridad. Revisarlas pide
+    confirmar (RF-US-29);
   - «Copias de seguridad» (exclusivo): las de las copias; revisarlas pide confirmar.
 - **RF-AN-05** `[SI]` **Dos tipos para lo inesperado**, que todo proyecto con el módulo recibe sin escribir nada:
   - «Error inesperado en el servidor»: toda falla sin manejar al atender un pedido, y las de las tareas al arrancar,
@@ -94,13 +94,12 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   veces pasó y cuándo fue la última. Las demás se abren una sola vez por caso, como siempre.
 - **RF-AN-07** `[SI]` **Topes de los reportes de la pantalla**, para que no sirvan para inundar: la página manda como
   mucho 5 por carga y una vez cada error; el servidor los acepta solo con una sesión y los controles de todo pedido, y
-  con estos números de seguridad (RF-CF-17), en Administración, con el permiso «Anomalías de seguridad», confirmación y
-  aviso:
-  | Número | Inicial | Mínimo | Máximo |
-  |---|---|---|---|
-  | Reportes de errores de pantalla por sesión y por hora | 20 | 5 | 100 |
-  | Errores de pantalla distintos nuevos por día (los siguientes se suman a «Otros errores de pantalla») | 50 | 10 | 500 |
-  | Tamaño máximo de un reporte | 4 KB | 1 KB | 16 KB |
+  con estos números de seguridad (RF-CF-17), que no se editan desde Administración:
+  | Número | Valor |
+  |---|---|
+  | Reportes de errores de pantalla por sesión y por hora | 20 |
+  | Errores de pantalla distintos nuevos por día (los siguientes se suman a «Otros errores de pantalla») | 50 |
+  | Tamaño máximo de un reporte | 4 KB |
 
   Pasado el tope por hora, el reporte no se guarda y se abre «Demasiados reportes de errores desde una cuenta».
 - **RF-AN-08** `[SI]` **Módulo reutilizable** `src/modules/anomalies/`, como el de roles (ADR-0047): no sabe nada de

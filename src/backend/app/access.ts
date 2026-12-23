@@ -1,10 +1,13 @@
 // Where Ferrebress plugs in the access module (ADR-0047 §2, §3): its catalogue, its two fixed roles, which of
-// its permissions the rules about roles ask for (RF-US-17, RF-US-18, RF-US-20, permisos.md) and the routes' guard.
+// its permissions the rules about roles ask for (RF-US-17, RF-US-18, RF-US-20, permisos.md), the limits of roles
+// (RF-US-26, from securityLimits: the module never reads the file) and the routes' guard. Each permission that lets an
+// action through goes to the audit, which says why it was let through (ADR-0050 §4).
 import { createAllow } from "@modules/access/server/createAllow";
-import { defaultAccessLimits } from "@modules/access/server/defaultAccessLimits";
 import type { AccessSetup } from "@modules/access/server/accessSetup";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
+import { notePermission } from "./audit";
 
 export const accessSetup: AccessSetup = {
   catalog: permissionCatalog,
@@ -38,7 +41,8 @@ export const accessSetup: AccessSetup = {
     removeAccount: "users.manage",
     removeFixedAccount: "fixed.removeAccount",
   },
-  limits: defaultAccessLimits,
+  limits: { roles: securityLimits.roles, rolesPerUser: securityLimits.rolesPerPerson },
+  onPermissionUsed: (id) => notePermission(id),
 };
 
 // The guard every route of routes.ts starts with (ADR-0047 §3): it reads the user's permissions on every request

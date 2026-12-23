@@ -61,7 +61,7 @@ anonimizadas en los *issues* (ADR-0025).
      aplicaciones hechas con `deploy/` (`deploy/README.md`, «Cómo se conecta Caddy con cada aplicación:
      socket»);
    - IP del cliente: Caddy es el borde y pone la suya en `X-Forwarded-For`; el backend toma ese encabezado
-     **solo en lo que llega por el socket**, que solo Caddy abre (`src/backend/login/clientIp.ts`). Por TCP
+     **solo en lo que llega por el socket**, que solo Caddy abre (`src/backend/app/clientIp.ts`). Por TCP
      (desarrollo, pruebas) usa la dirección de la conexión, nunca ese encabezado: así un proceso local no
      esquiva el límite de intentos de ingreso inventando direcciones;
    - `/api/events` con `flush_interval -1`, para que los eventos de SSE salgan enseguida (ADR-0030);
@@ -92,7 +92,8 @@ anonimizadas en los *issues* (ADR-0025).
 
 9. **Lo que queda en el navegador** (RNF-29): al «Salir», la venta en curso y la copia del catálogo se borran
    (`src/frontend/app/session.ts`); la API responde `Cache-Control: private, no-store`
-   (`src/backend/app/noStore.ts`), salvo el canal de eventos y los archivos, que tienen sus propias cabeceras;
+   (`noStore` del módulo `src/modules/request-guard/`, en la cadena de `src/backend/app/server.ts`), salvo el canal
+   de eventos y los archivos, que tienen sus propias cabeceras;
    `?p=` (ADR-0011) solo acepta direcciones propias de la aplicación (`src/frontend/app/restoreDeepLink.ts`):
    otra cosa abre el ingreso.
 

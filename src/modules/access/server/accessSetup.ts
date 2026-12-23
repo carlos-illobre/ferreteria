@@ -25,6 +25,9 @@ export interface AccessSetup {
   fixedRoles: readonly FixedRole[];
   rules: AccessRules;
   limits: AccessLimits;
+  // Optional: told the permission that let an action through, by allow and by each operation's check (ADR-0047 §1),
+  // so the host can say why it was let through (an audit); allow.signedIn tells anyoneSignedIn.
+  onPermissionUsed?: (id: PermissionId) => void;
 }
 
 // Who is acting: their user id and the permissions read for this request.

@@ -32,9 +32,14 @@ test("RF-US-04 RF-US-06: escanear con el celular desde Productos", async ({ page
   const sheet = phone.getByRole("dialog", { name: "Escanear" });
   await expect(sheet).toBeVisible();
   await phone.evaluate((code) => (globalThis.e2eCode = code), cement.code);
-  await expect(phone.getByText("Listo: el código llegó a la computadora")).toBeVisible();
-  await expect(sheet).toBeHidden();
-  await expect(page.getByText(`Se escaneó «${cement.name}»`)).toBeVisible();
+  // The code goes from the phone's camera to the server and on to the computer, which opens the product: on a busy
+  // machine that took over expect's 5 s, so each step is awaited within the test's own time. All at once: each notice
+  // lasts 3.2 s, and one checked after the other could be gone before its turn.
+  await Promise.all([
+    phone.getByText("Listo: el código llegó a la computadora").waitFor(),
+    sheet.waitFor({ state: "hidden" }),
+    page.getByText(`Se escaneó «${cement.name}»`).waitFor(),
+  ]);
   await phone.context().close();
 });
 

@@ -1,8 +1,8 @@
 // Tests only (ADR-0046): the event channel as a device sees it (ADR-0030): another signed-in device of the test's
 // user or of someone else, its channel open on GET /api/events, and an event as the channel writes it.
-import { hashToken } from "./hashToken";
+import { hashToken } from "@modules/signin/server/hashToken";
 import { newId } from "./newId";
-import { sessionCookie } from "./sessionCookie";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import type { TestApp } from "./testApp";
 
 export interface Channel {
@@ -25,7 +25,7 @@ export const addSession = async (
     .values({
       ...{ token_hash: hashToken(token), user_id: userId, device, expires_at: until, unlocked_until: until },
       created_at: "2026-12-16T15:00:00.000Z",
-      confirmed_until: null,
+      ...{ ref: token, confirmed_until: null, confirmed_with: null },
     })
     .execute();
   return { Cookie: `${sessionCookie}=${token}` };

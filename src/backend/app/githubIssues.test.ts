@@ -1,7 +1,7 @@
 // ADR-0025 §3–4: the issues are reached with the token and the repository of the server's env, with an invented
 // fetch.
 import { describe, expect, it, vi } from "vitest";
-import { ApiError } from "./apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { githubIssues, issueTarget } from "./githubIssues";
 
 const env = { GITHUB_ISSUES_TOKEN: "made-up-token", GITHUB_ISSUES_REPO: "someone/somewhere" };

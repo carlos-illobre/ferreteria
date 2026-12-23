@@ -1,7 +1,7 @@
 // RF-VE-03, RF-VE-04: the sale's customer exists; on account, there must be one who can use it (not blocked,
 // RF-CC-06). Without a customer it is «Cliente de mostrador».
 import type { Kysely } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import type { ChargeSale } from "@shared/sell/types";
 

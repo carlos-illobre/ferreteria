@@ -30,11 +30,11 @@ describe("readParams", () => {
     expect([params.late, params.costUp]).toEqual([50_000, 150_000]);
   });
 
-  it("RF-CF-04, ADR-0047 §9: a stored setting that is not a parameter (noticeDays) is not one of them", async () => {
+  it("RF-CF-04, RF-CF-17: a stored row that is not a parameter (the QR's, now in securityLimits) is not one", async () => {
     const { db } = await testApp();
     await db
       .insertInto("param")
-      .values({ id: "noticeDays", value_e4: 30_000, updated_at: "2026-12-16T15:00:00.000Z" })
+      .values({ id: "qr", value_e4: 300_000, updated_at: "2026-12-16T15:00:00.000Z" })
       .execute();
     expect(Object.keys(await readParams(db))).toEqual(Object.keys(paramCatalog));
   });

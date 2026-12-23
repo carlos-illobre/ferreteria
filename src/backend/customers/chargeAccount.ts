@@ -3,7 +3,7 @@
 // price no longer moves), one paid in part keeps what was paid. Sent 5 s after «Cobrar», with its Idempotency-Key.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { newId } from "@backend/app/newId";

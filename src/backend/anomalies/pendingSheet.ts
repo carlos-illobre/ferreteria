@@ -1,8 +1,9 @@
 // CU-03, RF-LP-02: the pending sheet an open «Llegó una planilla que no sabemos leer» is about (anomaly.data.sheetId).
 import type { Kysely, Selectable } from "kysely";
 import * as v from "valibot";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
+import type { SheetWithFile } from "@backend/db/tables/lists";
 import { anomalyDataSchemas } from "@shared/anomalies/anomalyData";
 
 const sheetIdOf = async (db: Kysely<Database>, anomalyId: string): Promise<string> => {
@@ -24,12 +25,13 @@ const sheetIdOf = async (db: Kysely<Database>, anomalyId: string): Promise<strin
 export const pendingSheet = async (
   db: Kysely<Database>,
   anomalyId: string,
-): Promise<Selectable<Database["supplier_sheet"]>> => {
+): Promise<Selectable<Database["supplier_sheet"]> & SheetWithFile> => {
   const row = await db
     .selectFrom("supplier_sheet")
     .selectAll()
     .where("id", "=", await sheetIdOf(db, anomalyId))
     .where("state", "=", "pending")
+    .$narrowType<SheetWithFile>()
     .executeTakeFirst();
   if (!row) throw new ApiError(409, "sheet_not_pending", "The sheet was imported or discarded.");
   return row;

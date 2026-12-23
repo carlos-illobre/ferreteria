@@ -1,5 +1,6 @@
 // Enforces src/CONVENTIONS.md: limits, exports and folder dependencies (ADR-0008, ADR-0012, ADR-0020,
 // ADR-0022 §7, ADR-0047 §1).
+import { readdirSync, readFileSync } from "node:fs";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
@@ -14,7 +15,18 @@ const moduleServer = ["@modules/*/server/*", "@modules/*/migrations/*", "**/modu
 // ADR-0047 §1: a module under src/modules knows nothing of the application nor of another module. It imports
 // itself (relative, never above its folder), kysely (no raw SQL), hono and valibot; its shared/, only itself and
 // valibot, since the screens load it. Its tests (and its fixtures) may also use vitest, better-sqlite3 and sql.
-const moduleImports = ({ isShared, isTest }) => [
+// ADR-0053 §1: its server/ also the libraries its README lists for it; its client/, only itself, its shared/,
+// Preact, @preact/signals and the libraries its README lists for it.
+const commonPackages = ["kysely", "hono", "valibot"];
+const testPackages = ["vitest", "better-sqlite3"];
+const escaped = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const anyOf = (names) => names.map(escaped).join("|");
+const aboveModule = {
+  regex: "^(\\.\\./){2}",
+  message: "A module never imports above its own folder (ADR-0047 §1).",
+};
+
+const moduleImports = ({ isShared, isTest, libraries = [] }) => [
   "error",
   {
     paths: isTest
@@ -24,16 +36,69 @@ const moduleImports = ({ isShared, isTest }) => [
       {
         regex: isShared
           ? "^(?!\\./[^/]+$|valibot$)"
-          : `^(?!\\.{1,2}/|(kysely|hono|valibot${isTest ? "|vitest|better-sqlite3" : ""})(/|$))`,
+          : `^(?!\\.{1,2}/|(${anyOf([...commonPackages, ...libraries, ...(isTest ? testPackages : [])])})(/|$))`,
         message: isShared
           ? "A module's shared/ imports only itself and valibot (ADR-0047 §1)."
-          : "A module imports only itself, kysely, hono and valibot (ADR-0047 §1).",
+          : "A module imports only itself, kysely, hono, valibot and the libraries its README lists (ADR-0047 §1, ADR-0053 §1).",
       },
-      { regex: "^(\\.\\./){2}", message: "A module never imports above its own folder (ADR-0047 §1)." },
+      aboveModule,
     ],
   },
 ];
-const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/accessFixtures.ts"];
+const clientImports = ({ isTest, libraries }) => [
+  "error",
+  {
+    patterns: [
+      {
+        regex: `^(?!\\./|\\.\\./shared/|(${anyOf(["preact", "@preact/signals", ...libraries, ...(isTest ? ["vitest"] : [])])})(/|$))`,
+        message:
+          "A module's client/ imports only itself, its shared/, Preact, @preact/signals and the libraries its README lists (ADR-0053 §1).",
+      },
+      aboveModule,
+    ],
+  },
+];
+const moduleTests = ["src/modules/*/**/*.test.ts", "src/modules/*/server/*Fixtures.ts"];
+
+// ADR-0053 §1: the libraries a module uses beyond the common ones, as its README lists them under «## Libraries», one
+// line per folder: «- `server/`: `node:crypto`, `openid-client`».
+const modulesDir = new URL("./src/modules/", import.meta.url);
+const librariesOf = (module) => {
+  const readme = readFileSync(new URL(`${module}/README.md`, modulesDir), "utf8");
+  const section = readme.split(/^## Libraries$/m)[1]?.split(/^## /m)[0] ?? "";
+  const libraries = { server: [], client: [] };
+  for (const [, folder, list] of section.matchAll(/^- `(server|client)\/`: (.+)$/gm)) {
+    libraries[folder] = [...list.matchAll(/`([^`]+)`/g)].map(([, name]) => name);
+  }
+  return libraries;
+};
+const moduleLibraryRules = readdirSync(modulesDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .flatMap(({ name }) => {
+    const { server, client } = librariesOf(name);
+    const at = `src/modules/${name}`;
+    const rule = (value) => ({ "no-restricted-imports": value });
+    return [
+      {
+        files: [`${at}/server/**/*.ts`],
+        ignores: moduleTests,
+        rules: rule(moduleImports({ isShared: false, isTest: false, libraries: server })),
+      },
+      {
+        files: [`${at}/server/**/*.test.ts`, `${at}/server/*Fixtures.ts`],
+        rules: rule(moduleImports({ isShared: false, isTest: true, libraries: server })),
+      },
+      {
+        files: [`${at}/client/**/*.{ts,tsx}`],
+        ignores: moduleTests,
+        rules: rule(clientImports({ isTest: false, libraries: client })),
+      },
+      {
+        files: [`${at}/client/**/*.test.ts`],
+        rules: rule(clientImports({ isTest: true, libraries: client })),
+      },
+    ];
+  });
 
 const backendFrontend = [
   "@lib/*",
@@ -91,6 +156,75 @@ const backendDepths = [1, 2, 3, 4].flatMap((depth) =>
       rules: { "no-restricted-imports": backendImports({ depth, isDb }) },
     };
   }),
+);
+
+// ADR-0008: a feature imports only from @lib, @domain, @shared, a module's shared/ and its own folder. A relative
+// import that climbs out of the feature's folder (into another feature) is caught by depth.
+const featureMessage =
+  "A feature imports only from @lib, @domain, @shared, a module's shared/ and its own folder (relative).";
+const featureDepths = [1, 2, 3, 4].map((depth) => ({
+  files: [`src/frontend/features/*/${"*/".repeat(depth - 1)}*.{ts,tsx}`],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            group: ["@app/*", "@features/*", "**/backend/**", "@backend/*", ...moduleServer],
+            message: featureMessage,
+          },
+          { regex: `^(\\.\\./){${depth}}`, message: featureMessage },
+        ],
+      },
+    ],
+  },
+}));
+
+// ADR-0051 §1: the bpmn module's own import rule. Its shared/ also reads XML with saxen; its client/ draws an
+// editor with preact and @preact/signals (the one module client/ with a framework). Each part imports itself;
+// server/ and client/ also the module's shared/; tests and fixtures also vitest, better-sqlite3, sql and the
+// module's fixtures/. Never above the module's folder, never the application or another module.
+const bpmnPackages = {
+  shared: "valibot|saxen",
+  server: "valibot|saxen|kysely",
+  client: "preact|@preact/signals",
+};
+const bpmnImports = ({ part, depth, isTest }) => {
+  const packages = `${bpmnPackages[part]}${isTest ? "|vitest|better-sqlite3" : ""}`;
+  const siblings = [...(part === "shared" ? [] : ["shared"]), ...(isTest ? ["fixtures"] : [])];
+  const leave = siblings.length ? `(?!(${siblings.join("|")})/)` : "";
+  const reach = siblings.map((folder) => ` and the module's ${folder}/`).join("");
+  return [
+    "error",
+    {
+      paths:
+        isTest || part !== "server"
+          ? []
+          : [{ name: "kysely", importNames: ["sql"], message: "A module writes no raw SQL (ADR-0047 §2)." }],
+      patterns: [
+        {
+          regex: `^(?!\\.{1,2}/|(${packages})(/|$))`,
+          message: `The bpmn module's ${part}/ imports only the module and ${packages.replaceAll("|", ", ")} (ADR-0051 §1).`,
+        },
+        {
+          regex: `^(\\.\\./){${depth}}${leave}`,
+          message: `The bpmn module's ${part}/ imports only itself${reach} (ADR-0051 §1).`,
+        },
+      ],
+    },
+  ];
+};
+const bpmnTestFiles = ["*.test.ts", "*Fixtures.ts"];
+const bpmnRules = [false, true].flatMap((isTest) =>
+  ["shared", "server", "client"].flatMap((part) =>
+    [1, 2].map((depth) => {
+      const folder = `src/modules/bpmn/${part}/${"*/".repeat(depth - 1)}`;
+      return {
+        files: isTest ? bpmnTestFiles.map((name) => folder + name) : [`${folder}*.{ts,tsx}`],
+        rules: { "no-restricted-imports": bpmnImports({ part, depth, isTest }) },
+      };
+    }),
+  ),
 );
 
 export default tseslint.config(
@@ -207,15 +341,7 @@ export default tseslint.config(
       ),
     },
   },
-  {
-    files: ["src/frontend/features/**"],
-    rules: {
-      "no-restricted-imports": noImport(
-        ["@app/*", "@features/*", "**/backend/**", "@backend/*", ...moduleServer],
-        "A feature imports only from @lib, @domain, @shared, a module's shared/ and its own folder (relative).",
-      ),
-    },
-  },
+  ...featureDepths,
   ...backendDepths,
   {
     files: ["src/modules/**/*.ts"],
@@ -230,6 +356,7 @@ export default tseslint.config(
     files: moduleTests,
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true }) },
   },
+  ...moduleLibraryRules,
   {
     // A test is a table of cases inside describe(): the function limit would only split the table.
     files: ["src/**/*.test.ts"],
@@ -253,6 +380,7 @@ export default tseslint.config(
     ignores: ["tests/**/*.spec.ts"],
     rules: { "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }] },
   },
+  ...bpmnRules,
   {
     // Mocks are throwaway: no size or complexity limits.
     files: ["src/frontend/features/*/mocks/**", "src/frontend/domain/mocks/**"],

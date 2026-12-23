@@ -4,6 +4,7 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
+import { signin } from "@backend/app/signin";
 import type { SignedInAccount } from "@shared/login/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 
@@ -20,15 +21,9 @@ const personOf = (email: string): { name: string; initials: string } => {
 
 export const accountOf = async (c: Context<AppEnv>): Promise<SignedInAccount> => {
   const { db, session, permissions } = c.var;
-  const passkey = await db
-    .selectFrom("passkey")
-    .select("created_at")
-    .where("user_id", "=", session.userId)
-    .orderBy("created_at", "desc")
-    .executeTakeFirst();
+  const passkeyAt = await signin.lastPasskeyAt(db, session.userId);
   // «02/12»: day and month of the business day it was registered.
-  const registeredOn =
-    passkey && businessDay(new Date(passkey.created_at)).slice(5).split("-").reverse().join("/");
+  const registeredOn = passkeyAt && businessDay(new Date(passkeyAt)).slice(5).split("-").reverse().join("/");
   return {
     account: { email: session.email, ...personOf(session.email) },
     fingerprint: registeredOn ? { registeredOn } : null,

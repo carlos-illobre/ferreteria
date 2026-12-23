@@ -1,54 +1,39 @@
-// Avisos por permiso (ADR-0047 §9): the notices a person sees, newest first: those of the kinds whose permission
-// they hold, less than noticeDays old (counted when read: nothing removes them). The rest never leave the server.
-import * as v from "valibot";
+// Avisos por permiso (ADR-0047 §9, ADR-0056 §2): the notices a person sees at the places of one screen, newest first:
+// those of the kinds whose permission they hold and whose place the screen asks for, less than noticeDays old
+// (securityLimits, counted when read: nothing removes them), with
+// the date as a person reads it. The rest never leave the server.
 import type { Kysely } from "kysely";
 import type { PermissionId } from "@modules/access/shared/types";
-import { noticeDays, noticeDaysOf } from "@shared/notices/noticeDays";
-import { noticeKinds } from "@shared/notices/noticeKinds";
-import type { PermissionNotice } from "@shared/notices/types";
+import { listNotices } from "@modules/notices/server/listNotices";
+import type { NoticeSetup } from "@modules/notices/server/noticeSetup";
+import type { NoticeKindDeclaration } from "@modules/notices/shared/types";
+import type { NoticePlace, PermissionNotice } from "@shared/notices/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { Database } from "@backend/db/schema";
+import { noticeSetup, noticesDb } from "./notices";
 import { whenText } from "./whenText";
 
-type Row = Database["permission_notice"];
-
-const DAY_MS = 86_400_000;
-
-const daysShown = async (db: Kysely<Database>): Promise<number> => {
-  const row = await db
-    .selectFrom("param")
-    .select("value_e4")
-    .where("id", "=", noticeDays.id)
-    .executeTakeFirst();
-  return noticeDaysOf(row && row.value_e4 / 10_000);
-};
-
-const isKind = (kind: string): kind is keyof typeof noticeKinds => Object.hasOwn(noticeKinds, kind);
-
-// A row of a kind this person may see, as the screen shows it; null otherwise (or with parameters out of shape).
-const shown = (row: Row, { permissions, now }: { permissions: ReadonlySet<PermissionId>; now: Date }) => {
-  if (!isKind(row.kind)) return null;
-  const kind = noticeKinds[row.kind];
-  const params = v.safeParse(kind.params, JSON.parse(row.params));
-  if (!permissions.has(kind.permission) || !params.success) return null;
-  return {
-    id: row.id,
-    place: kind.place,
-    text: kind.text(params.output),
-    when: whenText(new Date(row.created_at), now),
-  };
-};
+// Any place of NoticePlace may be asked for, also one no kind shows at yet.
+const setup: NoticeSetup<Readonly<Record<string, NoticeKindDeclaration<NoticePlace>>>> = noticeSetup;
 
 export const noticesOf = async (
   db: Kysely<Database>,
-  { permissions, now }: { permissions: ReadonlySet<PermissionId>; now: Date },
+  {
+    permissions,
+    now,
+    places,
+  }: { permissions: ReadonlySet<PermissionId>; now: Date; places: readonly NoticePlace[] },
 ): Promise<PermissionNotice[]> => {
-  const since = new Date(now.getTime() - (await daysShown(db)) * DAY_MS).toISOString();
-  const rows = await db
-    .selectFrom("permission_notice")
-    .selectAll()
-    .where("created_at", ">", since)
-    .orderBy("created_at", "desc")
-    .orderBy("id", "desc")
-    .execute();
-  return rows.flatMap((row) => shown(row, { permissions, now }) ?? []);
+  const notices = await listNotices(noticesDb(db), setup, {
+    viewer: { can: (permission) => permissions.has(permission) },
+    now,
+    places,
+    days: securityLimits.noticeDays,
+  });
+  return notices.map(({ id, place, text, createdAt }) => ({
+    id,
+    place,
+    text,
+    when: whenText(new Date(createdAt), now),
+  }));
 };

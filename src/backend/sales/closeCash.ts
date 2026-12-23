@@ -4,7 +4,7 @@
 // The register is read locked: closing it twice at once closes it once.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { forUpdate } from "@backend/db/dialect";

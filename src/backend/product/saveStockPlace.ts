@@ -2,7 +2,7 @@
 // order; both optional, the last change wins («Deshacer» saves the ones before). The devices' catalog does not
 // keep them, so its version stays.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import type { StockPlace } from "@shared/catalog/types";
 import type { SaveStockPlace } from "@shared/product/types";

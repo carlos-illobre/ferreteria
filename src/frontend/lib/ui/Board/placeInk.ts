@@ -8,8 +8,7 @@ interface Span {
 }
 
 const toggle = (el: Element, name: string, isOn: boolean): void => {
-  const cls = styles[name];
-  if (cls) el.classList.toggle(cls, isOn);
+  el.classList.toggle(styles[name] as string, isOn);
 };
 
 const between = (a: number, b: number, k: number): number => a + (b - a) * k;

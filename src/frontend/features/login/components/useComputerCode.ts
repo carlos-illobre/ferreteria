@@ -1,12 +1,13 @@
 // RF-US-02 (ADR-0031 §4, ADR-0030 §4; lineamientos «Ingreso en la computadora» [OK]): the computer's one-time code,
 // its countdown and what the phone does with it. At 0 the code changes, with a fade. Once the phone reads it the
-// countdown stops while the fingerprint is put, as long as the server keeps the read code (60 s); approved, the
-// computer goes in.
+// countdown stops while the fingerprint is put, as long as the server keeps the read code (computerCodeSeconds of
+// securityLimits, the same number the server uses); approved, the computer goes in.
 import { useEffect, useRef, useState } from "preact/hooks";
+import { securityLimits } from "@shared/security/securityLimits";
 import { saveComputerCode, saveComputerSignIn, simulatedCodeRead, waitComputerCode } from "../api";
 import type { ComputerQr } from "../computerQr";
 
-const QR_EVERY = 60;
+const QR_EVERY = securityLimits.computerCodeSeconds;
 const FADE_MS = 280;
 // Without an answer for a new code (no connection), it asks again after these seconds.
 const RETRY_LEFT = 5;
@@ -49,7 +50,7 @@ const follow = async ({ secret, signal, onRead, onIn, onLost }: Follow): Promise
   await saveComputerSignIn(secret).then(onIn, onLost);
 };
 
-// Unread, its countdown reached 0; read, the server's 60 s for the fingerprint passed (instants compared).
+// Unread, its countdown reached 0; read, the server's time for the fingerprint passed (instants compared).
 const isTimeUp = ({ left, readAt }: CodeState): boolean =>
   readAt === null ? left <= 1 : Date.now() - readAt >= QR_EVERY * 1000;
 

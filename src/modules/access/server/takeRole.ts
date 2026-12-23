@@ -22,7 +22,7 @@ export const takeRole = async (write: AccessWrite, { userId, roleId }: UserRole)
       message: "Nobody takes this role away from themselves.",
     });
   const isForHolder = (await rolesOfUser(db, userId)).includes(setup.rules.giveRolesOfHolder.roleId);
-  requirePermission(actor, givingPermission(setup, { roleId, isSelf, isForHolder }));
+  requirePermission(setup, actor, givingPermission(setup, { roleId, isSelf, isForHolder }));
   const { numDeletedRows } = await db
     .deleteFrom("user_role")
     .where("user_id", "=", userId)

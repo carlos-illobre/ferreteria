@@ -3,11 +3,12 @@
 // permissions from the database on every request (RF-US-24), leaves them in c.var.permissions and refuses with
 // 403 no_permission. An id the catalogue lacks throws when the route is declared, so a typo never starts.
 // isAllowGuard lets the host's route test check that every route starts with one, and guardIds which permissions it
-// names. An action uses a permission marked confirm only once the session proved who acts (confirmGate.ts).
+// names. An action uses a permission marked confirm only once the session proved who acts (confirmGate.ts). The one
+// that let the request through goes to the setup's onPermissionUsed (allow.signedIn: anyoneSignedIn).
 import type { Context, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Kysely } from "kysely";
-import { canAny } from "../shared/can";
+import { anyoneSignedIn } from "./anyoneSignedIn";
 import { askedToConfirm, confirmNeeded, pendingOf } from "./confirmGate";
 import type { PermissionId } from "../shared/types";
 import type { AccessSetup } from "./accessSetup";
@@ -50,7 +51,15 @@ interface Refused {
 const refuse = ({ userId, usable, pending }: Refused, ids: readonly PermissionId[]): void => {
   const held = ids.find((id) => pending.has(id));
   if (held !== undefined) throw confirmNeeded(held);
-  requirePermission({ userId, permissions: usable }, ids[0] as PermissionId);
+  requirePermission({}, { userId, permissions: usable }, ids[0] as PermissionId);
+};
+
+// The permission that lets the request through: the first of the route's that is usable; none asked, anyone.
+const usedOf = (refused: Refused, ids: readonly PermissionId[]): PermissionId => {
+  if (ids.length === 0) return anyoneSignedIn;
+  const used = ids.find((id) => refused.usable.has(id));
+  if (used === undefined) refuse(refused, ids);
+  return used as PermissionId;
 };
 
 export const createAllow = <E extends AccessEnv>(options: AllowOptions<E>): AllowKit<E> => {
@@ -64,7 +73,8 @@ export const createAllow = <E extends AccessEnv>(options: AllowOptions<E>): Allo
       const pending = pendingOf(c, { held, catalog: setup.catalog, isConfirmed: isConfirmedOf(c) });
       const usable = new Set([...held].filter((id) => !pending.has(id)));
       c.set("permissions", usable);
-      if (ids.length > 0 && !canAny(usable, ids)) refuse({ userId: userIdOf(c), usable, pending }, ids);
+      const used = usedOf({ userId: userIdOf(c), usable, pending }, ids);
+      setup.onPermissionUsed?.(used);
       await next();
       const asked = askedToConfirm(c.error, pending);
       if (asked) throw asked;

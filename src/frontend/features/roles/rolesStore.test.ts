@@ -7,6 +7,7 @@ import { runHook } from "@lib/store/runHook";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { Role } from "@shared/roles/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import * as api from "./api";
 import { createRoles, firstOpen, NEW_ROLE } from "./createRoles";
 import { roleActions } from "./roleActions";
@@ -59,10 +60,10 @@ describe("the list", () => {
     expect(empty.isDirty.value).toBe(false);
   });
 
-  it("RF-US-26: at 100 roles no more can be made", async () => {
+  it("RF-US-26, RF-CF-17: at securityLimits.roles roles no more can be made", async () => {
     const data = await api.getRolesData();
     const many = Array.from(
-      { length: 100 },
+      { length: securityLimits.roles },
       (_, index) => ({ ...data.roles[2], id: `r${index}`, name: `R${index}` }) as Role,
     );
     expect(createRoles({ ...data, roles: many }).isAtMax.value).toBe(true);

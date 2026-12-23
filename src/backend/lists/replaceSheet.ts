@@ -3,7 +3,7 @@
 // one is deleted; its file goes once no sheet names it (returned, to delete after the transaction).
 import type { Transaction } from "kysely";
 import type { Database } from "@backend/db/schema";
-import type { VatSource } from "@backend/db/tables/lists";
+import type { SheetWithFile, VatSource } from "@backend/db/tables/lists";
 import { newId } from "@backend/app/newId";
 
 export interface ImportedSheet {
@@ -24,8 +24,16 @@ export interface SheetFacts {
   now: Date;
 }
 
-const storedName = ({ file_hash, file_kind }: { file_hash: string; file_kind: string }): string =>
-  `${file_hash}.${file_kind}`;
+interface StoredFile {
+  file_hash: string | null;
+  file_kind: string;
+}
+
+// A sheet in force may have lost its file (RF-CF-07): it has none to delete.
+const storedNames = (files: StoredFile[], kept: Set<string>): string[] =>
+  files.flatMap(({ file_hash, file_kind }) =>
+    file_hash === null || kept.has(file_hash) ? [] : [`${file_hash}.${file_kind}`],
+  );
 
 const keepNew = async (
   trx: Transaction<Database>,
@@ -87,8 +95,8 @@ export const replaceSheet = async (
   const used = await trx
     .selectFrom("supplier_sheet")
     .select("file_hash")
-    .where("file_hash", "in", [sheet.fileHash, ...previous.map(({ file_hash }) => file_hash)])
+    .where("file_hash", "in", [sheet.fileHash, ...previous.flatMap(({ file_hash }) => file_hash ?? [])])
+    .$narrowType<SheetWithFile>()
     .execute();
-  const kept = new Set(used.map(({ file_hash }) => file_hash));
-  return previous.filter(({ file_hash }) => !kept.has(file_hash)).map(storedName);
+  return storedNames(previous, new Set(used.map(({ file_hash }) => file_hash)));
 };

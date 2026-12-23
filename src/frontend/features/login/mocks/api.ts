@@ -3,14 +3,9 @@
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import { mockPermissionsOf } from "@domain/mocks/roles";
-import type {
-  CodeComputer,
-  CodeStep,
-  CodeWait,
-  Device,
-  GoogleResult,
-  SignedInAccount,
-} from "@shared/login/types";
+import type { CodeComputer, CodeStep, CodeWait, Device, GoogleResult } from "@modules/signin/shared/types";
+import type { SignedInAccount } from "@shared/login/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { ComputerQr } from "../computerQr";
 import { qrSample } from "./qrSample";
 
@@ -35,7 +30,7 @@ export const saveComputerCode = async (): Promise<ComputerQr> => {
   codes += 1;
   return codes === 1
     ? { modules: qrSample.first, secret: "sample", seconds: 44 }
-    : { modules: qrSample.renew(), secret: "sample", seconds: 60 };
+    : { modules: qrSample.renew(), secret: "sample", seconds: securityLimits.computerCodeSeconds };
 };
 
 // Nobody reads the sample code until it is tapped (simulatedCodeRead); the fingerprint then takes a moment.

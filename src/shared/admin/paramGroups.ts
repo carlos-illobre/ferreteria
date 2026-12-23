@@ -107,6 +107,14 @@ const categories: ParamBlock = {
   desc: "Inicial: alquiler, sueldos, servicios, impuestos y otros",
 };
 
+// RF-CF-04, ADR-0048 §6: the days and hours the shop opens; the copies follow them.
+const shopHours: ParamBlock = {
+  type: "hours",
+  id: "shopHours",
+  name: "Días y horas de atención",
+  desc: "Las copias de seguridad se hacen en este horario y al cierre",
+};
+
 export const paramGroups: ParamGroup[] = [
   { id: "prices", name: "Precios", blocks: prices },
   { id: "sales", name: "Ventas", blocks: sales },
@@ -114,9 +122,5 @@ export const paramGroups: ParamGroup[] = [
   { id: "buy", name: "Compras", blocks: buy },
   { id: "alerts", name: "Avisos", blocks: alerts },
   { id: "exp", name: "Costos fijos", blocks: [categories] },
-  {
-    id: "login",
-    name: "Ingreso",
-    blocks: [value("qr", "Vencimiento del QR", { unit: "seg.", desc: "Para entrar desde otro equipo" })],
-  },
+  { id: "hours", name: "Horario del local", blocks: [shopHours] },
 ];

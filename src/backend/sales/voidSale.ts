@@ -2,7 +2,7 @@
 // customer still had goes back to the stock (CU-08) and the void is listed in Anomalías, in one transaction; every
 // device hears that the products changed (ADR-0029 §3). Voiding one already voided answers 409.
 import type { Context } from "hono";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";

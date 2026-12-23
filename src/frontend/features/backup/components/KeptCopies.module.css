@@ -1,0 +1,47 @@
+/* What is kept in Drive: a box per kind, three by row, and the total across. */
+@layer components {
+  .kept {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s2);
+  }
+  .kind {
+    display: grid;
+    gap: 1px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+  }
+  .name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .count {
+    font: 600 15px/1.3 var(--font-display);
+  }
+  .size {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .total {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 4px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .total b {
+    font: 600 16px var(--font-display);
+    color: var(--text);
+  }
+  .none {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+}

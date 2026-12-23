@@ -25,7 +25,9 @@ const products = ({ db }: ListsApp) =>
     .orderBy("code")
     .execute();
 
-describe("importing a list (CU-04)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
   it("RF-LP-01 RF-LP-03: the parser declares the supplier; its products go into the catalog", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();

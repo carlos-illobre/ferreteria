@@ -15,14 +15,16 @@ export interface RoleChange {
 }
 
 interface FixedChange {
+  setup: AccessSetup;
+  fixed: FixedRole;
   stored: StoredRole;
   draft: RoleDraft;
 }
 
-const authorizeFixedChange = (actor: Actor, fixed: FixedRole, { stored, draft }: FixedChange): void => {
+const authorizeFixedChange = (actor: Actor, { setup, fixed, stored, draft }: FixedChange): void => {
   if (fixed.editPermission === null) throw roleFixed();
   if (draft.name !== stored.name || draft.description !== stored.description) throw roleFixed();
-  requirePermission(actor, fixed.editPermission);
+  requirePermission(setup, actor, fixed.editPermission);
 };
 
 export const authorizeRoleChange = (
@@ -31,6 +33,6 @@ export const authorizeRoleChange = (
   { stored, draft }: RoleChange,
 ): void => {
   const fixed = setup.fixedRoles.find(({ id }) => id === stored?.id);
-  if (stored === null || fixed === undefined) return requirePermission(actor, setup.rules.manageRoles);
-  authorizeFixedChange(actor, fixed, { stored, draft });
+  if (stored === null || fixed === undefined) return requirePermission(setup, actor, setup.rules.manageRoles);
+  authorizeFixedChange(actor, { setup, fixed, stored, draft });
 };

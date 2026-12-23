@@ -53,9 +53,13 @@ const rolesByEmail = async (db: Kysely<Database>): Promise<Record<string, string
 
 // The notices a SuperAdministrador sees right after the start.
 const notices = async (db: Kysely<Database>): Promise<string[]> =>
-  (await noticesOf(db, { permissions: new Set(["fixed.giveSuperAdmin"]), now: new Date(now) })).map(
-    ({ text }) => text,
-  );
+  (
+    await noticesOf(db, {
+      permissions: new Set(["fixed.giveSuperAdmin"]),
+      now: new Date(now),
+      places: ["users"],
+    })
+  ).map(({ text }) => text);
 
 // Runs the start task with OWNER_EMAIL; what it logged.
 const start = async (db: Kysely<Database>, owner: string | undefined) => {

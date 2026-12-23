@@ -1,14 +1,14 @@
 // ADR-0025 §3, RF-LP-02, RF-LP-17, Constitución 11.1: the sample of a sheet no parser reads, safe for a public
 // issue and with the sheet's real structure. The notes that speak of the list, the column headers and the product
 // rows stay; every number changes for another of the same format; contact data and every other text become
-// invented values of the same form (sampleText); the sheets' names, as sampleName says. At most 50 rows a sheet.
+// invented values of the same form (sampleText); the sheets' names, as sampleName says. At most publicSampleRows
+// (securityLimits) rows a sheet.
 import type { SheetBook, SheetCell } from "@backend/app/readBook";
+import { securityLimits } from "@shared/security/securityLimits";
 import { sampleDigits } from "./sampleDigits";
 import { sampleInventor, type SampleInventor } from "./sampleInventor";
 import { sampleName } from "./sampleName";
 import { sampleText, type TextPlace } from "./sampleText";
-
-export const SAMPLE_ROWS = 50;
 
 type Row = SheetCell[];
 
@@ -84,6 +84,6 @@ export const anonymizeSheet = (book: SheetBook, random: () => number = Math.rand
   const inventor = sampleInventor(random);
   return book.map(({ name, rows }) => ({
     name: sampleName(name, inventor),
-    rows: sampleRows(rows.slice(0, SAMPLE_ROWS), inventor, random),
+    rows: sampleRows(rows.slice(0, securityLimits.publicSampleRows), inventor, random),
   }));
 };

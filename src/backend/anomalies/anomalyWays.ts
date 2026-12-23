@@ -2,7 +2,7 @@
 // ones not here only mark it reviewed («Quedarse con lo contado», «Dejar el del pedido»).
 import type { Transaction } from "kysely";
 import * as v from "valibot";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
 import type { AnomalyType } from "@shared/anomalies/types";

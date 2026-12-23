@@ -5,8 +5,8 @@
 import { readFile } from "node:fs/promises";
 import { Hono } from "hono";
 import * as v from "valibot";
-import { allow } from "@backend/app/access";
-import { ApiError } from "@backend/app/apiError";
+import { accessSetup, allow } from "@backend/app/access";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import { discardReadingSchema } from "@shared/reading/discardReadingSchema";
@@ -24,6 +24,7 @@ export const routes = new Hono<AppEnv>()
     const kind = await kindOfReading(c.var.db, readingId);
     if (kind)
       requirePermission(
+        accessSetup,
         { userId: c.var.session.userId, permissions: c.var.permissions },
         readerPermissions[kind],
       );

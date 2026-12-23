@@ -5,37 +5,34 @@
 // actions (ADR-0043 §4); the failed attempts are limited per IP.
 import { Hono } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { validBody } from "@backend/app/validBody";
+import { signin } from "@backend/app/signin";
+import { validBody } from "@modules/request-guard/server/validBody";
 import {
   approvalSchema,
   authenticationSchema,
   codeSecretSchema,
   codeWaitSchema,
   computerCodeSchema,
-} from "@shared/login/schemas";
-import { approveComputerCode, computerCodeOptions } from "./approveComputerCode";
-import { newComputerCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
-import { enterComputer } from "./enterComputer";
-import { finishGoogle, startGoogle } from "./googleSignIn";
-import { unlockOptions } from "./unlockOptions";
-import { unlockSession } from "./unlockSession";
+} from "@modules/signin/shared/schemas";
 
 export const publicRoutes = new Hono<AppEnv>()
-  .get("/google", startGoogle)
-  .get("/google/callback", finishGoogle)
-  .post("/fingerprint/options", async (c) => c.json(await unlockOptions(c)))
+  .get("/google", (c) => signin.startGoogle(c))
+  .get("/google/callback", (c) => signin.finishGoogle(c))
+  .post("/fingerprint/options", async (c) => c.json(await signin.unlockOptions(c)))
   .post("/fingerprint/unlock", async (c) =>
-    c.json(await unlockSession(c, await validBody(c, authenticationSchema))),
+    c.json(await signin.unlockSession(c, await validBody(c, authenticationSchema))),
   )
-  .post("/qr/new", async (c) => c.json(await newComputerCode(c)))
-  .post("/qr/wait", async (c) => c.json(await waitComputerCode(c, await validBody(c, codeWaitSchema))))
+  .post("/qr/new", async (c) => c.json(await signin.newComputerCode(c)))
+  .post("/qr/wait", async (c) => c.json(await signin.waitComputerCode(c, await validBody(c, codeWaitSchema))))
   .post("/qr/read", async (c) =>
-    c.json(await readComputerCode(c, (await validBody(c, computerCodeSchema)).code)),
+    c.json(await signin.readComputerCode(c, (await validBody(c, computerCodeSchema)).code)),
   )
   .post("/qr/options", async (c) =>
-    c.json(await computerCodeOptions(c, (await validBody(c, computerCodeSchema)).code)),
+    c.json(await signin.computerCodeOptions(c, (await validBody(c, computerCodeSchema)).code)),
   )
-  .post("/qr/approve", async (c) => c.json(await approveComputerCode(c, await validBody(c, approvalSchema))))
+  .post("/qr/approve", async (c) =>
+    c.json(await signin.approveComputerCode(c, await validBody(c, approvalSchema))),
+  )
   .post("/qr/enter", async (c) =>
-    c.json(await enterComputer(c, (await validBody(c, codeSecretSchema)).secret)),
+    c.json(await signin.enterComputer(c, (await validBody(c, codeSecretSchema)).secret)),
   );

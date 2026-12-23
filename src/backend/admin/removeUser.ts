@@ -2,13 +2,14 @@
 // fixed.removeAccount when it holds a fixed role (ADR-0047 §2), but never one's own, so someone can always sign in.
 // The user is kept (what it did still says who, ADR-0023 §6) without its roles: authorized again, it enters without
 // any. Its sessions end, but stay so that its devices learn the account was taken away and forget what they kept
-// (RF-US-31); its passkeys and QR codes go (ADR-0031 §5), and its open screens stop getting events (ADR-0030).
+// (RF-US-31); its passkeys go (ADR-0031 §5), and its open screens stop getting events (ADR-0030).
 import type { Context } from "hono";
 import type { Kysely, Transaction } from "kysely";
 import { accessSetup } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { events } from "@backend/app/events";
+import { signin } from "@backend/app/signin";
 import type { Database } from "@backend/db/schema";
 import { AccessError } from "@modules/access/server/accessError";
 import { canRemoveAccount } from "@modules/access/server/canRemoveAccount";
@@ -16,15 +17,10 @@ import { removeUserRoles } from "@modules/access/server/removeUserRoles";
 import type { AuthorizedUser, UserEmail } from "@shared/admin/types";
 import { usersOf } from "./usersOf";
 
-const endAccess = async (trx: Transaction<Database>, userId: string, now: string): Promise<void> => {
-  await trx.updateTable("authorized_user").set({ removed_at: now }).where("id", "=", userId).execute();
-  await trx
-    .updateTable("session")
-    .set({ expires_at: now, unlocked_until: now })
-    .where("user_id", "=", userId)
-    .execute();
-  await trx.deleteFrom("passkey").where("user_id", "=", userId).execute();
-  await trx.deleteFrom("login_code").where("user_id", "=", userId).execute();
+const endAccess = async (trx: Transaction<Database>, userId: string, now: Date): Promise<void> => {
+  const removedAt = now.toISOString();
+  await trx.updateTable("authorized_user").set({ removed_at: removedAt }).where("id", "=", userId).execute();
+  await signin.endUserSessions(trx, userId, now);
   await removeUserRoles(trx, userId);
 };
 
@@ -48,7 +44,7 @@ export const removeUser = async (c: Context<AppEnv>, { email }: UserEmail): Prom
         message: "This needs a permission you do not have.",
         permission: permissions.has("users.manage") ? "fixed.removeAccount" : "users.manage",
       });
-    await endAccess(trx, removed.id, clock().toISOString());
+    await endAccess(trx, removed.id, clock());
     return removed.id;
   });
   if (removedId) events.close(removedId);

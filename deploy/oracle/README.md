@@ -246,9 +246,11 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
 4. **Data Access:** nada (los alcances `openid`, `email` y `profile` vienen solos).
 5. **Clients** → *Create client* → *Application type*: *Web application* → *Name*: `Ferrebress` →
    *Authorized JavaScript origins*: ninguno → *Authorized redirect URIs* → *Add URI* →
-   `https://<subdominio>/api/login/google/callback` → *Create*. **No cierres el cuadro** que muestra el *Client
-   ID* y el *Client secret* hasta cargarlos en el paso 7: Google puede no volver a mostrar el secreto. Si se
-   pierde, en ese mismo cliente → *Add secret* y usar el nuevo.
+   `https://<subdominio>/api/login/google/callback` → *Add URI* → `https://<subdominio>/api/backup/drive/callback`
+   (la vuelta de «Conectar Google Drive» de las copias, ADR-0048 §3) → *Create*. En un cliente que ya existe, sumá
+   la segunda en *Clients* → el cliente → *Authorized redirect URIs* → *Add URI* → *Save*. **No cierres el
+   cuadro** que muestra el *Client ID* y el *Client secret* hasta cargarlos en el paso 7: Google puede no volver a
+   mostrar el secreto. Si se pierde, en ese mismo cliente → *Add secret* y usar el nuevo.
 6. **Audience** → *Publish app* → *Confirm*. Queda «In production».
 7. **Cargarlos en el servidor**, en [tu terminal](#tu-terminal-por-ssh). `env` se edita siempre **como el
    usuario `ferrebress`**, nunca como root (`sudo vim` sobre ese archivo puede hacer que root escriba en otro
@@ -488,7 +490,6 @@ sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = strftime('%Y-
 sudo <clon>/deploy/sql.sh "delete from user_role where user_id = (select id from authorized_user where email = ?)" <correo>
 sudo <clon>/deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
 sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo>
-sudo <clon>/deploy/sql.sh "delete from login_code where user_id = (select id from authorized_user where email = ?)" <correo>
 # Volver a activarlo (entra sin roles; se los da alguien desde Administración):
 sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = null where email = ?" <correo>
 ```
@@ -540,7 +541,6 @@ personales (nunca un correo compartido). Desde [tu terminal](#tu-terminal-por-ss
    sudo <clon>/deploy/sql.sh "delete from user_role where user_id = (select id from authorized_user where email = ?)" <correo viejo>
    sudo <clon>/deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo viejo>
    sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo viejo>
-   sudo <clon>/deploy/sql.sh "delete from login_code where user_id = (select id from authorized_user where email = ?)" <correo viejo>
    ```
 3. Reiniciar: `fb systemctl --user restart ferrebress`. Cada SuperAdministrador ve en la aplicación el aviso de
    que la cuenta del dueño recibió los roles fijos.

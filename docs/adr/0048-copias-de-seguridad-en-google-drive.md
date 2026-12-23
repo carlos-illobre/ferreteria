@@ -19,8 +19,9 @@
 - El destino es el Google Drive del responsable (varios TB libres, verificación en dos pasos activada), configurado
   desde Administración. El mismo Drive lo usan otros proyectos suyos, cada uno con pruebas y producción: nada se
   mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante, quizás otros proveedores.
-- Todo número que afecta a la aplicación, también horarios y frecuencias, se configura en Administración dentro de
-  límites fijos en el código (RF-CF-03, RF-CF-17, ADR-0049). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
+- Todo número del negocio que afecta a la aplicación, también horarios y frecuencias, se configura en Administración
+  dentro de límites fijos en el código (RF-CF-03, ADR-0049); los de seguridad no se editan desde Administración
+  (RF-CF-17). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
   fuera de la base (ADR-0049).
 - Reglas que rigen: temporizadores solo justificados (RNF-28); mantenimiento fuera de la ventana de servicio
   (RNF-16); `OWNER_EMAIL` es el ancla, solo por SSH, nunca en pantalla (ADR-0047 §9); un cliente OAuth de Google
@@ -126,7 +127,8 @@
    3. **Capa 3 — la marca:** al crear su carpeta, la aplicación escribe `marca-<app>-<ambiente>.json`
       (`{ "app", "environment", "installId", "createdAt", "format": 1 }`; `installId` es un UUID v7 guardado en la
       base). **Antes de cada copia** la lee; si falta o no coincide la aplicación o el ambiente, no sube nada y abre una anomalía.
-      Otro `installId` con la misma aplicación y ambiente (una restauración en otra máquina) se acepta y se registra.
+      Otro `installId` con la misma aplicación y ambiente (una restauración en otra máquina) se acepta y se registra
+      en la fila de la copia (`backup_run.mark_install_id`).
    4. **Capa 4 — el nombre:** `<app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz`, con la hora UTC del comienzo y el
       tipo (`frecuente`, `diaria`, `semanal`, `mensual`, `anual`, `manual`), y su `.json` al lado. Uno que termina en
       otro lado sigue diciendo de dónde es; el script de restauración lo comprueba.
@@ -135,7 +137,8 @@
    confirmación, ADR-0047 §8):
    1. «Conectar Google Drive» lleva al consentimiento de Google con el cliente del ingreso, `openid`, `email` y
       `drive.file`, `access_type=offline` y `prompt=consent`. El estado de la ida queda atado a la sesión, sirve una
-      vez y vence en pocos minutos.
+      vez y vence en pocos minutos. Google vuelve a `/api/backup/drive/callback`, otra dirección de vuelta del mismo
+      cliente, y la vuelta termina en Administración con `?drive=connected`, `otherAccount` o `notConnected`.
    2. El **servidor** canjea el código directo con Google: nadie ve ni escribe el token de refresco. Solo acepta si
       el correo verificado del token de identidad es `OWNER_EMAIL`; si no, revoca lo recibido, no guarda nada y
       muestra «Esa cuenta de Google no es la del responsable. Entrá con la cuenta del responsable.», sin decir cuál
@@ -156,7 +159,8 @@
      `zlib` de Node (sin librería nueva). Nunca se copia el archivo de la base.
    - **`<nombre>.json`** (metadatos, sin datos del negocio): `format`, `app`, `environment`, `installId`,
      `createdAt`, la última migración aplicada, `sha256` y tamaño del `.db.gz`, tamaño sin comprimir, y la cantidad
-     de filas de cada tabla. El `sha256` va también en `appProperties` del archivo en Drive.
+     de filas de cada tabla. El `sha256` va también en `appProperties` del archivo en Drive, con el SHA-256 de la toma
+     y lo que la retención le da (§7), para rearmar `backup_run` (§9.4).
    - **No lleva**, con su motivo:
      | Qué | Por qué |
      |---|---|
@@ -171,9 +175,11 @@
      la tabla) las tablas técnicas y borra sus filas de `sqlite_sequence`, y compacta la toma (`VACUUM`). El esquema
      queda entero: la base restaurada abre con todas sus tablas y las técnicas empiezan vacías.
      - Técnicas: las métricas (`metric_hour`), las tareas del día (`daily_run`), los arranques (`server_run`), las
-       sesiones y el estado de ingreso y confirmación (`session`, `login_code`), `idempotency`, `backup_run`, la
-       tabla de «Avisos por permiso» (`permission_notice`) y toda otra que no sea un dato del negocio. No volver a
-       traer sesiones viejas es además más seguro: después de restaurar, todos vuelven a entrar.
+       sesiones y el estado de ingreso y confirmación (`session`), las llaves de acceso de los
+       celulares (`passkey`), `idempotency`, `backup_run`, la tabla de «Avisos por permiso» (`permission_notice`) y
+       toda otra que no sea un dato del negocio. No volver a traer sesiones ni llaves viejas es además más seguro:
+       después de restaurar, todos vuelven a entrar y vuelven a registrar el celular, y un celular dado de baja
+       después de la copia no vuelve.
      - **No son técnicas** `kysely_migration` y `kysely_migration_lock`: quedan con sus filas, porque dicen qué
        migraciones tiene la copia (§12). El registro de actividad (ADR-0050) es un dato del negocio.
      - **La lista vive en `src/backend/backup/tableKinds.ts`:** cada tabla está como `business` o `technical`, y
@@ -245,13 +251,15 @@
    una anual buena de ese año; si no `mensual` (del mes), `semanal` (de la semana, lunes a domingo) o `diaria` (del
    día). Las del horario son `frecuente`. Si la de cierre falla, la siguiente buena toma el tipo; si se saltea por no
    haber cambios, el tipo pasa a la próxima de cierre que se haga (la del día 1 que no tuvo cambios deja la mensual al
-   día siguiente). Con la copia de cierre apagada, el tipo lo toma la primera copia buena del día.
+   día siguiente). Con la copia de cierre apagada, el tipo lo toma la primera copia buena del día. Un tipo que se guarda
+   0 veces no se hace (pruebas: sin anuales ni mensuales). Días, semanas, meses y años son los de Argentina.
    Se guardan las últimas N de cada tipo y
    las anuales, N años (§8); al terminar cada copia buena (nunca si falló), la aplicación manda a la papelera de Drive las
    que sobran (la papelera las guarda 30 días: un error de la aplicación se deshace desde Drive).
    - **Nunca borra antes de tiempo una anual,** ni la última copia buena, ni nada que no sea suyo, de su
      aplicación y ambiente. Bajar un número de retención rige para las copias que se hagan desde ese momento: las
-     que ya están siguen guardadas el tiempo que tenían.
+     que ya están siguen guardadas el tiempo que tenían (cada copia guarda en `backup_run` y en Drive lo que le tocó).
+     Subirlo alarga también las que ya están.
    - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
      cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
      un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:
@@ -265,7 +273,9 @@
      juntar años de datos inventados.
 
 8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y un aviso de «Avisos por
-   permiso» en cada cambio (RF-CF-17, §11.10). Mínimos y máximos fijos en el código. Cada servidor tiene su base; el inicial
+   permiso» en cada cambio (§11.10). Los mínimos y máximos son de seguridad: viven en el archivo de configuración de
+   seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6), cada uno con su nombre y una línea de
+   para qué sirve, y se cambian por PR. Cada servidor tiene su base; el inicial
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|
@@ -386,8 +396,8 @@
           desconectado por Google (`invalid_grant`); la prueba de restauración que falla o tarda. Una anomalía queda
           hasta que alguien con el permiso la marca revisada: no vence sin verse.
         - **«Avisos por permiso»** (lo informativo; ADR-0047 §9, tabla `permission_notice`, tipos en
-          `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la pantalla «Copias de seguridad»,
-          abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
+          `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la parte «Copias de seguridad» de
+          Administración, abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
           `resguardo-produccion/`; un ajuste cambiado (con quién y el valor anterior y el nuevo, también del horario
           del local); Drive conectado o desconectado por una persona; la restauración hecha por SSH. Aparecen arriba
           de esa pantalla y desaparecen solos a los `noticeDays` días (inicial 7, entre 1 y 60), sin botón.
@@ -466,8 +476,8 @@
 - **Sin registro de supresiones:** un dato suprimido sigue en las copias hasta que vencen (hasta 10 años en las
   anuales), y después de restaurar hay que volver a borrar a mano a quienes lo pidieron después de la fecha de la
   copia; si se olvida, sus datos vuelven a la base.
-- **La copia no lleva las tablas técnicas:** después de restaurar, todos vuelven a entrar, las métricas y los avisos
-  empiezan vacíos y `backup_run` se rearma desde Drive.
+- **La copia no lleva las tablas técnicas:** después de restaurar, todos vuelven a entrar y vuelven a registrar el
+  celular, las métricas y los avisos empiezan vacíos y `backup_run` se rearma desde Drive.
 - Un paso a mano en Drive por ambiente (mover la carpeta) y otro por mes (el resguardo); un proyecto de Google Cloud
   por ambiente.
 - Un temporizador dentro del servidor (§6); si el servidor está caído a la hora, la tarea se hace al volver.

@@ -23,7 +23,9 @@ const waitingApp = async (): Promise<ListsApp> => {
 };
 const anomalies = (app: ListsApp) => app.db.selectFrom("anomaly").select(["type", "closed_at"]).execute();
 
-describe("a pending sheet whose VAT nobody answered (RF-LP-04, RF-LP-06)", () => {
+// Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
+// default 5 s under a loaded machine.
+describe("a pending sheet whose VAT nobody answered (RF-LP-04, RF-LP-06)", { timeout: 20_000 }, () => {
   it("RF-LP-04, RF-LP-06: without a previous answer it stays pending and Planillas asks", async () => {
     const app = await waitingApp();
     const data = await listed(app);

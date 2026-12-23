@@ -1,7 +1,7 @@
 // Who may sign in, against the real server (CU-01, RF-US-01, RF-US-11; ADR-0031 §5).
 import { describe, expect, it } from "vitest";
-import { hashToken } from "@backend/app/hashToken";
-import { sessionCookie } from "@backend/app/sessionCookie";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { sessionCookie } from "@modules/signin/server/cookies";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { testApp, type TestApp } from "@backend/app/testApp";
@@ -45,14 +45,12 @@ const addOther = async ({ db }: TestApp): Promise<void> => {
     created_at: now,
   };
   await db.insertInto("passkey").values(passkey).execute();
-  const code = { id: "qr", secret_hash: "h", user_id: "other", expires_at: until, created_at: now };
-  await db.insertInto("login_code").values(code).execute();
 };
 const asOther = { headers: { Cookie: `${sessionCookie}=other-token` } };
 const users = async ({ request }: TestApp, init?: RequestInit): Promise<unknown> =>
   ((await (await request("/api/admin/admin", init)).json()) as { users: unknown }).users;
-const countOf = async ({ db }: TestApp, table: "passkey" | "login_code"): Promise<number> =>
-  (await db.selectFrom(table).select("user_id").where("user_id", "=", "other").execute()).length;
+const passkeysOf = async ({ db }: TestApp): Promise<number> =>
+  (await db.selectFrom("passkey").select("user_id").where("user_id", "=", "other").execute()).length;
 
 // The test's user: both fixed roles and «Todo el negocio» (ADR-0047 §6), by id.
 const mine = [commonIds.roles.business, "admin", "superAdmin"];
@@ -108,7 +106,7 @@ describe("who may sign in", () => {
     expect(row).toEqual({ removed_at: now });
   });
 
-  it("CU-01, RF-US-31: removing an account ends its sessions, kept to tell why, and deletes its passkeys and QR codes", async () => {
+  it("CU-01, RF-US-31: removing an account ends its sessions, kept to tell why, and deletes its passkeys", async () => {
     const app = await testApp();
     await addOther(app);
     await holdOnly(app, ["users.manage"], "other");
@@ -120,7 +118,7 @@ describe("who may sign in", () => {
       .where("user_id", "=", "other")
       .execute();
     expect(sessions).toEqual([{ expires_at: now, unlocked_until: now }]);
-    expect([await countOf(app, "passkey"), await countOf(app, "login_code")]).toEqual([0, 0]);
+    expect(await passkeysOf(app)).toBe(0);
     expect((await app.request("/api/admin/admin", asOther)).status).toBe(401);
   });
 

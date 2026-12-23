@@ -78,7 +78,7 @@
   | `anomalies.view` | Ver anomalías | Ver las anomalías del negocio y su detalle. | — | — |
   | `anomalies.resolve` | Resolver anomalías | Marcar revisadas las del negocio y usar sus arreglos de un toque. | `anomalies.view` | — |
   | `anomalies.errors` | Errores de la aplicación | Ver los errores inesperados del servidor y de las pantallas, y marcarlos revisados. | — | Administrador |
-  | `anomalies.security` | Anomalías de seguridad | Ver y revisar las anomalías de seguridad, y cambiar los topes de los reportes de errores. | — | exclusivo |
+  | `anomalies.security` | Anomalías de seguridad | Ver y revisar las anomalías de seguridad. | — | exclusivo |
   `anomalies.errors` entra en los permisos iniciales del Administrador; una migración se lo suma también al rol
   Administrador que ya existe (los iniciales solo se ponen al crearlo, ADR-0047 §6).
 
@@ -146,13 +146,13 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   - **Por día:** hasta M firmas nuevas; las siguientes se suman a una sola anomalía «Otros errores de pantalla» (firma
     fija), así la tabla no crece sin límite.
   - Responde siempre 200 `{ kept: boolean }` (nunca 429: la página no reintenta).
-- **Números de seguridad** en Administración (RF-CF-17, ADR-0049 §6): cambian con `anomalies.security`, con
-  confirmación y un aviso por permiso; mínimo y máximo fijos en el código (`errorLimitBounds`):
-  | Número | Inicial | Mínimo | Máximo |
-  |---|---|---|---|
-  | Reportes de errores de pantalla por sesión y por hora | 20 | 5 | 100 |
-  | Errores de pantalla distintos nuevos por día | 50 | 10 | 500 |
-  | Tamaño máximo de un reporte | 4 KB | 1 KB | 16 KB |
+- **Números de seguridad** (RF-CF-17, ADR-0049 §6): no se editan desde Administración. La aplicación los toma de
+  el archivo de configuración de seguridad (`src/shared/security/securityLimits.ts`) y se los pasa al módulo (`ErrorLimits`):
+  | Número | Valor |
+  |---|---|
+  | Reportes de errores de pantalla por sesión y por hora | 20 |
+  | Errores de pantalla distintos nuevos por día | 50 |
+  | Tamaño máximo de un reporte | 4 KB |
 - Lo ve `anomalies.errors`, igual que los del servidor. Ni el reporte ni el error guardan quién era.
 - **Sin mapas de código:** los marcos se guardan como llegan, con la versión, y se ubican fuera de la aplicación con
   el código de esa versión.
@@ -181,8 +181,8 @@ src/modules/anomalies/
                          install the catcher), what the host must provide, the tests the host must have
   shared/                plain TypeScript (valibot only): screens and server
     types.ts             AnomalyKindId, AnomalyKindDeclaration<S> { id, data: S, seeWith, reviewWith, title, text(data),
-                         repeat: "once" | "count" }, AnomalyKinds, AnomalyRow, AnomalyViewer { userId, can, require },
-                         ScreenErrorReport, ErrorFrame, ErrorLimits
+                         repeat: "once" | "count" }, AnomalyKinds, AnomalyRow (with userId, never an email or a
+                         name: the host names them), AnomalyViewer { userId, can, require }, ScreenErrorReport, ErrorFrame
     declareKind.ts       declareKind(declaration): keeps the data type of each kind
     buildKinds.ts        buildKinds(hostKinds, generic) → AnomalyKinds; throws on a repeated id or an empty permission
     genericKinds.ts      genericKinds({ errors, security }) → serverError, screenError, suspiciousRequest, reportFlood,
@@ -191,19 +191,20 @@ src/modules/anomalies/
     redactText.ts        redactText(text, max): emails, web addresses, 4+ digits and double-quoted text → «…»
     errorSignature.ts    screenSignature(report), serverSignature(where, error): the same on both sides
     screenErrorSchema.ts screenErrorSchema (every text, number and list bounded)
-    errorLimits.ts       defaultErrorLimits, errorLimitBounds (min and max of each security number)
   server/                kysely and node:crypto; only the host's backend imports it
-    tables.ts            AnomaliesTables (Kysely types), AnomaliesMigration
-    anomalySetup.ts      AnomalySetup { kinds, suspiciousCodes, limitsOf(db), now, newId, dayOf }
+    tables.ts            AnomalyTables (Kysely types), AnomalyMigration
+    anomalySetup.ts      AnomalySetup { kinds, suspiciousCodes, limits, newId(now), dayOf(now) }, ErrorLimits; the time
+                         is passed to each operation (now), since the host's clock is per request
+    defaultErrorLimits.ts defaultErrorLimits: the module's default security numbers; the host passes its own in limits
     anomalyError.ts      AnomalyError(status, code, message)
-    openAnomaly.ts       openAnomaly(db, setup, { kind, key, data, subject, originId, userId }): once or count;
+    openAnomaly.ts       openAnomaly(db, setup, { kind, key, data, subject, originId, userId, now }): once or count;
                          typed by the kind's data; never fails the operation that found it
-    closeAnomaly.ts      closeAnomaly(db, setup, { kind, key }): what closes by itself
+    closeAnomaly.ts      closeAnomaly(db, { kind, key, now }): what closes by itself
     listAnomalies.ts     listAnomalies(db, setup, viewer) → AnomalyRow[] of the visible kinds, open first, newest first
     countOpen.ts         countOpen(db, setup, viewer) → number (menu and reports)
     readAnomaly.ts       readAnomaly(db, setup, { id, viewer }) → AnomalyRow; 404 if not visible
-    markReviewed.ts      markReviewed(trx, setup, { id, comment, viewer }): checks reviewWith through viewer.require;
-                         409 anomaly_not_open
+    markReviewed.ts      markReviewed(trx, setup, { id, comment, viewer, now }): 404 if not visible, checks reviewWith
+                         through viewer.require, 400 comment_required without a comment, 409 anomaly_not_open
     recordServerError.ts recordServerError(db, setup, { where, error, version, status }): never throws
     recordRefusal.ts     recordRefusal(db, setup, { userId, where, code }): only the codes the host listed
     receiveScreenError.ts receiveScreenError(db, setup, { report, sessionKey, userId, limiter }) → { kept }
@@ -262,7 +263,7 @@ src/modules/anomalies/
 | `src/backend/app/shownAnomalies.ts` (pruebas) | Igual |
 | `src/shared/anomalies/anomalyData.ts` | Sus esquemas pasan a las declaraciones de `kinds/`; `TypedAnomaly` sale del tipo genérico del módulo |
 | `src/shared/anomalies/types.ts`, `schemas.ts`, `permissions.ts` | Pegamento: `AnomalyType` se deriva del catálogo; los tipos de la pantalla quedan |
-| `src/backend/db/tables/common.ts` (`anomaly`) | Sale; `db/schema.ts` suma `AnomaliesTables` |
+| `src/backend/db/tables/common.ts` (`anomaly`) | Sale; `db/schema.ts` suma `AnomalyTables` |
 | `202612161002_common_anomaly.ts` | Queda (las migraciones no se editan); la del módulo crea la tabla solo si falta |
 | `src/backend/anomalies/*` | Pegamento; `anomaliesScreen.ts` lee con `listAnomalies` y `resolveAnomaly.ts` marca con `markReviewed` |
 | `answerError.ts`, `runDailyTasks.ts`, `readDocument.ts`, `events.ts` | Suman `recordServerError` (y `recordRefusal` en `answerError`) |
@@ -277,7 +278,7 @@ src/modules/anomalies/
    `anomalies.security` (permisos.md); Anomalías en el menú del SuperAdministrador.
 4. La revisión de los tipos, con lo que decida el responsable (capturas de la pantalla, Constitución 2.4.2).
 5. Errores del servidor y pedidos sospechosos.
-6. Errores de la pantalla: el atrapador, la ruta, los topes y los números en Administración (capturas).
+6. Errores de la pantalla: el atrapador, la ruta y los topes.
 7. Los tipos de las copias (con ADR-0048) y de la auditoría (con ADR-0050), cuando se construyen.
 
 Dependen: 2 de 1; 3, 4 y 5 de 2; 6 de 5; 7 de 3. 4 y 5 pueden ir en paralelo (archivos distintos).

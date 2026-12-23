@@ -1,0 +1,69 @@
+/* The boxes of the last and the next copy and restore test. */
+@layer components {
+  .stat {
+    align-content: start;
+    gap: 4px;
+  }
+  .value {
+    font: 600 16px/1.25 var(--font-display);
+    color: var(--text);
+  }
+  .result {
+    display: grid;
+    gap: 6px;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .extra {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .why {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--error-text);
+  }
+  .nothing {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .running {
+    display: grid;
+    gap: 8px;
+  }
+  .running > .value {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  /* A bar that goes across and back while the copy runs: it has no end the screen knows. */
+  .track {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--action-soft);
+    overflow: hidden;
+  }
+  .bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--action);
+    animation: copy-running 1.6s var(--ease) infinite;
+  }
+  @keyframes copy-running {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(250%);
+    }
+  }
+}

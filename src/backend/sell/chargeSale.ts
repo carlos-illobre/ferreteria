@@ -4,7 +4,7 @@
 // payment's surcharge (RF-PR-06, RF-PR-11). Every device hears that the products changed (ADR-0029 §3).
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { catalogVersion } from "@backend/app/catalogVersion";

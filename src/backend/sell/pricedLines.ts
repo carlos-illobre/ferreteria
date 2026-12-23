@@ -2,7 +2,7 @@
 // shared/sell; a line priced otherwise on the device is one whose price changed. Compared in ten-thousandths of a
 // peso, as they are stored (ADR-0023).
 import type { Kysely } from "kysely";
-import { ApiError } from "@backend/app/apiError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import { priceFromCost } from "@shared/sell/priceFromCost";

@@ -2,11 +2,11 @@
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { showToast } from "@lib/ui/Toast/showToast";
-import type { GoogleResult } from "@shared/login/types";
+import type { GoogleResult } from "@modules/signin/shared/types";
 import { getGoogleSignIn } from "../api";
 import { fingerprintMark } from "../fingerprintMark";
 import { fingerprintSignIn } from "../fingerprintSignIn";
-import { googleResult } from "../googleResult";
+import { googleResult } from "@modules/signin/shared/googleResult";
 import { publicDemo } from "../publicDemo";
 import { signInNotice } from "../signInNotice";
 import { useEnterApp } from "../useEnterApp";

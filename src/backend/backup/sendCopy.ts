@@ -1,0 +1,86 @@
+// The copy to Drive (RF-CF-11, ADR-0048 §2, §4 and §9.1, §9.3): only into the folder whose mark is this app's and
+// environment's (a mark of another install, same app and environment, is accepted and recorded on the run); the
+// .db.gz with its SHA-256 in appProperties, checked against what Drive kept (C7's upload trashes it and fails if not),
+// then its .json. A .json that does not go up takes its .db.gz to the trash: a copy is both. appProperties also carry
+// what backup_run needs to be made again from Drive after a restore (§9.4): the snapshot's SHA-256 and the retention.
+import { copyBaseName } from "./copyTarget";
+import type { CopyRun } from "./copyRun";
+import type { DriveClient } from "./drive/driveClient";
+import { DriveError } from "./drive/driveError";
+import { driveMark } from "./drive/driveMark";
+import type { PreparedCopy } from "./prepareCopy";
+import type { Keep } from "./retention";
+
+export interface CopyFolder {
+  folderId: string;
+  installId: string;
+}
+
+export const checkedFolder = async (run: CopyRun, drive: DriveClient): Promise<CopyFolder> => {
+  const connection = await run.db
+    .selectFrom("backup_drive")
+    .select(["install_id", "folder_id"])
+    .executeTakeFirst();
+  if (!connection?.folder_id) throw new DriveError("notConnected");
+  const mark = await driveMark.check(drive, { folderId: connection.folder_id, ...run.target });
+  if (mark.installId !== connection.install_id)
+    await run.db
+      .updateTable("backup_run")
+      .set({ mark_install_id: mark.installId })
+      .where("id", "=", run.runId)
+      .execute();
+  return { folderId: connection.folder_id, installId: connection.install_id };
+};
+
+interface Sending {
+  drive: DriveClient;
+  folder: CopyFolder;
+  copy: Extract<PreparedCopy, { isUnchanged: false }>;
+  keep: Keep;
+}
+
+const manifestOf = (run: CopyRun, { folder, copy }: Sending): Buffer =>
+  Buffer.from(
+    JSON.stringify({
+      format: 1,
+      app: run.target.app,
+      environment: run.target.environment,
+      installId: folder.installId,
+      createdAt: run.startedAt.toISOString(),
+      migration: copy.facts.migration,
+      sha256: copy.sha256,
+      sizeBytes: copy.bytes.length,
+      rawSha256: copy.raw.sha256,
+      rawBytes: copy.raw.bytes,
+      rows: copy.facts.rows,
+    }),
+  );
+
+// The .db.gz's name and its id in Drive.
+export const sendCopy = async (run: CopyRun, sending: Sending): Promise<{ name: string; id: string }> => {
+  const { drive, folder, copy } = sending;
+  const name = copyBaseName(run.target, { kind: run.kind, at: run.startedAt });
+  const { folderId } = folder;
+  const { keepCount, keepUntil } = sending.keep;
+  const appProperties = {
+    sha256: copy.sha256,
+    rawSha256: copy.raw.sha256,
+    ...(keepCount === null ? {} : { keepCount: String(keepCount) }),
+    ...(keepUntil === null ? {} : { keepUntil }),
+  };
+  const sent = await drive.upload({
+    folderId,
+    name: `${name}.db.gz`,
+    mimeType: "application/gzip",
+    bytes: copy.bytes,
+    appProperties,
+  });
+  const bytes = manifestOf(run, sending);
+  await drive
+    .upload({ folderId, name: `${name}.json`, mimeType: "application/json", bytes })
+    .catch(async (error: unknown) => {
+      await drive.trash(sent.id);
+      throw error;
+    });
+  return { name: `${name}.db.gz`, id: sent.id };
+};

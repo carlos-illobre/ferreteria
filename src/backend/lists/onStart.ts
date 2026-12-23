@@ -14,6 +14,7 @@ import { deleteFile } from "@backend/app/deleteFile";
 import { githubIssues, issueTarget, type IssueTarget } from "@backend/app/githubIssues";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
+import type { SheetWithFile } from "@backend/db/tables/lists";
 import { importList } from "./importList";
 import type { ParsedList } from "./parsedList";
 import type { SheetBook } from "@backend/app/readBook";
@@ -24,7 +25,7 @@ import { dropUnreadable } from "./dropUnreadable";
 import type { SheetFacts } from "./replaceSheet";
 import { sheetSizes } from "./sheetSizes";
 
-type Pending = Selectable<Database["supplier_sheet"]>;
+type Pending = Selectable<Database["supplier_sheet"]> & SheetWithFile;
 
 const previousVat = async (db: Kysely<Database>, parserId: string): Promise<boolean | null> => {
   const previous = await db
@@ -133,7 +134,11 @@ const retry = async (start: StartContext, pending: Pending): Promise<void> => {
 const sheetFile = /^[0-9a-f]{64}\.(xlsx|xls|csv)$/;
 
 const deleteUnnamed = async ({ db, filesDir }: StartContext): Promise<void> => {
-  const named = await db.selectFrom("supplier_sheet").select(["file_hash", "file_kind"]).execute();
+  const named = await db
+    .selectFrom("supplier_sheet")
+    .select(["file_hash", "file_kind"])
+    .where("file_hash", "is not", null)
+    .execute();
   const kept = new Set(named.map(({ file_hash, file_kind }) => `${file_hash}.${file_kind}`));
   const files = (await readdir(filesDir)).filter((name) => sheetFile.test(name) && !kept.has(name));
   for (const name of files) await deleteFile(filesDir, name);
@@ -144,6 +149,7 @@ export const onStart = async (start: StartContext): Promise<void> => {
     .selectFrom("supplier_sheet")
     .selectAll()
     .where("state", "=", "pending")
+    .$narrowType<SheetWithFile>()
     .execute();
   for (const sheet of pending) await retry(start, sheet);
   await deleteUnnamed(start);
