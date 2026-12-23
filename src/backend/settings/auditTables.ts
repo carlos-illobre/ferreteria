@@ -1,0 +1,21 @@
+// The table Configuración's person changes by hand, for the audit (RF-AU-05, ADR-0050 §2): their own preferences;
+// whom it touched is who acted, so no target.
+import type { AuditTable } from "@backend/app/auditTables";
+
+export const auditTables: Record<string, AuditTable> = {
+  user_preference: {
+    key: ["user_id"],
+    names: {
+      table: "Preferencias",
+      fields: {
+        user_id: "Persona",
+        is_motion_on: "Movimiento",
+        palette: "Colores",
+        color_mode: "Modo",
+        updated_at: "Cambiadas",
+      },
+    },
+    targetsOf: () => [],
+    ignore: ["updated_at"],
+  },
+};

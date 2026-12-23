@@ -1,6 +1,30 @@
 // RF-US-13: Privacidad is public: it opens without a session (no trip to Ingreso), the server answers it like any
-// screen, it gives the contact of the server's CONTACT_EMAIL, and Ingreso links to it.
-import { expect, test } from "@playwright/test";
+// screen, it gives the contact of the server's CONTACT_EMAIL, and Ingreso links to it. It says where the backups
+// go and how long they stay, with CU-20's approved text word for word (ADR-0048 §15, RF-CF-15).
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+
+// CU-20 «Texto para Privacidad»: the quoted paragraph, joined into one line.
+const backupsText = (): string => {
+  const doc = readFileSync(
+    new URL("../../docs/casos-de-uso/CU-20-copias-de-seguridad.md", import.meta.url),
+    "utf8",
+  );
+  const section = doc.split("## Texto para Privacidad")[1]?.split("\n## ")[0] ?? "";
+  const quote = section
+    .split("\n")
+    .filter((line) => line.startsWith(">"))
+    .map((line) => line.replace(/^>\s?/, ""))
+    .join(" ");
+  return quote.replace(/^«/, "").replace(/»$/, "");
+};
+
+const showsBackupsText = async (page: Page): Promise<void> => {
+  await page.goto("/privacidad");
+  const text = backupsText();
+  expect(text).toContain("Google Drive");
+  await expect(page.getByText(text, { exact: true })).toBeVisible();
+};
 
 test("RF-US-13: /privacidad se abre sin sesión, con el contacto del servidor", async ({ page }) => {
   const response = await page.goto("/privacidad");
@@ -26,8 +50,18 @@ test("RF-US-13: el enlace «Privacidad» del ingreso lleva a la página", async 
   await expect(page.getByText("Última actualización:")).toBeVisible();
 });
 
+test("RF-US-13 CU-20: dice dónde van las copias de seguridad y cuánto se guardan, con el texto aprobado", async ({
+  page,
+}) => {
+  await showsBackupsText(page);
+});
+
 test.describe("en el celular", () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test("RF-US-13 CU-20: dice dónde van las copias de seguridad, con el texto aprobado", async ({ page }) => {
+    await showsBackupsText(page);
+  });
 
   test("RF-US-13: «Privacidad» está al final de «Conocer más»", async ({ page }) => {
     await page.goto("/");
