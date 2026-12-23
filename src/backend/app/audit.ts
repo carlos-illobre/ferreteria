@@ -13,6 +13,7 @@ import type { AuditSetup } from "@modules/audit/server/auditSetup";
 import { createAudit } from "@modules/audit/server/createAudit";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { auditReasons } from "./auditReasons";
 import { auditTables } from "./auditTables";
@@ -20,17 +21,16 @@ import { clientIp } from "./clientIp";
 import { newId } from "./newId";
 import { suspiciousCodes } from "./suspiciousCodes";
 
-// RF-AU-06, ADR-0050 §4: the device's instant counts only within the week the shop's internet may be down (RNF-15,
-// with a day of margin) and a few minutes of a clock ahead; any other is no instant at all.
-const deviceDaysBefore = 8;
-const deviceMinutesAfter = 5;
+// RF-AU-06, ADR-0050 §4: the device's instant counts only within the window of securityLimits (RNF-15); any other
+// is no instant at all.
 const minuteMs = 60_000;
+const daysBeforeMs = securityLimits.deviceTimeDaysBefore * 24 * 60 * minuteMs;
+const minutesAfterMs = securityLimits.deviceTimeMinutesAfter * minuteMs;
 
 const deviceAtOf = (c: Context<AppEnv>): string | null => {
   const at = Date.parse(c.req.header(actedAtHeader) ?? "");
   const now = c.var.clock().getTime();
-  const isWithin =
-    at >= now - deviceDaysBefore * 24 * 60 * minuteMs && at <= now + deviceMinutesAfter * minuteMs;
+  const isWithin = at >= now - daysBeforeMs && at <= now + minutesAfterMs;
   return isWithin ? new Date(at).toISOString() : null;
 };
 

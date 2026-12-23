@@ -58,6 +58,11 @@ export const securityLimits = {
   rolesPerPerson: 50,
   // ADR-0047 §9: days a notice of «Avisos por permiso» shows; shorter would hide what a stolen session did.
   noticeDays: 7,
+  // RF-AU-06, RNF-15: days before the server's clock an action's Acted-At may be (the week the shop's internet may be
+  // down, and a day of margin); earlier, the audit keeps no device time.
+  deviceTimeDaysBefore: 8,
+  // RF-AU-06, RNF-15: minutes after the server's clock an action's Acted-At may be (a device clock a bit ahead).
+  deviceTimeMinutesAfter: 5,
 
   // ADR-0048 §8: the backup settings of Administración may only move within these bounds, so a stolen session
   // with backups.manage cannot leave the system without copies. One entry per setting, each { min, max }.
