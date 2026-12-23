@@ -1,0 +1,20 @@
+// Deletes a diagram with all its versions (RF-PN-09, ADR-0051 §4 «POST /delete», §5): only if nobody saved it since
+// the screen opened it (409 diagram_changed); 404 diagram_not_found if it is gone. There is no bin: it comes back
+// only with a backup. Says how many versions went with it.
+import type { DiagramRef } from "../shared/diagramSchemas";
+import type { BpmnWrite } from "./bpmnWrite";
+import { diagramRefusals } from "./diagramRefusals";
+
+export const deleteDiagram = async ({ db }: BpmnWrite, { id, version }: DiagramRef): Promise<number> => {
+  const { numDeletedRows } = await db
+    .deleteFrom("bpmn_diagram")
+    .where("id", "=", id)
+    .where("version", "=", version)
+    .executeTakeFirstOrThrow();
+  if (numDeletedRows === 0n) throw await diagramRefusals.missed(db, id);
+  const versions = await db
+    .deleteFrom("bpmn_diagram_version")
+    .where("diagram_id", "=", id)
+    .executeTakeFirstOrThrow();
+  return Number(versions.numDeletedRows);
+};
