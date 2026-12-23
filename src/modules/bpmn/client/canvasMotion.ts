@@ -58,34 +58,47 @@ const viewGlide = (element: Animatable, from: Viewport, to: Viewport): void => {
   });
 };
 
+// known: the ids the drawing had at its last draw, so a shape that comes back into the screen (visiblePart) is not
+// taken for one just added.
 export interface MotionNow {
   isOn: boolean;
   isOpen: boolean;
   isDragging: boolean;
+  known: Set<string>;
 }
 
 const isFree = (now: MotionNow): boolean => now.isOn && !now.isDragging;
 
-// A shape drawn at after, that was at before (null: just added): it glides, grows in, or stays still.
-const placed = (
-  element: Animatable,
-  move: { before: Bounds | null; after: Bounds },
-  now: MotionNow,
-): void => {
+interface Placed {
+  id: string;
+  before: Bounds | null;
+  after: Bounds;
+}
+
+// Whether something just drawn was added since the last draw (not back into the screen) after the diagram opened.
+const isAdded = (id: string, now: MotionNow): boolean => now.isOpen && !now.known.has(id);
+
+// A shape drawn at after, that was at before (null: just drawn): it glides, grows in if it is new, or stays still.
+const placed = (element: Animatable, { id, before, after }: Placed, now: MotionNow): void => {
   if (!isFree(now)) return;
-  if (!move.before) {
-    if (now.isOpen) appear(element);
+  if (!before) {
+    if (isAdded(id, now)) appear(element);
     return;
   }
-  const by = shiftOf(move.before, move.after);
+  const by = shiftOf(before, after);
   if (by) glide(element, by);
 };
 
 type Path = Animatable & { getTotalLength: () => number };
 
-// A line drawn anew: it traces itself, but while dragging and when the diagram opens.
-const redrawn = (path: Path | null | undefined, now: MotionNow): void => {
-  if (path && isFree(now) && now.isOpen) trace(path, path.getTotalLength());
+// A line drawn anew traces itself: when its points change, or when it is added; not while dragging nor at opening.
+const redrawn = (
+  path: Path | null | undefined,
+  line: { id: string; isFirst: boolean },
+  now: MotionNow,
+): void => {
+  const isFresh = line.isFirst ? isAdded(line.id, now) : now.isOpen;
+  if (path && isFree(now) && isFresh) trace(path, path.getTotalLength());
 };
 
 export const canvasMotion = { isOn, appear, shiftOf, glide, trace, viewGlide, placed, redrawn };

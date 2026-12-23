@@ -12,7 +12,7 @@ const fake = (length = 0) => {
   return { element, calls };
 };
 
-const free: MotionNow = { isOn: true, isOpen: true, isDragging: false };
+const free: MotionNow = { isOn: true, isOpen: true, isDragging: false, known: new Set(["Old"]) };
 const box = { x: 10, y: 10, width: 10, height: 10 };
 
 describe("canvasMotion (ADR-0014)", () => {
@@ -25,36 +25,46 @@ describe("canvasMotion (ADR-0014)", () => {
 
   it("grows in a shape added after the diagram opened", () => {
     const { element, calls } = fake();
-    canvasMotion.placed(element, { before: null, after: box }, free);
+    canvasMotion.placed(element, { id: "New", before: null, after: box }, free);
     expect(calls[0]?.keyframes).toEqual([
       { opacity: 0, transform: "scale(0.6)" },
       { opacity: 1, transform: "none" },
     ]);
-    canvasMotion.placed(element, { before: null, after: box }, { ...free, isOpen: false });
+    canvasMotion.placed(element, { id: "New", before: null, after: box }, { ...free, isOpen: false });
+    // Old was in the drawing already: it comes back into the screen, it was not added.
+    canvasMotion.placed(element, { id: "Old", before: null, after: box }, free);
     expect(calls).toHaveLength(1);
   });
 
   it("glides a shape from where it was, and leaves one that did not move", () => {
     const { element, calls } = fake();
-    canvasMotion.placed(element, { before: { ...box, x: 40, y: 0 }, after: box }, free);
+    canvasMotion.placed(element, { id: "Old", before: { ...box, x: 40, y: 0 }, after: box }, free);
     expect(calls[0]?.keyframes).toEqual([{ transform: "translate(30px, -10px)" }, { transform: "none" }]);
-    canvasMotion.placed(element, { before: box, after: box }, free);
+    canvasMotion.placed(element, { id: "Old", before: box, after: box }, free);
     expect(calls).toHaveLength(1);
   });
 
   it("moves nothing while dragging or with motion off", () => {
     const { element, calls } = fake(10);
-    canvasMotion.placed(element, { before: { ...box, x: 0 }, after: box }, { ...free, isDragging: true });
-    canvasMotion.placed(element, { before: null, after: box }, { ...free, isOn: false });
-    canvasMotion.redrawn(element, { ...free, isDragging: true });
-    canvasMotion.redrawn(element, { ...free, isOpen: false });
-    canvasMotion.redrawn(null, free);
+    const changed = { id: "Old", isFirst: false };
+    canvasMotion.placed(
+      element,
+      { id: "Old", before: { ...box, x: 0 }, after: box },
+      { ...free, isDragging: true },
+    );
+    canvasMotion.placed(element, { id: "New", before: null, after: box }, { ...free, isOn: false });
+    canvasMotion.redrawn(element, changed, { ...free, isDragging: true });
+    canvasMotion.redrawn(element, changed, { ...free, isOpen: false });
+    canvasMotion.redrawn(element, { id: "Old", isFirst: true }, free);
+    canvasMotion.redrawn(null, changed, free);
     expect(calls).toEqual([]);
   });
 
-  it("traces a line drawn anew along its length", () => {
+  it("traces a line drawn anew along its length: one just added, or one whose points changed", () => {
     const { element, calls } = fake(120);
-    canvasMotion.redrawn(element, free);
+    canvasMotion.redrawn(element, { id: "Old", isFirst: false }, free);
+    canvasMotion.redrawn(element, { id: "New", isFirst: true }, free);
+    expect(calls).toHaveLength(2);
     expect(calls[0]?.keyframes).toEqual([
       { strokeDasharray: "120 120", strokeDashoffset: 120 },
       { strokeDasharray: "120 120", strokeDashoffset: 0 },

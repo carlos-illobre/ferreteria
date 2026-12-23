@@ -17,15 +17,19 @@ interface LineProps<T extends BpmnFlow | Association> {
   look: ShapeLook;
 }
 
-const useTrace = (waypoints: Point[]): { current: SVGGElement | null } => {
+const useTrace = (id: string, waypoints: Point[]): { current: SVGGElement | null } => {
   const ref = useRef<SVGGElement>(null);
+  const isFirst = useRef(true);
   const motion = useCanvasMotion();
-  useLayoutEffect(() => canvasMotion.redrawn(ref.current?.querySelector("path"), motion), [waypoints]);
+  useLayoutEffect(() => {
+    canvasMotion.redrawn(ref.current?.querySelector("path"), { id, isFirst: isFirst.current }, motion);
+    isFirst.current = false;
+  }, [waypoints]);
   return ref;
 };
 
 const LineOf = <T extends BpmnFlow | Association>({ element, draw, look }: LineProps<T>): JSX.Element => {
-  const ref = useTrace(element.waypoints);
+  const ref = useTrace(element.id, element.waypoints);
   return (
     <g ref={ref} class={shapeClass("bpmnLine", look)} data-id={element.id}>
       <SvgParts parts={draw(element)} />

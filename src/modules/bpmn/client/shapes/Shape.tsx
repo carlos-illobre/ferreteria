@@ -17,20 +17,20 @@ interface ShapeProps<T extends BpmnNode | Annotation> {
   look: ShapeLook;
 }
 
-const useShapeMotion = (bounds: Bounds): { current: SVGGElement | null } => {
+const useShapeMotion = (id: string, bounds: Bounds): { current: SVGGElement | null } => {
   const ref = useRef<SVGGElement>(null);
   const motion = useCanvasMotion();
   const last = useRef<Bounds | null>(null);
   useLayoutEffect(() => {
     const before = last.current;
     last.current = bounds;
-    if (ref.current) canvasMotion.placed(ref.current, { before, after: bounds }, motion);
+    if (ref.current) canvasMotion.placed(ref.current, { id, before, after: bounds }, motion);
   }, [bounds]);
   return ref;
 };
 
 const ShapeOf = <T extends BpmnNode | Annotation>({ element, draw, look }: ShapeProps<T>): JSX.Element => {
-  const ref = useShapeMotion(element.bounds);
+  const ref = useShapeMotion(element.id, element.bounds);
   const kind = "kind" in element ? `bpmnShape bpmnKind-${element.kind}` : "bpmnShape bpmnKind-annotation";
   return (
     <g ref={ref} class={shapeClass(kind, look)} data-id={element.id}>

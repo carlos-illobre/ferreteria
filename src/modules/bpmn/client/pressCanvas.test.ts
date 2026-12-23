@@ -52,11 +52,16 @@ describe("pressCanvas (RF-PN-05)", () => {
     expect(taken.drag).toBeNull();
   });
 
-  it("chooses a lane and moves the participant with it", () => {
+  it("chooses a lane and moves the drawing from inside it", () => {
     const { state } = press(openCanvas(model), { x: 500, y: 60 });
     expect(state.selected).toEqual(["Lane_a"]);
+    expect(state.drag).toMatchObject({ kind: "pan", from: { x: 500, y: 60 } });
+  });
+
+  it("chooses the participant and moves it from its name band", () => {
+    const { state } = press(openCanvas(model), { x: 10, y: 60 });
+    expect(state.selected).toEqual(["Pool"]);
     expect(state.drag).toMatchObject({ kind: "move", ids: ["Pool"] });
-    expect(press(openCanvas(model), { x: 10, y: 60 }).state.drag).toMatchObject({ ids: ["Pool"] });
   });
 
   it("chooses a line without moving anything", () => {

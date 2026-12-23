@@ -75,6 +75,10 @@
   font-size: 12px;
   pointer-events: none;
 }
+/* Names too small to read are not drawn (BpmnCanvas, farScale). */
+.bpmnIsFar .bpmnName {
+  display: none;
+}
 .bpmnFlowLine,
 .bpmnAssociation,
 .bpmnNote {
