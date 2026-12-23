@@ -2450,7 +2450,7 @@ ADR-0052 §1, §3 y §7) — L · hecha
   migraciones sobre una base vacía y sobre una con la tabla; solo `text` e `integer` (RF-AN-09).
 
 **X2 · Módulo de anomalías: errores inesperados y pedidos sospechosos, sin uso** (RF-AN-05 a RF-AN-08, RF-AU-11;
-ADR-0052 §4 a §7) — M · pendiente
+ADR-0052 §4 a §7) — M · hecha
 - **Depende de:** X1.
 - **Lee:** ADR-0052 §4 a §7; `src/modules/anomalies/`.
 - **Dueña de:** en el módulo, `shared/genericKinds.ts`, `redactText.ts`, `errorSignature.ts`, `screenErrorSchema.ts`;

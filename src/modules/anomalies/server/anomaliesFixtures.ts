@@ -8,6 +8,7 @@ import * as v from "valibot";
 import { expect } from "vitest";
 import { buildKinds } from "../shared/buildKinds";
 import { declareKind } from "../shared/declareKind";
+import { genericKinds } from "../shared/genericKinds";
 import type { AnomalyViewer } from "../shared/types";
 import { AnomalyError } from "./anomalyError";
 import type { AnomalySetup } from "./anomalySetup";
@@ -46,6 +47,21 @@ export const testSetup = (): AnomalySetup => ({
   newId: () => `a${String(++lastId).padStart(6, "0")}`,
   dayOf: (now) => now.toISOString().slice(0, 10),
 });
+
+// The same host with the module's generic kinds (errors with ops.errors, security with ops.security), two refusal
+// codes its screens never cause and small limits: 2 reports per session and hour, 2 new screen errors a day, 600 bytes.
+export const errorSetup = (): AnomalySetup => ({
+  ...testSetup(),
+  kinds: buildKinds(
+    [lateReturn, syncFailed],
+    genericKinds({ errors: "ops.errors", security: "ops.security" }),
+  ),
+  suspiciousCodes: ["no_permission", "invalid_body"],
+  limits: { reportsPerSessionHour: 2, newScreenErrorsPerDay: 2, reportBytes: 600 },
+});
+
+// Whoever sees and reviews the generic kinds.
+export const errorWatcher = (): AnomalyViewer => viewer("u8", ["ops.errors", "ops.security"]);
 
 export const at = (time: string): Date => new Date(`2026-12-22T${time}:00.000Z`);
 
