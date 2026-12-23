@@ -5,10 +5,13 @@ import type { Database } from "@backend/db/schema";
 import type { CopyTarget } from "./copyTarget";
 import type { DriveDeps } from "./drive/driveFetch";
 
-// The timer (C13) and «Hacer una copia ahora» (C16) pass the server's env and fetch; tests, an invented Google.
+// The timer (C13) and «Hacer una copia ahora» (C16) pass the server's env, fetch and the disk's free space; tests, an
+// invented Google and disk.
 export interface CopyContext extends StartContext {
   env: Record<string, string | undefined>;
   google: Pick<DriveDeps, "fetch" | "wait">;
+  // The free space of the disk that holds a folder, in percent (ADR-0048 §8).
+  freeSpace: (dir: string) => Promise<number>;
 }
 
 export interface CopyRun extends CopyContext {

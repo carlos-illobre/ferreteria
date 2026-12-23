@@ -26,7 +26,7 @@ export interface PastRun {
 const ranked: readonly Scheduled[] = ["frecuente", "diaria", "semanal", "mensual", "anual"];
 const tiers: readonly Tier[] = ["anual", "mensual", "semanal", "diaria"];
 // Enough past for a year, a week across it, and the failures since the last good copy.
-const pastDays = 400;
+export const pastDays = 400;
 const dayMs = 86_400_000;
 // The longest a period lasts, with room for the zone: older copies cannot be of the period of now.
 const spanDays: Readonly<Record<Tier, number>> = { anual: 367, mensual: 32, semanal: 8, diaria: 2 };

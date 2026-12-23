@@ -7,11 +7,12 @@ import type { StartContext } from "@backend/app/featureModules";
 import { shopHoursChanged } from "@backend/app/shopHoursChanged";
 import { backupTimer } from "./backupTimer";
 import { freeInterrupted } from "./freeInterrupted";
+import { freeSpacePercent } from "./freeSpace";
 import { missingFiles } from "./missingFiles";
 
 export const onStart = async (start: StartContext): Promise<void> => {
   await missingFiles(start);
   await freeInterrupted(start);
-  void backupTimer.start({ ...start, env: process.env, google: { fetch } });
+  void backupTimer.start({ ...start, env: process.env, google: { fetch }, freeSpace: freeSpacePercent });
   shopHoursChanged.listen(backupTimer.rearm);
 };

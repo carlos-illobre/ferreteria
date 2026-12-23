@@ -11,7 +11,6 @@ import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { snapshotFacts, takeSnapshot, type SnapshotFacts } from "@backend/db/backupSnapshot";
 import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
-import { freeSpacePercent } from "./freeSpace";
 import type { GoodCopy } from "./lastGoodCopy";
 import { tableKinds } from "./tableKinds";
 
@@ -44,7 +43,7 @@ const isSkipped = (run: CopyRun, { settings, last }: Preparing, raw: RawSnapshot
   run.kind !== "manual" && settings.backupSkipUnchanged === 1 && last?.rawSha256 === raw.sha256;
 
 const snapshotOf = async (run: CopyRun, settings: BackupSettingValues): Promise<string> => {
-  if ((await freeSpacePercent(dirname(run.filesDir))) < settings.backupFreeSpacePercent)
+  if ((await run.freeSpace(dirname(run.filesDir))) < settings.backupFreeSpacePercent)
     throw new CopyFailure("noSpace");
   await rm(run.work, { recursive: true, force: true });
   await mkdir(run.work, { recursive: true });

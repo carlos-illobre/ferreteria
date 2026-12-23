@@ -9,6 +9,7 @@ import type { Database } from "@backend/db/schema";
 import type { BackupTasks } from "./backupTimer";
 import type { CopyContext } from "./copyRun";
 import { emptyRun } from "./emptyRun";
+import { freeSpacePercent } from "./freeSpace";
 
 // Argentina's wall clock.
 export const at = (text: string): Date => new Date(`${text}-03:00`);
@@ -35,7 +36,9 @@ export const timerBench = async (
     copy: (_, request) => Promise.resolve(asked.push(request)),
     test: () => Promise.resolve(asked.push("test")),
   };
-  const context: CopyContext = { db, clock: () => new Date(), filesDir, env, google: { fetch } };
+  // The tasks are invented: no copy asks the disk.
+  const freeSpace = freeSpacePercent;
+  const context: CopyContext = { db, clock: () => new Date(), filesDir, env, google: { fetch }, freeSpace };
   return { db, context, asked, tasks };
 };
 

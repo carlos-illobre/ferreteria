@@ -3,10 +3,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as snapshot from "@backend/db/backupSnapshot";
 import { addSupplier, copyBench, leftovers, thisMark, type CopyBench } from "./copyFixtures";
-import { freeSpacePercent } from "./freeSpace";
 import { runCopy } from "./runCopy";
 
-vi.mock("./freeSpace", { spy: true });
 vi.mock("@backend/db/backupSnapshot", { spy: true });
 
 afterEach(() => {
@@ -53,9 +51,12 @@ describe("runCopy, when it cannot copy", () => {
 
   it("ADR-0048 §8: without the free space of the setting, nothing is built", async () => {
     const bench = await copyBench();
-    vi.mocked(freeSpacePercent).mockResolvedValueOnce(9.5);
+    const asked: string[] = [];
+    bench.context.freeSpace = async (dir) => (asked.push(dir), 9.5);
     await failsWith(bench, "noSpace");
     expect(vi.mocked(snapshot.takeSnapshot)).not.toHaveBeenCalled();
+    // The disk of the server's data, where the snapshot is built.
+    expect(asked).toEqual([bench.dataDir]);
   });
 
   it("ADR-0048 §4: a snapshot that does not pass the checks is not uploaded", async () => {
@@ -93,9 +94,11 @@ describe("runCopy, when it cannot copy", () => {
   it("RF-CF-13: anything else ends the copy as failed, logged, and frees the slot", async () => {
     const bench = await copyBench();
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    vi.mocked(freeSpacePercent).mockRejectedValueOnce(new Error("disk gone"));
+    const { freeSpace } = bench.context;
+    bench.context.freeSpace = () => Promise.reject(new Error("disk gone"));
     await failsWith(bench, "copyFailed");
     expect(logged).toHaveBeenCalledWith("A backup copy failed:", expect.any(Error));
+    bench.context.freeSpace = freeSpace;
     expect(await runCopy(bench.context, "manual")).toBe("done");
   });
 });
