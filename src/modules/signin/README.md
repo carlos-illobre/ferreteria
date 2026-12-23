@@ -1,15 +1,8 @@
 # Sign-in module: Google, passkeys, the computer's code and sessions
 
-For the AI agent of **another project** that wants sign-in and sessions. **Not fully extracted yet:** this README
-describes the module as ADR-0053 designs it (`docs/adr/0053-modulo-de-ingreso.md`). Here today: `shared/`, the
-tables, the migrations, `SigninError`, `hashToken`, `cookies.ts`, the sessions (`signinSetup.ts`, `createSignin`:
-`sessionCheck`, `findSession`, `tokenHashOf`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`), the
-fingerprint (`fingerprintOptions`, `saveFingerprint`, `unlockOptions`, `unlockSession`), Google (`startGoogle`,
-`finishGoogle`), the confirmation (`startConfirm`, `confirmOptions`, `confirmByFingerprint`) and the computer's code
-(`newComputerCode`, `waitComputerCode`, `enterComputer`, `readComputerCode`, `computerCodeOptions`,
-`approveComputerCode`), with the attempts, the challenges and the codes in `createSignin`'s memory; card L6 of
-`docs/plan/construccion.md` moves the browser's side (`client/`). Once extracted, read only this folder: the module knows nothing of the application it lives in, nor of the access
-module.
+For the AI agent of **another project** that wants sign-in and sessions (ADR-0053,
+`docs/adr/0053-modulo-de-ingreso.md`). Read only this folder: the module knows nothing of the application it lives
+in, nor of the access module.
 
 ## What it does
 
