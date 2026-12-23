@@ -1,0 +1,50 @@
+// The app's restore command (RF-CF-14, ADR-0048 §12), APP_RESTORE_COMMAND in deploy/app.conf: what
+// deploy/backup-restore.sh runs inside the container, by SSH only; no screen restores (§11.11). It answers in plain
+// words on the terminal and with its exit status: 0 done, 1 refused or failed (nothing was touched), 2 not an order.
+// A Drive error says it as the copies say it; anything else, the server's log has the detail.
+import { backupReasons } from "@shared/backup/backupReasons";
+import { copyTargetOf } from "./copyTarget";
+import { DriveError } from "./drive/driveError";
+import { drillRestore } from "./drillRestore";
+import { prepareRestore } from "./prepareRestore";
+import { copyLines } from "./restoreCopies";
+import { restoreOrderOf, restoreUsage, type RestoreOrder } from "./restoreOrder";
+import { driveCopiesOf, refuse, type RestoreContext, type RestoreRun } from "./restoreRun";
+
+const list = async (run: RestoreRun): Promise<boolean> => {
+  const { copies } = await driveCopiesOf(run);
+  const { app, environment } = run.target;
+  run.print(`Copias de ${app} en ${environment} en Google Drive, de la más nueva a la más vieja:`);
+  for (const line of copyLines(copies)) run.print(line);
+  return true;
+};
+
+const runOrder = (run: RestoreRun, order: RestoreOrder): Promise<boolean> => {
+  if (order.order === "list") return list(run);
+  if (order.order === "drill") return drillRestore(run, order.name);
+  return prepareRestore(run, order);
+};
+
+const failed = (run: RestoreRun, error: unknown): false => {
+  if (error instanceof DriveError) return refuse(run, backupReasons[error.reason].text({}));
+  console.error("The restore command failed:", error);
+  return refuse(run, "No se pudo terminar: el detalle quedó en el registro de arriba. No se tocó nada.");
+};
+
+export const restoreCommand = async (args: readonly string[], context: RestoreContext): Promise<number> => {
+  const order = restoreOrderOf(args);
+  if (!order) {
+    context.print(restoreUsage);
+    return 2;
+  }
+  const target = copyTargetOf(context.env);
+  if (!target) {
+    context.print(
+      "Las copias no están configuradas en este servidor: falta BACKUP_APP o BACKUP_ENVIRONMENT.",
+    );
+    return 1;
+  }
+  const run = { ...context, target };
+  const isDone = await runOrder(run, order).catch((error: unknown) => failed(run, error));
+  return isDone ? 0 : 1;
+};
