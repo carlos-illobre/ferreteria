@@ -42,7 +42,7 @@ while [[ ${args[0]} != lista && ${args[0]} != probar && ${args[0]} != preparar* 
 [[ ${args[0]} == preparar || -f $FAKE_HOME/data${args[1]#"$FAKE_DATA_DIR"} ]] || exit 1
 ready=$FAKE_HOME/data${args[2]#"$FAKE_DATA_DIR"}
 mkdir -p "$(dirname "$ready")"
-echo restored >"$ready"
+[[ -f $FAKE/no-ready ]] || echo restored >"$ready"
 EOF
   cat >"$FAKE/bin/systemctl" <<'EOF'
 #!/usr/bin/env bash
@@ -56,6 +56,9 @@ EOF
 #!/usr/bin/env bash
 [[ -f $FAKE/running && ! -f $FAKE/broken ]] && echo '{}'
 EOF
+  # A swap whose putting the restored database in place fails, while $FAKE/fail-mv exists.
+  # shellcheck disable=SC2016 # expanded by the fake
+  sed -i '2i [[ ! -f $FAKE/fail-mv || $* != *ready.db* ]] || exit 1' "$FAKE/bin/mv"
   printf '#!/usr/bin/env bash\necho 1001\n' >"$FAKE/bin/id"
   printf '#!/usr/bin/env bash\n' >"$FAKE/bin/sleep"
   chmod +x "$FAKE/bin/"*
@@ -80,6 +83,7 @@ restore() {
   PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
     source "$DIR/backup-restore.sh"
     APP_HOME=$FAKE_HOME
+    RESTORE_LOCK=$FAKE/restore.lock
     run_order "$@"' _ "$@" >"$FAKE/said" 2>&1 || status=$?
   echo "$status"
 }
@@ -145,6 +149,81 @@ test_desde_archivo_brings_the_copy_in_as_the_apps_user() {
   check "without its .json beside it, it stops before anything" \
     "$(restore desde-archivo "$FAKE/brought/$COPY") $(grep -c 'Falta' "$FAKE/said") $(wc -l <"$FAKE/calls")" "1 1 0"
   check "a file that is not there, the same" "$(restore desde-archivo "$FAKE/brought/otra-$COPY") $(wc -l <"$FAKE/calls")" "1 0"
+}
+
+test_desde_archivo_takes_only_regular_files() {
+  local case target
+  for case in "link db.gz" "link json" "fifo db.gz" "folder json"; do
+    setup
+    echo secret >"$FAKE/root-only"
+    echo gz >"$FAKE/brought/$COPY"
+    echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+    target=$FAKE/brought/$COPY
+    [[ ${case#* } == db.gz ]] || target=$FAKE/brought/${COPY%.db.gz}.json
+    rm "$target"
+    case ${case% *} in
+      link) ln -s "$FAKE/root-only" "$target" ;;
+      fifo) mkfifo "$target" ;;
+      folder) mkdir "$target" ;;
+    esac
+    check "ADR-0048 §12, S2 DEP-4: a $case is refused before anything, the app is not called, nothing in data/" \
+      "$(restore desde-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'no es un archivo común' "$FAKE/said")" \
+      "1 0 clean 1"
+    rm -rf "$FAKE"
+  done
+  setup
+  echo gz >"$FAKE/brought/$COPY"
+  echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+  # What root opened is not the file the path names: a link swapped in between the check and the reading.
+  cat >"$FAKE/bin/stat" <<'EOF'
+#!/usr/bin/env bash
+[[ $1 == -L ]] && echo 0:1 || echo 0:2
+EOF
+  chmod +x "$FAKE/bin/stat"
+  check "ADR-0048 §12, S2 DEP-4: a file swapped while it is read is refused, the app is not called, nothing in data/" \
+    "$(restore desde-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'cambió mientras se leía' "$FAKE/said")" \
+    "1 0 clean 1"
+}
+
+test_desde_archivo_refuses_a_copy_inside_the_apps_home() {
+  setup
+  mkdir -p "$FAKE_HOME/brought"
+  echo gz >"$FAKE_HOME/brought/$COPY"
+  echo json >"$FAKE_HOME/brought/${COPY%.db.gz}.json"
+  check "ADR-0048 §12, S2 DEP-4: a copy inside the app's home is refused before anything, the app is not called" \
+    "$(restore desde-archivo "$FAKE_HOME/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'dentro de' "$FAKE/said")" \
+    "1 0 clean 1"
+}
+
+test_one_restore_at_a_time() {
+  setup
+  mkdir -p "$FAKE_HOME/data/.restore/in"
+  echo theirs >"$FAKE_HOME/data/.restore/in/$COPY"
+  local lock args
+  exec {lock}>>"$FAKE/restore.lock"
+  flock -n "$lock"
+  for args in "$COPY" "probar $COPY" "desde-archivo $FAKE/brought/$COPY"; do
+    # shellcheck disable=SC2086 # the words split on purpose
+    check "S2 DEP-2: «$args» with another restore in progress: refused, the app not called, its .restore untouched" \
+      "$(restore $args) $(wc -l <"$FAKE/calls") $(cat "$FAKE_HOME/data/.restore/in/$COPY") $(grep -c 'en curso' "$FAKE/said")" \
+      "1 0 theirs 1"
+  done
+  exec {lock}<&-
+  check "S2 DEP-2: once it ends, a restore runs" "$(restore "$COPY")" 0
+}
+
+test_a_swap_that_fails_puts_the_database_back_and_starts_the_service() {
+  local fault
+  for fault in no-ready fail-mv; do
+    setup
+    touch "$FAKE/$fault"
+    check "S2 DEP-2: $fault: it fails and says nothing was restored" \
+      "$(restore "$COPY") $(grep -c 'No se restauró nada' "$FAKE/said")" "1 1"
+    check "S2 DEP-2: $fault: the database and its -wal in their place, the service running, nothing in .restore" \
+      "$(cat "$DB") $(cat "$DB-wal") $([[ -f $FAKE/running ]] && echo running) $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" \
+      "live wal running clean"
+    rm -rf "$FAKE"
+  done
 }
 
 test_an_order_it_does_not_know_does_nothing() {
