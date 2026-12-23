@@ -1,8 +1,8 @@
 // CU-10 CU-12 CU-13 CU-15: the days the calendar works with are ISO strings («2026-12-14»), so they
-// compare as text and travel to the backend as they are. The plain date functions live in shared/dates
-// (the one part of shared that lib may import); the calendar grid's ones stay here.
-import { dateOf } from "@shared/dates/dateOf";
-import { isoOf } from "@shared/dates/isoOf";
+// compare as text and travel to the backend as they are. The plain date functions live in the es-ar
+// module (@modules/es-ar/shared); the calendar grid's ones stay here.
+import { dateOf } from "@modules/es-ar/shared/dateOf";
+import { isoOf } from "@modules/es-ar/shared/isoOf";
 
 export const MONTHS = [
   "Enero",

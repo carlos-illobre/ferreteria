@@ -4,7 +4,7 @@
 import type { AuditRow } from "@modules/audit/server/auditSetup";
 import type { AuditTarget } from "@modules/audit/shared/types";
 import type { AuditTable } from "@backend/app/auditTables";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 
 const cashRegisterOf = (row: AuditRow): AuditTarget[] => [
   { kind: "cashRegister", id: String(row["day"]), name: `Caja del ${dayMonth(String(row["day"]))}` },

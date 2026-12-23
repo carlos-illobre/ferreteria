@@ -1,5 +1,5 @@
 // CU-20 RF-CF-12 RF-CF-20: how «Copias de seguridad» says an operation, a kind of copy, a size and a time.
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import type { BackupCopyKind, BackupRunShown } from "@shared/backup/types";
 
 export const copyKindNames: Record<BackupCopyKind, { one: string; many: string }> = {

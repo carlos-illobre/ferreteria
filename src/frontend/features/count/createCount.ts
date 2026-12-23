@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-VE-07: the signals of Inventario.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { parseDecimal } from "@lib/format/parseDecimal";
+import { parseDecimal } from "@modules/es-ar/shared/parseDecimal";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday } from "@shared/count/types";
 import { saleStepOf } from "@shared/sell/saleStepOf";

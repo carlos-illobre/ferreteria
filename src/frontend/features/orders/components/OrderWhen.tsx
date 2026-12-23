@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { GroupHead, Help, Segmented } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
-import { dateText } from "@shared/dates/dateText";
+import { dateText } from "@modules/es-ar/shared/dateText";
 import { arrivalQuick } from "../arrivalQuick";
 import { arrivalText } from "../orderStatusText";
 import { useOrder } from "../useOrder";

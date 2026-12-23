@@ -3,7 +3,7 @@
 // (RF-IN-07) and an offer in ERPA's list (RF-LP-16). Totals as the order rules give them (orderTotals).
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { OrderStatus } from "@shared/orders/types";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";

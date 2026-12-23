@@ -2,7 +2,7 @@
 // provisional product, RF-CO-08), the parser asked for each sheet (RF-LP-02) and the examples for the AI test
 // (RF-GE-10).
 import type { Kysely } from "kysely";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import type { ParserRequest } from "@shared/lists/types";

@@ -1,6 +1,6 @@
 // CU-10 RF-VE-09 RF-VE-13 RNF-08 RF-GE-05 RF-US-22
 import { canDo } from "@domain/Access/canDo";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 // The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
 import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
 import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";

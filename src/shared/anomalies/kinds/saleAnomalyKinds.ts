@@ -4,7 +4,7 @@
 import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";
 import { businessKind } from "./businessKind";
-import { formatMoney } from "../../money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 
 export const saleAnomalyKinds = {
   // RF-PR-10: a manual price far from the suggested one; the deviation in %, negative below it.

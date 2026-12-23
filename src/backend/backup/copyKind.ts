@@ -7,7 +7,7 @@
 import type { Kysely } from "kysely";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind, BackupRunStatus } from "@shared/backup/types";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { shopTime } from "@shared/shopHours/shopTime";
 import type { Database } from "@backend/db/schema";
 

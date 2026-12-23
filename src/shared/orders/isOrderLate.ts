@@ -1,5 +1,5 @@
 // Whether a sent order is late (CU-12, RF-CO-06).
-import { daysBetween } from "../dates/daysBetween";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import type { Order } from "./types";
 
 // RF-CO-06: a sent order is late once `lateDays` passed since the day it was expected and it has not

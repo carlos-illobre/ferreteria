@@ -2,7 +2,7 @@
 // around the seed's day: four to pay, one of them overdue, and two paid.
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
 

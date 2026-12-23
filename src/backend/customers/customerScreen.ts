@@ -4,7 +4,7 @@ import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import type { CustomerData } from "@shared/customers/types";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { readAccounts } from "./readAccounts";
 
 export const customerScreen = async (

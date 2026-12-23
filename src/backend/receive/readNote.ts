@@ -6,7 +6,7 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
 import { readPhoto } from "@backend/reading/readPhoto";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { DeliveryNoteReading } from "@shared/receive/deliveryNoteReadingSchema";
 import type { PhotoReading } from "@shared/reading/types";
 import type { DeliveryNote } from "@shared/receive/types";

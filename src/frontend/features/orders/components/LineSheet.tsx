@@ -1,6 +1,6 @@
 // CU-12 RF-CO-05 RNF-06
 import type { JSX } from "preact";
-import { parseDecimal } from "@lib/format/parseDecimal";
+import { parseDecimal } from "@modules/es-ar/shared/parseDecimal";
 import text from "@lib/theme/text.module.css";
 import { Button, Field, Input, Overlay, OverlayFoot, Stack, Stepper } from "@lib/ui/index";
 import { lineDiscount } from "@shared/orders/orderTotals";

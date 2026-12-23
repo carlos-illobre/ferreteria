@@ -8,7 +8,7 @@ import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
-import { isoDaySchema } from "@shared/dates/isoDaySchema";
+import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import {
   closeCashSchema,
   openCashSchema,

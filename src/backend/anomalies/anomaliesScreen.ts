@@ -8,7 +8,7 @@ import type { Database } from "@backend/db/schema";
 import { listAnomalies } from "@modules/anomalies/server/listAnomalies";
 import type { AnomalyRow, AnomalyViewer } from "@modules/anomalies/shared/types";
 import type { AnomaliesData, Anomaly, AnomalyType } from "@shared/anomalies/types";
-import { daysBetween } from "@shared/dates/daysBetween";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import { anomalyLooks } from "./anomalyLooks";
 import { anomalyFacts, type FactsLookup } from "./anomalyFacts";
 import { closedOn, reviewOf } from "./anomalyReview";

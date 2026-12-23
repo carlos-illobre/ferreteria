@@ -23,7 +23,7 @@ else, runs everything. Only a change to a file of the image (per `.dockerignore`
 ```
 src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
-src/frontend/lib/theme/  src/frontend/lib/format/      tokens, themes, fonts; formatters (percent, plurals, search words)
+src/frontend/lib/theme/                                tokens, themes, fonts
 src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
 src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings;
                                                        firstTries: the Acted-At of each action, RF-AU-06)
@@ -39,16 +39,16 @@ src/frontend/features/<feature>/components/<Name>.tsx  feature-only pieces
 src/frontend/features/<feature>/{api.ts,mocks/}        data access: api.ts asks the backend; mocks/ the same exports, invented
 src/shared/<feature>/types.ts                          data exchanged with the backend (contract)
 src/shared/<feature>/<rule>.ts                         business rules (pricing.ts…)
-src/shared/dates/  src/shared/arrays/  src/shared/units/   plain helpers both sides use: ISO days; replaceById,
+src/shared/arrays/  src/shared/units/                  plain helpers both sides use: replaceById,
                                                        insertAt, sumBy; toE4, toCents, fromE4, fromE2 (ADR-0023 units)
 src/shared/security/securityLimits.ts                  every security number (ADR-0049 §6; «Numbers» below)
-src/shared/money/                                      money as every screen and every server text writes it:
-                                                       formatMoney («−$ 1.500»), formatThousands, isNegativeMoney
 src/backend/<feature>/  src/backend/{app,db,daily,reading}/   see «Backend» below
 src/modules/<module>/{shared,server,client,migrations}/  reusable modules that know nothing of Ferrebress (access: roles
                                                        and permissions, ADR-0047; anomalies, ADR-0052; audit: who
                                                        did what, ADR-0050; bpmn: process
-                                                       diagrams, ADR-0051; notices: notices by permission, ADR-0056;
+                                                       diagrams, ADR-0051; es-ar: amounts, numbers and days as
+                                                       every screen and every server text writes them, ADR-0055;
+                                                       notices: notices by permission, ADR-0056;
                                                        request-guard: the common checks of every request, ADR-0054;
                                                        signin: Google, passkeys, the computer's code and the
                                                        sessions, ADR-0053), each with its README.md
@@ -65,13 +65,17 @@ Imports: `src/modules/*` is the lowest layer: a module imports only itself (neve
 `shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and `kysely` (no `sql`); its
 `client/`, itself, its `shared/`, `preact` and `@preact/signals` (`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
+**Leaf modules** (ADR-0055 §1): a module with no `**Depends on:**` line in its README depends on no other module (a
+leaf, like `es-ar`). A module may also import the `shared/` of the leaf modules its README declares on that line
+(`` **Depends on:** `es-ar` ``), from its `shared/`, `server/` and `client/`; never another module, nor a module that is
+not a leaf (ESLint reads the line and stops on a dependency that is not a leaf).
 `shared` → nothing else (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
-`@shared/dates` and `@shared/money` (generic ISO-day functions that `shared` rules also need, and money texts the
-backend also writes; ESLint allows only those folders) and a module's `shared/` (modules are the lowest layer:
-`lib/http` takes the header names and `ErrorBody` from `@modules/request-guard/shared/protocol`, ADR-0054 §2–3, and
-`Acted-At` from `@modules/audit/shared/actedAtHeader`, ADR-0050 §4).
+a module's `shared/` (modules are the lowest layer: `lib/ui` writes amounts, numbers and days with
+`@modules/es-ar/shared/*`, ADR-0055 §1; `lib/http` takes the header names and `ErrorBody` from
+`@modules/request-guard/shared/protocol`, ADR-0054 §2–3, and `Acted-At` from `@modules/audit/shared/actedAtHeader`,
+ADR-0050 §4).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
 Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;

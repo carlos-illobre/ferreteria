@@ -1,8 +1,8 @@
 // CU-15
 // «Vencida hace 2 días», «Vence mañana», «Vence el 19/12», «Pagada el 05/12», «Pagada hoy».
-import { countText } from "@lib/format/countText";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { daysBetween } from "@shared/dates/daysBetween";
+import { countText } from "@modules/es-ar/shared/countText";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import type { SupplierInvoice } from "@shared/invoices/types";
 
 const dueSoonText = (days: number, dueDate: string): string => {

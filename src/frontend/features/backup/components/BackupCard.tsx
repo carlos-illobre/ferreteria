@@ -1,7 +1,7 @@
 // CU-20 RF-CF-08 RF-CF-12 ADR-0048 §3: the card of the part: how the copies are connected, the last and the next copy,
 // what needs doing now, «Hacer una copia ahora» and the way to everything else.
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { Button, Card, Count, Help } from "@lib/ui/index";
 import { useBackup } from "../useBackup";
 import { Connection, ConnectionPill, DriveReturnNotice } from "./Connection";

@@ -1,7 +1,7 @@
 // CU-07 RF-LP-07
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
-import { formatThousands } from "@shared/money/formatThousands";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import type { MonthPrice } from "@shared/catalog/types";
 import styles from "./HistoryCard.module.css";
 

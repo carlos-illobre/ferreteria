@@ -4,7 +4,7 @@ import { Button, Empty, LinkButton, useViewport } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@lib/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
-import { dayMonth } from "@shared/dates/dayMonth";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import { useReceive } from "../useReceive";
 import { doneText } from "../receiveTexts";

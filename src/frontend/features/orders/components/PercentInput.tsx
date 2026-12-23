@@ -1,8 +1,8 @@
 // CU-12 RF-CO-05
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { formatPercent } from "@lib/format/formatPercent";
-import { parseDecimal } from "@lib/format/parseDecimal";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
+import { parseDecimal } from "@modules/es-ar/shared/parseDecimal";
 import styles from "./PercentInput.module.css";
 
 export interface PercentInputProps {

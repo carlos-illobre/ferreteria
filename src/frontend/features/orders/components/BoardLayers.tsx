@@ -5,7 +5,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import text from "@lib/theme/text.module.css";
 import { Button, CalendarPopover, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
-import { addDays } from "@shared/dates/addDays";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import { arrivalQuick } from "../arrivalQuick";
 import { markSent } from "../boardMoves";
 import type { AskedMove } from "../createBoard";

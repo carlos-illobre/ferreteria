@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-22 RF-US-25
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { Button, useViewport } from "@lib/ui/index";
 import type { Role } from "@shared/roles/types";
 import { canEditRole } from "../canEditRole";

@@ -1,6 +1,6 @@
 // CU-10 RF-VE-08
 import type { JSX } from "preact";
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Field, Stepper } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { DaySaleItem } from "@shared/sales/types";

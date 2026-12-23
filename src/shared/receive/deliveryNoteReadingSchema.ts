@@ -1,7 +1,7 @@
 // RF-CO-02, ADR-0034 §3: what the AI reads from the photo of a delivery note, before it is linked to the
 // catalog (ADR-0034 §4). Null when the photo does not show it or it cannot be read. Amounts in pesos.
 import * as v from "valibot";
-import { isoDaySchema } from "../dates/isoDaySchema";
+import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import { invoiceReadingSchema } from "../invoices/invoiceReadingSchema";
 
 const lineSchema = v.object({

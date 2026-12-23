@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-VE-07
 import type { JSX } from "preact";
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { useFlash } from "@lib/ui/index";
 import text from "@lib/theme/text.module.css";
 import { unitLabel } from "@domain/StockLabel/unitLabel";

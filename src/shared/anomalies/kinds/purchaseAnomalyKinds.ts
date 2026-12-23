@@ -4,7 +4,7 @@
 import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";
 import { businessKind } from "./businessKind";
-import { formatMoney } from "../../money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 
 export const purchaseAnomalyKinds = {
   // CU-12, RF-CO-06: a sent order past its expected day.

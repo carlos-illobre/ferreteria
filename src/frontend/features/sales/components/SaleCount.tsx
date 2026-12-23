@@ -1,7 +1,7 @@
 // CU-10
 // «8 ventas · 1 anulada»; nothing without sales.
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { useSales } from "../useSales";
 
 export const SaleCount = (): JSX.Element | null => {

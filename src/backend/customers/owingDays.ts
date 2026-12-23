@@ -1,6 +1,6 @@
 // CU-14, RF-CC-06: how many days a customer who owes has gone without paying: since its last payment, or since the
 // oldest purchase it still owes if that came later. null while it owes nothing.
-import { daysBetween } from "@shared/dates/daysBetween";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import type { PaymentOf } from "./accountPayments";
 import type { OpenSale } from "@backend/app/openSales";
 

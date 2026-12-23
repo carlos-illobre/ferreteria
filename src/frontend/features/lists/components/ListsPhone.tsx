@@ -1,6 +1,6 @@
 // CU-04 RF-LP-01 RF-LP-02 RF-LP-04 RF-LP-07 RF-LP-08 RF-LP-18
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import text from "@lib/theme/text.module.css";
 import { ActionBar, Button, Card, CardBody, List, ListItem, Stack } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";

@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05 RF-GE-08 RF-GE-09 RF-GE-10
 import type { JSX } from "preact";
-import { countText } from "@lib/format/countText";
+import { countText } from "@modules/es-ar/shared/countText";
 import { Disclosure } from "@lib/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";

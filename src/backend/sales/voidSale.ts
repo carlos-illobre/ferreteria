@@ -10,7 +10,7 @@ import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { DaySale, VoidSale } from "@shared/sales/types";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { listedSale, saleLines, saleNotFound } from "./saleLines";
 
 export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale): Promise<DaySale> => {

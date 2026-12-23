@@ -2,7 +2,7 @@
 // client sends, checked by the server. Amounts in pesos.
 import * as v from "valibot";
 import { idSchema } from "../bounds/idSchema";
-import { isoDaySchema } from "../dates/isoDaySchema";
+import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import { readingUsedSchema } from "../reading/readingUsedSchema";
 import { paymentMethodIds } from "../sell/schemas";
 

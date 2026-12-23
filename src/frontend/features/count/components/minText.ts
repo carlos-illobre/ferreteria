@@ -1,6 +1,6 @@
 // CU-11
 // RF-IN-07, as the count says it: «Mínimo 10 un.» or «Sin mínimo».
-import { formatDecimal } from "@lib/format/formatDecimal";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { StockPlace } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";

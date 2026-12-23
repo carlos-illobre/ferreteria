@@ -4,8 +4,8 @@
 // Vender writes them (the cost of each line when sold, ADR-0039 §2); counter sales, no stock taken.
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import { addDays } from "@shared/dates/addDays";
-import { daysBetween } from "@shared/dates/daysBetween";
+import { addDays } from "@modules/es-ar/shared/addDays";
+import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import { paymentMethodIds } from "@shared/sell/schemas";
 import type { PaymentMethodId } from "@shared/sell/types";
 import type { Database } from "../schema";

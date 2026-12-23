@@ -3,8 +3,8 @@
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import type { Anomaly, AnomalyResolved, ResolveAnomaly } from "@shared/anomalies/types";
-import { dayMonth } from "@shared/dates/dayMonth";
-import { isoOf } from "@shared/dates/isoOf";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { isoOf } from "@modules/es-ar/shared/isoOf";
 import type { ParserRequest } from "@shared/lists/types";
 import { anomalies } from "./anomalies";
 

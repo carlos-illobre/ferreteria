@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { GroupHead, MeterRows } from "@lib/ui/index";
 import { totalsByCategory } from "@shared/expenses/totalsByCategory";
 import { useExpenses } from "../useExpenses";

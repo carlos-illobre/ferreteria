@@ -1,7 +1,7 @@
 // CU-09
 // A line at a manual price: it says so, offers going back to the calculated one and warns if far.
 import type { JSX } from "preact";
-import { formatMoney } from "@shared/money/formatMoney";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Notice } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";

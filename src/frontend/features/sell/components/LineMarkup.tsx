@@ -1,7 +1,7 @@
 // CU-09
 // The markup of the line, right under its name (RF-PR-02); it is remembered for the product.
 import type { JSX } from "preact";
-import { formatPercent } from "@lib/format/formatPercent";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import styles from "./LineMarkup.module.css";

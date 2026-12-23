@@ -1,7 +1,7 @@
 // The finder's state: what was typed, the results and which one Enter picks.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Product } from "@shared/sell/types";
-import { foldText } from "@lib/format/foldText";
+import { foldText } from "@modules/es-ar/shared/foldText";
 import { searchProducts } from "./searchProducts";
 
 export interface Finder {
