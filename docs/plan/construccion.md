@@ -2220,7 +2220,7 @@ ADR-0050 §1 y §8) — M · pendiente
   qué campo cambió, sin el valor, y su destino no guarda el nombre (RF-AU-14).
 
 **H6 · Cada acción del catálogo y las compras queda registrada** (RF-AU-01, RF-AU-05, RF-AU-10, RF-AU-14; ADR-0050 §1
-y §8) — M · pendiente
+y §8) — M · hecha
 - **Depende de:** H3. Nunca a la vez que G3.
 - **Lee:** como H5, con `catalog/`, `product/`, `lists/`, `orders/`, `receive/`, `count/` y `reading/`.
 - **Dueña de:** como H5, para esas funcionalidades. En `supplier`, `personal`: `name`. `auditSummary` al importar una
