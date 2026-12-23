@@ -14,4 +14,5 @@ export const eventPermissions: Record<keyof ServerEvents, readonly PermissionId[
   phoneScan: [],
   askPhoto: ["receive.save"],
   deliveryPhoto: ["receive.save"],
+  backupChanged: ["backups.manage"],
 };

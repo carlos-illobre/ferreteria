@@ -1,10 +1,11 @@
 // The backups' timer (RF-CF-09, RNF-28, ADR-0048 §6): one setTimeout until the next task (nextTask); when it fires it
 // does what is due and arms again. Armed at start (onStart), where whatever passed its time is done at once, at the end
-// of each task, and by rearm when a setting or the shop's hours change. Why a timer, the last resort of RNF-28: the
+// of each task (every screen of the copies hears it: backupChanged), and by rearm when a setting or the shop's hours change. Why a timer, the last resort of RNF-28: the
 // closing copy and the restore test fall when the shop has closed and no request arrives, so no event can carry them,
 // and the first request of the next day leaves the afternoon uncopied all night. It sleeps until the hour: it never
 // asks every so often. Not armed on a server without the copies configured.
 import type { BackupEnvironment } from "@shared/backup/backupEnvironment";
+import { events } from "@backend/app/events";
 import { copyTargetOf } from "./copyTarget";
 import type { CopyContext } from "./copyRun";
 import { nextTask, type BackupTask, type LastTasks } from "./nextTask";
@@ -49,6 +50,7 @@ const run = async (timer: Armed, { task, now }: { task: BackupTask; now: Date })
   }
   timer.handled[task === "test" ? "test" : "copy"] = now;
   timer.isRunning = false;
+  await events.sendAll("backupChanged", {});
 };
 
 const arm = async (timer: Armed): Promise<void> => {

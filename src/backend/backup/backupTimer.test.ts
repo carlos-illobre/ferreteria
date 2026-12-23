@@ -1,6 +1,7 @@
 // RF-CF-09, RNF-28, ADR-0048 §6: the backups' timer, one setTimeout to the next task, with the clock fixed and the
 // timers faked: nothing really waits and nothing asks every so often.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { events } from "@backend/app/events";
 import { backupTimer } from "./backupTimer";
 import { minutes, ran, setParam, timerBench } from "./backupTimerFixtures";
 
@@ -26,6 +27,16 @@ describe("the backups' timer (RF-CF-09, RNF-28)", () => {
     expect(bench.asked).toEqual(["frequent"]);
     expect(vi.getTimerCount()).toBe(1);
     expect(interval).not.toHaveBeenCalled();
+  });
+
+  it("RF-CF-12: when a task ends, every screen of the copies hears it and asks for the state again", async () => {
+    const bench = await timerBench("2026-12-14T10:59:00");
+    await ran(bench.db, { operation: "copy", startedAt: "2026-12-14T09:30:00" });
+    const told = vi.spyOn(events, "sendAll");
+    await backupTimer.start(bench.context, bench.tasks);
+    await vi.advanceTimersByTimeAsync(minutes(1));
+    expect(bench.asked).toEqual(["frequent"]);
+    expect(told).toHaveBeenCalledExactlyOnceWith("backupChanged", {});
   });
 
   it("RF-CF-09: a copy that wrote nothing (another server held it) is not asked again at once", async () => {
