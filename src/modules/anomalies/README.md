@@ -4,8 +4,8 @@ For the AI agent of **another project** that wants anomalies: incidents, errors 
 itself and someone reviews. Read only this folder: the module knows nothing of the application it lives in
 (Ferrebress, ADR-0052). Copy `src/modules/anomalies/` as it is.
 
-This is the mechanism: declare kinds, open, count, close, list and review them by permission. The unexpected errors of
-the server and the screens, the suspicious requests and their limits come next, in this same folder.
+It brings the mechanism (declare kinds, open, count, close, list and review them by permission), the unexpected errors
+of the server and of the screens with their limits, and the requests the screens never make.
 
 ## What it does
 
@@ -28,7 +28,27 @@ the server and the screens, the suspicious requests and their limits come next, 
   host (`newId`, `dayOf`).
 - **Security numbers** (`ErrorLimits`, for the screen-error reports): the host passes them in `AnomalySetup.limits`,
   `defaultErrorLimits` or its own from its configuration. They are not meant to be changed from a screen.
-- It does not draw screens: the host draws each kind with its own texts and turns user ids into names.
+- **Generic kinds**, which every host gets with `genericKinds({ errors, security })`, seen and reviewed with the two
+  permissions it passes, all `count`:
+  - `serverError`: an unexpected error of the server, grouped by its signature (where, the error's name and the
+    functions of its first 3 own frames, without lines), without a user;
+  - `screenError`: an uncaught error in a signed-in person's page, grouped by the screen, the name and the message with
+    its numbers as «#» (no frames: the screens are minified), without who sent it. Past the new signatures of a day,
+    the rest add to one «Other screen errors» (key `otherScreenErrorsKey`);
+  - `suspiciousRequest`: a refusal whose code the host listed in `suspiciousCodes` (something the screens never offer
+    nor send), one per account and day, with the routes and codes refused (each once, up to 20);
+  - `reportFlood`: an account that sent more screen-error reports per hour than the limit, one per account and day.
+- **No personal data nor secrets in an error:** the message goes through `redactText` (emails, web addresses, numbers
+  of 4 digits or more and double-quoted text become «…»); never the body, the query, the headers, the session nor an
+  email; `where` and `screen` are routes as declared, never the address with its ids.
+- **Recording never fails anything:** `recordServerError` and `recordRefusal` never throw (if the database is what
+  fails, only the host's log remains), and `receiveScreenError` always answers `{ kept }`.
+- **The screen's limits:** the catcher sends at most 5 reports per page load and each signature once, never retries
+  and never shows anything; the server keeps a report only under `limits.reportsPerSessionHour` per session and hour
+  (counted in memory by `createReportLimiter`, without timers), `limits.newScreenErrorsPerDay` new signatures a day
+  and `limits.reportBytes`.
+- It does not draw screens: the host draws each kind with its own texts and turns user ids into names. The generic
+  kinds' titles and texts are plain English placeholders.
 
 ## Files and functions
 
@@ -40,6 +60,13 @@ shared/   plain TypeScript (valibot only): the screens may import it
   buildKinds.ts     buildKinds(hostKinds, generic) → AnomalyKinds; throws on a repeated id or an empty permission
   visibleKinds.ts   visibleKinds(kinds, viewer): the kinds whose seeWith the viewer holds; seersOf(kinds),
                     reviewersOf(kinds): every permission that sees or reviews some kind (guards and menu)
+  genericKinds.ts   genericKinds({ errors, security }) → serverError, screenError, suspiciousRequest, reportFlood;
+                    genericKindIds, otherScreenErrorsKey and each one's data schema (for the host's looks)
+  redactText.ts     redactText(text, max): emails, web addresses, 4+ digits and double-quoted text → «…»; cut to max
+  stackFrames.ts    stackFrames(stack) → { file, fn, line, column }[] (Chromium and Node, Firefox and Safari)
+  errorSignature.ts screenSignature(report), serverSignature(where, name, functions): the same on both sides
+  screenErrorSchema.ts   screenErrorSchema: the report the screen sends (every text, number and list bounded, no
+                    extra field); ScreenErrorReport, ErrorFrame
 server/   kysely; only the host's backend imports it
   tables.ts         AnomalyTables (Kysely types), AnomalyMigration
   anomalySetup.ts   AnomalySetup { kinds, suspiciousCodes, limits, newId(now), dayOf(now) }, ErrorLimits
@@ -54,7 +81,14 @@ server/   kysely; only the host's backend imports it
   markReviewed.ts   markReviewed(trx, setup, { id, comment, viewer, now }): 404 if not visible, viewer.require(reviewWith),
                     400 without a comment, 409 if no longer open
   visibleAnomaly.ts, anomalyRowOf.ts   what reading one and answering a row share
+  recordServerError.ts   recordServerError(db, setup, { where, error, version, status, now }): never throws
+  recordRefusal.ts  recordRefusal(db, setup, { userId, where, code, now }): only the codes in suspiciousCodes; never throws
+  receiveScreenError.ts  receiveScreenError(db, setup, { report, sessionKey, userId, limiter, now }) → { kept }
+  reportLimiter.ts  createReportLimiter() → take(sessionKey, now): this session's reports in this hour
+  errorKey.ts       errorKey(signature): its sha256, 16 hexadecimal characters
   anomaliesFixtures.ts   the module's own test helpers (in-memory SQLite, an invented host with two kinds)
+client/   DOM TypeScript, no framework; the host's screens import it
+  catchScreenErrors.ts   catchScreenErrors({ target, send, version, screenOf, isOwnFile }) → stop()
 migrations/<yyyymmddhhmm>_anomalies_<what>.ts   export up(db, tableEnd)
   ..._anomalies_anomaly.ts       creates `anomaly` and its indexes by day and kind, only if missing
   ..._anomalies_occurrences.ts   adds open_key (unique index), occurrences, last_at
@@ -70,22 +104,24 @@ What the module uses beyond `kysely` (without `sql`), `hono` and `valibot` (`sha
 rule reads these lines:
 
 - `server/`: `node:crypto`
+- `client/`: none (only the DOM)
 
 ## Plugging it in, step by step
 
 1. **Path alias** `@modules` → `src/modules` in the TypeScript and bundler configs. The host's backend imports
-   `@modules/anomalies/server/*` and `@modules/anomalies/shared/*`; its screens and shared code, only `shared/*`.
+   `@modules/anomalies/server/*` and `@modules/anomalies/shared/*`; its screens, `shared/*` and `client/*`; its shared
+   code, only `shared/*`.
 2. **Lint rule:** the module imports only itself (never above its folder), `kysely` without `sql`, `hono`, `valibot`
-   and the libraries listed under «Libraries»; `shared/`, only itself and `valibot`; its tests also `vitest` and
-   `better-sqlite3`.
+   and the libraries listed under «Libraries»; `shared/`, only itself and `valibot`; `client/`, only itself and its
+   `shared/`; its tests also `vitest` and `better-sqlite3`.
 3. **Migrations:** the host's migrator loads `src/modules/*/migrations/*.ts` next to its own, keyed by file name, and
    calls each `up(db, tableEnd)` with how its engine ends a `CREATE TABLE`: SQLite `` sql`strict` ``, PostgreSQL
    `` sql`` ``. A host that already has an `anomaly` table with the first migration's columns keeps it and its rows
    (they read as happening once); run the module's migrations after the one that made it. Merge `AnomalyTables` into
    the host's database type.
 4. **Kinds:** one file per area of the host with its `declareKind(...)` and its texts; one file joins them with
-   `buildKinds(hostKinds, generic)`, importing each explicitly (pass `[]` as `generic` until the module's generic
-   kinds exist).
+   `buildKinds(hostKinds, genericKinds({ errors, security }))`, importing each explicitly. `errors` and `security`
+   are the host's permissions for the unexpected errors and for the security kinds.
 5. **Setup:** one file of the host builds `AnomalySetup`: the kinds, the refusal codes its screens never cause,
    `defaultErrorLimits` (or its own, from its configuration), `newId(now)` and `dayOf(now)` (its business day).
 6. **Viewer:** per request, `{ userId, can: (p) => permissions.has(p), require: (p) => … }`, where `require` throws the
@@ -94,6 +130,18 @@ rule reads these lines:
    `allow.anyOf(...reviewersOf(kinds))`; inside, the module filters by the viewer. A screen's menu entry shows with any
    of `seersOf(kinds)`.
 8. **Errors:** the host's error handler answers an `AnomalyError` with `c.json({ code, message }, status)`.
+9. **Server errors:** wherever the host logs an unexpected failure (its error handler's 500, its tasks at start and
+   daily, its background work), it also calls `recordServerError(db, setup, { where, error, version, status, now })`,
+   outside the failed request's transaction. `where` is the route as declared (`POST /api/sell/charge`) or the task.
+10. **Suspicious requests:** with every refusal it answers, the host calls `recordRefusal(db, setup, { userId, where,
+    code, now })`; only the codes in `suspiciousCodes` open one.
+11. **Screen errors:** a route `POST …/screenError` for any signed-in person, behind the host's usual request checks
+    and a body limit of its own (smaller than its general one), answers 200 with `receiveScreenError(db, setup,
+    { report, sessionKey, userId, limiter, now })`, where `limiter` is one `createReportLimiter()` for the process.
+    Never 429: the page does not retry.
+12. **Catcher:** the host's screens call `catchScreenErrors({ target: window, send, version, screenOf, isOwnFile })`
+    once at start, only in the real build: `send` posts the report to that route, `screenOf` answers the current
+    screen's declared route, and `isOwnFile` tells the application's own script files (same origin, its assets).
 
 ## Table
 
@@ -115,4 +163,8 @@ migrations and an invented host. The host must have:
 - for each operation that opens an anomaly, a case that reads it back as its screen shows it;
 - that each screen, count and «Ver» button shows only the kinds the person sees, and that one they do not see is 404;
 - that «mark reviewed» and every one-tap fix ask for the kind's `reviewWith`;
-- its migrations on an empty database and, if it had the table before, on one with it.
+- its migrations on an empty database and, if it had the table before, on one with it;
+- that a 500 records `serverError` with the declared route, that each suspicious code records `suspiciousRequest`
+  and that any other refusal records nothing;
+- that the screen-error route needs a session and always answers `{ kept }`, and that the catcher is installed only
+  in the real build.
