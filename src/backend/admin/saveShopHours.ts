@@ -1,6 +1,7 @@
 // RF-CF-04, ADR-0048 §6 and §11.10: the shop's hours, saved for everyone like a parameter (only what differs from the
 // initial value stays in param). A real change leaves the notice «horario del local cambiado», with who and the
-// hours before and after, to whoever holds backups.manage: the copies follow these hours.
+// hours before and after, to whoever holds backups.manage: the copies follow these hours. Once saved, whoever follows
+// the hours hears it (the copies' timer arms again).
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -12,7 +13,8 @@ import { shopHoursText } from "@shared/shopHours/shopHoursText";
 import type { SaveShopHours } from "@shared/shopHours/types";
 import { toE4 } from "@shared/units/toE4";
 import { personName } from "@backend/app/personName";
-import { readShopHours } from "./readShopHours";
+import { readShopHours } from "@backend/app/readShopHours";
+import { shopHoursChanged } from "@backend/app/shopHoursChanged";
 
 const initialParams = shopHoursParams(initialShopHours);
 
@@ -43,5 +45,6 @@ export const saveShopHours = async (c: Context<AppEnv>, { days }: SaveShopHours)
     const who = await personName(trx, c.var.session.userId);
     await openNotice(trx, { kind: "backupShopHoursChanged", params: { who, before, after }, now });
   });
+  shopHoursChanged.emit();
   return readShopHours(c.var.db);
 };

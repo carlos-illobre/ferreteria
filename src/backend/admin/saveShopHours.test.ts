@@ -1,7 +1,8 @@
 // Saving the shop's hours against the real server (RF-CF-04, ADR-0048 §6 and §11.10).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { noticesOf } from "@backend/app/noticesOf";
 import { postJson } from "@backend/app/postJson";
+import { shopHoursChanged } from "@backend/app/shopHoursChanged";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 
@@ -39,6 +40,15 @@ describe("saving the shop's hours", () => {
       { id: "shopCloses5", value_e4: 7_800_000 },
       { id: "shopOpens5", value_e4: 5_400_000 },
     ]);
+  });
+
+  it("RF-CF-09: once saved, whoever follows the hours hears it and reads the new ones", async () => {
+    const app = await testApp();
+    const heard: unknown[] = [];
+    shopHoursChanged.listen(async () => heard.push(await stored(app)));
+    await save(app, saturday);
+    await vi.waitFor(() => expect(heard).toHaveLength(1));
+    expect(heard[0]).toHaveLength(2);
   });
 
   it("RF-CF-04: back to the initial hours, param is empty again", async () => {

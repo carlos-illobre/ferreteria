@@ -9,7 +9,7 @@ import { canAny } from "@modules/access/shared/can";
 import type { AdminParts } from "@shared/admin/types";
 import { adminParts } from "./adminParts";
 import { paramValues } from "./paramValues";
-import { readShopHours } from "./readShopHours";
+import { readShopHours } from "@backend/app/readShopHours";
 import { roleChoicesOf } from "./roleChoicesOf";
 import { usersOf } from "./usersOf";
 
