@@ -17,13 +17,10 @@ const phoneOnSell = async (browser: Browser): Promise<Page> => {
   return phone;
 };
 
-// Productos on the computer, its Escanear window waiting for the phone. A new device downloads the whole catalog
-// first: a code that arrives before it is looked up in no products and is taken for an unknown one («No conocemos
-// el código»). On a busy machine the download outlasts the phone's read, so the scan waits until the product is on
-// the list, within the test's own time.
+// Productos on the computer, its Escanear window waiting for the phone. A code that arrives before the computer's
+// first download ends waits for it (scanBeforeCatalog.spec.ts).
 const askPhone = async (page: Page): Promise<void> => {
   await signedIn(page, "/catalog");
-  await page.getByText(cement.name).first().waitFor();
   await page.getByRole("button", { name: "Escanear" }).first().click();
   const window = page.getByRole("dialog", { name: "Escanear" });
   await window.getByRole("button", { name: /Escanear con el celular/ }).click();
