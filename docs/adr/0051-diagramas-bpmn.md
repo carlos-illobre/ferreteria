@@ -150,7 +150,7 @@ src/modules/bpmn/
   se recalcula al mover un extremo. No se doblan a mano (RF-PN-04).
 - **Reglas** (`connectionRules`): lo que la norma permite dentro del conjunto.
   - Al inicio no llega ninguna flecha y del fin no sale ninguna.
-  - Una compuerta tiene al menos una entrada.
+  - Una compuerta puede quedar suelta, sin flechas, como cualquier otro elemento (RF-PN-05).
   - Las anotaciones se unen solo con asociaciones.
   - No se conecta un elemento consigo mismo.
   - Dentro de un participante, todo queda dentro de algún carril.

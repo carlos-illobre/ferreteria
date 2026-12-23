@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1k2m3n" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.30.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:process id="Process_recepcion" name="Recepción" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Cómo se recibe un pedido del proveedor.</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_1" name="Llega el camión">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="remito" label="Remito" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_0x1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Activity_contar" name="Contar las cajas" camunda:assignee="deposito">
+      <bpmn:documentation>Contar contra el remito.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="pedido">${pedido}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0x1</bpmn:incoming>
+      <bpmn:outgoing>Flow_0x2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_completo" name="¿Llegó todo?" default="Flow_0x4">
+      <bpmn:incoming>Flow_0x2</bpmn:incoming>
+      <bpmn:outgoing>Flow_0x3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0x4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_stock" name="Sumar al stock" camunda:class="org.example.SumarStock">
+      <bpmn:incoming>Flow_0x3</bpmn:incoming>
+      <bpmn:outgoing>Flow_0x5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:manualTask id="Activity_reclamar" name="Reclamar al proveedor">
+      <bpmn:incoming>Flow_0x4</bpmn:incoming>
+      <bpmn:outgoing>Flow_0x6</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="Event_recibido" name="Recibido">
+      <bpmn:incoming>Flow_0x5</bpmn:incoming>
+      <bpmn:incoming>Flow_0x6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0x1" sourceRef="StartEvent_1" targetRef="Activity_contar" />
+    <bpmn:sequenceFlow id="Flow_0x2" sourceRef="Activity_contar" targetRef="Gateway_completo" />
+    <bpmn:sequenceFlow id="Flow_0x3" name="Sí" sourceRef="Gateway_completo" targetRef="Activity_stock">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${completo}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0x4" name="No" sourceRef="Gateway_completo" targetRef="Activity_reclamar" />
+    <bpmn:sequenceFlow id="Flow_0x5" sourceRef="Activity_stock" targetRef="Event_recibido" />
+    <bpmn:sequenceFlow id="Flow_0x6" sourceRef="Activity_reclamar" targetRef="Event_recibido" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_recepcion">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="179" y="159" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="157" y="202" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_contar_di" bpmnElement="Activity_contar" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
+        <dc:Bounds x="270" y="137" width="100" height="80" />
+        <bpmndi:BPMNLabel color:color="#0d4372" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_completo_di" bpmnElement="Gateway_completo" isMarkerVisible="true">
+        <dc:Bounds x="425" y="152" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="418" y="122" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_stock_di" bpmnElement="Activity_stock">
+        <dc:Bounds x="530" y="137" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_reclamar_di" bpmnElement="Activity_reclamar">
+        <dc:Bounds x="530" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_recibido_di" bpmnElement="Event_recibido">
+        <dc:Bounds x="692" y="159" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="688" y="202" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0x1_di" bpmnElement="Flow_0x1">
+        <di:waypoint x="215" y="177" />
+        <di:waypoint x="270" y="177" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0x2_di" bpmnElement="Flow_0x2">
+        <di:waypoint x="370" y="177" />
+        <di:waypoint x="425" y="177" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0x3_di" bpmnElement="Flow_0x3" bioc:stroke="#205022">
+        <di:waypoint x="475" y="177" />
+        <di:waypoint x="530" y="177" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="496" y="159" width="11" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0x4_di" bpmnElement="Flow_0x4">
+        <di:waypoint x="450" y="202" />
+        <di:waypoint x="450" y="290" />
+        <di:waypoint x="530" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="458" y="243" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0x5_di" bpmnElement="Flow_0x5">
+        <di:waypoint x="630" y="177" />
+        <di:waypoint x="692" y="177" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0x6_di" bpmnElement="Flow_0x6">
+        <di:waypoint x="630" y="290" />
+        <di:waypoint x="661" y="290" />
+        <di:waypoint x="661" y="177" />
+        <di:waypoint x="692" y="177" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+    <bpmndi:BPMNLabelStyle id="LabelStyle_1">
+      <dc:Font name="Arial" size="11" />
+    </bpmndi:BPMNLabelStyle>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
