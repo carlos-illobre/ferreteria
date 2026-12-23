@@ -48,8 +48,9 @@ src/modules/<module>/{shared,server,client,migrations}/  reusable modules that k
                                                        and permissions, ADR-0047; anomalies, ADR-0052; audit: who
                                                        did what, ADR-0050; bpmn: process
                                                        diagrams, ADR-0051; notices: notices by permission, ADR-0056;
-                                                       request-guard: the common checks of every request, ADR-0054),
-                                                       each with its README.md
+                                                       request-guard: the common checks of every request, ADR-0054;
+                                                       signin: Google, passkeys, the computer's code and the
+                                                       sessions, ADR-0053), each with its README.md
 src/shared/<feature>/permissions.ts                    the feature's permissions (`permissions: PermissionDeclaration[]`,
                                                        as in docs/requerimientos/permisos.md), joined by glob in
                                                        `@shared/roles/permissionCatalog`

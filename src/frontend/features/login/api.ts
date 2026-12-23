@@ -1,9 +1,10 @@
 // CU-01 RF-US-01 RF-US-02 RF-US-09: Ingreso against the backend (ADR-0031); mocks/api.ts has the same exports. The
-// passkey part of the browser (SimpleWebAuthn) is fetched only when the fingerprint is used.
+// fingerprint's ceremonies are the sign-in module's (ADR-0053 §1), which fetches the browser's part only when used.
 import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
+import { createPasskey, signWithPasskey } from "@modules/signin/client/passkeyCeremony";
 import type {
   CodeComputer,
   CodeStep,
@@ -30,33 +31,24 @@ export const getGoogleSignIn = async (device: Device): Promise<GoogleResult> => 
 
 // CU-01 «la primera vez»: the phone's passkey, with the fingerprint; throws if it was cancelled or refused.
 export const saveFingerprint = async (): Promise<void> => {
-  const { startRegistration } = await import("@simplewebauthn/browser");
-  const optionsJSON = await http.post<Parameters<typeof startRegistration>[0]["optionsJSON"]>(
-    "/api/login/fingerprint/new",
-    {},
-  );
-  await http.post("/api/login/fingerprint/save", await startRegistration({ optionsJSON }));
+  const options = await http.post<Parameters<typeof createPasskey>[0]>("/api/login/fingerprint/new", {});
+  await http.post("/api/login/fingerprint/save", await createPasskey(options));
 };
 
 // RF-US-09: the fingerprint of the day unlocks the phone's session. 401: nothing to unlock with (Google again).
 export const saveFingerprintSignIn = async (): Promise<void> => {
-  const { startAuthentication } = await import("@simplewebauthn/browser");
-  const optionsJSON = await http.post<Parameters<typeof startAuthentication>[0]["optionsJSON"]>(
+  const options = await http.post<Parameters<typeof signWithPasskey>[0]>(
     "/api/login/fingerprint/options",
     {},
   );
-  await http.post("/api/login/fingerprint/unlock", await startAuthentication({ optionsJSON }));
+  await http.post("/api/login/fingerprint/unlock", await signWithPasskey(options));
 };
 
 // RF-US-29 (ADR-0047 §8): the fingerprint again before a change of power confirms this session; throws if it was
 // cancelled or refused (409 no_fingerprint: this phone has none registered).
 export const saveFingerprintConfirm = async (): Promise<void> => {
-  const { startAuthentication } = await import("@simplewebauthn/browser");
-  const optionsJSON = await http.post<Parameters<typeof startAuthentication>[0]["optionsJSON"]>(
-    "/api/login/confirm/options",
-    {},
-  );
-  await http.post("/api/login/confirm/fingerprint", await startAuthentication({ optionsJSON }));
+  const options = await http.post<Parameters<typeof signWithPasskey>[0]>("/api/login/confirm/options", {});
+  await http.post("/api/login/confirm/fingerprint", await signWithPasskey(options));
 };
 
 // RF-US-29 on the computer: this session asks for it (never a plain link: audit S1 SRV-6), Google asks for the
@@ -125,10 +117,6 @@ export const saveCodeRead = async (code: string): Promise<CodeComputer> =>
 // ADR-0031 §4: a fresh fingerprint answers the challenge the server keeps with the code read, and approves it (it
 // also unlocks this phone for the day): the computer goes in. 409: this phone has no fingerprint registered.
 export const saveCodeApproval = async (code: string): Promise<void> => {
-  const { startAuthentication } = await import("@simplewebauthn/browser");
-  const optionsJSON = await http.post<Parameters<typeof startAuthentication>[0]["optionsJSON"]>(
-    "/api/login/qr/options",
-    { code },
-  );
-  await http.post("/api/login/qr/approve", { code, assertion: await startAuthentication({ optionsJSON }) });
+  const options = await http.post<Parameters<typeof signWithPasskey>[0]>("/api/login/qr/options", { code });
+  await http.post("/api/login/qr/approve", { code, assertion: await signWithPasskey(options) });
 };
