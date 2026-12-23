@@ -43,4 +43,4 @@ const redo = (steps: EditHistory): EditHistory =>
 const canUndo = (steps: EditHistory): boolean => steps.past !== null;
 const canRedo = (steps: EditHistory): boolean => steps.future !== null;
 
-export const history = { start, record, undo, redo, canUndo, canRedo };
+export const editHistory = { start, record, undo, redo, canUndo, canRedo };
