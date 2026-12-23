@@ -62,9 +62,9 @@ test_the_units_take_the_app_name() {
 
 test_the_app_steps_run_before_the_deploy_listener() {
   local order
-  order=$(bash -c 'source "$1/install-common.sh"; declare -f main' _ "$DIR" | grep -oE '^ +(start_container|app_setup|install_deploy);$' | tr -d ' ;' | tr '\n' ' ')
+  order=$(bash -c 'source "$1/install-common.sh"; declare -f main' _ "$DIR" | grep -oE '^ +(start_container|app_setup|deploy_units);$' | tr -d ' ;' | tr '\n' ' ')
   check "DEP-13: the app's steps run before the deploy listener starts" "$order" \
-    "start_container app_setup install_deploy "
+    "start_container app_setup deploy_units "
 }
 
 test_app_setup_takes_only_its_options() {
@@ -200,11 +200,12 @@ EOF
 install_files() {
   PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
     source "$DIR/install-common.sh"
+    choose_environment
     APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home
     prepare_files
     install_scripts
     start_container
-    install_deploy' >/dev/null 2>&1
+    deploy_units' >/dev/null 2>&1
 }
 
 topic_of() { printf "$1%.0s" {1..32}; }
@@ -219,7 +220,7 @@ test_root_never_touches_the_app_home() {
     "$(cat "$FAKE/root-in-home" 2>/dev/null)" "rm -rf -- $FAKE_HOME/deploy"
   check "scripts and app.conf in root's folder, outside the home" \
     "$(find "$FAKE/deploy-home" -type f -printf '%f ' | tr ' ' '\n' | sort | tr '\n' ' ')$([[ ! -e $FAKE_HOME/deploy ]] || echo old-left)" \
-    "app.conf ntfy-listen.sh signature.sh switch.sh "
+    "app-user.sh app.conf ntfy-listen.sh signature.sh switch.sh "
   check "the units run root's copies" \
     "$(grep -h '^ExecStart=' "$FAKE_HOME/.config/systemd/user/$APP_NAME-"*.service | sort | tr '\n' ' ')" \
     "ExecStart=$FAKE/deploy-home/ntfy-listen.sh ExecStart=$FAKE/deploy-home/switch.sh "
@@ -283,8 +284,9 @@ ambiente_status() {
 }
 
 test_ambiente_names_the_copies() {
-  check "--ambiente takes produccion and pruebas, nothing else" \
-    "$(ambiente_status produccion) $(ambiente_status pruebas) $(ambiente_status Pruebas) $(ambiente_status prod)" "0 0 1 1"
+  check "--ambiente takes produccion, pruebas and preproduccion (ADR-0057 §1), nothing else" \
+    "$(ambiente_status produccion) $(ambiente_status pruebas) $(ambiente_status preproduccion) $(ambiente_status Pruebas) $(ambiente_status prod)" \
+    "0 0 0 1 1"
   machine
   check "ADR-0048 §2: without --ambiente the copies' names stay empty" \
     "$(prepare_with "") $(backup_names)" "0 BACKUP_APP= BACKUP_ENVIRONMENT= "
@@ -367,6 +369,211 @@ test_the_socket_folder_and_caddy_group() {
   echo root >"$FAKE/caddy-user"
   prepare_socket_here
   check "a Caddy running as root opens any socket: it joins no group" "$(grep -c usermod "$FAKE/calls" || true)" 0
+}
+
+# A copy of the deploy folder under test as a preproduction clone: its environment file says preproduccion
+# (ADR-0057 §2), as install-common.sh leaves it.
+preproduction_copy() {
+  local copy
+  copy=$(deploy_copy)
+  echo preproduccion >"$copy/ambiente"
+  echo "$copy"
+}
+
+names_in() {
+  DIR=$1 bash -euo pipefail -c 'source "$DIR/app-user.sh"
+    echo "$APP_NAME $APP_USER $APP_HOME $DEPLOY_HOME $APP_WEB_GROUP $APP_SOCKET $BACKUP_APP"'
+}
+
+test_preproduction_derives_every_name() {
+  local copy name=$APP_NAME-preproduccion quadlet
+  copy=$(preproduction_copy)
+  check "RF-CF-21: user, home, root's folder, socket and its group get -preproduccion; the copies keep app.conf's name" \
+    "$(names_in "$copy")" \
+    "$name $name /home/$name /usr/local/lib/$name-deploy $name-web /run/$name-web/http.sock $APP_NAME"
+  check "RF-CF-21: without the file, production and test keep app.conf's name" "$(names_in "$DIR")" \
+    "$APP_NAME $APP_NAME /home/$APP_NAME /usr/local/lib/$APP_NAME-deploy $APP_NAME-web /run/$APP_NAME-web/http.sock $APP_NAME"
+  quadlet=$(DIR=$copy rendered app.container)
+  check "RF-CF-21: the container and its socket's folder are preproduction's" \
+    "$(grep -cxF -e "ContainerName=$name" -e "Volume=/run/$name-web:/run/web" <<<"$quadlet")" 2
+  check "RNF-32: the preproduction Quadlet has app.conf's caps" \
+    "$(grep -c -- "--cpus=$APP_CPUS --memory=$APP_MEMORY --memory-swap=$APP_MEMORY " <<<"$quadlet")" 1
+  check "RF-CF-21: its Caddy site reaches its own socket" \
+    "$(DIR=$copy rendered site.caddy | grep -oE 'unix/[^ ]+' | sort -u)" "unix//run/$name-web/http.sock"
+  check "RF-CF-21: check_app_conf checks the name that results" "$(conf_status "$copy")" 0
+  rm -rf "$copy"
+  copy=$(deploy_copy APP_NAME=nombre-largo-de-aplicacion)
+  check "a name that is valid alone passes" "$(conf_status "$copy")" 0
+  echo preproduccion >"$copy/ambiente"
+  check "RF-CF-21: the same name with -preproduccion is too long: refused" "$(conf_status "$copy")" 1
+  rm -rf "$copy"
+}
+
+# A script of the clone run as the admin would: its exit status and the first line it says.
+first_words() {
+  local out status=0
+  out=$(PATH=$FAKE/bin:$PATH bash "$@" 2>&1) || status=$?
+  echo "$status $(head -1 <<<"$out")"
+}
+
+test_an_environment_file_that_says_anything_else_stops_every_script() {
+  machine
+  local copy script
+  copy=$(deploy_copy)
+  echo produccion >"$copy/ambiente"
+  for script in install-common.sh switch.sh backup-restore.sh data-copy.sh sql.sh; do
+    check "ADR-0057 §2: $script stops before anything" "$(first_words "$copy/$script" --domain app.test)" \
+      "1 ERROR: $copy/ambiente dice «produccion»: solo puede decir preproduccion."
+  done
+  check "nothing ran" "$(cat "$FAKE/root-in-home" "$FAKE/app-systemctl" 2>/dev/null)" ""
+  rm -rf "$copy"
+}
+
+test_each_script_says_its_installation_first() {
+  machine
+  local copy script name=$APP_NAME-preproduccion
+  copy=$(preproduction_copy)
+  for script in backup-restore.sh data-copy.sh sql.sh; do
+    check "ADR-0057 §2: $script says first which installation it talks to" \
+      "$(first_words "$copy/$script" | cut -d' ' -f1-4)" "1 Instalación: $name (preproduccion)"
+    check "  and without the file, app.conf's name" \
+      "$(first_words "$DIR/$script" | cut -d' ' -f1-3)" "1 Instalación: $APP_NAME"
+  done
+  check "a script run by one that already said it keeps quiet" \
+    "$(INSTALLATION_SAID=yes first_words "$copy/sql.sh" | grep -c Instalación || true)" 0
+  check "the installer says it with its --ambiente" \
+    "$(DIR=$DIR bash -euo pipefail -c 'source "$DIR/install-common.sh"
+      parse_args --domain app.test --ambiente pruebas; choose_environment; say_installation' 2>&1)" \
+    "Instalación: $APP_NAME (pruebas)"
+  check "the installer says it after its options and the clone's environment, before any check or change" \
+    "$(bash -c 'source "$1/install-common.sh"; declare -f main' _ "$DIR" | sed -n '3,7p' | tr -d ' ;' | tr '\n' ' ')" \
+    "parse_args\"\$@\" choose_environment say_installation preflight write_clone_environment "
+  rm -rf "$copy"
+}
+
+# choose_environment and write_clone_environment as main runs them, with --ambiente $2 (or none) on the clone
+# $1: their exit status, the name that results and what the environment file says (or «none»).
+environment_with() {
+  local status=0 out
+  out=$(DIR=$1 bash -euo pipefail -c 'source "$DIR/install-common.sh"
+    ENVIRONMENT=$1
+    choose_environment
+    write_clone_environment
+    echo "$APP_NAME $ENVIRONMENT"' _ "$2" 2>/dev/null) || status=$?
+  echo "$status ${out:-} $(cat "$1/ambiente" 2>/dev/null || echo none)"
+}
+
+test_the_environment_file_of_the_clone() {
+  local copy name=$APP_NAME-preproduccion
+  copy=$(deploy_copy)
+  check "RF-CF-21: --ambiente pruebas leaves no file" "$(environment_with "$copy" pruebas)" "0 $APP_NAME pruebas none"
+  check "RF-CF-21: --ambiente preproduccion writes the file and takes its names" \
+    "$(environment_with "$copy" preproduccion) $(stat -c %a "$copy/ambiente")" \
+    "0 $name preproduccion preproduccion 644"
+  check "RF-CF-21: run again without --ambiente, still preproduction" "$(environment_with "$copy" "")" \
+    "0 $name preproduccion preproduccion"
+  check "RF-CF-21: a clone whose file says another environment stops and keeps its file" \
+    "$(environment_with "$copy" produccion) | $(environment_with "$copy" pruebas)" \
+    "1  preproduccion | 1  preproduccion"
+  rm -rf "$copy"
+  machine
+  copy=$(preproduction_copy)
+  check "RF-CF-21: the whole installer stops there, before any check or change" \
+    "$(first_words "$copy/install-common.sh" --domain app.test --ambiente pruebas) $(cat "$FAKE/root-in-home" "$FAKE/app-systemctl" 2>/dev/null)" \
+    "1 ERROR: Este clon es de preproduccion ($copy/ambiente): --ambiente pruebas va desde otro clon. No cambió nada. "
+  rm -rf "$copy"
+}
+
+test_preproduction_env_names_production_copies() {
+  machine
+  local copy
+  copy=$(preproduction_copy)
+  check "RF-CF-21: BACKUP_APP is app.conf's name and BACKUP_ENVIRONMENT preproduccion, written by its user" \
+    "$(DIR=$copy prepare_with preproduccion) $(backup_names)$(cat "$FAKE/root-in-home" 2>/dev/null)" \
+    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=preproduccion "
+  rm -rf "$copy"
+}
+
+test_preproduction_has_no_automatic_deploy() {
+  machine
+  local copy name=$APP_NAME-preproduccion units=$FAKE_HOME/.config/systemd/user status=0
+  copy=$(preproduction_copy)
+  mkdir -p "$units/$name-listen.service.d" "$FAKE_HOME/.local/state/$name-listen"
+  touch "$units/$name-listen.service" "$units/$name-deploy.service" "$FAKE_HOME/.local/state/$name-listen/last-id"
+  topic_of ab >"$FAKE_HOME/ntfy-topic"
+  mkdir -p "$FAKE/deploy-home"
+  touch "$FAKE/deploy-home/ntfy-listen.sh"
+  DIR=$copy install_files || status=$?
+  check "RF-CF-25: the install's file steps end well" "$status" 0
+  check "RF-CF-25: no topic, no listener, no deploy at boot; what an earlier run left is gone" \
+    "$([[ -e $FAKE_HOME/ntfy-topic ]] && echo topic) $(find "$FAKE_HOME/.config/systemd" "$FAKE_HOME/.local/state" -name "$name-*" | wc -l)" \
+    " 0"
+  check "RF-CF-25: both units disabled and stopped, none enabled, by its user" \
+    "$(grep -cxF -e "--user disable --now $name-listen.service $name-deploy.service" "$FAKE/app-systemctl") $(grep -c enable\  "$FAKE/app-systemctl" || true)" \
+    "1 0"
+  check "RF-CF-21 and RF-CF-25: its Quadlet; root's folder with the environment file next to app.conf, and without the listener's script, which an earlier run left" \
+    "$(find "$FAKE_HOME/.config/containers" -type f -printf '%f') $(find "$FAKE/deploy-home" -type f -printf '%f\n' | sort | tr '\n' ' ')" \
+    "$name.container ambiente app-user.sh app.conf signature.sh switch.sh "
+  rm -rf "$copy"
+}
+
+# check_first_commit with --ambiente $1 and --commit $2, in the fake home: its exit status.
+first_commit_status() {
+  local status=0
+  PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c 'source "$DIR/install-common.sh"
+    APP_HOME=$FAKE_HOME ENVIRONMENT=$1 COMMIT=$2
+    check_first_commit' _ "$1" "$2" >/dev/null 2>&1 || status=$?
+  echo "$status"
+}
+
+test_the_first_preproduction_install_needs_a_commit() {
+  machine
+  local commit
+  commit=$(printf 'a%.0s' {1..40})
+  check "RF-CF-25: the first time, without --commit it stops; with one it goes on; other environments need none" \
+    "$(first_commit_status preproduccion "") $(first_commit_status preproduccion "$commit") $(first_commit_status pruebas "") $(first_commit_status "" "")" \
+    "1 0 0 0"
+  mkdir -p "$FAKE_HOME/.config/containers/systemd"
+  touch "$FAKE_HOME/.config/containers/systemd/$APP_NAME.container"
+  check "RF-CF-25: once installed, without --commit it goes on" "$(first_commit_status preproduccion "")" 0
+}
+
+# Reinstalling preproduction without --commit: pull_image and start_container with a fake podman (notes its calls;
+# an image's label is the commit in $FAKE/label) and a fake signature.sh in root's folder (notes what it checks).
+reinstall_image() {
+  local status=0
+  PATH=$FAKE/bin:$PATH DIR=$1 bash -euo pipefail -c 'source "$DIR/install-common.sh"
+    choose_environment
+    APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home
+    pull_image
+    start_container' >/dev/null 2>&1 || status=$?
+  echo "$status"
+}
+
+test_reinstalling_preproduction_keeps_its_image() {
+  machine
+  local copy name=$APP_NAME-preproduccion image dir=$FAKE_HOME/.config/containers/systemd
+  copy=$(preproduction_copy)
+  image=ghcr.io/owner/repo@sha256:$(printf '%064d' 5)
+  mkdir -p "$dir" "$FAKE/deploy-home"
+  printf 'Image=%s\n' "$image" >"$dir/$name.container"
+  cat >"$FAKE/bin/podman" <<'EOF'
+#!/usr/bin/env bash
+echo "podman $*" >>"$FAKE/podman"
+[[ $1 != image ]] || cat "$FAKE/label"
+EOF
+  cat >"$FAKE/deploy-home/signature.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >>"$FAKE/verified"
+EOF
+  chmod +x "$FAKE/bin/podman" "$FAKE/deploy-home/signature.sh"
+  printf '%040d\n' 9 >"$FAKE/label"
+  check "RF-CF-25: without --commit the image that runs stays, nothing pulled, its signature checked again" \
+    "$(reinstall_image "$copy") $(sed -n 's/^Image=//p' "$dir/$name.container") $(grep -c 'podman pull' "$FAKE/podman" || true) $(cat "$FAKE/verified")" \
+    "0 $image 0 verify $image $(printf '%040d' 9)"
+  printf 'Image=ghcr.io/owner/repo:main\n' >"$dir/$name.container"
+  check "RF-CF-25: an Image= line not pinned by digest stops" "$(reinstall_image "$copy")" 1
+  rm -rf "$copy"
 }
 
 run_tests install_test.sh

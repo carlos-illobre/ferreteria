@@ -3063,7 +3063,7 @@ graph LR
   Y2 --> A15["A15 (en el servidor de producción)"]
 ```
 
-**Y1 · La instalación de preproducción** (RF-CF-21, RF-CF-25, RNF-32, ADR-0057 §1 a §4) — M · pendiente
+**Y1 · La instalación de preproducción** (RF-CF-21, RF-CF-25, RNF-32, ADR-0057 §1 a §4) — M · hecha
 - **Depende de:** C14 (deja `--ambiente` y `BACKUP_ENVIRONMENT`). No toca `deploy/` a la vez que T5, W4 ni Y2.
 - **Lee:** ADR-0057 §1 a §4, ADR-0032, ADR-0041 §6, ADR-0045; `deploy/` (`README.md`, `app.conf`, `app-user.sh`,
   `install-common.sh`, `oracle/install.sh`, `switch.sh`, `listen.service`, `deploy.service`, `test-kit.sh`,
