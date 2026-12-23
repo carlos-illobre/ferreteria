@@ -247,7 +247,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
   `@shared/anomalies/kinds/<area>AnomalyKinds.ts`, joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
   Anomalías reads it with the same schema). Only `backend/app/anomalies.ts` and the glue over the module
-  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `backend/anomalies/`) import `@modules/anomalies/server`. A
+  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
+  `db/schema.ts` (its `AnomalyTables`) and `app/requestGuard.ts` (which answers its `AnomalyError`). A
   use case's test reads what it opened back as the screen shows it (`app/shownAnomalies`). Users are never deleted
   (`removed_at`): what they did keeps saying who (ADR-0023 §6).
 - Invented data: `db/seed/common.ts` (ids in `commonIds.ts`) runs first, then each `db/seed/<feature>.ts`
