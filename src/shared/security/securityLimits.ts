@@ -52,6 +52,14 @@ export const securityLimits = {
   // RF-LP-02, RF-LP-17: rows of each sheet that the anonymized sample in the public issue keeps.
   publicSampleRows: 50,
 
+  // RF-PN-13, RF-PN-19: bytes of a process diagram (.bpmn), as it arrives and as it is stored (also in
+  // deploy/site.caddy).
+  diagramBytes: 512 * kib,
+  // RF-PN-13: elements of a process diagram (nodes, flows, participant, lanes, annotations and their links).
+  diagramElements: 1000,
+  // RF-PN-13, RNF-27: bytes every diagram and every earlier version take together.
+  diagramsTotalBytes: 50 * mib,
+
   // RF-US-26: roles in the whole system.
   roles: 100,
   // RF-US-26: roles one person may have.

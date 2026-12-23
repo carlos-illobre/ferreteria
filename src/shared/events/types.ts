@@ -21,4 +21,6 @@ export interface ServerEvents {
   deliveryPhoto: { photo: string };
   // CU-20 RF-CF-12: a copy or a restore test ended; «Copias de seguridad» asks for its state again.
   backupChanged: Record<string, never>;
+  // CU-22 RF-PN-08: a diagram was created, saved, renamed, set back or deleted; Procesos asks for it again.
+  processesChanged: { id: string };
 }

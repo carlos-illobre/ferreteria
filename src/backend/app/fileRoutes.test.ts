@@ -68,6 +68,13 @@ describe("Caddy's body limits per route", { timeout: 20_000 }, () => {
     expect(sheet).toEqual(await routesRaisingTo(fileKinds.csv.contentType));
     expect(pathsIn("other")[1]).toEqual(sheet);
   });
+
+  it("ADR-0051 §4, RF-PN-19: the 512 KiB of a diagram, only on the route that saves one", async () => {
+    const [diagram] = pathsIn("diagram");
+    expect(diagram).toEqual(await routesRaisingTo(fileKinds.bpmn.contentType));
+    expect(diagram).toEqual(["/api/processes/save"]);
+    expect(pathsIn("other")[2]).toEqual(diagram);
+  });
 });
 
 // Caddy's max_size of a matcher, in bytes.
@@ -79,14 +86,16 @@ const caddyBytes = (matcher: string): number => {
 
 describe("Caddy's sizes", () => {
   it("ADR-0043 §5, RF-CF-17: they are securityLimits' own", () => {
-    expect([caddyBytes("photo"), caddyBytes("sheet"), caddyBytes("other")]).toEqual([
+    expect([caddyBytes("photo"), caddyBytes("sheet"), caddyBytes("diagram"), caddyBytes("other")]).toEqual([
       securityLimits.photoBytes,
       securityLimits.sheetBytes,
+      securityLimits.diagramBytes,
       securityLimits.requestBytes,
     ]);
     expect(Object.values(fileKinds).map(({ maxBytes }) => maxBytes)).toEqual([
       securityLimits.photoBytes,
       ...Array(3).fill(securityLimits.sheetBytes),
+      securityLimits.diagramBytes,
     ]);
   });
 });
