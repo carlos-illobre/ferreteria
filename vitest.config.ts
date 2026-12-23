@@ -26,6 +26,8 @@ export default defineConfig({
         "src/frontend/lib/store/**/*.ts",
         // RF-US-14: the one way into the browser's storage, under the build's own prefix.
         "src/frontend/lib/storage/**/*.ts",
+        // ADR-0007, ADR-0014: mode, palette, motion and the only View Transition, tested before they move to the kit.
+        "src/frontend/lib/{theme,motion}/**/*.ts",
         // ADR-0055 §3: the board's moves, places and gestures (CU-03, CU-17).
         "src/frontend/lib/ui/Board/**/*.ts",
         // ADR-0055 §3: the pieces' .ts, tested before they move to the kit (the board apart).
