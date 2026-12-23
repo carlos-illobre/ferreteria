@@ -7,7 +7,7 @@ export const auditTypes: AuditTypeDeclaration[] = [
     id: "count.saved",
     text: (entry) => `Contó ${targetName(entry, "product", "un producto")}`,
     group: "Inventario",
-    icon: "list-checks",
+    icon: "package-search",
     tone: "plain",
   },
 ];

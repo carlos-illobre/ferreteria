@@ -47,7 +47,7 @@ export const auditTypes: AuditTypeDeclaration[] = [
     id: "orders.cancelled",
     text: (entry) => `Canceló el pedido ${orderOf(entry)}`,
     group,
-    icon: "circle-x",
+    icon: "x",
     tone: "destructive",
   },
   {
