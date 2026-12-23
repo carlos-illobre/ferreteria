@@ -1,0 +1,79 @@
+/* «Datos públicos»: its lead and its two fields, each in its tile as the parameters. */
+@layer components {
+  .group {
+    display: grid;
+    gap: var(--s3);
+    padding: var(--s4) var(--s5) var(--s5);
+    animation: up 360ms var(--ease) both;
+  }
+  .head {
+    display: grid;
+    gap: 2px;
+  }
+  .title {
+    font-weight: 700;
+  }
+  .lead {
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s3);
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 1px solid transparent;
+    transition:
+      background var(--time) var(--ease),
+      border-color var(--time) var(--ease);
+  }
+  .name {
+    font-weight: 700;
+    font-size: 14.5px;
+    line-height: 1.3;
+  }
+  .desc {
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.35;
+  }
+  .foot {
+    margin-top: auto;
+    padding-top: var(--s2);
+    display: grid;
+    gap: 4px;
+  }
+  .foot input {
+    background: var(--surface);
+  }
+  .empty {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .isChanged {
+    background: var(--action-soft);
+    border-color: var(--action);
+  }
+  @media (max-width: 899px) {
+    .group {
+      padding: 14px;
+    }
+    .cells {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

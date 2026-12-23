@@ -7,8 +7,10 @@
     margin: 0 var(--s5) var(--s3);
     align-self: flex-start;
   }
+  /* Eight groups fit across the card at 1366 px with «Datos públicos». */
   .mods > button {
     white-space: nowrap;
+    padding: 0 var(--s2);
   }
   .body {
     flex: 1;
