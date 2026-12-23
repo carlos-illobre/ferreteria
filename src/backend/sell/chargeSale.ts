@@ -6,6 +6,7 @@ import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { businessDay } from "@backend/app/businessDay";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
@@ -57,7 +58,7 @@ export const chargeSale = async (c: Context<AppEnv>, sale: ChargeSale): Promise<
   const now = c.var.clock();
   const params = await sellParams(c.var.db);
   const origin: SaleOrigin = { saleId: newId(now), userId: c.var.session.userId, now, params };
-  const total = await c.var.db.transaction().execute(async (trx) => {
+  const { total, products } = await c.var.db.transaction().execute(async (trx) => {
     await customerMayBuy(trx, sale);
     const priced = await chargedLines(trx, sale, now);
     const charged = totalOf(priced, sale, origin);
@@ -67,8 +68,10 @@ export const chargeSale = async (c: Context<AppEnv>, sale: ChargeSale): Promise<
       .execute();
     for (const [position, line] of priced.entries())
       await writeSaleLine(trx, { lineId: newId(now), priced: line, position }, origin);
-    return charged;
+    return { total: charged, products: priced.length };
   });
+  // The stock of each product sold moved (RF-AU-05: what the system changed, as a count).
+  auditSummary({ counts: { products } });
   events.sendAll("catalogChanged", { version: await catalogVersion(c.var.db) });
   return { saleId: origin.saleId, total };
 };

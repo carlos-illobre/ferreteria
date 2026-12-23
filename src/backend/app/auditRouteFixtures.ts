@@ -1,13 +1,9 @@
 // Tests only (ADR-0050 §1, §4): invented routes with audit(...) after their allow, mounted by testApp at
-// /api/auditTest (with session) and its public twin (without), and the entries they leave, read as the screen would
-// (readEntry). The types and the table are auditDeclarationFixtures', mocked in place of Ferrebress's catalogues.
+// /api/auditTest (with session) and its public twin (without); auditLogFixtures reads the entries they leave. The
+// types and the table are auditDeclarationFixtures', added to Ferrebress's catalogues by the tests that mock them.
 import { Hono, type Context } from "hono";
-import type { Kysely } from "kysely";
 import { requirePermission } from "@modules/access/server/requirePermission";
-import { readEntry } from "@modules/audit/server/readEntry";
-import type { AuditEntryDetail } from "@modules/audit/shared/types";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import type { Database } from "@backend/db/schema";
 import { accessSetup, allow } from "./access";
 import type { AppEnv } from "./appEnv";
 import { audit, auditSummary } from "./audit";
@@ -54,9 +50,3 @@ export const auditTestModules: TestAppOptions = {
 };
 
 export const post = { method: "POST" };
-
-// Every entry written, oldest first, as readEntry opens it.
-export const entriesOf = async (db: Kysely<Database>): Promise<AuditEntryDetail[]> => {
-  const rows = await db.selectFrom("audit_entry").select("id").orderBy("seq").execute();
-  return Promise.all(rows.map(async ({ id }) => (await readEntry(db, id)) as AuditEntryDetail));
-};

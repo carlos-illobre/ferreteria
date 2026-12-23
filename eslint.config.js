@@ -100,6 +100,33 @@ const moduleLibraryRules = readdirSync(modulesDir, { withFileTypes: true })
     ];
   });
 
+// ADR-0052 §5, §7: the anomalies module's client/ is DOM TypeScript without a framework: it imports only itself and its
+// shared/ (its tests also vitest). Only this module: other modules' client/ keep the rule above.
+const anomaliesClientImports = (isTest) => [
+  "error",
+  {
+    patterns: [
+      {
+        regex: `^(?!\\./|\\.\\./shared/${isTest ? "|vitest$" : ""})`,
+        message:
+          "The anomalies module's client/ imports only itself and its shared/, no framework (ADR-0052 §7).",
+      },
+      aboveModule,
+    ],
+  },
+];
+const anomaliesClientRules = [
+  {
+    files: ["src/modules/anomalies/client/**/*.{ts,tsx}"],
+    ignores: moduleTests,
+    rules: { "no-restricted-imports": anomaliesClientImports(false) },
+  },
+  {
+    files: ["src/modules/anomalies/client/**/*.test.ts"],
+    rules: { "no-restricted-imports": anomaliesClientImports(true) },
+  },
+];
+
 const backendFrontend = [
   "@lib/*",
   "@domain/*",
@@ -357,6 +384,7 @@ export default tseslint.config(
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true }) },
   },
   ...moduleLibraryRules,
+  ...anomaliesClientRules,
   {
     // A test is a table of cases inside describe(): the function limit would only split the table.
     files: ["src/**/*.test.ts"],

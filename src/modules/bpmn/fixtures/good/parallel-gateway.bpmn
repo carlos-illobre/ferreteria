@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" id="defs" targetNamespace="http://example.com/bpmn">
+  <process id="venta">
+    <startEvent id="inicio" />
+    <parallelGateway id="abrir" />
+    <task id="cobrar" name="Cobrar" />
+    <task id="armar" name="Armar el pedido" />
+    <parallelGateway id="juntar" />
+    <endEvent id="fin" name="Entregado" />
+    <sequenceFlow id="f1" sourceRef="inicio" targetRef="abrir" />
+    <sequenceFlow id="f2" sourceRef="abrir" targetRef="cobrar" />
+    <sequenceFlow id="f3" sourceRef="abrir" targetRef="armar" />
+    <sequenceFlow id="f4" sourceRef="cobrar" targetRef="juntar" />
+    <sequenceFlow id="f5" sourceRef="armar" targetRef="juntar" />
+    <sequenceFlow id="f6" sourceRef="juntar" targetRef="fin" />
+  </process>
+  <bpmndi:BPMNDiagram id="dibujo">
+    <bpmndi:BPMNPlane id="plano" bpmnElement="venta">
+      <bpmndi:BPMNShape id="inicio_s" bpmnElement="inicio"><omgdc:Bounds x="100" y="142" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="abrir_s" bpmnElement="abrir"><omgdc:Bounds x="185" y="135" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cobrar_s" bpmnElement="cobrar"><omgdc:Bounds x="290" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="armar_s" bpmnElement="armar"><omgdc:Bounds x="290" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="juntar_s" bpmnElement="juntar"><omgdc:Bounds x="445" y="135" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_s" bpmnElement="fin"><omgdc:Bounds x="552" y="142" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_e" bpmnElement="f1"><omgdi:waypoint x="136" y="160" /><omgdi:waypoint x="185" y="160" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_e" bpmnElement="f2"><omgdi:waypoint x="210" y="135" /><omgdi:waypoint x="210" y="100" /><omgdi:waypoint x="290" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_e" bpmnElement="f3"><omgdi:waypoint x="210" y="185" /><omgdi:waypoint x="210" y="220" /><omgdi:waypoint x="290" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_e" bpmnElement="f4"><omgdi:waypoint x="390" y="100" /><omgdi:waypoint x="470" y="100" /><omgdi:waypoint x="470" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_e" bpmnElement="f5"><omgdi:waypoint x="390" y="220" /><omgdi:waypoint x="470" y="220" /><omgdi:waypoint x="470" y="185" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_e" bpmnElement="f6"><omgdi:waypoint x="495" y="160" /><omgdi:waypoint x="552" y="160" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

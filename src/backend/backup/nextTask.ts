@@ -112,10 +112,19 @@ const nextTest = (schedule: TaskSchedule, { now, last }: { now: Date; last: Date
   return [slot(-1), slot(0)].find(({ at }) => at > after) ?? slot(1);
 };
 
-// The copies first when a copy and the test fall together.
-export const nextTask = (schedule: TaskSchedule, { now, last }: { now: Date; last: LastTasks }): NextTask => {
+// The next copy (none when no slot falls in the week: no hours and no closing copy) and the next test, each on its
+// own: «Copias de seguridad» shows both (RF-CF-12).
+export const nextTasks = (
+  schedule: TaskSchedule,
+  { now, last }: { now: Date; last: LastTasks },
+): { copy: NextTask | undefined; test: NextTask } => {
   const after = sinceOf(last.copy, { now, days: pastDays });
   const copy = firstAfter((day) => copiesOf(schedule, day), { after, days: pastDays });
-  const test = nextTest(schedule, { now, last: last.test });
+  return { copy, test: nextTest(schedule, { now, last: last.test }) };
+};
+
+// The copies first when a copy and the test fall together.
+export const nextTask = (schedule: TaskSchedule, moment: { now: Date; last: LastTasks }): NextTask => {
+  const { copy, test } = nextTasks(schedule, moment);
   return copy && copy.at <= test.at ? copy : test;
 };
