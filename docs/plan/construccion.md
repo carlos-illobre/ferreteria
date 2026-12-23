@@ -2229,7 +2229,7 @@ y §8) — M · pendiente
 - **Pruebas:** como H5; además, importar una lista deja una sola entrada con el resumen, no una por precio (RF-AU-05).
 
 **H7 · Cada acción de las personas, el ingreso y las anomalías queda registrada** (RF-AU-01, RF-AU-05, RF-AU-08 a
-RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · pendiente
+RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · hecha
 - **Depende de:** H3 y L5. Nunca a la vez que G3.
 - **Lee:** como H5, con `admin/`, `roles/`, `login/` (`routes.ts` y `publicRoutes.ts`), `feedback/` y `anomalies/`;
   `app/frame/ConfirmLayer.tsx` (el «Cancelar» de confirmar).

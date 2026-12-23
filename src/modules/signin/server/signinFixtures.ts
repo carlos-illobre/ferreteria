@@ -4,9 +4,9 @@
 // new createSignin per test, and routes that mount the operations: a made-up way in (POST /enter), who asks without
 // refusing (GET /who), the fingerprint of the day (POST /fingerprint/options, /fingerprint/unlock), Google (GET
 // /google, /google/callback) and the computer's code (POST /qr/new, wait, read, options, approve, enter), then the
-// session check, who asks (GET /me), registering the fingerprint
-// (POST /fingerprint/new, /fingerprint/save), confirming (POST /confirm/google, /confirm/options,
-// /confirm/fingerprint) and «Salir» (POST /out).
+// session check, who asks (GET /me), registering the fingerprint (POST /fingerprint/new, /fingerprint/save),
+// confirming (POST /confirm/google, /confirm/options, /confirm/fingerprint) and «Salir» (POST /out). Once each
+// request ends, the host notes the session its context names (actedBy), as an audit reads it.
 import Sqlite from "better-sqlite3";
 import { Hono } from "hono";
 import { Kysely, SqliteDialect, sql } from "kysely";
@@ -16,9 +16,9 @@ import type { Device } from "../shared/types";
 import { createSignin, type Signin } from "./createSignin";
 import { defaultSigninLimits } from "./defaultSigninLimits";
 import { madeUpGoogleClient, type GoogleBrowser } from "./googleFixtures";
-import type { SigninError } from "./signinError";
-import type { SigninEnv, SigninSetup } from "./signinSetup";
+import type { SignedInSession, SigninEnv, SigninSetup } from "./signinSetup";
 import type { SigninMigration, SigninTables } from "./tables";
+import { testHostBase } from "./testHostBase";
 
 const migrations = import.meta.glob<SigninMigration>(["../migrations/*.ts", "!**/*.test.ts"], {
   eager: true,
@@ -50,6 +50,7 @@ export interface TestHost {
   seen: string[];
   fromGoogle: { email: string; name: string | null }[];
   ended: { userId: string; tokenHash: string }[];
+  actedBy: (SignedInSession | null)[]; // each request's c.var.session once it ended (null: none)
   setNow: (instant: string) => void;
   // Signs in through the made-up way in; the cookie it got.
   enter: (userId: string, device: Device, cookie?: string) => Promise<{ cookie: string; response: Response }>;
@@ -81,13 +82,8 @@ const codeRoutesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
       c.json(await signin.enterComputer(c, (await c.req.json<{ secret: string }>()).secret)),
     );
 
-const routesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
-  new Hono<SigninEnv>()
-    // Every refusal of these routes is the module's.
-    .onError((error, c) => {
-      const { code, message, status } = error as SigninError;
-      return c.json({ code, message }, status);
-    })
+const routesOf = (signin: Signin<SigninEnv>, actedBy: TestHost["actedBy"]): Hono<SigninEnv> =>
+  testHostBase(actedBy)
     .post("/enter", async (c) => {
       const { userId, device } = await c.req.json<{ userId: string; device: Device }>();
       await signin.startSession(c, { userId, device });
@@ -144,6 +140,7 @@ export const testHost = async ({ hasGoogleClient = true } = {}): Promise<TestHos
   const seen: string[] = [];
   const fromGoogle: TestHost["fromGoogle"] = [];
   const ended: TestHost["ended"] = [];
+  const actedBy: TestHost["actedBy"] = [];
   const setup: SigninSetup<SigninEnv> = {
     dbOf: () => db,
     clockOf: () => new Date(now),
@@ -167,9 +164,9 @@ export const testHost = async ({ hasGoogleClient = true } = {}): Promise<TestHos
     limits: defaultSigninLimits,
   };
   const signin = createSignin(setup);
-  const app = routesOf(signin);
+  const app = routesOf(signin, actedBy);
   const setNow = (instant: string): void => void (now = instant);
-  return { app, db, signin, accounts, seen, fromGoogle, ended, setNow, ...requestsOf(app) };
+  return { app, db, signin, accounts, seen, fromGoogle, ended, actedBy, setNow, ...requestsOf(app) };
 };
 
 // The host's browser for googleFixtures, carrying that session.

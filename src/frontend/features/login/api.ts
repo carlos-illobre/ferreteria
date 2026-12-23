@@ -61,6 +61,11 @@ export const getGoogleConfirm = async (back: string): Promise<never> => {
   return new Promise(() => undefined);
 };
 
+// RF-AU-10: «Cancelar» on the request to confirm who acts, for the audit. Nothing waits for it.
+export const saveConfirmCancelled = async (): Promise<void> => {
+  await http.post("/api/login/confirm/cancelled", {});
+};
+
 // «Salir»: the session ends on the server too.
 export const deleteSession = async (): Promise<void> => {
   await http.post("/api/login/signOut", {});

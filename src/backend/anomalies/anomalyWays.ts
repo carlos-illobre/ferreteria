@@ -1,7 +1,10 @@
 // RF-AN-02: what each one-tap way does besides marking the anomaly reviewed, by the label of the way chosen. The
-// ones not here only mark it reviewed («Quedarse con lo contado», «Dejar el del pedido»).
+// ones not here only mark it reviewed («Quedarse con lo contado», «Dejar el del pedido»). Each one is its own type
+// of action in the audit (RF-AU-05), with the product it changed.
 import type { Transaction } from "kysely";
+import type { AuditTarget } from "@modules/audit/shared/types";
 import * as v from "valibot";
+import { auditSummary } from "@backend/app/audit";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
@@ -39,6 +42,9 @@ export interface Way {
 
 type Apply = (trx: Transaction<Database>, way: Way) => Promise<Done>;
 
+// A product the way changed, for the audit's «Hecho a»: the screen names it as it is today.
+const product = (id: string): AuditTarget => ({ kind: "product", id, name: null });
+
 // RF-CO-08: the provisional product joins the suggested one, or the one picked. Both ways are only offered with
 // the facts (stockLooks), and «Vincular con el sugerido» only with a suggested product.
 const link =
@@ -47,6 +53,7 @@ const link =
     const { productId, suggestedId } = v.parse(schemas.provisionalProduct, way.anomaly.data);
     const { userId, now } = way;
     const listedId = pick(suggestedId, way);
+    auditSummary({ type: "anomalies.provisionalLinked", targets: [product(productId), product(listedId)] });
     return { version: await linkProvisional(trx, { productId, listedId, userId, now }) };
   };
 
@@ -59,16 +66,19 @@ const picked = (_suggested: unknown, { productId }: Way): string => {
 
 const discard: Apply = async (trx, { anomaly }) => {
   const sheet = parsed(schemas.sheetWithoutParser, anomaly.data);
+  auditSummary({ type: "anomalies.sheetDiscarded" });
   return sheet ? { file: await discardSheet(trx, sheet.sheetId) } : {};
 };
 
 const useInvoice: Apply = async (trx, { anomaly, now }) => {
   const facts = parsed(schemas.invoicePrice, anomaly.data);
+  auditSummary({ type: "anomalies.invoicePriceKept", targets: facts ? [product(facts.productId)] : [] });
   return facts ? { version: await keepInvoicePrice(trx, { ...facts, now }) } : {};
 };
 
 const recount: Apply = async (trx, { anomaly, now }) => {
   const facts = parsed(schemas.countDifference, anomaly.data);
+  auditSummary({ type: "anomalies.recountAsked", targets: facts ? [product(facts.productId)] : [] });
   if (facts) await askRecount(trx, facts.productId, now);
   return {};
 };
