@@ -1,1 +1,0 @@
-import{Ar as e,Dr as t,Hr as n,Vn as r}from"./index-BenrAdyW.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>t(a)?e(`span`,{class:i.isNegative,children:r(a)}):e(n,{children:r(a)});export{a as t};
