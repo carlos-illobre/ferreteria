@@ -1302,7 +1302,7 @@ RF-US-29) — M · hecha
   cerrado, horario vacío, cambio de ajuste, servidor caído a la hora); un solo temporizador armado; nada pregunta cada
   tanto.
 
-**C14 · Restaurar por SSH** (RF-CF-14, RF-CF-20, ADR-0048 §2, §12 y §14) — M · pendiente
+**C14 · Restaurar por SSH** (RF-CF-14, RF-CF-20, ADR-0048 §2, §12 y §14) — M · hecha
 - **Depende de:** C11 y C12. No toca `deploy/` a la vez que T5.
 - **Lee:** ADR-0048 §2, §11.9, §12 y §14, ADR-0032; `deploy/` (`app.conf`, `app-setup.sh`, `switch.sh`,
   `data-copy.sh`, `test-kit.sh`, `README.md`, `oracle/README.md` «Restaurar»), `vite.backend.config.ts`.

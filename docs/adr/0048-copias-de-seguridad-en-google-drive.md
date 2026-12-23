@@ -424,7 +424,7 @@
       y los archivos no se tocan. Por SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso
       «Se restauró la copia `<nombre>`» para quienes tienen `backups.manage`.
     - `desde-archivo <archivo.db.gz>`: lo mismo con una copia bajada a mano (por ejemplo, desde `resguardo-…/`),
-      pasada por `scp`.
+      pasada por `scp` con su `.json` al lado.
     - **Si cambió el esquema:** las migraciones son solo hacia adelante (ADR-0021 §3).
       - Una copia **más vieja** que la versión de la aplicación se restaura y la ponen al día las migraciones de
         siempre al arrancar (`src/backend/db/migrate.ts`, `migrateToLatest`). La prueba automática ya corrió esas
