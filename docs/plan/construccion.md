@@ -2765,7 +2765,7 @@ y §10) — L · hecha
   - RF-PN-13: `clampBpmnLimits` en sus bordes.
 
 **W3 · Operaciones del servidor del módulo** (RF-PN-07 a RF-PN-09, RF-PN-13, RF-PN-15, RF-PN-20; ADR-0051 §5) — M ·
-pendiente
+hecha
 - **Depende de:** W2.
 - **Lee:** ADR-0051 §1 y §5, ADR-0022 §5 y §6; `src/modules/access/server/` y `migrations/` (tablas, fixtures,
   `ifNotExists`), `src/backend/db/migrationFiles.ts`.
