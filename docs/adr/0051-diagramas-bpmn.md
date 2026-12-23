@@ -80,7 +80,7 @@ src/modules/bpmn/
   client/                 the browser part, as in ADR-0052; here with Preact 11 and @preact/signals (below)
     rules (.ts, pure)     addNode, appendNext (place to the right, clear of others), connect, moveElements,
                           removeElements, rename, changeKind, laneOps (add, remove, resize, which lane holds a
-                          point), routeFlow (right-angle route between two boxes), history (undo/redo),
+                          point), routeFlow (right-angle route between two boxes), editHistory (undo/redo),
                           clipboard, hitTest, viewport (zoom/pan math), gestures (pointer events → pan, pinch,
                           drag), keyboardMap, labelLayout (text wrap), shapeSizes
     BpmnCanvas.tsx        the SVG: draws the model and turns pointer and keys into the rules above
@@ -155,7 +155,7 @@ src/modules/bpmn/
   - No se conecta un elemento consigo mismo.
   - Dentro de un participante, todo queda dentro de algún carril.
   - `checkModel` vuelve a mirar todo al guardar, en el servidor.
-- **Deshacer:** cada cambio produce un modelo nuevo que comparte lo que no cambió. `history` guarda la lista desde
+- **Deshacer:** cada cambio produce un modelo nuevo que comparte lo que no cambió. `editHistory` guarda la lista desde
   que se abrió el editor y deshace o rehace sin límite mientras esté abierto. El tamaño está acotado por el tope de
   elementos.
 - **Copiar y pegar:** los elementos elegidos y las flechas entre ellos, corridos 20 px, con ids nuevos.
@@ -281,7 +281,7 @@ Las imágenes se arman en el dispositivo y se bajan con un `blob:`: el servidor 
   - `readBpmn` con cada archivo bueno y malo;
   - ida y vuelta (`readBpmn(writeBpmn(m))` da `m`);
   - `checkModel` y `connectionRules`;
-  - cada regla del editor: `routeFlow`, `appendNext`, carriles, `history`, `hitTest`, `viewport`, `gestures` con
+  - cada regla del editor: `routeFlow`, `appendNext`, carriles, `editHistory`, `hitTest`, `viewport`, `gestures` con
     eventos inventados, `keyboardMap` y `labelLayout`;
   - las operaciones del servidor (versión, rechazos, lugar total, versiones de más).
 - **Componentes `.tsx` del editor:** se cubren como las pantallas, con las pruebas de punta a punta y las visuales de

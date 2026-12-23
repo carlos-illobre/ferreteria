@@ -14,6 +14,7 @@ import type { Database } from "@backend/db/schema";
 import { apiVersion } from "@shared/api-version";
 import type { AppEnv } from "./appEnv";
 import { featureModules, type FeatureModules } from "./featureModules";
+import { apiVersionHeader, idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { startMetrics } from "./metrics";
 import { newId } from "./newId";
@@ -74,8 +75,8 @@ const defaultHeaders = (init: RequestInit): Headers => {
   const defaults: [string, string][] = [
     ["Cookie", testSessionCookie],
     ["Origin", "http://localhost"],
-    ["X-Api-Version", String(apiVersion)],
-    ["Idempotency-Key", crypto.randomUUID()],
+    [apiVersionHeader, String(apiVersion)],
+    [idempotencyKeyHeader, crypto.randomUUID()],
   ];
   for (const [name, value] of defaults) if (!headers.has(name)) headers.set(name, value);
   const removed = [...headers].filter(([, value]) => value === "").map(([name]) => name);
