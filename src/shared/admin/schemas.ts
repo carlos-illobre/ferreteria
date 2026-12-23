@@ -22,9 +22,30 @@ export const saveParamsSchema = v.object({
   ),
 });
 
-// RF-US-01: a Google account, written as anyone would: compared without capitals.
-export const userEmailSchema = v.object({
-  email: v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxLength(254), v.email()),
+// An email as anyone would write it: compared without spaces nor capitals.
+export const emailSchema = v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxLength(254), v.email());
+
+// RF-US-01: a Google account.
+export const userEmailSchema = v.object({ email: emailSchema });
+
+// RF-LP-02: a GitHub project, as dueño/nombre (GitHub's own limits for each part).
+export const issuesRepoSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/),
+);
+
+// ADR-0049 §4: a public setting may also be taken out, left empty.
+const orEmpty = <T extends typeof emailSchema | typeof issuesRepoSchema>(rule: T) =>
+  v.union([v.pipe(v.string(), v.trim(), v.length(0)), rule]);
+
+export const contactEmailSchema = orEmpty(emailSchema);
+export const issuesRepoOrEmptySchema = orEmpty(issuesRepoSchema);
+
+// RF-CF-16: the public settings changed, each with its rule; the others stay as they are.
+export const savePublicDataSchema = v.object({
+  contactEmail: v.optional(contactEmailSchema),
+  issuesRepo: v.optional(issuesRepoOrEmptySchema),
 });
 
 // RF-RE-03: a category of fixed costs, put back or added at its place in the list.

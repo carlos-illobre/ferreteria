@@ -1,5 +1,5 @@
 // The tables Administración's routes change by hand (ADR-0050 §2, §8; RF-AU-05, RF-AU-14): who may sign in (the
-// staff's name and email are kept as they are, with their before and after), the parameters and the shop's hours,
+// staff's name and email are kept as they are, with their before and after), the parameters and the shop's hours, «Datos públicos»,
 // and the categories of fixed costs. An account is read by its email: authorizing one removed before brings back
 // the same row, which keeps its id.
 import type { AuditTablesFile } from "@backend/app/auditTables";
@@ -20,6 +20,13 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     key: ["id"],
     names: { table: "Parámetro", fields: { id: "Parámetro", value_e4: "Valor" } },
     targetsOf: (row) => [{ kind: "param", id: String(row["id"]), name: String(row["id"]) }],
+    ignore: ["updated_at"],
+  },
+  // RF-CF-16: «Datos públicos», with their before and after: the store's public contact, not a person's data.
+  public_setting: {
+    key: ["id"],
+    names: { table: "Dato público", fields: { id: "Dato", value: "Valor" } },
+    targetsOf: (row) => [{ kind: "publicSetting", id: String(row["id"]), name: String(row["id"]) }],
     ignore: ["updated_at"],
   },
   // Making room for one moves the others' position: only which ones are listed counts.

@@ -1,4 +1,4 @@
-// The types of action of Administración (RF-AU-05, RF-AU-12, ADR-0050 §1.1): the parameters, the shop's hours, the
+// The types of action of Administración (RF-AU-05, RF-AU-12, ADR-0050 §1.1): the parameters, the shop's hours, «Datos públicos», the
 // categories of fixed costs, who may sign in and the roles of each person (with whom and which role, by name).
 import type { AuditEntrySummary, AuditTypeDeclaration } from "@modules/audit/shared/types";
 import { targetName } from "../audit/targetName";
@@ -20,6 +20,13 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     text: () => "Cambió el horario del local",
     group: "Administración",
     icon: "calendar-clock",
+    tone: "plain",
+  },
+  {
+    id: "admin.publicDataSaved",
+    text: () => "Cambió los datos públicos",
+    group: "Administración",
+    icon: "globe",
     tone: "plain",
   },
   {

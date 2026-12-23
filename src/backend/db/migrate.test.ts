@@ -49,6 +49,7 @@ const tables: Record<keyof Database, true> = {
   permission_notice: true,
   product: true,
   product_barcode: true,
+  public_setting: true,
   purchase_order: true,
   purchase_order_line: true,
   receiving: true,

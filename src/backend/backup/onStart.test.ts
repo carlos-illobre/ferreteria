@@ -39,7 +39,10 @@ describe("a database with its files (RF-CF-07)", () => {
 });
 
 it("RF-CF-07: the backups' start task runs first, before Planillas retries its pending sheets", () => {
-  expect(Object.keys(featureModules.onStart)[0]).toBe("../backup/onStart.ts");
+  const order = Object.keys(featureModules.onStart);
+  expect(order.indexOf("../backup/onStart.ts")).toBeLessThan(order.indexOf("../lists/onStart.ts"));
+  // Only Administración's copy of its public settings from env goes before: it touches no file (ADR-0049 §4).
+  expect(order.slice(0, order.indexOf("../backup/onStart.ts"))).toEqual(["../admin/onStart.ts"]);
 });
 
 it("RF-CF-09: after the start, a change of the shop's hours arms the copies' timer again", async () => {

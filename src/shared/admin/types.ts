@@ -4,7 +4,14 @@ import type { PermissionNotice } from "../notices/types";
 import type { RoleChoice } from "../roles/types";
 import type { ShopHours } from "../shopHours/shopHours";
 import type { paramCatalog } from "./paramCatalog";
-import type { addCategorySchema, removeCategorySchema, saveParamsSchema, userEmailSchema } from "./schemas";
+import type { PublicSettingId } from "./publicSettings";
+import type {
+  addCategorySchema,
+  removeCategorySchema,
+  saveParamsSchema,
+  savePublicDataSchema,
+  userEmailSchema,
+} from "./schemas";
 
 // One value with its unit; its initial value is the one the app comes with.
 export interface ParamCell {
@@ -58,6 +65,8 @@ export interface AdminData {
   shopHours?: ShopHours;
   // RF-RE-03: the categories of fixed costs, in their order; left out with the values.
   categories?: string[];
+  // RF-CF-16 ADR-0049 §4: «Datos públicos», "" when not loaded; left out with the values.
+  publicData?: PublicData;
   users: AuthorizedUser[];
   // RF-US-18: the roles that can be given, the fixed ones first, when the server sends them (CU-19).
   roles?: RoleChoice[];
@@ -69,7 +78,11 @@ export interface AdminData {
 // see everything gets the whole AdminData.
 export type AdminParts = Partial<AdminData>;
 
+// RF-CF-16: the public settings as they are in use, each "" when not loaded.
+export type PublicData = Record<PublicSettingId, string>;
+
 export type SaveParams = InferOutput<typeof saveParamsSchema>;
+export type SavePublicData = InferOutput<typeof savePublicDataSchema>;
 export type UserEmail = InferOutput<typeof userEmailSchema>;
 export type AddCategory = InferOutput<typeof addCategorySchema>;
 export type RemoveCategory = InferOutput<typeof removeCategorySchema>;
