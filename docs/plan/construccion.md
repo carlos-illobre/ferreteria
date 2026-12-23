@@ -2834,7 +2834,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
   - RF-PN-15: `tableKinds.test.ts` (si C4 está); `migrate.test.ts` con las dos tablas; RNF-20: `bpmn.checkMs` registrado;
     RNF-30: `boundedBodies.test.ts`.
 
-**W5 · Reglas del editor** (RF-PN-03 a RF-PN-05, RF-PN-11; ADR-0051 §3) — L · pendiente
+**W5 · Reglas del editor** (RF-PN-03 a RF-PN-05, RF-PN-11; ADR-0051 §3) — L · hecha
 - **Depende de:** W2. Corre a la vez que W3 y W4: solo `client/` del módulo.
 - **Lee:** ADR-0051 §1 a §3; `src/modules/bpmn/shared/`.
 - **Dueña de:** los `.ts` puros de `src/modules/bpmn/client/` de §1, salvo `gestures` (W7) y `keyboardMap` (W8):
