@@ -4,6 +4,7 @@
 // the copies are not configured. All from the server's env; none is ever shown nor logged.
 import * as v from "valibot";
 import { backupEnvironmentOf, type BackupEnvironment } from "@shared/backup/backupEnvironment";
+import { ApiError } from "@modules/request-guard/server/apiError";
 
 export interface BackupConfig {
   app: string;
@@ -37,4 +38,12 @@ export const backupConfigOf = (env: Env): BackupConfig | null => {
     ownerEmail: OWNER_EMAIL,
     client: { id: GOOGLE_CLIENT_ID, secret: GOOGLE_CLIENT_SECRET },
   };
+};
+
+// For an action that needs them: without the copies configured the screen offers none of them.
+export const configuredBackups = (env: Env): BackupConfig => {
+  const config = backupConfigOf(env);
+  if (!config)
+    throw new ApiError(503, "backups_unconfigured", "The copies are not configured on this server.");
+  return config;
 };

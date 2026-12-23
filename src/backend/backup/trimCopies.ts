@@ -10,7 +10,12 @@ import type { DriveClient } from "./drive/driveClient";
 import type { DriveFile } from "./drive/driveFile";
 import { surplusOf, type KeptCopy } from "./retention";
 
-export type KeptFile = KeptCopy & { fileName: string; driveFileId: string; deletionNoticeAt: string | null };
+export type KeptFile = KeptCopy & {
+  fileName: string;
+  driveFileId: string;
+  sizeBytes: number;
+  deletionNoticeAt: string | null;
+};
 
 // The good copies still in Drive, with the file each one is.
 export const keptCopies = (db: Kysely<Database>): Promise<KeptFile[]> =>
@@ -24,6 +29,7 @@ export const keptCopies = (db: Kysely<Database>): Promise<KeptFile[]> =>
       "keep_until as keepUntil",
       "file_name as fileName",
       "drive_file_id as driveFileId",
+      "size_bytes as sizeBytes",
       "deletion_notice_at as deletionNoticeAt",
     ])
     .where("operation", "=", "copy")

@@ -1334,7 +1334,7 @@ RF-US-29) — M · hecha
 - **Pruebas:** la página lo muestra, en la compu y en el celular.
 - **Listo cuando:** el responsable aprobó las capturas antes del PR.
 
-**C16 · «Copias de seguridad» conectada** (RF-CF-12, RF-CF-13, RF-CF-20, RF-US-29, CU-20) — M · pendiente
+**C16 · «Copias de seguridad» conectada** (RF-CF-12, RF-CF-13, RF-CF-20, RF-US-29, CU-20) — M · hecha
 - **Depende de:** D6, C8, C10 y C13.
 - **Lee:** CU-20; ADR-0048 §3, §8 y §11.10; la [receta](#receta-de-una-rebanada); `features/backup/`.
 - **Dueña de:**
