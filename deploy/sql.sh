@@ -9,6 +9,7 @@
 set -euo pipefail
 source "$(dirname "$0")/app-user.sh"
 
+say_installation
 [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
 [[ $# -ge 1 ]] || fail "Uso: sudo $0 \"<sentencia SQL con ?>\" [valor...]"
 
