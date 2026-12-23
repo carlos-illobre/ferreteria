@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/refactor-es-ar/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
