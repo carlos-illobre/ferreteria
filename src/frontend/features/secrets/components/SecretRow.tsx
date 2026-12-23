@@ -41,8 +41,8 @@ const RepoFirst = (): JSX.Element => {
   const navigate = useNavigate();
   return (
     <p class={styles.first}>
-      Primero hay que cargar el proyecto de GitHub de los pedidos, en Administración → Parámetros → Datos
-      públicos.
+      Primero hay que cargar el proyecto de GitHub de los pedidos, en Administración, en la pestaña Datos
+      públicos de Parámetros.
       {canDo("params.edit") && (
         <>
           {" "}
