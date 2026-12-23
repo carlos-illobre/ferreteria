@@ -1,6 +1,5 @@
-// Tables every feature uses (plan B2): suppliers, products and their codes, the stock ledger, anomalies,
-// parameters and counters. Units in the column names (ADR-0023); booleans as 0/1 (ADR-0022 §3).
-import type { AnomalyType } from "@shared/anomalies/types";
+// Tables every feature uses (plan B2): suppliers, products and their codes, the stock ledger, parameters
+// and counters. Units in the column names (ADR-0023); booleans as 0/1 (ADR-0022 §3).
 import type { ProductStatus } from "@shared/catalog/types";
 import type { SaleUnit } from "@shared/sell/types";
 
@@ -83,28 +82,6 @@ export interface CommonTables {
     day: string;
   };
   // CU-03: opened once per key (the operation it is about), closed by itself or reviewed with a comment.
-  anomaly: {
-    id: string;
-    type: AnomalyType;
-    key: string;
-    // The product, file or amount it is about.
-    subject: string;
-    // What it shows to decide, as JSON (ADR-0022 §3).
-    data: string | null;
-    origin_id: string | null;
-    // null when no one did it (a daily task, ADR-0037).
-    user_id: string | null;
-    created_at: string;
-    day: string;
-    closed_at: string | null;
-    reviewed_at: string | null;
-    reviewed_by: string | null;
-    review_comment: string | null;
-    // Added by the anomalies module's migration (ADR-0052 §3); nothing here writes them yet.
-    open_key: string | null;
-    occurrences: number | null;
-    last_at: string | null;
-  };
   // Only the parameters changed in Administración: the others keep their initial value (RF-CF-04).
   param: {
     id: string;

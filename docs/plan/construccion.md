@@ -53,7 +53,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Tareas diarias (ADR-0037) | B3 (el que las corre) | Un archivo por tarea en `src/backend/daily/`, encontrado por glob |
 | Migraciones | B1 (cómo), B2 (el modelo entero) | Nombre `AAAAMMDDhhmm_<f>_<qué>.ts`: dos tareas nunca eligen el mismo. El orden entre funcionalidades no importa (`allowUnorderedMigrations`). Una migración ya mergeada no se cambia nunca |
 | Tipos de las tablas (`src/backend/db/schema.ts`) | B1 crea, B2 completa | Un archivo por dueño: `db/tables/<f>.ts` y `db/tables/common.ts`. La rebanada cambia solo el suyo; `common.ts`, por PR propio |
-| Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04); K3, los datos de cada tipo (`shared/anomalies/anomalyData.ts`) | Solo los usan; un dato nuevo de un tipo se agrega en `anomalyData` |
+| Tipos de anomalía y catálogo de parámetros | B2 los deja **completos** (secciones «Anomalías que genera» y «Parámetros» de cada CU, RF-CF-04); X3, cada tipo con sus datos y sus permisos (`shared/anomalies/kinds/<área>AnomalyKinds.ts`, juntados en `shared/anomalies/anomalyCatalog.ts`) | Solo los usan; un dato nuevo de un tipo se agrega en la declaración de su tipo |
 | Servicios comunes del backend (anomalías, parámetros, stock, versión del catálogo, numeradores, archivos, tiempo real, lectura de fotos) | B3, B4, R1 | Solo los llaman |
 | Auditoría: `src/backend/app/audit.ts` (`audit`, `auditSummary`) y los catálogos por glob (`src/shared/<f>/auditTypes.ts`, `src/backend/<f>/auditTables.ts`) | H3 | Desde H3, la tarjeta que agrega una ruta que no es `GET` le pone su `audit(...)` y llena los dos archivos de su funcionalidad; las de las copias, C17 |
 | Los códigos que las pantallas nunca provocan (`src/backend/app/suspiciousCodes.ts`) | La primera que llega entre H3 y X6 | La otra lo importa: el `skip` de la auditoría y los códigos sospechosos de las anomalías leen la misma lista |
@@ -146,7 +146,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 3. **Backend:** `src/backend/<f>/routes.ts`: un `GET` por pantalla y un `POST` por acción, con la intención
    del usuario (ADR-0028); una operación que escribe por archivo (`<acción>.ts`). Recalcula con las reglas de
    `src/shared`; escribe con los patrones de ADR-0022 §5 y en una transacción; registra sus anomalías con el
-   servicio común, con los datos que su tipo define en `src/shared/anomalies/anomalyData.ts` (los que lee
+   servicio común, con los datos que su tipo declara en `src/shared/anomalies/kinds/` (los que lee
    Anomalías; un dato nuevo se agrega ahí). Un precio leído de un remito o una factura es sin IVA; el de la lista
    puede incluirlo (`listVatFactor`). Antes de escribir un ayudante (una fecha como la dice la pantalla, el
    nombre de un mes, el texto limpio de una celda, leer una planilla, un monto en E4 o en centavos, la dirección
@@ -2467,7 +2467,7 @@ ADR-0052 §4 a §7) — M · hecha
   - el atrapador con un `target` inventado: solo los archivos propios, 5 por carga, una vez cada firma, nunca reintenta.
 
 **X3 · Ferrebress pasa al módulo de anomalías, nada cambia** (RF-AN-01 a RF-AN-03; ADR-0052 §8 y §9, pasos 1 y 2) — M ·
-pendiente
+hecha
 - **Depende de:** X1. Nunca a la vez que G3.
 - **Lee:** ADR-0052 §8 y §9; `src/modules/anomalies/README.md`; `src/backend/app/access.ts` (cómo se conecta un módulo),
   `openAnomaly.ts`, `closeAnomaly.ts`, `anomalyKey.ts`, `openAnomaliesOf.ts`, `shownAnomalies.ts`;

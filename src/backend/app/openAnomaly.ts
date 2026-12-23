@@ -1,13 +1,15 @@
 // CU-03, RF-AN-01: any use case registers an anomaly with this, once per key (the operation it is about), so
-// detecting it again opens nothing new and registering it never fails the operation that found it.
+// detecting it again opens nothing new and registering it never fails the operation that found it. Glue over the
+// anomalies module (ADR-0052 §8), typed by the data its kind declares.
 import type { Kysely } from "kysely";
-import type { TypedAnomaly } from "@shared/anomalies/anomalyData";
+import { openAnomaly as openKind } from "@modules/anomalies/server/openAnomaly";
+import type { AnomalyKindDeclaration } from "@modules/anomalies/shared/types";
+import { anomalyKindsById } from "@shared/anomalies/anomalyCatalog";
+import type { TypedAnomaly } from "@shared/anomalies/types";
 import type { Database } from "@backend/db/schema";
-import { anomalyKey } from "./anomalyKey";
-import { businessDay } from "./businessDay";
-import { newId } from "./newId";
+import { anomalySetup } from "./anomalies";
 
-// The type and its data (stored as JSON) as Anomalías reads them: @shared/anomalies/anomalyData.
+// The type and its data (stored as JSON) as Anomalías reads them: @shared/anomalies/kinds.
 export type NewAnomaly = TypedAnomaly & {
   // Unique within the type: the order, the sheet, the stock movement…
   key: string;
@@ -19,24 +21,7 @@ export type NewAnomaly = TypedAnomaly & {
   now: Date;
 };
 
-export const openAnomaly = async (db: Kysely<Database>, anomaly: NewAnomaly): Promise<void> => {
-  await db
-    .insertInto("anomaly")
-    .values({
-      id: newId(anomaly.now),
-      type: anomaly.type,
-      key: anomalyKey(anomaly.type, anomaly.key),
-      subject: anomaly.subject,
-      data: JSON.stringify(anomaly.data),
-      origin_id: anomaly.originId,
-      user_id: anomaly.userId,
-      created_at: anomaly.now.toISOString(),
-      day: businessDay(anomaly.now),
-      closed_at: null,
-      reviewed_at: null,
-      reviewed_by: null,
-      review_comment: null,
-    })
-    .onConflict((conflict) => conflict.column("key").doNothing())
-    .execute();
+export const openAnomaly = async (db: Kysely<Database>, { type, ...anomaly }: NewAnomaly): Promise<void> => {
+  const kind: AnomalyKindDeclaration = anomalyKindsById[type];
+  await openKind(db, anomalySetup, { ...anomaly, kind });
 };

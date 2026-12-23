@@ -7,7 +7,7 @@ import * as v from "valibot";
 import { auditSummary } from "@backend/app/audit";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
-import { anomalyDataSchemas as schemas } from "@shared/anomalies/anomalyData";
+import { anomalyKindsById as kinds } from "@shared/anomalies/anomalyCatalog";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { askRecount } from "./askRecount";
 import { parsed } from "./anomalyLook";
@@ -50,7 +50,7 @@ const product = (id: string): AuditTarget => ({ kind: "product", id, name: null 
 const link =
   (pick: (suggestedId: string | null, way: Way) => string): Apply =>
   async (trx, way) => {
-    const { productId, suggestedId } = v.parse(schemas.provisionalProduct, way.anomaly.data);
+    const { productId, suggestedId } = v.parse(kinds.provisionalProduct.data, way.anomaly.data);
     const { userId, now } = way;
     const listedId = pick(suggestedId, way);
     auditSummary({ type: "anomalies.provisionalLinked", targets: [product(productId), product(listedId)] });
@@ -65,19 +65,19 @@ const picked = (_suggested: unknown, { productId }: Way): string => {
 };
 
 const discard: Apply = async (trx, { anomaly }) => {
-  const sheet = parsed(schemas.sheetWithoutParser, anomaly.data);
+  const sheet = parsed(kinds.sheetWithoutParser.data, anomaly.data);
   auditSummary({ type: "anomalies.sheetDiscarded" });
   return sheet ? { file: await discardSheet(trx, sheet.sheetId) } : {};
 };
 
 const useInvoice: Apply = async (trx, { anomaly, now }) => {
-  const facts = parsed(schemas.invoicePrice, anomaly.data);
+  const facts = parsed(kinds.invoicePrice.data, anomaly.data);
   auditSummary({ type: "anomalies.invoicePriceKept", targets: facts ? [product(facts.productId)] : [] });
   return facts ? { version: await keepInvoicePrice(trx, { ...facts, now }) } : {};
 };
 
 const recount: Apply = async (trx, { anomaly, now }) => {
-  const facts = parsed(schemas.countDifference, anomaly.data);
+  const facts = parsed(kinds.countDifference.data, anomaly.data);
   auditSummary({ type: "anomalies.recountAsked", targets: facts ? [product(facts.productId)] : [] });
   if (facts) await askRecount(trx, facts.productId, now);
   return {};

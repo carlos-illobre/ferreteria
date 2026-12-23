@@ -246,8 +246,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   0/1; JSON in a text column only for data nobody queries (`anomaly.data`).
 - Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
   keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
-  (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape of its type in
-  `@shared/anomalies/anomalyData` (`openAnomaly` takes a `TypedAnomaly`, Anomalías reads it with the same schema). A
+  (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
+  `@shared/anomalies/kinds/<area>AnomalyKinds.ts`, joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
+  Anomalías reads it with the same schema). Only `backend/app/anomalies.ts` and the glue over the module
+  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
+  `db/schema.ts` (its `AnomalyTables`) and `app/requestGuard.ts` (which answers its `AnomalyError`). A
   use case's test reads what it opened back as the screen shows it (`app/shownAnomalies`). Users are never deleted
   (`removed_at`): what they did keeps saying who (ADR-0023 §6).
 - Invented data: `db/seed/common.ts` (ids in `commonIds.ts`) runs first, then each `db/seed/<feature>.ts`
@@ -372,7 +375,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Cobrar la cuenta / Imputación / Compra saldada | `chargeAccount` / `imputePayment` (`account_imputation`) / `isPurchasePaid` |
 | Lo que canceló un pago / Días sin pagar / Cobrado por mes | `coveredText` / `daysWithoutPaying` / `collectedByMonth` |
 | Costo fijo / Categoría que no se borra («Otros») | fixedCost / `keptCategory` |
-| Anomalía / Lo que guarda cada tipo | anomaly / `anomalyData` (`anomalyDataSchemas`, `TypedAnomaly`) |
+| Anomalía / Lo que guarda cada tipo | anomaly / the kind's `data` (`anomalyKindsById`, `TypedAnomaly`) |
+| Tipo de anomalía / Cuántas veces pasó | `anomalyKind` (`declareKind`, `anomalyCatalog`) / `occurrences` |
 | Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
 | Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |
 | Volver a contar (pedido desde Anomalías) | `askRecount` (`recount`) |
