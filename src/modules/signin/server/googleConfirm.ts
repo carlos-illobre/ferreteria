@@ -70,12 +70,20 @@ const freshEmailOf = async <E extends SigninEnv>(
   return isFresh ? google.verifiedEmailOf(claims) : undefined;
 };
 
+// The session coming back, left in the context: whoever reads the request once the return ends (an audit,
+// ADR-0050 §4) knows whose confirmation it was.
+const confirmerOf = async <E extends SigninEnv>(setup: SigninState<E>["setup"], c: Context<E>) => {
+  const session = await findSession(setup, c);
+  if (session) c.set("session", session);
+  return session;
+};
+
 const resultOf = async <E extends SigninEnv>(
   { setup, attempts }: SigninState<E>,
   c: Context<E>,
   checks: ConfirmChecks,
 ): Promise<GoogleConfirmResult> => {
-  const session = await findSession(setup, c);
+  const session = await confirmerOf(setup, c);
   const email = await freshEmailOf(setup, c, checks).catch(() => undefined);
   // Only the session that started it: another one carried by the same browser confirms nothing.
   if (!session || !email || tokenHashOf(c) !== checks.tokenHash) {
