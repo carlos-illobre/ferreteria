@@ -136,9 +136,12 @@ test_deploys_the_image_of_main_and_keeps_two_images() {
 test_does_nothing_when_main_is_the_running_image() {
   setup
   echo "$OLD" >"$FAKE/main"
+  echo BACKUP_ENVIRONMENT=pruebas >"$HOME/env"
   local out
   out=$(bash "$DIR/switch.sh" 2>&1)
-  check "same digest (a docs-only merge, a boot): nothing" "$out" "Ya está desplegado $OLD."
+  check "same digest (a docs-only merge, a boot): nothing, once it said its installation (ADR-0057 §2)" "$out" \
+    "Instalación: $APP_NAME (pruebas)
+Ya está desplegado $OLD."
   check "same digest: no restart, no database copy" "$(grep -c systemctl "$FAKE/calls" || true) $(backups | wc -l)" "0 0"
 }
 
@@ -353,6 +356,32 @@ test_the_copies_stay_out_of_the_container() {
   check "a running version that is not a commit names the copy «unknown», in ~/backups (ADR-0032 §5)" \
     "$(backups | sed 's/^[0-9TZ]*-//') $(find "$HOME" -name 'x.db' | wc -l)" "unknown.db 600 0"
   check "nothing in data/backups, which the container can write" "$([[ -e $HOME/data/backups ]] && echo there || echo none)" none
+}
+
+# A preproduction install (ADR-0057 §2 and §4): its names from deploy/ambiente next to the script, and a version
+# only by its commit, signed as always.
+test_preproduction_takes_only_a_signed_commit() {
+  local copy out status=0
+  copy=$(deploy_copy)
+  echo preproduccion >"$copy/ambiente"
+  DIR=$copy APP_NAME=$APP_NAME-preproduccion
+  setup
+  out=$(bash "$DIR/switch.sh" 2>&1) || status=$?
+  check "RF-CF-25: without a commit it stops once it said its installation, and touches nothing" \
+    "$status $(head -1 <<<"$out") $(wc -l <"$FAKE/calls") $(image_line)" \
+    "1 Instalación: $APP_NAME (preproduccion) 0 $REPO@sha256:$OLD"
+  : >"$FAKE/signed"
+  sign "$OLD"
+  status=0
+  bash "$DIR/switch.sh" "$MAIN" >/dev/null 2>&1 || status=$?
+  check "RF-CF-25: a commit deploy.yml on main did not sign: nothing restarted, no copy" \
+    "$status $(grep -c systemctl "$FAKE/calls" || true) $(backups | wc -l) $(image_line)" "1 0 0 $REPO@sha256:$OLD"
+  sign "$MAIN"
+  status=0
+  bash "$DIR/switch.sh" "$MAIN" >/dev/null 2>&1 || status=$?
+  check "RF-CF-21: a signed commit, in the preproduction user's Quadlet, on its socket" \
+    "$status $(image_line) $(backups | wc -l)" "0 $REPO@sha256:$MAIN 1"
+  rm -rf "$copy"
 }
 
 run_tests switch.sh

@@ -114,6 +114,7 @@ import_data() {
 }
 
 main() {
+  say_installation
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
   [[ ($# -eq 2 && $1 =~ ^(export|import)$) || ($# -eq 3 && $1 == import && $3 == --forzar) ]] ||
     fail "Uso: sudo $0 export <archivo.tar.gz> | import <archivo.tar.gz> [--forzar]"
