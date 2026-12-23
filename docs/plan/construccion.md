@@ -2807,7 +2807,9 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
     - cada escritura en una transacción con la operación del módulo, y `processesChanged` después de confirmar;
     - `POST /save` lee el cuerpo con el tamaño máximo del archivo de configuración de seguridad; registra
       `bpmn.checkMs` con `recordMetric`;
-    - «Guardar el mío como copia» crea «<nombre> (copia)», o «(copia N)» si ya está, y guarda en él lo recibido;
+    - «Guardar el mío como copia» crea «<nombre> (copia)», o «(copia N)» si ya está, y guarda en él lo recibido, sin
+      dejar una primera versión vacía; W4 elige cómo (por ejemplo, una operación del módulo que crea con el XML,
+      agregada sin cambiar las demás);
     - la lista y el visor dicen quién cambió el diagrama (también una cuenta dada de baja) y cuándo (`whenText`).
   - **`BpmnError`** responde `{ code, message }` con su estado, donde dice «Con las otras secciones».
   - **Las palabras de los rechazos:** Ferrebress pasa las claves del módulo (`timerEvent`, `subProcess`,
@@ -2815,8 +2817,8 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
   - **El tope:** en `fileKinds.ts`, `bpmn` (`application/vnd.bpmn+xml`; texto UTF-8 sin NUL que empieza con `<`, o con
     su BOM; con el tamaño máximo del archivo de configuración de seguridad como tope). En `deploy/site.caddy`,
     `/api/processes/save` con ese tipo y ese `max_size`, con sus pruebas de `deploy/`.
-  - **La base:** `BpmnTables` en `db/schema.ts`; las dos tablas en `tableKinds.ts` (si C4 está); `db/seed/processes.ts`
-    con dos diagramas de `fixtures/`.
+  - **La base:** `db/seed/processes.ts` con dos diagramas de `fixtures/`. `BpmnTables` en `db/schema.ts`, las dos tablas
+    en `migrate.test.ts`, `db/tables/bpmn.test.ts` y su clase en `tableKinds.ts` ya los dejó W3.
   - **La auditoría,** si H3 está mergeada: `audit(...)` después de cada `allow` que escribe; `src/shared/processes/
     auditTypes.ts` con los cinco tipos de §8 (grupo «Procesos», `processes.deleted` destructivo);
     `src/backend/processes/auditTables.ts` (`bpmn_diagram`, `ignore: ["xml"]`); `auditSummary` con `versionsRemoved`.
@@ -2831,7 +2833,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
   - RF-PN-13: las versiones de «Parámetros» rigen y se recortan; una fila de `param` con el id de un número de seguridad
     no cambia nada y «Parámetros» no lo acepta; lugar lleno con su mensaje;
   - RF-PN-14 (si H3 está): cada acción con su tipo, y el antes y el después sin el XML;
-  - RF-PN-15: `tableKinds.test.ts` (si C4 está); `migrate.test.ts` con las dos tablas; RNF-20: `bpmn.checkMs` registrado;
+  - RNF-20: `bpmn.checkMs` registrado;
     RNF-30: `boundedBodies.test.ts`.
 
 **W5 · Reglas del editor** (RF-PN-03 a RF-PN-05, RF-PN-11; ADR-0051 §3) — L · pendiente
