@@ -13,6 +13,8 @@ Nada de la máquina se escribe en el repositorio. En los comandos se reemplaza:
 | `<subdominio>` | El nombre completo del sitio, por ejemplo `mi-negocio.duckdns.org` |
 | `<correo>` | El correo de la cuenta de Google personal del dueño: el primero autorizado a entrar y el que conserva los roles fijos (`OWNER_EMAIL`) |
 | `<carpeta de sitios>` | La carpeta de sitios que importa el Caddyfile principal, si la máquina la usa |
+| `<ambiente>` | `pruebas` o `produccion`: de cuál son las copias de seguridad de este servidor en Google Drive (ADR-0048 §2). Un servidor nunca cambia de ambiente |
+| `<copia>` | El nombre de una copia de Drive, copiado de lo que muestra `backup-restore.sh lista` |
 | `<usuario admin>`, `<host>` | El usuario con el que entrás por SSH y la dirección de la máquina |
 | `<dueño>/<repositorio>` | El repositorio en GitHub, tal como aparece en su dirección |
 | `<clon>` | La carpeta donde está el clon del repositorio en la máquina |
@@ -80,8 +82,12 @@ Por SSH, con tu usuario administrador, cuando [la imagen está](#2-esperar-la-im
 ```sh
 git -C <clon> pull
 sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --email-again <correo> \
-  --caddy-sites-dir <carpeta de sitios>
+  --ambiente <ambiente> --caddy-sites-dir <carpeta de sitios>
 ```
+
+`--ambiente` prende las copias de seguridad en Google Drive: deja en `env` el nombre de la aplicación y el ambiente
+(`BACKUP_APP`, `BACKUP_ENVIRONMENT`). Sin él, Administración dice que las copias no están configuradas. Si `env` ya
+tiene otro ambiente, el instalador frena: las copias de producción y las de pruebas nunca se mezclan.
 
 El correo va **dos veces, escrito a mano cada vez** (no copiado de una a la otra): si no son iguales, o si
 Ferrebress no lo tomaría como correo, el instalador frena antes de cambiar nada. Después va también en
@@ -435,7 +441,7 @@ Si se filtró: borrarlo, volver a instalar (genera otro) y repetir los pasos 1 y
 ```sh
 sudo rm /home/ferrebress/ntfy-topic
 sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --email-again <correo> \
-  --caddy-sites-dir <carpeta de sitios>
+  --ambiente <ambiente> --caddy-sites-dir <carpeta de sitios>
 ```
 
 ### Volver atrás
@@ -580,25 +586,56 @@ falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
 | Se cae el proceso | systemd lo vuelve a arrancar solo (`Restart=on-failure`) |
 | Se reinicia la máquina | El servicio arranca con ella (`linger`) y se pone al día con `:main` |
 | Se cuelga la máquina | Reiniciarla desde la consola de Oracle |
-| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **La base y las fotos se pierden** mientras no estén las copias de seguridad (ADR-0048, una ampliación): con ellas se recupera la base desde Google Drive, siguiendo [Restaurar una copia de Drive](#restaurar-una-copia-de-drive); las fotos, las planillas y las capturas, no (RNF-01) |
+| Se pierde la máquina | Crear otra (Ampere A1, Ubuntu 24.04), asignarle la IP reservada, preparar su acceso de administración, instalar el Caddy compartido y las otras aplicaciones como estaban, y seguir esta guía desde [Preparar](#1-preparar-una-sola-vez) con los mismos parámetros. **Las fotos se pierden**; la base se recupera desde Google Drive, siguiendo [Restaurar una copia de Drive](#restaurar-una-copia-de-drive); las fotos, las planillas y las capturas, no (RNF-01) |
 
 ### Restaurar una copia de Drive
 
-Cuando estén las copias de seguridad (ADR-0048 §12), por SSH y siempre con la guía a mano:
+Solo por SSH y con esta guía a mano (ADR-0048 §12, RF-CF-14): ninguna pantalla restaura. Hace falta Drive conectado
+en Administración (en una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la
+cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta).
 
-1. `sudo <clon>/deploy/backup-restore.sh lista` muestra las copias buenas de Drive.
-2. `sudo <clon>/deploy/backup-restore.sh <copia>` la baja, la comprueba, para el servicio, deja la base de antes al
-   lado (`<base>.before-<fecha>`), pone la restaurada y arranca.
-   - Una copia **más vieja** que la aplicación instalada la ponen al día las migraciones al arrancar.
-   - Una copia **más nueva** (con una migración que la aplicación no conoce) se rechaza antes de tocar nada: primero
-     desplegar una versión que conozca esa migración y repetir.
+1. **Elegir la copia:**
+   ```sh
+   sudo <clon>/deploy/backup-restore.sh lista
+   ```
+   Muestra las copias de Ferrebress de este ambiente en Drive, de la más nueva a la más vieja, con su tamaño. El
+   nombre dice la fecha y la hora (UTC) y el tipo: `ferrebress-<ambiente>-2026-12-20T0600Z-diaria.db.gz`.
+2. **Restaurarla:**
+   ```sh
+   sudo <clon>/deploy/backup-restore.sh <copia>
+   ```
+   La aplicación la baja de Drive y la comprueba antes de tocar nada: que sea de Ferrebress y de este ambiente (por
+   el nombre), su suma de control, que esté sana, que tenga las filas que tenía y que se ponga al día con las
+   migraciones de la versión instalada. Si algo falla, dice qué y **no cambia nada**. Si pasa: para el servicio,
+   deja la base de antes al lado (`/home/ferrebress/data/ferrebress.db.before-<fecha UTC>`, con sus `-wal` y `-shm`
+   si los tenía), pone la restaurada, arranca y espera que responda. `data/secrets/` (la conexión con Drive, las
+   claves cargadas en Administración) y las fotos no se tocan.
+   - Una copia **más vieja** que la aplicación instalada la ponen al día las migraciones.
+   - Una copia **más nueva** (con una migración que la aplicación no conoce) se rechaza antes de tocar nada:
+     primero desplegar una versión que conozca esa migración y repetir.
+   - Si la aplicación no arranca con la copia, el script lo dice y deja la base de antes donde estaba: para volver
+     a ella, como en [Copias de la base](#copias-de-la-base), con `ferrebress.db.before-<fecha UTC>` en lugar de la
+     copia.
 3. **A mano, después:** revisar los pedidos de supresión de datos que llegaron después de la fecha de la copia (al
    correo de Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de
    supresiones: si no se hace, sus datos vuelven a estar en el sistema.
-4. Todos vuelven a entrar (las sesiones no viajan en la copia).
+4. Todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves no viajan en la copia). En
+   Administración, «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
+   La restauración no queda en la auditoría: no la hizo nadie desde la aplicación.
 
-`probar <copia>` hace lo mismo en una carpeta aparte, sin tocar la base en uso: es el simulacro, recomendado cada 6
-meses. `desde-archivo <archivo.db.gz>` restaura una copia bajada a mano, por ejemplo desde `resguardo-produccion/`.
+**El simulacro**, recomendado cada 6 meses: `sudo <clon>/deploy/backup-restore.sh probar <copia>` hace las mismas
+comprobaciones en una carpeta aparte, sin tocar la base en uso, y dice cuánto tardó.
+
+**Una copia bajada a mano** (por ejemplo, de `resguardo-produccion/`): bajar de Drive los **dos** archivos de la copia
+(`.db.gz` y `.json`), pasarlos al servidor con `scp` a una carpeta tuya y:
+
+```sh
+sudo <clon>/deploy/backup-restore.sh desde-archivo <carpeta>/<copia>
+rm <carpeta>/<copia> <carpeta>/<copia sin .db.gz>.json        # tienen datos de clientes
+```
+
+Una copia de otra aplicación o de otro ambiente se rechaza por su nombre, también traída a mano: el servidor de
+pruebas no restaura copias de producción.
 
 **Recomendación al responsable** (el sistema solo lo recuerda con un aviso): cada mes, copiar en Drive la copia
 mensual a `copias-de-seguridad/ferrebress/resguardo-produccion/` con «Hacer una copia». Esa copia no la puede borrar
