@@ -263,6 +263,42 @@ test_the_ntfy_topic_leaves_env() {
   check "a topic already in its file is kept" "$(cat "$FAKE_HOME/ntfy-topic")" "$(topic_of cd)"
 }
 
+# prepare_files as root runs it, with --ambiente $1 (or none); prints its exit status.
+prepare_with() {
+  local status=0
+  PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
+    source "$DIR/install-common.sh"
+    APP_HOME=$FAKE_HOME ENVIRONMENT=$1
+    prepare_files' _ "$1" >/dev/null 2>&1 || status=$?
+  echo "$status"
+}
+
+backup_names() { grep '^BACKUP_' "$FAKE_HOME/env" | tr '\n' ' '; }
+
+ambiente_status() {
+  local status=0
+  DIR=$DIR bash -euo pipefail -c 'source "$DIR/install-common.sh"; parse_args --domain app.test --ambiente "$1"' _ "$1" \
+    >/dev/null 2>&1 || status=$?
+  echo "$status"
+}
+
+test_ambiente_names_the_copies() {
+  check "--ambiente takes produccion and pruebas, nothing else" \
+    "$(ambiente_status produccion) $(ambiente_status pruebas) $(ambiente_status Pruebas) $(ambiente_status prod)" "0 0 1 1"
+  machine
+  check "ADR-0048 §2: without --ambiente the copies' names stay empty" \
+    "$(prepare_with "") $(backup_names)" "0 BACKUP_APP= BACKUP_ENVIRONMENT= "
+  check "with --ambiente: the app's name and its environment, written by the app's user" \
+    "$(prepare_with pruebas) $(backup_names)$(cat "$FAKE/root-in-home" 2>/dev/null)" \
+    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
+  check "again, the same: nothing repeated" "$(prepare_with pruebas) $(backup_names)" \
+    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
+  check "another environment on the same server stops, and env keeps its own" \
+    "$(prepare_with produccion) $(backup_names)" "1 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
+  check "a later install without --ambiente keeps them" "$(prepare_with "") $(backup_names)" \
+    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
+}
+
 test_data_and_backups_are_closed() {
   machine
   mkdir -p "$FAKE_HOME/data/photos"

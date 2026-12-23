@@ -7,6 +7,7 @@
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
@@ -88,6 +89,9 @@ export const savePaperSales = async (
     }
     return ids;
   });
+  // Each sale took its products out of the stock (RF-AU-05: what the system changed, as counts).
+  const products = sumBy(paper.sales, ({ lines }) => lines.length);
+  auditSummary({ counts: { sales: saleIds.length, products } });
   await confirmReading(c, paper.reading, () => pageAnswer(db, paper));
   events.sendAll("catalogChanged", { version: await catalogVersion(db) });
   return { saleIds };

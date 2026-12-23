@@ -25,14 +25,18 @@ const addCounts = (action: ActionContext, counts: Readonly<Record<string, number
     action.counts[name] = (action.counts[name] ?? 0) + count;
 };
 
+const knownType = <E extends Env>(setup: AuditSetup<E>, type: string): string => {
+  if (!setup.catalog.has(type)) throw new Error(`auditSummary names unknown type ${type}.`);
+  return type;
+};
+
 const addSummary = <E extends Env>(
   setup: AuditSetup<E>,
   action: ActionContext,
   summary: AuditSummary,
 ): void => {
-  const type = summary.type ?? action.type;
-  if (!setup.catalog.has(type)) throw new Error(`auditSummary names unknown type ${type}.`);
-  action.type = type;
+  action.type = knownType(setup, summary.type ?? action.type);
+  action.rejected = summary.rejected ?? action.rejected;
   addCounts(action, summary.counts ?? {});
   action.targets.push(...(summary.targets ?? []));
 };

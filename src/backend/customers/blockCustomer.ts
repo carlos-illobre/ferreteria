@@ -3,6 +3,7 @@
 import type { Context } from "hono";
 import type { InferOutput } from "valibot";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import type { blockCustomerSchema } from "@shared/customers/schemas";
 import type { CustomerAccount } from "@shared/customers/types";
 import { customerNotFound, readAccount } from "./readAccount";
@@ -15,6 +16,8 @@ export const blockCustomer = async (
   const now = clock();
   const exists = await db.selectFrom("customer").select("id").where("id", "=", customerId).executeTakeFirst();
   if (!exists) throw customerNotFound();
+  // The same route unblocks: the person's intent decides the type (ADR-0050 §1).
+  if (!isBlocked) auditSummary({ type: "customers.unblocked" });
   await db
     .updateTable("customer")
     .set({ blocked_at: isBlocked ? now.toISOString() : null })

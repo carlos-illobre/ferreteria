@@ -26,6 +26,7 @@ describe("roles_fixed", () => {
           "fixed.giveSuperAdmin",
           "fixed.removeAccount",
           "backups.manage",
+          "secrets.manage",
           "fixed.editAdmin",
         ],
       },

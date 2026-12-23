@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Gate, Notice, showToast, useViewport } from "@lib/ui/index";
+import { saveConfirmCancelled } from "@features/login/api";
 import { GoogleButton } from "@features/login/components/GoogleButton";
 import { answerConfirm } from "../confirmAgain";
 import { repeatPendingAction } from "../confirmReturn";
@@ -14,10 +15,12 @@ import styles from "./ConfirmLayer.module.css";
 const ASK = "Para este cambio confirmá que sos vos.";
 const BY_GOOGLE = "Entrá otra vez con tu cuenta de Google: volvés a esta pantalla con el cambio listo.";
 
-// The change waiting is not made (lib/http answers it as a save that failed).
+// The change waiting is not made (lib/http answers it as a save that failed). The audit hears it (RF-AU-10) without
+// the layer waiting: a failure there tells nobody.
 const cancel = (): void => {
   answerConfirm(false);
   showToast({ text: "No se hizo el cambio", icon: "undo-2" });
+  void saveConfirmCancelled().catch(() => undefined);
 };
 
 // Back from Google with the change ready: one more touch saves it.

@@ -1,7 +1,7 @@
 // ADR-0032 §4–6, ADR-0041 §6, src/CONVENTIONS.md «deploy/»: the deploy and CI scripts pass `shellcheck -x`, and
 // the install's templates, checks and file steps, ntfy-listen.sh, install-caddy.sh, switch.sh (with a real
-// database, through the host's python3) and signature.sh, each for this app and another one (deploy/test-kit.sh),
-// tools/ci/changes.mjs (with real git repositories), tools/ci/url-dependencies.mjs and tools/ci/image-sha.mjs pass
+// database, through the host's python3), signature.sh and backup-restore.sh (ADR-0048 §12), each for this app and
+// another one (deploy/test-kit.sh), tools/ci/changes.mjs (with real git repositories), tools/ci/url-dependencies.mjs and tools/ci/image-sha.mjs pass
 // their tests, and so does the Drive probe (tools/drive-probe/, ADR-0048 §13), its Node files at 100 % coverage
 // (ADR-0046) and its run.sh for this app and another one. A missing
 // tool fails in CI; elsewhere the step is skipped with a notice.
@@ -55,6 +55,11 @@ const steps = [
   { name: "pruebas de install-caddy.sh", tools: ["bash"], run: ["bash", "deploy/install-caddy_test.sh"] },
   { name: "pruebas de switch.sh", tools: ["bash", "python3"], run: ["bash", "deploy/switch_test.sh"] },
   { name: "pruebas de signature.sh", tools: ["bash"], run: ["bash", "deploy/signature_test.sh"] },
+  {
+    name: "pruebas de backup-restore.sh",
+    tools: ["bash", "flock"],
+    run: ["bash", "deploy/backup-restore_test.sh"],
+  },
 ];
 
 const has = (tool) => spawnSync(tool, ["--version"], { stdio: "ignore" }).status === 0;

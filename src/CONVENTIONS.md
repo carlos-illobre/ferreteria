@@ -189,9 +189,14 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   a type of action declared in `src/shared/<f>/auditTypes.ts` (`auditTypes`, joined by glob in
   `@shared/audit/auditTypeCatalog`) and the tables the person changes by hand, declared in
   `src/backend/<f>/auditTables.ts` (`auditTables`, joined in `app/auditTables.ts`; with `personal`, every other column
-  in `notPersonal`). A `GET` that does an action (Google's returns) gets one too. The handler has no audit code but
-  `auditSummary(...)` when the system changes more than what was touched. `app/audit.ts` is the one file that plugs
-  the module in (`audit`, `auditSummary`); reads, start and daily tasks, backups and seeds are never recorded.
+  in `notPersonal`). A `GET` that does an action (Google's returns) gets one too, and so do the sign-in's public routes
+  that are actions (the sign-in module leaves the session in the context). A step that only prepares an action (a
+  WebAuthn challenge, Google's address, the computer's code and its wait, a capture uploaded before a report) gets
+  none: the action it prepares has its own. The handler has no audit code but `auditSummary(...)` when the system
+  changes more than what was touched, when the result decides the type, or with `rejected: "<code>"` when a refusal
+  is no error answer (a redirect, «Cancelar»). A phrase names a target with `@shared/audit/targetName`.
+  `app/audit.ts` is the one file that plugs the module in (`audit`, `auditSummary`); reads, start and daily tasks,
+  backups and seeds are never recorded.
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`
   (`userId`, `email`, `device`), `c.var.recordMetric(name, value)` (a sample of an RNF-20 indicator: `catalog.bytes`,
   `time.photoRead`, ADR-0024). Business day: `businessDay(c.var.clock())`, Argentina's (ADR-0023 §5); its time,
@@ -209,7 +214,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   health, data, database, caps, headers) lives in `deploy/app.conf`, the Caddy site, the Dockerfile, `env.example`
   and `app-setup.sh`; no generic script names the app (`deploy/README.md`, «Usar esta carpeta en otro proyecto»).
   Scripts: bash, `set -euo pipefail`, idempotent, non-interactive, pass `shellcheck -x` (`pnpm checks`, with the
-  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh` and `signature.sh`, each also run for
+  tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh`, `signature.sh` and `backup-restore.sh`, each also run for
   another app, `deploy/test-kit.sh`); `tools/ci/` (what a range of commits changed, for the workflows; the audit
   of dependencies installed from an address) too, tested with `node --test`; on the shared machine they only add
   (a Caddy site imported, firewall rules inserted), never replace nor touch other users, containers or services,
@@ -414,3 +419,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Hacer una copia / La toma (solo los datos del negocio) / Una copia a medias al arrancar | `runCopy` (`CopyOutcome`, `prepareCopy`, `sendCopy`) / `takeSnapshot`, `snapshotFacts` (`db/backupSnapshot`) / `freeInterrupted` (motivo `interrupted`) |
 | Prueba de restauración / Las dos copias que prueba / Comprobar una copia bajada | `runRestoreTest` (`TestOutcome`) / `testedCopies` (`copyWords`: «La copia anual de 2027») / `checkCopy` (`data/restore-test/`) |
 | Quién pide la copia (en el horario, la de cierre, a mano) / El tipo de cada copia / Retención / Lo que sigue a una copia buena (copias que faltan, rearmar `backup_run`, la papelera) | `CopyRequest` (`frequent`, `closing`, `manual`) / `copyKindOf` (`pastRuns`) / `retention` (`keepOf`, `surplusOf`, `annualUntil`) / `tidyDrive` (`compareDriveCopies`, `trimCopies`); avisos `noticeAnnualSoon`, `noticeSafekeep` |
+| Restaurar por SSH (`lista`, el simulacro `probar`, restaurar, `desde-archivo`) / Lo que hace la aplicación al restaurar / El aviso al arrancar | `deploy/backup-restore.sh` → `backupRestore.js` (`restoreCommand`, `restoreOrderOf`; `drillRestore` en `data/restore-drill/`) / `prepareRestore` (`restoreProblem`, `fetchCopy`; fila `restore` con `is_notified` 0, en `data/.restore/`) / `restoreNotices` |
+| Estado de «Copias de seguridad» / Hacer una copia ahora / «Ya se está haciendo una copia» / La pantalla se pone al día | `backupOf` (`runsShown`, `driveShown`, `nextShown`, `settingsShown`) / `copyNow` (`startCopy`) / `isAlreadyRunning` / event `backupChanged` |
+| Claves de servicios (permiso) / Una clave de la pantalla (su archivo, su variable de `env`, su largo máximo) | `secrets.manage` / `secretCatalog` (`SecretId`, `declareSecrets`; `@shared/secrets`) |
+| Cargada, en la configuración del servidor, sin cargar / Prueba antes de guardar y su rechazo / Su tiempo máximo | `SecretState` (`loaded`, `server`, `missing`) / `SaveSecretAnswer` (`SecretRefusal`: `rejected`, `noAccess`, `unreachable`, `needsRepo`) / `secretTestSeconds` (`secretSettings`) |
+| Aviso de una clave cargada, reemplazada o borrada | `secretLoaded`, `secretReplaced`, `secretDeleted` (`secretNoticeKinds`, lugar `secrets`) |

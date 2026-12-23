@@ -1,0 +1,50 @@
+// P-23 Claves de servicios (/secrets, RF-CF-16, ADR-0049 §3): the approved look of the screen, its windows and its
+// states. The mock backend takes the state from ?secrets=<scenario>; a key with «vencida» in it is refused.
+import { test, type Page } from "@playwright/test";
+import { open, type Mode } from "./open";
+import { shot } from "./shot";
+
+const openSecrets = (page: Page, query = "", mode: Mode = "light"): Promise<void> =>
+  open(page, `/secrets${query}`, { mode, ready: "Cómo se cuidan" });
+
+for (const mode of ["light", "dark"] as const) {
+  test(`default, ${mode}`, async ({ page }) => {
+    await openSecrets(page, "", mode);
+    await shot(page, "secrets-default");
+  });
+}
+
+// ADR-0049 §3.6: only in the server's configuration; RF-LP-02: the GitHub key waits for the project.
+for (const [query, name] of [
+  ["?secrets=server", "secrets-server"],
+  ["?secrets=empty", "secrets-empty"],
+]) {
+  test(`state ${name}`, async ({ page }) => {
+    await openSecrets(page, query);
+    await shot(page, name);
+  });
+}
+
+test("load a key", async ({ page }) => {
+  await openSecrets(page);
+  await page.getByRole("button", { name: "Cargar", exact: true }).click();
+  await page.getByRole("dialog").waitFor();
+  await shot(page, "secrets-load");
+});
+
+// ADR-0049 §3.5: the test fails, nothing is kept and the screen says why.
+test("a key refused", async ({ page }) => {
+  await openSecrets(page);
+  await page.getByRole("button", { name: "Reemplazar" }).click();
+  await page.getByLabel("La clave", { exact: true }).fill("clave-vencida");
+  await page.getByRole("button", { name: "Probar y guardar" }).click();
+  await page.getByText("no aceptó").waitFor();
+  await shot(page, "secrets-refused");
+});
+
+test("delete asks first", async ({ page }) => {
+  await openSecrets(page);
+  await page.getByRole("button", { name: "Borrar", exact: true }).click();
+  await page.getByRole("dialog").waitFor();
+  await shot(page, "secrets-delete");
+});

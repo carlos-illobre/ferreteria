@@ -62,7 +62,22 @@ const copyWithNotices = async (
   return outcome;
 };
 
-export const runCopy = async (context: CopyContext, request: CopyRequest): Promise<CopyOutcome> => {
+const finishCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<CopyOutcome> => {
+  try {
+    return await copyWithNotices(run, settings);
+  } catch (error) {
+    await copyFailed(run, error);
+    return "failed";
+  } finally {
+    await rm(run.work, { recursive: true, force: true });
+  }
+};
+
+// A copy that took the slot, and the rest of it on its way; or why none started.
+export type StartedCopy = { done: Promise<CopyOutcome> } | "busy" | "unconfigured";
+
+// «Hacer una copia ahora» answers once the copy holds the slot, so the state already shows it running (C16).
+export const startCopy = async (context: CopyContext, request: CopyRequest): Promise<StartedCopy> => {
   const target = copyTargetOf(context.env);
   if (!target) return "unconfigured";
   const startedAt = context.clock();
@@ -75,13 +90,10 @@ export const runCopy = async (context: CopyContext, request: CopyRequest): Promi
   });
   if (runId === null) return "busy";
   const work = join(dirname(context.filesDir), "backup-tmp");
-  const run: CopyRun = { ...context, target, kind, runId, startedAt, work };
-  try {
-    return await copyWithNotices(run, settings);
-  } catch (error) {
-    await copyFailed(run, error);
-    return "failed";
-  } finally {
-    await rm(work, { recursive: true, force: true });
-  }
+  return { done: finishCopy({ ...context, target, kind, runId, startedAt, work }, settings) };
+};
+
+export const runCopy = async (context: CopyContext, request: CopyRequest): Promise<CopyOutcome> => {
+  const started = await startCopy(context, request);
+  return typeof started === "string" ? started : started.done;
 };

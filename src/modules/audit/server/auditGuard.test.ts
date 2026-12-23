@@ -99,6 +99,23 @@ describe("audit", () => {
     });
   });
 
+  it("RF-AU-10: auditSummary's rejected makes an answer that is no error rejected, with that code", async () => {
+    const host = await auditTestHost();
+    expect(
+      await act(host, async (c) => {
+        host.kit.auditSummary({ rejected: "cancelled" });
+        host.kit.auditSummary({ counts: { lines: 1 } });
+        return c.redirect("/back");
+      }),
+    ).toBe(302);
+    expect(await act(host, async () => undefined)).toBe(200);
+    const entries = await writtenEntries(host.db);
+    expect(entries.map(({ outcome, outcome_code }) => [outcome, outcome_code])).toEqual([
+      ["rejected", "cancelled"],
+      ["done", null],
+    ]);
+  });
+
   it("RF-AU-20: auditSummary with an undeclared type fails the action", async () => {
     const host = await auditTestHost();
     expect(await act(host, async () => host.kit.auditSummary({ type: "notes.unknown" }))).toBe(500);

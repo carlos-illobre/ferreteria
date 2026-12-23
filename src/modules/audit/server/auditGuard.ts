@@ -16,22 +16,26 @@ export interface AuditOptions {
 
 export type AuditGuard<E extends Env> = (type: AuditTypeId, options?: AuditOptions) => MiddlewareHandler<E>;
 
-// The code of an error answer ({ code, message }, as the host answers its refusals), if it has one.
-const endingOf = async (response: Response): Promise<AuditEnding> => {
+// The code of an error answer ({ code, message }, as the host answers its refusals), if it has one; a refusal
+// auditSummary named stands for the code of an answer that is no error, and makes it rejected.
+const endingOf = async (
+  response: Response,
+  rejected: string | null,
+): Promise<AuditEnding & { outcome: "done" | "rejected" }> => {
   const { status } = response;
-  if (status < 400) return { status, code: null };
+  if (status < 400) return { status, code: rejected, outcome: rejected === null ? "done" : "rejected" };
   const body: unknown = await response
     .clone()
     .json()
     .catch(() => null);
   const code = (body as { code?: unknown } | null)?.code;
-  return { status, code: typeof code === "string" ? code : null };
+  return { status, code: typeof code === "string" ? code : null, outcome: "rejected" };
 };
 
 const writeEntry = async <E extends Env>(c: Context<E>, setup: AuditSetup<E>, action: ActionContext) => {
   const userId = setup.whoOf(c);
   if (userId === null) return;
-  const ending = await endingOf(c.res);
+  const ending = await endingOf(c.res, action.rejected);
   if (setup.skip(c, ending)) return;
   const where = setup.whereOf(c);
   const reasons = await setup.reasonsOf(c, action.permissions);
@@ -49,7 +53,7 @@ const writeEntry = async <E extends Env>(c: Context<E>, setup: AuditSetup<E>, ac
     type_group: group,
     device_at: where.deviceAt,
     reasons: JSON.stringify(reasons),
-    outcome: ending.status < 400 ? "done" : "rejected",
+    outcome: ending.outcome,
     outcome_code: ending.code,
     summary: counts,
   };
