@@ -73,7 +73,8 @@ depende de él.
   servicio (RNF-16), **sin corte**, y los cambios grandes de base de datos, fuera de la ventana
   (ADR-0021).
 - **RNF-18** `[SI]` Hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
-  (Constitución 8.1). `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
+  (Constitución 8.1). `[SI?]` Cuando haya producción, en su máquina va también **preproducción**, una instalación
+  aparte con las copias de producción y sin copias propias (RF-CF-21 a RF-CF-26, RNF-32, ADR-0057). `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
   empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos: antes hay que sumar las
   reglas de producción (dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana,
   respaldos). Al armar producción se deciden también, con el dueño: cómo pasa una versión de pruebas a
@@ -162,6 +163,11 @@ depende de él.
   ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
   aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
   Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
+- **RNF-32** `[SI?]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
+  contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del
+  contenedor ni nada que corra por reloj; una sola base de antes guardada; antes de restaurar comprueba que quede el
+  espacio libre mínimo de las copias (ADR-0048 §8), porque el disco es el mismo que usan las copias de producción. En
+  reposo no usa CPU (RNF-27).
 - **RNF-30** `[OK]` **Entradas acotadas:** nada que mande un cliente puede trabar el servidor, llenarle la
   memoria ni guardar datos sin tope (ADR-0043 §5).
   - Planillas: una .xlsx se descomprime primero para medirla; no puede pasar de **50 MB** descomprimida ni de

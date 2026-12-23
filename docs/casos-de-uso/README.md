@@ -33,6 +33,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-20](CU-20-copias-de-seguridad.md) | Copias de seguridad (ampliación) | CF-05 a 15, 18 a 20 | CU-19 | CU-02 |
 | [CU-21](CU-21-auditoria.md) | Auditoría: quién hizo qué (ampliación) | AU-01 a 22 | CU-19, CU-20 | CU-02, CU-03; todos (cada ruta que cambia algo declara su acción) |
 | [CU-22](CU-22-procesos-del-negocio.md) | Procesos del negocio: diagramas BPMN (ampliación) | PN-01 a 21 | CU-19 | CU-02, CU-20, CU-21 |
+| [CU-23](CU-23-preproduccion.md) | Preproducción (ampliación) | CF-21 a 26 | CU-20 | — |
 
 - **Dura:** el CU necesita el código o los datos del otro para funcionar.
 - **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de
@@ -76,6 +77,7 @@ graph LR
   CU02 -.-> CU20
   CU19 --> CU21[CU-21 Auditoría]
   CU20 --> CU21
+  CU20 --> CU23[CU-23 Preproducción]
 ```
 Línea continua: dependencia dura. Punteada: blanda.
 
@@ -95,6 +97,7 @@ Según las dependencias duras. Dentro de una ola, los CU se pueden hacer en para
 | Ampliación | CU-20, después de CU-19 |
 | Ampliación | CU-21, después de las copias de seguridad (CU-20) |
 | Ampliación | CU-22, en cualquier momento: CU-19 ya está |
+| Ampliación | CU-23, con CU-20 construido (su restauración por SSH) |
 
 **Condición previa al paralelismo:** el **modelo de datos común** (producto, lista, movimiento de stock,
 venta, pedido, anomalía, parámetro) lo deja completo la tarea B2 del
