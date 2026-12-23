@@ -1,9 +1,8 @@
-// CU-02 RF-CF-02..04 (with the shop's hours), CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
+// CU-02 RF-CF-02..04 (with the shop's hours), RF-CF-16, CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
 // same exports.
 import { http } from "@lib/http/http";
-import type { AdminParts, AuthorizedUser, ParamValues } from "@shared/admin/types";
+import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import type { ShopHours } from "@shared/shopHours/shopHours";
-import type { PublicData } from "./publicData";
 
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
@@ -46,6 +45,6 @@ export const saveRoleSteps = (
     ({ roleId }) => onSaved(roleId),
   );
 
-// ADR-0049 §4: «Datos públicos». Until T2 keeps them in the database the server sends none, and the screen shows no
-// such group.
-export const getPublicData = async (): Promise<PublicData | null> => null;
+// RF-CF-16 ADR-0049 §4: «Datos públicos» changed, for everyone; it answers both in use.
+export const savePublicData = (changed: Partial<PublicData>): Promise<PublicData> =>
+  http.post("/api/admin/publicData", changed);
