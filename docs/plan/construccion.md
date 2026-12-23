@@ -1438,7 +1438,7 @@ graph LR
   T5 --> S3
 ```
 
-**D7 · Diseño: claves de servicios y datos públicos** (RF-CF-16, RF-US-29, ADR-0049 §3 y §4) — M · pendiente
+**D7 · Diseño: claves de servicios y datos públicos** (RF-CF-16, RF-US-29, ADR-0049 §3 y §4) — M · hecha
 - **Depende de:** C2.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16), `docs/ux/lineamientos.md`, ADR-0049; permisos.md;
   `features/admin/`, `features/roles/`.
@@ -1458,7 +1458,7 @@ graph LR
 - **Listo cuando:** el responsable aprueba las capturas, el nombre de la pantalla y la fila del permiso, y las visuales
   nuevas están en `tests/visual/secrets.spec.ts` y en la de Administración.
 
-**T1 · Contrato de los secretos** (RF-CF-16, RF-US-15, ADR-0049 §3) — S · pendiente
+**T1 · Contrato de los secretos** (RF-CF-16, RF-US-15, ADR-0049 §3) — S · hecha
 - **Depende de:** C2. La fila del permiso, como la aprueba D7. Si T1 termina antes, su PR espera esa aprobación.
 - **Lee:** ADR-0049, ADR-0047 §1, §8 y §9; `src/shared/notices/`, `src/shared/admin/permissions.ts`.
 - **Dueña de:**
