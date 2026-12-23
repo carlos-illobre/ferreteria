@@ -2734,7 +2734,7 @@ hecha
   no queda); `pnpm size` igual que antes: nada entra en la primera carga (RF-PN-21, RNF-12).
 
 **W2 · Modelo y XML BPMN** (RF-PN-02 a RF-PN-04, RF-PN-11, RF-PN-13, RF-PN-19, RF-PN-20, RF-PN-21; ADR-0051 §2, §6, §7
-y §10) — L · pendiente
+y §10) — L · hecha
 - **Depende de:** W1.
 - **Lee:** ADR-0051 §1, §2, §6, §7, §9 y §10; procesos.md; `src/modules/access/shared/` (la forma); el README de `saxen`.
 - **Dueña de:**
