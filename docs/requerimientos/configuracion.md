@@ -67,9 +67,10 @@ Diseño técnico:
   conservación legal); todo N en Administración, dentro de límites. Las más viejas se borran solas; nunca la última
   buena ni una anual antes de tiempo. N días antes de borrar una anual (inicial 30, entre 7 y 90), avisa para que, si
   hace falta, se guarde a mano; la base viva conserva toda la historia, así que se pierde solo la foto de ese día.
-  Pruebas también hace copias, con retención corta y sin anuales.
+  Pruebas también hace copias, con retención corta y sin anuales. Preproducción no hace copias (RF-CF-23).
 - **RF-CF-11** `[SI]` **Sin mezclar:** las copias de cada aplicación y de cada ambiente quedan en su propia carpeta
-  y no las puede ver ni tocar otra aplicación ni otro ambiente. Antes de subir, el sistema comprueba que la carpeta
+  y no las puede ver ni tocar otra aplicación ni otro ambiente. Cada ambiente restaura solo las suyas, salvo
+  preproducción, que restaura solo las de producción (RF-CF-24). Antes de subir, el sistema comprueba que la carpeta
   es la suya; si no, no sube y abre una anomalía. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
 - **RF-CF-12** `[OK]` **Estado en Administración:** la cuenta conectada (sin el correo), la última copia (cuándo,
   tamaño, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
@@ -89,7 +90,8 @@ Diseño técnico:
   guía de operación, que comprueban la copia antes de usarla y dejan la base anterior al lado. Una copia más vieja
   que la aplicación se pone al día con las migraciones al arrancar; una más nueva se rechaza. Después de restaurar,
   la guía pide volver a borrar a mano a quienes pidieron la supresión de sus datos después de la fecha de la copia. Ninguna pantalla
-  ofrece restaurar. El simulacro de restauración también es por SSH.
+  ofrece restaurar. El simulacro de restauración también es por SSH. En preproducción, con una copia de producción
+  (RF-CF-24).
 - **RF-CF-15** `[OK]` **Sin cifrar en el MVP** (decisión del responsable): quien entre a la cuenta de Google ve los
   datos del negocio. Mitigaciones: verificación en dos pasos en la cuenta, la carpeta sin compartir y el aviso en
   Privacidad (RF-US-13). En tránsito, siempre cifrado (HTTPS). El cifrado en reposo con la passkey del responsable
@@ -103,6 +105,38 @@ Diseño técnico:
   restauraciones con su resultado. Quién cambió un ajuste, conectó o desconectó Drive o pidió una copia a mano queda
   en la auditoría (RNF-25, [auditoria.md](auditoria.md)). Una restauración hecha por la terminal no queda en la
   auditoría: deja su aviso en Administración (RF-AU-02).
+
+## Preproducción (ampliación, CU-23)
+
+Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
+
+- **RF-CF-21** `[SI]` **Tercer ambiente, preproducción:** además de pruebas y producción, una instalación de
+  preproducción para probar con los datos de producción sin mezclarlos con los de pruebas, y para probar una versión
+  nueva contra los datos reales antes de que llegue a producción. Vive en el servidor de producción, como una
+  instalación aparte: su carpeta, sus datos, su usuario del sistema, su dirección, su nombre y su archivo de
+  configuración. No comparte nada con la instalación de producción salvo la máquina. **Todas sus pantallas muestran
+  la franja «Preproducción»**, en la computadora y en el celular, para que nadie la confunda con producción.
+- **RF-CF-22** `[SI]` **Quién entra:** solo las cuentas que autoriza el responsable, como en producción: la lista de
+  correos autorizados de su base (la que llega con la copia de producción) y el ancla del SuperAdministrador
+  (RF-US-30). Tiene su propio cliente de Google para el ingreso, como cada ambiente (RNF-18).
+- **RF-CF-23** `[SI]` **Sin copias propias:** preproducción no conecta Google Drive, no hace copias ni pruebas de
+  restauración y no abre las anomalías ni los avisos de las copias. Sus datos se descartan: se reemplazan con la
+  próxima copia de producción, y la guía pide vaciarlos al terminar cada prueba. La parte «Copias de seguridad» de
+  Administración dice «Este ambiente no hace copias: sus datos se descartan.», sin botones.
+- **RF-CF-24** `[SI]` **Restaura copias de producción, y solo ahí:** el simulacro y la restauración de preproducción
+  aceptan una copia de producción, y solo esa; en el servidor de pruebas una copia de producción se rechaza siempre, y
+  producción restaura solo las suyas. La copia la baja la instalación de producción de la misma máquina, por la
+  terminal, sin pasar por otra computadora, y se comprueba como cualquier restauración (RF-CF-14). Antes de
+  restaurar, preproducción comprueba que al servidor le quede el espacio libre mínimo de las copias; guarda una sola
+  base de antes. Las órdenes que cambian la base piden el nombre de la instalación, así no se restaura en la
+  equivocada.
+- **RF-CF-25** `[SI]` **Cómo llega una versión:** preproducción no toma sola cada versión nueva. El responsable pone
+  por la terminal la versión de `main` que quiere probar (solo una publicada y firmada desde `main`, nunca una rama);
+  al arrancar, sus migraciones corren sobre los datos reales; si no arranca, vuelve sola a la anterior. Probada, la
+  misma versión pasa a producción por el paso del dueño (RNF-18).
+- **RF-CF-26** `[SI]` **Nada sale del servidor:** preproducción no tiene el aviso de despliegue ni acceso a Drive, y
+  no se le cargan el token de GitHub ni claves de IA salvo que una prueba los necesite: los datos reales no salen de la
+  máquina. Sin esas claves, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
 
 ## Secretos y números de seguridad (ADR-0049)
 
