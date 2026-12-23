@@ -1,6 +1,6 @@
 // RF-PN-05, RF-PN-16, CU-22 steps 3 and 4: the buttons beside the chosen element (padActions), at screen size over
-// the drawing, coming in one after the other. Connecting starts on press, so the line follows the pointer; the rest
-// act on click. A chosen lane also gets a handle on its bottom edge to make it taller or shorter.
+// the drawing, coming in one after the other; 44 px and further apart for a finger (RNF-06). Connecting starts on
+// press, so the line follows the pointer; the rest act on press too.
 import type { JSX } from "preact";
 import type { Bounds } from "../shared/types";
 import type { BpmnCanvasTexts } from "./canvasTexts";
@@ -8,9 +8,14 @@ import type { PadAction } from "./padActions";
 import { padLayout } from "./padLayout";
 import type { ScreenSize } from "./viewport";
 
-const size = 28;
+// A button's side and gap and its icon's scale, for the mouse and for a finger.
+const looks = {
+  mouse: { size: 28, gap: 4, icon: 1 },
+  touch: { size: 44, gap: 8, icon: 1.3 },
+};
+const iconSide = 20;
 
-// Each icon in a 20 × 20 box.
+// Each icon in an iconSide × iconSide box.
 const icons: Record<PadAction, JSX.Element> = {
   task: <rect class="bpmnPadIconLine" x="3" y="5" width="14" height="10" rx="3" />,
   exclusive: (
@@ -38,11 +43,21 @@ export interface ElementPadProps {
   box: Bounds;
   screen: ScreenSize;
   texts: BpmnCanvasTexts;
+  isTouch: boolean;
   onAction: (action: PadAction, event: PointerEvent) => void;
 }
 
-export const ElementPad = ({ actions, box, screen, texts, onAction }: ElementPadProps): JSX.Element => {
-  const places = padLayout(actions.length, { size, box, screen });
+export const ElementPad = ({
+  actions,
+  box,
+  screen,
+  texts,
+  isTouch,
+  onAction,
+}: ElementPadProps): JSX.Element => {
+  const { size, gap, icon } = isTouch ? looks.touch : looks.mouse;
+  const places = padLayout(actions.length, { size, gap, box, screen });
+  const inset = (size - iconSide * icon) / 2;
   return (
     <g class="bpmnPad">
       {actions.map((action, at) => (
@@ -59,7 +74,7 @@ export const ElementPad = ({ actions, box, screen, texts, onAction }: ElementPad
         >
           <g class="bpmnPadFace">
             <rect class="bpmnPadBack" width={size} height={size} rx="8" />
-            <g transform="translate(4 4)">{icons[action]}</g>
+            <g transform={`translate(${inset} ${inset}) scale(${icon})`}>{icons[action]}</g>
           </g>
         </g>
       ))}

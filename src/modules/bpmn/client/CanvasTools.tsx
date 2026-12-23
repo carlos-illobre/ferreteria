@@ -33,13 +33,21 @@ export const CanvasTools = ({ model, store, pointer, texts }: ToolsProps): JSX.E
     <LaneHandle
       box={screenBox(tools.lane, state.view)}
       label={texts.resizeLane}
+      isTouch={pointer.isTouch}
       onPress={(event) => pointer.onLaneHandle(tools.id, event)}
     />
   );
   return (
     <g class="bpmnTools" key={state.selected.join(" ")}>
       {lane}
-      <ElementPad actions={tools.actions} box={box} screen={size} texts={texts} onAction={pointer.onPad} />
+      <ElementPad
+        actions={tools.actions}
+        box={box}
+        screen={size}
+        texts={texts}
+        isTouch={pointer.isTouch}
+        onAction={pointer.onPad}
+      />
     </g>
   );
 };

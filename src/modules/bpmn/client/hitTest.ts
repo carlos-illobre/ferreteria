@@ -1,6 +1,7 @@
 // What is under a point of the drawing (ADR-0051 §3), the one drawn on top: a node (its shape, with its name) or an
 // annotation, then a line within the tolerance, then a lane, then the participant. Events are circles and gateways
-// diamonds; tolerance widens every shape and line alike (more for a finger). null on the empty background.
+// diamonds; reach widens shapes and lines apart (a finger reaches lines further, RNF-06), and a shape hit wins over a
+// line hit. null on the empty background.
 import { laneBounds } from "../shared/laneBounds";
 import type { BpmnModel, BpmnNode, Bounds, NodeKind, Point } from "../shared/types";
 import { boxHolds, centreOf } from "./boxGeometry";
@@ -42,14 +43,24 @@ const onLine = (waypoints: Point[], point: Point, tolerance: number): boolean =>
     return b !== undefined && distanceToSegment(a, b, point) <= tolerance;
   });
 
-export const hitTest = (model: BpmnModel, point: Point, tolerance = 4): string | null => {
+// How far, in the drawing, a point still reaches a shape and a line.
+export interface HitReach {
+  shape: number;
+  line: number;
+}
+
+export const hitTest = (
+  model: BpmnModel,
+  point: Point,
+  reach: HitReach = { shape: 4, line: 4 },
+): string | null => {
   // The last drawn is on top: annotations over nodes, associations over flows, each in its order.
   const shapes = [
-    ...model.nodes.filter((node) => onShape(node, point, tolerance)),
-    ...model.annotations.filter(({ bounds }) => boxHolds(grown(bounds, tolerance), point)),
+    ...model.nodes.filter((node) => onShape(node, point, reach.shape)),
+    ...model.annotations.filter(({ bounds }) => boxHolds(grown(bounds, reach.shape), point)),
   ].reverse();
   const lines = [...model.flows, ...model.associations]
-    .filter(({ waypoints }) => onLine(waypoints, point, tolerance))
+    .filter(({ waypoints }) => onLine(waypoints, point, reach.line))
     .reverse();
   const lanes = model.participants.flatMap(laneBounds).filter(({ bounds }) => boxHolds(bounds, point));
   const pools = model.participants.filter(({ bounds }) => boxHolds(bounds, point));

@@ -10,11 +10,12 @@ import { addNode } from "./addNode";
 import { type CanvasState, type Drag, canvasState } from "./canvasState";
 import { boxHolds } from "./boxGeometry";
 import { hitTest } from "./hitTest";
-import { hitReach, type PointerAt } from "./pointerAt";
+import { type PointerAt, reachAt } from "./pointerAt";
 
 export interface Press {
   at: PointerAt;
   isShift: boolean;
+  isTouch: boolean;
   isEdit: boolean;
   limits: BpmnLimits;
 }
@@ -64,7 +65,7 @@ export const pressCanvas = (state: CanvasState, press: Press): Accepted => {
   if (!isEdit) return { state: { ...state, drag: pan }, refusal: null };
   if (state.creating) return place(state, press);
   const model = canvasState.shown(state);
-  const hit = hitTest(model, at.drawing, hitReach / state.view.scale);
+  const hit = hitTest(model, at.drawing, reachAt(state.view.scale, press.isTouch));
   if (!hit) return { state: { ...state, selected: [], naming: null, drag: pan }, refusal: null };
   const selected = chosenWith(state.selected, hit, isShift);
   const drag = dragOn(model, selected, { id: hit, at, pan });
