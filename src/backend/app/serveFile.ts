@@ -14,16 +14,16 @@ import type { PermissionId } from "@modules/access/shared/types";
 import { accessSetup } from "./access";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import { fileKinds, type FileKind } from "./fileKinds";
+import { fileKinds, storedFileKinds, type StoredFileKind } from "./fileKinds";
 import { fileReaders } from "./fileReaders";
 
-const namePattern = new RegExp(`^[0-9a-f]{64}\\.(${Object.keys(fileKinds).join("|")})$`);
+const namePattern = new RegExp(`^[0-9a-f]{64}\\.(${storedFileKinds.join("|")})$`);
 
 const notFound = (): ApiError => new ApiError(404, "file_not_found", "The file does not exist.");
 
 // The kind of a stored file by its name; anything else is not found.
-const storedKind = (c: Context<AppEnv>, name: string): FileKind => {
-  const kind = namePattern.exec(name)?.[1] as FileKind | undefined;
+const storedKind = (c: Context<AppEnv>, name: string): StoredFileKind => {
+  const kind = namePattern.exec(name)?.[1] as StoredFileKind | undefined;
   if (!kind || !existsSync(join(c.var.filesDir, name))) throw notFound();
   return kind;
 };

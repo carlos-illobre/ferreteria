@@ -5,39 +5,14 @@ import type { DiagramDraft, DiagramRef } from "../shared/diagramSchemas";
 import { emptyModel } from "../shared/emptyModel";
 import { writeBpmn } from "../shared/writeBpmn";
 import type { BpmnWrite } from "./bpmnWrite";
-import { diagramNameKey } from "./diagramNameKey";
-import { diagramRefusals } from "./diagramRefusals";
-import { requireSpace } from "./requireSpace";
+import { insertDiagram } from "./insertDiagram";
 import { writtenXml } from "./writtenXml";
 
 export const createDiagram = async (
   write: BpmnWrite,
   { id, draft }: { id: string; draft: DiagramDraft },
 ): Promise<DiagramRef> => {
-  const { xml, xmlBytes, xmlSha256, elements } = await writtenXml(
-    write,
-    writeBpmn(emptyModel(), write.exporter),
-  );
-  // The unique name_key decides, so two creations with the same name at once never both enter.
-  const { numInsertedOrUpdatedRows } = await write.db
-    .insertInto("bpmn_diagram")
-    .values({
-      id,
-      name: draft.name,
-      name_key: diagramNameKey(draft.name),
-      description: draft.description,
-      xml,
-      xml_bytes: xmlBytes,
-      xml_sha256: xmlSha256,
-      elements,
-      version: 1,
-      created_at: write.now,
-      updated_at: write.now,
-      updated_by: write.userId,
-    })
-    .onConflict((conflict) => conflict.column("name_key").doNothing())
-    .executeTakeFirstOrThrow();
-  if (numInsertedOrUpdatedRows === 0n) throw diagramRefusals.nameTaken();
-  await requireSpace(write);
+  const written = await writtenXml(write, writeBpmn(emptyModel(), write.exporter));
+  await insertDiagram(write, { id, draft, written });
   return { id, version: 1 };
 };

@@ -49,6 +49,9 @@ muestran: quien tiene esos permisos los ve ahí.
 | Claves de servicios (P-23) | `secrets.manage` | Claves de servicios | Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos). Las claves nunca se ven. | — | exclusivo | — |
 | Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a los roles que no son fijos. | — | Administrador | CU-19 |
 | | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo). | — | exclusivo | CU-19 |
+| Procesos (P-24) | `processes.view` | Ver procesos | Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o imagen. | — | — | CU-22 |
+| | `processes.edit` | Cambiar procesos | Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y volver a una versión anterior. | `processes.view` | — | CU-22 |
+| | `processes.delete` | Borrar procesos | Borrar diagramas con todas sus versiones. | `processes.view` | — | CU-22 |
 
 ## Propuestos (ampliación, todavía sin código)
 
@@ -67,15 +70,6 @@ del catálogo compara la tabla con el código).
     **Administrador** (una migración se lo suma al rol que ya existe);
   - después de `anomalies.errors`: id `anomalies.security`; nombre «Anomalías de seguridad»; qué deja hacer: «Ver y
     revisar las anomalías de seguridad.»; necesita: —; **exclusivo** (ver no pide confirmar; revisar sí, RF-US-29).
-
-- **Procesos** (CU-22, [ADR-0051](../adr/0051-diagramas-bpmn.md)): pantalla nueva Procesos (P-24), después de Roles (P-20);
-  - `processes.view`, «Ver procesos»: «Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o
-    imagen.»; necesita: —;
-  - `processes.edit`, «Cambiar procesos»: «Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y
-    volver a una versión anterior.»; necesita: `processes.view`;
-  - `processes.delete`, «Borrar procesos»: «Borrar diagramas con todas sus versiones.»; necesita: `processes.view`.
-  - Ninguno es exclusivo ni pide confirmar, y ninguno está en el rol Administrador al empezar. La lista y un diagrama
-    se piden con `processes.view`.
 
 ## Sin permiso
 

@@ -9,9 +9,9 @@ import type { Context } from "hono";
 import type { AppEnv } from "./appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { raiseBodyLimit } from "@modules/request-guard/server/bodyLimit";
-import { fileKinds, type FileKind } from "./fileKinds";
+import { fileKinds, type StoredFileKind } from "./fileKinds";
 
-export const saveFile = async (c: Context<AppEnv>, kinds: readonly FileKind[]): Promise<string> => {
+export const saveFile = async (c: Context<AppEnv>, kinds: readonly StoredFileKind[]): Promise<string> => {
   raiseBodyLimit(c, Math.max(...kinds.map((accepted) => fileKinds[accepted].maxBytes)));
   const bytes = new Uint8Array(await c.req.arrayBuffer());
   const kind = kinds.find((accepted) => fileKinds[accepted].matches(bytes));

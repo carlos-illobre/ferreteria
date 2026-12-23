@@ -15,10 +15,10 @@
 		-Server
 	}
 
-	# Body size per route and kind (ADR-0043 §3, §5), the same as the backend checks again: photos (WebP) 5 MiB and
-	# sheets 20 MiB, only on the routes that take them (the routes that call saveFile or take a photo to read; a
-	# backend test keeps these lists equal to them), anything else 100 KiB. The matchers exclude each other, so
-	# one limit applies.
+	# Body size per route and kind (ADR-0043 §3, §5), the same as the backend checks again: photos (WebP) 5 MiB,
+	# sheets 20 MiB and process diagrams (.bpmn, ADR-0051 §4) 512 KiB, only on the routes that take them (the
+	# routes that call saveFile, take a photo to read or save a diagram; a backend test keeps these lists equal to
+	# them), anything else 100 KiB. The matchers exclude each other, so one limit applies.
 	@photo {
 		path /api/catalog/photo /api/customers/logo /api/feedback/shot /api/receive/phonePhoto /api/receive/read /api/expenses/read /api/invoices/read /api/sales/readNotebook
 		header_regexp Content-Type ^image/webp
@@ -26,6 +26,10 @@
 	@sheet {
 		path /api/lists/sheet
 		header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+	}
+	@diagram {
+		path /api/processes/save
+		header_regexp Content-Type ^application/vnd\.bpmn\+xml
 	}
 	@other {
 		not {
@@ -36,12 +40,19 @@
 			path /api/lists/sheet
 			header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
 		}
+		not {
+			path /api/processes/save
+			header_regexp Content-Type ^application/vnd\.bpmn\+xml
+		}
 	}
 	request_body @photo {
 		max_size 5MiB
 	}
 	request_body @sheet {
 		max_size 20MiB
+	}
+	request_body @diagram {
+		max_size 512KiB
 	}
 	request_body @other {
 		max_size 100KiB

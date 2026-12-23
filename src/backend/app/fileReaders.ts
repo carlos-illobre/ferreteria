@@ -7,7 +7,7 @@ import type { Database } from "@backend/db/schema";
 import { readerPermissions } from "@backend/reading/readerPermissions";
 import type { PermissionId } from "@modules/access/shared/types";
 import { catalogReaders } from "@shared/catalog/catalogReaders";
-import type { FileKind } from "./fileKinds";
+import type { StoredFileKind } from "./fileKinds";
 
 // The screens that show each kind of owner's file.
 const shownBy = {
@@ -66,7 +66,11 @@ const imageOwners = (db: Kysely<Database>, hash: string): Promise<Owner[]>[] => 
     .then((rows) => rows.map(({ kind }) => ({ readers: [readerPermissions[kind]], isCatalogImage: false }))),
 ];
 
-const sheetOwners = (db: Kysely<Database>, hash: string, kind: Exclude<FileKind, "webp">): Promise<Owner[]> =>
+const sheetOwners = (
+  db: Kysely<Database>,
+  hash: string,
+  kind: Exclude<StoredFileKind, "webp">,
+): Promise<Owner[]> =>
   ownerIf(
     db.selectFrom("supplier_sheet").select("id").where("file_hash", "=", hash).where("file_kind", "=", kind),
     { readers: shownBy.supplierSheet, isCatalogImage: false },
@@ -75,7 +79,7 @@ const sheetOwners = (db: Kysely<Database>, hash: string, kind: Exclude<FileKind,
 export const fileReaders = async (
   db: Kysely<Database>,
   hash: string,
-  kind: FileKind,
+  kind: StoredFileKind,
 ): Promise<FileReaders> => {
   const owners = (
     await Promise.all(kind === "webp" ? imageOwners(db, hash) : [sheetOwners(db, hash, kind)])

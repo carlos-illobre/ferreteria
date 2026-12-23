@@ -15,4 +15,5 @@ export const eventPermissions: Record<keyof ServerEvents, readonly PermissionId[
   askPhoto: ["receive.save"],
   deliveryPhoto: ["receive.save"],
   backupChanged: ["backups.manage"],
+  processesChanged: ["processes.view"],
 };
