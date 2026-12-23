@@ -68,7 +68,8 @@ only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` an
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
 `@shared/dates` and `@shared/money` (generic ISO-day functions that `shared` rules also need, and money texts the
-backend also writes; ESLint allows only those folders).
+backend also writes; ESLint allows only those folders) and a module's `shared/` (modules are the lowest layer:
+`lib/http` takes the header names and `ErrorBody` from `@modules/request-guard/shared/protocol`, ADR-0054 §2–3).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
 Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;

@@ -1679,7 +1679,7 @@ RNF-29, RNF-30, RF-US-29) — M · hecha
   - `db/tables/requestGuard.test.ts` (ADR-0022 §6); `security.test.ts`, `migrate.test.ts` y los recorridos sin
     cambios.
 
-**G5 · El cliente usa el protocolo del módulo** (ADR-0054 §2, ADR-0041 §3, ADR-0028 §6) — S · pendiente
+**G5 · El cliente usa el protocolo del módulo** (ADR-0054 §2, ADR-0041 §3, ADR-0028 §6) — S · hecha
 - **Depende de:** G1. Corre a la vez que G3.
 - **Lee:** ADR-0054 §2 («El cliente»); `src/frontend/lib/http/http.ts`, `features/login/api.ts`,
   `domain/DeviceCatalog/catalogApi.ts`, `src/backend/app/testApp.ts`.
