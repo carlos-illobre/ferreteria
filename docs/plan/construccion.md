@@ -2836,16 +2836,16 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
   - RNF-20: `bpmn.checkMs` registrado;
     RNF-30: `boundedBodies.test.ts`.
 
-**W5 · Reglas del editor** (RF-PN-03 a RF-PN-05, RF-PN-11; ADR-0051 §3) — L · pendiente
+**W5 · Reglas del editor** (RF-PN-03 a RF-PN-05, RF-PN-11; ADR-0051 §3) — L · hecha
 - **Depende de:** W2. Corre a la vez que W3 y W4: solo `client/` del módulo.
 - **Lee:** ADR-0051 §1 a §3; `src/modules/bpmn/shared/`.
 - **Dueña de:** los `.ts` puros de `src/modules/bpmn/client/` de §1, salvo `gestures` (W7) y `keyboardMap` (W8):
   `addNode`, `appendNext`, `connect`, `moveElements`, `removeElements`, `rename`, `changeKind`, `laneOps`, `routeFlow`,
-  `history`, `clipboard`, `hitTest`, `viewport`, `labelLayout` y `shapeSizes`. Cada cambio da un modelo nuevo que comparte
+  `editHistory`, `clipboard`, `hitTest`, `viewport`, `labelLayout` y `shapeSizes`. Cada cambio da un modelo nuevo que comparte
   lo que no cambió y pasa `checkModel`.
 - **Pruebas** (Node, en tablas de casos):
   - RF-PN-05: cada operación; `appendNext` deja el siguiente a la derecha, sin pisar otro, y conectado; `changeKind` solo
-    entre los parecidos; `clipboard` corre 20 px, con ids nuevos y solo las flechas entre los elegidos; `history` deshace
+    entre los parecidos; `clipboard` corre 20 px, con ids nuevos y solo las flechas entre los elegidos; `editHistory` deshace
     y rehace sin límite desde que se abrió;
   - CU-22: `connect` no hace una conexión que la norma no permite;
   - RF-PN-03: `laneOps` (el primer carril crea el participante, sacar el último lo saca, renombrar, agrandar; un nodo
@@ -2864,6 +2864,10 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · pendiente
   - **`client/BpmnCanvas.tsx`:** los modos `view` y `edit`, y la API del `ref` de §1. Con el mouse: elegir, mover,
     conectar arrastrando desde el botón de conectar, escribir el nombre y acercar con la rueda. Un elemento al que no se
     puede conectar no se marca al pasar por encima;
+    - antes de aceptar una operación que agrega algo, llama a `checkModel(next, limits)`: las reglas del editor no miran
+      el tope de elementos (RF-PN-13);
+    - el nombre de una flecha sin lugar propio (`label` en `null`, como queda al recalcularla) se dibuja en el medio de
+      la flecha;
   - **`shapes/*.tsx`, `ElementPad.tsx`, `LabelEditor.tsx`:** las formas y medidas de la norma. Los nombres son nodos de
     texto: nada de HTML, sin `innerHTML` ni atributos `style` (la CSP no cambia);
   - **`diagramImage.ts`:** el SVG y el PNG (2×), con los colores del modo claro y fondo blanco; lo que solo corre en una
