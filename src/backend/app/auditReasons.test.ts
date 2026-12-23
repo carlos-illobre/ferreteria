@@ -3,15 +3,17 @@
 // confirmed who acts, and «cualquiera que entra».
 import { describe, expect, it, vi } from "vitest";
 import { anyoneSignedIn } from "@modules/access/server/anyoneSignedIn";
-import { auditTestModules, entriesOf, post } from "./auditRouteFixtures";
+import { entriesOf } from "./auditLogFixtures";
+import { auditTestModules, post } from "./auditRouteFixtures";
 import { holdOnly } from "./permissionFixtures";
 import { testApp, type TestApp } from "./testApp";
 
-vi.mock(
-  "@shared/audit/auditTypeCatalog",
-  async () => (await import("./auditDeclarationFixtures")).testAuditCatalog,
+vi.mock("@shared/audit/auditTypeCatalog", async (importOriginal) =>
+  (await import("./auditDeclarationFixtures")).withTestTypes(await importOriginal()),
 );
-vi.mock("./auditTables", async () => (await import("./auditDeclarationFixtures")).testAuditTables);
+vi.mock("./auditTables", async (importOriginal) =>
+  (await import("./auditDeclarationFixtures")).withTestTables(await importOriginal()),
+);
 
 const reasonsAfter = async (test: TestApp, path: string): Promise<unknown> => {
   expect((await test.request(`/api/auditTest/${path}`, post)).status).toBe(200);

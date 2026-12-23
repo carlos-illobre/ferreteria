@@ -4,6 +4,7 @@
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
 import { saveFile } from "@backend/app/saveFile";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
@@ -32,18 +33,21 @@ export const routes = new Hono<AppEnv>()
   .get("/debts", allow("sell.charge"), async (c) => c.json(await customerDebts(c.var.db, c.var.clock())))
   // ADR-0026 §1: the logo, already shrunk to WebP on the device; the customer then names it.
   .post("/logo", allow("customers.edit"), async (c) => c.json({ file: await saveFile(c, ["webp"]) }))
-  .post("/add", allow("customers.edit"), async (c) =>
+  .post("/add", allow("customers.edit"), audit("customers.added", { edits: ["customer"] }), async (c) =>
     c.json(await addCustomer(c, await validBody(c, customerSchema))),
   )
-  .post("/remove", allow("customers.edit"), async (c) =>
+  .post("/remove", allow("customers.edit"), audit("customers.removed", { edits: ["customer"] }), async (c) =>
     c.json(await removeCustomer(c, await validBody(c, removeCustomerSchema))),
   )
-  .post("/save", allow("customers.edit"), async (c) =>
+  .post("/save", allow("customers.edit"), audit("customers.changed", { edits: ["customer"] }), async (c) =>
     c.json(await saveCustomer(c, await validBody(c, saveCustomerSchema))),
   )
-  .post("/block", allow("customers.edit"), async (c) =>
+  .post("/block", allow("customers.edit"), audit("customers.blocked", { edits: ["customer"] }), async (c) =>
     c.json(await blockCustomer(c, await validBody(c, blockCustomerSchema))),
   )
-  .post("/charge", allow("customers.charge"), async (c) =>
-    c.json(await chargeAccount(c, await validBody(c, chargeAccountSchema))),
+  .post(
+    "/charge",
+    allow("customers.charge"),
+    audit("customers.charged", { edits: ["account_payment"] }),
+    async (c) => c.json(await chargeAccount(c, await validBody(c, chargeAccountSchema))),
   );
