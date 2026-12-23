@@ -24,6 +24,8 @@ export interface ActionContext {
   counts: Record<string, number>;
   targets: AuditTarget[];
   permissions: string[];
+  // A refusal auditSummary named; null while none did.
+  rejected: string | null;
 }
 
 export type ActionStorage = AsyncLocalStorage<ActionContext>;
@@ -36,6 +38,7 @@ export const newAction = (type: string, edits: readonly string[]): ActionContext
   counts: {},
   targets: [],
   permissions: [],
+  rejected: null,
 });
 
 export const keepChanges = (

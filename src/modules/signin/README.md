@@ -36,6 +36,10 @@ module.
 - **How a session ends:** «sign out» deletes it and calls `onSessionEnded`; an account the host removes gets its
   sessions expired and its passkeys deleted (`endUserSessions`, in the host's transaction). A request with the cookie
   of a removed account gets 401 `account_removed`; expired, locked, unknown or missing, 401 `session_expired`.
+- **Who acted, also without the session check.** Whatever reads the request once its handler ends (an audit) finds
+  the session in `c.var.session`: the new one after a sign-in (`startSession`), the phone's that put the fingerprint
+  to unlock or to approve a computer's code, also when it was refused, and the one coming back from confirming with
+  Google. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
 - Attempts, challenges and codes live in the process's memory (`createSignin` holds them): one instance only.
 - It draws no screens and sets no routes: the host mounts one route per operation and draws its own sign-in.
 
@@ -82,9 +86,9 @@ What `createSignin(setup)` returns:
 
 | Function | What it does | Refuses with |
 |---|---|---|
-| `sessionCheck` | Middleware: sets `c.var.session` = `{ userId, email, device, isConfirmed }` | 401 `session_expired`, `account_removed` |
+| `sessionCheck` | Middleware: sets `c.var.session` = `{ userId, email, device, isConfirmed, ref }` | 401 `session_expired`, `account_removed` |
 | `findSession(c)`, `tokenHashOf(c)` | The same without refusing; the hash of this request's token | — |
-| `startSession(c, { userId, device })` | A new session for an account let in (Google, the computer's code); replaces this browser's; calls `accounts.onSeen` | — |
+| `startSession(c, { userId, device })` | A new session for an account let in (Google, the computer's code); replaces this browser's; calls `accounts.onSeen`; leaves the new one in `c.var.session` | — |
 | `startGoogle(c)`, `finishGoogle(c)` | Redirect to Google (`?device=`); the return signs in, or confirms if a confirmation was started; ends on `paths.signIn?google=<GoogleResult>` or `<back>?google=<GoogleConfirmResult>` | 400 `invalid_device`, 503 `google_not_configured` |
 | `startConfirm(c, back)` | `{ url }` of Google to confirm this session (needs a session) | 503 |
 | `fingerprintOptions(c)`, `saveFingerprint(c, body)` | Register the phone's passkey | 403 `phone_only`, `fresh_sign_in_needed`; 400 `fingerprint_rejected` |
