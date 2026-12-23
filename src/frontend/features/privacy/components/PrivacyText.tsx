@@ -1,11 +1,12 @@
-// RF-US-13
-// The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, RNF-01, RNF-22), in plain words.
+// RF-US-13 RF-CF-15
+// The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, ADR-0048 §15, RNF-01, RNF-22), in
+// plain words. The backups' paragraph is CU-20's approved text, word for word.
 // A change to what the app keeps or shares changes this text and its date.
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "19 de diciembre de 2026";
+const updated = "22 de diciembre de 2026";
 
 export interface PrivacyTextProps {
   // From the server's CONTACT_EMAIL; null: none; undefined: still asking.
@@ -82,9 +83,13 @@ const WhereAndHowLong = (): JSX.Element => (
   <Part title="Dónde se guardan y por cuánto tiempo">
     <ul>
       <li>Todo se guarda en un servidor de Ferrebress en Oracle Cloud, en Brasil.</li>
+      <li>Antes de cada actualización se guarda una copia en el mismo servidor.</li>
       <li>
-        Antes de cada actualización se guarda una copia en el mismo servidor; todavía no hay copias en otro
-        lugar.
+        El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del
+        negocio; sin fotos ni planillas) en el Google Drive del responsable del negocio. Las copias se guardan
+        un tiempo y después se borran solas; una por año se guarda 10 años, por las obligaciones de
+        conservación de registros. Si pedís que se borren tus datos, se borran del sistema; en las copias de
+        seguridad pueden quedar hasta que esas copias venzan.
       </li>
       <li>Las ventas, los movimientos de stock y los precios se guardan siempre.</li>
       <li>
