@@ -78,8 +78,8 @@ Con `<app>` = `APP_NAME`:
   (se comprueba con `caddy adapt`). Dónde quedó: `/usr/local/lib/<app>-deploy/caddy-site`, que reusa la próxima
   instalación.
 - El despliegue automático: `/usr/local/lib/<app>-deploy/` (de root, 755, fuera de la carpeta del usuario) con
-  las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh` (y, en preproducción, el
-  archivo del ambiente);
+  las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh` (en preproducción, el
+  archivo del ambiente en lugar de `ntfy-listen.sh`);
   `~<app>/.config/systemd/user/` con `<app>-listen.service` y `<app>-deploy.service`, las dos activadas, y, si la
   máquina permite espacios de nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en
   `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`). El tema de ntfy lleva solo los avisos de
@@ -107,8 +107,8 @@ repositorio, instalado con `--ambiente preproduccion --commit <commit>`. El inst
 - **Un clon no cambia de ambiente:** un clon con el archivo y otro `--ambiente` frena antes de cambiar nada; sin
   `--ambiente`, sigue siendo de preproducción. Un archivo que dice otra cosa frena cualquier script. Sin el archivo,
   el clon es el de producción o el de pruebas, como siempre.
-- **Sin despliegue automático:** ni tema de ntfy, ni `<nombre>-listen.service`, ni `<nombre>-deploy.service` (si
-  estaban, el instalador los apaga y los borra). La primera instalación pide `--commit`; volver a correrla sin
+- **Sin despliegue automático:** ni tema de ntfy, ni `<nombre>-listen.service` ni su script `ntfy-listen.sh`, ni
+  `<nombre>-deploy.service` (si estaban, el instalador los apaga y los borra). La primera instalación pide `--commit`; volver a correrla sin
   `--commit` deja la imagen que corre (comprueba otra vez su firma). `switch.sh` sin commit frena; con un commit,
   como siempre: solo una imagen firmada por `deploy.yml` en `main`.
 - **Cada script dice a qué instalación habla** antes de hacer nada: `Instalación: <nombre> (<ambiente>)`
@@ -116,8 +116,8 @@ repositorio, instalado con `--ambiente preproduccion --commit <commit>`. El inst
   el del archivo o el `BACKUP_ENVIRONMENT` de `env`).
 
 Lo que queda en el servidor con preproducción: todo lo de [arriba](#qué-queda-en-el-servidor) dos veces, con
-`<app>` y con `<app>-preproduccion`, salvo que preproducción no tiene `ntfy-topic` ni las dos unidades del
-despliegue automático. Las dos instalaciones comparten solo el Caddy compartido, cosign y la máquina; los topes de
+`<app>` y con `<app>-preproduccion`, salvo que preproducción no tiene `ntfy-topic`, `ntfy-listen.sh` ni las dos
+unidades del despliegue automático. Las dos instalaciones comparten solo el Caddy compartido, cosign y la máquina; los topes de
 `app.conf` (`APP_MEMORY`, `APP_CPUS`) valen para cada contenedor. Paso a paso:
 [oracle/README.md](oracle/README.md#preproducción).
 

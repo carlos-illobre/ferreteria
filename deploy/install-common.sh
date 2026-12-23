@@ -270,18 +270,20 @@ start_container() {
   wait_health
 }
 
-# The server's copies of switch.sh, signature.sh, ntfy-listen.sh, app.conf, app-user.sh and, in preproduction, the
-# environment file (switch.sh takes the same names from them), root's and read-only for the user, in DEPLOY_HOME,
-# outside the user's home; the folder an older install used inside it goes, and so does the script of
+# The server's copies of switch.sh, signature.sh, ntfy-listen.sh (not in preproduction, which has no listener:
+# ADR-0057 §4; one an earlier run left goes), app.conf, app-user.sh and, in preproduction, the environment file
+# (switch.sh takes the same names from them), root's and read-only for the user, in DEPLOY_HOME, outside the user's
+# home; the folder an older install used inside it goes, and so does the script of
 # the phone notices an older install sent (old_notices).
 install_scripts() {
   install -d -m 755 -o root -g root "$DEPLOY_HOME"
-  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/signature.sh" "$DEPLOY_DIR/ntfy-listen.sh" \
-    "$DEPLOY_HOME/"
+  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/signature.sh" "$DEPLOY_HOME/"
   install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_DIR/app-user.sh" "$DEPLOY_HOME/"
   if [[ -n $CLONE_ENVIRONMENT ]]; then
     install -m 644 -o root -g root "$CLONE_ENVIRONMENT_FILE" "$DEPLOY_HOME/ambiente"
+    rm -f -- "$DEPLOY_HOME/ntfy-listen.sh"
   else
+    install -m 755 -o root -g root "$DEPLOY_DIR/ntfy-listen.sh" "$DEPLOY_HOME/"
     rm -f -- "$DEPLOY_HOME/ambiente"
   fi
   rm -f -- "$DEPLOY_HOME/notice.sh"

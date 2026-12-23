@@ -501,6 +501,8 @@ test_preproduction_has_no_automatic_deploy() {
   mkdir -p "$units/$name-listen.service.d" "$FAKE_HOME/.local/state/$name-listen"
   touch "$units/$name-listen.service" "$units/$name-deploy.service" "$FAKE_HOME/.local/state/$name-listen/last-id"
   topic_of ab >"$FAKE_HOME/ntfy-topic"
+  mkdir -p "$FAKE/deploy-home"
+  touch "$FAKE/deploy-home/ntfy-listen.sh"
   DIR=$copy install_files || status=$?
   check "RF-CF-25: the install's file steps end well" "$status" 0
   check "RF-CF-25: no topic, no listener, no deploy at boot; what an earlier run left is gone" \
@@ -509,9 +511,9 @@ test_preproduction_has_no_automatic_deploy() {
   check "RF-CF-25: both units disabled and stopped, none enabled, by its user" \
     "$(grep -cxF -e "--user disable --now $name-listen.service $name-deploy.service" "$FAKE/app-systemctl") $(grep -c enable\  "$FAKE/app-systemctl" || true)" \
     "1 0"
-  check "RF-CF-21: its Quadlet, and root's folder with the environment file next to app.conf" \
+  check "RF-CF-21 and RF-CF-25: its Quadlet; root's folder with the environment file next to app.conf, and without the listener's script, which an earlier run left" \
     "$(find "$FAKE_HOME/.config/containers" -type f -printf '%f') $(find "$FAKE/deploy-home" -type f -printf '%f\n' | sort | tr '\n' ' ')" \
-    "$name.container ambiente app-user.sh app.conf ntfy-listen.sh signature.sh switch.sh "
+    "$name.container ambiente app-user.sh app.conf signature.sh switch.sh "
   rm -rf "$copy"
 }
 
