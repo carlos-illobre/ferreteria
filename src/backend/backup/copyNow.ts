@@ -7,6 +7,7 @@ import type { CopyNowAnswer } from "@shared/backup/types";
 import type { AppEnv } from "@backend/app/appEnv";
 import { events } from "@backend/app/events";
 import { configuredBackups } from "./backupConfig";
+import { freeSpacePercent } from "./freeSpace";
 import { startCopy } from "./runCopy";
 
 // A copy fails into backup_run by itself; this logs only what broke even that (the database closed).
@@ -23,7 +24,8 @@ export const copyNow = async (c: Context<AppEnv>): Promise<CopyNowAnswer> => {
   configuredBackups(process.env);
   const { db, clock, filesDir } = c.var;
   const google = { fetch: (...args: Parameters<typeof fetch>) => fetch(...args) };
-  const started = await startCopy({ db, clock, filesDir, env: process.env, google }, "manual");
+  const context = { db, clock, filesDir, env: process.env, google, freeSpace: freeSpacePercent };
+  const started = await startCopy(context, "manual");
   // Configured here means a target too: only another run in the slot is left.
   if (typeof started === "string") return { isAlreadyRunning: started === "busy" };
   void afterCopy(started.done);

@@ -8,6 +8,10 @@ import { addRun, screenData } from "./backupScreenFixtures";
 import { connectTestApp } from "./connectTestApp";
 import { afterCopy } from "./copyNow";
 import { connectThroughGoogle } from "./driveConnectFixtures";
+import { freeSpacePercent } from "./freeSpace";
+
+// The route asks the real disk: here, one with room, whatever the free space of the one running the tests.
+vi.mock("./freeSpace", { spy: true });
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -34,6 +38,7 @@ describe("a copy now", () => {
       await reached;
       return google.fetch(...args);
     });
+    vi.mocked(freeSpacePercent).mockResolvedValue(50);
     const told = toldEnded();
     const response = await test.request("/api/backup/copyNow", copyNow);
     expect(await response.json()).toEqual({ isAlreadyRunning: false });

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { backupSettingValues } from "@shared/backup/backupSettingValue";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind } from "@shared/backup/types";
-import { copyKindOf, type CopyRequest, type PastRun } from "./copyKind";
+import { copyKindOf, pastDays, type CopyRequest, type PastRun } from "./copyKind";
 import { keepOf, surplusOf, type KeptCopy } from "./retention";
 
 const production = backupSettingValues({}, "produccion");
@@ -31,15 +31,22 @@ const copyAt = (
   const kind = copyKindOf(request, { now, runs: sim.made, settings });
   const copy = { id: now, kind, startedAt: now, ...keepOf({ kind, startedAt: now }, settings) };
   if (kind !== "manual") sim.made.unshift({ kind, status: "done", startedAt: now });
+  // As pastRuns reads them: only those of the last pastDays days.
+  const since = new Date(Date.parse(now) - pastDays * dayMs).toISOString();
+  sim.made = sim.made.filter(({ startedAt }) => startedAt >= since);
   sim.kept.push(copy);
   const surplus = new Set(surplusOf(sim.kept, { settings, now, lastId: copy.id }));
   sim.kept = sim.kept.filter((kept) => !surplus.has(kept));
 };
 
-const simulate = (settings: BackupSettingValues, days: { from: string; to: string }): Simulation => {
+const simulate = (
+  settings: BackupSettingValues,
+  days: { from: string; to: string },
+  copies = schedule,
+): Simulation => {
   const sim: Simulation = { kept: [], made: [] };
   for (let day = Date.parse(days.from); day <= Date.parse(days.to); day += dayMs)
-    for (const [request, minute] of schedule)
+    for (const [request, minute] of copies)
       copyAt(sim, [request, new Date(day + minute * 60_000).toISOString()], settings);
   return sim;
 };
@@ -75,7 +82,10 @@ describe("the retention", () => {
   });
 
   it("RF-CF-10: in production each annual is kept 10 years, no less", () => {
-    const sim = simulate(production, { from: "2027-01-01T00:00:00Z", to: "2037-12-31T00:00:00Z" });
+    // Only the closing copies: those of the hours are always frequent and never touch the annuals nor the monthlies.
+    const closings = schedule.filter(([request]) => request === "closing");
+    const days = { from: "2027-01-01T00:00:00Z", to: "2037-12-31T00:00:00Z" };
+    const sim = simulate(production, days, closings);
     expect(yearsOf(sim.kept)).toEqual([
       "2028",
       "2029",

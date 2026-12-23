@@ -62,7 +62,15 @@ export const copyBench = async (mark = thisMark("2026-12-16T15:00:00.000Z")): Pr
     .execute();
   let now = "2026-12-16T15:00:00.000Z";
   const google = { fetch: drive.fetch, wait: async (): Promise<void> => undefined };
-  const context = { db, clock: () => new Date(now), filesDir, env: copyEnv, google };
+  // A disk with room, whatever the free space of the one running the tests.
+  const context: CopyContext = {
+    db,
+    clock: () => new Date(now),
+    filesDir,
+    env: copyEnv,
+    google,
+    freeSpace: async () => 50,
+  };
   const copies = (): FakeDriveFile[] =>
     [...drive.files.values()].filter(
       (file) => file.parents.includes(folderId) && !file.trashed && !file.name.startsWith("marca-"),
