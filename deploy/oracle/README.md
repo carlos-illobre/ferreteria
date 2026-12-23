@@ -618,9 +618,13 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
    - Si la aplicación no arranca con la copia, el script lo dice y deja la base de antes donde estaba: para volver
      a ella, como en [Copias de la base](#copias-de-la-base), con `ferrebress.db.before-<fecha UTC>` en lugar de la
      copia.
-3. **A mano, después:** revisar los pedidos de supresión de datos que llegaron después de la fecha de la copia (al
-   correo de Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de
-   supresiones: si no se hace, sus datos vuelven a estar en el sistema.
+3. **A mano, después:**
+   - Revisar en Administración los cambios de roles y permisos que listó la terminal: son de después de la copia y
+     quedaron como estaban en ella (el aviso «Se restauró la copia…» dice cuántos son). Las cuentas sacadas después
+     de la copia siguen sacadas.
+   - Revisar los pedidos de supresión de datos que llegaron después de la fecha de la copia (al correo de
+     Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de supresiones:
+     si no se hace, sus datos vuelven a estar en el sistema.
 4. Todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves no viajan en la copia). En
    Administración, «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
    La restauración no queda en la auditoría: no la hizo nadie desde la aplicación.
