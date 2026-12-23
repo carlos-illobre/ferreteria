@@ -1,0 +1,36 @@
+// RF-PN-02, RF-PN-04, RF-PN-17: a sequence flow or an association, drawn by its parts and marked by its look; drawn
+// again only when it or its look changes. A line drawn anew without a drag (added, or rerouted by undo or the keys)
+// traces itself from its source.
+import type { JSX } from "preact";
+import { memo } from "preact/compat";
+import { useLayoutEffect, useRef } from "preact/hooks";
+import type { Association, BpmnFlow, Point } from "../../shared/types";
+import { canvasMotion } from "../canvasMotion";
+import { useCanvasMotion } from "../MotionContext";
+import { SvgParts } from "./SvgParts";
+import { shapeClass, type ShapeLook } from "./shapeLook";
+import type { SvgPart } from "./svgPart";
+
+interface LineProps<T extends BpmnFlow | Association> {
+  element: T;
+  draw: (element: T) => SvgPart[];
+  look: ShapeLook;
+}
+
+const useTrace = (waypoints: Point[]): { current: SVGGElement | null } => {
+  const ref = useRef<SVGGElement>(null);
+  const motion = useCanvasMotion();
+  useLayoutEffect(() => canvasMotion.redrawn(ref.current?.querySelector("path"), motion), [waypoints]);
+  return ref;
+};
+
+const LineOf = <T extends BpmnFlow | Association>({ element, draw, look }: LineProps<T>): JSX.Element => {
+  const ref = useTrace(element.waypoints);
+  return (
+    <g ref={ref} class={shapeClass("bpmnLine", look)} data-id={element.id}>
+      <SvgParts parts={draw(element)} />
+    </g>
+  );
+};
+
+export const Line = memo(LineOf) as typeof LineOf;
