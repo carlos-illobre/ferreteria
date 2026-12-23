@@ -627,7 +627,8 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
 comprobaciones en una carpeta aparte, sin tocar la base en uso, y dice cuánto tardó.
 
 **Una copia bajada a mano** (por ejemplo, de `resguardo-produccion/`): bajar de Drive los **dos** archivos de la copia
-(`.db.gz` y `.json`), pasarlos al servidor con `scp` a una carpeta tuya y:
+(`.db.gz` y `.json`), pasarlos al servidor con `scp` a una carpeta tuya (no de `/home/ferrebress`; los archivos
+mismos, no enlaces) y:
 
 ```sh
 sudo <clon>/deploy/backup-restore.sh desde-archivo <carpeta>/<copia>
@@ -644,7 +645,9 @@ la aplicación ni quien le robe el acceso.
 ### Mudar los datos a otra máquina
 
 Si la máquina vieja todavía anda, `data-copy.sh` lleva la base (copia consistente, sin parar) y los archivos,
-**sin las fotos de documentos**, que nunca salen del servidor (ADR-0026 §2):
+**sin las fotos de documentos**, que nunca salen del servidor (ADR-0026 §2), y **sin `data/secrets/`** (la conexión
+con Drive, las claves cargadas en Administración), que no viaja en ninguna copia (ADR-0049 §1). El archivo va en una
+carpeta tuya, no de `/home/ferrebress`:
 
 ```sh
 sudo <clon>/deploy/data-copy.sh export ~/ferrebress-datos.tar.gz    # en la vieja
@@ -653,7 +656,9 @@ sudo <clon>/deploy/data-copy.sh import ~/ferrebress-datos.tar.gz    # en la nuev
 rm ~/ferrebress-datos.tar.gz                                        # en las dos: tiene datos de clientes
 ```
 
-`import` para el servicio, deja los datos que había en `data.before-<fecha>` (no los borra) y arranca.
+`import` solo toma un archivo de la misma aplicación y del mismo ambiente (`--ambiente` de las dos máquinas). Para el
+servicio, deja los datos que había en `data.before-<fecha>` (no los borra), conserva el `data/secrets/` de la nueva y
+arranca. Después, en la nueva, reconectar Drive y volver a cargar las claves en Administración si todavía no estaban.
 
 ## Sacar Ferrebress de la máquina
 

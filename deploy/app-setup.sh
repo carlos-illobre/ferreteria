@@ -12,8 +12,9 @@
 #                         not added. The server's migration already made the roles; OWNER_EMAIL, the owner's account
 #                         that keeps them at each start (§9), the owner fills in env
 #   app-setup.sh exclusions
-#                         data-copy.sh export: files under data/ that never leave the server, one tar pattern per
-#                         line (photos of documents, ADR-0026 §2)
+#                         data-copy.sh export: what under data/ never leaves the server, one tar pattern per line:
+#                         the work folders of a copy and of the restore test and drill (customers' data; S2 DEP-1)
+#                         and the photos of documents (ADR-0026 §2)
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -71,6 +72,7 @@ case ${1:-} in
     first_email
     ;;
   exclusions)
+    printf '%s\n' backup-tmp restore-test restore-drill
     "$DEPLOY_DIR/sql.sh" "select hash from file where kind = 'document'" |
       sed -n 's/^{"hash":"\([0-9a-zA-Z._-]*\)"}$/files\/\1*/p'
     ;;
