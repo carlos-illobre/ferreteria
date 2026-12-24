@@ -158,9 +158,10 @@
      `data/backup-tmp/`, comprobada con `PRAGMA integrity_check` y `PRAGMA foreign_key_check`, comprimida con el
      `zlib` de Node (sin librería nueva). Nunca se copia el archivo de la base.
    - **`<nombre>.json`** (metadatos, sin datos del negocio): `format`, `app`, `environment`, `installId`,
-     `createdAt`, la última migración aplicada, `sha256` y tamaño del `.db.gz`, tamaño sin comprimir, y la cantidad
-     de filas de cada tabla. El `sha256` va también en `appProperties` del archivo en Drive, con el SHA-256 de la toma
-     y lo que la retención le da (§7), para rearmar `backup_run` (§9.4).
+     `createdAt`, la última migración aplicada, `sha256` y tamaño del `.db.gz`, tamaño sin comprimir, la cantidad
+     de filas de cada tabla y el final de la cadena de la auditoría (`audit: { seq, hash }`, ADR-0050 §6). El `sha256` va
+     también en `appProperties` del archivo en Drive, con el SHA-256 de la toma y lo que la retención le da (§7), para
+     rearmar `backup_run` (§9.4).
    - **No lleva**, con su motivo:
      | Qué | Por qué |
      |---|---|
@@ -400,6 +401,10 @@
           cifrados por un ataque); una copia que desapareció de Drive sin que la aplicación la sacara; Drive
           desconectado por Google (`invalid_grant`); la prueba de restauración que falla o tarda. Una anomalía queda
           hasta que alguien con el permiso la marca revisada: no vence sin verse.
+          - Cada copia o prueba que falla abre la suya; sin Drive conectado, una sola hasta que una copia salga bien.
+          - Drive que falla al mirar la carpeta después de una copia buena no es una copia que falló: queda en el
+            registro de operaciones.
+          - Abrir la anomalía nunca frena ni cambia el resultado de la copia.
         - **«Avisos por permiso»** (lo informativo; ADR-0047 §9, tabla `permission_notice`, tipos en
           `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la parte «Copias de seguridad» de
           Administración, abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para

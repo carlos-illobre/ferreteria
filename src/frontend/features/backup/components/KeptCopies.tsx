@@ -2,7 +2,8 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { sumBy } from "@shared/arrays/sumBy";
-import { copyKindNames, sizeText } from "../backupTexts";
+import { copyKindNames } from "@shared/backup/copyKindNames";
+import { sizeText } from "@shared/backup/sizeText";
 import { useBackup } from "../useBackup";
 import styles from "./KeptCopies.module.css";
 

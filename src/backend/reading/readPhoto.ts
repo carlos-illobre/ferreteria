@@ -48,7 +48,7 @@ export const readPhoto = async <K extends DocumentKind>(
   if (spend === "notChosen") return { readingId: await waitForExample(c, kind), document: null, spend };
   const hash = (await saveFile(c, ["webp"])).replace(/\.webp$/, "");
   const image = new Uint8Array(await c.req.arrayBuffer());
-  const read = await readDocument(kind, image).catch(async (error: unknown) => {
+  const read = await readDocument(c.var, kind, image).catch(async (error: unknown) => {
     await deleteUnusedImages(db, filesDir, [hash]);
     throw error;
   });

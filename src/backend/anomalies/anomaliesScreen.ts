@@ -7,11 +7,12 @@ import { whenText } from "@backend/app/whenText";
 import type { Database } from "@backend/db/schema";
 import { listAnomalies } from "@modules/anomalies/server/listAnomalies";
 import type { AnomalyRow, AnomalyViewer } from "@modules/anomalies/shared/types";
-import type { AnomaliesData, Anomaly, AnomalyType } from "@shared/anomalies/types";
+import type { AnomaliesData, Anomaly } from "@shared/anomalies/types";
 import { daysBetween } from "@modules/es-ar/shared/daysBetween";
-import { anomalyLooks } from "./anomalyLooks";
+import { anomalyLooks, type ShownKind } from "./anomalyLooks";
 import { anomalyFacts, type FactsLookup } from "./anomalyFacts";
 import { closedOn, reviewOf } from "./anomalyReview";
+import { onDay } from "./onDay";
 import { reviewModeOf } from "./reviewModeOf";
 
 type Db = Kysely<Database>;
@@ -37,21 +38,38 @@ const emailsOf = async (db: Db, rows: AnomalyRow[]): Promise<Map<string, string>
   return new Map(users.map(({ id, email }) => [id, email]));
 };
 
+// RF-AN-06: «12 veces · la última, hoy 10:05».
+const repeatsOf = ({ occurrences, lastAt }: AnomalyRow, now: Date): Pick<Anomaly, "repeats"> =>
+  occurrences > 1
+    ? {
+        repeats: {
+          times: occurrences,
+          last: whenText(new Date(lastAt), now).replace(",", "").toLowerCase(),
+        },
+      }
+    : {};
+
 const anomalyOf = (row: AnomalyRow, { now, lookup, emails, viewer }: Shown): Anomaly => {
   // The module lists only the catalog's kinds.
-  const type = row.kind as AnomalyType;
+  const type = row.kind as ShownKind;
+  const today = businessDay(now);
+  const who = (row.userId && emails.get(row.userId)) ?? SYSTEM;
   const facts = {
     subject: row.subject,
     data: row.data,
     originId: row.originId,
     closedOn: closedOn(row.closedAt),
+    who,
+    times: row.occurrences,
+    on: onDay(row.day, today),
   };
   return {
     id: row.id,
-    ...anomalyLooks[type]({ ...facts, ...lookup }),
+    ...anomalyLooks[type]({ ...facts, ...lookup, now }),
     when: whenText(new Date(row.createdAt), now),
-    daysAgo: daysBetween(row.day, businessDay(now)),
-    who: (row.userId && emails.get(row.userId)) ?? SYSTEM,
+    daysAgo: daysBetween(row.day, today),
+    who,
+    ...repeatsOf(row, now),
     review: reviewOf({ ...row, type }, now),
     ...reviewModeOf(row.kind, viewer),
   };
