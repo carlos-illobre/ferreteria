@@ -1,0 +1,1 @@
+import{oi as e}from"./index-D8QqlplC.js";var t={row:`_row_1pme5_2`},n=({children:n,class:r=``})=>e(`div`,{class:`${t.row} ${r}`,children:n});export{n as t};
