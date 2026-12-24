@@ -3,7 +3,9 @@
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
 format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
-coverage, build and first-load size. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
+coverage, build and first-load size. The full suites (all unit tests with coverage, end-to-end, visual) run on
+GitHub, on the PR; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
+tests of what changed. A PR is ready when every check is green. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
 `tests/`, `tools/`, `deploy/` and `.github/`: `tools/ci/changes.mjs`) runs in CI only format, own checks and
 secrets, skips the end-to-end tests and deploys nothing; a change to `.md` inside those folders, or to anything
 else, runs everything. Only a change to a file of the image (per `.dockerignore`) builds and deploys
@@ -153,7 +155,9 @@ of its requirement.
   `saveWithUndo`, `saveOrRetry`, `showFailure`): `ui/index` loads every component, which needs a page.
 - A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A service's key is never
   retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
-  another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in. A change already on
+  another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
+  What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`), and
+  is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3). A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
   confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and
   `saveOrRetry` (and `sendWithUndo`, with its `undo`) puts the screen back without any notice.
@@ -410,6 +414,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
 | Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
+| Identificador de la base (del catálogo en el dispositivo) | `databaseId` (tabla `database_id`, `renewDatabaseId`) |
 | Importación (de una planilla) | import (`list_import`) |
 | Historial de precios / Cambio de precio | priceHistory (`price-history`) / priceChange (`list_price_change`) |
 | Lector (de planillas) | parser |
@@ -428,6 +433,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |
 | Copia de seguridad / Tipo de copia (frecuente, diaria… hecha a mano) / Ambiente | backup / `BackupCopyKind` / `BackupEnvironment` (`BACKUP_ENVIRONMENT`) |
 | Ambiente de una instalación (también preproducción) / De cuál restaura / «Este ambiente no hace copias» / Bajar una copia | `InstallEnvironment` (`installEnvironmentOf`) / `restoredEnvironmentOf` / `noCopies` (`BackupConnection`) / `bajar` (`downloadCopy`) |
+| Qué instalación es, para la pantalla (la del negocio o pruebas, preproducción, desconocida) / Quién puede hacer qué ahora, para restaurar | `installation` (`usual`, `preproduction`, `unknown`; `installationNow`) / `accessNow` (`readAccessNow`) |
 | Operación de copia (copia, prueba de restauración, restauración, alerta) / Una sola a la vez | `backup_run` (`BackupOperation`) / `startBackupRun` (`busy`) |
 | Ajustes de las copias | `backupSettings` (`readBackupSettings`, `backupSettingRange`) |
 | Motivo de una falla de las copias / Alerta | `backupReasons` (`reportBackupProblem`) / operation `alert` |

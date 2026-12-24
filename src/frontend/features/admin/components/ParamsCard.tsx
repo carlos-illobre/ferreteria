@@ -60,13 +60,15 @@ export const ParamsCard = (): JSX.Element => {
   const options = groups.map(({ id, name }) => ({ value: id, label: name }));
   return (
     <Card title="Parámetros" help={<ParamsHelp />} isPop class={styles.params}>
-      <Segmented
-        options={options}
-        value={admin.group.value}
-        label="Grupos de parámetros"
-        class={styles.mods}
-        onChange={(id) => (admin.group.value = id)}
-      />
+      <div class={styles.modsBox} style={{ "--mods-half": String(Math.ceil(options.length / 2)) }}>
+        <Segmented
+          options={options}
+          value={admin.group.value}
+          label="Grupos de parámetros"
+          class={styles.mods}
+          onChange={(id) => (admin.group.value = id)}
+        />
+      </div>
       <div class={styles.body}>
         <GroupBody id={admin.group.value} hasPublic={admin.hasPublic} />
       </div>

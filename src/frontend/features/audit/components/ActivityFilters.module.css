@@ -1,0 +1,79 @@
+/* Actividad's filters (P-21): the chips that open a list, the dates and, on the phone, the filters' sheet. */
+@layer components {
+  .pick {
+    flex: none;
+    max-width: 100%;
+  }
+  .value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 220px;
+  }
+  /* On the computer the select and the two days are items of the filters' row, so the days wrap whole. */
+  .dates {
+    display: contents;
+  }
+  .dates > button {
+    width: auto;
+    height: 36px;
+    font-size: 14px;
+  }
+  .between {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    animation: fadeIn var(--time) var(--ease-out);
+  }
+  .between > * {
+    width: 180px;
+  }
+  .dash {
+    width: auto;
+    color: var(--text-2);
+    font-weight: 600;
+  }
+  .clear {
+    margin-left: auto;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+  @media (max-width: 899px) {
+    .value {
+      max-width: none;
+    }
+    .dates {
+      display: grid;
+      gap: var(--s2);
+    }
+    .dates > button {
+      width: 100%;
+      height: 48px;
+      font-size: 16px;
+    }
+    /* The two days, one under the other: side by side they do not fit. */
+    .between {
+      display: grid;
+      gap: 2px;
+    }
+    .dash {
+      justify-self: center;
+    }
+    .between > * {
+      width: auto;
+    }
+    .sheet {
+      display: grid;
+      gap: var(--s4);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s2);
+    }
+  }
+}

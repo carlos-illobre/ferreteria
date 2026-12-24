@@ -43,7 +43,7 @@
    |---|---|---|---|---|
    | 1. Quién puede entrar | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `env` del servidor: fuera de `data/`, 600, solo lo lee el usuario de la aplicación; se lee al arrancar | El responsable, por SSH (al instalar y para cambiarlo) | No: al restaurar, el instalador lo vuelve a cargar |
    | 2. Secretos de servicios | El token de GitHub de los *issues*, las claves de los proveedores de IA, el token de Google Drive | Un archivo por secreto en `data/secrets/` (carpeta 700, archivos 600) | El servidor, desde Administración con los resguardos del punto 3 (el de Drive, desde el flujo de conectar, ADR-0048 §3) | No: al restaurar, se vuelven a cargar o se reconecta Drive |
-   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO` | La tabla de ajustes de la base, como cualquier parámetro | Quien tiene el permiso del ajuste, desde Administración | Sí: vuelven con la base |
+   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO` | La tabla de ajustes de la base, como cualquier parámetro | `CONTACT_EMAIL`: quien tiene «Parámetros», desde Administración. `GITHUB_ISSUES_REPO`: quien tiene el permiso de los secretos, desde «Claves de servicios», junto al token (punto 4) | Sí: vuelven con la base |
 
 2. **Grupo 1: `env`, solo por SSH.** Estos valores deciden quién puede entrar:
    - Si se rompen desde una pantalla (un error de tipeo, un cliente borrado), nadie puede entrar a arreglarlos.
@@ -75,8 +75,12 @@
       contestó.
    6. **El archivo manda sobre `env`** cuando están los dos: un secreto que se cargó en `env` en una instalación vieja
       sigue andando hasta que se carga desde Administración.
-4. **Grupo 3: ajustes públicos en la base**, con el permiso común de su pantalla y sin resguardos de secreto (no lo
-   son). `env.example` los conserva **solo como valor inicial**: al arrancar, si la tabla de ajustes no tiene el
+4. **Grupo 3: ajustes públicos en la base**, sin resguardos de secreto (no lo son): se muestran tal cual.
+   `CONTACT_EMAIL` va con el permiso común de su pantalla. `GITHUB_ISSUES_REPO` decide adónde va el poder del token de
+   GitHub, así que va en «Claves de servicios», en la fila del token, con el permiso de los secretos y su confirmación.
+   Antes de guardarlo, el servidor prueba ahí el token en uso (la misma prueba que al cargar el token, con los mismos
+   rechazos). Cada cambio deja el mismo tipo de aviso que un secreto, y queda en la actividad con su antes y su
+   después. La ruta de Administración no lo acepta. `env.example` los conserva **solo como valor inicial**: al arrancar, si la tabla de ajustes no tiene el
    valor, el servidor copia el de `env`; después manda la base, y cambiar `env` ya no hace nada. Así una instalación
    nueva queda lista sin entrar a la aplicación.
 5. **Lo que la aplicación nunca ve queda afuera de ella**, porque Ferrebress no puede ni debe tocarlo: el canal del

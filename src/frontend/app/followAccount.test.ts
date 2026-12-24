@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { SignedInAccount } from "@shared/login/types";
 import { answerConfirm, confirmAgain, hasPendingActions } from "./confirmAgain";
@@ -15,6 +17,7 @@ import { screenReload } from "./screenReload";
 vi.mock("@domain/DeviceCatalog/deviceCatalog", () => ({ catalogReader: vi.fn(async () => undefined) }));
 
 const SALE = "ferrebress-sale";
+const DRAWING = "ferrebress-diagram";
 const seller: PermissionId[] = ["sell.charge", "products.view"];
 
 const account = (email: string, permissions: PermissionId[]): SignedInAccount => ({
@@ -44,6 +47,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   toastList.value = [];
+  waitingSends.clear();
   answerConfirm(false);
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -102,6 +106,18 @@ describe("followAccount", () => {
     expect(sessionValue.read(SALE)).toBe("{}");
   });
 
+  it("RNF-29 RF-PN-06: the unsaved diagram goes with another account or without «Cambiar procesos»", () => {
+    const drawer: PermissionId[] = ["processes.view", "processes.edit"];
+    sessionValue.write(DRAWING, "{}");
+    followAccount(nobody, account(first, drawer));
+    expect(sessionValue.read(DRAWING)).toBe("{}");
+    followAccount({ email: first, permissions: new Set(drawer) }, account(first, ["processes.view"]));
+    expect(sessionValue.read(DRAWING)).toBeNull();
+    sessionValue.write(DRAWING, "{}");
+    followAccount({ email: first, permissions: new Set(drawer) }, account(second, drawer));
+    expect(sessionValue.read(DRAWING)).toBeNull();
+  });
+
   it("RF-US-29 (S1 UI-8): a change of power the one before kept for a confirmation is dropped, never made for another", async () => {
     followAccount(nobody, account(first, seller));
     const waiting = confirmAgain([
@@ -123,13 +139,15 @@ describe("followAccount", () => {
     expect(frameAlerts.powerConfirm.value).toBe("ask");
   });
 
-  it("RF-GE-05 ADR-0049 §3.1 (S3 PAN-1): another account finds no «Reintentar» of the one before; the same account keeps it", () => {
-    const retry = vi.fn(async () => true);
+  it("RF-GE-05 RF-US-10 ADR-0027 §3 (S3 PAN-1): another account finds no «Reintentar» nor «Deshacer» of the one before, and nothing goes in its name; the same account keeps them", () => {
+    const send = vi.fn(async () => true);
     followAccount(nobody, account(first, seller));
-    showFailure({ text: "No se pudo borrar la clave", retriedText: "Clave borrada.", onRetry: retry });
+    showFailure({ text: "No se pudo borrar la clave", retriedText: "Clave borrada.", onRetry: send });
+    const toast = { text: "Se anotó «Agua»", isOk: true };
+    sendWithUndo({ toast, send, undo: vi.fn(), failedText: "No se pudo", savedText: "Se guardó" });
     followAccount({ email: first, permissions: new Set(seller) }, account(first, seller));
-    expect(toastList.value).toHaveLength(1);
+    expect([toastList.value.length, waitingSends.size]).toEqual([2, 1]);
     followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
-    expect([toastList.value, retry.mock.calls]).toEqual([[], []]);
+    expect([toastList.value, waitingSends.size, send.mock.calls]).toEqual([[], 0, []]);
   });
 });

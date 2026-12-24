@@ -33,6 +33,7 @@ describe("unboundedFields", () => {
 
   it.each([
     ["a text without a maximum", v.object({ name: v.string() }), ["sale.name"]],
+    ["a text without a maximum in a strict object", v.strictObject({ name: v.string() }), ["sale.name"]],
     ["a text whose pattern repeats", v.object({ name: v.pipe(v.string(), v.regex(/^a+$/)) }), ["sale.name"]],
     ["a number without a maximum", v.object({ amount: v.pipe(v.number(), v.minValue(0)) }), ["sale.amount"]],
     ["a number without a minimum", v.object({ amount: v.pipe(v.number(), v.maxValue(9)) }), ["sale.amount"]],

@@ -46,6 +46,7 @@ if [[ ${args[0]} == bajar ]]; then
   mkdir -p "$out"
   echo gz >"$out/${args[1]}"
   [[ -f $FAKE/no-json ]] || echo json >"$out/${args[1]%.db.gz}.json"
+  [[ ! -f $FAKE/cut-bajar ]] || kill -"$(cat "$FAKE/cut-bajar")" "$PPID"
   exit 0
 fi
 [[ ${args[0]} != probar-archivo || -f $FAKE_HOME/data${args[1]#"$FAKE_DATA_DIR"} ]] || exit 1
@@ -70,6 +71,16 @@ EOF
   # A swap whose putting the restored database in place fails, while $FAKE/fail-mv exists.
   # shellcheck disable=SC2016 # expanded by the fake
   sed -i '2i [[ ! -f $FAKE/fail-mv || $* != *ready.db* ]] || exit 1' "$FAKE/bin/mv"
+  # A cut while the copy goes into root's folder, its .new already there, while $FAKE/cut-mv exists.
+  # shellcheck disable=SC2016 # expanded by the fake
+  sed -i '2i [[ ! -f $FAKE/cut-mv || $* != *.db.gz.new* ]] || { kill -HUP "$PPID"; exit 1; }' "$FAKE/bin/mv"
+  # Each database before gets its own second.
+  cat >"$FAKE/bin/date" <<'EOF'
+#!/usr/bin/env bash
+n=$(($(cat "$FAKE/seconds" 2>/dev/null || echo 0) + 1))
+echo "$n" >"$FAKE/seconds"
+printf '20261224T0000%02dZ\n' "$n"
+EOF
   printf '#!/usr/bin/env bash\necho 1001\n' >"$FAKE/bin/id"
   printf '#!/usr/bin/env bash\n' >"$FAKE/bin/sleep"
   chmod +x "$FAKE/bin/"*
@@ -359,6 +370,96 @@ test_preproduction_keeps_one_database_before() {
   echo old >"$FAKE_HOME/data/$older"
   check "ADR-0048 §12: elsewhere, a database before is never deleted" \
     "$(named "$COPY") $(cat "$FAKE_HOME/data/$older")" "0 old"
+}
+
+test_a_cut_bajar_leaves_nothing() {
+  local signal
+  for signal in HUP INT TERM; do
+    setup
+    echo "$signal" >"$FAKE/cut-bajar"
+    check "S7 DEP-4: bajar cut by $signal: it ends with an error, nothing in data/.restore/ nor in the folder" \
+      "$(restore bajar "$COPY" "$FAKE/admin" | grep -c '^1[0-9][0-9]$') $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(find "$FAKE/admin" -type f | wc -l)" \
+      "1 clean 0"
+    rm -rf "$FAKE"
+  done
+  setup
+  touch "$FAKE/cut-mv"
+  check "S7 DEP-4: cut while the copy goes into the folder: not even the half-written .new is left" \
+    "$(restore bajar "$COPY" "$FAKE/admin") $(find "$FAKE/admin" -type f | wc -l) $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" \
+    "129 0 clean"
+}
+
+test_an_order_starts_with_an_empty_restore_folder() {
+  setup
+  echo gz >"$FAKE/brought/$COPY"
+  echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+  echo secret >"$FAKE_HOME/env"
+  mkdir -p "$FAKE_HOME/data/.restore/in" "$FAKE_HOME/data/.restore/out"
+  ln -s ../../../env "$FAKE_HOME/data/.restore/in/${COPY%.db.gz}.json.new"
+  echo old >"$FAKE_HOME/data/.restore/out/$COPY"
+  check "S7 DEP-13: a link left in data/.restore/in/ is never followed: the file it points to is untouched" \
+    "$(restore probar-archivo "$FAKE/brought/$COPY") $(cat "$FAKE_HOME/env") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" \
+    "0 secret clean"
+  mkdir -p "$FAKE_HOME/data/.restore/out"
+  echo old >"$FAKE_HOME/data/.restore/out/$COPY"
+  check "S7 DEP-4: what a cut order left in data/.restore/ goes when the next one takes the lock" \
+    "$(restore probar "$COPY") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" "0 clean"
+}
+
+test_the_lock_is_roots_alone() {
+  setup
+  restore lista >/dev/null
+  restore probar "$COPY" >/dev/null
+  check "S7 DEP-11: the lock is 600: no other user can open it to hold it" "$(stat -c %a "$FAKE/restore.lock")" 600
+  rm -f "$FAKE/restore.lock"
+  (umask 022 && : >"$FAKE/restore.lock")
+  restore probar "$COPY" >/dev/null
+  check "S7 DEP-11: one an older run left 644 becomes 600" "$(stat -c %a "$FAKE/restore.lock")" 600
+}
+
+test_a_failed_restore_keeps_the_database_before() {
+  local copy older
+  setup
+  copy=$(deploy_copy)
+  echo preproduccion >"$copy/ambiente"
+  touch "$FAKE/broken"
+  check "S7 DEP-7: a restore that does not start fails" "$(DIR=$copy restore --instalacion "$APP_NAME-preproduccion" "$COPY")" 1
+  older=$(cd "$FAKE_HOME/data" && find . -name "$(basename "$APP_DB_FILE").before-*" ! -name '*-wal' | sed 's#^\./##')
+  check "S7 DEP-7: a second one that does not start either: the first database before (the good one) is still there" \
+    "$(DIR=$copy restore --instalacion "$APP_NAME-preproduccion" "$COPY") $(cat "$FAKE_HOME/data/$older") $(cat "$FAKE_HOME/data/$older-wal")" \
+    "1 live wal"
+  rm -f "$FAKE/broken"
+  check "S7 DEP-7: one that starts: only then the older ones go" \
+    "$(DIR=$copy restore --instalacion "$APP_NAME-preproduccion" "$COPY") $([[ -e $FAKE_HOME/data/$older ]] || echo gone)" "0 gone"
+  rm -rf "$copy"
+}
+
+test_bajar_refuses_a_folder_another_user_can_change() {
+  setup
+  mkdir -m 777 "$FAKE/open"
+  mkdir -m 700 "$FAKE/open/admin"
+  check "S7 DEP-12: a folder of root's inside one anyone can write: refused, the app not called" \
+    "$(restore bajar "$COPY" "$FAKE/open/admin") $(wc -l <"$FAKE/calls") $(grep -c 'no es solo de root' "$FAKE/said")" "1 0 1"
+  chmod 1777 "$FAKE/open"
+  check "S7 DEP-12: one that only lets each user rename their own files, like /tmp: taken" \
+    "$(restore bajar "$COPY" "$FAKE/open/admin")" 0
+  [[ $EUID -eq 0 ]] || return 0
+  mkdir -m 755 "$FAKE/theirs"
+  mkdir -m 700 "$FAKE/theirs/admin"
+  chown 4242 "$FAKE/theirs"
+  check "S7 DEP-12: inside another user's folder (another installation's home): refused" \
+    "$(restore bajar "$COPY" "$FAKE/theirs/admin") $(grep -c 'no es solo de root' "$FAKE/said")" "1 1"
+}
+
+test_desde_archivo_needs_room_for_the_copy() {
+  setup
+  echo gz >"$FAKE/brought/$COPY"
+  echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+  printf '#!/usr/bin/env bash\nprintf "Avail\\n5\\n"\n' >"$FAKE/bin/df"
+  chmod +x "$FAKE/bin/df"
+  check "S7 DEP-5: without room for twice the copy, it is not brought in; the app not called, nothing in data/" \
+    "$(named desde-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'No hay lugar' "$FAKE/said")" \
+    "1 0 clean 1"
 }
 
 run_tests backup-restore_test.sh

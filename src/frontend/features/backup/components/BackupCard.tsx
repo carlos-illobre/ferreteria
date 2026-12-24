@@ -9,7 +9,26 @@ import { BackupNow } from "./BackupNow";
 import { FolderToMove, UncopiedNotice } from "./BackupAlerts";
 import styles from "./BackupCard.module.css";
 
-const BackupHelp = (): JSX.Element => (
+// S7 UI-7 RF-CF-23: preproduction makes no copies; its help says what it is for.
+const NoCopiesHelp = (): JSX.Element => (
+  <Help title="Las copias de seguridad" width={360}>
+    <p>
+      Este ambiente es una <b>copia para probar</b>: no guarda copias en Google Drive ni prueba restaurarlas.
+    </p>
+    <p>
+      Sus datos se reemplazan con la próxima <b>copia de producción</b>, que se trae solo por la terminal del
+      servidor.
+    </p>
+    <p>
+      En <b>Ver todo</b> están sus avisos.
+    </p>
+  </Help>
+);
+
+const BackupHelp = (): JSX.Element =>
+  useBackup().data.value.connection === "noCopies" ? <NoCopiesHelp /> : <UsualHelp />;
+
+const UsualHelp = (): JSX.Element => (
   <Help title="Las copias de seguridad" width={360}>
     <p>
       El sistema guarda solo una <b>copia de los datos del negocio</b> en el Google Drive del responsable:
