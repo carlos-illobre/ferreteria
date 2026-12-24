@@ -311,13 +311,17 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    not exist, a repeated id or a cycle: `buildCatalog` throws (the server does not start, and the same test fails).
 3. **`allow(...)` first in every route** of `src/backend/<f>/routes.ts` (`allow.anyOf` for what several screens share,
    `allow.signedIn` for what anyone may do). Missing: `backend/app/security.test.ts` (it also asks 403 without roles).
-4. **An event:** its permission in `backend/app/eventPermissions.ts` (a `Record` of every `ServerEvents` name: the type
+4. **`audit("<f>.<what>", { edits })` right after the `allow`** of every route that is not `GET` («Audit» above), its
+   type in `src/shared/<f>/auditTypes.ts` with an icon no other type has, and its tables in
+   `src/backend/<f>/auditTables.ts`. Missing: `backend/app/auditedRoutes.test.ts`, where a step that only prepares an
+   action is listed with why; an undeclared type or table, or a repeated icon: the server does not start.
+5. **An event:** its permission in `backend/app/eventPermissions.ts` (a `Record` of every `ServerEvents` name: the type
    check fails without it).
-5. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
+6. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
    type check fails; an id that is not in the catalogue, or a screen of permisos.md that no entry opens:
    `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
    screen opened from a list (`parent`) takes its list's.
-6. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
+7. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
    not drawn, never disabled (a domain piece checks its own action once, for every screen). A link or a «Ver» to
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
    `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a
