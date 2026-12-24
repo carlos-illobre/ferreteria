@@ -1,6 +1,8 @@
 // POST /api/anomalies/askParser against the real server, GitHub replaced by an invented fetch (CU-03, RF-AN-02,
 // RF-LP-02, ADR-0025 §3–4, ADR-0028 §6).
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { confirmedNow } from "@backend/app/confirmFixtures";
+import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
@@ -19,7 +21,6 @@ const github = (status = 201) => {
   const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ number: 12 }), { status }));
   vi.stubGlobal("fetch", fetcher);
   vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
-  vi.stubEnv("GITHUB_ISSUES_REPO", "someone/somewhere");
   return fetcher;
 };
 
@@ -34,6 +35,7 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
   it("RF-LP-02: it opens the issue with the anonymised sample; the anomaly stays open and says the day", async () => {
     const fetcher = github();
     const app = await seededApp();
+    await saveIssuesRepo(app.db);
     const { anomalyId, sheetId } = await addPendingSheet(app);
     const response = await ask(app, anomalyId);
     expect(await response.json()).toEqual({ request: { on: "16/12", state: "waiting" } });
@@ -55,6 +57,7 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
   it("RF-AN-02: without the token it fails at once (503) and nothing changes", async () => {
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "");
     const app = await seededApp();
+    await saveIssuesRepo(app.db);
     const { anomalyId, sheetId } = await addPendingSheet(app);
     const response = await ask(app, anomalyId);
     expect([response.status, ((await response.json()) as { code: string }).code]).toEqual([
@@ -67,6 +70,7 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
   it("RF-GE-02: GitHub refusing it answers 502 and the sheet is not marked asked", async () => {
     github(500);
     const app = await seededApp();
+    await saveIssuesRepo(app.db);
     const { anomalyId, sheetId } = await addPendingSheet(app);
     expect((await ask(app, anomalyId)).status).toBe(502);
     expect((await sheetOf(app, sheetId)).parser_request_state).toBeNull();
@@ -75,6 +79,7 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
   it("CU-03: another type, a reviewed one or bad data answer 404; a sheet imported meanwhile, 409; no id, 400", async () => {
     github();
     const app = await seededApp();
+    await saveIssuesRepo(app.db);
     const paper = { saleId: "sale-1", day: "2026-12-16" };
     const other = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: paper });
     const plain = await addStoredAnomaly(app, { type: "sheetWithoutParser", subject: "Algo", data: null });
@@ -86,9 +91,29 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
     expect(statuses).toEqual([404, 404, 409, 400]);
   });
 
+  it("RF-LP-02 ADR-0049 §3: with the token loaded from the secrets screen (no env), the issue is opened with it", async () => {
+    const fetcher = vi.fn<typeof fetch>(async (_, init) => {
+      if (init?.method !== "POST") return new Response(JSON.stringify({ has_issues: true }), { status: 200 });
+      return init.body === "{}"
+        ? new Response("{}", { status: 422 })
+        : new Response('{"number":12}', { status: 201 });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const app = await seededApp();
+    await saveIssuesRepo(app.db);
+    await confirmedNow(app);
+    const token = { secret: "githubIssuesToken", value: "github_pat_inventado1234" };
+    expect((await app.request("/api/secrets/save", postJson(token))).status).toBe(200);
+    const { anomalyId } = await addPendingSheet(app);
+    expect((await ask(app, anomalyId)).status).toBe(200);
+    const opened = fetcher.mock.calls.at(-1)?.[1];
+    expect(new Headers(opened?.headers).get("Authorization")).toBe("Bearer github_pat_inventado1234");
+  });
+
   it("ADR-0028 §6: sent again with the same Idempotency-Key, the issue is opened once", async () => {
     const fetcher = github();
     const app = await seededApp();
+    await saveIssuesRepo(app.db);
     const { anomalyId } = await addPendingSheet(app);
     await ask(app, anomalyId, { "Idempotency-Key": "ask-once" });
     const again = await ask(app, anomalyId, { "Idempotency-Key": "ask-once" });

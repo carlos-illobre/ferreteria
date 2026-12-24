@@ -6,7 +6,7 @@ import { declareSecrets, type SecretDeclaration, secretCatalog, secretIds } from
 const github: SecretDeclaration = {
   file: "github-issues-token",
   env: "GITHUB_ISSUES_TOKEN",
-  name: "Clave de GitHub",
+  name: "la clave de GitHub de los pedidos de lectores",
   maxLength: 255,
 };
 

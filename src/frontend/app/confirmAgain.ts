@@ -27,9 +27,12 @@ const kept = (): PendingAction[] => {
   }
 };
 
+// One asked while the gate is already open (also back from Google, with nobody waiting yet) joins what it keeps and
+// leaves the gate as it is («Entraste con otra cuenta» stays).
 export const confirmAgain = (actions: PendingAction[]): Promise<boolean> => {
-  keep([...(waiting.length ? kept() : []), ...actions]);
-  frameAlerts.powerConfirm.value = "ask";
+  const isOpen = waiting.length > 0 || frameAlerts.powerConfirm.value !== null;
+  keep([...(isOpen ? kept() : []), ...actions]);
+  frameAlerts.powerConfirm.value ??= "ask";
   return new Promise((resolve) => {
     waiting = [...waiting, resolve];
   });
@@ -47,6 +50,13 @@ export const answerConfirm = (isConfirmed: boolean): void => {
 
 // Whether anything waits for the confirmation in this tab.
 export const hasPendingActions = (): boolean => kept().length > 0;
+
+// Whether all that waits only prepared an action that is never kept (http.prepare): confirmed, nothing goes again.
+// Nothing kept is no preparation.
+export const isOnlyPreparing = (): boolean => {
+  const actions = kept();
+  return actions.length > 0 && actions.every(({ isPreparation }) => isPreparation === true);
+};
 
 // The actions kept before going to Google, once, in the order they go.
 export const takePendingActions = (): PendingAction[] => {

@@ -19,6 +19,10 @@ export const e2eExpiredToken = "e2e-made-up-expired-token";
 // RF-US-23: the computer of an account authorized without roles, made by the server for its test only.
 export const e2eNoRolesToken = "e2e-made-up-no-roles-token";
 export const e2eNoRolesEmail = "usuario6@ejemplo.com";
+// RF-US-29: the first user's computer and phone, which confirmed who acts a moment ago (the computer confirms with
+// Google, which these tests cannot reach): for the walk of the secrets screen only.
+export const e2eConfirmedToken = "e2e-made-up-confirmed-token";
+export const e2eConfirmedPhoneToken = "e2e-made-up-confirmed-phone-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

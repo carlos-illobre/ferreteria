@@ -9,7 +9,8 @@ import { createServer } from "vite";
 
 const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = process.env;
 const { E2E_REMOVED_TOKEN, E2E_REMOVED_PHONE_TOKEN, E2E_EXPIRED_TOKEN } = process.env;
-const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL } = process.env;
+const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRMED_PHONE_TOKEN } =
+  process.env;
 const now = new Date(E2E_NOW);
 const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
 const monthLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -33,7 +34,8 @@ await seedFile(dbFile, now);
 // computer, and on the phone unlocked until 23:59 of the day in Argentina (RF-US-09); the second invented user's
 // phone, the same way, with no fingerprint ever (RF-US-02: it registers one from the notice); the third user's
 // computer and phone, whose account a test takes away (RF-US-31); a computer session of the first user that
-// expired a minute ago; and the computer of an account authorized without roles (RF-US-23), which only its test uses.
+// expired a minute ago; the computer of an account authorized without roles (RF-US-23), which only its test uses; and
+// the first user's computer and phone already confirmed, for the secrets screen (RF-US-29).
 const { openDatabase } = await load("/src/backend/db/dialect.ts");
 const { hashToken } = await load("/src/modules/signin/server/hashToken.ts");
 const { commonIds } = await load("/src/backend/db/seed/commonIds.ts");
@@ -46,6 +48,11 @@ const session = (token, user, device, expiresAt, unlockedUntil = expiresAt) => (
   unlocked_until: unlockedUntil,
   created_at: now.toISOString(),
   confirmed_until: null,
+});
+// RF-US-29: a session that confirmed who acts a moment ago (the clock is fixed: it stays so for the whole run).
+const confirmed = (method) => ({
+  confirmed_until: new Date(now.getTime() + 5 * 60 * 1000).toISOString(),
+  confirmed_with: method,
 });
 const db = openDatabase(dbFile);
 await db
@@ -68,6 +75,8 @@ await db
     session(E2E_REMOVED_PHONE_TOKEN, 2, "phone", monthLater, dayEnd),
     session(E2E_EXPIRED_TOKEN, 0, "computer", minuteAgo),
     session(E2E_NO_ROLES_TOKEN, 3, "computer", weekLater),
+    { ...session(E2E_CONFIRMED_TOKEN, 0, "computer", weekLater), ...confirmed("google") },
+    { ...session(E2E_CONFIRMED_PHONE_TOKEN, 0, "phone", monthLater, dayEnd), ...confirmed("fingerprint") },
   ])
   .execute();
 // RF-US-29: two more invented accounts for the test of the changes of power (no other test uses them): the fourth
@@ -91,6 +100,20 @@ const { openNotice } = await load("/src/backend/app/openNotice.ts");
 const params = { roles: "SuperAdministrador", hasSignedIn: true };
 await openNotice(db, { kind: "ownerRoles", params, now: new Date(minuteAgo) });
 await db.destroy();
+
+// ADR-0049 §3.5: GitHub, invented, so the server never reaches the real one. A token with «vencida» in it is not taken
+// (401); one with «sin-permiso» reads the repository but may not write its issues (403); any other may (an issue
+// without a title is refused as invalid, 422) and opens issue 1. Every other address goes out as it is.
+const { fetch: realFetch, Headers, Response } = globalThis;
+const github = (status, body = {}) => new Response(JSON.stringify(body), { status });
+globalThis.fetch = async (input, init = {}) => {
+  if (!String(input).startsWith("https://api.github.com/")) return realFetch(input, init);
+  const token = new Headers(init.headers).get("Authorization") ?? "";
+  if (token.includes("vencida")) return github(401);
+  if (init.method !== "POST") return github(200, { has_issues: true, state: "open" });
+  if (token.includes("sin-permiso")) return github(403);
+  return init.body === "{}" ? github(422) : github(201, { number: 1 });
+};
 
 const { startServer } = await load("/src/backend/app/startServer.ts");
 const { featureModules } = await load("/src/backend/app/featureModules.ts");

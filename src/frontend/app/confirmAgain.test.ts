@@ -6,7 +6,13 @@ import { http } from "@lib/http/http";
 import { httpSettings, type PendingAction } from "@lib/http/httpSettings";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
-import { answerConfirm, confirmAgain, hasPendingActions, takePendingActions } from "./confirmAgain";
+import {
+  answerConfirm,
+  confirmAgain,
+  hasPendingActions,
+  isOnlyPreparing,
+  takePendingActions,
+} from "./confirmAgain";
 import { frameAlerts } from "./frame/frameAlerts";
 
 const fakeFetch = vi.fn<typeof fetch>();
@@ -94,5 +100,39 @@ describe("what waits for the confirmation (RF-US-29)", () => {
       sessionValue.write("powerAction", other);
       expect(hasPendingActions()).toBe(false);
     }
+  });
+});
+
+describe("joining a gate already open", () => {
+  it("RF-US-29: back from Google with another account, an action asked joins what is kept and the notice stays", async () => {
+    const kept: PendingAction = {
+      path: "/api/secrets/prepare",
+      body: "{}",
+      key: "k1",
+      actedAt: "2026-12-16T14:58:00.000Z",
+    };
+    sessionValue.write("powerAction", JSON.stringify([kept]));
+    frameAlerts.powerConfirm.value = "otherAccount";
+    const asking = confirmAgain([{ ...kept, key: "k2" }]);
+    expect(frameAlerts.powerConfirm.value).toBe("otherAccount");
+    expect(takePendingActions().map(({ key }) => key)).toEqual(["k1", "k2"]);
+    answerConfirm(false);
+    expect(await asking).toBe(false);
+  });
+});
+
+describe("only preparing (ADR-0049 §3.1)", () => {
+  it("RF-US-29: only when all that is kept is a preparation; nothing kept is none", () => {
+    const one: PendingAction = {
+      path: "/api/secrets/prepare",
+      body: "{}",
+      key: "k",
+      actedAt: "2026-12-16T14:58:00.000Z",
+    };
+    expect(isOnlyPreparing()).toBe(false);
+    sessionValue.write("powerAction", JSON.stringify([{ ...one, isPreparation: true }]));
+    expect(isOnlyPreparing()).toBe(true);
+    sessionValue.write("powerAction", JSON.stringify([{ ...one, isPreparation: true }, one]));
+    expect(isOnlyPreparing()).toBe(false);
   });
 });

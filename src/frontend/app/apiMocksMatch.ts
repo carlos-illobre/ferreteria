@@ -41,6 +41,8 @@ import type * as reportsApi from "@features/reports/api";
 import type * as reportsMocks from "@features/reports/mocks/api";
 import type * as salesApi from "@features/sales/api";
 import type * as salesMocks from "@features/sales/mocks/api";
+import type * as secretsApi from "@features/secrets/api";
+import type * as secretsMocks from "@features/secrets/mocks/api";
 import type * as sellApi from "@features/sell/api";
 import type * as sellMocks from "@features/sell/mocks/api";
 import type * as settingsApi from "@features/settings/api";
@@ -67,6 +69,7 @@ export type ApiMocksMatch = [
   Check<Same<typeof receiveApi, typeof receiveMocks>>,
   Check<Same<typeof reportsApi, typeof reportsMocks>>,
   Check<Same<typeof salesApi, typeof salesMocks>>,
+  Check<Same<typeof secretsApi, typeof secretsMocks>>,
   Check<Same<typeof sellApi, typeof sellMocks>>,
   Check<Same<typeof settingsApi, typeof settingsMocks>>,
   Check<Same<typeof linkedPhoneApi, typeof linkedPhoneMocks>>,

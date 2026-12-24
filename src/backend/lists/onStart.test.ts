@@ -4,6 +4,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ListsData } from "@shared/lists/types";
+import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { onStart } from "./onStart";
 import type { ParserContract } from "./parserContract";
@@ -27,7 +28,6 @@ const github = (state: string, commentStatus = 201) => {
   );
   vi.stubGlobal("fetch", fetcher);
   vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
-  vi.stubEnv("GITHUB_ISSUES_REPO", "someone/somewhere");
   return fetcher;
 };
 
@@ -48,6 +48,7 @@ const anomalies = (app: ListsApp) => app.db.selectFrom("anomaly").select(["type"
 // A file no parser knows yet, kept pending; its parser asked when isAsked.
 const pendingApp = async (isAsked = false): Promise<ListsApp> => {
   const app = await listsApp();
+  await saveIssuesRepo(app.db);
   await app.importSheet(sheetOf("bulonera", rows), { fileName: "Precios Bulonera.csv" });
   if (isAsked)
     await app.db
