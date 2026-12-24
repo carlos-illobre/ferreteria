@@ -18,7 +18,8 @@ export type AnomalyKind =
   | "backup"
   | "error";
 
-// Every anomaly Ferrebress registers (RF-AN-03), as its catalog declares it (one file per area in kinds/), and
+// Every anomaly Ferrebress's use cases register (RF-AN-03), as its catalog declares it (one file per area in kinds/;
+// the errors and security ones are the anomalies module's, which opens them itself), and
 // what each one stores (anomaly.data): Anomalías reads it with the same schema.
 export type AnomalyType = keyof typeof anomalyKindsById;
 

@@ -1,0 +1,126 @@
+// CU-03, RF-AN-05, RF-AU-11: what a request or a task does, in plain words, from its declared route or its name
+// («POST /api/sell/charge» → «cobrar una venta»): where an unexpected error failed («Al cobrar una venta») and what a
+// suspicious request asked for. requestWords.test.ts walks every route: a new action or feature needs its line here.
+const actions: Record<string, string> = {
+  "admin/params": "cambiar los parámetros",
+  "admin/shopHours": "cambiar el horario del local",
+  "admin/publicData": "cambiar los datos públicos",
+  "admin/addUser": "autorizar un correo",
+  "admin/removeUser": "quitar un correo",
+  "admin/addCategory": "agregar una categoría de costos fijos",
+  "admin/removeCategory": "borrar una categoría de costos fijos",
+  "admin/giveRole": "dar un rol",
+  "admin/takeRole": "quitar un rol",
+  "anomalies/resolve": "resolver una anomalía",
+  "anomalies/askParser": "pedir un lector de planillas",
+  "backup/settings": "cambiar los ajustes de las copias",
+  "backup/copyNow": "hacer una copia de seguridad",
+  "backup/drive/connect": "conectar Google Drive",
+  "backup/drive/disconnect": "desconectar Google Drive",
+  "catalog/barcode": "asociar un código de barras",
+  "catalog/photo": "subir la foto de un producto",
+  "catalog/savePhoto": "guardar la foto de un producto",
+  "catalog/scan": "escanear para la compu",
+  "catalog/phoneScan": "escanear con el celular",
+  "count/save": "guardar un conteo",
+  "customers/logo": "subir el logo de un cliente",
+  "customers/add": "agregar un cliente",
+  "customers/remove": "borrar un cliente",
+  "customers/save": "cambiar un cliente",
+  "customers/block": "bloquear o desbloquear un cliente",
+  "customers/charge": "cobrar una cuenta",
+  "expenses/read": "leer la foto de un comprobante",
+  "expenses/add": "anotar un costo fijo",
+  "expenses/confirm": "confirmar un costo fijo",
+  "feedback/shot": "subir la captura de un reporte",
+  "feedback/send": "mandar un reporte",
+  "feedback/state": "marcar un reporte",
+  "invoices/read": "leer la foto de una factura",
+  "invoices/add": "cargar una factura",
+  "invoices/markPaid": "marcar pagada una factura",
+  "lists/sheet": "subir una planilla",
+  "lists/import": "importar una planilla",
+  "orders/new": "armar un pedido",
+  "orders/add": "sumar un producto a un pedido",
+  "orders/draft": "guardar un pedido",
+  "orders/send": "mandar un pedido",
+  "orders/status": "cambiar el estado de un pedido",
+  "orders/delete": "borrar un pedido",
+  "processes/create": "crear un diagrama",
+  "processes/save": "guardar un diagrama",
+  "processes/rename": "cambiar el nombre de un diagrama",
+  "processes/restore": "volver a una versión de un diagrama",
+  "processes/delete": "borrar un diagrama",
+  "product/place": "cambiar la ubicación o el mínimo de un producto",
+  "product/writeOff": "dar de baja unidades",
+  "product/markup": "cambiar la ganancia de un producto",
+  "reading/discard": "descartar una foto leída",
+  "receive/read": "leer la foto de un remito",
+  "receive/save": "recibir mercadería",
+  "receive/askPhoto": "pedir la foto de un remito al celular",
+  "receive/phonePhoto": "mandar la foto de un remito a la compu",
+  "roles/save": "guardar un rol",
+  "roles/delete": "borrar un rol",
+  "sales/void": "anular una venta",
+  "sales/return": "devolver una venta",
+  "sales/open": "abrir la caja",
+  "sales/close": "cerrar la caja",
+  "sales/reopen": "volver a abrir la caja",
+  "sales/readNotebook": "leer una hoja del cuaderno",
+  "sales/paper": "cargar ventas en papel",
+  "secrets/prepare": "preparar la carga de una clave",
+  "secrets/save": "guardar la clave de un servicio",
+  "secrets/delete": "borrar la clave de un servicio",
+  "sell/checkPrices": "revisar los precios antes de cobrar",
+  "sell/charge": "cobrar una venta",
+  "settings/preferences": "guardar la configuración",
+};
+
+// What reading anything of a feature is; signing in is all one, also its actions.
+const screens: Record<string, string> = {
+  admin: "abrir Administración",
+  anomalies: "abrir Anomalías",
+  backup: "abrir las copias de seguridad",
+  catalog: "traer los productos",
+  count: "abrir Inventario",
+  customers: "abrir Clientes",
+  events: "recibir los avisos en el momento",
+  expenses: "abrir Costos fijos",
+  feedback: "abrir Sugerencias",
+  files: "abrir una foto o un archivo",
+  invoices: "abrir Facturas",
+  lists: "abrir Planillas",
+  login: "entrar o confirmar quién es",
+  orders: "abrir Pedidos",
+  "price-history": "abrir el Historial de precios",
+  privacy: "abrir Privacidad",
+  processes: "abrir Procesos",
+  product: "abrir la ficha de un producto",
+  reading: "ver una foto de ejemplo",
+  receive: "abrir Recepción",
+  reports: "abrir Reportes",
+  roles: "abrir Roles",
+  sales: "abrir Ventas del día",
+  secrets: "abrir Claves de servicios",
+  sell: "abrir Vender",
+  settings: "abrir Configuración",
+};
+
+// What the server does by itself, by the name it has before its «:» (recordFailure).
+const works: Record<string, string> = {
+  "tarea del día": "hacer las tareas del día",
+  "tarea al arrancar": "arrancar la aplicación",
+  "lectura de documentos": "leer una foto",
+  "canal de eventos": "avisar a las pantallas abiertas",
+};
+
+const routeWords = (where: string): string | undefined => {
+  const [method, path = ""] = where.split(" /api/");
+  const feature = String(path.split("/")[0]);
+  return method === "GET" || feature === "login" ? screens[feature] : actions[path];
+};
+
+const workWords = (where: string): string | undefined => works[where.replace(/:.*$/, "")];
+
+export const requestWords = (where: string): string =>
+  routeWords(where) ?? workWords(where) ?? "hacer un pedido a la aplicación";

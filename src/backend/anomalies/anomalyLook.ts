@@ -22,6 +22,10 @@ export interface LookFacts {
   requests: Map<string, ParserRequest>;
   // RF-GE-10: the kept examples for the AI test.
   examples: ShownExample[];
+  // Who did it (their email, or Ferrebress), how many times and on which day («hoy», «el 14/12»): RF-AN-06.
+  who: string;
+  times: number;
+  on: string;
   // «25/11» once it closed by itself; null while open.
   closedOn: string | null;
 }

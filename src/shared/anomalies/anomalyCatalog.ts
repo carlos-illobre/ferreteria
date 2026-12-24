@@ -1,8 +1,9 @@
 // Every kind of anomaly of Ferrebress (RF-AN-03, ADR-0052 §1, §2 and §8): each area's, imported one by one so each
 // keeps the type of its data, joined with the anomalies module's buildKinds, which throws on a repeated id or a kind
-// without a permission. anomalySeers and anomalyReviewers: every permission that sees or reviews some kind (the
+// without a permission; with the module's generic kinds: the unexpected errors and security. anomalySeers and anomalyReviewers: every permission that sees or reviews some kind (the
 // menu, the routes' guards); anomalySeerOf: the one that sees a kind (the «Ver» buttons of other screens).
 import { buildKinds } from "@modules/anomalies/shared/buildKinds";
+import { genericKinds } from "@modules/anomalies/shared/genericKinds";
 import { reviewersOf, seersOf } from "@modules/anomalies/shared/visibleKinds";
 import type { AnomalyKinds } from "@modules/anomalies/shared/types";
 import { listAnomalyKinds } from "./kinds/listAnomalyKinds";
@@ -21,17 +22,13 @@ export const anomalyKindsById = {
   ...stockAnomalyKinds,
 };
 
-// Without the module's generic kinds yet (ADR-0052 §9, step 5).
-export const anomalyCatalog: AnomalyKinds = buildKinds(Object.values(anomalyKindsById), []);
+export const anomalyCatalog: AnomalyKinds = buildKinds(
+  Object.values(anomalyKindsById),
+  genericKinds({ errors: "anomalies.errors", security: "anomalies.security" }),
+);
 
-// RF-AN-04: the permissions of the errors and of security open Anomalías although no kind of theirs is declared yet:
-// whoever holds only these sees it empty.
-const awaitingKinds = ["anomalies.errors", "anomalies.security"];
+export const anomalySeers: string[] = seersOf(anomalyCatalog);
 
-const withAwaiting = (permissions: string[]): string[] => [...new Set([...permissions, ...awaitingKinds])];
-
-export const anomalySeers: string[] = withAwaiting(seersOf(anomalyCatalog));
-
-export const anomalyReviewers: string[] = withAwaiting(reviewersOf(anomalyCatalog));
+export const anomalyReviewers: string[] = reviewersOf(anomalyCatalog);
 
 export const anomalySeerOf = (type: AnomalyType): string => anomalyKindsById[type].seeWith;

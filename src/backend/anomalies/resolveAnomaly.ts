@@ -12,10 +12,10 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { deleteFile } from "@backend/app/deleteFile";
 import { events } from "@backend/app/events";
 import type { Database } from "@backend/db/schema";
-import type { AnomalyResolved, AnomalyType, ResolveAnomaly } from "@shared/anomalies/types";
+import type { AnomalyResolved, ResolveAnomaly } from "@shared/anomalies/types";
 import { anomalyFacts } from "./anomalyFacts";
 import { MARK_REVIEWED } from "./anomalyLook";
-import { anomalyLooks } from "./anomalyLooks";
+import { anomalyLooks, type ShownKind } from "./anomalyLooks";
 import { anomalyWays, type Done, type Open } from "./anomalyWays";
 import { reviewableAnomaly } from "./reviewableAnomaly";
 
@@ -24,7 +24,7 @@ const openAnomaly = async (c: Context<AppEnv>, id: string): Promise<Open> => {
   // The module reads only the catalog's kinds.
   return {
     id: row.id,
-    type: row.kind as AnomalyType,
+    type: row.kind as ShownKind,
     data: row.data,
     subject: row.subject,
     origin_id: row.originId,
@@ -38,6 +38,8 @@ const wayLabel = async (db: Kysely<Database>, anomaly: Open, way: ResolveAnomaly
     ...anomaly,
     originId: anomaly.origin_id,
     closedOn: null,
+    // Only the labels of its ways are read here.
+    ...{ who: "", times: 1, on: "" },
     ...lookup,
   });
   return way === "main" ? look.fix : look.alt;

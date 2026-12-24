@@ -1,19 +1,11 @@
 // RF-AN-04, RF-RE-02, RF-US-29 (ADR-0052 §1): each person sees only the kinds of their permissions, in every place of
 // the server that shows them: the list, the count and Reportes. Reviewing them: reviewPermissions.test.ts.
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { AnomaliesData, Anomaly } from "@shared/anomalies/types";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
 import type { TestApp } from "@backend/app/testApp";
-import { addStoredAnomaly } from "./anomaliesFixtures";
-import { generic, world } from "./anomalyPermissionsFixtures";
-
-vi.mock(import("@shared/anomalies/anomalyCatalog"), async (original) =>
-  (await import("./genericKindsFixtures")).withGenericKinds(await original()),
-);
-vi.mock(import("./anomalyLooks"), async (original) =>
-  (await import("./genericKindsFixtures")).withGenericLooks(await original()),
-);
+import { addGeneric, world } from "./anomalyPermissionsFixtures";
 
 const errors = "anomalies.errors";
 
@@ -59,7 +51,7 @@ describe("RF-AN-04: what each person sees", () => {
 
   it("RF-RE-02 RF-AN-04: Reportes counts only the kinds the person sees; seeing none, the number is not sent", async () => {
     const { app } = await world();
-    await addStoredAnomaly(app, generic("serverError", "Al entrar"));
+    await addGeneric(app, "serverError", "GET /api/login/account");
     expect(await today(app)).toMatchObject({ openAnomalies: 4 });
     await holdOnly(app, ["reports.view", errors]);
     expect(await today(app)).toMatchObject({ openAnomalies: 2 });
