@@ -1,0 +1,28 @@
+/* CU-22 RF-PN-01: the list of diagrams: the description on one line and who changed it under it. */
+@layer components {
+  .detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .changed {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .changed svg {
+    width: 13px;
+    height: 13px;
+  }
+  .first.first {
+    padding: var(--s8) var(--s6);
+  }
+  .first p {
+    max-width: 340px;
+    margin: 0;
+    text-align: center;
+  }
+}

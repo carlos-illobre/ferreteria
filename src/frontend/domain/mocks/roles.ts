@@ -26,6 +26,9 @@ const business = [
   "anomalies.view",
   "anomalies.resolve",
   "feedback.manage",
+  "processes.view",
+  "processes.edit",
+  "processes.delete",
 ];
 
 // Without people: they are counted from mockUserRoles.

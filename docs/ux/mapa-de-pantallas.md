@@ -19,7 +19,7 @@
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
-  Anomalías · Administración · Roles · Claves de servicios · Configuración · Sugerencias.
+  Anomalías · Administración · Roles · Procesos · Claves de servicios · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -218,6 +218,10 @@
   «Desconectar», que pregunta antes), lo que se guarda en Drive de cada tipo, las últimas operaciones y los ajustes
   de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, que se guardan desde el pie.
 
+- **Procesos** (CU-22, RF-PN-07, con «Parámetros»): una pestaña más de los parámetros (en el celular, una tarjeta de
+  grupo) con «Versiones anteriores que se guardan», de cada diagrama, entre 0 y 50. El tamaño, los elementos y el
+  lugar de los diagramas son números de seguridad: no se cambian acá.
+
 - **Datos públicos** (RF-CF-16, ADR-0049 §4, con «Parámetros»): una pestaña más de los parámetros (en el celular,
   una tarjeta de grupo) con el correo de Privacidad; sin cargar, dice qué pasa; un valor inválido dice cómo se
   escribe. Remite a «Claves de servicios», donde van las claves y el proyecto de GitHub de los pedidos.
@@ -259,15 +263,35 @@
   escrita se va con ella (ADR-0049 §3).
 
 ### P-24 Procesos
-- **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, con nombre, descripción y quién lo cambió
-  por última vez y cuándo. Al abrir uno: el dibujo entero, para mover y acercar; con «Cambiar procesos», el editor
+- **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, el último cambiado primero, cada uno con
+  nombre, descripción y «Cambiado por `<persona>`, `<cuándo>`». En la compu la lista va a la izquierda y el primero
+  queda abierto al lado: nombre, descripción, quién lo cambió, sus botones y el dibujo entero sobre una hoja punteada,
+  ajustado al lugar, para mover y acercar (con «Alejar», «Acercar» y «Ver el dibujo entero» abajo a la derecha). En el
+  celular la lista, con «Nuevo diagrama» abajo; tocar uno abre su página con lo mismo y «Editar» abajo
   ([procesos.md](../requerimientos/procesos.md), CU-22).
-- **Acciones:** nuevo diagrama · editar (agregar, conectar, nombres, carriles, deshacer y rehacer, guardar) · cambiar
-  nombre · versiones y «Volver a esta versión» · bajar como archivo BPMN, PNG o SVG · traer de un archivo · borrar con
-  Deshacer.
-- **Estados:** sin diagramas · nombre repetido · salir sin guardar · otra persona guardó o borró el diagrama ·
-  archivo rechazado (con los elementos que no dibuja) · tareas de otro tipo convertidas · límite o lugar lleno · sin
-  versiones anteriores.
+- **Editor (con «Cambiar procesos»):** en la compu ocupa la pantalla, con el nombre del diagrama como título y al lado
+  «Traer de un archivo», «Bajar» y el «?»; arriba del dibujo «Deshacer», «Rehacer», si está guardado o «Sin
+  guardar», «Listo» y «Guardar»; a la izquierda «Agregar», con cada elemento dibujado con su forma del estándar, su
+  nombre y para qué sirve (Tarea, Compuerta exclusiva, Compuerta paralela, Evento de inicio, Evento de fin, Anotación
+  de texto y, aparte, «Agregar carril»): se elige uno y se toca dónde va, con un aviso arriba de lo que se está
+  agregando. Junto al elemento elegido, sus botones: agregar el siguiente ya conectado (tarea, compuerta o fin),
+  conectar con otro, cambiar el tipo, escribir el nombre y borrar. En el celular el editor tapa toda la pantalla:
+  arriba «Listo», el nombre con si está guardado, «Deshacer» y «Guardar»; abajo «Agregar» (abre una hoja con los
+  mismos elementos y se cierra al elegir), «Rehacer», «Ver todo» y «Archivo» (traer de un archivo y bajar).
+- **Acciones:** nuevo diagrama (nombre de hasta 80 letras y descripción opcional; se abre en el editor con su evento de
+  inicio) · editar · cambiar nombre (el dibujo no cambia) · «Versiones»: las anteriores, la más nueva primero, con
+  cuándo y quién; en la compu la elegida se ve al lado, en el celular se abre en lugar de la lista; «Volver a esta
+  versión» la guarda como una nueva · bajar como archivo BPMN, imagen PNG o imagen SVG · traer de un archivo (.bpmn o
+  .xml; reemplaza el dibujo y se puede deshacer) · borrar, con Deshacer.
+- **Estados:** sin diagramas (invitación «Todavía no hay diagramas» con «Nuevo diagrama») · nombre repetido (lo dice
+  el formulario, que sigue abierto) · salir sin guardar («¿Salir sin guardar los cambios?», con «Seguir editando» y
+  «Salir sin guardar») · otra persona guardó el diagrama (aviso sobre el dibujo; al guardar, «Otra persona guardó
+  este diagrama mientras lo cambiabas.» con «Guardar el mío como copia» y «Ver cómo quedó»; nada se mezcla) · otra
+  persona lo borró (aviso sobre el dibujo, que queda apagado; quien edita puede guardar lo suyo como copia) · archivo
+  rechazado (por qué, con los elementos que no dibuja y cuántos, «Elegir otro archivo» y «Cerrar»; el dibujo queda
+  como estaba) · tareas de otro tipo convertidas (lo dice el aviso) · límite (dibujo o archivo demasiado grande) o
+  lugar lleno («Se llenó el lugar de los diagramas. Borrá diagramas que no uses.») · sin versiones anteriores · no se
+  pudo guardar (el dibujo queda en pantalla, con «Reintentar»).
 
 ### P-17 Configuración
 - **Muestra:** preferencias del usuario (MVP: animaciones activadas).
@@ -383,5 +407,3 @@ de cómo está y cómo quedaría antes de construirlo (RNF-02).
   no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién
   lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella o Google (RF-US-29); y cómo queda
   cada pantalla sin las acciones que la persona no puede hacer.
-- **Procesos** (CU-22, ampliación): la pantalla nueva Procesos (P-24), con su lista, el visor y el editor en la compu
-  y en el celular; sus números en Administración (P-16).

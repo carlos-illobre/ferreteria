@@ -1,10 +1,19 @@
 // Cases of reading and validating a parameter of Administración (CU-02, RF-CF-02).
 import { describe, expect, it } from "vitest";
-import { isParamValueValid, readParamValue } from "./paramValue";
+import { isParamValueValid, paramProblemText, readParamValue } from "./paramValue";
 import type { ParamCell } from "./types";
 
 const pesos: ParamCell = { id: "round", name: "Redondeo", unit: "$", initial: 100, min: 1 };
 const percent: ParamCell = { id: "pay4", name: "Crédito", unit: "%", initial: 10 };
+const versions: ParamCell = {
+  id: "diagramVersions",
+  name: "Versiones",
+  unit: "versiones",
+  initial: 20,
+  min: 0,
+  max: 50,
+};
+const capped: ParamCell = { id: "pay4", name: "Crédito", unit: "%", initial: 10, max: 30 };
 
 describe("readParamValue", () => {
   it.each([
@@ -29,7 +38,30 @@ describe("isParamValueValid", () => {
       isValid: true,
     },
     { name: "CU-02: an empty field is rejected", cell: percent, text: "", isValid: false },
+    { name: "RF-PN-07: a value at its maximum is valid", cell: versions, text: "50", isValid: true },
+    { name: "RF-PN-07: a value over its maximum is rejected", cell: versions, text: "51", isValid: false },
   ])("$name", ({ cell, text, isValid }) => {
     expect(isParamValueValid(cell, text)).toBe(isValid);
+  });
+});
+
+describe("paramProblemText", () => {
+  it.each([
+    {
+      name: "RF-CF-02: what is not a number",
+      cell: versions,
+      text: "muchas",
+      said: "Tiene que ser un número",
+    },
+    {
+      name: "RF-PN-07: with a minimum and a maximum, both",
+      cell: versions,
+      text: "80",
+      said: "Tiene que ser entre 0 y 50",
+    },
+    { name: "CU-02: with only a minimum", cell: pesos, text: "0", said: "Tiene que ser 1 o más" },
+    { name: "CU-02: with only a maximum", cell: capped, text: "40", said: "Tiene que ser 30 o menos" },
+  ])("$name", ({ cell, text, said }) => {
+    expect(paramProblemText(cell, text)).toBe(said);
   });
 });

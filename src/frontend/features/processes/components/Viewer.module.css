@@ -1,0 +1,84 @@
+/* CU-22 RF-PN-01: the open diagram on the computer: its name, what it is and who changed it, its buttons, and the
+   drawing filling the rest of the card. */
+@layer components {
+  .viewer {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--s4);
+    min-height: 0;
+    padding: var(--s5);
+  }
+  .head {
+    display: grid;
+    gap: var(--s3);
+    animation: headIn 320ms var(--ease) both;
+  }
+  .titles {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .about {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .changed {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1);
+  }
+  /* Borrar apart, at the end of the row. */
+  .buttons > :last-child {
+    margin-left: auto;
+  }
+  .canvas {
+    min-height: 0;
+    border: 1px solid var(--rule);
+  }
+  .heard {
+    position: absolute;
+    z-index: 3;
+    top: var(--s3);
+    left: var(--s3);
+    right: var(--s3);
+    box-shadow: var(--shadow-2);
+    animation: heardIn 420ms var(--spring) both;
+  }
+  @keyframes headIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes heardIn {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.97);
+    }
+  }
+  /* Deleted by someone else: the drawing fades, the notice over it does not. */
+  .gone > :first-child {
+    filter: grayscale(1);
+    opacity: 0.45;
+    transition:
+      opacity var(--time-nav) var(--ease),
+      filter var(--time-nav) var(--ease);
+  }
+}
