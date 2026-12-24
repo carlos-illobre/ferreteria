@@ -1,37 +1,37 @@
 // The secondary sections go inside «Más» (docs/ux/lineamientos.md); only what the person may open (RF-US-22).
 import type { JSX } from "preact";
-import isoDark from "@domain/Brand/isotipo-chico-oscuro.svg";
-import iso from "@domain/Brand/isotipo-chico.svg";
-import logoDark from "@domain/Brand/logo-oscuro.svg";
-import logo from "@domain/Brand/logo.svg";
-import { Button, Icon } from "@modules/ui-kit/client/ui/index";
-import type { MenuSection } from "../menu";
-import { sectionOf } from "../sectionOf";
-import { shownMenu } from "../shownMenu";
-import { useGo } from "../useGo";
+import { Button, Icon } from "../ui/index";
+import type { FrameParts } from "./frameProps";
 import { MoreButton } from "./MoreButton";
 import { SideItem } from "./SideItem";
-import { SidebarFoot } from "./SidebarFoot";
+import type { MenuSection, Shade } from "./types";
 import { useMoreOpen } from "./useMoreOpen";
 import styles from "./Sidebar.module.css";
 
 export interface SidebarProps {
+  parts: FrameParts;
   screenId: string;
   isCollapsed: boolean;
   onToggle: () => void;
 }
 
-const Brand = ({ isCollapsed, onToggle }: Omit<SidebarProps, "screenId">): JSX.Element => {
+// Both pictures, one per mode: the stylesheet shows one.
+const Picture = ({ shade, alt }: { shade: Shade; alt: string }): JSX.Element => (
+  <>
+    <img class={styles.onLight} alt={alt} src={shade.light} />
+    <img class={styles.onDark} alt={alt} src={shade.dark} />
+  </>
+);
+
+const Brand = ({ parts: { brand }, isCollapsed, onToggle }: Omit<SidebarProps, "screenId">): JSX.Element => {
   const label = isCollapsed ? "Agrandar el menú" : "Minimizar el menú";
   return (
     <div class={styles.brand}>
       <span class={styles.mark}>
-        <img class={styles.onLight} alt="" src={iso} />
-        <img class={styles.onDark} alt="" src={isoDark} />
+        <Picture shade={brand.mark} alt="" />
       </span>
       <span class={styles.logo}>
-        <img class={styles.onLight} alt="Ferrebress" src={logo} />
-        <img class={styles.onDark} alt="Ferrebress" src={logoDark} />
+        <Picture shade={brand.logo} alt={brand.name} />
       </span>
       <Button variant="plain" size="sm" isIcon label={label} onClick={onToggle}>
         <Icon name={isCollapsed ? "panel-left-open" : "panel-left-close"} />
@@ -40,14 +40,14 @@ const Brand = ({ isCollapsed, onToggle }: Omit<SidebarProps, "screenId">): JSX.E
   );
 };
 
-export const Sidebar = ({ screenId, isCollapsed, onToggle }: SidebarProps): JSX.Element => {
-  const active = sectionOf(screenId);
+export const Sidebar = ({ parts, screenId, isCollapsed, onToggle }: SidebarProps): JSX.Element => {
+  const active = parts.sectionOf(screenId);
   const isMoreActive = Boolean(active?.isMore);
   const [isMoreOpen, toggleMore] = useMoreOpen(isMoreActive);
-  const go = useGo();
+  const go = parts.useGo();
   // Expanded, the menu already shows the names: tooltips only when collapsed.
   const [collapsedClass, tips] = isCollapsed ? [styles.isCollapsed, "on"] : ["", "off"];
-  const sections = shownMenu();
+  const sections = parts.sections();
   const main = sections.filter((section) => !section.isMore);
   const more = sections.filter((section) => section.isMore);
   const item = (section: MenuSection): JSX.Element => (
@@ -55,13 +55,13 @@ export const Sidebar = ({ screenId, isCollapsed, onToggle }: SidebarProps): JSX.
   );
   return (
     <nav class={`${styles.sidebar} ${collapsedClass}`} aria-label="Menú" data-tips={tips}>
-      <Brand isCollapsed={isCollapsed} onToggle={onToggle} />
+      <Brand parts={parts} isCollapsed={isCollapsed} onToggle={onToggle} />
       <div class={styles.scroll}>
         {main.map(item)}
         <MoreButton sections={more} isOpen={isMoreOpen} hasActive={isMoreActive} onToggle={toggleMore} />
         {isMoreOpen && more.map(item)}
       </div>
-      <SidebarFoot />
+      <parts.SidebarFoot isCollapsed={isCollapsed} />
     </nav>
   );
 };

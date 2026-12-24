@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import { Avatar, Icon, Menu, showToast } from "@modules/ui-kit/client/ui/index";
 import { session } from "../session";
 import { useGo } from "../useGo";
-import styles from "./Sidebar.module.css";
+import styles from "./SidebarFoot.module.css";
 
 // «Salir»: the session ends (CU-01) and Ingreso opens.
 const logoutWith = (go: (screenId: string) => void) => (): void => {

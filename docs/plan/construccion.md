@@ -1989,7 +1989,7 @@ graph LR
   sin cambios. Los recorridos de «Deshacer» y «Reintentar». La galería `/dev/ui`, abierta a mano.
 - **Listo cuando:** `lib/ui` ya no existe; todo en verde; tamaño anotado.
 
-**U6 · El marco en `ui-kit/client/frame`** (ADR-0009, ADR-0055 §2, RF-US-22, RF-US-24) — M · pendiente
+**U6 · El marco en `ui-kit/client/frame`** (ADR-0009, ADR-0055 §2, RF-US-22, RF-US-24) — M · hecha
 - **Depende de:** U5, y la tarjeta de la extracción del ingreso que toca `app/frame/` y `AppFrame.tsx`; sin otro PR
   abierto sobre `src/frontend`.
 - **Lee:** ADR-0055 §2 y §5; `src/frontend/app/AppFrame.tsx`, `app/frame/`, `app/{menu,shownMenu,sectionOf,

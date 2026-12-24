@@ -6,25 +6,19 @@ import type { PermissionId } from "@modules/access/shared/types";
 import { permissions as adminPermissions } from "@shared/admin/permissions";
 import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
 import { permissions as rolesPermissions } from "@shared/roles/permissions";
+import type { MenuSection } from "@modules/ui-kit/client/frame/types";
 import { menuCounts } from "./menuCounts";
-import type { MenuSectionLook } from "./menuSectionLook";
 
-export interface MenuTab {
-  id: string;
-  name: string;
-  count?: number | undefined;
+// What opens an entry of the menu: a section without tabs, or a tab.
+export interface MenuOpener {
   permissions: readonly PermissionId[];
 }
-
-// A section with tabs opens what its tabs open; one without tabs is a screen, with its own permissions.
-export type MenuSection = MenuSectionLook &
-  ({ tabs: MenuTab[]; permissions?: never } | { tabs?: never; permissions: readonly PermissionId[] });
 
 // Administración and Roles: any permission of theirs (the SuperAdministrador's included).
 const idsOf = (declared: readonly { id: PermissionId }[]): PermissionId[] => declared.map(({ id }) => id);
 
 // The app menu. Section ids without tabs are screen ids.
-export const menu: MenuSection[] = [
+export const menu: MenuSection<MenuOpener>[] = [
   { id: "sell", name: "Vender", icon: "shopping-cart", key: "V", permissions: ["sell.charge"] },
   {
     id: "prices",

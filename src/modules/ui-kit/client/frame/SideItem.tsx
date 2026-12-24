@@ -1,8 +1,8 @@
 // ADR-0009: one section of the computer's side menu, with its badge.
 import type { JSX } from "preact";
-import { Icon, type IconName } from "@modules/ui-kit/client/ui/index";
-import { firstScreenOf } from "../firstScreenOf";
-import type { MenuSection } from "../menu";
+import { Icon } from "../ui/index";
+import { firstScreenOf } from "./firstScreenOf";
+import type { MenuSection } from "./types";
 import styles from "./Sidebar.module.css";
 
 export interface SideItemProps {
@@ -24,7 +24,7 @@ export const SideItem = ({ section, isActive, onGo }: SideItemProps): JSX.Elemen
     data-tip-side="right"
     onClick={() => onGo(firstScreenOf(section))}
   >
-    <Icon name={section.icon as IconName} />
+    <Icon name={section.icon} />
     <span class={styles.label}>{section.name}</span>
     {section.count !== undefined && <span class={styles.count}>{section.count}</span>}
   </button>

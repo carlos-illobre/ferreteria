@@ -1,7 +1,7 @@
 // Once the big title scrolls away, a slim bar with the title fades in.
 import type { JSX, RefObject } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { ThemeToggle } from "@modules/ui-kit/client/ui/index";
+import { ThemeToggle } from "../ui/index";
 import styles from "./CompactHead.module.css";
 
 export interface CompactHeadProps {

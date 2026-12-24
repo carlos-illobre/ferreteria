@@ -1,6 +1,6 @@
 // «Más» is open on one of its sections, or when the user left it open in this session.
 import { useState } from "preact/hooks";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { sessionValue } from "../storage/sessionValue";
 
 const KEY = "frame-more";
 

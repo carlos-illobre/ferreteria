@@ -1,18 +1,19 @@
 // CU-06 RNF-08
 import type { JSX } from "preact";
-import { Icon, useViewport } from "@modules/ui-kit/client/ui/index";
-import { useGo } from "../useGo";
+import { Icon, useViewport } from "../ui/index";
+import type { FrameParts } from "./frameProps";
 import styles from "./BackLink.module.css";
 
 export interface BackLinkProps {
+  parts: Pick<FrameParts, "useGo">;
   label: string;
   screenId: string;
 }
 
 // «← Lista» above the title of a screen opened from a list (docs/ux/lineamientos.md «Volver»):
 // a soft pill on the computer, the brand's «‹ Lista» on the phone.
-export const BackLink = ({ label, screenId }: BackLinkProps): JSX.Element => {
-  const go = useGo();
+export const BackLink = ({ parts, label, screenId }: BackLinkProps): JSX.Element => {
+  const go = parts.useGo();
   const isPhone = useViewport().isPhone.value;
   const back = (event: MouseEvent): void => {
     event.preventDefault();

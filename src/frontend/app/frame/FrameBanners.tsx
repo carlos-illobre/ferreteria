@@ -1,14 +1,12 @@
 // The bands at the top of the frame, over the header (desktop) or the whole screen (phone): the public demo's
-// (RF-US-14), the installation's (RF-CF-21), the connection and a new version. Their height is published as
-// --frame-bands, so the layers that cover the screen (a phone's page, the side panel, the gate) start under them
-// and the bands stay in sight (S7 UI-2, UI-6).
-import type { JSX, RefObject } from "preact";
+// (RF-US-14), the installation's (RF-CF-21), the connection and a new version. The kit's frame measures them
+// (--frame-bands).
+import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Banner, Button } from "@modules/ui-kit/client/ui/index";
 import { frameAlerts } from "./frameAlerts";
 import { EnvironmentBanner } from "./EnvironmentBanner";
 import { PublicDemoBanner } from "./PublicDemoBanner";
-import styles from "./FrameBanners.module.css";
 
 const BACK_MS = 2600;
 
@@ -64,32 +62,11 @@ const VersionBanner = (): JSX.Element => (
   </Banner>
 );
 
-// The browser tells each change of size (a band opening or closing, the window): no polling.
-const usePublishedHeight = (bands: RefObject<HTMLDivElement | null>): void => {
-  useEffect(() => {
-    const element = bands.current;
-    if (!element) return;
-    const root = document.documentElement.style;
-    const observer = new ResizeObserver(() =>
-      root.setProperty("--frame-bands", `${element.getBoundingClientRect().height}px`),
-    );
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      root.removeProperty("--frame-bands");
-    };
-  }, [bands]);
-};
-
-export const FrameBanners = (): JSX.Element => {
-  const bands = useRef<HTMLDivElement>(null);
-  usePublishedHeight(bands);
-  return (
-    <div ref={bands} class={styles.bands}>
-      <PublicDemoBanner />
-      <EnvironmentBanner />
-      <ConnectionBanner />
-      <VersionBanner />
-    </div>
-  );
-};
+export const FrameBanners = (): JSX.Element => (
+  <>
+    <PublicDemoBanner />
+    <EnvironmentBanner />
+    <ConnectionBanner />
+    <VersionBanner />
+  </>
+);
