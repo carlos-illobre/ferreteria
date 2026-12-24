@@ -57,4 +57,17 @@ describe("bodyLimit", () => {
     expect(over.status).toBe(413);
     expect(await over.json()).toMatchObject({ code: "body_too_large" });
   });
+
+  it("S4 SRV-1: read whole before going on, a body cut halfway reaches no action", async () => {
+    const body = new ReadableStream({ pull: (control) => control.error(new Error("aborted")) });
+    const headers = { "Content-Length": "10" };
+    const init = { method: "POST", body, headers, duplex: "half" } as RequestInit;
+    expect((await app.request("/note", init)).status).toBe(413);
+  });
+
+  it("ADR-0043 §5: over the standard cap without saying its size answers 413 too", async () => {
+    const body = new Blob([new Uint8Array(100 * kb + 1)]).stream();
+    const init = { method: "POST", body, duplex: "half" } as RequestInit;
+    expect((await app.request("/note", init)).status).toBe(413);
+  });
 });
