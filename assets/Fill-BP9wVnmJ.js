@@ -1,1 +1,0 @@
-import{Di as e,Si as t,Ti as n,si as r,xi as i}from"./index-Bcl1TIUJ.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return i(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(r(n,{children:o}),s)};export{a as t};
