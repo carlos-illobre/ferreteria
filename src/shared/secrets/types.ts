@@ -11,9 +11,11 @@ export type SecretState = { state: "loaded"; loadedAt: string } | { state: "serv
 
 export type SecretShown = { id: SecretId; name: string } & SecretState;
 
-// The screen: each secret of the catalogue, in its order, and the notices of the place «secrets».
+// The screen: each secret of the catalogue, in its order, whether the GitHub project of the requests is loaded (RF-LP-02:
+// the GitHub token is tested against it, so it goes first) and the notices of the place «secrets».
 export interface SecretsData {
   secrets: SecretShown[];
+  hasIssuesRepo: boolean;
   notices: PermissionNotice[];
 }
 
@@ -23,9 +25,9 @@ export interface SecretsData {
 // requests to be loaded first.
 export type SecretRefusal = "rejected" | "noAccess" | "unreachable" | "needsRepo";
 
-// Loading or replacing: saved, with its new state, or refused with why.
+// Loading or replacing: saved, with the screen as it is now (its notice on top), or refused with why.
 export type SaveSecretAnswer =
-  { isSaved: true; secret: SecretShown } | { isSaved: false; refusal: SecretRefusal };
+  { isSaved: true; data: SecretsData } | { isSaved: false; refusal: SecretRefusal };
 
 export type SaveSecret = InferOutput<typeof saveSecretSchema>;
 

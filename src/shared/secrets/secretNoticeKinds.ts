@@ -25,16 +25,16 @@ export const secretNoticeKinds = {
   secretLoaded: declareNoticeKind({
     ...shown,
     params,
-    text: ({ who, secret }) => `${who} cargó «${secretCatalog[secret].name}».`,
+    text: ({ who, secret }) => `${who} cargó ${secretCatalog[secret].name}.`,
   }),
   secretReplaced: declareNoticeKind({
     ...shown,
     params,
-    text: ({ who, secret }) => `${who} reemplazó «${secretCatalog[secret].name}».`,
+    text: ({ who, secret }) => `${who} reemplazó ${secretCatalog[secret].name}.`,
   }),
   secretDeleted: declareNoticeKind({
     ...shown,
     params,
-    text: ({ who, secret }) => `${who} borró «${secretCatalog[secret].name}».`,
+    text: ({ who, secret }) => `${who} borró ${secretCatalog[secret].name}.`,
   }),
 };

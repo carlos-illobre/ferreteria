@@ -1496,7 +1496,7 @@ graph LR
   - store de Administración con la tarjeta.
 
 **T3 · Token de GitHub desde la pantalla de secretos** (RF-CF-16, RF-LP-02, RF-LP-04, RF-US-29, ADR-0049 §3) — M ·
-pendiente
+hecha
 - **Depende de:** C3, T1 y T2.
 - **Lee:** ADR-0049 §3, ADR-0025 §3–4; `src/backend/app/githubIssues.ts`, `src/backend/anomalies/askParser.ts`,
   `src/backend/lists/onStart.ts`, `src/backend/app/secretFiles.ts`; `features/secrets/`.

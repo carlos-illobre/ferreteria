@@ -1,0 +1,24 @@
+// Claves de servicios, with a session (P-23, RF-CF-16, ADR-0049 §3; permisos.md secrets.manage, exclusive and with
+// confirm, RF-US-29): the state of each secret (never its value) and its notices; loading or replacing one, tested
+// first; and deleting one. «prepare» only asks to confirm who acts before the value leaves the device: the request
+// layer keeps an action that waits for the confirmation in the tab, and a value must never be kept there (§3.1,
+// «Lo que se pierde»). It changes nothing, so it has no audit of its own: the save it prepares has.
+import { Hono } from "hono";
+import { validBody } from "@modules/request-guard/server/validBody";
+import { deleteSecretSchema, saveSecretSchema } from "@shared/secrets/schemas";
+import { allow } from "@backend/app/access";
+import type { AppEnv } from "@backend/app/appEnv";
+import { audit } from "@backend/app/audit";
+import { loadSecret } from "./loadSecret";
+import { removeSecret } from "./removeSecret";
+import { secretsOf } from "./secretsOf";
+
+export const routes = new Hono<AppEnv>()
+  .get("/secrets", allow("secrets.manage"), async (c) => c.json(await secretsOf(c)))
+  .post("/prepare", allow("secrets.manage"), (c) => c.json({ isReady: true }))
+  .post("/save", allow("secrets.manage"), audit("secrets.saved"), async (c) =>
+    c.json(await loadSecret(c, await validBody(c, saveSecretSchema))),
+  )
+  .post("/delete", allow("secrets.manage"), audit("secrets.deleted"), async (c) =>
+    c.json(await removeSecret(c, await validBody(c, deleteSecretSchema))),
+  );

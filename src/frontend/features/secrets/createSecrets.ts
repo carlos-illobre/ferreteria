@@ -1,0 +1,29 @@
+// P-23 RF-CF-16 ADR-0049 §3: the store of the secrets screen: what the server sent (never a value), which window is
+// open, what is on its way, why the last key was not kept, and whether the person just confirmed again.
+import { signal, type Signal } from "@preact/signals";
+import type { SecretId } from "@shared/secrets/secretCatalog";
+import type { SecretRefusal, SecretsData } from "@shared/secrets/types";
+
+// Loading (or replacing) a key, or deleting one.
+export interface SecretAsking {
+  kind: "load" | "delete";
+  id: SecretId;
+}
+
+export interface Secrets {
+  data: Signal<SecretsData>;
+  asking: Signal<SecretAsking | null>;
+  isBusy: Signal<boolean>;
+  // ADR-0049 §3.5: why the server's test refused the last key typed.
+  refusal: Signal<SecretRefusal | null>;
+  // RF-US-29: the confirmation ran out while the key was typed; confirmed again, it is sent once more.
+  isConfirmedAgain: Signal<boolean>;
+}
+
+export const createSecrets = (data: SecretsData): Secrets => ({
+  data: signal(data),
+  asking: signal(null),
+  isBusy: signal(false),
+  refusal: signal(null),
+  isConfirmedAgain: signal(false),
+});

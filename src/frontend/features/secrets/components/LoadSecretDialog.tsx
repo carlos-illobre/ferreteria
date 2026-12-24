@@ -12,7 +12,8 @@ import {
   OverlayFoot,
 } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
-import type { SecretShown } from "../secretTypes";
+import { secretCatalog } from "@shared/secrets/secretCatalog";
+import type { SecretShown } from "@shared/secrets/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SecretDialogs.module.css";
 
@@ -21,20 +22,30 @@ export interface LoadSecretDialogProps {
   isSaving: boolean;
   // Why the last try was not saved.
   refused: string | null;
+  // RF-US-29: the confirmation ran out while typing and the person confirmed again: the key goes once more.
+  isConfirmedAgain: boolean;
   onSave: (value: string) => void;
   onClose: () => void;
 }
 
-// ADR-0049 §3.1 §3.5 RF-US-29: what happens to it, before saving.
-const Notes = ({ isReplacing }: { isReplacing: boolean }): JSX.Element => (
+// ADR-0049 §3.1 §3.5 RF-US-29: what happens to it, before saving; the person already confirmed who acts to get here.
+const Notes = ({
+  isReplacing,
+  isConfirmedAgain,
+}: {
+  isReplacing: boolean;
+  isConfirmedAgain: boolean;
+}): JSX.Element => (
   <>
     <Notice tone="info" icon="eye-off" isInline>
       {isReplacing
         ? "La de ahora sigue andando hasta que la nueva pase la prueba. Después no se vuelve a mostrar."
         : "Antes de guardarla la probamos. Después no se vuelve a mostrar, ni siquiera a vos."}
     </Notice>
-    <Notice tone="info" icon="fingerprint" isInline>
-      Para guardarla te pedimos que confirmes que sos vos.
+    <Notice tone={isConfirmedAgain ? "success" : "info"} icon="fingerprint" isInline>
+      {isConfirmedAgain
+        ? "Volviste a confirmar que sos vos. Tocá «Probar y guardar» otra vez."
+        : "Ya confirmaste que sos vos. La clave no queda guardada en este dispositivo."}
     </Notice>
   </>
 );
@@ -85,7 +96,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
             value={value}
             isSecret
             hasFocus
-            maxLength={255}
+            maxLength={secretCatalog[secret.id].maxLength}
             isInvalid={Boolean(refused)}
             placeholder="Pegala tal como te la dio el servicio"
             onInput={setValue}
@@ -93,7 +104,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
           />
         </Field>
         {refused && <ErrorText>{refused}</ErrorText>}
-        <Notes isReplacing={isReplacing} />
+        <Notes isReplacing={isReplacing} isConfirmedAgain={props.isConfirmedAgain} />
       </div>
     </Overlay>
   );

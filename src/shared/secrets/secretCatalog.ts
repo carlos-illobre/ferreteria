@@ -1,10 +1,11 @@
 // The secrets the secrets screen loads (RF-CF-16, ADR-0049 §1 group 2, §3): each with its file in data/secrets/ (the
-// name app/secretFiles.ts knows), the env variable an old install still reads it from (§3.6), its name on screen and
-// its maximum length (RNF-30). The Drive token is not here: it comes from connecting Drive (ADR-0048 §3). A new
+// name app/secretFiles.ts knows), the env variable an old install still reads it from (§3.6), how a sentence names it
+// (a notice, the audit: «… cargó <name>.», in plain words as the screen does) and its maximum length (RNF-30). The Drive token is not here: it comes from connecting Drive (ADR-0048 §3). A new
 // secret is one entry; declareSecrets throws at start if one does not close.
 export interface SecretDeclaration {
   file: string;
   env: string | null;
+  // In a sentence, with its article: «la clave de … de …».
   name: string;
   maxLength: number;
 }
@@ -38,7 +39,7 @@ export const secretCatalog = declareSecrets({
   githubIssuesToken: {
     file: "github-issues-token",
     env: "GITHUB_ISSUES_TOKEN",
-    name: "Clave de GitHub",
+    name: "la clave de GitHub de los pedidos de lectores",
     maxLength: 255,
   },
 });
