@@ -21,8 +21,8 @@ for (const mode of ["light", "dark"] as const) {
 // The computer shows one group of parameters at a time; the phone has them all, one under the other.
 // Stock, Compras and Avisos are the same grid of single values as the foot of Precios: only
 // the groups with a look of their own (sets of values, the categories), Compras for the AI cap and the shop's hours (RF-CF-04);
-// Procesos, the earlier versions kept of each diagram (CU-22 RF-PN-07).
-for (const group of ["Ventas", "Compras", "Costos fijos", "Horario del local", "Procesos"]) {
+// Procesos, the earlier versions kept of each diagram (CU-22 RF-PN-07); Avisos, for its field without a unit (RF-AN-10).
+for (const group of ["Ventas", "Compras", "Avisos", "Costos fijos", "Horario del local", "Procesos"]) {
   test(`group ${group}`, async ({ page }) => {
     test.skip(isPhone());
     await openAdmin(page);
