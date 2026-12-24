@@ -2934,7 +2934,7 @@ pendiente
 - **Listo cuando:** el responsable aprueba las capturas y los videos, y las visuales nuevas están.
 
 **W9 · Pantallas de Procesos conectadas** (RF-PN-01, RF-PN-06 a RF-PN-12, RF-PN-16, RF-PN-21, RF-GE-02, RF-GE-04, CU-22)
-— L · hecha
+— L · pendiente
 - **Depende de:** D10 y W4. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** CU-22, ADR-0051 §3, §4 y §10, ADR-0027 §3; `features/processes/`, `src/shared/processes/`,
   `src/modules/bpmn/README.md`; `lib/http`, `saveOrRetry`, `sendWithUndo`, `sessionValue`; `tools/bundle-size/check.mjs`.

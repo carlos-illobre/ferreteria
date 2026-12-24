@@ -23,6 +23,8 @@ export interface ParamCell {
   initial: number;
   // The smallest valid value; without it, negatives are valid too (a discount).
   min?: number;
+  // The largest valid value, when there is one (the earlier versions kept of a diagram, up to 50).
+  max?: number;
 }
 
 // A value alone, a set of values under one name, a list of names (the fixed cost categories) or the shop's hours.
