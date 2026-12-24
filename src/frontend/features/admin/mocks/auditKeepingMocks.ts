@@ -14,6 +14,7 @@ const from = (): string => loweringDay(new Date());
 const isLowered = (): boolean => new URLSearchParams(globalThis.location?.search).get("audit") === "lowered";
 
 const state = keptMock<AuditKeeping>(() => ({
+  inForce: 10,
   years: { ...auditSettings.years, value: isLowered() ? 3 : 10 },
   checkDays: { ...auditSettings.checkDays, value: 7 },
   ...(isLowered() ? { lowering: { years: 3, from: from() } } : {}),
@@ -23,11 +24,17 @@ export const getAuditKeeping = async (): Promise<AuditKeeping | null> =>
   canDo("audit.manage") ? state.get() : null;
 
 // Lowered, it waits a week (and one raised again before then cancels it); raised, it applies at once.
-export const saveAuditKeeping = async (changed: AuditKeepingChange): Promise<AuditKeeping | null> => {
+// key: as the real one takes it; one save in memory has nothing to repeat.
+export const saveAuditKeeping = async (
+  changed: AuditKeepingChange,
+  key?: string,
+): Promise<AuditKeeping | null> => {
+  void key;
   const now = state.get();
   const years = changed.years ?? now.years.value;
   const isLowering = years < now.years.initial;
   state.set({
+    inForce: isLowering ? now.inForce : years,
     years: { ...now.years, value: years },
     checkDays: { ...now.checkDays, value: changed.checkDays ?? now.checkDays.value },
     ...(isLowering ? { lowering: { years, from: from() } } : {}),

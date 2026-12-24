@@ -14,7 +14,15 @@ const expected: ColumnKinds<AppTables> = {
   },
   database_id: { id: "text", file_ref: "text" },
   daily_run: { day: "text", started_at: "text" },
-  audit_chain_check: { id: "text", checked_at: "text", checked: "integer" },
+  audit_chain_check: {
+    id: "text",
+    checked_at: "text",
+    checked: "integer",
+    head_seq: "integer null",
+    head_hash: "text null",
+    cut_seq: "integer null",
+    cut_hash: "text null",
+  },
   metric_hour: {
     name: "text",
     hour: "text",

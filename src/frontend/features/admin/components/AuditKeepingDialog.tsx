@@ -15,6 +15,8 @@ type Typed = Record<"years" | "checkDays", string>;
 export interface AuditKeepingDialogProps {
   data: AuditKeeping;
   onSaved: (saved: AuditKeeping) => void;
+  // Someone changed the numbers meanwhile: the card reads them again.
+  onStale: () => void;
   onClose: () => void;
 }
 
@@ -26,7 +28,8 @@ const changeOf = (data: AuditKeeping, typed: Typed): AuditKeepingChange | null =
   const change = Object.fromEntries(
     Object.entries({ years, checkDays }).filter(([id, value]) => value !== data[id as keyof Typed].value),
   );
-  return Object.keys(change).length ? change : null;
+  const seen = { years: data.years.value, checkDays: data.checkDays.value };
+  return Object.keys(change).length ? { ...change, seen } : null;
 };
 
 const Lowering = ({ years }: { years: number }): JSX.Element => (
@@ -77,23 +80,40 @@ const Foot = ({ isReady, isSaving, onSave, onClose }: FootProps): JSX.Element =>
   </OverlayFoot>
 );
 
-export const AuditKeepingDialog = ({ data, onSaved, onClose }: AuditKeepingDialogProps): JSX.Element => {
+const useSave = (
+  change: AuditKeepingChange | null,
+  { onSaved, onStale }: Pick<AuditKeepingDialogProps, "onSaved" | "onStale">,
+) => {
+  const [isSaving, setIsSaving] = useState(false);
+  const save = async (): Promise<void> => {
+    if (!change) return;
+    setIsSaving(true);
+    await saveKeeping(change, {
+      onSaved: (saved) => {
+        showToast({ text: "Se guardó cuánto se guarda la actividad", icon: "circle-check" });
+        onSaved(saved);
+      },
+      onStale,
+    });
+    setIsSaving(false);
+  };
+  return { isSaving, save };
+};
+
+export const AuditKeepingDialog = ({
+  data,
+  onSaved,
+  onStale,
+  onClose,
+}: AuditKeepingDialogProps): JSX.Element => {
   const [typed, setTyped] = useState<Typed>({
     years: String(data.years.value),
     checkDays: String(data.checkDays.value),
   });
-  const [isSaving, setIsSaving] = useState(false);
   const change = changeOf(data, typed);
-  const lowered = change?.years !== undefined && change.years < data.years.value ? change.years : null;
-  const save = async (): Promise<void> => {
-    if (!change) return;
-    setIsSaving(true);
-    await saveKeeping(change, (saved) => {
-      showToast({ text: "Se guardó cuánto se guarda la actividad", icon: "circle-check" });
-      onSaved(saved);
-    });
-    setIsSaving(false);
-  };
+  const { isSaving, save } = useSave(change, { onSaved, onStale });
+  // S4 UI-7: it deletes when it is below the years in force, not below the last ones saved.
+  const lowered = change?.years !== undefined && change.years < data.inForce ? change.years : null;
   return (
     <Overlay
       title="Cuánto se guarda la actividad"

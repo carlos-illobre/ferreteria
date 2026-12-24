@@ -114,11 +114,13 @@ export interface AuditBrokenLink {
   at: string | null;
 }
 
-// What checking the chain found (ADR-0050 §6, RF-AU-13): how many entries matched since the last cut, the instant of
-// the first one checked (null with none) and the first that does not match (null when the chain is whole).
+// What checking the chain found (ADR-0050 §6, RF-AU-13): how many entries matched since the last cut before the first
+// that does not, the instant of the first one checked (null with none), the first that does not match (null when the
+// chain is whole) and every one that does not, the first included (up to 100).
 export interface ChainCheck {
   ok: boolean;
   checked: number;
   since: string | null;
   brokenAt: AuditBrokenLink | null;
+  broken: readonly AuditBrokenLink[];
 }
