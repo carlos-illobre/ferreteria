@@ -234,8 +234,12 @@
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes). Cargar y
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
   confirmar que sos vos (RF-US-29). Sin Deshacer.
-- **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · sin el proyecto de los pedidos (pide
-  cargarlo antes en Administración, con «Ir a Administración») · sin claves cargadas.
+- **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
+  falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
+  aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes en Administración, con «Ir a
+  Administración») · sin claves cargadas.
+- **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al ir a Google a confirmar o al esconderse la página) la clave
+  escrita se va con ella (ADR-0049 §3).
 
 ### P-24 Procesos
 - **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, con nombre, descripción y quién lo cambió

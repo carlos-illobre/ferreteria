@@ -1,5 +1,6 @@
 // The store of the secrets screen (P-23, RF-CF-16, RF-US-29, ADR-0049 §3; ADR-0046 «Stores del frontend»): the load
-// window opens once the person confirmed who acts (secretsOpening.test.ts); loading a key (kept or refused by its test), deleting one, and what
+// window opens once the person confirmed who acts (secretsOpening.test.ts); a key that cannot be sent
+// (secretsFailures.test.ts); loading a key (kept or refused by its test), deleting one, and what
 // fails or is not confirmed. ADR-0049 §3.1: the key is never written to the device's storage.
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -78,23 +79,13 @@ describe("loading a key", () => {
     vi.mocked(api.saveSecret).mockRejectedValueOnce(confirmNeeded());
     vi.mocked(api.saveSecretReady).mockRejectedValueOnce(httpFailure("cancelled"));
     await store.save(KEY);
-    expect([store.asking.value?.kind, store.isConfirmedAgain.value, lastToast()]).toEqual([
-      "load",
-      false,
-      undefined,
-    ]);
+    expect([
+      store.asking.value?.kind,
+      store.isConfirmedAgain.value,
+      store.hasFailed.value,
+      lastToast(),
+    ]).toEqual(["load", false, false, undefined]);
   });
-
-  it.each(failures)(
-    "RF-GE-02: a save that fails (%s) keeps the window and offers «Reintentar»",
-    async (kind) => {
-      vi.mocked(api.saveSecret).mockRejectedValueOnce(httpFailure(kind));
-      const store = await asking("load");
-      await store.save(KEY);
-      expect([store.asking.value?.kind, store.isBusy.value]).toEqual(["load", false]);
-      expect(lastToast()).toMatchObject({ text: "No se pudo guardar la clave" });
-    },
-  );
 });
 
 describe("deleting a key", () => {

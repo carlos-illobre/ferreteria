@@ -4,24 +4,8 @@
 // telling everyone with the permission on top. On the phone, kept and deleted. No errors and no sideways scroll.
 import { expect, test, type Page } from "@playwright/test";
 import { e2eConfirmedPhoneToken, e2eConfirmedToken } from "./e2eSession";
+import { deviceHolds, KEY, opened, tryKey } from "./secretsPage";
 import { signedIn } from "./signedIn";
-
-const KEY = "github_pat_inventado1234";
-
-const opened = async (page: Page, token?: string): Promise<string[]> => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await signedIn(page, "/secrets", token);
-  await expect(page.getByText("Pedidos de lectores", { exact: true })).toBeVisible();
-  return errors;
-};
-
-const tryKey = async (page: Page, value: string): Promise<void> => {
-  const field = page.getByLabel("La clave", { exact: true });
-  await field.fill(value);
-  await expect(field).toHaveValue(value);
-  await page.getByRole("button", { name: "Probar y guardar" }).click();
-};
 
 // The load window opens once the person confirmed who acts (already, on these sessions).
 const loadKey = async (page: Page, button: "Cargar" | "Reemplazar", value: string): Promise<void> => {
@@ -43,14 +27,6 @@ const deleteKey = async (page: Page): Promise<void> => {
 
 const isFlat = (page: Page): Promise<boolean> =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-
-const deviceHolds = (page: Page, value: string): Promise<boolean> =>
-  page.evaluate(
-    (key) =>
-      JSON.stringify({ ...localStorage }).includes(key) ||
-      JSON.stringify({ ...sessionStorage }).includes(key),
-    value,
-  );
 
 test("RF-US-29 ADR-0049 §3.1: en la compu, «Cargar» pide confirmar antes de escribir la clave; cancelado, no se abre", async ({
   page,
