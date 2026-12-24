@@ -126,6 +126,7 @@ describe("the parser delivered that does not read the sheet (RF-LP-04, ADR-0025 
     ["ADR-0025 §4: GitHub not reachable: it is tried at the next start", () => github("closed", 500)],
     ["ADR-0025 §4: without the token nothing is asked", () => vi.stubGlobal("fetch", vi.fn())],
   ])("%s", async (_, setUp) => {
+    vi.stubEnv("BACKUP_ENVIRONMENT", "produccion");
     setUp();
     const app = await pendingApp(true);
     expect((await started(app)).lists[0]?.parserRequest).toEqual({ on: "16/12", state: "waiting" });
