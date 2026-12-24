@@ -66,3 +66,27 @@ export const checkChain = (db: Kysely<Database>): Promise<ChainFound> =>
     const broken = [...check.broken, ...more.filter((link): link is AuditBrokenLink => Boolean(link))];
     return { check, broken: broken.sort((one, other) => one.seq - other.seq), head };
   });
+
+// S4 SRV-5: the end of the chain a copy kept (its .json), against the database: the entry with that seq has that
+// hash, or it is the cut the app's deletion left with that hash. An end ahead of the head, or one whose entry was
+// written after the copy was taken, is of another time line (a copy restored since): it says nothing.
+export interface KeptEnd {
+  seq: number;
+  hash: string;
+  createdAt: string;
+}
+
+// An entry of the database against the end a copy kept at its seq.
+const entryBreak = async (db: Kysely<Database>, end: KeptEnd): Promise<AuditBrokenLink | null> => {
+  const entry = await entryAt(db, end.seq);
+  if (entry === undefined || entry.at > end.createdAt) return null;
+  return entry.hash === end.hash ? null : { seq: entry.seq, id: entry.id, at: entry.at };
+};
+
+export const endBreak = (db: Kysely<Database>, end: KeptEnd): Promise<AuditBrokenLink | null> =>
+  oneAtATime(async () => {
+    const head = await db.selectFrom("audit_head").selectAll().executeTakeFirstOrThrow();
+    if (end.seq > head.seq || end.seq < head.pruned_seq) return null;
+    if (end.seq === head.pruned_seq) return end.hash === head.pruned_hash ? null : lostAt(end.seq + 1);
+    return entryBreak(db, end);
+  });
