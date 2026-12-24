@@ -3,6 +3,8 @@
 // tab remembers which key, never a value.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
@@ -10,6 +12,9 @@ import * as api from "./api";
 import { asking, loaded, valuesOf } from "./secretsTestStore";
 
 vi.mock("./mocks/api", { spy: true });
+
+// RF-US-29: as the app tells the kit at start, a confirmation not given is no failure.
+toastSettings.isCancelled = isCancelledRequest;
 
 let device: Storage;
 

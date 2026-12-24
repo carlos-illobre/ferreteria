@@ -5,6 +5,8 @@ import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
@@ -16,6 +18,9 @@ import { asking, loaded, valuesOf } from "./secretsTestStore";
 import { useSecrets } from "./useSecrets";
 
 vi.mock("./mocks/api", { spy: true });
+
+// RF-US-29: as the app tells the kit at start, a confirmation not given is no failure.
+toastSettings.isCancelled = isCancelledRequest;
 
 const KEY = "github_pat_inventado1234";
 const confirmNeeded = (): HttpError =>
