@@ -1,0 +1,61 @@
+/* An entry of Actividad opened (P-21): its head and its facts. */
+@layer components {
+  .head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--s3);
+    align-items: center;
+  }
+  .title {
+    margin: 0;
+    line-height: 1.25;
+  }
+  .facts {
+    row-gap: var(--s4);
+  }
+  .two,
+  .lines,
+  .change {
+    display: grid;
+    gap: 3px;
+  }
+  .lines {
+    gap: var(--s3);
+  }
+  .two small,
+  .change small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .today {
+    color: var(--text-2);
+    font-weight: 600;
+  }
+  .field {
+    font-weight: 600;
+  }
+  .fieldName {
+    color: var(--text-2);
+  }
+  .before {
+    color: var(--text-2);
+  }
+  .arrow {
+    display: inline-flex;
+    vertical-align: -2px;
+    margin: 0 4px;
+    color: var(--brand);
+  }
+  .hidden {
+    color: var(--text-2);
+    font-style: italic;
+  }
+  .summary {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 2px;
+    font-weight: 600;
+  }
+}

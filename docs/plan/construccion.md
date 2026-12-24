@@ -2275,7 +2275,7 @@ RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · hecha
   hoy pasan.
 
 **D8 · Diseño: Actividad y sus números en Administración** (CU-21, RF-AU-13, RF-AU-15, RF-AU-16, RF-AU-18, RF-AU-19,
-RF-US-29) — M · pendiente
+RF-US-29) — M · **hecha**
 - **Depende de:** aprobación del plan; U5 mergeada (arriba).
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20, P-21), `docs/ux/lineamientos.md`, CU-21,
   ADR-0050 §9; permisos.md; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/`.

@@ -126,6 +126,14 @@ export const menu: MenuSection[] = [
     isMore: true,
     permissions: idsOf(rolesPermissions),
   },
+  {
+    id: "audit",
+    name: "Actividad",
+    icon: "scroll-text",
+    key: "Y",
+    isMore: true,
+    permissions: ["audit.manage"],
+  },
   // CU-22 RF-PN-01: the list and a diagram ask for «Ver procesos».
   {
     id: "processes",

@@ -10,6 +10,7 @@ import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
+import { auditKeepingNotices } from "./auditKeepingMocks";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -51,6 +52,7 @@ const exclusive = [...permissionCatalog.exclusive];
 // ADR-0047 §9 RF-US-21: this morning's start gave the sample account SuperAdministrador back.
 const ownerRoles = noticeKinds.ownerRoles;
 const notices: PermissionNotice[] = [
+  ...auditKeepingNotices(),
   {
     id: "notice-1",
     place: ownerRoles.place,
@@ -126,3 +128,5 @@ export const saveRoleSteps = async (
     onSaved(roleId);
   }
 };
+
+export { getAuditKeeping, saveAuditKeeping } from "./auditKeepingMocks";
