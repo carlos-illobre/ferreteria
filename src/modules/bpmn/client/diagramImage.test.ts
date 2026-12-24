@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { testModel } from "../shared/modelFixtures";
 import type { BpmnModel } from "../shared/types";
-import { diagramImage, pngScale } from "./diagramImage";
+import { diagramImage, pngScale, pngScaleFor } from "./diagramImage";
 import { pooledProcess } from "./editorFixtures";
 import { rename } from "./rename";
 
@@ -44,5 +44,14 @@ describe("diagramImage (RF-PN-10)", () => {
     const { svg, width, height } = diagramImage(testModel([]));
     expect([width, height]).toEqual([40, 40]);
     expect(svg.split("\n")).toHaveLength(4);
+  });
+
+  it("S6 UI-6 RF-PN-10: the PNG is drawn smaller for a very large drawing, never past 4096 pixels a side nor 16 million", () => {
+    expect(pngScaleFor(800, 600)).toBe(2);
+    expect(pngScaleFor(100_000, 100)).toBeCloseTo(4096 / 100_000);
+    const scale = pngScaleFor(16_080, 16_040);
+    expect(16_080 * scale).toBeLessThanOrEqual(4096);
+    expect(16_080 * scale * 16_040 * scale).toBeLessThanOrEqual(16_000_000);
+    expect(pngScaleFor(3000, 3000) ** 2 * 9_000_000).toBeLessThanOrEqual(16_000_000);
   });
 });

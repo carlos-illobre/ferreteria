@@ -1,4 +1,4 @@
-// RF-PN-13: the four numbers start at their values and clampBpmnLimits cuts each to its bounds.
+// RF-PN-13, S6 SRV-2: the five numbers start at their values and clampBpmnLimits cuts each to its bounds.
 import { describe, expect, it } from "vitest";
 import { bpmnLimitBounds, clampBpmnLimits, defaultBpmnLimits } from "./bpmnLimits";
 import type { BpmnLimits } from "./types";
@@ -10,11 +10,12 @@ const withValue = (key: keyof BpmnLimits, value: number): BpmnLimits => ({
 });
 
 describe("bpmnLimits", () => {
-  it("RF-PN-13: 512 KB, 1000 elements, 50 MB in all and 20 versions kept, between 0 and 50", () => {
+  it("RF-PN-13 S6 SRV-2: 512 KB, 1000 elements, 25 MB in all, 500 diagrams and 20 versions kept, between 0 and 50", () => {
     expect(defaultBpmnLimits).toEqual({
       maxBytes: 512 * 1024,
       maxElements: 1000,
-      maxTotalBytes: 50 * 1024 * 1024,
+      maxTotalBytes: 25 * 1024 * 1024,
+      maxDiagrams: 500,
       versionsKept: 20,
     });
     expect(bpmnLimitBounds.versionsKept).toEqual({ min: 0, max: 50 });

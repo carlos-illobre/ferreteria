@@ -81,4 +81,12 @@
       opacity var(--time-nav) var(--ease),
       filter var(--time-nav) var(--ease);
   }
+  /* S6 UI-3: a drawing the device cannot read: the notice in its place, in the canvas's rounded frame. */
+  .unreadable {
+    display: flex;
+    align-items: flex-start;
+    padding: var(--s4);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
 }

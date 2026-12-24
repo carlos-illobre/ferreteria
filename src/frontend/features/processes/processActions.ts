@@ -86,7 +86,7 @@ export const processActions = (store: Processes): ProcessActions => ({
     store.isPageOpen.value = false;
   },
   startEdit: () => {
-    store.isEditing.value = canDo("processes.edit");
+    store.isEditing.value = canDo("processes.edit") && store.opened.value?.isUnreadable !== true;
   },
   changed: (model) => {
     store.edited.value = model;

@@ -1,5 +1,6 @@
 // What a save stores (RF-PN-19, ADR-0051 §5 step 1 and §6): the received file read and checked with the limits, then
-// written again by writeBpmn, never the received text. The written text is measured too: it is what counts.
+// written again by writeBpmn, never the received text. The written text is measured too: it is what counts; and read
+// again (S6 SRV-4), so what is stored can always be opened.
 import { modelIds } from "../shared/modelIds";
 import { readBpmn } from "../shared/readBpmn";
 import { bpmnRefusal } from "../shared/bpmnRefusal";
@@ -32,6 +33,8 @@ export const writtenXml = async (
   if (bytes.length > limits.maxBytes) {
     throw BpmnError.ofFile(bpmnRefusal("diagram_too_large", { limit: limits.maxBytes }));
   }
+  const again = readBpmn(bytes, limits);
+  if ("code" in again) throw BpmnError.ofFile(again);
   return {
     xml,
     xmlBytes: bytes.length,

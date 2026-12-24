@@ -6,7 +6,12 @@ import type { BpmnRefusal, BpmnRefusalCode, UnsupportedElement } from "../shared
 export type BpmnStatus = 400 | 404 | 409 | 413;
 
 export type BpmnErrorCode =
-  BpmnRefusalCode | "diagram_changed" | "diagram_name_taken" | "diagrams_space_full" | "diagram_not_found";
+  | BpmnRefusalCode
+  | "diagram_changed"
+  | "diagram_name_taken"
+  | "diagrams_space_full"
+  | "too_many_diagrams"
+  | "diagram_not_found";
 
 export interface BpmnErrorBody {
   code: BpmnErrorCode;
