@@ -3,6 +3,7 @@
 // waits on the device; then a key GitHub does not take, a classic one, one without the issues, one kept, replaced and deleted, each
 // telling everyone with the permission on top. On the phone, kept and deleted. No errors and no sideways scroll.
 import { expect, test, type Page } from "@playwright/test";
+import { accountMark } from "../../src/frontend/domain/KeptForPerson/accountMark";
 import { e2eConfirmedPhoneToken, e2eConfirmedToken } from "./e2eSession";
 import { deviceHolds, KEY, opened, tryKey } from "./secretsPage";
 import { signedIn } from "./signedIn";
@@ -50,7 +51,8 @@ test("RF-US-29: de vuelta de Google ya confirmado, la ventana de carga se abre s
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   // What the tab kept before going to Google: only the preparation, which carries nothing, and which key.
-  await page.addInitScript(() => {
+  // Each with whose it is (personValue, S6 UI-2): the first invented user's.
+  await page.addInitScript((who) => {
     if (sessionStorage.getItem("/|secretsLoading")) return;
     const preparation = {
       path: "/api/secrets/prepare",
@@ -58,9 +60,10 @@ test("RF-US-29: de vuelta de Google ya confirmado, la ventana de carga se abre s
       key: "k",
       actedAt: new Date().toISOString(),
     };
-    sessionStorage.setItem("/|powerAction", JSON.stringify([{ ...preparation, isPreparation: true }]));
-    sessionStorage.setItem("/|secretsLoading", "githubIssuesToken");
-  });
+    const kept = (value: string): string => JSON.stringify({ who, value });
+    sessionStorage.setItem("/|powerAction", kept(JSON.stringify([{ ...preparation, isPreparation: true }])));
+    sessionStorage.setItem("/|secretsLoading", kept("githubIssuesToken"));
+  }, accountMark("usuario1@ejemplo.com"));
   await signedIn(page, "/secrets?google=confirmed", e2eConfirmedToken);
   await expect(page.getByLabel("La clave", { exact: true })).toBeVisible();
   await expect(

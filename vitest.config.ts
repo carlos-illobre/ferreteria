@@ -29,6 +29,8 @@ export default defineConfig({
         "src/frontend/app/frame/googleConfirmText.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
+        // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
+        "src/frontend/domain/KeptForPerson/**/*.ts",
         "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment}.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",

@@ -1,7 +1,9 @@
 // The sale in progress survives a reload, «Actualizar» to a new version included (RF-GE-04, ADR-0041 §3), and
 // Vender opens with the product another screen sent to it (RF-US-07); «Salir» forgets it (RNF-29).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
+import { personValue } from "@domain/KeptForPerson/personValue";
 import { catalogReader, deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import { customers } from "@domain/mocks/customers";
@@ -39,6 +41,14 @@ afterEach(() => {
   deviceRows.value = mockRows;
 });
 
+// S6 UI-2: what the tab keeps is for the account the server said is in (personValue).
+beforeEach(() => {
+  whoIsIn.value = accountMark("usuario1@ejemplo.com");
+});
+afterEach(() => {
+  whoIsIn.value = null;
+});
+
 describe("the sale kept on the device", () => {
   it("RF-GE-04: nothing kept yet, Vender opens with its own sale", async () => {
     expect(keptSale()).toBeNull();
@@ -63,7 +73,7 @@ describe("the sale kept on the device", () => {
   });
 
   it("RF-GE-04: after a reload the kept sale comes back; a line of a product gone is dropped", async () => {
-    sessionValue.write("ferrebress-sale", JSON.stringify(kept));
+    personValue.write("ferrebress-sale", JSON.stringify(kept));
     const store = await loadSell();
     expect(store.lines.value).toEqual([kept.lines[0]]);
     expect([store.invoice.value, store.customer.value, store.paymentId.value]).toEqual([
@@ -74,14 +84,35 @@ describe("the sale kept on the device", () => {
   });
 
   it("RNF-29: after «Salir», whoever signs in next in the tab gets a sale of their own", async () => {
-    sessionValue.write("ferrebress-sale", JSON.stringify(kept));
+    personValue.write("ferrebress-sale", JSON.stringify(kept));
     forgetKeptSale();
     expect(keptSale()).toBeNull();
     expect((await loadSell()).lines.value).toHaveLength(4);
   });
 
+  it("S6 UI-2: a sale another account left in this tab never opens; nor before the server said who is in", async () => {
+    personValue.write("ferrebress-sale", JSON.stringify(kept));
+    whoIsIn.value = null;
+    expect((await loadSell()).lines.value).toHaveLength(4);
+    whoIsIn.value = accountMark("usuario2@ejemplo.com");
+    expect((await loadSell()).lines.value).toHaveLength(4);
+    whoIsIn.value = accountMark("usuario1@ejemplo.com");
+    expect(keptSale()).toBeNull();
+  });
+
+  it("S6 UI-4: after «Salir» nothing more is kept, even while the screen is still up", async () => {
+    const store = await loadSell();
+    const stop = keepSale(store);
+    forgetKeptSale();
+    whoIsIn.value = null;
+    store.lines.value = [];
+    whoIsIn.value = accountMark("usuario1@ejemplo.com");
+    expect(keptSale()).toBeNull();
+    stop();
+  });
+
   it("ADR-0029: on a page just opened, the device's catalog is read before placing the lines", async () => {
-    sessionValue.write("ferrebress-sale", JSON.stringify(kept));
+    personValue.write("ferrebress-sale", JSON.stringify(kept));
     deviceRows.value = [];
     // The account arrived and may read the catalog (app/session.ts).
     await catalogReader(true, false);
