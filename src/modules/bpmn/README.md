@@ -12,12 +12,16 @@ nothing of the application it lives in (Ferrebress, ADR-0051). Copy `src/modules
   each change made with the keys is said in a live region). Every word comes from the host; every colour, size and
   font from `--bpmn-*` CSS variables.
 - **A reader and a writer** of standard BPMN 2.0 XML with its drawing (DI), built on `saxen`. The same code runs in the
-  browser and on the server. The reader rejects `DOCTYPE` and entities, caps size, depth and elements, removes other
+  browser and on the server. The reader rejects `DOCTYPE` and entities, caps size, depth, elements, lanes (50),
+  coordinates (±1,000,000), tags (16 KB) and namespace declarations (50), so a file built to be slow is refused
+  before it is read, removes other
   programs' data (extensions, colours, documentation, conditions) and turns other task types into plain tasks, saying
   so (`notices`). **Only the writer's own output is ever stored.**
 - **Server operations** on Kysely, each in the host's transaction: create, save (with optimistic concurrency: a save
-  over another's save is refused), rename, set back an earlier version, delete; the earlier versions kept, the total
-  room, the limits. Plus its migration and its tests.
+  over another's save is refused, checked before the file is read; the same drawing again makes no version), rename
+  (only over the name and description the screen read), set back an earlier version, delete; the earlier versions
+  kept, the total room, the number of diagrams, the limits. What is stored is read again first, so it always opens.
+  Plus its migration and its tests.
 - **The basic set only:** start and end events, task, exclusive and parallel gateways, sequence flow (with a name), at
   most one pool with lanes, and text annotations with associations. Any other BPMN element makes a file refused,
   naming it and how many (`unsupported_elements`). See «What full BPMN 2.0 still needs».
@@ -49,7 +53,8 @@ server/   kysely; only the host's backend imports it
   createDiagram.ts  createDiagram(write, { id, draft }) → { id, version: 1 } with emptyModel
   createDiagramFromXml.ts   createDiagramFromXml(write, { id, draft, source }) → the same plus notices (a copy, a seed)
   saveDiagramXml.ts saveDiagramXml(write, { id, version, source }) → { id, version, notices, versionsRemoved }
-  renameDiagram.ts  renameDiagram(write, { id, version, draft }) → { id, version }
+  renameDiagram.ts  renameDiagram(write, { id, version, draft, read }) → { id, version }; read: the name and
+                    description the screen had (409 diagram_changed if they changed), and who renamed it is the last change
   restoreVersion.ts restoreVersion(write, { id, version, from }) → like a save, with that version's drawing
   deleteDiagram.ts  deleteDiagram(write, { id, version }) → how many versions went with it
   bpmnFixtures.ts   the module's own test helpers (in-memory SQLite)
@@ -66,9 +71,9 @@ What the writes refuse (`BpmnError`):
 
 | Status | Codes |
 |---|---|
-| 400 | `not_bpmn`, `doctype_not_allowed`, `unsupported_elements` (with `elements`), `too_many_participants`, `nested_lanes`, `no_diagram_drawing`, `broken_diagram` |
+| 400 | `not_bpmn`, `doctype_not_allowed`, `unsupported_elements` (with `elements`), `too_many_participants`, `too_many_lanes` (with `limit`), `nested_lanes`, `no_diagram_drawing`, `broken_diagram` |
 | 413 | `diagram_too_large`, `too_many_elements` (with `limit`) |
-| 409 | `diagram_changed` (the version is not the one the screen read), `diagram_name_taken` (case and accents ignored), `diagrams_space_full` |
+| 409 | `diagram_changed` (the version, or a renamed one's name and description, is not what the screen read), `diagram_name_taken` (case and accents ignored), `diagrams_space_full`, `too_many_diagrams` (with `limit`) |
 | 404 | `diagram_not_found` |
 
 ### `BpmnCanvas`
@@ -102,9 +107,10 @@ person left it. Its size is its parent's: give the parent a height.
 3. **Migration:** the host's migrator loads `src/modules/*/migrations/*.ts` and calls `up(db, tableEnd)` with how its
    engine ends a `CREATE TABLE` (SQLite `` sql`strict` ``, PostgreSQL `` sql`` ``). Merge `BpmnTables` into the host's
    database type.
-4. **Numbers:** four (`BpmnLimits`). The host keeps the size, the elements and the total room in its security
-   configuration, and the earlier versions kept where its users change settings (0 to 50), and passes them through
-   `clampBpmnLimits`, the same on the server and the screen.
+4. **Numbers:** five (`BpmnLimits`). The host keeps the size, the elements, the total room and the number of diagrams
+   in its security configuration, and the earlier versions kept where its users change settings (0 to 50), and passes
+   them through `clampBpmnLimits`, the same on the server and the screen. Each backup of the host carries the
+   diagrams: count the total room in its size.
 5. **Permissions:** the module checks none. The host declares its own (Ferrebress: see, change, delete) and every
    route checks one before calling the module; what a person may not do is not drawn.
 6. **Routes** (Ferrebress's, ADR-0051 §4): `GET /list`, `GET /diagram/:id`, `GET /versions/:id`,

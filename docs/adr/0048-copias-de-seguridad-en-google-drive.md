@@ -34,6 +34,7 @@
 | Qué | Valor | De dónde sale |
 |---|---|---|
 | Base, primer año | 50–150 MB | Crece ≤ 10 MB por mes (`db.growthPerMonth`, RNF-27), más el catálogo de hasta 50.000 productos |
+| Diagramas de Procesos, con sus versiones | hasta 25 MB (`diagramsTotalBytes`); unos 19 MB con un uso normal (30 diagramas de 30 KB y sus 20 versiones) | Van en cada copia (ADR-0051 §8); comprimidos, menos de la mitad. Llenar el lugar a propósito suma unos 16 MB comprimidos a cada copia (S6 DEP-5) |
 | Base, a los 10 años | ~1,2–1,4 GB | Mismo supuesto |
 | Copia comprimida (gzip; SQLite comprime 3 a 5 veces) | 15–40 MB el primer año; ~300 MB a los 10 | — |
 | Armarla (`VACUUM INTO` + gzip en la VPS ARM) | segundos (menos de 10 s el primer año) | — |

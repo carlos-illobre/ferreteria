@@ -194,17 +194,17 @@ Todas bajo `/api/processes`, cada una con su `allow` como primer manejador:
 | `GET /versions/:id`, `GET /version/:id/:version` | `processes.view` | Las versiones anteriores, o una con su XML |
 | `POST /create` | `processes.edit` | `{ name, description }` → un diagrama con `emptyModel` |
 | `POST /save?id=…&version=…` | `processes.edit` | El cuerpo es el XML (`application/vnd.bpmn+xml`, un tipo nuevo de `fileKinds` con el tope de RF-PN-13) → la versión nueva y los avisos |
-| `POST /rename` | `processes.edit` | `{ id, version, name, description }` |
+| `POST /rename` | `processes.edit` | `{ id, version, name, description, read }`: `read` es el nombre y la descripción que leyó la pantalla; si cambiaron, 409 `diagram_changed` (S6 SRV-6) |
 | `POST /restore` | `processes.edit` | `{ id, version, from }` |
 | `POST /delete` | `processes.delete` | `{ id, version }`, con envío diferido y Deshacer (ADR-0027 §3) |
 
 - Cada escritura manda `processesChanged { id, by }` (by: el nombre de quien lo hizo, como lo muestra la lista) por el
   canal de eventos (ADR-0030) a quien tiene `processes.view`.
 - Rechazos (`BpmnError`):
-  - 400: `not_bpmn`, `unsupported_elements` (con la lista), `too_many_participants`, `nested_lanes`,
+  - 400: `not_bpmn`, `unsupported_elements` (con la lista), `too_many_participants`, `too_many_lanes`, `nested_lanes`,
     `no_diagram_drawing`, `broken_diagram`, `doctype_not_allowed`;
   - 413: `diagram_too_large`, `too_many_elements`;
-  - 409: `diagram_changed`, `diagram_name_taken`, `diagrams_space_full`;
+  - 409: `diagram_changed`, `diagram_name_taken`, `diagrams_space_full`, `too_many_diagrams` (S6 SRV-2);
   - 404: `diagram_not_found`.
 
 ### 5. Datos (ADR-0022: solo `text` e `integer`, estrictas, sin SQL crudo)
@@ -229,15 +229,20 @@ En este orden; corta en el primer problema:
    rechaza antes de leer, y también si `saxen` las encuentra. `saxen` no resuelve entidades externas ni expande
    entidades propias; con el rechazo previo, no hay XXE ni «billion laughs».
 3. **Profundidad ≤ 8 y texto ≤ 1000 letras por nodo:** el lector conoce el anidamiento de cada elemento y rechaza
-   otro.
+   otro. Antes de leer, también ninguna etiqueta de más de 16 KB y no más de 50 declaraciones de espacios de nombres
+   en todo el archivo (`broken_diagram`): `saxen` las leería despacio (S6 SRV-3).
 4. Raíz `definitions` de BPMN 2.0 (`not_bpmn`); los elementos y conversiones de §2 (`unsupported_elements`).
 5. `checkModel`:
    - referencias resueltas, ids únicos (`broken_diagram`);
    - cada elemento dibujado (`no_diagram_drawing`);
-   - un participante como mucho, sin carriles anidados;
+   - un participante como mucho, sin carriles anidados, con 50 carriles como mucho (`too_many_lanes`, S6 SRV-1);
+   - coordenadas y medidas dentro de ±1.000.000, y un participante con carriles más ancho que su franja de nombre
+     (S6 SRV-4);
    - reglas de conexión;
    - **elementos** ≤ el máximo de RF-PN-13.
-6. **Se guarda lo que escribe `writeBpmn`**, nunca el texto recibido.
+6. **Se guarda lo que escribe `writeBpmn`**, nunca el texto recibido, y solo si se vuelve a leer bien (S6 SRV-4). Al
+   guardar, la existencia y la versión se miran antes de leer el archivo (S6 SRV-1), y un dibujo igual al actual (la
+   misma huella) no crea versión (S6 SRV-7).
 
 Las imágenes se arman en el dispositivo y se bajan con un `blob:`: el servidor nunca recibe ni sirve un SVG.
 
@@ -259,9 +264,16 @@ Las imágenes se arman en el dispositivo y se bajan con un `blob:`: el servidor 
 - **Números (RF-PN-13):**
   - Las versiones anteriores que se guardan viven en la tabla de parámetros («Parámetros», con su mínimo y su máximo);
     el módulo trae su inicial y sus límites, y `clampBpmnLimits` recorta un valor fuera de rango.
-  - Los tres de seguridad (tamaño, elementos y lugar total) no se editan desde Administración
+  - Los cuatro de seguridad (tamaño, elementos, lugar total y cantidad de diagramas, S6 SRV-2) no se editan desde
+    Administración
     ([ADR-0049](0049-secretos-y-numeros-desde-administracion.md) §6): la aplicación los lee del archivo de
     configuración de seguridad y se los pasa al módulo.
+
+- **Riesgo aceptado (S6 SRV-7, el responsable, «Acepto el riesgo»):** quien tiene «Cambiar procesos» puede guardar a
+  propósito dibujos distintos una y otra vez hasta que las versiones anteriores que se guardan (RF-PN-13) ya no tengan
+  el dibujo que había, sin tener «Borrar procesos». Se acepta porque el registro dice quién lo hizo y cuándo
+  (ADR-0050), y el dibujo vuelve desde una copia de seguridad (ADR-0048). El caso sin querer (tocar «Guardar» varias
+  veces) no pasa: un dibujo igual al actual no crea versión.
 
 ### 8. Auditoría y copias
 - **Auditoría** (ADR-0050): cada ruta que escribe lleva su línea después de `allow`. Por ejemplo,
