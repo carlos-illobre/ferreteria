@@ -14,6 +14,7 @@ import { activityCheck } from "./activityCheck";
 import { activityChoices } from "./activityChoices";
 import { activityEntry } from "./activityEntry";
 import { activityPage } from "./activityPage";
+import { spanInstants } from "./spanInstants";
 import { auditKeepingOf } from "@backend/app/auditKeeping";
 import { saveKeeping } from "./saveKeeping";
 
@@ -21,9 +22,9 @@ export const routes = new Hono<AppEnv>()
   .get("/entries", allow("audit.manage"), async (c) => {
     const query = v.safeParse(activityQuerySchema, c.req.query());
     if (!query.success) throw new ApiError(400, "invalid_query", "The filter is not valid.");
-    const { choices, ...filter } = query.output;
+    const { choices, span, ...filter } = query.output;
     const now = c.var.clock();
-    const page = await activityPage(c.var.db, filter, now);
+    const page = await activityPage(c.var.db, { ...filter, ...spanInstants(span, now) }, now);
     return c.json(choices === undefined ? page : { ...page, choices: await activityChoices(c.var.db, now) });
   })
   .get("/entry/:id", allow("audit.manage"), async (c) => {

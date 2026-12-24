@@ -35,7 +35,6 @@ describe("activity store", () => {
     await store.filter({ doneBy: "u2", dates: "week", outcome: "rejected" });
     expect(api.listActivity).toHaveBeenCalledWith(
       { ...noActivityFilters, doneBy: "u2", dates: "week", outcome: "rejected" },
-      "2026-12-11",
       undefined,
     );
     expect([store.items.value.map(({ id }) => id), store.setCount.value, store.isLoading.value]).toEqual([
@@ -50,7 +49,7 @@ describe("activity store", () => {
     const store = storeOf([item("a", 9)], true);
     vi.mocked(api.listActivity).mockResolvedValueOnce({ items: [item("c", 5)], hasMore: false });
     await store.loadMore();
-    expect(api.listActivity).toHaveBeenCalledWith(noActivityFilters, "2026-12-11", 9);
+    expect(api.listActivity).toHaveBeenCalledWith(noActivityFilters, 9);
     expect([store.items.value.map(({ id }) => id), store.hasMore.value]).toEqual([["a", "c"], false]);
   });
 

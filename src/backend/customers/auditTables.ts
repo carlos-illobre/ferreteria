@@ -1,6 +1,8 @@
 // The tables Clientes' person changes by hand, for the audit (RF-AU-05, RF-AU-14, ADR-0050 §1.2, §2 and §8): the
 // customer, whose name, description, CUIT and logo are personal (only that they changed, and no name as a target),
 // and a payment to its account.
+import { invoiceTypeNames } from "@shared/sell/invoiceTypeNames";
+import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { AuditTable } from "@backend/app/auditTables";
 
 const customer = (id: unknown) => [{ kind: "customer", id: String(id), name: null }];
@@ -15,13 +17,15 @@ export const auditTables: Record<string, AuditTable> = {
         name: "Nombre",
         description: "Descripción",
         logo_hash: "Logo",
-        invoice_type: "Factura",
+        invoice_type: "Tipo de factura",
         cuit: "CUIT",
         can_use_account: "Usa cuenta corriente",
         blocked_at: "Bloqueado",
         created_at: "Agregado",
       },
     },
+    // S4 UI-18: its codes as the screen says them.
+    values: { invoice_type: invoiceTypeNames },
     targetsOf: (row) => customer(row["id"]),
     personal: ["name", "description", "cuit", "logo_hash"],
     notPersonal: ["id", "invoice_type", "can_use_account", "blocked_at", "created_at"],
@@ -39,6 +43,8 @@ export const auditTables: Record<string, AuditTable> = {
         day: "Día",
       },
     },
+    // S4 UI-18: its codes as the screen says them.
+    values: { payment_method: paymentMethodNames },
     targetsOf: (row) => customer(row["customer_id"]),
   },
 };

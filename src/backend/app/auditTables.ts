@@ -5,6 +5,8 @@ import type { TableDeclaration } from "@modules/audit/server/auditSetup";
 
 export interface AuditTable extends TableDeclaration {
   notPersonal?: readonly string[];
+  // S4 UI-18: a column of codes, in the words its own screen uses («open» → «Pendiente»), by column and code.
+  values?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 export interface AuditTablesFile {

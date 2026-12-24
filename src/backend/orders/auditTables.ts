@@ -1,8 +1,17 @@
 // The tables a person changes by hand from Pedidos (ADR-0050 §2, §3 and §1.2; RF-AU-05, CU-12): an order (its
 // discount, expected day and state) and its lines. An order is named as the screens name it («P-0045»); its supplier
 // only by id (RF-AU-14). A line's id is new each time a draft is put together: it is no change.
+import type { OrderStatus } from "@shared/orders/types";
 import type { AuditTable } from "@backend/app/auditTables";
 import { orderCode } from "@shared/orders/orderCode";
+
+const orderStatusNames: Record<OrderStatus, string> = {
+  draft: "Borrador",
+  sent: "Enviado",
+  partial: "Recibido parcial",
+  received: "Recibido",
+  cancelled: "Cancelado",
+};
 
 const purchaseOrder: AuditTable = {
   key: ["id"],
@@ -24,6 +33,8 @@ const purchaseOrder: AuditTable = {
       sent_line_count: "Renglones enviados",
     },
   },
+  // S4 UI-18: the state as Pedidos says it.
+  values: { status: orderStatusNames },
   targetsOf: (row) => [
     { kind: "order", id: String(row["id"]), name: orderCode(Number(row["number"])) },
     { kind: "supplier", id: String(row["supplier_id"]), name: null },

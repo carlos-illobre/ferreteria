@@ -66,7 +66,7 @@ describe("Administración in the audit", () => {
           fields: { value: ["consultas@ejemplo.com", "otro@ejemplo.com"] },
         },
       ],
-      targets: [{ kind: "publicSetting", id: "contactEmail", name: "contactEmail" }],
+      targets: [{ kind: "publicSetting", id: "contactEmail", name: "Correo de Privacidad" }],
     });
   });
 

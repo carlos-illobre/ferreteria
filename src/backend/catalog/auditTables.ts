@@ -2,7 +2,17 @@
 // §1.2; RF-AU-05): a product (its place, minimum, %, photo and stock) and the barcode associated with it. A product
 // row is the product itself, with its name of now; a barcode's names its product only by id (the route adds the
 // name). The catalog version and the search text follow from other fields: they are not a change.
+import type { ProductStatus } from "@shared/catalog/types";
+import type { SaleUnit } from "@shared/sell/types";
 import type { AuditTable } from "@backend/app/auditTables";
+
+const saleUnitNames: Record<SaleUnit, string> = { m: "Metro", kg: "Kilo", l: "Litro" };
+const productStatusNames: Record<ProductStatus, string> = {
+  listed: "A la venta",
+  discontinued: "Discontinuado",
+  provisional: "Provisorio",
+  notForSale: "No vendible",
+};
 
 const product: AuditTable = {
   key: ["id"],
@@ -38,6 +48,8 @@ const product: AuditTable = {
       created_at: "Creado",
     },
   },
+  // S4 UI-18: the unit and the state as Productos says them.
+  values: { unit: saleUnitNames, status: productStatusNames },
   targetsOf: (row) => [{ kind: "product", id: String(row["id"]), name: String(row["name"]) }],
   ignore: ["catalog_version", "search_text"],
 };

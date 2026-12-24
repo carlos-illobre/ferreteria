@@ -13,11 +13,8 @@ import { activityQuery } from "./activityQuery";
 export const openActivity = (): Promise<ActivityPage & { choices: ActivityChoices }> =>
   http.get("/api/audit/entries?choices=1");
 
-export const listActivity = (
-  filters: ActivityFilters,
-  today: string,
-  before?: number,
-): Promise<ActivityPage> => http.get(`/api/audit/entries?${activityQuery(filters, today, before)}`);
+export const listActivity = (filters: ActivityFilters, before?: number): Promise<ActivityPage> =>
+  http.get(`/api/audit/entries?${activityQuery(filters, before)}`);
 
 export const getActivityEntry = (id: string): Promise<ActivityEntry> =>
   http.get(`/api/audit/entry/${encodeURIComponent(id)}`);

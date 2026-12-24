@@ -11,9 +11,9 @@ import { dayWords } from "@backend/app/dayWords";
 export const activityCheck = async (db: Kysely<Database>, now: Date): Promise<ActivityCheck> => {
   const { ok, checked, since, brokenAt } = await verifyChain(db);
   if (ok || brokenAt === null)
-    return { isWhole: true, checked, since: dayWords(since === null ? now : new Date(since)) };
+    return { isWhole: true, checked, since: dayWords(since === null ? now : new Date(since), now) };
   if (brokenAt.at === null)
     return { isWhole: false, brokenAt: "el final del registro, donde faltan entradas," };
   const at = new Date(brokenAt.at);
-  return { isWhole: false, brokenAt: `la entrada del ${dayWords(at)} a las ${shopClock(at)}` };
+  return { isWhole: false, brokenAt: `la entrada del ${dayWords(at, now)} a las ${shopClock(at)}` };
 };

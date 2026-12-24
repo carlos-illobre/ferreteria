@@ -47,7 +47,7 @@ const saveYears = async (trx: Kysely<Database>, years: number, now: Date): Promi
     return;
   }
   await put(trx, { id: keepingParams.yearsBefore, value: inForce, now });
-  const since = dayWords(new Date(now.getTime() + loweringDays * dayMs));
+  const since = dayWords(new Date(now.getTime() + loweringDays * dayMs), now);
   await openNotice(trx, {
     kind: "auditKeepingLowered",
     params: { before: inForce, after: years, since },

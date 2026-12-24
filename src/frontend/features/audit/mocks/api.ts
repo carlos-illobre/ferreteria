@@ -1,5 +1,6 @@
 // The mock backend of Actividad (P-21, ADR-0046, ADR-0050 §9): what api.ts exports, answered in memory. The state
-// comes from /audit?audit=<scenario>: «changed», someone changed the record outside the app; «empty», nothing yet.
+// comes from /audit?audit=<scenario>: «changed», someone changed the record outside the app; «empty», nothing yet;
+// «long», entries that test how names and refusals are drawn (longEntries).
 // Pages of 15 here (50 on the server), so «Ver más» shows with the invented entries.
 import { mockDelay } from "@lib/dev/mockDelay";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
@@ -14,8 +15,11 @@ import type {
   ActivityTarget,
 } from "@shared/audit/types";
 import { mockEntries, mockPeople } from "./activityEntries";
+import { longEntries } from "./longEntries";
 
 const PAGE = 15;
+// The mocks' today (src/frontend/domain/mocks/today.ts's day).
+const TODAY = "2026-12-11";
 
 const noFilters: ActivityFilters = {
   doneBy: null,
@@ -28,7 +32,11 @@ const noFilters: ActivityFilters = {
 
 const scenario = (): string | null => new URLSearchParams(globalThis.location?.search).get("audit");
 
-const all = (): ActivityEntry[] => (scenario() === "empty" ? [] : mockEntries);
+// «long» (S4 UI-2 to UI-4): a word of 60 letters, a name that would turn its phrase, and actions not done on top.
+const all = (): ActivityEntry[] => {
+  if (scenario() === "empty") return [];
+  return scenario() === "long" ? [...longEntries, ...mockEntries] : mockEntries;
+};
 
 // The business day of each entry, in Buenos Aires (UTC−3), and how many days before the mocks' today it is.
 const dayOf = (at: string): string => new Date(Date.parse(at) - 3 * 3600_000).toISOString().slice(0, 10);
@@ -64,13 +72,10 @@ const itemOf = (entry: ActivityEntry): ActivityItem => {
 };
 
 // The newest first; before: the seq the page starts under (the last of the page before).
-export const listActivity = async (
-  filters: ActivityFilters,
-  today: string,
-  before?: number,
-): Promise<ActivityPage> => {
+// The spans from the mocks' today, as the server counts them from its own (S4 UI-13).
+export const listActivity = async (filters: ActivityFilters, before?: number): Promise<ActivityPage> => {
   const found = all().filter(
-    (entry) => fits(entry, filters, today) && (before === undefined || entry.seq < before),
+    (entry) => fits(entry, filters, TODAY) && (before === undefined || entry.seq < before),
   );
   return mockDelay(250, { items: found.slice(0, PAGE).map(itemOf), hasMore: found.length > PAGE });
 };
@@ -83,12 +88,12 @@ const choices = (): ActivityChoices => {
   const targets = new Map<string, ActivityTarget>();
   for (const { shown } of all())
     for (const target of shown) targets.set(`${target.kind}:${target.id}`, target);
-  return { today: "2026-12-11", people: all().length ? mockPeople : [], targets: [...targets.values()] };
+  return { today: TODAY, people: all().length ? mockPeople : [], targets: [...targets.values()] };
 };
 
 // The screen's first page, with what the filters offer.
 export const openActivity = async (): Promise<ActivityPage & { choices: ActivityChoices }> => ({
-  ...(await listActivity(noFilters, "2026-12-11")),
+  ...(await listActivity(noFilters)),
   choices: choices(),
 });
 

@@ -67,7 +67,7 @@ export const auditKeepingOf = async (db: Kysely<Database>, now: Date): Promise<A
     years: number("years", state.years),
     checkDays: number("checkDays", state.checkDays),
     ...(state.lowering
-      ? { lowering: { years: state.lowering.years, from: dayWords(state.lowering.from) } }
+      ? { lowering: { years: state.lowering.years, from: dayWords(state.lowering.from, now) } }
       : {}),
   };
 };

@@ -7,36 +7,57 @@ import type { ActivityChange, ActivityField, ActivityTarget } from "@shared/audi
 import { auditTables } from "@backend/app/auditTables";
 import { fieldValue } from "./fieldValue";
 
-const isNoise = (column: string): boolean => /^id$|_id$|_hash$|^search_text$|^catalog_version$/.test(column);
+// S4 UI-18: who opened or closed is who acted («Quién»): its id says nothing more.
+const isNoise = (column: string): boolean =>
+  /^id$|_id$|_by$|_hash$|^search_text$|^catalog_version$/.test(column);
 
-const fieldOf = (column: string, name: string, change: AuditFieldChange): ActivityField => {
+type Words = Readonly<Record<string, string>> | undefined;
+
+interface Field {
+  column: string;
+  name: string;
+  words: Words;
+}
+
+const fieldOf = ({ column, name, words }: Field, change: AuditFieldChange): ActivityField => {
   if (!Array.isArray(change)) return { name, isHidden: true };
   const [before, after] = change as readonly [unknown, unknown];
   return {
     name,
-    ...(before === null ? {} : { before: fieldValue(column, before) }),
-    ...(after === null ? {} : { after: fieldValue(column, after) }),
+    ...(before === null ? {} : { before: fieldValue(column, before, words) }),
+    ...(after === null ? {} : { after: fieldValue(column, after, words) }),
   };
 };
 
 const nameOf = (target: ActivityTarget | undefined): string | null =>
   target === undefined ? null : (target.nameThen ?? target.nameNow);
 
-// «Producto Tornillo 6 mm»: the table, and the name of the target with the record's id, if any.
+// «Producto Tornillo 6 mm»: the table, and the name of the target with the record's id, if any; once, when the name
+// already says it («Venta 0187», «Caja del 16/12»: S4 UI-18).
 const recordOf = (change: AuditEntryChange, table: string, shown: readonly ActivityTarget[]): string => {
   const id = String(Object.values(change.key ?? {})[0]);
   const name = nameOf(shown.find((one) => one.id === id));
-  return name ? `${table} ${name}` : table;
+  if (!name) return table;
+  const isSaid = name.toLowerCase().startsWith(table.toLowerCase());
+  return isSaid ? `${name.charAt(0).toUpperCase()}${name.slice(1)}` : `${table} ${name}`;
 };
+
+// S4 UI-18: a record with nothing a person reads under it (giving a role: the phrase says it) is not shown; a write
+// the record could not read stays («cambio sin detalle»).
+const isShown = (change: AuditEntryChange, fields: readonly ActivityField[]): boolean =>
+  fields.length > 0 || change.kind === "unknown";
 
 export const activityChanges = (
   changes: readonly AuditEntryChange[],
   shown: readonly ActivityTarget[],
 ): ActivityChange[] =>
-  changes.map((change) => {
-    const names = auditTables[change.table]?.names ?? { table: change.table, fields: {} };
+  changes.flatMap((change) => {
+    const declared = auditTables[change.table];
+    const names = declared?.names ?? { table: change.table, fields: {} };
     const fields = Object.entries(change.fields)
       .filter(([column]) => !isNoise(column))
-      .map(([column, value]) => fieldOf(column, names.fields[column] ?? column, value));
-    return { record: recordOf(change, names.table, shown), fields };
+      .map(([column, value]) =>
+        fieldOf({ column, name: names.fields[column] ?? column, words: declared?.values?.[column] }, value),
+      );
+    return isShown(change, fields) ? [{ record: recordOf(change, names.table, shown), fields }] : [];
   });
