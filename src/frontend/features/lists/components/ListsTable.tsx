@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Empty } from "@lib/ui/index";
 import { Pill, Table, TableCell, TableRow } from "@lib/ui/index";
 import type { SupplierList } from "@shared/lists/types";

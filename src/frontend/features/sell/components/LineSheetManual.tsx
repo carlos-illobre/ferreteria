@@ -6,7 +6,7 @@ import { Notice } from "@lib/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { DeviationPill } from "./DeviationPill";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./LineSheet.module.css";
 
 export const LineSheetManual = ({ line }: { line: SaleLine }): JSX.Element => {

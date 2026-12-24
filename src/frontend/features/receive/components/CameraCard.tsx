@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Button, CameraView, grabFrame, Icon, Pill, useViewport } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera, type Camera } from "@domain/CameraSample/useCamera";
 import { useLinkedPhone } from "@domain/LinkedPhone/useLinkedPhone";

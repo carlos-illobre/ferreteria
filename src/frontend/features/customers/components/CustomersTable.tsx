@@ -7,7 +7,7 @@ import { useCustomers } from "../useCustomers";
 import { CustomerAvatar } from "./CustomerAvatar";
 import { CustomerDebt } from "./CustomerDebt";
 import { CustomersEmpty } from "./CustomersEmpty";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomersTable.module.css";
 
 const columns = [

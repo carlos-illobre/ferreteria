@@ -19,13 +19,10 @@ export default defineConfig({
       include: [
         "src/backend/**/*.ts",
         "src/shared/**/*.ts",
-        // ADR-0047 §1: the reusable modules, tested on their own.
+        // ADR-0047 §1, ADR-0055 §3: the reusable modules, tested on their own (the kit's theme, storage and store
+        // among them).
         "src/modules/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
-        // E1: the common states (RF-GE-01 to RF-GE-05) and the screens' stores.
-        "src/frontend/lib/store/**/*.ts",
-        // RF-US-14: the one way into the browser's storage, under the build's own prefix.
-        "src/frontend/lib/storage/**/*.ts",
         // ADR-0055 §3: the board's moves, places and gestures (CU-03, CU-17).
         "src/frontend/lib/ui/Board/**/*.ts",
         // ADR-0055 §3: the pieces' .ts, tested before they move to the kit (the board apart).

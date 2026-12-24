@@ -4,7 +4,7 @@ import { useEffect, useState } from "preact/hooks";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { Amount } from "../Amount/Amount";
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 
 export interface CountUpProps {
   value: number;

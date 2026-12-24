@@ -1,4 +1,4 @@
-// A screen's store read from its context (lib/store, ADR-0008).
+// A screen's store read from its context (ui-kit/client/store, ADR-0008).
 import type { Context } from "preact";
 import { useContext } from "preact/hooks";
 

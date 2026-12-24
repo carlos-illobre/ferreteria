@@ -1,5 +1,5 @@
 // A card that changes column flies from where it was to where it lands.
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 import { BOARD_EASE, bump, glow, park } from "./boardMotion";
 import { boardClass } from "./boardClass";
 

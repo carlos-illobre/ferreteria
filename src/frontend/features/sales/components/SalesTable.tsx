@@ -6,7 +6,7 @@ import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";
 import { SalesEmpty } from "./SalesEmpty";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesTable.module.css";
 
 const columns = [

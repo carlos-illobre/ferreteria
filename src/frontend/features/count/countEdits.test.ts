@@ -4,7 +4,7 @@ import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h, type ComponentChildren } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList, type ToastItem } from "@lib/ui/Toast/toastList";
 import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import { CountContext, type CountStore } from "./CountContext";

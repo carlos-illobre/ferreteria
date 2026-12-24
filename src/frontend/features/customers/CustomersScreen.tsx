@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-CC-04 RF-CC-06 RF-CC-07 RF-VE-03
 import type { JSX } from "preact";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { CustomerForm } from "@domain/CustomerForm/CustomerForm";
 import type { CustomerFields } from "@shared/customers/types";

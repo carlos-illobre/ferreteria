@@ -9,7 +9,7 @@ import { readPhoto } from "../paperReading";
 import { useSales } from "../useSales";
 import type { Paper } from "../createPaper";
 import { Notebook } from "./Notebook";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { isUnread, SAVING_PHOTO } from "@domain/ReceiptUpload/aiSpend";
 import styles from "./PaperDialog.module.css";
 

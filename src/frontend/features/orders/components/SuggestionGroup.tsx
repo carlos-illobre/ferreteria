@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Pill } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { SupplierSuggestions } from "@shared/orders/types";
 import { suggestionsTotal } from "../boardItems";
 import { missingText, namedOf } from "../suggestionText";

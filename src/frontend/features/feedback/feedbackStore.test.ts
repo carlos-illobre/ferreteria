@@ -6,7 +6,7 @@ import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sentReports } from "@domain/ReportShot/sentReports";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { Report } from "@shared/feedback/types";
 import * as api from "./api";

@@ -1,7 +1,7 @@
 // CU-13 CU-18 RF-GE-07 RF-GE-08 RF-CO-02 RF-CO-03 RF-CO-04 RF-CO-07 RF-CO-08 RF-CO-09 RF-IN-09 ADR-0030 §2
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";

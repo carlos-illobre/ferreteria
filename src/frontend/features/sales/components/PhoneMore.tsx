@@ -8,7 +8,7 @@ import { useChange } from "../useChange";
 import { useSales } from "../useSales";
 import { HourBars } from "./HourBars";
 import { MethodPill } from "./MethodPill";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesPhone.module.css";
 
 const methods = [...countedMethods, "account" as const];

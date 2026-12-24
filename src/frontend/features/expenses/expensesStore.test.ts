@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { waitingSends } from "@lib/ui/Toast/waitingSends";

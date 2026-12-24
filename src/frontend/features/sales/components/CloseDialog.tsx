@@ -5,7 +5,7 @@ import { useCashCount } from "../useCashCount";
 import { useSales } from "../useSales";
 import { CountGrid } from "./CountGrid";
 import { CountNotice } from "./CountNotice";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 // RF-VE-09: what is expected in each payment method against what was counted; it closes even with

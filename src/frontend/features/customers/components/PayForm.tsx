@@ -6,7 +6,7 @@ import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { AccountPaymentMethod } from "@shared/customers/types";
 import { useAccount } from "../useAccount";
 import { ImputeList } from "./ImputeList";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PayForm.module.css";
 
 const methods: AccountPaymentMethod[] = ["cash", "mp", "transfer"];

@@ -4,7 +4,7 @@ import { ListItem, Pill, Tile, type IconName } from "@lib/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 import { anomalyKinds } from "../anomalyKinds";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export interface AnomalyItemProps {
   anomaly: Anomaly;

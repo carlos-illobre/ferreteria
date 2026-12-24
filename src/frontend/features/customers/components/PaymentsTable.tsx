@@ -5,7 +5,7 @@ import { Table, TableCell, TableRow } from "@lib/ui/index";
 import { PaymentPill } from "@domain/PaymentPill/PaymentPill";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { useAccount } from "../useAccount";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 const columns = [
   { label: "Fecha" },

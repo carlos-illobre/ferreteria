@@ -5,7 +5,7 @@ import { signal } from "@preact/signals";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
 import * as api from "./api";

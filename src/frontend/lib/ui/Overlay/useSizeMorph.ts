@@ -1,7 +1,7 @@
 // When the content of an open layer grows or shrinks (a field that appears, a step that changes),
 // the layer eases to its new height instead of jumping (ADR-0014: any property that helps).
 import { useEffect } from "preact/hooks";
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 
 const MS = 280;
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";

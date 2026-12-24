@@ -1,7 +1,7 @@
 // RF-VE-01 RF-IN-11 ADR-0035 (generic viewfinder)
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 import type { CameraLive } from "./useCameraStream";
 import styles from "./CameraView.module.css";
 

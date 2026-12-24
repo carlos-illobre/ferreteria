@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { Empty, Pill, Stepper, Table, TableCell, TableRow } from "@lib/ui/index";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";
 import type { ReceivedLine } from "@shared/receive/types";
 import { useReceive } from "../useReceive";

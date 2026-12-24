@@ -9,7 +9,7 @@ import { useAnomalies } from "../useAnomalies";
 import { AnomalyDetail } from "./AnomalyDetail";
 import { AnomalyHead } from "./AnomalyHead";
 import { ResolveButtons, needsComment } from "./ResolveButtons";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AnomalySide.module.css";
 
 // Who and when, and the way to the operation it comes from (RF-AN-01).

@@ -3,7 +3,7 @@
 // part, its notices on top, at the side (computer) or as a page (phone).
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { canDo } from "@domain/Access/canDo";
 import { getBackupData, listenBackupChanged } from "../api";
 import { backupActions } from "../backupActions";

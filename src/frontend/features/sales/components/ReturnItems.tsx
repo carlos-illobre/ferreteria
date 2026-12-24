@@ -4,7 +4,7 @@ import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Field, Stepper } from "@lib/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { DaySaleItem } from "@shared/sales/types";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./ReturnItems.module.css";
 
 export interface ReturnItemsProps {

@@ -1,7 +1,7 @@
 // CU-15 RF-RE-03 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { HeadActions, useStoredView, useViewport } from "@lib/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { getExpensesData } from "./api";

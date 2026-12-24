@@ -23,11 +23,12 @@ else, runs everything. Only a change to a file of the image (per `.dockerignore`
 ```
 src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
 src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
-src/frontend/lib/theme/                                tokens, themes, fonts
-src/frontend/lib/store/                                screen stores: createSelection, useStore, useLoaded
+src/modules/ui-kit/client/theme/                       tokens, themes, fonts, palettes; the mode/palette fade
+src/modules/ui-kit/client/motion/                      isMotionReduced: the motion setting or the system's
+src/modules/ui-kit/client/store/                       screen stores: createSelection, useStore, useLoaded, runHook
 src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings;
                                                        firstTries: the Acted-At of each action, RF-AU-06)
-src/frontend/lib/storage/                              the only way into the browser's storage: localValue, sessionValue
+src/modules/ui-kit/client/storage/                     the only way into the browser's storage: localValue, sessionValue
                                                        (every key under the build's prefix; ESLint forbids the globals)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
 src/frontend/lib/dev/                                  development-only plumbing: mock delay, kept mock
@@ -60,8 +61,10 @@ Aliases: `@lib`, `@domain`, `@app`, `@features` (inside `src/frontend/`), `@shar
 `src/backend/`), `@modules`.
 Imports: `src/modules/*` is the lowest layer: a module imports only itself (never above its folder), `kysely` (no
 `sql`), `hono`, `valibot` and, in `server/`, the libraries its README lists under «Libraries» (ADR-0053 §1); its
-`shared/`, only itself and `valibot`; its `client/` (ADR-0052 §7), only itself, its `shared/`, Preact,
-`@preact/signals` and the libraries its README lists. The exception is `bpmn` (ADR-0051 §1), with its own rule: its
+`shared/`, only itself and `valibot`; its `client/` (ADR-0052 §7, ADR-0055 §3), only itself, its `shared/`, Preact 11
+(`preact`, `preact/*`), `@preact/signals` and the libraries its README lists, nothing else of the frontend (no
+`preact-iso`, `@lib`, `@domain`, `@app`, `@features`); a `client/` may have subfolders, so «never above its folder» is
+measured by depth, as in `src/backend`. The exception is `bpmn` (ADR-0051 §1), with its own rule: its
 `shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and `kysely` (no `sql`); its
 `client/`, itself, its `shared/`, `preact` and `@preact/signals` (`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
@@ -69,10 +72,11 @@ only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` an
 leaf, like `es-ar`). A module may also import the `shared/` of the leaf modules its README declares on that line
 (`` **Depends on:** `es-ar` ``), from its `shared/`, `server/` and `client/`; never another module, nor a module that is
 not a leaf (ESLint reads the line and stops on a dependency that is not a leaf).
-`shared` → nothing else (no Preact). `frontend` → never `backend`. `backend` → `shared` and itself:
+`shared` → nothing else (no Preact, never a module's `client/`). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
-a module's `shared/` (modules are the lowest layer: `lib/ui` writes amounts, numbers and days with
+a module's `shared/` and the kit's `client/` (`@modules/ui-kit/client/*`: theme, motion, storage, store; ADR-0055 §1)
+(modules are the lowest layer: `lib/ui` writes amounts, numbers and days with
 `@modules/es-ar/shared/*`, ADR-0055 §1; `lib/http` takes the header names and `ErrorBody` from
 `@modules/request-guard/shared/protocol`, ADR-0054 §2–3, and `Acted-At` from `@modules/audit/shared/actedAtHeader`,
 ADR-0050 §4).
@@ -90,7 +94,7 @@ one feature only → `features/<feature>/components`; rule or type without UI �
 - Names are unique across `src/` (grep-friendly): no `utils.ts`, `helpers.ts`, `index.tsx` components.
 - A screen's store: `createX(data): X` builds the signals (`features/x/createX.ts`), `xActions(store): XActions`
   the actions, and the context holds `XStore = X & XActions` (`XContext`, read with `useX()` built on
-  lib/store `useStore(XContext)`). No `XState` for a store: `State` is for a value of a state machine
+  the kit's `useStore(XContext)`). No `XState` for a store: `State` is for a value of a state machine
   (`InvoiceState`, `ReportState`). Filter types carry their screen: `AnomalyKindFilter`, not `KindFilter`.
 
 ## Limits (ESLint)
@@ -106,7 +110,7 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - Motion: abundant; any property may be animated when it improves the experience (docs/ux/lineamientos.md
   «Movimiento»); everything turns off with the motion setting and reduced motion. CSS keyframes,
   transitions or WAAPI only: no View Transitions and no element-to-element morphs; the one exception is
-  the mode/palette fade (`lib/theme/fade.ts`).
+  the mode/palette fade (`@modules/ui-kit/client/theme/fade.ts`).
 
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:
@@ -145,7 +149,7 @@ of its requirement.
 - Store tests (`features/<f>/<name>.test.ts`, Node, no page): `vi.mock("./mocks/api", { spy: true })`, then
   `vi.mocked(api.saveX).mockRejectedValueOnce(httpFailure(kind))` (`@lib/http/httpFailure`) for «error al guardar»,
   «sesión vencida» and «sin conexión»; `lastToast()` (`@lib/ui/Toast/lastToast`) is the notice shown. `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
-  (`@lib/store/runHook`). A store's `.ts` imports toasts from their files (`@lib/ui/Toast/showToast`,
+  (`@modules/ui-kit/client/store/runHook`). A store's `.ts` imports toasts from their files (`@lib/ui/Toast/showToast`,
   `saveWithUndo`, `saveOrRetry`, `showFailure`): `lib/ui/index` loads every component, which needs a page.
 - A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to

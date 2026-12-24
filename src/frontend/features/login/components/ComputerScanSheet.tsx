@@ -9,7 +9,7 @@ import { isCodeSimulated } from "../api";
 import { CodeCamera } from "./CodeCamera";
 import { useComputerScan, type ComputerScan } from "./useComputerScan";
 import styles from "./ComputerScanSheet.module.css";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export interface ComputerScanSheetProps {
   onClose: () => void;

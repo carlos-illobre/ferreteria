@@ -1,6 +1,6 @@
 // CU-07 RF-LP-07
 import type { JSX } from "preact";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Disclosure } from "@lib/ui/index";
 import { useProductRecord } from "../useProductRecord";
 import { HistoryBars } from "./HistoryBars";

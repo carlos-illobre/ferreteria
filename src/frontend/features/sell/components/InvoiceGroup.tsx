@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { GroupHead, Help } from "@lib/ui/index";
 import { InvoicePicker } from "./InvoicePicker";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PayCard.module.css";
 
 export const InvoiceGroup = (): JSX.Element => (

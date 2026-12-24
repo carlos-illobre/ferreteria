@@ -3,8 +3,8 @@
 import { h, render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { localValue } from "../../storage/localValue";
-import { memoryStorage } from "../../storage/memoryStorage";
+import { localValue } from "@modules/ui-kit/client/storage/localValue";
+import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
 import { useStoredView, type StoredView, type ViewChoice } from "./useStoredView";
 import { captureViewItems, playViewSwap } from "./viewSwap";
 

@@ -6,7 +6,7 @@ import { AnomalyList } from "./AnomalyList";
 import { AnomalySide } from "./AnomalySide";
 import { KindChips } from "./KindChips";
 import { SinceSelect } from "./SinceSelect";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AnomaliesDesktop.module.css";
 
 const WhatHelp = (): JSX.Element => (

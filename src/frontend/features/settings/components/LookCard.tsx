@@ -2,11 +2,11 @@
 // «Cómo se ve»: animations and palette, each in its own box so they read as two choices.
 // The phone has the same, without the «?» help (lineamientos).
 import type { JSX } from "preact";
-import { palettes } from "@lib/theme/palettes";
-import { theme } from "@lib/theme/theme";
+import { palettes } from "@modules/ui-kit/client/theme/palettes";
+import { theme } from "@modules/ui-kit/client/theme/theme";
 import { Card, Help, PalettePicker, Setting, showToast, Switch, Tile, useViewport } from "@lib/ui/index";
 import styles from "./LookCard.module.css";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 
 // RF-CF-01: animations off save battery. No Deshacer: the same switch turns them back (RNF-08).
 const setMotion = (isOn: boolean): void => {

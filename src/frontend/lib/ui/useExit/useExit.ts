@@ -1,7 +1,7 @@
 // A layer that closes leaves at once for the app; a still copy of it plays the way out and goes away.
 import type { RefObject } from "preact";
 import { useLayoutEffect } from "preact/hooks";
-import { isMotionReduced } from "../../motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 
 export interface Exit {
   // The class that holds the layer in place: the copy loses it to play the way out.

@@ -5,7 +5,7 @@ import { canDo } from "@domain/Access/canDo";
 import { roleLimits } from "@shared/roles/roleLimits";
 import { useRoles } from "../useRoles";
 import { RoleItem } from "./RoleItem";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./RoleList.module.css";
 
 // Only the two fixed roles: an invitation to make the first one of the business.

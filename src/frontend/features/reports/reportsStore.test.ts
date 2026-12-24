@@ -2,7 +2,7 @@
 // changing the period shows its numbers without asking again; the chart card and the detail start closed.
 import { h, type ComponentChildren } from "preact";
 import { describe, expect, it } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import * as api from "./api";
 import { createReports } from "./createReports";
 import { ReportsContext } from "./ReportsContext";

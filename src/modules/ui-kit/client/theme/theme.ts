@@ -67,11 +67,6 @@ systemDark.addEventListener("change", () => {
   if (!chosenMode.value) swapMode(systemMode());
 });
 
-const chooseMode = (value: ColorMode | null): void => {
-  const shown = keepMode(value);
-  if (shown !== mode.value) swapMode(shown);
-};
-
 const keepPalette = (value: PaletteId): void => {
   palette.value = value;
   localValue.write(PALETTE_KEY, value);
@@ -89,7 +84,8 @@ export const theme = {
   chosenMode,
   palette,
   isMotionOn,
-  toggleMode: (): void => chooseMode(mode.value === "dark" ? "light" : "dark"),
+  // The sun and moon always pick the mode not shown.
+  toggleMode: (): void => swapMode(keepMode(mode.value === "dark" ? "light" : "dark")),
   setPalette: (value: PaletteId): void => {
     if (value === palette.value) return;
     keepPalette(value);

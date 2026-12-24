@@ -3,7 +3,7 @@
 // in a frame as wide as a phone), selling and charging by itself in a loop. Inert: it is only a sample.
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { isMotionReduced } from "@lib/motion/isMotionReduced";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 import { runSellDemo } from "./runSellDemo";
 import styles from "./DemoPhone.module.css";
 

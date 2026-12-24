@@ -5,7 +5,7 @@ import { useState } from "preact/hooks";
 import { Button, ErrorText, Field, Input, Notice, Overlay, OverlayFoot } from "@lib/ui/index";
 import { secretLooks } from "../secretLooks";
 import type { SecretShown } from "../secretTypes";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SecretDialogs.module.css";
 
 export interface LoadSecretDialogProps {

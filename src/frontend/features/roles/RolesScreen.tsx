@@ -1,6 +1,6 @@
 // CU-19 RF-US-15 RF-US-16 RF-US-17 RF-US-25 RF-US-26 RF-US-27
 import type { JSX } from "preact";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { getRolesData } from "./api";
 import { DeleteRoleDialog } from "./components/DeleteRoleDialog";

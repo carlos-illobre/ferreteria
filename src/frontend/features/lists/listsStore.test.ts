@@ -4,7 +4,7 @@ import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@lib/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
 import * as api from "./api";

@@ -1,7 +1,7 @@
 // CU-11 RF-IN-10
 import type { JSX } from "preact";
 import { Card, CardBody, CountUp, Help, Meter, MiniStat } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { useCount } from "../useCount";
 import card from "./countCard.module.css";
 import look from "./countLook.module.css";

@@ -1,6 +1,6 @@
 // The sun and the moon: switches light and dark mode with a fade.
 import type { JSX } from "preact";
-import { theme } from "../../theme/theme";
+import { theme } from "@modules/ui-kit/client/theme/theme";
 import { CircleButton } from "../CircleButton/CircleButton";
 import { Icon } from "../Icon/Icon";
 import styles from "./ThemeToggle.module.css";

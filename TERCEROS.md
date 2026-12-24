@@ -14,7 +14,7 @@ Ferrebress. **No cubre** el material de terceros de esta lista, que mantiene su 
 | barcode-detector y zxing-wasm (incluye zxing-cpp y zint) | dependencia del frontend, cargada solo al abrir la cámara en Windows (ADR-0035) | MIT; zxing-cpp Apache 2.0; zint BSD-3 | Incluir las licencias y sus avisos |
 | Dependencias de las anteriores (asn1js, @peculiar/*, pvtsutils, tslib, reflect-metadata y otras) | `pnpm-lock.yaml` | MIT, BSD-3, 0BSD, Apache 2.0 | Incluir su aviso de copyright |
 | Íconos Lucide 0.460 | `src/frontend/lib/ui/Icon/iconPaths.ts` | ISC | Incluir su aviso de copyright |
-| Fuentes Kanit, Manrope y Caveat | `src/frontend/lib/theme/fonts/`, `src/frontend/features/login/assets/` (Caveat), `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
+| Fuentes Kanit, Manrope y Caveat | `src/modules/ui-kit/client/theme/fonts/`, `src/frontend/features/login/assets/` (Caveat), `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
 | Listas de precios de proveedores | `docs/analisis/muestras/*.xlsx` | De cada proveedor | Listas viejas, ya sin vigencia, publicadas como muestras de formato |
 
 El logo (`src/frontend/domain/Brand/`, `src/frontend/features/login/assets/isotipo.svg`) y las fotos del

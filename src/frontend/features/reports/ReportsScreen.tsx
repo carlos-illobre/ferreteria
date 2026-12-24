@@ -1,6 +1,6 @@
 // CU-16 RF-RE-01 RF-RE-02 RF-RE-04 RF-RE-05
 import type { JSX } from "preact";
-import { useLoaded } from "@lib/store/useLoaded";
+import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@lib/ui/index";
 import { getReportsData } from "./api";
 import { ReportsDesktop } from "./components/ReportsDesktop";

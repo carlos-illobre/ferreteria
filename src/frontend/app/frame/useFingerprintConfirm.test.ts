@@ -1,7 +1,7 @@
 // RF-US-29 on the phone (ADR-0047 §8, audit UI-6): the fingerprint only confirms who acts; the change waiting then
 // goes again, and «se guardó» is said only by what made it, once the server saved it.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runHook } from "@lib/store/runHook";
+import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { answerConfirm, confirmAgain } from "../confirmAgain";
 import { frameAlerts } from "./frameAlerts";

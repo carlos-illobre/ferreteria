@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { Disclosure, Facts } from "@lib/ui/index";
 import type { AnomalyDetail } from "@shared/anomalies/types";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./Examples.module.css";
 
 type ExamplesDetail = Extract<AnomalyDetail, { type: "examples" }>;

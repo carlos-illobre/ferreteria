@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Icon, Pill, TableCell, TableRow, Tile } from "@lib/ui/index";
-import text from "@lib/theme/text.module.css";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { OrderRow } from "../createOrders";
 import { madeOn, onDay, whenText } from "../orderDates";
 import { statusLook } from "../orderLook";

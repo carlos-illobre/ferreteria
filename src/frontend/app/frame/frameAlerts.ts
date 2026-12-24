@@ -2,7 +2,7 @@
 import { computed, effect, signal } from "@preact/signals";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
-import { loadFailure } from "@lib/store/loadFailure";
+import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
 import { toastList } from "@lib/ui/Toast/toastList";
 import { waitingSends } from "@lib/ui/Toast/waitingSends";
 
