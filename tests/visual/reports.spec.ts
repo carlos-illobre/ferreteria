@@ -50,3 +50,12 @@ test.describe("views and layers", () => {
     });
   }
 });
+
+// RF-RE-02 RF-AN-04: someone who sees no kind of anomaly (the mocks' «mock-permissions») gets no box about them.
+test("business, without anomalies", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("/|mock-permissions", '["reports.view"]'));
+  await openReports(page);
+  if (isPhone()) await page.getByText("Se debe a proveedores").scrollIntoViewIfNeeded();
+  else await page.getByRole("radio", { name: "El negocio" }).click();
+  await shot(page, "reports-without-anomalies");
+});

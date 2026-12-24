@@ -81,6 +81,7 @@ describe("the roles one may give or take", () => {
       "fixed.removeAccount",
       "backups.manage",
       "secrets.manage",
+      "anomalies.security",
       "fixed.editAdmin",
       "audit.manage",
     ]);

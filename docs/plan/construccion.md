@@ -2294,7 +2294,7 @@ RF-US-29) — M · **hecha**
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/audit.spec.ts` y en la de Administración.
 
-**H9 · Actividad conectada** (RF-AU-03, RF-AU-04, RF-AU-18, RF-AU-19, CU-21; ADR-0050 §9) — M · pendiente
+**H9 · Actividad conectada** (RF-AU-03, RF-AU-04, RF-AU-18, RF-AU-19, CU-21; ADR-0050 §9) — M · **hecha**
 - **Depende de:** D8, H2 y H3.
 - **Lee:** CU-21, ADR-0050 §1.2, §8 y §9; la [receta](#receta-de-una-rebanada); `features/audit/`; los montos de
   `src/shared/money` (o `@modules/es-ar/shared`, si U1 ya está).
@@ -2522,7 +2522,7 @@ hecha
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/anomalies.spec.ts` y en la de Administración.
 
-**X4 · Cada persona ve sus tipos** (RF-AN-04, RF-RE-02, RF-US-22, RF-US-29; ADR-0052 §1 y §9, paso 3) — M · pendiente
+**X4 · Cada persona ve sus tipos** (RF-AN-04, RF-RE-02, RF-US-22, RF-US-29; ADR-0052 §1 y §9, paso 3) — M · hecha
 - **Depende de:** X3 y D9.
 - **Lee:** ADR-0052 §1, ADR-0047 §1, §3 y §6; permisos.md («Propuestos»); `src/backend/app/anomalies.ts`,
   `src/backend/anomalies/`, `src/backend/reports/reportsScreen.ts`, `src/backend/reading/routes.ts`; `app/menu.ts`,

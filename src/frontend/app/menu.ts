@@ -4,24 +4,16 @@
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { PermissionId } from "@modules/access/shared/types";
 import { permissions as adminPermissions } from "@shared/admin/permissions";
+import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
 import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import { menuCounts } from "./menuCounts";
+import type { MenuSectionLook } from "./menuSectionLook";
 
 export interface MenuTab {
   id: string;
   name: string;
   count?: number | undefined;
   permissions: readonly PermissionId[];
-}
-
-interface MenuSectionLook {
-  id: string;
-  name: string;
-  short?: string;
-  icon: string;
-  key: string;
-  count?: number | undefined;
-  isMore?: boolean;
 }
 
 // A section with tabs opens what its tabs open; one without tabs is a screen, with its own permissions.
@@ -104,7 +96,8 @@ export const menu: MenuSection[] = [
     icon: "triangle-alert",
     key: "A",
     isMore: true,
-    permissions: ["anomalies.view"],
+    // RF-AN-04: any permission that sees some kind, the SuperAdministrador's included.
+    permissions: anomalySeers,
     // Read while rendering, so the badge follows the signal; none when there are no open ones.
     get count(): number | undefined {
       return openAnomalyCount.value || undefined;

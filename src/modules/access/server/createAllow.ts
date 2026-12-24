@@ -1,7 +1,7 @@
 // The guard every route of the host declares as its first handler (ADR-0047 §3): allow(id), allow.anyOf(...ids)
 // for data several screens share, allow.signedIn for what anyone signed in may do. Each reads the user's
-// permissions from the database on every request (RF-US-24), leaves them in c.var.permissions and refuses with
-// 403 no_permission. An id the catalogue lacks throws when the route is declared, so a typo never starts.
+// permissions from the database on every request (RF-US-24), leaves them in c.var.permissions (and all they hold in
+// c.var.heldPermissions) and refuses with 403 no_permission. An id the catalogue lacks throws when the route is declared, so a typo never starts.
 // isAllowGuard lets the host's route test check that every route starts with one, and guardIds which permissions it
 // names. An action uses a permission marked confirm only once the session proved who acts (confirmGate.ts). The one
 // that let the request through goes to the setup's onPermissionUsed (allow.signedIn: anyoneSignedIn).
@@ -17,7 +17,9 @@ import { requirePermission } from "./requirePermission";
 import type { AccessTables } from "./tables";
 
 export interface AccessEnv {
-  Variables: { permissions: ReadonlySet<PermissionId> };
+  // permissions: what this request may use; heldPermissions: also what waits for a confirmation, only to tell what
+  // the person may know of, never to let an action through.
+  Variables: { permissions: ReadonlySet<PermissionId>; heldPermissions: ReadonlySet<PermissionId> };
 }
 
 export interface AllowOptions<E extends AccessEnv> {
@@ -73,6 +75,7 @@ export const createAllow = <E extends AccessEnv>(options: AllowOptions<E>): Allo
       const pending = pendingOf(c, { held, catalog: setup.catalog, isConfirmed: isConfirmedOf(c) });
       const usable = new Set([...held].filter((id) => !pending.has(id)));
       c.set("permissions", usable);
+      c.set("heldPermissions", held);
       const used = usedOf({ userId: userIdOf(c), usable, pending }, ids);
       setup.onPermissionUsed?.(used);
       await next();
