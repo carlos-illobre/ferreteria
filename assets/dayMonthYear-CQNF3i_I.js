@@ -1,1 +1,0 @@
-import{Vr as e}from"./index-DY58Fu5-.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
