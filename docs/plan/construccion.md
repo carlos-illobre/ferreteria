@@ -2262,7 +2262,7 @@ RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · hecha
   dar un rol con confirmación guarda cómo se confirmó; RF-AU-12: los roles y permisos antes y después; recorrido
   completo de «Cancelar» en la compu y en el celular.
 
-**H8 · Ninguna ruta queda sin registrar** (RF-AU-01, RF-AU-20; ADR-0050 §1) — S · pendiente
+**H8 · Ninguna ruta queda sin registrar** (RF-AU-01, RF-AU-20; ADR-0050 §1) — S · hecha
 - **Depende de:** H5, H6 y H7. Si C16 está mergeada, también C17.
 - **Lee:** ADR-0050 §1; `src/backend/app/security.test.ts`, `featureRoutes.ts`.
 - **Dueña de:**

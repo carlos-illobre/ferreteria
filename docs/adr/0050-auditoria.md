@@ -70,11 +70,15 @@
   ```
   Puede cambiar el tipo de la entrada cuando el resultado lo decide (`type: "lists.leftPending"`). Fuera de una ruta con
   `audit`, no hace nada (con `strict`, lanza).
-- **Qué ruta escribe: el método.** Toda ruta que no es `GET` cambia algo (ADR-0028). La prueba de seguridad
-  (`app/security.test.ts`), que ya recorre todas las rutas de todos los `routes.ts`, falla si una ruta que no es `GET`
-  no tiene un `audit` después de su `allow` (`isAuditGuard`). Un `GET` que hace una acción (las vueltas de Google) lleva
-  su `audit` igual; la prueba lista esos `GET` y falla si alguno lo pierde. Las rutas públicas de entrar
-  (`publicRoutes.ts`) también lo llevan.
+- **Qué ruta escribe: el método.** Toda ruta que no es `GET` es una acción (ADR-0028), con sus excepciones escritas
+  en la prueba:
+  - `app/auditedRoutes.test.ts` recorre todas las rutas de todos los `routes.ts` y `publicRoutes.ts` y falla si una que
+    no es `GET` no tiene un `audit` justo después de su `allow` (`isAuditGuard`; las públicas, primero).
+  - Un paso que solo prepara una acción (subir o leer una foto, un desafío de la huella, la dirección de Google, avisarle
+    al celular, comprobar los precios) no lleva `audit`: lo lleva la acción que prepara. La prueba lista cada paso con su
+    motivo y falla si uno sobra: una ruta nueva se registra o se suma ahí a propósito.
+  - Un `GET` que hace una acción (las vueltas de Google) lleva su `audit` igual; la prueba lista esos `GET` y falla si
+    alguno lo pierde.
 - **Lo que no se hizo pasa por la misma línea:** `audit` mira cómo terminó el manejador. Una regla del negocio que
   rechaza, un dato inválido, un `409` o una confirmación que falla quedan como `rejected` con su código. El manejador no
   llama a nada más.
