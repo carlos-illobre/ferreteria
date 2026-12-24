@@ -1,24 +1,20 @@
-// RF-US-13 RF-CF-15
+// RF-US-13 RF-CF-15 RF-AU-14
 // The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, ADR-0048 §15, RNF-01, RNF-22), in
-// plain words. The backups' paragraph is CU-20's approved text, word for word.
+// plain words. The backups' paragraph is CU-20's approved text, and the activity log's CU-21's (ActivityLog), word
+// for word.
 // A change to what the app keeps or shares changes this text and its date.
-import type { ComponentChildren, JSX } from "preact";
+import type { JSX } from "preact";
+import { ActivityLog } from "./ActivityLog";
+import { PrivacyPart } from "./PrivacyPart";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "22 de diciembre de 2026";
+const updated = "24 de diciembre de 2026";
 
 export interface PrivacyTextProps {
   // From the server's CONTACT_EMAIL; null: none; undefined: still asking.
   email: string | null | undefined;
 }
-
-const Part = ({ title, children }: { title: string; children: ComponentChildren }): JSX.Element => (
-  <section class={styles.part}>
-    <h2>{title}</h2>
-    {children}
-  </section>
-);
 
 const Contact = ({ email }: PrivacyTextProps): JSX.Element | null => {
   if (email === undefined) return null;
@@ -32,7 +28,7 @@ const Contact = ({ email }: PrivacyTextProps): JSX.Element | null => {
 };
 
 const WhatIsKept = (): JSX.Element => (
-  <Part title="Qué datos se guardan">
+  <PrivacyPart title="Qué datos se guardan">
     <ul>
       <li>
         <b>Tu correo y tu nombre de Google</b>: el correo, para saber quién entra; el nombre, para decirles a
@@ -58,11 +54,11 @@ const WhatIsKept = (): JSX.Element => (
         Sugerencias.
       </li>
     </ul>
-  </Part>
+  </PrivacyPart>
 );
 
 const WhoSeesIt = (): JSX.Element => (
-  <Part title="Con quién se comparte">
+  <PrivacyPart title="Con quién se comparte">
     <ul>
       <li>Con Google, solo para entrar.</li>
       <li>
@@ -76,11 +72,11 @@ const WhoSeesIt = (): JSX.Element => (
       </li>
     </ul>
     <p>Nada se vende ni se usa para publicidad.</p>
-  </Part>
+  </PrivacyPart>
 );
 
 const WhereAndHowLong = (): JSX.Element => (
-  <Part title="Dónde se guardan y por cuánto tiempo">
+  <PrivacyPart title="Dónde se guardan y por cuánto tiempo">
     <ul>
       <li>Todo se guarda en un servidor de Ferrebress en Oracle Cloud, en Brasil.</li>
       <li>Antes de cada actualización se guarda una copia en el mismo servidor.</li>
@@ -101,7 +97,7 @@ const WhereAndHowLong = (): JSX.Element => (
         sus roles. Su correo queda junto a lo que hizo, por ejemplo una venta.
       </li>
     </ul>
-  </Part>
+  </PrivacyPart>
 );
 
 export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
@@ -115,15 +111,16 @@ export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
     <WhatIsKept />
     <WhoSeesIt />
     <WhereAndHowLong />
-    <Part title="Cookies">
+    <ActivityLog />
+    <PrivacyPart title="Cookies">
       <p>
         Solo las necesarias para entrar y mantener la sesión abierta. La compu o el celular también recuerdan
         tus preferencias (modo claro u oscuro, colores y animaciones). No hay publicidad ni herramientas de
         seguimiento.
       </p>
-    </Part>
-    <Part title="Tus datos">
+    </PrivacyPart>
+    <PrivacyPart title="Tus datos">
       <Contact email={email} />
-    </Part>
+    </PrivacyPart>
   </div>
 );
