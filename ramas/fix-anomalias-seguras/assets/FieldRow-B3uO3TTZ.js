@@ -1,0 +1,1 @@
+import{ui as e}from"./index-B7uDEC6x.js";var t={row:`_row_1pme5_2`},n=({children:n,class:r=``})=>e(`div`,{class:`${t.row} ${r}`,children:n});export{n as t};
