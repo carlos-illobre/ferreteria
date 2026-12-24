@@ -3,6 +3,7 @@
 // reached and nobody else's.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { events } from "./events";
+import { storedFailures } from "./failuresFixtures";
 import { addSession, eventText, openChannel } from "./eventsFixtures";
 import { holdOnly } from "./permissionFixtures";
 import { testApp } from "./testApp";
@@ -60,17 +61,20 @@ describe("events and permissions", () => {
     await Promise.all([computer.close(), theirs.close()]);
   });
 
-  it("ADR-0047 §4: when the permissions cannot be read, the failure is logged and the event does not go", async () => {
+  it("ADR-0047 §4: when the permissions cannot be read, the failure is logged, goes to Anomalías (RF-AN-05) and the event does not go", async () => {
     const test = await testApp();
     const computer = await openChannel(test);
     expect(await computer.next()).toBe(presence);
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const failure = new Error("database is locked");
-    vi.spyOn(test.db, "selectFrom").mockImplementation(() => {
+    vi.spyOn(test.db, "selectFrom").mockImplementationOnce(() => {
       throw failure;
     });
     await events.sendAll("catalogChanged", { version: 9 });
     expect(logged).toHaveBeenCalledWith(failure);
+    expect(await storedFailures(test)).toMatchObject([
+      { type: "serverError", data: { where: "canal de eventos", message: "database is locked" } },
+    ]);
     await tellPresence(test.userId);
     expect(await computer.next()).toBe(presence);
     await computer.close();

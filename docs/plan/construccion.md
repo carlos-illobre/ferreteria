@@ -1366,7 +1366,7 @@ RF-US-29) — M · hecha
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
 
-**C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · pendiente
+**C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · hecha
 - **Depende de:**
   - C16;
   - el módulo de auditoría conectado (H3; `audit(...)` en las rutas);
@@ -2262,7 +2262,7 @@ RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · hecha
   dar un rol con confirmación guarda cómo se confirmó; RF-AU-12: los roles y permisos antes y después; recorrido
   completo de «Cancelar» en la compu y en el celular.
 
-**H8 · Ninguna ruta queda sin registrar** (RF-AU-01, RF-AU-20; ADR-0050 §1) — S · pendiente
+**H8 · Ninguna ruta queda sin registrar** (RF-AU-01, RF-AU-20; ADR-0050 §1) — S · hecha
 - **Depende de:** H5, H6 y H7. Si C16 está mergeada, también C17.
 - **Lee:** ADR-0050 §1; `src/backend/app/security.test.ts`, `featureRoutes.ts`.
 - **Dueña de:**
@@ -2565,7 +2565,7 @@ hecha
   `params.edit` (403); las visuales de D9.
 
 **X6 · Errores del servidor y pedidos sospechosos** (RF-AN-03, RF-AN-05, RF-AN-06, RF-AU-11; ADR-0052 §4 y §6) — M ·
-pendiente
+hecha
 - **Depende de:** X2, X4 y G3. Nunca a la vez que L2.
 - **Lee:** ADR-0052 §4 y §6; `src/backend/app/requestGuard.ts` (el `onAnswered` de G3), `events.ts`, las tareas al
   arrancar (`onStart.ts`), `src/backend/daily/runDailyTasks.ts`, la lectura de documentos
