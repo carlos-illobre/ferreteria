@@ -22,7 +22,8 @@ export const accessSetup: AccessSetup = {
       cannotRemoveFromSelf: true,
       initialPermissions: [],
     },
-    // Administrador: runs the system; starts with all of Administración and Roles, none of the business.
+    // Administrador: runs the system; starts with all of Administración and Roles and the errors of
+    // the application (RF-AN-04), none of the business.
     {
       id: "admin",
       name: "Administrador",
@@ -30,7 +31,14 @@ export const accessSetup: AccessSetup = {
       editPermission: "fixed.editAdmin",
       isExclusiveOnly: false,
       cannotRemoveFromSelf: false,
-      initialPermissions: ["params.edit", "users.manage", "roles.manage", "users.roles", "users.rolesSelf"],
+      initialPermissions: [
+        "params.edit",
+        "users.manage",
+        "roles.manage",
+        "users.roles",
+        "users.rolesSelf",
+        "anomalies.errors",
+      ],
     },
   ],
   rules: {

@@ -95,6 +95,18 @@ describe("a list's state and its file", () => {
     expect(lastToast()?.text).toBe(text);
   });
 
+  it("RF-AN-04: «Ver» for whoever sees that kind of anomaly, not with another kind's permission", async () => {
+    const store = await loaded();
+    const waiting = pending({ parserRequest: { on: "07/12", state: "waiting" } });
+    myPermissions.value = new Set(["lists.import", "anomalies.errors"]);
+    store.tellState(waiting);
+    expect(lastToast()?.action).toBeUndefined();
+    myPermissions.value = new Set(["lists.import", "anomalies.view"]);
+    store.tellState(waiting);
+    myPermissions.value = null;
+    expect(lastToast()?.action?.label).toBe("Ver");
+  });
+
   it("RF-US-22: without «Ver anomalías» it says why, without «Ver»", async () => {
     const store = await loaded();
     myPermissions.value = new Set(["lists.import"]);

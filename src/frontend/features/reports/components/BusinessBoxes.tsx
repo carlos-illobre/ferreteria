@@ -6,6 +6,7 @@ import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { useNavigate } from "@lib/router/useNavigate";
 import { MiniStat } from "@modules/ui-kit/client/ui/index";
 import type { PermissionId } from "@modules/access/shared/types";
+import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
 import { grossMargin } from "@shared/reports/grossMargin";
 import { useReports } from "../useReports";
 import styles from "./BusinessPanel.module.css";
@@ -15,12 +16,12 @@ interface BoxProps {
   value: string;
   note: string;
   // The screen it opens, for whoever may open it (RF-US-22).
-  to?: { path: string; permission: PermissionId };
+  to?: { path: string; permissions: readonly PermissionId[] };
 }
 
 const Box = ({ label, value, note, to }: BoxProps): JSX.Element => {
   const navigate = useNavigate();
-  const path = to && canDo(to.permission) ? to.path : null;
+  const path = to && canDo(...to.permissions) ? to.path : null;
   return (
     <MiniStat
       label={label}
@@ -36,10 +37,10 @@ const Box = ({ label, value, note, to }: BoxProps): JSX.Element => {
 
 // The screens a box opens, each with what opens it.
 const opens = {
-  receive: { path: "/receive", permission: "receive.save" },
-  invoices: { path: "/invoices", permission: "invoices.manage" },
-  customers: { path: "/customers", permission: "customers.view" },
-  anomalies: { path: "/anomalies", permission: "anomalies.view" },
+  receive: { path: "/receive", permissions: ["receive.save"] },
+  invoices: { path: "/invoices", permissions: ["invoices.manage"] },
+  customers: { path: "/customers", permissions: ["customers.view"] },
+  anomalies: { path: "/anomalies", permissions: anomalySeers },
 } satisfies Record<string, BoxProps["to"]>;
 
 const marginText = (margin: number | null): string =>

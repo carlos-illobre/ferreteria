@@ -26,6 +26,13 @@ describe("shownMenu", () => {
     expect(shown()).toEqual(["admin", "settings", "feedback"]);
   });
 
+  it("RF-AN-04: Anomalías con cualquier permiso que ve un tipo: el SuperAdministrador, sin «Ver anomalías»", () => {
+    for (const permission of ["anomalies.view", "anomalies.errors", "anomalies.security"]) {
+      myPermissions.value = new Set([permission]);
+      expect(shown()).toEqual(["anomalies", "settings"]);
+    }
+  });
+
   it("RF-US-23: sin roles queda lo que puede cualquiera: Configuración", () => {
     myPermissions.value = new Set();
     expect(shown()).toEqual(["settings"]);
