@@ -79,11 +79,15 @@ const Rows = (): JSX.Element => {
   );
 };
 
+// aria-busy while a page is on its way: the old one fades a little, without a jump.
 export const ActivityList = (): JSX.Element => {
   const store = useActivity();
+  const isLoading = store.isLoading.value;
   return (
-    <List class={`${styles.list} ${store.isLoading.value ? styles.isLoading : ""}`}>
-      {store.items.value.length ? <Rows /> : <Nothing />}
-    </List>
+    <div class={styles.holder} aria-busy={isLoading}>
+      <List class={`${styles.list} ${isLoading ? styles.isLoading : ""}`}>
+        {store.items.value.length ? <Rows /> : <Nothing />}
+      </List>
+    </div>
   );
 };

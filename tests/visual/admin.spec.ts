@@ -134,8 +134,6 @@ const keeping = async (page: Page): Promise<void> =>
   page.getByRole("heading", { name: "Actividad", exact: true }).scrollIntoViewIfNeeded();
 
 test("activity kept, lowering", async ({ page }) => {
-  // The phone's sheet grows with the notice and settles a pixel apart from run to run.
-  test.skip(isPhone());
   await openAdmin(page);
   await keeping(page);
   await page.getByRole("button", { name: "Cambiar", exact: true }).click();

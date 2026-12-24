@@ -1,7 +1,7 @@
 // P-21 Actividad (/audit, CU-21, RF-AU-19): the approved look of the screen, its filters, the detail of an entry and
 // «Revisar el registro». The mock backend takes the state from ?audit=<scenario>: «empty» has no activity yet,
 // «changed» answers that the record does not match.
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -15,12 +15,16 @@ const openEntry = async (page: Page, title: string): Promise<void> => {
   await page.getByText("Por qué", { exact: true }).waitFor();
 };
 
+// A page asked again has arrived: the list is no longer busy (it fades while it waits).
+const settled = (page: Page): Promise<void> => expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+
 // The older entries (past the first page) come with «Ver más antiguas».
 const more = async (page: Page, title: string): Promise<void> => {
   const row = page.getByText(title, { exact: true }).first();
   if (await row.count()) return;
   await page.getByRole("button", { name: "Ver más antiguas" }).click();
   await row.waitFor();
+  await settled(page);
 };
 
 for (const mode of ["light", "dark"] as const) {
@@ -77,6 +81,7 @@ test("filtered between two days", async ({ page }) => {
   // The list asked again: Usuario 2's sale is gone.
   await page.getByRole("button", { name: /^Cobró la venta 0187/ }).waitFor({ state: "detached" });
   await page.getByRole("heading", { name: "Cobró la venta 0187" }).waitFor({ state: "detached" });
+  await settled(page);
   await shot(page, "audit-filtered");
 });
 
@@ -88,6 +93,7 @@ test("nothing with these filters", async ({ page }) => {
   if (isPhone()) await page.getByRole("button", { name: "Ver la actividad" }).click();
   await page.getByRole("radio", { name: "No se hizo" }).click();
   await page.getByText("No hay actividad con esos filtros.").waitFor();
+  await settled(page);
   await shot(page, "audit-none");
 });
 

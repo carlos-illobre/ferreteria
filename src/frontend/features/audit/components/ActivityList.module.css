@@ -1,5 +1,9 @@
 /* Actividad's list (P-21): the day heads, the rows and «Ver más». */
 @layer components {
+  /* Only carries aria-busy: the list stays the grid's item. */
+  .holder {
+    display: contents;
+  }
   .list {
     overflow: auto;
     transition: opacity var(--time) var(--ease);
