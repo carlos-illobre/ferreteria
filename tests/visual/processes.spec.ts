@@ -140,6 +140,37 @@ test.describe("states", () => {
     await shot(page, "processes-no-versions");
   });
 
+  // CU-22: «Nuevo diagrama»: its name and description.
+  test("new diagram", async ({ page }) => {
+    await page.getByRole("button", { name: "Nuevo diagrama" }).first().click();
+    await page.getByRole("textbox", { name: "Nombre" }).fill("Pedido por teléfono");
+    await shot(page, "processes-new");
+  });
+
+  // RF-PN-01: «Cambiar nombre»: the drawing does not change.
+  test("rename", async ({ page }) => {
+    await openDiagram(page, "Recepción de mercadería");
+    await page.getByRole("button", { name: "Cambiar nombre" }).click();
+    await page.getByRole("textbox", { name: "Nombre" }).waitFor();
+    await shot(page, "processes-rename");
+  });
+
+  // RF-PN-10: «Bajar»: the file and the two images; on the phone, «Archivo» in the editor also brings one in.
+  test("download", async ({ page }) => {
+    if (isPhone()) {
+      await edit(page, "Recepción de mercadería");
+      await page.getByRole("button", { name: "Archivo" }).click();
+    } else {
+      await openDiagram(page, "Recepción de mercadería");
+      await page.getByRole("button", { name: "Bajar" }).click();
+    }
+    await page
+      .getByRole("menuitem", { name: /archivo BPMN/i })
+      .first()
+      .waitFor();
+    await shot(page, "processes-download");
+  });
+
   // RF-GE-02: not saved: the drawing stays, with «Reintentar».
   test("not saved", async ({ page }) => {
     await edit(page, "Cierre de caja");
