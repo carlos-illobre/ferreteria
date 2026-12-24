@@ -1,0 +1,1 @@
+import{Ai as e,Oi as t,Ti as n,ui as r,wi as i}from"./index-BMyGAFp6.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return i(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(r(t,{children:o}),s)};export{a as t};
