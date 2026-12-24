@@ -5,7 +5,7 @@
 import * as v from "valibot";
 import {
   backupEnvironmentOf,
-  installEnvironmentOf,
+  isPreproduction,
   type BackupEnvironment,
 } from "@shared/backup/backupEnvironment";
 import { ApiError } from "@modules/request-guard/server/apiError";
@@ -45,8 +45,7 @@ export const backupConfigOf = (env: Env): BackupConfig | null => {
 };
 
 // Preproduction makes no copies (RF-CF-23, ADR-0057 §5): it has nothing to connect, copy nor set.
-export const isWithoutCopies = (env: Env): boolean =>
-  installEnvironmentOf(env["BACKUP_ENVIRONMENT"]) === "preproduccion";
+export const isWithoutCopies = (env: Env): boolean => isPreproduction(env["BACKUP_ENVIRONMENT"]);
 
 // For an action that needs them: without the copies configured, or in an environment without copies, the screen
 // offers none of them.

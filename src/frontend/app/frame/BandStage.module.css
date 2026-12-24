@@ -1,4 +1,4 @@
-/* RF-US-14: the band on top, the screen under it. The screens without a frame fill the window (position: fixed);
+/* RF-US-14 RF-CF-21: the band on top, the screen under it. The screens without a frame fill the window (position: fixed);
    the transform makes the stage their window, so they fill only what is left under the band. */
 @layer components {
   .page {

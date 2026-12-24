@@ -10,7 +10,7 @@ import { LookCard } from "./components/LookCard";
 import { PhoneCard } from "./components/PhoneCard";
 import styles from "./SettingsScreen.module.css";
 
-// RF-US-06: the linked device while Configuración is open (the event channel opens with it).
+// RF-US-06: the linked device while Configuración is open (the channel is usually open already: the last presence).
 const useLinkedDevice = (owner: string | undefined): LinkedPhone | null => {
   const isPhone = useViewport().isPhone.value;
   const [phone, setPhone] = useState<LinkedPhone | null>(null);

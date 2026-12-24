@@ -1,10 +1,12 @@
 // The signed-in user as the frame and Configuración show them (CU-01, CU-02): the name and initials come from
 // the email, the only thing kept about a person (RNF-22); the fingerprint, from their last passkey; what they may
-// do, as the route's guard read it on this request (ADR-0047 §4, RF-US-24).
+// do, as the route's guard read it on this request (ADR-0047 §4, RF-US-24); and whether the installation is
+// preproduction (RF-CF-21: every screen shows its band).
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { signin } from "@backend/app/signin";
+import { isPreproduction } from "@shared/backup/backupEnvironment";
 import type { SignedInAccount } from "@shared/login/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 
@@ -28,5 +30,6 @@ export const accountOf = async (c: Context<AppEnv>): Promise<SignedInAccount> =>
     account: { email: session.email, ...personOf(session.email) },
     fingerprint: registeredOn ? { registeredOn } : null,
     permissions: permissionCatalog.permissions.map(({ id }) => id).filter((id) => permissions.has(id)),
+    isPreproduction: isPreproduction(process.env["BACKUP_ENVIRONMENT"]),
   };
 };
