@@ -58,6 +58,12 @@ describe("an entry that cannot be written", () => {
     });
     expect(await host.db.selectFrom("note").select("id").execute()).toEqual([{ id: "n1" }]);
   });
+
+  it("S4 SRV-2: a host that leaves no trace of it and throws instead fails the action, never in silence", async () => {
+    const host = await auditTestHost();
+    await host.db.deleteFrom("audit_head").execute();
+    expect(await act(host, () => save(host))).toBe(500);
+  });
 });
 
 describe("rows deleted and brought back", () => {
