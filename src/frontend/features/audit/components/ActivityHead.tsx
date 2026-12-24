@@ -1,5 +1,5 @@
 // P-21 RF-AU-19 RF-AU-10: the head of an entry: its type's icon and tone, what was done, when and in which group;
-// what was not done says why, in amber.
+// what was not done says so from its outcome, whatever its code (S4 UI-2), and why when the server has the words.
 import type { JSX } from "preact";
 import { Notice, Tile } from "@modules/ui-kit/client/ui/index";
 import { activityLook } from "../activityLook";
@@ -18,7 +18,7 @@ export const ActivityHead = ({ entry }: { entry: ActivityEntry }): JSX.Element =
           <div class={text.quiet}>{`${entry.day}, ${entry.when} · ${look.group}`}</div>
         </div>
       </div>
-      {entry.refusal && (
+      {entry.outcome === "rejected" && (
         <Notice tone="urgent" icon="circle-alert" isInline>
           <b>No se hizo.</b> {entry.refusal}
         </Notice>

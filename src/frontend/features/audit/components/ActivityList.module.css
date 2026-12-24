@@ -12,8 +12,10 @@
   .isLoading {
     opacity: 0.6;
   }
+  /* S4 UI-4: a row never grows wider than the list: one long word can not push the time and «No se hizo» out. */
   .group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .day {
     position: sticky;
@@ -22,6 +24,10 @@
     padding: 10px var(--s4) 6px;
     background: var(--surface);
     border-bottom: 1px solid var(--rule);
+  }
+  .title,
+  .detail {
+    overflow-wrap: anywhere;
   }
   .title {
     color: var(--ink);

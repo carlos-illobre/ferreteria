@@ -117,3 +117,23 @@ for (const [query, name] of [
     await shot(page, name);
   });
 }
+
+// S4 UI-2 UI-3 UI-4: a category whose name is one word of 60 letters and a role whose name would turn its phrase stay
+// inside the list, the time and «No se hizo» in sight; an action not done says so opened, with or without its reason.
+for (const mode of ["light", "dark"] as const) {
+  test(`long names, ${mode}`, async ({ page }) => {
+    await openAudit(page, "?audit=long", mode);
+    await shot(page, "audit-long");
+  });
+}
+
+for (const [title, name] of [
+  ["Le sacó el acceso a una persona", "audit-refused-reason"],
+  ["Guardó el rol", "audit-refused-unknown"],
+] as const) {
+  test(`not done: ${name}`, async ({ page }) => {
+    await openAudit(page, "?audit=long");
+    await openEntry(page, title);
+    await shot(page, name);
+  });
+}

@@ -1,6 +1,6 @@
 // P-21 RF-AU-04 a RF-AU-08 RF-AU-19: an entry opened: Quién, Qué, A quién o a qué, Cuándo, Dónde y Por qué.
 import type { ComponentChildren, JSX } from "preact";
-import { Facts } from "@modules/ui-kit/client/ui/index";
+import { Facts, ForeignText } from "@modules/ui-kit/client/ui/index";
 import { targetNamed, targetToday } from "../activityTargets";
 import type { ActivityEntry, ActivityReason } from "@shared/audit/types";
 import { ActivityChanges } from "./ActivityChanges";
@@ -13,17 +13,33 @@ const Two = ({ main, sub }: { main: ComponentChildren; sub?: ComponentChildren }
   </span>
 );
 
-// «los roles «Mostrador» y «Encargado»».
-const rolesText = (roles: readonly string[]): string => {
-  const quoted = roles.map((role) => `«${role}»`);
-  return quoted.length === 1
-    ? `el rol ${quoted[0]}`
-    : `los roles ${quoted.slice(0, -1).join(", ")} y ${quoted.at(-1)}`;
+// «los roles «Mostrador» y «Encargado»»; each name as somebody wrote it, isolated (S4 UI-3): a name can not imitate
+// the phrase around it.
+const quoted = (role: string): JSX.Element => (
+  <span key={role}>
+    «<ForeignText>{role}</ForeignText>»
+  </span>
+);
+
+const rolesText = (roles: readonly string[]): ComponentChildren => {
+  const [last, ...before] = [...roles].reverse().map(quoted);
+  if (!before.length) return <>el rol {last}</>;
+  const others = before.reverse().flatMap((one, index) => (index ? [", ", one] : [one]));
+  return (
+    <>
+      los roles {others} y {last}
+    </>
+  );
 };
 
 const Reason = ({ reason }: { reason: ActivityReason }): JSX.Element => (
   <Two
-    main={`Con el permiso «${reason.permission}», que le daba ${rolesText(reason.roles)}`}
+    main={
+      <>
+        Con el permiso «{reason.permission}»
+        {reason.roles.length > 0 && <>, que le daba {rolesText(reason.roles)}</>}
+      </>
+    }
     sub={
       reason.confirmation && `Confirmó que era quien hacía el cambio: ${reason.confirmation.toLowerCase()}`
     }
@@ -36,8 +52,13 @@ const Whom = ({ entry }: { entry: ActivityEntry }): JSX.Element => (
       const today = targetToday(target);
       return (
         <span key={`${target.kind}:${target.id}`}>
-          {targetNamed(target)}
-          {today && <span class={styles.today}>{` (hoy: ${today})`}</span>}
+          <ForeignText>{targetNamed(target)}</ForeignText>
+          {today && (
+            <span class={styles.today}>
+              {" (hoy: "}
+              <ForeignText>{today}</ForeignText>)
+            </span>
+          )}
         </span>
       );
     })}
