@@ -95,17 +95,21 @@ check_origin() {
 
 # The data in place goes aside (data.before-<date>), never deleted; its secrets stay in the new data/.
 import_data() {
-  local aside excluded
+  local aside excluded brought
   check_origin
   open_archive
   aside=$DATA.before-$(date +%Y%m%d-%H%M%S)
   as_app systemctl --user stop "$APP_NAME.service"
   as_app mv "$DATA" "$aside"
   as_app install -d -m 700 "$DATA"
-  # An archive made before data/secrets/ was left out may still hold it: it stays out.
+  # An archive made before data/secrets/ was left out may still hold it: it stays out. The patterns only match names
+  # that start with ./; whatever came in under another form (tar -C data -czf … secrets …) is deleted right after,
+  # before the new machine's secrets go back (S3 DEP-3).
   mapfile -t excluded < <(never_moved | sed 's/^/--exclude=/')
   as_app tar -xzf - -C "$DATA" --no-same-owner --no-same-permissions --anchored "${excluded[@]}" <&"$ARCHIVE_FD"
   exec {ARCHIVE_FD}<&-
+  mapfile -t brought < <(never_moved | sed "s#^\./#$DATA/#")
+  as_app rm -rf -- "${brought[@]}"
   if as_app test -d "$aside/secrets" -a ! -L "$aside/secrets"; then as_app mv "$aside/secrets" "$DATA/secrets"; fi
   as_app find -P "$DATA" -type d -exec chmod 700 {} + -o -type f -exec chmod 600 {} +
   as_app systemctl --user start "$APP_NAME.service"

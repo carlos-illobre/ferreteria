@@ -2493,7 +2493,7 @@ hecha
 - **Listo cuando:** nada cambia en pantalla ni en las respuestas, y nada de Ferrebress fuera del pegamento importa
   `@modules/anomalies/server`.
 
-**D9 · Diseño: Anomalías por permiso** (CU-03, RF-AN-02 a RF-AN-07, RF-RE-02, RF-GE-10, RF-US-29) — M · pendiente
+**D9 · Diseño: Anomalías por permiso** (CU-03, RF-AN-02 a RF-AN-07, RF-RE-02, RF-GE-10, RF-US-29) — M · hecha
 - **Depende de:** aprobación del plan; U5 mergeada (arriba).
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-14, P-15, P-16), `docs/ux/lineamientos.md`, CU-03,
   ADR-0052 §1 a §6, ADR-0048 §11.10, ADR-0050 §5; permisos.md; `features/anomalies/`, `features/admin/`,
@@ -2502,7 +2502,7 @@ hecha
   - **Anomalías (`features/anomalies/`):** los chips «Seguridad», «Copias» y «Errores»; el aspecto de cada tipo nuevo
     (error del servidor y de la pantalla, «Otros errores de pantalla», pedido que la pantalla no ofrece, demasiados
     reportes, registro cambiado por fuera y los de las copias); «12 veces · la última, hoy 10:05»; revisar un tipo con
-    permiso exclusivo con su confirmación; la pantalla del SuperAdministrador, con solo lo de seguridad y vacía; quien
+    permiso exclusivo con su confirmación; la pantalla del SuperAdministrador, con solo lo de seguridad y las copias (`backups.manage` es suyo) y vacía; quien
     ve un tipo y no lo revisa (sin «Marcar revisada»);
   - **Reportes:** sin el recuadro de anomalías cuando la persona no ve ningún tipo;
   - **Administración (`features/admin/components/`, archivos nuevos):** la sección de los 20 ejemplos de IA con
@@ -3182,7 +3182,7 @@ ADR-0048 §2, §8 y §12) — M · hecha
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
 | A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en el cliente de Google del ingreso, sumar la dirección de vuelta `https://<subdominio>/api/backup/drive/callback` (*Authorized redirect URIs*); en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. El proyecto de pruebas ya tiene «Google Drive API» y `drive.file` desde A11. Cuando haya producción: su propio proyecto de Google Cloud con «Google Drive API» habilitada, su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
-| A13 | Cargar el token de GitHub desde la pantalla de secretos y, una vez cargado, vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
+| A13 | Generar un token de GitHub nuevo, cargarlo desde la pantalla de secretos, revocar en GitHub el viejo y recién entonces vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (`deploy/oracle/README.md`, A7, «Una instalación que tiene el token en `env`»; mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 | A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
 

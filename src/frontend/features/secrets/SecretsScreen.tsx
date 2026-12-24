@@ -1,10 +1,12 @@
 // P-23 RF-CF-16 RF-US-29 ADR-0049 §3: the keys of the services the app uses, never shown back: loaded on a day,
 // replaced or deleted, each tested first and confirmed; the notices of every change on top (ADR-0049 §3.4).
 import type { JSX } from "preact";
+import { useEffect } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { getSecrets } from "./api";
+import { closeOnLeave } from "./closeOnLeave";
 import { CareCard } from "./components/CareCard";
 import { DeleteSecretDialog } from "./components/DeleteSecretDialog";
 import { LoadSecretDialog } from "./components/LoadSecretDialog";
@@ -25,6 +27,7 @@ const loadSecrets = async (): Promise<SecretsStore> => {
 
 const Open = (): JSX.Element | null => {
   const store = useSecrets();
+  useEffect(() => closeOnLeave(window, store.close), []);
   const asking = store.asking.value;
   const secret = store.data.value.secrets.find(({ id }) => id === asking?.id);
   if (!asking || !secret) return null;
@@ -43,6 +46,7 @@ const Open = (): JSX.Element | null => {
       secret={secret}
       isSaving={store.isBusy.value}
       refused={refusal && secretLooks[asking.id].refusals[refusal]}
+      hasFailed={store.hasFailed.value}
       isConfirmedAgain={store.isConfirmedAgain.value}
       onSave={(value) => void store.save(value)}
       onClose={store.close}

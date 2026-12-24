@@ -4,8 +4,9 @@ import type { InferOutput } from "valibot";
 import type { noticeKinds } from "./noticeKinds";
 
 // Where a notice shows, each screen sending only its own: above «Quién puede entrar» in Administración; at the top
-// of «Copias de seguridad» (ADR-0048 §11.10); at the top of the secrets screen (ADR-0049 §3.4).
-export type NoticePlace = "users" | "backups" | "secrets";
+// of «Copias de seguridad» (ADR-0048 §11.10); at the top of the secrets screen (ADR-0049 §3.4); above the photos for
+// the AI test in Administración (RF-GE-10, ADR-0052 §2).
+export type NoticePlace = "users" | "backups" | "secrets" | "aiExamples";
 
 export type NoticeKind = keyof typeof noticeKinds;
 

@@ -23,7 +23,8 @@ export interface InputProps {
   // The phone's keyboard for it (decimals for quantities).
   inputMode?: "decimal" | "numeric" | undefined;
   maxLength?: number | undefined;
-  // A secret being typed: hidden as dots, never offered back by the browser nor spell-checked.
+  // A secret being typed (a service's key): hidden as dots, not spell-checked, and nothing that asks the browser or a
+  // password manager to save or fill it (S3 PAN-3).
   isSecret?: boolean;
   // A class on the border that holds the affix or suffix.
   groupClass?: string | undefined;
@@ -50,6 +51,18 @@ const entered =
     onEnter();
   };
 
+// S3 PAN-3: a key is no password of this site: «off» instead of «new-password», which invites the browser to offer
+// saving it, and the marks the common password managers read to leave a field alone.
+const secretField = {
+  type: "password",
+  autoComplete: "off",
+  spellcheck: false,
+  "data-1p-ignore": "",
+  "data-lpignore": "true",
+  "data-bwignore": "",
+  "data-form-type": "other",
+} as const;
+
 const Line = (props: InputProps): JSX.Element => {
   const own = useRef<HTMLInputElement>(null);
   const ref = props.inputRef ?? own;
@@ -61,7 +74,7 @@ const Line = (props: InputProps): JSX.Element => {
       {...{ id: props.id, placeholder: props.placeholder, value: props.value }}
       inputMode={props.inputMode}
       maxLength={props.maxLength}
-      {...(props.isSecret ? { type: "password", autoComplete: "new-password", spellcheck: false } : {})}
+      {...(props.isSecret ? secretField : {})}
       aria-label={props.label}
       onInput={typed(props.onInput)}
       onKeyDown={entered(props.onEnter)}

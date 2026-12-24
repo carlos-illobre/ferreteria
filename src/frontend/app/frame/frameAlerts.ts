@@ -3,7 +3,7 @@ import { computed, effect, signal } from "@preact/signals";
 import { HttpError } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
 import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
-import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
 import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 
 const isOldVersion = (error: unknown): boolean => error instanceof HttpError && error.kind === "oldVersion";
@@ -52,8 +52,6 @@ export const watchFrameAlerts = (page: Window): void => {
   httpSettings.onOldVersion = () => (frameAlerts.hasNewVersion.value = true);
   // RF-GE-04: with a new version no save can work until «Actualizar»; its «Reintentar» would only fail again.
   effect(() => {
-    const toasts = toastList.value;
-    if (frameAlerts.hasNewVersion.value && toasts.some(({ failure }) => failure))
-      toastList.value = toasts.filter(({ failure }) => !failure);
+    if (frameAlerts.hasNewVersion.value) dropFailures();
   });
 };

@@ -40,27 +40,48 @@ export const issueTarget = async (
 export interface GithubRequest {
   method: "GET" | "POST";
   body?: unknown;
-  seconds: number;
+  // When to give up (S3 SRV-6: a test of several requests passes one deadline to all of them).
+  signal: AbortSignal;
 }
 
-// One request to the repository's API (path after /repos/<owner>/<name>). It rejects when GitHub gives no answer in
-// time or cannot be reached; any answer, also a refusal, comes back as it is.
-export const githubRequest = (target: IssueTarget, path: string, sent: GithubRequest): Promise<Response> =>
-  target.fetch(`https://api.github.com/repos/${target.repository}${path}`, {
-    method: sent.method,
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${target.token}`,
-      "Content-Type": "application/json",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-    ...(sent.body === undefined ? {} : { body: JSON.stringify(sent.body) }),
-    signal: AbortSignal.timeout(sent.seconds * 1000),
+const headersOf = (token: string): Headers =>
+  new Headers({
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+    "X-GitHub-Api-Version": "2022-11-28",
   });
+
+// One request to the repository's API (path after /repos/<owner>/<name>). It rejects when GitHub gives no answer in
+// time or cannot be reached; any answer, also a refusal, comes back as it is. S3 SRV-12: the failure is its own,
+// never the original one, which may carry the token (an invalid header value is quoted in its message).
+export const githubRequest = async (
+  target: IssueTarget,
+  path: string,
+  sent: GithubRequest,
+): Promise<Response> => {
+  try {
+    return await target.fetch(`https://api.github.com/repos/${target.repository}${path}`, {
+      method: sent.method,
+      headers: headersOf(target.token),
+      ...(sent.body === undefined ? {} : { body: JSON.stringify(sent.body) }),
+      signal: sent.signal,
+    });
+  } catch {
+    throw new Error("GitHub could not be asked.");
+  }
+};
+
+// Nobody waits for it on a screen: an anomaly's request, or the start's look at the issues (inventario-de-numeros).
+const githubAnswerSeconds = 30;
 
 const call = async (target: IssueTarget, path: string, body?: unknown): Promise<unknown> => {
   const method = body === undefined ? "GET" : "POST";
-  const response = await githubRequest(target, `/issues${path}`, { method, body, seconds: 30 }).catch(() => {
+  const response = await githubRequest(target, `/issues${path}`, {
+    method,
+    body,
+    signal: AbortSignal.timeout(githubAnswerSeconds * 1000),
+  }).catch(() => {
     // No answer in time, or no way to reach it: GitHub is down for the server (RNF-31).
     throw new ApiError(502, "parser_request_failed", "GitHub did not answer.");
   });

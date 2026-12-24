@@ -27,7 +27,9 @@ it.each([
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
     vi.stubEnv("BACKUP_ENVIRONMENT", environment);
     const { db, filesDir } = await pendingApp(true);
-    await onStart({ db, filesDir, clock: () => new Date("2026-12-17T15:00:00.000Z") });
+    await onStart({ db, filesDir, clock: () => new Date("2026-12-17T15:00:00.000Z") }).then((later) =>
+      later(),
+    );
     const sheet = await db.selectFrom("supplier_sheet").select("parser_request_state").executeTakeFirst();
     expect([github.mock.calls.length, sheet?.parser_request_state]).toEqual([calls, state]);
   },
