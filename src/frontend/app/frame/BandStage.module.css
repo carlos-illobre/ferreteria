@@ -14,3 +14,12 @@
     transform: translateZ(0);
   }
 }
+/* S7 UI-1: «No se pudo cargar» in the middle of the window, instead of a screen without a frame. */
+@layer components {
+  .notKnown {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: var(--s5);
+  }
+}

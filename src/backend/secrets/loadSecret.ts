@@ -8,20 +8,12 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
 import { personName } from "@backend/app/personName";
 import { secretCatalog, type SecretId } from "@shared/secrets/secretCatalog";
-import type { SaveSecret, SaveSecretAnswer, SecretRefusal } from "@shared/secrets/types";
+import type { SaveSecret, SaveSecretAnswer } from "@shared/secrets/types";
 import { changeWithNotice } from "./changeWithNotice";
 import { secretLock } from "./secretLock";
+import { secretRefusalCodes } from "./secretRefusalCodes";
 import { secretTests } from "./secretTests";
 import { secretShown, secretsOf } from "./secretsOf";
-
-// RF-AU-10: why the audit says a key was refused.
-const refusalCodes: Record<SecretRefusal, string> = {
-  rejected: "secret_rejected",
-  wrongKind: "secret_wrong_kind",
-  noAccess: "secret_no_access",
-  unreachable: "secret_unreachable",
-  needsRepo: "secret_needs_repo",
-};
 
 const targetsOf = (id: SecretId) => [{ kind: "secret", id, name: secretCatalog[id].name }];
 
@@ -36,7 +28,7 @@ export const loadSecret = async (c: Context<AppEnv>, sent: SaveSecret): Promise<
   const targets = targetsOf(sent.secret);
   const refusal = await secretTests[sent.secret](c, sent.value);
   if (refusal) {
-    auditSummary({ targets, rejected: refusalCodes[refusal] });
+    auditSummary({ targets, rejected: secretRefusalCodes[refusal] });
     return { isSaved: false, refusal };
   }
   auditSummary({ targets });

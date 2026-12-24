@@ -1,5 +1,5 @@
-// Tests only (ADR-0025 §4, ADR-0049 §4): the GitHub project of the parser requests, saved in «Datos públicos» as
-// Administración saves it. Invented: an invented GitHub answers it.
+// Tests only (ADR-0025 §4, ADR-0049 §4): the GitHub project of the parser requests, saved as Claves de servicios
+// saves it. Invented: an invented GitHub answers it.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 

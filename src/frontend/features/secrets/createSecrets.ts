@@ -5,9 +5,9 @@ import { signal, type Signal } from "@preact/signals";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretRefusal, SecretsData } from "@shared/secrets/types";
 
-// Loading (or replacing) a key, or deleting one.
+// Loading (or replacing) a key, deleting one, or changing the GitHub project the key works on (S3 SRV-2).
 export interface SecretAsking {
-  kind: "load" | "delete";
+  kind: "load" | "delete" | "repo";
   id: SecretId;
 }
 
@@ -15,7 +15,7 @@ export interface Secrets {
   data: Signal<SecretsData>;
   asking: Signal<SecretAsking | null>;
   isBusy: Signal<boolean>;
-  // ADR-0049 §3.5: why the server's test refused the last key typed.
+  // ADR-0049 §3.5: why the server's test refused the last key (or project) typed.
   refusal: Signal<SecretRefusal | null>;
   // RF-US-29: the confirmation ran out while the key was typed; confirmed again, it is sent once more.
   isConfirmedAgain: Signal<boolean>;

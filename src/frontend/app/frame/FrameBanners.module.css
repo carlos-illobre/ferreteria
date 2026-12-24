@@ -1,0 +1,8 @@
+/* The frame's bands, one under the other, at the top of the frame; measured to publish --frame-bands. */
+@layer components {
+  .bands {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+  }
+}

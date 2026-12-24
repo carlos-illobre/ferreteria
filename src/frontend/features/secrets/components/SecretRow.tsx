@@ -1,19 +1,19 @@
 // RF-CF-16 ADR-0049 §3.1 §3.6: one secret, never its value: loaded on a day, only in the server's configuration, or
-// missing; with what can be done to it. RF-LP-02: the GitHub key asks for the requests' project first.
+// missing; with what can be done to it. RF-LP-02 (S3 SRV-2): the GitHub key shows the requests' project it works on,
+// and asks for it first.
 import type { JSX } from "preact";
-import { Button, LinkButton, Pill, Tile } from "@modules/ui-kit/client/ui/index";
-import { useNavigate } from "@lib/router/useNavigate";
-import { canDo } from "@domain/Access/canDo";
+import { Button, Pill, Tile } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import { shopTime } from "@shared/shopHours/shopTime";
 import type { SecretShown } from "@shared/secrets/types";
+import { IssuesRepoLine, type IssuesRepoLineProps } from "./IssuesRepoLine";
 import styles from "./SecretRow.module.css";
 
 export interface SecretRowProps {
   secret: SecretShown;
-  // RF-LP-02: the GitHub key is tested against the project, so without one it cannot be loaded yet.
-  isWaitingRepo: boolean;
+  // RF-LP-02: the project the GitHub key is tested against and works on; only that key has one.
+  project: IssuesRepoLineProps | null;
   onLoad: () => void;
   onDelete: () => void;
 }
@@ -38,24 +38,7 @@ const StatePill = ({ secret }: { secret: SecretShown }): JSX.Element => {
   );
 };
 
-// RF-LP-02: where the project is loaded, for whoever may change it.
-const RepoFirst = (): JSX.Element => {
-  const navigate = useNavigate();
-  return (
-    <p class={styles.first}>
-      Primero hay que cargar el proyecto de GitHub de los pedidos, en Administración, en la pestaña Datos
-      públicos de Parámetros.
-      {canDo("params.edit") && (
-        <>
-          {" "}
-          <LinkButton onClick={() => navigate("/admin")}>Ir a Administración</LinkButton>
-        </>
-      )}
-    </p>
-  );
-};
-
-const Actions = ({ secret, onLoad, onDelete }: Omit<SecretRowProps, "isWaitingRepo">): JSX.Element => {
+const Actions = ({ secret, onLoad, onDelete }: SecretRowProps): JSX.Element => {
   if (secret.state === "missing")
     return (
       <Button variant="soft" icon="upload" onClick={onLoad}>
@@ -77,7 +60,7 @@ const Actions = ({ secret, onLoad, onDelete }: Omit<SecretRowProps, "isWaitingRe
 };
 
 // Its name, what it is for and its state; without it, what stops working.
-const About = ({ secret, isWaiting }: { secret: SecretShown; isWaiting: boolean }): JSX.Element => {
+const About = ({ secret, project }: Pick<SecretRowProps, "secret" | "project">): JSX.Element => {
   const look = secretLooks[secret.id];
   return (
     <div class={styles.text}>
@@ -87,18 +70,19 @@ const About = ({ secret, isWaiting }: { secret: SecretShown; isWaiting: boolean 
         <StatePill secret={secret} />
         {secret.state === "missing" && <span class={styles.without}>{look.without}</span>}
       </span>
-      {isWaiting && <RepoFirst />}
+      {project && <IssuesRepoLine {...project} />}
     </div>
   );
 };
 
 export const SecretRow = (props: SecretRowProps): JSX.Element => {
   const { secret } = props;
-  const isWaiting = props.isWaitingRepo && secret.state === "missing";
+  // RF-LP-02: the GitHub key is tested against the project, so without one it cannot be loaded yet.
+  const isWaiting = props.project?.repo === null && secret.state === "missing";
   return (
     <div class={styles.row}>
       <Tile icon={secretLooks[secret.id].icon} tone={secret.state === "missing" ? "muted" : "brand"} />
-      <About secret={secret} isWaiting={isWaiting} />
+      <About secret={secret} project={props.project} />
       {!isWaiting && (
         <div class={styles.actions}>
           <Actions {...props} />

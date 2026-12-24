@@ -170,7 +170,12 @@
      vuelve a traer; un error que la rompe se arregla restaurando otra copia.
    - **Lo que no acota:** quien entra ve datos reales en otra dirección, y una persona puede confundirse de dirección y
      cargar una venta en preproducción. Por eso **todas sus pantallas muestran la franja «Preproducción»**, en la
-     computadora y en el celular (tarjeta Y3, con su diseño y sus capturas).
+     computadora y en el celular (tarjeta Y3, con su diseño y sus capturas). El servidor dice el ambiente y el
+     dispositivo recuerda el último: sin conexión abre con su franja, y uno que nunca lo supo no deja trabajar hasta
+     saberlo. Se ve también sin sesión (ingreso, Privacidad): el servidor dice sin sesión solo qué ambiente es
+     (`GET /api/login/installation`). Ninguna capa la tapa (fichas, panel lateral, «Se cerró la sesión»). La pestaña, su ícono y la aplicación
+     instalada se llaman «Preproducción» (la misma imagen: lo decide la página con lo que dice el servidor), y un
+     servidor que no sabe su ambiente muestra su propia franja.
 
 ## Justificación
 - **Seguridad y resguardo (1):** los datos reales no salen de la máquina ni se mezclan con los de pruebas; usuario,
@@ -198,6 +203,15 @@
 - **Un dato suprimido en producción** sigue en preproducción hasta que se vacía al terminar la prueba o se restaura
   otra copia, salvo que se borre a mano.
 - **`bajar`** deja por un rato datos reales en un archivo de root fuera de la instalación, hasta el `rm` de la guía.
+- **Riesgo aceptado por el responsable (auditoría S7, DEP-16): los valores de una orden se ven en la lista de
+  procesos.** Los correos y demás valores que se pasan a `sql.sh` y el `--email` del instalador van en la línea de
+  comandos, así que mientras la orden corre cualquier usuario de la máquina los ve con `ps`, porque `/proc` no se monta
+  con `hidepid`. Quién: un proceso de otro usuario de la máquina que corra fuera de su contenedor (por ejemplo, del
+  usuario de preproducción mirando una orden de producción). Una versión comprometida no los ve: el contenedor tiene
+  su propio espacio de procesos. Por qué no se arregla: los escribe el administrador como argumentos, y `sudo` y la
+  terminal que los recibe ya los muestran, así que pasarlos al contenedor por la entrada estándar no los esconde.
+  Esconderlos pide que cada orden pregunte sus valores en la terminal, o montar `/proc` con `hidepid`, que es de toda
+  la máquina y cambia a las otras aplicaciones.
 
 ## Se revisa si
 - La memoria de la máquina pasa el 70 % o `storage.used` pasa el 70 % (ADR-0032), o `time.server` de producción sube

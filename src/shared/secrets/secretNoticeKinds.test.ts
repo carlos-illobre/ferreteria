@@ -6,6 +6,7 @@ import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { secretNoticeKinds } from "./secretNoticeKinds";
 
 const kinds = Object.values(secretNoticeKinds);
+const { issuesRepoChanged, ...ofSecrets } = secretNoticeKinds;
 const params = { who: "Usuario de prueba", secret: "githubIssuesToken" } as const;
 
 describe("secretNoticeKinds", () => {
@@ -32,7 +33,7 @@ describe("secretNoticeKinds", () => {
     expect(text).toBe(expected);
   });
 
-  it.each(kinds)(
+  it.each(Object.values(ofSecrets))(
     "ADR-0049 §3.1: a notice has no field for a value, and who did it is never an email",
     (kind) => {
       expect(v.safeParse(kind.params, params).success).toBe(true);
@@ -42,4 +43,15 @@ describe("secretNoticeKinds", () => {
       expect(kind.text(parsed)).not.toContain("token-inventado-1234");
     },
   );
+
+  it("S3 SRV-2: the project of the requests changed says which one it is now, never by an email", () => {
+    const changed = { who: "Usuario de prueba", repo: "dueno/pedidos" };
+    expect(issuesRepoChanged.text(changed)).toBe(
+      "Usuario de prueba cambió el proyecto de GitHub de los pedidos de lectores a dueno/pedidos.",
+    );
+    expect(v.safeParse(issuesRepoChanged.params, { ...changed, who: "usuario1@ejemplo.com" }).success).toBe(
+      false,
+    );
+    expect(v.safeParse(issuesRepoChanged.params, { ...changed, repo: "dueno/.." }).success).toBe(false);
+  });
 });

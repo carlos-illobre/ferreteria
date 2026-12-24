@@ -1,6 +1,6 @@
 // ADR-0048 §3, CU-20 «conectar Google Drive»: back from Google, the server sends the browser to Administración with
 // ?drive=<result>. The screen says it once; the result leaves the address, so «Actualizar» does not repeat it.
-import type { DriveConnectResult } from "@shared/backup/types";
+import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";
 
 const results: readonly DriveConnectResult[] = ["connected", "otherAccount", "notConnected"];
 
@@ -11,4 +11,14 @@ export const readDriveReturn = (): DriveConnectResult | null => {
   url.searchParams.delete("drive");
   history.replaceState(history.state, "", url);
   return result;
+};
+
+// S7 UI-7 RF-CF-23: what the address says is only shown when the state agrees: «conectado» only once Drive is
+// connected, and nothing where there are no copies to connect (an address put together by hand says nothing).
+export const shownDriveReturn = (
+  result: DriveConnectResult | null,
+  connection: BackupConnection,
+): DriveConnectResult | null => {
+  if (connection === "noCopies" || connection === "unconfigured") return null;
+  return (result === "connected") === (connection === "connected") ? result : null;
 };

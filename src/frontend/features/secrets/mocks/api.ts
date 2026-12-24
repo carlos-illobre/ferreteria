@@ -1,12 +1,13 @@
 // The mock backend of the secrets screen (P-23, ADR-0046, RF-CF-16): what api.ts exports, answered in memory. The
 // state comes from /secrets?secrets=<scenario> (secretsMockData). A key with «vencida» in it is refused as GitHub not
 // taking it, one with «ghp_» as a classic token (ADR-0025 §4), one with «sin-permiso» as lacking the issues, and one with «sin-respuesta» as GitHub not answering, as
-// the server does with one that does not pass its test (ADR-0049 §3.5).
+// the server does with one that does not pass its test (ADR-0049 §3.5); the same words refuse a project (S3 SRV-2).
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type {
   DeleteSecret,
+  SaveIssuesRepo,
   SaveSecret,
   SaveSecretAnswer,
   SecretRefusal,
@@ -52,4 +53,12 @@ export const saveSecret = async ({ secret, value }: SaveSecret): Promise<SaveSec
 export const deleteSecret = async ({ secret }: DeleteSecret): Promise<SecretsData> => {
   await mockDelay(500);
   return withSecret(secret, { state: "missing" });
+};
+
+export const saveIssuesRepo = async ({ repo }: SaveIssuesRepo): Promise<SaveSecretAnswer> => {
+  await mockDelay(900);
+  const refusal = refusals.find(([word]) => repo.includes(word))?.[1];
+  if (refusal) return { isSaved: false, refusal };
+  state.set({ ...state.get(), issuesRepo: repo });
+  return { isSaved: true, data: state.get() };
 };
