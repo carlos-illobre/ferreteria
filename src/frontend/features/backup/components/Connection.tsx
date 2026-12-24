@@ -26,9 +26,12 @@ export const DriveReturnNotice = (): JSX.Element | null => {
   );
 };
 
-// In the card's head: how the copies are connected, never with the account's email (RF-CF-08).
+// In the card's head: how the copies are connected, never with the account's email (RF-CF-08). An environment
+// without copies shows as one without them configured, until its own text (plan Y3).
+const unconfigured = { text: "Sin configurar", tone: "neutral", icon: "cloud-off" } as const;
 const pills = {
-  unconfigured: { text: "Sin configurar", tone: "neutral", icon: "cloud-off" },
+  unconfigured,
+  noCopies: unconfigured,
   disconnected: { text: "Sin conectar", tone: "urgent", icon: "cloud-off" },
   connected: { text: "Drive conectado", tone: "success", icon: "shield-check" },
 } as const;

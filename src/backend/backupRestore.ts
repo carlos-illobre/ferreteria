@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { securityLimits } from "@shared/security/securityLimits";
 import { readConfig } from "@backend/app/readConfig";
 import { systemClock } from "@backend/app/systemClock";
-import { freeSpacePercent } from "@backend/backup/freeSpace";
+import { diskBytes, freeSpacePercent } from "@backend/backup/freeSpace";
 import { restoreCommand } from "@backend/backup/restoreCommand";
 import { openDatabase } from "@backend/db/dialect";
 import { migrationFiles } from "@backend/db/migrationFiles";
@@ -20,6 +20,7 @@ try {
     env: process.env,
     google: { fetch },
     freeSpace: freeSpacePercent,
+    disk: diskBytes,
     restoreBytes: securityLimits.restoreDatabaseBytes,
     migrations: migrationFiles,
     print: (line) => console.log(line),
