@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-actividad-siempre-queda/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
