@@ -44,4 +44,9 @@ describe("coded values", () => {
     expect(fieldValue("month", "2026-12")).toBe("Diciembre 2026");
     expect(fieldValue("note", "a")).toBe("a");
   });
+
+  it("S4 UI-18: a public setting is named as its screen says it; one the screen does not know, by its id", () => {
+    const named = (id: string) => auditTables["public_setting"]?.targetsOf({ id })[0]?.name;
+    expect([named("contactEmail"), named("made_up")]).toEqual(["Correo de Privacidad", "made_up"]);
+  });
 });
