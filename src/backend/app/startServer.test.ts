@@ -25,6 +25,7 @@ const noModules: FeatureModules = { routes: {}, publicRoutes: {}, onStart: {} };
 describe("startServer", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it("ADR-0041 §2: the start tasks run on the migrated database, before the first request", async () => {
@@ -48,6 +49,32 @@ describe("startServer", () => {
     expect(seen).toEqual(["2026-12-16"]);
     await server.close();
   });
+
+  it.each([
+    [undefined, "BACKUP_ENVIRONMENT is not set"],
+    ["", 'BACKUP_ENVIRONMENT is ""'],
+    ["preproduccion ", 'BACKUP_ENVIRONMENT is "preproduccion "'],
+  ])(
+    "RF-CF-21 (S7 SRV-1): it starts with the environment %j, and the log says it is wrong",
+    async (value, said) => {
+      vi.stubEnv("BACKUP_ENVIRONMENT", value);
+      const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const server = await startServer(config(dataFile()), noModules, () => new Date());
+      await server.close();
+      expect(log.mock.calls).toEqual([[expect.stringContaining(said)]]);
+    },
+  );
+
+  it.each(["produccion", "pruebas", "preproduccion"])(
+    "RF-CF-21 (S7 SRV-1): in %s the log says nothing of the environment",
+    async (value) => {
+      vi.stubEnv("BACKUP_ENVIRONMENT", value);
+      const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const server = await startServer(config(dataFile()), noModules, () => new Date());
+      await server.close();
+      expect(log).not.toHaveBeenCalled();
+    },
+  );
 
   it("ADR-0043 §3: on a socket it replaces a stale one, lets its group connect (660) and serves there", async () => {
     const socket = join(mkdtempSync(join(tmpdir(), "ferrebress-socket-")), "http.sock");

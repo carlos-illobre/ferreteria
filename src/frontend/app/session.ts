@@ -84,7 +84,7 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
-  isPreproduction.value = signedInAccount.isPreproduction === true;
+  isPreproduction.value = signedInAccount.installation === "preproduction";
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
