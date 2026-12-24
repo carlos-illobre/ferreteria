@@ -43,7 +43,7 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
     expect(issue.title).toBe("Lector nuevo: lista-precios-dic.csv");
     expect(issue.body).toContain('["Código","Descripción","Precio"]');
     expect(issue.body).toContain('"Tarugo 8 mm"');
-    expect(issue.body).not.toContain("1.2345");
+    expect(issue.body).not.toContain("1.234,50");
     expect(await sheetOf(app, sheetId)).toEqual({
       state: "pending",
       parser_requested_at: "2026-12-16T15:00:00.000Z",
