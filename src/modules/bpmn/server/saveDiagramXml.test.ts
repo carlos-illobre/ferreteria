@@ -24,7 +24,35 @@ const save = (
 const savedVersions = async (db: Kysely<BpmnTables>): Promise<number[]> =>
   (await listVersions(db, "d1")).map(({ version }) => version);
 
+// The reads of a builder chain answer as if the diagram were still at the version asked: someone saved between the
+// check and the conditioned update.
+const seenAt = <T extends object>(target: T, version: number): T =>
+  new Proxy(target, {
+    get: (object, key, receiver) => {
+      const value = Reflect.get(object, key, receiver) as unknown;
+      if (typeof value !== "function") return value;
+      return (...args: unknown[]) => {
+        const result = (value as (...a: unknown[]) => unknown).apply(object, args);
+        if (key === "executeTakeFirst")
+          return (result as Promise<object | undefined>).then((row) => row && { ...row, version });
+        return result && typeof result === "object" && key !== "updateTable"
+          ? seenAt(result, version)
+          : result;
+      };
+    },
+  });
+
 describe("saveDiagramXml", () => {
+  it("RF-PN-08: saved by someone else between the check and the update, 409 diagram_changed still", async () => {
+    const db = await bpmnTestDb();
+    await addDiagram(db, "d1");
+    await save(db, { version: 1, source: drawing(1) });
+    const racing = inWrite(db, (write) =>
+      saveDiagramXml({ ...write, db: seenAt(write.db, 1) }, { id: "d1", version: 1, source: drawing(3) }),
+    );
+    await expect(racing).rejects.toMatchObject({ status: 409, refusal: { code: "diagram_changed" } });
+  });
+
   it("S6 SRV-7 RF-PN-07: the same drawing saved again makes no version: the earlier ones stay", async () => {
     const db = await bpmnTestDb();
     await addDiagram(db, "d1");
