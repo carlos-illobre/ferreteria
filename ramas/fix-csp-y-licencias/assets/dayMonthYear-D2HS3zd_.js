@@ -1,0 +1,1 @@
+import{hr as e}from"./index-BMMIx7Rc.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
