@@ -3176,6 +3176,8 @@ ADR-0048 §2, §8 y §12) — M · hecha
   Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Aceptado por el responsable:** DEP-16 (los valores de `sql.sh` y `--email` se ven en la lista de procesos;
+  ADR-0057, «Lo que se pierde»).
 
 ## Acciones del responsable
 
