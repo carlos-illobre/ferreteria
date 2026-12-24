@@ -35,6 +35,10 @@ export const securityLimits = {
 
   // ADR-0043 §5: bytes of an ordinary request (Caddy cuts the same before: deploy/site.caddy).
   requestBytes: 100 * kib,
+  // ADR-0028 §6, S5 SRV-5: letters of an Idempotency-Key (the screens send UUIDs, 36) and answers kept per account
+  // for 24 h (past them the oldest goes), so no account fills the disk with keys.
+  idempotencyKeyLength: 64,
+  idempotencyKeysPerUser: 2000,
   // ADR-0026, ADR-0043 §5: bytes of a photo, already shrunk to WebP (also in deploy/site.caddy).
   photoBytes: 5 * mib,
   // ADR-0025, ADR-0043 §5: bytes of a sheet, .xlsx, .xls or .csv (also in deploy/site.caddy).
