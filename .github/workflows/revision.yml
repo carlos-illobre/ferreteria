@@ -53,6 +53,14 @@ jobs:
           if [[ $answer == docs-only=true ]]; then
             echo "::notice title=Solo documentación::Corren formato, chequeos propios y secretos; no pruebas ni build."
           fi
+      # proceso-sdd/ se escribe solo directo en main: un PR cuyos commits la cambian casi siempre puso un árbol viejo
+      # sobre un main más nuevo y borra entradas sin que se note (ADR-0041 §1).
+      - name: ¿El PR deja proceso-sdd/ como está?
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node tools/ci/proceso-sdd.mjs "$PR_BASE" "$PR_HEAD"
 
   # Los que no hacen falta con solo documentación se saltean; ante cualquier duda (salida vacía), corren.
   lint:
