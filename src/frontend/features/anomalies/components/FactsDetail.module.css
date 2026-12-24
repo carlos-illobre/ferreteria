@@ -6,7 +6,8 @@
   .more {
     margin-top: var(--s1);
   }
-  /* Read by whoever fixes the app: as it came, in a fixed-width font, long lines wrap. */
+  /* Read by whoever fixes the app: as it came, with even-width numbers, long lines wrap. In the app's own font:
+     a system fixed-width font differs between machines. */
   .code {
     margin: 0;
     padding: var(--s3);
@@ -15,7 +16,7 @@
     gap: 4px;
     background: var(--sunken);
     border-radius: var(--radius);
-    font-family: ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     line-height: 17px;
     color: var(--text-2);
