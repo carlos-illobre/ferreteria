@@ -1,9 +1,15 @@
-// The catalog of Ferrebress's anomaly kinds (RF-AN-03; ADR-0052 §1, §2 and §9, step 2): the 19 kinds of the MVP,
+// The catalog of Ferrebress's anomaly kinds (RF-AN-03; ADR-0052 §1, §2 and §9, step 2): the 16 kinds of the MVP that stay,
 // each under its own id, seen with anomalies.view and reviewed with anomalies.resolve, once per case; and how each
 // one reads from what its use case stores.
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
-import { anomalyCatalog, anomalyKindsById, anomalySeerOf, anomalySeers } from "./anomalyCatalog";
+import {
+  anomalyCatalog,
+  anomalyKindsById,
+  anomalyReviewers,
+  anomalySeerOf,
+  anomalySeers,
+} from "./anomalyCatalog";
 import type { AnomalyData, AnomalyType } from "./types";
 
 const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
@@ -35,7 +41,6 @@ const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
     "A-12: $ 1.200; P-0045: $ 1.000",
   ],
   readingCorrected: [{ receivingId: "r1" }, "Se corrigió lo que se leyó de la foto de un remito"],
-  aiExamples: [{ examples: 20 }, "Fotos guardadas: 20"],
   manualPrice: [
     { productId: "p1", manualPrice: 800, suggested: 1000, deviation: -20 },
     "Cobrado $ 800, sugerido $ 1.000",
@@ -45,8 +50,6 @@ const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
     { productId: "p1", chargedPrice: 1000, newPrice: 1100 },
     "Se cobró $ 1.000, el precio nuevo es $ 1.100",
   ],
-  saleVoided: [{ saleId: "v1", kind: "void", reason: "Se cobró dos veces" }, "Se cobró dos veces"],
-  paperSale: [{ saleId: "v1", day: "2026-12-15" }, "Del día 2026-12-15"],
   cashDifference: [
     { day: "2026-12-15", expectedCents: 150000, countedCents: 140000 },
     "Esperado $ 1.500, contado $ 1.400",
@@ -60,7 +63,7 @@ const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
 };
 
 describe("the anomaly catalog", () => {
-  it("RF-AN-03, ADR-0052 §2: the 19 kinds of the MVP, each under its own id", () => {
+  it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay, each under its own id", () => {
     expect([...anomalyCatalog.keys()].sort()).toEqual(Object.keys(samples).sort());
     for (const [id, kind] of Object.entries(anomalyKindsById)) expect(kind.id).toBe(id);
   });
@@ -72,8 +75,12 @@ describe("the anomaly catalog", () => {
         "anomalies.resolve",
         "once",
       ]);
-    expect(anomalySeers).toEqual(["anomalies.view"]);
     expect(anomalySeerOf("lateOrder")).toBe("anomalies.view");
+  });
+
+  it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the errors' and security's", () => {
+    expect(anomalySeers).toEqual(["anomalies.view", "anomalies.errors", "anomalies.security"]);
+    expect(anomalyReviewers).toEqual(["anomalies.resolve", "anomalies.errors", "anomalies.security"]);
   });
 
   it.each(Object.entries(samples))(

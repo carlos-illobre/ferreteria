@@ -1,0 +1,43 @@
+/* Actividad's list (P-21): the day heads, the rows and «Ver más». */
+@layer components {
+  /* Only carries aria-busy: the list stays the grid's item. */
+  .holder {
+    display: contents;
+  }
+  .list {
+    overflow: auto;
+    transition: opacity var(--time) var(--ease);
+  }
+  /* A new page on its way: the old one fades a little, without a jump. */
+  .isLoading {
+    opacity: 0.6;
+  }
+  .group {
+    display: grid;
+  }
+  .day {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px var(--s4) 6px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+  }
+  .title {
+    color: var(--ink);
+  }
+  @media (min-width: 900px) {
+    .detail {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+  .more {
+    display: flex;
+    justify-content: center;
+    padding: var(--s3) var(--s4) var(--s4);
+    border-top: 1px solid var(--rule);
+  }
+}

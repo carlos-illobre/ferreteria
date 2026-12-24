@@ -1,6 +1,5 @@
 // Returning products of a sale against the real server (CU-10, RF-VE-08, RF-VE-07; CU-08, ADR-0022 §5).
 import { describe, expect, it } from "vitest";
-import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { addSale, ids, testSales, type SalesApp } from "./salesFixtures";
 
 // 2 silicones at 4 000 and 10 m of cable at 1 200: 20 000 of goods, charged 20 100 (with its surcharge).
@@ -41,16 +40,8 @@ describe("returning products (POST /api/sales/return)", () => {
       items: [{ quantity: 2 }, { lineId: "s1-1", quantity: 7.5, unit: "m" }],
     });
     expect(await app.stock(ids.cable)).toBe(88);
-    expect(await app.anomalies()).toEqual([
-      {
-        type: "saleVoided",
-        subject: "$ 3.015",
-        data: JSON.stringify({ saleId: "s1", kind: "return", reason: "Vino fallado" }),
-        closed_at: null,
-      },
-    ]);
-    // RF-AN-01: as Anomalías shows it.
-    expect((await shownAnomalies(app))[0]).toMatchObject({ what: "$ 3.015 · Vino fallado" });
+    // ADR-0052 §2: returning is the normal flow; nothing opens in Anomalías.
+    expect(await app.anomalies()).toEqual([]);
   });
 
   it("RF-VE-08: everything returned gives back the whole total, return after return", async () => {

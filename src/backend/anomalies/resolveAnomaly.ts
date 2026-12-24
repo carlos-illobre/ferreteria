@@ -1,12 +1,11 @@
 // POST /api/anomalies/resolve (CU-03, RF-AN-02): an anomaly marked reviewed, by its suggested way or the other one,
 // with the comment or, without one, the way chosen. A one-tap way also does what it says (anomalyWays): keep the
 // invoice's price (RF-CO-09), ask for a recount (RF-IN-05), link a provisional product (RF-CO-08) or discard a sheet
-// (RF-LP-02). «Marcar revisada» needs the comment. Reading and marking it, with the anomalies module (ADR-0052 §8).
+// (RF-LP-02). «Marcar revisada» needs the comment. Each asks for its kind's permission to review before anything else
+// (reviewableAnomaly, RF-AN-04); marking it, with the anomalies module (ADR-0052 §8).
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import { markReviewed } from "@modules/anomalies/server/markReviewed";
-import { readAnomaly } from "@modules/anomalies/server/readAnomaly";
-import type { AnomalyViewer } from "@modules/anomalies/shared/types";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { anomalySetup, viewerOf } from "@backend/app/anomalies";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -18,13 +17,10 @@ import { anomalyFacts } from "./anomalyFacts";
 import { MARK_REVIEWED } from "./anomalyLook";
 import { anomalyLooks } from "./anomalyLooks";
 import { anomalyWays, type Done, type Open } from "./anomalyWays";
+import { reviewableAnomaly } from "./reviewableAnomaly";
 
-// One the person does not see is 404 anomaly_not_found (the anomalies module's readAnomaly).
-const openAnomaly = async (
-  db: Kysely<Database>,
-  request: { id: string; viewer: AnomalyViewer },
-): Promise<Open> => {
-  const row = await readAnomaly(db, anomalySetup, request);
+const openAnomaly = async (c: Context<AppEnv>, id: string): Promise<Open> => {
+  const row = await reviewableAnomaly(c, id);
   // The module reads only the catalog's kinds.
   return {
     id: row.id,
@@ -62,7 +58,7 @@ export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): 
   const now = c.var.clock();
   const viewer = viewerOf(c);
   const { userId } = viewer;
-  const anomaly = await openAnomaly(db, { id: body.id, viewer });
+  const anomaly = await openAnomaly(c, body.id);
   const label = await wayLabel(db, anomaly, body.way);
   checkWay(anomaly, { way: body.way, comment: body.comment, label });
   const done = await db.transaction().execute(async (trx): Promise<Done> => {

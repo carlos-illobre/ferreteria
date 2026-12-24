@@ -80,8 +80,8 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
     github();
     const app = await seededApp();
     await saveIssuesRepo(app.db);
-    const paper = { saleId: "sale-1", day: "2026-12-16" };
-    const other = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: paper });
+    const cash = { day: "2026-12-16", expectedCents: 100000, countedCents: 98000 };
+    const other = await addAnomaly(app, { type: "cashDifference", subject: "Venta", data: cash });
     const plain = await addStoredAnomaly(app, { type: "sheetWithoutParser", subject: "Algo", data: null });
     const { anomalyId, sheetId } = await addPendingSheet(app);
     await app.db.updateTable("supplier_sheet").set({ state: "current" }).where("id", "=", sheetId).execute();

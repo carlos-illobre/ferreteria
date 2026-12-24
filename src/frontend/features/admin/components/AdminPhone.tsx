@@ -8,6 +8,7 @@ import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { AiExamplesPart } from "./AiExamplesPart";
+import { AuditKeepingCard } from "./AuditKeepingCard";
 import { ParamGroupBody } from "./ParamGroupBody";
 import { PUBLIC_GROUP, PublicDataBlock } from "./PublicDataBlock";
 import { UserList } from "./UserList";
@@ -127,6 +128,7 @@ export const AdminPhone = ({ backups }: { backups: ComponentChildren }): JSX.Ele
       <AiExamplesPart />
       {hasParams && <Params />}
       {backups}
+      <AuditKeepingCard />
       {hasUsers && <Users hasTitle={hasParams} />}
       <Bar />
     </Stack>

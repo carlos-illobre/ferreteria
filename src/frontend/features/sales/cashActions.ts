@@ -5,6 +5,7 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
+import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
 import type { CashClose, CashOpening } from "@shared/sales/types";
 import { reopenCash, saveOpening } from "./api";
 import type { Sales } from "./createSales";
@@ -61,7 +62,7 @@ const closeCash = (sales: Sales, close: CashClose, onSee: () => void): void => {
     text: "Caja cerrada · la diferencia quedó en Anomalías",
     icon: "triangle-alert",
     ...undo,
-    ...(canDo("anomalies.view") && { action: { label: "Ver", onClick: onSee } }),
+    ...(canDo(anomalySeerOf("cashDifference")) && { action: { label: "Ver", onClick: onSee } }),
   });
 };
 

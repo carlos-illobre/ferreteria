@@ -1,0 +1,10 @@
+/* Actividad on the phone (P-21): «Filtros» across, «Quitar» next to it when some are set. */
+@layer components {
+  .row {
+    display: flex;
+    gap: var(--s2);
+  }
+  .filters {
+    flex: 1;
+  }
+}

@@ -8,6 +8,6 @@ import { pendingSheet } from "./pendingSheet";
 import { sheetIssue } from "./sheetIssue";
 
 export const parserSample = async (c: Context<AppEnv>, id: string): Promise<ParserSample> => {
-  const sheet = await pendingSheet(c.var.db, id);
+  const sheet = await pendingSheet(c, id);
   return { text: (await sheetIssue(c.var.filesDir, sheet)).body };
 };
