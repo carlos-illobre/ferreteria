@@ -23,8 +23,6 @@ export const anomalyKinds: Record<AnomalyKind, KindLook> = {
   provisional: { label: "Provisorio", icon: "package-plus", tile: "muted", pill: "outline" },
   cash: { label: "Caja", icon: "wallet", ...urgent },
   order: { label: "Pedido", icon: "truck", ...urgent },
-  // RF-GE-10: the photos for the AI test, to check.
-  photos: { label: "Fotos", icon: "camera", tile: "muted", pill: "outline" },
   // RF-AN-03 RF-AN-04: the kinds of other permissions: a suspicious request or a changed record, the backups, and the
   // app's unexpected errors.
   security: { label: "Seguridad", icon: "shield-x", tile: "danger", pill: "error", hint },

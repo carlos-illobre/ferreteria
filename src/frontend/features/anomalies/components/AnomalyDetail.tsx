@@ -1,11 +1,10 @@
-// CU-03 RF-AN-02 RF-AN-03 RF-AN-05 RF-LP-02 RF-LP-04 RF-US-22 RNF-31 RF-GE-10
+// CU-03 RF-AN-02 RF-AN-03 RF-AN-05 RF-LP-02 RF-LP-04 RF-US-22 RNF-31
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Facts, GoRow, Money } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import type { Anomaly, AnomalyDetail as Detail } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
-import { Examples } from "./Examples";
 import { FactsDetail } from "./FactsDetail";
 import { ParserRequestNotice } from "./ParserRequestNotice";
 import { SampleNotice } from "./SampleNotice";
@@ -68,7 +67,6 @@ const views = {
   compare: Compare,
   parser: Parser,
   match: Match,
-  examples: Examples,
   facts: FactsDetail,
 } as const;
 

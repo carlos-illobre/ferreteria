@@ -2,7 +2,7 @@
 // check them.
 import type { JSX } from "preact";
 import { Button, Card, Help } from "@modules/ui-kit/client/ui/index";
-import type { AiExamplesData } from "@shared/admin/types";
+import type { ExampleGroup } from "@shared/reading/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AiExamplesCard.module.css";
 
@@ -16,10 +16,7 @@ const AiHelp = (): JSX.Element => (
   </Help>
 );
 
-export const AiExamplesCard = (props: {
-  groups: AiExamplesData["groups"];
-  onOpen: () => void;
-}): JSX.Element => {
+export const AiExamplesCard = (props: { groups: ExampleGroup[]; onOpen: () => void }): JSX.Element => {
   const total = props.groups.reduce((sum, group) => sum + group.examples.length, 0);
   return (
     <Card title="Fotos para la prueba de IA" help={<AiHelp />} isPop class={styles.card}>

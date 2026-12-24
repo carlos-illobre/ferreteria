@@ -1,7 +1,8 @@
 // RF-GE-07, ADR-0026 §2: POST /api/reading/discard: the user left the screen without confirming the reading,
 // so its photo is deleted (a photo waiting to be an example too, RF-GE-10); only with the permission of the screen
 // that read it (ADR-0047 §3). Confirming is the feature's save action, which calls confirmReading itself.
-// RF-GE-10: GET /api/reading/example/<id>: the photo of a kept example, only to whoever sees Anomalías.
+// RF-GE-10, ADR-0052 §2: GET /api/reading/example/<id>: the photo of a kept example, only with params.edit (whoever
+// checks them in Administración).
 import { readFile } from "node:fs/promises";
 import { Hono } from "hono";
 import * as v from "valibot";
@@ -38,7 +39,7 @@ export const routes = new Hono<AppEnv>()
       return c.json({});
     },
   )
-  .get("/example/:id", allow("anomalies.view"), async (c) => {
+  .get("/example/:id", allow("params.edit"), async (c) => {
     const id = c.req.param("id");
     const kept = await c.var.db
       .selectFrom("ai_example")

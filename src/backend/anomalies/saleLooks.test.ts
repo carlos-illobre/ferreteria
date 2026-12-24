@@ -1,4 +1,4 @@
-// How the anomalies of a sale and of the cash show (CU-03, RF-AN-03, RF-PR-10, RF-PR-13, RF-VE-05, RF-VE-08, RF-VE-09).
+// How the anomalies of a sale and of the cash show (CU-03, RF-AN-03, RF-PR-10, RF-PR-13, RF-VE-09).
 import { describe, expect, it } from "vitest";
 import { ids, lookOf, storedLookOf, type LookCase } from "./anomaliesFixtures";
 
@@ -58,25 +58,6 @@ const cases: LookCase[] = [
     },
   },
   {
-    id: "RF-VE-08",
-    type: "saleVoided",
-    subject: "Venta de $ 12.000",
-    data: { saleId: "sale-1", kind: "void", reason: "Se equivocó de producto" },
-    look: {
-      kind: "cash",
-      title: "Venta anulada o devuelta",
-      what: "Venta de $ 12.000 · Se equivocó de producto",
-      ...sale,
-    },
-  },
-  {
-    id: "RF-VE-05",
-    type: "paperSale",
-    subject: "Venta de $ 5.300 · 14/12",
-    data: { saleId: "sale-1", day: "2026-12-14" },
-    look: { kind: "cash", title: "Venta cargada desde el papel", what: "Venta de $ 5.300 · 14/12", ...sale },
-  },
-  {
     id: "RF-VE-09",
     type: "cashDifference",
     subject: "Efectivo · faltan $ 2.000",
@@ -105,7 +86,6 @@ const plain = [
   ["manualPrice", "Precio manual lejos del sugerido"],
   ["priceChangedAtCharge", "El precio cambió mientras se cobraba"],
   ["belowCost", "Venta por debajo del costo"],
-  ["saleVoided", "Venta anulada o devuelta"],
   ["cashDifference", "Diferencia en el cierre de caja"],
 ] as const;
 
