@@ -20,10 +20,11 @@ export interface SecretsData {
 }
 
 // Why the test before saving refused a value (§3.5); nothing is saved. rejected: the service does not take it;
-// noAccess: it is taken but lacks what the application needs (the issues of the repository); unreachable: the
+// wrongKind: it is of a kind the application never keeps (a classic GitHub token, not a fine-grained one: ADR-0025
+// §4); noAccess: it is taken but lacks what the application needs (the issues of the repository); unreachable: the
 // service did not answer within secretTestSeconds; needsRepo: the GitHub one waits for the repository of the
 // requests to be loaded first.
-export type SecretRefusal = "rejected" | "noAccess" | "unreachable" | "needsRepo";
+export type SecretRefusal = "rejected" | "wrongKind" | "noAccess" | "unreachable" | "needsRepo";
 
 // Loading or replacing: saved, with the screen as it is now (its notice on top), or refused with why.
 export type SaveSecretAnswer =

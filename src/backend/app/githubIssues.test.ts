@@ -2,7 +2,7 @@
 // the server's env) and the repository of «Datos públicos», with an invented fetch.
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import { githubIssues, issueTarget, type IssueTarget } from "./githubIssues";
+import { githubIssues, githubRequest, issueTarget, type IssueTarget } from "./githubIssues";
 import { saveIssuesRepo } from "./issuesRepoFixtures";
 import { secretsDirOf, writeSecret } from "./secretFiles";
 import { testApp } from "./testApp";
@@ -55,6 +55,18 @@ describe("the repository's issues (ADR-0025 §4)", () => {
       status: 502,
       code: "parser_request_failed",
     });
+  });
+});
+
+describe("the token never in an error (S3 SRV-12, ADR-0049 §3.1)", () => {
+  it("S3 SRV-12: a token no header can carry fails with GitHub's own error, never with the token in it", async () => {
+    const target = { ...targetWith(fetch), token: "made-up-secret\u0000x" };
+    const failed = await githubRequest(target, "", {
+      method: "GET",
+      signal: AbortSignal.timeout(1000),
+    }).catch((error: unknown) => error);
+    expect(failed).toEqual(new Error("GitHub could not be asked."));
+    expect(JSON.stringify(failed) + String((failed as Error).cause)).not.toContain("made-up-secret");
   });
 });
 

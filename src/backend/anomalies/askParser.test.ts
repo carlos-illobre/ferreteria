@@ -95,7 +95,7 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
     const fetcher = vi.fn<typeof fetch>(async (_, init) => {
       if (init?.method !== "POST") return new Response(JSON.stringify({ has_issues: true }), { status: 200 });
       return init.body === "{}"
-        ? new Response("{}", { status: 422 })
+        ? new Response('{"errors":[{"code":"missing_field","field":"title"}]}', { status: 422 })
         : new Response('{"number":12}', { status: 201 });
     });
     vi.stubGlobal("fetch", fetcher);

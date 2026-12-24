@@ -176,7 +176,8 @@ src/backend/daily/          one file per daily task (ADR-0037)       src/backend
 src/backend/<feature>/      same name as src/frontend/features/<feature>
   routes.ts                 `export const routes = new Hono<AppEnv>()…`: mounted at /api/<feature>, with session
   publicRoutes.ts           `publicRoutes`, the same without session (sign-in only)
-  onStart.ts                `onStart({ db, clock, filesDir })`, run once after migrating, before serving
+  onStart.ts                `onStart({ db, clock, filesDir })`, run once after migrating, before serving; what waits on
+                            another service it returns as an `AfterListen`, run in the background once serving
   <action>.ts               one operation that writes per file (chargeSale.ts)
 ```
 - Routes, start tasks and migrations are found by glob: a feature adds files, never edits `server.ts`.

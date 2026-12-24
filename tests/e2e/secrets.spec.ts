@@ -1,6 +1,6 @@
 // P-23 RF-CF-16 RF-US-29 ADR-0049 §3 (plan T3): the secrets screen against the real backend, GitHub invented
 // (server.mjs): on the computer, loading a key asks to confirm who acts before the key leaves the screen, so it never
-// waits on the device; then a key GitHub does not take, one without the issues, one kept, replaced and deleted, each
+// waits on the device; then a key GitHub does not take, a classic one, one without the issues, one kept, replaced and deleted, each
 // telling everyone with the permission on top. On the phone, kept and deleted. No errors and no sideways scroll.
 import { expect, test, type Page } from "@playwright/test";
 import { e2eConfirmedPhoneToken, e2eConfirmedToken } from "./e2eSession";
@@ -104,6 +104,9 @@ test("RF-CF-16 ADR-0049 §3.4 §3.5: en la compu, la prueba rechaza, guarda, ree
   await expect(
     page.getByText("GitHub no aceptó esta clave: está vencida o mal copiada. No se guardó."),
   ).toBeVisible();
+  // ADR-0025 §4 (S3 SRV-2): a classic token is never kept.
+  await tryKey(page, "ghp_clasica1234");
+  await expect(page.getByText(/Esta clave de GitHub es de las clásicas/)).toBeVisible();
   await tryKey(page, "github_pat_sin-permiso1");
   await expect(page.getByText(/no puede anotar pedidos en el proyecto de GitHub/)).toBeVisible();
   await tryKey(page, KEY);
