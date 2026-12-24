@@ -31,8 +31,6 @@ import { routePath } from "./routePath";
 import { screens } from "./screens";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
-// RF-CF-21: the server says the installation is preproduction; every screen shows its band.
-const isPreproduction = signal(false);
 // Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
 // action shows for a moment and no request goes before the server says what the person may do.
 const isSettled = signal(false);
@@ -89,7 +87,6 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
-  isPreproduction.value = signedInAccount.installation === "preproduction";
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -104,19 +101,30 @@ const reload = async (): Promise<void> => {
   }
 };
 const onPermissionsChanged = (): void => void reload();
-const onVisible = (): void => {
-  if (document.visibilityState === "visible") void reload();
-};
 
 let loading: Promise<void> | null = null;
+let hasLoaded = false;
+
+// S7 UI-1: a first load that failed is tried again when the connection comes back and when the page is in sight
+// again; one that went well asks again for what it may have missed.
+const again = (): void => {
+  if (hasLoaded) void reload();
+  else if (!loading) void load();
+};
+const onVisible = (): void => {
+  if (document.visibilityState === "visible") again();
+};
 
 const load = (): Promise<void> => {
+  // The same listener is added only once, however many times the session loads.
+  document.addEventListener("visibilitychange", onVisible);
+  addEventListener("online", again);
   loading = (async () => {
     try {
       signedIn(await getAccount());
+      hasLoaded = true;
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
-      document.addEventListener("visibilitychange", onVisible);
       goHome();
     } catch (error) {
       loading = null;
@@ -151,10 +159,6 @@ export const session = {
   // Read in a render, it redraws once the user arrives.
   get user(): Account["account"] {
     return user.value;
-  },
-  // Read in a render, it redraws once the server said it (RF-CF-21).
-  get isPreproduction(): boolean {
-    return isPreproduction.value;
   },
   // Read in a render, it redraws once the first answer about the account came.
   get isSettled(): boolean {
