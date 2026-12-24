@@ -1,0 +1,1 @@
+import{fr as e}from"./index-C_ViLbhv.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
