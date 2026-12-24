@@ -77,7 +77,10 @@ describe("Procesos in the audit", () => {
     const app = await testApp();
     const { id } = await createDiagramNamed(app, "Venta");
     await saveXml(app, { id, version: 1 }, { body: drawing(1) });
-    await app.request("/api/processes/rename", postJson({ id, version: 2, name: "Caja", description: "" }));
+    await app.request(
+      "/api/processes/rename",
+      postJson({ id, version: 2, name: "Caja", description: "", read: { name: "Venta", description: "" } }),
+    );
     await app.request("/api/processes/restore", postJson({ id, version: 2, from: 1 }));
     await app.request("/api/processes/delete", postJson({ id, version: 3 }));
     const [, , renamed, restored, deleted] = await entriesOf(app.db);

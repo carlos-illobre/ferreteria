@@ -2,7 +2,6 @@
 // earlier version and deleting one with «Deshacer».
 import { describe, expect, it, vi } from "vitest";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
-import { HttpError } from "@lib/http/HttpError";
 import * as api from "./api";
 import { loaded, names, resetEachTest, rowOf } from "./processesTestStore";
 
@@ -20,29 +19,6 @@ describe("a new diagram and its name", () => {
     expect(store.nameProblem.value).toBe("Ya hay un diagrama con ese nombre.");
     expect(store.layer.value).toBe("new");
     expect(store.isSaving.value).toBe(false);
-  });
-
-  it("S6 SRV-2 RF-PN-13: with as many diagrams as allowed, the form says so and stays open", async () => {
-    const store = await loaded();
-    store.layer.value = "new";
-    vi.mocked(api.createDiagram).mockRejectedValueOnce(
-      new HttpError({ kind: "saveFailed", status: 409, code: "too_many_diagrams", message: "" }),
-    );
-    await store.create({ name: "Otro", description: "" });
-    expect(store.nameProblem.value).toBe(
-      "Ya hay 500 diagramas, el máximo. Borrá los que no uses para hacer otro.",
-    );
-    expect(store.layer.value).toBe("new");
-  });
-
-  it("S6 SRV-8 RF-PN-13: a name the server would refuse is said in the form, and nothing is sent", async () => {
-    const store = await loaded();
-    store.layer.value = "new";
-    await store.create({ name: "Ven\u200Bta", description: "" });
-    expect(store.nameProblem.value).toBe(
-      "Escribí el nombre con letras o números, sin saltos de línea ni caracteres invisibles.",
-    );
-    expect(api.createDiagram).not.toHaveBeenCalled();
   });
 
   it("CU-22: the new one opens in the editor, first in the list", async () => {

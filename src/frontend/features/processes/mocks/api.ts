@@ -111,17 +111,22 @@ export const createDiagram = async (draft: NewDiagram): Promise<DiagramRefAnswer
   return { id, version: 1 };
 };
 
+// As the server (S6 SRV-6): only over the name and description read, and the drawing's version stays.
 export const renameDiagram = async ({
   id,
   version,
   name,
   description,
+  read,
 }: RenameDiagram): Promise<DiagramRefAnswer> => {
   await mockDelay(400);
   if (isTaken(name, id)) throw refusal(409, "diagram_name_taken", "Ya hay un diagrama con ese nombre.");
-  const diagram = find(id);
-  if (diagram) Object.assign(diagram.row, { name, description, version: version + 1, updatedWhen: now });
-  return { id, version: version + 1 };
+  const row = find(id)?.row;
+  if (!row) throw refusal(404, "diagram_not_found", "The diagram is not there.");
+  const isAsRead = row.version === version && row.name === read.name && row.description === read.description;
+  if (!isAsRead) throw refusal(409, "diagram_changed", "The diagram changed.");
+  Object.assign(row, { name, description, updatedBy: "Usuario de prueba", updatedWhen: now });
+  return { id, version };
 };
 
 // «(copia)», or «(copia 2)» when that one is taken.

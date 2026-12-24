@@ -38,7 +38,8 @@ describe("Procesos' writes", () => {
   it("ADR-0051 §4: a new name and description keep the drawing and its version; an old version, 409", async () => {
     const app = await testApp();
     const { id } = await createDiagramNamed(app, "Venta");
-    const renamed = { id, version: 1, name: "Venta en el mostrador", description: "Con la caja" };
+    const read = { name: "Venta", description: "" };
+    const renamed = { id, version: 1, name: "Venta en el mostrador", description: "Con la caja", read };
     expect(await answer(post(app, "rename", renamed))).toEqual([200, { id, version: 1 }]);
     await saveXml(app, { id, version: 1 }, { body: drawing(1) });
     const [status, body] = await answer(post(app, "rename", { ...renamed, name: "Otra" }));

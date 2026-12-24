@@ -35,6 +35,8 @@ const fresh = async (store: Processes, id: string): Promise<void> => {
 const formProblems: Record<string, string> = {
   diagram_name_taken: takenText,
   too_many_diagrams: tooManyText,
+  // S6 SRV-6: renamed or saved by someone else since it was read.
+  diagram_changed: "Otra persona cambió este diagrama recién. Cerrá y volvé a abrirlo para ver cómo quedó.",
 };
 
 const formProblemOf = (error: unknown): string | undefined =>
@@ -134,7 +136,12 @@ export const diagramActions = (store: Processes): DiagramActions => ({
       const opened = store.opened.value;
       if (!opened) return;
       const id = await named(store, draft, () =>
-        renameDiagram({ id: opened.id, version: opened.version, ...draft }),
+        renameDiagram({
+          id: opened.id,
+          version: opened.version,
+          ...draft,
+          read: { name: opened.name, description: opened.description },
+        }),
       );
       if (!id) return;
       await fresh(store, id);
