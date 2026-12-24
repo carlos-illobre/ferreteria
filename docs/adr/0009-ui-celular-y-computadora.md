@@ -18,9 +18,9 @@ La aplicación tiene vista de computadora (1280–1920 px, fuente de verdad visu
 ## Decisión
 - **Un solo componente por pantalla y por pieza.** La distribución cambia con CSS: hasta **899 px**,
   celular; desde **900 px**, computadora. El corte vive una sola vez en los tokens.
-- Donde la diferencia es de **interacción** y no de distribución, el componente de `lib/ui` tiene dos
+- Donde la diferencia es de **interacción** y no de distribución, el componente del kit (`src/modules/ui-kit/`) tiene dos
   formas y elige con el hook único `useViewport()`: ventana u hoja de abajo (`Overlay`), menú lateral o
-  barra de abajo (`AppFrame`), menú desplegable u hoja (`Menu`).
+  barra de abajo (`createFrame`), menú desplegable u hoja (`Menu`).
 - Si la vista de celular contradice a la de computadora, manda la de computadora; la del celular se
   rehace con los mismos componentes.
 

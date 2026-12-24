@@ -34,7 +34,7 @@
 | Los días y el texto de la fecha | **Los pone la aplicación** (los días los lee de donde quiera: Ferrebress, de `securityLimits.ts`; la fecha la escribe con su hora del local) | El módulo no sabe de `param` ni de zonas horarias; ofrece `noticeDayBounds` y `clampNoticeDays` a quien los haga un ajuste | El pegamento pasa los días |
 | | En el módulo | Menos pegamento | Ata el módulo a la tabla de parámetros y al castellano |
 | Pantalla | **Fuera del módulo**: la dibuja la aplicación | Igual que `access`: cada proyecto usa sus piezas | Otro proyecto dibuja la suya (unas 20 líneas) |
-| | `client/` con un componente | Se reutiliza | Ata el módulo a Preact y a `lib/ui` |
+| | `client/` con un componente | Se reutiliza | Ata el módulo a Preact y a las piezas del kit |
 
 ## Decisión
 
@@ -53,13 +53,13 @@ Leído del código y de sus importaciones (no de los nombres de carpeta):
 | `src/backend/app/openNotice.ts` | Deja una fila (`newId`, `JSON.stringify`) en la transacción que le pasan | `roles/onStart.ts`, `admin/adminOf.test.ts`, `noticesOf.test.ts`, `tests/e2e/server.mjs` |
 | `src/backend/app/noticesOf.ts` | Toma los días de `securityLimits.noticeDays`, trae las filas más nuevas que eso, deja las del permiso de quien mira y con parámetros válidos, arma texto y `when` (`whenText`) | `admin/adminOf.ts`, `roles/onStart.test.ts` |
 | `src/backend/app/noticesOf.test.ts` | Permiso, los días de `securityLimits.ts` (una fila `noticeDays` en `param` no cambia nada), más nuevos primero, filas ilegibles | — |
-| `src/frontend/features/admin/components/PermissionNotices.tsx` y `.module.css` | Dibuja los avisos de un lugar con `Notice` de `lib/ui`, leídos de `useAdmin()` | `AdminDesktop.tsx`, `AdminPhone.tsx` |
+| `src/frontend/features/admin/components/PermissionNotices.tsx` y `.module.css` | Dibuja los avisos de un lugar con `Notice` del kit, leídos de `useAdmin()` | `AdminDesktop.tsx`, `AdminPhone.tsx` |
 | `src/shared/admin/types.ts` (`notices?`), `features/admin/createAdmin.ts`, `features/admin/mocks/api.ts` | Los avisos viajan con Administración; el mock arma uno de `ownerRoles` | — |
 | `src/backend/admin/adminOf.ts` | Manda `notices` solo si hay | — |
 | `src/backend/roles/onStart.ts` | Abre `ownerRoles` en la transacción del ancla | — |
 | `src/backend/app/readParams.ts` (comentario y prueba) | Una fila de `param` que no es un parámetro de la pantalla no se lee como tal | — |
 
-Lo que usan y no es de los avisos: `newId` y `whenText` (`src/backend/app/`), la tabla `param`, `Notice` de `lib/ui`.
+Lo que usan y no es de los avisos: `newId` y `whenText` (`src/backend/app/`), la tabla `param`, `Notice` del kit.
 
 ### 2. El límite: qué va al módulo y qué queda
 ```
@@ -95,7 +95,7 @@ src/modules/notices/
   y `valibot`; `shared/`, solo `valibot`. Nunca `@backend`, `@shared`, `@frontend` ni otro `src/modules/*`. Sus pruebas,
   también `vitest` y `better-sqlite3`. La lista de *fixtures* de los módulos en `eslint.config.js` pasa de
   `accessFixtures.ts` a `*Fixtures.ts`. No lleva `client/` (la convención lo permite desde ADR-0052 §7, para DOM sin
-  framework): la única pieza de pantalla usa Preact y `lib/ui`, y queda en Ferrebress.
+  framework): la única pieza de pantalla usa Preact y las piezas del kit, y queda en Ferrebress.
 - **Pruebas del módulo al 100 %**, con un anfitrión inventado: permiso, lugares, días, orden, tipo desconocido,
   parámetros fuera de forma, `buildNoticeKinds` con repetidos y vacíos, `clampNoticeDays` en sus bordes.
 - **PostgreSQL (RNF-26):** solo `text`, comparación de fechas ISO como texto y `where in`; sin SQL crudo.

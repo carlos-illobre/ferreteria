@@ -13,7 +13,7 @@ Ferrebress. **No cubre** el material de terceros de esta lista, que mantiene su 
 | SheetJS edición comunitaria (`xlsx` 0.20.3) | dependencia del servidor, instalada desde `cdn.sheetjs.com` (no desde npm, ADR-0025) | Apache 2.0 | Incluir la licencia y avisar si se modifica |
 | barcode-detector y zxing-wasm (incluye zxing-cpp y zint) | dependencia del frontend, cargada solo al abrir la cámara en Windows (ADR-0035) | MIT; zxing-cpp Apache 2.0; zint BSD-3 | Incluir las licencias y sus avisos |
 | Dependencias de las anteriores (asn1js, @peculiar/*, pvtsutils, tslib, reflect-metadata y otras) | `pnpm-lock.yaml` | MIT, BSD-3, 0BSD, Apache 2.0 | Incluir su aviso de copyright |
-| Íconos Lucide 0.460 | `src/modules/ui-kit/client/ui/Icon/iconPaths.ts` | ISC | Incluir su aviso de copyright |
+| Íconos Lucide 0.460 | `src/modules/ui-kit/client/ui/` (`Icon/`, `Calendar/DateField.tsx`, `PalettePicker/PalettePicker.tsx`) | ISC (aviso en `src/modules/ui-kit/THIRD-PARTY.md`) | Incluir su aviso de copyright |
 | Fuentes Kanit, Manrope y Caveat | `src/modules/ui-kit/client/theme/fonts/`, `src/frontend/features/login/assets/` (Caveat), `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
 | Listas de precios de proveedores | `docs/analisis/muestras/*.xlsx` | De cada proveedor | Listas viejas, ya sin vigencia, publicadas como muestras de formato |
 
@@ -28,4 +28,5 @@ Apache 2.0, ISC).
 Ninguna de estas licencias pone condiciones para usar ni para vender Ferrebress: solo piden conservar
 sus avisos. `pnpm licenses list --prod` muestra la licencia de cada dependencia instalada. Lo que va al navegador
 lleva su aviso en `src/frontend/public/LICENSES.txt`: el build frena si un paquete que entra en él no está en esa
-lista (`tools/vite/licenseNotices.ts`).
+lista (`tools/vite/licenseNotices.ts`). El kit de pantallas lleva los suyos en `src/modules/ui-kit/THIRD-PARTY.md`, con el
+mismo texto.

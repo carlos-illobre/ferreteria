@@ -17,7 +17,7 @@ Hay que mantenerlo fiel, sin repeticiones y sin costo en tiempo de ejecución.
 | vanilla-extract | Tipado y sin runtime | Otra herramienta para lo mismo que dan tokens + CSS Modules |
 
 ## Decisión
-- **Tokens** (`src/frontend/lib/theme/`): única fuente de colores, espacios, radios, sombras, letras y
+- **Tokens** (`src/modules/ui-kit/client/theme/`, ADR-0055): única fuente de colores, espacios, radios, sombras, letras y
   duraciones. Ningún componente escribe un color o una medida fija.
 - **Temas:** paleta y modo con atributos en `<html>` (`data-palette`, `data-theme`); cambiar de tema no
   vuelve a dibujar componentes. El fundido usa View Transitions.
@@ -30,5 +30,5 @@ Hay que mantenerlo fiel, sin repeticiones y sin costo en tiempo de ejecución.
 
 ## Justificación
 - **Velocidad y CPU:** nada se calcula en tiempo de ejecución.
-- **Agentes:** cambiar una paleta o una medida es tocar un archivo de tokens; los componentes de
-  `lib/ui` sirven en otro proyecto cambiando solo los tokens.
+- **Agentes:** cambiar una paleta o una medida es tocar un archivo de tokens; las piezas del
+  kit (`src/modules/ui-kit/`) sirven en otro proyecto cambiando solo los tokens.

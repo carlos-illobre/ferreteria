@@ -43,7 +43,7 @@
 | Roles fijos | **Filas con clave fija en `role`; SuperAdministrador sin filas de permisos (los suyos son los marcados `exclusive` del catálogo); Administrador con filas, como cualquier rol** | Un permiso exclusivo nuevo ya es del SuperAdministrador sin migrar; el Administrador se edita con el mismo código que los demás | Dos claves conocidas por la aplicación |
 | | Reglas en el código («si es SuperAdministrador…») | Sin permisos nuevos | Reglas sueltas que otro proyecto no puede ajustar; contra RF-US-19 |
 | Pantallas | **Quedan en la aplicación**; el módulo da la lógica (`can`, operaciones) | Usan el sistema visual aprobado (ADR-0007) | Otro proyecto dibuja sus pantallas |
-| | Pantallas dentro del módulo | El módulo trae todo | Lo ata a `lib/ui` de Ferrebress: deja de ser reutilizable |
+| | Pantallas dentro del módulo | El módulo trae todo | Lo ata a las piezas de pantalla de Ferrebress: deja de ser reutilizable |
 
 ## Decisión
 1. **Módulo `src/modules/access/`**, que no sabe nada de Ferrebress:

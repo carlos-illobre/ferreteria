@@ -44,7 +44,7 @@ grupo. «Ya está» = campo en Administración hoy.
 | Recargo o descuento de cada medio de pago (RF-PR-11) | `paramCatalog.ts:16-21` | 0, 0, 0, 0, 10 (crédito), 0 % | negocio | −50 – 50 %: hoy no tiene mínimo ni máximo | Ya está (sin límites) |
 | Paso de venta del metro, kilo y litro (RF-VE-07) | `paramCatalog.ts:23-25` | 0,5 m · 0,1 kg · 0,5 l | negocio | 0,01 – 10: un paso 0 (hoy permitido) no avanza | Ya está (sin máximo) |
 | Días atrás para cargar ventas en papel (RF-VE-05) | `paramCatalog.ts:27` | 7 días | negocio | 0 – 60 días: más atrás ya no es un cuaderno pendiente | Ya está (sin máximo) |
-| Ventana de «Deshacer»: lo que tarda en salir una venta, cobro o baja (RNF-08, RF-GE-05) | `src/frontend/lib/ui/Toast/sendWithUndo.ts:8` y el aviso que lo ofrece, `src/frontend/lib/ui/Toast/showToast.ts:13` | 5 s | negocio: cuánto tiempo hay para arrepentirse | 3 – 15 s: menos no da a tocar; más demora lo guardado; la aprobación del precio (10 min, §4) siempre lo cubre | Nuevo |
+| Ventana de «Deshacer»: lo que tarda en salir una venta, cobro o baja (RNF-08, RF-GE-05) | `src/modules/ui-kit/client/ui/Toast/sendWithUndo.ts:8` y el aviso que lo ofrece, `src/modules/ui-kit/client/ui/Toast/showToast.ts:13` | 5 s | negocio: cuánto tiempo hay para arrepentirse | 3 – 15 s: menos no da a tocar; más demora lo guardado; la aprobación del precio (10 min, §4) siempre lo cubre | Nuevo |
 | Horas del tramo «más vendido» de Ventas del día (RF-VE-12) | `src/backend/sales/hourSales.ts:7` | 3 h | negocio (dudoso: es lo que dice la pantalla) | 1 – 6 h | Nuevo |
 
 ### Stock

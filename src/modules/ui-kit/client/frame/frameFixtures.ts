@@ -1,4 +1,4 @@
-// ADR-0055 §8: an invented app for the frame's tests: what opens an entry is the door it is behind.
+// ADR-0055 §6: an invented app for the frame's tests: what opens an entry is the door it is behind.
 import type { FrameScreen, FrameSetup, MenuSection } from "./types";
 
 export interface Door {
