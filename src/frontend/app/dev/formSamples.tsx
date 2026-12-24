@@ -13,6 +13,7 @@ import {
   Tile,
 } from "@modules/ui-kit/client/ui/index";
 import { RawIcon } from "./RawIcon";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "./UiGallery.module.css";
 
 const noop = (): void => undefined;
@@ -38,7 +39,17 @@ export const ChipSample = (): JSX.Element => (
 
 export const InputSample = (): JSX.Element => {
   const [value, setValue] = useState("-1");
-  return <Input value={value} isNumeric suffix="días" isInvalid label="Días" onInput={setValue} />;
+  return (
+    <Input
+      value={value}
+      maxLength={textLimits.number}
+      isNumeric
+      suffix="días"
+      isInvalid
+      label="Días"
+      onInput={setValue}
+    />
+  );
 };
 
 // Customer: the invoice of the customer.

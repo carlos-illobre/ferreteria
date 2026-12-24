@@ -7,6 +7,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import { entriesOf } from "./auditLogFixtures";
 import { failTestModules, secret, storedFailures } from "./failuresFixtures";
 import { postJson } from "./postJson";
+import { recordFailure } from "./recordFailure";
 import { testApp, type TestApp } from "./testApp";
 
 const base = "/api/failTest";
@@ -77,6 +78,39 @@ describe("a request answered 500", () => {
       { code: "server_failure", message: "The server could not answer." },
     ]);
     expect(logged).toHaveBeenCalledOnce();
+  });
+
+  it("S5 SRV-9 SRV-6: with the database locked or without disk it waits, one of each work, until an action could write", async () => {
+    const app = await testApp(failTestModules);
+    const run = { db: app.db, clock: () => new Date("2026-12-16T15:00:00.000Z") };
+    const stuck = (code: string) => Object.assign(new Error("stuck"), { code });
+    for (const code of ["SQLITE_BUSY", "SQLITE_BUSY_SNAPSHOT", "SQLITE_FULL", "SQLITE_IOERR_WRITE"])
+      await recordFailure(run, { where: "copias de seguridad", error: stuck(code) });
+    await recordFailure(run, { where: "canal de eventos", error: stuck("SQLITE_LOCKED") });
+    app.setNow("2026-12-16T15:20:00.000Z");
+    await app.request("/api/settings/preferences");
+    await app.request(`${base}/body`, postJson({ name: 7 }));
+    expect((await storedFailures(app)).filter(({ type }) => type === "serverError")).toEqual([]);
+    expect((await app.request(`${base}/body`, postJson({ name: "Ana" }))).status).toBe(200);
+    const told = await app.db
+      .selectFrom("anomaly")
+      .select(["subject", "created_at"])
+      .where("type", "=", "serverError")
+      .orderBy("subject")
+      .execute();
+    const at = "2026-12-16T15:00:00.000Z";
+    expect(told).toEqual([
+      { subject: "canal de eventos", created_at: at },
+      { subject: "copias de seguridad", created_at: at },
+    ]);
+  });
+
+  it("RF-AN-05: any other failure is written at once, also one that is not an error", async () => {
+    const app = await testApp(failTestModules);
+    const run = { db: app.db, clock: () => new Date("2026-12-16T15:00:00.000Z") };
+    for (const error of [Object.assign(new Error("other"), { code: "SQLITE_CONSTRAINT" }), null])
+      await recordFailure(run, { where: "POST /api/x", error });
+    expect(await storedFailures(app)).toHaveLength(2);
   });
 
   it("RF-AN-05 RF-CF-17: a flood is written up to its limit an hour, and every one is answered", async () => {

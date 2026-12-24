@@ -31,7 +31,10 @@ test("RF-AN-02: marcar revisada con un comentario", async ({ page }) => {
   await page.getByText("Precio manual muy por debajo del sugerido").first().click();
   const side = page.getByRole("complementary");
   await expect(side.getByRole("button", { name: "Marcar revisada" })).toBeDisabled();
-  await side.getByPlaceholder(/^Por ejemplo/).fill("Precio acordado con un cliente de siempre");
+  // S5 SRV-1: the field stops at what the server takes, however much is typed.
+  const comment = side.getByPlaceholder(/^Por ejemplo/);
+  await expect(comment).toHaveAttribute("maxlength", "500");
+  await comment.fill("Precio acordado con un cliente de siempre");
   const isSent = sent(page);
   await side.getByRole("button", { name: "Marcar revisada" }).click();
   await isSent;

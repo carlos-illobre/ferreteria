@@ -78,7 +78,7 @@ describe("audit: what is no action of a person writes nothing", () => {
     ["confirm_needed", 403, "confirm_needed"],
     ...suspiciousCodes.map((code): [string, number, string] => [
       code,
-      code === "invalid_body" ? 400 : 403,
+      code.startsWith("invalid_") ? 400 : 403,
       code,
     ]),
   ])("RF-AU-11, ADR-0050 §4: %s", async (_, status, code) => {

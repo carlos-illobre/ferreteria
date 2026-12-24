@@ -12,8 +12,10 @@ import { auditSummary } from "@backend/app/audit";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
+import { lostPermissions } from "@backend/app/lostPermissions";
 import { tellPermissionsChanged } from "@backend/app/tellPermissionsChanged";
 import { giveRole } from "@modules/access/server/giveRole";
+import { rolePermissions } from "@modules/access/server/rolePermissions";
 import { rolesOfUser } from "@modules/access/server/rolesOfUser";
 import { takeRole } from "@modules/access/server/takeRole";
 import type { UserRole, UserRoles } from "@shared/roles/types";
@@ -43,11 +45,15 @@ export const changeUserRole = async (
   const { db, session, permissions } = c.var;
   const actor = { userId: session.userId, permissions };
   const operation = change === "give" ? giveRole : takeRole;
+  const before = await rolePermissions(db, accessSetup, roleId);
   const { userId, isChanged } = await db.transaction().execute(async (trx) => {
     const userId = await userIdOf(trx, { email, roleId });
     const write = { db: trx, setup: accessSetup, actor };
     return { userId, isChanged: await operation(write, { userId, roleId }) };
   });
-  if (isChanged) await tellPermissionsChanged([userId]);
+  if (isChanged) {
+    await lostPermissions.note(db, { userIds: [userId], before, now: c.var.clock() });
+    await tellPermissionsChanged([userId]);
+  }
   return { roles: (await rolesOfUser(db, userId)).sort() };
 };

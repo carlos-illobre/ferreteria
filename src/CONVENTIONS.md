@@ -202,10 +202,12 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Routes, start tasks and migrations are found by glob: a feature adds files, never edits `server.ts`.
 - Requests: `GET /api/<feature>/<screen>` returns the screen's `XData`; `POST /api/<feature>/<action>` takes the
   user's intent (ADR-0028). Bodies are validated with `await validBody(c, xSchema)`
-  (`@modules/request-guard/server/validBody`, 400 `invalid_body`) against the Valibot schemas of
+  (`@modules/request-guard/server/validBody`: 400 `invalid_body` without the shape expected, which no screen sends and
+  opens a security anomaly; 400 `invalid_value` for a value out of its bounds) against the Valibot schemas of
   `src/shared/<feature>/schemas.ts`; `types.ts` takes their types with `InferOutput`. Every text has a maximum
   length, every number a finite minimum and maximum and every list a maximum (RNF-30; `@shared/bounds`: `idSchema`,
-  `boundedText`); `app/boundedBodies.test.ts` walks them all with the module's `unboundedFields`. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
+  `boundedText`; what somebody types takes its maximum from `textLimits`, in the schema and in the field's `maxLength`;
+  a regex or a check over typed text says so with `typedText`); `app/boundedBodies.test.ts` walks them all with the module's `unboundedFields`. Answer JSON, never an empty 204 (the saved answer of the Idempotency-Key replays it).
 - Uploads: one `POST /api/<feature>/<thing>` per file that answers `{ file: await saveFile(c, ["webp"]) }`; the
   action then names the files it uses (feedback: `shot`, then `send`).
 - Every request goes through, in order (`server.ts`): health (`/api/health`), frontend files, body ≤ 100 KB,

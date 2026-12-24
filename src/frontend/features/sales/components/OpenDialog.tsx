@@ -5,6 +5,7 @@ import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { Button, Field, FieldRow, Input, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
 import { parseAmount } from "../parseAmount";
 import { useSales } from "../useSales";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
@@ -16,7 +17,7 @@ const OpenFoot = ({ onOpen, onClose }: { onOpen: () => void; onClose: () => void
   </OverlayFoot>
 );
 
-const numeric = { isNumeric: true, inputMode: "numeric" } as const;
+const numeric = { isNumeric: true, inputMode: "numeric", maxLength: textLimits.number } as const;
 
 // RF-VE-13: opening the cash register records the time and the change in the drawer; both come
 // proposed.

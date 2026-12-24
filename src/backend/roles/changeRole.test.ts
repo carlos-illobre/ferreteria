@@ -63,7 +63,7 @@ describe("POST /api/roles/save", () => {
     ["a description of 201", { description: "b".repeat(201) }],
     ["no name", { name: "  " }],
   ])("RF-US-26: %s is refused: 400", async (_, edit) => {
-    expect(await codeOf(await save(await testApp(), edit))).toEqual([400, "invalid_body"]);
+    expect(await codeOf(await save(await testApp(), edit))).toEqual([400, "invalid_value"]);
   });
 
   it("RF-US-26, RF-CF-17: with securityLimits.roles roles no other is made: 409", async () => {

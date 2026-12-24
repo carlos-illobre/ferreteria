@@ -4,6 +4,7 @@ import { Field, Input, Segmented, Stack, Switch } from "@modules/ui-kit/client/u
 import type { CustomerFields } from "@shared/customers/types";
 import type { InvoiceType } from "@shared/sell/types";
 import { CustomerLogo } from "./CustomerLogo";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomerForm.module.css";
 
@@ -50,6 +51,7 @@ const InvoiceFields = ({ value, onChange, onEnter }: CustomerFormFieldsProps): J
           <Input
             id="customer-cuit"
             value={value.cuit ?? ""}
+            maxLength={textLimits.cuit}
             placeholder="30-12345678-9"
             isNumeric
             inputMode="numeric"
@@ -71,6 +73,7 @@ export const CustomerFormFields = (props: CustomerFormFieldsProps): JSX.Element 
         <Input
           id="customer-name"
           value={value.name}
+          maxLength={textLimits.customerName}
           placeholder="Ej.: Plomería Ruiz"
           onInput={(name) => onChange({ name })}
           onEnter={onEnter}
@@ -80,6 +83,7 @@ export const CustomerFormFields = (props: CustomerFormFieldsProps): JSX.Element 
         <Input
           id="customer-description"
           rows={2}
+          maxLength={textLimits.customerDescription}
           value={value.description}
           placeholder="Ej.: hace obras en el barrio; viene los sábados"
           onInput={(description) => onChange({ description })}

@@ -3,16 +3,20 @@
 import type { Context } from "hono";
 import { accessSetup } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
+import { lostPermissions } from "@backend/app/lostPermissions";
 import { tellPermissionsChanged } from "@backend/app/tellPermissionsChanged";
 import { deleteRole } from "@modules/access/server/deleteRole";
+import { rolePermissions } from "@modules/access/server/rolePermissions";
 import type { RoleDeletion } from "@modules/access/shared/roleSchemas";
 
 export const removeRole = async (c: Context<AppEnv>, deletion: RoleDeletion): Promise<{ id: string }> => {
   const { db, session, permissions } = c.var;
   const actor = { userId: session.userId, permissions };
+  const before = await rolePermissions(db, accessSetup, deletion.id);
   const { userIds } = await db
     .transaction()
     .execute((trx) => deleteRole({ db: trx, setup: accessSetup, actor }, deletion));
+  await lostPermissions.note(db, { userIds, before, now: c.var.clock() });
   await tellPermissionsChanged(userIds);
   return { id: deletion.id };
 };

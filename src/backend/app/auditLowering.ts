@@ -20,7 +20,7 @@ export const noticeLowering = async (
   { before, after, now }: { before: number; after: number; now: Date },
 ): Promise<void> => {
   await dropLoweringNotices(db);
-  const since = dayWords(new Date(now.getTime() + loweringDays * dayMs));
+  const since = dayWords(new Date(now.getTime() + loweringDays * dayMs), now);
   await openNotice(db, { kind: "auditKeepingLowered", params: { before, after, since }, now });
 };
 

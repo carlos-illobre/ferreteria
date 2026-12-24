@@ -1,6 +1,7 @@
 // The tables Ventas del día y caja's person changes by hand, for the audit (RF-AU-05, ADR-0050 §1.2 and §2): a
 // return (its sale is the target, named by its total in the route's summary) and the cash register with what was
 // counted at its close, both of the day's register.
+import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { AuditRow } from "@modules/audit/server/auditSetup";
 import type { AuditTarget } from "@modules/audit/shared/types";
 import type { AuditTable } from "@backend/app/auditTables";
@@ -56,6 +57,8 @@ export const auditTables: Record<string, AuditTable> = {
         counted_cents: "Contado",
       },
     },
+    // S4 UI-18: its codes as the screen says them.
+    values: { payment_method: paymentMethodNames },
     targetsOf: cashRegisterOf,
     notPersonal: ["day", "payment_method", "expected_cents", "counted_cents"],
   },

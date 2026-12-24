@@ -12,6 +12,7 @@ import { AnomalyHead } from "./AnomalyHead";
 import { ResolveButtons, needsComment } from "./ResolveButtons";
 import { ConfirmNote } from "./ConfirmNote";
 import { ReviewNote } from "./ReviewNote";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./AnomalyPage.module.css";
 
 // When, who and the way to the operation (if any), in one line under the card.
@@ -49,6 +50,7 @@ const Body = (props: {
       reviewOf(props.anomaly) !== "none" && (
         <Input
           rows={3}
+          maxLength={textLimits.anomalyComment}
           value={props.comment}
           placeholder={
             needsComment(props.anomaly) ? "Comentario para marcarla revisada" : "Comentario (opcional)"

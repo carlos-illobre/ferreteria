@@ -76,14 +76,18 @@ describe("sending a report", () => {
   });
 
   it.each([
-    ["an empty message (CU-17: the message is required)", { ...report, message: "   " }],
-    ["an unknown kind", { ...report, kind: "complaint" }],
-    ["a capture that was not uploaded as a WebP", { ...report, shots: [{ name: "Vender", file: "x.png" }] }],
-  ])("RF-EM-01: %s is rejected with 400 and nothing is saved", async (_, body) => {
+    ["an empty message (CU-17: the message is required)", { ...report, message: "   " }, "invalid_value"],
+    ["an unknown kind", { ...report, kind: "complaint" }, "invalid_body"],
+    [
+      "a capture that was not uploaded as a WebP",
+      { ...report, shots: [{ name: "Vender", file: "x.png" }] },
+      "invalid_body",
+    ],
+  ])("RF-EM-01: %s is rejected with 400 and nothing is saved", async (_, body, code) => {
     const app = await testApp();
     const response = await app.request("/api/feedback/send", postJson(body));
     expect(response.status).toBe(400);
-    expect(((await response.json()) as { code: string }).code).toBe("invalid_body");
+    expect(((await response.json()) as { code: string }).code).toBe(code);
     expect(await listed(app)).toEqual([]);
   });
 

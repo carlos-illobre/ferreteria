@@ -21,6 +21,7 @@ import { ReviewNote } from "./ReviewNote";
 import { AnomalyDetail } from "./AnomalyDetail";
 import { AnomalyHead } from "./AnomalyHead";
 import { ResolveButtons, needsComment } from "./ResolveButtons";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AnomalySide.module.css";
 
@@ -60,6 +61,7 @@ const Comment = (props: {
       <Input
         id="anomaly-comment"
         rows={3}
+        maxLength={textLimits.anomalyComment}
         value={props.value}
         placeholder={
           anomalyKinds[props.anomaly.kind].hint ??

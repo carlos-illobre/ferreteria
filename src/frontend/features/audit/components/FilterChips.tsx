@@ -1,4 +1,6 @@
 // P-21 RF-AU-19: «Hecho por», «Hecho a», grupo and tipo, each one chip that opens its list; set, it says what.
+import { activityTargetsMax } from "@shared/audit/activityTargetsMax";
+import { doneToOf } from "../doneToOf";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Chip, Icon, type IconName } from "@modules/ui-kit/client/ui/index";
@@ -37,15 +39,11 @@ interface FilterLook {
   options: (store: ActivityStore) => PickOption[];
   value: (filters: ActivityFilters) => string | null;
   change: (value: string | null) => Partial<ActivityFilters>;
+  // What a search that finds nothing says, when it is not the usual.
+  none?: (store: ActivityStore) => string | undefined;
 }
 
 const keyOf = (kind: string, id: string): string => `${kind}:${id}`;
-
-const doneToOf = (value: string | null): ActivityFilters["doneTo"] => {
-  if (!value) return null;
-  const [kind = "", id = ""] = value.split(":");
-  return { kind, id };
-};
 
 const looks: FilterLook[] = [
   {
@@ -65,6 +63,11 @@ const looks: FilterLook[] = [
       })),
     value: ({ doneTo }) => (doneTo ? keyOf(doneTo.kind, doneTo.id) : null),
     change: (value) => ({ doneTo: doneToOf(value) }),
+    // S4 UI-15: the list holds the latest ones only: a search that finds none says so.
+    none: ({ choices }) =>
+      choices.targets.length >= activityTargetsMax
+        ? `No hay nada con ese nombre entre los ${activityTargetsMax} más recientes`
+        : undefined,
   },
   {
     ...{ title: "Grupo", allLabel: "Todos los grupos", icon: "layout-grid" },
@@ -106,6 +109,7 @@ const FilterChip = ({ look }: { look: FilterLook }): JSX.Element => {
         <FilterPick
           {...{ title: look.title, allLabel: look.allLabel, icon: look.icon, options, anchor }}
           selected={value}
+          noneText={look.none?.(store)}
           onPick={(picked) => void store.filter(look.change(picked))}
           onClose={() => setAnchor(null)}
         />

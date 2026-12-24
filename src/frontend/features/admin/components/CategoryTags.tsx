@@ -4,6 +4,7 @@ import { useState } from "preact/hooks";
 import { Button, Input, RemovableChip } from "@modules/ui-kit/client/ui/index";
 import { keptCategory } from "@shared/expenses/keptCategory";
 import { useAdmin } from "../useAdmin";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./CategoryTags.module.css";
 
 const AddTag = (): JSX.Element => {
@@ -21,6 +22,7 @@ const AddTag = (): JSX.Element => {
         value={name}
         placeholder="Otra categoría"
         label="Nueva categoría"
+        maxLength={textLimits.category}
         onInput={setName}
         onEnter={add}
       />

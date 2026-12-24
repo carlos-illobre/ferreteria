@@ -15,6 +15,11 @@ export const auditTables: Record<string, AuditTable> = {
         updated_at: "Cambiadas",
       },
     },
+    // S4 UI-18: its codes as the screen says them.
+    values: {
+      palette: { lavender: "Lavanda", clay: "Arcilla", steel: "Acero", forest: "Bosque" },
+      color_mode: { light: "Claro", dark: "Oscuro" },
+    },
     targetsOf: () => [],
     ignore: ["updated_at"],
     notPersonal: ["user_id", "is_motion_on", "palette", "color_mode"],

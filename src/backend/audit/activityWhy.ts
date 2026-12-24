@@ -10,18 +10,23 @@ const methods: Readonly<Record<string, string>> = { fingerprint: "Con la huella"
 
 export const activityWhere = (where: AuditWhere, group: string): ActivityEntry["where"] => ({
   device: devices[where.device ?? ""] ?? "Sin dispositivo",
-  screen: `Pantalla ${group}`,
+  // The screen shows «Pantalla» in front itself (S4 UI-18).
+  screen: group,
   session: (where.sessionRef ?? "").replaceAll("-", "").slice(-8).toUpperCase(),
   ip: where.ip ?? "—",
 });
 
+// What anyone who is in may do (allow.signedIn) is no permission a role gives: left out, the screen then says «Lo puede
+// hacer cualquiera que entra» (S4 UI-18).
 export const activityReasons = (reasons: readonly AuditReason[]): ActivityReason[] =>
-  reasons.map(({ name, grantedBy, confirmation }) => ({
-    permission: name,
-    roles: grantedBy.map(({ roleName }) => roleName),
-    ...(confirmation === null
-      ? {}
-      : {
-          confirmation: `${methods[confirmation.method] ?? "Confirmó"}, a las ${shopClock(new Date(confirmation.at))}`,
-        }),
-  }));
+  reasons
+    .filter(({ permission }) => permission !== "signedIn")
+    .map(({ name, grantedBy, confirmation }) => ({
+      permission: name,
+      roles: grantedBy.map(({ roleName }) => roleName),
+      ...(confirmation === null
+        ? {}
+        : {
+            confirmation: `${methods[confirmation.method] ?? "Confirmó"}, a las ${shopClock(new Date(confirmation.at))}`,
+          }),
+    }));

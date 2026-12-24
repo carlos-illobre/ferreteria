@@ -5,12 +5,16 @@ import type { AnomalyKinds } from "../shared/types";
 
 // RF-AN-07: security numbers. The host passes them from its own configuration, never from a screen.
 export interface ErrorLimits {
-  reportsPerSessionHour: number;
+  reportsPerAccountHour: number;
+  // New signatures a day, everyone's and of one account: past them, they add to «Other screen errors».
   newScreenErrorsPerDay: number;
+  newScreenErrorsPerAccountDay: number;
   reportBytes: number;
-  // How many times an hour one server error, or one account's suspicious requests, are written: past it nothing is, so
+  // How many times an hour one server error, or one kind of suspicious request of an account, is written: past it nothing is, so
   // a flood neither fills the database nor slows the server (ADR-0052 §4, §6).
   recordsPerCaseHour: number;
+  // The same for every suspicious request of an account together.
+  recordsPerAccountHour: number;
 }
 
 export interface AnomalySetup {
