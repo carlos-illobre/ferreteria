@@ -1,9 +1,10 @@
 // RF-US-29 (ADR-0047 §8): a change of power the server keeps until the person confirms who acts opens the
 // confirmation over the screen, which stays as it is; once confirmed the same action goes again (lib/http), and
 // cancelled it fails as any save. The actions are also kept in this tab, because on the computer the page goes to
-// Google and back (confirmReturn.ts): the one refused and those of its series after it, so none is lost.
+// Google and back (confirmReturn.ts): the one refused and those of its series after it, so none is lost; only for the
+// person who asked (personValue, S6 UI-2).
 import type { PendingAction } from "@lib/http/httpSettings";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { personValue } from "@domain/KeptForPerson/personValue";
 import { frameAlerts } from "./frame/frameAlerts";
 
 const KEY = "powerAction";
@@ -12,7 +13,7 @@ const KEY = "powerAction";
 let waiting: ((isConfirmed: boolean) => void)[] = [];
 
 const keep = (actions: PendingAction[] | null): void =>
-  sessionValue.write(KEY, actions ? JSON.stringify(actions) : null);
+  personValue.write(KEY, actions ? JSON.stringify(actions) : null);
 
 const isAction = (value: unknown): value is PendingAction =>
   typeof (value as Partial<PendingAction> | null)?.path === "string";
@@ -20,7 +21,7 @@ const isAction = (value: unknown): value is PendingAction =>
 // What is kept: [] if nothing is (or it is not a list of actions).
 const kept = (): PendingAction[] => {
   try {
-    const actions: unknown = JSON.parse(sessionValue.read(KEY) ?? "[]");
+    const actions: unknown = JSON.parse(personValue.read(KEY) ?? "[]");
     return Array.isArray(actions) && actions.every(isAction) ? actions : [];
   } catch {
     return [];

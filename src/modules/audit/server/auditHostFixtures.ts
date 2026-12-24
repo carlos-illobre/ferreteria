@@ -31,6 +31,7 @@ export const testAuditTypes = [
   declare("notes.imported", "upload"),
   declare("notes.leftPending", "clock"),
   declare("authors.saved", "person"),
+  { ...declare("notes.pageFailed", "bug"), isNeverRecorded: true },
 ];
 
 export const testTables: Record<string, TableDeclaration> = {

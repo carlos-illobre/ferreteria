@@ -5,6 +5,7 @@
 // a change of power waiting for a confirmation was the other account's: it is dropped, never made in the new one's
 // name, and so is a save that failed (its «Reintentar» goes, S3 PAN-1) or one still waiting for its «Deshacer».
 import { localValue } from "@modules/ui-kit/client/storage/localValue";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
 import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
 import { canAny } from "@modules/access/shared/can";
@@ -20,13 +21,6 @@ import { screenReload } from "./screenReload";
 // Who was in last on this device, as a mark of their email: it outlives the session, so not the email itself.
 const KEY = "ferrebress-last-account";
 
-// FNV-1a: only to tell two accounts apart.
-const markOf = (email: string): string => {
-  let hash = 0x811c9dc5;
-  for (const char of email) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193);
-  return (hash >>> 0).toString(36);
-};
-
 // Who the device had before this answer: the account on screen (empty before the first one) and its permissions
 // (null before the first one).
 export interface WhoWasIn {
@@ -40,8 +34,8 @@ const wasOnScreen = (before: WhoWasIn, email: string): boolean =>
 // A device with no mark (never signed in, or from before the mark) keeps what it has.
 const wasOnDevice = (email: string): boolean => {
   const last = localValue.read(KEY);
-  localValue.write(KEY, markOf(email));
-  return last !== null && last !== markOf(email);
+  localValue.write(KEY, accountMark(email));
+  return last !== null && last !== accountMark(email);
 };
 
 const isSameSet = (one: ReadonlySet<PermissionId>, other: ReadonlySet<PermissionId>): boolean =>

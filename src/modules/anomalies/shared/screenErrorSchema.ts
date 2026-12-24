@@ -1,13 +1,14 @@
 // What the screen sends of an unexpected error (ADR-0052 §5, RF-AN-05, RNF-30): every text, number and list bounded,
 // and nothing else (an extra field is refused). The message comes already through redactText; the server passes it
-// again.
+// again. The screen and the files accept only what a declared route and a file's path have: no digits in the screen
+// (an id), no spaces.
 import * as v from "valibot";
 
 const text = (max: number) => v.pipe(v.string(), v.maxLength(max));
 const position = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(10_000_000));
 
 export const errorFrameSchema = v.strictObject({
-  file: text(120),
+  file: v.pipe(text(120), v.regex(/^[\w./@%~-]*$/)),
   fn: text(80),
   line: position,
   column: position,
@@ -17,7 +18,7 @@ export const screenErrorSchema = v.strictObject({
   name: text(60),
   message: text(300),
   // The screen's route as it is declared (/product/:id), never the address with its ids.
-  screen: text(80),
+  screen: v.pipe(text(80), v.regex(/^\/[a-z/:-]*$/i)),
   frames: v.pipe(v.array(errorFrameSchema), v.maxLength(10)),
   version: text(40),
   cause: v.picklist(["error", "rejection"]),
