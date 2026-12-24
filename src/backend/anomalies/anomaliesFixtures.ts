@@ -38,7 +38,8 @@ export const addStoredAnomaly = async (app: TestApp, anomaly: StoredAnomaly): Pr
   const { id } = await app.db
     .selectFrom("anomaly")
     .select("id")
-    .where("key", "like", `%${key}`)
+    // A kind that counts adds its id after the key (ADR-0052 §3).
+    .where("key", "like", `%:${key}%`)
     .executeTakeFirstOrThrow();
   return id;
 };

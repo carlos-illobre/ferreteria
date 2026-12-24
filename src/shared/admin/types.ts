@@ -1,7 +1,7 @@
 // The parameters of Administración and who may sign in (CU-02, RF-CF-02..04, RF-US-01).
 import type { InferOutput } from "valibot";
-import type { ShownExample } from "../anomalies/types";
 import type { PermissionNotice } from "../notices/types";
+import type { ExampleGroup } from "../reading/types";
 import type { RoleChoice } from "../roles/types";
 import type { ShopHours } from "../shopHours/shopHours";
 import type { paramCatalog } from "./paramCatalog";
@@ -73,6 +73,8 @@ export interface AdminData {
   users: AuthorizedUser[];
   // RF-US-18: the roles that can be given, the fixed ones first, when the server sends them (CU-19).
   roles?: RoleChoice[];
+  // RF-GE-10 ADR-0052 §2: the photos for the AI test by kind of document, with params.edit while there are any.
+  aiExamples?: ExampleGroup[];
   // ADR-0047 §9: the notices by permission this person sees (RF-US-21); left out when there is none.
   notices?: PermissionNotice[];
 }
@@ -89,10 +91,3 @@ export type SavePublicData = InferOutput<typeof savePublicDataSchema>;
 export type UserEmail = InferOutput<typeof userEmailSchema>;
 export type AddCategory = InferOutput<typeof addCategorySchema>;
 export type RemoveCategory = InferOutput<typeof removeCategorySchema>;
-
-// RF-GE-10 ADR-0052 §2: the photos for the AI test, for whoever has «Parámetros» while there are any: by kind of
-// document («Remitos»), each with what was confirmed for it, and the notice that they are all in.
-export interface AiExamplesData {
-  groups: { name: string; examples: ShownExample[] }[];
-  notices: PermissionNotice[];
-}

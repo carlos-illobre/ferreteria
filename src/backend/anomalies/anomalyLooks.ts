@@ -3,14 +3,12 @@ import type { AnomalyType } from "@shared/anomalies/types";
 import type { Look } from "./anomalyLook";
 import { listLooks } from "./listLooks";
 import { purchaseLooks } from "./purchaseLooks";
-import { readingLooks } from "./readingLooks";
 import { saleLooks } from "./saleLooks";
 import { stockLooks } from "./stockLooks";
 
 export const anomalyLooks: Record<AnomalyType, Look> = {
   ...listLooks,
   ...purchaseLooks,
-  ...readingLooks,
   ...saleLooks,
   ...stockLooks,
 };

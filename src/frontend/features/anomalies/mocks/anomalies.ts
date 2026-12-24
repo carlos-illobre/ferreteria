@@ -1,6 +1,6 @@
 // CU-03 RF-AN-04 mocks: the invented anomalies, as the server answers the sample account: only the kinds it sees,
 // each saying how it reviews them.
-import { mockPermissionsOf, mockUserRoles } from "@domain/mocks/roles";
+import { mockPermissionsOf } from "@domain/mocks/roles";
 import type { Anomaly } from "@shared/anomalies/types";
 import { backupAnomalies, errorAnomalies, securityAnomalies } from "./permissionAnomalies";
 
@@ -176,29 +176,41 @@ const business: Anomaly[] = [
   },
 ];
 
-// RF-AN-04: who sees and reviews each group, as the mocks' roles stand for the permissions (a visual test may start
-// the sample account with others, the tab's «mock-roles»): the business ones with «Ver anomalías» and «Resolver
-// anomalías»; the errors with Administrador («Errores de la aplicación»); security and the copies with
-// SuperAdministrador («Anomalías de seguridad», «Copias de seguridad»: exclusive, reviewing asks to confirm).
-const sample = "usuario1@ejemplo.com";
-const permissions = mockPermissionsOf(sample);
-const roles = mockUserRoles[sample] ?? [];
+// RF-AN-04: each group as the server sends it to the sample account, by its permissions (domain/mocks/roles: a visual
+// test may start it with others): reviewed as always, confirming who acts (an exclusive permission, RF-US-29) or not
+// at all.
+const permissions = mockPermissionsOf("usuario1@ejemplo.com");
 
-const businessSeen = (): Anomaly[] => {
-  if (!permissions.includes("anomalies.view")) return [];
-  return permissions.includes("anomalies.resolve")
-    ? business
-    : business.map((anomaly) => ({ ...anomaly, reviewMode: "none" }));
+interface Group {
+  seeWith: string;
+  reviewWith: string;
+  isExclusive?: boolean;
+  list: Anomaly[];
+}
+
+const groups: Group[] = [
+  { seeWith: "anomalies.view", reviewWith: "anomalies.resolve", list: business },
+  { seeWith: "anomalies.errors", reviewWith: "anomalies.errors", list: errorAnomalies },
+  {
+    seeWith: "anomalies.security",
+    reviewWith: "anomalies.security",
+    isExclusive: true,
+    list: securityAnomalies,
+  },
+  { seeWith: "backups.manage", reviewWith: "backups.manage", isExclusive: true, list: backupAnomalies },
+];
+
+const modeOf = ({ reviewWith, isExclusive }: Group): Pick<Anomaly, "reviewMode"> => {
+  if (!permissions.includes(reviewWith)) return { reviewMode: "none" };
+  return isExclusive ? { reviewMode: "confirm" } : {};
 };
 
-const confirmed = (list: Anomaly[]): Anomaly[] =>
-  list.map((anomaly) => ({ ...anomaly, reviewMode: "confirm" }));
+// «/anomalies?anomalies=none»: nothing out of the ordinary yet, whatever the person sees.
+const isEmpty = new URLSearchParams(globalThis.location?.search).get("anomalies") === "none";
 
-const seen = [
-  ...businessSeen(),
-  ...(roles.includes("admin") ? errorAnomalies : []),
-  ...(roles.includes("superAdmin") ? confirmed([...securityAnomalies, ...backupAnomalies]) : []),
-];
+const seen = groups
+  .filter(({ seeWith }) => !isEmpty && permissions.includes(seeWith))
+  .flatMap((group) => group.list.map((anomaly) => ({ ...anomaly, ...modeOf(group) })));
 
 // Open ones first, then the reviewed or closed ones; newest first in each (the order the server sends).
 const timeOf = ({ when }: Anomaly): string => /\d\d:\d\d/.exec(when)?.[0] ?? "";

@@ -1,7 +1,7 @@
 // POST /api/sales/paper (CU-10, RF-VE-05; ADR-0022 §5): the sales noted on paper on one day are written with
 // that day and no time, marked as paper sales, at the price noted (no surcharge nor rounding: it is what was
-// charged). Each one takes its products out of the stock (CU-08) and is listed in Anomalías as informative, in
-// one transaction; then the reading of the notebook page is ended, so its photo is deleted (RF-GE-07), or, typed by
+// charged). Each one takes its products out of the stock (CU-08), in one transaction (a paper sale is the normal flow,
+// not an anomaly: ADR-0052 §2); then the reading of the notebook page is ended, so its photo is deleted (RF-GE-07), or, typed by
 // hand from it while no AI is chosen, kept as an example (RF-GE-10); and every device hears that the products
 // changed (ADR-0029 §3).
 import type { Context } from "hono";
@@ -12,14 +12,12 @@ import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
 import { newId } from "@backend/app/newId";
-import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
 import { confirmReading } from "@backend/reading/confirmReading";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { PaperSaleInput, PaperSales } from "@shared/sales/types";
 import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
-import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { pageAnswer } from "./pageAnswer";
 import { paperFacts } from "./paperFacts";
 
@@ -66,10 +64,6 @@ const writeSale = async (trx: Transaction<Database>, sale: PaperSaleInput, origi
     })
     .execute();
   await writeLines(trx, sale, origin);
-  await openAnomaly(trx, {
-    ...{ type: "paperSale", key: saleId, subject: formatMoney(totalCents / 100) },
-    ...{ data: { saleId, day: origin.day }, originId: saleId, userId: origin.userId, now },
-  });
 };
 
 export const savePaperSales = async (

@@ -1,0 +1,12 @@
+/* Actividad on the computer (P-21): the rows of filters above the list and the side card's empty state. */
+@layer components {
+  .tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  .empty.empty {
+    margin: auto;
+  }
+}

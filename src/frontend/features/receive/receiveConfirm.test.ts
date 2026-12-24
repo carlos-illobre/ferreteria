@@ -47,6 +47,21 @@ describe("confirming", () => {
     myPermissions.value = null;
   });
 
+  it("RF-AN-04: the menu's count adds what the receiving opens only for whoever sees it, whatever else they see", async () => {
+    myPermissions.value = new Set(["receive.save", "anomalies.errors"]);
+    const store = await loaded();
+    await read(store);
+    store.confirm(go);
+    expect([openAnomalyCount.value, lastToast()?.action]).toEqual([4, undefined]);
+    lastToast()?.onUndo?.();
+    expect(openAnomalyCount.value).toBe(4);
+    myPermissions.value = new Set(["receive.save", "anomalies.view"]);
+    store.confirm(go);
+    myPermissions.value = null;
+    expect(openAnomalyCount.value).toBe(7);
+    expect(lastToast()).toMatchObject({ action: { label: "Ver" } });
+  });
+
   it("RNF-08: «Deshacer» takes the delivery note back to revision and nothing is sent", async () => {
     const store = await loaded();
     await read(store);

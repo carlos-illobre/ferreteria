@@ -1,6 +1,8 @@
 // Where Ferrebress plugs in the anomalies module (ADR-0052 §8): its kinds, the refusals its screens never cause, the
 // security numbers of the screen-error reports, its ids and its business day; and who looks on each request
-// (viewerOf), with the permissions the route's guard left and the access module's own refusal.
+// (viewerOf), with the permissions the route's guard left and the access module's own refusal. They see what they hold
+// (can), also a kind whose permission waits for a confirmation: reviewing it asks to confirm (require, RF-US-29)
+// instead of answering that it does not exist.
 import type { Context } from "hono";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import type { AnomalySetup } from "@modules/anomalies/server/anomalySetup";
@@ -26,7 +28,7 @@ export const viewerOf = (c: Context<AppEnv>): AnomalyViewer => {
   const actor = { userId: c.var.session.userId, permissions: c.var.permissions };
   return {
     userId: actor.userId,
-    can: (permission) => actor.permissions.has(permission),
+    can: (permission) => c.var.heldPermissions.has(permission),
     require: (permission) => requirePermission(accessSetup, actor, permission),
   };
 };

@@ -58,13 +58,15 @@
 - **Lo que ve cada persona** son los tipos cuyo `seeWith` tiene: `visibleKinds(kinds, viewer)`. Vale igual para:
   - **La pantalla** (`GET /api/anomalies/anomalies`): se abre con cualquiera de los `seeWith` (`allow.anyOf(...)` con
     la lista de todos) y responde solo las filas de los tipos visibles, filtradas en la consulta (`where type in`).
+    Cada fila dice cómo la revisa quien pide cuando no es como siempre (`reviewMode`): confirmando o solo viéndola.
   - **El contador del menú** (`GET /api/anomalies/open`) y Anomalías en el menú: la entrada de `app/menu.ts` lleva la
     lista de todos los `seeWith` (una pantalla aparece si la persona tiene al menos uno de sus permisos, permisos.md).
   - **Reportes** (`openAnomaliesOf`, RF-RE-02): cuenta solo los tipos que ve quien pide. Sin ninguno visible, la cifra
     no se manda y el recuadro no aparece (lo que una pantalla no puede ver no viaja, ADR-0047 §3).
   - **«Marcar revisada» y los arreglos de un toque** (`POST /api/anomalies/resolve`, `askParser`, `sample/:id`): con
     cualquiera de los `reviewWith`; adentro, la anomalía de un tipo que la persona no ve responde 404
-    `anomaly_not_found` (no se sabe que existe) y una que ve pero no puede revisar, 403 `no_permission`.
+    `anomaly_not_found` (no se sabe que existe) y una que ve pero no puede revisar, 403 `no_permission`. Lo que ve
+    incluye los permisos que esperan confirmar (`c.var.heldPermissions`): se pide confirmar, no se dice que no existe.
   - **Los botones «Ver»** de otras pantallas que llevan a Anomalías (Caja, Recepción, Planillas): con el `seeWith` del
     tipo que acaban de abrir (`anomalySeerOf(kind)`), no con `anomalies.view`.
 - **El SuperAdministrador** ve los tipos de seguridad sin `anomalies.view`: su `seeWith` es un **permiso exclusivo**,
@@ -72,7 +74,7 @@
   Ver no pide confirmar; **revisar sí** (es una acción con un permiso exclusivo, RF-US-29): el control de `reviewWith`
   usa el de `access`, que responde 403 `confirm_needed` y la pantalla confirma y repite, como en Roles. Lo mismo con
   los tipos de las copias (`backups.manage`, exclusivo).
-- **Permisos** (`src/shared/anomalies/permissions.ts`; permisos.md los suma al construir):
+- **Permisos** (`src/shared/anomalies/permissions.ts`, permisos.md):
   | Id | Nombre | Qué deja hacer | Necesita | Rol fijo |
   |---|---|---|---|---|
   | `anomalies.view` | Ver anomalías | Ver las anomalías del negocio y su detalle. | — | — |

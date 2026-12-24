@@ -15,3 +15,18 @@ export interface PhotoReading<T> {
   document: T | null;
   spend: AiSpend;
 }
+
+// RF-GE-10: an example for the AI test as the owner checks it in Administración: its photo's address, «Remito 2» and
+// what was confirmed, in words.
+export interface ShownExample {
+  id: string;
+  photo: string;
+  title: string;
+  facts: [string, string][];
+}
+
+// RF-GE-10, ADR-0052 §2: the kept examples of one kind of document, under its name in plural («Remitos»).
+export interface ExampleGroup {
+  name: string;
+  examples: ShownExample[];
+}

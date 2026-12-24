@@ -19,6 +19,10 @@ export const e2eExpiredToken = "e2e-made-up-expired-token";
 // RF-US-23: the computer of an account authorized without roles, made by the server for its test only.
 export const e2eNoRolesToken = "e2e-made-up-no-roles-token";
 export const e2eNoRolesEmail = "usuario6@ejemplo.com";
+// RF-PN-12: the computers of two invented accounts of Procesos only, made by the server for its tests: one may only
+// look at the diagrams («Ver procesos»), the other also change them, but not delete them.
+export const e2eProcessesViewToken = "e2e-made-up-processes-view-token";
+export const e2eProcessesEditToken = "e2e-made-up-processes-edit-token";
 // RF-US-29: the first user's computer and phone, which confirmed who acts a moment ago (the computer confirms with
 // Google, which these tests cannot reach): for the walk of the secrets screen only.
 export const e2eConfirmedToken = "e2e-made-up-confirmed-token";

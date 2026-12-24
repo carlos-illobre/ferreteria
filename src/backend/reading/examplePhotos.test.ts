@@ -1,5 +1,5 @@
-// The photos of the examples for the AI test (RF-GE-10, ADR-0034 §1, ADR-0047 §3): served only to whoever sees
-// Anomalías, out of reach of /api/files and of the daily sweep of unused images; a photo that waited more than
+// The photos of the examples for the AI test (RF-GE-10, ADR-0034 §1, ADR-0047 §3, ADR-0052 §2): served only with
+// params.edit (whoever checks them in Administración), out of reach of /api/files and of the daily sweep of unused images; a photo that waited more than
 // 7 days to be confirmed goes, a kept one stays.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
@@ -19,14 +19,14 @@ const kept = async (app: ReadingApp, seed = 1): Promise<string> => {
 };
 
 describe("an example's photo", () => {
-  it("RF-GE-10 ADR-0047 §3: it is served only to whoever sees Anomalías, never cached", async () => {
+  it("RF-GE-10 ADR-0052 §2: it is served only with params.edit, never cached; seeing Anomalías is not enough", async () => {
     noProviderChosen();
     const app = await testReading();
     const id = await kept(app);
-    await holdOnly(app, ["invoices.manage", "receive.save"]);
+    await holdOnly(app, ["invoices.manage", "receive.save", "anomalies.view"]);
     const refused = await app.request(`/api/reading/example/${id}`);
     expect(refused.status).toBe(403);
-    await holdOnly(app, ["anomalies.view"]);
+    await holdOnly(app, ["params.edit"]);
     const served = await app.request(`/api/reading/example/${id}`);
     expect(served.status).toBe(200);
     expect(served.headers.get("Content-Type")).toBe("image/webp");

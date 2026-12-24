@@ -21,6 +21,7 @@ describe("roles_fixed", () => {
         version: 1,
         isFixed: true,
         permissions: [
+          "anomalies.security",
           "fixed.rolesOfAdmin",
           "fixed.giveAdmin",
           "fixed.giveSuperAdmin",
@@ -36,7 +37,14 @@ describe("roles_fixed", () => {
         description: "",
         version: 1,
         isFixed: true,
-        permissions: ["params.edit", "users.manage", "users.roles", "users.rolesSelf", "roles.manage"],
+        permissions: [
+          "anomalies.errors",
+          "params.edit",
+          "users.manage",
+          "users.roles",
+          "users.rolesSelf",
+          "roles.manage",
+        ],
       },
     ]);
   });

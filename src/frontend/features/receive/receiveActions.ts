@@ -6,6 +6,7 @@ import { canDo } from "@domain/Access/canDo";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
+import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import type { Product } from "@shared/sell/types";
 import { askPhonePhoto, discardReading, readDeliveryNote, saveReceiving } from "./api";
@@ -63,6 +64,11 @@ const shootWith = (receive: Receive, isPhoneLinked: boolean, read: (photo: Blob)
   void grab().then((photo) => photo && read(photo));
 };
 
+// RF-AN-04: who sees what a receiving leaves in Anomalías (receivingAnomalies): the lines that do not match open one of
+// these kinds.
+const canSeeWarnings = (): boolean =>
+  canDo(...(["receivingDifference", "invoicePrice", "provisionalProduct"] as const).map(anomalySeerOf));
+
 // RNF-08 ADR-0027 §3: the goods show as received at once and are sent 5 s later; «Deshacer» takes the delivery
 // note back to revision before anything reached the server.
 const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => {
@@ -73,18 +79,20 @@ const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => 
   ];
   const readingId = receive.readingId.value;
   receive.readingId.value = null;
-  openAnomalyCount.value += warnings;
+  // The menu counts only what the person sees.
+  const seen = canSeeWarnings() ? warnings : 0;
+  openAnomalyCount.value += seen;
   receive.step.value = "done";
   sendWithUndo({
     toast: {
       text: `Se sumaron ${units} unidades al stock · ${countText(warnings, "aviso")} en Anomalías`,
       isOk: true,
       undoneText: "Se sacaron esas unidades del stock: el remito volvió a revisión",
-      ...(canDo("anomalies.view") && { action: { label: "Ver", onClick: () => go("/anomalies") } }),
+      ...(canSeeWarnings() && { action: { label: "Ver", onClick: () => go("/anomalies") } }),
     },
     send: (key) => saveReceiving(receiving, key),
     undo: () => {
-      openAnomalyCount.value -= warnings;
+      openAnomalyCount.value -= seen;
       receive.readingId.value = readingId;
       receive.step.value = "verify";
     },

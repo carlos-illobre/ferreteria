@@ -3,13 +3,12 @@
 import type { JSX } from "preact";
 import { Disclosure, Drawer, Facts, GroupHead } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
-import type { AiExamplesData } from "@shared/admin/types";
+import type { PermissionNotice } from "@shared/notices/types";
+import type { ExampleGroup } from "@shared/reading/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AiExamplesDrawer.module.css";
 
-type Group = AiExamplesData["groups"][number];
-
-const GroupPhotos = ({ group }: { group: Group }): JSX.Element => (
+const GroupPhotos = ({ group }: { group: ExampleGroup }): JSX.Element => (
   <section class={styles.section}>
     <GroupHead as="h3">{`${group.name} · ${group.examples.length}`}</GroupHead>
     <div class={styles.examples}>
@@ -30,15 +29,21 @@ const GroupPhotos = ({ group }: { group: Group }): JSX.Element => (
   </section>
 );
 
-export const AiExamplesDrawer = (props: { data: AiExamplesData; onClose: () => void }): JSX.Element => (
+interface AiExamplesDrawerProps {
+  groups: ExampleGroup[];
+  notices: PermissionNotice[];
+  onClose: () => void;
+}
+
+export const AiExamplesDrawer = (props: AiExamplesDrawerProps): JSX.Element => (
   <Drawer title="Fotos para la prueba de IA" back="Administración" onClose={props.onClose}>
     <div class={styles.sections}>
-      <PermissionNotices notices={props.data.notices} place="aiExamples" />
+      <PermissionNotices notices={props.notices} place="aiExamples" />
       <p class={`${text.quiet} ${styles.note}`}>
         Abrí cada una y revisá que lo cargado diga lo mismo que la foto: con ellas se elige la IA que va a
         leer los documentos.
       </p>
-      {props.data.groups.map((group) => (
+      {props.groups.map((group) => (
         <GroupPhotos key={group.name} group={group} />
       ))}
     </div>

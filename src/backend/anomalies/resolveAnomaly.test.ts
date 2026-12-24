@@ -38,8 +38,8 @@ describe("resolving an anomaly", () => {
 
   it("RF-AN-02: «Marcar revisada» needs the comment", async () => {
     const app = await seededApp();
-    const data = { saleId: "sale-1", day: "2026-12-16" };
-    const id = await addAnomaly(app, { type: "paperSale", subject: "Venta", data });
+    const data = { day: "2026-12-16", expectedCents: 100000, countedCents: 98000 };
+    const id = await addAnomaly(app, { type: "cashDifference", subject: "Venta", data });
     const response = await resolve(app, { id, way: "main", comment: "" });
     expect([response.status, await response.json()]).toEqual([
       400,
