@@ -1,6 +1,8 @@
 // CU-22 RF-PN-01 RF-PN-07 RF-PN-09: a new diagram, its name and description, going back to an earlier version and
 // deleting it with «Deshacer» (RNF-08).
+import * as v from "valibot";
 import { canDo } from "@domain/Access/canDo";
+import { diagramDraftSchema } from "@modules/bpmn/shared/diagramSchemas";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { HttpError } from "@lib/http/HttpError";
@@ -38,10 +40,23 @@ const formProblems: Record<string, string> = {
 const formProblemOf = (error: unknown): string | undefined =>
   error instanceof HttpError && error.code ? formProblems[error.code] : undefined;
 
-const named = async (store: Processes, ask: () => Promise<{ id: string }>): Promise<string | null> => {
-  if (!canDo("processes.edit")) return null;
+// S6 SRV-8: a name the server would refuse is said in the form, before sending it.
+export const shownNameText =
+  "Escribí el nombre con letras o números, sin saltos de línea ni caracteres invisibles.";
+
+const isShownName = (store: Processes, draft: NewDiagram): boolean => {
+  const isFine = v.is(diagramDraftSchema, draft);
+  store.nameProblem.value = isFine ? null : shownNameText;
+  return isFine;
+};
+
+const named = async (
+  store: Processes,
+  draft: NewDiagram,
+  ask: () => Promise<{ id: string }>,
+): Promise<string | null> => {
+  if (!canDo("processes.edit") || !isShownName(store, draft)) return null;
   store.isSaving.value = true;
-  store.nameProblem.value = null;
   try {
     const { id } = await ask();
     store.layer.value = null;
@@ -108,7 +123,7 @@ export const diagramActions = (store: Processes): DiagramActions => ({
   // CU-22: the new one opens in the editor, with its start event.
   create: (draft) =>
     ownWrite(store, async () => {
-      const id = await named(store, () => createDiagram(draft));
+      const id = await named(store, draft, () => createDiagram(draft));
       if (!id) return;
       await fresh(store, id);
       store.isPageOpen.value = true;
@@ -118,7 +133,7 @@ export const diagramActions = (store: Processes): DiagramActions => ({
     ownWrite(store, async () => {
       const opened = store.opened.value;
       if (!opened) return;
-      const id = await named(store, () =>
+      const id = await named(store, draft, () =>
         renameDiagram({ id: opened.id, version: opened.version, ...draft }),
       );
       if (!id) return;

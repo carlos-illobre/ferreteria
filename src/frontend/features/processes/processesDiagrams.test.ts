@@ -35,6 +35,16 @@ describe("a new diagram and its name", () => {
     expect(store.layer.value).toBe("new");
   });
 
+  it("S6 SRV-8 RF-PN-13: a name the server would refuse is said in the form, and nothing is sent", async () => {
+    const store = await loaded();
+    store.layer.value = "new";
+    await store.create({ name: "Ven\u200Bta", description: "" });
+    expect(store.nameProblem.value).toBe(
+      "Escribí el nombre con letras o números, sin saltos de línea ni caracteres invisibles.",
+    );
+    expect(api.createDiagram).not.toHaveBeenCalled();
+  });
+
   it("CU-22: the new one opens in the editor, first in the list", async () => {
     const store = await loaded();
     store.layer.value = "new";

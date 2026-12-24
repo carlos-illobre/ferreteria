@@ -8,9 +8,23 @@ export const diagramDescriptionMax = 300;
 export const elementNameMax = 200;
 export const annotationTextMax = 1000;
 
+// S6 SRV-8: what a name or a description may not hold, as it is shown in the list, the audit and a downloaded file's
+// name: control characters (a description may break lines), the ones that turn the text around and the invisible
+// ones, so two names never look the same while being different. A name needs a letter or a number.
+// eslint-disable-next-line no-control-regex -- matching the control characters is the point.
+const controls = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/u;
+const turnsOrHides = /[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD]/u;
+const isShown = (text: string): boolean => !controls.test(text) && !turnsOrHides.test(text);
+
 export const diagramDraftSchema = v.object({
-  name: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(diagramNameMax)),
-  description: v.pipe(v.string(), v.trim(), v.maxLength(diagramDescriptionMax)),
+  name: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty(),
+    v.maxLength(diagramNameMax),
+    v.check((name) => isShown(name) && !name.includes("\n") && /[\p{L}\p{N}]/u.test(name)),
+  ),
+  description: v.pipe(v.string(), v.trim(), v.maxLength(diagramDescriptionMax), v.check(isShown)),
 });
 
 export type DiagramDraft = v.InferOutput<typeof diagramDraftSchema>;

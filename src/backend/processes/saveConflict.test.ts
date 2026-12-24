@@ -82,7 +82,7 @@ describe("saving over someone else's save", () => {
   it("S6 SRV-3 RNF-20: a file refused counts in bpmn.checkMs too", async () => {
     const app = await testApp();
     const { id } = await createDiagramNamed(app, "Venta");
-    const refused = await saveXml(app, { id, version: 1 }, { body: "<?xml version=\"1.0\"?><a/>" });
+    const refused = await saveXml(app, { id, version: 1 }, { body: '<?xml version="1.0"?><a/>' });
     expect(refused.status).toBe(400);
     app.setNow("2026-12-16T16:00:00.000Z");
     await app.request("/api/processes/list");

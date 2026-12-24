@@ -21,4 +21,13 @@ describe("copyName", () => {
     expect(copy).toBe(`${"a".repeat(70)} b (copia)`);
     expect(copy.length).toBeLessThanOrEqual(80);
   });
+
+  it("S6 SRV-8 RF-PN-08: a name cut where an emoji is never keeps half of it, and the next copies are still free", async () => {
+    const db = await bpmnTestDb();
+    const name = `${"a".repeat(71)}🧾${"b".repeat(7)}`;
+    const copy = await copyName(db, name);
+    expect(copy).toBe(`${"a".repeat(71)} (copia)`);
+    await addDiagram(db, "d1", copy);
+    expect(await copyName(db, name)).toBe(`${"a".repeat(70)} (copia 2)`);
+  });
 });
