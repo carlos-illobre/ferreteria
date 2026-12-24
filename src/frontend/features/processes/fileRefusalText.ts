@@ -1,5 +1,6 @@
 // CU-22 RF-PN-11 RF-PN-13: why a file is not brought in, or a drawing goes no further, as the screen says it: each
 // refusal of the BPMN module in Ferrebress's words, with the elements it does not draw and how many of each.
+import { laneMax } from "@modules/bpmn/shared/checkModel";
 import type { BpmnRefusal, BpmnRefusalCode } from "@modules/bpmn/shared/types";
 import { unsupportedElementsText } from "@shared/processes/unsupportedElementsText";
 import { canvasLimits } from "./canvasLimits";
@@ -16,6 +17,8 @@ const words: Record<BpmnRefusalCode, (refusal: BpmnRefusal) => string> = {
   no_diagram_drawing: () => "El archivo no trae el dibujo del diagrama: exportalo de nuevo con el dibujo.",
   broken_diagram: () => "El archivo tiene errores y no se puede abrir.",
   too_many_elements: ({ limit = 0 }) => `El diagrama es demasiado grande: tiene más de ${limit} elementos.`,
+  too_many_lanes: ({ limit = 0 }) =>
+    `El diagrama tiene más de ${limit} carriles, el máximo. Sacá algunos para guardarlo.`,
   diagram_too_large: ({ limit = 0 }) => `El diagrama es demasiado grande: pesa más de ${kb(limit)} KB.`,
 };
 
@@ -24,6 +27,7 @@ export const fileRefusalText = (refusal: BpmnRefusal): string => words[refusal.c
 const limitOf: Partial<Record<BpmnRefusalCode, number>> = {
   diagram_too_large: canvasLimits.maxBytes,
   too_many_elements: canvasLimits.maxElements,
+  too_many_lanes: laneMax,
 };
 
 // RF-PN-11 RF-PN-19: the server read a saved drawing again and refused it ({ code, message }): the same words. Its

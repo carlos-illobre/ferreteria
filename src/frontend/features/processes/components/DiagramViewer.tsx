@@ -4,17 +4,14 @@ import type { JSX } from "preact";
 import { Card } from "@modules/ui-kit/client/ui/index";
 import { changedText } from "../changedText";
 import { useProcesses } from "../useProcesses";
+import { DiagramDrawing } from "./DiagramDrawing";
 import { DiagramButtons, EditButton } from "./DiagramButtons";
-import { HeardNotice } from "./HeardNotice";
-import { LazyCanvas } from "./LazyCanvas";
-import { ZoomButtons } from "./ZoomButtons";
 import styles from "./Viewer.module.css";
 
 export const DiagramViewer = (): JSX.Element | null => {
   const store = useProcesses();
   const opened = store.opened.value;
   if (!opened) return <Card isFill />;
-  const isGone = store.heard.value?.kind === "deleted";
   return (
     <Card isFill class={styles.viewer}>
       <div key={`head-${opened.id}`} class={styles.head}>
@@ -28,16 +25,7 @@ export const DiagramViewer = (): JSX.Element | null => {
           <DiagramButtons variant="plain" />
         </div>
       </div>
-      <LazyCanvas
-        key={`canvas-${opened.id}`}
-        xml={opened.xml}
-        mode="view"
-        canvasRef={store.canvas}
-        class={`${styles.canvas} ${isGone ? styles.gone : ""}`}
-      >
-        <HeardNotice />
-        <ZoomButtons />
-      </LazyCanvas>
+      <DiagramDrawing class={styles.canvas ?? ""} />
     </Card>
   );
 };

@@ -5,7 +5,7 @@ import type { BpmnCanvasApi } from "@modules/bpmn/client/useCanvasApi";
 import { emptyModel } from "@modules/bpmn/shared/emptyModel";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
-import type { DiagramRow } from "@shared/processes/types";
+import type { DiagramData, DiagramRow } from "@shared/processes/types";
 import * as api from "./api";
 import { createProcesses } from "./createProcesses";
 import { diagramActions } from "./diagramActions";
@@ -51,6 +51,12 @@ export const rowOf = (store: ProcessesStore, id: string): DiagramRow => {
   const row = store.diagrams.value.find((one) => one.id === id);
   if (!row) throw new Error(`no diagram ${id}`);
   return row;
+};
+
+// Someone else deletes it, as the server would take it: at its version, with its name and description.
+export const deletedByOther = async (id: string): Promise<void> => {
+  const { version, name, description } = ((await api.getDiagram(id)) as DiagramData).diagram;
+  await api.deleteDiagram({ id, version, read: { name, description } });
 };
 
 export const names = (store: ProcessesStore): string[] => store.diagrams.value.map(({ name }) => name);

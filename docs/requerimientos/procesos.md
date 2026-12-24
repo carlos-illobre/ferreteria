@@ -112,7 +112,8 @@ pantalla. Caso de uso: [CU-22](../casos-de-uso/CU-22-procesos-del-negocio.md). D
   |---|---|---|
   | Tamaño máximo de un diagrama | 512 KB | Seguridad |
   | Elementos máximos de un diagrama | 1000 | Seguridad |
-  | Lugar total de los diagramas, con sus versiones | 50 MB | Seguridad |
+  | Lugar total de los diagramas, con sus versiones | 25 MB | Seguridad |
+  | Diagramas a la vez | 500 | Seguridad |
   | Versiones anteriores que se guardan de cada diagrama | 20 (inicial; entre 0 y 50) | Negocio |
 
   - Los de seguridad no se editan desde Administración: van en el archivo de configuración de seguridad (RF-CF-17,

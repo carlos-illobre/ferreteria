@@ -21,4 +21,12 @@ describe("labelLayout (RNF-30)", () => {
     expect(lines).toHaveLength(16);
     expect(lines.every((line) => line.length <= 13)).toBe(true);
   });
+
+  it("S6 UI-1 RF-PN-21: a long text is laid out in one pass: 100.000 words in well under a second", () => {
+    const began = process.cpuUsage();
+    const lines = labelLayout("ab ".repeat(100_000), 20);
+    const { user, system } = process.cpuUsage(began);
+    expect((user + system) / 1000).toBeLessThan(300);
+    expect(lines).toHaveLength(Math.ceil(100_000 / 7));
+  });
 });

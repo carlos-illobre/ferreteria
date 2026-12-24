@@ -22,4 +22,14 @@ describe("unsupportedElementsText", () => {
       ]),
     ).toBe("evento intermedio (3), otro elemento (2)");
   });
+
+  it("S6 SRV-9 UI-7 RF-PN-11: names of JavaScript's own (constructor, toString, __proto__) are «otro elemento», never code", () => {
+    expect(
+      unsupportedElementsText([
+        { element: "constructor", count: 1 },
+        { element: "toString", count: 1 },
+        { element: "__proto__", count: 1 },
+      ]),
+    ).toBe("otro elemento (3)");
+  });
 });

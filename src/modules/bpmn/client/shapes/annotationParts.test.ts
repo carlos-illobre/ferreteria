@@ -22,4 +22,21 @@ describe("annotationParts (RF-PN-03)", () => {
     expect(lines).toHaveLength(2);
     expect(lines[1]?.text).toMatch(/…$/);
   });
+
+  it("S6 UI-1 RF-PN-21: a box one pixel wide and very tall draws at most 40 lines, whatever its text", () => {
+    const tall = { x: 0, y: 0, width: 1, height: 20_000 };
+    const lines = annotationParts({ id: "N", text: "x ".repeat(500), bounds: tall }).slice(1);
+    expect(lines.length).toBeLessThanOrEqual(40);
+    expect(lines.at(-1)?.text).toMatch(/…$/);
+  });
+
+  it("S6 UI-1 RF-PN-21: 410 such notes are drawn in well under 200 ms, so a saved diagram never freezes the screen", () => {
+    const tall = { x: 0, y: 0, width: 1, height: 20_000 };
+    const note = { id: "N", text: "a ".repeat(500), bounds: tall };
+    const began = process.cpuUsage();
+    const parts = Array.from({ length: 410 }, () => annotationParts(note)).flat();
+    const { user, system } = process.cpuUsage(began);
+    expect((user + system) / 1000).toBeLessThan(200);
+    expect(parts.length).toBeLessThan(410 * 42);
+  });
 });
