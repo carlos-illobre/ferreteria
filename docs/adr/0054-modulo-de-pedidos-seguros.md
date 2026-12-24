@@ -72,7 +72,8 @@ src/modules/request-guard/
     bodyLimit.ts          createBodyLimit({ standardBytes, fileTypes, mayUpload }), raiseBodyLimit(c, bytes),
                           RequestGuardEnv (Variables.maxBodyBytes)
     noStore.ts            noStore (middleware)
-    validBody.ts          validBody(c, schema) → la salida del esquema o 400 invalid_body
+    validBody.ts          validBody(c, schema) → la salida del esquema, 400 invalid_body (no tiene la forma) o
+                          400 invalid_value (un valor que una persona puede escribir mal: typedText)
     idempotency.ts        createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs? })
     tables.ts             IdempotencyTables, RequestGuardMigration (la misma forma que AccessMigration)
     unboundedFields.ts    unboundedFields(schema, path) → los campos sin tope (para la prueba del anfitrión, RNF-30)
@@ -80,7 +81,7 @@ src/modules/request-guard/
   migrations/
     <aaaammddhhmm>_request-guard_idempotency.ts   crea la tabla y su índice solo si faltan
 ```
-- **Códigos y estados no cambian** (las pantallas no notan nada): 400 `invalid_body`, `idempotency_key_missing`;
+- **Códigos y estados no cambian** (las pantallas no notan nada): 400 `invalid_body`, `invalid_value`, `idempotency_key_missing`;
   403 `foreign_origin`; 404 `not_found`; 409 `idempotency_in_progress`; 413 `body_too_large`; 422
   `idempotency_key_reused`; 426 `version_outdated`; 500 `server_failure`. Los mensajes, iguales.
 - **El orden lo arma el anfitrión.** El módulo da las piezas sueltas y su README dice el orden, porque la sesión y

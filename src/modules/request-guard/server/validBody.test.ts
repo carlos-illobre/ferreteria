@@ -2,12 +2,26 @@
 import { Hono } from "hono";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
+import { typedText } from "../shared/typedText";
 import { createAnswerError } from "./answerError";
 import { validBody } from "./validBody";
 
+const email = v.union([v.pipe(v.string(), v.length(0, typedText)), v.pipe(v.string(), v.email())]);
 const app = new Hono()
   .post("/action", async (c) =>
     c.json(await validBody(c, v.object({ count: v.pipe(v.string(), v.transform(Number)) }))),
+  )
+  .post("/bounded", async (c) =>
+    c.json(
+      await validBody(
+        c,
+        v.object({
+          name: v.pipe(v.string(), v.maxLength(5)),
+          email: v.optional(email),
+          file: v.optional(v.pipe(v.string(), v.regex(/^\w+$/))),
+        }),
+      ),
+    ),
   )
   .onError(createAnswerError());
 
@@ -29,4 +43,19 @@ describe("validBody", () => {
       message: "The request does not have the expected data.",
     });
   });
+
+  it.each([
+    ["a text too long", { name: "Ferretería" }, "invalid_value"],
+    ["a text no choice takes", { name: "Ana", email: "ana@" }, "invalid_value"],
+    ["a text too long and another field missing its type", { name: "Ferretería", email: 7 }, "invalid_body"],
+    ["a file's name the server did not give", { name: "Ana", file: "../x" }, "invalid_body"],
+    ["a field of another type", { name: 7 }, "invalid_body"],
+    ["a field missing", {}, "invalid_body"],
+  ])(
+    "S5 SRV-1: what a person may type wrong is told apart from what no screen sends: %s",
+    async (_, body, code) => {
+      const response = await app.request("/bounded", { method: "POST", body: JSON.stringify(body) });
+      expect([response.status, await response.json()]).toMatchObject([400, { code }]);
+    },
+  );
 });

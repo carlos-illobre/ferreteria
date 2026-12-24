@@ -15,6 +15,7 @@ export interface ErrorBody {
 // The codes this module answers; their statuses are in the README.
 export const guardCodes = {
   invalidBody: "invalid_body",
+  invalidValue: "invalid_value",
   idempotencyKeyMissing: "idempotency_key_missing",
   foreignOrigin: "foreign_origin",
   notFound: "not_found",

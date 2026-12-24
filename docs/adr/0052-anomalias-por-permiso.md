@@ -42,7 +42,7 @@
 | Errores del navegador | **Atrapados en la página, enviados al servidor con la sesión y con topes** | Sin servicios externos ni datos fuera; usa los controles de siempre (sesión, `Origin`, versión, `Idempotency-Key`) | No se ven los errores antes de entrar; frente minificado |
 | | Un servicio externo de errores | Mapas de código, agrupado | Otro proveedor, datos fuera, costo (RNF-24) |
 | | Un componente de Preact que capture errores | Atrapa los de dibujo | No ve los de eventos ni las promesas; atarlo a Preact lo saca del módulo |
-| Topes de los reportes | **En memoria del proceso, por sesión y por hora, más un tope diario de firmas nuevas** | Sin tablas ni temporizadores; acotado | Con dos instancias, cada una cuenta lo suyo |
+| Topes de los reportes | **En memoria del proceso, por cuenta y por hora, más un tope diario de firmas nuevas** | Sin tablas ni temporizadores; acotado | Con dos instancias, cada una cuenta lo suyo |
 | | En una tabla | Sobrevive a un reinicio | Una escritura por reporte también cuando se rechaza |
 | Dónde vive | **Módulo `src/modules/anomalies/` con `shared/`, `server/`, `client/` y `migrations/`** | Otro proyecto lo copia leyendo una carpeta; trae los errores inesperados de regalo | Pegamento propio en Ferrebress; cambia una regla de importaciones |
 | | Seguir en `src/backend/app/` y `src/shared/anomalies/` | Sin mover nada | Mezcla lo genérico con los 19 tipos del negocio |
@@ -119,50 +119,58 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 - **Qué guarda** (`data`, con límites, RNF-30): `where`, `name` (≤ 60), `message` (≤ 300, pasado por `redactText`),
   hasta 8 marcos `{ file, fn }` (el archivo relativo a la aplicación, sin la carpeta del servidor), la versión y el
   código de la respuesta. **Nunca** el cuerpo, la consulta, los encabezados, la sesión, el correo ni valores de la base.
-  `redactText` cambia por «…» los correos, las direcciones web y las que llevan consulta, los números de 4 cifras o
-  más (también con separadores: un teléfono, un documento, una IP), lo de 20 caracteres o más con algún número (claves,
-  ids, direcciones con ids) y el texto entre comillas (donde los mensajes de JavaScript copian datos: `JSON.parse`,
-  restricciones, nombres de archivo), menos el nombre de la propiedad en «(reading 'total')». La pila se lee después
-  del mensaje, que podría traer renglones que la imiten.
+  `redactText` cambia por «…» el texto entre comillas de cualquier clase, de la primera a la última (un mensaje de
+  `JSON.parse` trae el texto que leyó, con sus propias comillas), menos el nombre de la propiedad en «(reading
+  'total')»; los correos, también con acentos o codificados; las direcciones web, las que llevan consulta y las rutas;
+  los números de 4 cifras o más, con cualquier separador; las claves por cómo empiezan; y lo de 20 caracteres o más con
+  algún número, o de 32. Saca los caracteres que dan vuelta el texto. **Un nombre suelto, sin comillas, no se puede
+  distinguir:** ningún mensaje propio de la aplicación lleva datos de personas. La pila se lee después del mensaje, que
+  podría traer renglones que la imiten.
 - **Una catarata no inunda:** cada firma se escribe hasta 60 veces por hora (`anomalyRecordsPerHour`, número de
   seguridad en `securityLimits.ts`), contadas en la memoria del proceso; pasado el tope no se escribe nada y la cantidad
   sigue en la hora siguiente. El registro del servicio las tiene todas.
 - **No falla nunca:** se escribe en una sentencia propia, después de que la transacción del pedido se revirtió; si la
-  base es lo que falla (disco lleno, base bloqueada), queda solo el registro del servicio. No se llama a sí mismo.
+  base es lo que falla (disco lleno, base bloqueada), queda solo el registro del servicio: en esos casos ni se intenta
+  (`isDatabaseStuck`), porque otra escritura volvería a frenar todo el servidor. No se llama a sí mismo.
 
 ### 5. Errores inesperados en la pantalla (tipo del módulo `screenError`)
 - **Quién los atrapa:** `client/catchScreenErrors.ts` (TypeScript con el DOM, sin Preact) escucha `error` y
-  `unhandledrejection` de `window`. Solo toma los errores de los archivos de la propia aplicación (descarta «Script
-  error.», extensiones y scripts de otro origen). Arma el reporte (abajo) y lo pasa a `send`, que da la
+  `unhandledrejection` de `window`. Solo toma los errores que nacen en un archivo de la propia aplicación
+  (descarta «Script error.», scripts de otro origen y extensiones, también las que envuelven código propio). Arma el reporte (abajo) y lo pasa a `send`, que da la
   aplicación. Ferrebress lo instala en `app/main.tsx` solo en la versión real (no en modo de datos de prueba ni en la
-  demo pública) y `send` usa `@lib/http` con `POST /api/anomalies/screenError`.
+  demo pública) y `send` es `tell` (`@lib/http/tell`) con `POST /api/anomalies/screenError`:
+  un envío aparte del cliente de las acciones, que ignora cualquier respuesta.
 - **En la página:** como mucho 5 reportes por carga de la página y una sola vez cada firma (fijos en el código). Nunca
-  reintenta, nunca muestra nada y un fallo al mandar no se reporta.
+  reintenta, nunca muestra nada y un fallo al mandar no se reporta. Un pedido rechazado o sin conexión
+  (`HttpError`) no es un error de la pantalla (`isExpected`): el servidor anota los suyos.
 - **Reporte** (`screenErrorSchema`, en `shared/`): `name` (≤ 60), `message` (≤ 300, ya pasado por `redactText`),
   `screen` (la ruta de la pantalla como se declaró, `/product/:id`, ≤ 80), `frames` (≤ 10, `{ file ≤ 120, fn ≤ 80,
   line, column }`), `version` (≤ 40), `cause` (`error` o `rejection`). El servidor vuelve a pasar
   `redactText` (también por el nombre y las funciones); la pantalla no admite números ni espacios (un id, una consulta)
-  y un archivo, solo lo que lleva una ruta. En Ferrebress la versión es la huella del archivo de entrada de esa
+  un archivo, solo la ruta de un script, y la versión, solo letras, números, puntos y guiones. En Ferrebress la versión es la huella del archivo de entrada de esa
   compilación.
 - **Firma:** `pantalla + nombre + mensaje con los números cambiados por «#»`. Sin marcos: el frente está minificado y
-  sus posiciones cambian en cada versión; los marcos de la última vez se guardan con su versión para ubicarlos.
+  sus posiciones cambian en cada versión; se guardan los de la primera vez de cada versión, y otro
+  reporte igual no los cambia.
 - **Autenticación y topes**, para que no sirva para inundar:
   - La ruta pide sesión (`allow.signedIn`) y pasa por todos los controles de un pedido (tamaño, `X-Api-Version`,
     `Origin`, `Idempotency-Key`, ADR-0043). Antes de entrar no se reporta nada.
   - **Tamaño:** el cuerpo con un tope propio, menor que el general de 100 KB.
-  - **Por sesión:** hasta N reportes por hora, contados en la memoria del proceso por la sesión y la hora
+  - **Por cuenta:** hasta N reportes por hora, contados en la memoria del proceso por la cuenta y la hora
     (`createReportLimiter`); al leer se descartan las horas viejas: sin temporizadores. Pasado el tope, el reporte no
     se guarda y la cuenta abre (una por cuenta y día, con cantidad, hasta el tope por hora de §4) la anomalía de seguridad **«Demasiados reportes de
     errores desde una cuenta»** (`reportFlood`).
-  - **Por día:** hasta M firmas nuevas; las siguientes se suman a una sola anomalía «Otros errores de pantalla» (firma
-    fija), así la tabla no crece sin límite.
+  - **Por día:** hasta M firmas nuevas entre todos y, de esas, hasta K de una misma cuenta; las siguientes se suman a
+    una sola anomalía «Otros errores de pantalla» (firma fija, con el detalle de la última), así la tabla no crece sin
+    límite. Pasado el tope propio, la cuenta abre también `reportFlood`: nadie gasta el cupo de todos sin que se vea.
   - Responde siempre 200 `{ kept: boolean }` (nunca 429: la página no reintenta).
 - **Números de seguridad** (RF-CF-17, ADR-0049 §6): no se editan desde Administración. La aplicación los toma de
   el archivo de configuración de seguridad (`src/shared/security/securityLimits.ts`) y se los pasa al módulo (`ErrorLimits`):
   | Número | Valor |
   |---|---|
-  | Reportes de errores de pantalla por sesión y por hora | 20 |
+  | Reportes de errores de pantalla por cuenta y por hora | 20 |
   | Errores de pantalla distintos nuevos por día | 50 |
+  | De esos, los de una misma cuenta | 10 |
   | Tamaño máximo de un reporte | 4 KB |
 - Lo ve `anomalies.errors`, igual que los del servidor. Ni el reporte ni el error guardan quién era.
 - **Sin mapas de código:** los marcos se guardan como llegan, con la versión, y se ubican fuera de la aplicación con
@@ -171,12 +179,24 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 ### 6. Tipos de seguridad del módulo y de la aplicación
 - **`suspiciousRequest`** (del módulo): «Pedido que la pantalla no ofrece». La aplicación pasa en la configuración
   los códigos de rechazo que sus pantallas nunca provocan; Ferrebress: `no_permission`, `not_own_permission`,
-  `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission` e `invalid_body` (un cuerpo
-  fuera de los límites de RNF-30: las pantallas validan con los mismos esquemas). `answerError` llama
+  `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission`,
+  `invalid_body` e `invalid_query` (un cuerpo o una consulta que no tienen la forma esperada) e `idempotency_key_reused`
+  (la marca de una acción en otra distinta). **No van, porque el uso normal los provoca:** `invalid_value` (un valor
+  fuera de sus topes, de RNF-30, que una persona puede escribir; igual cada campo corta en su tope, de
+  `src/shared/bounds/textLimits.ts`, el mismo del esquema), `body_too_large` (una foto o una planilla grande) y los 404
+  (un enlace viejo). `answerError` llama
   `recordRefusal(db, setup, { userId, where, code, limiter, now })`; una por cuenta, tipo y día, con cantidad y las
-  rutas (cada una con sus veces, hasta 20), y con el mismo tope por hora de §4 para cada cuenta. Sin sesión no hay
+  rutas (cada una con sus veces). **El relleno no tapa nada:** el tope por hora de §4 es por cuenta, ruta y código, con
+  otro por cuenta (`accountRecordsPerHour`, 600); la primera vez de cada ruta y código se escribe siempre; pasar un tope
+  queda marcado y se dice («Llegaron muchos más…»); y la lista tiene lugar para todas las acciones (200), que van antes
+  que las lecturas y los cuerpos mal armados: lo que no entra suma en «Otros pedidos». Sin sesión no hay
   cuenta: no abre nada; tampoco un permiso que la persona tiene y espera confirmar, que por dentro se rechaza como
-  `no_permission` antes de pedir la confirmación. Va
+  `no_permission` antes de pedir la confirmación. Tampoco una lectura que abrió otro sitio o que se abrió como página
+  (`Sec-Fetch-Site`, `Sec-Fetch-Mode`): viaja con la cookie de la persona, pero no la pidió ella; como cualquiera puede
+  escribir esos encabezados a mano, deja una línea por hora en el registro del servicio. Con la
+  misma línea, tampoco lo que necesitaba un permiso que esa cuenta perdió hace menos de un minuto
+  (`lostPermissions`, `lostPermissionSeconds`; nunca uno exclusivo): puede ser un guardado que esperaba su
+  «Deshacer». Se rechaza igual. Va
   solo a Anomalías, no a la auditoría (RF-AU-11).
   `confirm_needed`, los 409 de choque, las reglas del negocio y las confirmaciones fallidas o canceladas van solo a la
   auditoría.
@@ -221,7 +241,7 @@ src/modules/anomalies/
                          through viewer.require, 400 comment_required without a comment, 409 anomaly_not_open
     recordServerError.ts recordServerError(db, setup, { where, error, version, status, limiter }): never throws
     recordRefusal.ts     recordRefusal(db, setup, { userId, where, code, limiter }): only the codes the host listed
-    receiveScreenError.ts receiveScreenError(db, setup, { report, sessionKey, userId, limiter }) → { kept }
+    receiveScreenError.ts receiveScreenError(db, setup, { report, userId, limiter, dayLimiter }) → { kept }
     reportLimiter.ts     createReportLimiter(now) → per session and hour, in memory, without timers
     anomaliesFixtures.ts the module's own test helpers (in-memory SQLite, an invented host with two kinds)
   client/                DOM TypeScript, no framework; the host's screens import it
@@ -245,7 +265,7 @@ src/modules/anomalies/
 - **No dibuja pantallas:** exporta las consultas y los tipos; cada aplicación arma cómo se ve cada tipo.
 - **Pruebas en el módulo al 100 %**, con sus *fixtures* y sin Ferrebress: `once` y `count`, volver a abrir después de
   revisada, el filtro por permiso en la lista, el contador y el detalle, 404 y 403, `redactText`, las firmas, los
-  topes (por sesión, por día, tamaño), el error que no falla nunca, el atrapador con un `target` inventado.
+  topes (por cuenta, por día, tamaño), el error que no falla nunca, el atrapador con un `target` inventado.
 - **Portable a PostgreSQL** (RNF-26): solo `text` e `integer`, `on conflict` de Kysely, sin SQL crudo ni
   disparadores; PostgreSQL responde los conteos como texto y `countOpen` los pasa a número.
 
@@ -316,7 +336,7 @@ Dependen: 2 de 1; 3, 4 y 5 de 2; 6 de 5; 7 de 3. 4 y 5 pueden ir en paralelo (ar
 - Revisar una anomalía de seguridad o de las copias pide la huella o Google.
 - Los errores de antes de entrar (la pantalla de ingreso) no se reportan.
 - El frente minificado deja marcos poco legibles: se ubican con la versión.
-- Con dos instancias (RNF-17), cada una cuenta sus topes: el tope real por sesión es el doble.
+- Con dos instancias (RNF-17), cada una cuenta sus topes: el tope real por cuenta es el doble.
 - `redactText` es una regla, no una garantía: un mensaje raro con un dato personal que no reconoce queda guardado
   (recortado a 300 caracteres) hasta que se revisa.
 - Un permiso quitado con la pantalla abierta puede abrir un «Pedido que la pantalla no ofrece» sin ataque.

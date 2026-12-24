@@ -8,6 +8,7 @@ import type { BackupSettingShown } from "@shared/backup/types";
 import { backupSettingWhy, backupUnitTexts } from "../backupSettingLooks";
 import { typedValue } from "../createBackup";
 import { useBackup } from "../useBackup";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./BackupSettingField.module.css";
 
 interface SettingProps {
@@ -55,6 +56,7 @@ const NumberField = ({ setting }: SettingProps): JSX.Element => {
       <Input
         value={text}
         label={nameOf(setting)}
+        maxLength={textLimits.number}
         isNumeric
         inputMode="numeric"
         isInvalid={!isValid}

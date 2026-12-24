@@ -20,6 +20,7 @@ import type { ReportKind } from "@shared/feedback/types";
 import { routePath } from "../routePath";
 import { ReportShots } from "./ReportShots";
 import { useReportShots } from "./useReportShots";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./ReportDialog.module.css";
 
 export interface ReportDialogProps {
@@ -93,6 +94,7 @@ const MessageField = (props: {
       id="report-message"
       rows={4}
       isRoomy
+      maxLength={textLimits.report}
       value={props.message}
       placeholder="Contalo como se lo contarías a alguien del negocio"
       onInput={props.onInput}

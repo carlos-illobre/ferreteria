@@ -238,7 +238,7 @@ src/modules/audit/
 Ferrebress, no el módulo, abre estas anomalías con el módulo de anomalías (que se diseña aparte, filtrado por un
 permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el SuperAdministrador, con el permiso exclusivo
 `anomalies.security` («Anomalías de seguridad»):
-- **Pedido que la pantalla no ofrece** (`no_permission`, `not_own_permission`, `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission` e `invalid_body`): la pantalla nunca lo ofrece ni lo manda. Una por cuenta, tipo y
+- **Pedido que la pantalla no ofrece** (`no_permission`, `not_own_permission`, `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission`, `invalid_body`, `invalid_query` e `idempotency_key_reused`): la pantalla nunca lo ofrece ni lo manda. Una por cuenta, tipo y
   día, con cuántas veces pasó.
 - **Registro cambiado por fuera de la aplicación** (§6).
 

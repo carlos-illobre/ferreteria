@@ -7,6 +7,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import { entriesOf } from "./auditLogFixtures";
 import { failTestModules, secret, storedFailures } from "./failuresFixtures";
 import { postJson } from "./postJson";
+import { recordFailure } from "./recordFailure";
 import { testApp, type TestApp } from "./testApp";
 
 const base = "/api/failTest";
@@ -77,6 +78,17 @@ describe("a request answered 500", () => {
       { code: "server_failure", message: "The server could not answer." },
     ]);
     expect(logged).toHaveBeenCalledOnce();
+  });
+
+  it("S5 SRV-9: a database locked or without disk is not written again: only the service's log", async () => {
+    const app = await testApp(failTestModules);
+    const run = { db: app.db, clock: () => new Date("2026-12-16T15:00:00.000Z") };
+    for (const code of ["SQLITE_BUSY", "SQLITE_BUSY_SNAPSHOT", "SQLITE_FULL", "SQLITE_IOERR_WRITE"])
+      await recordFailure(run, { where: "POST /api/x", error: Object.assign(new Error("stuck"), { code }) });
+    expect(await storedFailures(app)).toEqual([]);
+    for (const error of [Object.assign(new Error("other"), { code: "SQLITE_CONSTRAINT" }), null])
+      await recordFailure(run, { where: "POST /api/x", error });
+    expect(await storedFailures(app)).toHaveLength(2);
   });
 
   it("RF-AN-05 RF-CF-17: a flood is written up to its limit an hour, and every one is answered", async () => {

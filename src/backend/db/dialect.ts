@@ -128,3 +128,8 @@ export const isSoundDatabase = async (db: Kysely<Database>): Promise<boolean> =>
   const broken = await sql`pragma foreign_key_check`.execute(db);
   return broken.rows.length === 0;
 };
+
+// Whether what failed is the database held by someone else, or its disk (S5 SRV-9): another write now would only wait
+// again, holding the whole server. non-portable: PostgreSQL's codes 55P03, 53100 and 58030.
+export const isDatabaseStuck = (error: unknown): boolean =>
+  /^SQLITE_(?:BUSY|LOCKED|FULL|IOERR)/.test(String((error as { code?: unknown } | null)?.code));

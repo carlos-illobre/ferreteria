@@ -13,6 +13,7 @@ import {
 } from "@modules/ui-kit/client/ui/index";
 import type { StockPlace } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./StockPlaceDialog.module.css";
 
 export interface StockPlaceDialogProps {
@@ -42,6 +43,7 @@ const PlaceFields = (props: PlaceFieldsProps): JSX.Element => (
       <Input
         id="place-location"
         value={props.location}
+        maxLength={textLimits.location}
         placeholder="Ej.: Pasillo 4 · Estante A"
         onInput={props.onLocation}
         onEnter={props.onSave}
@@ -51,6 +53,7 @@ const PlaceFields = (props: PlaceFieldsProps): JSX.Element => (
       <Input
         id="place-min"
         value={props.min}
+        maxLength={textLimits.number}
         placeholder="Sin mínimo"
         isNumeric
         inputMode="decimal"

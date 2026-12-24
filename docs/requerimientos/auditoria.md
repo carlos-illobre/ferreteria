@@ -49,9 +49,10 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
   - una acción que una regla del negocio rechaza («No hay stock suficiente»);
   - un guardado que choca con el de otra persona («Otra persona lo cambió antes», 409).
 - **RF-AU-11** `[SI]` Van a **Anomalías**, no al registro:
-  - un pedido de algo que los permisos de la persona no dejan, o con datos fuera de los límites (RNF-30): la pantalla
-    nunca lo ofrece ni lo manda, así que es sospechoso («Pedido que la pantalla no ofrece»). Se agrupa por cuenta,
-    tipo y día;
+  - un pedido de algo que los permisos de la persona no dejan, o armado como la pantalla nunca lo manda: es
+    sospechoso («Pedido que la pantalla no ofrece»). Se agrupa por cuenta,
+    tipo y día. Un valor fuera de sus límites (RNF-30) que una persona puede escribir no es sospechoso: va al registro
+    como rechazado;
   - el registro cambiado por fuera de la aplicación (RF-AU-13).
 
   Las dos las ve el SuperAdministrador, con «Anomalías de seguridad» (RF-AN-03, RF-AN-04).

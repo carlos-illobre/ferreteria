@@ -2,30 +2,10 @@
 // account and day that counts, with each route and code it refused once; any other refusal opens nothing. It never
 // throws.
 import { describe, expect, it } from "vitest";
-import { anomalyTestDb, at, emptyDb, errorSetup, errorWatcher } from "./anomaliesFixtures";
-import { listAnomalies } from "./listAnomalies";
+import { anomalyTestDb, at, emptyDb, errorSetup } from "./anomaliesFixtures";
 import { recordRefusal } from "./recordRefusal";
+import { refuse, shown } from "./refusalFixtures";
 import { createReportLimiter } from "./reportLimiter";
-import type { AnomalyTables } from "./tables";
-import type { Kysely } from "kysely";
-
-// One limiter per database, as the host has one per process.
-const limiters = new WeakMap<object, ReturnType<typeof createReportLimiter>>();
-const refuse = (db: Kysely<AnomalyTables>, [userId, where, code]: string[], now = at("10:00")) => {
-  const limiter = limiters.get(db) ?? createReportLimiter();
-  limiters.set(db, limiter);
-  const refusal = { userId: String(userId), where: String(where), code: String(code) };
-  return recordRefusal(db, errorSetup(), { ...refusal, limiter, now });
-};
-
-const shown = async (db: Kysely<AnomalyTables>) =>
-  (await listAnomalies(db, errorSetup(), errorWatcher())).map(({ kind, userId, day, occurrences, data }) => ({
-    kind,
-    userId,
-    day,
-    occurrences,
-    data,
-  }));
 
 describe("recordRefusal", () => {
   it("RF-AU-11: one per account and day, counted, with each route and code once and how many times", async () => {
@@ -41,14 +21,22 @@ describe("recordRefusal", () => {
         userId: "u1",
         day: "2026-12-23",
         occurrences: 1,
-        data: { requests: [{ where: "GET /api/users", code: "no_permission", times: 1 }] },
+        data: {
+          requests: [{ where: "GET /api/users", code: "no_permission", times: 1 }],
+          others: 0,
+          isCapped: false,
+        },
       },
       {
         kind: "suspiciousRequest",
         userId: "u2",
         day: "2026-12-22",
         occurrences: 1,
-        data: { requests: [{ where: "GET /api/users", code: "no_permission", times: 1 }] },
+        data: {
+          requests: [{ where: "GET /api/users", code: "no_permission", times: 1 }],
+          others: 0,
+          isCapped: false,
+        },
       },
       {
         kind: "suspiciousRequest",
@@ -60,6 +48,8 @@ describe("recordRefusal", () => {
             { where: "POST /api/roles", code: "no_permission", times: 2 },
             { where: "POST /api/sell/charge", code: "invalid_body", times: 1 },
           ],
+          others: 0,
+          isCapped: false,
         },
       },
     ]);
@@ -70,14 +60,6 @@ describe("recordRefusal", () => {
     for (const code of ["confirm_needed", "stale", "out_of_stock"])
       await refuse(db, ["u1", "POST /api/roles", code]);
     expect(await shown(db)).toEqual([]);
-  });
-
-  it("RF-AU-11: it keeps up to 20 different requests and keeps counting", async () => {
-    const db = await anomalyTestDb();
-    for (let index = 0; index < 25; index++) await refuse(db, ["u1", `GET /api/r${index}`, "no_permission"]);
-    const [row] = await shown(db);
-    expect(row?.occurrences).toBe(25);
-    expect((row?.data as { requests: unknown[] }).requests).toHaveLength(20);
   });
 
   it("RF-AU-11: refusals that arrive together are all counted", async () => {
@@ -93,26 +75,9 @@ describe("recordRefusal", () => {
           { where: "GET /api/a", code: "no_permission", times: 2 },
           { where: "GET /api/b", code: "no_permission", times: 2 },
         ],
+        others: 0,
+        isCapped: false,
       },
-    ]);
-  });
-
-  it("RF-AU-11: a flood stops being written past the limit an hour of the account, not of the others", async () => {
-    const db = await anomalyTestDb();
-    const probe = (userId: string, now = at("10:00")) =>
-      refuse(db, [userId, "GET /api/users", "no_permission"], now);
-    for (let index = 0; index < 40; index++) await probe("u1");
-    await probe("u2");
-    const counts = async () =>
-      (await shown(db)).map(({ userId, occurrences }) => [userId, occurrences]).sort();
-    expect(await counts()).toEqual([
-      ["u1", 30],
-      ["u2", 1],
-    ]);
-    await probe("u1", at("11:00"));
-    expect(await counts()).toEqual([
-      ["u1", 31],
-      ["u2", 1],
     ]);
   });
 

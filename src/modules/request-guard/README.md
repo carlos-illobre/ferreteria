@@ -30,7 +30,8 @@ is.
 - **No cache.** `Cache-Control: private, no-store` on every answer it wraps, so private data never outlives a
   sign-out in the browser's cache.
 - **Validated bodies.** `validBody(c, schema)` parses the JSON against a Valibot schema: 400 `invalid_body` when it
-  is not JSON or does not match. `unboundedFields` finds texts, numbers and lists without a maximum in a schema,
+  is not JSON or lacks the shape (no screen sends it), `invalid_value` when only a value is out of its bounds (a person
+  may type it: a length, an amount, an email, or a rule whose message is `typedText`). `unboundedFields` finds texts, numbers and lists without a maximum in a schema,
   for a test that walks all of them.
 - **Idempotent actions.** Every write carries an `Idempotency-Key` (400 `idempotency_key_missing`). The key is
   reserved, per user, before the handler runs; a retry with the same key gets the saved answer for 24 h without
@@ -64,7 +65,8 @@ The codes and their statuses:
 
 | Status | Code | From |
 |---|---|---|
-| 400 | `invalid_body` | `validBody` |
+| 400 | `invalid_body` | `validBody`: not JSON, or not the shape the schema says (no screen sends it) |
+| 400 | `invalid_value` | `validBody`: the right shape with a value out of its bounds (a person may type it) |
 | 400 | `idempotency_key_missing` | `idempotency` |
 | 403 | `foreign_origin` | `originCheck` |
 | 404 | `not_found` | `answerNotFound` |

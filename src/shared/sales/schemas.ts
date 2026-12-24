@@ -1,6 +1,7 @@
 // The contract of Ventas del día y caja (CU-10, RF-VE-05, RF-VE-08, RF-VE-09, RF-VE-13; ADR-0028 §3): what the
 // client sends, checked by the server. Amounts in pesos.
 import * as v from "valibot";
+import { typedText } from "@modules/request-guard/shared/typedText";
 import { idSchema } from "../bounds/idSchema";
 import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import { readingUsedSchema } from "../reading/readingUsedSchema";
@@ -31,7 +32,7 @@ export const returnSaleSchema = v.object({
 // RF-VE-13: the cash register of a day opens at the time given («08:30»), with the change in the drawer.
 export const openCashSchema = v.object({
   day: isoDaySchema,
-  time: v.pipe(v.string(), v.regex(/^([01]\d|2[0-3]):[0-5]\d$/)),
+  time: v.pipe(v.string(), v.regex(/^([01]\d|2[0-3]):[0-5]\d$/, typedText)),
   change: amountSchema,
 });
 

@@ -107,6 +107,20 @@ describe("«Pedido que la pantalla no ofrece»", () => {
   });
 });
 
+it("S5 SRV-2: what did not fit and going past what is counted in an hour are said", async () => {
+  const app = await testApp();
+  const id = await addGeneric(app, "suspiciousRequest", app.userId);
+  const requests = [{ where: "POST /api/roles/save", code: "no_permission", times: 1 }];
+  await app.db
+    .updateTable("anomaly")
+    .set({ data: JSON.stringify({ requests, others: 7, isCapped: true }) })
+    .where("id", "=", id)
+    .execute();
+  const shown = JSON.stringify(await shownAnomalies(app));
+  expect(shown).toContain('["Qué pidió","Guardar un rol (1) · Otros pedidos (7)"]');
+  expect(shown).toContain('["Ojo","Llegaron muchos más de los que se cuentan por hora"]');
+});
+
 it("CU-03: one stored without its data still shows its title and what it is about", async () => {
   const app = await testApp();
   await holdOnly(app, everything);

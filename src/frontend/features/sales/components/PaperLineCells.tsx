@@ -4,6 +4,7 @@ import { Input } from "@modules/ui-kit/client/ui/index";
 import type { Paper, PaperLine } from "../createPaper";
 import { setLine } from "../paperActions";
 import { PaperProduct } from "./PaperProduct";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./PaperDialog.module.css";
 
 export interface PaperLineCellsProps {
@@ -33,6 +34,7 @@ export const PaperLineCells = ({ paper, saleId, line, buttons }: PaperLineCellsP
       <Input
         value={line.quantity}
         label="Cantidad"
+        maxLength={textLimits.number}
         placeholder="Cant."
         isNumeric
         inputMode="decimal"
@@ -41,6 +43,7 @@ export const PaperLineCells = ({ paper, saleId, line, buttons }: PaperLineCellsP
       <Input
         value={line.price}
         label="Precio anotado por unidad"
+        maxLength={textLimits.number}
         placeholder={line.isUnread ? "No se leyó" : "c/u"}
         affix="$"
         isNumeric

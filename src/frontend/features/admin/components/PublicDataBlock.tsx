@@ -8,6 +8,7 @@ import { canDo } from "@domain/Access/canDo";
 import type { AdminPublicId } from "@shared/admin/publicSettings";
 import { isPublicValid } from "../publicDataSignals";
 import { useAdmin } from "../useAdmin";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./PublicDataBlock.module.css";
 
 export const PUBLIC_GROUP = { id: "public", name: "Datos públicos" };
@@ -34,6 +35,7 @@ const PublicField = (props: PublicFieldProps): JSX.Element => {
         <Input
           value={typed}
           label={props.name}
+          maxLength={textLimits.publicValue}
           placeholder={props.placeholder}
           isInvalid={!isValid}
           onInput={(text) => admin.typePublic(props.id, text)}

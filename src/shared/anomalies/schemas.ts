@@ -1,5 +1,6 @@
 // The contract of Anomalías (CU-03, RF-AN-02; ADR-0028 §3): what the client sends, checked by the server.
 import * as v from "valibot";
+import { textLimits } from "../bounds/textLimits";
 import { idSchema } from "../bounds/idSchema";
 
 const anomalyId = v.pipe(idSchema, v.nonEmpty());
@@ -10,7 +11,7 @@ const anomalyId = v.pipe(idSchema, v.nonEmpty());
 export const resolveAnomalySchema = v.object({
   id: anomalyId,
   way: v.picklist(["main", "other"]),
-  comment: v.pipe(v.string(), v.trim(), v.maxLength(500)),
+  comment: v.pipe(v.string(), v.trim(), v.maxLength(textLimits.anomalyComment)),
   productId: v.optional(v.pipe(idSchema, v.nonEmpty())),
 });
 

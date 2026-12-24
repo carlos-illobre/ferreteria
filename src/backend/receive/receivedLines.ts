@@ -32,7 +32,7 @@ export interface LinesToEnter {
 // RF-CO-08: without code, brand nor presentation; the delivery note's price is without VAT.
 const createProvisional = async (trx: Trx, given: LinesToEnter, line: SentLine): Promise<EnteringLine> => {
   const name = (line.provisionalName ?? line.readText).trim();
-  if (!name) throw new ApiError(400, "invalid_body", "A line without a product needs what was read.");
+  if (!name) throw new ApiError(400, "invalid_value", "A line without a product needs what was read.");
   const id = newId(given.now);
   await trx
     .insertInto("product")

@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { DecisionButtons, Field, FieldRow, Input, MoneyInput } from "@modules/ui-kit/client/ui/index";
 import { ReasonPicker } from "@domain/ReasonPicker/ReasonPicker";
+import { textLimits } from "@shared/bounds/textLimits";
 
 const noop = (): void => undefined;
 
@@ -50,10 +51,16 @@ export const FieldRowSample = (): JSX.Element => {
   return (
     <FieldRow>
       <Field label="Qué fue" for="sample-name">
-        <Input id="sample-name" value={name} placeholder="Ej.: Gas" onInput={setName} />
+        <Input
+          id="sample-name"
+          maxLength={textLimits.costName}
+          value={name}
+          placeholder="Ej.: Gas"
+          onInput={setName}
+        />
       </Field>
       <Field label="Descripción" isOptional for="sample-description">
-        <Input id="sample-description" value="" onInput={noop} />
+        <Input id="sample-description" maxLength={textLimits.customerDescription} value="" onInput={noop} />
       </Field>
     </FieldRow>
   );

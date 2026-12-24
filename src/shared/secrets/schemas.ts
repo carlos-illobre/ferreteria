@@ -3,6 +3,7 @@
 // requests (S3 SRV-2) goes as dueño/nombre, never empty. A value is visible
 // characters without spaces (tokens and keys are), within its secret's maximum length (RNF-30).
 import * as v from "valibot";
+import { typedText } from "@modules/request-guard/shared/typedText";
 import { issuesRepoSchema } from "../admin/schemas";
 import { secretCatalog, secretIds } from "./secretCatalog";
 
@@ -13,9 +14,9 @@ const secret = v.picklist(secretIds);
 export const saveSecretSchema = v.pipe(
   v.object({
     secret,
-    value: v.pipe(v.string(), v.minLength(1), v.maxLength(longest), v.regex(/^[\x21-\x7e]+$/)),
+    value: v.pipe(v.string(), v.nonEmpty(), v.maxLength(longest), v.regex(/^[\x21-\x7e]+$/, typedText)),
   }),
-  v.check(({ secret, value }) => value.length <= secretCatalog[secret].maxLength),
+  v.check(({ secret, value }) => value.length <= secretCatalog[secret].maxLength, typedText),
 );
 
 export const deleteSecretSchema = v.object({ secret });

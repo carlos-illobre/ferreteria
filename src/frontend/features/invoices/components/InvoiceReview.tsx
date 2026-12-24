@@ -16,6 +16,7 @@ import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { useInvoices } from "../useInvoices";
 import type { InvoiceDraft } from "./invoiceDraft";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./InvoiceReview.module.css";
 
 export interface InvoiceReviewProps {
@@ -100,6 +101,7 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
             <Input
               value={draft.number}
               label="Número"
+              maxLength={textLimits.invoiceNumber}
               isNumeric
               onInput={(number) => onChange({ ...draft, number })}
             />

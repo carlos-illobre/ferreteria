@@ -19,10 +19,12 @@ export const anomalySetup: AnomalySetup = {
   kinds: anomalyCatalog,
   suspiciousCodes,
   limits: {
-    reportsPerSessionHour: securityLimits.screenErrorsPerSessionHour,
+    reportsPerAccountHour: securityLimits.screenErrorsPerAccountHour,
     newScreenErrorsPerDay: securityLimits.newScreenErrorsPerDay,
+    newScreenErrorsPerAccountDay: securityLimits.newScreenErrorsPerAccountDay,
     reportBytes: securityLimits.screenErrorBytes,
     recordsPerCaseHour: securityLimits.anomalyRecordsPerHour,
+    recordsPerAccountHour: securityLimits.accountRecordsPerHour,
   },
   newId,
   dayOf: businessDay,

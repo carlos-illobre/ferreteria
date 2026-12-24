@@ -6,6 +6,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { UnreadNotice } from "@domain/ReceiptUpload/UnreadNotice";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { DeliveryNote } from "@shared/receive/types";
@@ -100,6 +101,7 @@ export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
           <Input
             value={note.number}
             label="Número del remito"
+            maxLength={textLimits.deliveryNote}
             placeholder="Sin número"
             isNumeric
             onInput={receive.setNumber}
